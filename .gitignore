@@ -59,10 +59,8 @@ docs/backlog/.ticket.lock
 /public/grafik/truppen/*/
 graphify-out/
 
-# generierte Windows-Ressourcen (go-winres)
-*.syso
-
 rust/target/
+rust/tools/target/
 
 # Serena (lokaler Werkzeug-Zustand)
 .serena/
