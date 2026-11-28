@@ -70,9 +70,6 @@ jobs:
       - run: rustup show
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
-      # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
-      - run: cargo test -p k3c-devproto -p k3c-devwin
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -82,6 +79,12 @@ jobs:
       - uses: go-task/setup-task@v2
       - run: bun install --frozen-lockfile
         working-directory: .
+      # Vor den Tests: Spiel-Tests lesen die gerenderte Grafik (nicht eingecheckt, B-737).
+      - run: task gen:paper
+        working-directory: .
+      - run: cargo test --workspace
+      # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
+      - run: cargo test -p k3c-devproto -p k3c-devwin
       - run: task rust:game:build
         working-directory: .
       # Paket prüfen (RU57, B-1137): Pflicht- und verbotene Dateien, EXE höchstens 40 MB (Schwelle G1, B-1016), LIZENZEN.txt
