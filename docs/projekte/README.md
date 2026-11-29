@@ -14,6 +14,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | 4 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | – | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
 | 5 | WZN · Werkzeuge Nachlauf: offene Punkte aus WZG | – | [WZN-werkzeuge-nachlauf.md](WZN-werkzeuge-nachlauf.md) |
 | 6 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
+| 7 | LOK · Lokale Modelle im Studio | – | [LOK-lokale-modelle-studio.md](LOK-lokale-modelle-studio.md) |
 
 ## Ruht
 

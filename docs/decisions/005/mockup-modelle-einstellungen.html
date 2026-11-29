@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Einstellungen: Lokale Modelle (Entwurf zur Abnahme)</title>
+<style>
+:root{--bg:#111113;--panel:#18191b;--line:#2e3135;--text:#edeef0;--mut:#b0b4ba;--acc:#3e63dd;--soft:#182449;--softt:#9eb1ff;--warn:#ffca16;--err:#ff9592;--ok:#71d083;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+::selection{background:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--softt);outline-offset:2px}
+button{font:inherit;border:0;border-radius:6px;padding:5px 12px;background:var(--soft);color:var(--softt);font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+button.solid{background:var(--acc);color:#fff}
+button.danger{background:#3b1219;color:var(--err)}
+button.quiet{background:transparent;color:var(--mut)}
+button:disabled{opacity:.45;cursor:default}
+input[type=radio]{accent-color:var(--acc)}
+.demo{padding:8px 20px;border-bottom:1px dashed #5a6169;background:#1d1a10;color:var(--warn)}
+nav{display:flex;gap:4px;padding:10px 20px;border-bottom:1px solid var(--line)}
+nav span{padding:5px 12px;border-radius:6px;color:var(--mut);font-weight:600}
+nav span[aria-current]{background:var(--acc);color:#fff}
+main{padding:16px 20px 48px;max-width:1100px}
+h1{font-size:19px;margin:0 0 4px}
+h2{font-size:15px;margin:28px 0 8px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:16px}
+.ok{color:var(--ok)}.err{color:var(--err)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.act{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--mut)}
+.bar{width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s cubic-bezier(.22,1,.36,1)}
+.confirm{background:#3b1219;border-radius:6px;padding:8px 12px}
+</style></head><body>
+<div class="demo"><strong>Entwurf zur Abnahme.</strong> „Herunterladen“, „Löschen“ und „Standard“ sind klickbar; es wird nichts geladen oder gelöscht. Zeilen mit „Beispiel“ sind Platzhalter.</div>
+<nav aria-label="Bereiche"><span>Balancing</span><span>Welten</span><span>Planer</span><span>Assets</span><span aria-current="page">Einstellungen</span></nav>
+<main>
+<h1>Lokale Modelle</h1>
+<div class="mut">Alles läuft auf diesem Rechner. Die Dateien liegen unter <code>models/</code> im Projekt und werden nicht eingecheckt.</div>
+
+<div class="status">
+ <div><strong>Laufzeit llama.cpp</strong> <span class="ok">· gefunden</span><div class="mut">models/vision/llama/ · Grafikkarte AMD RX 6700 XT · 101 GB frei auf C:</div></div>
+ <div class="row"><button>Testlauf</button><button>Ordner öffnen</button></div>
+</div>
+
+<h2>Installiert</h2>
+<div class="scroll"><table><thead><tr><th>Modell</th><th>Wofür</th><th class="num">Größe</th><th>Standard</th><th></th></tr></thead><tbody id="have"></tbody></table></div>
+
+<h2>Verfügbar zum Herunterladen</h2>
+<div class="mut" style="margin-bottom:6px">Nur Einträge aus der geprüften Liste im Projekt: feste Adresse, Größe, Prüfsumme und Lizenz.</div>
+<div class="scroll"><table><thead><tr><th>Modell</th><th>Wofür</th><th class="num">Größe</th><th>Lizenz</th><th></th></tr></thead><tbody id="avail"></tbody></table></div>
+
+<h2>Eigene Datei</h2>
+<div class="row"><button>Datei hinzufügen …</button><span class="mut">kopiert eine vorhandene .gguf-Datei in den passenden Ordner</span></div>
+</main>
+<script>
+const HAVE=[
+ {f:'Qwen3.5-4B-Q4_K_M.gguf',use:'Text, Bild verstehen',mb:3242,def:true,extra:'mit mmproj-Datei'},
+ {f:'gemma-4-E4B-it-Q4_0.gguf',use:'Text, Bild verstehen',mb:4912,extra:'mit mmproj-Datei'},
+ {f:'Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf',use:'Text, Bild verstehen',mb:2646,extra:'mit mmproj-Datei'},
+ {f:'ggml-large-v3.bin',use:'Spracherkennung',mb:2952,extra:'nutzt die Workbench im Spieltest',shared:true},
+ {f:'ggml-large-v3-turbo-german-q5_0.bin',use:'Spracherkennung',mb:547,extra:'nutzt die Workbench im Spieltest',shared:true}];
+const AVAIL=[
+ {f:'Größeres Textmodell (Beispiel)',use:'Spec ändern',size:'offen',lic:'offen',p:null},
+ {f:'Bildmodell für Vorlagen (Beispiel, Stufe 3)',use:'Vorlagen malen',size:'offen',lic:'offen',later:true}];
+let ask='';
+const mb=n=>n.toLocaleString('de-DE')+' MB';
+function draw(){
+ document.querySelector('#have').innerHTML=HAVE.map((m,i)=>ask===i?`<tr><td colspan="5"><div class="confirm row" role="alertdialog"><strong>${m.f} löschen?</strong><span>${mb(m.mb)} werden endgültig entfernt.${m.shared?' Die Workbench kann es dann nicht mehr nutzen.':''}</span><button class="danger" data-del="${i}">Endgültig löschen</button><button data-keep>Behalten</button></div></td></tr>`:`<tr><td>${m.f}<small>${m.extra}</small></td><td>${m.use}</td><td class="num">${mb(m.mb)}</td><td>${m.shared?'<span class="mut">–</span>':`<label class="row"><input type="radio" name="d" data-def="${i}" ${m.def?'checked':''}>${m.def?'für Assets':''}</label>`}</td><td class="act"><button class="quiet" data-ask="${i}">Löschen</button></td></tr>`).join('');
+ document.querySelector('#avail').innerHTML=AVAIL.map((m,i)=>`<tr><td>${m.f}${m.err?`<small class="err">Prüfsumme stimmt nicht, Datei verworfen.</small>`:''}</td><td>${m.use}</td><td class="num">${m.size}</td><td>${m.lic}</td><td class="act">${m.later?'<button disabled>später</button>':m.p===null?`<button class="solid" data-get="${i}">Herunterladen</button>`:m.p>=100?'<span class="ok">geladen und geprüft</span>':`<span class="bar" role="progressbar" aria-valuenow="${m.p}"><i style="width:${m.p}%"></i></span> ${m.p} % <button data-stop="${i}">${m.paused?'Fortsetzen':'Anhalten'}</button> <button class="quiet" data-cancel="${i}">Abbrechen</button>`}</td></tr>`).join('');
+}
+setInterval(()=>{let c=false;AVAIL.forEach(m=>{if(m.p!=null&&m.p<100&&!m.paused){m.p=Math.min(100,m.p+4);c=true}});if(c)draw()},600);
+document.addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset;
+ if(d.get){AVAIL[d.get].p=0}else if(d.stop){AVAIL[d.stop].paused=!AVAIL[d.stop].paused}else if(d.cancel){AVAIL[d.cancel].p=null;AVAIL[d.cancel].paused=false}
+ else if(d.ask){ask=+d.ask}else if('keep' in d){ask=''}else if(d.del){HAVE.splice(+d.del,1);ask=''}else if(d.def){HAVE.forEach((m,i)=>m.def=i===+d.def)}else return;draw()});
+draw();
+</script></body></html>

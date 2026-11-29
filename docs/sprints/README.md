@@ -31,6 +31,10 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
+| LM1 | DEV | LOK | Katalog aufräumen und Einstellungsseite für lokale Modelle | – | Entwurf | `geplant/LM1-katalog-aufraeumen-modellseite/` |
+| LM2 | DEV | LOK | Assets im Katalog mit lokalem Modell überarbeiten | – | Entwurf | `geplant/LM2-asset-ueberarbeiten/` |
+| LM3 | DEV | LOK | Variationen aus vorhandenen Assets ableiten | – | Entwurf | `geplant/LM3-variation-ableiten/` |
+| LM4 | DEV | LOK | Vorlagen aus einem lokalen Bildmodell | – | Entwurf | `geplant/LM4-vorlagen-bildmodell/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
