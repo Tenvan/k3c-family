@@ -1,14 +1,14 @@
 # LM1 · DEV · Katalog aufräumen und Einstellungsseite für lokale Modelle
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** LOK
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Start-Commit:** b332f8f90
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-11-29 🧑 Chat
 
 ## Ausgangslage
 
@@ -57,6 +57,12 @@ Siehe Tickets.
 keine blockierende; Download-Liste siehe B-1297.
 
 ## Sessions
+
+| Nr. | Datei | Typ | Agent | Status |
+|---|---|---|---|---|
+| LM1.1 | `LM1.1-katalog-aufraeumen.md` | Umsetzung | autonom | in Arbeit |
+| LM1.2 | `LM1.2-einstellungsseite.md` | Umsetzung | autonom | offen |
+| LM1.3 | `LM1.3-review.md` | Review | autonom | offen |
 
 - LM1.1: Katalog aufräumen (B-1296/AC-01, AC-02)
 - LM1.2: Einstellungsseite (B-1297/AC-01 bis AC-04)
