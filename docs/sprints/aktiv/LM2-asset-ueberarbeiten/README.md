@@ -1,14 +1,14 @@
 # LM2 · DEV · Assets im Katalog mit lokalem Modell überarbeiten
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** LOK
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Start-Commit:** ae9dff5d6
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude (2026-11-29)
 
 ## Ausgangslage
 
@@ -49,7 +49,11 @@ Siehe B-1298.
 
 ## Akzeptanzkriterien
 
-- **AC-01** B-1298/AC-01 bis AC-09.
+- **AC-01** B-1298/AC-01 und AC-02 (Einzelteile, neu rendern).
+- **AC-02** B-1298/AC-08 (Probe mit echten Modellen).
+- **AC-03** B-1298/AC-03 bis AC-07 und AC-10 (Vorschlag, Übernehmen, Modellanbindung, Vorbild).
+
+B-1298/AC-09 bleibt manuelle Abnahme 🧑.
 
 ## Offene Fragen
 
@@ -57,9 +61,16 @@ Siehe B-1298.
 
 ## Sessions
 
-- LM2.1: Einzelteile und neu rendern (B-1298/AC-01, AC-02)
-- LM2.2: Probe mit echten Modellen (AC-08)
-- LM2.3: Vorschlag, Übernehmen, Modellanbindung (AC-03 bis AC-07)
+| Nr. | Datei | Typ | Agent | Status |
+|---|---|---|---|---|
+| LM2.1 | `LM2.1-einzelteile-neu-rendern.md` | Umsetzung | autonom | in Arbeit |
+| LM2.2 | `LM2.2-probe-modelle.md` | Umsetzung | autonom | offen |
+| LM2.3 | `LM2.3-vorschlag-uebernehmen.md` | Umsetzung | autonom | offen |
+| LM2.4 | `LM2.4-review.md` | Umsetzung | autonom | offen |
+
+- LM2.1: Einzelteile und neu rendern
+- LM2.2: Probe mit echten Modellen
+- LM2.3: Vorschlag, Übernehmen, Modellanbindung
 - LM2.4: Review
 
 ## Abnahme
