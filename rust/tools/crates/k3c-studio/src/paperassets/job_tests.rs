@@ -102,3 +102,18 @@ fn job_panic() {
     assert!(st.fertig && st.ergebnisse.len() == 2, "{st:?}");
     assert_eq!(st.ergebnisse[0].fehler, "Absturz: kaputt");
 }
+
+/// B-1298/AC-02: ohne Modell entstehen die PNGs aus der Spec, die Spec bleibt unverändert.
+#[test]
+fn neu_rendern_mit_echter_cli() {
+    use crate::paperassets::test_helpers::{lies, repo_root, test_repo, unter};
+
+    let Some((w, mut cli)) = test_repo() else { return };
+    cli.skript = repo_root().join("tools/paper/bin/paper.ts");
+    let spec = "public/grafik/figuren/monarch.paper.json";
+    let vorher = lies(&w.pfad, spec);
+    assert!(super::neu_rendern(&cli, "monarch").unwrap() > 0);
+    assert!(unter(&w.pfad, "public/grafik/figuren/monarch/manifest.json").is_file());
+    assert_eq!(lies(&w.pfad, spec), vorher);
+    assert!(super::neu_rendern(&cli, "gibtesnicht").is_err());
+}

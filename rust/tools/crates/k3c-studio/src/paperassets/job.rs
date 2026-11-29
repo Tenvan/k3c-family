@@ -228,6 +228,19 @@ pub fn render_eins(cli: &Cli, a: &Asset) -> AssetErgebnis {
     e
 }
 
+/// „Nur neu rendern“ der Oberfläche (B-1298): die PNGs aus der gespeicherten Spec, ohne Modell. Liefert ihre Zahl.
+pub fn neu_rendern(cli: &Cli, id: &str) -> Result<usize, String> {
+    let a = super::basis::finde(&cli.root, id).map_err(|e| e.to_string())?;
+    let e = render_eins(cli, &a);
+    if !e.fehler.is_empty() {
+        return Err(e.fehler);
+    }
+    if !e.uebersprungen.is_empty() {
+        return Err(format!("Spec ungültig ({}), nicht gerendert", e.uebersprungen));
+    }
+    Ok(e.pngs)
+}
+
 #[cfg(test)]
 #[path = "job_tests.rs"]
 mod tests;

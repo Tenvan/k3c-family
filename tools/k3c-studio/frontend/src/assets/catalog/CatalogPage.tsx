@@ -18,7 +18,7 @@ export function CatalogPage() {
     <ListDetail split={{ value: share, onChange: setShare, onReset: resetShare }} list={<AssetList list={list} loading={loading} inDiff={inDiff} open={open} onReload={reload} selected={selected} onSelect={setSelected} />}>
       <Flex direction="column" gap="2">
         {error && <Text color="red">{error}</Text>}
-        <AssetDetail key={selected} selected={selected} stand={stand} />
+        <AssetDetail key={selected} selected={selected} stand={stand} werkstatt />
       </Flex>
     </ListDetail>
   );

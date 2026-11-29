@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Idee
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
 - **Sprint:** LM2
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 2
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude (2026-11-29, Ziel „Projekt LOK abarbeiten“)
 - **Duplikat von:** –
 - **Ersetzt:** –
 

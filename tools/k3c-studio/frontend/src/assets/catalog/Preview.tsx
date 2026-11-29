@@ -11,13 +11,18 @@ interface Props {
   footer?: (spec: Spec, frame: Frame | null) => ReactNode;
   /** Über dem Bild liegende Ebene (Teil-Markierung, WB1.3). */
   overlay?: (frame: Frame, spec: Spec) => ReactNode;
+  /** Die geladene Spec, für Bereiche neben der Vorschau. */
+  onSpec?: (spec: Spec) => void;
   /** Ausgeblendete Teile (B-734): der Frame wird ohne ihre Lagen gerendert. */
   ohne?: readonly string[];
 }
 
 /** Vorschau eines Assets: Animation wählen, Frame-Schieber, Abspielen (nur Ansehen); Laden mit Lade-Anzeige (WB2). */
-export function Preview({ id, footer, overlay, ohne }: Props) {
+export function Preview({ id, footer, overlay, ohne, onSpec }: Props) {
   const { spec, error } = useSpec(id);
+  useEffect(() => {
+    if (spec) onSpec?.(spec);
+  }, [spec, onSpec]);
   if (error) return <Text color="red">{error}</Text>;
   if (!spec) return <LoadingNote id="asset" text={`Lädt ${id} …`} />;
   return <SpecPreview key={id} spec={spec} footer={footer} overlay={overlay} ohne={ohne} />;

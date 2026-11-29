@@ -10,6 +10,7 @@ AssetsIndex
 AssetsList
 AssetsPixelDiff
 AssetsPrompts
+AssetsRender
 AssetsReview
 AssetsStufen
 AssetsStyle
@@ -45,6 +46,12 @@ ModelsPause
 ModelsStandard
 ModelsStatus
 ModelsTest
+ReviseApply
+ReviseCancel
+ReviseDiscard
+ReviseFrame
+ReviseStart
+ReviseStatus
 StudioSoundData
 StudioSounds
 StudioSources

@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use regex::Regex;
@@ -137,6 +138,18 @@ async fn read_all(pipe: Option<impl AsyncRead + Unpin>) -> String {
 /// Ein Lauf eines Programms der Laufzeit ohne Shell und ohne Fenster: höchstens `timeout`, im Job-Objekt (endet auch
 /// mit dem Werkzeug). Liefert die Standardausgabe, bei Fehlern die letzten Zeilen der Fehlerausgabe.
 pub fn run(exe: &Path, args: &[String], timeout: Duration) -> Result<String, String> {
+    run_stoppbar(exe, args, timeout, &AtomicBool::new(false))
+}
+
+/// Wartet, bis `stop` gesetzt ist.
+async fn gestoppt(stop: &AtomicBool) {
+    while !stop.load(Ordering::Relaxed) {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+/// [`run`], das sich über `stop` abbrechen lässt; der Prozess endet dann.
+pub fn run_stoppbar(exe: &Path, args: &[String], timeout: Duration, stop: &AtomicBool) -> Result<String, String> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -153,7 +166,14 @@ pub fn run(exe: &Path, args: &[String], timeout: Duration) -> Result<String, Str
         let stderr = child.child_mut().stderr.take();
         let kill = child.kill_handle();
         let all = async { tokio::join!(child.wait(), read_all(stdout), read_all(stderr)) };
-        let Ok((status, out, err)) = tokio::time::timeout(timeout, all).await else {
+        let ergebnis = tokio::select! {
+            ergebnis = tokio::time::timeout(timeout, all) => ergebnis,
+            () = gestoppt(stop) => {
+                let _ = kill.kill();
+                return Err("abgebrochen".to_string());
+            }
+        };
+        let Ok((status, out, err)) = ergebnis else {
             let _ = kill.kill();
             return Err(format!("keine Antwort nach {} s", timeout.as_secs()));
         };

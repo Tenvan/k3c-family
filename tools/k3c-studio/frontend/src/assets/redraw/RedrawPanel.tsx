@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Button, Code, Flex, Heading, SelectField, Spinner, Text } from '@webkit/atoms';
+import { Card } from '@webkit/molecules';
+import { backend } from '../../api';
+import type { Spec } from '../../api/typesAssets';
+import type { InstalledModel } from '../../api/typesModels';
+import type { ReviseState } from '../../api/typesRevise';
+import { NeuRendern } from '../catalog/NeuRendern';
+import { PromptField } from './PromptField';
+import { Changes, Compare } from './Proposal';
+import { useRevise, verweise } from './useRevise';
+
+/** Installierte Textmodelle und die Laufzeit; die Wahl ist das Standardmodell der Einstellungen. */
+function useModell() {
+  const [stand, setStand] = useState<{ bereit: boolean; modelle: InstalledModel[] } | null>(null);
+  const lade = useCallback(() => {
+    backend.modelsStatus().then(
+      (s) => setStand({ bereit: s.runtime, modelle: s.installed.filter((m) => m.purpose !== 'speech') }),
+      () => setStand({ bereit: false, modelle: [] }),
+    );
+  }, []);
+  useEffect(lade, [lade]);
+  const waehle = (path: string) => void backend.modelsStandard(path).then(lade);
+  const ohneModell = stand !== null && (!stand.bereit || stand.modelle.length === 0);
+  return { stand, waehle, ohneModell };
+}
+
+function Anleitung() {
+  return (
+    <Card data-kein-modell>
+      <Text as="div" size="2" weight="bold">Kein lokales Modell bereit</Text>
+      <Text as="div" size="2">
+        llama.cpp nach <Code>models/vision/llama/</Code> entpacken und unter Einstellungen › Lokale Modelle ein Textmodell
+        wählen. „Nur neu rendern“ geht auch ohne.
+      </Text>
+    </Card>
+  );
+}
+
+function Abgelehnt({ stand }: { stand: ReviseState }) {
+  return (
+    <Card role="alert" data-abgelehnt>
+      <Text as="div" size="2" weight="bold" color="red">Abgelehnt, nichts geschrieben</Text>
+      <Text as="div" size="2">{stand.fehler?.feld} · {stand.fehler?.regel}: {stand.fehler?.text}</Text>
+    </Card>
+  );
+}
+
+interface Props {
+  spec: Spec;
+  /** Gewähltes Teil: der Auftrag gilt nur ihm. */
+  teil: string;
+  onTeil: (teil: string) => void;
+  /** Spec oder Ausgabe haben sich geändert: Vorschau neu laden. */
+  onGeaendert: () => void;
+}
+
+function Ergebnis({ stand, spec }: { stand: ReviseState; spec: Spec }) {
+  return (
+    <>
+      {(stand.phase === 'proposal' || stand.phase === 'applying') && (
+        <><Compare key={stand.lauf} spec={spec} lauf={stand.lauf} /><Changes felder={stand.felder} spec={spec} /></>
+      )}
+      {stand.phase === 'unchanged' && <Text size="2" role="status">Die Antwort ändert nichts. Prompt genauer fassen.</Text>}
+      {stand.phase === 'rejected' && <Abgelehnt stand={stand} />}
+      {stand.antwort && (
+        <details>
+          <summary><Text size="1" color="gray">Antwort von {stand.model}</Text></summary>
+          <Code size="1" style={{ whiteSpace: 'pre-wrap' }}>{stand.antwort}</Code>
+        </details>
+      )}
+    </>
+  );
+}
+
+type Tun = ReturnType<typeof useRevise>['tun'];
+
+/** Übernehmen dauert Sekunden; `uebernimmt` sperrt die Knöpfe sofort, noch vor dem nächsten Stand. */
+function useUebernehmen(tun: Tun, onGeaendert: () => void) {
+  const [uebernimmt, setUebernimmt] = useState(false);
+  const uebernehmen = (lauf: number) => {
+    setUebernimmt(true);
+    void tun(() => backend.reviseApply(lauf)).then((ok) => {
+      setUebernimmt(false);
+      if (ok) onGeaendert();
+    });
+  };
+  return { uebernimmt, uebernehmen };
+}
+
+/** Was die Knöpfe aus dem Stand brauchen; Ergebnisse eines anderen Assets zählen nicht. */
+function lage(stand: ReviseState | null, id: string, uebernimmt: boolean) {
+  const meins = stand && stand.id === id ? stand : null;
+  const fehler = meins?.fehler;
+  return {
+    meins,
+    laeuft: stand?.phase === 'running',
+    schreibt: uebernimmt || stand?.phase === 'applying',
+    vorschlag: meins?.phase === 'proposal' || meins?.phase === 'applying',
+    abgelehnt: meins?.phase === 'rejected',
+    hinweis: fehler ? `${fehler.feld} – ${fehler.regel}: ${fehler.text}` : '',
+  };
+}
+
+function ModellWahl({ modell, disabled }: { modell: ReturnType<typeof useModell>; disabled: boolean }) {
+  const modelle = modell.stand?.modelle ?? [];
+  if (modelle.length === 0) return null;
+  return (
+    <SelectField aria-label="Modell" value={modelle.find((m) => m.standard)?.path ?? ''} disabled={disabled}
+      options={modelle.map((m) => ({ value: m.path, label: m.name }))} onChange={modell.waehle} />
+  );
+}
+
+function Laufend({ stand, meins, tun }: { stand: ReviseState; meins: boolean; tun: Tun }) {
+  return (
+    <>
+      <Spinner size="2" />
+      <Text size="2" role="status">{meins ? 'Das Modell arbeitet' : `Läuft für ${stand.id}`} seit {Math.round(stand.seconds)} s</Text>
+      <Button variant="soft" color="gray" onClick={() => void tun(() => backend.reviseCancel())}>Abbrechen</Button>
+    </>
+  );
+}
+
+function Entscheiden({ gesperrt, onUebernehmen, tun }: { gesperrt: boolean; onUebernehmen: () => void; tun: Tun }) {
+  return (
+    <>
+      <Button color="green" disabled={gesperrt} onClick={onUebernehmen}>Übernehmen</Button>
+      <Button variant="soft" color="gray" disabled={gesperrt} onClick={() => void tun(() => backend.reviseDiscard())}>Verwerfen</Button>
+    </>
+  );
+}
+
+/** „Neu zeichnen“ (B-1298, Design docs/decisions/005/mockup-katalog-neuzeichnen.html): Prompt, Vorschlag, Übernehmen. */
+export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
+  const { stand, fehler, tun } = useRevise();
+  const modell = useModell();
+  const [text, setText] = useState('');
+  const { uebernimmt, uebernehmen } = useUebernehmen(tun, onGeaendert);
+  const { ohneModell } = modell;
+  const l = lage(stand, spec.id, uebernimmt);
+  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, teil, text, verweise(text), hinweis));
+  const gesperrt = ohneModell || l.laeuft || l.schreibt || !text.trim();
+  return (
+    <Flex direction="column" gap="3" data-redraw>
+      <Heading size="3">Neu zeichnen</Heading>
+      {ohneModell && <Anleitung />}
+      <PromptField id={spec.id} text={text} onText={setText} disabled={ohneModell} />
+      <Flex gap="2" wrap="wrap" align="center">
+        {teil && <Button size="1" variant="soft" onClick={() => onTeil('')}>Nur Teil {teil} ✕</Button>}
+        <ModellWahl modell={modell} disabled={l.laeuft} />
+        {stand && l.laeuft
+          ? <Laufend stand={stand} meins={l.meins !== null} tun={tun} />
+          : <Button disabled={gesperrt} onClick={() => start('')}>{l.vorschlag ? 'Neu erzeugen' : 'Vorschlag erzeugen'}</Button>}
+        {l.meins && l.vorschlag && <Entscheiden gesperrt={l.schreibt} onUebernehmen={() => uebernehmen(l.meins!.lauf)} tun={tun} />}
+        {l.abgelehnt && <Button variant="soft" disabled={gesperrt} onClick={() => start(l.hinweis)}>Noch einmal mit diesem Hinweis</Button>}
+        <NeuRendern id={spec.id} onFertig={onGeaendert} />
+      </Flex>
+      {fehler && <Text size="2" color="red" role="alert">{fehler}</Text>}
+      {l.meins && <Ergebnis stand={l.meins} spec={spec} />}
+    </Flex>
+  );
+}

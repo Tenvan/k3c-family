@@ -77,12 +77,45 @@ pub fn set(cli: &Cli, id: &str, patch: &str) -> Result<SetErgebnis, Box<SetFehle
     let a = finde(&cli.root, id)?;
     let _sperre = sperre(&cli.root, &a.id);
     let alt = lies_text(&a.abs(&cli.root))?;
-    let patch = teile_patch(&alt, patch)?;
-    let text = formatiere(&merge_patch(&alt, &patch)?)?;
-    let text = wie_zeilenenden(&alt, text);
+    let text = neuer_text(&alt, patch)?;
     let mut r = schreibe_spec(cli, &a, &alt, &text)?;
     r.reiter = reiter_von(&cli.root, &a.id);
     Ok(r)
+}
+
+/// Die Spec nach `patch`, wie `set` sie schriebe.
+pub fn neuer_text(alt: &str, patch: &str) -> Result<String, Error> {
+    let patch = teile_patch(alt, patch)?;
+    let text = formatiere(&merge_patch(alt, &patch)?)?;
+    Ok(wie_zeilenenden(alt, text))
+}
+
+/// Prüft und rendert `text` nach `tmp`; Spec und Ausgabe bleiben (B-1298). Liefert auch den Pfad der Spec dort.
+pub fn probiere(cli: &Cli, a: &Asset, (alt, text): (&str, &str), tmp: &Path) -> Result<(SetErgebnis, PathBuf), Error> {
+    let spec = tmp.join(&a.gruppe).join(format!("{}{ENDUNG}", a.id));
+    spiegele_nachbarn(&cli.root, tmp, a)?;
+    schreibe_datei(&spec, text.as_bytes())?;
+    // `.alt` ist kein gültiger Gruppenname.
+    let alt_spec = tmp.join(".alt").join(format!("{}{ENDUNG}", a.id));
+    schreibe_datei(&alt_spec, alt.as_bytes())?;
+    let mut r = SetErgebnis {
+        asset: a.clone(),
+        animationen: schluessel(text, &["animationen"]),
+        ..SetErgebnis::default()
+    };
+    pruefe_und_rendere(cli, a, Some(&alt_spec), &spec, &mut r)?;
+    Ok((r, spec))
+}
+
+/// [`schreibe`], aber nur, wenn die Spec noch `alt` ist; Prüfung und Schreiben unter derselben Sperre.
+pub fn schreibe_unveraendert(cli: &Cli, a: &Asset, alt: &str, text: &str) -> Result<SetErgebnis, Error> {
+    let _sperre = sperre(&cli.root, &a.id);
+    if lies_text(&a.abs(&cli.root))? != alt {
+        return Err(Error::Sonst(
+            "Die Spec wurde inzwischen geändert, Vorschlag neu erzeugen".to_owned(),
+        ));
+    }
+    schreibe_spec(cli, a, alt, text).map_err(|e| e.fehler)
 }
 
 /// Erlaubte Asset-ID oder Gruppe (Schema-Muster name).

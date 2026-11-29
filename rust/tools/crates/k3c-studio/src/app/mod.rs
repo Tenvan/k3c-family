@@ -8,6 +8,7 @@ pub mod headless;
 mod hub;
 mod models;
 pub mod open_url;
+mod revise;
 pub mod rpc;
 mod studio;
 pub mod window;
@@ -27,6 +28,7 @@ use serde_json::{Value, json};
 use crate::assetsui::PruefMemo;
 use crate::hubplan;
 use crate::localmodels::{self, Models};
+use crate::revise::{self as ueberarbeiten, Revise};
 use crate::world::{EngineFactory, Watcher, exe_factory};
 use crate::{mcpsrv, ports};
 
@@ -86,6 +88,8 @@ pub struct App {
     asset_memo: PruefMemo,
     /// Lokale Modelle der Einstellungsseite (B-1297).
     models: Models,
+    /// „Neu zeichnen“ mit lokalem Modell (B-1298).
+    revise: Revise,
     /// Öffnet eine Datei mit ihrem Standardprogramm (HTML-Bericht); Tests ersetzen es.
     open_file: fn(&str) -> Result<(), String>,
 }
@@ -115,6 +119,7 @@ impl App {
         let usage_file = config_path(&root, ports::USAGE_FILE);
         let llama_env = std::env::var(k3c_kit::llm::RUNTIME_ENV).unwrap_or_default();
         let models = Models::new(root.clone(), llama_env, localmodels::real_runner);
+        let revise = Revise::new(root.clone(), ueberarbeiten::real_modell);
         App {
             root,
             port,
@@ -128,6 +133,7 @@ impl App {
             hub_engine: hubplan::exe_factory(),
             asset_memo: PruefMemo::default(),
             models,
+            revise,
             open_file: crate::platform::shell_open,
         }
     }
