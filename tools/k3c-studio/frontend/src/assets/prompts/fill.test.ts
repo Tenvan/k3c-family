@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AssetEintrag, Spec, Vorlage } from '../api';
-import { fillPrompt, zustandVon } from './fill';
+import type { Vorlage } from '../api';
+import { fillPrompt } from './fill';
 
 // WB1.3/AC-03: Platzhalter-Ersetzung laut docs/standards/paper-mcp.md › 3 (nur {asset} {rig} {teil} {pfad} {zustand}
 // {basis} {eingabe}); Pflicht: {teil} bei ort teil, {eingabe} bei ort review.
@@ -51,16 +51,5 @@ describe('fillPrompt (WB1.3)', () => {
 
   it('meldet unbekannte Platzhalter als Vorlagen-Fehler', () => {
     expect(() => fillPrompt(v('{xyz} {asset}'), WERTE)).toThrow('unbekannter Platzhalter {xyz}');
-  });
-});
-
-describe('zustandVon (WB1.3)', () => {
-  const spec = { id: 'monarch', rig: 'figur', version: 1, teile: [] } as Spec;
-  const eintrag = (e: Partial<AssetEintrag>): AssetEintrag => ({ id: 'x', rig: 'figur', gruppe: 'g', pfad: 'p', gueltig: true, geaendert: false, ...e });
-  it('nennt gültig mit Version oder die Regelverstöße', () => {
-    expect(zustandVon(eintrag({}), spec)).toBe('gültig, Version 1');
-    expect(zustandVon(eintrag({ gueltig: false, fehler: [{ feld: 'a', regel: 'r1', text: 't' }, { feld: 'b', regel: 'r2', text: 't' }] }), spec)).toBe(
-      'ungültig: a · r1; b · r2',
-    );
   });
 });

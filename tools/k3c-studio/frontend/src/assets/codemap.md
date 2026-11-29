@@ -24,8 +24,7 @@ die RPC-Methoden laut `docs/standards/paper-mcp.md` › 4.
   und Tab-Wechsel. Genutzt von `catalog/Preview` und `review/Compare` (der Größenvergleich skaliert seit B-1170 ohne Zoomstufen).
 - `testing.tsx`: Test-Helfer (`mount`, `until`, `click`, `chip` …) für die Vitest-Tests der Unterordner.
 - Unterordner (je mit eigener codemap): `catalog/` (Katalog), `review/` (Review), `prompts/` (Platzhalter, Teil-Auswahl,
-  Prompt-Buttons), `size/` (Größenvergleich mit dem Monarchen), `style/` (Styleguide), `sound/`, `sources/`, `game/`
-  („Im Spiel ansehen“).
+  Prompt-Buttons), `size/` (Größenvergleich mit dem Monarchen), `style/` (Styleguide), `sound/`, `sources/`.
 - Stile: `../styles/assets.css` (Präfix `as-`).
 
 ## Flow

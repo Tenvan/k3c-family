@@ -30,7 +30,6 @@ function rpcAssets(rpc: Rpc): AssetsBackend {
     studioWeltSicht: (welt) => rpc('StudioWeltSicht', welt),
     studioSoundData: (pfad) => rpc('StudioSoundData', pfad),
     studioSources: () => rpc('StudioSources'),
-    studioGameOpen: (seed) => rpc('StudioGameOpen', seed),
   };
 }
 

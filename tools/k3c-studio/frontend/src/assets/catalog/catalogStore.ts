@@ -2,15 +2,14 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { backend } from '../../api';
 import { errorText } from '@webkit/lib/errors';
 import { clearSizeCache } from '../size/sizeCache';
-import { assetsCheck, assetsIndex, assetsPrompts, assetsReview, type AssetEintrag, type Frame, type Spec, type Vorlage } from '../api';
+import { assetsCheck, assetsIndex, assetsReview, type AssetEintrag, type Frame, type Spec } from '../api';
 
-/** Katalog-Cache (B-732): Liste, Prompt-Vorlagen, IDs im Diff, Specs und Frames leben auf Modul-Ebene und überleben den
+/** Katalog-Cache (B-732): Liste, IDs im Diff, Specs und Frames leben auf Modul-Ebene und überleben den
  *  Abbau der Seite beim Tab-Wechsel. Die Liste kommt ungeprüft (`assetsIndex`), die Prüfung folgt in Häppchen
  *  (`assetsCheck`); „Neu laden“ und ein Neuverbinden zum Backend leeren den Cache. */
 export interface CatalogState {
   list: AssetEintrag[];
   inDiff: Set<string>;
-  prompts: Vorlage[];
   error: string;
   loading: boolean;
   /** Zählt die Ladevorgänge; ein neuer Stand baut die Vorschau neu auf. */
@@ -20,7 +19,7 @@ export interface CatalogState {
 /** Specs je Häppchen: das Backend prüft 4 zugleich, 8 ergeben zwei Runden je Antwort. */
 const CHUNK = 8;
 
-const EMPTY: CatalogState = { list: [], inDiff: new Set(), prompts: [], error: '', loading: true, stand: 0 };
+const EMPTY: CatalogState = { list: [], inDiff: new Set(), error: '', loading: true, stand: 0 };
 let state = EMPTY;
 let generation = 0;
 let started = false;
@@ -60,7 +59,6 @@ export function loadCatalog(force = false) {
     },
     (e) => live() && set({ error: errorText(e), loading: false }),
   );
-  assetsPrompts().then((prompts) => live() && set({ prompts }), (e) => live() && set({ error: errorText(e) }));
   // ein Fehler des Reviews lässt die Liste stehen, nur ohne Abzeichen
   assetsReview('HEAD').then((r) => live() && set({ inDiff: new Set(r.assets.map((a) => a.id)) }), () => undefined);
 }

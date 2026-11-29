@@ -1,6 +1,6 @@
 // Platzhalter-Ersetzung der Prompt-Vorlagen (docs/standards/paper-mcp.md › 3), gemeinsam für Katalog (WB1.3) und
 // Review (RV1, Sprint-README WB1 › D-02). Reine Funktionen; nie ein halb gefüllter Prompt.
-import type { AssetEintrag, Spec, Vorlage } from '../api';
+import type { Vorlage } from '../api';
 
 export const PLATZHALTER = ['asset', 'rig', 'teil', 'pfad', 'zustand', 'basis', 'eingabe', 'material', 'ton', 'slot', 'datei', 'pack', 'lizenz', 'treffer'] as const;
 export type Platzhalter = (typeof PLATZHALTER)[number];
@@ -19,12 +19,4 @@ export function fillPrompt(vorlage: Vorlage, werte: Werte): string {
     if (leer(name as Platzhalter)) throw new Error(`Vorlage ${vorlage.id}: Wert für {${name}} fehlt`);
   }
   return vorlage.text.replace(MUSTER, (_, name: Platzhalter) => werte[name]!.trim());
-}
-
-/** Kurzer Zustand für `{zustand}`: „gültig, Version n“ oder die Regelverstöße `feld · regel`. */
-export function zustandVon(eintrag: AssetEintrag | undefined, spec: Spec): string {
-  if (eintrag && !eintrag.gueltig) {
-    return `ungültig: ${(eintrag.fehler ?? []).map((f) => `${f.feld} · ${f.regel}`).join('; ')}`;
-  }
-  return `gültig, Version ${spec.version}`;
 }

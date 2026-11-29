@@ -60,7 +60,7 @@ keine blockierende; Download-Liste siehe B-1297.
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| LM1.1 | `LM1.1-katalog-aufraeumen.md` | Umsetzung | autonom | in Arbeit |
+| LM1.1 | `LM1.1-katalog-aufraeumen.md` | Umsetzung | autonom | fertig |
 | LM1.2 | `LM1.2-einstellungsseite.md` | Umsetzung | autonom | offen |
 | LM1.3 | `LM1.3-review.md` | Review | autonom | offen |
 

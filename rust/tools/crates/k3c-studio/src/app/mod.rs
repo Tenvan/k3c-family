@@ -25,7 +25,6 @@ use serde_json::{Value, json};
 
 use crate::assetsui::PruefMemo;
 use crate::hubplan;
-use crate::studioview::Game;
 use crate::world::{EngineFactory, Watcher, exe_factory};
 use crate::{mcpsrv, ports};
 
@@ -77,8 +76,6 @@ pub struct App {
     ready: (Mutex<bool>, Condvar),
     mcp: Mutex<McpState>,
     running: Mutex<Option<Running>>,
-    /// „Im Spiel ansehen“ im Bereich Assets (WB1.4), angelegt beim ersten Aufruf.
-    game: Mutex<Option<Arc<Game>>>,
     /// Engine-Seite des Welten-Editors der Oberfläche.
     world_engine: EngineFactory,
     /// Engine-Seite des Gebäude-Planers der Oberfläche.
@@ -121,7 +118,6 @@ impl App {
             ready: (Mutex::new(false), Condvar::new()),
             mcp: Mutex::new(McpState::default()),
             running: Mutex::new(None),
-            game: Mutex::new(None),
             world_engine: exe_factory(),
             hub_engine: hubplan::exe_factory(),
             asset_memo: PruefMemo::default(),
@@ -225,9 +221,8 @@ impl App {
         drop(self.ready.1.wait_while(guard, |ready| !*ready));
     }
 
-    /// Beendet „Im Spiel ansehen“, Server, Statistik und Log (Fenster und Betrieb ohne Fenster).
+    /// Beendet Server, Statistik und Log (Fenster und Betrieb ohne Fenster).
     pub async fn shutdown(&self) {
-        self.close_studio();
         let taken = lock(&self.running).take();
         let Some(running) = taken else {
             return;

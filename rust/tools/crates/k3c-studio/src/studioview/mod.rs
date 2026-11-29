@@ -1,12 +1,7 @@
 //! Was vom Asset-Studio lesend blieb (Entscheidung 005 › 5, Port von `internal/studioview`): Sound-Slots und Quellen für
-//! den Bereich Assets und „Im Spiel ansehen“ (`game`). Geändert wird nichts an `data/` oder `public/`: Zuordnen,
+//! den Bereich Assets. Geändert wird nichts an `data/` oder `public/`: Zuordnen,
 //! Recherche und Import bleiben die MCP-Tools `assets_*`.
 
-mod game;
-
-#[cfg(test)]
-#[path = "game_tests.rs"]
-mod game_tests;
 #[cfg(test)]
 #[path = "studioview_tests.rs"]
 mod tests;
@@ -19,8 +14,6 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use k3c_assetkit as assets;
 use serde::Serialize;
-
-pub use game::{Game, default_saves_dir};
 
 /// Ein Sound-Slot aus `data/sounds.json` mit Status (zugeordnet, luecke, fehlt) und seinen Dateien.
 #[derive(Debug, Serialize)]

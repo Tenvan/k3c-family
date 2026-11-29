@@ -10,7 +10,7 @@ kopieren oder als neue Claude-Session öffnen (Entscheidung 005 › 5, WB1.3).
 - `fill.ts` (rein): `PLATZHALTER` (`asset`, `rig`, `teil`, `pfad`, `zustand`, `basis`, `eingabe`, `material`, `ton`,
   `slot`, `datei`, `pack`, `lizenz`, `treffer`), `fillPrompt(vorlage, werte)` wirft bei fehlendem Pflichtwert (`teil` bei
   Ort `teil`, `eingabe` bei Ort `review`), fehlendem Wert eines benutzten oder unbekanntem Platzhalter; nie ein halb
-  gefüllter Prompt. `zustandVon` liefert „gültig, Version n“ oder die Verstöße `feld · regel`.
+  gefüllter Prompt.
 - `hit.ts` (rein): `teilAn` wählt das Teil unter dem Punkt (kleinste Box gewinnt, bei Gleichstand das später gezeichnete,
   D-05), `bildPunkt` rechnet Anzeige- in Bildpixel um.
 - `TeilLayer.tsx`: Klickfläche über dem Vorschaubild, rahmt das gewählte Teil in Prozent der Bildgröße.
@@ -27,7 +27,7 @@ kopieren oder als neue Claude-Session öffnen (Entscheidung 005 › 5, WB1.3).
 
 ## Integration
 
-- Konsumenten: `../catalog/CatalogPage.tsx`, `../style/StylePage.tsx`, `../sound/SoundPage.tsx`,
+- Konsumenten: `../style/StylePage.tsx`, `../sound/SoundPage.tsx`,
   `../sources/SourcesPage.tsx`, `../review/prompt.ts`, `../review/PromptButtons.tsx` (nutzen `fill.ts`).
 - Abhängigkeiten: Typen `Vorlage`, `Box`, `Spec`, `AssetEintrag` aus `../api.ts`; `backend` aus `src/api`.
 - Tests: `fill.test.ts`, `hit.test.ts`.

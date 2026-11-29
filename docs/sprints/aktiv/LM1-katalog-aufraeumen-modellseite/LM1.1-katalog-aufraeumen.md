@@ -1,6 +1,6 @@
 # LM1.1 · Katalog ohne „Im Spiel ansehen“ und Kopierknöpfe
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -56,5 +56,6 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 umgesetzt: „Im Spiel ansehen“ (Oberfläche, Mock, Typen, `StudioGameOpen`, `studioview/game.rs`) und die Prompt-Knöpfe an Asset und Teil sind entfernt.
+- AC-01 geprüft: `CatalogPrompts.test.tsx` (B-1296/AC-01, AC-02), `check_run task:check:dev` und `task:check:diff` grün, Sichtprüfung im Katalog (Mock).
+- Abweichungen: ungenutztes `zustandVon`, `ui-methoden.txt` und Codemaps mit angepasst; `k3c-game sim save` hat im Studio keinen Aufrufer mehr (Hinweis im Standard). Kein Reviewer vor dem Commit (fast nur Löschungen), Review folgt in LM1.3.

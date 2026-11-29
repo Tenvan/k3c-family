@@ -2,16 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { backend } from '../../api';
-import { buttons, click, unmount } from '../testing';
+import { buttons, unmount } from '../testing';
 import { mountCatalog, select, until } from './catalogTesting';
 
-// WB1.3/AC-03: Prompt-Buttons am Asset und am angeklickten Teil kopieren den gefüllten Prompt aus AssetsPrompts.
-
-const writeText = vi.fn(async (text: string) => void text);
+// B-1296: Der Katalog hat keine Prompt-Kopierknöpfe und keinen Knopf „Im Spiel ansehen“; die Teil-Wahl bleibt (WB1.3).
 
 beforeEach(() => {
-  writeText.mockClear();
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   // happy-dom rechnet kein Layout: Bild und Fläche 160×200, Maßstab 1.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 160, height: 200, x: 0, y: 0, right: 160, bottom: 200, toJSON: () => ({}) } as DOMRect);
   Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { get: () => 160, configurable: true });
@@ -23,12 +19,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Katalog mit gewähltem monarch; wartet, bis Bild und Prompt-Vorlagen da sind (B-837). */
+/** Katalog mit gewähltem monarch; wartet, bis die Vorschau klickbar ist (B-837). */
 async function monarch() {
   const host = await mountCatalog();
   await select(host, 'monarch');
-  const erste = (await backend.assetsPrompts()).find((p) => p.ort === 'asset')!;
-  await until('Prompt-Buttons', () => buttons(host, erste.titel).length > 0);
+  await until('Vorschau', () => host.querySelector('[data-hit-layer]'));
   return host;
 }
 
@@ -37,33 +32,23 @@ async function pick(host: HTMLElement, x: number, y: number) {
   await act(async () => layer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y })));
 }
 
-describe('Prompt-Buttons im Katalog (WB1.3)', () => {
-  it('am Asset: sechs Buttons, Klick kopiert den gefüllten Prompt', async () => {
-    const prompts = await backend.assetsPrompts();
+/** Titel aller Vorlagen, die früher am Asset oder am Teil standen. */
+const titel = async () => (await backend.assetsPrompts()).filter((p) => p.ort === 'asset' || p.ort === 'teil').map((p) => p.titel);
+
+describe('Katalog ohne Kopierknöpfe (B-1296)', () => {
+  it('AC-01: kein Knopf „Im Spiel ansehen“', async () => {
     const host = await monarch();
-    for (const p of prompts.filter((x) => x.ort === 'asset')) expect(buttons(host, p.titel), p.titel).toHaveLength(1);
-    await click(buttons(host, 'Material ändern')[0] ?? buttons(host, prompts[0].titel)[0]);
-    await until('Prompt kopiert', () => writeText.mock.calls.length > 0);
-    expect(writeText).toHaveBeenCalledTimes(1);
-    const text = writeText.mock.calls[0][0];
-    expect(text).toContain('monarch');
-    expect(text).toContain('public/grafik/figuren/monarch.paper.json');
-    expect(text).toContain('gültig, Version 1');
-    expect(text).not.toMatch(/\{[a-z]+\}/);
+    expect(buttons(host, 'Im Spiel ansehen')).toHaveLength(0);
   });
 
-  it('ohne gewähltes Teil keine Teil-Buttons; Klick in die Vorschau wählt das Teil', async () => {
-    const prompts = await backend.assetsPrompts();
-    const teil = prompts.filter((x) => x.ort === 'teil');
+  it('AC-02: keine Prompt-Knöpfe am Asset und am gewählten Teil', async () => {
+    const vorlagen = await titel();
+    expect(vorlagen.length).toBeGreaterThan(0);
     const host = await monarch();
-    for (const p of teil) expect(buttons(host, p.titel), p.titel).toHaveLength(0);
+    for (const t of vorlagen) expect(buttons(host, t), t).toHaveLength(0);
     await pick(host, 80, 60);
     await until('Teil kopf gewählt', () => host.querySelector('[data-teil-mark="kopf"]'));
-    expect(host.textContent).toContain('Teil: kopf');
-    for (const p of teil) expect(buttons(host, p.titel), p.titel).toHaveLength(1);
-    await click(buttons(host, teil[0].titel)[0]);
-    await until('Teil-Prompt kopiert', () => writeText.mock.calls.length > 0);
-    expect(writeText.mock.calls.at(-1)![0]).toContain('kopf');
+    for (const t of vorlagen) expect(buttons(host, t), t).toHaveLength(0);
   });
 
   it('Klick daneben hebt die Auswahl auf', async () => {

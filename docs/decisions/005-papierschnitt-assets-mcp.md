@@ -188,3 +188,8 @@ zur Selbstkontrolle.
 - Die MCP-Tools `assets_*` (Abschnitt 4), `world_*`, `hub_*` und `level_generate` liegen im Server `k3c-studio` (`mcp__k3c-studio__*`); die Workbench behält Entwicklung, Planung, Prüfläufe, Dienste, Logs und Balancing. Die Tool-Namen der Server sind disjunkt (`tests/mcpToolsDisjoint.test.ts`).
 - Gemeinsamer Code beider Apps liegt im Go-Modul `tools/workkit` (MCP-Gerüst, Log, Konsole, Prozesse, Nutzung, Oberflächen-HTTP, Icon); es importiert weder Workbench noch Studio.
 - Der Vertrag der Tools (`docs/standards/paper-mcp.md`) und die Pipeline (Abschnitte 1–3, 6–7) bleiben unverändert.
+
+## Nachtrag 2026-11-29 (B-1296): Katalog ohne Spielstart und Kopierknöpfe
+
+- 🧑 hat am 2026-11-29 entschieden: Der Katalog im Studio (auch die Katalog-Ansicht des Welten-Editors) hat weder „Im Spiel ansehen“ noch die Prompt-Kopierknöpfe am Asset und am Teil. Abschnitt 5 gilt insoweit nicht mehr.
+- Review-Seite, Styleguide, Sound und Quellen behalten ihre Prompt-Knöpfe; `data/asset-prompts.json` und die MCP-Prompts bleiben.

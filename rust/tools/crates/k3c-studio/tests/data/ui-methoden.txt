@@ -36,7 +36,6 @@ HubPlan
 HubRules
 HubSave
 Info
-StudioGameOpen
 StudioSoundData
 StudioSounds
 StudioSources

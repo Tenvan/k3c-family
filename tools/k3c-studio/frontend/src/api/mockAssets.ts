@@ -100,6 +100,5 @@ export function mockAssets(): AssetsBackend {
       return 'data:audio/ogg;base64,T2dnUw==';
     },
     studioSources: async () => QUELLEN,
-    studioGameOpen: async (seed) => `Natives Spiel gestartet mit Spielstand voll-${seed}`, // B-847
   };
 }

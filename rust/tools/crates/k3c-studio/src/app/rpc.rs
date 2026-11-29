@@ -23,7 +23,6 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("StudioSounds", studio_sounds),
     ("StudioSoundData", studio_sound_data),
     ("StudioSources", studio_sources),
-    ("StudioGameOpen", studio_game_open),
     ("AssetsList", assets::list),
     ("AssetsIndex", assets::index),
     ("AssetsCheck", assets::check),
@@ -101,11 +100,6 @@ fn studio_sound_data(app: &App, args: &[Value]) -> Result<Value, String> {
 fn studio_sources(app: &App, args: &[Value]) -> Result<Value, String> {
     uikit::args::<()>(args.to_vec())?;
     encode(app.studio_sources()?)
-}
-
-fn studio_game_open(app: &App, args: &[Value]) -> Result<Value, String> {
-    let (seed,): (String,) = uikit::args(args.to_vec())?;
-    encode(app.studio_game_open(&seed)?)
 }
 
 fn find(name: &str) -> Option<Handler> {
