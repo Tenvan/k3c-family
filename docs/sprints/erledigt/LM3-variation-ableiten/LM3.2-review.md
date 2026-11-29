@@ -1,6 +1,6 @@
 # LM3.2 · Review
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -52,5 +52,5 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 geprüft: Nachweise in LM3.1. `check:dev` grün; Lint und Typecheck grün; `task check` 2359/2360, `gen.test.ts` allein 6/6.
+Review des Diffs vor dem Commit durch einen Reviewer (LM3.1). Abnahme-Ticket B-1304.
