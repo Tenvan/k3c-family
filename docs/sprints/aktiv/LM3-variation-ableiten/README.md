@@ -1,14 +1,14 @@
 # LM3 · DEV · Variationen aus vorhandenen Assets ableiten
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** LOK
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Start-Commit:** 59d89fd17
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude (2026-11-29)
 
 ## Ausgangslage
 
@@ -49,13 +49,20 @@ Siehe B-1299.
 
 ## Akzeptanzkriterien
 
-- **AC-01** B-1299/AC-01 bis AC-04.
+- **AC-01** B-1299/AC-01 bis AC-03 und AC-05 (Ableiten, anlegen, übernehmen).
+
+B-1299/AC-04 bleibt manuelle Abnahme 🧑.
 
 ## Offene Fragen
 
 keine
 
 ## Sessions
+
+| Nr. | Datei | Typ | Agent | Status |
+|---|---|---|---|---|
+| LM3.1 | `LM3.1-ableiten-anlegen.md` | Umsetzung | autonom | in Arbeit |
+| LM3.2 | `LM3.2-review.md` | Review | autonom | offen |
 
 - LM3.1: Ableiten und anlegen (B-1299/AC-01 bis AC-03)
 - LM3.2: Review
