@@ -326,11 +326,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1296](B-1296-katalog-ohne-spielstart-und-kopierknoepfe.md) | DEV | Schuld | mittel | offen | LM1 | Der Katalog im Studio verliert „Im Spiel ansehen“ und die Prompt-Kopierknöpfe |
 | [B-1297](B-1297-einstellungsseite-lokale-modelle.md) | DEV | Idee | mittel | offen | LM1 | Das Studio verwaltet lokale Modelle auf einer Einstellungsseite |
 | [B-1298](B-1298-asset-mit-lokalem-modell-ueberarbeiten.md) | DEV | Idee | mittel | offen | LM2 | Assets lassen sich im Katalog mit einem lokalen Modell neu zeichnen |
 | [B-1299](B-1299-variation-aus-asset-ableiten.md) | DEV | Idee | niedrig | offen | LM3 | Aus einem Asset lassen sich Variationen mit einem lokalen Modell ableiten |
 | [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | offen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
+| [B-1301](B-1301-abnahme-laeufe-lm1.md) | DEV | Schuld | mittel | offen | LM1 | Abnahme-Läufe LM1 sind ausgeführt |
 
 ## Archiv
 

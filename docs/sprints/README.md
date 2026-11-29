@@ -10,7 +10,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | WK2 | SIM, CLI | NAC | Spielwünsche aus dem Spieltest: Bürger und Handwerker | – | `aktiv/WK2-zweit-spielwuensche-handwerker/` |
-| LM1 | DEV | LOK | Katalog aufräumen und Einstellungsseite für lokale Modelle | – | `aktiv/LM1-katalog-aufraeumen-modellseite/` |
 
 ## Offen am Gerät
 
@@ -501,3 +500,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | RU70 | Studio-Backend in Rust: Welten, Hub, Assets, Spiel-EXE-Anbindung, MCP | `erledigt/RU70-studio-backend-rust/` |
 | RU69 | Workbench-Backend in Rust: Dienste, Tasks, Logs, Git, Planung, MCP | `erledigt/RU69-workbench-backend-rust/` |
 | RU71 | Go restlos entfernen: go.mod, Taskfile, CI, Doku, Entscheidung 014 | `erledigt/RU71-go-restlos-entfernen/` |
+| LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | `erledigt/LM1-katalog-aufraeumen-modellseite/` |
