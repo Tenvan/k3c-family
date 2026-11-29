@@ -107,6 +107,37 @@ pub fn probiere(cli: &Cli, a: &Asset, (alt, text): (&str, &str), tmp: &Path) -> 
     Ok((r, spec))
 }
 
+/// Wie [`probiere`], aber nur geprüft, nicht gerendert (B-1299): das volle Rendern einer Figur dauert Minuten, die
+/// Vorschau rendert einzelne Frames. `a` darf neu sein.
+pub fn pruefe_entwurf(cli: &Cli, a: &Asset, text: &str, tmp: &Path) -> Result<PathBuf, Error> {
+    let spec = tmp.join(&a.gruppe).join(format!("{}{ENDUNG}", a.id));
+    spiegele_nachbarn(&cli.root, tmp, a)?;
+    schreibe_datei(&spec, text.as_bytes())?;
+    cli.validate(&spec)?;
+    Ok(spec)
+}
+
+/// Erlaubt als ID eines neuen Assets oder einer Variante.
+pub fn ist_asset_id(id: &str) -> bool {
+    ist_name(id) && id != "index"
+}
+
+/// Legt `a` mit `text` an; abgelehnt, wenn es die ID schon gibt. Prüfung und Schreiben unter der Sperre der ID.
+pub fn schreibe_als_neu(cli: &Cli, a: &Asset, text: &str) -> Result<SetErgebnis, Error> {
+    if !ist_asset_id(&a.id) || !ist_name(&a.gruppe) {
+        return Err(name_fehler(&a.id, &a.gruppe));
+    }
+    let _sperre = sperre(&cli.root, &a.id);
+    let vergeben = match finde(&cli.root, &a.id) {
+        Ok(_) | Err(Error::Mehrdeutig(_)) => true,
+        Err(_) => a.abs(&cli.root).exists(),
+    };
+    if vergeben {
+        return Err(Error::Sonst(format!("{} gibt es schon", a.id)));
+    }
+    schreibe_spec(cli, a, "", text).map_err(|e| e.fehler)
+}
+
 /// [`schreibe`], aber nur, wenn die Spec noch `alt` ist; Prüfung und Schreiben unter derselben Sperre.
 pub fn schreibe_unveraendert(cli: &Cli, a: &Asset, alt: &str, text: &str) -> Result<SetErgebnis, Error> {
     let _sperre = sperre(&cli.root, &a.id);

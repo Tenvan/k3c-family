@@ -6,18 +6,20 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
+use super::take::{self, Uebernahme};
 use crate::review::Fehler;
 
 pub const SYSTEM: &str = "Du änderst die Farben eines Papierschnitt-Assets. Antworte nur mit JSON. \"material\" tauscht \
     in einem Teil ein Material (von) gegen ein anderes (nach). \"ton\" setzt für ein Material eines Teils den Ton. \
     Ändere nur, was der Auftrag verlangt; alle anderen Teile und Materialien bleiben. Nenne jedes betroffene Teil \
-    einzeln.";
+    einzeln. \
+    \"uebernehmen\" kopiert aus einem Vorbild ein Teil (material leer) oder nur dessen Lagen eines Materials.";
 
 const TOENE: [&str; 3] = ["licht", "basis", "schatten"];
 /// Mehr passt nicht sicher in das Kontextfenster der Läufe (`-c 8192`).
 const MAX_PROMPT: usize = 18_000;
 
-fn fehler(feld: impl Into<String>, regel: &str, text: impl Into<String>) -> Fehler {
+pub(super) fn fehler(feld: impl Into<String>, regel: &str, text: impl Into<String>) -> Fehler {
     Fehler {
         feld: feld.into(),
         regel: regel.to_string(),
@@ -31,6 +33,26 @@ fn teile(spec: &Value) -> impl Iterator<Item = (&str, &Vec<Value>)> {
         .into_iter()
         .flatten()
         .filter_map(|t| Some((t["id"].as_str()?, t["lagen"].as_array()?)))
+}
+
+pub(super) fn teile_von(spec: &Value) -> impl Iterator<Item = &Value> {
+    spec["teile"].as_array().into_iter().flatten()
+}
+
+/// Wie bei den Tönen: ohne eines dieser Wörter kopiert das kleine Modell sonst ungefragt Teile eines Vorbilds.
+fn will_uebernehmen(auftrag: &str) -> bool {
+    let auftrag = auftrag.to_lowercase();
+    [
+        "übernimm",
+        "übernehm",
+        "ausseh",
+        "ähnlich",
+        "detail",
+        "lagen",
+        "das teil",
+    ]
+    .iter()
+    .any(|wort| auftrag.contains(wort))
 }
 
 /// Wörter, mit denen ein Auftrag nach Helligkeit fragt. Ohne sie verstellt das kleine Modell Töne ungefragt.
@@ -138,11 +160,15 @@ impl Auftrag<'_> {
             json!({"type": "array", "maxItems": max, "items":
                 {"type": "object", "properties": props, "required": pflicht, "additionalProperties": false}})
         };
-        json!({"type": "object", "additionalProperties": false, "required": ["material", "ton"], "properties": {
+        let mut schema = json!({"type": "object", "additionalProperties": false, "required": ["material", "ton"], "properties": {
             "material": liste(24, json!({"teil": teil, "von": material, "nach": material})),
             "ton": liste(toene, json!({"teil": teil, "material": material, "nach": {"type": "string", "enum": TOENE}})),
-        }})
-        .to_string()
+        }});
+        if !self.vorbilder.is_empty() && will_uebernehmen(self.text) {
+            schema["properties"]["uebernehmen"] = take::schema(self, true);
+            schema["required"] = json!(["material", "ton", "uebernehmen"]);
+        }
+        schema.to_string()
     }
 }
 
@@ -153,6 +179,8 @@ struct Antwort {
     material: Vec<Tausch>,
     #[serde(default)]
     ton: Vec<Ton>,
+    #[serde(default)]
+    uebernehmen: Vec<Uebernahme>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -242,12 +270,31 @@ pub fn patch(auftrag: &Auftrag<'_>, raw: &str) -> Result<Option<String>, Fehler>
             setze_ton(lage, &t.nach);
         }
     }
+    neu.retain(|id, lagen| alt.get(id.as_str()).is_some_and(|a| *a != lagen));
+    let (teile_neu, _) = take::neue_teile(auftrag, &antwort.uebernehmen)?;
+    Ok(als_patch(auftrag.spec, neu, teile_neu))
+}
+
+/// Geänderte Lagen als Merge-Patch; neue Teile kennt er nur als ganze Liste.
+fn als_patch(spec: &Value, neu: BTreeMap<String, Vec<Value>>, teile_neu: Vec<Value>) -> Option<String> {
+    if !teile_neu.is_empty() {
+        let alle: Vec<Value> = teile_von(spec)
+            .map(|t| {
+                let mut t = t.clone();
+                if let Some(lagen) = t["id"].as_str().and_then(|id| neu.get(id)) {
+                    t["lagen"] = json!(lagen);
+                }
+                t
+            })
+            .chain(teile_neu)
+            .collect();
+        return Some(json!({ "teile": alle }).to_string());
+    }
     let geaendert: Map<String, Value> = neu
         .into_iter()
-        .filter(|(id, lagen)| alt.get(id.as_str()).is_some_and(|a| *a != lagen))
         .map(|(id, lagen)| (id, json!({ "lagen": lagen })))
         .collect();
-    Ok((!geaendert.is_empty()).then(|| json!({ "teile": geaendert }).to_string()))
+    (!geaendert.is_empty()).then(|| json!({ "teile": geaendert }).to_string())
 }
 
 /// `basis` ist der Ton ohne Eintrag.

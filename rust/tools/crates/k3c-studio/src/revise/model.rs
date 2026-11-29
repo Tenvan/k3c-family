@@ -19,6 +19,9 @@ pub struct ModellLauf {
     pub name: String,
     pub exe: PathBuf,
     pub datei: PathBuf,
+    /// Systemprompt und Antwortlänge; Variationen brauchen andere.
+    pub system: &'static str,
+    pub tokens: u32,
 }
 
 /// Fragt das Modell; in Tests eine Attrappe. `ordner` nimmt die Eingabedateien auf.
@@ -37,6 +40,8 @@ pub(super) fn bereit(models: &Models) -> Result<ModellLauf, String> {
         name: model.name,
         exe,
         datei: model.file,
+        system: SYSTEM,
+        tokens: 700,
     })
 }
 
@@ -55,7 +60,8 @@ pub fn real_modell(
         fs::write(&pfad, text).map_err(|e| e.to_string())?;
         Ok(pfad.display().to_string())
     };
-    let system = schreibe("system.txt", SYSTEM)?;
+    let system = schreibe("system.txt", lauf.system)?;
+    let tokens = lauf.tokens.to_string();
     let prompt = schreibe("prompt.txt", prompt)?;
     let schema = schreibe("schema.json", schema)?;
     let datei = lauf.datei.display().to_string();
@@ -71,7 +77,7 @@ pub fn real_modell(
         "-cnv",
         "-st",
         "-n",
-        "700",
+        &tokens,
         "-c",
         "8192",
         "-ngl",

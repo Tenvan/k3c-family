@@ -48,10 +48,12 @@ ModelsStatus
 ModelsTest
 ReviseApply
 ReviseCancel
+ReviseCreate
 ReviseDiscard
 ReviseFrame
 ReviseStart
 ReviseStatus
+ReviseVariationFrame
 StudioSoundData
 StudioSounds
 StudioSources

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Code, Flex, Heading, SelectField, Spinner, Text } from '@webkit/atoms';
-import { Card } from '@webkit/molecules';
+import { Card, ChipSwitch } from '@webkit/molecules';
 import { backend } from '../../api';
 import type { Spec } from '../../api/typesAssets';
 import type { InstalledModel } from '../../api/typesModels';
@@ -9,6 +9,7 @@ import { NeuRendern } from '../catalog/NeuRendern';
 import { PromptField } from './PromptField';
 import { Changes, Compare } from './Proposal';
 import { useRevise, verweise } from './useRevise';
+import { VariationWahl, Variations, type Wahl } from './Variations';
 
 /** Installierte Textmodelle und die Laufzeit; die Wahl ist das Standardmodell der Einstellungen. */
 function useModell() {
@@ -55,10 +56,12 @@ interface Props {
   onGeaendert: () => void;
 }
 
-function Ergebnis({ stand, spec }: { stand: ReviseState; spec: Spec }) {
+function Ergebnis({ stand, spec, tun, onGeaendert }: { stand: ReviseState; spec: Spec; tun: Tun; onGeaendert: () => void }) {
+  const vorschlag = stand.phase === 'proposal' || stand.phase === 'applying';
   return (
     <>
-      {(stand.phase === 'proposal' || stand.phase === 'applying') && (
+      {vorschlag && stand.art !== 'edit' && <Variations stand={stand} spec={spec} tun={tun} onGeaendert={onGeaendert} />}
+      {vorschlag && stand.art === 'edit' && (
         <><Compare key={stand.lauf} spec={spec} lauf={stand.lauf} /><Changes felder={stand.felder} spec={spec} /></>
       )}
       {stand.phase === 'unchanged' && <Text size="2" role="status">Die Antwort ändert nichts. Prompt genauer fassen.</Text>}
@@ -96,7 +99,7 @@ function lage(stand: ReviseState | null, id: string, uebernimmt: boolean) {
     meins,
     laeuft: stand?.phase === 'running',
     schreibt: uebernimmt || stand?.phase === 'applying',
-    vorschlag: meins?.phase === 'proposal' || meins?.phase === 'applying',
+    vorschlag: meins?.art === 'edit' && (meins.phase === 'proposal' || meins.phase === 'applying'),
     abgelehnt: meins?.phase === 'rejected',
     hinweis: fehler ? `${fehler.feld} – ${fehler.regel}: ${fehler.text}` : '',
   };
@@ -130,6 +133,27 @@ function Entscheiden({ gesperrt, onUebernehmen, tun }: { gesperrt: boolean; onUe
   );
 }
 
+const MODI = [
+  { value: 'edit', label: 'Überarbeiten' },
+  { value: 'ableiten', label: 'Variation ableiten' },
+] as const;
+
+/** Überarbeiten oder ableiten, samt Art und Anzahl. */
+function useModus() {
+  const [modus, setModus] = useState<(typeof MODI)[number]['value']>('edit');
+  const [wahl, setWahl] = useState<Wahl>({ art: 'copy', anzahl: 2 });
+  const ableiten = modus === 'ableiten';
+  // Farbvariante und Ausbaustufe tauschen im ganzen Asset: keine Teil-Auswahl.
+  const ganzes = ableiten && wahl.art !== 'copy';
+  return {
+    ganzes, modus, setModus, wahl, setWahl, ableiten, art: ableiten ? wahl.art : ('edit' as const), anzahl: ableiten ? wahl.anzahl : 1 };
+}
+
+function startText(ableiten: boolean, vorschlag: boolean) {
+  if (ableiten) return 'Variationen erzeugen';
+  return vorschlag ? 'Neu erzeugen' : 'Vorschlag erzeugen';
+}
+
 /** „Neu zeichnen“ (B-1298, Design docs/decisions/005/mockup-katalog-neuzeichnen.html): Prompt, Vorschlag, Übernehmen. */
 export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
   const { stand, fehler, tun } = useRevise();
@@ -138,25 +162,28 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
   const { uebernimmt, uebernehmen } = useUebernehmen(tun, onGeaendert);
   const { ohneModell } = modell;
   const l = lage(stand, spec.id, uebernimmt);
-  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, teil, text, verweise(text), hinweis));
+  const m = useModus();
+  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, m.ganzes ? '' : teil, text, verweise(text), hinweis, m.art, m.anzahl));
   const gesperrt = ohneModell || l.laeuft || l.schreibt || !text.trim();
   return (
     <Flex direction="column" gap="3" data-redraw>
       <Heading size="3">Neu zeichnen</Heading>
       {ohneModell && <Anleitung />}
-      <PromptField id={spec.id} text={text} onText={setText} disabled={ohneModell} />
+      <ChipSwitch label="Was tun" options={MODI} value={m.modus} onChange={m.setModus} />
+      {m.ableiten && <VariationWahl rig={spec.rig} wahl={m.wahl} onWahl={m.setWahl} disabled={l.laeuft} />}
+      <PromptField id={spec.id} text={text} onText={setText} disabled={ohneModell} ableiten={m.ableiten} />
       <Flex gap="2" wrap="wrap" align="center">
-        {teil && <Button size="1" variant="soft" onClick={() => onTeil('')}>Nur Teil {teil} ✕</Button>}
+        {teil && !m.ganzes && <Button size="1" variant="soft" onClick={() => onTeil('')}>Nur Teil {teil} ✕</Button>}
         <ModellWahl modell={modell} disabled={l.laeuft} />
         {stand && l.laeuft
           ? <Laufend stand={stand} meins={l.meins !== null} tun={tun} />
-          : <Button disabled={gesperrt} onClick={() => start('')}>{l.vorschlag ? 'Neu erzeugen' : 'Vorschlag erzeugen'}</Button>}
+          : <Button disabled={gesperrt} onClick={() => start('')}>{startText(m.ableiten, l.vorschlag)}</Button>}
         {l.meins && l.vorschlag && <Entscheiden gesperrt={l.schreibt} onUebernehmen={() => uebernehmen(l.meins!.lauf)} tun={tun} />}
         {l.abgelehnt && <Button variant="soft" disabled={gesperrt} onClick={() => start(l.hinweis)}>Noch einmal mit diesem Hinweis</Button>}
         <NeuRendern id={spec.id} onFertig={onGeaendert} />
       </Flex>
       {fehler && <Text size="2" color="red" role="alert">{fehler}</Text>}
-      {l.meins && <Ergebnis stand={l.meins} spec={spec} />}
+      {l.meins && <Ergebnis stand={l.meins} spec={spec} tun={tun} onGeaendert={onGeaendert} />}
     </Flex>
   );
 }

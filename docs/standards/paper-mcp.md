@@ -139,6 +139,14 @@ Helligkeit fragt. Der Vorschlag rendert nach `.cache/paper/tmp/`; `ReviseApply` 
 `assets_set` und lehnt ab, wenn sich die Spec seither geändert hat. Während es schreibt (`phase: applying`), sind
 Start, Verwerfen und ein zweites Übernehmen abgelehnt.
 
+### Variation ableiten (B-1299)
+
+`ReviseStart(…, art, anzahl)` mit `art` = `copy`, `variant` oder `stage` (nur Rig `gebaeude`), 1 bis 3 Vorschläge;
+`ReviseVariationFrame(lauf, index, animation, frame)`, `ReviseCreate(lauf, index, id)`. Das Modell erzeugt nie Formen:
+Materialtausch, bei `copy` auch Töne, und Übernahme eines Teils oder der Lagen eines Materials aus einem Vorbild (neues
+Teil am ersten Teil des Assets). Ungültige Vorschläge fehlen (Grund im Stand). Erst `ReviseCreate` schreibt: neues Asset
+(ID frei), `varianten.<id>` oder eine weitere Stufe.
+
 ## 5. Attrappen und Beispiele (`tools/paper/fixtures/`)
 
 | Pfad | Inhalt |

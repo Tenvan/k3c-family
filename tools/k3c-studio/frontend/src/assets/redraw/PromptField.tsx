@@ -12,6 +12,12 @@ const VORLAGEN = [
   { label: 'Wie ein anderes', text: 'Passe die Farben an @… an.' },
 ];
 
+const VORLAGEN_ABLEITEN = [
+  { label: 'Verbesserte Stufe', text: 'Eine verbesserte Fassung: edlere Materialien.' },
+  { label: 'Farbvarianten', text: 'Varianten in anderen Farben: …' },
+  { label: 'Teil übernehmen', text: 'Übernimm das Teil … von @…' },
+];
+
 function useAssetListe() {
   const [assets, setAssets] = useState<AssetEintrag[]>([]);
   useEffect(() => {
@@ -60,10 +66,12 @@ interface Props {
   text: string;
   onText: (text: string) => void;
   disabled: boolean;
+  /** Variation ableiten statt überarbeiten. */
+  ableiten: boolean;
 }
 
 /** Das Prompt-Feld mit Satzvorlagen und Verweisen auf andere Assets (`@id`, getippt oder gewählt). */
-export function PromptField({ id, text, onText, disabled }: Props) {
+export function PromptField({ id, text, onText, disabled, ableiten }: Props) {
   const assets = useAssetListe().filter((a) => a.id !== id);
   const [offen, setOffen] = useState(false);
   const namen = useNamen(assets, offen);
@@ -74,7 +82,7 @@ export function PromptField({ id, text, onText, disabled }: Props) {
   const haenge = (zusatz: string) => onText(`${text.trimEnd()}${text.trim() ? ' ' : ''}${zusatz}`);
   return (
     <Flex direction="column" gap="2">
-      <Text as="label" size="2" weight="bold" htmlFor="redraw-prompt">Prompt: Was soll sich ändern?</Text>
+      <Text as="label" size="2" weight="bold" htmlFor="redraw-prompt">{ableiten ? 'Prompt: Wie soll sich die Variation unterscheiden?' : 'Prompt: Was soll sich ändern?'}</Text>
       <TextArea id="redraw-prompt" size="3" rows={3} value={text} disabled={disabled}
         placeholder="z. B. Die Hose blau statt rot, oder: Passe die Farben an @monarch an." onChange={(e) => onText(e.target.value)} />
       {passend.length > 0 && (
@@ -85,7 +93,7 @@ export function PromptField({ id, text, onText, disabled }: Props) {
         </Flex>
       )}
       <Flex gap="2" wrap="wrap" align="center">
-        {VORLAGEN.map((v) => <Button key={v.label} size="1" variant="outline" color="gray" disabled={disabled} onClick={() => haenge(v.text)}>{v.label}</Button>)}
+        {(ableiten ? VORLAGEN_ABLEITEN : VORLAGEN).map((v) => <Button key={v.label} size="1" variant="outline" color="gray" disabled={disabled} onClick={() => haenge(v.text)}>{v.label}</Button>)}
         <SelectField aria-label="Vorbild" value="" disabled={disabled} onPointerDown={() => setOffen(true)} onFocus={() => setOffen(true)}
           options={[{ value: '', label: 'Vorbild wählen …' }, ...assets.map((a) => ({ value: a.id, label: namen[a.id] ? `${namen[a.id]} · ${a.id}` : a.id }))]}
           onChange={(v) => v && !refs.includes(v) && haenge(`@${v} `)} />

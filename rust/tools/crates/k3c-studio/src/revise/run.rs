@@ -4,11 +4,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
+use super::derive::{self, Art};
+use super::variations::{self, Variation};
 use super::{Anfrage, Auftragsdaten, Modell, ModellLauf, Phase, Vorschlag, Zustand, change, fehler};
 use crate::paperassets::{self, Cli};
 use crate::review::{Fehler, FeldAenderung};
 
 pub(super) enum Ergebnis {
+    /// Gerenderte Variationen, dazu warum die erste verworfene fehlt.
+    Variationen(Vec<Variation>, Option<Fehler>, String),
     Vorschlag(Box<Vorschlag>, Vec<FeldAenderung>, Vec<String>, String),
     Unveraendert(String),
     Abgelehnt(Fehler, String),
@@ -16,6 +20,13 @@ pub(super) enum Ergebnis {
 
 pub(super) fn uebertrage(z: &mut Zustand, ergebnis: Ergebnis) {
     match ergebnis {
+        Ergebnis::Variationen(variationen, grund, antwort) => {
+            z.stand.phase = Phase::Proposal;
+            z.stand.fehler = grund;
+            z.stand.antwort = antwort;
+            z.stand.variationen = variationen.iter().map(|v| v.info.clone()).collect();
+            z.variationen = variationen.into_iter().map(Arc::new).collect();
+        }
         Ergebnis::Vorschlag(v, felder, animationen, antwort) => {
             z.stand.phase = Phase::Proposal;
             z.stand.felder = felder;
@@ -53,15 +64,29 @@ pub(super) fn rechne(
         vorbilder: &daten.vorbilder,
         hinweis: &anfrage.hinweis,
     };
-    let prompt = match auftrag.prompt() {
+    let ableiten = anfrage.art != Art::Edit;
+    let gebaut = if ableiten {
+        derive::prompt(&auftrag, anfrage.anzahl)
+    } else {
+        auftrag.prompt()
+    };
+    let schema = if ableiten {
+        derive::schema(&auftrag, anfrage.art, anfrage.anzahl)
+    } else {
+        auftrag.schema()
+    };
+    let prompt = match gebaut {
         Ok(prompt) => prompt,
         Err(f) => return Ergebnis::Abgelehnt(f, String::new()),
     };
     let ordner = cli.root.join(".cache").join("paper").join("revise");
-    let antwort = match modell(lauf, &ordner, &prompt, &auftrag.schema(), stop) {
+    let antwort = match modell(lauf, &ordner, &prompt, &schema, stop) {
         Ok(antwort) => antwort,
         Err(e) => return Ergebnis::Abgelehnt(fehler("modell", "lauf", e), String::new()),
     };
+    if ableiten {
+        return abgeleitet(cli, &auftrag, anfrage, daten, antwort);
+    }
     let patch = match change::patch(&auftrag, &antwort) {
         Ok(Some(patch)) => patch,
         Ok(None) => return Ergebnis::Unveraendert(antwort),
@@ -96,4 +121,23 @@ fn probe(
     let (ergebnis, spec) = paperassets::probiere(cli, &v.asset, (&v.alt, &v.neu), &v.tmp).map_err(aus)?;
     v.spec = spec;
     Ok((v, ergebnis.felder, ergebnis.animationen))
+}
+
+fn abgeleitet(
+    cli: &Cli,
+    auftrag: &change::Auftrag<'_>,
+    anfrage: &Anfrage,
+    daten: &Auftragsdaten,
+    antwort: String,
+) -> Ergebnis {
+    let entwuerfe = match derive::lies(auftrag, anfrage.art, anfrage.anzahl, &daten.alt, &antwort) {
+        Ok(entwuerfe) => entwuerfe,
+        Err(f) => return Ergebnis::Abgelehnt(f, antwort),
+    };
+    let (gut, grund) = variations::rendere(cli, anfrage.art, daten, entwuerfe);
+    match (gut.is_empty(), grund) {
+        (true, Some(f)) => Ergebnis::Abgelehnt(f, antwort),
+        (true, None) => Ergebnis::Unveraendert(antwort),
+        (false, grund) => Ergebnis::Variationen(gut, grund, antwort),
+    }
 }

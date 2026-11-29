@@ -332,6 +332,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | offen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
 | [B-1301](B-1301-abnahme-laeufe-lm1.md) | DEV | Schuld | mittel | offen | LM1 | Abnahme-Läufe LM1 sind ausgeführt |
 | [B-1302](B-1302-abnahme-laeufe-lm2.md) | DEV | Schuld | mittel | offen | LM2 | Abnahme-Läufe LM2 sind ausgeführt |
+| [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | offen | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
+| [B-1304](B-1304-abnahme-laeufe-lm3.md) | DEV | Schuld | mittel | offen | LM3 | Abnahme-Läufe LM3 sind ausgeführt |
 
 ## Archiv
 

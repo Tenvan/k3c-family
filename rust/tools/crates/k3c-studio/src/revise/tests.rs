@@ -19,6 +19,10 @@ fn tausch(teil: &str, von: &str, nach: &str) -> String {
 
 /// Antwortet nach dem Prompt: `WARTE` hängt bis zum Abbruch, `LEER` ändert nichts, `KAPUTT` ist kein JSON.
 fn attrappe(_: &ModellLauf, _: &Path, prompt: &str, _: &str, stop: &AtomicBool) -> Result<String, String> {
+    // Variationen: die Antwort steht im Auftrag hinter `VAR:`.
+    if let Some((_, rest)) = prompt.split_once("VAR:") {
+        return Ok(rest.split('\n').next().unwrap_or_default().to_string());
+    }
     if prompt.contains("WARTE") {
         while !stop.load(Ordering::Relaxed) {
             std::thread::sleep(Duration::from_millis(5));
@@ -38,13 +42,13 @@ fn kein_programm(_: &Path, _: &[String], _: Duration) -> Result<String, String> 
     Err("nicht im Test".to_string())
 }
 
-struct Probe {
-    wurzel: Wurzel,
-    revise: Revise,
-    models: Models,
+pub(super) struct Probe {
+    pub(super) wurzel: Wurzel,
+    pub(super) revise: Revise,
+    pub(super) models: Models,
 }
 
-fn probe() -> Option<Probe> {
+pub(super) fn probe() -> Option<Probe> {
     let (wurzel, _) = test_repo()?;
     schreibe(&wurzel.pfad, "models/text/t.gguf", b"x");
     schreibe(&wurzel.pfad, "models/vision/llama/llama-completion.exe", b"x");
@@ -65,7 +69,7 @@ impl Probe {
         self.revise.start(&self.models, anfrage)
     }
 
-    fn ergebnis(&self) -> Stand {
+    pub(super) fn ergebnis(&self) -> Stand {
         for _ in 0..3000 {
             let stand = self.revise.stand();
             if stand.phase != Phase::Running {
@@ -76,7 +80,7 @@ impl Probe {
         self.revise.stand()
     }
 
-    fn baum(&self) -> String {
+    pub(super) fn baum(&self) -> String {
         hash_baum(&self.wurzel.pfad, &["public/grafik"])
     }
 }

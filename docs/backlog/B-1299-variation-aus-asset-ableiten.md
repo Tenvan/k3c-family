@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Idee
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
 - **Sprint:** LM3
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 2
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude (2026-11-29, Ziel „Projekt LOK abarbeiten“)
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -72,7 +72,7 @@ Vergebene oder ungültige ID → abgelehnt; Ausbaustufe bei Nicht-Gebäuden nich
 
 ## Offene Fragen
 
-Wie weit gelingt „soll so aussehen wie“ bei Gebäuden? Sie bestehen oft aus nur einem Teil, übernommen werden müssten einzelne Lagen mit Lage im Bild. Vermutet schwierig; vor dem Bau an `schmiede`/`werkstatt` proben.
+Wie weit gelingt „soll so aussehen wie“ bei Gebäuden? Default (autonom entschieden, 2026-11-29): Das Modell nennt nur Vorbild, Teil und wahlweise ein Material; das Backend kopiert das ganze Teil oder die Lagen dieses Materials. Formen und Positionen erzeugt das Modell nie; wie gut das aussieht, prüft die manuelle Abnahme.
 
 ## Notizen
 

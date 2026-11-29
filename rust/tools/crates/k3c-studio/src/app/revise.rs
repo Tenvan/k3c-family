@@ -6,11 +6,11 @@ use serde_json::Value;
 
 use super::App;
 use super::rpc::encode;
-use crate::revise::Anfrage;
+use crate::revise::{Anfrage, Art};
 
 pub(super) fn start(app: &App, args: &[Value]) -> Result<Value, String> {
-    let (id, teil, text, vorbilder, hinweis): (String, String, String, Vec<String>, String) =
-        uikit::args(args.to_vec())?;
+    type Argumente = (String, String, String, Vec<String>, String, Art, u8);
+    let (id, teil, text, vorbilder, hinweis, art, anzahl): Argumente = uikit::args(args.to_vec())?;
     app.wait();
     let anfrage = Anfrage {
         id,
@@ -18,6 +18,8 @@ pub(super) fn start(app: &App, args: &[Value]) -> Result<Value, String> {
         text,
         vorbilder,
         hinweis,
+        art,
+        anzahl,
     };
     encode(app.revise.start(&app.models, anfrage)?)
 }
@@ -46,4 +48,14 @@ pub(super) fn apply(app: &App, args: &[Value]) -> Result<Value, String> {
 pub(super) fn discard(app: &App, args: &[Value]) -> Result<Value, String> {
     uikit::args::<()>(args.to_vec())?;
     encode(app.revise.discard()?)
+}
+
+pub(super) fn variation_frame(app: &App, args: &[Value]) -> Result<Value, String> {
+    let (lauf, index, animation, frame): (u64, usize, String, i64) = uikit::args(args.to_vec())?;
+    encode(app.revise.variation_frame(lauf, index, &animation, frame)?)
+}
+
+pub(super) fn create(app: &App, args: &[Value]) -> Result<Value, String> {
+    let (lauf, index, id): (u64, usize, String) = uikit::args(args.to_vec())?;
+    encode(app.revise.anlegen(lauf, index, &id)?)
 }

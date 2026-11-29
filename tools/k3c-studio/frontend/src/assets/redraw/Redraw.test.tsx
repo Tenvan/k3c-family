@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backend } from '../../api';
 import { mountCatalog, select } from '../catalog/catalogTesting';
 import { buttons, click, unmount, until } from '../testing';
-import { pickValue } from '@webkit/testing/select';
+import { pickValue, selectedValue } from '@webkit/testing/select';
 
 // B-1298/AC-01 (Satzvorlagen), AC-06 (Zustände) und AC-10 (Vorbild); das Backend prüfen die Rust-Tests von `revise`.
 
@@ -119,3 +119,46 @@ describe('Katalog: Prompt mit Vorbild (B-1298)', () => {
     expect(feld(host).value).toBe('Wie ');
   });
 });
+
+describe('Katalog: Variation ableiten (B-1299)', () => {
+  const waehle = (host: HTMLElement) => click(knopf(host, 'Variation ableiten')!);
+
+  it('AC-01: zwei Vorschläge, erst anlegen schreibt den gewählten unter seiner ID', async () => {
+    const create = vi.spyOn(backend, 'reviseCreate');
+    const start = vi.spyOn(backend, 'reviseStart');
+    const host = await panel();
+    await waehle(host);
+    await schreibe(host, 'Zwei Farben');
+    await click(knopf(host, 'Variationen erzeugen')!);
+    expect(start.mock.calls.at(-1)!.slice(5)).toEqual(['copy', 2]);
+    await until('Vorschläge', () => host.querySelectorAll('[data-variation]').length === 2, 8000);
+    expect(create).not.toHaveBeenCalled();
+    expect(knopf(host, 'Übernehmen')).toBeUndefined();
+    await click(knopf(host, 'monarch-2 anlegen')!);
+    expect(create).toHaveBeenCalledWith(expect.any(Number), 1, 'monarch-2');
+    await until('angelegt', () => host.querySelector('[data-variation="1"]')!.textContent!.includes('angelegt ✓'));
+    expect(host.querySelector('[data-variation="0"]')!.textContent).not.toContain('angelegt ✓');
+    await click(knopf(host, 'Alle verwerfen')!);
+    await until('leer', () => !host.querySelector('[data-variationen]'));
+  }, 15000);
+
+  it('AC-03: Ausbaustufe ist bei einer Figur nicht wählbar, abgelehnte ID wird gezeigt', async () => {
+    const host = await panel();
+    await waehle(host);
+    await pickValue(host, 'Art der Variation', 'stage');
+    expect(selectedValue(host, 'Art der Variation')).toBe('copy');
+    await pickValue(host, 'Art der Variation', 'variant');
+    await pickValue(host, 'Anzahl Vorschläge', '1');
+    await schreibe(host, 'Eine Farbe');
+    await click(knopf(host, 'Variationen erzeugen')!);
+    await until('Vorschlag', () => host.querySelector('[data-variation="0"] input'), 8000);
+    const feldId = host.querySelector<HTMLInputElement>('[data-variation="0"] input')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(feldId, 'monarch');
+      feldId.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await click(knopf(host, 'monarch anlegen')!);
+    await until('Grund', () => host.textContent!.includes('monarch gibt es schon'));
+  }, 15000);
+});
+

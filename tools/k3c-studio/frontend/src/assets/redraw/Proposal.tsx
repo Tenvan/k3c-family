@@ -92,6 +92,11 @@ const wert = (v: unknown) => (v === null || v === undefined ? 'basis' : typeof v
 export function Changes({ felder, spec }: { felder: ReviseState['felder']; spec: Spec }) {
   const jeTeil = new Map<string, string[]>();
   for (const f of felder) {
+    const neuesTeil = /^teile\[\d+\]$/.test(f.pfad) ? (f.neu as { id?: string } | null)?.id : undefined;
+    if (neuesTeil) {
+      jeTeil.set(neuesTeil, ['neues Teil']);
+      continue;
+    }
     const m = PFAD.exec(f.pfad);
     const teil = m ? (spec.teile[Number(m[1])]?.id ?? `Teil ${m[1]}`) : 'Asset';
     const was = m ? `${m[2] === undefined ? '' : `Lage ${Number(m[2]) + 1} `}${m[3]}` : f.pfad;
