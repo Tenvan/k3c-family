@@ -1,6 +1,6 @@
 # LM2.2 · Probe mit echten Modellen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -51,5 +51,5 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-02 geprüft: `docs/decisions/005/probe-lokale-modelle.md`, je Modell 8 Aufträge (3 mit Vorbild). Qwen3.5-4B: 6 richtig, 2 mit Zusatzänderungen, 5–9 s; Qwen2.5-VL schwach; gemma-4 stürzt ab.
+- Das Probeskript war Wegwerfcode in `.work/` und ist gelöscht.
