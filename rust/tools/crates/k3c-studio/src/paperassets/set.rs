@@ -90,31 +90,29 @@ pub fn neuer_text(alt: &str, patch: &str) -> Result<String, Error> {
     Ok(wie_zeilenenden(alt, text))
 }
 
-/// Prüft und rendert `text` nach `tmp`; Spec und Ausgabe bleiben (B-1298). Liefert auch den Pfad der Spec dort.
-pub fn probiere(cli: &Cli, a: &Asset, (alt, text): (&str, &str), tmp: &Path) -> Result<(SetErgebnis, PathBuf), Error> {
-    let spec = tmp.join(&a.gruppe).join(format!("{}{ENDUNG}", a.id));
-    spiegele_nachbarn(&cli.root, tmp, a)?;
-    schreibe_datei(&spec, text.as_bytes())?;
-    // `.alt` ist kein gültiger Gruppenname.
-    let alt_spec = tmp.join(".alt").join(format!("{}{ENDUNG}", a.id));
-    schreibe_datei(&alt_spec, alt.as_bytes())?;
-    let mut r = SetErgebnis {
-        asset: a.clone(),
-        animationen: schluessel(text, &["animationen"]),
-        ..SetErgebnis::default()
-    };
-    pruefe_und_rendere(cli, a, Some(&alt_spec), &spec, &mut r)?;
-    Ok((r, spec))
-}
-
-/// Wie [`probiere`], aber nur geprüft, nicht gerendert (B-1299): das volle Rendern einer Figur dauert Minuten, die
-/// Vorschau rendert einzelne Frames. `a` darf neu sein.
+/// Prüft `text` in `tmp`, ohne zu rendern: das volle Rendern einer Figur dauert Minuten, die Vorschau rendert einzelne
+/// Frames (B-1303). `a` darf neu sein. Spec und Ausgabe bleiben.
 pub fn pruefe_entwurf(cli: &Cli, a: &Asset, text: &str, tmp: &Path) -> Result<PathBuf, Error> {
     let spec = tmp.join(&a.gruppe).join(format!("{}{ENDUNG}", a.id));
     spiegele_nachbarn(&cli.root, tmp, a)?;
     schreibe_datei(&spec, text.as_bytes())?;
     cli.validate(&spec)?;
     Ok(spec)
+}
+
+/// [`pruefe_entwurf`] für eine Änderung an `a`; liefert auch die geänderten Felder und die Animationen (B-1298).
+pub fn probiere(cli: &Cli, a: &Asset, (alt, text): (&str, &str), tmp: &Path) -> Result<(SetErgebnis, PathBuf), Error> {
+    let spec = pruefe_entwurf(cli, a, text, tmp)?;
+    // `.alt` ist kein gültiger Gruppenname.
+    let alt_spec = tmp.join(".alt").join(format!("{}{ENDUNG}", a.id));
+    schreibe_datei(&alt_spec, alt.as_bytes())?;
+    let r = SetErgebnis {
+        asset: a.clone(),
+        animationen: schluessel(text, &["animationen"]),
+        felder: cli.diff(&alt_spec, &spec)?.felder,
+        ..SetErgebnis::default()
+    };
+    Ok((r, spec))
 }
 
 /// Erlaubt als ID eines neuen Assets oder einer Variante.

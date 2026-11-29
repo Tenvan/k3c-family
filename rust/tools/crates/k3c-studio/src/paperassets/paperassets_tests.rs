@@ -98,3 +98,8 @@ fn cli_zeitlimit() {
     assert!(err.contains("Zeitlimit"), "{err}");
     assert!(start.elapsed() < Duration::from_secs(15), "{:?}", start.elapsed());
 }
+
+#[test]
+fn volles_rendern_hat_mindestens_zehn_minuten() {
+    assert!(crate::review::ZEITLIMIT * super::cli::RENDER_FAKTOR >= std::time::Duration::from_secs(600));
+}

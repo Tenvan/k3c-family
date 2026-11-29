@@ -78,7 +78,12 @@ function Ergebnis({ stand, spec, tun, onGeaendert }: { stand: ReviseState; spec:
 
 type Tun = ReturnType<typeof useRevise>['tun'];
 
-/** Übernehmen dauert Sekunden; `uebernimmt` sperrt die Knöpfe sofort, noch vor dem nächsten Stand. */
+function Speichert({ aktiv }: { aktiv: boolean }) {
+  if (!aktiv) return null;
+  return <Text size="2" role="status">Wird gespeichert und vollständig gerendert; bei Figuren dauert das Minuten.</Text>;
+}
+
+/** Übernehmen dauert bis Minuten; `uebernimmt` sperrt die Knöpfe sofort, noch vor dem nächsten Stand. */
 function useUebernehmen(tun: Tun, onGeaendert: () => void) {
   const [uebernimmt, setUebernimmt] = useState(false);
   const uebernehmen = (lauf: number) => {
@@ -182,6 +187,7 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
         {l.abgelehnt && <Button variant="soft" disabled={gesperrt} onClick={() => start(l.hinweis)}>Noch einmal mit diesem Hinweis</Button>}
         <NeuRendern id={spec.id} onFertig={onGeaendert} />
       </Flex>
+      <Speichert aktiv={l.schreibt} />
       {fehler && <Text size="2" color="red" role="alert">{fehler}</Text>}
       {l.meins && <Ergebnis stand={l.meins} spec={spec} tun={tun} onGeaendert={onGeaendert} />}
     </Flex>

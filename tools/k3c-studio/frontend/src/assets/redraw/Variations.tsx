@@ -109,6 +109,7 @@ export function Variations({ stand, spec, tun, onGeaendert }: Props) {
   return (
     <Flex direction="column" gap="2" data-variationen>
       {zoom.schalter}
+      {gesperrt && <Text size="2" role="status">Wird gespeichert und vollständig gerendert; bei Figuren dauert das Minuten.</Text>}
       {stand.fehler && <Text size="1" color="orange">Verworfen: {stand.fehler.feld} · {stand.fehler.regel}: {stand.fehler.text}</Text>}
       <Flex gap="3" wrap="wrap" align="start">
         {stand.variationen.map((v, i) => (

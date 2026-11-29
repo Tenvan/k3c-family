@@ -32,7 +32,6 @@ keine
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
 | LM4 | DEV | LOK | Vorlagen aus einem lokalen Bildmodell | – | Entwurf | `geplant/LM4-vorlagen-bildmodell/` |
-| LM5 | DEV | LOK | Vorschläge ohne volles Rendern | – | Entwurf | `geplant/LM5-vorschau-ohne-volles-rendern/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
@@ -502,3 +501,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | `erledigt/LM1-katalog-aufraeumen-modellseite/` |
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | `erledigt/LM2-asset-ueberarbeiten/` |
 | LM3 | Variationen aus vorhandenen Assets ableiten | `erledigt/LM3-variation-ableiten/` |
+| LM5 | Vorschläge ohne volles Rendern | `erledigt/LM5-vorschau-ohne-volles-rendern/` |

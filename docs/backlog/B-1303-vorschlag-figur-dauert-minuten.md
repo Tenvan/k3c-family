@@ -8,9 +8,9 @@
 - **Sprint:** LM5
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
-- **Spec:** Entwurf
-- **Revision:** 1
-- **Freigabe:** –
+- **Spec:** freigegeben
+- **Revision:** 2
+- **Freigabe:** Klasse A, Claude, 2026-11-29
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -29,7 +29,8 @@ Ein Vorschlag zu einer Figur erscheint in Sekunden.
 ## Anforderungen
 
 1. Überarbeiten prüft den Vorschlag und rendert nur die gezeigten Frames; die geänderten Felder bleiben sichtbar.
-2. „Übernehmen“ rendert wie bisher vollständig und zeigt, dass es läuft.
+2. „Übernehmen“ und „anlegen“ rendern wie bisher vollständig und zeigen, dass es läuft.
+3. Volles Rendern hat genug Zeit auch für den Monarchen (heute 120 s Limit bei 166 s Dauer, „Nur neu rendern“ bricht dort ab; vermutet aus der Messung, nicht im Studio nachgestellt).
 
 ## Nicht-Ziele
 
@@ -57,6 +58,7 @@ Fehler, die erst das volle Rendern findet, lehnt „Übernehmen“ ab, ohne etwa
 
 - **AC-01** Ein Vorschlag ruft kein volles Rendern auf (Backend-Test).
 - **AC-02** Geänderte Felder und Vorschaubild erscheinen wie bisher (Tests).
+- **AC-03** Das Zeitlimit für volles Rendern liegt bei mindestens 600 s; während „Übernehmen“ und „anlegen“ steht ein Hinweis (Tests).
 
 ## Offene Fragen
 

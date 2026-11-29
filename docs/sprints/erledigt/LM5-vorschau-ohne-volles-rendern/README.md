@@ -1,14 +1,14 @@
 # LM5 · DEV · Vorschläge ohne volles Rendern
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** LOK
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Start-Commit:** 2414459b4
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Klasse A, Claude, 2026-11-29
 
 ## Ausgangslage
 
@@ -49,7 +49,7 @@ Siehe B-1303.
 
 ## Akzeptanzkriterien
 
-- **AC-01** B-1303/AC-01 und AC-02.
+- **AC-01** B-1303/AC-01 bis AC-03.
 
 ## Offene Fragen
 
@@ -59,6 +59,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| LM5.1 | `LM5.1-pruefen-statt-rendern.md` | Umsetzung | autonom | fertig |
+| LM5.2 | `LM5.2-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -66,6 +68,6 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-11-29: AC-01 geprüft (Ergebnis LM5.1). `check:dev` grün; `task check` 2361/2362, `gen.test.ts` allein grün.
+Neues Ticket B-1305 (`EPERM` im Renderer, Projekt WZN). Abnahme-Ticket B-1306.
+Nicht nachgestellt: Vorschlag und „Nur neu rendern“ am Monarchen im Studio (🧑).
