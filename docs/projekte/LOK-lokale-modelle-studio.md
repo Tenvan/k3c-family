@@ -18,6 +18,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | erledigt |
 | LM3 | Variationen aus vorhandenen Assets ableiten | aktiv |
 | LM4 | Vorlagen aus einem lokalen Bildmodell | geplant |
+| LM5 | Vorschläge ohne volles Rendern | geplant |
 
 ## Nicht-Ziele
 

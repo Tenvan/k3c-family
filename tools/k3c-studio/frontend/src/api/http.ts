@@ -104,12 +104,14 @@ function rpcModels(rpc: Rpc): ModelsBackend {
 
 function rpcRevise(rpc: Rpc): ReviseBackend {
   return {
-    reviseStart: (id, teil, text, vorbilder, hinweis) => rpc('ReviseStart', id, teil, text, vorbilder, hinweis),
+    reviseStart: (id, teil, text, vorbilder, hinweis, art, anzahl) => rpc('ReviseStart', id, teil, text, vorbilder, hinweis, art, anzahl),
     reviseStatus: () => rpc('ReviseStatus'),
     reviseCancel: () => rpc('ReviseCancel'),
     reviseFrame: (lauf, animation, frame) => rpc('ReviseFrame', lauf, animation, frame),
     reviseApply: (lauf) => rpc('ReviseApply', lauf),
     reviseDiscard: () => rpc('ReviseDiscard'),
+    reviseVariationFrame: (lauf, index, animation, frame) => rpc('ReviseVariationFrame', lauf, index, animation, frame),
+    reviseCreate: (lauf, index, id) => rpc('ReviseCreate', lauf, index, id),
   };
 }
 

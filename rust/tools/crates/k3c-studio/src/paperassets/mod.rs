@@ -37,7 +37,8 @@ pub use patch::{felder, format, merge_patch, schluessel};
 pub use reiter::reiter_von;
 pub use rigs::{Rig, finde_rig, rig_namen, vorlage};
 pub use set::{
-    Pixel, SetErgebnis, SetFehler, neuer_text, probiere, schreibe, schreibe_unveraendert, set, set_overlay, temp_ordner,
+    Pixel, SetErgebnis, SetFehler, ist_asset_id, neuer_text, probiere, pruefe_entwurf, schreibe, schreibe_als_neu,
+    schreibe_unveraendert, set, set_overlay, temp_ordner,
 };
 pub use stil::{StilErgebnis, feld_diff, materialien, stil_hash, stil_set, wert};
 

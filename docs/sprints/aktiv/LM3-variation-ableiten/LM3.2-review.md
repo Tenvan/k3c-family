@@ -1,6 +1,6 @@
 # LM3.2 · Review
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV

@@ -2,8 +2,11 @@
 //! „Übernehmen“. Höchstens ein Lauf; ein Vorschlag lebt nur im Temp-Ordner unter `.cache/paper/`.
 
 mod change;
+mod derive;
 mod model;
 mod run;
+mod take;
+mod variations;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -17,13 +20,17 @@ use serde::Serialize;
 use serde_json::Value;
 
 use self::run::{rechne, uebertrage};
+use self::variations::{Info, Variation};
 
 use crate::localmodels::Models;
 use crate::paperassets::{self, Asset, Cli, FrameArgs};
 use crate::review::{Fehler, FeldAenderung};
 
+pub use derive::Art;
 pub use model::{Modell, ModellLauf, real_modell};
 
+#[cfg(test)]
+mod derive_tests;
 #[cfg(test)]
 mod tests;
 
@@ -37,6 +44,9 @@ pub struct Anfrage {
     /// IDs aus der Auswahl „Vorbild“; `@id` im Text zählt ebenso.
     pub vorbilder: Vec<String>,
     pub hinweis: String,
+    pub art: Art,
+    /// Zahl der Variationen, 1 bis 3.
+    pub anzahl: u8,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
@@ -67,6 +77,8 @@ pub struct Stand {
     pub fehler: Option<Fehler>,
     /// Rohe Antwort des Modells, zum Ansehen.
     pub antwort: String,
+    pub art: Art,
+    pub variationen: Vec<Info>,
 }
 
 /// Ein fertiger Vorschlag: geprüft und gerendert in `tmp`.
@@ -91,6 +103,9 @@ struct Zustand {
     start: Option<Instant>,
     stop: Arc<AtomicBool>,
     vorschlag: Option<Arc<Vorschlag>>,
+    variationen: Vec<Arc<Variation>>,
+    /// Gespeicherte Spec, gegen die „anlegen“ schreibt.
+    alt: String,
 }
 
 pub struct Revise {
@@ -195,8 +210,20 @@ impl Revise {
         if anfrage.text.trim().is_empty() {
             return Err("Der Prompt ist leer".to_string());
         }
-        let lauf = model::bereit(models)?;
+        let mut lauf = model::bereit(models)?;
         let daten = self.daten(&anfrage)?;
+        let mut anfrage = anfrage;
+        anfrage.anzahl = anfrage.anzahl.clamp(1, 3);
+        if anfrage.art == Art::Stage && daten.asset.rig != "gebaeude" {
+            return Err("Ausbaustufen gibt es nur bei Gebäuden".to_string());
+        }
+        if matches!(anfrage.art, Art::Variant | Art::Stage) && !anfrage.teil.is_empty() {
+            return Err("Farbvariante und Ausbaustufe gelten für das ganze Asset: Teil-Auswahl aufheben".to_string());
+        }
+        if anfrage.art != Art::Edit {
+            lauf.system = derive::SYSTEM;
+            lauf.tokens = 900 * u32::from(anfrage.anzahl);
+        }
         let (nummer, stop) = {
             let mut z = lock(&self.zustand);
             match z.stand.phase {
@@ -206,12 +233,15 @@ impl Revise {
             }
             z.lauf += 1;
             z.vorschlag = None;
+            z.variationen.clear();
+            z.alt.clone_from(&daten.alt);
             z.stop = Arc::default();
             z.start = Some(Instant::now());
             z.stand = Stand {
                 phase: Phase::Running,
                 lauf: z.lauf,
                 id: anfrage.id.clone(),
+                art: anfrage.art,
                 model: lauf.name.clone(),
                 vorbilder: daten.vorbilder.iter().map(|(id, _)| id.clone()).collect(),
                 ..Stand::default()
@@ -249,6 +279,7 @@ impl Revise {
             Phase::Applying => return Err(SCHREIBT.to_string()),
             _ => {
                 z.vorschlag = None;
+                z.variationen.clear();
                 z.stand = Stand::default();
             }
         }
@@ -266,21 +297,26 @@ impl Revise {
     /// Ein Frame des Vorschlags als Data-URL.
     pub fn frame(&self, nummer: u64, animation: &str, frame: i64) -> Result<String, String> {
         let v = Self::vorschlag(&lock(&self.zustand), nummer)?;
-        if animation.is_empty()
-            || !animation
+        let args = FrameArgs {
+            animation: animation.to_string(),
+            frame,
+            ..FrameArgs::default()
+        };
+        self.render_frame(&v.spec, &v.tmp, args)
+    }
+
+    fn render_frame(&self, spec: &Path, tmp: &Path, args: FrameArgs) -> Result<String, String> {
+        if args.animation.is_empty()
+            || !args
+                .animation
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || "._@-".contains(c))
         {
             return Err("unbekannte Animation".to_string());
         }
         let bild = self.bilder.fetch_add(1, Ordering::Relaxed);
-        let out = v.tmp.join(format!("frame-{bild}.png"));
-        let args = FrameArgs {
-            animation: animation.to_string(),
-            frame,
-            ..FrameArgs::default()
-        };
-        self.cli.frame(&v.spec, &args, &out).map_err(|e| e.to_string())?;
+        let out = tmp.join(format!("frame-{bild}.png"));
+        self.cli.frame(spec, &args, &out).map_err(|e| e.to_string())?;
         let png = fs::read(&out).map_err(|e| e.to_string())?;
         let _ = fs::remove_file(&out);
         Ok(format!("data:image/png;base64,{}", STANDARD.encode(png)))

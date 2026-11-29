@@ -61,8 +61,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| LM3.1 | `LM3.1-ableiten-anlegen.md` | Umsetzung | autonom | in Arbeit |
-| LM3.2 | `LM3.2-review.md` | Review | autonom | offen |
+| LM3.1 | `LM3.1-ableiten-anlegen.md` | Umsetzung | autonom | fertig |
+| LM3.2 | `LM3.2-review.md` | Review | autonom | in Arbeit |
 
 - LM3.1: Ableiten und anlegen (B-1299/AC-01 bis AC-03)
 - LM3.2: Review

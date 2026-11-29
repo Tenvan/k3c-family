@@ -83,6 +83,8 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("ReviseFrame", revise::frame),
     ("ReviseApply", revise::apply),
     ("ReviseDiscard", revise::discard),
+    ("ReviseVariationFrame", revise::variation_frame),
+    ("ReviseCreate", revise::create),
     ("ModelsStatus", models::status),
     ("ModelsStandard", models::standard),
     ("ModelsDelete", models::delete),

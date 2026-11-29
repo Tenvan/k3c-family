@@ -1,6 +1,6 @@
 # LM3.1 · Ableiten und anlegen
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -55,5 +55,7 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 geprüft: `task check:diff` grün (zweiter Lauf; erster rot durch `EPERM` im Renderer-Test). B-1299/AC-01 bis AC-03 und AC-05 in `revise/derive_tests.rs` und `Redraw.test.tsx`; Oberfläche im Mock angesehen. AC-04 offen (🧑).
+Probe mit Qwen3.5-4B (Schmiede/Werkstatt, Monarch): nach drei Korrekturen am Antwortschema kommen Vorschläge nach 7 bis 10 s; die Qualität ist mäßig (kopiert Lagen ohne Gespür für die Lage im Bild), die manuelle Abnahme entscheidet.
+Variationen werden geprüft, nicht voll gerendert; „anlegen“ rendert voll (beim Monarchen rund 170 s, B-1303).
+Review: drei Befunde behoben (Anzeige bei doppeltem Tausch, Teil-Auswahl bei Variante/Stufe, Übernehmen auch beim Überarbeiten).
