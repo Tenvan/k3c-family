@@ -11,6 +11,7 @@ use super::links::{is_fighter, is_soldier, make_fighter, plot_x, profession_of, 
 use super::omit::{is_zero_f64, is_zero_i64};
 use super::save::{HubSave, TroopSave, key};
 use super::{Plot, ResourceNode, Site, World, WorldValues};
+use crate::unit::arrivals::per_day;
 
 /// Go: `CraftSave`, der Herstellungs- und Plantage-Zustand eines gebauten Platzes (Zeiten sind Spielzeit wie `World::time`).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -150,7 +151,7 @@ pub fn apply_plots(w: &mut World, h: &HubSave) {
     }
 }
 
-/// Go: `troopsSave`: schreibt alle Truppen außer den Landstreichern (die kommen von allein aus den Camps).
+/// Go: `troopsSave`: schreibt alle Truppen außer den Landstreichern (`vagrants_save`).
 pub fn troops_save(w: &World) -> Vec<TroopSave> {
     let mut out = Vec::new();
     for t in &w.troops {
@@ -172,6 +173,48 @@ pub fn troops_save(w: &World) -> Vec<TroopSave> {
         out.push(ts);
     }
     out
+}
+
+/// B-1246: ein wartender Landstreicher: Lage und sein Lager (oder seine Taverne).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct VagrantSave {
+    #[serde(rename = "x")]
+    pub x: f64,
+    #[serde(rename = "anchorX")]
+    pub anchor_x: f64,
+}
+
+/// B-1246: die wartenden Landstreicher in Reihenfolge der Truppen; `None` ohne Nachwuchs je Tag (Stand wie bisher).
+pub fn vagrants_save(w: &World) -> Option<Vec<VagrantSave>> {
+    if per_day(&values(w)) == 0 {
+        return None;
+    }
+    let wild = w.troops.iter().filter(|t| t.is_wild());
+    Some(
+        wild.map(|t| VagrantSave {
+            x: t.x,
+            anchor_x: t.anchor_x,
+        })
+        .collect(),
+    )
+}
+
+/// B-1246: stellt die gespeicherten Landstreicher hin. `w.troops` enthält nur die frisch erzeugten Wartenden; sie werden
+/// weiterverwendet, damit Laden keine IDs zusätzlich verbraucht (`nextId` bleibt über Speichern und Laden gleich).
+pub fn apply_vagrants(w: &mut World, h: &HubSave) {
+    let Some(saved) = h.vagrants.as_deref() else {
+        return;
+    };
+    w.troops.truncate(saved.len());
+    for (i, v) in saved.iter().enumerate() {
+        match w.troops.get_mut(i) {
+            Some(t) => (t.x, t.target_x, t.anchor_x) = (v.x, v.x, v.anchor_x),
+            None => {
+                spawn_vagrant(w, v.anchor_x, v.x);
+            }
+        }
+    }
 }
 
 /// Go: `applyTroops`: ersetzt die Truppen des Hubs durch die gespeicherten (Rüstung und Plätze müssen schon gesetzt sein);

@@ -8,6 +8,7 @@
 
 pub mod archer;
 pub mod armor;
+pub mod arrivals;
 pub mod camp_guard;
 pub mod escort;
 pub mod flee;
@@ -18,6 +19,8 @@ pub mod warrior;
 
 #[cfg(test)]
 mod archer_tests;
+#[cfg(test)]
+mod arrivals_tests;
 #[cfg(test)]
 mod belt_tests;
 #[cfg(test)]
@@ -79,8 +82,8 @@ pub fn spawn_vagrant(w: &mut World, camp_x: f64, x: f64) -> usize {
 pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
     camp_guard::step_native_rules(w, v);
     let c = &v.economy.recruit_camp;
-    if pure(w) {
-        return;
+    if pure(w) || arrivals::per_day(v) > 0 {
+        return; // B-1246: Nachwuchs je Tag statt nach Zeit (`arrivals`)
     }
     for ci in 0..w.camps.len() {
         let camp_x = w.camps[ci].x;

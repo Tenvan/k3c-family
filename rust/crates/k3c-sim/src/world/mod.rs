@@ -24,6 +24,7 @@ use crate::island::sizes::check_chunk_count;
 use crate::state::island_ref::protected_night;
 use crate::state::links::{gather_of, is_ruin, to_hub};
 use crate::state::{Camp, Castle, Event, IslandRef, Pickup, Player, ResourceNode, Site, World, WorldValues};
+use crate::unit::arrivals::{arrive_first, per_day};
 use crate::unit::hammer::{spawn_start_peasants, spawn_vagrant_with};
 use crate::unit::jobs::make_archer;
 use values_room::values;
@@ -279,14 +280,17 @@ pub fn place_entities(w: &mut World, v: &WorldValues, rules: &Rules) {
                 respawn_in: camp.respawn_seconds,
                 ..Camp::default()
             });
-            for i in 0..camp.max_vagrants {
-                spawn_vagrant_with(w, v, e.x, e.x + (i as f64 - 0.5) * 3.0);
+            if per_day(v) == 0 {
+                for i in 0..camp.max_vagrants {
+                    spawn_vagrant_with(w, v, e.x, e.x + (i as f64 - 0.5) * 3.0);
+                }
             }
         } else if e.kind == "portal" {
             w.portals.push(e.x);
         }
     }
     w.level.entities = entities;
+    arrive_first(w, v); // B-1246: erster Tag, erst wenn alle Lager stehen
     forest::grow_forest(w, v);
     crate::unit::camp_guard::plant_camp_trees(w, v);
     vein::place_vein_rocks(w, v);

@@ -10,7 +10,7 @@ Zielkorridore gelten im Standardszenario **Normal, Wald-Start, 2 Spieler, Bot �
 
 | Figur | Entstehung | Aufgabe | Werte (`data/troops.json`) |
 |---|---|---|---|
-| **Landstreicher** | im Camp (max. 2, Nachwuchs 25 s) und an der Taverne (bei jedem `dawn` einer, solange dort weniger als 2 stehen, Wanderradius 6; Q30, 2026-10-04) | wandert; eine Münze macht ihn zum Bauern; wird nicht angegriffen (Q67, 2026-10-04) | HP 30, Tempo 1,5 |
+| **Landstreicher** | im Camp (max. 2, Nachwuchs 25 s; Welt Standard: 2 neue je Tag und Stufe, B-1246, [`wirtschaft.md`](wirtschaft.md)) und an der Taverne (bei jedem `dawn` einer, solange dort weniger als 2 stehen, Wanderradius 6; Q30, 2026-10-04) | wandert; eine Münze macht ihn zum Bauern; wird nicht angegriffen (Q67, 2026-10-04) | HP 30, Tempo 1,5 |
 | **Bauer** | Landstreicher + 1 Gold | sammelt, holt Waffen (nur ohne Gegner in 8 Units, `kampf.md` § 4) und Hämmer; **baut und repariert nur mit Hammer** (dann Handwerker); bei Gefahr oder nach einem Treffer in der Burg | HP 40, Tempo 3 |
 | **Bogenschütze** | Bauer + Bogen (Bogner) | Posten auf Turm oder hinter der äußersten Mauer, schießt | HP 50, Schaden 15, Reichweite 10 |
 | **Krieger** | Bauer + Schwert (Werkstatt) | Nahkampf an der Frontlinie: Posten hinter der **äußersten gebauten Sperre** – mit Tor zwischen Mauer und Tor, ohne Tor hinter der Mauer; Posten sind keine Bauplätze, sie leiten sich von der äußersten Linie ab, innere Linien bekommen keine Krieger (Q46, Q54, 2026-10-04; ändert Q38); Seitenverteilung wie bei Bogenschützen (Startwert; Q38) | HP 100, Schaden 20, Reichweite 1 |

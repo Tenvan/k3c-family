@@ -1,6 +1,6 @@
 # WK2.1 · Zwei Bürger je Tag, Handwerker ab Sonnenaufgang (B-1246, B-1253)
 
-- **Status:** blockiert
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -54,12 +54,15 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-- AC-02 umgesetzt, geprüft mit `unit/danger_tests.rs`: Handwerker arbeiten am Tag trotz ferner Gegner; Gefahr nur nachts oder bei Feindkontakt (8 Units). Zwei Tests an die neue Regel angepasst (`outpost_tests`, `hub/level_tests`), Regeltext in `buerger.md`.
-- AC-01 nicht umgesetzt (B-1246): braucht ein neues Datenfeld bei `recruitCamp`.
-- Blockiert: `task:check:diff` bleibt rot durch 4 `k3c-sim`-Tests, die ohne diese Änderung ebenso scheitern.
+- AC-01 umgesetzt (B-1246, Entscheidung 🧑 2026-11-28: je Stufe): In Standard kommen am ersten Tag und bei jedem Morgengrauen 2 Landstreicher je Stufe (`data/worlds/standard.json`, `recruitCamp.perDay`); der Nachwuchs nach 25 s entfällt dort. Geprüft: `unit/arrivals_tests.rs` (9 Tests).
+- AC-02 umgesetzt (B-1253): Handwerker arbeiten am Tag trotz ferner Gegner; Gefahr nur nachts oder bei Feindkontakt (8 Units). Geprüft: `unit/danger_tests.rs`.
+- Spielstand: neues optionales Feld `vagrants` je Stufe, nur bei Welten mit `perDay`; alte Stände laden und starten mit dem ersten Bestand.
+- geprüft: cargo test für sim, data, room, balance, game, clippy, fmt und `check:diff` grün; `testdata/` unverändert. Review ohne schweren Befund.
+- Abweichung (🧑 Ja, anpassen): Go-Vergleichstests angepasst, auch außerhalb der erlaubten Dateien (k3c-data `tree_rest_tests`, k3c-game `runs_ref`), nur um den Override `perDay`; ohne `native_rules` gilt die alte Gefahr-Regel.
+- Auslegungen, zu bestätigen: erster Tag 2 je Stufe; ein Lager hält höchstens 2; Taverne zählt nicht mit; ohne Lager kommt niemand.
+- ungeprüft: im Spiel.
 
 ### Für den Hauptrechner
-- `main` ist rot (CI zu ab5f30539): `k3c-game` `drei_stufen_mindestens_halbe_monarchenhoehe_auseinander`.
-- Auch ohne Änderung rot in `k3c-sim`: `eingebettete_welten_gueltig`, `standard_welt_gleich_bisherigen_inseln`, `insel_nach_1000_schritten_wie_go`, `standard_welt_erzaehlt_eine_geschichte` (data/worlds enthält britannien, nil, sengoku).
-- B-1246 entscheiden: „zwei je Tag“ je Lager, je Stufe oder je Insel? Ein neues Feld in `data/economy.json` berührt die eingefrorene Go-Engine und ihre Golden.
-- AC-02: Handwerker können an einem nahen Gegner zwischen Arbeit und Flucht pendeln; im Spiel prüfen.
+
+- Im Spiel prüfen: Handwerker können neben einem stehenden Gegner zwischen Arbeit und Flucht pendeln (vermutet, Review MITTEL); Tempo des Aufbaus an Tag 1 bis 3 mit zwei Spielern.
+- Niedrig: `island/storage.rs` `carry_to_stock` nutzt die alte Gefahr-Regel; bei übrigen Wellen-Gegnern am Tag geht Material zur Burg statt zum Lager.

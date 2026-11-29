@@ -119,7 +119,12 @@ fn vein() -> Shape {
 }
 
 fn recruit_camp() -> Shape {
-    Shape::Struct(&[("MaxVagrants", int), ("RespawnSeconds", float), ("WanderUnits", float)])
+    Shape::Struct(&[
+        ("MaxVagrants", int),
+        ("RespawnSeconds", float),
+        ("WanderUnits", float),
+        ("PerDay", int), // B-1246: liest nur die Sim (`unit/arrivals.rs`)
+    ])
 }
 
 const MERCHANT: &[Field] = &[

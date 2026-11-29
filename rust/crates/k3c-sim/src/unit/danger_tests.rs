@@ -21,3 +21,20 @@ fn handwerker_arbeiten_ab_sonnenaufgang() {
     w.cycle.phase = "night".into();
     assert!(danger_for(&w, worker), "Nacht");
 }
+
+/// B-1253: Ohne native Regeln (Vergleichsläufe mit Go) gilt auch für Handwerker die alte Gefahr.
+#[test]
+fn ohne_native_regeln_wie_go() {
+    use crate::state::common::danger_for;
+    let mut w = quiet_world();
+    let _players = [add_player(&mut w), add_player(&mut w)];
+    let x = w.hub_x;
+    let worker = add_peasant(&mut w, x, "");
+    w.troops[worker].hammer = true;
+    spawn(&mut w, "wolf", x + 60.0);
+    w.cycle.phase = "day".into();
+    let mut vals = (*crate::world::vals(&w)).clone();
+    vals.native_rules = false;
+    w.vals = Some(std::sync::Arc::new(vals));
+    assert!(danger_for(&w, worker), "ferner Gegner am Tag wie in Go");
+}
