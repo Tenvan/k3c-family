@@ -1,0 +1,67 @@
+# B-1307 · Abnahme-Läufe LM6 sind ausgeführt
+
+- **Domäne:** DEV
+- **Typ:** Schuld
+- **Prio:** mittel
+- **Umgebung:** live
+- **Status:** erledigt
+- **Sprint:** LM6
+- **Projekt:** LOK
+- **Erstellt:** 2026-11-29
+- **Spec:** freigegeben
+- **Revision:** 1
+- **Freigabe:** Regel B-742 (Abnahme-Ticket)
+- **Duplikat von:** –
+- **Ersetzt:** –
+
+## Ausgangslage
+
+Sprint LM6 (Rendern übersteht kurz gesperrte Dateien) schließt ohne lange Läufe ab.
+
+## Ziel
+
+Die Abnahme-Läufe zu LM6 sind erledigt oder begründet nicht relevant.
+
+## Beteiligte und Zielgruppen
+
+Claude (autonom).
+
+## Anforderungen
+
+Kriterien nach `docs/arbeitsweise.md` › Sim, Balance und Gen.
+
+## Nicht-Ziele
+
+keine weiteren.
+
+## Regeln und Einschränkungen
+
+Regel B-742.
+
+- **Bereich:** `tests/**`
+- **Abhängig von:** LM6
+- **Braucht 🧑:** –
+- **Größe:** S
+- **Sperre:** –
+
+## Beispiele
+
+nicht relevant: reiner Prüflauf.
+
+## Ausnahme- und Fehlerfälle
+
+Rot → neues Ticket vom Typ Problem im Projekt LOK.
+
+## Akzeptanzkriterien
+
+- **AC-01** Sim: nicht relevant (nur Werkzeug).
+- **AC-02** Balance: nicht relevant (keine Werte geändert).
+- **AC-03** Gen: die Ausgabe ändert sich nicht (nur das Umbenennen); `check_run task:test` grün.
+
+## Offene Fragen
+
+keine
+
+## Notizen
+
+2026-11-29: `check_run task:test` Exit 0 (4:29 min).

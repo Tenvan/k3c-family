@@ -1,7 +1,7 @@
 // render: Ausgabe-Layout, Manifest und Gruppen-Index (paper-spec.md › 7, 8). Schreibt atomar: erst in einen
 // Temp-Ordner neben der Spec, dann Umbenennen; bei Fehler bleibt der alte Stand.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { checkSpecFile } from '../schema/check';
 import { RENDERER_VERSION, renderKey, specHash, stilHash } from '../schema/hash';
@@ -15,6 +15,7 @@ import { animationen, ausgaben } from './stufen';
 import { frameGroesse, frameHashes, rastere, streifenSvg } from './raster';
 import { defs } from './svg';
 import { ladeStil, ROOT } from './stil';
+import { umbenennenGeduldig, type Umbenennen } from './umbenennen';
 
 /** Pfad relativ zum Repo mit `/`; außerhalb des Repos absolut (ebenfalls mit `/`). */
 export function rel(p: string): string {
@@ -54,7 +55,6 @@ function pruefe(pfade: string[], stil: Stil, mitDatei: boolean) {
   if (fehler.length) throw new Abgelehnt(fehler);
 }
 
-type Umbenennen = (von: string, nach: string) => void;
 const versteckt = (ordner: string, art: 'tmp' | 'alt') => join(dirname(ordner), `.${basename(ordner)}.${art}-${process.pid}`);
 const weg = (p: string) => {
   try {
@@ -85,7 +85,7 @@ function aufraeumen(ordner: string[]) {
 }
 
 /** Schreibt alle Assets in Temp-Ordner und tauscht sie erst danach aus; scheitert ein Schritt, kommt der alte Stand zurück. */
-export function schreibe(ziele: { ordner: string; asset: Asset }[], umbenennen: Umbenennen = renameSync): string[][] {
+export function schreibe(ziele: { ordner: string; asset: Asset }[], umbenennen: Umbenennen = umbenennenGeduldig): string[][] {
   aufraeumen(ziele.map((z) => z.ordner));
   const tmp = ziele.map(({ ordner }) => versteckt(ordner, 'tmp'));
   const getauscht: { ordner: string; alt?: string }[] = [];
@@ -105,7 +105,7 @@ export function schreibe(ziele: { ordner: string; asset: Asset }[], umbenennen: 
     for (const { ordner, alt } of getauscht.reverse()) {
       if (!alt) continue;
       if (existsSync(ordner)) weg(ordner);
-      renameSync(alt, ordner);
+      umbenennenGeduldig(alt, ordner);
     }
     tmp.forEach(weg);
     throw e;
@@ -146,6 +146,6 @@ export function renderOrdner(ordner: string, opt: Optionen = {}) {
   const index = specs.map((s) => ({ id: s.id, rig: s.rig, manifest: `${s.id}/manifest.json` }));
   const indexTmp = join(ordner, `.index.paper.json.tmp-${process.pid}`);
   writeFileSync(indexTmp, JSON.stringify(index, null, 2) + '\n');
-  renameSync(indexTmp, join(ordner, 'index.paper.json'));
+  umbenennenGeduldig(indexTmp, join(ordner, 'index.paper.json'));
   return antwort(geschrieben);
 }

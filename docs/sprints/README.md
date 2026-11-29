@@ -502,3 +502,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | `erledigt/LM2-asset-ueberarbeiten/` |
 | LM3 | Variationen aus vorhandenen Assets ableiten | `erledigt/LM3-variation-ableiten/` |
 | LM5 | Vorschläge ohne volles Rendern | `erledigt/LM5-vorschau-ohne-volles-rendern/` |
+| LM6 | Rendern übersteht kurz gesperrte Dateien | `erledigt/LM6-render-eperm/` |

@@ -1,11 +1,11 @@
-# B-1301 · Abnahme-Läufe LM1 sind ausgeführt
+# B-1302 · Abnahme-Läufe LM2 sind ausgeführt
 
 - **Domäne:** DEV
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** live
-- **Status:** offen
-- **Sprint:** LM1
+- **Status:** erledigt
+- **Sprint:** LM2
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
 - **Spec:** freigegeben
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Sprint LM1 (Katalog aufräumen, Einstellungsseite für lokale Modelle) schließt ohne lange Läufe ab.
+Sprint LM2 (Assets im Katalog mit lokalem Modell überarbeiten) schließt ohne lange Läufe ab.
 
 ## Ziel
 
-Die Abnahme-Läufe zu LM1 sind erledigt oder begründet nicht relevant.
+Die Abnahme-Läufe zu LM2 sind erledigt oder begründet nicht relevant.
 
 ## Beteiligte und Zielgruppen
 
@@ -32,14 +32,14 @@ Kriterien nach `docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Nicht-Ziele
 
-Manuelle Abnahme B-1297/AC-05 (🧑).
+Manuelle Abnahme B-1298/AC-09 (🧑).
 
 ## Regeln und Einschränkungen
 
 Regel B-742.
 
 - **Bereich:** `tests/**`
-- **Abhängig von:** LM1
+- **Abhängig von:** LM2
 - **Braucht 🧑:** –
 - **Größe:** S
 - **Sperre:** –
@@ -54,7 +54,7 @@ Rot → neues Ticket vom Typ Problem im Projekt LOK.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim: nicht relevant (LM1 ändert nur Studio-Werkzeug).
+- **AC-01** Sim: nicht relevant (LM2 ändert nur Studio-Werkzeug).
 - **AC-02** Balance: nicht relevant (keine Werte geändert).
 - **AC-03** Gen: nicht relevant (keine Specs und kein Renderer geändert); `check_run task:test` grün.
 
@@ -64,4 +64,4 @@ keine
 
 ## Notizen
 
-–
+2026-11-29: AC-01 und AC-02 nicht relevant (Sim und Balance zudem gesperrt seit 2026-11-11); AC-03 `check_run task:test` Exit 0 (4:29 min) nach Behebung von B-1305.

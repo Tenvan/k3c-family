@@ -1,7 +1,7 @@
 // gen:paper auf mehreren Kernen mit Cache je Asset (B-751). Das Ergebnis gleicht `gen` (nacheinander) Byte für Byte:
 // Manifest und PNGs wie render/ausgabe.ts › rendereAsset, nur rastert resvg in Worker-Threads (pool.ts). Ändert sich dort
 // der Aufbau des Manifests, muss er hier mit; der Gleichheitstest in genParallel.test.ts schlägt dann an.
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { type Asset, schreibe, specsIn } from '../render/ausgabe';
 import { bildVon, type Kontext } from '../render/bild';
@@ -17,6 +17,7 @@ import { dauer, type Melde } from './fortschritt';
 import { schreibeGolden, wurzelLesen } from './gen';
 import { aktuell, cacheGueltig, cacheMerken, codeStand, schluessel } from './genCache';
 import { jobs, RasterPool } from './pool';
+import { umbenennenGeduldig } from '../render/umbenennen';
 
 export type Ereignisse = { start?: () => void; ausgabe?: (nr: number, n: number, schluessel: string, ms: number) => void };
 type Teil = { schluessel: string; animation: string; png: Buffer; hashes: string[]; frames: number; g: FrameGroesse };
@@ -65,7 +66,7 @@ function plane(wurzel: string, gruppen: string[], stil: Stil, mitCache: boolean)
 function schreibeIndex(dir: string, specs: Spec[]): void {
   const tmp = join(dir, `.index.paper.json.tmp-${process.pid}`);
   writeFileSync(tmp, JSON.stringify(specs.map((s) => ({ id: s.id, rig: s.rig, manifest: `${s.id}/manifest.json` })), null, 2) + '\n');
-  renameSync(tmp, join(dir, 'index.paper.json'));
+  umbenennenGeduldig(tmp, join(dir, 'index.paper.json'));
 }
 
 export type ParallelOptionen = { stil?: Stil; melde?: Melde; /** Cache je Asset (nur im Arbeitsordner) */ cache?: boolean; jobs?: number };

@@ -330,12 +330,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1298](B-1298-asset-mit-lokalem-modell-ueberarbeiten.md) | DEV | Idee | mittel | offen | LM2 | Assets lassen sich im Katalog mit einem lokalen Modell neu zeichnen |
 | [B-1299](B-1299-variation-aus-asset-ableiten.md) | DEV | Idee | niedrig | offen | LM3 | Aus einem Asset lassen sich Variationen mit einem lokalen Modell ableiten |
 | [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | offen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
-| [B-1301](B-1301-abnahme-laeufe-lm1.md) | DEV | Schuld | mittel | offen | LM1 | Abnahme-Läufe LM1 sind ausgeführt |
-| [B-1302](B-1302-abnahme-laeufe-lm2.md) | DEV | Schuld | mittel | offen | LM2 | Abnahme-Läufe LM2 sind ausgeführt |
 | [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | offen | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
-| [B-1304](B-1304-abnahme-laeufe-lm3.md) | DEV | Schuld | mittel | offen | LM3 | Abnahme-Läufe LM3 sind ausgeführt |
-| [B-1305](B-1305-render-eperm-beim-umbenennen.md) | DEV | Problem | mittel | offen | WN3 | Der Renderer scheitert unter Last sporadisch mit EPERM beim Umbenennen |
-| [B-1306](B-1306-abnahme-laeufe-lm5.md) | DEV | Schuld | mittel | offen | LM5 | Abnahme-Läufe LM5 sind ausgeführt |
 
 ## Archiv
 

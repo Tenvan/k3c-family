@@ -929,3 +929,9 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1293](B-1293-k3c-sim-tests-rot-welten-takt-geschichte.md) | SIM | Problem | hoch | erledigt | RU41 | Vier k3c-sim-Tests sind auf main rot (eingebettete Welten, Takt wie Go, Geschichte) |
 | [B-1287](B-1287-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | verworfen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1296](B-1296-katalog-ohne-spielstart-und-kopierknoepfe.md) | DEV | Schuld | mittel | erledigt | LM1 | Der Katalog im Studio verliert „Im Spiel ansehen“ und die Prompt-Kopierknöpfe |
+| [B-1307](B-1307-abnahme-laeufe-lm6.md) | DEV | Schuld | mittel | erledigt | LM6 | Abnahme-Läufe LM6 sind ausgeführt |
+| [B-1301](B-1301-abnahme-laeufe-lm1.md) | DEV | Schuld | mittel | erledigt | LM1 | Abnahme-Läufe LM1 sind ausgeführt |
+| [B-1302](B-1302-abnahme-laeufe-lm2.md) | DEV | Schuld | mittel | erledigt | LM2 | Abnahme-Läufe LM2 sind ausgeführt |
+| [B-1304](B-1304-abnahme-laeufe-lm3.md) | DEV | Schuld | mittel | erledigt | LM3 | Abnahme-Läufe LM3 sind ausgeführt |
+| [B-1306](B-1306-abnahme-laeufe-lm5.md) | DEV | Schuld | mittel | erledigt | LM5 | Abnahme-Läufe LM5 sind ausgeführt |
+| [B-1305](B-1305-render-eperm-beim-umbenennen.md) | DEV | Problem | mittel | erledigt | LM6 | Der Renderer scheitert unter Last sporadisch mit EPERM beim Umbenennen |
