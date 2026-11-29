@@ -4,13 +4,13 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
-- **Sprint:** WN3
-- **Projekt:** WZN
+- **Status:** erledigt
+- **Sprint:** LM6
+- **Projekt:** LOK
 - **Erstellt:** 2026-11-29
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Klasse A, Claude, 2026-11-29
 - **Duplikat von:** –
 - **Ersetzt:** –
 

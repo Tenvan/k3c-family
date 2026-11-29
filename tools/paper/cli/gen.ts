@@ -1,11 +1,12 @@
 // gen:paper: rendert jede Gruppe (Unterordner mit *.paper.json) einer Wurzel und schreibt je Gruppe den Gruppen-Index
 // und golden.json (paper-spec.md › 1, 6). Es gibt keinen gemeinsamen Index. Stil-Datei: <wurzel>/stil.paper.json.
-import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Stil } from '../schema/types';
 import { renderOrdner, sha256, specsIn } from '../render/ausgabe';
 import { ladeStil } from '../render/stil';
 import { dauer, schritt, type Melde } from './fortschritt';
+import { umbenennenGeduldig } from '../render/umbenennen';
 
 type Manifest = { id: string; renderKey: string; animationen: Record<string, { datei: string }> };
 
@@ -26,7 +27,7 @@ export function schreibeGolden(dir: string, g: string, melde?: Melde): void {
   schritt(melde, '💾', `${g}: golden.json`, () => {
     const tmp = join(dir, `.golden.json.tmp-${process.pid}`);
     writeFileSync(tmp, JSON.stringify(golden(dir), null, 2) + '\n');
-    renameSync(tmp, join(dir, 'golden.json'));
+    umbenennenGeduldig(tmp, join(dir, 'golden.json'));
   });
 }
 
