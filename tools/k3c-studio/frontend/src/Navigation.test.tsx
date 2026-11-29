@@ -41,7 +41,7 @@ describe('Reiter der Kopfzeile', () => {
   it('sieben Reiter in der alten Reihenfolge, jede Seite erreichbar und gemerkt', () => {
     localStorage.clear();
     const { host, root } = render(<Frame />);
-    expect(PAGES.map((p) => LABELS[p])).toEqual(['Styleguide', 'Katalog', 'Review', 'Sound & Quellen', 'Welten-Editor', 'Gebäude-Planer', 'Balancing']);
+    expect(PAGES.map((p) => LABELS[p])).toEqual(['Styleguide', 'Katalog', 'Review', 'Sound & Quellen', 'Welten-Editor', 'Gebäude-Planer', 'Balancing', 'Einstellungen']);
     const header = host.ownerDocument.querySelector('header')!;
     const tabs = [...header.querySelectorAll('[role="tab"]')];
     expect(tabs.map((t) => t.firstElementChild?.textContent ?? t.textContent)).toEqual(PAGES.map((p) => LABELS[p]));

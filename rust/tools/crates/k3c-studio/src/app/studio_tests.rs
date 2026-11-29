@@ -56,28 +56,14 @@ fn studio_lese_bindings() {
 }
 
 #[test]
-fn studio_game_open_ohne_client_nennt_build() {
-    let root = studio_root();
-    let app = app(&root);
-    let error = call(&app, "StudioGameOpen", &[json!("abc")]).unwrap_err();
-    assert!(error.contains("task build"), "ohne native EXE: {error}");
-    app.close_studio();
-}
-
-#[tokio::test]
-async fn beenden_schliesst_im_spiel_ansehen() {
-    let root = studio_root();
-    let app = app(&root);
-    app.shutdown().await;
-    let error = app.studio_game_open("abc").unwrap_err();
-    assert!(error.contains("beendet"), "{error}");
-}
-
-#[test]
 fn studio_open_entfernt() {
     let names: Vec<&str> = rpc::METHODS.iter().map(|(name, _)| *name).collect();
     assert!(!names.contains(&"StudioOpen"), "StudioOpen ist noch eine Methode");
-    for method in ["StudioSounds", "StudioSoundData", "StudioSources", "StudioGameOpen"] {
+    assert!(
+        !names.contains(&"StudioGameOpen"),
+        "B-1296: „Im Spiel ansehen“ ist entfernt"
+    );
+    for method in ["StudioSounds", "StudioSoundData", "StudioSources"] {
         assert!(names.contains(&method), "Methode {method} fehlt");
     }
 }

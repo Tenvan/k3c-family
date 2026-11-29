@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | geplant |
+| LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | erledigt |
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | geplant |
 | LM3 | Variationen aus vorhandenen Assets ableiten | geplant |
 | LM4 | Vorlagen aus einem lokalen Bildmodell | geplant |

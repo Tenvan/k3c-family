@@ -36,7 +36,7 @@ export function catalogPrompt(detail: WorldDetail, island: string, shown: readon
 }
 
 export function CatalogTab({ detail }: { detail: WorldDetail }) {
-  const { list, prompts, error, loading, stand } = useCatalog();
+  const { list, error, loading, stand } = useCatalog();
   const { sicht, laedt } = useWeltSicht(detail.id);
   const [island, setIsland] = useState(ALL);
   const [selected, setSelected] = useState('');
@@ -72,7 +72,7 @@ export function CatalogTab({ detail }: { detail: WorldDetail }) {
         </div>
         <Splitter className="st-split" label="Breite des Baums" value={split} onChange={setSplit} onReset={resetSplit} />
         <div className="st-detail" aria-label="Asset-Editor">
-          <AssetDetail key={current} selected={current} list={list} prompts={prompts} stand={stand} empty="Asset links wählen" />
+          <AssetDetail key={current} selected={current} stand={stand} empty="Asset links wählen" />
         </div>
       </div>
     </section>

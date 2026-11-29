@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Instant;
 
+use k3c_kit::llm;
 use regex::Regex;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -23,7 +24,7 @@ mod tests;
 
 const VISION_DIR: &str = "models/vision";
 /// Ordner mit `llama-mtmd-cli`; sonst `models/vision/llama`.
-pub const VISION_ENV: &str = "K3C_LLAMA_DIR";
+pub const VISION_ENV: &str = llm::RUNTIME_ENV;
 const VISION_EXE: &str = "llama-mtmd-cli.exe";
 /// Kurz, deutsch, ohne Erfindungen.
 const VISION_PROMPT: &str = "Beschreibe diesen Screenshot aus dem Side-Scroller-Spiel Family Three Crowns in zwei bis \
@@ -36,7 +37,6 @@ const NO_RUNTIME: &str = "llama-mtmd-cli.exe fehlt: llama.cpp (Vulkan-Build) nac
     K3C_LLAMA_DIR setzen";
 const NO_MODEL: &str = "kein Bildmodell in models/vision/ (Hauptdatei und mmproj-Datei, z. B. Qwen2.5-VL-3B)";
 
-static QUANT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i)-(q[0-9].*|f16|f32|bf16)\.gguf$").ok());
 /// Denkblöcke, die Qwen3.5 leer voranstellt.
 static THINK: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?s)<think>.*?</think>").ok());
 
@@ -77,61 +77,27 @@ fn under(root: &Path, relative: &str) -> PathBuf {
         .fold(root.to_path_buf(), |path, part| path.join(part))
 }
 
-/// Dateinamen eines Ordners, sortiert wie Go `Glob`; ohne Ordner leer.
-fn file_names(dir: &Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| e.file_name().into_string().ok())
-        .collect();
-    names.sort();
-    names
-}
-
-/// Die Dateien `models/vision/*.gguf` (ohne `mmproj-*`), zu denen es eine passende mmproj-Datei gibt.
+/// Die Modelle in `models/vision/`, zu denen es eine passende mmproj-Datei gibt (Suche in `k3c_kit::llm`).
 pub fn list_vision_models(root: &Path) -> Vec<VisionModel> {
-    let dir = under(root, VISION_DIR);
-    let names = file_names(&dir);
-    let gguf: Vec<&String> = names.iter().filter(|n| n.ends_with(".gguf")).collect();
-    let mut out = Vec::new();
-    for name in &gguf {
-        if name.starts_with("mmproj") {
-            continue;
-        }
-        let base = QUANT
-            .as_ref()
-            .map_or_else(|| name.as_str().into(), |re| re.replace_all(name, ""));
-        let prefix = format!("mmproj-{base}");
-        let projector = gguf
-            .iter()
-            .find(|n| n.strip_prefix(&prefix).is_some_and(|rest| rest.ends_with(".gguf")));
-        let Some(projector) = projector else { continue };
-        let path = dir.join(name);
-        let Ok(meta) = std::fs::metadata(&path) else { continue };
-        out.push(VisionModel {
-            id: format!("{VISION_DIR}/{name}"),
-            name: (*name).clone(),
-            size_mb: meta.len() >> 20,
-            path: path.to_string_lossy().into_owned(),
-            mmproj: dir.join(projector).to_string_lossy().into_owned(),
-        });
-    }
-    out
+    llm::list(root)
+        .into_iter()
+        .filter(|m| m.path.starts_with(VISION_DIR))
+        .filter_map(|m| {
+            let mmproj = m.mmproj?.to_string_lossy().into_owned();
+            Some(VisionModel {
+                path: m.file.to_string_lossy().into_owned(),
+                id: m.path,
+                name: m.name,
+                size_mb: m.bytes >> 20,
+                mmproj,
+            })
+        })
+        .collect()
 }
 
 /// `llama-mtmd-cli.exe` im Ordner `env` (Wert von [`VISION_ENV`]) oder `models/vision/llama`; leer, wenn sie fehlt.
 pub fn vision_runtime(root: &Path, env: &str) -> String {
-    let dir = match env.trim() {
-        "" => under(root, VISION_DIR).join("llama"),
-        dir => PathBuf::from(dir),
-    };
-    let path = dir.join(VISION_EXE);
-    if path.is_file() {
-        path.to_string_lossy().into_owned()
-    } else {
-        String::new()
-    }
+    llm::runtime(root, env, VISION_EXE).map_or_else(String::new, |p| p.to_string_lossy().into_owned())
 }
 
 /// Der Aufruf für ein Bild (absolute Pfade); `-ngl 99` nimmt die Grafikkarte, ohne sie rechnet die Laufzeit auf der CPU.

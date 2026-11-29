@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** erledigt
 - **Sprint:** LM1
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-11-29 🧑 Chat
 - **Duplikat von:** –
 - **Ersetzt:** –
 

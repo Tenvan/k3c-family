@@ -4,8 +4,8 @@ AssetsFrameOhne
 AssetsGet
 AssetsGroesse
 AssetsGroesseBasis
-AssetsHintergrund
 AssetsHintergruende
+AssetsHintergrund
 AssetsIndex
 AssetsList
 AssetsPixelDiff
@@ -36,7 +36,15 @@ HubPlan
 HubRules
 HubSave
 Info
-StudioGameOpen
+ModelsAdd
+ModelsCancel
+ModelsDelete
+ModelsDownload
+ModelsOpenFolder
+ModelsPause
+ModelsStandard
+ModelsStatus
+ModelsTest
 StudioSoundData
 StudioSounds
 StudioSources

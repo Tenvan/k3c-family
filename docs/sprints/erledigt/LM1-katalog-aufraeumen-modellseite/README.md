@@ -1,14 +1,14 @@
 # LM1 · DEV · Katalog aufräumen und Einstellungsseite für lokale Modelle
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** LOK
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Start-Commit:** b332f8f90
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-11-29 🧑 Chat
 
 ## Ausgangslage
 
@@ -58,12 +58,17 @@ keine blockierende; Download-Liste siehe B-1297.
 
 ## Sessions
 
+| Nr. | Datei | Typ | Agent | Status |
+|---|---|---|---|---|
+| LM1.1 | `LM1.1-katalog-aufraeumen.md` | Umsetzung | autonom | fertig |
+| LM1.2 | `LM1.2-einstellungsseite.md` | Umsetzung | autonom | fertig |
+| LM1.3 | `LM1.3-review.md` | Review | autonom | fertig |
+
 - LM1.1: Katalog aufräumen (B-1296/AC-01, AC-02)
 - LM1.2: Einstellungsseite (B-1297/AC-01 bis AC-04)
 - LM1.3: Review
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-11-29: AC-01 und AC-02 erfüllt (LM1.1, LM1.2); B-1297/AC-05 bleibt manuelle Abnahme 🧑.
+Review: sieben Befunde in LM1.2 behoben. Abnahme-Ticket: B-1301.

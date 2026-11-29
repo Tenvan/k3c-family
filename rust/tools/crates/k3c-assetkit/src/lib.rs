@@ -28,6 +28,7 @@ mod fsutil;
 mod gojson;
 mod import;
 mod import_download;
+pub mod model_download;
 pub mod net;
 mod pngsize;
 mod register;

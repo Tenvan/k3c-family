@@ -8,7 +8,7 @@ use k3c_kit::uikit::{self, Method};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{App, assets, balance, hub, world};
+use super::{App, assets, balance, hub, models, world};
 
 #[cfg(test)]
 #[path = "rpc_tests.rs"]
@@ -23,7 +23,6 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("StudioSounds", studio_sounds),
     ("StudioSoundData", studio_sound_data),
     ("StudioSources", studio_sources),
-    ("StudioGameOpen", studio_game_open),
     ("AssetsList", assets::list),
     ("AssetsIndex", assets::index),
     ("AssetsCheck", assets::check),
@@ -77,6 +76,15 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("BalanceSaveBaseline", balance::save_baseline),
     ("BalanceInsights", balance::insights),
     ("BalanceReportHTML", balance::report_html),
+    ("ModelsStatus", models::status),
+    ("ModelsStandard", models::standard),
+    ("ModelsDelete", models::delete),
+    ("ModelsAdd", models::add),
+    ("ModelsOpenFolder", models::open_folder),
+    ("ModelsTest", models::test),
+    ("ModelsDownload", models::download),
+    ("ModelsPause", models::pause),
+    ("ModelsCancel", models::cancel),
 ];
 
 pub(super) fn encode(value: impl Serialize) -> Result<Value, String> {
@@ -101,11 +109,6 @@ fn studio_sound_data(app: &App, args: &[Value]) -> Result<Value, String> {
 fn studio_sources(app: &App, args: &[Value]) -> Result<Value, String> {
     uikit::args::<()>(args.to_vec())?;
     encode(app.studio_sources()?)
-}
-
-fn studio_game_open(app: &App, args: &[Value]) -> Result<Value, String> {
-    let (seed,): (String,) = uikit::args(args.to_vec())?;
-    encode(app.studio_game_open(&seed)?)
 }
 
 fn find(name: &str) -> Option<Handler> {

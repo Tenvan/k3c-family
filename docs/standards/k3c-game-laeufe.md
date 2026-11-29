@@ -118,7 +118,7 @@ Läufe oder gar keinen. Fenster zu vor dem Ende: `aborted`, Exit 130, kein Beric
 
 ## save (RU40.2)
 
-`k3c-game sim save` legt den Spielstand „voll ausgebaut“ an, den „Im Spiel ansehen“ der Workbench braucht (Port von
+`k3c-game sim save` legt den Spielstand „voll ausgebaut“ an, den früher „Im Spiel ansehen“ brauchte (entfernt mit B-1296; Port von
 `room.Manager.FullSave` im Dev-Modus, `k3c-room`, `full_save`). Eingabe `{"seed":"…","saves":"<Ordner>"}`; der Stand liegt als
 `<Ordner>/voll-<seed>.json` (ein gleichnamiger wird überschrieben), Ausgabe `{"event":"result","text":"voll-<seed>"}`. Der Seed
 muss `^[a-z0-9-]{1,27}$` entsprechen, sonst Exit 2 (wie `--window`, fehlender Ordner, unbekanntes Feld). `savedAt` ist die

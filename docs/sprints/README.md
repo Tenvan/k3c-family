@@ -31,7 +31,6 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
-| LM1 | DEV | LOK | Katalog aufräumen und Einstellungsseite für lokale Modelle | – | Entwurf | `geplant/LM1-katalog-aufraeumen-modellseite/` |
 | LM2 | DEV | LOK | Assets im Katalog mit lokalem Modell überarbeiten | – | Entwurf | `geplant/LM2-asset-ueberarbeiten/` |
 | LM3 | DEV | LOK | Variationen aus vorhandenen Assets ableiten | – | Entwurf | `geplant/LM3-variation-ableiten/` |
 | LM4 | DEV | LOK | Vorlagen aus einem lokalen Bildmodell | – | Entwurf | `geplant/LM4-vorlagen-bildmodell/` |
@@ -501,3 +500,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | RU70 | Studio-Backend in Rust: Welten, Hub, Assets, Spiel-EXE-Anbindung, MCP | `erledigt/RU70-studio-backend-rust/` |
 | RU69 | Workbench-Backend in Rust: Dienste, Tasks, Logs, Git, Planung, MCP | `erledigt/RU69-workbench-backend-rust/` |
 | RU71 | Go restlos entfernen: go.mod, Taskfile, CI, Doku, Entscheidung 014 | `erledigt/RU71-go-restlos-entfernen/` |
+| LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | `erledigt/LM1-katalog-aufraeumen-modellseite/` |

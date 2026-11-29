@@ -6,6 +6,7 @@ mod balance;
 pub mod balance_events;
 pub mod headless;
 mod hub;
+mod models;
 pub mod open_url;
 pub mod rpc;
 mod studio;
@@ -25,7 +26,7 @@ use serde_json::{Value, json};
 
 use crate::assetsui::PruefMemo;
 use crate::hubplan;
-use crate::studioview::Game;
+use crate::localmodels::{self, Models};
 use crate::world::{EngineFactory, Watcher, exe_factory};
 use crate::{mcpsrv, ports};
 
@@ -77,14 +78,14 @@ pub struct App {
     ready: (Mutex<bool>, Condvar),
     mcp: Mutex<McpState>,
     running: Mutex<Option<Running>>,
-    /// „Im Spiel ansehen“ im Bereich Assets (WB1.4), angelegt beim ersten Aufruf.
-    game: Mutex<Option<Arc<Game>>>,
     /// Engine-Seite des Welten-Editors der Oberfläche.
     world_engine: EngineFactory,
     /// Engine-Seite des Gebäude-Planers der Oberfläche.
     hub_engine: hubplan::EngineFactory,
     /// Gemerkte Prüfergebnisse des Asset-Katalogs (B-732).
     asset_memo: PruefMemo,
+    /// Lokale Modelle der Einstellungsseite (B-1297).
+    models: Models,
     /// Öffnet eine Datei mit ihrem Standardprogramm (HTML-Bericht); Tests ersetzen es.
     open_file: fn(&str) -> Result<(), String>,
 }
@@ -112,6 +113,8 @@ impl App {
     /// App für die Repo-Wurzel `root` mit dem MCP-Port `port`.
     pub fn new(root: PathBuf, port: u16, forward: Option<Emit>) -> App {
         let usage_file = config_path(&root, ports::USAGE_FILE);
+        let llama_env = std::env::var(k3c_kit::llm::RUNTIME_ENV).unwrap_or_default();
+        let models = Models::new(root.clone(), llama_env, localmodels::real_runner);
         App {
             root,
             port,
@@ -121,10 +124,10 @@ impl App {
             ready: (Mutex::new(false), Condvar::new()),
             mcp: Mutex::new(McpState::default()),
             running: Mutex::new(None),
-            game: Mutex::new(None),
             world_engine: exe_factory(),
             hub_engine: hubplan::exe_factory(),
             asset_memo: PruefMemo::default(),
+            models,
             open_file: crate::platform::shell_open,
         }
     }
@@ -225,9 +228,8 @@ impl App {
         drop(self.ready.1.wait_while(guard, |ready| !*ready));
     }
 
-    /// Beendet „Im Spiel ansehen“, Server, Statistik und Log (Fenster und Betrieb ohne Fenster).
+    /// Beendet Server, Statistik und Log (Fenster und Betrieb ohne Fenster).
     pub async fn shutdown(&self) {
-        self.close_studio();
         let taken = lock(&self.running).take();
         let Some(running) = taken else {
             return;

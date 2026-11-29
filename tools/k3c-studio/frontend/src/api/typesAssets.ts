@@ -229,6 +229,4 @@ export interface AssetsBackend {
   studioWeltSicht(welt: string): Promise<WeltSicht>;
   studioSoundData(pfad: string): Promise<string>;
   studioSources(): Promise<Quellen>;
-  /** Legt den Testspielstand voll-<seed> an; Antwort ist die Adresse zum Öffnen im Browser. */
-  studioGameOpen(seed: string): Promise<string>;
 }

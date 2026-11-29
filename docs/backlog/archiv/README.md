@@ -928,3 +928,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1284](B-1284-eslint-spieltest-welteneditor-task-check-rot.md) | DEV | Schuld | hoch | erledigt | WZ65 | ESLint-Befunde in Spieltest-Seite und Welten-Editor machen task check auf main rot |
 | [B-1293](B-1293-k3c-sim-tests-rot-welten-takt-geschichte.md) | SIM | Problem | hoch | erledigt | RU41 | Vier k3c-sim-Tests sind auf main rot (eingebettete Welten, Takt wie Go, Geschichte) |
 | [B-1287](B-1287-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | verworfen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
+| [B-1296](B-1296-katalog-ohne-spielstart-und-kopierknoepfe.md) | DEV | Schuld | mittel | erledigt | LM1 | Der Katalog im Studio verliert „Im Spiel ansehen“ und die Prompt-Kopierknöpfe |
