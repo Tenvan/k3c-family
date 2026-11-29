@@ -109,6 +109,9 @@ fn vorschlag_schreibt_nichts_uebernehmen_genau_ihn() {
     assert!(p.revise.frame(lauf + 1, "idle", 0).is_err());
     assert!(p.revise.apply(lauf + 1).is_err(), "nur der gezeigte Vorschlag");
     assert_eq!(p.baum(), vorher, "AC-03: nichts geschrieben");
+    // B-1303/AC-01: nur geprüft, kein Ausgabe-Ordner mit PNGs.
+    let v = Revise::vorschlag(&super::lock(&p.revise.zustand), lauf).unwrap();
+    assert!(v.spec.is_file() && !v.spec.with_file_name("monarch").exists());
 
     p.revise.apply(lauf).unwrap();
     let neu = lies(&p.wurzel.pfad, SPEC);

@@ -56,6 +56,9 @@ pub struct FrameArgs {
     pub stufe: i64,
 }
 
+/// Volles Rendern darf länger dauern als Prüfen: eine Figur mit Reittier braucht Minuten (B-1303).
+pub(super) const RENDER_FAKTOR: u32 = 6;
+
 /// Pfad als Text für die Kommandozeile.
 pub(super) fn text(p: &Path) -> String {
     p.to_string_lossy().into_owned()
@@ -148,8 +151,9 @@ impl Cli {
 
     /// Rendert eine Spec oder einen Gruppen-Ordner.
     pub fn render(&self, ziel: &Path) -> Result<RenderErgebnis, Error> {
-        let r = self.decode(&["render".into(), text(ziel)])?;
-        Ok(self.render_rel(r))
+        let args: [String; 2] = ["render".into(), text(ziel)];
+        let raw = self.run(self.zeit * RENDER_FAKTOR, &args)?;
+        Ok(self.render_rel(antwort("render", &raw)?))
     }
 
     /// Macht die Pfade eines Render-Ergebnisses relativ zum Checkout.

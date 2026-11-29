@@ -1,6 +1,7 @@
 //! Sammelaufruf der Render-CLI (B-856, Port von `batch.go`): `batch <schritte.json>` führt die Schritte eines Set in
 //! einem bun-Prozess aus. Jeder Schritt wird wie ein Einzelaufruf gedeutet (`review::auswerten`).
 
+use super::cli::RENDER_FAKTOR;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -55,7 +56,7 @@ impl Cli {
         let datei = tmp.0.join("schritte.json");
         schreibe_datei(&datei, &serde_json::to_vec(schritte)?)?;
         // Drei Einzel-Limits, begrenzt eine hängende CLI weiter.
-        let raw = self.run(self.zeit * 3, &["batch".to_owned(), text(&datei)])?;
+        let raw = self.run(self.zeit * RENDER_FAKTOR, &["batch".to_owned(), text(&datei)])?;
         let passt_nicht = || {
             let n = schritte.len();
             Error::Sonst(format!("Render-CLI batch: Antwort passt nicht zu {n} Schritten"))

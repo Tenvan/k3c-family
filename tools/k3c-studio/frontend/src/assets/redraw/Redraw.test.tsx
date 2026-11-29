@@ -64,6 +64,7 @@ describe('Katalog: Neu zeichnen (B-1298)', () => {
     for (const name of ['Übernehmen', 'Verwerfen', 'Neu erzeugen']) expect(knopf(host, name)!.disabled).toBe(true);
     await click(knopf(host, 'Übernehmen')!);
     expect(apply).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain('Wird gespeichert und vollständig gerendert');
     await act(async () => fertig());
   }, 15000);
 
@@ -134,8 +135,16 @@ describe('Katalog: Variation ableiten (B-1299)', () => {
     await until('Vorschläge', () => host.querySelectorAll('[data-variation]').length === 2, 8000);
     expect(create).not.toHaveBeenCalled();
     expect(knopf(host, 'Übernehmen')).toBeUndefined();
+    let weiter = () => {};
+    create.mockImplementationOnce(async (lauf, index, id) => {
+      await new Promise<void>((r) => (weiter = r));
+      create.mockRestore();
+      await backend.reviseCreate(lauf, index, id);
+    });
     await click(knopf(host, 'monarch-2 anlegen')!);
+    expect(host.textContent).toContain('Wird gespeichert und vollständig gerendert');
     expect(create).toHaveBeenCalledWith(expect.any(Number), 1, 'monarch-2');
+    await act(async () => weiter());
     await until('angelegt', () => host.querySelector('[data-variation="1"]')!.textContent!.includes('angelegt ✓'));
     expect(host.querySelector('[data-variation="0"]')!.textContent).not.toContain('angelegt ✓');
     await click(knopf(host, 'Alle verwerfen')!);

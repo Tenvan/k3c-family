@@ -135,7 +135,7 @@ Beispielantworten `tools/paper/fixtures/ui/<Methode>.json`: PV1.8.
 `ReviseApply(lauf)`, `ReviseDiscard`, dazu `AssetsRender(id)` („Nur neu rendern“). Höchstens ein Lauf; seine Nummer
 `lauf` steht im Stand, damit Bilder und Übernehmen nie einen anderen Vorschlag meinen. Das lokale Modell antwortet nur
 mit Materialtausch und Tönen je Teil (JSON-Schema); den Patch baut das Backend, Töne nur, wenn der Auftrag nach
-Helligkeit fragt. Der Vorschlag rendert nach `.cache/paper/tmp/`; `ReviseApply` schreibt ihn über den Weg von
+Helligkeit fragt. Der Vorschlag wird in `.cache/paper/tmp/` nur geprüft, gerendert werden die gezeigten Frames; `ReviseApply` schreibt ihn über den Weg von
 `assets_set` und lehnt ab, wenn sich die Spec seither geändert hat. Während es schreibt (`phase: applying`), sind
 Start, Verwerfen und ein zweites Übernehmen abgelehnt.
 
