@@ -10,7 +10,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | WK2 | SIM, CLI | NAC | Spielwünsche aus dem Spieltest: Bürger und Handwerker | – | `aktiv/WK2-zweit-spielwuensche-handwerker/` |
-| LM5 | DEV | LOK | Vorschläge ohne volles Rendern | – | `aktiv/LM5-vorschau-ohne-volles-rendern/` |
 
 ## Offen am Gerät
 
@@ -502,3 +501,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | `erledigt/LM1-katalog-aufraeumen-modellseite/` |
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | `erledigt/LM2-asset-ueberarbeiten/` |
 | LM3 | Variationen aus vorhandenen Assets ableiten | `erledigt/LM3-variation-ableiten/` |
+| LM5 | Vorschläge ohne volles Rendern | `erledigt/LM5-vorschau-ohne-volles-rendern/` |

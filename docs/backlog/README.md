@@ -334,6 +334,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1302](B-1302-abnahme-laeufe-lm2.md) | DEV | Schuld | mittel | offen | LM2 | Abnahme-Läufe LM2 sind ausgeführt |
 | [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | offen | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
 | [B-1304](B-1304-abnahme-laeufe-lm3.md) | DEV | Schuld | mittel | offen | LM3 | Abnahme-Läufe LM3 sind ausgeführt |
+| [B-1305](B-1305-render-eperm-beim-umbenennen.md) | DEV | Problem | mittel | offen | WN3 | Der Renderer scheitert unter Last sporadisch mit EPERM beim Umbenennen |
+| [B-1306](B-1306-abnahme-laeufe-lm5.md) | DEV | Schuld | mittel | offen | LM5 | Abnahme-Läufe LM5 sind ausgeführt |
 
 ## Archiv
 
