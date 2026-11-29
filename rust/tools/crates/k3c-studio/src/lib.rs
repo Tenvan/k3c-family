@@ -18,6 +18,7 @@ pub mod paperassets;
 pub mod platform;
 pub mod ports;
 pub mod review;
+pub mod revise;
 pub mod simrun;
 pub mod studioview;
 #[cfg(test)]

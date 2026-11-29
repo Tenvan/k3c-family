@@ -101,6 +101,11 @@ impl Models {
         self
     }
 
+    /// Programm der Laufzeit, `None`, wenn es fehlt.
+    pub fn runtime(&self, exe: &str) -> Option<PathBuf> {
+        llm::runtime(&self.root, &self.env, exe)
+    }
+
     pub fn status(&self) -> Status {
         let runtime = llm::runtime(&self.root, &self.env, EXE);
         let standard = self.standard().map(|m| m.path);

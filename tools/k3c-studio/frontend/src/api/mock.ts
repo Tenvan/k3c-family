@@ -3,6 +3,7 @@ import { mockBalance } from './mockBalance';
 import { mockBalanceData } from './mockBalanceData';
 import { mockHub } from './mockHub';
 import { mockModels } from './mockModels';
+import { mockRevise } from './mockRevise';
 import { mockWorld } from './mockWorld';
 import type { Backend, EventName, Events, Info, McpState } from './types';
 
@@ -32,6 +33,7 @@ export function mockBackend(): Backend {
     ...mockBalance({ run: (run) => emit('balance:runs', run), reports: () => emit('balance:reports', null) }),
     ...mockBalanceData(),
     ...mockModels(),
+    ...mockRevise(),
     openUrl: (url) => {
       window.open(url, '_blank', 'noopener');
     },

@@ -16,11 +16,12 @@ const READ = new Set([
   'mock', 'on', 'info', 'openUrl',
   'assetsList', 'assetsIndex', 'assetsCheck', 'assetsGroesse', 'assetsGroesseBasis', 'assetsFrameOhne', 'assetsHintergruende', 'assetsHintergrund', 'assetsGet', 'assetsStyle', 'assetsPrompts', 'assetsReview', 'assetsFrame', 'assetsPixelDiff', 'assetsStufen',
   'assetsRender', // „Nur neu rendern“ ändert keine Spec (B-1298, Nachtrag zu 005)
+  'modelsStatus', 'reviseStatus', // „Neu zeichnen“: lesen; geschrieben wird erst mit „Übernehmen“
   'studioSounds', 'studioSoundData', 'studioSources', 'studioWeltSicht', 'worldList', // Welt-Filter (B-1169)
 ]);
 
 /** Erlaubte Eingabefelder: nur Filter und Suche (`Suchen` aus ListFilter, B-728). */
-const INPUTS = new Set(['Filter', 'Suchen']);
+const INPUTS = new Set(['Filter', 'Suchen', 'Prompt: Was soll sich ändern?']);
 
 let spies: [string, MockInstance][] = [];
 

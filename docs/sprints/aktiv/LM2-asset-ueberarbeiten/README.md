@@ -65,7 +65,7 @@ Siehe B-1298.
 |---|---|---|---|---|
 | LM2.1 | `LM2.1-einzelteile-neu-rendern.md` | Umsetzung | autonom | fertig |
 | LM2.2 | `LM2.2-probe-modelle.md` | Umsetzung | autonom | fertig |
-| LM2.3 | `LM2.3-vorschlag-uebernehmen.md` | Umsetzung | autonom | offen |
+| LM2.3 | `LM2.3-vorschlag-uebernehmen.md` | Umsetzung | autonom | fertig |
 | LM2.4 | `LM2.4-review.md` | Review | autonom | offen |
 
 - LM2.1: Einzelteile und neu rendern

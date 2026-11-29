@@ -46,6 +46,12 @@ ModelsPause
 ModelsStandard
 ModelsStatus
 ModelsTest
+ReviseApply
+ReviseCancel
+ReviseDiscard
+ReviseFrame
+ReviseStart
+ReviseStatus
 StudioSoundData
 StudioSounds
 StudioSources

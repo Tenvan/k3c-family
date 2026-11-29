@@ -5,6 +5,7 @@ import type { WorldBackend } from './typesWorld';
 import type { HubBackend } from './typesHub';
 import type { BalanceBackend } from './typesBalance';
 import type { ModelsBackend } from './typesModels';
+import type { ReviseBackend } from './typesRevise';
 
 // Methodenzuordnung für alle Transporte mit Aufruf-Tabelle: Client-Server-Betrieb (k3c-studio -headless/-dev über
 // tools/webkit/lib/devRpc.ts) und das Tauri-Fenster der Rust-Fassung (tauri.ts).
@@ -101,6 +102,17 @@ function rpcModels(rpc: Rpc): ModelsBackend {
   };
 }
 
+function rpcRevise(rpc: Rpc): ReviseBackend {
+  return {
+    reviseStart: (id, teil, text, vorbilder, hinweis) => rpc('ReviseStart', id, teil, text, vorbilder, hinweis),
+    reviseStatus: () => rpc('ReviseStatus'),
+    reviseCancel: () => rpc('ReviseCancel'),
+    reviseFrame: (lauf, animation, frame) => rpc('ReviseFrame', lauf, animation, frame),
+    reviseApply: (lauf) => rpc('ReviseApply', lauf),
+    reviseDiscard: () => rpc('ReviseDiscard'),
+  };
+}
+
 /** Das Backend aus den drei Teilen eines Transports: Aufrufe, Ereignisse, Adressen öffnen. */
 export function rpcBackend(rpc: Rpc, on: Backend['on'], openUrl: Backend['openUrl']): Backend {
   return {
@@ -111,6 +123,7 @@ export function rpcBackend(rpc: Rpc, on: Backend['on'], openUrl: Backend['openUr
     ...rpcHub(rpc),
     ...rpcBalance(rpc),
     ...rpcModels(rpc),
+    ...rpcRevise(rpc),
     openUrl,
     on,
   };

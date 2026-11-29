@@ -1,6 +1,6 @@
 # LM2.3 · Vorschlag, Übernehmen, Modellanbindung
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -57,5 +57,6 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-03 geprüft: `task check:diff` grün (zweiter Lauf; erster rot durch „Permission denied“ beim `git add` im Testordner); B-1298/AC-03 bis AC-05 in `revise/tests.rs`, AC-06 und AC-10 in `Redraw.test.tsx`, AC-07 in `revise/tests.rs` und `k3c-kit` `llm/tests.rs` (echter Kindprozess).
+Echter Lauf mit Qwen3.5-4B: Vorschlag nach 10,6 s, Frame gerendert, nichts geschrieben. Töne ändert der Lauf nur, wenn der Auftrag nach Helligkeit fragt (das Modell änderte sie sonst ungefragt).
+Review vor dem Commit: fünf Befunde behoben (Sperre beim Übernehmen, Laufnummer, Bildcache beim Abspielen, zwei Testlücken); Nachprüfung ohne schwere Befunde. Manuelle Abnahme B-1298/AC-09 offen (🧑).

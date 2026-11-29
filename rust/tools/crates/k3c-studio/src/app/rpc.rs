@@ -8,7 +8,7 @@ use k3c_kit::uikit::{self, Method};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{App, assets, balance, hub, models, world};
+use super::{App, assets, balance, hub, models, revise, world};
 
 #[cfg(test)]
 #[path = "rpc_tests.rs"]
@@ -77,6 +77,12 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("BalanceInsights", balance::insights),
     ("BalanceReportHTML", balance::report_html),
     ("AssetsRender", assets::render),
+    ("ReviseStart", revise::start),
+    ("ReviseStatus", revise::status),
+    ("ReviseCancel", revise::cancel),
+    ("ReviseFrame", revise::frame),
+    ("ReviseApply", revise::apply),
+    ("ReviseDiscard", revise::discard),
     ("ModelsStatus", models::status),
     ("ModelsStandard", models::standard),
     ("ModelsDelete", models::delete),
