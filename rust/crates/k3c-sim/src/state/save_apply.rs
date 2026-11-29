@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use super::links::{apply_guards, apply_portals, hub_steps, values};
 use super::node_mark::apply_marked_by;
 use super::save::{HubSave, SiteSave, key};
-use super::save_economy::{apply_craft, apply_plots, apply_troops};
+use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants};
 use super::{Site, World};
 
 /// Go: `applyHub`: legt einen gespeicherten Hub auf eine frisch erzeugte Stufe.
@@ -22,8 +22,9 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
         apply_site(w, saved);
     }
     apply_hub_level(w, h);
-    // Start-Truppen durch die gespeicherten ersetzen
+    // Start-Truppen durch die gespeicherten ersetzen; Landstreicher nur, wenn der Stand sie führt (B-1246)
     w.troops.retain(|t| t.is_wild());
+    apply_vagrants(w, h);
     apply_troops(w, h);
     let gone = set(&h.nodes_gone);
     let marked = set(&h.nodes_marked);

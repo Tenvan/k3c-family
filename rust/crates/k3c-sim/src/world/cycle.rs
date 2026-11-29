@@ -16,6 +16,7 @@ use crate::enemies::send_enemies_home;
 use crate::enemies::waves::start_wave;
 use crate::state::common::event;
 use crate::state::{CycleInfo, IslandRef, World};
+use crate::unit::arrivals::arrive_at_dawn;
 use crate::unit::hammer::spare_hammer;
 
 /// Go: `cyclePhase`: eine Phase des Zyklus mit Beginn und Länge in Zyklus-Sekunden.
@@ -151,6 +152,7 @@ fn dawn_break(w: &mut World, isl: Option<&mut IslandRef>, day_night: bool) {
     let v = vals(w);
     pay_dawn_income(w, &v, isl.as_deref());
     spare_hammer(w, &v);
+    arrive_at_dawn(w, &v); // B-1246: Landstreicher des Tags
     tavern_dawn(w);
     crate::hermit::bonus::heal_walls(w); // RU62.10: Schrein
     merchant_dawn(w, isl);

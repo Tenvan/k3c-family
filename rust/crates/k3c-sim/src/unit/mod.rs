@@ -8,6 +8,7 @@
 
 pub mod archer;
 pub mod armor;
+pub mod arrivals;
 pub mod camp_guard;
 pub mod escort;
 pub mod flee;
@@ -19,6 +20,8 @@ pub mod warrior;
 #[cfg(test)]
 mod archer_tests;
 #[cfg(test)]
+mod arrivals_tests;
+#[cfg(test)]
 mod belt_tests;
 #[cfg(test)]
 mod camp_guard_tests;
@@ -26,6 +29,8 @@ mod camp_guard_tests;
 mod combo_tests;
 #[cfg(test)]
 mod common_tests;
+#[cfg(test)]
+mod danger_tests;
 #[cfg(test)]
 mod disarm_tests;
 #[cfg(test)]
@@ -47,7 +52,7 @@ use serde_json::json;
 
 use crate::economy::add_stock;
 use crate::island::storage::carry_to_stock;
-use crate::state::common::{approach, event, is_dangerous};
+use crate::state::common::{approach, danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
     add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, next_level, outpost_job, pure,
@@ -77,8 +82,8 @@ pub fn spawn_vagrant(w: &mut World, camp_x: f64, x: f64) -> usize {
 pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
     camp_guard::step_native_rules(w, v);
     let c = &v.economy.recruit_camp;
-    if pure(w) {
-        return;
+    if pure(w) || arrivals::per_day(v) > 0 {
+        return; // B-1246: Nachwuchs je Tag statt nach Zeit (`arrivals`)
     }
     for ci in 0..w.camps.len() {
         let camp_x = w.camps[ci].x;
@@ -183,7 +188,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&Isla
     if w.troops[ti].job.is_none() {
         w.troops[ti].job = find_job(w, v, ti, isl);
     }
-    let danger = is_dangerous(w);
+    let danger = danger_for(w, ti);
     // Bei Gefahr: Arbeit außerhalb der Mauern und Ausbauten liegen lassen und in die Burg.
     if danger && leave_on_danger(w, w.troops[ti].job.as_ref()) {
         release_job(w, ti);

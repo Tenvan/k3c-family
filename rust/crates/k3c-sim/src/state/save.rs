@@ -17,7 +17,7 @@ use super::fehler::Fehler;
 use super::links::{count_fetching, guards_cleared_keys};
 use super::node_mark::marked_by_of;
 use super::omit::{is_false, is_zero_i64};
-use super::save_economy::{CraftSave, craft_save, troops_save, validate_economy};
+use super::save_economy::{CraftSave, VagrantSave, craft_save, troops_save, vagrants_save, validate_economy};
 use super::types::CITIZEN;
 use super::{Pickup, ResourceNode, Site, World, WorldValues};
 
@@ -78,9 +78,13 @@ pub struct HubSave {
     /// Rüstungsstufe der Kämpfer des Hubs (Version 7), 0 = keine.
     #[serde(rename = "armorLevel", skip_serializing_if = "is_zero_i64")]
     pub armor_level: i64,
-    /// Nur Bauern und Bogenschützen. Landstreicher kommen von allein aus den Camps.
+    /// Nur Bauern und Bogenschützen. Landstreicher stehen in `vagrants` oder kommen von allein aus den Camps.
     #[serde(rename = "troops")]
     pub troops: Vec<TroopSave>,
+    /// B-1246: wartende Landstreicher, nur mit Nachwuchs je Tag (sonst brächte jedes Laden neue). Fehlt das Feld (ältere
+    /// Stände, andere Welten), gilt der erste Bestand der frisch erzeugten Stufe; `[]` heißt: niemand wartet.
+    #[serde(rename = "vagrants", skip_serializing_if = "Option::is_none")]
+    pub vagrants: Option<Vec<VagrantSave>>,
     /// Schlüssel `kind@x` der abgebauten Bäume/Felsen.
     #[serde(rename = "nodesGone")]
     pub nodes_gone: Vec<String>,
@@ -236,6 +240,7 @@ pub fn hub_save(w: &World, base: &World) -> HubSave {
     }
     h.armor_level = w.armor_level;
     h.troops = troops_save(w);
+    h.vagrants = vagrants_save(w);
     h.nodes_gone = without(&keys(&base.nodes, node_key), &keys(&w.nodes, node_key));
     h.nodes_marked = keys(&w.nodes, |n| n.marked.then(|| key(&n.kind, n.x)));
     h.nodes_marked_by = marked_by_of(w);

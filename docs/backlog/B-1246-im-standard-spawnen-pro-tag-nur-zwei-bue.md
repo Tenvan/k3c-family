@@ -72,4 +72,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Entscheidung 🧑 2026-11-28 (im Chat): Die zwei neuen Bürger je Tag gelten **je Stufe**, egal wie viele Rekrutierungslager die Stufe hat.

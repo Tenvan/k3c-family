@@ -195,4 +195,7 @@ pub struct WorldValues {
     /// HB1.4/HB1.5: native Regeln (Wächter-Bäume der Lager `unit/camp_guard.rs`, Hafen nah am Lager mit Start dort und Bäumen `island/harbor_start.rs`). Nur die native Regel,
     /// ohne Daten-Datei; die Go-Golden-Läufe schalten es ab, weil Go sie nicht kennt.
     pub native_rules: bool,
+    /// B-1246: Landstreicher je Tag und Stufe (`unit/arrivals.rs`), aus economy.json › recruitCamp.perDay; 0 = Nachwuchs
+    /// nach Zeit je Lager. Steht nicht in `EconomyData`, weil nur die Sim ihn liest.
+    pub citizens_per_day: i64,
 }

@@ -25,6 +25,8 @@ const OMITTED: &[&str] = &[
     "events.Events[].Share",
     "events.Events[].SpeedFactor",
     "events.Events[].RangeFactor",
+    // B-1246: liest nur die Sim (`unit/arrivals.rs`), `EconomyData` kennt das Feld nicht
+    "economy.RecruitCamp.PerDay",
 ];
 
 fn fold_eq(a: &str, b: &str) -> bool {

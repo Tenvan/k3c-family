@@ -11,7 +11,7 @@
 use k3c_data::hub::Stock;
 use serde_json::json;
 
-use crate::state::common::{event, is_dangerous};
+use crate::state::common::{danger_for, event, way_blocked};
 use crate::state::island_ref::IslandRef;
 use crate::state::{World, WorldValues};
 use crate::unit::jobs::build_job;
@@ -76,10 +76,11 @@ pub fn deposit_point(w: &World, x: f64) -> f64 {
 /// Go: `carryToStock` bringt das Material zur Abgabestelle und legt höchstens bis zum Maximum ab. Der Rest bleibt im Job, der
 /// Bauer wartet dort und versucht es jeden Tick erneut. Bei Gefahr geht er zur Burg (wie ohne Insel).
 pub fn carry_to_stock(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, dt: f64) {
-    let x = if is_dangerous(w) {
+    let deposit = deposit_point(w, w.troops[ti].x);
+    let x = if danger_for(w, ti) || way_blocked(w, ti, deposit) {
         w.hub_x
     } else {
-        deposit_point(w, w.troops[ti].x)
+        deposit
     };
     if !walk_to(w, v, ti, x, dt) {
         return;

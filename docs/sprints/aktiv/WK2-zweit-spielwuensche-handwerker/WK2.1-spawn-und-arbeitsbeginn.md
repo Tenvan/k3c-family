@@ -1,6 +1,6 @@
 # WK2.1 · Zwei Bürger je Tag, Handwerker ab Sonnenaufgang (B-1246, B-1253)
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -54,5 +54,15 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 umgesetzt (B-1246, Entscheidung 🧑 2026-11-28: je Stufe): In Standard kommen am ersten Tag und bei jedem Morgengrauen 2 Landstreicher je Stufe (`data/worlds/standard.json`, `recruitCamp.perDay`); der Nachwuchs nach 25 s entfällt dort. Geprüft: `unit/arrivals_tests.rs` (9 Tests).
+- AC-02 umgesetzt (B-1253): Handwerker arbeiten am Tag trotz ferner Gegner; Gefahr nur nachts oder bei Feindkontakt (8 Units). Geprüft: `unit/danger_tests.rs`.
+- Spielstand: neues optionales Feld `vagrants` je Stufe, nur bei Welten mit `perDay`; alte Stände laden und starten mit dem ersten Bestand.
+- geprüft: cargo test für sim, data, room, balance, game, clippy, fmt und `check:diff` grün; `testdata/` unverändert. Review ohne schweren Befund.
+- Abweichung (🧑 Ja, anpassen): Go-Vergleichstests angepasst, auch außerhalb der erlaubten Dateien (k3c-data `tree_rest_tests`, k3c-game `runs_ref`), nur um den Override `perDay`; ohne `native_rules` gilt die alte Gefahr-Regel.
+- Auslegungen, zu bestätigen: erster Tag 2 je Stufe; ein Lager hält höchstens 2; Taverne zählt nicht mit; ohne Lager kommt niemand.
+- ungeprüft: im Spiel.
+
+### Für den Hauptrechner
+
+- Im Spiel prüfen: Handwerker können neben einem stehenden Gegner zwischen Arbeit und Flucht pendeln (vermutet, Review MITTEL); Tempo des Aufbaus an Tag 1 bis 3 mit zwei Spielern.
+- Niedrig: `island/storage.rs` `carry_to_stock` nutzt die alte Gefahr-Regel; bei übrigen Wellen-Gegnern am Tag geht Material zur Burg statt zum Lager.

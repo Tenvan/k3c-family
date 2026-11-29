@@ -37,7 +37,16 @@ fn rest_wie_go() {
 
 #[test]
 fn standard_welt_wie_go() {
-    let w = world::parse(&raw("worlds/standard.json"), "standard").expect("laden");
+    let mut w = world::parse(&raw("worlds/standard.json"), "standard").expect("laden");
+    // B-1246: gewollte Abweichung, Go kennt den Nachwuchs je Tag nicht. Ausgenommen ist nur `recruitCamp.perDay`; jeder
+    // andere Override der Standard-Welt bleibt ein Befund.
+    if let Some(files) = &w.overrides {
+        let n = &files["economy"]["recruitCamp"]["perDay"];
+        let only_per_day = serde_json::json!({ "economy": { "recruitCamp": { "perDay": n } } });
+        if n.is_i64() && serde_json::to_value(files).expect("JSON") == only_per_day {
+            w.overrides = None;
+        }
+    }
     same_as_go("worlds/standard.json", &w);
 }
 

@@ -104,9 +104,21 @@ fn wertesatz_je_welt_parallel_unabhaengig() {
 /// B-681/AC-02: Ohne Overrides in der Kette gilt der Basis-Wertesatz; der Zustand ist byte-gleich zur Insel der Basis.
 #[test]
 fn wertesatz_ohne_overrides_byte_gleich() {
-    let mut kind = standard_world(&test_data());
-    (kind.id, kind.extends) = ("kind".into(), STANDARD_WORLD_ID.into());
-    let kind = resolve(&kind, &standard_lookup).unwrap_or_else(|e| panic!("{e}"));
+    let mut ohne = standard_world(&test_data());
+    ohne.overrides.clear(); // die Standard-Welt übersteuert seit B-1246 den Nachwuchs
+    ohne.id = "ohne".into();
+    let mut kind = ohne.clone();
+    (kind.id, kind.extends) = ("kind".into(), "ohne".into());
+    let parent = ohne.clone();
+    let lookup = move |id: &str| {
+        if id == "ohne" {
+            Ok(parent.clone())
+        } else {
+            standard_lookup(id)
+        }
+    };
+    let kind = resolve(&kind, &lookup).unwrap_or_else(|e| panic!("{e}"));
+    let ohne = resolve(&ohne, &lookup).unwrap_or_else(|e| panic!("{e}"));
     let mut got = (**kind.values.as_ref().unwrap_or_else(|| panic!("Wertesatz"))).clone();
     got.combat = CombatSettings::default(); // die Kampfvariante steht in der Welt-Datei, nicht in data/
     assert_eq!(
@@ -114,8 +126,10 @@ fn wertesatz_ohne_overrides_byte_gleich() {
         *default_values(),
         "Welt ohne Overrides: Wertesatz weicht von der Basis ab"
     );
-    let base = world_run(&standard_world(&test_data()));
-    for w in [standard_world(&test_data()), kind] {
+    let mut base_world = ohne.clone();
+    base_world.values = Some(default_values());
+    let base = world_run(&base_world);
+    for w in [ohne, kind] {
         assert_eq!(
             world_run(&w),
             base,
