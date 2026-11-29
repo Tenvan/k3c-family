@@ -1,16 +1,16 @@
 # LM2.4 · Review
 
 - **Status:** offen
-- **Typ:** Umsetzung
+- **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
 - **Lane:** –
 - **Modell:** –
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Branch:** lm2/4-review
-- **Abhängig von:** –
+- **Abhängig von:** LM2.3
 - **Tickets:** –
-- **Kriterien:** –
+- **Kriterien:** alle
 
 ## Ziel
 

@@ -13,6 +13,7 @@ export type Rpc = <T>(method: string, ...args: unknown[]) => Promise<T>;
 function rpcAssets(rpc: Rpc): AssetsBackend {
   return {
     assetsList: () => rpc('AssetsList'),
+    assetsRender: (id) => rpc('AssetsRender', id),
     assetsIndex: () => rpc('AssetsIndex'),
     assetsCheck: (pfade) => rpc('AssetsCheck', pfade),
     assetsGroesse: (id) => rpc('AssetsGroesse', id),

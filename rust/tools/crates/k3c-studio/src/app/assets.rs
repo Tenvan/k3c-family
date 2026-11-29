@@ -1,5 +1,6 @@
 //! Asset-Oberfläche (Port von `app_assets.go`, docs/standards/paper-mcp.md › Oberfläche): echte Daten aus dem Checkout.
-//! Die Logik liegt in `assetsui`; geändert werden Assets nur über die MCP-Tools `assets_*`. Die Methoden blockieren
+//! Die Logik liegt in `assetsui`; Spec-Änderungen laufen über die MCP-Tools `assets_*`,
+//! die Oberfläche rendert nur neu (B-1298). Die Methoden blockieren
 //! (git, bun).
 
 use k3c_kit::uikit;
@@ -99,4 +100,14 @@ pub(super) fn frame(app: &App, args: &[Value]) -> Result<Value, String> {
 pub(super) fn pixel_diff(app: &App, args: &[Value]) -> Result<Value, String> {
     let (id, animation, frame, basis): (String, String, i64, String) = uikit::args(args.to_vec())?;
     encode(app.assets().assets_pixel_diff(&id, &animation, frame, &basis)?)
+}
+
+/// „Nur neu rendern“ (B-1298): Zahl der geschriebenen PNGs.
+pub(super) fn render(app: &App, args: &[Value]) -> Result<Value, String> {
+    let (id,): (String,) = uikit::args(args.to_vec())?;
+    app.wait();
+    encode(crate::paperassets::neu_rendern(
+        &crate::paperassets::Cli::new(&app.root),
+        &id,
+    )?)
 }

@@ -76,6 +76,7 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("BalanceSaveBaseline", balance::save_baseline),
     ("BalanceInsights", balance::insights),
     ("BalanceReportHTML", balance::report_html),
+    ("AssetsRender", assets::render),
     ("ModelsStatus", models::status),
     ("ModelsStandard", models::standard),
     ("ModelsDelete", models::delete),

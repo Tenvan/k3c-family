@@ -1,16 +1,16 @@
 # LM2.1 · Einzelteile und neu rendern
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
 - **Lane:** –
 - **Modell:** –
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Branch:** lm2/1-einzelteile-neu-rendern
 - **Abhängig von:** –
-- **Tickets:** –
-- **Kriterien:** –
+- **Tickets:** B-1298
+- **Kriterien:** AC-01
 
 ## Ziel
 
@@ -53,5 +53,6 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 umgesetzt: Teileliste (Bild, Elternteil, Lagen, Materialien, Wahl wie in der Vorschau) und „Nur neu rendern“ (`AssetsRender`); Welten-Editor ohne Schreib-Control; Nachtrag zu 005.
+- AC-01 geprüft: `TeileListe.test.tsx`, `readonly.test.tsx`, Rust-Test `neu_rendern_mit_echter_cli`, Sichtprüfung mit Mock (Teilbilder dort Platzhalter).
+- Satzvorlagen für das Prompt-Feld (B-1298/AC-01) folgen mit dem Feld in LM2.3.

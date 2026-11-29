@@ -6,11 +6,11 @@
 - **Domäne:** DEV
 - **Lane:** –
 - **Modell:** –
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Branch:** lm2/3-vorschlag-uebernehmen
-- **Abhängig von:** –
-- **Tickets:** –
-- **Kriterien:** –
+- **Abhängig von:** LM2.2
+- **Tickets:** B-1298
+- **Kriterien:** AC-03
 
 ## Ziel
 

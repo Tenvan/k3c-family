@@ -15,6 +15,7 @@ const PAGES: Record<string, boolean> = { katalog: true, styleguide: true, sound:
 const READ = new Set([
   'mock', 'on', 'info', 'openUrl',
   'assetsList', 'assetsIndex', 'assetsCheck', 'assetsGroesse', 'assetsGroesseBasis', 'assetsFrameOhne', 'assetsHintergruende', 'assetsHintergrund', 'assetsGet', 'assetsStyle', 'assetsPrompts', 'assetsReview', 'assetsFrame', 'assetsPixelDiff', 'assetsStufen',
+  'assetsRender', // „Nur neu rendern“ ändert keine Spec (B-1298, Nachtrag zu 005)
   'studioSounds', 'studioSoundData', 'studioSources', 'studioWeltSicht', 'worldList', // Welt-Filter (B-1169)
 ]);
 

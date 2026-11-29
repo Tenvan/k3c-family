@@ -47,6 +47,7 @@ const STUFEN: Stufen = {
 export function mockAssets(): AssetsBackend {
   return {
     assetsList: () => fixture<AssetEintrag[]>('AssetsList'),
+    assetsRender: async () => 12,
     // Index ohne Prüfung: alle offen und gültig, die Prüfung liefert die Fixture (B-732)
     assetsIndex: async () => (await fixture<AssetEintrag[]>('AssetsList')).map((e) => ({ ...e, fehler: undefined, gueltig: true, offen: true })),
     // Größenvergleich (B-733): Maßstab des Monarchen laut data/paper.json, ein Biom mit 1×1-PNGs

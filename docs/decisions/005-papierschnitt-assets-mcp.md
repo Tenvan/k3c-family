@@ -193,3 +193,7 @@ zur Selbstkontrolle.
 
 - 🧑 hat am 2026-11-29 entschieden: Der Katalog im Studio (auch die Katalog-Ansicht des Welten-Editors) hat weder „Im Spiel ansehen“ noch die Prompt-Kopierknöpfe am Asset und am Teil. Abschnitt 5 gilt insoweit nicht mehr.
 - Review-Seite, Styleguide, Sound und Quellen behalten ihre Prompt-Knöpfe; `data/asset-prompts.json` und die MCP-Prompts bleiben.
+
+## Nachtrag 2026-11-29: Die Oberfläche darf schreiben (B-1298)
+
+Der Katalog des Studios darf Assets ändern. „Nur neu rendern“ schreibt PNGs, Index und Golden aus der gespeicherten Spec und ändert keine Spec. Spec-Änderungen aus der Oberfläche gibt es nur nach sichtbarer Vorschau und über den geprüften Schreibweg von `assets_set`. Die Katalog-Ansicht des Welten-Editors bleibt rein lesend.

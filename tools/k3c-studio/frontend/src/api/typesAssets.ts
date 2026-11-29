@@ -199,6 +199,8 @@ export interface Quellen {
 
 /** RPC-Methoden der Asset-Oberfläche (Wails-Bindings bzw. /api/dev/rpc/Assets…). */
 export interface AssetsBackend {
+  /** „Nur neu rendern“ (B-1298): PNGs aus der gespeicherten Spec; liefert ihre Zahl. */
+  assetsRender(id: string): Promise<number>;
   assetsList(): Promise<AssetEintrag[]>;
   /** Katalog ohne Prüfung (B-732): ungeprüfte Einträge mit `offen`, Ergebnis über `assetsCheck`. */
   assetsIndex(): Promise<AssetEintrag[]>;

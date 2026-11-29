@@ -6,11 +6,11 @@
 - **Domäne:** DEV
 - **Lane:** –
 - **Modell:** –
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Branch:** lm2/2-probe-modelle
-- **Abhängig von:** –
-- **Tickets:** –
-- **Kriterien:** –
+- **Abhängig von:** LM2.1
+- **Tickets:** B-1298
+- **Kriterien:** AC-02
 
 ## Ziel
 
