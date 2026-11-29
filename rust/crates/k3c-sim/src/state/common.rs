@@ -90,13 +90,36 @@ pub fn is_dangerous(w: &World) -> bool {
 /// nur nachts oder bei Feindkontakt (Gegner in Hörweite) Schutz. Alle anderen wie `is_dangerous`. Native Regel: Die
 /// Vergleichsläufe mit Go (`native_rules = false`) rechnen für alle mit `is_dangerous`.
 pub fn danger_for(w: &World, ti: usize) -> bool {
-    let t = &w.troops[ti];
-    let values = crate::state::links::values(w);
-    if !t.hammer || !values.native_rules {
+    if !own_danger(w, ti) {
         return is_dangerous(w);
     }
+    w.cycle.phase == "night" || enemy_on_way(w, w.troops[ti].x, w.troops[ti].x)
+}
+
+/// B-1253: Liegt ein Gegner in Hörweite des Wegs des Handwerkers nach `to`? Solche Ziele wählt er nicht: Er ließe den
+/// Auftrag am Rand der Hörweite liegen, nähme ihn gleich wieder an und pendelte.
+pub fn way_blocked(w: &World, ti: usize, to: f64) -> bool {
+    own_danger(w, ti) && enemy_on_way(w, w.troops[ti].x, to)
+}
+
+/// B-1253: Gefahr, wie sie die Handwerker sehen, für die Anzeige an Bauplätzen: mit nativen Regeln nur die Nacht.
+pub fn builders_in_danger(w: &World) -> bool {
+    if crate::state::links::values(w).native_rules {
+        w.cycle.phase == "night"
+    } else {
+        is_dangerous(w)
+    }
+}
+
+fn own_danger(w: &World, ti: usize) -> bool {
+    w.troops[ti].hammer && crate::state::links::values(w).native_rules
+}
+
+fn enemy_on_way(w: &World, from: f64, to: f64) -> bool {
+    let values = crate::state::links::values(w);
     let near = values.troops.get("peasant").map_or(0.0, |d| d.fetch_enemy_distance);
-    w.cycle.phase == "night" || w.enemies.iter().any(|e| e.hp > 0.0 && (e.x - t.x).abs() <= near)
+    let (lo, hi) = (from.min(to) - near, from.max(to) + near);
+    w.enemies.iter().any(|e| e.hp > 0.0 && e.x >= lo && e.x <= hi)
 }
 
 /// Go: `outerWall`, die intakte Mauer auf der Seite `side` (-1 links, 1 rechts), die am weitesten außen steht.

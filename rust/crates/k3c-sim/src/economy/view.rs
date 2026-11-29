@@ -1,6 +1,6 @@
 //! Wirtschaftsstand einer Stufe für das Protokoll (Port von `engine/sim/economy_view.go`, B-323, W9.1): Lager-Maximum,
 //! Hub-Ausbau und Wartegrund „Gefahr“. Alles wird beim Lesen aus den bestehenden Regeln abgelesen (`capacity`,
-//! `next_level`, `is_dangerous`), nichts gespeichert; die Welt-JSON und die Golden-Daten bleiben gleich.
+//! `next_level`, `builders_in_danger`), nichts gespeichert; die Welt-JSON und die Golden-Daten bleiben gleich.
 
 use k3c_data::buildings::Cost;
 use k3c_data::hub::Stock;
@@ -11,7 +11,7 @@ use super::site_payable;
 use crate::building::barracks::{island_fighters, island_limit};
 use crate::building::upgrades::armor_stage;
 use crate::island::storage::{capacity, purse_max};
-use crate::state::common::is_dangerous;
+use crate::state::common::builders_in_danger;
 use crate::state::island_ref::{IslandRef, cheap};
 use crate::state::links::hub_steps;
 use crate::state::links::next_level;
@@ -43,7 +43,7 @@ pub struct Economy {
     /// Ausbau auf die nächste Hub-Stufe; fehlt auf der letzten Stufe (keine Kosten).
     #[serde(rename = "hubUpgrade", skip_serializing_if = "Option::is_none")]
     pub hub_upgrade: Option<HubUpgrade>,
-    /// Nacht oder Gegner da, Bau und Ausbau warten (`waitingWorker` heißt dann Gefahr, nicht „kein Bauer“).
+    /// Nacht (ohne native Regeln auch Gegner da), Bau und Ausbau warten (`waitingWorker` heißt dann Gefahr, nicht „kein Bauer“).
     #[serde(rename = "danger", skip_serializing_if = "is_false")]
     pub danger: bool,
     /// Zahl der Kämpfer der Stufe (B-332, W10.1, W10.2); ohne `omitempty`, 0 Kämpfer ist ein Wert.
@@ -78,7 +78,7 @@ pub struct HubUpgrade {
 pub fn economy_of(w: &World, v: &WorldValues, isl: Option<&IslandRef>) -> Economy {
     let mut e = Economy {
         hub_level: w.hub_level,
-        danger: is_dangerous(w),
+        danger: builders_in_danger(w),
         fighters: island_fighters(w),
         troop_limit: island_limit(w),
         ..Economy::default()

@@ -6,7 +6,7 @@
 use serde_json::json;
 
 use crate::hub::level_of;
-use crate::state::common::{danger_for, event, is_worker};
+use crate::state::common::{danger_for, event, is_worker, way_blocked};
 use crate::state::{Job, Site, World, WorldValues};
 use crate::unit::jobs::release_job;
 use crate::unit::professions::work_factor;
@@ -38,7 +38,7 @@ pub fn repair_job(w: &mut World, ti: usize) -> Option<Job> {
     let (tid, tx) = (w.troops[ti].id, w.troops[ti].x);
     let mut best: Option<(i64, f64)> = None;
     for s in &w.sites {
-        if damaged(w, s) && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
+        if damaged(w, s) && !way_blocked(w, ti, s.x) && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
             best = Some((s.id, s.x));
         }
     }
