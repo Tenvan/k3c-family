@@ -3,7 +3,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use reqwest::header::{LOCATION, USER_AGENT as USER_AGENT_HEADER};
+use reqwest::header::{LOCATION, RANGE, USER_AGENT as USER_AGENT_HEADER};
 use reqwest::{Method, Response};
 use url::Url;
 
@@ -200,12 +200,27 @@ pub(crate) async fn send_following(
     max_hops: usize,
     check: impl Fn(&Url, usize) -> Result<()>,
 ) -> Result<Response> {
+    send_following_from(client, method, url, max_hops, 0, check).await
+}
+
+/// [`send_following`], das ab Byte `from` fortsetzt (Kopfzeile `Range`, B-1297); `0` lädt alles.
+pub(crate) async fn send_following_from(
+    client: &DownloadClient,
+    method: Method,
+    url: &Url,
+    max_hops: usize,
+    from: u64,
+    check: impl Fn(&Url, usize) -> Result<()>,
+) -> Result<Response> {
     let (mut method, mut url, mut hops) = (method, url.clone(), 0);
     loop {
-        let request = client
+        let mut request = client
             .0
             .request(method.clone(), url.clone())
             .header(USER_AGENT_HEADER, USER_AGENT);
+        if from > 0 {
+            request = request.header(RANGE, format!("bytes={from}-"));
+        }
         let response = bounded(request.send()).await?;
         if !same_target(response.url(), &url) {
             return Err(Error::Msg(

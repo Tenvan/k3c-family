@@ -1,6 +1,8 @@
 export type * from './typesWorld';
 export type * from './typesHub';
 export type * from './typesBalance';
+export type * from './typesModels';
+import type { ModelsBackend } from './typesModels';
 import type { AssetsBackend } from './typesAssets';
 import type { WorldBackend } from './typesWorld';
 import type { HubBackend } from './typesHub';
@@ -42,7 +44,7 @@ export interface Events {
 }
 export type EventName = keyof Events;
 
-export interface Backend extends AssetsBackend, WorldBackend, HubBackend, BalanceBackend {
+export interface Backend extends AssetsBackend, WorldBackend, HubBackend, BalanceBackend, ModelsBackend {
   /** true ohne Wails-Laufzeit und ohne Backend: erfundene Daten (src/api/mock.ts). */
   mock: boolean;
   info(): Promise<Info>;

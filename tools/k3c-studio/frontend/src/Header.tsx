@@ -7,11 +7,11 @@ import { McpBadge, SwitchField } from '@webkit/molecules';
 
 /** Seiten des Studios als eine flache Reiterleiste in der Kopfzeile wie in der Workbench (B-892): Review bleibt die
  *  Startseite (RV1). */
-export const PAGES = ['styleguide', 'katalog', 'review', 'sound', 'welten', 'planer', 'balancing'] as const;
+export const PAGES = ['styleguide', 'katalog', 'review', 'sound', 'welten', 'planer', 'balancing', 'einstellungen'] as const;
 export type Page = (typeof PAGES)[number];
 export const LABELS: Record<Page, string> = {
   styleguide: 'Styleguide', katalog: 'Katalog', review: 'Review', sound: 'Sound & Quellen',
-  welten: 'Welten-Editor', planer: 'Gebäude-Planer', balancing: 'Balancing',
+  welten: 'Welten-Editor', planer: 'Gebäude-Planer', balancing: 'Balancing', einstellungen: 'Einstellungen',
 };
 
 /** Frühere Zielnamen von navigateTo (Bereiche der kurzzeitigen Umsetzung WZ63.6) führen auf die heutigen Seiten. */

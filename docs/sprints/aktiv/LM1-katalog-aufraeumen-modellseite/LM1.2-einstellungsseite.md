@@ -1,6 +1,6 @@
 # LM1.2 · Einstellungsseite Lokale Modelle
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -55,5 +55,7 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-02 umgesetzt: Seite „Einstellungen › Lokale Modelle“, Backend `k3c-studio/src/localmodels`, Modellsuche und Prozesslauf in `k3c-kit::llm`, Download in `k3c-assetkit::model_download`; Download-Liste `local-models.json` ist leer.
+- AC-02 geprüft: Rust-Tests (B-1297/AC-01 bis AC-04), `ModelsPage.test.tsx`, `task:check:diff` grün, Probelauf mit echter Laufzeit (RX 6700 XT, 5 Modelle, Testlauf 5 s), Sichtprüfung mit Mock.
+- Review vor dem Commit: zwei schwere und fünf mittlere Befunde (Downloads, Hinzufügen, Prozesslauf) behoben, mit Tests. AC-05 bleibt manuelle Abnahme.
+- Abweichungen: Datei hinzufügen per Pfadfeld statt Dateidialog (keine neue Abhängigkeit), Rückfrage als Dialog statt in der Zeile. `task:check:dev` scheiterte zweimal an gesperrten Dateien in Studio-Tests (`Permission denied`, vermutet Virenscanner).

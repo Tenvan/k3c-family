@@ -8,7 +8,7 @@ use k3c_kit::uikit::{self, Method};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{App, assets, balance, hub, world};
+use super::{App, assets, balance, hub, models, world};
 
 #[cfg(test)]
 #[path = "rpc_tests.rs"]
@@ -76,6 +76,15 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("BalanceSaveBaseline", balance::save_baseline),
     ("BalanceInsights", balance::insights),
     ("BalanceReportHTML", balance::report_html),
+    ("ModelsStatus", models::status),
+    ("ModelsStandard", models::standard),
+    ("ModelsDelete", models::delete),
+    ("ModelsAdd", models::add),
+    ("ModelsOpenFolder", models::open_folder),
+    ("ModelsTest", models::test),
+    ("ModelsDownload", models::download),
+    ("ModelsPause", models::pause),
+    ("ModelsCancel", models::cancel),
 ];
 
 pub(super) fn encode(value: impl Serialize) -> Result<Value, String> {

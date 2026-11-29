@@ -12,6 +12,7 @@ pub mod gameexe;
 pub mod hubplan;
 /// Nachgebaute Lücken von k3c-kit und k3c-assetkit (V10).
 pub(crate) mod kitx;
+pub mod localmodels;
 pub mod mcpsrv;
 pub mod paperassets;
 pub mod platform;

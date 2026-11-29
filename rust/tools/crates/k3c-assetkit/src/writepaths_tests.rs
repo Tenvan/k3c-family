@@ -19,6 +19,10 @@ const NON_ATOMIC_ALLOWED: &[(&str, &str)] = &[
         "Ersatz für os.CreateTemp: die Temp-Datei entsteht exklusiv neu",
     ),
     ("ticket/mod.rs", "Sperrdatei exklusiv (O_EXCL), kein Dateiinhalt"),
+    (
+        "model_download.rs",
+        "schreibt die fortsetzbare Teildatei unter models/ und benennt sie nach geprüfter Summe um",
+    ),
     ("windowstate.rs", "Fensterzustand unter dem Config-Ordner"),
 ];
 

@@ -16,6 +16,7 @@ pub mod applog;
 pub mod claude;
 pub mod conlog;
 pub mod console;
+pub mod llm;
 pub mod logger;
 pub mod mcp;
 pub mod proc;

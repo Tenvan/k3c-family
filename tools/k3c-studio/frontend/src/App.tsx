@@ -5,6 +5,7 @@ import { AssetsArea } from './assets/AssetsArea';
 import { BalancingPage } from './balancing/BalancingPage';
 import { loadPref, savePref } from './lib/prefs';
 import { PlannerPage } from './planner/PlannerPage';
+import { ModelsPage } from './settings/ModelsPage';
 import { WorldPage } from './world/WorldPage';
 import { PageBoundary, Tabs } from '@webkit/organisms';
 import { AppFrame } from '@webkit/templates';
@@ -15,7 +16,7 @@ const MODES = ['dark', 'light'] as const;
 const systemMode = (): (typeof MODES)[number] =>
   window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 
-/** Rahmen von k3c-studio (WZ63.3): die sieben Studio-Seiten als Reiter in der Kopfzeile wie früher in der Workbench; die
+/** Rahmen von k3c-studio (WZ63.3): die Studio-Seiten als Reiter in der Kopfzeile wie früher in der Workbench; die
  *  Seiten kommen unverändert von dort. */
 export function App() {
   const nav = useNavigation();
@@ -44,6 +45,9 @@ export function App() {
       </Tabs.Content>
       <Tabs.Content value="welten">
         <PageBoundary name="Welten"><WorldPage /></PageBoundary>
+      </Tabs.Content>
+      <Tabs.Content value="einstellungen">
+        <PageBoundary name="Einstellungen"><ModelsPage /></PageBoundary>
       </Tabs.Content>
       <Tabs.Content value="planer">
         <PageBoundary name="Planer"><PlannerPage /></PageBoundary>
