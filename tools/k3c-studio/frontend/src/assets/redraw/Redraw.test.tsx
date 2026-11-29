@@ -89,6 +89,9 @@ describe('Katalog: Neu zeichnen (B-1298)', () => {
     expect(knopf(host, 'Nur neu rendern')!.disabled).toBe(false);
   });
 
+});
+
+describe('Katalog: Prompt mit Vorbild (B-1298)', () => {
   it('AC-10: ein gewähltes Vorbild geht in den Auftrag', async () => {
     const start = vi.spyOn(backend, 'reviseStart');
     const host = await panel();

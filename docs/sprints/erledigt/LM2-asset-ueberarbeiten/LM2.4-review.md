@@ -1,6 +1,6 @@
 # LM2.4 · Review
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -52,5 +52,5 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 bis AC-03 geprüft: Nachweise in LM2.1 bis LM2.3. `task lint`, `task typecheck`, `vitest --no-file-parallelism`, Frontend-Tests beider Werkzeuge, `cargo test --workspace`, `tools-rust:lint` grün.
+`task check` und `check:dev` am Stück nicht grün (wechselnde `EPERM`-Fehler unter Last). Zwei Lint-Fehler aus LM2.3 behoben. Abnahme-Ticket B-1302.

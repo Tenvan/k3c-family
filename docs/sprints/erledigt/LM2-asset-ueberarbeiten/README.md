@@ -1,6 +1,6 @@
 # LM2 · DEV · Assets im Katalog mit lokalem Modell überarbeiten
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** LOK
 - **Domäne:** DEV
 - **Reife:** bereit
@@ -66,7 +66,7 @@ Siehe B-1298.
 | LM2.1 | `LM2.1-einzelteile-neu-rendern.md` | Umsetzung | autonom | fertig |
 | LM2.2 | `LM2.2-probe-modelle.md` | Umsetzung | autonom | fertig |
 | LM2.3 | `LM2.3-vorschlag-uebernehmen.md` | Umsetzung | autonom | fertig |
-| LM2.4 | `LM2.4-review.md` | Review | autonom | offen |
+| LM2.4 | `LM2.4-review.md` | Review | autonom | fertig |
 
 - LM2.1: Einzelteile und neu rendern
 - LM2.2: Probe mit echten Modellen
@@ -75,6 +75,7 @@ Siehe B-1298.
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-11-29: AC-01 bis AC-03 geprüft (Ergebnisse LM2.1 bis LM2.3).
+Review: je Commit ein Reviewer; Befunde behoben. In LM2.4 zwei Lint-Fehler aus LM2.3 behoben (Komplexität `RedrawPanel`, Testblock).
+Läufe: parallel rot durch wechselnde `EPERM`/„Permission denied“-Fehler; `vitest --no-file-parallelism` 2357/2357, `cargo test --workspace` grün.
+Abnahme-Ticket: B-1302. Offen: manuelle Abnahme B-1298/AC-09 (🧑).

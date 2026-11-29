@@ -21,7 +21,8 @@ function useModell() {
   }, []);
   useEffect(lade, [lade]);
   const waehle = (path: string) => void backend.modelsStandard(path).then(lade);
-  return { stand, waehle };
+  const ohneModell = stand !== null && (!stand.bereit || stand.modelle.length === 0);
+  return { stand, waehle, ohneModell };
 }
 
 function Anleitung() {
@@ -72,20 +73,11 @@ function Ergebnis({ stand, spec }: { stand: ReviseState; spec: Spec }) {
   );
 }
 
-/** „Neu zeichnen“ (B-1298, Design docs/decisions/005/mockup-katalog-neuzeichnen.html): Prompt, Vorschlag, Übernehmen. */
-export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
-  const { stand, fehler, tun } = useRevise();
-  const { stand: modell, waehle } = useModell();
-  const [text, setText] = useState('');
-  const ohneModell = modell !== null && (!modell.bereit || modell.modelle.length === 0);
-  const laeuft = stand?.phase === 'running';
-  // Ergebnisse eines anderen Assets erscheinen hier nicht.
-  const meins = stand && stand.id === spec.id ? stand : null;
-  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, teil, text, verweise(text), hinweis));
-  // Übernehmen dauert Sekunden: bis dahin sind Übernehmen, Verwerfen und Neu erzeugen gesperrt.
+type Tun = ReturnType<typeof useRevise>['tun'];
+
+/** Übernehmen dauert Sekunden; `uebernimmt` sperrt die Knöpfe sofort, noch vor dem nächsten Stand. */
+function useUebernehmen(tun: Tun, onGeaendert: () => void) {
   const [uebernimmt, setUebernimmt] = useState(false);
-  const schreibt = uebernimmt || stand?.phase === 'applying';
-  const vorschlag = meins?.phase === 'proposal' || meins?.phase === 'applying';
   const uebernehmen = (lauf: number) => {
     setUebernimmt(true);
     void tun(() => backend.reviseApply(lauf)).then((ok) => {
@@ -93,8 +85,61 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
       if (ok) onGeaendert();
     });
   };
-  const hinweis = meins?.fehler ? `${meins.fehler.feld} – ${meins.fehler.regel}: ${meins.fehler.text}` : '';
-  const gesperrt = ohneModell || laeuft || schreibt || !text.trim();
+  return { uebernimmt, uebernehmen };
+}
+
+/** Was die Knöpfe aus dem Stand brauchen; Ergebnisse eines anderen Assets zählen nicht. */
+function lage(stand: ReviseState | null, id: string, uebernimmt: boolean) {
+  const meins = stand && stand.id === id ? stand : null;
+  const fehler = meins?.fehler;
+  return {
+    meins,
+    laeuft: stand?.phase === 'running',
+    schreibt: uebernimmt || stand?.phase === 'applying',
+    vorschlag: meins?.phase === 'proposal' || meins?.phase === 'applying',
+    abgelehnt: meins?.phase === 'rejected',
+    hinweis: fehler ? `${fehler.feld} – ${fehler.regel}: ${fehler.text}` : '',
+  };
+}
+
+function ModellWahl({ modell, disabled }: { modell: ReturnType<typeof useModell>; disabled: boolean }) {
+  const modelle = modell.stand?.modelle ?? [];
+  if (modelle.length === 0) return null;
+  return (
+    <SelectField aria-label="Modell" value={modelle.find((m) => m.standard)?.path ?? ''} disabled={disabled}
+      options={modelle.map((m) => ({ value: m.path, label: m.name }))} onChange={modell.waehle} />
+  );
+}
+
+function Laufend({ stand, meins, tun }: { stand: ReviseState; meins: boolean; tun: Tun }) {
+  return (
+    <>
+      <Spinner size="2" />
+      <Text size="2" role="status">{meins ? 'Das Modell arbeitet' : `Läuft für ${stand.id}`} seit {Math.round(stand.seconds)} s</Text>
+      <Button variant="soft" color="gray" onClick={() => void tun(() => backend.reviseCancel())}>Abbrechen</Button>
+    </>
+  );
+}
+
+function Entscheiden({ gesperrt, onUebernehmen, tun }: { gesperrt: boolean; onUebernehmen: () => void; tun: Tun }) {
+  return (
+    <>
+      <Button color="green" disabled={gesperrt} onClick={onUebernehmen}>Übernehmen</Button>
+      <Button variant="soft" color="gray" disabled={gesperrt} onClick={() => void tun(() => backend.reviseDiscard())}>Verwerfen</Button>
+    </>
+  );
+}
+
+/** „Neu zeichnen“ (B-1298, Design docs/decisions/005/mockup-katalog-neuzeichnen.html): Prompt, Vorschlag, Übernehmen. */
+export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
+  const { stand, fehler, tun } = useRevise();
+  const modell = useModell();
+  const [text, setText] = useState('');
+  const { uebernimmt, uebernehmen } = useUebernehmen(tun, onGeaendert);
+  const { ohneModell } = modell;
+  const l = lage(stand, spec.id, uebernimmt);
+  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, teil, text, verweise(text), hinweis));
+  const gesperrt = ohneModell || l.laeuft || l.schreibt || !text.trim();
   return (
     <Flex direction="column" gap="3" data-redraw>
       <Heading size="3">Neu zeichnen</Heading>
@@ -102,30 +147,16 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
       <PromptField id={spec.id} text={text} onText={setText} disabled={ohneModell} />
       <Flex gap="2" wrap="wrap" align="center">
         {teil && <Button size="1" variant="soft" onClick={() => onTeil('')}>Nur Teil {teil} ✕</Button>}
-        {modell && modell.modelle.length > 0 && (
-          <SelectField aria-label="Modell" value={modell.modelle.find((m) => m.standard)?.path ?? ''} disabled={laeuft}
-            options={modell.modelle.map((m) => ({ value: m.path, label: m.name }))} onChange={waehle} />
-        )}
-        {laeuft ? (
-          <>
-            <Spinner size="2" />
-            <Text size="2" role="status">{meins ? 'Das Modell arbeitet' : `Läuft für ${stand.id}`} seit {Math.round(stand.seconds)} s</Text>
-            <Button variant="soft" color="gray" onClick={() => void tun(() => backend.reviseCancel())}>Abbrechen</Button>
-          </>
-        ) : (
-          <Button disabled={gesperrt} onClick={() => start('')}>{vorschlag ? 'Neu erzeugen' : 'Vorschlag erzeugen'}</Button>
-        )}
-        {meins && vorschlag && (
-          <>
-            <Button color="green" disabled={schreibt} onClick={() => uebernehmen(meins.lauf)}>Übernehmen</Button>
-            <Button variant="soft" color="gray" disabled={schreibt} onClick={() => void tun(() => backend.reviseDiscard())}>Verwerfen</Button>
-          </>
-        )}
-        {meins?.phase === 'rejected' && <Button variant="soft" disabled={gesperrt} onClick={() => start(hinweis)}>Noch einmal mit diesem Hinweis</Button>}
+        <ModellWahl modell={modell} disabled={l.laeuft} />
+        {stand && l.laeuft
+          ? <Laufend stand={stand} meins={l.meins !== null} tun={tun} />
+          : <Button disabled={gesperrt} onClick={() => start('')}>{l.vorschlag ? 'Neu erzeugen' : 'Vorschlag erzeugen'}</Button>}
+        {l.meins && l.vorschlag && <Entscheiden gesperrt={l.schreibt} onUebernehmen={() => uebernehmen(l.meins!.lauf)} tun={tun} />}
+        {l.abgelehnt && <Button variant="soft" disabled={gesperrt} onClick={() => start(l.hinweis)}>Noch einmal mit diesem Hinweis</Button>}
         <NeuRendern id={spec.id} onFertig={onGeaendert} />
       </Flex>
       {fehler && <Text size="2" color="red" role="alert">{fehler}</Text>}
-      {meins && <Ergebnis stand={meins} spec={spec} />}
+      {l.meins && <Ergebnis stand={l.meins} spec={spec} />}
     </Flex>
   );
 }
