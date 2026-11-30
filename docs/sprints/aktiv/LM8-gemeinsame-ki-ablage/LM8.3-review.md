@@ -1,6 +1,6 @@
 # LM8.3 · Review LM8
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -50,5 +50,7 @@ task check:dev
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 geprüft: `task check` rot nur in `tools/checkdiff/app.test.ts` und `tools/cleanup/cleanup.test.ts` (Timeouts unter Last, einzeln 25/25 grün in 144 s, nicht im Diff); oxlint-Fehler `max-lines-per-function` in `ModelsPage.test.tsx` behoben. `task check:dev`: Frontends grün (356 + 339 Tests), rot nur `taskrun::tests::erfolg_und_fehler` und `app::tasks::tests::fuenf_commands` (cmd-AutoRun des Rechners, B-1311); Clippy und `cargo test -p k3c-kit -p k3c-studio` vorher grün.
+- Diff `origin/main...sprint/lm8` gelesen, Code-Review mit 7 Befunden (6 behoben, 1 als Nicht-Ziel offen).
+- AC-02 offen für 🧑 (Abnahme am Rechner, B-1310/AC-06).
+- Abnahme-Ticket B-1312 erledigt (Sim, Balance, Gen, Race nicht relevant).

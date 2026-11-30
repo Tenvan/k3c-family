@@ -71,6 +71,17 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     expect(download).toHaveBeenCalledWith('llama-vulkan-x64');
   });
 
+  it('AC-04: Testlauf und Ordner öffnen', async () => {
+    const open = vi.spyOn(backend, 'modelsOpenFolder');
+    const host = await page();
+    await click(buttons(host, 'Ordner öffnen')[0]);
+    expect(open).toHaveBeenCalled();
+    await click(buttons(host, 'Testlauf')[0]);
+    await until('Antwort', () => host.textContent?.includes('„blau.“'));
+  });
+});
+
+describe('Einstellungen: Modell-Ordner (B-1309, B-1310)', () => {
   const type = async (host: HTMLElement, text: string) => {
     const field = host.querySelector<HTMLInputElement>('input[aria-label="Neuer Modell-Ordner"]')!;
     await act(async () => {
@@ -112,14 +123,5 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     await until('Rückfrage', () => document.body.textContent?.includes('Aus der gemeinsamen Ablage wird nichts verschoben.'));
     await click(buttons(document.body, 'Umstellen')[0]);
     expect(folder).toHaveBeenCalledWith('D:\\k3c-models');
-  });
-
-  it('AC-04: Testlauf und Ordner öffnen', async () => {
-    const open = vi.spyOn(backend, 'modelsOpenFolder');
-    const host = await page();
-    await click(buttons(host, 'Ordner öffnen')[0]);
-    expect(open).toHaveBeenCalled();
-    await click(buttons(host, 'Testlauf')[0]);
-    await until('Antwort', () => host.textContent?.includes('„blau.“'));
   });
 });
