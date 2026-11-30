@@ -31,12 +31,12 @@ pub struct Env {
 }
 
 impl Env {
-    /// Die Umgebung dieses Prozesses.
+    /// Die Umgebung dieses Prozesses. Fehlt [`HOME_ENV`] dort (Prozess vor dem Setzen gestartet), gilt unter Windows
+    /// der Wert der Benutzer-Umgebung aus der Registry.
     pub fn from_process() -> Env {
+        let process = std::env::var_os(HOME_ENV).map(PathBuf::from);
         Env {
-            home: std::env::var_os(HOME_ENV)
-                .map(PathBuf::from)
-                .filter(|p| p.is_absolute()),
+            home: process.or_else(|| user_home().clone()).filter(|p| p.is_absolute()),
             llama: std::env::var(RUNTIME_ENV).unwrap_or_default(),
         }
     }
@@ -45,6 +45,33 @@ impl Env {
     fn home_dir(&self) -> Option<&Path> {
         self.home.as_deref().filter(|h| h.is_dir())
     }
+}
+
+/// [`HOME_ENV`] aus `HKCU\Environment`, einmal je Prozess gelesen (`reg.exe`, ohne Fenster); sonst `None`.
+fn user_home() -> &'static Option<PathBuf> {
+    static HOME: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    HOME.get_or_init(|| {
+        let mut cmd = std::process::Command::new("reg.exe");
+        cmd.args(["query", r"HKCU\Environment", "/v", HOME_ENV]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        let out = cmd.output().ok().filter(|o| o.status.success())?;
+        parse_reg(&String::from_utf8_lossy(&out.stdout))
+    })
+}
+
+/// Der Wert aus einer Zeile `    LOCAL_AI_HOME    REG_SZ    C:\WORKSPACE\AI` von `reg query`.
+pub(super) fn parse_reg(out: &str) -> Option<PathBuf> {
+    out.lines().find_map(|line| {
+        let rest = line.trim_start().strip_prefix(HOME_ENV)?.trim_start();
+        let value = rest
+            .strip_prefix("REG_SZ")
+            .or_else(|| rest.strip_prefix("REG_EXPAND_SZ"))?;
+        Some(PathBuf::from(value.trim())).filter(|p| !p.as_os_str().is_empty())
+    })
 }
 
 /// Woher eine Wurzel kommt.

@@ -11,8 +11,8 @@ use k3c_kit::llm;
 use super::downloads::{ListEntry, ListFile};
 use super::{EXE, LIST_FILE, Models};
 
-/// Attrappe für `tar`: legt das Programm in einen Unterordner wie im echten Archiv; liegt `models/kaputt`, enthält
-/// das Archiv kein Programm.
+/// Attrappe für `tar`: legt das Programm in einen Unterordner wie im echten Archiv; liegt `kaputt` neben dem Archiv,
+/// enthält es kein Programm.
 fn fake(exe: &Path, args: &[String], _timeout: Duration) -> Result<String, String> {
     let name = exe.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     match (name, args) {
@@ -71,6 +71,8 @@ fn ohne_laufzeit_laden_entpacken_zip_weg() {
     wait_for(&m, "llama-vulkan-x64", "done");
     let status = m.status();
     assert!(status.runtime, "Laufzeit nach dem Laden gefunden");
+    let cpu = status.runtimes.iter().find(|r| r.id == "llama-cpu-x64").unwrap();
+    assert_eq!(cpu.state, "idle", "jede Variante hat ihren eigenen Ordner");
     assert_eq!(status.gpu, "Testkarte 9000");
     // B-1310/AC-04: versioniert unter runtimes\llama.cpp\<tag>-<variante>, nie mehr nach vision/llama.
     let llama = dir.path().join("runtimes").join("llama.cpp");
@@ -89,10 +91,11 @@ fn ohne_laufzeit_laden_entpacken_zip_weg() {
 fn archiv_ohne_programm_laesst_alte_laufzeit_stehen() {
     let dir = tempfile::tempdir().unwrap();
     let m = models(dir.path(), "");
-    let old = dir.path().join("runtimes/llama.cpp/b12776-cpu-x64");
+    let old = dir.path().join("runtimes").join("llama.cpp").join("b12776-cpu-x64");
     fs::create_dir_all(&old).unwrap();
     fs::write(old.join(EXE), b"alt").unwrap();
-    fs::write(dir.path().join("models/kaputt"), b"").unwrap();
+    // Das Archiv liegt unter runtimes/llama.cpp/ (B-1310), die Markierung daneben.
+    fs::write(dir.path().join("runtimes/llama.cpp/kaputt"), b"").unwrap();
     m.download("llama-cpu-x64").unwrap();
     let error = wait_for(&m, "llama-cpu-x64", "error");
     assert!(error.contains("fehlt im Archiv"), "{error}");
@@ -124,15 +127,14 @@ fn liste_hat_gemma_mit_passender_mmproj() {
             assert_eq!(file.sha256.len(), 64, "{}", file.name);
             assert!(file.size > 0);
         }
+        // B-1310: Dateien heißen wie im Repo (die Zuordnung gilt je Repo-Ordner, nicht über den Namen).
         let (projectors, models): (Vec<&ListFile>, Vec<&ListFile>) =
             entry.files.iter().partition(|f| f.name.starts_with("mmproj"));
         assert_eq!(models.len(), 1, "{}", entry.id);
-        let paired = projectors.iter().all(|p| llm::projects(&p.name, &models[0].name));
-        assert!(
-            paired && projectors.len() == usize::from(entry.folder == "vision"),
-            "{}",
-            entry.id
-        );
+        assert_eq!(projectors.len(), usize::from(entry.folder == "vision"), "{}", entry.id);
+        for file in &entry.files {
+            assert!(file.url.ends_with(&format!("/{}", file.name)), "{}", file.url);
+        }
     }
     // Die eingecheckte Liste ist die, die das Studio liest.
     let dir = tempfile::tempdir().unwrap();

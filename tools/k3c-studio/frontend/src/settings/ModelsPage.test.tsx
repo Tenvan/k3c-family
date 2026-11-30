@@ -32,7 +32,7 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     expect(row(host, 'Qwen3.5-4B-Q4_K_M.gguf').textContent).toContain('3.242 MB');
     expect(row(host, 'ggml-large-v3.bin').querySelector('[role="radio"], input[type="radio"]')).toBeNull();
     await click(row(host, 'gemma-4-E4B-it-Q4_0.gguf').querySelector('[role="radio"], input[type="radio"]')!);
-    expect(standard).toHaveBeenCalledWith('models/vision/gemma-4-E4B-it-Q4_0.gguf');
+    expect(standard).toHaveBeenCalledWith('models/vision/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q4_0.gguf');
   });
 
   it('AC-02: Herunterladen, Anhalten, Fortsetzen, Abbrechen', async () => {
@@ -51,7 +51,7 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     await until('Rückfrage', () => document.body.textContent?.includes('Die Workbench kann es dann nicht mehr nutzen.'));
     expect(del).not.toHaveBeenCalled();
     await click(buttons(document.body, 'Endgültig löschen')[0]);
-    expect(del).toHaveBeenCalledWith('models/ggml-large-v3.bin', true);
+    expect(del).toHaveBeenCalledWith('models/whisper/ggml-large-v3.bin', true);
     await until('entfernt', () => !row(host, 'ggml-large-v3.bin'));
   });
 
@@ -71,15 +71,23 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     expect(download).toHaveBeenCalledWith('llama-vulkan-x64');
   });
 
-  it('B-1309/AC-04: Modell-Ordner wechseln erst nach Rückfrage', async () => {
-    const folder = vi.spyOn(backend, 'modelsFolder');
-    const host = await page();
+  const type = async (host: HTMLElement, text: string) => {
     const field = host.querySelector<HTMLInputElement>('input[aria-label="Neuer Modell-Ordner"]')!;
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      setter.call(field, 'D:\\k3c-models');
+      setter.call(field, text);
       field.dispatchEvent(new Event('input', { bubbles: true }));
     });
+  };
+
+  it('B-1309/AC-04: Modell-Ordner wechseln erst nach Rückfrage', async () => {
+    const real = backend.modelsStatus.bind(backend);
+    vi.spyOn(backend, 'modelsStatus').mockImplementation(async () => ({
+      ...(await real()), modelsFrom: 'Einstellung (models/ordner.json)', modelsShared: false,
+    }));
+    const folder = vi.spyOn(backend, 'modelsFolder');
+    const host = await page();
+    await type(host, 'D:\\k3c-models');
     await click(buttons(host, 'Ordner wechseln')[0]);
     await until('Rückfrage', () => document.body.textContent?.includes('Gleichnamige Dateien dort werden überschrieben.'));
     expect(folder).not.toHaveBeenCalled();
@@ -87,6 +95,23 @@ describe('Einstellungen: Lokale Modelle (B-1297)', () => {
     expect(folder).toHaveBeenCalledWith('D:\\k3c-models');
     await until('neuer Ordner', () => host.querySelector('[data-models-dir]')?.textContent === 'D:\\k3c-models');
     expect(host.textContent).toContain('nach D:\\k3c-models verschoben');
+  });
+
+  it('B-1310: Herkunft der Ordner, alte Ablage, gemeinsame Ablage wird nur umgestellt', async () => {
+    const real = backend.modelsStatus.bind(backend);
+    const note = '1 Modelldatei(en) liegen flach unter text\\ oder vision\\';
+    vi.spyOn(backend, 'modelsStatus').mockImplementation(async () => ({ ...(await real()), notes: [note] }));
+    await backend.modelsFolder(''); // Der Mock merkt sich den Ordner aus dem Test davor.
+    const folder = vi.spyOn(backend, 'modelsFolder');
+    const host = await page();
+    expect(host.querySelector('[data-models-from]')?.textContent).toBe('aus LOCAL_AI_HOME');
+    expect(host.textContent).toContain('b12776-vulkan-x64 · aus LOCAL_AI_HOME');
+    expect(host.querySelector('[data-models-note]')?.textContent).toBe(note);
+    await type(host, 'D:\\k3c-models');
+    await click(buttons(host, 'Ordner wechseln')[0]);
+    await until('Rückfrage', () => document.body.textContent?.includes('Aus der gemeinsamen Ablage wird nichts verschoben.'));
+    await click(buttons(document.body, 'Umstellen')[0]);
+    expect(folder).toHaveBeenCalledWith('D:\\k3c-models');
   });
 
   it('AC-04: Testlauf und Ordner öffnen', async () => {

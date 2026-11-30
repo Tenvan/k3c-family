@@ -16,7 +16,9 @@ pub fn legacy(root: &Path, env: &Env) -> Vec<String> {
     }
     let models = models_root(root, env);
     let old_runtime = models.join("vision").join("llama");
-    if old_runtime.is_dir() {
+    // Zeigt K3C_LLAMA_DIR bewusst dorthin, wird sie genutzt: kein Hinweis.
+    let used = Path::new(env.llama.trim()) == old_runtime;
+    if old_runtime.is_dir() && !used {
         notes.push(format!(
             "Alte Laufzeit-Ablage {} wird nicht mehr genutzt; llama.cpp gehört nach runtimes\\{LLAMA_DIR}\\{LLAMA_TAG}-<variante>",
             old_runtime.display()

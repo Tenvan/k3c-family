@@ -22,7 +22,6 @@ use crate::services::Cancel;
 #[path = "vision_tests.rs"]
 mod tests;
 
-const VISION_DIR: &str = "models/vision";
 const VISION_EXE: &str = "llama-mtmd-cli.exe";
 /// Kurz, deutsch, ohne Erfindungen.
 const VISION_PROMPT: &str = "Beschreibe diesen Screenshot aus dem Side-Scroller-Spiel Family Three Crowns in zwei bis \
@@ -80,7 +79,7 @@ fn under(root: &Path, relative: &str) -> PathBuf {
 pub fn list_vision_models(root: &Path, env: &llm::Env) -> Vec<VisionModel> {
     llm::list(root, env)
         .into_iter()
-        .filter(|m| m.path.starts_with(VISION_DIR))
+        .filter(|m| m.kind == llm::Kind::Vision)
         .filter_map(|m| {
             let mmproj = m.mmproj?.to_string_lossy().into_owned();
             Some(VisionModel {

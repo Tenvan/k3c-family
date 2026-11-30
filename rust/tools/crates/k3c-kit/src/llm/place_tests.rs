@@ -62,6 +62,18 @@ fn drei_stufen_je_wurzel() {
     assert_eq!(super::folder_problem(repo), None, "nur `runtimes` ist kein Fehler");
 }
 
+// Ohne Variable im Prozess gilt der Wert der Benutzer-Umgebung (Ausgabe von `reg query`).
+#[test]
+fn benutzer_umgebung_aus_reg_query() {
+    let out = "\r\nHKEY_CURRENT_USER\\Environment\r\n    LOCAL_AI_HOME    REG_SZ    C:\\WORKSPACE\\AI\r\n\r\n";
+    assert_eq!(
+        super::place::parse_reg(out),
+        Some(std::path::PathBuf::from(r"C:\WORKSPACE\AI"))
+    );
+    assert_eq!(super::place::parse_reg("    LOCAL_AI_HOMEX    REG_SZ    C:\\x"), None);
+    assert_eq!(super::place::parse_reg("FEHLER: nicht gefunden"), None);
+}
+
 // Fehlerfall: LOCAL_AI_HOME zeigt auf einen fehlenden Ordner → Standard und eine Meldung mit dem Pfad.
 #[test]
 fn fehlende_variable_faellt_auf_den_standard() {

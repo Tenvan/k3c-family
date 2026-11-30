@@ -1,6 +1,6 @@
 # LM8.2 · Studio-Downloads in die gemeinsame Ablage, Herkunft und alte Ablage
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -60,5 +60,7 @@ Einmal vor dem Commit; während der Arbeit nur gezielte Tests (`cargo test -p k3
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 (B-1310/AC-04) umgesetzt: Katalog-Downloads nach `<models>/<Art>/<HF-Repo>/` (Repo aus der URL, mmproj unter Originalnamen), Laufzeit-ZIP unter `runtimes/llama.cpp/`, Entpacken je Variante nach `<tag>-<variante>`; geprüft: `ablage_tests::katalog_laedt_in_den_repo_ordner`, `vorhandene_modelle_der_ablage_gelten_als_geladen`, `runtime_tests::ohne_laufzeit_laden_entpacken_zip_weg`.
+- AC-01 (B-1310/AC-05) umgesetzt: Status mit `notes`, `modelsFrom`, `runtimeFrom`, `modelsShared`, Seite zeigt „Alte Ablage gefunden“; Ordnerwechsel verschiebt nie aus `%LOCAL_AI_HOME%\models`, `runtimes` in `ordner.json` bleibt; geprüft: `ablage_tests::alte_ablage_im_status`, `gemeinsame_ablage_wird_nicht_verschoben`, `ModelsPage.test.tsx` (B-1310), Sichtprobe im Mock.
+- Review (code-review, 7 Befunde): `LOCAL_AI_HOME` fällt auf `HKCU\Environment` zurück (Prozess vor dem Setzen gestartet), Platzprüfung am Ziel-Laufwerk, Hinweis nicht bei bewusstem `K3C_LLAMA_DIR`, Workbench filtert Bildmodelle nach Art; offen gelassen: alte flache Katalog-Downloads werden nur gemeldet, nicht umgezogen (Nicht-Ziel).
+- `check:diff`: rot nur in Zeit- bzw. cmd-Tests außerhalb des Diffs (`tools_assets_render::warten_mit_und_ohne_fortschritt` einzeln grün; AutoRun siehe LM8.1).

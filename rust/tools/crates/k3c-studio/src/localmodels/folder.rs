@@ -37,12 +37,16 @@ struct Plan {
     from: PathBuf,
     target: PathBuf,
     same: bool,
-    home: bool,
+    /// Ziel ist der Standard (ohne Einstellung): der Zeiger verliert `dir`.
+    standard: bool,
+    /// Der bisherige Ordner ist die gemeinsame Ablage `%LOCAL_AI_HOME%\models`: nichts wird herausgeschoben.
+    shared: bool,
 }
 
 impl Models {
-    /// Wechselt den Modell-Ordner und verschiebt alles dorthin; leer heißt zurück nach `models/` im Repo. Downloads und
-    /// ein zweiter Wechsel sind währenddessen gesperrt.
+    /// Wechselt den Modell-Ordner und verschiebt alles dorthin; leer heißt zurück zum Standard (`LOCAL_AI_HOME`,
+    /// sonst `models/` im Repo). Aus der gemeinsamen Ablage wird nie verschoben (B-1310), nur der Zeiger umgestellt.
+    /// Downloads und ein zweiter Wechsel sind währenddessen gesperrt.
     pub fn set_folder(&self, dir: &str) -> Result<Moved, String> {
         if self.moving.swap(true, Ordering::SeqCst) {
             return Err("der Modell-Ordner wird schon gewechselt".to_string());
@@ -52,11 +56,24 @@ impl Models {
         result
     }
 
+    /// Der Modell-Ordner ohne Einstellung und die gemeinsame Ablage, falls es sie gibt.
+    fn standard_dir(&self) -> (PathBuf, Option<PathBuf>) {
+        let shared = self
+            .env
+            .home
+            .as_deref()
+            .filter(|h| h.is_dir())
+            .map(|h| h.join("models"));
+        let repo = llm::under(&self.root, llm::MODELS_DIR);
+        (shared.clone().unwrap_or(repo), shared)
+    }
+
     fn plan(&self, dir: &str) -> Result<Plan, String> {
-        let home = llm::under(&self.root, llm::MODELS_DIR);
+        let (standard, shared) = self.standard_dir();
+        let repo_models = llm::under(&self.root, llm::MODELS_DIR);
         let dir = dir.trim().trim_matches('"');
         let target = if dir.is_empty() {
-            home.clone()
+            standard.clone()
         } else {
             PathBuf::from(dir)
         };
@@ -67,23 +84,26 @@ impl Models {
             return Err("erst die laufenden Downloads anhalten".to_string());
         }
         let from = llm::models_root(&self.root, &self.env);
-        if from != home && !from.is_dir() {
+        if from != standard && !from.is_dir() {
             return Err(format!("bisheriger Ordner nicht erreichbar: {}", from.display()));
         }
-        let (from_c, target_c, home_c) = (canonical(&from)?, canonical(&target)?, canonical(&home)?);
+        let (from_c, target_c) = (canonical(&from)?, canonical(&target)?);
+        let (standard_c, repo_models_c) = (canonical(&standard)?, canonical(&repo_models)?);
         let repo = fs::canonicalize(&self.root).map_err(|e| e.to_string())?;
         let same = target_c == from_c;
         if !same && (target_c.starts_with(&from_c) || from_c.starts_with(&target_c)) {
             return Err("der neue Ordner liegt im bisherigen oder enthält ihn".to_string());
         }
-        if target_c != home_c && (target_c.starts_with(&repo) || repo.starts_with(&target_c)) {
-            return Err("im Repo nur models/ (Feld leer lassen), kein Ordner über dem Repo".to_string());
+        if target_c != repo_models_c && (target_c.starts_with(&repo) || repo.starts_with(&target_c)) {
+            return Err("im Repo nur models/, kein Ordner über dem Repo".to_string());
         }
+        let shared = shared.map(|s| canonical(&s)).transpose()?.is_some_and(|s| s == from_c);
         Ok(Plan {
             from,
             target,
             same,
-            home: target_c == home_c,
+            standard: target_c == standard_c,
+            shared,
         })
     }
 
@@ -91,7 +111,7 @@ impl Models {
         let target = &plan.target;
         fs::create_dir_all(target).map_err(|e| format!("Ordner nicht angelegt ({}): {e}", target.display()))?;
         let mut sum = (0, 0);
-        if !plan.same && plan.from.is_dir() {
+        if !plan.same && !plan.shared && plan.from.is_dir() {
             move_tree(&plan.from, target, true, &mut sum).map_err(|e| {
                 format!(
                     "{e}. Teilweise verschoben, der Ordner bleibt {}; erneut wechseln setzt fort",
@@ -101,14 +121,28 @@ impl Models {
         }
         let pointer = llm::under(&self.root, llm::FOLDER_FILE);
         let fail = |e: std::io::Error| format!("{}: {e}", llm::FOLDER_FILE);
-        if plan.home {
+        // Das Feld `runtimes` (B-1310) bleibt, wie es ist.
+        let mut fields = serde_json::Map::new();
+        if !plan.standard {
+            fields.insert("dir".into(), target.display().to_string().into());
+        }
+        // Roh übernehmen: auch ein ungültiger Eintrag verschwindet nicht still (folder_problem meldet ihn).
+        let old: Option<serde_json::Value> = fs::read_to_string(&pointer)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok());
+        if let Some(runtimes) = old.as_ref().and_then(|v| v.get("runtimes")).filter(|r| !r.is_null()) {
+            fields.insert("runtimes".into(), runtimes.clone());
+        }
+        if fields.is_empty() {
             if pointer.exists() {
                 fs::remove_file(&pointer).map_err(fail)?;
             }
         } else {
             // Erst ganz schreiben, dann ersetzen: nie ein halber Zeiger.
-            let text = serde_json::json!({ "dir": target.display().to_string() }).to_string();
+            let text = serde_json::Value::Object(fields).to_string();
             let part = pointer.with_extension("json.neu");
+            // Mit `LOCAL_AI_HOME` fehlt `models/` im Repo womöglich ganz.
+            pointer.parent().map(fs::create_dir_all).transpose().map_err(fail)?;
             fs::write(&part, text)
                 .and_then(|()| fs::rename(&part, &pointer))
                 .map_err(fail)?;

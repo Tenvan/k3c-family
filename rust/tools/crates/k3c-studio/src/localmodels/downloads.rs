@@ -91,14 +91,33 @@ fn plain(name: &str) -> bool {
     !name.is_empty() && !name.contains(['/', '\\', ':']) && !name.starts_with('.')
 }
 
+/// Das Hugging-Face-Repo einer Adresse `https://huggingface.co/<org>/<repo>/resolve/…`, sonst `None`.
+fn hf_repo(url: &str) -> Option<&str> {
+    let rest = url.strip_prefix("https://huggingface.co/")?;
+    let mut parts = rest.split('/');
+    let (_org, repo) = (parts.next()?, parts.next()?);
+    (parts.next() == Some("resolve") && plain(repo)).then_some(repo)
+}
+
+/// Ordner des Eintrags unter `<Art>\` (B-1310): das Hugging-Face-Repo seiner Dateien, ohne eines die Id.
+fn repo_dir(entry: &ListEntry) -> &str {
+    entry.files.first().and_then(|f| hf_repo(&f.url)).unwrap_or(&entry.id)
+}
+
 fn check(entry: &ListEntry) -> Result<(), String> {
-    let folder = matches!(entry.folder.as_str(), "text" | "vision");
+    let folder = matches!(entry.folder.as_str(), "text" | "vision") && plain(repo_dir(entry));
     let files = !entry.files.is_empty() && entry.files.iter().all(|f| plain(&f.name) && f.name.ends_with(".gguf"));
-    if folder && files {
-        Ok(())
-    } else {
-        Err(format!("Eintrag {}: Ordner oder Dateiname ungültig", entry.id))
+    if !(folder && files) {
+        return Err(format!("Eintrag {}: Ordner oder Dateiname ungültig", entry.id));
     }
+    let first = hf_repo(&entry.files[0].url);
+    if entry.files.iter().any(|f| hf_repo(&f.url) != first) {
+        return Err(format!(
+            "Eintrag {}: alle Dateien müssen aus einem Hugging-Face-Repo kommen",
+            entry.id
+        ));
+    }
+    Ok(())
 }
 
 impl Models {
@@ -112,9 +131,11 @@ impl Models {
         Ok(entries)
     }
 
+    /// `<models>\<Art>\<HF-Repo>\<Datei>` (B-1310): Projektor und Modell liegen im selben Ordner.
     fn dest(&self, entry: &ListEntry, file: &ListFile) -> PathBuf {
         llm::models_root(&self.root, &self.env)
             .join(&entry.folder)
+            .join(repo_dir(entry))
             .join(&file.name)
     }
 
@@ -152,15 +173,17 @@ impl Models {
         (list, String::new())
     }
 
-    /// Die Varianten von llama.cpp; „done“, solange eine Laufzeit da ist und kein Download läuft.
+    /// Die Varianten von llama.cpp; „done“, solange ihr Ordner das Programm hat (mit `K3C_LLAMA_DIR`: solange es dort
+    /// liegt) und kein Download läuft.
     pub(super) fn runtimes(&self) -> Vec<Available> {
-        let installed = llm::runtime(&self.root, &self.env, EXE).is_some();
+        let own = !self.env.llama.trim().is_empty() && llm::runtime(&self.root, &self.env, EXE).is_some();
         let jobs = self.jobs();
         runtime::VARIANTS
             .iter()
             .map(|v| {
                 let job = jobs.get(v.id);
                 let loaded = on_disk(&self.runtime_zip(v));
+                let installed = own || llm::llama_dir(&self.root, &self.env, v.dir).join(EXE).is_file();
                 let state = match job.map(|j| j.state) {
                     None if installed => "done",
                     Some(state) => state,
@@ -186,8 +209,12 @@ impl Models {
         self.jobs().values().any(|j| j.state == "running")
     }
 
+    /// Das Archiv wartet neben den Versionen unter `runtimes\llama.cpp\`, bis es entpackt ist.
     fn runtime_zip(&self, variant: &runtime::Variant) -> PathBuf {
-        llm::models_root(&self.root, &self.env).join(variant.file)
+        llm::runtimes_at(&self.root, &self.env)
+            .dir
+            .join(llm::LLAMA_DIR)
+            .join(variant.file)
     }
 
     /// Zielordner einer Variante (`runtimes\llama.cpp\<tag>-<variante>`); mit eigenem `K3C_LLAMA_DIR` installiert das
@@ -226,7 +253,11 @@ impl Models {
         let files = self.files(id)?;
         let target = runtime::variant(id).map(|v| self.runtime_target(v)).transpose()?;
         let missing: u64 = files.iter().map(|(dest, f)| f.size.saturating_sub(on_disk(dest))).sum();
-        if missing > run::free_bytes(&self.root) {
+        // Platz auf dem Laufwerk des Ziels (die Ablage liegt oft nicht beim Repo, B-1310).
+        let at = files
+            .first()
+            .and_then(|(dest, _)| dest.ancestors().find(|a| a.is_dir()));
+        if missing > run::free_bytes(at.unwrap_or(&self.root)) {
             return Err("zu wenig freier Platz".to_string());
         }
         let (progress, cancel) = (Arc::new(Progress::default()), Arc::new(AtomicBool::new(false)));
@@ -235,13 +266,7 @@ impl Models {
             if jobs.get(id).is_some_and(|j| j.state == "running") {
                 return Ok(());
             }
-            // Beide Varianten entpacken in denselben Ordner: nie zwei zugleich.
-            let other = runtime::VARIANTS
-                .iter()
-                .any(|v| v.id != id && jobs.get(v.id).is_some_and(|j| j.state == "running"));
-            if target.is_some() && other {
-                return Err("llama.cpp lädt schon in einer anderen Variante".to_string());
-            }
+            // Jede Variante entpackt in ihren eigenen Ordner (B-1310): beide dürfen zugleich laden.
             let job = Job {
                 progress: Arc::clone(&progress),
                 cancel: Arc::clone(&cancel),
