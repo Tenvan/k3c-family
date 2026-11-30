@@ -179,6 +179,7 @@ pub fn run_stoppbar(exe: &Path, args: &[String], timeout: Duration, stop: &Atomi
         all.extend(args.iter().map(Into::into));
         let mut cmd = Cmd::new(&all);
         cmd.command_mut()
+            .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
         let mut child = cmd.start().map_err(|e| format!("Start fehlgeschlagen: {e}"))?;

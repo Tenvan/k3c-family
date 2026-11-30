@@ -7,6 +7,7 @@ mod model;
 mod run;
 mod take;
 mod variations;
+mod whole;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -33,6 +34,8 @@ pub use model::{Modell, ModellLauf, real_modell};
 mod derive_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod whole_tests;
 
 /// Was die Oberfläche startet.
 #[derive(Debug, Clone, Default)]
@@ -47,6 +50,8 @@ pub struct Anfrage {
     pub art: Art,
     /// Zahl der Variationen, 1 bis 3.
     pub anzahl: u8,
+    /// `claude` rechnet mit dem Claude CLI, sonst das lokale Modell (B-1313).
+    pub modell: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
@@ -210,17 +215,24 @@ impl Revise {
         if anfrage.text.trim().is_empty() {
             return Err("Der Prompt ist leer".to_string());
         }
-        let mut lauf = model::bereit(models)?;
+        let mut lauf = model::bereit(models, &anfrage.modell)?;
         let daten = self.daten(&anfrage)?;
         let mut anfrage = anfrage;
         anfrage.anzahl = anfrage.anzahl.clamp(1, 3);
+        if anfrage.art.ganz() {
+            anfrage.teil.clear();
+        }
         if anfrage.art == Art::Stage && daten.asset.rig != "gebaeude" {
             return Err("Ausbaustufen gibt es nur bei Gebäuden".to_string());
         }
         if matches!(anfrage.art, Art::Variant | Art::Stage) && !anfrage.teil.is_empty() {
             return Err("Farbvariante und Ausbaustufe gelten für das ganze Asset: Teil-Auswahl aufheben".to_string());
         }
-        if anfrage.art != Art::Edit {
+        if anfrage.art.ganz() {
+            lauf.system = whole::SYSTEM;
+            lauf.tokens = 12_000;
+            lauf.kontext = 32_768;
+        } else if anfrage.art != Art::Edit {
             lauf.system = derive::SYSTEM;
             lauf.tokens = 900 * u32::from(anfrage.anzahl);
         }

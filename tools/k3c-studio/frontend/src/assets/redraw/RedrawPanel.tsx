@@ -4,12 +4,15 @@ import { Card, ChipSwitch } from '@webkit/molecules';
 import { backend } from '../../api';
 import type { Spec } from '../../api/typesAssets';
 import type { InstalledModel } from '../../api/typesModels';
-import type { ReviseState } from '../../api/typesRevise';
+import type { ReviseModell, ReviseState } from '../../api/typesRevise';
 import { NeuRendern } from '../catalog/NeuRendern';
 import { PromptField } from './PromptField';
 import { Changes, Compare } from './Proposal';
 import { useRevise, verweise } from './useRevise';
 import { VariationWahl, Variations, type Wahl } from './Variations';
+
+/** Wert der Modellwahl für den Claude CLI (B-1313). */
+const CLAUDE = '@claude';
 
 /** Installierte Textmodelle und die Laufzeit; die Wahl ist das Standardmodell der Einstellungen. */
 function useModell() {
@@ -21,9 +24,14 @@ function useModell() {
     );
   }, []);
   useEffect(lade, [lade]);
-  const waehle = (path: string) => void backend.modelsStandard(path).then(lade);
-  const ohneModell = stand !== null && (!stand.bereit || stand.modelle.length === 0);
-  return { stand, waehle, ohneModell };
+  const [claude, setClaude] = useState(false);
+  const waehle = (path: string) => {
+    setClaude(path === CLAUDE);
+    if (path !== CLAUDE) void backend.modelsStandard(path).then(lade);
+  };
+  const ohneModell = !claude && stand !== null && (!stand.bereit || stand.modelle.length === 0);
+  const modell: ReviseModell = claude ? 'claude' : 'lokal';
+  return { stand, waehle, ohneModell, claude, modell };
 }
 
 function Anleitung() {
@@ -112,10 +120,10 @@ function lage(stand: ReviseState | null, id: string, uebernimmt: boolean) {
 
 function ModellWahl({ modell, disabled }: { modell: ReturnType<typeof useModell>; disabled: boolean }) {
   const modelle = modell.stand?.modelle ?? [];
-  if (modelle.length === 0) return null;
+  const wert = modell.claude ? CLAUDE : (modelle.find((m) => m.standard)?.path ?? '');
   return (
-    <SelectField aria-label="Modell" value={modelle.find((m) => m.standard)?.path ?? ''} disabled={disabled}
-      options={modelle.map((m) => ({ value: m.path, label: m.name }))} onChange={modell.waehle} />
+    <SelectField aria-label="Modell" value={wert} disabled={disabled}
+      options={[...modelle.map((m) => ({ value: m.path, label: m.name })), { value: CLAUDE, label: 'Claude CLI' }]} onChange={modell.waehle} />
   );
 }
 
@@ -168,7 +176,7 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
   const { ohneModell } = modell;
   const l = lage(stand, spec.id, uebernimmt);
   const m = useModus();
-  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, m.ganzes ? '' : teil, text, verweise(text), hinweis, m.art, m.anzahl));
+  const start = (hinweis: string) => void tun(() => backend.reviseStart(spec.id, m.ganzes ? '' : teil, text, verweise(text), hinweis, m.art, m.anzahl, modell.modell));
   const gesperrt = ohneModell || l.laeuft || l.schreibt || !text.trim();
   return (
     <Flex direction="column" gap="3" data-redraw>

@@ -105,7 +105,7 @@ function rpcModels(rpc: Rpc): ModelsBackend {
 
 function rpcRevise(rpc: Rpc): ReviseBackend {
   return {
-    reviseStart: (id, teil, text, vorbilder, hinweis, art, anzahl) => rpc('ReviseStart', id, teil, text, vorbilder, hinweis, art, anzahl),
+    reviseStart: (id, teil, text, vorbilder, hinweis, art, anzahl, modell) => rpc('ReviseStart', id, teil, text, vorbilder, hinweis, art, anzahl, modell),
     reviseStatus: () => rpc('ReviseStatus'),
     reviseCancel: () => rpc('ReviseCancel'),
     reviseFrame: (lauf, animation, frame) => rpc('ReviseFrame', lauf, animation, frame),

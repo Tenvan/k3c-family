@@ -64,7 +64,7 @@ pub fn rendere(
     entwuerfe: Vec<Result<Entwurf, Fehler>>,
 ) -> (Vec<Variation>, Option<Fehler>) {
     let mut belegt: Vec<String> = match art {
-        Art::Copy => paperassets::assets(&cli.root)
+        a if a.neues_asset() => paperassets::assets(&cli.root)
             .map(|a| a.into_iter().map(|a| a.id).collect())
             .unwrap_or_default(),
         _ => daten.spec["varianten"]
@@ -81,7 +81,9 @@ pub fn rendere(
             if art == Art::Copy && !e.id.starts_with(&daten.asset.id) {
                 e.id = format!("{}-{}", daten.asset.id, e.id);
             }
-            e.id = frei(&e.id, &belegt);
+            if art != Art::Rewrite {
+                e.id = frei(&e.id, &belegt);
+            }
             probe(cli, art, daten, e)
         });
         match ergebnis {
@@ -99,9 +101,10 @@ fn probe(cli: &Cli, art: Art, daten: &Auftragsdaten, e: Entwurf) -> Result<Varia
     let text = spec_mit(&daten.alt, &e.id, &e.inhalt)?;
     let stufen = daten.spec["stufen"].as_array().map_or(0, Vec::len);
     let stufe = i64::try_from(stufen + 2).unwrap_or_default();
-    let asset = match art {
-        Art::Copy => neues_asset(&daten.asset, &e.id),
-        _ => daten.asset.clone(),
+    let asset = if art.neues_asset() {
+        neues_asset(&daten.asset, &e.id)
+    } else {
+        daten.asset.clone()
     };
     let mut v = Variation {
         info: Info {
@@ -164,7 +167,7 @@ impl Revise {
         z.stand.phase = Phase::Proposal;
         let neu = geschrieben?;
         match art {
-            Art::Stage => {
+            Art::Stage | Art::Rewrite => {
                 z.variationen.clear();
                 z.stand = Stand::default();
             }
@@ -182,12 +185,13 @@ impl Revise {
     }
 
     fn schreibe(&self, v: &Variation, art: Art, alt: &str, id: &str) -> Result<String, String> {
-        if art != Art::Stage && !paperassets::ist_asset_id(id) {
+        if !matches!(art, Art::Stage | Art::Rewrite) && !paperassets::ist_asset_id(id) {
             return Err(format!("ID „{id}“: nur a-z, 0-9, - (Anfang a-z), nicht „index“"));
         }
+        let id = if art == Art::Rewrite { v.asset.id.as_str() } else { id };
         let text = spec_mit(alt, id, &v.inhalt).map_err(|f| f.text)?;
         let ergebnis = match art {
-            Art::Copy => paperassets::schreibe_als_neu(&self.cli, &neues_asset(&v.asset, id), &text),
+            a if a.neues_asset() => paperassets::schreibe_als_neu(&self.cli, &neues_asset(&v.asset, id), &text),
             _ => paperassets::schreibe_unveraendert(&self.cli, &v.asset, alt, &text),
         };
         ergebnis.map_err(|e| e.to_string())?;

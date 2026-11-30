@@ -24,6 +24,8 @@ export function VariationWahl({ rig, wahl, onWahl, disabled }: { rig: string; wa
           { value: 'copy', label: 'Neues Asset als Kopie' },
           { value: 'variant', label: 'Farbvariante im selben Asset' },
           { value: 'stage', label: gebaeude ? 'Ausbaustufe' : 'Ausbaustufe (nur Gebäude)', disabled: !gebaeude },
+          { value: 'new', label: 'Neue Figur (ganze Spec)' },
+          { value: 'rewrite', label: 'Komplett umbauen (ganze Spec)' },
         ]} />
       <SelectField aria-label="Anzahl Vorschläge" value={String(wahl.anzahl)} disabled={disabled}
         options={['1', '2', '3'].map((n) => ({ value: n, label: n === '1' ? '1 Vorschlag' : `${n} Vorschläge` }))}
@@ -61,7 +63,7 @@ interface KarteProps {
 function Karte({ lauf, index, art, variation, animation, zoom, gesperrt, onAnlegen }: KarteProps) {
   const [id, setId] = useState(variation.id);
   const { bild, fehler } = useBild(lauf, index, animation);
-  const stufe = art === 'stage';
+  const stufe = art === 'stage' || art === 'rewrite';
   return (
     <Card data-variation={index} style={{ flex: '1 1 140px', minWidth: 0 }}>
       <Flex direction="column" gap="2">
@@ -72,12 +74,12 @@ function Karte({ lauf, index, art, variation, animation, zoom, gesperrt, onAnleg
         </div>
         {variation.unterschiede.map((u) => <Text key={u} as="div" size="1">{u}</Text>)}
         {variation.angelegt ? (
-          <Text size="2" color="green" role="status">angelegt ✓{art === 'copy' ? ' · in der Liste nach „Neu laden“' : ''}</Text>
+          <Text size="2" color="green" role="status">angelegt ✓{art === 'copy' || art === 'new' ? ' · in der Liste nach „Neu laden“' : ''}</Text>
         ) : (
           <>
             {!stufe && <TextField.Root size="1" aria-label={`ID für ${variation.id}`} value={id} onChange={(e) => setId(e.target.value)} />}
             <Button disabled={gesperrt || (!stufe && !id.trim())} style={{ height: 'auto', whiteSpace: 'normal', minHeight: 32 }} onClick={() => onAnlegen(stufe ? '' : id.trim())}>
-              {stufe ? `${variation.id} anlegen` : `${id.trim() || '…'} anlegen`}
+              {art === 'rewrite' ? `${variation.id} ersetzen` : stufe ? `${variation.id} anlegen` : `${id.trim() || '…'} anlegen`}
             </Button>
           </>
         )}
@@ -109,6 +111,7 @@ export function Variations({ stand, spec, tun, onGeaendert }: Props) {
   return (
     <Flex direction="column" gap="2" data-variationen>
       {zoom.schalter}
+      {stand.art === 'rewrite' && <Text size="2" color="orange">„ersetzen“ überschreibt die ganze Spec; Varianten und Stufen bleiben nur, wenn das Modell sie mitliefert.</Text>}
       {gesperrt && <Text size="2" role="status">Wird gespeichert und vollständig gerendert; bei Figuren dauert das Minuten.</Text>}
       {stand.fehler && <Text size="1" color="orange">Verworfen: {stand.fehler.feld} · {stand.fehler.regel}: {stand.fehler.text}</Text>}
       <Flex gap="3" wrap="wrap" align="start">

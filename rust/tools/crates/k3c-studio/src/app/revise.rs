@@ -9,8 +9,8 @@ use super::rpc::encode;
 use crate::revise::{Anfrage, Art};
 
 pub(super) fn start(app: &App, args: &[Value]) -> Result<Value, String> {
-    type Argumente = (String, String, String, Vec<String>, String, Art, u8);
-    let (id, teil, text, vorbilder, hinweis, art, anzahl): Argumente = uikit::args(args.to_vec())?;
+    type Argumente = (String, String, String, Vec<String>, String, Art, u8, String);
+    let (id, teil, text, vorbilder, hinweis, art, anzahl, modell): Argumente = uikit::args(args.to_vec())?;
     app.wait();
     let anfrage = Anfrage {
         id,
@@ -20,6 +20,7 @@ pub(super) fn start(app: &App, args: &[Value]) -> Result<Value, String> {
         hinweis,
         art,
         anzahl,
+        modell,
     };
     encode(app.revise.start(&app.models, anfrage)?)
 }

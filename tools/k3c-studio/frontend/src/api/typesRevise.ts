@@ -1,7 +1,11 @@
 // „Neu zeichnen“ (B-1298). Backend: rust/tools/crates/k3c-studio/src/revise.
 
 /** Überarbeiten (`edit`) oder eine Variation ableiten (B-1299). */
-export type Art = 'edit' | 'copy' | 'variant' | 'stage';
+/** `new` und `rewrite`: das Modell liefert die ganze Spec (B-1313). */
+export type Art = 'edit' | 'copy' | 'variant' | 'stage' | 'new' | 'rewrite';
+
+/** `claude` = Claude CLI, sonst das lokale Standardmodell. */
+export type ReviseModell = 'lokal' | 'claude';
 
 export interface Variation {
   /** Vorgeschlagene, nach „anlegen“ die vergebene ID; bei Ausbaustufen die Stufe. */
@@ -29,7 +33,7 @@ export interface ReviseState {
 }
 
 export interface ReviseBackend {
-  reviseStart(id: string, teil: string, text: string, vorbilder: string[], hinweis: string, art: Art, anzahl: number): Promise<void>;
+  reviseStart(id: string, teil: string, text: string, vorbilder: string[], hinweis: string, art: Art, anzahl: number, modell: ReviseModell): Promise<void>;
   reviseStatus(): Promise<ReviseState>;
   reviseCancel(): Promise<void>;
   /** Frame des Vorschlags als Data-URL. */

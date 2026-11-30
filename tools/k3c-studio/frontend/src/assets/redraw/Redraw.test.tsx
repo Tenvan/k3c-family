@@ -131,7 +131,7 @@ describe('Katalog: Variation ableiten (B-1299)', () => {
     await waehle(host);
     await schreibe(host, 'Zwei Farben');
     await click(knopf(host, 'Variationen erzeugen')!);
-    expect(start.mock.calls.at(-1)!.slice(5)).toEqual(['copy', 2]);
+    expect(start.mock.calls.at(-1)!.slice(5, 7)).toEqual(['copy', 2]);
     await until('Vorschläge', () => host.querySelectorAll('[data-variation]').length === 2, 8000);
     expect(create).not.toHaveBeenCalled();
     expect(knopf(host, 'Übernehmen')).toBeUndefined();

@@ -22,6 +22,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | LM6 | Rendern übersteht kurz gesperrte Dateien | erledigt |
 | LM7 | Modell und Laufzeit per Klick laden | geplant |
 | LM8 | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | aktiv |
+| LM9 | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | aktiv |
 
 ## Nicht-Ziele
 
