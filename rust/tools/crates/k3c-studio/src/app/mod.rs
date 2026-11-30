@@ -117,8 +117,11 @@ impl App {
     /// App für die Repo-Wurzel `root` mit dem MCP-Port `port`.
     pub fn new(root: PathBuf, port: u16, forward: Option<Emit>) -> App {
         let usage_file = config_path(&root, ports::USAGE_FILE);
-        let llama_env = std::env::var(k3c_kit::llm::RUNTIME_ENV).unwrap_or_default();
-        let models = Models::new(root.clone(), llama_env, localmodels::real_runner);
+        let models = Models::new(
+            root.clone(),
+            k3c_kit::llm::Env::from_process(),
+            localmodels::real_runner,
+        );
         let revise = Revise::new(root.clone(), ueberarbeiten::real_modell);
         App {
             root,

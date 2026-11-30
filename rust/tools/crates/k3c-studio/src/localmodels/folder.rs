@@ -66,7 +66,7 @@ impl Models {
         if self.busy() {
             return Err("erst die laufenden Downloads anhalten".to_string());
         }
-        let from = llm::models_root(&self.root);
+        let from = llm::models_root(&self.root, &self.env);
         if from != home && !from.is_dir() {
             return Err(format!("bisheriger Ordner nicht erreichbar: {}", from.display()));
         }

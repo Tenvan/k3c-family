@@ -61,7 +61,7 @@ fn env_modell_in_liste() {
     let (root, other) = (tmp_dir(), tmp_dir());
     put(other.path(), "x.bin", "x");
     let file = other.path().join("x.bin").to_string_lossy().into_owned();
-    let list = list_models(root.path(), &file);
+    let list = list_models(root.path(), &k3c_kit::llm::Env::default(), &file);
     assert_eq!(list.len(), 1);
     assert_eq!((list[0].id.as_str(), list[0].name.as_str()), ("env", "x.bin"));
     assert!(list[0].default);
@@ -75,7 +75,7 @@ fn gewaehlter_modell_ordner_gilt() {
     put(other.path(), "whisper/a.bin", "x");
     let pointer = serde_json::json!({ "dir": other.path() }).to_string();
     put(root.path(), "models/ordner.json", &pointer);
-    let list = list_models(root.path(), "");
+    let list = list_models(root.path(), &k3c_kit::llm::Env::default(), "");
     assert_eq!(list.len(), 1);
     assert_eq!(list[0].id, "models/whisper/a.bin");
     assert_eq!(
@@ -90,7 +90,7 @@ fn modelle_aus_beiden_ordnern_ohne_pfad_im_json() {
     put(root.path(), "models/b.bin", "x");
     put(root.path(), "models/whisper/a.bin", "x");
     put(root.path(), "models/whisper/liesmich.txt", "x");
-    let list = list_models(root.path(), "");
+    let list = list_models(root.path(), &k3c_kit::llm::Env::default(), "");
     let ids: Vec<&str> = list.iter().map(|m| m.id.as_str()).collect();
     assert_eq!(ids, ["models/b.bin", "models/whisper/a.bin"]);
     assert_eq!(

@@ -89,8 +89,8 @@ fn bins(dir: &Path) -> Vec<String> {
 
 /// Die Dateien aus `K3C_WHISPER_MODEL` (`env`), `models/*.bin` und `models/whisper/*.bin`; der Standard
 /// ([`model_path`]) ist markiert.
-pub fn list_models(root: &Path, env: &str) -> Vec<ModelInfo> {
-    let default = model_path(root, env);
+pub fn list_models(root: &Path, ai: &k3c_kit::llm::Env, env: &str) -> Vec<ModelInfo> {
+    let default = model_path(root, ai, env);
     let mut out = Vec::new();
     let mut add = |id: String, path: String| {
         let Ok(meta) = std::fs::metadata(&path) else { return };
@@ -109,8 +109,8 @@ pub fn list_models(root: &Path, env: &str) -> Vec<ModelInfo> {
     if !env.trim().is_empty() {
         add("env".to_owned(), env.trim().to_owned());
     }
-    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309); die Ids bleiben `models/…`.
-    let models = k3c_kit::llm::models_root(root);
+    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309, B-1310); die Ids bleiben `models/…`.
+    let models = k3c_kit::llm::models_root(root, ai);
     for (prefix, dir) in [("models", models.clone()), ("models/whisper", models.join("whisper"))] {
         for name in bins(&dir) {
             add(

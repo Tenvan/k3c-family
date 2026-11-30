@@ -113,7 +113,9 @@ impl Models {
     }
 
     fn dest(&self, entry: &ListEntry, file: &ListFile) -> PathBuf {
-        llm::models_root(&self.root).join(&entry.folder).join(&file.name)
+        llm::models_root(&self.root, &self.env)
+            .join(&entry.folder)
+            .join(&file.name)
     }
 
     pub(super) fn available(&self) -> (Vec<Available>, String) {
@@ -185,13 +187,14 @@ impl Models {
     }
 
     fn runtime_zip(&self, variant: &runtime::Variant) -> PathBuf {
-        llm::models_root(&self.root).join(variant.file)
+        llm::models_root(&self.root, &self.env).join(variant.file)
     }
 
-    /// Zielordner der Laufzeit; mit eigenem `K3C_LLAMA_DIR` installiert das Studio nichts.
-    fn runtime_target(&self) -> Result<PathBuf, String> {
-        if self.env.trim().is_empty() {
-            Ok(llm::runtime_dir(&self.root, ""))
+    /// Zielordner einer Variante (`runtimes\llama.cpp\<tag>-<variante>`); mit eigenem `K3C_LLAMA_DIR` installiert das
+    /// Studio nichts.
+    fn runtime_target(&self, variant: &runtime::Variant) -> Result<PathBuf, String> {
+        if self.env.llama.trim().is_empty() {
+            Ok(llm::llama_dir(&self.root, &self.env, variant.dir))
         } else {
             Err(format!(
                 "{} ist gesetzt: llama.cpp dort selbst entpacken",
@@ -221,7 +224,7 @@ impl Models {
             return Err("der Modell-Ordner wird gerade gewechselt".to_string());
         }
         let files = self.files(id)?;
-        let target = runtime::variant(id).map(|_| self.runtime_target()).transpose()?;
+        let target = runtime::variant(id).map(|v| self.runtime_target(v)).transpose()?;
         let missing: u64 = files.iter().map(|(dest, f)| f.size.saturating_sub(on_disk(dest))).sum();
         if missing > run::free_bytes(&self.root) {
             return Err("zu wenig freier Platz".to_string());

@@ -6,6 +6,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
+use k3c_kit::llm::Env;
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
 
@@ -54,7 +55,7 @@ impl Tools {
             out: run(CHECK_TIMEOUT),
             model: Arc::new(move || {
                 let env = std::env::var(playtest::MODEL_ENV).unwrap_or_default();
-                playtest::model_path(&models, &env)
+                playtest::model_path(&models, &Env::from_process(), &env)
             }),
         }
     }
@@ -336,11 +337,8 @@ impl App {
         let (models, exe) = (self.root.clone(), self.root.clone());
         let config = VisionConfig {
             store: self.playtest_store(),
-            models: Arc::new(move || playtest::list_vision_models(&models)),
-            run_exe: Arc::new(move || {
-                let env = std::env::var(playtest::VISION_ENV).unwrap_or_default();
-                playtest::vision_runtime(&exe, &env)
-            }),
+            models: Arc::new(move || playtest::list_vision_models(&models, &Env::from_process())),
+            run_exe: Arc::new(move || playtest::vision_runtime(&exe, &Env::from_process())),
             run: playtest::exec_vision(runtime),
             log: Some(self.namespace_log("playtest")),
         };
@@ -378,7 +376,7 @@ impl App {
 /// Die wählbaren Modelle der Wurzel, mit `K3C_WHISPER_MODEL` aus der Umgebung.
 fn models(root: &Path) -> Vec<ModelInfo> {
     let env = std::env::var(playtest::MODEL_ENV).unwrap_or_default();
-    playtest::list_models(root, &env)
+    playtest::list_models(root, &Env::from_process(), &env)
 }
 
 #[cfg(test)]

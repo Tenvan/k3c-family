@@ -23,21 +23,25 @@ fn fake(exe: &Path, args: &[String], _timeout: Duration) -> Result<String, Strin
 fn repo() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let models = dir.path().join("models");
-    fs::create_dir_all(models.join("vision/llama")).unwrap();
+    fs::create_dir_all(models.join("vision")).unwrap();
+    fs::create_dir_all(dir.path().join(RUNTIME)).unwrap();
     for file in [
         "vision/a-Q4_0.gguf",
         "vision/mmproj-a-Q8_0.gguf",
         "vision/b-Q4_0.gguf",
         "ggml-w.bin",
-        "vision/llama/llama-completion.exe",
     ] {
         fs::write(models.join(file), b"x").unwrap();
     }
+    fs::write(dir.path().join(RUNTIME).join("llama-completion.exe"), b"x").unwrap();
     dir
 }
 
+/// Die Laufzeit der Ablage (B-1310) unter `runtimes/` im Repo.
+const RUNTIME: &str = "runtimes/llama.cpp/b12776-vulkan-x64";
+
 fn models(dir: &Path) -> Models {
-    Models::new(dir.to_path_buf(), String::new(), fake)
+    Models::new(dir.to_path_buf(), k3c_kit::llm::Env::default(), fake)
 }
 
 #[test]
@@ -90,7 +94,7 @@ fn hinzufuegen_ordner_und_testlauf() {
     m.open_folder().unwrap();
     assert_eq!(m.test().unwrap().text, "blau.");
 
-    fs::remove_file(dir.path().join("models/vision/llama/llama-completion.exe")).unwrap();
+    fs::remove_file(dir.path().join(RUNTIME).join("llama-completion.exe")).unwrap();
     assert!(models(dir.path()).test().unwrap_err().contains("llama.cpp fehlt"));
 }
 

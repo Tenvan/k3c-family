@@ -37,7 +37,11 @@ fn load(_file: &ListFile, dest: &Path, _progress: &Progress) -> Result<Outcome, 
 
 fn models(dir: &Path, env: &str) -> Models {
     fs::create_dir_all(dir.join("models")).unwrap();
-    Models::new(dir.to_path_buf(), env.to_string(), fake).with_fetcher(load)
+    let env = llm::Env {
+        llama: env.to_string(),
+        ..llm::Env::default()
+    };
+    Models::new(dir.to_path_buf(), env, fake).with_fetcher(load)
 }
 
 fn wait_for(m: &Models, id: &str, state: &str) -> String {
@@ -68,25 +72,24 @@ fn ohne_laufzeit_laden_entpacken_zip_weg() {
     let status = m.status();
     assert!(status.runtime, "Laufzeit nach dem Laden gefunden");
     assert_eq!(status.gpu, "Testkarte 9000");
-    assert!(dir.path().join("models/vision/llama").join(EXE).is_file());
-    let left: Vec<String> = fs::read_dir(dir.path().join("models"))
-        .unwrap()
+    // B-1310/AC-04: versioniert unter runtimes\llama.cpp\<tag>-<variante>, nie mehr nach vision/llama.
+    let llama = dir.path().join("runtimes").join("llama.cpp");
+    assert!(llama.join("b12776-vulkan-x64").join(EXE).is_file());
+    assert!(!dir.path().join("models/vision/llama").exists());
+    let left: Vec<String> = [dir.path().join("models"), llama]
+        .iter()
+        .flat_map(|d| fs::read_dir(d).unwrap())
         .map(|e| e.unwrap().file_name().into_string().unwrap())
         .filter(|n| n.contains(".zip") || n.ends_with(".neu") || n.ends_with(".alt"))
         .collect();
     assert!(left.is_empty(), "{left:?}");
-    let vision: Vec<String> = fs::read_dir(dir.path().join("models/vision"))
-        .unwrap()
-        .map(|e| e.unwrap().file_name().into_string().unwrap())
-        .collect();
-    assert_eq!(vision, ["llama"]);
 }
 
 #[test]
 fn archiv_ohne_programm_laesst_alte_laufzeit_stehen() {
     let dir = tempfile::tempdir().unwrap();
     let m = models(dir.path(), "");
-    let old = dir.path().join("models/vision/llama");
+    let old = dir.path().join("runtimes/llama.cpp/b12776-cpu-x64");
     fs::create_dir_all(&old).unwrap();
     fs::write(old.join(EXE), b"alt").unwrap();
     fs::write(dir.path().join("models/kaputt"), b"").unwrap();
@@ -94,7 +97,7 @@ fn archiv_ohne_programm_laesst_alte_laufzeit_stehen() {
     let error = wait_for(&m, "llama-cpu-x64", "error");
     assert!(error.contains("fehlt im Archiv"), "{error}");
     assert_eq!(fs::read(old.join(EXE)).unwrap(), b"alt");
-    assert!(!dir.path().join("models/vision/llama.neu").exists());
+    assert!(!dir.path().join("runtimes/llama.cpp/b12776-cpu-x64.neu").exists());
 }
 
 #[test]

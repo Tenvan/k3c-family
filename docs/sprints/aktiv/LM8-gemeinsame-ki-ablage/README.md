@@ -60,7 +60,7 @@ Siehe B-1310 › Offene Fragen (Defaults vorhanden, nicht blockierend).
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| LM8.1 | `LM8.1-aufloesung-kit.md` | Umsetzung | autonom | in Arbeit |
+| LM8.1 | `LM8.1-aufloesung-kit.md` | Umsetzung | autonom | fertig |
 | LM8.2 | `LM8.2-studio-downloads.md` | Umsetzung | autonom | offen |
 | LM8.3 | `LM8.3-review.md` | Review | autonom | offen |
 

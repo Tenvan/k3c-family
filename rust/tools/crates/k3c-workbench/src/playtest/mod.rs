@@ -49,8 +49,7 @@ pub use transcribe::{ModelInfo, frame_name, list_models, whisper_args};
 pub use transcribe_job::{JobStatus, TranscribeConfig, TranscribeOptions, Transcriber};
 pub use transcript_txt::transcript_text;
 pub use vision::{
-    Describer, VISION_ENV, VisionConfig, VisionInfo, VisionModel, VisionStatus, list_vision_models, vision_args,
-    vision_runtime,
+    Describer, VisionConfig, VisionInfo, VisionModel, VisionStatus, list_vision_models, vision_args, vision_runtime,
 };
 pub use vision_exec::{VisionRun, exec_vision};
 pub use watch::Stats;

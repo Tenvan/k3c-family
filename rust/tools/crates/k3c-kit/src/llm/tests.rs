@@ -8,29 +8,35 @@ use std::time::{Duration, Instant};
 
 #[cfg(windows)]
 use super::run_stoppbar;
-use super::{Kind, list, models_root, resolve, runtime, runtime_dir};
+use super::{Env, Kind, list, models_root, resolve, runtime, runtime_dir};
 
-// B-1309/AC-01: `models/ordner.json` lenkt Liste und Laufzeit um; die Pfade bleiben logisch.
+const NONE: &Env = &Env {
+    home: None,
+    llama: String::new(),
+};
+
+// B-1309/AC-01: `models/ordner.json` lenkt die Liste um; die Pfade bleiben logisch.
 #[test]
-fn gewaehlter_ordner_lenkt_liste_und_laufzeit_um() {
+fn gewaehlter_ordner_lenkt_liste_um() {
     let repo = tempfile::tempdir().unwrap();
     let other = tempfile::tempdir().unwrap();
     fs::create_dir_all(repo.path().join("models")).unwrap();
-    fs::create_dir_all(other.path().join("vision/llama")).unwrap();
+    fs::create_dir_all(other.path().join("vision")).unwrap();
     fs::write(other.path().join("vision/a-Q4_0.gguf"), b"x").unwrap();
-    fs::write(other.path().join("vision/llama/llama-completion.exe"), b"x").unwrap();
-    assert!(list(repo.path()).is_empty());
+    assert!(list(repo.path(), NONE).is_empty());
 
     let pointer = serde_json::json!({ "dir": other.path() }).to_string();
     fs::write(repo.path().join("models/ordner.json"), pointer).unwrap();
-    assert_eq!(models_root(repo.path()), other.path());
-    let got = list(repo.path());
+    assert_eq!(models_root(repo.path(), NONE), other.path());
+    let got = list(repo.path(), NONE);
     assert_eq!(got[0].path, "models/vision/a-Q4_0.gguf");
     assert_eq!(got[0].file, other.path().join("vision").join("a-Q4_0.gguf"));
-    assert!(runtime(repo.path(), "", "llama-completion.exe").is_some());
-    assert_eq!(resolve(repo.path(), "models/text"), other.path().join("text"));
-    assert_eq!(resolve(repo.path(), "models"), other.path());
-    assert_eq!(resolve(repo.path(), "modelsx/a"), repo.path().join("modelsx").join("a"));
+    assert_eq!(resolve(repo.path(), NONE, "models/text"), other.path().join("text"));
+    assert_eq!(resolve(repo.path(), NONE, "models"), other.path());
+    assert_eq!(
+        resolve(repo.path(), NONE, "modelsx/a"),
+        repo.path().join("modelsx").join("a")
+    );
 
     assert_eq!(super::folder_problem(repo.path()), None);
     fs::write(repo.path().join("models/ordner.json"), "{kaputt").unwrap();
@@ -38,7 +44,7 @@ fn gewaehlter_ordner_lenkt_liste_und_laufzeit_um() {
     fs::write(repo.path().join("models/ordner.json"), r#"{"dir":"relativ/ordner"}"#).unwrap();
     assert!(super::folder_problem(repo.path()).is_some_and(|m| m.contains("absolut")));
     assert_eq!(
-        models_root(repo.path()),
+        models_root(repo.path(), NONE),
         repo.path().join("models"),
         "relativ zählt nicht"
     );
@@ -59,7 +65,7 @@ fn list_nennt_zweck_und_projektor() {
     ] {
         fs::write(models.join(file), b"abc").unwrap();
     }
-    let got = list(dir.path());
+    let got = list(dir.path(), NONE);
     let short: Vec<(&str, Kind)> = got.iter().map(|m| (m.path.as_str(), m.kind)).collect();
     assert_eq!(
         short,
@@ -73,12 +79,16 @@ fn list_nennt_zweck_und_projektor() {
 }
 
 #[test]
-fn laufzeit_aus_umgebung_oder_models() {
+fn laufzeit_aus_umgebung_oder_runtimes() {
     let dir = tempfile::tempdir().unwrap();
-    assert!(runtime_dir(dir.path(), "").ends_with("models/vision/llama"));
-    assert_eq!(runtime(dir.path(), "", "llama-completion.exe"), None);
+    let pinned = format!("runtimes/llama.cpp/{}-vulkan-x64", super::LLAMA_TAG);
+    assert!(runtime_dir(dir.path(), NONE).ends_with(&pinned));
+    assert_eq!(runtime(dir.path(), NONE, "llama-completion.exe"), None);
     fs::write(dir.path().join("llama-completion.exe"), b"x").unwrap();
-    let env = dir.path().to_string_lossy();
+    let env = Env {
+        llama: dir.path().to_string_lossy().into_owned(),
+        ..Env::default()
+    };
     assert!(runtime(dir.path(), &env, "llama-completion.exe").is_some());
 }
 

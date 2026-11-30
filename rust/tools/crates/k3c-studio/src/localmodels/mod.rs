@@ -82,7 +82,7 @@ struct Settings {
 /// Zustand der Seite: Repo-Wurzel, laufende Downloads und die Programm-Aufrufe (in Tests eine Attrappe).
 pub struct Models {
     root: PathBuf,
-    env: String,
+    env: llm::Env,
     runner: Runner,
     fetcher: downloads::Fetcher,
     gpu: OnceLock<String>,
@@ -100,8 +100,8 @@ fn purpose(kind: Kind) -> &'static str {
 }
 
 impl Models {
-    /// `env` ist der Wert von `K3C_LLAMA_DIR`.
-    pub fn new(root: PathBuf, env: String, runner: Runner) -> Models {
+    /// `env` ist die Ablage (`LOCAL_AI_HOME`, `K3C_LLAMA_DIR`), in Tests ohne Prozess-Umgebung.
+    pub fn new(root: PathBuf, env: llm::Env, runner: Runner) -> Models {
         Models {
             root,
             env,
@@ -128,7 +128,7 @@ impl Models {
     pub fn status(&self) -> Status {
         let runtime = llm::runtime(&self.root, &self.env, EXE);
         let standard = self.standard().map(|m| m.path);
-        let installed = llm::list(&self.root)
+        let installed = llm::list(&self.root, &self.env)
             .into_iter()
             .map(|m| Installed {
                 standard: standard.as_deref() == Some(m.path.as_str()),
@@ -144,7 +144,7 @@ impl Models {
             self.gpu.get_or_init(|| run::gpu(self.runner, exe)).clone()
         });
         Status {
-            models_dir: llm::models_root(&self.root).display().to_string(),
+            models_dir: llm::models_root(&self.root, &self.env).display().to_string(),
             models_dir_error: llm::folder_problem(&self.root).unwrap_or_default(),
             runtime: runtime.is_some(),
             runtime_dir: llm::runtime_dir(&self.root, &self.env).display().to_string(),
@@ -164,7 +164,7 @@ impl Models {
             .and_then(|text| serde_json::from_str::<Settings>(&text).ok())
             .unwrap_or_default()
             .standard;
-        let mut all: Vec<Model> = llm::list(&self.root)
+        let mut all: Vec<Model> = llm::list(&self.root, &self.env)
             .into_iter()
             .filter(|m| m.kind != Kind::Speech)
             .collect();
@@ -174,7 +174,7 @@ impl Models {
 
     /// Nur ein gelistetes Modell: so bleiben Wahl und Löschen unter `models/`.
     fn find(&self, path: &str) -> Result<Model, String> {
-        llm::list(&self.root)
+        llm::list(&self.root, &self.env)
             .into_iter()
             .find(|m| m.path == path)
             .ok_or_else(|| format!("kein Modell unter models/: {path}"))
@@ -199,7 +199,9 @@ impl Models {
         }
         fs::remove_file(&model.file).map_err(|e| format!("nicht gelöscht: {e}"))?;
         if let Some(mmproj) = model.mmproj
-            && !llm::list(&self.root).iter().any(|m| m.mmproj.as_ref() == Some(&mmproj))
+            && !llm::list(&self.root, &self.env)
+                .iter()
+                .any(|m| m.mmproj.as_ref() == Some(&mmproj))
         {
             fs::remove_file(&mmproj).map_err(|e| format!("mmproj nicht gelöscht: {e}"))?;
         }
@@ -218,7 +220,7 @@ impl Models {
         if !source.is_file() {
             return Err(format!("Datei nicht gefunden: {}", source.display()));
         }
-        let models = llm::models_root(&self.root);
+        let models = llm::models_root(&self.root, &self.env);
         let (text, vision) = (models.join("text"), models.join("vision"));
         let projector = name.starts_with("mmproj");
         let paired = fs::read_dir(&vision)
@@ -234,7 +236,7 @@ impl Models {
         }
         copy_new(source, &dir.join(name))?;
         if projector {
-            for model in llm::list(&self.root) {
+            for model in llm::list(&self.root, &self.env) {
                 if model.path.starts_with("models/text/") && llm::projects(name, &model.name) {
                     fs::rename(&model.file, vision.join(&model.name)).map_err(|e| e.to_string())?;
                 }
@@ -244,7 +246,7 @@ impl Models {
     }
 
     pub fn open_folder(&self) -> Result<(), String> {
-        let dir = llm::models_root(&self.root);
+        let dir = llm::models_root(&self.root, &self.env);
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         run::open_folder(self.runner, &dir)
     }

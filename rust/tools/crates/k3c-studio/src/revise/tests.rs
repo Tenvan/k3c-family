@@ -51,10 +51,14 @@ pub(super) struct Probe {
 pub(super) fn probe() -> Option<Probe> {
     let (wurzel, _) = test_repo()?;
     schreibe(&wurzel.pfad, "models/text/t.gguf", b"x");
-    schreibe(&wurzel.pfad, "models/vision/llama/llama-completion.exe", b"x");
+    let laufzeit = format!(
+        "runtimes/llama.cpp/{}-vulkan-x64/llama-completion.exe",
+        k3c_kit::llm::LLAMA_TAG
+    );
+    schreibe(&wurzel.pfad, &laufzeit, b"x");
     let mut revise = Revise::new(wurzel.pfad.clone(), attrappe);
     revise.cli.skript = repo_root().join("tools/paper/bin/paper.ts");
-    let models = Models::new(wurzel.pfad.clone(), String::new(), kein_programm);
+    let models = Models::new(wurzel.pfad.clone(), k3c_kit::llm::Env::default(), kein_programm);
     Some(Probe { wurzel, revise, models })
 }
 

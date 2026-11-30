@@ -11,13 +11,15 @@ use super::EXE;
 use super::downloads::ListFile;
 use super::run::Runner;
 
-pub const LLAMA_TAG: &str = "b12776";
+pub use k3c_kit::llm::LLAMA_TAG;
 const UNPACK_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Eine Variante des Releases; `id` ist zugleich die Download-Id der Seite.
 pub(super) struct Variant {
     pub id: &'static str,
     pub short: &'static str,
+    /// Ordner unter `llama.cpp\`, ohne Version (wie [`k3c_kit::llm::LLAMA_VARIANTS`]).
+    pub dir: &'static str,
     pub label: &'static str,
     pub file: &'static str,
     pub size: u64,
@@ -29,6 +31,7 @@ pub(super) const VARIANTS: [Variant; 2] = [
     Variant {
         id: "llama-vulkan-x64",
         short: "Vulkan",
+        dir: "vulkan-x64",
         label: "Vulkan (Grafikkarte von Intel, AMD, NVIDIA), empfohlen",
         file: "llama-b12776-bin-win-vulkan-x64.zip",
         size: 39_159_731,
@@ -37,6 +40,7 @@ pub(super) const VARIANTS: [Variant; 2] = [
     Variant {
         id: "llama-cpu-x64",
         short: "CPU",
+        dir: "cpu-x64",
         label: "Nur CPU",
         file: "llama-b12776-bin-win-cpu-x64.zip",
         size: 25_287_912,

@@ -23,8 +23,6 @@ use crate::services::Cancel;
 mod tests;
 
 const VISION_DIR: &str = "models/vision";
-/// Ordner mit `llama-mtmd-cli`; sonst `models/vision/llama`.
-pub const VISION_ENV: &str = llm::RUNTIME_ENV;
 const VISION_EXE: &str = "llama-mtmd-cli.exe";
 /// Kurz, deutsch, ohne Erfindungen.
 const VISION_PROMPT: &str = "Beschreibe diesen Screenshot aus dem Side-Scroller-Spiel Family Three Crowns in zwei bis \
@@ -33,9 +31,10 @@ const VISION_PROMPT: &str = "Beschreibe diesen Screenshot aus dem Side-Scroller-
 
 const BUSY: &str = "Bildbeschreibung läuft schon";
 const NOT_RUNNING: &str = "keine Bildbeschreibung aktiv";
-const NO_RUNTIME: &str = "llama-mtmd-cli.exe fehlt: llama.cpp (Vulkan-Build) nach models/vision/llama/ entpacken oder \
-    K3C_LLAMA_DIR setzen";
-const NO_MODEL: &str = "kein Bildmodell in models/vision/ (Hauptdatei und mmproj-Datei, z. B. Qwen2.5-VL-3B)";
+const NO_RUNTIME: &str = "llama-mtmd-cli.exe fehlt: llama.cpp im Studio unter Einstellungen › Lokale Modelle laden \
+    (landet in runtimes\\llama.cpp\\<tag>-<variante>) oder K3C_LLAMA_DIR setzen";
+const NO_MODEL: &str = "kein Bildmodell unter vision\\<HF-Repo>\\ im Modell-Ordner (Hauptdatei und mmproj-Datei, \
+    z. B. Gemma 3 4B)";
 
 /// Denkblöcke, die Qwen3.5 leer voranstellt.
 static THINK: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?s)<think>.*?</think>").ok());
@@ -77,9 +76,9 @@ fn under(root: &Path, relative: &str) -> PathBuf {
         .fold(root.to_path_buf(), |path, part| path.join(part))
 }
 
-/// Die Modelle in `models/vision/`, zu denen es eine passende mmproj-Datei gibt (Suche in `k3c_kit::llm`).
-pub fn list_vision_models(root: &Path) -> Vec<VisionModel> {
-    llm::list(root)
+/// Die Modelle unter `models/vision/`, zu denen es eine passende mmproj-Datei gibt (Suche in `k3c_kit::llm`).
+pub fn list_vision_models(root: &Path, env: &llm::Env) -> Vec<VisionModel> {
+    llm::list(root, env)
         .into_iter()
         .filter(|m| m.path.starts_with(VISION_DIR))
         .filter_map(|m| {
@@ -95,8 +94,8 @@ pub fn list_vision_models(root: &Path) -> Vec<VisionModel> {
         .collect()
 }
 
-/// `llama-mtmd-cli.exe` im Ordner `env` (Wert von [`VISION_ENV`]) oder `models/vision/llama`; leer, wenn sie fehlt.
-pub fn vision_runtime(root: &Path, env: &str) -> String {
+/// `llama-mtmd-cli.exe` der Ablage (`K3C_LLAMA_DIR` oder `runtimes\llama.cpp\<tag>-<variante>`); leer, wenn sie fehlt.
+pub fn vision_runtime(root: &Path, env: &llm::Env) -> String {
     llm::runtime(root, env, VISION_EXE).map_or_else(String::new, |p| p.to_string_lossy().into_owned())
 }
 
