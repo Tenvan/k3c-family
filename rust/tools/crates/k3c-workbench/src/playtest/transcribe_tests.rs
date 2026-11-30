@@ -68,6 +68,22 @@ fn env_modell_in_liste() {
     assert_eq!(list[0].path, file);
 }
 
+// B-1309/AC-01: Ein gewählter Modell-Ordner gilt auch für die Spracherkennung; die Ids bleiben `models/…`.
+#[test]
+fn gewaehlter_modell_ordner_gilt() {
+    let (root, other) = (tmp_dir(), tmp_dir());
+    put(other.path(), "whisper/a.bin", "x");
+    let pointer = serde_json::json!({ "dir": other.path() }).to_string();
+    put(root.path(), "models/ordner.json", &pointer);
+    let list = list_models(root.path(), "");
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].id, "models/whisper/a.bin");
+    assert_eq!(
+        list[0].path,
+        other.path().join("whisper").join("a.bin").to_string_lossy()
+    );
+}
+
 #[test]
 fn modelle_aus_beiden_ordnern_ohne_pfad_im_json() {
     let root = tmp_dir();

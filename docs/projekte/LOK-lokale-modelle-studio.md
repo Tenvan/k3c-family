@@ -20,6 +20,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | LM4 | Vorlagen aus einem lokalen Bildmodell | geplant |
 | LM5 | Vorschläge ohne volles Rendern | erledigt |
 | LM6 | Rendern übersteht kurz gesperrte Dateien | erledigt |
+| LM7 | Modell und Laufzeit per Klick laden | geplant |
 
 ## Nicht-Ziele
 

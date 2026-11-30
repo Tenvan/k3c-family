@@ -4,10 +4,23 @@ import { Card, LoadingNote, NoticeCard } from '@webkit/molecules';
 import { Confirm, type ConfirmRequest } from '@webkit/organisms';
 import { backend } from '../api';
 import type { InstalledModel, ModelsStatus } from '../api/typesModels';
+import { ModelFolder } from './ModelFolder';
 import { AvailableTable, InstalledTable } from './ModelTables';
 import { mb, useModels } from './useModels';
 
 type Models = ReturnType<typeof useModels>;
+
+/** Ohne Laufzeit: llama.cpp aus dem festen Release laden (B-1308). */
+function RuntimeDownload({ status, run }: { status: ModelsStatus; run: Models['run'] }) {
+  return (
+    <Box mt="3">
+      <Text as="div" size="2" mb="2">
+        llama.cpp aus dem offiziellen Release laden (feste Version, Prüfsumme) oder <Code>K3C_LLAMA_DIR</Code> setzen.
+      </Text>
+      <AvailableTable models={status.runtimes} run={(a) => void run(a)} label="Laufzeit" />
+    </Box>
+  );
+}
 
 function RuntimeCard({ status, models }: { status: ModelsStatus; models: Models }) {
   const { test, run, runTest } = models;
@@ -21,7 +34,6 @@ function RuntimeCard({ status, models }: { status: ModelsStatus; models: Models 
           <Text as="div" size="2" color="gray">
             {[status.runtimeDir, status.gpu && `Grafikkarte ${status.gpu}`, `${mb(status.freeMb)} frei`].filter(Boolean).join(' · ')}
           </Text>
-          {!status.runtime && <Text as="div" size="2">Den Vulkan-Build von llama.cpp nach <Code>models/vision/llama/</Code> entpacken oder <Code>K3C_LLAMA_DIR</Code> setzen.</Text>}
         </Box>
         <Flex gap="2">
           <Button variant="soft" disabled={!status.runtime || test === 'running'} onClick={runTest}>
@@ -30,6 +42,7 @@ function RuntimeCard({ status, models }: { status: ModelsStatus; models: Models 
           <Button variant="soft" onClick={() => void run(() => backend.modelsOpenFolder())}>Ordner öffnen</Button>
         </Flex>
       </Flex>
+      {!status.runtime && <RuntimeDownload status={status} run={run} />}
       {test !== null && test !== 'running' && (
         <Text as="div" size="2" mt="2" role="status">
           {test.model} antwortet nach {test.seconds.toLocaleString('de-DE', { maximumFractionDigits: 1 })} s: „{test.text}“
@@ -88,6 +101,7 @@ export function ModelsPage() {
         {status === null ? <LoadingNote id="models" text="Modelle werden gesucht …" /> : (
           <>
             <RuntimeCard status={status} models={models} />
+            <ModelFolder status={status} run={run} ask={setConfirm} />
             <Heading size="3">Installiert</Heading>
             <InstalledTable models={status.installed} run={(a) => void run(a)} onDelete={(m) => setConfirm(deleteRequest(m, run))} />
             <Heading size="3">Verfügbar zum Herunterladen</Heading>

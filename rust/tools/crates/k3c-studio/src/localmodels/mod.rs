@@ -1,12 +1,16 @@
 //! Lokale Modelle der Einstellungsseite (B-1297): installierte Modelle, Standard für Assets, Löschen, Hinzufügen,
-//! Ordner öffnen und Testlauf. Alles unter `models/` (nicht eingecheckt); Downloads in [`downloads`].
+//! Ordner öffnen und Testlauf. Alles unter `models/` (nicht eingecheckt); Downloads in [`downloads`], die Laufzeit
+//! llama.cpp in [`runtime`] (B-1308).
 
 mod downloads;
+mod folder;
 mod run;
+mod runtime;
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 
@@ -14,15 +18,19 @@ use k3c_kit::llm::{self, Kind, Model};
 use serde::{Deserialize, Serialize};
 
 pub use downloads::{Available, LIST_FILE, ListEntry};
+pub use folder::Moved;
 pub use run::{Runner, real_runner};
 
+#[cfg(test)]
+mod folder_tests;
+#[cfg(test)]
+mod runtime_tests;
 #[cfg(test)]
 mod tests;
 
 const SETTINGS: &str = "models/studio.json";
 const EXE: &str = "llama-completion.exe";
-const NO_RUNTIME: &str =
-    "llama.cpp fehlt: den Vulkan-Build nach models/vision/llama/ entpacken oder K3C_LLAMA_DIR setzen";
+const NO_RUNTIME: &str = "llama.cpp fehlt: unter Einstellungen › Lokale Modelle laden oder K3C_LLAMA_DIR setzen";
 
 /// Ein installiertes Modell, wie es die Seite zeigt.
 #[derive(Clone, Debug, Serialize)]
@@ -39,6 +47,12 @@ pub struct Installed {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Status {
+    /// Der Modell-Ordner (B-1309): gewählt oder `models/` im Repo.
+    #[serde(rename = "modelsDir")]
+    pub models_dir: String,
+    /// Warum `models/ordner.json` nicht gilt, sonst leer.
+    #[serde(rename = "modelsDirError")]
+    pub models_dir_error: String,
     pub runtime: bool,
     #[serde(rename = "runtimeDir")]
     pub runtime_dir: String,
@@ -47,6 +61,8 @@ pub struct Status {
     pub free_mb: u64,
     pub installed: Vec<Installed>,
     pub available: Vec<Available>,
+    /// Varianten von llama.cpp zum Laden (B-1308).
+    pub runtimes: Vec<Available>,
     /// Fehler der Download-Liste, sonst leer.
     pub message: String,
 }
@@ -71,6 +87,8 @@ pub struct Models {
     fetcher: downloads::Fetcher,
     gpu: OnceLock<String>,
     jobs: Arc<Mutex<BTreeMap<String, downloads::Job>>>,
+    /// Ein Ordnerwechsel läuft (B-1309): sperrt Downloads und einen zweiten Wechsel.
+    moving: AtomicBool,
 }
 
 fn purpose(kind: Kind) -> &'static str {
@@ -91,6 +109,7 @@ impl Models {
             fetcher: downloads::real_fetcher,
             gpu: OnceLock::new(),
             jobs: Arc::default(),
+            moving: AtomicBool::new(false),
         }
     }
 
@@ -125,12 +144,15 @@ impl Models {
             self.gpu.get_or_init(|| run::gpu(self.runner, exe)).clone()
         });
         Status {
+            models_dir: llm::models_root(&self.root).display().to_string(),
+            models_dir_error: llm::folder_problem(&self.root).unwrap_or_default(),
             runtime: runtime.is_some(),
             runtime_dir: llm::runtime_dir(&self.root, &self.env).display().to_string(),
             gpu,
             free_mb: run::free_bytes(&self.root) >> 20,
             installed,
             available,
+            runtimes: self.runtimes(),
             message,
         }
     }
@@ -196,7 +218,7 @@ impl Models {
         if !source.is_file() {
             return Err(format!("Datei nicht gefunden: {}", source.display()));
         }
-        let models = llm::under(&self.root, llm::MODELS_DIR);
+        let models = llm::models_root(&self.root);
         let (text, vision) = (models.join("text"), models.join("vision"));
         let projector = name.starts_with("mmproj");
         let paired = fs::read_dir(&vision)
@@ -222,7 +244,7 @@ impl Models {
     }
 
     pub fn open_folder(&self) -> Result<(), String> {
-        let dir = llm::under(&self.root, llm::MODELS_DIR);
+        let dir = llm::models_root(&self.root);
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         run::open_folder(self.runner, &dir)
     }

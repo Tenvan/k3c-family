@@ -74,6 +74,23 @@ async fn haelt_an_und_setzt_fort() {
     assert_eq!(std::fs::read(&dest).unwrap(), BODY);
 }
 
+// B-1308/AC-04: GitHub-Releases und ihre Auslieferung sind erlaubt, nur über https und ohne Port oder Nutzer.
+#[test]
+fn erlaubt_github_releases() {
+    for (url, ok) in [
+        ("https://github.com/ggml-org/llama.cpp/releases/download/b1/x.zip", true),
+        ("https://release-assets.githubusercontent.com/x", true),
+        ("https://huggingface.co/x", true),
+        ("http://github.com/x", false),
+        ("https://github.com:8443/x", false),
+        ("https://user@github.com/x", false),
+        ("https://github.com.evil.com/x", false),
+    ] {
+        let parsed = crate::net::parse_with_host(url).unwrap();
+        assert_eq!(super::allowed(&parsed).is_ok(), ok, "{url}");
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn lehnt_ab_ohne_fertige_datei() {
     let origin = server().await;
@@ -87,6 +104,8 @@ async fn lehnt_ab_ohne_fertige_datei() {
         ("https://example.invalid/m", SHA, 100, "Adresse abgelehnt"),
         ("http://huggingface.co/m", SHA, 100, "Adresse abgelehnt"),
         ("https://evilhf.co/m", SHA, 100, "Adresse abgelehnt"),
+        ("https://evilgithub.com/m", SHA, 100, "Adresse abgelehnt"),
+        ("http://github.com/m", SHA, 100, "Adresse abgelehnt"),
         (&format!("{origin}/weg"), SHA, 100, "Adresse abgelehnt"),
     ] {
         let err = load(url, sha, free, &dest, &Progress::default()).await.unwrap_err();

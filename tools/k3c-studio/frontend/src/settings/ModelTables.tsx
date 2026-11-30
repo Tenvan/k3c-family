@@ -65,13 +65,13 @@ function DownloadActions({ model, run }: { model: AvailableModel; run: Run }) {
   );
 }
 
-export function AvailableTable({ models, run }: { models: AvailableModel[]; run: Run }) {
+export function AvailableTable({ models, run, label = 'Modell' }: { models: AvailableModel[]; run: Run; label?: string }) {
   if (models.length === 0) return <Text size="2" color="gray">Die geprüfte Liste ist noch leer.</Text>;
   return (
     <Table.Root size="1">
       <Table.Header>
         <Table.Row>
-          <Table.ColumnHeaderCell>Modell</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell>{label}</Table.ColumnHeaderCell>
           <Table.ColumnHeaderCell>Wofür</Table.ColumnHeaderCell>
           <Table.ColumnHeaderCell justify="end">Größe</Table.ColumnHeaderCell>
           <Table.ColumnHeaderCell>Lizenz</Table.ColumnHeaderCell>

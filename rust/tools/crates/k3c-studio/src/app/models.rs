@@ -41,6 +41,12 @@ pub(super) fn download(app: &App, args: &[Value]) -> Result<Value, String> {
     encode(app.models.download(&id)?)
 }
 
+/// Anderer Modell-Ordner, alles zieht mit um (B-1309); leer heißt zurück nach `models/`.
+pub(super) fn folder(app: &App, args: &[Value]) -> Result<Value, String> {
+    let (dir,): (String,) = uikit::args(args.to_vec())?;
+    encode(app.models.set_folder(&dir)?)
+}
+
 pub(super) fn pause(app: &App, args: &[Value]) -> Result<Value, String> {
     let (id,): (String,) = uikit::args(args.to_vec())?;
     app.models.pause(&id);

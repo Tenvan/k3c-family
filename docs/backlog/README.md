@@ -331,6 +331,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1299](B-1299-variation-aus-asset-ableiten.md) | DEV | Idee | niedrig | offen | LM3 | Aus einem Asset lassen sich Variationen mit einem lokalen Modell ableiten |
 | [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | offen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
 | [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | offen | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
+| [B-1308](B-1308-modell-laufzeit-per-klick.md) | DEV | Idee | hoch | offen | LM7 | Das Studio lädt Laufzeit und Modelle per Klick wie orgaCapture |
+| [B-1309](B-1309-modell-ordner-waehlbar.md) | DEV | Idee | hoch | offen | LM7 | Der Modell-Ordner ist in den Einstellungen wählbar, vorhandene Modelle ziehen mit um |
 
 ## Archiv
 

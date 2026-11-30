@@ -1,5 +1,6 @@
 //! Lokale Modelle (llama.cpp) für Studio und Workbench (B-1297): wo die Laufzeit liegt und welche Modelldateien es
-//! unter `models/` gibt. `models/` ist nicht eingecheckt.
+//! unter `models/` gibt. `models/` ist nicht eingecheckt. Pfade wie `models/vision/x.gguf` sind logisch: sie liegen im
+//! Modell-Ordner, den `models/ordner.json` nennen kann (B-1309), sonst unter `models/` im Repo.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -18,6 +19,48 @@ mod tests;
 pub const RUNTIME_ENV: &str = "K3C_LLAMA_DIR";
 /// Ordner der Modelle unter der Repo-Wurzel.
 pub const MODELS_DIR: &str = "models";
+/// Zeigt auf einen anderen Modell-Ordner (`{"dir": "D:/k3c-models"}`); liegt immer im Repo unter `models/`.
+pub const FOLDER_FILE: &str = "models/ordner.json";
+
+#[derive(serde::Deserialize)]
+struct Folder {
+    dir: String,
+}
+
+/// Der gewählte Modell-Ordner aus [`FOLDER_FILE`], wenn er gesetzt und absolut ist.
+pub fn chosen_dir(root: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(under(root, FOLDER_FILE)).ok()?;
+    let folder: Folder = serde_json::from_str(&text).ok()?;
+    let dir = PathBuf::from(folder.dir.trim());
+    dir.is_absolute().then_some(dir)
+}
+
+/// Warum [`FOLDER_FILE`] nicht gilt (unlesbar, relativ, Ordner fehlt); `None`, wenn es sie nicht gibt oder sie gilt.
+pub fn folder_problem(root: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(under(root, FOLDER_FILE)).ok()?;
+    let Ok(folder) = serde_json::from_str::<Folder>(&text) else {
+        return Some(format!("{FOLDER_FILE} unlesbar, es gilt models/ im Repo"));
+    };
+    let dir = PathBuf::from(folder.dir.trim());
+    if !dir.is_absolute() {
+        return Some(format!("{FOLDER_FILE}: kein absoluter Pfad, es gilt models/ im Repo"));
+    }
+    (!dir.is_dir()).then(|| format!("Modell-Ordner nicht erreichbar: {}", dir.display()))
+}
+
+/// Der Modell-Ordner: gewählt oder `models/` im Repo.
+pub fn models_root(root: &Path) -> PathBuf {
+    chosen_dir(root).unwrap_or_else(|| under(root, MODELS_DIR))
+}
+
+/// Echter Ort eines logischen Pfads `models/…`; andere Pfade relativ zur Repo-Wurzel.
+pub fn resolve(root: &Path, logical: &str) -> PathBuf {
+    match logical.strip_prefix(MODELS_DIR) {
+        Some("") => models_root(root),
+        Some(rest) if rest.starts_with('/') => under(&models_root(root), &rest[1..]),
+        _ => under(root, logical),
+    }
+}
 
 static QUANT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i)-(q[0-9].*|f16|f32|bf16)\.gguf$").ok());
 
@@ -47,10 +90,10 @@ pub fn under(root: &Path, relative: &str) -> PathBuf {
         .fold(root.to_path_buf(), |path, part| path.join(part))
 }
 
-/// Ordner der Laufzeit: Wert von [`RUNTIME_ENV`] oder `models/vision/llama`.
+/// Ordner der Laufzeit: Wert von [`RUNTIME_ENV`] oder `vision/llama` im Modell-Ordner.
 pub fn runtime_dir(root: &Path, env: &str) -> PathBuf {
     match env.trim() {
-        "" => under(root, MODELS_DIR).join("vision").join("llama"),
+        "" => models_root(root).join("vision").join("llama"),
         dir => PathBuf::from(dir),
     }
 }
@@ -99,7 +142,7 @@ pub fn projects(projector: &str, model: &str) -> bool {
 
 /// `*.gguf` eines Ordners ohne `mmproj-*`, mit der passenden mmproj-Datei.
 fn gguf(root: &Path, rel_dir: &str) -> Vec<Model> {
-    let dir = under(root, rel_dir);
+    let dir = resolve(root, rel_dir);
     let names = file_names(&dir);
     let gguf: Vec<&String> = names.iter().filter(|n| n.ends_with(".gguf")).collect();
     let projector = |name: &str| gguf.iter().find(|n| projects(n, name)).map(|n| dir.join(n));
@@ -117,7 +160,7 @@ fn gguf(root: &Path, rel_dir: &str) -> Vec<Model> {
 pub fn list(root: &Path) -> Vec<Model> {
     let mut out = gguf(root, "models/vision");
     out.extend(gguf(root, "models/text"));
-    let dir = under(root, MODELS_DIR);
+    let dir = models_root(root);
     out.extend(
         file_names(&dir)
             .iter()

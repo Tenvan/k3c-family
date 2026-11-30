@@ -37,7 +37,7 @@ export function useModels() {
     void load();
   }, [load]);
 
-  const loading = status?.available.some((m) => m.state === 'running') ?? false;
+  const loading = [...(status?.available ?? []), ...(status?.runtimes ?? [])].some((m) => m.state === 'running');
   useEffect(() => {
     if (!loading) return undefined;
     const timer = setInterval(() => void load(), POLL_MS);

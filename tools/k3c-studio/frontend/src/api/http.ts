@@ -99,6 +99,7 @@ function rpcModels(rpc: Rpc): ModelsBackend {
     modelsDownload: (id) => rpc('ModelsDownload', id),
     modelsPause: (id) => rpc('ModelsPause', id),
     modelsCancel: (id) => rpc('ModelsCancel', id),
+    modelsFolder: (dir) => rpc('ModelsFolder', dir),
   };
 }
 

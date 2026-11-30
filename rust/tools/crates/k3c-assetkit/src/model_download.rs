@@ -1,6 +1,6 @@
-//! Download eines lokalen Modells aus der geprüften Liste (B-1297): nur https, nur Hugging Face, jede Weiterleitung
-//! geprüft, erst `<ziel>.part`, nach geprüfter Größe und SHA-256 umbenennen. Ein angehaltener Download setzt dort
-//! wieder an.
+//! Download eines lokalen Modells aus der geprüften Liste (B-1297) und der Laufzeit llama.cpp (B-1308): nur https, nur
+//! Hugging Face und GitHub, jede Weiterleitung geprüft, erst `<ziel>.part`, nach geprüfter Größe und SHA-256
+//! umbenennen. Ein angehaltener Download setzt dort wieder an.
 
 use std::fs;
 use std::io::{self, Read, Write};
@@ -18,8 +18,9 @@ use crate::net::{DownloadClient, bounded, is_test_origin, parse_with_host, send_
 #[path = "model_download_tests.rs"]
 mod tests;
 
-/// Erlaubte Hosts samt Unterdomänen (Hugging Face und sein Auslieferungsnetz).
-const MODEL_HOSTS: &[&str] = &["huggingface.co", "hf.co"];
+/// Erlaubte Hosts samt Unterdomänen: Hugging Face und GitHub, je mit Auslieferungsnetz (Releases leiten nach
+/// `*.githubusercontent.com` weiter).
+const MODEL_HOSTS: &[&str] = &["huggingface.co", "hf.co", "github.com", "githubusercontent.com"];
 const MAX_HOPS: usize = 5;
 
 /// Was ein Download lädt.

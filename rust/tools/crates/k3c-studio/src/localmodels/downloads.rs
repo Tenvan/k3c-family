@@ -1,5 +1,6 @@
-//! Downloads aus der eingecheckten Liste `local-models.json` (B-1297): je Eintrag ein Hintergrund-Lauf mit
-//! Fortschritt, Anhalten, Fortsetzen und Abbrechen. Ein Download startet nur auf Klick.
+//! Downloads aus der eingecheckten Liste `local-models.json` (B-1297) und der Laufzeit llama.cpp (B-1308, Ids aus
+//! [`runtime::VARIANTS`]): je Eintrag ein Hintergrund-Lauf mit Fortschritt, Anhalten, Fortsetzen und Abbrechen. Ein
+//! Download startet nur auf Klick.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -11,7 +12,7 @@ use k3c_assetkit::net;
 use k3c_kit::llm;
 use serde::{Deserialize, Serialize};
 
-use super::{Models, run};
+use super::{EXE, Models, run, runtime};
 
 /// Die geprüfte Liste unter der Repo-Wurzel.
 pub const LIST_FILE: &str = "rust/tools/crates/k3c-studio/local-models.json";
@@ -112,9 +113,7 @@ impl Models {
     }
 
     fn dest(&self, entry: &ListEntry, file: &ListFile) -> PathBuf {
-        llm::under(&self.root, llm::MODELS_DIR)
-            .join(&entry.folder)
-            .join(&file.name)
+        llm::models_root(&self.root).join(&entry.folder).join(&file.name)
     }
 
     pub(super) fn available(&self) -> (Vec<Available>, String) {
@@ -151,6 +150,56 @@ impl Models {
         (list, String::new())
     }
 
+    /// Die Varianten von llama.cpp; „done“, solange eine Laufzeit da ist und kein Download läuft.
+    pub(super) fn runtimes(&self) -> Vec<Available> {
+        let installed = llm::runtime(&self.root, &self.env, EXE).is_some();
+        let jobs = self.jobs();
+        runtime::VARIANTS
+            .iter()
+            .map(|v| {
+                let job = jobs.get(v.id);
+                let loaded = on_disk(&self.runtime_zip(v));
+                let state = match job.map(|j| j.state) {
+                    None if installed => "done",
+                    Some(state) => state,
+                    None if loaded > 0 => "paused",
+                    None => "idle",
+                };
+                Available {
+                    id: v.id.to_string(),
+                    name: v.name(),
+                    purpose: v.label.to_string(),
+                    license: "MIT".to_string(),
+                    size_mb: v.size >> 20,
+                    state,
+                    done_mb: loaded >> 20,
+                    error: job.map(|j| j.error.clone()).unwrap_or_default(),
+                }
+            })
+            .collect()
+    }
+
+    /// Läuft gerade ein Download?
+    pub(super) fn busy(&self) -> bool {
+        self.jobs().values().any(|j| j.state == "running")
+    }
+
+    fn runtime_zip(&self, variant: &runtime::Variant) -> PathBuf {
+        llm::models_root(&self.root).join(variant.file)
+    }
+
+    /// Zielordner der Laufzeit; mit eigenem `K3C_LLAMA_DIR` installiert das Studio nichts.
+    fn runtime_target(&self) -> Result<PathBuf, String> {
+        if self.env.trim().is_empty() {
+            Ok(llm::runtime_dir(&self.root, ""))
+        } else {
+            Err(format!(
+                "{} ist gesetzt: llama.cpp dort selbst entpacken",
+                llm::RUNTIME_ENV
+            ))
+        }
+    }
+
     fn entry(&self, id: &str) -> Result<ListEntry, String> {
         self.entries()?
             .into_iter()
@@ -159,13 +208,20 @@ impl Models {
     }
 
     fn files(&self, id: &str) -> Result<Vec<(PathBuf, ListFile)>, String> {
+        if let Some(variant) = runtime::variant(id) {
+            return Ok(vec![(self.runtime_zip(variant), variant.list_file())]);
+        }
         let entry = self.entry(id)?;
         Ok(entry.files.iter().map(|f| (self.dest(&entry, f), f.clone())).collect())
     }
 
-    /// Startet oder setzt den Download fort.
+    /// Startet oder setzt den Download fort; bei llama.cpp entpackt der Lauf danach in den Laufzeit-Ordner.
     pub fn download(&self, id: &str) -> Result<(), String> {
+        if self.moving.load(Ordering::SeqCst) {
+            return Err("der Modell-Ordner wird gerade gewechselt".to_string());
+        }
         let files = self.files(id)?;
+        let target = runtime::variant(id).map(|_| self.runtime_target()).transpose()?;
         let missing: u64 = files.iter().map(|(dest, f)| f.size.saturating_sub(on_disk(dest))).sum();
         if missing > run::free_bytes(&self.root) {
             return Err("zu wenig freier Platz".to_string());
@@ -176,6 +232,13 @@ impl Models {
             if jobs.get(id).is_some_and(|j| j.state == "running") {
                 return Ok(());
             }
+            // Beide Varianten entpacken in denselben Ordner: nie zwei zugleich.
+            let other = runtime::VARIANTS
+                .iter()
+                .any(|v| v.id != id && jobs.get(v.id).is_some_and(|j| j.state == "running"));
+            if target.is_some() && other {
+                return Err("llama.cpp lädt schon in einer anderen Variante".to_string());
+            }
             let job = Job {
                 progress: Arc::clone(&progress),
                 cancel: Arc::clone(&cancel),
@@ -184,13 +247,21 @@ impl Models {
             };
             jobs.insert(id.to_string(), job);
         }
-        let (jobs, fetcher) = (Arc::clone(&self.jobs), self.fetcher);
+        let (jobs, fetcher, runner) = (Arc::clone(&self.jobs), self.fetcher, self.runner);
         let id = id.to_string();
         std::thread::spawn(move || {
-            let result = fetch_all(fetcher, &files, &progress);
+            let mut result = fetch_all(fetcher, &files, &progress);
+            let mut rest = files.as_slice();
+            if let (Some(dir), Ok(Outcome::Done), [(zip, _)]) = (&target, &result, files.as_slice())
+                && !cancel.load(Ordering::Relaxed)
+            {
+                // Das ZIP ist danach weg (entpackt oder verworfen): nichts mehr umzubenennen.
+                result = runtime::install(runner, &staged(zip), dir).map(|()| Outcome::Done);
+                rest = &[];
+            }
             // Abbrechen, Umbenennen und Aufräumen unter einem Schloss: kein Abbruch geht zwischen ihnen verloren.
             let mut jobs = jobs.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            finish(&mut jobs, &id, &files, cancel.load(Ordering::Relaxed), result);
+            finish(&mut jobs, &id, rest, cancel.load(Ordering::Relaxed), result);
         });
         Ok(())
     }
