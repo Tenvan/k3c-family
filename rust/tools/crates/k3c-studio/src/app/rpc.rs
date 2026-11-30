@@ -92,6 +92,7 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("ModelsOpenFolder", models::open_folder),
     ("ModelsTest", models::test),
     ("ModelsDownload", models::download),
+    ("ModelsFolder", models::folder),
     ("ModelsPause", models::pause),
     ("ModelsCancel", models::cancel),
 ];

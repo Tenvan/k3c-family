@@ -32,6 +32,7 @@ keine
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
 | LM4 | DEV | LOK | Vorlagen aus einem lokalen Bildmodell | – | Entwurf | `geplant/LM4-vorlagen-bildmodell/` |
+| LM7 | DEV | LOK | Modell und Laufzeit per Klick laden | – | Entwurf | `geplant/LM7-modell-laufzeit-laden/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).

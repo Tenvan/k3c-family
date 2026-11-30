@@ -2,26 +2,38 @@ import type { AvailableModel, InstalledModel, ModelsBackend } from './typesModel
 
 // Erfundene Modelle der Einstellungsseite; ein Download läuft je Abfrage ein Stück weiter.
 
+const offer = (id: string, name: string, purpose: string, license: string, sizeMb: number): AvailableModel =>
+  ({ id, name, purpose, license, sizeMb, state: 'idle', doneMb: 0, error: '' });
+
+const step = (m: AvailableModel): AvailableModel => {
+  if (m.state !== 'running') return m;
+  const doneMb = Math.min(m.sizeMb, m.doneMb + Math.ceil(m.sizeMb / 10));
+  return { ...m, doneMb, state: doneMb === m.sizeMb ? 'done' : 'running' };
+};
+
 export function mockModels(): ModelsBackend {
   let installed: InstalledModel[] = [
     { path: 'models/vision/Qwen3.5-4B-Q4_K_M.gguf', name: 'Qwen3.5-4B-Q4_K_M.gguf', purpose: 'vision', sizeMb: 3242, mmproj: true, standard: true },
     { path: 'models/vision/gemma-4-E4B-it-Q4_0.gguf', name: 'gemma-4-E4B-it-Q4_0.gguf', purpose: 'vision', sizeMb: 4912, mmproj: true, standard: false },
     { path: 'models/ggml-large-v3.bin', name: 'ggml-large-v3.bin', purpose: 'speech', sizeMb: 2952, mmproj: false, standard: false },
   ];
-  let available: AvailableModel[] = [
-    { id: 'beispiel', name: 'Textmodell (Beispiel)', purpose: 'Spec ändern', license: 'Apache-2.0', sizeMb: 5000, state: 'idle', doneMb: 0, error: '' },
+  let available = [offer('beispiel', 'Textmodell (Beispiel)', 'Spec ändern', 'Apache-2.0', 5000)];
+  // Die Laufzeit gilt im Mock als gefunden; die Varianten zeigt die Seite erst ohne Laufzeit.
+  let runtimes = [
+    offer('llama-vulkan-x64', 'llama.cpp b12776 Vulkan', 'Vulkan (Grafikkarte von Intel, AMD, NVIDIA), empfohlen', 'MIT', 37),
+    offer('llama-cpu-x64', 'llama.cpp b12776 CPU', 'Nur CPU', 'MIT', 24),
   ];
+  let modelsDir = 'C:\\WORKSPACE\\k3c\\models';
   const set = (id: string, patch: Partial<AvailableModel>) => {
-    available = available.map((m) => (m.id === id ? { ...m, ...patch } : m));
+    const apply = (m: AvailableModel) => (m.id === id ? { ...m, ...patch } : m);
+    available = available.map(apply);
+    runtimes = runtimes.map(apply);
   };
   return {
     modelsStatus: async () => {
-      available = available.map((m) => {
-        if (m.state !== 'running') return m;
-        const doneMb = Math.min(m.sizeMb, m.doneMb + 500);
-        return { ...m, doneMb, state: doneMb === m.sizeMb ? 'done' : 'running' };
-      });
-      return { runtime: true, runtimeDir: 'models/vision/llama', gpu: 'AMD Radeon RX 6700 XT', freeMb: 103424, installed, available, message: '' };
+      available = available.map(step);
+      runtimes = runtimes.map(step);
+      return { modelsDir, modelsDirError: '', runtime: true, runtimeDir: 'models/vision/llama', gpu: 'AMD Radeon RX 6700 XT', freeMb: 103424, installed, available, runtimes, message: '' };
     },
     modelsStandard: async (path) => {
       installed = installed.map((m) => ({ ...m, standard: m.path === path }));
@@ -41,5 +53,10 @@ export function mockModels(): ModelsBackend {
     modelsDownload: async (id) => set(id, { state: 'running', error: '' }),
     modelsPause: async (id) => set(id, { state: 'paused' }),
     modelsCancel: async (id) => set(id, { state: 'idle', doneMb: 0 }),
+    modelsFolder: async (dir) => {
+      if (dir && !/^([a-z]:[\\/]|\\\\)/i.test(dir)) throw new Error('nur ein absoluter Pfad, z. B. D:\\k3c-models');
+      modelsDir = dir || 'C:\\WORKSPACE\\k3c\\models';
+      return { dir: modelsDir, files: installed.length, sizeMb: installed.reduce((n, m) => n + m.sizeMb, 0) };
+    },
   };
 }

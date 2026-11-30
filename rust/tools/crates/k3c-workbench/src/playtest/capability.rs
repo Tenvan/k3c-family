@@ -57,12 +57,14 @@ pub fn model_path(root: &Path, env: &str) -> String {
         return env.trim().to_owned();
     }
     let text = |path: PathBuf| path.to_string_lossy().into_owned();
-    let default = root.join("models").join(MODEL_FILE);
+    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309).
+    let models = k3c_kit::llm::models_root(root);
+    let default = models.join(MODEL_FILE);
     if default.is_file() {
         return text(default);
     }
     // Sonst irgendein Modell, damit eine andere Datei die Auswertung nicht sperrt.
-    [root.join("models"), root.join("models").join("whisper")]
+    [models.clone(), models.join("whisper")]
         .iter()
         .find_map(|dir| first_bin(dir))
         .map_or_else(|| text(default), text)

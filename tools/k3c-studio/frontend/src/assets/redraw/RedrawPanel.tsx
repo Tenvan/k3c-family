@@ -31,8 +31,8 @@ function Anleitung() {
     <Card data-kein-modell>
       <Text as="div" size="2" weight="bold">Kein lokales Modell bereit</Text>
       <Text as="div" size="2">
-        llama.cpp nach <Code>models/vision/llama/</Code> entpacken und unter Einstellungen › Lokale Modelle ein Textmodell
-        wählen. „Nur neu rendern“ geht auch ohne.
+        Unter Einstellungen › Lokale Modelle llama.cpp und ein Modell laden und ein Textmodell wählen. „Nur neu rendern“
+        geht auch ohne.
       </Text>
     </Card>
   );

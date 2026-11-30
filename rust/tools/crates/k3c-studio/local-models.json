@@ -1,1 +1,59 @@
-[]
+[
+  {
+    "id": "gemma-3-4b-it",
+    "name": "Gemma 3 4B (Q4_K_M)",
+    "purpose": "Text und Bilder verstehen; läuft ab 8 GB Grafikkarte oder auf der CPU (empfohlen)",
+    "license": "Gemma Terms of Use",
+    "folder": "vision",
+    "files": [
+      {
+        "name": "gemma-3-4b-it-Q4_K_M.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
+        "size": 2489757856,
+        "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863"
+      },
+      {
+        "name": "mmproj-gemma-3-4b-it-f16.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/mmproj-model-f16.gguf",
+        "size": 851251104,
+        "sha256": "8c0fb064b019a6972856aaae2c7e4792858af3ca4561be2dbf649123ba6c40cb"
+      }
+    ]
+  },
+  {
+    "id": "gemma-3-12b-it",
+    "name": "Gemma 3 12B (Q4_K_M)",
+    "purpose": "Text und Bilder verstehen, genauer; ab 12 GB Grafikkarte",
+    "license": "Gemma Terms of Use",
+    "folder": "vision",
+    "files": [
+      {
+        "name": "gemma-3-12b-it-Q4_K_M.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-3-12b-it-GGUF/resolve/main/gemma-3-12b-it-Q4_K_M.gguf",
+        "size": 7300574976,
+        "sha256": "7bb69bff3f48a7b642355d64a90e481182a7794707b3133890646b1efa778ff5"
+      },
+      {
+        "name": "mmproj-gemma-3-12b-it-f16.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-3-12b-it-GGUF/resolve/main/mmproj-model-f16.gguf",
+        "size": 854200224,
+        "sha256": "30c02d056410848227001830866e0a269fcc28aaf8ca971bded494003de9f5a5"
+      }
+    ]
+  },
+  {
+    "id": "gemma-3-1b-it",
+    "name": "Gemma 3 1B (Q4_K_M)",
+    "purpose": "Nur Text; klein, läuft auch auf der CPU",
+    "license": "Gemma Terms of Use",
+    "folder": "text",
+    "files": [
+      {
+        "name": "gemma-3-1b-it-Q4_K_M.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_K_M.gguf",
+        "size": 806058240,
+        "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135"
+      }
+    ]
+  }
+]

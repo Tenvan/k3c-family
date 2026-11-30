@@ -109,10 +109,9 @@ pub fn list_models(root: &Path, env: &str) -> Vec<ModelInfo> {
     if !env.trim().is_empty() {
         add("env".to_owned(), env.trim().to_owned());
     }
-    for (prefix, dir) in [
-        ("models", root.join("models")),
-        ("models/whisper", root.join("models").join("whisper")),
-    ] {
+    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309); die Ids bleiben `models/…`.
+    let models = k3c_kit::llm::models_root(root);
+    for (prefix, dir) in [("models", models.clone()), ("models/whisper", models.join("whisper"))] {
         for name in bins(&dir) {
             add(
                 format!("{prefix}/{name}"),

@@ -41,6 +41,7 @@ ModelsAdd
 ModelsCancel
 ModelsDelete
 ModelsDownload
+ModelsFolder
 ModelsOpenFolder
 ModelsPause
 ModelsStandard

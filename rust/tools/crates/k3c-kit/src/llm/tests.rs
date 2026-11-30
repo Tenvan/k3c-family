@@ -8,7 +8,41 @@ use std::time::{Duration, Instant};
 
 #[cfg(windows)]
 use super::run_stoppbar;
-use super::{Kind, list, runtime, runtime_dir};
+use super::{Kind, list, models_root, resolve, runtime, runtime_dir};
+
+// B-1309/AC-01: `models/ordner.json` lenkt Liste und Laufzeit um; die Pfade bleiben logisch.
+#[test]
+fn gewaehlter_ordner_lenkt_liste_und_laufzeit_um() {
+    let repo = tempfile::tempdir().unwrap();
+    let other = tempfile::tempdir().unwrap();
+    fs::create_dir_all(repo.path().join("models")).unwrap();
+    fs::create_dir_all(other.path().join("vision/llama")).unwrap();
+    fs::write(other.path().join("vision/a-Q4_0.gguf"), b"x").unwrap();
+    fs::write(other.path().join("vision/llama/llama-completion.exe"), b"x").unwrap();
+    assert!(list(repo.path()).is_empty());
+
+    let pointer = serde_json::json!({ "dir": other.path() }).to_string();
+    fs::write(repo.path().join("models/ordner.json"), pointer).unwrap();
+    assert_eq!(models_root(repo.path()), other.path());
+    let got = list(repo.path());
+    assert_eq!(got[0].path, "models/vision/a-Q4_0.gguf");
+    assert_eq!(got[0].file, other.path().join("vision").join("a-Q4_0.gguf"));
+    assert!(runtime(repo.path(), "", "llama-completion.exe").is_some());
+    assert_eq!(resolve(repo.path(), "models/text"), other.path().join("text"));
+    assert_eq!(resolve(repo.path(), "models"), other.path());
+    assert_eq!(resolve(repo.path(), "modelsx/a"), repo.path().join("modelsx").join("a"));
+
+    assert_eq!(super::folder_problem(repo.path()), None);
+    fs::write(repo.path().join("models/ordner.json"), "{kaputt").unwrap();
+    assert!(super::folder_problem(repo.path()).is_some_and(|m| m.contains("unlesbar")));
+    fs::write(repo.path().join("models/ordner.json"), r#"{"dir":"relativ/ordner"}"#).unwrap();
+    assert!(super::folder_problem(repo.path()).is_some_and(|m| m.contains("absolut")));
+    assert_eq!(
+        models_root(repo.path()),
+        repo.path().join("models"),
+        "relativ zählt nicht"
+    );
+}
 
 #[test]
 fn list_nennt_zweck_und_projektor() {
