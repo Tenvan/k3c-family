@@ -111,6 +111,21 @@ fn entwurf(auftrag: &Auftrag<'_>, art: Art, roh: Roh) -> Result<Entwurf, Fehler>
         name(&roh.name)
     };
     obj.insert("id".into(), json!(id));
+    let rahmen = rahmen(&obj["teile"]).ok_or_else(|| fehler("teile", "ohne-form", "Die Teile haben keine Formen"))?;
+    let hoehe = obj["ausgabe"]["hoehe_px"].clone();
+    let hoehe = if hoehe.is_u64() {
+        hoehe
+    } else {
+        auftrag.spec["ausgabe"]["hoehe_px"].clone()
+    };
+    let mut ausgabe = obj
+        .get("ausgabe")
+        .filter(|a| a.is_object())
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    ausgabe["hoehe_px"] = hoehe;
+    ausgabe["rahmen"] = json!(rahmen);
+    obj.insert("ausgabe".into(), ausgabe);
     let teile = obj["teile"].as_array().map_or(0, Vec::len);
     let text = serde_json::to_string_pretty(&spec).map_err(|e| fehler("spec", "json", e.to_string()))?;
     Ok(Entwurf {
@@ -118,4 +133,45 @@ fn entwurf(auftrag: &Auftrag<'_>, art: Art, roh: Roh) -> Result<Entwurf, Fehler>
         unterschiede: vec![format!("{}: ganze Spec, {teile} Teile", roh.name.trim())],
         inhalt: Inhalt::Kopie(text),
     })
+}
+
+/// Den Rahmen `[x, y, breite, hoehe]` rechnet das Backend aus den Formen: Modelle verwechseln ihn mit `[x0, y0, x1, y1]`,
+/// und ein leerer Rahmen lässt den Renderer abstürzen. Der Rand lässt Platz für Drehungen der Animationen.
+pub(super) fn rahmen(teile: &Value) -> Option<[i64; 4]> {
+    let mut punkte: Vec<(f64, f64)> = Vec::new();
+    for lage in teile
+        .as_array()?
+        .iter()
+        .flat_map(|t| t["lagen"].as_array().into_iter().flatten())
+    {
+        if let Some(form) = lage["form"].as_str() {
+            let zahlen: Vec<f64> = form
+                .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-' || c == 'e'))
+                .filter_map(|z| z.parse().ok())
+                .collect();
+            punkte.extend(zahlen.as_chunks::<2>().0.iter().map(|&[x, y]| (x, y)));
+        }
+        if let (Some(x), Some(y)) = (lage["mitte"][0].as_f64(), lage["mitte"][1].as_f64()) {
+            let r = lage["radius"].as_f64().unwrap_or_default();
+            punkte.extend([(x - r, y - r), (x + r, y + r)]);
+        }
+    }
+    let (x0, x1) = punkte
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
+    let (y0, y1) = punkte
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
+    if punkte.is_empty() || x1 <= x0 || y1 <= y0 {
+        return None;
+    }
+    let rand = (x1 - x0).max(y1 - y0) * 0.25 + 4.0;
+    #[allow(clippy::cast_possible_truncation)]
+    let r = |v: f64| v.round() as i64;
+    Some([
+        r(x0 - rand),
+        r(y0 - rand),
+        r(x1 - x0 + 2.0 * rand),
+        r(y1 - y0 + 2.0 * rand),
+    ])
 }

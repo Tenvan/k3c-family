@@ -10,6 +10,7 @@ import { PromptField } from './PromptField';
 import { Changes, Compare } from './Proposal';
 import { useRevise, verweise } from './useRevise';
 import { VariationWahl, Variations, type Wahl } from './Variations';
+import { Verarbeitung } from './Verarbeitung';
 
 /** Wert der Modellwahl für den Claude CLI (B-1313). */
 const CLAUDE = '@claude';
@@ -195,6 +196,7 @@ export function RedrawPanel({ spec, teil, onTeil, onGeaendert }: Props) {
         {l.abgelehnt && <Button variant="soft" disabled={gesperrt} onClick={() => start(l.hinweis)}>Noch einmal mit diesem Hinweis</Button>}
         <NeuRendern id={spec.id} onFertig={onGeaendert} />
       </Flex>
+      {l.meins && <Verarbeitung stand={l.meins} prompt={text} onAbbrechen={() => void tun(() => backend.reviseCancel())} />}
       <Speichert aktiv={l.schreibt} />
       {fehler && <Text size="2" color="red" role="alert">{fehler}</Text>}
       {l.meins && <Ergebnis stand={l.meins} spec={spec} tun={tun} onGeaendert={onGeaendert} />}

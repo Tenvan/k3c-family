@@ -87,3 +87,14 @@ fn claude_liest_die_dateien_selbst() {
     let read = args.iter().position(|a| a == "--allowedTools").unwrap();
     assert_eq!(args[read + 1], "Read", "nur lesen, keine Shell");
 }
+
+// Fehlerfall aus Ralfs Test: Claude schrieb `rahmen` als [x0, y0, x1, y1]; der Rahmen kommt jetzt aus den Formen.
+#[test]
+fn rahmen_kommt_aus_den_formen() {
+    let teile = json!([{"lagen": [
+        {"art": "flaeche", "form": "M-16 -36L-2 -36L-1 -12L-3 0L-18 0Z"},
+        {"art": "punkt", "mitte": [5, -70], "radius": 2}]}]);
+    let [x, y, b, h] = super::whole::rahmen(&teile).unwrap();
+    assert!(x < -18 && y < -72 && x + b > 7 && y + h > 0, "{x} {y} {b} {h}");
+    assert_eq!(super::whole::rahmen(&json!([{"lagen": []}])), None);
+}

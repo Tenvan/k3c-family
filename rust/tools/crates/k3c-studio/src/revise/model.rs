@@ -12,7 +12,8 @@ use super::change::SYSTEM;
 use crate::localmodels::Models;
 
 const EXE: &str = "llama-completion.exe";
-const TIMEOUT: Duration = Duration::from_secs(180);
+/// Großzügig: ganze Specs dauern lokal viele Minuten (🧑 2026-11-30).
+const TIMEOUT: Duration = Duration::from_secs(900);
 /// Ganze Specs mit Claude dauern länger.
 const TIMEOUT_CLAUDE: Duration = Duration::from_secs(900);
 /// Wert von [`super::Anfrage::modell`] für den Claude CLI.

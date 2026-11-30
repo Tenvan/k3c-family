@@ -36,6 +36,7 @@ describe('Katalog: ganze Spec (B-1313)', () => {
     await pickValue(host, 'Modell', '@claude');
     await click(buttons(host, 'Variationen erzeugen')[0]);
     expect(start.mock.calls.at(-1)!.slice(5)).toEqual(['new', 2, 'claude']);
+    await until('Modal', () => document.body.querySelector('[data-verarbeitung]')?.textContent?.includes('Claude CLI rechnet'));
     await until('Vorschläge', () => host.querySelectorAll('[data-variation]').length === 2, 8000);
   });
 
