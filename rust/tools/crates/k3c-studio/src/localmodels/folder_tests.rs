@@ -25,7 +25,7 @@ fn repo() -> tempfile::TempDir {
     for rel in [
         "models/vision/a-Q4_0.gguf",
         "models/vision/mmproj-a-f16.gguf",
-        "models/vision/llama/llama-completion.exe",
+        "runtimes/llama.cpp/b12776-vulkan-x64/llama-completion.exe",
         "models/text/t-Q4_0.gguf",
         "models/ggml-w.bin",
     ] {
@@ -54,10 +54,10 @@ fn verschiebt_ueberschreibt_und_kehrt_zurueck() {
     let target = other.path().join("modelle");
     put(&target, "vision/a-Q4_0.gguf", b"vorher da");
     put(&target, "eigenes.txt", b"bleibt");
-    let m = Models::new(dir.path().to_path_buf(), String::new(), fake);
+    let m = Models::new(dir.path().to_path_buf(), llm::Env::default(), fake);
 
     let moved = m.set_folder(&format!("\"{}\"", target.display())).unwrap();
-    assert_eq!(moved.files, 5);
+    assert_eq!(moved.files, 4, "die Laufzeit liegt unter runtimes/ und bleibt");
     assert_eq!(
         fs::read(target.join("vision/a-Q4_0.gguf")).unwrap(),
         b"alt",
@@ -68,7 +68,7 @@ fn verschiebt_ueberschreibt_und_kehrt_zurueck() {
 
     let status = m.status();
     assert_eq!(status.models_dir, target.display().to_string());
-    assert!(status.runtime, "Laufzeit im neuen Ordner gefunden");
+    assert!(status.runtime, "Laufzeit bleibt gefunden");
     let paths: Vec<&str> = status.installed.iter().map(|i| i.path.as_str()).collect();
     assert_eq!(
         paths,
@@ -83,7 +83,7 @@ fn verschiebt_ueberschreibt_und_kehrt_zurueck() {
 
     m.set_folder("").unwrap();
     assert!(!dir.path().join(llm::FOLDER_FILE).exists());
-    assert!(dir.path().join("models/vision/llama/llama-completion.exe").is_file());
+    assert!(dir.path().join("models/vision/a-Q4_0.gguf").is_file());
     assert!(dir.path().join("models/eigenes.txt").is_file(), "alles zieht zurück");
     assert_eq!(m.status().installed.len(), 3);
 }
@@ -94,7 +94,7 @@ fn fehlender_bisheriger_ordner_wird_gemeldet_und_nicht_umgestellt() {
     let gone = other.path().join("weg");
     let pointer = serde_json::json!({ "dir": gone }).to_string();
     put(dir.path(), llm::FOLDER_FILE, pointer.as_bytes());
-    let m = Models::new(dir.path().to_path_buf(), String::new(), fake);
+    let m = Models::new(dir.path().to_path_buf(), llm::Env::default(), fake);
     assert!(m.status().models_dir_error.contains("nicht erreichbar"));
     let err = m
         .set_folder(&other.path().join("neu").display().to_string())
@@ -113,7 +113,7 @@ fn hang(_file: &ListFile, _dest: &Path, progress: &Progress) -> Result<Outcome, 
 #[test]
 fn lehnt_ab_relativ_im_alten_ordner_im_repo_und_waehrend_downloads() {
     let dir = repo();
-    let m = Models::new(dir.path().to_path_buf(), String::new(), fake).with_fetcher(hang);
+    let m = Models::new(dir.path().to_path_buf(), llm::Env::default(), fake).with_fetcher(hang);
     for (bad, why) in [
         ("relativ/ordner", "absoluter Pfad"),
         (&dir.path().join("models/unter").display().to_string(), "im bisherigen"),

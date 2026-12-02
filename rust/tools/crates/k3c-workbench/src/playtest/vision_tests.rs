@@ -70,7 +70,7 @@ fn modelle_paaren_mmproj() {
     ] {
         std::fs::write(dir.join(name), "x").unwrap();
     }
-    let got = list_vision_models(root.path());
+    let got = list_vision_models(root.path(), &llm::Env::default());
     assert_eq!(got.len(), 1, "{got:?}");
     assert_eq!(got[0].id, "models/vision/Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf");
     assert!(
@@ -176,12 +176,27 @@ fn fehler_der_laufzeit_steht_im_stand() {
 #[test]
 fn laufzeit_aus_ordner_und_aufruf() {
     let root = tmp_dir();
-    assert_eq!(vision_runtime(root.path(), ""), "");
+    assert_eq!(vision_runtime(root.path(), &llm::Env::default()), "");
+    // B-1310/AC-03: dieselbe Auflösung wie im Studio, aus der versionierten Ablage.
+    let pinned = root
+        .path()
+        .join("runtimes")
+        .join("llama.cpp")
+        .join(format!("{}-vulkan-x64", llm::LLAMA_TAG));
+    std::fs::create_dir_all(&pinned).unwrap();
+    std::fs::write(pinned.join(VISION_EXE), "x").unwrap();
+    assert_eq!(
+        vision_runtime(root.path(), &llm::Env::default()),
+        pinned.join(VISION_EXE).to_string_lossy()
+    );
     let own = root.path().join("eigen");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join(VISION_EXE), "x").unwrap();
-    let env = format!(" {} ", own.display());
-    assert!(vision_runtime(root.path(), &env).ends_with(VISION_EXE));
+    let env = llm::Env {
+        llama: format!(" {} ", own.display()),
+        ..llm::Env::default()
+    };
+    assert!(vision_runtime(root.path(), &env).starts_with(&*own.to_string_lossy()));
     let args = vision_args("exe", &model(), "bild.jpg");
     assert_eq!(
         args.join("|").replace(VISION_PROMPT, "P"),

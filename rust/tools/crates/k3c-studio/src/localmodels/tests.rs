@@ -23,21 +23,25 @@ fn fake(exe: &Path, args: &[String], _timeout: Duration) -> Result<String, Strin
 fn repo() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let models = dir.path().join("models");
-    fs::create_dir_all(models.join("vision/llama")).unwrap();
+    fs::create_dir_all(models.join("vision")).unwrap();
+    fs::create_dir_all(dir.path().join(RUNTIME)).unwrap();
     for file in [
         "vision/a-Q4_0.gguf",
         "vision/mmproj-a-Q8_0.gguf",
         "vision/b-Q4_0.gguf",
         "ggml-w.bin",
-        "vision/llama/llama-completion.exe",
     ] {
         fs::write(models.join(file), b"x").unwrap();
     }
+    fs::write(dir.path().join(RUNTIME).join("llama-completion.exe"), b"x").unwrap();
     dir
 }
 
+/// Die Laufzeit der Ablage (B-1310) unter `runtimes/` im Repo.
+const RUNTIME: &str = "runtimes/llama.cpp/b12776-vulkan-x64";
+
 fn models(dir: &Path) -> Models {
-    Models::new(dir.to_path_buf(), String::new(), fake)
+    Models::new(dir.to_path_buf(), k3c_kit::llm::Env::default(), fake)
 }
 
 #[test]
@@ -80,7 +84,7 @@ fn hinzufuegen_ordner_und_testlauf() {
     fs::write(&source, b"neu").unwrap();
     let m = models(dir.path());
     let path = m.add(&format!("\"{}\"", source.display())).unwrap();
-    assert_eq!(path, "models/text/eigen-Q4_0.gguf");
+    assert_eq!(path, "models/text/eigen/eigen-Q4_0.gguf");
     assert!(m.add(&source.display().to_string()).unwrap_err().contains("schon"));
     assert!(m.add("C:/gibt/es/nicht.gguf").is_err());
     assert!(
@@ -90,7 +94,7 @@ fn hinzufuegen_ordner_und_testlauf() {
     m.open_folder().unwrap();
     assert_eq!(m.test().unwrap().text, "blau.");
 
-    fs::remove_file(dir.path().join("models/vision/llama/llama-completion.exe")).unwrap();
+    fs::remove_file(dir.path().join(RUNTIME).join("llama-completion.exe")).unwrap();
     assert!(models(dir.path()).test().unwrap_err().contains("llama.cpp fehlt"));
 }
 
@@ -120,7 +124,7 @@ fn liste_zeigt_stand_und_lehnt_pfade_ab() {
     }
     assert_eq!(state.state, "error");
     assert!(state.error.contains("Adresse abgelehnt"), "{}", state.error);
-    assert!(!dir.path().join("models/text/n.gguf").exists());
+    assert!(!dir.path().join("models/text/n/n.gguf").exists());
     assert!(m.download("fehlt").is_err());
 
     fs::write(&file, entry("../n.gguf")).unwrap();
@@ -168,7 +172,7 @@ fn wait_for(m: &Models, state: &str) {
 /// Wartet, bis die erste Datei fertig ist und die zweite hängt.
 fn half(m: &Models, dir: &Path) {
     m.download("n").unwrap();
-    let part = dir.join("models/vision/halt.gguf.neu.part");
+    let part = dir.join("models/vision/n/halt.gguf.neu.part");
     for _ in 0..400 {
         if part.exists() {
             return;
@@ -189,13 +193,13 @@ fn anhalten_fortsetzen_laden_loeschen() {
         m.status().installed.iter().all(|i| i.name != "n-Q4_0.gguf"),
         "kein halbes Modell"
     );
-    fs::write(dir.path().join("models/vision/weiter"), b"").unwrap();
+    fs::write(dir.path().join("models/vision/n/weiter"), b"").unwrap();
     m.download("n").unwrap();
     wait_for(&m, "done");
-    assert!(dir.path().join("models/vision/halt.gguf").is_file());
-    m.delete("models/vision/n-Q4_0.gguf", true).unwrap();
+    assert!(dir.path().join("models/vision/n/halt.gguf").is_file());
+    m.delete("models/vision/n/n-Q4_0.gguf", true).unwrap();
     assert_eq!(m.status().available[0].state, "paused", "eine Datei fehlt wieder");
-    m.delete("models/vision/halt.gguf", true).unwrap();
+    m.delete("models/vision/n/halt.gguf", true).unwrap();
     assert_eq!(m.status().available[0].state, "idle");
 }
 
@@ -211,7 +215,7 @@ fn abbrechen_verwirft_alles_dieses_downloads() {
         }
         m.cancel("n").unwrap();
         wait_for(&m, "idle");
-        let left: Vec<String> = fs::read_dir(dir.path().join("models/vision"))
+        let left: Vec<String> = fs::read_dir(dir.path().join("models/vision/n"))
             .unwrap()
             .map(|e| e.unwrap().file_name().into_string().unwrap())
             .filter(|n| n.starts_with("n-") || n.starts_with("halt"))
@@ -235,5 +239,5 @@ fn eigenes_bildmodell_bleibt_gepaart() {
         .into_iter()
         .find(|i| i.name == "c-Q4_0.gguf")
         .unwrap();
-    assert_eq!((c.purpose, c.path.as_str()), ("vision", "models/vision/c-Q4_0.gguf"));
+    assert_eq!((c.purpose, c.path.as_str()), ("vision", "models/vision/c/c-Q4_0.gguf"));
 }

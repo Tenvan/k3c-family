@@ -158,7 +158,7 @@ impl EvalRig {
             look_path: Arc::clone(&self.look_path),
             out: Arc::clone(&self.out),
             model: Arc::new(move || model.clone()),
-            models: Arc::new(move || list_models(&root, "")),
+            models: Arc::new(move || list_models(&root, &k3c_kit::llm::Env::default(), "")),
             log: None,
         })
     }

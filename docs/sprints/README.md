@@ -10,6 +10,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | WK2 | SIM, CLI | NAC | Spielwünsche aus dem Spieltest: Bürger und Handwerker | – | `aktiv/WK2-zweit-spielwuensche-handwerker/` |
+| LM8 | DEV | LOK | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | – | `aktiv/LM8-gemeinsame-ki-ablage/` |
 
 ## Offen am Gerät
 

@@ -15,7 +15,8 @@ function RuntimeDownload({ status, run }: { status: ModelsStatus; run: Models['r
   return (
     <Box mt="3">
       <Text as="div" size="2" mb="2">
-        llama.cpp aus dem offiziellen Release laden (feste Version, Prüfsumme) oder <Code>K3C_LLAMA_DIR</Code> setzen.
+        llama.cpp aus dem offiziellen Release laden (feste Version, Prüfsumme; landet unter <Code>runtimes\llama.cpp\&lt;tag&gt;-&lt;variante&gt;</Code>)
+        oder <Code>K3C_LLAMA_DIR</Code> setzen.
       </Text>
       <AvailableTable models={status.runtimes} run={(a) => void run(a)} label="Laufzeit" />
     </Box>
@@ -32,7 +33,7 @@ function RuntimeCard({ status, models }: { status: ModelsStatus; models: Models 
             Laufzeit llama.cpp <Text color={status.runtime ? 'green' : 'red'}>{status.runtime ? '· gefunden' : '· fehlt'}</Text>
           </Text>
           <Text as="div" size="2" color="gray">
-            {[status.runtimeDir, status.gpu && `Grafikkarte ${status.gpu}`, `${mb(status.freeMb)} frei`].filter(Boolean).join(' · ')}
+            {[status.runtimeDir, `aus ${status.runtimeFrom}`, status.gpu && `Grafikkarte ${status.gpu}`, `${mb(status.freeMb)} frei`].filter(Boolean).join(' · ')}
           </Text>
         </Box>
         <Flex gap="2">
@@ -95,11 +96,19 @@ export function ModelsPage() {
       <Flex direction="column" gap="4" style={{ maxWidth: 1100 }}>
         <Box>
           <Heading size="4">Lokale Modelle</Heading>
-          <Text size="2" color="gray">Alles läuft auf diesem Rechner. Die Dateien liegen unter <Code>models/</Code> und werden nicht eingecheckt.</Text>
+          <Text size="2" color="gray">
+            Alles läuft auf diesem Rechner. Modelle und Laufzeiten liegen in der gemeinsamen Ablage <Code>LOCAL_AI_HOME</Code>,
+            sonst unter <Code>models/</Code> und <Code>runtimes/</Code> im Repo; nichts davon wird eingecheckt.
+          </Text>
         </Box>
         {error && <NoticeCard title="Nicht ausgeführt" tone="error">{error}</NoticeCard>}
         {status === null ? <LoadingNote id="models" text="Modelle werden gesucht …" /> : (
           <>
+            {status.notes.length > 0 && (
+              <NoticeCard title="Alte Ablage gefunden" tone="warn">
+                {status.notes.map((note) => <Text as="div" size="2" key={note} data-models-note>{note}</Text>)}
+              </NoticeCard>
+            )}
             <RuntimeCard status={status} models={models} />
             <ModelFolder status={status} run={run} ask={setConfirm} />
             <Heading size="3">Installiert</Heading>

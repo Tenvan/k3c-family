@@ -50,18 +50,21 @@ fn first_bin(dir: &Path) -> Option<PathBuf> {
     names.first().map(|name| dir.join(name))
 }
 
-/// Die Modelldatei: `K3C_WHISPER_MODEL` (`env`), dann `models/<MODEL_FILE>`, dann `models/whisper/*.bin`. Ohne Datei
-/// der erste Kandidat (für die Meldung). Nichts wird automatisch geladen.
-pub fn model_path(root: &Path, env: &str) -> String {
+/// Die Modelldatei: `K3C_WHISPER_MODEL` (`env`), dann `whisper/<MODEL_FILE>` und (alt) `<MODEL_FILE>` im Modell-Ordner,
+/// dann irgendein `*.bin`. Ohne Datei der erste Kandidat (für die Meldung). Nichts wird automatisch geladen.
+pub fn model_path(root: &Path, ai: &k3c_kit::llm::Env, env: &str) -> String {
     if !env.trim().is_empty() {
         return env.trim().to_owned();
     }
     let text = |path: PathBuf| path.to_string_lossy().into_owned();
-    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309).
-    let models = k3c_kit::llm::models_root(root);
-    let default = models.join(MODEL_FILE);
-    if default.is_file() {
-        return text(default);
+    // Der Modell-Ordner kann außerhalb des Repos liegen (B-1309, B-1310).
+    let models = k3c_kit::llm::models_root(root, ai);
+    let default = models.join("whisper").join(MODEL_FILE);
+    if let Some(found) = [default.clone(), models.join(MODEL_FILE)]
+        .into_iter()
+        .find(|p| p.is_file())
+    {
+        return text(found);
     }
     // Sonst irgendein Modell, damit eine andere Datei die Auswertung nicht sperrt.
     [models.clone(), models.join("whisper")]
@@ -127,7 +130,7 @@ pub fn check(look_path: &LookPath, run: &Probe, model: &str) -> Capability {
     if !c.model_ok {
         c.message = format!(
             "Modell fehlt: {model}. Datei {MODEL_FILE} (3095033483 Byte, SHA-256 {MODEL_SHA}) von {MODEL_URL} von Hand \
-             laden und nach models/ legen (oder models/whisper/*.bin bzw. Pfad in {MODEL_ENV}); die Workbench lädt \
+             laden und nach whisper\\ im Modell-Ordner legen (oder Pfad in {MODEL_ENV}); die Workbench lädt \
              nichts selbst"
         );
         return c;

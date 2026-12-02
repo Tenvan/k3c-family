@@ -1,6 +1,10 @@
 //! Lokale Modelle (llama.cpp) für Studio und Workbench (B-1297): wo die Laufzeit liegt und welche Modelldateien es
-//! unter `models/` gibt. `models/` ist nicht eingecheckt. Pfade wie `models/vision/x.gguf` sind logisch: sie liegen im
-//! Modell-Ordner, den `models/ordner.json` nennen kann (B-1309), sonst unter `models/` im Repo.
+//! gibt. Die Ablage folgt `local-ai.md` (B-1310, [`place`]): Modelle unter `<models>\{text,vision}\<HF-Repo>\*.gguf`
+//! und `<models>\whisper\ggml-*.bin`, Laufzeiten unter `<runtimes>\llama.cpp\<tag>-<variante>\`. Pfade wie
+//! `models/vision/<repo>/x.gguf` sind logisch: sie liegen im Modell-Ordner, nicht unbedingt im Repo.
+
+mod legacy;
+mod place;
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -12,55 +16,21 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::proc::Cmd;
 
+pub use legacy::legacy;
+pub use place::{
+    Env, FOLDER_FILE, HOME_ENV, LLAMA_DIR, LLAMA_TAG, LLAMA_VARIANTS, RUNTIMES_DIR, Root, Source, chosen_dir,
+    chosen_runtimes, folder_problem, llama_dir, models_at, models_root, resolve, runtime, runtime_dir, runtimes_at,
+};
+
+#[cfg(test)]
+mod place_tests;
 #[cfg(test)]
 mod tests;
 
-/// Ordner mit den Programmen von llama.cpp; sonst `models/vision/llama`.
+/// Ordner, in dem die Programme von llama.cpp direkt liegen; überschreibt die Ablage.
 pub const RUNTIME_ENV: &str = "K3C_LLAMA_DIR";
-/// Ordner der Modelle unter der Repo-Wurzel.
+/// Ordner der Modelle unter der Repo-Wurzel (Standard) und Anfang der logischen Pfade.
 pub const MODELS_DIR: &str = "models";
-/// Zeigt auf einen anderen Modell-Ordner (`{"dir": "D:/k3c-models"}`); liegt immer im Repo unter `models/`.
-pub const FOLDER_FILE: &str = "models/ordner.json";
-
-#[derive(serde::Deserialize)]
-struct Folder {
-    dir: String,
-}
-
-/// Der gewählte Modell-Ordner aus [`FOLDER_FILE`], wenn er gesetzt und absolut ist.
-pub fn chosen_dir(root: &Path) -> Option<PathBuf> {
-    let text = std::fs::read_to_string(under(root, FOLDER_FILE)).ok()?;
-    let folder: Folder = serde_json::from_str(&text).ok()?;
-    let dir = PathBuf::from(folder.dir.trim());
-    dir.is_absolute().then_some(dir)
-}
-
-/// Warum [`FOLDER_FILE`] nicht gilt (unlesbar, relativ, Ordner fehlt); `None`, wenn es sie nicht gibt oder sie gilt.
-pub fn folder_problem(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(under(root, FOLDER_FILE)).ok()?;
-    let Ok(folder) = serde_json::from_str::<Folder>(&text) else {
-        return Some(format!("{FOLDER_FILE} unlesbar, es gilt models/ im Repo"));
-    };
-    let dir = PathBuf::from(folder.dir.trim());
-    if !dir.is_absolute() {
-        return Some(format!("{FOLDER_FILE}: kein absoluter Pfad, es gilt models/ im Repo"));
-    }
-    (!dir.is_dir()).then(|| format!("Modell-Ordner nicht erreichbar: {}", dir.display()))
-}
-
-/// Der Modell-Ordner: gewählt oder `models/` im Repo.
-pub fn models_root(root: &Path) -> PathBuf {
-    chosen_dir(root).unwrap_or_else(|| under(root, MODELS_DIR))
-}
-
-/// Echter Ort eines logischen Pfads `models/…`; andere Pfade relativ zur Repo-Wurzel.
-pub fn resolve(root: &Path, logical: &str) -> PathBuf {
-    match logical.strip_prefix(MODELS_DIR) {
-        Some("") => models_root(root),
-        Some(rest) if rest.starts_with('/') => under(&models_root(root), &rest[1..]),
-        _ => under(root, logical),
-    }
-}
 
 static QUANT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i)-(q[0-9].*|f16|f32|bf16)\.gguf$").ok());
 
@@ -72,7 +42,7 @@ pub enum Kind {
     Speech,
 }
 
-/// Eine Modelldatei; `path` ist der Pfad relativ zur Repo-Wurzel mit `/`.
+/// Eine Modelldatei; `path` ist der logische Pfad `models/…` mit `/`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Model {
     pub path: String,
@@ -90,30 +60,26 @@ pub fn under(root: &Path, relative: &str) -> PathBuf {
         .fold(root.to_path_buf(), |path, part| path.join(part))
 }
 
-/// Ordner der Laufzeit: Wert von [`RUNTIME_ENV`] oder `vision/llama` im Modell-Ordner.
-pub fn runtime_dir(root: &Path, env: &str) -> PathBuf {
-    match env.trim() {
-        "" => models_root(root).join("vision").join("llama"),
-        dir => PathBuf::from(dir),
-    }
-}
-
-/// Programm der Laufzeit, `None`, wenn es fehlt.
-pub fn runtime(root: &Path, env: &str, exe: &str) -> Option<PathBuf> {
-    let path = runtime_dir(root, env).join(exe);
-    path.is_file().then_some(path)
-}
-
-/// Dateinamen eines Ordners, sortiert; ohne Ordner leer.
-fn file_names(dir: &Path) -> Vec<String> {
+fn names(dir: &Path, want_dir: bool) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir() == want_dir))
         .filter_map(|e| e.file_name().into_string().ok())
         .collect();
     names.sort();
     names
+}
+
+/// Dateinamen eines Ordners, sortiert; ohne Ordner leer.
+fn file_names(dir: &Path) -> Vec<String> {
+    names(dir, false)
+}
+
+/// Unterordner eines Ordners, sortiert; ohne Ordner leer.
+fn dir_names(dir: &Path) -> Vec<String> {
+    names(dir, true)
 }
 
 fn model(dir: &Path, rel_dir: &str, name: &str, kind: Kind, mmproj: Option<PathBuf>) -> Option<Model> {
@@ -140,33 +106,44 @@ pub fn projects(projector: &str, model: &str) -> bool {
         .is_some_and(|rest| rest.ends_with(".gguf"))
 }
 
-/// `*.gguf` eines Ordners ohne `mmproj-*`, mit der passenden mmproj-Datei.
-fn gguf(root: &Path, rel_dir: &str) -> Vec<Model> {
-    let dir = resolve(root, rel_dir);
-    let names = file_names(&dir);
+/// `*.gguf` eines Ordners ohne `mmproj-*`, mit der passenden mmproj-Datei. Im Repo-Ordner (`own`) gehört ein
+/// Projektor ohne passenden Namen zu jedem Modell des Ordners (`mmproj-model-f16.gguf`); flach nur über den Namen.
+fn gguf(dir: &Path, rel_dir: &str, own: bool) -> Vec<Model> {
+    let names = file_names(dir);
     let gguf: Vec<&String> = names.iter().filter(|n| n.ends_with(".gguf")).collect();
-    let projector = |name: &str| gguf.iter().find(|n| projects(n, name)).map(|n| dir.join(n));
+    let any = gguf.iter().find(|n| n.starts_with("mmproj")).filter(|_| own);
+    let projector = |name: &str| gguf.iter().find(|n| projects(n, name)).or(any).map(|n| dir.join(n));
     gguf.iter()
         .filter(|n| !n.starts_with("mmproj"))
         .filter_map(|name| {
             let mmproj = projector(name);
             let kind = if mmproj.is_some() { Kind::Vision } else { Kind::Text };
-            model(&dir, rel_dir, name, kind, mmproj)
+            model(dir, rel_dir, name, kind, mmproj)
         })
         .collect()
 }
 
-/// Alle Modelle: `models/vision/` und `models/text/` (`*.gguf`) und `models/ggml-*.bin` (Spracherkennung).
-pub fn list(root: &Path) -> Vec<Model> {
-    let mut out = gguf(root, "models/vision");
-    out.extend(gguf(root, "models/text"));
-    let dir = models_root(root);
-    out.extend(
-        file_names(&dir)
-            .iter()
-            .filter(|n| n.starts_with("ggml-") && n.ends_with(".bin"))
-            .filter_map(|name| model(&dir, MODELS_DIR, name, Kind::Speech, None)),
-    );
+/// Alle Modelle: je Art (`vision`, `text`) die flachen Dateien der alten Ablage und die Repo-Ordner, dann
+/// Spracherkennung aus `whisper/` und (alt) direkt aus dem Modell-Ordner.
+pub fn list(root: &Path, env: &Env) -> Vec<Model> {
+    let models = models_root(root, env);
+    let mut out = Vec::new();
+    for art in ["vision", "text"] {
+        let (dir, rel) = (models.join(art), format!("{MODELS_DIR}/{art}"));
+        out.extend(gguf(&dir, &rel, false));
+        for repo in dir_names(&dir).iter().filter(|r| r.as_str() != "llama") {
+            out.extend(gguf(&dir.join(repo), &format!("{rel}/{repo}"), true));
+        }
+    }
+    let whisper = models.join("whisper");
+    for (dir, rel) in [(whisper.as_path(), "models/whisper"), (models.as_path(), MODELS_DIR)] {
+        out.extend(
+            file_names(dir)
+                .iter()
+                .filter(|n| legacy::is_whisper(n))
+                .filter_map(|name| model(dir, rel, name, Kind::Speech, None)),
+        );
+    }
     out
 }
 

@@ -13,7 +13,7 @@
         "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863"
       },
       {
-        "name": "mmproj-gemma-3-4b-it-f16.gguf",
+        "name": "mmproj-model-f16.gguf",
         "url": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/mmproj-model-f16.gguf",
         "size": 851251104,
         "sha256": "8c0fb064b019a6972856aaae2c7e4792858af3ca4561be2dbf649123ba6c40cb"
@@ -34,7 +34,7 @@
         "sha256": "7bb69bff3f48a7b642355d64a90e481182a7794707b3133890646b1efa778ff5"
       },
       {
-        "name": "mmproj-gemma-3-12b-it-f16.gguf",
+        "name": "mmproj-model-f16.gguf",
         "url": "https://huggingface.co/ggml-org/gemma-3-12b-it-GGUF/resolve/main/mmproj-model-f16.gguf",
         "size": 854200224,
         "sha256": "30c02d056410848227001830866e0a269fcc28aaf8ca971bded494003de9f5a5"

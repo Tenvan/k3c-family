@@ -73,22 +73,34 @@ fn check_meldet_modellgroesse() {
 fn model_path_suchreihenfolge() {
     let root = tmp_dir();
     let text = |p: &Path| p.to_string_lossy().into_owned();
-    let default = root.path().join("models").join(MODEL_FILE);
+    let ai = &k3c_kit::llm::Env::default();
+    let sub = root.path().join("models").join("whisper");
+    let (default, old) = (sub.join(MODEL_FILE), root.path().join("models").join(MODEL_FILE));
     assert_eq!(
-        model_path(root.path(), ""),
+        model_path(root.path(), ai, ""),
         text(&default),
         "ohne Datei der erste Kandidat"
     );
-    let sub = root.path().join("models").join("whisper");
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::write(sub.join("b.bin"), "x").unwrap();
     std::fs::write(sub.join("a.bin"), "x").unwrap();
-    assert_eq!(model_path(root.path(), ""), text(&sub.join("a.bin")));
+    assert_eq!(model_path(root.path(), ai, ""), text(&sub.join("a.bin")));
+    std::fs::write(&old, "xx").unwrap();
+    assert_eq!(
+        model_path(root.path(), ai, ""),
+        text(&old),
+        "alte Ablage <Datei> vor anderen"
+    );
+    // B-1310: whisper/<Datei> der neuen Ablage vor allem anderen.
     std::fs::write(&default, "xx").unwrap();
     assert_eq!(
-        model_path(root.path(), ""),
+        model_path(root.path(), ai, ""),
         text(&default),
-        "models/<Datei> vor whisper/"
+        "whisper/<Datei> zuerst"
     );
-    assert_eq!(model_path(root.path(), "D:/m/x.bin"), "D:/m/x.bin", "Umgebung zuerst");
+    assert_eq!(
+        model_path(root.path(), ai, "D:/m/x.bin"),
+        "D:/m/x.bin",
+        "Umgebung zuerst"
+    );
 }
