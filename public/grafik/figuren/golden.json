@@ -242,5 +242,12 @@
       "idle.png": "9f17a3af21d9761ca3a6deaf0fbceb6d1bc1d3f1866f33b1b56814ab32d720e9",
       "lauf.png": "a049cf47af0151cf88598bec4f13ceeb66c4e26f50f7e3379a2a17cfa684ee87"
     }
+  },
+  "steingolem": {
+    "renderKey": "9d579ff6f427ecca930226cd8fff103019af915e8c0489dd68da6335f59e291f",
+    "dateien": {
+      "idle.png": "ea17418dff06c51fc08399ad244beb7ce4d6255c09e76b20d4b35e137702fd0c",
+      "lauf.png": "9f2f85767c73f4c84ebb93be891ed95008f11d0153b7047afdf978395c391c10"
+    }
   }
 }

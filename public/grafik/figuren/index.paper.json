@@ -13,5 +13,10 @@
     "id": "schwertschmied",
     "rig": "figur",
     "manifest": "schwertschmied/manifest.json"
+  },
+  {
+    "id": "steingolem",
+    "rig": "figur",
+    "manifest": "steingolem/manifest.json"
   }
 ]
