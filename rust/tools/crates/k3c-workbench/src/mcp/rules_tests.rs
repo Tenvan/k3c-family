@@ -20,6 +20,18 @@ async fn tool_regeln_der_spec() {
             parts.len() >= 2 && parts.iter().all(lower),
             "{name}: Name nicht <bereich>_<verb>"
         );
+        // Die Anthropic-API lehnt sonst das ganze Tool ab (Claude Code blendet es aus).
+        let keys = tool["inputSchema"]["properties"]
+            .as_object()
+            .into_iter()
+            .flat_map(|p| p.keys());
+        for key in keys {
+            let ok = (1..=64).contains(&key.len())
+                && key
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'));
+            assert!(ok, "{name}: Schlüssel {key} nicht ^[a-zA-Z0-9_.-]{{1,64}}$");
+        }
         let description = tool["description"].as_str().unwrap();
         let tail = description.rfind("Nutze es bei: ").map(|at| &description[at..]);
         assert!(tail.is_some_and(|t| t.contains(" Statt: ")), "{name}: {description}");

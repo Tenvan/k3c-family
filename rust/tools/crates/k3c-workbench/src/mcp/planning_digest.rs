@@ -11,10 +11,10 @@ use super::planning::in_workspace;
 use super::tools::Workbench;
 use crate::planning::{self, DigestIn};
 
-/// Die Eigenschaft `älter_als` heißt wie in Go, auch wenn die Anthropic-API den Namen ablehnt.
+/// Schlüssel nur ASCII (`^[a-zA-Z0-9_.-]{1,64}$`), sonst lehnt die Anthropic-API das Tool ab; `älter_als` bleibt als Alias.
 #[derive(Deserialize, JsonSchema)]
 pub(super) struct ToolIn {
-    #[serde(default, rename = "älter_als")]
+    #[serde(default, alias = "älter_als")]
     #[schemars(
         description = "nur Sprints vor dieser Sprint-ID (gleiches Präfix, z. B. SP10) oder mit letzter Abnahme vor dem \
             Datum JJJJ-MM-TT; leer = alle erledigten"

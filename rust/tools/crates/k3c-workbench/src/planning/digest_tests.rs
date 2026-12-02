@@ -94,7 +94,7 @@ fn format_und_zeilenenden() {
     assert_eq!(got, want.replace('\n', "\r\n"));
 }
 
-/// `älter_als` nach Sprint-ID und Datum, fehlendes Ziel als Hinweis.
+/// `older_than` nach Sprint-ID und Datum, fehlendes Ziel als Hinweis.
 #[test]
 fn auswahl_und_luecken() {
     let tmp = digest_repo();
