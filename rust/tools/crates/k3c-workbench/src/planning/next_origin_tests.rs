@@ -41,6 +41,7 @@ fn srv(plan: &Plan) -> String {
         &plan.root,
         &NextFilter {
             domain: "SRV".to_owned(),
+            ..NextFilter::default()
         },
     )
     .expect("next")

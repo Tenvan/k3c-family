@@ -12,6 +12,12 @@ vars:
   DEV_UI_API_PORT: '8191'
 
 tasks:
+  mcp:
+    desc: "Rückfall ohne verbundenen MCP: Tool der laufenden Workbench aufrufen, z. B. task k3c-workbench:mcp -- plan_next '{}'"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - bun {{.DEV}}/mcpcall.ts {{.CLI_ARGS}}
+
   dev:
     desc: "Workbench im Client-Server-Betrieb: Rust-Backend ohne Fenster, Oberfläche mit Hot Reload unter http://localhost:5191"
     deps: [dev:server, dev:ui]

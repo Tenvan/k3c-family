@@ -47,7 +47,7 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
   Sprint (`plan_list {kind: "ticket", sprint: "ungeplant"}`).
 - `plan_list {kind?, status?, domain?, sprint?, archive?}` für den Überblick, `plan_get {id}` für ein Dokument
   (`B-210`, `M8`, `M8.1`).
-- `plan_next {domain?}` zu Beginn einer autonomen Session: die nächste Session nach `docs/arbeitsweise.md` › Autonomer
+- `plan_next {domain?, lane?}` (`lane`: `haupt` Standard, `zweit` für den Second Worker, `alle`) zu Beginn einer autonomen Session: die nächste Session nach `docs/arbeitsweise.md` › Autonomer
   Ablauf, Schritt 1 (Rang, aktive Sprints, offen und autonom, Abhängigkeiten erledigt, keine Kollision mit einer Session
   in Arbeit), mit Pfad, Branch `sprint/<präfix>` (ein Feld `Branch: sprint/cu1` bleibt, `w15/1-x` wird `sprint/w15`),
   Session-Datei, ihren Kriterien aus der Sprint-README und den parallel möglichen Sessions; sonst „Keine Session frei“

@@ -1,4 +1,4 @@
-# CI: Lint, Typecheck, Tests der Wurzel (Regeln, Planung, Papierschnitt); Rust-Spiel: fmt, clippy, Tests und Paket dist/k3c-game (EXE ≤ 40 MB, data, Grafik) unter Windows; Rust-Werkzeuge rust/tools samt Tauri-Apps: fmt, clippy, Tests unter Windows; k3c-workbench und k3c-studio: Frontend (Typecheck, Vitest) unter Windows. Tests nur nach dem Merge (Push auf main) oder von Hand (workflow_dispatch); im Pull Request nur Merge-Konflikt-Prüfung, Tests laufen lokal vor dem Push (task check).
+# CI: Lint, Typecheck, Tests der Wurzel (Regeln, Planung, Papierschnitt); Rust-Spiel: fmt, clippy, Tests und Paket dist/k3c-game (EXE ≤ 40 MB, data, Grafik) unter Windows; Rust-Werkzeuge rust/tools samt Tauri-Apps: fmt, clippy, Tests unter Windows; k3c-workbench und k3c-studio: Frontend (Typecheck, Vitest) unter Windows. Tests nur nach dem Merge (Push auf main) oder von Hand (workflow_dispatch); im Pull Request Merge-Konflikt-Prüfung und der schnelle Job Planung · Lint, die übrigen Tests laufen lokal vor dem Push (task check).
 name: CI
 
 on:
@@ -31,6 +31,25 @@ jobs:
           git config user.email ci@example.invalid
           git config user.name ci
           git merge --no-commit --no-ff "origin/${{ github.event.pull_request.base.ref }}"
+
+  # Pull Request: schnelle Wache gegen Planungs- und Lint-Fehler, die sonst erst nach dem Merge auffallen (Retro 2026-12-02).
+  pr-schnell:
+    name: Planung · Lint (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: go-task/setup-task@v2
+      - run: task install
+      - run: task lint
+      - run: bunx vitest run tests/planning.test.ts tests/planningProjects.test.ts tests/projectRules.test.ts tests/planGuard.test.ts
 
   check:
     if: github.event_name != 'pull_request'

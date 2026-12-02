@@ -31,8 +31,8 @@ Prüfe nur, was der Diff berührt:
 1. **MCP-Tools** (`src/mcp`, `src/mcpsrv`): Name `<bereich>_<verb>`, Beschreibung endet mit „Nutze es bei: … Statt: …“, Annotations gesetzt, Eingabe-Schlüssel nur `[a-zA-Z0-9_.-]` (Umlaut im Schlüssel macht das Tool für Clients unbrauchbar); schreibende Tools nehmen `checkout`; Neustarts verlangen `confirm=true`; neues Tool ohne Roundtrip-Test ist MITTEL.
 2. **Oberfläche**: Atomic Design über `@webkit` (Radix nur dort, rohe Controls nur in `atoms/`, Importe nur nach unten; `tests/atomicDesign.test.ts`); Seiten nach `docs/standards/workbench-seiten.md`.
 3. **UI-API**: neue Oberflächen-Methode in der Freigabeliste (`METHODS`: `rpc/mod.rs`, Studio `app/rpc.rs`) und im Frontend-Set lesend/schreibend richtig eingeordnet; nur Anfragen derselben Seite.
-4. **Planung**: Schreiben unter `docs/backlog`, `docs/sprints`, `docs/projekte` nur über das Modul `planning`; der Hook `tools/hooks/planGuard.ts` darf nicht aufgeweicht werden (HOCH).
-5. **Prozesse und Pfade**: Kindprozesse mit Job-Objekt und sauberem CTRL_BREAK; Pfade aus Eingaben gegen das Repo bzw. den Checkout begrenzt (Path Traversal ist HOCH); feste EXE-Pfade, Ports nur auf Loopback.
+4. **Planung**: Schreiben unter `docs/backlog`, `docs/sprints`, `docs/projekte` nur über das Modul `planning`; der Hook `tools/hooks/planGuard.ts` darf Inhalts-Schreiber (Edit/Write, `sed -i`, Umleitung, Inline-Code) nicht durchlassen (HOCH); Git-Staging, Merge und Skript-Aufrufe über `task k3c-workbench:mcp` bleiben frei.
+5. **Prozesse und Pfade**: Kindprozesse mit Job-Objekt und sauberem CTRL_BREAK; Argumentliste ohne Shell; ein KI-CLI als Kindprozess (z. B. `claude -p`) nur mit expliziter Tool-Liste (`--tools`), Modus, der Ungefragtes ablehnt, ohne fremde MCP-Server und Nutzer-Einstellungen und mit eigenem Arbeitsverzeichnis (sonst MITTEL); Pfade aus Eingaben gegen das Repo bzw. den Checkout begrenzt (Path Traversal ist HOCH); feste EXE-Pfade, Ports nur auf Loopback.
 6. **Tests**: Fixtures dürfen nicht mit echten Repo-Daten kollidieren (z. B. Ticketnummern; Seed weit über dem Bestand).
 
 Ausgabe (deutsch), höchstens 10 Befunde, schwerste zuerst:

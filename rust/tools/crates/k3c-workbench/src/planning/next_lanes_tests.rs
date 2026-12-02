@@ -94,6 +94,43 @@ fn zeigt_das_modell() {
     );
 }
 
+fn with_lane(lane: &str) -> NextFilter {
+    NextFilter {
+        lane: lane.to_owned(),
+        ..NextFilter::default()
+    }
+}
+
+/// Standard (haupt) überspringt `Lane: zweit` und nimmt die nächste Session; `alle` ist das alte Verhalten.
+#[test]
+fn haupt_ueberspringt_zweit() {
+    let plan = lane_repo(&[
+        ("L1.1", "offen", "DEV", "zweit", ""),
+        ("L2.1", "offen", "DEV", "ui", ""),
+    ]);
+    for filter in [NextFilter::default(), with_lane("haupt")] {
+        let out = next(&plan.root, &filter).expect("next");
+        check_text(&out, &["Nächste Session: L2.1 ·"], &["- DEV/zweit"]);
+    }
+    let out = next(&plan.root, &with_lane("alle")).expect("next");
+    assert!(out.starts_with("Nächste Session: L1.1 ·"), "{out}");
+}
+
+/// `zweit` nimmt nur Sessions mit `Lane: zweit`; ohne solche ist keine frei.
+#[test]
+fn zweit_nimmt_nur_zweit() {
+    let plan = lane_repo(&[
+        ("L1.1", "offen", "DEV", "ui", ""),
+        ("L2.1", "offen", "DEV", "zweit", ""),
+    ]);
+    let out = next(&plan.root, &with_lane("zweit")).expect("next");
+    assert!(out.starts_with("Nächste Session: L2.1 ·"), "{out}");
+    let plan = lane_repo(&[("L1.1", "offen", "DEV", "ui", "")]);
+    let out = next(&plan.root, &with_lane("zweit")).expect("next");
+    check_text(&out, &["Keine Session frei"], &["Nächste Session"]);
+    assert!(next(&plan.root, &with_lane("x")).is_err());
+}
+
 /// Fünf freie Lanes: neben der Auswahl höchstens drei weitere.
 #[test]
 fn hoechstens_vier_parallel() {
