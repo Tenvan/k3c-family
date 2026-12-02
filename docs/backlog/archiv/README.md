@@ -938,3 +938,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1312](B-1312-abnahme-laeufe-lm8.md) | DEV | Schuld | mittel | erledigt | LM8 | Abnahme-Läufe LM8 sind ausgeführt |
 | [B-1314](B-1314-abnahme-laeufe-lm9.md) | DEV | Schuld | mittel | erledigt | LM9 | Abnahme-Läufe LM9 sind ausgeführt |
 | [B-1313](B-1313-figuren-neu-komplett-claude-cli.md) | DEV | Idee | hoch | erledigt | LM9 | Der Katalog erzeugt neue Figuren und baut bestehende komplett um, wahlweise mit Claude CLI |
+| [B-1310](B-1310-gemeinsame-ki-ablage.md) | DEV | Problem | hoch | erledigt | LM8 | K3C findet Modelle und llama.cpp in der gemeinsamen KI-Ablage |
