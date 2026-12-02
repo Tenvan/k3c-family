@@ -335,7 +335,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1309](B-1309-modell-ordner-waehlbar.md) | DEV | Idee | hoch | offen | LM7 | Der Modell-Ordner ist in den Einstellungen wählbar, vorhandene Modelle ziehen mit um |
 | [B-1310](B-1310-gemeinsame-ki-ablage.md) | DEV | Problem | hoch | offen | LM8 | K3C findet Modelle und llama.cpp in der gemeinsamen KI-Ablage |
 | [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | offen | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
-| [B-1313](B-1313-figuren-neu-komplett-claude-cli.md) | DEV | Idee | hoch | offen | LM9 | Der Katalog erzeugt neue Figuren und baut bestehende komplett um, wahlweise mit Claude CLI |
 
 ## Archiv
 

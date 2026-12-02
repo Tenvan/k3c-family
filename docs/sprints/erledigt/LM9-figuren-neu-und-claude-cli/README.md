@@ -1,6 +1,6 @@
 # LM9 · DEV · Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** LOK
 - **Domäne:** DEV
 - **Reife:** bereit
@@ -75,4 +75,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 2026-12-02: AC-01 geprüft (Ergebnisse LM9.1, Review LM9.2); `check`/`check:dev` rot nur außerhalb des Diffs (Last-Timeouts, cmd-AutoRun → B-1311).
 Review: Rechte des Claude CLI auf `--tools Read`, `dontAsk`, ohne MCP und mit eigenem Arbeitsverzeichnis eingeschränkt.
-AC-02 (B-1313/AC-06) offen für 🧑 im Studio. Abnahme-Ticket B-1314 erledigt.
+AC-02 (B-1313/AC-06) abgenommen: 🧑 2026-12-02 im Studio. Abnahme-Ticket B-1314 erledigt.

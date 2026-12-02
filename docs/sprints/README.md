@@ -11,7 +11,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 |---|---|---|---|---|---|
 | WK2 | SIM, CLI | NAC | Spielwünsche aus dem Spieltest: Bürger und Handwerker | – | `aktiv/WK2-zweit-spielwuensche-handwerker/` |
 | LM8 | DEV | LOK | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | – | `aktiv/LM8-gemeinsame-ki-ablage/` |
-| LM9 | DEV | LOK | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | – | `aktiv/LM9-figuren-neu-und-claude-cli/` |
 
 ## Offen am Gerät
 
@@ -506,3 +505,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM3 | Variationen aus vorhandenen Assets ableiten | `erledigt/LM3-variation-ableiten/` |
 | LM5 | Vorschläge ohne volles Rendern | `erledigt/LM5-vorschau-ohne-volles-rendern/` |
 | LM6 | Rendern übersteht kurz gesperrte Dateien | `erledigt/LM6-render-eperm/` |
+| LM9 | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | `erledigt/LM9-figuren-neu-und-claude-cli/` |
