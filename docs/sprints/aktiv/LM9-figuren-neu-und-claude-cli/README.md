@@ -4,65 +4,68 @@
 - **Projekt:** LOK
 - **Domäne:** DEV
 - **Reife:** bereit
-- **Tickets:** –
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Tickets:** B-1313
+- **Start-Commit:** a03639a40
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 🧑 2026-11-30 Chat-Auftrag
 
 ## Ausgangslage
 
-Stand vor dem Sprint, kurz. Details stehen in den Tickets.
+Im Katalog des Studios darf das Modell bisher nur Material, Ton und Übernahmen ändern (`revise/change.rs`) oder Kopie, Farbvariante und Stufe ableiten (`revise/derive.rs`). Neue Figuren und ein Komplett-Umbau sind nicht möglich, als Modell steht nur llama.cpp zur Wahl (B-1313).
 
 ## Ziel
 
-Ein Satz: Was kann man nach diesem Sprint, was vorher nicht ging? Dazu „Am Ende sichtbar“: was man am TV,
-in der CI oder im Terminal sieht.
+Der Katalog erzeugt eine neue Figur als ganze Spec oder baut ein Asset komplett um, mit lokalem llama.cpp oder dem Claude CLI.
+
+Am Ende sichtbar: Im Studio unter Assets › Katalog › Umbau gibt es die Arten „neu“ und „komplett“ sowie „Claude CLI“ in der Modellwahl; während der Verarbeitung zeigt ein Modal den Fortschritt.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Ralf als Game- und Level-Designer im Studio (🧑, bewertet Qualität und Dauer selbst); Claude setzt um.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+B-1313 › Akzeptanzkriterien. Sprint-eigen: keine.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Messung von Qualität oder Dauer der Modelle (bewertet Ralf selbst); weitere Asset-Gruppen außer Figuren über die bestehende Umbau-Logik hinaus.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Claude CLI ohne Shell als Argumentliste, nur Tool `Read` auf `.cache/paper/revise`; geschrieben wird erst bei „anlegen“/„ersetzen“ nach Prüfung und Render. Dateien ≤ 400 Zeilen, Funktionen ≤ 60 Zeilen.
 
 Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
 
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/tools/crates/k3c-studio/src/revise/**`, `rust/tools/crates/k3c-studio/src/app/revise.rs`, `rust/tools/crates/k3c-kit/src/llm/mod.rs`, `tools/k3c-studio/frontend/src/api/**`, `tools/k3c-studio/frontend/src/assets/redraw/**`
+- **Abhängig von:** LM8
+- **Braucht 🧑:** Abnahme AC-02
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Ralf wählt „neu“, beschreibt einen Steingolem und „Claude CLI“ → das Modell liefert eine ganze Spec, das Studio prüft und rendert sie, „anlegen“ schreibt das neue Asset.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Claude CLI fehlt → der Fehler nennt das. Modell liefert keine Teile oder kein JSON → Ablehnung ohne Schreiben. JSON hinter freiem Text → wird gefunden.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert, mit Herkunft, falls aus einem Ticket (`B-009/AC-01`).
+- **AC-01** B-1313/AC-01 bis AC-05.
+- **AC-02** B-1313/AC-06 (🧑).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine
 
 ## Sessions
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | LM9.1 | `LM9.1-ganze-spec-und-claude-cli.md` | Umsetzung | autonom | fertig |
+| LM9.2 | `LM9.2-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
