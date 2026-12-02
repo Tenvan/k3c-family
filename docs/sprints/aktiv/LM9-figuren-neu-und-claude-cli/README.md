@@ -65,7 +65,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | LM9.1 | `LM9.1-ganze-spec-und-claude-cli.md` | Umsetzung | autonom | fertig |
-| LM9.2 | `LM9.2-review.md` | Review | autonom | in Arbeit |
+| LM9.2 | `LM9.2-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -73,6 +73,6 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-02: AC-01 geprüft (Ergebnisse LM9.1, Review LM9.2); `check`/`check:dev` rot nur außerhalb des Diffs (Last-Timeouts, cmd-AutoRun → B-1311).
+Review: Rechte des Claude CLI auf `--tools Read`, `dontAsk`, ohne MCP und mit eigenem Arbeitsverzeichnis eingeschränkt.
+AC-02 (B-1313/AC-06) offen für 🧑 im Studio. Abnahme-Ticket B-1314 erledigt.

@@ -936,3 +936,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1306](B-1306-abnahme-laeufe-lm5.md) | DEV | Schuld | mittel | erledigt | LM5 | Abnahme-Läufe LM5 sind ausgeführt |
 | [B-1305](B-1305-render-eperm-beim-umbenennen.md) | DEV | Problem | mittel | erledigt | LM6 | Der Renderer scheitert unter Last sporadisch mit EPERM beim Umbenennen |
 | [B-1312](B-1312-abnahme-laeufe-lm8.md) | DEV | Schuld | mittel | erledigt | LM8 | Abnahme-Läufe LM8 sind ausgeführt |
+| [B-1314](B-1314-abnahme-laeufe-lm9.md) | DEV | Schuld | mittel | erledigt | LM9 | Abnahme-Läufe LM9 sind ausgeführt |

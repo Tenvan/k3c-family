@@ -98,7 +98,7 @@ pub fn real_modell(
     let schema = schreibe(ordner, "schema.json", schema)?;
     if lauf.claude {
         let args = claude_args(&system, &prompt, &schema, ordner);
-        return llm::run_stoppbar(&lauf.exe, &args, TIMEOUT_CLAUDE, stop);
+        return llm::run_stoppbar_in(&lauf.exe, &args, TIMEOUT_CLAUDE, stop, Some(ordner));
     }
     let (tokens, kontext) = (lauf.tokens.to_string(), lauf.kontext.to_string());
     let datei = lauf.datei.display().to_string();
@@ -127,7 +127,8 @@ pub fn real_modell(
     llm::run_stoppbar(&lauf.exe, &args, TIMEOUT, stop)
 }
 
-/// Der Prompt ist für die Kommandozeile zu lang: Claude liest die drei Dateien selbst (nur `Read`, nur dieser Ordner).
+/// Der Prompt ist für die Kommandozeile zu lang: Claude liest die drei Dateien selbst. Nur das Tool `Read` existiert
+/// (`--tools`), alles andere lehnt `dontAsk` ab, ohne MCP-Server; Arbeitsverzeichnis ist `ordner` (`run_stoppbar_in`).
 pub(super) fn claude_args(system: &str, prompt: &str, schema: &str, ordner: &Path) -> Vec<String> {
     let auftrag = format!(
         "Lies die Dateien {system} (Rolle), {prompt} (Auftrag) und {schema} (JSON-Schema der Antwort). Antworte \
@@ -138,8 +139,11 @@ pub(super) fn claude_args(system: &str, prompt: &str, schema: &str, ordner: &Pat
         &auftrag,
         "--output-format",
         "text",
-        "--allowedTools",
+        "--tools",
         "Read",
+        "--permission-mode",
+        "dontAsk",
+        "--strict-mcp-config",
         "--max-turns",
         "10",
         "--add-dir",

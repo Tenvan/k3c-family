@@ -170,6 +170,17 @@ async fn gestoppt(stop: &AtomicBool) {
 
 /// [`run`], das sich über `stop` abbrechen lässt; der Prozess endet dann.
 pub fn run_stoppbar(exe: &Path, args: &[String], timeout: Duration, stop: &AtomicBool) -> Result<String, String> {
+    run_stoppbar_in(exe, args, timeout, stop, None)
+}
+
+/// [`run_stoppbar`] mit Arbeitsverzeichnis `cwd` (sonst das des Aufrufers).
+pub fn run_stoppbar_in(
+    exe: &Path,
+    args: &[String],
+    timeout: Duration,
+    stop: &AtomicBool,
+    cwd: Option<&Path>,
+) -> Result<String, String> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -182,6 +193,9 @@ pub fn run_stoppbar(exe: &Path, args: &[String], timeout: Duration, stop: &Atomi
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
+        if let Some(dir) = cwd {
+            cmd.command_mut().current_dir(dir);
+        }
         let mut child = cmd.start().map_err(|e| format!("Start fehlgeschlagen: {e}"))?;
         let stdout = child.child_mut().stdout.take();
         let stderr = child.child_mut().stderr.take();

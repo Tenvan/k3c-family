@@ -84,8 +84,11 @@ fn claude_liest_die_dateien_selbst() {
     let args = super::model::claude_args("s.txt", "p.txt", "j.json", Path::new("C:/x"));
     assert_eq!(args[0], "-p");
     assert!(args[1].contains("p.txt") && args[1].contains("j.json"));
-    let read = args.iter().position(|a| a == "--allowedTools").unwrap();
-    assert_eq!(args[read + 1], "Read", "nur lesen, keine Shell");
+    let tools = args.iter().position(|a| a == "--tools").unwrap();
+    assert_eq!(args[tools + 1], "Read", "nur lesen, keine Shell");
+    let modus = args.iter().position(|a| a == "--permission-mode").unwrap();
+    assert_eq!(args[modus + 1], "dontAsk", "nicht Freigegebenes wird abgelehnt");
+    assert!(args.iter().any(|a| a == "--strict-mcp-config"), "keine MCP-Server");
 }
 
 // Fehlerfall aus Ralfs Test: Claude schrieb `rahmen` als [x0, y0, x1, y1]; der Rahmen kommt jetzt aus den Formen.
