@@ -21,6 +21,22 @@ pub enum Art {
     Variant,
     /// Ausbaustufe, nur Gebäude.
     Stage,
+    /// Neue Figur als ganze Spec (B-1313).
+    New,
+    /// Das Asset komplett umbauen, ganze Spec (B-1313).
+    Rewrite,
+}
+
+impl Art {
+    /// Das Modell liefert die ganze Spec ([`super::whole`]).
+    pub fn ganz(self) -> bool {
+        matches!(self, Art::New | Art::Rewrite)
+    }
+
+    /// Schreibt ein neues Asset statt das bestehende.
+    pub fn neues_asset(self) -> bool {
+        matches!(self, Art::Copy | Art::New)
+    }
 }
 
 pub const SYSTEM: &str = "Du leitest Variationen eines Papierschnitt-Assets ab. Antworte nur mit JSON. Jede Variation \

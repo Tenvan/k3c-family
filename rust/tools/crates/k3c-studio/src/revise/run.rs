@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::derive::{self, Art};
 use super::variations::{self, Variation};
-use super::{Anfrage, Auftragsdaten, Modell, ModellLauf, Phase, Vorschlag, Zustand, change, fehler};
+use super::{Anfrage, Auftragsdaten, Modell, ModellLauf, Phase, Vorschlag, Zustand, change, fehler, whole};
 use crate::paperassets::{self, Cli};
 use crate::review::{Fehler, FeldAenderung};
 
@@ -65,12 +65,16 @@ pub(super) fn rechne(
         hinweis: &anfrage.hinweis,
     };
     let ableiten = anfrage.art != Art::Edit;
-    let gebaut = if ableiten {
+    let gebaut = if anfrage.art.ganz() {
+        whole::prompt(&auftrag, anfrage.art, anfrage.anzahl)
+    } else if ableiten {
         derive::prompt(&auftrag, anfrage.anzahl)
     } else {
         auftrag.prompt()
     };
-    let schema = if ableiten {
+    let schema = if anfrage.art.ganz() {
+        whole::schema(anfrage.anzahl)
+    } else if ableiten {
         derive::schema(&auftrag, anfrage.art, anfrage.anzahl)
     } else {
         auftrag.schema()
@@ -130,7 +134,12 @@ fn abgeleitet(
     daten: &Auftragsdaten,
     antwort: String,
 ) -> Ergebnis {
-    let entwuerfe = match derive::lies(auftrag, anfrage.art, anfrage.anzahl, &daten.alt, &antwort) {
+    let gelesen = if anfrage.art.ganz() {
+        whole::lies(auftrag, anfrage.art, anfrage.anzahl, &antwort)
+    } else {
+        derive::lies(auftrag, anfrage.art, anfrage.anzahl, &daten.alt, &antwort)
+    };
+    let entwuerfe = match gelesen {
         Ok(entwuerfe) => entwuerfe,
         Err(f) => return Ergebnis::Abgelehnt(f, antwort),
     };

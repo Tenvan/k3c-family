@@ -164,3 +164,17 @@ A full codemap is available at `codemap.md` in the project root.
 Read `codemap.md` only when working in an area you do not know yet (architecture, entry points, data flow);
 for deep work on a specific folder, read that folder's `codemap.md`. A session whose files are named in its
 session file does not need it.
+
+## Agent skills
+
+### Issue tracker
+
+Tickets, Sprints und Sessions nur über k3c-workbench `plan_*` (docs/backlog, docs/sprints), nie GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Keine Labels; die fünf Rollen sind auf Ticket-Felder (Status, Spec, Braucht 🧑, Offene Fragen) abgebildet. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context mit `docs/glossar.md` und `docs/decisions/` statt `GLOSSARY.md` und `docs/adr/`. See `docs/agents/domain.md`.
