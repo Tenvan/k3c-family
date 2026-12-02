@@ -1,6 +1,6 @@
 # LM8 · DEV · Modelle und Laufzeiten aus der gemeinsamen KI-Ablage
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** LOK
 - **Domäne:** DEV
 - **Reife:** bereit
@@ -70,4 +70,4 @@ Keine eigenen Sim- oder Balance-Sessions vor der Abnahme: Sim, Balance, Gen und 
 
 2026-11-30: AC-01 geprüft (Ergebnisse LM8.1, LM8.2, Review LM8.3); `check`/`check:dev` rot nur außerhalb des Diffs (Last-Timeouts, cmd-AutoRun → B-1311).
 Behoben aus dem Review: `LOCAL_AI_HOME` aus `HKCU\Environment`, Platzprüfung am Ziel, Vision-Filter nach Art, `runtimes` bleibt roh, `modelsShared`.
-AC-02 (B-1310/AC-06) offen für 🧑 am Rechner. Abnahme-Ticket B-1312 erledigt; neu B-1311 (WN3).
+AC-02 (B-1310/AC-06) abgenommen: 🧑 2026-12-02 am Rechner. Abnahme-Ticket B-1312 erledigt; neu B-1311 (WN3).
