@@ -7,7 +7,10 @@ use super::next_origin::sprint_branch;
 use super::planning::Session;
 
 fn domain(d: &str) -> NextFilter {
-    NextFilter { domain: d.to_owned() }
+    NextFilter {
+        domain: d.to_owned(),
+        ..NextFilter::default()
+    }
 }
 
 /// BBB vor AAA; B1.1 Mensch, B1.2 und B1.3 warten, B1.4 ist frei (E1.1 fertig, B-011 im Archiv). Parallel nur andere

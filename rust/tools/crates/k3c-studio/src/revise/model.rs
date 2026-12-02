@@ -128,7 +128,8 @@ pub fn real_modell(
 }
 
 /// Der Prompt ist für die Kommandozeile zu lang: Claude liest die drei Dateien selbst. Nur das Tool `Read` existiert
-/// (`--tools`), alles andere lehnt `dontAsk` ab, ohne MCP-Server; Arbeitsverzeichnis ist `ordner` (`run_stoppbar_in`).
+/// (`--tools`), alles andere lehnt `dontAsk` ab, ohne MCP-Server und ohne Nutzer-Einstellungen (sonst färbt die
+/// globale CLAUDE.md die Antwort); Arbeitsverzeichnis ist `ordner` (`run_stoppbar_in`).
 pub(super) fn claude_args(system: &str, prompt: &str, schema: &str, ordner: &Path) -> Vec<String> {
     let auftrag = format!(
         "Lies die Dateien {system} (Rolle), {prompt} (Auftrag) und {schema} (JSON-Schema der Antwort). Antworte \
@@ -144,6 +145,8 @@ pub(super) fn claude_args(system: &str, prompt: &str, schema: &str, ordner: &Pat
         "--permission-mode",
         "dontAsk",
         "--strict-mcp-config",
+        "--setting-sources",
+        "",
         "--max-turns",
         "10",
         "--add-dir",

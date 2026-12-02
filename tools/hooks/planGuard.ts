@@ -3,13 +3,17 @@
 // nicht, gilt die Ausnahme aus CLAUDE.md (von Hand erlaubt). Lesen bleibt immer erlaubt.
 import { connect } from 'node:net';
 
-export const PLAN_DIRS = /(^|[\s\\/"'=])docs[\\/](backlog|sprints|projekte)([\\/]|$)/i;
+export const PLAN_DIRS = /(^|[\s\\/"'=])docs[\\/](backlog|sprints|projekte)([\\/\s"';&|]|$)/i;
 
-// Schreibende Befehle in Bash und PowerShell; Lesen (cat, grep, git log/diff/show/add/commit) bleibt frei.
+// Schreibende Befehle in Bash und PowerShell; Lesen (cat, grep, git log/diff/show/add/commit/merge) bleibt frei.
+// Geprüft wird die ganze Zeile (Planungspfad irgendwo + Schreiber irgendwo, auch über `cd`, Schleifen, Variablen).
+// Frei bleiben nur `git checkout --ours/--theirs` (Merge-Konflikt) und Skript-Aufrufe ohne Inline-Code
+// (`node tool.cjs plan_set …`, `task k3c-workbench:mcp`).
 const WRITES = [
   /\bsed\s+(-[a-z]*i|--in-place)/i, /(^|[^>&0-9])>>?\s*["']?[^\s|&>]*docs[\\/]/i, /\b(rm|mv|cp|touch|tee|truncate|mkdir|rmdir)\b/i,
   /\b(Set-Content|Add-Content|Out-File|Remove-Item|Move-Item|Copy-Item|New-Item|Rename-Item)\b/i,
-  /\bgit\s+(checkout|restore|rm|mv|reset|stash|apply|am)\b/i, /\b(python|python3|node|bun|perl|ruby)\b/i,
+  /\bgit\s+(checkout|restore|rm|mv|reset|stash|apply|am)\b(?![^\n]*--(ours|theirs)\b)/i,
+  /\b(python3?|node|bun|perl|ruby)\b[^\n]*(\s-[cep]\b|\s--(eval|print)\b|<<|\s-(\s|$))/i,
 ];
 
 export type HookInput = { tool_name?: string; tool_input?: Record<string, unknown> };

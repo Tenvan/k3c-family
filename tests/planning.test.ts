@@ -114,6 +114,16 @@ describe('Sprints', () => {
     }
   });
 
+  it('ein erledigter Sprint hat keine offenen Tickets mehr (Retro 2026-12-02)', () => {
+    // Maßgeblich ist das Feld Sprint des Tickets; Planungs-Sprints nennen in Tickets auch neu angelegte Tickets.
+    const erledigt = new Set(sprints.filter((s) => s.state === 'erledigt').map((s) => s.dir.split('-')[0]));
+    // Altbestand vor dem Stichtag (166 Tickets am 2026-12-02) räumt Ralf gesondert auf; die Regel verhindert neue Fälle.
+    const neu = (t: (typeof tickets)[number]) => (meta(read(t.path)).Erstellt ?? '') >= '2026-12-02';
+    const rest = tickets.filter((t) => !t.folder && neu(t) && erledigt.has(meta(read(t.path)).Sprint ?? ''))
+      .map((t) => `${ticketIdOf(t.file)} (Sprint ${meta(read(t.path)).Sprint})`);
+    expect(rest, 'Ticket erledigen oder verwerfen (plan_set) oder einem offenen Sprint zuordnen').toEqual([]);
+  });
+
   it('jeder aktive und geplante Sprint und jedes offene Ticket hat ein Projekt (B-359)', () => {
     const open = [
       ...sprints.filter((s) => s.state !== 'erledigt').map((s) => `${s.path}/README.md`),

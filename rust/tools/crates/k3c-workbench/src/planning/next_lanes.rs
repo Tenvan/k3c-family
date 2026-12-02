@@ -187,3 +187,34 @@ pub fn insert_field(kind: &str, text: &str, name: &str, value: &str) -> Option<S
     lines.insert(at + 1, format!("- **{name}:** {value}"));
     Some(join_lines(&lines))
 }
+
+/// Lane des Second Workers (`Lane: zweit`).
+const LANE_SECOND: &str = "zweit";
+
+/// Gewünschte Lane aus dem Filter: leer heißt `haupt`; erlaubt sind `haupt`, `zweit`, `alle`.
+pub(super) fn parse_lane(raw: &str) -> Result<String, String> {
+    match raw.trim().to_lowercase().as_str() {
+        "" | "haupt" => Ok("haupt".to_owned()),
+        l @ ("zweit" | "alle") => Ok(l.to_owned()),
+        _ => Err(format!("unbekannte Lane {} (haupt, zweit, alle)", quoted(raw))),
+    }
+}
+
+/// Gehört die Session zur gewünschten Lane (`haupt`, `zweit`, `alle`)?
+fn lane_fits(want: &str, x: &Session) -> bool {
+    match want {
+        "alle" => true,
+        LANE_SECOND => lane_of(x) == LANE_SECOND,
+        _ => lane_of(x) != LANE_SECOND,
+    }
+}
+
+/// Kandidaten außerhalb der gewünschten Lane bekommen den Grund `Lane haupt` bzw. `Lane zweit`.
+pub(super) fn mark_lanes(candidates: &mut [Candidate<'_>], lane: &str) {
+    let other = if lane == LANE_SECOND { "haupt" } else { LANE_SECOND };
+    for c in candidates {
+        if c.why.is_none() && !lane_fits(lane, c.session) {
+            c.why = Some(format!("Lane {other}"));
+        }
+    }
+}

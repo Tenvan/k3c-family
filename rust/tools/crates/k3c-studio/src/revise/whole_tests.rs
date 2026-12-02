@@ -89,6 +89,8 @@ fn claude_liest_die_dateien_selbst() {
     let modus = args.iter().position(|a| a == "--permission-mode").unwrap();
     assert_eq!(args[modus + 1], "dontAsk", "nicht Freigegebenes wird abgelehnt");
     assert!(args.iter().any(|a| a == "--strict-mcp-config"), "keine MCP-Server");
+    let quellen = args.iter().position(|a| a == "--setting-sources").unwrap();
+    assert_eq!(args[quellen + 1], "", "keine Nutzer-Einstellungen");
 }
 
 // Fehlerfall aus Ralfs Test: Claude schrieb `rahmen` als [x0, y0, x1, y1]; der Rahmen kommt jetzt aus den Formen.

@@ -12,7 +12,7 @@ use regex::Regex;
 use serde::Deserialize;
 
 use super::edit::{DOMAINS, head_fields};
-use super::next_lanes::{Scoped, busy, domain_line, parallel, parallel_lines};
+use super::next_lanes::{Scoped, busy, domain_line, mark_lanes, parallel, parallel_lines, parse_lane};
 use super::next_origin::{origin_overlay, sprint_prefix};
 use super::planning::{Data, Session, Sprint, is_session_file, load};
 use super::projects::Project;
@@ -27,6 +27,8 @@ use super::waves_spec::{PlanSpec, allowed_files, parse_plan_spec};
 pub struct NextFilter {
     /// nur Sessions dieser Domäne: REG, SIM, SRV, CLI, PLAT, INF, DEV, PAP
     pub domain: String,
+    /// haupt (Standard): Sessions ohne Lane zweit; zweit: nur Lane zweit (Second Worker); alle: ohne Lane-Filter
+    pub lane: String,
 }
 
 // Muster wie Go: `\b` und `\d` meinen dort nur ASCII.
@@ -79,10 +81,12 @@ pub fn next(root: &Path, f: &NextFilter) -> Result<String, String> {
             DOMAINS.join(", ")
         ));
     }
+    let lane = parse_lane(&f.lane)?;
     let mut data = load(root)?;
     let (notes, readmes) = origin_overlay(root, &mut data);
     let state = NextState::new(root, &data, readmes);
-    let (plan, candidates) = state.plan(&data);
+    let (plan, mut candidates) = state.plan(&data);
+    mark_lanes(&mut candidates, &lane);
     let pick = candidates
         .iter()
         .find(|c| c.why.is_none() && (want.is_empty() || c.session.domain == want));

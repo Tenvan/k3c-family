@@ -25,4 +25,16 @@ describe('planGuard: Planungsdateien nur über die Workbench', () => {
     expect(call('Bash', { command: 'git add docs && git commit -m "docs: x"' })).toBeNull();
     expect(call('Bash', { command: 'cat docs/sprints/README.md | head' })).toBeNull();
   });
+
+  it('Merge-Konflikte und Skript-Aufrufe sind frei, Umwege über cd, Schleifen und Inline-Code nicht', () => {
+    expect(call('Bash', { command: 'cd docs/backlog && rm B-1.md' })).not.toBeNull();
+    expect(call('Bash', { command: 'for f in docs/backlog/*.md; do rm "$f"; done' })).not.toBeNull();
+    expect(call('PowerShell', { command: 'Push-Location docs/backlog; Remove-Item B-1.md' })).not.toBeNull();
+    expect(call('Bash', { command: "node -p \"require('fs').writeFileSync('docs/backlog/B-1.md','x')\"" })).not.toBeNull();
+    expect(call('Bash', { command: 'git checkout --ours -- docs/backlog/archiv/README.md && git add docs' })).toBeNull();
+    expect(call('Bash', { command: 'node .work/call.cjs plan_set x && git add -u docs' })).toBeNull();
+    expect(call('Bash', { command: 'git checkout main -- docs/backlog/B-1.md' })).not.toBeNull();
+    expect(call('Bash', { command: "node -e \"fs.writeFileSync('docs/backlog/B-1.md','x')\"" })).not.toBeNull();
+    expect(call('Bash', { command: "python - <<'EOF'\nopen('docs/sprints/x.md','w')\nEOF" })).not.toBeNull();
+  });
 });
