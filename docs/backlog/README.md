@@ -326,13 +326,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1297](B-1297-einstellungsseite-lokale-modelle.md) | DEV | Idee | mittel | offen | LM1 | Das Studio verwaltet lokale Modelle auf einer Einstellungsseite |
-| [B-1298](B-1298-asset-mit-lokalem-modell-ueberarbeiten.md) | DEV | Idee | mittel | offen | LM2 | Assets lassen sich im Katalog mit einem lokalen Modell neu zeichnen |
-| [B-1299](B-1299-variation-aus-asset-ableiten.md) | DEV | Idee | niedrig | offen | LM3 | Aus einem Asset lassen sich Variationen mit einem lokalen Modell ableiten |
-| [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | offen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
-| [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | offen | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
-| [B-1308](B-1308-modell-laufzeit-per-klick.md) | DEV | Idee | hoch | offen | LM7 | Das Studio lädt Laufzeit und Modelle per Klick wie orgaCapture |
-| [B-1309](B-1309-modell-ordner-waehlbar.md) | DEV | Idee | hoch | offen | LM7 | Der Modell-Ordner ist in den Einstellungen wählbar, vorhandene Modelle ziehen mit um |
 | [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | offen | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
 
 ## Archiv

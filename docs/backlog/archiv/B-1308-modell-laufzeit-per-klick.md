@@ -4,13 +4,13 @@
 - **Typ:** Idee
 - **Prio:** hoch
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** LM7
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-30
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 🧑 2026-12-02 Chat (rückwirkend, Abschluss LOK)
 - **Duplikat von:** –
 - **Ersetzt:** –
 

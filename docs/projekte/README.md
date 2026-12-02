@@ -14,7 +14,6 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | 4 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | – | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
 | 5 | WZN · Werkzeuge Nachlauf: offene Punkte aus WZG | – | [WZN-werkzeuge-nachlauf.md](WZN-werkzeuge-nachlauf.md) |
 | 6 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
-| 7 | LOK · Lokale Modelle im Studio | – | [LOK-lokale-modelle-studio.md](LOK-lokale-modelle-studio.md) |
 
 ## Ruht
 
@@ -34,6 +33,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | KMP · Kampf, Bosse, Events | [KMP-kampf-bosse-events.md](KMP-kampf-bosse-events.md) |
 | KRT · Kritische Fragen | [KRT-kritische-fragen.md](KRT-kritische-fragen.md) |
 | KSY · Kampfsystem: Portale, aktiver Angriff, Ausrüstung statt Tod, Krone statt HP | [KSY-kampfsystem.md](KSY-kampfsystem.md) |
+| LOK · Lokale Modelle im Studio | [LOK-lokale-modelle-studio.md](LOK-lokale-modelle-studio.md) |
 | LST · Leistung & Stabilität | [LST-leistung-stabilitaet.md](LST-leistung-stabilitaet.md) |
 | NAT · Native Umstellung (Go + Ebitengine, lokal, ohne Server) | [NAT-nat-native-rust-bevy.md](NAT-nat-native-rust-bevy.md) |
 | PAP · Papierschnitt-Grafik, Assets über MCP, Review | [PAP-papierschnitt.md](PAP-papierschnitt.md) |
