@@ -10,7 +10,7 @@
 - **Branch:** lm7/1-laufzeit-modelle-laden
 - **Abhängig von:** –
 - **Tickets:** B-1308
-- **Kriterien:** B-1308/AC-01 bis AC-05
+- **Kriterien:** AC-01
 
 ## Ziel
 

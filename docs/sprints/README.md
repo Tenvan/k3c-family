@@ -31,8 +31,6 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
-| LM4 | DEV | LOK | Vorlagen aus einem lokalen Bildmodell | – | Entwurf | `geplant/LM4-vorlagen-bildmodell/` |
-| LM7 | DEV | LOK | Modell und Laufzeit per Klick laden | – | Entwurf | `geplant/LM7-modell-laufzeit-laden/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
@@ -506,3 +504,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM6 | Rendern übersteht kurz gesperrte Dateien | `erledigt/LM6-render-eperm/` |
 | LM9 | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | `erledigt/LM9-figuren-neu-und-claude-cli/` |
 | LM8 | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | `erledigt/LM8-gemeinsame-ki-ablage/` |
+| LM7 | Modell und Laufzeit per Klick laden | `erledigt/LM7-modell-laufzeit-laden/` |

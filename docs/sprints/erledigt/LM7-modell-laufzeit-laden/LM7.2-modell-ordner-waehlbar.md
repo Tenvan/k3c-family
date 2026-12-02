@@ -10,7 +10,7 @@
 - **Branch:** lm7/2-modell-ordner-waehlbar
 - **Abhängig von:** –
 - **Tickets:** B-1309
-- **Kriterien:** B-1309/AC-01 bis AC-04
+- **Kriterien:** AC-03
 
 ## Ziel
 

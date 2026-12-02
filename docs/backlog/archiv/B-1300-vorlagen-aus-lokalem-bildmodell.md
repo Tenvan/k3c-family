@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** LM4
 - **Projekt:** LOK
 - **Erstellt:** 2026-11-29
@@ -62,4 +62,4 @@ Laufzeit, Modell, Lizenz und Platzbedarf (🧑).
 
 ## Notizen
 
-Geschwindigkeit und Qualität sind nur vermutet.
+2026-12-02: verworfen mit Sprint LM4 beim Abschluss von Projekt LOK (🧑 im Chat).

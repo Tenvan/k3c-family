@@ -1,7 +1,7 @@
 # LOK · Lokale Modelle im Studio
 
-- **Status:** aktiv
-- **Rang:** 7
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -17,10 +17,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | LM1 | Katalog aufräumen und Einstellungsseite für lokale Modelle | erledigt |
 | LM2 | Assets im Katalog mit lokalem Modell überarbeiten | erledigt |
 | LM3 | Variationen aus vorhandenen Assets ableiten | erledigt |
-| LM4 | Vorlagen aus einem lokalen Bildmodell | geplant |
 | LM5 | Vorschläge ohne volles Rendern | erledigt |
 | LM6 | Rendern übersteht kurz gesperrte Dateien | erledigt |
-| LM7 | Modell und Laufzeit per Klick laden | geplant |
+| LM7 | Modell und Laufzeit per Klick laden | erledigt |
 | LM8 | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | erledigt |
 | LM9 | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | erledigt |
 

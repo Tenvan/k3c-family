@@ -939,3 +939,10 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1314](B-1314-abnahme-laeufe-lm9.md) | DEV | Schuld | mittel | erledigt | LM9 | Abnahme-Läufe LM9 sind ausgeführt |
 | [B-1313](B-1313-figuren-neu-komplett-claude-cli.md) | DEV | Idee | hoch | erledigt | LM9 | Der Katalog erzeugt neue Figuren und baut bestehende komplett um, wahlweise mit Claude CLI |
 | [B-1310](B-1310-gemeinsame-ki-ablage.md) | DEV | Problem | hoch | erledigt | LM8 | K3C findet Modelle und llama.cpp in der gemeinsamen KI-Ablage |
+| [B-1297](B-1297-einstellungsseite-lokale-modelle.md) | DEV | Idee | mittel | erledigt | LM1 | Das Studio verwaltet lokale Modelle auf einer Einstellungsseite |
+| [B-1298](B-1298-asset-mit-lokalem-modell-ueberarbeiten.md) | DEV | Idee | mittel | erledigt | LM2 | Assets lassen sich im Katalog mit einem lokalen Modell neu zeichnen |
+| [B-1299](B-1299-variation-aus-asset-ableiten.md) | DEV | Idee | niedrig | erledigt | LM3 | Aus einem Asset lassen sich Variationen mit einem lokalen Modell ableiten |
+| [B-1303](B-1303-vorschlag-figur-dauert-minuten.md) | DEV | Problem | mittel | erledigt | LM5 | Ein Vorschlag zu einer Figur dauert Minuten, weil alles gerendert wird |
+| [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | verworfen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
+| [B-1308](B-1308-modell-laufzeit-per-klick.md) | DEV | Idee | hoch | erledigt | LM7 | Das Studio lädt Laufzeit und Modelle per Klick wie orgaCapture |
+| [B-1309](B-1309-modell-ordner-waehlbar.md) | DEV | Idee | hoch | erledigt | LM7 | Der Modell-Ordner ist in den Einstellungen wählbar, vorhandene Modelle ziehen mit um |
