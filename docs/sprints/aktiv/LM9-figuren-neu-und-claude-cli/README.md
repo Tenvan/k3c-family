@@ -65,7 +65,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | LM9.1 | `LM9.1-ganze-spec-und-claude-cli.md` | Umsetzung | autonom | fertig |
-| LM9.2 | `LM9.2-review.md` | Review | autonom | offen |
+| LM9.2 | `LM9.2-review.md` | Review | autonom | in Arbeit |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

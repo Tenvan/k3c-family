@@ -1,6 +1,6 @@
 # LM9.2 · Review LM9
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
