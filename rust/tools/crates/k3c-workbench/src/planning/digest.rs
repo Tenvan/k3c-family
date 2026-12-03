@@ -84,7 +84,7 @@ pub fn digest(root: &Path, input: &DigestIn) -> Result<String, String> {
     Ok(out)
 }
 
-/// Wählt die Sprints für `älter_als` aus.
+/// Wählt die Sprints für `older_than` aus.
 fn older_than(id: &str, readme: &str, reference: &str) -> bool {
     if reference.is_empty() {
         return true;
