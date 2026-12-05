@@ -60,7 +60,11 @@ fn go_profil_behaelt_die_alten_hoehen() {
         "paper.json › figuren.truppen.peasant"
     );
     assert_ne!(go.troops["peasant"].height, k2c.troops["peasant"].height);
-    assert_eq!(go.bosses.values().next().map(|l| l.height * UNIT_PX), Some(150.0));
+    assert_eq!(
+        go.bosses["goblinLeader"].height * UNIT_PX,
+        150.0,
+        "Boss mit eigenem Asset"
+    );
 }
 
 /// Der Anteil `sicht` stimmt mit der gerenderten Grafik überein (neu messen, wenn ein Asset neu gezeichnet wird).

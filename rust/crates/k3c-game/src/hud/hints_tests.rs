@@ -118,6 +118,38 @@ fn aktions_hinweis_texte() {
     }
 }
 
+/// B-993: Der Bau-Hinweis nennt den wartenden Endboss mit dem Namen aus data/bosses.json, für beide Spieler.
+#[test]
+fn bau_hinweis_nennt_den_endboss_beider_spieler() {
+    let bosses = k3c_data::load_all(&k3c_data::Source::Embedded).unwrap().bosses;
+    let pit = bosses.end_bosses.iter().find(|b| b.id == "pitLord").unwrap().clone();
+    let mut w = World {
+        island_view: Some(k3c_sim::state::IslandView {
+            stages: 1,
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    w.level.entities.push(Default::default());
+    w.level.entities[0].kind = "lair".to_string();
+    w.level.entities[0].x = 100.0;
+    w.lair_boss = Some(pit.clone());
+    for index in 0..2 {
+        let p = k3c_sim::state::Player {
+            index,
+            x: 99.0,
+            ..Default::default()
+        };
+        let k = action_hint("de", &w, &p, &crate::props::pending::LiveSimView);
+        assert_eq!(k.kind, HintKind::Lair, "Spieler {index}");
+        assert_eq!(hint_text(&k), format!("Bau von {}: Ankunft löst ihn aus", pit.name));
+    }
+    assert_eq!(
+        hint_text(&key("en", HintKind::Lair, "crystalHeartWarden")),
+        "lair of Crystal Heart Warden: arriving wakes it"
+    );
+}
+
 /// Geführte erste Nacht (guideHints.test.ts, S6.3, B-148).
 #[test]
 fn guide_reihenfolge() {

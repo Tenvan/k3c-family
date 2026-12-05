@@ -42,14 +42,19 @@ pub fn boss_bar(lang: &str, enemies: &[Enemy]) -> BossView {
         ok: true,
         id: boss.id,
         share,
-        name: name_of(
-            lang,
-            "boss",
-            &boss.kind,
-            boss_names().get(&boss.kind).map_or(boss.kind.as_str(), String::as_str),
-        ),
+        name: boss_display_name(lang, &boss.kind),
         phase: phase_text(lang, &boss.kind, boss.phase),
     }
+}
+
+/// boss_display_name ist der Name eines Bosses aus data/bosses.json (B-993); nur Englisch nimmt zuerst seine
+/// Übersetzung, die bosses.json nicht kennt. Ohne Eintrag bleibt die Id.
+pub fn boss_display_name(lang: &str, kind: &str) -> String {
+    let name = boss_names().get(kind).map_or(kind, String::as_str);
+    if lang == "en" {
+        return name_of(lang, "boss", kind, name);
+    }
+    name.to_string()
 }
 
 /// phase_text ist „Phase n von m“ eines Endbosses; Miniboss oder ohne Phase "".

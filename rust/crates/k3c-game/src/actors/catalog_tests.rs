@@ -204,8 +204,41 @@ fn endbosse_je_tiefe_mit_asset_oder_basisart() {
             None => {
                 let base = c.enemy(b["base"].as_str().unwrap(), false).unwrap();
                 assert_eq!(look.asset, base.asset, "{id}: Asset der Basisart");
-                assert!(look.height > base.height, "{id}: größer als die Basisart");
+                assert!(
+                    (look.height - base.height * stand_in_factor()).abs() < 1e-9,
+                    "{id}: Faktor aus paper.json mal Basisart"
+                );
             }
         }
     }
+}
+
+fn stand_in_factor() -> f64 {
+    let raw = Source::Embedded.read("paper.json").unwrap();
+    let v: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    v["skalierung"][STAND_IN_SCALE].as_f64().expect("Faktor in paper.json")
+}
+
+/// B-993: Die Größe des Ersatz-Bosses folgt dem Wert in den Daten; ohne Faktor scheitert der Katalog mit dem Schlüssel.
+#[test]
+fn ersatz_boss_faktor_kommt_aus_den_daten() {
+    let with = |value: Option<f64>| {
+        load_catalog_from(&|name| {
+            let raw = Source::Embedded.read(name)?;
+            if name != "paper.json" {
+                return Ok(raw);
+            }
+            let mut v: serde_json::Value = serde_json::from_str(&raw).unwrap();
+            let map = v["skalierung"].as_object_mut().unwrap();
+            match value {
+                Some(f) => map.insert(STAND_IN_SCALE.to_string(), f.into()),
+                None => map.remove(STAND_IN_SCALE),
+            };
+            Ok(v.to_string())
+        })
+    };
+    let c = with(Some(4.0)).unwrap();
+    assert!((c.bosses["pitLord"].height - c.enemies["zombie"].height * 4.0).abs() < 1e-9);
+    let err = with(None).unwrap_err().to_string();
+    assert!(err.contains(STAND_IN_SCALE), "{err}");
 }
