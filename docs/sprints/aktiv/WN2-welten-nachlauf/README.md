@@ -65,7 +65,7 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| WN2.1 | `WN2.1-welt-events-sim.md` | Umsetzung | autonom | in Arbeit |
+| WN2.1 | `WN2.1-welt-events-sim.md` | Umsetzung | autonom | fertig |
 | WN2.2 | `WN2.2-ankuendigung-und-trophaeen.md` | Umsetzung | autonom | offen |
 | WN2.3 | `WN2.3-welten-zuordnen.md` | Umsetzung | autonom | offen |
 | WN2.4 | `WN2.4-review.md` | Review | autonom | offen |

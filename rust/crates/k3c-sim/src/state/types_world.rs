@@ -142,6 +142,10 @@ pub struct World {
     /// Spiegel für das Protokoll; fehlt, wenn es sie nicht gibt.
     #[serde(rename = "nightEvents", skip_serializing_if = "Vec::is_empty")]
     pub night_events: Vec<ActiveEvent>,
+    /// Welt-Events der kommenden Nacht, nur in der Dämmerung (B-995): aus Nacht und Daten abgeleitet, `seconds_left` ist
+    /// der Rest der Dämmerung in Zyklus-Sekunden; ohne JSON.
+    #[serde(skip)]
+    pub dusk_events: Vec<ActiveEvent>,
     #[serde(rename = "islandSwitch", skip_serializing_if = "Option::is_none")]
     pub island_switch: Option<SwitchState>,
     /// Fracht des Schiffs (RU62.1, B-967); fehlt auf Inseln ohne Fracht.
@@ -306,6 +310,7 @@ impl Default for World {
             drops: Default::default(),
             events: Default::default(),
             night_events: Default::default(),
+            dusk_events: Vec::new(),
             island_switch: Default::default(),
             cargo: None,
             cargo_bays: Vec::new(),

@@ -11,6 +11,8 @@ Feedback-Ereignisse (Port von `engine/sim/events*.go`, B-139, B-131) und Events 
   `build_progress_event` (25, 50, 75 %), `priority_event`, `cap_events`, `MAX_EVENTS_PER_TICK` = 32 (Tod und Bau gehen bei Überlauf vor).
 - `moon.rs`: `night_events_start`/`night_events_end`, `event_in_night`, `event_active`, `stage_played`, `full_moon_extra`
   (Extra-Wölfe, Alpha), `moon_damage`, `moon_drop` (Blutmond-Faktoren).
+- `storm.rs`: Welt-Events Überfall, Sandsturm, Nebel (`update`, `queue_raid`, `raid_reward`); `takes_effect` (wo sie wirken)
+  und `announced_at_dusk` filtern den Spiegel `night_events`/`dusk_events` (`world/state_mirror.rs`). Daten: `data/welt-events.json`.
 - `merchant.rs`: `merchant_raid_start`, `raid_merchant`, `merchant_raid_end` (jeder `everyVisits`-te Besuch bringt eine Extra-Welle).
 - `values.rs`: `night(w, id)` liest das Event aus `WorldValues::events`.
 

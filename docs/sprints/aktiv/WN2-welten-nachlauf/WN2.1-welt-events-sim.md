@@ -1,6 +1,6 @@
 # WN2.1 · Welt-Events nur wo sie wirken, Tests nachziehen
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -48,5 +48,5 @@ task check:diff
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- **AC-01** umgesetzt, geprüft (Filter-Tests, `check:diff`): `night_events` führt Welt-Events nur wo sie wirken; Vollmond/Blutmond unverändert. Neu: abgeleitetes Feld `dusk_events` (nicht gespeichert).
+- **AC-02** geprüft: neue Tests zu Lohn, ohne Portale, Vollmond-Überlagerung, gleicher Seed. Review (getrennter Agent) ohne Befund.

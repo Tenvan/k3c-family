@@ -22,6 +22,10 @@ mod moon_stages_tests;
 #[cfg(test)]
 mod moon_tests;
 #[cfg(test)]
+mod storm_island_tests;
+#[cfg(test)]
+mod storm_mirror_tests;
+#[cfg(test)]
 mod storm_tests;
 #[cfg(test)]
 pub(crate) mod testutil;

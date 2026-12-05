@@ -1,4 +1,4 @@
-//! Welt-Events Überfall, Sandsturm und Nebel (B-991, B-992, docs/rules/bosse.md § 2). Sie stehen in `data/events.json`, sind
+//! Welt-Events Überfall, Sandsturm und Nebel (B-991, B-992, docs/rules/bosse.md § 2). Sie stehen in `data/welt-events.json`, sind
 //! in der Basis aus (`everyNights: 0`) und laufen nur in der Nacht des Events an der Oberfläche (Tiefe 0):
 //! - Überfall (`raid`): zur Welle kommt eine schnelle Gruppe der Gegnerart `kind`, Anteil `share` der Wellengröße.
 //! - Sandsturm (`sandstorm`): Tempo aller × `speedFactor`, Fernkampf-Reichweite aller × `rangeFactor`.
@@ -13,12 +13,30 @@ use crate::enemies::waves::spawn_orders;
 use crate::state::links::{scatter_coins, values};
 use crate::state::{QueuedSpawn, World};
 
-/// Das Event `id`, wenn es in der Nacht läuft, die die Stufe gerade hat. Liest nur den Wertesatz (Arc), ohne Allokation.
-fn running<'a>(w: &World, events: &'a [NightEvent], id: &str) -> Option<&'a NightEvent> {
-    if w.cycle.phase != "night" {
-        return None;
+/// Ob das Event `id` in der Stufe wirken kann, ohne Blick auf Phase und Rhythmus (B-1268): Welt-Events nur an der
+/// Oberfläche und nicht im Frieden (Festival, B-973), der Überfall nur in Tag/Nacht-Welten mit Portalen. Vollmond,
+/// Blutmond und unbekannte Events bleiben ungefiltert.
+pub fn takes_effect(w: &World, id: &str) -> bool {
+    let surface = !w.peace && w.biome.depth == 0;
+    match id {
+        "raid" => surface && w.biome.cycle.r#type == "dayNight" && !w.portals.is_empty(),
+        "sandstorm" | "fog" => surface,
+        _ => true,
     }
-    find_event(events, id).filter(|ev| event_active(w, ev))
+}
+
+/// Ob die Dämmerung das Welt-Event `ev` ankündigt: Es läuft in der folgenden Nacht (`cycle.day`) und wirkt dort (B-995).
+pub fn announced_at_dusk(w: &World, ev: &NightEvent) -> bool {
+    w.cycle.phase == "dusk"
+        && matches!(ev.id.as_str(), "raid" | "sandstorm" | "fog")
+        && event_in_night(w, ev, w.cycle.day)
+        && takes_effect(w, &ev.id)
+}
+
+/// Das Event `id`, wenn es in der Nacht läuft, die die Stufe gerade hat, und dort wirkt. Liest nur den Wertesatz (Arc),
+/// ohne Allokation.
+fn running<'a>(w: &World, events: &'a [NightEvent], id: &str) -> Option<&'a NightEvent> {
+    find_event(events, id).filter(|ev| event_active(w, ev) && takes_effect(w, id))
 }
 
 /// Setzt die Faktoren des Sandsturms und des Nebels je Takt (Aufruf nach `taifun::update`). Ohne Wetter-Plan setzt niemand
@@ -29,10 +47,6 @@ pub fn update(w: &mut World) {
         w.weather_range = 1.0;
     }
     w.weather_range_def = 1.0;
-    // Frieden (Festival, B-973): keine Welt-Events mit Wirkung; ihre Meldung entfällt dort ebenfalls
-    if w.biome.depth != 0 || w.peace {
-        return;
-    }
     let v = values(w);
     if let Some(s) = running(w, &v.events, "sandstorm") {
         w.weather_speed *= s.speed_factor;
@@ -51,13 +65,7 @@ pub fn queue_raid(w: &mut World, wave_size: usize, hp: f64, damage: f64) {
     let Some(raid) = find_event(&v.events, "raid") else {
         return;
     };
-    let frieden = w.peace;
-    if frieden
-        || w.biome.cycle.r#type != "dayNight"
-        || w.biome.depth != 0
-        || w.portals.is_empty()
-        || !event_active(w, raid)
-    {
+    if !takes_effect(w, "raid") || !event_active(w, raid) {
         return;
     }
     let n = ((wave_size as f64) * raid.share).ceil().max(1.0) as usize;

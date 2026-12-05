@@ -7,7 +7,7 @@ use crate::enemies::step_spawns;
 use crate::state::World;
 
 /// Eine Stufe mit Portalen, Tag/Nacht-Zyklus und dem Event `id` in Nacht `n` (Dev-Nacht).
-fn with_event(id: &str, n: i64) -> World {
+pub(super) fn with_event(id: &str, n: i64) -> World {
     let mut w = island_world();
     w.portals = vec![10.0, 90.0];
     w.biome.cycle.r#type = "dayNight".into();

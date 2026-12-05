@@ -1,5 +1,5 @@
-//! Zustands-Spiegel (Port von `engine/sim/world_state_mirror.go`): Boss-Phase, Warnkreis, Nacht-Events und der Wechselpunkt
-//! der Insel werden am Ende von `step_island` in den Zustand der Stufe geschrieben, damit das Protokoll sie mitträgt.
+//! Zustands-Spiegel (Port von `engine/sim/world_state_mirror.go`): Boss-Phase, Warnkreis, Events der Nacht (und ihre
+//! Ankündigung in der Dämmerung) und der Wechselpunkt der Insel stehen am Ende von `step_island` im Zustand der Stufe.
 //! `WarnZone`, `ActiveEvent` und `SwitchState` stehen in `state/shared.rs`.
 //!
 //! Abweichung von Go: Die Insel steht nicht in der Stufe (Zustandsmodell, Entscheidung 4). `mirror_state` bekommt darum den
@@ -11,6 +11,7 @@ use super::links::event_active;
 use super::vals;
 use crate::boss::data::boss_by_id;
 use crate::boss::endboss::{EndbossFight, boss_ability_of};
+use crate::events::storm::{announced_at_dusk, takes_effect};
 use crate::island::Island;
 use crate::links::unit_x;
 use crate::state::shared::{ActiveEvent, SwitchState, WarnZone, WorldValues};
@@ -25,14 +26,27 @@ pub fn mirror_state(w: &mut World, stage: usize, endboss: Option<&EndbossFight>)
             mirror_boss(w, &v, ei, stage, endboss);
         }
     }
+    mirror_events(w, &v);
+}
+
+/// Die laufenden Nacht-Events, die in der Stufe wirken (B-1268), und in der Dämmerung die angekündigten Welt-Events.
+fn mirror_events(w: &mut World, v: &WorldValues) {
     w.night_events.clear();
+    w.dusk_events.clear();
+    let seconds_left = w.cycle.seconds_left;
     for ev in &v.events {
-        if event_active(w, ev) {
-            let seconds_left = w.cycle.seconds_left;
-            w.night_events.push(ActiveEvent {
-                id: ev.id.clone(),
-                seconds_left,
-            });
+        let active = event_active(w, ev) && takes_effect(w, &ev.id);
+        if !active && !announced_at_dusk(w, ev) {
+            continue;
+        }
+        let entry = ActiveEvent {
+            id: ev.id.clone(),
+            seconds_left,
+        };
+        if active {
+            w.night_events.push(entry);
+        } else {
+            w.dusk_events.push(entry);
         }
     }
 }

@@ -957,3 +957,6 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1218](B-1218-spieltest-seite-ablage-aufraeumen.md) | DEV | Idee | mittel | erledigt | WN1 | Workbench-Seite Spieltest listet Aufnahmen in playtests/ und räumt sie per Knopf auf |
 | [B-1219](B-1219-spieltest-aufnahme-ffmpeg.md) | DEV | Idee | mittel | erledigt | WN1 | Spieltest-Start nimmt Raummikro und Spielbild mit ffmpeg auf und startet das Spiel im Spieltest-Modus |
 | [B-1229](B-1229-abnahme-spieltest-modus.md) | CLI | Frage | mittel | verworfen | WN1 | Abnahme-Läufe WZ66: Sim, Balance, Gen samt Golden und Race laufen grün |
+| [B-1268](B-1268-events-ankuendigung-ohne-wirkung.md) | SIM | Problem | mittel | erledigt | WN2 | Banner und Schleier der Welt-Events erscheinen auch im Frieden, unter Tage und ohne Portale |
+| [B-991](B-991-event-ueberfall.md) | SIM | Idee | niedrig | erledigt | WN2 | Das Event Überfall bringt jede n-te Nacht eine zusätzliche Gruppe einer Gegnerart (Ninja-Überfall in Sengoku) |
+| [B-992](B-992-events-sandsturm-nebel.md) | SIM | Idee | niedrig | erledigt | WN2 | Die Events Sandsturm und Nebel verändern für eine Nacht Tempo und Fernkampf-Reichweite an der Oberfläche |

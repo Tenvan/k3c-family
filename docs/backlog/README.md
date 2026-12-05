@@ -68,8 +68,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-988](B-988-assets-sengoku.md) | PAP | Idee | niedrig | eingeplant | WN2 | Sengoku bekommt die Assets Torii, Pagode, Ninja, Samurai und Samurai-Lager |
 | [B-989](B-989-assets-nil.md) | PAP | Idee | niedrig | eingeplant | PN1 | Nil bekommt die Assets Palme, Barke, Obelisk, Skorpion und Mumie |
 | [B-990](B-990-assets-britannien.md) | PAP | Idee | niedrig | eingeplant | WN2 | Britannien bekommt die Assets Steinkreis, Rundhaus, römischer Späher und Moorgeist |
-| [B-991](B-991-event-ueberfall.md) | SIM | Idee | niedrig | eingeplant | WN2 | Das Event Überfall bringt jede n-te Nacht eine zusätzliche Gruppe einer Gegnerart (Ninja-Überfall in Sengoku) |
-| [B-992](B-992-events-sandsturm-nebel.md) | SIM | Idee | niedrig | eingeplant | WN2 | Die Events Sandsturm und Nebel verändern für eine Nacht Tempo und Fernkampf-Reichweite an der Oberfläche |
 | [B-993](B-993-spiel-endboss-bau-je-biom.md) | CLI | Idee | mittel | eingeplant | WN4 | Das Spiel zeigt Bau und Endboss in jedem Biom, ohne eigenes Asset mit dem der Basisart |
 | [B-994](B-994-spiel-skins-je-welt.md) | CLI | Idee | mittel | eingeplant | WN4 | Das Spiel zeichnet Gegner und Objekte mit den Skins der Welt |
 | [B-995](B-995-spiel-zeigt-welt-events.md) | CLI | Idee | niedrig | eingeplant | WN2 | Das Spiel kündigt Überfall, Sandsturm und Nebel an und zeigt sie in der Nacht |
@@ -288,7 +286,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1263](B-1263-gs3-abnahme-andenken-chronik.md) | PAP | Problem | mittel | offen | WN2 | Abnahme Sprint GS3: Andenken und Chronik |
 | [B-1266](B-1266-befunde-review-we6.md) | DEV | Problem | mittel | offen | WN5 | Review-Befunde WE6: gocyclo in services/config.go, MCP-Beschreibung ohne endBoss/skins/events, Go-Tests rot |
 | [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | offen | WN4 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
-| [B-1268](B-1268-events-ankuendigung-ohne-wirkung.md) | SIM | Problem | mittel | eingeplant | WN2 | Banner und Schleier der Welt-Events erscheinen auch im Frieden, unter Tage und ohne Portale |
 | [B-1269](B-1269-abnahme-we8.md) | SIM | Schuld | mittel | offen | WN2 | Abnahme-Läufe WE8: Sim, Balance, Gen, Race |
 | [B-1264](B-1264-wald-frame-zeit-messen.md) | CLI | Schuld | mittel | offen | BAL11 | Die Frame-Zeit des dichteren Waldes ist gemessen (Replay headless, Vorher/Nachher) |
 | [B-1265](B-1265-abnahme-laeufe-ru36.md) | CLI | Schuld | niedrig | offen | BAL11 | Abnahme-Läufe RU36: Sim, Balance, Gen samt Golden und Race |
