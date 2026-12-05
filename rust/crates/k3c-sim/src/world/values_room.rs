@@ -24,6 +24,7 @@ use crate::combat::data::chain_combat;
 use crate::island::WorldDef;
 use crate::island::worlds::load_world;
 pub use crate::monarch::new_skill_table; // Von RU18.4 portiert (monarch_data.go)
+use crate::state::node_mark::read_max_marked_stones;
 use crate::state::{World, WorldValues};
 
 /// Go: `defaultValues` für die Daten `data`: der Basis-Wertesatz (Gebäude samt Platz `ship`, Skill-Katalog, Bosse).
@@ -43,8 +44,15 @@ pub fn default_values_from(data: &Data) -> Result<WorldValues, String> {
         skills: new_skill_table(&data.monarch.skills),
         bosses: data.bosses.clone(),
         native_rules: true,
+        max_marked_stones: max_marked_stones(&Source::Embedded)?,
         ..WorldValues::default()
     })
+}
+
+/// B-1252: `maxMarkedStones` aus economy.json in `src`; `EconomyData` kennt das Feld nicht.
+fn max_marked_stones(src: &Source) -> Result<i64, String> {
+    let raw = src.read(k3c_data::economy::FILE).map_err(|e| e.to_string())?;
+    read_max_marked_stones(&raw)
 }
 
 /// Go: `defaultValues`: der Basis-Wertesatz der eingebetteten Daten, einmal gebaut. Scheitern die eingebetteten Daten
@@ -76,7 +84,9 @@ pub fn resolve_world(
     rules: &Rules,
     lookup: LookupFn,
 ) -> Result<WorldDef, String> {
-    let defaults = Arc::new(default_values_from(data)?);
+    let mut defaults = default_values_from(data)?;
+    defaults.max_marked_stones = max_marked_stones(src)?;
+    let defaults = Arc::new(defaults);
     resolve_world_with(world, &|name| src.read(name), defaults, data, rules, lookup)
 }
 

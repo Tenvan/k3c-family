@@ -79,6 +79,7 @@ const ECONOMY: &[Field] = &[
     ("EnemyResourceDrop", || {
         Shape::Struct(&[("Chance", float), ("Amount", int)])
     }),
+    ("MaxMarkedStones", int), // B-1252: liest nur die Sim (`state/node_mark.rs`)
     ("Gatherables", || Shape::Map(gatherable)),
     ("Veins", || Shape::Map(vein)),
     ("Storage", || Shape::Struct(&[("BasePerHub", int), ("PerStorage", int)])),

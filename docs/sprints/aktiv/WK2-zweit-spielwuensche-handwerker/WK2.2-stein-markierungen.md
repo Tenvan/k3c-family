@@ -1,6 +1,6 @@
 # WK2.2 · Höchstens fünf markierte Steine (B-1252)
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -54,5 +54,13 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-03 geprüft: `cargo test -p k3c-sim` (1212 grün, darunter `zwei_spieler_markieren_hoechstens_fuenf_steine`, `halb_bezahlte_markierung_…`, `adern_lassen_einen_platz_fuer_felsen`), `task:check:diff` grün. Nicht im Spiel geprüft.
+- Umsetzung: `economy.json` › `maxMarkedStones` 5, Regel in `state/node_mark.rs` (alles Sammelbare außer Holz zählt), nur mit nativen Regeln; Spielstand-Format unverändert.
+- Abweichung (Default): Adern nehmen höchstens 4 der 5 Plätze, sonst ließe sich der Fels, der eine Ader versperrt, nie mehr markieren.
+- Review (k3c-reviewer): keine blockierenden Befunde, zwei Hinweise unten.
+
+### Für den Hauptrechner
+
+- Markierte Steine eines Rohstoffs mit vollem Lager werden nicht abgebaut und halten ihren Platz; entmarkieren geht nicht. Default: so lassen, Ticket zur Entscheidung.
+- Die abgelehnte sechste Markierung hat keine Rückmeldung: Die Münze geht an die nächste markierbare Ressource (etwa einen Baum) oder fällt zu Boden. Im Spiel prüfen.
+- `maxMarkedStones` und `recruitCamp.perDay` liest nur die Sim; beide gehören in `EconomyData` (`k3c-data`, lag außerhalb der erlaubten Dateien).

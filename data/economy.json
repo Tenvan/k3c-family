@@ -12,6 +12,7 @@
   "treeGold": [1, 3],
   "enemyGoldFactor": 0.5,
   "enemyResourceDrop": { "chance": 0.1, "amount": 5 },
+  "maxMarkedStones": 5,
   "gatherables": {
     "tree":      { "resource": "wood",   "amount": 10, "workSeconds": 4, "markCost": 1 },
     "rock":      { "resource": "stone",  "amount": 10, "workSeconds": 6, "markCost": 1 },

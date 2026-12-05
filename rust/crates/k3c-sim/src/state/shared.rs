@@ -198,4 +198,7 @@ pub struct WorldValues {
     /// B-1246: Landstreicher je Tag und Stufe (`unit/arrivals.rs`), aus economy.json › recruitCamp.perDay; 0 = Nachwuchs
     /// nach Zeit je Lager. Steht nicht in `EconomyData`, weil nur die Sim ihn liest.
     pub citizens_per_day: i64,
+    /// B-1252: höchstens so viele Stein-Knoten je Stufe gleichzeitig markiert (`state/node_mark.rs`), aus economy.json ›
+    /// maxMarkedStones; 0 = keine Grenze. Wie `citizens_per_day` nur in der Sim gelesen.
+    pub max_marked_stones: i64,
 }
