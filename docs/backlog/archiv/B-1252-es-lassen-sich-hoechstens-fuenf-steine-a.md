@@ -1,10 +1,10 @@
-# B-1253 · Handwerker beginnen bei Sonnenaufgang zu arbeiten und suchen nur nachts oder bei Feindkontakt Schutz
+# B-1252 · Es lassen sich höchstens fünf Steine auf einmal markieren, Erzadern zählen als Markierung
 
 - **Domäne:** SIM
-- **Typ:** Problem
+- **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK2
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Aus dem Spieltest 2026-11-22-11, Befund f18 (Zeitpunkt 1795365398543 ms Unix).
+Aus dem Spieltest 2026-11-22-11, Befund f16 (Zeitpunkt 1795365278735 ms Unix).
 
-> die Handwerker sollten bei Sonnenaufgang auch schon anfangen wieder zu handwerken. Nur in der Nacht nicht. … Also die Handwerker suchen nur Schutz genau während der Nachtperiode am Lagerfeuer.
+> Okay, bei Steine, da gibt es keine zusammenhängenden Ketten. Das sollten wir aber auf, ich denke mal 5 auf einmal maximieren, sobald sie abgebaut sind. … Außer natürlich Erzadern. Wobei die gelten auch als Markierung.
 
-- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Morgendämmerung, Tag 2
+- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Nacht, Tag 1
 
 ## Ziel
 

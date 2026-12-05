@@ -946,3 +946,8 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1300](B-1300-vorlagen-aus-lokalem-bildmodell.md) | DEV | Idee | niedrig | verworfen | LM4 | Ein lokales Bildmodell liefert Vorlagen zum Überarbeiten von Assets |
 | [B-1308](B-1308-modell-laufzeit-per-klick.md) | DEV | Idee | hoch | erledigt | LM7 | Das Studio lädt Laufzeit und Modelle per Klick wie orgaCapture |
 | [B-1309](B-1309-modell-ordner-waehlbar.md) | DEV | Idee | hoch | erledigt | LM7 | Der Modell-Ordner ist in den Einstellungen wählbar, vorhandene Modelle ziehen mit um |
+| [B-1245](B-1245-buerger-tragen-keine-forke-bis-sie-sich.md) | CLI | Problem | mittel | erledigt | WK2 | Bürger tragen keine Forke, bis sie sich Werkzeug geholt haben |
+| [B-1246](B-1246-im-standard-spawnen-pro-tag-nur-zwei-bue.md) | SIM | Problem | mittel | erledigt | WK2 | Im Standard spawnen pro Tag nur zwei Bürger statt vieler |
+| [B-1252](B-1252-es-lassen-sich-hoechstens-fuenf-steine-a.md) | SIM | Idee | mittel | erledigt | WK2 | Es lassen sich höchstens fünf Steine auf einmal markieren, Erzadern zählen als Markierung |
+| [B-1253](B-1253-handwerker-beginnen-bei-sonnenaufgang-zu.md) | SIM | Problem | mittel | erledigt | WK2 | Handwerker beginnen bei Sonnenaufgang zu arbeiten und suchen nur nachts oder bei Feindkontakt Schutz |
+| [B-1254](B-1254-ueber-dem-kopf-der-handwerker-zeigt-ein.md) | CLI | Idee | mittel | erledigt | WK2 | Über dem Kopf der Handwerker zeigt ein kleines Symbol, was sie gerade tun |

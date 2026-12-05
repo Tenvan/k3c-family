@@ -14,6 +14,7 @@ use super::ship::with_ship;
 use super::values_room::new_skill_table;
 use crate::state::WorldValues;
 use crate::state::data::check_waves;
+use crate::state::node_mark::read_max_marked_stones;
 use crate::unit::arrivals::read_per_day;
 
 /// Die Quelle einer Datei unter data/ (Name wie `buildings.json`, `biomes/cave.json`).
@@ -54,10 +55,16 @@ pub fn values_from(read: ReadFn) -> Result<WorldValues, String> {
     let ship = load_one(&mut errs, ship::FILE, ship::load, read);
     v.troops = load_one(&mut errs, troops::FILE, troops::load, read);
     v.economy = load_one(&mut errs, economy::FILE, economy::load, read);
-    match read(economy::FILE).map(|raw| read_per_day(&raw)) {
-        Ok(Ok(n)) => v.citizens_per_day = n,
-        Ok(Err(e)) => errs.push(e),
-        Err(_) => {} // der Lesefehler steht schon aus `load_one` in `errs`
+    // Felder, die `EconomyData` nicht kennt; ein Lesefehler steht schon aus `load_one` in `errs`
+    if let Ok(raw) = read(economy::FILE) {
+        match read_per_day(&raw) {
+            Ok(n) => v.citizens_per_day = n,
+            Err(e) => errs.push(e),
+        }
+        match read_max_marked_stones(&raw) {
+            Ok(n) => v.max_marked_stones = n,
+            Err(e) => errs.push(e),
+        }
     }
     v.hub = load_one(&mut errs, hub::FILE, hub::load, read);
     v.monarch = load_one(&mut errs, monarch::FILE, monarch::load, read);

@@ -11,7 +11,7 @@ use super::gait::{GaitPose, ride_matrix};
 use super::load::Rig;
 use super::matrix::{M, invert, mul, rotation, translate};
 use super::rustref_tests::{f, fs, near_all, read};
-use super::testutil::{is_boss, load_rig};
+use super::testutil::{is_reexported, load_rig};
 
 fn s(v: &Value) -> &str {
     v.as_str().expect("Text")
@@ -21,9 +21,12 @@ fn ints(v: &Value) -> Vec<i64> {
     fs(v).iter().map(|x| *x as i64).collect()
 }
 
-/// Go-Referenz-Rigs ohne Bosse: Bosse sind neu exportiert (version 3), siehe `testutil::is_boss`.
+/// Go-Referenz-Rigs ohne die neu exportierten, siehe `testutil::is_reexported`.
 fn go_rigs(v: &Value) -> impl Iterator<Item = &Value> {
-    v.as_array().expect("rigs").iter().filter(|l| !is_boss(s(&l["rig"])))
+    v.as_array()
+        .expect("rigs")
+        .iter()
+        .filter(|l| !is_reexported(s(&l["rig"])))
 }
 
 #[test]
@@ -105,8 +108,8 @@ fn world_gegen_go() {
     let r = read("world");
     let mut n = 0;
     for w in r["worlds"].as_array().expect("worlds") {
-        if is_boss(s(&w["rig"])) {
-            continue; // Bosse: neuer Export (version 3), siehe `testutil::is_boss`
+        if is_reexported(s(&w["rig"])) {
+            continue; // neu exportiert, siehe `testutil::is_reexported`
         }
         let rig = load_rig(s(&w["rig"]));
         let (name, t) = (s(&w["pose"]), f(&w["t"]));

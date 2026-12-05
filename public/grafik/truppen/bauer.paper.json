@@ -3,7 +3,7 @@
   "id": "bauer",
   "rig": "figur",
   "version": 1,
-  "beschreibung": "Bauer: Leinenkittel, Strohhut, Heugabel; sticht mit der Heugabel",
+  "beschreibung": "Bürger ohne Werkzeug: Leinenkittel, Strohhut, leere Hände; schlägt mit der Faust",
   "teile": [
     {
       "eltern": "rumpf",
@@ -522,53 +522,6 @@
         }
       ],
       "pivot": [0, -70]
-    },
-    {
-      "eltern": "unterarm-v",
-      "id": "heugabel",
-      "lagen": [
-        {
-          "art": "flaeche",
-          "form": "M32.84 -93.14L34.89 -91.54L-25.45 -14.32L-27.5 -15.92Z",
-          "material": "holz"
-        },
-        {
-          "art": "flaeche",
-          "auflage": true,
-          "form": "M32.84 -93.14L33.86 -92.34L-26.47 -15.12L-27.5 -15.92Z",
-          "material": "holz",
-          "ton": "schatten"
-        },
-        {
-          "art": "flaeche",
-          "form": "M29.58 -98.23L40.61 -89.61L38.15 -86.45L27.11 -95.07Z",
-          "material": "eisen"
-        },
-        {
-          "art": "flaeche",
-          "form": "M29.58 -98.23L31.15 -96.99L43.47 -112.76L43.91 -114.95L41.89 -113.99Z",
-          "material": "eisen"
-        },
-        {
-          "art": "flaeche",
-          "form": "M34.3 -94.53L35.88 -93.3L50.66 -112.21L51.1 -114.4L49.08 -113.44Z",
-          "material": "eisen"
-        },
-        {
-          "art": "flaeche",
-          "form": "M39.03 -90.84L40.61 -89.61L52.92 -105.37L53.37 -107.56L51.35 -106.6Z",
-          "material": "eisen",
-          "ton": "licht"
-        },
-        {
-          "art": "flaeche",
-          "auflage": true,
-          "form": "M28.35 -96.65L39.38 -88.03L38.15 -86.45L27.11 -95.07Z",
-          "material": "eisen",
-          "ton": "schatten"
-        }
-      ],
-      "pivot": [0, -49]
     }
   ],
   "ausgabe": {
@@ -583,7 +536,6 @@
         {
           "t": 0,
           "winkel": {
-            "heugabel": 132,
             "oberarm-v": -40,
             "unterarm-v": -40
           }
@@ -591,7 +543,6 @@
         {
           "t": 0.4,
           "winkel": {
-            "heugabel": 142,
             "oberarm-v": -20,
             "rumpf": -5,
             "unterarm-v": -70
@@ -600,7 +551,6 @@
         {
           "t": 0.6,
           "winkel": {
-            "heugabel": 139,
             "oberarm-v": -90,
             "rumpf": 8,
             "unterarm-v": 0
@@ -609,7 +559,6 @@
         {
           "t": 0.8,
           "winkel": {
-            "heugabel": 131,
             "oberarm-v": -60,
             "rumpf": 3,
             "unterarm-v": -20

@@ -29,6 +29,7 @@ pub mod draw;
 pub mod festival;
 pub mod figures;
 pub mod figures_pose;
+pub mod jobmarks;
 pub mod levels;
 pub mod markdraw;
 pub mod marks;
@@ -38,6 +39,7 @@ pub mod sizes;
 use catalog::{Catalog, load_catalog};
 use combatmarks::MARK_ASSETS;
 use figures::{Figure, Key, WarnKey};
+use jobmarks::SIGN_ASSETS;
 use markdraw::Ink;
 
 /// Actors ist Drawer (LayerActors), Listener und AssetSource der Figuren (Go: `drawer`). Die `DrawImageOptions` von
@@ -138,7 +140,7 @@ impl AssetSource for Actors {
         };
         let mut out = cat.level_sheets(w);
         // Banner, Krone und Schild: Papier-Bilder der Anzeigen (B-940)
-        out.extend(MARK_ASSETS.iter().map(|s| (*s).to_string()));
+        out.extend(MARK_ASSETS.iter().chain(&SIGN_ASSETS).map(|s| (*s).to_string()));
         out.sort();
         out.dedup();
         out

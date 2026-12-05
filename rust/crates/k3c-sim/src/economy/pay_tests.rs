@@ -6,8 +6,10 @@
 use super::links::{coin_give_event, merchant_at};
 use super::*;
 use crate::enemies::testutil::{bare_world, built_site};
+use crate::state::node_mark::node_markable;
 use crate::state::{Coin, ResourceNode, Troop};
 use crate::world::vals;
+use crate::world::values_room::default_values;
 
 /// Zwei Monarchen (Index 0 und 1) an `x`, je mit `gold`.
 fn two_players(w: &mut World, x: f64, gold: i64) {
@@ -287,4 +289,76 @@ fn find_pay_target_und_pay_one_coin_zwei_spieler() {
     pay_one_coin(&mut w, &v, None, 0);
     pay_one_coin(&mut w, &v, None, 1);
     assert_eq!(w.players[0].gold + w.players[1].gold, 18);
+}
+
+/// Leere Welt mit dem Basis-Wertesatz (samt Markier-Grenze) und zwei Monarchen an x = 100.
+fn mark_world() -> World {
+    let mut w = bare_world();
+    w.vals = Some(default_values());
+    two_players(&mut w, 100.0, 40);
+    w
+}
+
+/// Zahlt als Spieler `pi` Münzen an der Ressource `id`, solange sie markierbar ist.
+fn pay_mark(w: &mut World, pi: usize, id: i64) -> bool {
+    let v = vals(w);
+    while node_markable(w, w.nodes.iter().find(|n| n.id == id).expect("Knoten")) {
+        pay_to_target(w, &v, None, pi, &PayTarget::Node(id));
+    }
+    w.nodes.iter().find(|n| n.id == id).is_some_and(|n| n.marked)
+}
+
+/// WK2.2 AC-03 (B-1252): Höchstens `maxMarkedStones` Steine sind für beide Spieler gemeinsam markiert; eine markierte
+/// Ader zählt mit, Bäume nicht, und ein abgebauter Fels gibt seinen Platz frei.
+#[test]
+fn zwei_spieler_markieren_hoechstens_fuenf_steine() {
+    let mut w = mark_world();
+    let max = usize::try_from(vals(&w).max_marked_stones).expect("Grenze");
+    assert_eq!(max, 5, "data/economy.json › maxMarkedStones");
+    let vein = add_node(&mut w, "stoneVein", 90.0);
+    assert!(pay_mark(&mut w, 0, vein));
+    let rocks: Vec<i64> = (0..max).map(|i| add_node(&mut w, "rock", 100.0 + i as f64)).collect();
+    for (i, id) in rocks.iter().take(max - 1).enumerate() {
+        assert!(pay_mark(&mut w, i % 2, *id), "Fels {i}");
+    }
+    let sixth = rocks[max - 1];
+    for pi in 0..2 {
+        assert!(!pay_mark(&mut w, pi, sixth), "sechste Markierung für Spieler {pi}");
+    }
+    let tree = add_node(&mut w, "tree", 120.0);
+    assert!(pay_mark(&mut w, 1, tree), "Bäume zählen nicht");
+    w.nodes.retain(|n| n.id != rocks[0]);
+    assert!(pay_mark(&mut w, 1, sixth), "nach dem Abbau wieder frei");
+}
+
+/// B-1252: Die zweite, halb bezahlte Markierung wird abgelehnt, wenn der Partner den letzten Platz nimmt; beim
+/// nächsten Takt ist sie kein Zahlziel mehr.
+#[test]
+fn halb_bezahlte_markierung_verliert_das_ziel_wenn_der_partner_den_letzten_platz_nimmt() {
+    let mut w = mark_world();
+    for i in 0..4 {
+        let id = add_node(&mut w, "rock", 60.0 + f64::from(i));
+        assert!(pay_mark(&mut w, 0, id));
+    }
+    let ore = add_node(&mut w, "copperOre", 100.0);
+    let v = vals(&w);
+    pay_to_target(&mut w, &v, None, 0, &PayTarget::Node(ore));
+    let rock = add_node(&mut w, "rock", 101.0);
+    assert!(pay_mark(&mut w, 1, rock));
+    let n = w.nodes.iter().find(|n| n.id == ore).expect("Erz");
+    assert!(!n.marked && !node_markable(&w, n));
+}
+
+/// B-1252: Adern bleiben für immer markiert und lassen darum einen Platz für Felsen frei.
+#[test]
+fn adern_lassen_einen_platz_fuer_felsen() {
+    let mut w = mark_world();
+    for i in 0..4 {
+        let id = add_node(&mut w, "stoneVein", 60.0 + f64::from(i) * 10.0);
+        assert!(pay_mark(&mut w, 0, id));
+    }
+    let fifth = add_node(&mut w, "ironVein", 150.0);
+    assert!(!pay_mark(&mut w, 1, fifth));
+    let rock = add_node(&mut w, "rock", 100.0);
+    assert!(pay_mark(&mut w, 1, rock));
 }

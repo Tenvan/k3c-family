@@ -9,7 +9,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| WK2 | SIM, CLI | NAC | Spielwünsche aus dem Spieltest: Bürger und Handwerker | – | `aktiv/WK2-zweit-spielwuensche-handwerker/` |
 
 ## Offen am Gerät
 
@@ -505,3 +504,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM9 | Neue Figuren und Komplett-Umbau im Katalog, Claude CLI als Modell | `erledigt/LM9-figuren-neu-und-claude-cli/` |
 | LM8 | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | `erledigt/LM8-gemeinsame-ki-ablage/` |
 | LM7 | Modell und Laufzeit per Klick laden | `erledigt/LM7-modell-laufzeit-laden/` |
+| WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | `erledigt/WK2-zweit-spielwuensche-handwerker/` |
