@@ -52,6 +52,13 @@ pub fn is_boss(dir: &str) -> bool {
     dir.starts_with("bosse/")
 }
 
+/// `is_reexported`: Rigs, die bewusst vom eingefrorenen Go-Export abweichen: die Bosse und `truppen/bauer` ohne
+/// Heugabel (WK2.3, B-1245; Ausnahme freigegeben von Ralf 2026-12-05). Die `*_gegen_go`-Tests lassen genau diese aus;
+/// die Soll-Matrizen unter `public/rig/soll` prüfen sie weiter.
+pub fn is_reexported(dir: &str) -> bool {
+    is_boss(dir) || dir == "truppen/bauer"
+}
+
 /// `load_rig` lädt ein Rig aus `assets/<dir>`.
 pub fn load_rig(dir: &str) -> Rig {
     Rig::load(&assets().join(dir)).unwrap_or_else(|e| panic!("{e}"))

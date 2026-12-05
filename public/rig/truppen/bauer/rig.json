@@ -207,24 +207,6 @@
         41,
         71
       ]
-    },
-    {
-      "id": "heugabel",
-      "eltern": "unterarm-v",
-      "pivot": [
-        0,
-        -49
-      ],
-      "ebene": 110,
-      "bild": "heugabel.png",
-      "versatz": [
-        -31.0807,
-        -116.8568
-      ],
-      "groesse": [
-        190,
-        232
-      ]
     }
   ],
   "plaetze": [],
@@ -237,7 +219,6 @@
         {
           "t": 0,
           "winkel": {
-            "heugabel": 132,
             "oberarm-v": -40,
             "unterarm-v": -40
           }
@@ -245,7 +226,6 @@
         {
           "t": 0.4,
           "winkel": {
-            "heugabel": 142,
             "oberarm-v": -20,
             "rumpf": -5,
             "unterarm-v": -70
@@ -254,7 +234,6 @@
         {
           "t": 0.6,
           "winkel": {
-            "heugabel": 139,
             "oberarm-v": -90,
             "rumpf": 8,
             "unterarm-v": 0
@@ -263,7 +242,6 @@
         {
           "t": 0.8,
           "winkel": {
-            "heugabel": 131,
             "oberarm-v": -60,
             "rumpf": 3,
             "unterarm-v": -20

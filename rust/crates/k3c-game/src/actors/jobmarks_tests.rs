@@ -1,9 +1,13 @@
-//! WK2.3: Symbol je Tätigkeit (AC-05, B-1254).
+//! WK2.3: leere Hände ohne Werkzeug (AC-04, B-1245) und Symbol je Tätigkeit (AC-05, B-1254).
 
 use k3c_sim::state::{Job, ResourceNode, Troop, World as SimWorld};
+use serde_json::Value;
 
 use super::*;
 use crate::actors::new;
+
+const CITIZEN_SPEC: &str = include_str!("../../../../../public/grafik/truppen/bauer.paper.json");
+const CITIZEN_RIG: &str = include_str!("../../../../../public/rig/truppen/bauer/rig.json");
 
 fn citizen(hammer: bool, job: Option<Job>) -> Troop {
     Troop {
@@ -19,6 +23,25 @@ fn job(kind: &str) -> Option<Job> {
         r#type: kind.into(),
         ..Job::default()
     })
+}
+
+/// AC-04: Der Bürger ohne Werkzeug nutzt die Figur `bauer`; an deren Armen hängt weder in der Spec noch im Rig-Export,
+/// den das Spiel zeichnet, etwas außer den Unterarmen.
+#[test]
+fn buerger_ohne_werkzeug_hat_leere_haende() {
+    let d = new(None);
+    let cat = d.cat.as_ref().expect("Katalog");
+    assert_eq!(cat.troops["peasant"].asset, "truppen/bauer");
+    for (name, raw) in [("Spec", CITIZEN_SPEC), ("Rig", CITIZEN_RIG)] {
+        let doc: Value = serde_json::from_str(raw).expect("JSON");
+        let parts = doc["teile"].as_array().expect("teile");
+        let held: Vec<&str> = parts
+            .iter()
+            .filter(|p| p["eltern"].as_str().is_some_and(|e| e.starts_with("unterarm")))
+            .filter_map(|p| p["id"].as_str())
+            .collect();
+        assert!(held.is_empty(), "{name}: in der Hand: {held:?}");
+    }
 }
 
 /// Ohne Rig-Export bleibt eine Figur samt ihrer Anzeigen unsichtbar: Bürger und Handwerker haben ihren.

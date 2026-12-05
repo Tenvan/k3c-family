@@ -1,14 +1,14 @@
 {
   "bauer": {
-    "renderKey": "3e301128d682c8421370999fd042cdedc54a48c09e1e9410e3b2ac4798ad4190",
+    "renderKey": "5ed68ebecb852f7f64f5755a558926b564396a78f42fe231c8134dc213795623",
     "dateien": {
-      "angriff.png": "41ac4c73c9df82016284b1a2ec4f9889ca447157bf3f0a06f41514ccac09aae0",
-      "death.png": "bf0ca925e54dbb7b4743671709fde6e4c07ab51b994f4b7b631f113909264afe",
-      "give.png": "0c8e0b19b5e337fe9621957a5a72db4e6bb13843d091fb93350a770354a08175",
-      "hit.png": "af20a76df215be2edfc3d1711087795a51712f86ad25ef78aa50c18fb9b2d8c4",
-      "idle.png": "51ae9d95d8d32058ae54b0c7001ca0037434bfeda7c0b7ec6027621c0dda7d01",
-      "lauf.png": "55ec042904015fabbcc7d6e257cdf592a5ba939f42a9ad44345addf7c484f7f4",
-      "respawn.png": "a76036c8b347e5231cf39a9444de51f15322e1cb4dfc8e2aaafa05ff1cf4aa96"
+      "angriff.png": "5651d512d7430be9964c7c9b29f6f35840e5833d47f432ab7e76c242bade86f9",
+      "death.png": "4f92a06d9ca4399b81353296ea22e970faa58595b2a013e78051e41f9759860b",
+      "give.png": "b16b04a5f3605f958dd24b9dede200ca657b83ab8273a9f6983f8e278c3ccb5c",
+      "hit.png": "95a9d8fc9ddc5bac4cc0335ac4f9fe161224e28160ed540858cf36eaed831100",
+      "idle.png": "2e7bdf0565e5b60ec73617c9c7106bffd6b40f5a39882ecdaceed02af4cc9a3b",
+      "lauf.png": "4c51a9a09cd0c3acc5c9c206e30aa9324edd1bf4d0c110792b29635f376d6a9f",
+      "respawn.png": "fe473e00757409da1e41d1ee9e790d1efea1f70c5506b24efa03ad1a6bd666c9"
     }
   },
   "bogenschuetze": {
