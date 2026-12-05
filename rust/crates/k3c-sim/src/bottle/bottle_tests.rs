@@ -50,8 +50,12 @@ fn insel(stages: Vec<World>) -> Island {
 }
 
 fn monarch_at(x: f64) -> Player {
+    monarch(0, x)
+}
+
+fn monarch(index: i64, x: f64) -> Player {
     Player {
-        index: 0,
+        index,
         x,
         free: false,
         ..Default::default()
@@ -155,6 +159,106 @@ fn aufheben_setzt_markierung_auf_ein_ziel() {
     assert!(names(w).contains(&"bottleFound".to_string()));
 }
 
+/// Der Spieler aus dem letzten `bottleFound` der Stufe.
+fn finder(w: &World) -> Option<i64> {
+    w.events
+        .iter()
+        .rfind(|e| e.get("type").and_then(|v| v.as_str()) == Some("bottleFound"))
+        .and_then(|e| e.get("player"))
+        .and_then(|v| v.as_i64())
+}
+
+#[test]
+fn zwei_monarchen_im_selben_takt_hoechster_index() {
+    // AC-03 / R4: beide in Reichweite, der höchste Spieler-Index hebt auf (Reihenfolge der Liste egal)
+    let mut isl = insel(vec![welt()]);
+    isl.stages[0].bottle.ashore = Some(10.0);
+    isl.stages[0].players = vec![monarch(1, 10.4), monarch(0, 10.0)];
+    step_bottle(&mut isl);
+    assert_eq!(isl.stages[0].bottle.found, 1, "nur eine Flasche aufgehoben");
+    assert_eq!(finder(&isl.stages[0]), Some(1));
+}
+
+#[test]
+fn ausser_reichweite_ohne_krone_oder_frei_hebt_nicht_auf() {
+    // AC-03 / R4: Reichweite aus data/bottle.json; ohne Krone oder ungesteuert kein Aufheben
+    let mut isl = insel(vec![welt()]);
+    isl.stages[0].bottle.ashore = Some(10.0);
+    let mut ohne_krone = monarch(0, 10.0);
+    ohne_krone.crown = Some(crate::state::shared::Crown::default());
+    let mut frei = monarch(1, 10.0);
+    frei.free = true;
+    isl.stages[0].players = vec![ohne_krone, frei, monarch(2, 11.6)];
+    step_bottle(&mut isl);
+    assert_eq!(isl.stages[0].bottle.ashore, Some(10.0), "Flasche liegt weiter");
+    assert!(!names(&isl.stages[0]).contains(&"bottleFound".to_string()));
+}
+
+#[test]
+fn liegt_sie_am_abend_noch_holt_sie_die_flut() {
+    // AC-03 / R4: erscheint am Morgen, niemand hebt auf, am Abend bottleLost; der Rhythmus zählt ab dem Erscheinen
+    let mut isl = insel(vec![welt()]);
+    at_dawn(&mut isl.stages[0]);
+    step_bottle(&mut isl);
+    assert!(isl.stages[0].bottle.ashore.is_some());
+    at_dusk(&mut isl.stages[0]);
+    assert!(isl.stages[0].bottle.ashore.is_none());
+    assert!(names(&isl.stages[0]).contains(&"bottleLost".to_string()));
+    assert_eq!(isl.stages[0].bottle.last_day, Some(3), "Rhythmus ab Erscheinen");
+}
+
+#[test]
+fn jede_stufe_nennt_flasche_und_markierung_gleich() {
+    // AC-05: Flasche (Ort) und Markierung (Zielart, Stufe, Ort) stehen nach dem Takt in jeder Stufe gleich
+    let mut tief = World {
+        width_units: 100.0,
+        ..Default::default()
+    };
+    tief.biome.depth = 1;
+    tief.pickups.push(truhe(30.0));
+    let mut w = welt();
+    w.pickups.clear();
+    let mut isl = insel(vec![w, tief]);
+    at_dawn(&mut isl.stages[0]);
+    step_bottle(&mut isl);
+    let ashore = isl.stages[0].bottle.ashore.expect("Flasche liegt");
+    assert_eq!(isl.stages[1].bottle.ashore, Some(ashore), "Stufe 2 kennt die Flasche");
+    isl.stages[0].players.push(monarch_at(ashore));
+    isl.stages[1].players.push(monarch(1, 80.0));
+    step_bottle(&mut isl);
+    let marke = Some(BottleTarget { stage: 1, x: 30.0 });
+    for s in &isl.stages {
+        assert_eq!(s.bottle.target, marke);
+        assert_eq!(s.bottle.kind, BottleTargetKind::Chest);
+        assert_eq!(s.bottle.ashore, None);
+        assert_eq!(s.bottle.found, 1);
+    }
+}
+
+#[test]
+fn abend_auf_tieferer_stufe_meldet_nichts() {
+    // Die Kopie in einer tieferen Stufe rechnet nicht: kein zweites bottleLost
+    let mut t = welt();
+    t.biome.depth = 1;
+    t.bottle_cfg = None;
+    t.bottle.ashore = Some(10.0);
+    at_dusk(&mut t);
+    assert!(t.events.is_empty());
+}
+
+#[test]
+fn zielart_im_spielstand_nur_wenn_nicht_truhe() {
+    // Das Format bleibt für die Truhe gleich (kein `targetKind`); geladen ist die Art die Truhe
+    let s = BottleState {
+        target: Some(BottleTarget { stage: 0, x: 5.0 }),
+        ..Default::default()
+    }
+    .to_save();
+    let json = serde_json::to_string(&s).expect("json");
+    assert!(!json.contains("targetKind"), "{json}");
+    assert_eq!(BottleState::from_save(&s).kind, BottleTargetKind::Chest);
+}
+
 #[test]
 fn einzelner_spieler_findet_flasche() {
     // R4 mit einem Spieler: die Flasche erscheint und wird aufgehoben, ohne zweiten Monarchen
@@ -230,6 +334,7 @@ fn spielstand_rundlauf_erhaelt_flasche_und_markierung() {
     w.bottle = BottleState {
         ashore: Some(8.0),
         target: Some(BottleTarget { stage: 1, x: 50.0 }),
+        kind: BottleTargetKind::Chest,
         last_day: Some(3),
         found: 2,
         lines: 0,

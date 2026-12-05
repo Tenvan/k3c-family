@@ -181,6 +181,7 @@ impl Island {
                 .stages
                 .iter()
                 .find(|w| w.biome.depth == 0)
+                .or(self.stages.first()) // ohne Tiefe 0 nur der Zähler, der mit der Kampagne zieht (R8)
                 .map(|w| w.bottle.to_save())
                 .unwrap_or_default(),
             ..IslandSave::default()
