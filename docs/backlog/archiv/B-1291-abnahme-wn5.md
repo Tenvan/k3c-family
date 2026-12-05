@@ -1,13 +1,13 @@
-# B-1029 · Abnahme-Läufe GS1: Gen samt Golden und Race sind grün
+# B-1291 · Abnahme WN5: Race-Lauf der geänderten Werkzeug-Pakete ist nachgeholt
 
-- **Domäne:** REG
+- **Domäne:** DEV
 - **Typ:** Schuld
-- **Prio:** mittel
+- **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
-- **Sprint:** WN4
+- **Status:** verworfen
+- **Sprint:** WN5
 - **Projekt:** WZN
-- **Erstellt:** 2026-11-17
+- **Erstellt:** 2026-11-26
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Sprint-Review GS1.6: Gen- und Race-Läufe gehören nicht in Sessions (B-742). Sim und Balancing sind gesperrt (🧑 2026-11-11) und entfallen hier, GS1 ändert keine Spielwerte.
+Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
 
 ## Ziel
 
@@ -56,9 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** `task gen:paper` samt Grafik-Golden grün (GS1 ändert keine Grafik, Erwartung: unverändert).
-- **AC-02** `check_run task:check:race` grün oder als übersprungen (ohne gcc) vermerkt.
-- **AC-03** Rot → je Befund neues Ticket mit Projekt und Sprint, Messwerte in die Notizen.
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 

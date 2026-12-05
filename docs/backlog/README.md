@@ -81,7 +81,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1010](B-1010-abnahme-we7-welten-assets.md) | PAP | Frage | mittel | offen | WN2 | Abnahme WE7: Welten-Assets sind gesichtet, Gen-Läufe und Texturbudget geprüft |
 | [B-1011](B-1011-abnahme-gs2-seekarte.md) | CLI | Frage | mittel | offen | RU60 | Abnahme GS2: Seekarte als Papierschnitt und Schiffsfahrt sind am TV gesichtet, Gen-Läufe geprüft |
 | [B-1012](B-1012-seekarte-nachtraege-review.md) | CLI | Schuld | mittel | offen | RU60 | Seekarten-Nachträge aus dem Review: Reihenfolge von completed abgesichert, gehaltenes A nach der Fahrt, Stufen der alten Insel im Wechsel-Frame |
-| [B-1013](B-1013-abnahme-laeufe-we5.md) | SIM | Schuld | mittel | eingeplant | WN4 | Abnahme-Läufe WE5 |
 | [B-1014](B-1014-rust-umstellung-analyse.md) | INF | Idee | mittel | eingeplant | RU1 | Spiel und Simulation laufen komplett in Rust (Analyse, Empfehlung, Gates) |
 | [B-1015](B-1015-rust-umstellung-wellen-kosten.md) | INF | Idee | mittel | eingeplant | RU1 | Wellen- und Kostenplan der Rust-Umstellung |
 | [B-1016](B-1016-rust-client-spike-g1.md) | CLI | Frage | mittel | eingeplant | RU2 | Ein schlanker Rust-Client hält die Messwerte der Ebitengine (Spike, Gate G1) |
@@ -94,7 +93,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1027](B-1027-abnahme-laeufe-ru3.md) | SIM | Schuld | mittel | offen | BAL11 | Abnahme-Läufe RU3 |
 | [B-1033](B-1033-abnahme-si4.md) | PAP | Schuld | mittel | offen | KN1 | Abnahme-Läufe Sprint SI4 Reittiere je Welt sind grün |
 | [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | offen | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |
-| [B-1029](B-1029-abnahme-laeufe-gs1.md) | REG | Schuld | mittel | offen | WN4 | Abnahme-Läufe GS1: Gen samt Golden und Race sind grün |
 | [B-1031](B-1031-abnahme-si3.md) | PAP | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI3 Wetter je Welt sind grün |
 | [B-1032](B-1032-abnahme-laeufe-si2.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI2: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1036](B-1036-abnahme-laeufe-si5.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün |
@@ -292,11 +290,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1288](B-1288-abnahme-projekt-snd.md) | CLI | Schuld | mittel | offen | SN1 | Abnahme Projekt SND: Läufe und Hörprobe sind nachgeholt |
 | [B-1289](B-1289-abnahme-projekt-kmp.md) | SIM | Schuld | mittel | offen | KN1 | Abnahme Projekt KMP: Läufe und Sichtprüfungen sind nachgeholt |
 | [B-1290](B-1290-abnahme-projekt-wir.md) | SIM | Schuld | mittel | offen | WK1 | Abnahme Projekt WIR: Läufe und Sichtprüfungen sind nachgeholt |
-| [B-1291](B-1291-abnahme-wn5.md) | DEV | Schuld | niedrig | offen | WN5 | Abnahme WN5: Race-Lauf der geänderten Werkzeug-Pakete ist nachgeholt |
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1316](B-1316-abnahme-laeufe-projekt-wzn.md) | DEV | Schuld | mittel | offen | WN4 | Abnahme-Läufe Projekt WZN |
 | [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | offen | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |

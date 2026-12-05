@@ -980,3 +980,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-882](B-882-abnahme-laeufe-wz45.md) | DEV | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe WZ45 |
 | [B-971](B-971-flaschenpost.md) | REG | Idee | niedrig | erledigt | WN4 | Am Strand treibt eine Flaschenpost mit Geschichtszeile und Hinweis an |
 | [B-1177](B-1177-werte-tabelle-einheit-min-max.md) | DEV | Idee | niedrig | erledigt | WN4 | Das Backend liefert je Welt-Wert Einheit und Min/Max, damit die Werte-Tabelle Regler und Bereichsprüfung beim Tippen bietet |
+| [B-1316](B-1316-abnahme-laeufe-projekt-wzn.md) | DEV | Schuld | mittel | erledigt | WN4 | Abnahme-Läufe Projekt WZN |
+| [B-1013](B-1013-abnahme-laeufe-we5.md) | SIM | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe WE5 |
+| [B-1029](B-1029-abnahme-laeufe-gs1.md) | REG | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe GS1: Gen samt Golden und Race sind grün |
+| [B-1291](B-1291-abnahme-wn5.md) | DEV | Schuld | niedrig | verworfen | WN5 | Abnahme WN5: Race-Lauf der geänderten Werkzeug-Pakete ist nachgeholt |

@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** live
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-12-05
@@ -63,4 +63,6 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Lauf 2026-12-05 auf `origin/main` (271083590): `check_run task:test` Exit 0, 4 min 30 s (AC-03 erfüllt). AC-01 und AC-02: verschoben (Sperre 2026-11-11). AC-04: nicht relevant.
+
+Aufgenommen und verworfen (reine Läufe): B-1013, B-1029, B-1291. Gen-Anteil damit erledigt, die Abnahmen von Ralf bleiben offen in: B-1178, B-1190, B-1267, B-1286.
