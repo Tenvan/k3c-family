@@ -79,7 +79,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1002](B-1002-fest-darstellung-musik.md) | CLI | Idee | niedrig | eingeplant | RU62 | Das Fest zeigt Jubel, Himmels-Effekt je Welt und spielt Festmusik |
 | [B-1003](B-1003-welten-editor-wetter-reittier-figur.md) | DEV | Idee | niedrig | eingeplant | KN1 | Der Welten-Editor wählt Wetter, Reittier und Figur einer Welt aus den Katalogen |
 | [B-1006](B-1006-steg-gehaltenes-a-zahlt-nicht.md) | CLI | Problem | mittel | eingeplant | RU61 | Gehaltenes A am Steg zahlt nach der Zielwahl erst wieder nach dem Loslassen |
-| [B-1007](B-1007-bin-alte-exe-aufraeumen.md) | INF | Schuld | niedrig | eingeplant | WN3 | task ops:aufraeumen räumt die EXE entfernter Programme aus bin/ ab |
 | [B-1008](B-1008-kronenraub-ueberlebt-laden-nicht.md) | SIM | Problem | hoch | offen | RU60 | Ein laufender Kronenraub bleibt nach Verlassen und Weiter bestehen |
 | [B-1009](B-1009-anzeigename-geselle-troops.md) | SIM | Schuld | niedrig | offen | RG2 | Der Beruf craftsman heißt in data/troops.json Geselle statt Handwerker |
 | [B-1010](B-1010-abnahme-we7-welten-assets.md) | PAP | Frage | mittel | offen | WN2 | Abnahme WE7: Welten-Assets sind gesichtet, Gen-Läufe und Texturbudget geprüft |
@@ -92,7 +91,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1017](B-1017-laeufe-im-game-client.md) | CLI | Idee | mittel | eingeplant | RU33 | Sim und Balancing laufen im Game-Client, headless oder mit Fenster per Parameter |
 | [B-1018](B-1018-rust-port-leitfaden.md) | INF | Idee | mittel | eingeplant | RU1 | Port-Leitfaden: Regeln, nach denen jede Port-Session von Go nach Rust arbeitet |
 | [B-1021](B-1021-abnahme-ru1-rust-workspace.md) | INF | Idee | mittel | offen | BAL11 | Abnahme RU1: Rust-Workspace, check:race und CI-Lauf prüfen |
-| [B-1022](B-1022-abnahme-wz61-race.md) | DEV | Schuld | niedrig | offen | WN3 | Abnahme WZ61: check:race über die geänderten Workbench- und Cleanup-Pakete läuft grün |
 | [B-1028](B-1028-ru4-abnahme-gen-race.md) | CLI | Schuld | mittel | offen | BAL11 | Abnahme RU4: Gen- und Race-Läufe sowie Hardware-Prüfung der Rust-Plattform stehen aus |
 | [B-1023](B-1023-go-exp-haengt-an-fma.md) | SIM | Problem | mittel | offen | RU22 | Go-math.Exp rechnet auf CPUs ohne AVX/FMA andere Bits als die Golden |
 | [B-1024](B-1024-rust-datenpruefungen-mit-fremden-tabellen.md) | SIM | Schuld | mittel | offen | RU25 | Rust-Datenprüfungen, die Tabellen aus Balance oder Sim brauchen, fehlen noch in k3c-data |
@@ -255,7 +253,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1224](B-1224-spieltest-befunde-mcp-tickets.md) | DEV | Idee | mittel | offen | WN1 | MCP-Tools playtest_* und Prompt-Knöpfe machen aus angehakten Befunden Tickets |
 | [B-1225](B-1225-abnahme-spieltest-aufnahme.md) | DEV | Frage | mittel | offen | WN1 | Abnahme Spieltest-Aufnahme (WZ64–WZ66): Sofa-Test mit zwei Pads und Frame-Messung bei laufender Aufnahme |
 | [B-1226](B-1226-abnahme-wz63.md) | DEV | Schuld | mittel | offen | WN3 | Abnahme WZ63: Studio startet allein und bearbeitet eine Welt |
-| [B-1227](B-1227-studio-dev-worktree-b925.md) | DEV | Schuld | mittel | offen | WN3 | Studio rechnet die Engine: Dev-Worktree-Instanz und Regel B-925 für das Studio |
 | [B-1228](B-1228-mount-ausdauer.md) | SIM | Idee | mittel | offen | AU1 | Reittiere haben Ausdauer: Sprint verbraucht sie, Pausen laden sie auf |
 | [B-1231](B-1231-abnahme-wl1-sim-balance-gen-race.md) | CLI | Frage | mittel | offen | WK1 | Abnahme-Läufe WL1: Sim, Balance, Gen samt Golden, Race |
 | [B-1233](B-1233-spieltest-monitor-null-absturz.md) | DEV | Problem | hoch | eingeplant | WN1 | Workbench-Fenster wird beim Start der Spieltest-Aufnahme schwarz (Monitor bekommt null-Listen) |
@@ -310,7 +307,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | offen | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
 | [B-1316](B-1316-abnahme-laeufe-projekt-wzn.md) | DEV | Schuld | mittel | offen | WN4 | Abnahme-Läufe Projekt WZN |
 | [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |

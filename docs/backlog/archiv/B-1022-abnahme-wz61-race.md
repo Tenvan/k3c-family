@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** WN3
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-16
@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Verworfen 2026-12-05 (WN3.1): Go samt `check:race` und den genannten Paketen ist seit RU71 entfernt.

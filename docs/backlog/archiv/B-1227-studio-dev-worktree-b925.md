@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** WN3
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-22
@@ -67,4 +67,4 @@ Entscheidung 🧑 nur zum Port-Schema (Versatz je App oder getrennte Port-Blöck
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Verworfen 2026-12-05 (WN3.1): Die Regel B-925 steht nicht mehr in `CLAUDE.md`; das Studio rechnet Läufe über die EXE `k3c-game sim`, eine eigene Studio-Instanz je Worktree wird dafür nicht mehr verlangt. Bei neuem Bedarf neues Ticket.
