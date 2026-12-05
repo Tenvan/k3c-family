@@ -30,6 +30,7 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
+| DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | Entwurf | `geplant/DN1-werkzeug-flackertests/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).

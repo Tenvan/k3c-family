@@ -302,6 +302,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | offen | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
 | [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | offen | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
 | [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | offen | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
+| [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | offen | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
 
 ## Archiv
 

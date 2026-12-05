@@ -1,6 +1,6 @@
 # WN4.4 · Review und Abnahme WN4
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -14,33 +14,28 @@
 
 ## Ziel
 
-Ein bis zwei Sätze: welches Ergebnis nach dieser Session auf `develop` liegt.
+WN4 ist geprüft und als PR auf `main`.
 
 ## Kontext
 
-Alles, was ein Agent **ohne Vorwissen** braucht: Stand des Codes, relevante Dateien mit Pfad, Entscheidungen
-(`docs/decisions/…`), Fallstricke. Keine Verweise auf Chat-Verläufe.
+Reviews je Umsetzung liefen vor den Commits.
 
 ## Erlaubte Dateien
 
-Nur diese Dateien/Ordner dürfen geändert oder angelegt werden. Alles andere → Ticket anlegen, nicht ändern.
-Ein Pfad oder Glob je Zeile in Backticks: daraus entsteht die Kollisionsprüfung paralleler Sessions. Sammeldateien (`docs/backlog/README.md`,
-`docs/sprints/README.md`, `docs/projekte/README.md`, `docs/glossar.md`) stehen hier nicht; sie ändert `plan_*` oder der letzte Commit des Sprints.
-
-- `pfad/…`
+- `docs/sprints/aktiv/WN4-altlasten-nachlauf/**`
 
 ## Nicht-Ziele
 
-Was in dieser Session ausdrücklich **nicht** passiert.
+Neue Umsetzung.
 
 ## Schritte
 
-1. Konkrete, nummerierte Schritte in sinnvoller Reihenfolge.
+1. `task check`, `task check:dev`.
+2. Abnahme, PR.
 
 ## Fertig, wenn
 
-- [ ] AC-01: Jeder Punkt ist prüfbar: ein Befehl mit erwartetem Ergebnis, ein Test, eine Datei, eine Beobachtung.
-- [ ] Punkte ohne Kriterium sind technische Voraussetzungen (z. B. CI grün).
+- [x] AC-04: jedes übernommene Ticket erledigt, verworfen oder wartet auf Ralf.
 
 ## Prüfen
 
@@ -56,5 +51,6 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-04 geprüft (`plan_list`): offen sind nur Tickets, die auf Ralf warten.
+- `task:check` grün. `task:check:dev` zweimal rot an je einem anderen Studio-Test (Dateizugriff, B-1324); danach alle Rust-Werkzeug-Tests mit `--test-threads=4` und `tools-rust:lint` grün.
+- Reviews: k3c-reviewer (Sim), k3c-hud (Anzeige), k3c-workbench (Studio), keine schweren Befunde.

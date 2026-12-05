@@ -65,7 +65,7 @@ keine
 | WN4.1 | `WN4.1-flaschenpost-luecken.md` | Umsetzung | autonom | fertig |
 | WN4.2 | `WN4.2-bau-je-tiefe.md` | Umsetzung | autonom | fertig |
 | WN4.3 | `WN4.3-werte-einheit-min-max.md` | Umsetzung | autonom | fertig |
-| WN4.4 | `WN4.4-review.md` | Review | autonom | offen |
+| WN4.4 | `WN4.4-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -73,6 +73,6 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-05: AC-01 bis AC-04 laut WN4.1–WN4.4; `task:check` grün, Werkzeug-Tests grün mit 4 Threads (B-1324).
+Offen (🧑): B-879, B-976, B-979, B-980, B-987, B-993, B-1257–B-1259 und die Abnahme-Tickets.
+Neue Tickets: B-1322, B-1323, B-1324; Abnahme-Läufe: B-1316.
