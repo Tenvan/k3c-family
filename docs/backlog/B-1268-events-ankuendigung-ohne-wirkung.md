@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** eingeplant
 - **Sprint:** WN2
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude, 2026-12-05
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,47 +24,44 @@ Ankündigung, Tönung und Schleier erscheinen nur, wo das Event wirkt.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Spieler (2 Spieler).
 
 ## Anforderungen
 
-1. `night_events` filtert Frieden, Tiefe und fehlende Voraussetzungen (wie storm.rs). 2. Test für Banner und Schleier im Frieden. 3. Niedrig: Schleier-Farben nach data/look.json; speed_factor-Verlust im Spielstand (bekannt, WE8.7).
+1. `night_events` führt ein Welt-Event nur, wo es wirkt (nicht im Frieden, nicht unter Tage, raid nicht ohne Portale oder ohne Tag/Nacht), mit denselben Bedingungen wie `events/storm.rs`.
+2. Vollmond und Blutmond bleiben unverändert.
+3. Test für Banner und Schleier im Frieden.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Schleierfarben nach `data/look.json`, Speichern von `speed_factor` (Spielstand-Format).
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Sim deterministisch; `testdata/golden` und `testdata/rust` bleiben unverändert.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Frieden-Welt, fällige Überfall-Nacht → kein Banner, kein Schleier.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Unbekanntes Event → wie bisher.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Im Frieden, unter Tage und (raid) ohne Portale oder Tag/Nacht enthält `night_events` das Welt-Event nicht; Vollmond/Blutmond bleiben.
+- **AC-02** `check_run task:check:diff` grün ohne Golden-Änderung.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 

@@ -5,8 +5,8 @@
 - **Prio:** niedrig
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** WN2
-- **Projekt:** WZN
+- **Sprint:** PN1
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-15
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -69,3 +69,4 @@ Das Schiff ist kein einzelnes Asset, sondern aus Baustufen zusammengesetzt → d
 ## Notizen
 
 Zerlegt aus B-960 (Assets und Gegner-Varianten Nil). Abhängigkeit von B-988 nur wegen der gemeinsamen Gruppen-Indizes.
+2026-12-05 (WN2-Planung): AC-02 offen, `gebaeude-paper/barke` hat 2 Stufen, `schiff` seit SI1 drei (Teil `laderaum`). Asset-Änderung, deshalb nach PN1 verschoben (Lane zweit).
