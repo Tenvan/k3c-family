@@ -10,7 +10,7 @@
 - **Branch:** wn1/2-whisper-test
 - **Abhängig von:** –
 - **Tickets:** B-1223
-- **Kriterien:** AC-03
+- **Kriterien:** AC-03, AC-04
 
 ## Ziel
 

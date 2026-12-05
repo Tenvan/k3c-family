@@ -951,3 +951,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1252](B-1252-es-lassen-sich-hoechstens-fuenf-steine-a.md) | SIM | Idee | mittel | erledigt | WK2 | Es lassen sich höchstens fünf Steine auf einmal markieren, Erzadern zählen als Markierung |
 | [B-1253](B-1253-handwerker-beginnen-bei-sonnenaufgang-zu.md) | SIM | Problem | mittel | erledigt | WK2 | Handwerker beginnen bei Sonnenaufgang zu arbeiten und suchen nur nachts oder bei Feindkontakt Schutz |
 | [B-1254](B-1254-ueber-dem-kopf-der-handwerker-zeigt-ein.md) | CLI | Idee | mittel | erledigt | WK2 | Über dem Kopf der Handwerker zeigt ein kleines Symbol, was sie gerade tun |
+| [B-1221](B-1221-spieltest-ruckler-marker-spielstand.md) | CLI | Idee | mittel | erledigt | WN1 | Spieltest-Modus setzt bei Rucklern selbst Marker und legt je Marker einen Spielstand ab |

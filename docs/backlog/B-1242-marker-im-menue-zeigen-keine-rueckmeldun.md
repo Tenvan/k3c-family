@@ -3,14 +3,14 @@
 - **Domäne:** CLI
 - **Typ:** Problem
 - **Prio:** niedrig
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** eingeplant
 - **Sprint:** WN1
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude, 2026-12-05
 - **Duplikat von:** –
 - **Ersetzt:** –
 

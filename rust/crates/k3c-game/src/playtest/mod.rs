@@ -11,6 +11,9 @@
 //! Spielstand: das Spiel speichert über das Schnellspeichern (F5 in der Eingabe, `game_input`), ein Thread kopiert die
 //! Datei nach `<ordner>/saves/marker-<nr>.json` (`savejob`); die Zeile steht danach in `markers.jsonl` und nennt die
 //! Datei im Feld `save`. Am Spielstand-Format ändert das nichts.
+//!
+//! B-1242: Ein Marker im Menü nennt den Ort im Feld `menu`; hat der Auslöser keine Spielzelle (Menü, Pause ohne
+//! Sitz), steht „Markiert“ im Fenster (`marked_window`).
 
 pub mod context;
 pub mod detect;
@@ -62,6 +65,10 @@ pub struct Playtest {
     times: FrameTimes,
     tick: u64,
     flash_until: [u64; MAX_PLAYERS],
+    /// „Markiert“ im ganzen Fenster, für Marker ohne Spielzelle
+    window_until: u64,
+    /// offene Menüseite (`set_menu`), `None` im laufenden Spiel
+    menu: Option<&'static str>,
     jank_ms: f64,
     jank: Jank,
     /// Ordner der Spielstände des Spiels; `None`: keine Spielstände an Markern
@@ -90,6 +97,8 @@ impl Playtest {
             times: FrameTimes::default(),
             tick: 0,
             flash_until: [0; MAX_PLAYERS],
+            window_until: 0,
+            menu: None,
             jank_ms: JANK_MS,
             jank: Jank::default(),
             saves_src: None,
@@ -110,6 +119,22 @@ impl Playtest {
         self.jank_ms = jank_ms;
         self.saves_src = saves_src;
         self
+    }
+
+    /// Ohne Fragebogen nach dem Ende: beim Messen füllt ihn niemand aus, das Fenster schlösse nie (B-1221).
+    pub fn without_survey(mut self) -> Playtest {
+        self.survey_begun = true;
+        self
+    }
+
+    /// Die offene Menüseite des Spiels vor dem Takt (`None` im laufenden Spiel).
+    pub fn set_menu(&mut self, place: Option<&'static str>) {
+        self.menu = place;
+    }
+
+    /// Steht „Markiert“ gerade im ganzen Fenster?
+    pub fn marked_window(&self) -> bool {
+        self.tick < self.window_until
     }
 
     /// Meldet der Workbench, dass das Spiel sein erstes richtiges Bild zeigt: Datei `<ordner>/ready` mit Unix-ms. Erst dann
@@ -182,6 +207,7 @@ impl Playtest {
             self.players = seats.iter().map(|s| (s.player + 1, s.device)).collect();
         }
         let can_save = self.live && frame.is_some_and(|f| !f.paused);
+        let menu = self.menu.or(seats.is_empty().then_some("Menü"));
         let mut out = Vec::new();
         for t in self.detector.poll(input) {
             let seat = seat_of(seats, &t);
@@ -189,23 +215,33 @@ impl Playtest {
             if !self.limit.allow(player, now_ms) {
                 continue;
             }
+            let mut ctx = frame.zip(seat).map(|(f, s)| context::of(f, s)).unwrap_or_default();
+            ctx.menu = menu;
             let m = Marker {
                 ts: now_ms,
                 player,
-                ctx: frame.zip(seat).map(|(f, s)| context::of(f, s)).unwrap_or_default(),
+                ctx,
                 worst_frame_ms: self.times.worst(now_ms),
                 ..Marker::default()
             };
             out.push(m.clone());
             self.emit(m, can_save);
-            if let Some(s) = seat
-                .and_then(|s| usize::try_from(s.player).ok())
-                .filter(|s| *s < MAX_PLAYERS)
-            {
-                self.flash_until[s] = self.tick + FLASH_TICKS;
-            }
+            self.flash(seat, menu.is_some());
         }
         out
+    }
+
+    /// Startet die Rückmeldung: in der Zelle des Sitzes, ohne Sitz außerhalb des laufenden Spiels im Fenster.
+    fn flash(&mut self, seat: Option<&Seat>, in_menu: bool) {
+        let until = self.tick + FLASH_TICKS;
+        let slot = seat
+            .and_then(|s| usize::try_from(s.player).ok())
+            .filter(|s| *s < MAX_PLAYERS);
+        match slot {
+            Some(s) => self.flash_until[s] = until,
+            None if in_menu => self.window_until = until,
+            None => {}
+        }
     }
 
     /// Der Fragebogen, solange er offen ist (zu zeichnen mit `survey_draw::draw`).

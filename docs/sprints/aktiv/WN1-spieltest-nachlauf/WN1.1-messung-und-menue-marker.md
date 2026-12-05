@@ -1,6 +1,6 @@
 # WN1.1 · Frame-Messung mit Spieltest und Marker im Menü
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -49,5 +49,6 @@ task check:diff
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- **AC-01** umgesetzt und geprüft: `--playtest` wirkt mit `--measure` (Wegwerf-Ordner, kein Fragebogen, gleicher Fenstermodus; Tests `game/run_tests.rs`). Messung Release, `--seed wn1 --players 2 --measure 15 --warmup 3 --novsync`, je 3 Läufe: max ohne 17,66 ms, mit 17,68 ms (Mittel) – kein messbarer Unterschied. Nicht gemessen: Pad-Marker mit Spielstand, laufende Aufnahme, Nacht/Last.
+- **AC-02** umgesetzt, geprüft mit Unit- und Zeichenlisten-Tests (`playtest`, `hud/rec_tests.rs`): Menü-Marker zeigen „Markiert“ und tragen das Feld `menu`. Sichtprüfung 🧑 offen.
+- Review (getrennter Agent): Befund Vollbild beim Messen behoben vor dem Commit.

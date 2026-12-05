@@ -323,6 +323,17 @@ fn pause_fortsetzen_beenden() {
     assert!(!probe.active.get());
 }
 
+/// B-1242: der Spieltest nennt den Ort eines Markers außerhalb des laufenden Spiels.
+#[test]
+fn ort_der_menueseite_fuer_den_spieltest() {
+    let (mut g, _probe, q) = loop_game(2);
+    assert_eq!(g.menu_place(), Some("Hauptmenü"));
+    tick(&mut g, &q, confirm());
+    assert_eq!(g.menu_place(), None, "im laufenden Spiel");
+    tick(&mut g, &q, vec![press(keys1(), Command::default(), &[Action::Menu])]);
+    assert_eq!(g.menu_place(), Some("Pause"));
+}
+
 /// Ausgang gesetzt: nach `END_DELAY` Takten liegt das Hauptmenü oben.
 #[test]
 fn spielende_zurueck_ins_hauptmenue() {

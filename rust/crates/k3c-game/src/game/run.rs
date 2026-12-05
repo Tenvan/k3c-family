@@ -25,21 +25,42 @@ pub const END_MESSAGE: &str = "🛑 K3C natives Spiel beendet";
 /// Spielständen (Autosave verändert `--saves` nicht), der danach verschwindet, auch bei einem Fehler (Go: `removeTemp`
 /// vor `fatal`). Aufnahme (`--shots`) und `--assets` kommen ohne Umweg an `launch::run`.
 pub fn run(args: &Args) -> Result<(), String> {
+    in_scratch(args, launch::run)
+}
+
+/// Führt `f` aus, beim Messen mit einem Wegwerf-Ordner als `--saves`, der danach verschwindet.
+fn in_scratch(args: &Args, f: impl FnOnce(&Args) -> Result<(), String>) -> Result<(), String> {
     if args.assets || args.measure.seconds <= 0.0 {
-        return launch::run(args);
+        return f(args);
     }
     let tmp = shot_saves(args)?;
     let mut a = args.clone();
     a.saves = tmp.display().to_string();
-    let res = launch::run(&a);
+    let res = f(&a);
     remove_temp(&tmp);
     res
 }
 
+/// Der Spieltest läuft im Fenster, auch beim Messen (Vergleich mit und ohne, B-1221); `--assets` und `--shots` haben
+/// kein Fenster, dort bleibt `--playtest` ohne Wirkung.
+fn playtest_for(args: &Args, opts: Option<Options>) -> Option<Options> {
+    opts.filter(|_| !args.assets && args.shots.is_empty())
+}
+
+/// Der Spieltest zu den Schaltern; beim Messen ohne Fragebogen, damit der Lauf endet.
+fn playtest_of(args: &Args, o: &Options) -> Playtest {
+    let pt = Playtest::open(&o.dir).configure(o.jank_ms, Some(PathBuf::from(&args.saves)));
+    if args.measure.seconds > 0.0 {
+        pt.without_survey()
+    } else {
+        pt
+    }
+}
+
 /// Liest die Schalter und startet das Spiel; zweiter Wert: `--assets` (endet ohne `🛑`-Meldung).
 ///
-/// `--playtest <ordner>` (WZ66, B-1220) wird vorab herausgelöst; nur im normalen Fenster startet es REC und Marker,
-/// sonst (`--assets`, `--shots`, `--measure`) bleibt es ohne Wirkung. Ohne den Schalter läuft alles wie bisher.
+/// `--playtest <ordner>` (WZ66, B-1220) wird vorab herausgelöst; im Fenster (auch mit `--measure`) startet es REC und
+/// Marker, mit `--assets` und `--shots` bleibt es ohne Wirkung. Ohne den Schalter läuft alles wie bisher.
 pub fn start(rest: &[String]) -> (Result<(), String>, bool) {
     let (opts, rest) = match playtest::flag::extract(rest) {
         Ok(v) => v,
@@ -47,8 +68,8 @@ pub fn start(rest: &[String]) -> (Result<(), String>, bool) {
     };
     match launch::parse(&rest) {
         Ok(a) => {
-            let res = match opts.filter(|_| !a.assets && a.shots.is_empty() && a.measure.seconds <= 0.0) {
-                Some(o) => run_playtest(&a, &o),
+            let res = match playtest_for(&a, opts) {
+                Some(o) => in_scratch(&a, |a| run_playtest(a, &o)),
                 None => run(&a),
             };
             (res, a.assets)
@@ -85,6 +106,7 @@ pub struct PlaytestApp {
     pt: Playtest,
     last_draw: Option<Instant>,
     ready: bool,
+    measuring: bool,
 }
 
 impl PlaytestApp {
@@ -94,8 +116,27 @@ impl PlaytestApp {
             pt,
             last_draw: None,
             ready: false,
+            measuring: false,
         }
     }
+}
+
+/// Fenster des Spieltests: Vollbild von Anfang an (die Aufnahme zeigt den Monitor, kein Fenster-Blitzer), beim Messen
+/// dagegen wie ohne Spieltest (`launch::run`), damit beide Läufe vergleichbar sind (B-1221).
+fn playtest_window(args: &Args) -> WindowConfig {
+    let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
+    WindowConfig {
+        title: "K3C".to_string(),
+        size,
+        novsync: args.measure.no_vsync,
+        fullscreen: args.measure.seconds <= 0.0,
+        ..WindowConfig::default()
+    }
+}
+
+/// Vollbild-Wunsch im Lauf: sobald das Spiel einen hat (`inner`), im Spieltest Vollbild, beim Messen der des Spiels.
+fn playtest_fullscreen(measuring: bool, inner: Option<bool>) -> Option<bool> {
+    if measuring { inner } else { inner.map(|_| true) }
 }
 
 /// Unix-ms der Systemuhr.
@@ -111,8 +152,9 @@ impl App for PlaytestApp {
             self.pt.survey_step(input); // Fragebogen nach dem Beenden (WZ66.3); das Spiel steht
             return;
         }
-        let frame = self.inner.game().map(|g| g.frame());
-        self.pt.step(input, frame, now_ms());
+        let game = self.inner.game();
+        self.pt.set_menu(game.and_then(|g| g.menu_place()));
+        self.pt.step(input, game.map(|g| g.frame()), now_ms());
         let gi = self.pt.game_input(input);
         self.inner.step(&gi, dt);
         if self.inner.done() {
@@ -138,36 +180,25 @@ impl App for PlaytestApp {
         if let Some(sv) = self.pt.survey() {
             playtest::survey_draw::draw(c, sv);
         }
-        if let Some(g) = self.inner.game() {
-            for cell in g.frame().cells.iter().filter(|cell| self.pt.marked(cell.player)) {
-                rec::draw_marked(c, &cell.rect);
-            }
-        }
+        let cells = self.inner.game().map_or(&[][..], |g| &g.frame().cells);
+        rec::draw_flashes(c, cells, |p| self.pt.marked(p), self.pt.marked_window());
     }
 
     fn done(&self) -> bool {
         self.inner.done() && self.pt.survey().is_none()
     }
 
-    /// Der Spieltest läuft immer im Vollbild: Die Aufnahme zeigt den Monitor, ein Fenster würde nur einen Teil füllen.
+    /// Der Spieltest läuft im Vollbild, außer beim Messen (`playtest_fullscreen`).
     fn fullscreen(&self) -> Option<bool> {
-        self.inner.fullscreen().map(|_| true)
+        playtest_fullscreen(self.measuring, self.inner.fullscreen())
     }
 }
 
 /// Startet das Spiel im Fenster mit Spieltest (Ordner und Schwelle in `o`); Fehler wie `game::launch::run`.
 pub fn run_playtest(args: &Args, o: &Options) -> Result<(), String> {
-    let pt = Playtest::open(&o.dir).configure(o.jank_ms, Some(PathBuf::from(&args.saves)));
-    let mut app = PlaytestApp::new(Launch::new(args), pt);
-    let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
-    let cfg = WindowConfig {
-        title: "K3C".to_string(),
-        size,
-        novsync: args.measure.no_vsync,
-        fullscreen: true, // Vollbild von Anfang an, kein Fenster-Blitzer in der Aufnahme
-        ..WindowConfig::default()
-    };
-    run_window(&mut app, cfg)?;
+    let mut app = PlaytestApp::new(Launch::new(args), playtest_of(args, o));
+    app.measuring = args.measure.seconds > 0.0;
+    run_window(&mut app, playtest_window(args))?;
     app.inner.fault().map(str::to_string).map_or(Ok(()), Err)
 }
 

@@ -60,7 +60,7 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| WN1.1 | `WN1.1-messung-und-menue-marker.md` | Umsetzung | autonom | in Arbeit |
+| WN1.1 | `WN1.1-messung-und-menue-marker.md` | Umsetzung | autonom | fertig |
 | WN1.2 | `WN1.2-whisper-test.md` | Umsetzung | autonom | offen |
 | WN1.3 | `WN1.3-review.md` | Review | autonom | offen |
 
