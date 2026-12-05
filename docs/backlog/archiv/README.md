@@ -964,3 +964,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1260](B-1260-studio-welt-events-liste.md) | DEV | Problem | mittel | erledigt | WN2 | Das Studio setzt die Welt-Events über world_override_set (welt-events) |
 | [B-959](B-959-welten-editor-nachtraege.md) | DEV | Problem | mittel | erledigt | WN2 | Welten-Editor-Nachträge: Endboss je Insel-Thema, Hafen-Ablauf, Event- und Sites-Overrides, Gegnerarten je Welt |
 | [B-1269](B-1269-abnahme-we8.md) | SIM | Schuld | mittel | verworfen | WN2 | Abnahme-Läufe WE8: Sim, Balance, Gen, Race |
+| [B-1319](B-1319-runs-ref-welt-nil-alte-daten.md) | DEV | Problem | hoch | erledigt | WN2 | Der Vergleichstest der Läufe scheitert an den geänderten Welt-Daten von Nil |

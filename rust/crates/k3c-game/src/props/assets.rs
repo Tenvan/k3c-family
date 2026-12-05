@@ -5,6 +5,7 @@
 use super::buildings::{BUILDING_GROUP, OBJECT_GROUP};
 use super::nature::{COIN_LOOK, nature_look};
 use super::plan_combat::COMBAT_ASSETS;
+use crate::art::skins::Skins;
 
 /// `BUILDING_ASSETS`: alle Gebäude-Assets, die site_look, hub_look_of, scaffold_look, back_wall_look und entity_look
 /// wählen.
@@ -137,6 +138,23 @@ pub fn level_assets(level: &str) -> Vec<String> {
     out.push(WEATHER_CLOUD_ASSET.to_string()); // RU62.7: Wolkenbank der Taifun-Vorboten (nur sichtbar bei Wetter)
     out.extend(COMBAT_ASSETS.iter().map(|a| a.to_string()));
     // Sortieren wie `slices.Sort` (Texte, Gleichstand ohne Folgen), danach Doppelte entfernen (`slices.Compact`).
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// `skinned_assets` wie `level_assets`, dazu je Basis-Asset des Levels mit Welt-Skin das Ersatz-Asset (B-994). Die
+/// Basis bleibt in der Liste: Rückfall und Pfade, die die Skins nicht kennen, zeichnen weiter.
+pub fn skinned_assets(level: &str, skins: Option<&Skins>) -> Vec<String> {
+    let mut out = level_assets(level);
+    let Some(s) = skins else {
+        return out;
+    };
+    let extra: Vec<String> = out
+        .iter()
+        .filter_map(|a| s.get(a).map(|t| t.asset.to_string()))
+        .collect();
+    out.extend(extra);
     out.sort_unstable();
     out.dedup();
     out

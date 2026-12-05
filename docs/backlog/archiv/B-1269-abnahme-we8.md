@@ -67,4 +67,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Verworfen 2026-12-05 (WN2): Es gibt ein Abnahme-Ticket je Projekt; Sim, Balance und Race sind gesperrt bzw. entfallen, der Gen-Anteil liegt in B-1316.

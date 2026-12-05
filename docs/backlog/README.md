@@ -313,6 +313,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | offen | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
 | [B-1316](B-1316-abnahme-laeufe-projekt-wzn.md) | DEV | Schuld | mittel | offen | WN4 | Abnahme-Läufe Projekt WZN |
 | [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
+| [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
+| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | offen | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
 
 ## Archiv
 

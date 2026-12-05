@@ -15,6 +15,7 @@ use super::listen::StageInfo;
 use super::simview::SimView;
 use super::sites::Texts;
 use crate::actors::catalog::UNIT_PX;
+use crate::art::skins::{Skins, world_skins};
 use crate::art::{Library, Sheet};
 use crate::view::cell::Camera;
 
@@ -119,6 +120,9 @@ pub struct Planner {
     /// Orte der Doppel-Truhen, die zuletzt gezeichnet wurden (höchstens 16): beim Aufheben ist die Truhe aus der Welt
     /// verschwunden, das Offen-Bild soll trotzdem das doppelte sein (RU62.4)
     pub double_seen: Vec<f64>,
+    /// Welt-Skins der aktiven Welt (aufgelöst in `Props::assets`, B-994); `skin_on`: gelten für die geplante Welt
+    pub skins: Skins,
+    pub skin_on: bool,
 }
 
 impl Planner {
@@ -133,6 +137,31 @@ impl Planner {
             texts: Texts::default(),
             viewer: None,
             double_seen: Vec::new(),
+            skins: Skins::default(),
+            skin_on: false,
+        }
+    }
+
+    /// `skin` ist das Bild `l` mit dem Ersatz-Asset der Welt (ohne aktive Skins oder Ersatz: `l`).
+    pub fn skin(&self, mut l: Look) -> Look {
+        if self.skin_on
+            && let Some(t) = self.skins.get(l.asset)
+        {
+            l.asset = t.asset;
+        }
+        l
+    }
+
+    /// `apply_skins` tauscht die Assets aller geplanten Bilder gegen die Ersatz-Assets der Welt (ein Durchgang, ohne
+    /// Allokation): Ausgang, Portal, Natur, Bauplätze und alles Weitere an einer Stelle.
+    fn apply_skins(&mut self) {
+        if !self.skin_on {
+            return;
+        }
+        for it in self.body.iter_mut().chain(self.top.iter_mut()) {
+            if let Some(t) = self.skins.get(it.look.asset) {
+                it.look.asset = t.asset;
+            }
         }
     }
 
@@ -141,6 +170,7 @@ impl Planner {
         if !l.ok() {
             return None;
         }
+        let l = self.skin(l);
         self.lib.as_ref()?.size_of(l.asset, l.anim)
     }
 
@@ -208,6 +238,7 @@ impl Planner {
             return;
         };
         let biome = w.biome.id.as_str();
+        self.skin_on = self.skins.active(world_skins(w));
         self.decor(w, k, clock);
         // Mauern ganz hinten: Hintergrundmauer und Mauer-Bauplätze vor der Burg und allen Gebäuden
         self.back_walls(w, k);
@@ -228,6 +259,7 @@ impl Planner {
         self.pickups(w, info, k, clock);
         self.coins(w, k);
         self.combat(w, info, k, view);
+        self.apply_skins();
     }
 }
 

@@ -30,6 +30,7 @@ mod seamap;
 #[cfg(test)]
 mod seamap_tests;
 mod sheet;
+pub mod skins;
 #[cfg(test)]
 mod testutil;
 mod trophy;

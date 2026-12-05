@@ -12,6 +12,7 @@
     "end": ["Shiro no FRIEDE, 海 KRONE sen.", "Hana yume kamae, 光 MEER nu RUHT."],
     "bottles": [ ["Kaze 空 STERN, tora MOND no.", "Yume 光 sen, WELLE nu SINGT."], ["Sen 風 HILFE, SCHIFF nu.", "Mizu 影, NACHT kokoro, FEUER no."], ["Kumo shiro REGEN, 城 BLUME no.", "Hana 火 tsuki, KRONE SCHLÄFT."] ]
   },
+  "skins": { "gegner/hoehlentroll": "gegner/samurai", "gegner/wolf": "gegner/ninja", "objekte/ausgang": "objekte/torii", "objekte/portal": "objekte/samurai-lager" },
   "islands": [
     { "id": "island1", "name": "Reisfeld-Küste", "etappe": 1, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 24, "1": 24, "2": 24, "3": 24, "4": 24 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -10 } ] }, "story": { "arrival": ["Oru 風 REIS, SCHIFF nu.", "Mizu hana, FELD 光 GOLDEN."], "boss": ["Tora 剣 WÄCHTER, KRONE sen.", "Kokoro 火 nu, 影 REIS BRENNT."], "done": ["REIS no, KRONE 空 kamae.", "Hana mizu 光, FELD sen RUHT."] } },
     { "id": "island2", "name": "Fischerinsel", "etappe": 2, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 24, "1": 24, "2": 24, "3": 24, "4": 24 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -10 } ] }, "story": { "arrival": ["Sen 海 FISCH, SCHIFF no.", "Mizu kaze, NETZ nu, BOOT 光."], "boss": ["Tora 海 KRAKE, KRONE nu.", "Kokoro 影 sen, ARM mizu GREIFT."], "done": ["KRAKE kamae, FISCH 風.", "Hana 光 no, NETZ yume VOLL."] } },

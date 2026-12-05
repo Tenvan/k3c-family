@@ -24,6 +24,7 @@ use self::pending::LiveSimView;
 use self::plan::{Planner, Sheets};
 use self::simview::SimView;
 use crate::art::Library;
+use crate::art::skins::{FileProbe, Probe, Rules, is_figure, world_skins};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer, Listener};
@@ -90,6 +91,8 @@ mod plan_sites_cargo_tests;
 mod plan_sites_gate_tests;
 #[cfg(test)]
 mod plan_sites_tests;
+#[cfg(test)]
+mod plan_skins_tests;
 #[cfg(test)]
 mod plan_tests;
 #[cfg(test)]
@@ -162,6 +165,18 @@ impl Drawer for Props {
     }
 }
 
+/// `skin_rules`: Ersatz-Assets der Bauten und Objekte sind Sheets mit allen Animationen der Basis (Stufen); Baum-Höhen
+/// und Fels-Formen erben den Skin ihrer Art (B-994).
+pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
+    Rules {
+        probe,
+        takes: |base| !is_figure(base),
+        variants: nature::skin_variants,
+        need: &[],
+        rigs: false,
+    }
+}
+
 /// `viewer_of` ist der Index des Monarchen `monarch` in `w.players` (`None`: keiner).
 fn viewer_of(w: &World, monarch: i64) -> Option<usize> {
     w.players.iter().position(|m| m.index == monarch)
@@ -175,8 +190,17 @@ impl Listener for Props {
 }
 
 impl AssetSource for Props {
-    /// `assets` nennt alle Papier-Assets, die props im Level zeichnen kann.
-    fn assets(&self, level: &str, _w: &World) -> Vec<String> {
-        assets::level_assets(level)
+    /// `assets` nennt alle Papier-Assets, die props im Level zeichnen kann, dazu die Ersatz-Assets der Welt-Skins (nur
+    /// der aktiven Welt). Hier, beim Laden der Level, löst es die Skins auf (nie im Frame, B-994).
+    fn assets(&self, level: &str, w: &World) -> Vec<String> {
+        let mut st = self.state.borrow_mut();
+        if let Some(lib) = &self.lib
+            && w.vals.is_some()
+        {
+            let probe = FileProbe::of(lib.borrow().config());
+            st.plan.skins.prepare(world_skins(w), &skin_rules(&probe));
+        }
+        let active = st.plan.skins.active(world_skins(w)).then_some(&st.plan.skins);
+        assets::skinned_assets(level, active)
     }
 }

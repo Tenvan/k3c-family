@@ -11,6 +11,7 @@
     "end": ["Gwyn caer FRIEDE, KRONE bran lleu.", "Cerdd haul, MEER pen, SCHIFF glas."],
     "bottles": [ ["Mor nos NEBEL, SCHIFF dyn.", "Gair pen ynys, HILFE glas RUFT."], ["Coed lleu GOLD, KRONE mab.", "Tir du bryn, SCHATZ haul HÜTET."], ["Afon hen STERN, tan cwm MOND.", "Cerdd mor, WIND gair LEISE."] ]
   },
+  "skins": { "gebaeude-paper/farm": "gebaeude-paper/rundhaus", "gegner/goblin-bogenschuetze": "gegner/roemischer-spaeher", "gegner/grubengeist": "gegner/moorgeist", "objekte/portal": "objekte/steinkreis" },
   "islands": [
     { "id": "island1", "name": "Kanalküste", "etappe": 1, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 24, "1": 24, "2": 24, "3": 24, "4": 24 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -10 } ] }, "story": { "arrival": ["Mor bran KREIDE, SCHIFF dyn.", "Haul glas pen, KLIPPEN RAGEN tir."], "boss": ["Nos mor WÄCHTER, KRONE gwyn.", "Du pen ynys, FELS tan DROHT."], "done": ["KREIDE hen, SCHIFF bran.", "Cerdd mor, FRIEDE haul, KRONE glas."] } },
     { "id": "island2", "name": "Themse-Mündung", "etappe": 2, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 40, "1": 40, "2": 40, "3": 40, "4": 40 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -18 } ] }, "story": { "arrival": ["Afon caer NEBEL, SCHIFF mab.", "Llan hen tir, BRÜCKE pen STEHT."], "boss": ["Nos afon WOLF, KRONE tan.", "Du ynys mor, ZÄHNE gair FLETSCHT."], "done": ["WOLF lleu, NEBEL gwyn.", "Cerdd afon, KRONE haul FREI."] } },

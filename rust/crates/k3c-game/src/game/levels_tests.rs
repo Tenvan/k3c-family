@@ -170,3 +170,48 @@ fn load_levels_nur_bei_aenderung() {
     );
     assert!(g.load.levels.is_empty());
 }
+
+/// B-994 (WN2.5): Ein Weltwechsel bei gleichen Leveln (andere Skin-Tabelle) plant die Grafik neu, damit die Skins der
+/// neuen Welt laden; dieselbe Tabelle lädt nicht noch einmal.
+#[test]
+fn weltwechsel_mit_anderen_skins_laedt_neu() {
+    use std::sync::Arc;
+    let with_skins = |to: &str| {
+        let mut st = stages(&["wald"]);
+        let w = World {
+            vals: Some(Arc::new(k3c_sim::state::WorldValues {
+                skins: BTreeMap::from([("gegner/wolf".to_string(), to.to_string())]),
+                ..Default::default()
+            })),
+            ..World::default()
+        };
+        st[0].world = Some(Rc::new(w));
+        st
+    };
+    let ld = FakeLoader::default();
+    let src: Vec<Box<dyn AssetSource>> = vec![Box::new(AssetsOf::of(&[("wald", &["a/b"])]))];
+    let mut g = game_with(Box::new(ld.clone()), src, Args::default());
+    g.load.menu_art = false;
+    g.frame.stages = with_skins("gegner/ninja");
+    ld.calls.borrow_mut().clear();
+    g.load_levels();
+    g.run_pending_load(&mut NullCanvas::default());
+    g.load_levels();
+    g.run_pending_load(&mut NullCanvas::default());
+    assert_eq!(ld.calls.borrow().len(), 1, "gleiche Welt: einmal");
+    g.frame.stages = with_skins("gegner/skorpion");
+    g.load_levels();
+    g.run_pending_load(&mut NullCanvas::default());
+    assert_eq!(ld.calls.borrow().len(), 2, "andere Skins: neu geplant");
+    assert_eq!(stage_skins(&g.frame.stages)["gegner/wolf"], "gegner/skorpion");
+    // Derselbe Wechsel im Fensterpfad (`sync_levels` mit Ladeanzeige)
+    g.frame.stages = with_skins("gegner/mumie");
+    g.sync_levels();
+    assert!(g.loading(), "andere Skins: Ladeanzeige");
+    g.load.shown = true;
+    g.sync_levels();
+    g.run_pending_load(&mut NullCanvas::default());
+    assert_eq!(ld.calls.borrow().len(), 3, "im Fenster neu geplant");
+    g.sync_levels();
+    assert!(!g.loading());
+}

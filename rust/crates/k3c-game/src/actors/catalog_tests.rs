@@ -159,14 +159,29 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         alpha: 1.0,
         sheet: false,
     };
-    let skins = std::collections::BTreeMap::from([("gegner/wolf".to_string(), "gegner/ninja".to_string())]);
-    assert_eq!(skinned(look.clone(), &skins).asset, "gegner/ninja");
-    assert_eq!(
-        skinned(look.clone(), &std::collections::BTreeMap::new()).asset,
-        "gegner/wolf"
-    );
-    let anderes = std::collections::BTreeMap::from([("gegner/bär".to_string(), "x/y".to_string())]);
-    assert_eq!(skinned(look, &anderes).asset, "gegner/wolf");
+    let probe = crate::art::skins::FileProbe {
+        grafik: repo_grafik(),
+        rig: repo_rigs(),
+    };
+    let rules = crate::art::skins::Rules {
+        probe: &probe,
+        takes: crate::art::skins::takes_all,
+        variants: crate::art::skins::no_variants,
+        need: &["idle", "lauf", "angriff"],
+        rigs: true,
+    };
+    let mut skins = crate::art::skins::Skins::default();
+    // Ersatz ohne Rig und ohne ladbares Sheet (`gibt-es-nicht`): Basis bleibt
+    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/gibt-es-nicht".to_string())]);
+    skins.prepare(&raw, &rules);
+    assert_eq!(skinned(look.clone(), Some(&skins)).asset, "gegner/wolf");
+    assert_eq!(skinned(look.clone(), None), look, "ohne aktive Skins unverändert");
+    // Ersatz mit Rig (Zombie hat eins): als Rig, nicht als Sheet
+    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/zombie".to_string())]);
+    skins.prepare(&raw, &rules);
+    let l = skinned(look.clone(), Some(&skins));
+    assert_eq!((l.asset.as_str(), l.sheet), ("gegner/zombie", false));
+    assert_eq!(l.height, look.height, "Maße der Basisart");
 }
 
 /// WE6.6 (B-993/AC-01): Jeder Endboss der Tiefen 0 bis 4 hat einen Look; ohne eigenes Asset zeigt er das Asset seiner

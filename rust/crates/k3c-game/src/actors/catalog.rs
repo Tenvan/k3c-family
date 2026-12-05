@@ -9,6 +9,7 @@ use k3c_data::{Fehler, Source};
 use serde::Deserialize;
 
 use super::levels::by_depth;
+use crate::art::skins::Skins;
 
 /// unitPx sind Spiel-Pixel je Unit (UNIT_PX des Browser-Clients); Höhen in data/paper.json stehen in Spiel-Pixeln.
 pub const UNIT_PX: f64 = 32.0;
@@ -311,11 +312,14 @@ fn read_json<T: Default + serde::de::DeserializeOwned>(
     }
 }
 
-/// skinned ersetzt das Papier-Asset des Looks durch das Ersatz-Asset der Welt, wenn die Welt eines zuordnet (WE6.6,
-/// B-994). Ohne Zuordnung bleibt der Look unverändert (Rückfall auf das Basis-Asset).
-pub fn skinned(mut look: Look, skins: &BTreeMap<String, String>) -> Look {
-    if let Some(to) = skins.get(&look.asset) {
-        look.asset = to.clone();
+/// skinned ersetzt das Papier-Asset des Looks durch das angenommene Ersatz-Asset der Welt (WE6.6, B-994, WN2.5);
+/// ohne Ersatz oder ohne aktive Skins (`None`) bleibt der Look (Rückfall auf das Basis-Asset). Ein Ersatz ohne Rig
+/// zeichnet als Sheet. Höhe, Fußpunkt und Deckkraft bleiben die der Basisart.
+pub fn skinned(mut look: Look, skins: Option<&Skins>) -> Look {
+    if let Some(t) = skins.and_then(|s| s.get(&look.asset)) {
+        look.asset.clear();
+        look.asset.push_str(t.asset);
+        look.sheet = t.sheet;
     }
     look
 }

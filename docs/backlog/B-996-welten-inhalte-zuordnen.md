@@ -71,3 +71,5 @@ Eine Welt enthält die Basisart einer Variante nicht (z. B. kein Zombie, weil di
 ## Notizen
 
 Zerlegt aus B-960 (AC-01 Zuordnung, AC-03 Sichtprüfung).
+
+WN2.3/WN2.5 (2026-12-05): Namen, Events und Skins gesetzt. Nicht gesetzt: Pagode (B-1321, Schützen schweben) und Barke (B-989). Beim Ansehen prüfen: Samurai wirkt rund 12 % größer als der Höhlentroll; Palmen ersetzen alle Baumhöhen gleich hoch. AC-03 (Sichtprüfung 🧑) offen.

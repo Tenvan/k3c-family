@@ -19,7 +19,22 @@ use k3c_data::Source;
 use k3c_platform::Canvas;
 use k3c_sim::state::World as SimWorld;
 
+use crate::art::skins::{FileProbe, Probe, Rules, Skins, is_figure, no_variants, world_skins};
 use crate::art::{Library, Painter};
+
+/// Animationen, die ein Ersatz-Gegner als Sheet mindestens braucht (anim.rs; sonst bleibt die ganze Art Basis).
+const FIGURE_ANIMS: [&str; 3] = [anim::ANIM_IDLE, anim::ANIM_RUN, anim::ANIM_ATTACK];
+
+/// `skin_rules`: Ersatz-Gegner und -Bosse brauchen Ruhe, Lauf und Angriff als Sheet oder ein Rig (B-994).
+pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
+    Rules {
+        probe,
+        takes: is_figure,
+        variants: no_variants,
+        need: &FIGURE_ANIMS,
+        rigs: true,
+    }
+}
 use crate::view::roles::AssetSource;
 
 pub mod anim;
@@ -60,6 +75,8 @@ pub struct Actors {
     pub warned: BTreeMap<WarnKey, bool>,
     /// Assets, die als Sheet gezeichnet werden (AssetSource)
     pub sheets: Vec<String>,
+    /// Welt-Skins der aktiven Welt, aufgelöst beim Laden der Level (`assets`, B-994)
+    pub skins: RefCell<Skins>,
 }
 
 /// New liefert den Drawer der Figuren. lib darf `None` sein (Tests): Dann rechnet er die Posen, zeichnet aber nichts.
@@ -77,6 +94,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
         started: false,
         warned: BTreeMap::new(),
         sheets: Vec::new(),
+        skins: RefCell::default(),
     };
     let cat = match load_catalog(&Source::from_env()) {
         Ok(c) => c,
@@ -129,16 +147,30 @@ impl Actors {
         }
         k3c_platform::log::info("✅ Figuren geladen", &[("rigs", &n), ("sheets", &self.sheets.len())]);
     }
+
+    /// Löst die Skin-Tabelle der Welt w auf (Weltwechsel tauscht). Eine Welt ohne Wertesatz (Asset-Listen ohne Spiel)
+    /// lässt die Auflösung stehen.
+    pub fn prepare_skins(&self, w: &SimWorld, probe: &dyn Probe) {
+        if w.vals.is_some() {
+            self.skins.borrow_mut().prepare(world_skins(w), &skin_rules(probe));
+        }
+    }
 }
 
 impl AssetSource for Actors {
     /// Assets nennt die Sheets der `requisite`-Figuren, die im Level vorkommen können (Biom und Tiefe der Welt,
     /// levels.rs).
+    /// Löst vorher die Welt-Skins auf (nur hier, nicht im Frame) und nennt die Sheets der Ersatz-Figuren mit.
     fn assets(&self, _level: &str, w: &SimWorld) -> Vec<String> {
         let Some(cat) = &self.cat else {
             return Vec::new();
         };
-        let mut out = cat.level_sheets(w);
+        if let Some(lib) = &self.lib {
+            let probe = FileProbe::of(lib.borrow().config());
+            self.prepare_skins(w, &probe);
+        }
+        let skins = self.skins.borrow();
+        let mut out = cat.level_sheets(w, skins.active(world_skins(w)).then_some(&*skins));
         // Banner, Krone und Schild: Papier-Bilder der Anzeigen (B-940)
         out.extend(MARK_ASSETS.iter().chain(&SIGN_ASSETS).map(|s| (*s).to_string()));
         out.sort();
