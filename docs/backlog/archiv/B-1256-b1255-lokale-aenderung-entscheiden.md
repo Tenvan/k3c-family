@@ -1,13 +1,13 @@
-# B-1169 · Katalog und Sound filtern nach Welt: alle Assets einer Welt (mit geerbten der Basis) oder nur die exklusiven
+# B-1256 · Entscheidung: lokale Änderung an B-1255 committen oder verwerfen
 
-- **Domäne:** DEV
-- **Typ:** Idee
-- **Prio:** mittel
+- **Domäne:** PAP
+- **Typ:** Problem
+- **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
-- **Erstellt:** 2026-11-20
+- **Erstellt:** 2026-11-24
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Im Katalog und im Sound des Studios fehlen umfangreiche Filter. Gewünscht: alle Assets für eine Welt, oder nur die speziell für eine Welt (exklusiv). Der Aspekt der vererbten Welten von der Basis (Standard-Welt) wird zu wenig unterstützt. Idee: Filter „Welt“ mit Modus gesamt (eigene plus geerbte) und exklusiv, geerbte Assets als solche gekennzeichnet (Herkunftswelt), dazu Mehrfachfilter wie Gruppe, Art, geändert; Zustand im Link, damit der Welten-Editor ihn aufrufen kann (B-1171).
+Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
 
 ## Ziel
 
@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (2026-12-05, WN4): Die Entscheidung („committen“) steht in B-1257; der Arbeitsbaum ist sauber.

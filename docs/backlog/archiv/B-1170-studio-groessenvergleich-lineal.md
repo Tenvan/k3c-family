@@ -1,10 +1,10 @@
-# B-1168 · Das Studio listet die vier festen Welten (standard, sengoku, nil, britannien), nicht nur die Custom World Nordmeer
+# B-1170 · Der Größenvergleich im Studio ist eine fensterfüllende Ansicht mit dem Größenstufen-Lineal statt vier Zoomstufen
 
 - **Domäne:** DEV
-- **Typ:** Problem
+- **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Das Studio (Workbench, Bereich Assets) zeigt eine Custom World „Nordmeer“ (`data/worlds/rom.json`), aber nicht die vier festen Welten standard, sengoku, nil und britannien. Zu klären: Woher die Weltliste im Studio kommt (Dateien in `data/worlds`, Welt-Katalog der Workbench) und warum die festen Welten fehlen; die Dateien für Sengoku, Nil und Britannien gibt es noch nicht (WE3, B-960), die Weltliste soll sie trotzdem führen, egal wie weit sie umgesetzt sind. Verwandt: B-1165 (Weltwahl im Spiel).
+Ralf (2026-11-20): Der Größenvergleich im Studio braucht keine vier Zoomstufen. Eine Ansicht, die mit dem Fenster skaliert, und das neue Vergleichssystem als Lineal (Größenstufen mit dem Monarchen auf dem Mount als 1 M, B-1163/LA1.1) genügt. Man muss sehen können, wie groß ein Gegenstand im Vergleich zum Monarchen und zum Gelände wirkt. Abhängig von der Tabelle `data/sizes.json` aus LA1.1.
 
 ## Ziel
 
@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791); PC-Abnahme liegt in B-1178.

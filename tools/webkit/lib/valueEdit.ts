@@ -1,4 +1,4 @@
-// Eingabe von Werten in Tabellen (B-1173, WZ62.7): Art eines Werts, Prüfung beim Tippen, Schritt mit den Pfeiltasten und
+// Eingabe von Werten in Tabellen (B-1173, B-1177, WZ62.7): Art eines Werts, Prüfung beim Tippen (Typ und Bereich), Schritt mit den Pfeiltasten und
 // Abweichung zum Standardwert. Reine Funktionen ohne React; das Molecule `ValueField` zeigt sie an. Die endgültige
 // Prüfung bleibt beim Schreiben im Backend (Typ, Bereich, Nachfolger-Welten).
 
@@ -17,17 +17,52 @@ export function valueKind(base: unknown): ValueKind {
 /** Wert als Text im Feld: Text bleibt Text, sonst JSON; ohne Wert „–“. */
 export const valueText = (v: unknown): string => (v === undefined || v === null ? '–' : typeof v === 'string' ? v : JSON.stringify(v));
 
+/** Grenze eines Zahlenfelds; `exclusive`: der Wert selbst ist schon ungültig. */
+export interface ValueLimit {
+  value: number;
+  exclusive?: boolean;
+}
+
+/** Einheit und Bereich eines Felds, wie das Backend sie liefert (B-1177); jede Angabe nur, wenn sie bekannt ist. */
+export interface ValueMeta {
+  unit?: string;
+  min?: ValueLimit;
+  max?: ValueLimit;
+}
+
+/** Verletzte Grenze als Text, sonst null. */
+export function rangeError(n: number, meta?: ValueMeta): string | null {
+  const { min, max } = meta ?? {};
+  if (min && (min.exclusive ? n <= min.value : n < min.value)) return `${min.exclusive ? 'größer als' : 'mindestens'} ${min.value}`;
+  if (max && (max.exclusive ? n >= max.value : n > max.value)) return `${max.exclusive ? 'kleiner als' : 'höchstens'} ${max.value}`;
+  return null;
+}
+
+/** Bereich des Reglers: nur mit Min und Max; ausgeschlossene Grenzen erreicht der Regler nicht. */
+export function sliderRange(base: unknown, meta?: ValueMeta): { min: number; max: number; step: number } | null {
+  if (typeof base !== 'number' || !meta?.min || !meta.max) return null;
+  const step = stepSize(base, false);
+  const min = meta.min.value + (meta.min.exclusive ? step : 0);
+  const max = meta.max.value - (meta.max.exclusive ? step : 0);
+  return min < max ? { min, max, step } : null;
+}
+
+function parseNumber(t: string, meta?: ValueMeta): Parsed {
+  const n = Number(t.replace(',', '.'));
+  if (t === '' || !Number.isFinite(n)) return { ok: false, error: 'Zahl erwartet' };
+  const error = rangeError(n, meta);
+  return error ? { ok: false, error } : { ok: true, value: n };
+}
+
 /** Eingabe als Wert mit Prüfung beim Tippen. Zahlen nehmen Komma und Punkt; Ja/Nein-Werte `true`/`false` (auch ja/nein);
  *  Listen und Objekte müssen gültiges JSON sein, und zwar vom selben Typ wie der Basiswert (Liste bleibt Liste). */
-export function parseEntry(text: string, base: unknown): Parsed {
+export function parseEntry(text: string, base: unknown, meta?: ValueMeta): Parsed {
   const t = text.trim();
   switch (valueKind(base)) {
     case 'text':
       return { ok: true, value: text };
-    case 'number': {
-      const n = Number(t.replace(',', '.'));
-      return t !== '' && Number.isFinite(n) ? { ok: true, value: n } : { ok: false, error: 'Zahl erwartet' };
-    }
+    case 'number':
+      return parseNumber(t, meta);
     case 'boolean': {
       const v = t.toLowerCase();
       if (v === 'true' || v === 'ja') return { ok: true, value: true };

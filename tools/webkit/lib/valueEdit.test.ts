@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deviation, parseEntry, stepText, valueKind } from './valueEdit';
+import { deviation, parseEntry, sliderRange, stepText, valueKind } from './valueEdit';
 
 describe('Werteingabe (B-1173)', () => {
   it('erkennt die Art des Basiswerts', () => {
@@ -17,6 +17,20 @@ describe('Werteingabe (B-1173)', () => {
     expect(parseEntry('5', [1, 2])).toEqual({ ok: false, error: 'Liste erwartet, z. B. [1, 2]' });
     expect(parseEntry('[1', [1, 2])).toEqual({ ok: false, error: 'kein gültiges JSON' });
     expect(parseEntry('[1]', { a: 1 }).ok).toBe(false);
+  });
+
+  it('prüft den Bereich: Grenzen ein- oder ausgeschlossen, ohne Metadaten jede Zahl (B-1177)', () => {
+    expect(parseEntry('0', 1, { min: { value: 0 } }).ok).toBe(true);
+    expect(parseEntry('0', 1, { min: { value: 0, exclusive: true } })).toEqual({ ok: false, error: 'größer als 0' });
+    expect(parseEntry('50', 1, { max: { value: 50, exclusive: true } })).toEqual({ ok: false, error: 'kleiner als 50' });
+    expect(parseEntry('6', 1, { max: { value: 5 } })).toEqual({ ok: false, error: 'höchstens 5' });
+    expect(parseEntry('-6', 1).ok).toBe(true);
+  });
+
+  it('Regler nur mit Min und Max; ausgeschlossene Grenzen bleiben außen (B-1177)', () => {
+    expect(sliderRange(-16, { min: { value: -50, exclusive: true }, max: { value: 50, exclusive: true } })).toEqual({ min: -49, max: 49, step: 1 });
+    expect(sliderRange(1, { min: { value: 0 } })).toBeNull();
+    expect(sliderRange([1], { min: { value: 0 }, max: { value: 5 } })).toBeNull();
   });
 
   it('Pfeiltasten ändern Zahlen: ganz um 1, dezimal um 0,1, Umschalt ×10, ohne Rundungsfehler', () => {

@@ -1,26 +1,26 @@
-# B-882 · Abnahme-Läufe WZ45
+# B-1172 · Im Welten-Editor lässt sich eine Welt löschen (mit Bestätigung, feste Welten geschützt)
 
 - **Domäne:** DEV
-- **Typ:** Schuld
+- **Typ:** Idee
 - **Prio:** mittel
-- **Umgebung:** live
-- **Status:** offen
+- **Umgebung:** ?
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
-- **Erstellt:** 2026-11-14
-- **Spec:** freigegeben
+- **Erstellt:** 2026-11-20
+- **Spec:** Entwurf
 - **Revision:** 1
-- **Freigabe:** Regel B-742 (Abnahme-Ticket)
+- **Freigabe:** –
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Sprint WZ45 (Styleguide, Sound- und Quellen-Seite der Workbench: Filter und Prompt-Buttons) ist ohne Sim-, Balance- und Gen-Läufe abgeschlossen (Regel B-742).
+Ralf (2026-11-20, Nachtrag Welten-Editor): Eine Welt muss sich auch löschen lassen. Der Editor kann Welten anlegen (`WorldCreate`, `NewWorld.tsx`), aber nicht löschen. Anforderungen: Bestätigung mit Namen der Welt und Hinweis auf Spielstände, die sie nutzen; die vier festen Welten (standard, sengoku, nil, britannien) sind geschützt; Welt-Datei in `data/worlds` wird entfernt (oder in einen Papierkorb verschoben, Entscheidung in der Session); MCP-Tool `world_delete` analog zu `world_create`; Welten, von denen andere erben (`extends`), blockieren das Löschen mit Nennung der Erben.
 
 ## Ziel
 
-Die für WZ45 nötigen Abnahme-Läufe sind gefahren und grün.
+Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,15 +56,16 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim: nicht relevant (nur Workbench-Oberfläche), zudem verschoben (Sperre 2026-11-11).
-- **AC-02** Balance: nicht relevant (keine Balancing-Werte), zudem verschoben (Sperre 2026-11-11).
-- **AC-03** Gen: nicht relevant (keine Spec, kein Renderer geändert); `check_run task:test` grün als Gegenprobe.
-- **AC-04** Race: `check_run task:check:race` grün (ohne C-Compiler übersprungen, im Ergebnis so nennen).
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 
-keine
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791); PC-Abnahme liegt in B-1178.

@@ -1,10 +1,10 @@
-# B-1173 · Die Werte-Tabelle im Welten-Editor ist übersichtlich und bequem zu bedienen
+# B-1168 · Das Studio listet die vier festen Welten (standard, sengoku, nil, britannien), nicht nur die Custom World Nordmeer
 
 - **Domäne:** DEV
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, Nachtrag Welten-Editor): Die untere Tabelle mit den Werten (`WorldValues.tsx`, `NatureValues.tsx`) soll deutlich benutzerfreundlicher werden. Konkrete Mißstände stehen noch aus; die Session beginnt mit einer Bestandsaufnahme (Screenshot, was stört) und legt Änderungen 🧑 vor. Richtung: Werte nach Themen gruppiert und einklappbar, Suche und Filter „nur geändert“ und „überschrieben gegen Basis“, Standardwert und Abweichung sichtbar, sinnvolle Eingabe (Regler und Zahl, Einheit, Min/Max, Prüfung beim Tippen), Rücksetzen je Zeile, Tastaturbedienung, feste Kopfzeile. Oberfläche mit dem Skill `impeccable` und nur über `@webkit`.
+Ralf (2026-11-20): Das Studio (Workbench, Bereich Assets) zeigt eine Custom World „Nordmeer“ (`data/worlds/rom.json`), aber nicht die vier festen Welten standard, sengoku, nil und britannien. Zu klären: Woher die Weltliste im Studio kommt (Dateien in `data/worlds`, Welt-Katalog der Workbench) und warum die festen Welten fehlen; die Dateien für Sengoku, Nil und Britannien gibt es noch nicht (WE3, B-960), die Weltliste soll sie trotzdem führen, egal wie weit sie umgesetzt sind. Verwandt: B-1165 (Weltwahl im Spiel).
 
 ## Ziel
 
@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791); PC-Abnahme liegt in B-1178.

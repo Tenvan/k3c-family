@@ -1,13 +1,13 @@
-# B-1171 · Der Welten-Editor hat einen Schnell-Link in den Katalog mit den Assets dieser Welt (exklusiv oder gesamt)
+# B-1323 · Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten
 
-- **Domäne:** DEV
+- **Domäne:** PAP
 - **Typ:** Idee
 - **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** WN4
-- **Projekt:** WZN
-- **Erstellt:** 2026-11-20
+- **Sprint:** PN1
+- **Projekt:** NAC
+- **Erstellt:** 2026-12-05
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Im Welten-Editor gibt es einen Schnell-Link in den Katalog mit den Assets dieser Welt, wahlweise exklusiv (nur für diese Welt) oder gesamt (mit geerbten). Abhängig vom Welt-Filter im Katalog (B-1169).
+WN4.2 zeichnet den Bau als Platzhalter aus Felsen (`props/plan_lair.rs`). `data/bosses.json` kennt nur deutsche Namen; Englisch nutzt feste Texte, die deutschen `boss.*`-Einträge in `texts_de.rs` sind unbenutzt.
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Der Bau hat eine eigene Papierschnitt-Grafik, Bossnamen kommen in beiden Sprachen aus den Daten.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,15 +56,12 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Asset „Bau“ über `assets_*` angelegt und gezeichnet.
+- **AC-02** Test: englischer Bossname aus den Daten.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 

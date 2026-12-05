@@ -107,6 +107,21 @@ Meldung z. B. `data/worlds/nordmeer.json: overrides: data/hub.json: hub-breite: 
 der Hub-Breite (±50)`. Passt eine geplante Chunk-Planung einer Insel nach der Änderung nicht mehr, meldet die Auflösung der Welt
 Insel, Tiefe und Platz. `hub.sitePlacement` bleibt gesperrt.
 
+### 1.4 Einheit und Bereich in der Werte-Tabelle
+
+Die Ansicht „Werte“ des Studios bekommt je Zahlenfeld Metadaten aus **einer** Stelle im Backend
+(`rust/tools/crates/k3c-studio/src/world/value_meta.rs`, B-1177). Die Tabelle zeigt die Einheit, prüft den Bereich beim
+Tippen und bietet bei bekanntem Min **und** Max einen Regler. Die Prüfung der Spiel-EXE beim Schreiben (§ 1.2) bleibt
+maßgeblich; ein Test hält jede gemeldete Grenze mit ihr gleich. Wo die Engine keine Grenze prüft, gibt es keine.
+
+| Angabe | Regel |
+|---|---|
+| Einheit | nach Feldname: `…Units` → Units, `…Seconds` → Sekunden, `…Factor`/`…Multiplier` → Faktor, `…Share` → Anteil, `hp` → HP, `everyNights` → Nächte, `everyVisits` → Besuche, `days`, `stayDays`, `everyDays`, `everyDaysWithTavern` → Tage, Gold-Felder → Gold, unter `cost`/`gate` das Material; sonst keine |
+| `waves`: `perExtraPlayer`, `bossHpPerExtraPlayer` | ≥ 0 |
+| `events`, `welt-events` | `everyNights`, `everyVisits`, `fullMoon.wolfShare`, `fullMoon.rewardGold`, `merchantRaid.rewardMaterial` ≥ 0; Faktoren von `bloodMoon`, `raid` (auch `share`), `sandstorm`, `fog` > 0 |
+| `hub.sites`, `hub.islandSites`: `hubLevel` | 1 … Zahl der Hub-Stufen |
+| `hub.sites`, `hub.islandSites`: `offsetUnits` | innerhalb ± halbe `hubWidthUnits` des schmalsten Bioms (Grenzen ausgeschlossen); Abstände zwischen Plätzen prüft erst das Schreiben |
+
 ## 2. Format
 
 **Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht vorerst nicht in der Welt-Datei, sondern in `data/mounts.json` › `worlds` (Welt-ID auf Katalog-ID; `sengoku`, `nil`; `standard` und `britannien` ohne). Die Welt-Dateien bleiben unverändert (Go und `k3c-data/src/world.rs` lehnen unbekannte Felder ab); das optionale Feld `mount` der Welt-Datei folgt nach RU41. Regeln: [`monarch.md`](monarch.md) § 7.

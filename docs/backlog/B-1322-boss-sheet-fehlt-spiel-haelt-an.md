@@ -1,13 +1,13 @@
-# B-1256 · Entscheidung: lokale Änderung an B-1255 committen oder verwerfen
+# B-1322 · Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen
 
-- **Domäne:** PAP
+- **Domäne:** CLI
 - **Typ:** Problem
 - **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** WN4
-- **Projekt:** WZN
-- **Erstellt:** 2026-11-24
+- **Sprint:** KN1
+- **Projekt:** NAC
+- **Erstellt:** 2026-12-05
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
+B-993 › Ausnahme- und Fehlerfälle verlangt Platzhalter und ein Log, wenn auch das Asset der Basisart fehlt. Ein fehlendes Boss-Sheet führt nach der bestehenden Lade-Regel zu „Grafik fehlt“, das Spiel läuft nicht weiter (Befund WN4.2).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Ein fehlendes Boss-Sheet bricht den Lauf nicht ab.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,15 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Boss ohne ladbares Sheet wird als Platzhalter gezeichnet, genau ein Log.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+- Soll die Regel „Grafik fehlt“ für Bosse wirklich aufgeweicht werden? (🧑)
 
 ## Notizen
 

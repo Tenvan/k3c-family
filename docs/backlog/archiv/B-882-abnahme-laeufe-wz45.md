@@ -1,26 +1,26 @@
-# B-1170 · Der Größenvergleich im Studio ist eine fensterfüllende Ansicht mit dem Größenstufen-Lineal statt vier Zoomstufen
+# B-882 · Abnahme-Läufe WZ45
 
 - **Domäne:** DEV
-- **Typ:** Idee
+- **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** live
+- **Status:** verworfen
 - **Sprint:** WN4
 - **Projekt:** WZN
-- **Erstellt:** 2026-11-20
-- **Spec:** Entwurf
+- **Erstellt:** 2026-11-14
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Regel B-742 (Abnahme-Ticket)
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Der Größenvergleich im Studio braucht keine vier Zoomstufen. Eine Ansicht, die mit dem Fenster skaliert, und das neue Vergleichssystem als Lineal (Größenstufen mit dem Monarchen auf dem Mount als 1 M, B-1163/LA1.1) genügt. Man muss sehen können, wie groß ein Gegenstand im Vergleich zum Monarchen und zum Gelände wirkt. Abhängig von der Tabelle `data/sizes.json` aus LA1.1.
+Sprint WZ45 (Styleguide, Sound- und Quellen-Seite der Workbench: Filter und Prompt-Buttons) ist ohne Sim-, Balance- und Gen-Läufe abgeschlossen (Regel B-742).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Die für WZ45 nötigen Abnahme-Läufe sind gefahren und grün.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,16 +56,15 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Sim: nicht relevant (nur Workbench-Oberfläche), zudem verschoben (Sperre 2026-11-11).
+- **AC-02** Balance: nicht relevant (keine Balancing-Werte), zudem verschoben (Sperre 2026-11-11).
+- **AC-03** Gen: nicht relevant (keine Spec, kein Renderer geändert); `check_run task:test` grün als Gegenprobe.
+- **AC-04** Race: `check_run task:check:race` grün (ohne C-Compiler übersprungen, im Ergebnis so nennen).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Verworfen (2026-12-05, WN4): Sim, Balance und Gen waren nicht relevant; `check:task:race` ist mit Go entfallen. `task:check` ist grün.
