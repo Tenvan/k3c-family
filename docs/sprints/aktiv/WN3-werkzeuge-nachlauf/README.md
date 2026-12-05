@@ -61,7 +61,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | WN3.1 | `WN3.1-cmd-autorun-und-erledigtes.md` | Umsetzung | autonom | fertig |
-| WN3.2 | `WN3.2-review.md` | Review | autonom | in Arbeit |
+| WN3.2 | `WN3.2-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -69,6 +69,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-05: AC-01, AC-02 laut WN3.1 und WN3.2; `task:check` und `task:check:dev` grün.
+Offen: B-895, B-1226, B-1286 (🧑). Keine neuen Tickets; Abnahme-Läufe des Projekts: B-1316.
