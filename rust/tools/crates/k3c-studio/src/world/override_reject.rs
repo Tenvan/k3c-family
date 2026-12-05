@@ -45,7 +45,7 @@ impl Editor {
             }
         }
         if !files.contains(&base) {
-            // Die Engine kennt auch Dateien ohne Blatt in der Ansicht (welt-events, RU40.4).
+            // Die Liste der Engine gilt, auch wenn eine ihrer Dateien kein Blatt in der Ansicht hat.
             let engine = self.probe_files(id, base);
             let list = engine.unwrap_or_else(|| files.join(", "));
             return format!("unbekannte Datei {base:?} (erlaubt: {list})");

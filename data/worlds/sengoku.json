@@ -3,7 +3,6 @@
   "name": "Sengoku",
   "gewaesser": "Meer",
   "combat": { "mode": "groups", "groupSize": 5 },
-  "extends": "nil",
   "kind": "new",
   "notes": "Gewässer: das Seto-Binnenmeer, ein Inselmeer zwischen Kyushu, Shikoku und Honshu; die Inseln liegen als Archipel im Meer.",
   "story": {
@@ -24,10 +23,18 @@
   ], "overrides": {
     "enemies": {
       "caveTroll": {
-        "name": "\"Samurai\""
+        "name": "Samurai"
       },
       "wolf": {
-        "name": "\"Ninja\""
+        "name": "Ninja"
+      }
+    },
+    "welt-events": {
+      "events": {
+        "raid": {
+          "everyNights": 5,
+          "rewardGold": 9
+        }
       }
     }
   }

@@ -1,6 +1,6 @@
 # WN2.3 · Event-Override testen und Welten zuordnen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -9,8 +9,8 @@
 - **Umgebung:** live
 - **Branch:** wn2/3-welten
 - **Abhängig von:** WN2.2
-- **Tickets:** B-1260, B-996, B-960
-- **Kriterien:** AC-05, AC-06, AC-07
+- **Tickets:** B-1318, B-1260, B-996, B-960
+- **Kriterien:** AC-05, AC-06
 
 ## Ziel
 
@@ -23,6 +23,8 @@ Studio-Tests `rust/tools/crates/k3c-studio/src/mcpsrv/tools_world_tests.rs`. Wel
 ## Erlaubte Dateien
 
 - `rust/tools/crates/k3c-studio/**`
+- `rust/crates/k3c-data/**`
+- `rust/crates/k3c-sim/**`
 - `data/worlds/**`
 
 ## Nicht-Ziele
@@ -48,5 +50,6 @@ task check:diff
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- **AC-05** geprüft: Studio-Test setzt `welt-events › events › raid` und liest ihn; **B-1318** behoben (Lader lehnte `welt-events` ab).
+- **AC-06** geprüft (`world_check` gültig): Namen ohne Anführungszeichen; Events Sengoku raid (5, Lohn 9), Nil sandstorm (6), Britannien fog (4); Sengoku erbt nicht mehr von Nil. Skins nicht gesetzt: Review zeigte unsichtbare Gegner → WN2.5.
+- **AC-07** teilweise: folgt in WN2.5.

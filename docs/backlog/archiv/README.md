@@ -960,3 +960,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1268](B-1268-events-ankuendigung-ohne-wirkung.md) | SIM | Problem | mittel | erledigt | WN2 | Banner und Schleier der Welt-Events erscheinen auch im Frieden, unter Tage und ohne Portale |
 | [B-991](B-991-event-ueberfall.md) | SIM | Idee | niedrig | erledigt | WN2 | Das Event Überfall bringt jede n-te Nacht eine zusätzliche Gruppe einer Gegnerart (Ninja-Überfall in Sengoku) |
 | [B-992](B-992-events-sandsturm-nebel.md) | SIM | Idee | niedrig | erledigt | WN2 | Die Events Sandsturm und Nebel verändern für eine Nacht Tempo und Fernkampf-Reichweite an der Oberfläche |
+| [B-1318](B-1318-welten-lader-lehnt-welt-events-ab.md) | SRV | Problem | hoch | erledigt | WN2 | Der Welten-Lader lehnt overrides › welt-events ab, keine Welt kann Überfall, Sandsturm oder Nebel einschalten |
+| [B-1260](B-1260-studio-welt-events-liste.md) | DEV | Problem | mittel | erledigt | WN2 | Das Studio setzt die Welt-Events über world_override_set (welt-events) |
+| [B-959](B-959-welten-editor-nachtraege.md) | DEV | Problem | mittel | erledigt | WN2 | Welten-Editor-Nachträge: Endboss je Insel-Thema, Hafen-Ablauf, Event- und Sites-Overrides, Gegnerarten je Welt |
+| [B-1269](B-1269-abnahme-we8.md) | SIM | Schuld | mittel | verworfen | WN2 | Abnahme-Läufe WE8: Sim, Balance, Gen, Race |

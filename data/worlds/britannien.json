@@ -21,10 +21,17 @@
   ], "overrides": {
     "enemies": {
       "goblinArcher": {
-        "name": "\"Römischer Späher\""
+        "name": "Römischer Späher"
       },
       "mineGhost": {
-        "name": "\"Moorgeist\""
+        "name": "Moorgeist"
+      }
+    },
+    "welt-events": {
+      "events": {
+        "fog": {
+          "everyNights": 4
+        }
       }
     }
   }

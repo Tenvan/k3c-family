@@ -1,6 +1,6 @@
 # WN2.4 · Review und Abnahme WN2
 
-- **Status:** offen
+- **Status:** verworfen
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -45,5 +45,4 @@ task check
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Verworfen 2026-12-05: Das Review zu WN2.3 zeigte, dass die Skins erst mit B-994 gezeichnet werden können. B-994 wird als WN2.5 vor das Review gezogen; Review ist WN2.6.

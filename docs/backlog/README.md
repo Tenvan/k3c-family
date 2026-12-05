@@ -40,7 +40,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-948](B-948-baeume-groesser.md) | CLI | Problem | mittel | offen | RU61 | Bäume erscheinen in passender Größe statt zu klein |
 | [B-949](B-949-ladescreen-huebsch.md) | CLI | Idee | niedrig | offen | RU61 | Der Ladescreen ist im Stil des Spiels gestaltet |
 | [B-953](B-953-truhen-fontaene.md) | SIM | Problem | mittel | offen | RU60 | Truhen geben zehnmal mehr Gold und werfen es als Fontäne auf den Boden |
-| [B-959](B-959-welten-editor-nachtraege.md) | DEV | Problem | mittel | offen | WN2 | Welten-Editor-Nachträge: Endboss je Insel-Thema, Hafen-Ablauf, Event- und Sites-Overrides, Gegnerarten je Welt |
 | [B-960](B-960-welten-inhalte.md) | PAP | Idee | niedrig | offen | WN2 | Inhalte für die neuen Welten: Assets, Events und Gegnerarten für Sengoku, Nil und Britannien |
 | [B-962](B-962-seekarte-im-spiel.md) | CLI | Idee | hoch | eingeplant | RU60 | Am Hafen wählen die Spieler die Zielinsel auf einer Seekarte |
 | [B-964](B-964-seekarte-spiel-grafik.md) | PAP | Idee | mittel | eingeplant | RU60 | Die Seekarte im Spiel ist eine gestaltete Papierschnitt-Karte statt gezeichneter Formen |
@@ -69,7 +68,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-989](B-989-assets-nil.md) | PAP | Idee | niedrig | eingeplant | PN1 | Nil bekommt die Assets Palme, Barke, Obelisk, Skorpion und Mumie |
 | [B-990](B-990-assets-britannien.md) | PAP | Idee | niedrig | eingeplant | WN2 | Britannien bekommt die Assets Steinkreis, Rundhaus, römischer Späher und Moorgeist |
 | [B-993](B-993-spiel-endboss-bau-je-biom.md) | CLI | Idee | mittel | eingeplant | WN4 | Das Spiel zeigt Bau und Endboss in jedem Biom, ohne eigenes Asset mit dem der Basisart |
-| [B-994](B-994-spiel-skins-je-welt.md) | CLI | Idee | mittel | eingeplant | WN4 | Das Spiel zeichnet Gegner und Objekte mit den Skins der Welt |
+| [B-994](B-994-spiel-skins-je-welt.md) | CLI | Idee | mittel | eingeplant | WN2 | Das Spiel zeichnet Gegner und Objekte mit den Skins der Welt |
 | [B-995](B-995-spiel-zeigt-welt-events.md) | CLI | Idee | niedrig | eingeplant | WN2 | Das Spiel kündigt Überfall, Sandsturm und Nebel an und zeigt sie in der Nacht |
 | [B-996](B-996-welten-inhalte-zuordnen.md) | SIM | Idee | niedrig | eingeplant | WN2 | Sengoku, Nil und Britannien nutzen ihre Assets, Gegner-Varianten und Events |
 | [B-997](B-997-fracht-assets-anzeige.md) | CLI | Idee | mittel | eingeplant | RU62 | Ladeplätze am Steg und Fracht an Deck sind im Spiel sichtbar |
@@ -281,12 +280,10 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1257](B-1257-kritische-fragen-lane-umstellung.md) | INF | Problem | hoch | offen | WN4 | Kritische Fragen aus der Umstellung auf Lane zweit |
 | [B-1258](B-1258-e2e-ablauf-referenz-neu-aufnehmen.md) | INF | Problem | mittel | offen | WN4 | e2e-Ablauf ablauf_wie_go_zwei_laeufe_gleich ist ausgesetzt, weil die Referenz aus RU32 veraltet ist |
 | [B-1259](B-1259-sammel-kritische-fragen-autonom.md) | INF | Problem | hoch | offen | WN4 | Sammelticket: kritische Fragen aus der autonomen Arbeit, von Ralf zu entscheiden |
-| [B-1260](B-1260-studio-welt-events-liste.md) | DEV | Problem | mittel | eingeplant | WN2 | Das Studio setzt die Welt-Events über world_override_set (welt-events) |
 | [B-1262](B-1262-trophaeen-assets-spielansicht.md) | CLI | Schuld | mittel | eingeplant | WN2 | Trophäen-Assets an die Spielansicht binden |
 | [B-1263](B-1263-gs3-abnahme-andenken-chronik.md) | PAP | Problem | mittel | offen | WN2 | Abnahme Sprint GS3: Andenken und Chronik |
 | [B-1266](B-1266-befunde-review-we6.md) | DEV | Problem | mittel | offen | WN5 | Review-Befunde WE6: gocyclo in services/config.go, MCP-Beschreibung ohne endBoss/skins/events, Go-Tests rot |
 | [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | offen | WN4 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
-| [B-1269](B-1269-abnahme-we8.md) | SIM | Schuld | mittel | offen | WN2 | Abnahme-Läufe WE8: Sim, Balance, Gen, Race |
 | [B-1264](B-1264-wald-frame-zeit-messen.md) | CLI | Schuld | mittel | offen | BAL11 | Die Frame-Zeit des dichteren Waldes ist gemessen (Replay headless, Vorher/Nachher) |
 | [B-1265](B-1265-abnahme-laeufe-ru36.md) | CLI | Schuld | niedrig | offen | BAL11 | Abnahme-Läufe RU36: Sim, Balance, Gen samt Golden und Race |
 | [B-1270](B-1270-hubfixture-pfad-go-test.md) | CLI | Problem | niedrig | offen | RU33 | Go-Test TestHubFixtureDesMocksIstDieAntwortDerEngine liest den alten Workbench-Pfad |

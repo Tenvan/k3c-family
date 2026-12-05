@@ -23,10 +23,17 @@
   ], "overrides": {
     "enemies": {
       "wolf": {
-        "name": "\"Skorpion\""
+        "name": "Skorpion"
       },
       "zombie": {
-        "name": "\"Mumie\""
+        "name": "Mumie"
+      }
+    },
+    "welt-events": {
+      "events": {
+        "sandstorm": {
+          "everyNights": 6
+        }
       }
     }
   }
