@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| WN1 | Spieltest-Nachlauf aus WZ64–WZ66 | geplant |
+| WN1 | Spieltest-Nachlauf aus WZ64–WZ66 | aktiv |
 | WN2 | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | geplant |
 | WN3 | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | geplant |
 | WN4 | Offene Tickets früher erledigter WZG-Sprints | geplant |
