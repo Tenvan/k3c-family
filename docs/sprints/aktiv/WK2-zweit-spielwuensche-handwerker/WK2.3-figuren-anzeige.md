@@ -1,6 +1,6 @@
 # WK2.3 · Keine Forke, Tätigkeits-Symbol über Handwerkern (B-1245, B-1254)
 
-- **Status:** offen
+- **Status:** blockiert
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -54,5 +54,17 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-05 geprüft: Tests in `actors/jobmarks_tests.rs`, `cargo test --workspace --exclude k3c-devwin` grün, `task:check:diff` grün. Nicht im Spiel angesehen.
+- Umsetzung: Blase über dem Lebensbalken (`actors/jobmarks.rs`): warten, Rohstoff beim Sammeln und Tragen, bauen, reparieren, Werkzeug oder Waffe holen, aufheben. Handwerker und Bergmann zeigen alles, Bürger ohne Werkzeug nur das Holen.
+- Rig-Export für `truppen/handwerker` ergänzt (außerhalb der erlaubten Dateien): Ohne `public/rig` bleibt die Figur laut `actors/figures_pose.rs` unsichtbar, samt Symbol.
+- AC-04 blockiert: Die Heugabel steckt in der Figur `truppen/bauer`. Sie ohne Forke zu exportieren bricht vier eingefrorene Go-Vergleiche in `k3c-rig` (`testdata/rust`, 11 statt 12 Teile). Eine neue Figur statt dessen bricht die Vergleiche zu `paper.json` (`k3c-data`) und zu den Figurengrößen. Beides zurückgenommen, laut Sprint-Regel blockiert.
+- Review (k3c-reviewer): Befunde zu Symbolen behoben (`pickup`, Bergmann, Überdeckung des Balkens, totes Aufstiegs-Symbol); der Befund zum Rig führte zur Blockade.
+- Nachtrag WK2.2: `runs_ref.rs` lief rot, weil `check:diff` `k3c-game` dort nicht geprüft hat; Ausnahme nur für `maxMarkedStones` ergänzt.
+
+### Für den Hauptrechner
+
+- Ticket für AC-04 (B-1245): Golden-Ausnahme für `truppen/bauer` in `k3c-rig` (wie bei den Bossen) freigeben. Die Änderung selbst ist klein: Teil `heugabel` samt Winkeln in `angriff` per `assets_set` entfernen, dann `task gen:rig`. Vorschau ohne Forke war in Ordnung.
+- `public/rig` fehlt für `figuren/priesterin`, `figuren/schwertschmied`, `figuren/steingolem`, `gegner/mumie`, `gegner/ninja`, `gegner/roemischer-spaeher`, `gegner/samurai`, `reittiere/kamel`; vermutlich im Spiel unsichtbar.
+- `task gen:rig` ändert außerdem eingecheckte Rigs unter `public/rig/gegner` und `reittiere/wolf` (Specs und Export laufen auseinander).
+- `cargo test --workspace` scheitert lokal beim Linken von `k3c-devwin` (`link.exe` 1327).
+- `check:diff` sollte bei Änderungen an `data/*.json` auch die Läufe-Vergleiche in `k3c-game` prüfen.

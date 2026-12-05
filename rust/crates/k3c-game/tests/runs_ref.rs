@@ -48,6 +48,19 @@ fn without_per_day(line: &str) -> String {
     }
 }
 
+/// B-1252: `economy.json` kennt `maxMarkedStones`, Go die Markier-Grenze nicht. Aus den Zeilen `world values` fällt nur
+/// dieses Feld (mit beliebiger Zahl).
+fn without_marked_limit(line: &str) -> String {
+    let key = "\"maxMarkedStones\":";
+    let Some((head, rest)) = line.split_once(key) else {
+        return line.to_string();
+    };
+    match rest.trim_start_matches(|c: char| c.is_ascii_digit()).strip_prefix(',') {
+        Some(after) => format!("{head}{after}"),
+        None => line.to_string(),
+    }
+}
+
 /// Der Endzustand-Hash einer Wiedergabe (`balance --play`) gleicht nicht dem von Go: Die Rust-Insel hat kein JSON, gehasht
 /// wird ihre `Debug`-Ausgabe (`k3c_balance::replay::end_hash`). Die Zeile verliert ihn vor dem Vergleich; Ticks, Burgfall und
 /// Warnungen zählen.
@@ -118,8 +131,8 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         "{name}: Exit-Code"
     );
     let normalize = |l: &String| match name {
-        "world-values-standard.json" => without_per_day(&without_welt_events(l)),
-        n if n.starts_with("world-values") => without_welt_events(l),
+        "world-values-standard.json" => without_marked_limit(&without_per_day(&without_welt_events(l))),
+        n if n.starts_with("world-values") => without_marked_limit(&without_welt_events(l)),
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),
     };

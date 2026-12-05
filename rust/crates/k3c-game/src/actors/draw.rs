@@ -71,6 +71,7 @@ impl Actors {
                 && let Some(fg) = self.figs.get(&k)
             {
                 self.troop_marks(dst, c, fg, t);
+                self.job_mark(dst, c, fg, w, t);
             }
         }
         for e in &w.enemies {

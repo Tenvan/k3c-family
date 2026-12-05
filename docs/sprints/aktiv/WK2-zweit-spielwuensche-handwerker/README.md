@@ -65,7 +65,7 @@ keine
 |---|---|---|---|---|
 | WK2.1 | `WK2.1-spawn-und-arbeitsbeginn.md` | Umsetzung | autonom | fertig |
 | WK2.2 | `WK2.2-stein-markierungen.md` | Umsetzung | autonom | fertig |
-| WK2.3 | `WK2.3-figuren-anzeige.md` | Umsetzung | autonom | offen |
+| WK2.3 | `WK2.3-figuren-anzeige.md` | Umsetzung | autonom | blockiert |
 | WK2.4 | `WK2.4-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
