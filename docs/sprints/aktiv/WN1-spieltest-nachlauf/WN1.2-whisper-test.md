@@ -1,6 +1,6 @@
 # WN1.2 · Whisper-Test mit deutschem WAV und Dauer-Messung
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -9,7 +9,7 @@
 - **Umgebung:** offline
 - **Branch:** wn1/2-whisper-test
 - **Abhängig von:** –
-- **Tickets:** B-1223
+- **Tickets:** B-1223, B-1315
 - **Kriterien:** AC-03, AC-04
 
 ## Ziel
@@ -24,6 +24,7 @@ Die Transkription ist mit einem deutschen Test-WAV belegt und ihre Dauer für 10
 
 - `rust/tools/crates/k3c-workbench/src/playtest/**`
 - `rust/tools/crates/k3c-workbench/testdata/**`
+- `rust/tools/crates/k3c-workbench/tests/data/go-tools.json`
 - `requirements.md`
 
 ## Nicht-Ziele
@@ -48,5 +49,6 @@ task check:diff
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- **AC-03** umgesetzt und geprüft: `whisper_deutsches_wav_enthaelt_den_satz` grün (ohne Modell übersprungen); 600 s Sprache in 92,6 s (large-v3, Ryzen 7 5800X + RX 6700 XT, GPU-Nutzung ungeprüft). Beobachtet: bei wiederholtem Audio verdoppelt Whisper Sätze (am echten Spieltest ungeprüft).
+- **AC-04** erledigt: B-1218, B-1219, B-1221, B-1223, B-1315; B-1229 verworfen (Gen im Projekt-Abnahme-Ticket). Offen nur Abnahmen 🧑: B-1220, B-1222, B-1224, B-1225, B-1233–B-1242.
+- B-1315: `tools_wie_go` war auf `main` rot (`older_than`, `lane`), Schnappschuss nachgezogen. Knopf „Modell laden“ nicht gebaut (überholt durch die gemeinsame KI-Ablage).

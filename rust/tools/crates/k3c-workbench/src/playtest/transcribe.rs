@@ -223,3 +223,7 @@ pub(super) fn parse_segments(raw: &[u8], audio_start: i64) -> Result<Vec<Segment
 #[cfg(test)]
 #[path = "transcribe_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "whisper_wav_tests.rs"]
+mod wav_tests;

@@ -450,7 +450,7 @@
           "description": "vorhandene ZUSAMMENFASSUNG.md neu schreiben (Standard: unverändert lassen)",
           "type": "boolean"
         },
-        "älter_als": {
+        "older_than": {
           "description": "nur Sprints vor dieser Sprint-ID (gleiches Präfix, z. B. SP10) oder mit letzter Abnahme vor dem Datum JJJJ-MM-TT; leer = alle erledigten",
           "type": "string"
         }
@@ -551,6 +551,10 @@
       "properties": {
         "domain": {
           "description": "nur Sessions dieser Domäne: REG, SIM, SRV, CLI, PLAT, INF, DEV, PAP",
+          "type": "string"
+        },
+        "lane": {
+          "description": "haupt (Standard): Sessions ohne Lane zweit; zweit: nur Lane zweit (Second Worker); alle: ohne Lane-Filter",
           "type": "string"
         }
       },
