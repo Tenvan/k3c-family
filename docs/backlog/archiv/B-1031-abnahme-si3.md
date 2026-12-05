@@ -1,10 +1,10 @@
-# B-1035 · Abnahme-Läufe SI1: Sim, Balance, Gen samt Golden und Race sind grün
+# B-1031 · Abnahme-Läufe SI3 Wetter je Welt sind grün
 
-- **Domäne:** INF
+- **Domäne:** PAP
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** offline
-- **Status:** offen
+- **Umgebung:** ?
+- **Status:** erledigt
 - **Sprint:** KN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-17
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Review SI1.5 (2026-11-17): `task:check:go` (go test) ist grün, nachdem der Detvec-Baum für die neuen Einträge in `data/paper.json` neu geschrieben wurde. `task:check` ist grün bis auf `projectRules`, der an lokalen Resten scheitert (`engine/net/.omc`, `tools/k3c-starter`). Sim, Balance, Gen und Race laufen nach B-742 nur hier. SI1.2 (Engine) und SI1.4 (Anzeige) sind verworfen, die Läufe decken daher nur die Assets ab.
+Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
 
 ## Ziel
 
-Die Abnahme-Läufe des Sprints SI1 sind gelaufen, Abweichungen als Tickets erfasst.
+Die nach B-742 aus SI3 herausgehaltenen Läufe (Gen samt Golden, Race) einmal nachts grün fahren.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,13 +28,11 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- **AC-01** `gen:paper` rendert `ladeplatz-muenzen`, `ladeplatz-truppen`, `ladeplatz-material`, `fracht-beutel`, `fracht-kiste` und `schiff` (4 Stufen) ohne Fehler, Grafik-Golden stimmt.
-- **AC-02** `check_run task:check:race` grün (ohne gcc: als übersprungen nennen).
-- **AC-03** Sim und Balance: entfällt bis zur Aufhebung der Sperre (Beschluss 🧑 2026-11-11); danach `sim_test`-Lauf ohne Abweichung zur Baseline.
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
-Engine und Anzeige der Fracht (SI1.2/SI1.4 verworfen).
+Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
@@ -58,14 +56,15 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** `check_run task:test` samt `gen:paper` grün, Grafik-Golden der Gruppen `objekte` und `gebaeude-paper` stimmt.
-- **AC-02** `check_run task:check:race` grün oder als übersprungen genannt.
-- **AC-03** Sim und Balance entfallen, solange die Sperre gilt.
+- **AC-01** Sim und Balance: entfällt (SI3 ändert weder Sim noch Werte; Sperre 🧑 2026-11-11).
+- **AC-02** Gen: `task gen:paper` rendert `wetter-wolkenbank`, Grafik-Golden `public/grafik/hintergruende/golden.json` grün.
+- **AC-03** Race: `check_run task:check:race` grün (ohne gcc als übersprungen nennen).
+- **AC-04** `check:go` grün, sobald B-1030 (Detvec-Baum) behoben ist; der Baum enthält die Wolkenbank aus `data/paper.json`.
 
 ## Offene Fragen
 
-keine
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-–
+Erledigt durch den Lauf vom 2026-12-05 (B-1316): `task:test` samt `gen:paper` und Golden grün. Sim/Balance entfallen, Race und `check:go` gibt es nicht mehr (Go entfernt).

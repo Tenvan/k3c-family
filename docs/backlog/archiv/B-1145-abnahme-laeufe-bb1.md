@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** live
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** PN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-19
@@ -65,4 +65,4 @@ keine
 
 ## Notizen
 
-Lane `zweit`. Angelegt von BB1.5.
+Erledigt durch den Lauf vom 2026-12-05 auf `main` (271083590): `check_run task:test` samt `gen:paper` und Grafik-Golden grün (B-1316).

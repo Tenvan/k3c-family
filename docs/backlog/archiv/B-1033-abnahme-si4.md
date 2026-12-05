@@ -1,10 +1,10 @@
-# B-1031 · Abnahme-Läufe SI3 Wetter je Welt sind grün
+# B-1033 · Abnahme-Läufe Sprint SI4 Reittiere je Welt sind grün
 
 - **Domäne:** PAP
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** KN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-17
@@ -20,7 +20,7 @@ Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es u
 
 ## Ziel
 
-Die nach B-742 aus SI3 herausgehaltenen Läufe (Gen samt Golden, Race) einmal nachts grün fahren.
+Die Sim-, Balance-, Gen- und Race-Läufe zu Sprint SI4 sind gefahren (B-742).
 
 ## Beteiligte und Zielgruppen
 
@@ -56,10 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim und Balance: entfällt (SI3 ändert weder Sim noch Werte; Sperre 🧑 2026-11-11).
-- **AC-02** Gen: `task gen:paper` rendert `wetter-wolkenbank`, Grafik-Golden `public/grafik/hintergruende/golden.json` grün.
-- **AC-03** Race: `check_run task:check:race` grün (ohne gcc als übersprungen nennen).
-- **AC-04** `check:go` grün, sobald B-1030 (Detvec-Baum) behoben ist; der Baum enthält die Wolkenbank aus `data/paper.json`.
+- **AC-01** Sim: entfällt, solange Sim gesperrt ist (Beschluss 2026-11-11) und SI4 keine Engine-Änderung trägt.
+- **AC-02** Balance: entfällt aus demselben Grund.
+- **AC-03** Gen: `task gen:paper` grün, Grafik-Golden für `reittiere/kamel`, `objekte/gatter` und `figuren/monarch` (neue Animationen `*-kamel`) bestätigt.
+- **AC-04** Race: `check_run task:check:race` grün oder mangels gcc als übersprungen genannt.
+- **AC-05** `task:check:go` grün nach Merge von #673 (B-1030); weicht der Detvec-Baum dann wegen `objekte.gatter` ab, mit `-write` neu schreiben und begründen.
 
 ## Offene Fragen
 
@@ -67,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt durch den Lauf vom 2026-12-05 (B-1316): `task:test` samt `gen:paper` und Golden grün. Sim/Balance entfallen, Race und `check:go` gibt es nicht mehr (Go entfernt).

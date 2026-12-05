@@ -1,10 +1,10 @@
-# B-1036 · Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün
+# B-1032 · Abnahme-Läufe SI2: Sim, Balance, Gen samt Golden und Race sind grün
 
 - **Domäne:** INF
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** KN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-17
@@ -16,26 +16,25 @@
 
 ## Ausgangslage
 
-Review SI5.5 (2026-11-17): `task:check:go` (go test) grün, `task:check` bis auf einen Windows-Temp-Fehler in `tools/paper/render/render.test.ts` (EPERM beim Umbenennen im Temp-Ordner, Datei im Sprint nicht berührt) grün. Sim, Balance, Gen und Race laufen nach B-742 nur hier. SI5.2 (Engine) und SI5.4 (Anzeige) sind verworfen; die Läufe decken daher nur die Assets ab.
+Review SI2.5 (2026-11-17): `task:check` und `task:check:go` grün (Detvec-Baum nach SI2.2 neu geschrieben, B-1030). Sim, Balance, Gen und Race laufen nach B-742 nur hier. SI2.3 (Engine) und SI2.4 (Anzeige) sind verworfen; die Läufe decken daher nur die Assets ab.
 
 ## Ziel
 
-Die Abnahme-Läufe des Sprints SI5 sind gelaufen, Abweichungen als Tickets erfasst.
+Die Abnahme-Läufe des Sprints SI2 sind gelaufen, Abweichungen als Tickets erfasst.
 
 ## Beteiligte und Zielgruppen
 
-Umsetzung: Claude autonom. Keine Freigabe durch 🧑 nötig.
+Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
 
 ## Anforderungen
 
-- **AC-01** `gen:paper` rendert `einsiedler-huette`, `dojo`, `schrein`, `schwertschmied` und `priesterin` ohne Fehler, Grafik-Golden stimmt.
+- **AC-01** `gen:paper` rendert `doppel-truhe` und `doppel-truhe-offen` ohne Fehler, Grafik-Golden stimmt.
 - **AC-02** `check_run task:check:race` grün (ohne gcc: als übersprungen nennen).
 - **AC-03** Sim und Balance: entfällt bis zur Aufhebung der Sperre (Beschluss 🧑 2026-11-11); danach `sim_test`-Lauf ohne Abweichung zur Baseline.
-- **AC-04** `tools/paper/render/render.test.ts` läuft grün (EPERM im Temp-Ordner aus der Review SI5.5 einmal nachprüfen; bleibt er rot, eigenes Ticket).
 
 ## Nicht-Ziele
 
-Engine und Anzeige von Einsiedler und Bauwerk (SI5.2/SI5.4 verworfen).
+Engine und Anzeige der Doppel-Truhe (SI2.3/SI2.4 verworfen).
 
 ## Regeln und Einschränkungen
 
@@ -59,15 +58,16 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** `check_run task:test` samt `gen:paper`: die fünf SI5-Assets rendern, Golden unverändert oder Abweichung begründet.
-- **AC-02** `check_run task:check:race` grün oder ohne gcc als übersprungen genannt.
-- **AC-03** Sim/Balance: entfällt, solange die Sperre gilt.
-- **AC-04** `render.test.ts` grün oder Ticket angelegt.
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 
-keine
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-–
+Erledigt durch den Lauf vom 2026-12-05 (B-1316): `task:test` samt `gen:paper` und Golden grün. Sim/Balance verschoben (Sperre 2026-11-11), Race gibt es nicht mehr (Go entfernt).

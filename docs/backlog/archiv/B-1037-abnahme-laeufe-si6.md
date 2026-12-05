@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** KN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-17
@@ -70,4 +70,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-–
+Erledigt durch den Lauf vom 2026-12-05 (B-1316): `task:test` samt `gen:paper` und Golden grün. Sim/Balance verschoben (Sperre 2026-11-11), Race gibt es nicht mehr (Go entfernt).

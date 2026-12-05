@@ -9,6 +9,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
+| PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | `aktiv/PN1-grafik-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -20,7 +21,6 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | Entwurf | `geplant/PN1-grafik-nachlauf/` |
 | SN1 | CLI | NAC | Sound-Nachlauf aus SND | – | Entwurf | `geplant/SN1-sound-nachlauf/` |
 | KN1 | SIM | NAC | Kampf-Nachlauf aus KMP | – | Entwurf | `geplant/KN1-kampf-nachlauf/` |
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |

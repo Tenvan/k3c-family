@@ -91,14 +91,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1023](B-1023-go-exp-haengt-an-fma.md) | SIM | Problem | mittel | offen | RU22 | Go-math.Exp rechnet auf CPUs ohne AVX/FMA andere Bits als die Golden |
 | [B-1024](B-1024-rust-datenpruefungen-mit-fremden-tabellen.md) | SIM | Schuld | mittel | offen | RU25 | Rust-Datenprüfungen, die Tabellen aus Balance oder Sim brauchen, fehlen noch in k3c-data |
 | [B-1027](B-1027-abnahme-laeufe-ru3.md) | SIM | Schuld | mittel | offen | BAL11 | Abnahme-Läufe RU3 |
-| [B-1033](B-1033-abnahme-si4.md) | PAP | Schuld | mittel | offen | KN1 | Abnahme-Läufe Sprint SI4 Reittiere je Welt sind grün |
 | [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | offen | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |
-| [B-1031](B-1031-abnahme-si3.md) | PAP | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI3 Wetter je Welt sind grün |
-| [B-1032](B-1032-abnahme-laeufe-si2.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI2: Sim, Balance, Gen samt Golden und Race sind grün |
-| [B-1036](B-1036-abnahme-laeufe-si5.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün |
-| [B-1037](B-1037-abnahme-laeufe-si6.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI6: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1048](B-1048-abnahme-laeufe-ru7.md) | CLI | Schuld | mittel | offen | BAL11 | Abnahme-Läufe RU7: Grafik laden samt gerenderter Grafik und Race sind grün |
-| [B-1035](B-1035-abnahme-laeufe-si1.md) | INF | Schuld | mittel | offen | KN1 | Abnahme-Läufe SI1: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1038](B-1038-buerger-truppen-masstab.md) | PAP | Idee | mittel | offen | PN1 | Bürger und Truppen sind 0,55–0,65 Monarchenhöhen groß |
 | [B-1039](B-1039-schiff-masstab.md) | PAP | Idee | mittel | offen | PN1 | Schiff ist mit Segel etwa 3 Monarchenhöhen hoch und 4–5 lang |
 | [B-1040](B-1040-hub-gebaeude-masstab.md) | PAP | Idee | mittel | offen | PN1 | Hub-Gebäude folgen den Monarchenhöhen, die Burg ist das größte Gebäude |
@@ -175,7 +169,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1136](B-1136-cheatmenues-im-spiel-entfernen.md) | CLI | Schuld | niedrig | eingeplant | RU56 | In-Game-Cheat-Menü (F9) entfernen, sobald das Cheat-Fenster abgenommen ist |
 | [B-1142](B-1142-cheatfenster-pipe-haerten.md) | CLI | Schuld | niedrig | offen | RU56 | Cheat-Fenster-Pipe härten: Zugriffsrechte, Pipe-Squatting, blockierendes Schreiben |
 | [B-1144](B-1144-cheatfenster-restpunkte-rev2.md) | CLI | Problem | mittel | offen | RU56 | Cheat-Fenster: Zielspieler und Schalterzustand bleiben erhalten, goto, Fokus und Skillpunkte fehlen |
-| [B-1145](B-1145-abnahme-laeufe-bb1.md) | PAP | Schuld | mittel | offen | PN1 | Abnahme-Läufe BB1: gen:paper und Grafik-Golden |
 | [B-1146](B-1146-waldwand-baeume-leitmotive-im-spiel.md) | CLI | Idee | mittel | offen | LA1 | Waldwand, acht neue Bäume und Leitmotive im Rust-Spiel anbinden |
 | [B-1147](B-1147-schiff-geruest-bauplatz-breiten.md) | CLI | Problem | mittel | offen | LA1 | Schiff-Baustelle mit eigenem Gerüst, Bauplatz-Breiten für Schiff und Burg |
 | [B-1148](B-1148-schiffsrumpf-4-bis-5-m.md) | PAP | Problem | niedrig | offen | LA1 | Schiffsrumpf auf 4 bis 5 M Länge zeichnen |
@@ -293,11 +286,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
+| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | eingeplant | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
-| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | offen | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
+| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | eingeplant | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
 | [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | offen | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
-| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | offen | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
+| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | eingeplant | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
 | [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | offen | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
 
 ## Archiv

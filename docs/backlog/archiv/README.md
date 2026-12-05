@@ -984,3 +984,10 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1013](B-1013-abnahme-laeufe-we5.md) | SIM | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe WE5 |
 | [B-1029](B-1029-abnahme-laeufe-gs1.md) | REG | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe GS1: Gen samt Golden und Race sind grün |
 | [B-1291](B-1291-abnahme-wn5.md) | DEV | Schuld | niedrig | verworfen | WN5 | Abnahme WN5: Race-Lauf der geänderten Werkzeug-Pakete ist nachgeholt |
+| [B-1145](B-1145-abnahme-laeufe-bb1.md) | PAP | Schuld | mittel | erledigt | PN1 | Abnahme-Läufe BB1: gen:paper und Grafik-Golden |
+| [B-1031](B-1031-abnahme-si3.md) | PAP | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI3 Wetter je Welt sind grün |
+| [B-1032](B-1032-abnahme-laeufe-si2.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI2: Sim, Balance, Gen samt Golden und Race sind grün |
+| [B-1033](B-1033-abnahme-si4.md) | PAP | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe Sprint SI4 Reittiere je Welt sind grün |
+| [B-1035](B-1035-abnahme-laeufe-si1.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI1: Sim, Balance, Gen samt Golden und Race sind grün |
+| [B-1036](B-1036-abnahme-laeufe-si5.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün |
+| [B-1037](B-1037-abnahme-laeufe-si6.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI6: Sim, Balance, Gen samt Golden und Race sind grün |

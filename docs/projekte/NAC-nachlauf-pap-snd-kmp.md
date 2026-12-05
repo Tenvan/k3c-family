@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| PN1 | Grafik-Nachlauf aus PAP | geplant |
+| PN1 | Grafik-Nachlauf aus PAP | aktiv |
 | SN1 | Sound-Nachlauf aus SND | geplant |
 | KN1 | Kampf-Nachlauf aus KMP | geplant |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
