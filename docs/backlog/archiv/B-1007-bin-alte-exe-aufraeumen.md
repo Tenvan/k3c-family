@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** WN3
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-15
@@ -71,3 +71,5 @@ Kein Löschen außerhalb von `bin/` der Repo-Wurzel; Pfade nur aus der festen Li
 ## Notizen
 
 Gefunden beim Planen 2026-11-15 (`ls bin/`). Klasse A wäre möglich (Schuld, INF), bleibt aber `Entwurf`, weil gelöscht wird.
+
+Erledigt (Prüfung 2026-12-05, WN3.1): umgesetzt in `tools/cleanup/bin.ts`, `bin.test.ts` grün (ersetzt `go test` aus AC-03, Go ist entfallen); `bin/` enthält nur noch Workbench und Studio.

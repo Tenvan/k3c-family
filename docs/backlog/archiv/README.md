@@ -965,3 +965,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-959](B-959-welten-editor-nachtraege.md) | DEV | Problem | mittel | erledigt | WN2 | Welten-Editor-Nachträge: Endboss je Insel-Thema, Hafen-Ablauf, Event- und Sites-Overrides, Gegnerarten je Welt |
 | [B-1269](B-1269-abnahme-we8.md) | SIM | Schuld | mittel | verworfen | WN2 | Abnahme-Läufe WE8: Sim, Balance, Gen, Race |
 | [B-1319](B-1319-runs-ref-welt-nil-alte-daten.md) | DEV | Problem | hoch | erledigt | WN2 | Der Vergleichstest der Läufe scheitert an den geänderten Welt-Daten von Nil |
+| [B-1007](B-1007-bin-alte-exe-aufraeumen.md) | INF | Schuld | niedrig | erledigt | WN3 | task ops:aufraeumen räumt die EXE entfernter Programme aus bin/ ab |
+| [B-1022](B-1022-abnahme-wz61-race.md) | DEV | Schuld | niedrig | verworfen | WN3 | Abnahme WZ61: check:race über die geänderten Workbench- und Cleanup-Pakete läuft grün |
+| [B-1227](B-1227-studio-dev-worktree-b925.md) | DEV | Schuld | mittel | verworfen | WN3 | Studio rechnet die Engine: Dev-Worktree-Instanz und Regel B-925 für das Studio |
+| [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | erledigt | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |

@@ -16,7 +16,12 @@ use crate::testutil::tmp_dir;
 type Seen = Arc<Mutex<Vec<(String, Value)>>>;
 
 fn script() -> Vec<String> {
-    let head: [&str; 2] = if cfg!(windows) { ["cmd", "/c"] } else { ["sh", "-c"] };
+    // `/d`: ohne AutoRun des Rechners, dessen Ausgabe sonst in stdout landet (B-1311)
+    let head: &[&str] = if cfg!(windows) {
+        &["cmd", "/d", "/c"]
+    } else {
+        &["sh", "-c"]
+    };
     head.iter().chain([&"echo hallo"]).map(|s| (*s).to_owned()).collect()
 }
 
