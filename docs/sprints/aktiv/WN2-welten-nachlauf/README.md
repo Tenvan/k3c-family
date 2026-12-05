@@ -71,7 +71,7 @@ keine
 | WN2.3 | `WN2.3-welten-zuordnen.md` | Umsetzung | autonom | fertig |
 | WN2.4 | `WN2.4-review.md` | Review | autonom | verworfen |
 | WN2.5 | `WN2.5-skins-im-spiel.md` | Umsetzung | autonom | fertig |
-| WN2.6 | `WN2.6-abnahme.md` | Review | autonom | offen |
+| WN2.6 | `WN2.6-abnahme.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -79,6 +79,6 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-05: AC-01 bis AC-08 laut Ergebnissen WN2.1–WN2.5, `task:check` und `task:check:dev` grün.
+Review-Befunde behoben (Welt-Events laden, unsichtbare Gegner, Pagode, Weltwechsel im Fensterpfad).
+Offen: Sichtprüfungen 🧑; neue Tickets B-1317, B-1320, B-1321; Abnahme-Läufe B-1316.

@@ -1,6 +1,6 @@
 # WN2.6 · Review und Abnahme WN2
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -45,5 +45,6 @@ task check
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 bis AC-06, AC-08: Nachweise in WN2.1, WN2.2, WN2.3 und WN2.5; `task:check` und `task:check:dev` grün (2026-12-05).
+- AC-07: übrige Tickets warten nur auf Ralfs Sichtprüfungen; B-989 liegt in PN1.
+- Abweichung: Review im selben Lauf wie die Umsetzung, getrennt über Reviewer-Agenten je riskanter Session.
