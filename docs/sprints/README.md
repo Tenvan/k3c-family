@@ -12,6 +12,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | WN1 | CLI, DEV | WZN | Spieltest-Nachlauf aus WZ64–WZ66 | – | `aktiv/WN1-spieltest-nachlauf/` |
 | WN2 | SIM, CLI, DEV | WZN | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | – | `aktiv/WN2-welten-nachlauf/` |
 | WN3 | DEV | WZN | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | – | `aktiv/WN3-werkzeuge-nachlauf/` |
+| WN4 | SIM, CLI, DEV | WZN | Offene Tickets früher erledigter WZG-Sprints | – | `aktiv/WN4-altlasten-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -23,13 +24,13 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| WN4 | DEV | WZN | Offene Tickets früher erledigter WZG-Sprints | – | Entwurf | `geplant/WN4-altlasten-nachlauf/` |
 | PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | Entwurf | `geplant/PN1-grafik-nachlauf/` |
 | SN1 | CLI | NAC | Sound-Nachlauf aus SND | – | Entwurf | `geplant/SN1-sound-nachlauf/` |
 | KN1 | SIM | NAC | Kampf-Nachlauf aus KMP | – | Entwurf | `geplant/KN1-kampf-nachlauf/` |
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
+| DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | Entwurf | `geplant/DN1-werkzeug-flackertests/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).

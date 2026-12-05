@@ -14,9 +14,13 @@ use crate::art::skins::Skins;
 /// unitPx sind Spiel-Pixel je Unit (UNIT_PX des Browser-Clients); Höhen in data/paper.json stehen in Spiel-Pixeln.
 pub const UNIT_PX: f64 = 32.0;
 
-/// bossHeightPx ist die Spielhöhe der Bosse in Spiel-Pixeln. data/paper.json nennt keine Bosse (der Browser-Client
-/// zeichnet sie als Goblin); bis dort ein Eintrag steht, gilt diese Höhe (anderthalb Truppen).
+/// bossHeightPx ist die Spielhöhe der Bosse mit eigenem Asset in Spiel-Pixeln. data/paper.json nennt keine Bosse (der
+/// Browser-Client zeichnet sie als Goblin); bis dort ein Eintrag steht, gilt diese Höhe (anderthalb Truppen).
 pub const BOSS_HEIGHT_PX: f64 = 150.0;
+
+/// Schlüssel in `data/paper.json › skalierung` (kein Asset): Ein Endboss ohne eigenes Asset ist so viel mal so hoch wie
+/// seine Basisart (B-993).
+pub const STAND_IN_SCALE: &str = "endboss-ersatz";
 
 /// bossAssets ordnet die Boss-IDs aus data/bosses.json ihren Papier-Assets zu (data/paper.json kennt keine Bosse).
 pub const BOSS_ASSETS: [(&str, &str); 6] = [
@@ -115,6 +119,8 @@ struct PaperFile {
     enemies: BTreeMap<String, String>,
     #[serde(rename = "figuren")]
     figures: PaperFigures,
+    #[serde(rename = "skalierung")]
+    scales: BTreeMap<String, f64>,
 }
 
 #[derive(Default, Deserialize)]
@@ -222,15 +228,23 @@ pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Resul
         errs.push("paper.json › spieler ist leer".to_string());
     }
     (c.depth_kinds, c.depth_bosses) = by_depth(&e, &all);
+    let stand_in = stand_in_factor(&p.scales, &mut errs);
     if !errs.is_empty() {
         return Err(Fehler::Pruefung(errs.join("\n")));
     }
-    if k3c_data::look::current().sizes
-        && let Some(z) = read("sizes.json").ok().and_then(|raw| k3c_data::sizes::load(&raw).ok())
-    {
-        super::sizes::apply(&mut c, &z);
-    }
+    super::sizes::finish(&mut c, read, &all, stand_in);
     Ok(c)
+}
+
+/// Faktor des Ersatz-Bosses aus paper.json; fehlt er (oder ist er nicht positiv), kommt die Lücke in `errs`.
+fn stand_in_factor(scales: &BTreeMap<String, f64>, errs: &mut Vec<String>) -> f64 {
+    if let Some(f) = scales.get(STAND_IN_SCALE).copied().filter(|f| *f > 0.0) {
+        return f;
+    }
+    errs.push(format!(
+        "paper.json › skalierung.{STAND_IN_SCALE}: Faktor des Ersatz-Bosses fehlt"
+    ));
+    1.0
 }
 
 /// Legt die Looks der Bosse an (Endboss ohne eigenes Asset: das Asset der Basisart, B-993).

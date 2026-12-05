@@ -1,10 +1,10 @@
-# B-1171 · Der Welten-Editor hat einen Schnell-Link in den Katalog mit den Assets dieser Welt (exklusiv oder gesamt)
+# B-1168 · Das Studio listet die vier festen Welten (standard, sengoku, nil, britannien), nicht nur die Custom World Nordmeer
 
 - **Domäne:** DEV
-- **Typ:** Idee
-- **Prio:** niedrig
+- **Typ:** Problem
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Im Welten-Editor gibt es einen Schnell-Link in den Katalog mit den Assets dieser Welt, wahlweise exklusiv (nur für diese Welt) oder gesamt (mit geerbten). Abhängig vom Welt-Filter im Katalog (B-1169).
+Ralf (2026-11-20): Das Studio (Workbench, Bereich Assets) zeigt eine Custom World „Nordmeer“ (`data/worlds/rom.json`), aber nicht die vier festen Welten standard, sengoku, nil und britannien. Zu klären: Woher die Weltliste im Studio kommt (Dateien in `data/worlds`, Welt-Katalog der Workbench) und warum die festen Welten fehlen; die Dateien für Sengoku, Nil und Britannien gibt es noch nicht (WE3, B-960), die Weltliste soll sie trotzdem führen, egal wie weit sie umgesetzt sind. Verwandt: B-1165 (Weltwahl im Spiel).
 
 ## Ziel
 
@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791); PC-Abnahme liegt in B-1178.

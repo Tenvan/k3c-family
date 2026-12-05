@@ -4,13 +4,13 @@ use k3c_sim::bottle::BottleTarget;
 
 use super::frame::Frame;
 
-/// Das markierte Ziel aus der Stufe der Tiefe 0 des Frames (`None` = keine Markierung oder Stufe nicht im Frame).
+/// Das markierte Ziel (`None` = keine Markierung). Die Sim spiegelt es in jede Stufe (B-971), darum genügt irgendeine
+/// Stufe im Frame, auch wenn alle Spieler tiefer stehen.
 pub fn target_of(f: &Frame) -> Option<BottleTarget> {
     f.stages
         .iter()
-        .find(|s| s.depth == 0)
-        .and_then(|s| s.world.as_deref())
-        .and_then(|w| w.bottle.target)
+        .filter_map(|s| s.world.as_deref())
+        .find_map(|w| w.bottle.target)
 }
 
 /// Der Ort des Ziels, wenn es in der Stufe `stage` liegt.

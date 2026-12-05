@@ -18,20 +18,32 @@ use crate::state::World;
 use crate::state::common::event;
 use serde_json::json;
 
-/// Ein markiertes Ziel: die Truhe an `x` auf Stufe `stage` (Index in `Island::stages`).
+/// Ein markiertes Ziel: der Ort `x` auf Stufe `stage` (Index in `Island::stages`); die Art steht in `BottleState::kind`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BottleTarget {
     pub stage: usize,
     pub x: f64,
 }
 
-/// Der Zustand der Flaschenpost der Insel. Liegt auf der Stufe mit Tiefe 0. Nicht im Spielstand außer `BottleSave`.
+/// Die Zielart einer Markierung (R5). Heute nur die Truhe; Einsiedler und Reittier-Gatter kommen als weitere Arten hinzu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum BottleTargetKind {
+    /// Eine noch nicht gefundene Truhe (`Pickup::kind` `chest`).
+    #[default]
+    #[serde(rename = "chest")]
+    Chest,
+}
+
+/// Der Zustand der Flaschenpost der Insel. Rechnet auf der Stufe mit Tiefe 0; nach jedem Takt steht derselbe Zustand in
+/// jeder Stufe (`share`, AC-05), damit jede Ansicht ihn kennt. Nicht im Spielstand außer `BottleSave`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BottleState {
-    /// Ort der liegenden Flasche in Units; `None` = keine Flasche liegt.
+    /// Ort der liegenden Flasche in Units (auf der Stufe der Tiefe 0); `None` = keine Flasche liegt.
     pub ashore: Option<f64>,
     /// Markiertes Ziel (Stufe und Ort); `None` = keine Markierung.
     pub target: Option<BottleTarget>,
+    /// Zielart der Markierung; gilt, solange `target` gesetzt ist.
+    pub kind: BottleTargetKind,
     /// Tag, an dem die letzte Flasche erschien (zählt den Rhythmus, R1).
     pub last_day: Option<i64>,
     /// Zahl der aufgehobenen Flaschen (R7, für die Geschichtszeile).
@@ -55,6 +67,9 @@ pub struct BottleSave {
     /// Stufe des markierten Ziels (B-1261); fehlt, wenn 0.
     #[serde(rename = "targetStage", skip_serializing_if = "is_zero")]
     pub target_stage: i64,
+    /// Zielart des markierten Ziels; fehlt bei der Truhe (der einzigen Art bisher), damit das Format gleich bleibt.
+    #[serde(rename = "targetKind", skip_serializing_if = "is_chest")]
+    pub target_kind: BottleTargetKind,
     /// Tag der letzten Flasche.
     #[serde(rename = "lastDay", skip_serializing_if = "Option::is_none")]
     pub last_day: Option<i64>,
@@ -65,6 +80,10 @@ pub struct BottleSave {
 
 fn is_zero(x: &i64) -> bool {
     *x == 0
+}
+
+fn is_chest(k: &BottleTargetKind) -> bool {
+    *k == BottleTargetKind::Chest
 }
 
 impl BottleSave {
@@ -81,6 +100,7 @@ impl BottleState {
             ashore: self.ashore,
             target: self.target.map(|t| t.x),
             target_stage: self.target.map_or(0, |t| t.stage as i64),
+            target_kind: self.target.map_or(BottleTargetKind::default(), |_| self.kind),
             last_day: self.last_day,
             found: self.found,
         }
@@ -94,6 +114,7 @@ impl BottleState {
                 stage: s.target_stage as usize,
                 x,
             }),
+            kind: s.target_kind,
             last_day: s.last_day,
             found: s.found,
             lines: 0,
@@ -137,8 +158,8 @@ fn living_near(w: &World, x: f64, range: f64) -> Option<i64> {
         .max()
 }
 
-/// Der Zielpool der Insel (R5): jede noch nicht gefundene Truhe über alle Stufen, in fester Reihenfolge.
-pub fn pool(isl: &Island) -> Vec<BottleTarget> {
+/// Der Zielpool der Insel (R5): jede noch nicht gefundene Truhe über alle Stufen, in fester Reihenfolge, mit Zielart.
+pub fn pool(isl: &Island) -> Vec<(BottleTargetKind, BottleTarget)> {
     isl.stages
         .iter()
         .enumerate()
@@ -146,14 +167,45 @@ pub fn pool(isl: &Island) -> Vec<BottleTarget> {
             w.pickups
                 .iter()
                 .filter(|p| p.kind == "chest")
-                .map(move |p| BottleTarget { stage, x: p.x })
+                .map(move |p| (BottleTargetKind::Chest, BottleTarget { stage, x: p.x }))
         })
         .collect()
 }
 
-/// Ist `a` dieselbe Truhe wie `b` (Stufe und Ort)?
-fn same(a: &BottleTarget, b: &BottleTarget) -> bool {
-    a.stage == b.stage && (a.x - b.x).abs() < f64::EPSILON
+/// Ist `a` dasselbe Ziel wie `b` (Art, Stufe und Ort)?
+fn same(a: &(BottleTargetKind, BottleTarget), b: &(BottleTargetKind, BottleTarget)) -> bool {
+    a.0 == b.0 && a.1.stage == b.1.stage && (a.1.x - b.1.x).abs() < f64::EPSILON
+}
+
+/// AC-05: Nach dem Takt steht der Zustand der Stufe der Tiefe 0 (Flasche, Markierung mit Zielart, Rhythmus, Zähler) in
+/// jeder Stufe der Insel, für alle Spieler gleich. Gerechnet wird weiter nur auf der Stufe der Tiefe 0.
+pub fn share(isl: &mut Island) {
+    let Some(h) = home(isl) else {
+        return;
+    };
+    let src = isl.stages[h].bottle.clone();
+    for (i, w) in isl.stages.iter_mut().enumerate() {
+        if i != h {
+            w.bottle.ashore = src.ashore;
+            w.bottle.target = src.target;
+            w.bottle.kind = src.kind;
+            w.bottle.last_day = src.last_day;
+            w.bottle.found = src.found;
+        }
+    }
+}
+
+/// R8: Beim Inselwechsel zieht der Zähler der aufgehobenen Flaschen mit (in jede Stufe der neuen Insel, auch ohne Tiefe 0);
+/// Flasche, Markierung und Rhythmus verfallen (die neue Insel beginnt leer).
+pub fn carry_over(cur: &Island, next: &mut Island) {
+    let found = cur.stages.get(home(cur).unwrap_or(0)).map_or(0, |w| w.bottle.found);
+    for w in &mut next.stages {
+        w.bottle = BottleState {
+            found,
+            lines: w.bottle.lines,
+            ..BottleState::default()
+        };
+    }
 }
 
 /// Vor dem Stufentakt: setzt die Zahl der Ziele, damit der Morgen (`at_dawn`) weiß, ob eine Flasche gilt (R3).
@@ -184,12 +236,16 @@ pub fn at_dawn(w: &mut World) {
 
 /// Abend (aus `step_cycle`): liegt die Flasche noch, verschwindet sie (R4); der Rhythmus zählt weiter.
 pub fn at_dusk(w: &mut World) {
+    if w.bottle_cfg.is_none() {
+        return; // nur die Stufe der Tiefe 0 rechnet; die übrigen tragen eine Kopie (`share`)
+    }
     if w.bottle.ashore.take().is_some() {
         emit(w, "bottleLost", event(json!({})));
     }
 }
 
-/// Je Takt nach dem Stufentakt: aufheben (R4), Ziel setzen (R5), Ziel erreichen oder verlieren (R6).
+/// Je Takt nach dem Stufentakt: aufheben (R4), Ziel setzen (R5), Ziel erreichen oder verlieren (R6); danach trägt jede
+/// Stufe denselben Zustand (`share`, AC-05).
 pub fn step_bottle(isl: &mut Island) {
     let Some(h) = home(isl) else {
         return;
@@ -197,6 +253,12 @@ pub fn step_bottle(isl: &mut Island) {
     let Some(cfg) = isl.stages[h].bottle_cfg.clone() else {
         return;
     };
+    step_home(isl, h, &cfg);
+    share(isl);
+}
+
+/// Der Takt der Flaschenpost auf der Stufe `h` (Tiefe 0) mit den Werten `cfg`.
+fn step_home(isl: &mut Island, h: usize, cfg: &BottleData) {
     let pool = pool(isl);
     if let Some(x) = isl.stages[h].bottle.ashore
         && let Some(player) = living_near(&isl.stages[h], x, cfg.pickup_range_units)
@@ -207,7 +269,9 @@ pub fn step_bottle(isl: &mut Island) {
             w.bottle.found += 1;
             if !pool.is_empty() {
                 let mut r = Rng::new(&format!("{}:bottle-target:{}", w.seed, w.bottle.found));
-                w.bottle.target = Some(pick(&mut r, &pool));
+                let (kind, target) = pick(&mut r, &pool);
+                w.bottle.kind = kind;
+                w.bottle.target = Some(target);
             }
             // R7: die n-te Flasche nennt die Zeile `(n - 1) mod Anzahl`; ohne Zeilen -1
             let line = if w.bottle.lines == 0 {
@@ -225,7 +289,8 @@ pub fn step_bottle(isl: &mut Island) {
     let Some(t) = isl.stages[h].bottle.target else {
         return;
     };
-    if !pool.iter().any(|c| same(c, &t)) {
+    let marked = (isl.stages[h].bottle.kind, t);
+    if !pool.iter().any(|c| same(c, &marked)) {
         // R6: die Truhe ist weg (von wem auch immer gefunden): Markierung endet, mit Ereignis
         isl.stages[h].bottle.target = None;
         emit(
@@ -246,3 +311,7 @@ pub fn step_bottle(isl: &mut Island) {
 #[cfg(test)]
 #[path = "bottle_tests.rs"]
 mod bottle_tests;
+
+#[cfg(test)]
+#[path = "bottle_island_tests.rs"]
+mod bottle_island_tests;

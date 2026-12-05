@@ -20,6 +20,7 @@ mod overrides;
 mod patch;
 mod rename;
 mod story;
+mod value_meta;
 mod values;
 mod watch;
 
@@ -31,6 +32,8 @@ mod edit_override_lists_tests;
 mod etappe_tests;
 #[cfg(test)]
 pub(crate) mod exe_tests;
+#[cfg(test)]
+mod value_meta_tests;
 #[cfg(test)]
 mod world_tests;
 
@@ -46,6 +49,7 @@ pub use edit::{CreateView, Warnings};
 pub use endboss_skins::EndBossOption;
 pub use level::{Engine, EngineFactory, LevelView, exe, exe_factory};
 pub use story::{IslandStory, Story, StoryPatch, StoryResult};
+pub use value_meta::{Limit, ValueMeta};
 pub use values::{ValueEntry, ValuesView};
 pub use watch::{Changed, Watcher, changed_ids, snapshot, watch};
 

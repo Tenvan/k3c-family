@@ -1,7 +1,7 @@
-# WN4 · DEV · Offene Tickets früher erledigter WZG-Sprints
+# DN1 · DEV · Flackernde Werkzeug-Tests
 
 - **Status:** geplant
-- **Projekt:** WZN
+- **Projekt:** NAC
 - **Domäne:** DEV
 - **Reife:** Entwurf
 - **Tickets:** –
@@ -12,11 +12,11 @@
 
 ## Ausgangslage
 
-Früher erledigte WZG-Sprints hatten noch offene Tickets (Abnahme-Läufe, Sammelfragen, Review-Befunde).
+Befund aus WN4.4: zwei Studio-Tests scheitern sporadisch (B-1324).
 
 ## Ziel
 
-Diese Tickets sind abgenommen oder entschieden. Am Ende sichtbar: geschlossene Tickets.
+`task:check:dev` ist verlässlich. Am Ende sichtbar: drei grüne Läufe in Folge.
 
 ## Beteiligte und Zielgruppen
 
@@ -51,11 +51,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Jedes übernommene Ticket ist erledigt oder mit Grund verworfen.
+- **AC-01** `B-1324/AC-01`.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine
 
 ## Sessions
 

@@ -1,26 +1,26 @@
-# B-882 · Abnahme-Läufe WZ45
+# B-1324 · Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“
 
 - **Domäne:** DEV
-- **Typ:** Schuld
+- **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** live
+- **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** WN4
-- **Projekt:** WZN
-- **Erstellt:** 2026-11-14
-- **Spec:** freigegeben
+- **Sprint:** DN1
+- **Projekt:** NAC
+- **Erstellt:** 2026-12-05
+- **Spec:** Entwurf
 - **Revision:** 1
-- **Freigabe:** Regel B-742 (Abnahme-Ticket)
+- **Freigabe:** –
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Sprint WZ45 (Styleguide, Sound- und Quellen-Seite der Workbench: Filter und Prompt-Buttons) ist ohne Sim-, Balance- und Gen-Läufe abgeschlossen (Regel B-742).
+`task:check:dev` scheiterte in WN4.4 zweimal an je einem anderen Test in `k3c-studio`: `assetsui::tests::assets_list_test_repo` (git im Fixture) und `localmodels::runtime_tests::ohne_laufzeit_laden_entpacken_zip_weg` („Zugriff verweigert“, os error 5); einzeln und mit `--test-threads=4` grün. Früher auch in `revise`/`review` (git add). Vermutet: Virenscanner hält frische Dateien offen.
 
 ## Ziel
 
-Die für WZ45 nötigen Abnahme-Läufe sind gefahren und grün.
+`task:check:dev` ist auf Ralfs Rechner verlässlich.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,10 +56,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim: nicht relevant (nur Workbench-Oberfläche), zudem verschoben (Sperre 2026-11-11).
-- **AC-02** Balance: nicht relevant (keine Balancing-Werte), zudem verschoben (Sperre 2026-11-11).
-- **AC-03** Gen: nicht relevant (keine Spec, kein Renderer geändert); `check_run task:test` grün als Gegenprobe.
-- **AC-04** Race: `check_run task:check:race` grün (ohne C-Compiler übersprungen, im Ergebnis so nennen).
+- **AC-01** Ursache belegt und behoben; drei Läufe `task:check:dev` in Folge grün.
 
 ## Offene Fragen
 

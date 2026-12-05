@@ -150,9 +150,10 @@ pub fn saved_create_options(s: &IslandSave) -> CreateOptions {
         candidate: None,
     }
 }
-/// GS4.6 R8: Flasche und Markierung der Stufe 0; die Zeilenzahl kommt aus der Welt, nicht aus dem Spielstand.
+/// GS4.6 R8: Flasche, Markierung und Zähler in jede Stufe (wie nach dem Takt, AC-05); die Zeilenzahl kommt aus der Welt,
+/// nicht aus dem Spielstand.
 fn restore_bottle(isl: &mut Island, s: &IslandSave) {
-    if let Some(w) = isl.stages.iter_mut().find(|w| w.biome.depth == 0) {
+    for w in &mut isl.stages {
         let lines = w.bottle.lines;
         w.bottle = crate::bottle::BottleState::from_save(&s.bottle);
         w.bottle.lines = lines;

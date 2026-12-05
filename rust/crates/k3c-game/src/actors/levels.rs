@@ -68,6 +68,14 @@ impl Catalog {
                 push(self.bosses.get(id));
             }
         }
+        // Der Endboss der Insel kann aus einer anderen Tiefe stammen als das Biom (B-981, B-993).
+        if let Some(b) = &w.lair_boss {
+            push(self.bosses.get(&b.id));
+            let phases = b.phases.iter().filter_map(|p| p.ability.as_ref());
+            for a in std::iter::once(&b.ability).chain(phases) {
+                push(self.enemies.get(&a.enemy));
+            }
+        }
         for l in self.troops.values() {
             if l.sheet {
                 out.push(l.asset.clone());

@@ -65,6 +65,19 @@ fn zwei_stufen(target: Option<(usize, f64)>) -> Frame {
     }
 }
 
+/// B-971: Stehen beide Spieler tiefer, ist die oberste Stufe nicht im Frame; das gespiegelte Ziel zählt trotzdem.
+#[test]
+fn pfeil_auch_ohne_oberste_stufe_im_frame() {
+    let mut f = zwei_stufen(None);
+    f.stages.remove(0);
+    let mut deep = World::default();
+    deep.biome.depth = 1;
+    deep.bottle.target = Some(BottleTarget { stage: 1, x: 40.0 });
+    f.stages[0].world = Some(Rc::new(deep));
+    let w = f.stages[0].world.clone().expect("Welt");
+    assert_eq!(arrow_aim(&f, 1, &w, 10.0), aim(40.0, 0));
+}
+
 #[test]
 fn radar_marker_flasche_und_ziel() {
     let mut w = World::default();

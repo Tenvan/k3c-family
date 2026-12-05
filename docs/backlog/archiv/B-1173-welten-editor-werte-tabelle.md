@@ -1,10 +1,10 @@
-# B-1172 · Im Welten-Editor lässt sich eine Welt löschen (mit Bestätigung, feste Welten geschützt)
+# B-1173 · Die Werte-Tabelle im Welten-Editor ist übersichtlich und bequem zu bedienen
 
 - **Domäne:** DEV
-- **Typ:** Idee
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, Nachtrag Welten-Editor): Eine Welt muss sich auch löschen lassen. Der Editor kann Welten anlegen (`WorldCreate`, `NewWorld.tsx`), aber nicht löschen. Anforderungen: Bestätigung mit Namen der Welt und Hinweis auf Spielstände, die sie nutzen; die vier festen Welten (standard, sengoku, nil, britannien) sind geschützt; Welt-Datei in `data/worlds` wird entfernt (oder in einen Papierkorb verschoben, Entscheidung in der Session); MCP-Tool `world_delete` analog zu `world_create`; Welten, von denen andere erben (`extends`), blockieren das Löschen mit Nennung der Erben.
+Ralf (2026-11-20, Nachtrag Welten-Editor): Die untere Tabelle mit den Werten (`WorldValues.tsx`, `NatureValues.tsx`) soll deutlich benutzerfreundlicher werden. Konkrete Mißstände stehen noch aus; die Session beginnt mit einer Bestandsaufnahme (Screenshot, was stört) und legt Änderungen 🧑 vor. Richtung: Werte nach Themen gruppiert und einklappbar, Suche und Filter „nur geändert“ und „überschrieben gegen Basis“, Standardwert und Abweichung sichtbar, sinnvolle Eingabe (Regler und Zahl, Einheit, Min/Max, Prüfung beim Tippen), Rücksetzen je Zeile, Tastaturbedienung, feste Kopfzeile. Oberfläche mit dem Skill `impeccable` und nur über `@webkit`.
 
 ## Ziel
 
@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791, WZ62.7); PC-Abnahme liegt in B-1178.

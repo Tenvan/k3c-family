@@ -1,7 +1,7 @@
 //! Flaschenpost im HUD (GS4.7, B-980): Radar-Marker für die liegende Flasche und das markierte Ziel, Richtung des
 //! Pfeils am Zellenrand und die Geschichtszeile nach dem Aufheben. Reine Rechnung aus Zustand und Kamera, ohne Text
-//! und ohne Allokation je Frame; das Spiel ändert keinen Zustand der Sim. Die Markierung liegt auf der Stufe der Tiefe 0
-//! (`World::bottle.target`); steht dort kein lokaler Spieler, kennt die Anzeige sie nicht.
+//! und ohne Allokation je Frame; das Spiel ändert keinen Zustand der Sim. Die Markierung (`World::bottle.target`)
+//! steht in jeder Stufe der Insel (B-971).
 
 use k3c_sim::state::World;
 

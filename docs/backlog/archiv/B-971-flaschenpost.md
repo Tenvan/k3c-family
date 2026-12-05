@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** niedrig
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-15
@@ -104,13 +104,9 @@ Mit `firstDay` 3 und `everyDays` 4: Flasche am Tag 3; bleibt sie liegen, holt si
 
 ## Offene Fragen
 
-- Abstand in Tagen? → Default: erste Flasche ab Tag 3, danach frühestens alle 4 Tage (vorläufig, Balancing später, `data/bottle.json`).
-- Gibt es heute versteckte Truhen als Ziel, oder braucht es eine eigene Flaschenpost-Truhe? → Geprüft: Es gibt nur gewöhnliche Truhen im Level. Default: Ziel ist eine noch nicht gefundene Truhe der Insel, keine eigene Flaschenpost-Truhe (vorläufig, 🧑 bestätigt).
-- Was enthält die Flasche, wenn kein Ziel mehr übrig ist? → Default: Dann erscheint keine Flasche (vorläufig, 🧑 bestätigt).
-- Welche Zeilen der Geschichte: eigene Flaschenpost-Zeilen je Welt? → Default: ja, `story.bottles` je Welt, reihum; Format in B-965, Texte in B-976 (vorläufig, 🧑 bestätigt).
-- Neue Flasche, während eine Markierung läuft? → Default: Es erscheint keine (vorläufig, 🧑 bestätigt).
-- Wer hebt auf? → Default: jeder lebende Spieler mit Krone, im Vorbeireiten ohne Taste (vorläufig).
-- Ziele Einsiedler und Gatter → Default: keine Abhängigkeit; die Zielart ist erweiterbar, B-972 und B-970 melden ihre Orte nach, wenn sie umgesetzt sind (vorläufig).
+keine
+
+Erledigt (2026-12-05, WN4.1): AC-01 bis AC-08 mit Rust-Tests; AC-09 (Go-Golden) entfällt.
 
 ## Notizen
 

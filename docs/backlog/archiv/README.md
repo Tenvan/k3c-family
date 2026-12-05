@@ -969,3 +969,14 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1022](B-1022-abnahme-wz61-race.md) | DEV | Schuld | niedrig | verworfen | WN3 | Abnahme WZ61: check:race über die geänderten Workbench- und Cleanup-Pakete läuft grün |
 | [B-1227](B-1227-studio-dev-worktree-b925.md) | DEV | Schuld | mittel | verworfen | WN3 | Studio rechnet die Engine: Dev-Worktree-Instanz und Regel B-925 für das Studio |
 | [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | erledigt | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
+| [B-1168](B-1168-studio-feste-welten.md) | DEV | Problem | mittel | erledigt | WN4 | Das Studio listet die vier festen Welten (standard, sengoku, nil, britannien), nicht nur die Custom World Nordmeer |
+| [B-1169](B-1169-studio-welt-filter-vererbung.md) | DEV | Idee | mittel | erledigt | WN4 | Katalog und Sound filtern nach Welt: alle Assets einer Welt (mit geerbten der Basis) oder nur die exklusiven |
+| [B-1170](B-1170-studio-groessenvergleich-lineal.md) | DEV | Idee | mittel | erledigt | WN4 | Der Größenvergleich im Studio ist eine fensterfüllende Ansicht mit dem Größenstufen-Lineal statt vier Zoomstufen |
+| [B-1171](B-1171-welten-editor-link-katalog.md) | DEV | Idee | niedrig | erledigt | WN4 | Der Welten-Editor hat einen Schnell-Link in den Katalog mit den Assets dieser Welt (exklusiv oder gesamt) |
+| [B-1172](B-1172-welten-editor-welt-loeschen.md) | DEV | Idee | mittel | erledigt | WN4 | Im Welten-Editor lässt sich eine Welt löschen (mit Bestätigung, feste Welten geschützt) |
+| [B-1173](B-1173-welten-editor-werte-tabelle.md) | DEV | Problem | mittel | erledigt | WN4 | Die Werte-Tabelle im Welten-Editor ist übersichtlich und bequem zu bedienen |
+| [B-975](B-975-geschichte-welten-werkzeuge.md) | DEV | Idee | mittel | erledigt | WN4 | Die Welten-Werkzeuge schreiben und prüfen die Geschichte, „Welt anlegen“ erzeugt sie mit |
+| [B-1256](B-1256-b1255-lokale-aenderung-entscheiden.md) | PAP | Problem | niedrig | erledigt | WN4 | Entscheidung: lokale Änderung an B-1255 committen oder verwerfen |
+| [B-882](B-882-abnahme-laeufe-wz45.md) | DEV | Schuld | mittel | verworfen | WN4 | Abnahme-Läufe WZ45 |
+| [B-971](B-971-flaschenpost.md) | REG | Idee | niedrig | erledigt | WN4 | Am Strand treibt eine Flaschenpost mit Geschichtszeile und Hinweis an |
+| [B-1177](B-1177-werte-tabelle-einheit-min-max.md) | DEV | Idee | niedrig | erledigt | WN4 | Das Backend liefert je Welt-Wert Einheit und Min/Max, damit die Werte-Tabelle Regler und Bereichsprüfung beim Tippen bietet |

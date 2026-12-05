@@ -7,6 +7,7 @@ use super::data::values;
 use super::nature::{anim_phase, deco_roots, entity_look, mine_sign_look, node_look, object, on_plot, variant_look};
 use super::plan::{GOLD, Item, Planner, Shape, WHITE, px, visible};
 use super::plan_combat::portal_down;
+use super::plan_lair::LAIR_HALF;
 use super::plan_objects::fell_shrink;
 use super::sites::{TextKey, TextWhat};
 use crate::view::cell::Camera;
@@ -40,9 +41,15 @@ fn tri(x: f64, y: f64, w: f64, h: f64, clr: [u8; 4]) -> Item {
 }
 
 impl Planner {
-    /// `entities`: feste Objekte des Levels (Portal, Ausgang mit Schild, Busch, Hafen-Steg, Rekrutierungslager).
+    /// `entities`: feste Objekte des Levels (Portal, Ausgang mit Schild, Busch, Hafen-Steg, Rekrutierungslager, Bau).
     pub fn entities(&mut self, w: &World, k: &Camera, biome: &str) {
         for e in &w.level.entities {
+            if e.kind == "lair" {
+                if visible(k, e.x, LAIR_HALF) {
+                    self.lair(e.x);
+                }
+                continue;
+            }
             let Some((l, dx)) = entity_look(&e.kind, biome) else {
                 continue;
             };

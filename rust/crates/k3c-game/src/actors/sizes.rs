@@ -2,12 +2,38 @@
 //! Höhe Stufe × Monarchenhöhe ist. Gebäude und Objekte skaliert die Library (`art/scales.rs`). Der Monarch bleibt der
 //! Bezugswert und behält seine Höhe.
 
+use k3c_data::Fehler;
 use k3c_data::sizes::Sizes;
 
-use super::catalog::{Catalog, Look, UNIT_PX};
+use super::catalog::{BOSS_ASSETS, BossEntry, Catalog, Look, UNIT_PX};
+
+/// Letzter Schritt des Katalogs: Größenstufen (Profil mit `sizes`), danach die Ersatz-Bosse, deren Bezug die endgültige
+/// Höhe der Basisart ist.
+pub fn finish(c: &mut Catalog, read: &dyn Fn(&str) -> Result<String, Fehler>, bosses: &[BossEntry], stand_in: f64) {
+    if k3c_data::look::current().sizes
+        && let Some(z) = read("sizes.json").ok().and_then(|raw| k3c_data::sizes::load(&raw).ok())
+    {
+        apply(c, &z);
+    }
+    scale_stand_ins(c, bosses, stand_in);
+}
+
+/// Setzt die Höhe jedes Bosses ohne eigenes Asset auf `factor` mal die Höhe seiner Basisart (B-993).
+fn scale_stand_ins(c: &mut Catalog, bosses: &[BossEntry], factor: f64) {
+    for b in bosses {
+        if BOSS_ASSETS.iter().any(|(id, _)| *id == b.id) {
+            continue;
+        }
+        if let Some(base) = c.enemies.get(&b.base).map(|l| l.height)
+            && let Some(l) = c.bosses.get_mut(&b.id)
+        {
+            l.height = base * factor;
+        }
+    }
+}
 
 /// Setzt die Höhe jedes Looks mit Stufe; Bosse nur, wenn sie ein eigenes Boss-Asset haben (Endbosse ohne eigenes Asset
-/// zeichnen die Basisart in Boss-Höhe).
+/// richten sich nach der Basisart, `scale_stand_ins`).
 pub fn apply(c: &mut Catalog, sizes: &Sizes) {
     for l in c.troops.values_mut().chain(c.enemies.values_mut()) {
         set(l, sizes);

@@ -45,6 +45,28 @@ fn level_sheets_je_biom() {
     // Go: `LevelSheets(nil)` liefert alle; in Rust gibt es keine fehlende Welt (siehe levels.rs).
 }
 
+/// B-993: Die Insel wählt ihren Endboss unabhängig vom Biom (B-981); dessen Sheet lädt auch im Wald, beim Ersatz-Boss
+/// das Sheet der Basisart.
+#[test]
+fn level_sheets_mit_endboss_der_insel() {
+    let c = load_catalog(&Source::Embedded).unwrap();
+    let bosses = k3c_data::load_all(&Source::Embedded).unwrap().bosses;
+    for (id, want) in [
+        ("crystalHeartWarden", "bosse/kristallherz-waechter"),
+        ("smeltTitan", "gegner/lavaschleim"),
+    ] {
+        let raw = Source::Embedded.read("biomes/forest.json").unwrap();
+        let mut w = SimWorld {
+            biome: biome::load("forest", &raw).unwrap(),
+            ..SimWorld::default()
+        };
+        w.lair_boss = bosses.end_bosses.iter().find(|b| b.id == id).cloned();
+        assert!(w.lair_boss.is_some(), "{id} in bosses.json");
+        let got = c.level_sheets(&w, None);
+        assert!(got.iter().any(|a| a == want), "{id}: {got:?}");
+    }
+}
+
 /// B-994 (WN2.5): Mit aktiven Welt-Skins lädt der Wald das Sheet des Ninja (Ersatz des Wolfs ohne Rig), die Mine das des
 /// Moorgeists statt des Grubengeists; ohne Skins bleibt es bei den Basis-Sheets.
 #[test]

@@ -8,6 +8,7 @@
 //! (`action_hint` und `offers_price` nehmen `&dyn SimView`); Go-`[...]`-Tabellen sind Funktionen mit `match`.
 
 use super::data::building_info;
+use super::kampf::boss_display_name;
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
@@ -91,6 +92,11 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         at_price_tag(w, p.x, sv),
         sv.at_lair(w, p),
     );
+    // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
+    let name = match (kind, &w.lair_boss) {
+        (HintKind::Lair, Some(b)) => b.id.clone(),
+        _ => name,
+    };
     HintKey {
         lang: lang.to_string(),
         kind,
@@ -109,7 +115,12 @@ pub fn hint_text(k: &HintKey) -> String {
         ),
         HintKind::Buy => tf(lang, "hint.buy", &[("name", res_name(lang, &k.name).into())]),
         HintKind::Sell => tf(lang, "hint.sell", &[("name", res_name(lang, &k.name).into())]),
-        HintKind::Lair => tr(lang, "hint.lair").to_string(),
+        HintKind::Lair if k.name.is_empty() => tr(lang, "hint.lair").to_string(),
+        HintKind::Lair => tf(
+            lang,
+            "hint.lairBoss",
+            &[("name", boss_display_name(lang, &k.name).into())],
+        ),
         HintKind::None => String::new(),
     }
 }

@@ -10,6 +10,7 @@ use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::json;
 use serde_json::value::RawValue;
 
+use super::value_meta::{self, ValueMeta};
 use super::{Editor, check_id, null_default};
 use crate::kitx;
 
@@ -22,6 +23,9 @@ pub struct ValueEntry {
     pub base: Box<RawValue>,
     #[serde(rename = "override", skip_serializing_if = "Option::is_none")]
     pub override_value: Option<Box<RawValue>>,
+    /// Einheit und Bereich (B-1177); fehlt, wenn nichts bekannt ist.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meta: Option<ValueMeta>,
 }
 
 /// Werte der Welt: Eltern-Welt, Nachfolger und die Felder. `error` nennt einen Lese- oder Prüffehler, `warnings`
@@ -62,6 +66,7 @@ impl Editor {
         match report {
             Ok(r) => {
                 view.entries = value_entries(&r.base, &r.overrides);
+                value_meta::annotate(&mut view.entries, &r.base, &self.root);
                 (view.extends, view.children) = (r.extends, r.children);
             }
             Err(e) => view.error = e,
@@ -90,6 +95,7 @@ fn value_entries(
                 path: p,
                 base: v,
                 override_value,
+                meta: None,
             });
         });
         flatten_json(over, &[], &mut |p, v| {
@@ -99,6 +105,7 @@ fn value_entries(
                     path: p,
                     base: RawValue::NULL.to_owned(),
                     override_value: Some(v),
+                    meta: None,
                 });
             }
         });

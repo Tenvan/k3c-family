@@ -134,6 +134,7 @@ pub fn next_island(data: &Data, cur: &Island, def: &IslandDef) -> Result<Island,
         bring_players(cur, first);
     }
     crate::cargo::arrive::board_next(&mut next, cur); // RU62.1: die Fracht kommt zusätzlich zum Startvorrat an
+    crate::bottle::carry_over(cur, &mut next); // B-971 R8: Flaschen-Zähler zieht mit, Flasche und Markierung verfallen
     Ok(next)
 }
 

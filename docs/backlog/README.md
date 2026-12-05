@@ -16,7 +16,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-879](B-879-welten-editor-workbench.md) | DEV | Problem | hoch | eingeplant | WN4 | Die Workbench hat den Welten-Editor aus dem alten Studio wieder |
 | [B-880](B-880-asset-pakete-je-welt.md) | PAP | Idee | mittel | eingeplant | PN1 | Assets lassen sich zusammen mit einer Welt zu Paketen bündeln |
 | [B-884](B-884-abnahme-mg11.md) | PAP | Schuld | mittel | offen | PN1 | Abnahme MG11: Sichtprüfung der Welt-Grafik und Gen-Läufe sind erledigt |
-| [B-882](B-882-abnahme-laeufe-wz45.md) | DEV | Schuld | mittel | offen | WN4 | Abnahme-Läufe WZ45 |
 | [B-885](B-885-native-rig-export-bosse.md) | PAP | Schuld | mittel | eingeplant | RU61 | Nativer Rig-Export der Bosse ist nach MG10 veraltet |
 | [B-886](B-886-abnahme-mg10.md) | PAP | Schuld | mittel | offen | PN1 | Abnahme MG10: Sichtprüfung der Bosse und Gen-Läufe sind erledigt |
 | [B-907](B-907-abnahme-wr1-gen-race.md) | SRV | Schuld | niedrig | offen | WR2 | Abnahme WR1: gen:paper samt Grafik-Golden und check:race laufen nach dem Rückbau grün |
@@ -49,11 +48,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-968](B-968-koop-aktionen-zu-zweit.md) | REG | Idee | mittel | eingeplant | RU62 | Zwei Monarchen am selben Ort lösen gemeinsame Koop-Aktionen aus |
 | [B-969](B-969-wetter-je-welt.md) | REG | Idee | mittel | eingeplant | RU62 | Jede Welt hat ein eigenes Wetter-Ereignis mit Spielwirkung |
 | [B-970](B-970-reittiere-je-welt.md) | REG | Idee | mittel | eingeplant | RU62 | Jede Welt hat ein eigenes Reittier mit kleiner Eigenheit |
-| [B-971](B-971-flaschenpost.md) | REG | Idee | niedrig | eingeplant | WN4 | Am Strand treibt eine Flaschenpost mit Geschichtszeile und Hinweis an |
 | [B-972](B-972-einsiedler-mit-angebot.md) | REG | Idee | mittel | eingeplant | RU62 | Auf jeder Insel wohnt eine besondere Figur der Welt mit einem einmaligen Angebot |
 | [B-973](B-973-fest-nach-dem-sieg.md) | REG | Idee | niedrig | eingeplant | RU62 | Nach dem Sieg über den Endgegner feiert das Volk ein Fest |
 | [B-974](B-974-geschichte-einblendung-spiel.md) | CLI | Idee | mittel | eingeplant | RU60 | Das Spiel blendet die Geschichtszeilen an den Wendepunkten je Spielerhälfte ein |
-| [B-975](B-975-geschichte-welten-werkzeuge.md) | DEV | Idee | mittel | eingeplant | WN4 | Die Welten-Werkzeuge schreiben und prüfen die Geschichte, „Welt anlegen“ erzeugt sie mit |
 | [B-976](B-976-geschichten-vier-welten.md) | REG | Idee | mittel | eingeplant | WN4 | Die vier vorhandenen Welten haben Wortschatz und Geschichtszeilen |
 | [B-977](B-977-seekarte-schiffsfahrt.md) | CLI | Idee | mittel | eingeplant | RU60 | Beim Inselwechsel fährt das Schiff im Vollbild über die Seekarte zur Zielinsel |
 | [B-978](B-978-spielstand-auswahl-seekarte.md) | CLI | Idee | niedrig | eingeplant | WN2 | Die Spielstand-Auswahl zeigt die Seekarte mit den Trophäen als Vorschau |
@@ -200,16 +197,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1165](B-1165-weltwahl-ohne-entwicklermodus.md) | CLI | Problem | mittel | offen | RU36 | Die Weltwahl zeigt alle Welten aus data/worlds, nicht nur die Standard-Welt |
 | [B-1166](B-1166-wald-biom-dicht-standard-seed.md) | SIM | Problem | mittel | offen | RU36 | Wald-Biome sind im Standard-Seed immer dicht, Lichtungen sind selten, man rodet sich anfangs durch |
 | [B-1167](B-1167-hub-kompass-zeigt-biome.md) | CLI | Idee | mittel | offen | LA1 | Der Kompass im Hub zeigt die Biome der Insel an |
-| [B-1168](B-1168-studio-feste-welten.md) | DEV | Problem | mittel | offen | WN4 | Das Studio listet die vier festen Welten (standard, sengoku, nil, britannien), nicht nur die Custom World Nordmeer |
-| [B-1169](B-1169-studio-welt-filter-vererbung.md) | DEV | Idee | mittel | offen | WN4 | Katalog und Sound filtern nach Welt: alle Assets einer Welt (mit geerbten der Basis) oder nur die exklusiven |
-| [B-1170](B-1170-studio-groessenvergleich-lineal.md) | DEV | Idee | mittel | offen | WN4 | Der Größenvergleich im Studio ist eine fensterfüllende Ansicht mit dem Größenstufen-Lineal statt vier Zoomstufen |
-| [B-1171](B-1171-welten-editor-link-katalog.md) | DEV | Idee | niedrig | offen | WN4 | Der Welten-Editor hat einen Schnell-Link in den Katalog mit den Assets dieser Welt (exklusiv oder gesamt) |
-| [B-1172](B-1172-welten-editor-welt-loeschen.md) | DEV | Idee | mittel | offen | WN4 | Im Welten-Editor lässt sich eine Welt löschen (mit Bestätigung, feste Welten geschützt) |
-| [B-1173](B-1173-welten-editor-werte-tabelle.md) | DEV | Problem | mittel | offen | WN4 | Die Werte-Tabelle im Welten-Editor ist übersichtlich und bequem zu bedienen |
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | mittel | offen | RU31 | Das Balancing berechnet Startwerte vorab, kalibriert sie in der Simulation und tunt über die Empfindlichkeit je Hebel |
 | [B-1175](B-1175-mauer-burgbereich-luecke.md) | CLI | Problem | mittel | offen | LA1 | Im Burgbereich schließen Mauern die Lücke zwischen den inneren Mauerstücken |
 | [B-1176](B-1176-mauer-stufe-1-zaun.md) | PAP | Idee | mittel | offen | LA1 | Die Mauer der Stufe 1 sieht aus wie ein Zaun oder eine Bretterwand |
-| [B-1177](B-1177-werte-tabelle-einheit-min-max.md) | DEV | Idee | niedrig | offen | WN4 | Das Backend liefert je Welt-Wert Einheit und Min/Max, damit die Werte-Tabelle Regler und Bereichsprüfung beim Tippen bietet |
 | [B-1183](B-1183-stimmung-reste-wolken-monumental-wellen.md) | CLI | Idee | mittel | offen | LA2 | Stimmung: Wolken, monumentaler Hintergrund und Wellenstriche fehlen noch |
 | [B-1179](B-1179-cheat-fenster-panel-umgebungseffekte.md) | CLI | Idee | mittel | offen | LA2 | Cheat-Fenster braucht ein Panel, das die Umgebungseffekte einzeln ein- und ausschaltet |
 | [B-1180](B-1180-fps-anzeige-zu-gross-null-fps.md) | CLI | Problem | mittel | offen | LA1 | Die FPS-Anzeige oben rechts zeigt 0 FPS, ist zu gross und am Rand abgeschnitten |
@@ -273,7 +263,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1250](B-1250-der-pfeil-des-bogenschuetzen-fliegt-im-b.md) | CLI | Problem | mittel | offen | RU36 | Der Pfeil des Bogenschützen fliegt im Bogen vom Schützen zum Ziel |
 | [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | SIM | Frage | mittel | offen | WK1 | Mauer- und Turmausbau hängen vom Ausbau des Hubs ab und sind je Turm erkennbar |
 | [B-1255](B-1255-nach-dem-rufen-geht-keiner-baeume-faelle.md) | SIM | Problem | hoch | offen | WK1 | Nach dem Rufen geht keiner Bäume fällen, obwohl Hämmer und Handwerker da sind |
-| [B-1256](B-1256-b1255-lokale-aenderung-entscheiden.md) | PAP | Problem | niedrig | offen | WN4 | Entscheidung: lokale Änderung an B-1255 committen oder verwerfen |
 | [B-1257](B-1257-kritische-fragen-lane-umstellung.md) | INF | Problem | hoch | offen | WN4 | Kritische Fragen aus der Umstellung auf Lane zweit |
 | [B-1258](B-1258-e2e-ablauf-referenz-neu-aufnehmen.md) | INF | Problem | mittel | offen | WN4 | e2e-Ablauf ablauf_wie_go_zwei_laeufe_gleich ist ausgesetzt, weil die Referenz aus RU32 veraltet ist |
 | [B-1259](B-1259-sammel-kritische-fragen-autonom.md) | INF | Problem | hoch | offen | WN4 | Sammelticket: kritische Fragen aus der autonomen Arbeit, von Ralf zu entscheiden |
@@ -311,6 +300,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | offen | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
+| [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | offen | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
+| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | offen | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
+| [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | offen | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
 
 ## Archiv
 

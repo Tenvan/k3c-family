@@ -65,6 +65,7 @@
     "huette": "gebaeude-paper/einsiedler-huette"
   },
   "skalierung": {
+    "endboss-ersatz": 2.5,
     "gebaeude-paper/schiff": 2.2,
     "gebaeude-paper/burg": 1.64,
     "gebaeude-paper/burg-ausbau": 1.64,

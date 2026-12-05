@@ -47,6 +47,7 @@ pub mod plan_combat;
 pub mod plan_cost;
 pub mod plan_entities;
 pub mod plan_hermit;
+pub mod plan_lair;
 pub mod plan_merchant;
 pub mod plan_objects;
 pub mod plan_sites;
@@ -80,6 +81,8 @@ mod plan_combat_tests;
 mod plan_cost_tests;
 #[cfg(test)]
 mod plan_hermit_tests;
+#[cfg(test)]
+mod plan_lair_tests;
 #[cfg(test)]
 #[path = "plan_merchant_tests.rs"]
 mod plan_merchant_tests;

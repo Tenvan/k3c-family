@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-15
@@ -84,3 +84,5 @@ Texte schreiben (B-976), Texteditor für Geschichten in der Oberfläche, Format 
 ## Notizen
 
 Abgespalten aus B-965 (2026-11-15, Zerlegung wegen Größe L).
+
+Erledigt (Prüfung 2026-12-05, WN4): Werkzeuge im Studio umgesetzt; die Go-Angaben sind überholt (Rust), AC-05 `task:check:dev` heute grün.

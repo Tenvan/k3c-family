@@ -1,10 +1,10 @@
-# B-1177 · Das Backend liefert je Welt-Wert Einheit und Min/Max, damit die Werte-Tabelle Regler und Bereichsprüfung beim Tippen bietet
+# B-1169 · Katalog und Sound filtern nach Welt: alle Assets einer Welt (mit geerbten der Basis) oder nur die exklusiven
 
 - **Domäne:** DEV
 - **Typ:** Idee
-- **Prio:** niedrig
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN4
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-20
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Die Werte-Tabelle im Welten-Editor (`frontend/src/world/WorldValues.tsx`, WZ62.7) prüft Eingaben nach Typ (Zahl, Ja/Nein, Text, Liste). Einheit und zulässiger Bereich je Feld kennt sie nicht, weil `worldValues` (`internal/world/values.go`) nur Datei, Pfad, Basiswert und Override liefert. Den Bereich prüft erst der Server beim Schreiben (`docs/rules/welten.md` § 1).
+Ralf (2026-11-20): Im Katalog und im Sound des Studios fehlen umfangreiche Filter. Gewünscht: alle Assets für eine Welt, oder nur die speziell für eine Welt (exklusiv). Der Aspekt der vererbten Welten von der Basis (Standard-Welt) wird zu wenig unterstützt. Idee: Filter „Welt“ mit Modus gesamt (eigene plus geerbte) und exklusiv, geerbte Assets als solche gekennzeichnet (Herkunftswelt), dazu Mehrfachfilter wie Gruppe, Art, geändert; Zustand im Link, damit der Welten-Editor ihn aufrufen kann (B-1171).
 
 ## Ziel
 
-Jedes Feld der Werte-Tabelle trägt Einheit (z. B. Gold, Units, Sekunden) und, wo bekannt, Min und Max. Die Tabelle zeigt die Einheit, bietet Regler plus Zahl und meldet Bereichsverletzungen schon beim Tippen.
+Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,13 +28,11 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Metadaten kommen aus einer Quelle in `data/` oder der Engine, nicht aus Heuristik im Frontend.
-- Felder ohne Metadaten bleiben wie heute bedienbar.
-- Die Prüfung im Backend bleibt maßgeblich.
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
-Neue Werte oder Regeln, Balancing.
+Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
@@ -70,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Erledigt (Prüfung 2026-12-05, WN4): umgesetzt in Sprint WZ62 (#791); PC-Abnahme liegt in B-1178.

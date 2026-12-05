@@ -1,4 +1,5 @@
 // Typen des Welten-Editors (B-879, Go: internal/world). Port aus dem früheren Asset-Studio (api/worldTypes.ts).
+import type { ValueMeta } from '@webkit/lib/valueEdit';
 
 /** Eine Welt der Liste (Go: world.Info) */
 export interface WorldInfo {
@@ -143,6 +144,8 @@ export interface WorldValueEntry {
   path: string[];
   base: unknown;
   override?: unknown;
+  /** Einheit und Bereich (B-1177); fehlt, wenn nichts bekannt ist. */
+  meta?: ValueMeta;
 }
 
 /** Werte der Welt (Go: world.ValuesView): Eltern-Welt (leer = Basis data/), Nachfolger und Felder. */

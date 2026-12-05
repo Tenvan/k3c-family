@@ -51,6 +51,7 @@ pub static TEXTS_DE: &[(&str, &str)] = &[
     ("hint.buy", "{name} kaufen"),
     ("hint.down", "Pfeil unten"),
     ("hint.lair", "Bau des Endbosses: Ankunft löst ihn aus"),
+    ("hint.lairBoss", "Bau von {name}: Ankunft löst ihn aus"),
     ("hint.left", "Pfeil links"),
     ("hint.right", "Pfeil rechts"),
     ("hint.sell", "{name} verkaufen"),

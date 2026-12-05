@@ -1,5 +1,5 @@
 import type { WorldValueEntry } from '../api';
-import { valueText } from '@webkit/lib/valueEdit';
+import { valueText, type ValueMeta } from '@webkit/lib/valueEdit';
 
 export { valueText };
 
@@ -22,6 +22,7 @@ export interface ValueRow {
   base: unknown;
   override: unknown;
   status: ValueStatus;
+  meta?: ValueMeta;
 }
 
 export const GENERAL = 'allgemein';
@@ -31,7 +32,7 @@ export const valueRows = (entries: readonly WorldValueEntry[]): ValueRow[] =>
   entries.map((e) => ({
     file: e.file, path: e.path, key: `${e.file}:${e.path.join('\u0000')}`, label: e.path.join('.'),
     group: e.path.length > 1 ? e.path[0]! : GENERAL, base: e.base,
-    override: e.override, status: e.override === undefined ? 'geerbt' : 'überschrieben',
+    override: e.override, status: e.override === undefined ? 'geerbt' : 'überschrieben', meta: e.meta,
   }));
 
 /** Welche Zeilen die Tabelle zeigt: alle, nur gegen die Basis überschriebene oder die in dieser Sitzung geänderten. */
