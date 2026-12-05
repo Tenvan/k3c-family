@@ -62,7 +62,7 @@ keine
 |---|---|---|---|---|
 | WN1.1 | `WN1.1-messung-und-menue-marker.md` | Umsetzung | autonom | fertig |
 | WN1.2 | `WN1.2-whisper-test.md` | Umsetzung | autonom | fertig |
-| WN1.3 | `WN1.3-review.md` | Review | autonom | offen |
+| WN1.3 | `WN1.3-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -70,6 +70,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-05: AC-01–AC-04 belegt (Ergebnisse WN1.1, WN1.2); `task check` und `check:dev` grün; Review durch getrennten Agenten, ein Befund (Vollbild beim Messen) behoben.
+Offen nur Abnahmen 🧑: B-1220, B-1222, B-1224, B-1225, B-1233–B-1242; der Sprint bleibt deshalb aktiv. Neu und erledigt: B-1315. Gen/Sim: B-1316 (Projekt). Version: keine.

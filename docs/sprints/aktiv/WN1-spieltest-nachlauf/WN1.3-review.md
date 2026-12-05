@@ -1,6 +1,6 @@
 # WN1.3 · Review und Abnahme WN1
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -46,5 +46,5 @@ task check
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- Alle: `task check` grün (4 min 16 s), `task check:dev` grün (2 min 39 s). Review von WN1.1 durch den Agenten k3c-reviewer, Befund behoben; WN1.2 ändert nur Tests, Testdaten und Doku.
+- Abweichung: Review im selben Lauf wie die Umsetzung (Auftrag „autonom abarbeiten“), Unabhängigkeit über den getrennten Reviewer.
