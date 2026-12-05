@@ -5,8 +5,8 @@
 - **Prio:** hoch
 - **Umgebung:** live
 - **Status:** offen
-- **Sprint:** WN3
-- **Projekt:** WZN
+- **Sprint:** NW1
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-14
 - **Spec:** freigegeben
 - **Revision:** 1

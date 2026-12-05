@@ -12,8 +12,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | 2 | WRT · Wirtschaft & Spielstand | Wirtschaft sichtbar, Ausrüstung fair, Spielstand vollständig | [WRT-wirtschaft-spielstand.md](WRT-wirtschaft-spielstand.md) |
 | 3 | REL · Release & Betrieb | Belegte Releases, Start im Heimnetz, Veröffentlichung | [REL-release-betrieb.md](REL-release-betrieb.md) |
 | 4 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | – | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
-| 5 | WZN · Werkzeuge Nachlauf: offene Punkte aus WZG | – | [WZN-werkzeuge-nachlauf.md](WZN-werkzeuge-nachlauf.md) |
-| 6 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
+| 5 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
 
 ## Ruht
 
@@ -44,3 +43,4 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | TST · Testläufe | [TST-testlaeufe.md](TST-testlaeufe.md) |
 | WIR · Wirtschaft wie K2C: Handwerker mit Hammer, Gold aus Holz, ergiebige Truhen | [WIR-wirtschaft-k2c.md](WIR-wirtschaft-k2c.md) |
 | WZG · Werkzeuge | [WZG-werkzeuge-testlaeufe.md](WZG-werkzeuge-testlaeufe.md) |
+| WZN · Werkzeuge Nachlauf: offene Punkte aus WZG | [WZN-werkzeuge-nachlauf.md](WZN-werkzeuge-nachlauf.md) |

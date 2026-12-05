@@ -1,6 +1,6 @@
 # WN3 · DEV · Werkzeug-Nachlauf aus WZ60, WZ61, WZ63
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** WZN
 - **Domäne:** DEV
 - **Reife:** bereit

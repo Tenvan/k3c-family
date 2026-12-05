@@ -1,6 +1,6 @@
 # WN1 · CLI, DEV · Spieltest-Nachlauf aus WZ64–WZ66
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** WZN
 - **Domäne:** CLI, DEV
 - **Reife:** bereit

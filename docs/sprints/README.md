@@ -9,10 +9,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| WN1 | CLI, DEV | WZN | Spieltest-Nachlauf aus WZ64–WZ66 | – | `aktiv/WN1-spieltest-nachlauf/` |
-| WN2 | SIM, CLI, DEV | WZN | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | – | `aktiv/WN2-welten-nachlauf/` |
-| WN3 | DEV | WZN | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | – | `aktiv/WN3-werkzeuge-nachlauf/` |
-| WN4 | SIM, CLI, DEV | WZN | Offene Tickets früher erledigter WZG-Sprints | – | `aktiv/WN4-altlasten-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -31,6 +27,7 @@ keine
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
 | DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | Entwurf | `geplant/DN1-werkzeug-flackertests/` |
+| NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
@@ -506,3 +503,7 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | LM8 | Modelle und Laufzeiten aus der gemeinsamen KI-Ablage | `erledigt/LM8-gemeinsame-ki-ablage/` |
 | LM7 | Modell und Laufzeit per Klick laden | `erledigt/LM7-modell-laufzeit-laden/` |
 | WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | `erledigt/WK2-zweit-spielwuensche-handwerker/` |
+| WN1 | Spieltest-Nachlauf aus WZ64–WZ66 | `erledigt/WN1-spieltest-nachlauf/` |
+| WN2 | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | `erledigt/WN2-welten-nachlauf/` |
+| WN3 | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | `erledigt/WN3-werkzeuge-nachlauf/` |
+| WN4 | Offene Tickets früher erledigter WZG-Sprints | `erledigt/WN4-altlasten-nachlauf/` |

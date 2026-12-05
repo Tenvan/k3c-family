@@ -1,7 +1,7 @@
 # NAC · Nachlauf: offene Punkte aus PAP, SND und KMP
 
 - **Status:** aktiv
-- **Rang:** 6
+- **Rang:** 5
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -22,6 +22,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK1 | Wirtschafts-Nachlauf aus WIR | geplant |
 | WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
 | DN1 | Flackernde Werkzeug-Tests | geplant |
+| NW1 | Abnahmen und Rest aus WZN | geplant |
 
 ## Nicht-Ziele
 

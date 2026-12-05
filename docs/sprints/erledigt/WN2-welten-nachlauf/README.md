@@ -1,6 +1,6 @@
 # WN2 · SIM, CLI, DEV · Welten-Nachlauf aus WE3, WE7, WE8 und GS3
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** WZN
 - **Domäne:** SIM, CLI, DEV
 - **Reife:** bereit

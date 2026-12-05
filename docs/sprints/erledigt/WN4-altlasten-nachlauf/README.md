@@ -1,6 +1,6 @@
 # WN4 · SIM, CLI, DEV · Offene Tickets früher erledigter WZG-Sprints
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** WZN
 - **Domäne:** SIM, CLI, DEV
 - **Reife:** bereit
