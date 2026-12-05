@@ -91,7 +91,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1023](B-1023-go-exp-haengt-an-fma.md) | SIM | Problem | mittel | offen | RU22 | Go-math.Exp rechnet auf CPUs ohne AVX/FMA andere Bits als die Golden |
 | [B-1024](B-1024-rust-datenpruefungen-mit-fremden-tabellen.md) | SIM | Schuld | mittel | offen | RU25 | Rust-Datenprüfungen, die Tabellen aus Balance oder Sim brauchen, fehlen noch in k3c-data |
 | [B-1027](B-1027-abnahme-laeufe-ru3.md) | SIM | Schuld | mittel | offen | BAL11 | Abnahme-Läufe RU3 |
-| [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | offen | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |
 | [B-1048](B-1048-abnahme-laeufe-ru7.md) | CLI | Schuld | mittel | offen | BAL11 | Abnahme-Läufe RU7: Grafik laden samt gerenderter Grafik und Race sind grün |
 | [B-1038](B-1038-buerger-truppen-masstab.md) | PAP | Idee | mittel | offen | PN1 | Bürger und Truppen sind 0,55–0,65 Monarchenhöhen groß |
 | [B-1039](B-1039-schiff-masstab.md) | PAP | Idee | mittel | offen | PN1 | Schiff ist mit Segel etwa 3 Monarchenhöhen hoch und 4–5 lang |
@@ -287,11 +286,12 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
 | [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | eingeplant | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
-| [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | offen | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
+| [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | KN1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | eingeplant | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
-| [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | offen | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
+| [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | eingeplant | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
 | [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | eingeplant | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
 | [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | offen | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
+| [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | eingeplant | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
 
 ## Archiv
 

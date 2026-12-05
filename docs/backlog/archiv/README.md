@@ -991,3 +991,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1035](B-1035-abnahme-laeufe-si1.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI1: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1036](B-1036-abnahme-laeufe-si5.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1037](B-1037-abnahme-laeufe-si6.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI6: Sim, Balance, Gen samt Golden und Race sind grün |
+| [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | erledigt | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |

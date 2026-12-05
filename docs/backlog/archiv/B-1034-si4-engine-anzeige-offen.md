@@ -4,7 +4,7 @@
 - **Typ:** Frage
 - **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** KN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-17
@@ -65,4 +65,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-05 am Code geprüft: Engine (Katalog `data/mounts.json`, Gatter, Kauf, zwei Monarchen, Inselwechsel, Spielstand) und Anzeige des eigenen Reittiers sind im Rust-Stand umgesetzt (B-970/B-1000, Sprint RU62). Damit ist die Frage beantwortet. Rest: Kamel-Rig und Tier am Gatter (B-1325), Welt-Feld `mount` laut `docs/rules/monarch.md` später.

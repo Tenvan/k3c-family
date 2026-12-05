@@ -53,6 +53,7 @@ Asset fehlt → bisheriger Platzhalter und ein Log.
 - **AC-02** Pagode mit Plattform auf Zinnenhöhe, Skin in Sengoku gesetzt, `world_check` ohne Fehler.
 - **AC-03** Asset „bau“ über `assets_*` angelegt und gezeichnet (Test).
 - **AC-04** Englischer Bossname kommt aus den Daten (Test).
+- **AC-05** Kamelreiter ist zeichenbar, das Gatter zeigt das Reittier der Welt (Tests, B-1325).
 
 ## Offene Fragen
 
@@ -66,6 +67,7 @@ keine
 | PN1.2 | `PN1.2-pagode-plattform-und-skin.md` | Umsetzung | autonom | offen |
 | PN1.3 | `PN1.3-bau-grafik-und-bossnamen.md` | Umsetzung | autonom | offen |
 | PN1.4 | `PN1.4-review.md` | Review | autonom | offen |
+| PN1.5 | `PN1.5-kamel-rig-und-gatter.md` | Umsetzung | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

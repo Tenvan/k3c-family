@@ -10,6 +10,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | `aktiv/PN1-grafik-nachlauf/` |
+| KN1 | CLI, DEV | NAC | Kampf-Nachlauf aus KMP | – | `aktiv/KN1-kampf-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -22,7 +23,6 @@ keine
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
 | SN1 | CLI | NAC | Sound-Nachlauf aus SND | – | Entwurf | `geplant/SN1-sound-nachlauf/` |
-| KN1 | SIM | NAC | Kampf-Nachlauf aus KMP | – | Entwurf | `geplant/KN1-kampf-nachlauf/` |
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |

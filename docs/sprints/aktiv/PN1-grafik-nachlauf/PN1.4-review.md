@@ -8,9 +8,9 @@
 - **Modell:** sonnet
 - **Umgebung:** offline
 - **Branch:** pn1/4-review
-- **Abhängig von:** PN1.1, PN1.2, PN1.3
+- **Abhängig von:** PN1.1, PN1.2, PN1.3, PN1.5
 - **Tickets:** –
-- **Kriterien:** AC-01, AC-02, AC-03, AC-04
+- **Kriterien:** AC-01, AC-02, AC-03, AC-04, AC-05
 
 ## Ziel
 
