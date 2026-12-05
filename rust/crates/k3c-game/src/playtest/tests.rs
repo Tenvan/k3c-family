@@ -209,6 +209,54 @@ fn marker_ohne_spiel_im_menue() {
     let l = lines(&d);
     assert_eq!(l[0]["player"], 1);
     assert_eq!(l[0]["stage"], 0);
+    assert_eq!(l[0]["menu"], "Menü", "ohne Frame ist der Ort das Menü");
+    assert!(pt.marked_window());
+}
+
+#[test]
+fn marker_im_hauptmenue_meldet_im_fenster_und_nennt_die_seite() {
+    // B-1242/AC-01: kein Spiel, keine Plätze
+    let d = dir("hauptmenue");
+    let mut pt = Playtest::open(&d);
+    pt.set_menu(Some("Hauptmenü"));
+    let mut input = InputState::new();
+    lt_rt(&mut input, 3, true);
+    pt.step(&input, Some(&Frame::default()), 1_000);
+    assert_eq!(lines(&d)[0]["menu"], "Hauptmenü");
+    assert!(pt.marked_window());
+    for _ in 0..FLASH_TICKS {
+        pt.step(&InputState::new(), Some(&Frame::default()), 1_000);
+    }
+    assert!(!pt.marked_window());
+}
+
+#[test]
+fn pause_ohne_sitz_meldet_im_fenster_mit_sitz_in_der_zelle() {
+    let d = dir("pause");
+    let mut pt = Playtest::open(&d);
+    pt.set_menu(Some("Pause"));
+    let mut input = InputState::new();
+    lt_rt(&mut input, 7, true);
+    pt.step(&input, Some(&frame()), 1_000);
+    assert!(pt.marked(1) && !pt.marked_window(), "Spieler 2 hat eine Zelle");
+    input = InputState::new();
+    lt_rt(&mut input, 3, true); // Pad ohne Platz
+    pt.step(&input, Some(&frame()), 5_000);
+    assert!(pt.marked_window());
+    let l = lines(&d);
+    assert_eq!(l[1]["menu"], "Pause");
+}
+
+#[test]
+fn im_spiel_aendert_sich_nichts() {
+    let d = dir("imspiel");
+    let mut pt = Playtest::open(&d);
+    let mut input = InputState::new();
+    lt_rt(&mut input, 3, true); // Pad ohne Platz im laufenden Spiel
+    lt_rt(&mut input, 7, true);
+    pt.step(&input, Some(&frame()), 1_000);
+    assert!(!pt.marked_window());
+    assert!(lines(&d).iter().all(|v| v.get("menu").is_none()));
 }
 
 #[test]

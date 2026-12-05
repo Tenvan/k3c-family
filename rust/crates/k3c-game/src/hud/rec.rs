@@ -4,7 +4,11 @@
 
 use k3c_platform::{Canvas, Rect};
 
-use crate::view::cell::Rectangle;
+use crate::view::cell::{Cell, Rectangle, rect};
+
+#[cfg(test)]
+#[path = "rec_tests.rs"]
+mod rec_tests;
 
 const RED: [f32; 4] = [0.92, 0.12, 0.12, 1.0];
 const BACK: [f32; 4] = [0.0, 0.0, 0.0, 0.6];
@@ -25,6 +29,18 @@ pub fn draw_rec(c: &mut dyn Canvas, failed: bool) {
     c.text("REC", x + 56.0, y + 12.0, 32.0, text);
     if failed {
         c.stroke_line(x + 12.0, y + bh - 10.0, x + bw - 12.0, y + 10.0, 5.0, RED);
+    }
+}
+
+/// Zeichnet alle fälligen Rückmeldungen: je Zelle eines markierenden Spielers, mit `window` zusätzlich einmal im
+/// ganzen Fenster (Marker außerhalb einer Spielzelle, B-1242).
+pub fn draw_flashes(c: &mut dyn Canvas, cells: &[Cell], marked: impl Fn(i64) -> bool, window: bool) {
+    for cell in cells.iter().filter(|cell| marked(cell.player)) {
+        draw_marked(c, &cell.rect);
+    }
+    if window {
+        let (w, h) = c.size();
+        draw_marked(c, &rect(0, 0, w as i64, h as i64));
     }
 }
 

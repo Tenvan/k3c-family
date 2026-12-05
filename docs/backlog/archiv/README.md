@@ -951,3 +951,9 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1252](B-1252-es-lassen-sich-hoechstens-fuenf-steine-a.md) | SIM | Idee | mittel | erledigt | WK2 | Es lassen sich höchstens fünf Steine auf einmal markieren, Erzadern zählen als Markierung |
 | [B-1253](B-1253-handwerker-beginnen-bei-sonnenaufgang-zu.md) | SIM | Problem | mittel | erledigt | WK2 | Handwerker beginnen bei Sonnenaufgang zu arbeiten und suchen nur nachts oder bei Feindkontakt Schutz |
 | [B-1254](B-1254-ueber-dem-kopf-der-handwerker-zeigt-ein.md) | CLI | Idee | mittel | erledigt | WK2 | Über dem Kopf der Handwerker zeigt ein kleines Symbol, was sie gerade tun |
+| [B-1221](B-1221-spieltest-ruckler-marker-spielstand.md) | CLI | Idee | mittel | erledigt | WN1 | Spieltest-Modus setzt bei Rucklern selbst Marker und legt je Marker einen Spielstand ab |
+| [B-1315](B-1315-tool-liste-older-than.md) | DEV | Problem | hoch | erledigt | WN1 | tools_wie_go ist rot: der Schnappschuss nennt noch älter_als statt older_than |
+| [B-1223](B-1223-spieltest-transkript-ffmpeg-whisper.md) | DEV | Idee | mittel | erledigt | WN1 | Knopf Transkribieren erzeugt per ffmpeg-whisper ein Transkript mit Zeitstempeln und ein Bild je Marker |
+| [B-1218](B-1218-spieltest-seite-ablage-aufraeumen.md) | DEV | Idee | mittel | erledigt | WN1 | Workbench-Seite Spieltest listet Aufnahmen in playtests/ und räumt sie per Knopf auf |
+| [B-1219](B-1219-spieltest-aufnahme-ffmpeg.md) | DEV | Idee | mittel | erledigt | WN1 | Spieltest-Start nimmt Raummikro und Spielbild mit ffmpeg auf und startet das Spiel im Spieltest-Modus |
+| [B-1229](B-1229-abnahme-spieltest-modus.md) | CLI | Frage | mittel | verworfen | WN1 | Abnahme-Läufe WZ66: Sim, Balance, Gen samt Golden und Race laufen grün |

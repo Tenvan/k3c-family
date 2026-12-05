@@ -6,6 +6,21 @@ use super::{Game, Mode, Scene, Stack};
 use k3c_platform::{InputState, log};
 
 impl Game {
+    /// Ort der offenen Menüseite für den Spieltest (B-1242); `None` im laufenden Spiel. Die Screens tragen keinen Namen,
+    /// darum unterscheidet der Ort nur Haupt- und Pausenmenü und deren Unterseiten.
+    pub fn menu_place(&self) -> Option<&'static str> {
+        let depth = self.stack.len();
+        if depth == 0 {
+            return None;
+        }
+        Some(match (self.sim.active(), depth) {
+            (false, 1) => "Hauptmenü",
+            (false, _) => "Menü",
+            (true, 1) => "Pause",
+            (true, _) => "Pause-Menü",
+        })
+    }
+
     /// Legt das Menü der Szene auf. `main`, `saves` und `lobby` zeigen kein Spiel: Ein Spiel der Szene endet vorher
     /// (`Session::close` speichert, die Spielstand-Liste zeigt es). `pause` und `options` mit Szene liegen über dem
     /// pausierten Spiel.

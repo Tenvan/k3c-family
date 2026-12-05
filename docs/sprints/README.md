@@ -9,6 +9,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
+| WN1 | CLI, DEV | WZN | Spieltest-Nachlauf aus WZ64–WZ66 | – | `aktiv/WN1-spieltest-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -20,7 +21,6 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| WN1 | DEV | WZN | Spieltest-Nachlauf aus WZ64–WZ66 | – | Entwurf | `geplant/WN1-spieltest-nachlauf/` |
 | WN2 | SIM | WZN | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | – | Entwurf | `geplant/WN2-welten-nachlauf/` |
 | WN3 | DEV | WZN | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | – | Entwurf | `geplant/WN3-werkzeuge-nachlauf/` |
 | WN4 | DEV | WZN | Offene Tickets früher erledigter WZG-Sprints | – | Entwurf | `geplant/WN4-altlasten-nachlauf/` |

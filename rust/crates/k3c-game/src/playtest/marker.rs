@@ -28,6 +28,8 @@ pub struct Context {
     pub phase: String,
     /// Tag-Nummer des Tag/Nacht-Zyklus
     pub day: i64,
+    /// offene Menüseite zum Zeitpunkt des Markers (B-1242), im laufenden Spiel `None`
+    pub menu: Option<&'static str>,
 }
 
 /// Art des Markers.
@@ -64,7 +66,7 @@ fn round2(x: f64) -> f64 {
 }
 
 impl Marker {
-    /// Eine Zeile JSON ohne Zeilenende; `frame_ms`, `skipped` und `save` stehen nur, wenn sie gesetzt sind.
+    /// Eine Zeile JSON ohne Zeilenende; `menu`, `frame_ms`, `skipped` und `save` stehen nur, wenn sie gesetzt sind.
     pub fn to_line(&self) -> String {
         let c = &self.ctx;
         let kind = match self.kind {
@@ -84,6 +86,9 @@ impl Marker {
             "day": c.day,
             "worst_frame_ms": round2(self.worst_frame_ms),
         });
+        if let Some(m) = c.menu {
+            v["menu"] = json!(m);
+        }
         if let Some(f) = self.frame_ms {
             v["frame_ms"] = json!(round2(f));
         }

@@ -4,7 +4,7 @@
 - **Typ:** Frage
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** WN1
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-22
@@ -70,4 +70,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Beim Review rot, aber nicht vom Sprint verursacht (Sprint ändert weder `engine/`, `data/` noch `testdata/`): `task check:go` rot in `engine/internal/trace` (TestAufzeichnung, Abweichung `testdata/rust/trace/nacht-300.jsonl.gz`), `engine/room` (TestKampfInselwechselLetzteInselOhneTausch, TestVictoryEinmal) und `engine/sim` (TestVorpostenBauNurOhneGefahr, Nil-Zeiger); `task check` rot in `tests/planning.test.ts` (WZ65: AC-04 ohne Session; B-1225: Bereich leer) und `tools/paper/rig/animation.test.ts` (EPERM beim Umbenennen im Temp-Ordner, Umgebung). golangci-lint ist auf diesem Rechner nicht installiert.
+Verworfen 2026-12-05 (WN1.2): Der offene Gen-Lauf samt Golden geht in das Projekt-Abnahme-Ticket von WZN (B-742); Sim und Balance sind gesperrt, `check:race` gibt es nicht mehr.
