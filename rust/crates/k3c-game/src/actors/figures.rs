@@ -15,8 +15,8 @@ use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, MonarchFrame, Motion, Pose, Want, figure_want, monarch_want};
 use super::catalog::{Look, UNIT_PX, skinned};
 use crate::art::Actor;
+use crate::art::skins::{Skins, world_skins};
 use crate::view::frame::Frame;
-use std::collections::BTreeMap;
 
 /// class unterscheidet die Listen der Welt; IDs sind nur je Liste und Stufe eindeutig.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -108,6 +108,9 @@ impl Actors {
         self.last = f.clock;
         self.started = true;
         self.generation += 1;
+        // Die Auflösung liegt während der Runde außerhalb (ohne Allokation: leere Tabellen), damit listen_enemy `&mut
+        // self` nehmen kann; aufgelöst wird nur in `assets` (Laden der Level), nie hier.
+        let skins = std::mem::take(self.skins.get_mut());
         for st in &f.stages {
             let Some(w) = &st.world else {
                 continue;
@@ -116,12 +119,12 @@ impl Actors {
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
             }
-            let empty = BTreeMap::new();
-            let skins = w.vals.as_ref().map_or(&empty, |v| &v.skins);
+            let active = skins.active(world_skins(w)).then_some(&skins);
             for e in &w.enemies {
-                self.listen_enemy(st.index, e, skins);
+                self.listen_enemy(st.index, e, active);
             }
         }
+        *self.skins.get_mut() = skins;
         let generation = self.generation;
         self.figs.retain(|_, fg| fg.generation == generation); // Reihenfolge egal: entfernt nur
         self.advance_all();
@@ -227,7 +230,7 @@ impl Actors {
         self.figs.insert(k, fg);
     }
 
-    fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: &BTreeMap<String, String>) {
+    fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: Option<&Skins>) {
         let Some(look) = self
             .cat
             .as_ref()

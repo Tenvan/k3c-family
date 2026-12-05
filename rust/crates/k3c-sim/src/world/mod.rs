@@ -103,6 +103,8 @@ mod values_shape_tests;
 #[cfg(test)]
 mod values_tests;
 #[cfg(test)]
+mod values_welt_events_tests;
+#[cfg(test)]
 mod vein_block_tests;
 #[cfg(test)]
 mod vein_tests;

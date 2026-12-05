@@ -74,39 +74,57 @@ pub fn boss_title(b: &BossView) -> String {
 /// Zahl der Events, die der Schlüssel höchstens trägt.
 pub const EVENTS_MAX: usize = 3;
 
-/// EventsKey: laufende Events mit Restzeit in ganzen Sekunden (Zeitraffer eingerechnet) und Händler-Überfall.
+/// EventsKey: laufende und angekündigte Events mit Restzeit in ganzen Sekunden (Zeitraffer eingerechnet) und
+/// Händler-Überfall.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EventsKey {
     pub lang: String,
     pub ids: [String; EVENTS_MAX],
     pub left: [i64; EVENTS_MAX],
+    /// Dämmerungs-Ankündigung (B-995): `left` ist die Zeit bis zur Nacht
+    pub soon: [bool; EVENTS_MAX],
     pub n: usize,
     pub raid: bool,
 }
 
+impl EventsKey {
+    /// with_dusk hängt die Welt-Events der kommenden Nacht an (`World::dusk_events`, B-995).
+    pub fn with_dusk(mut self, events: &[ActiveEvent], speed: f64) -> EventsKey {
+        self.push(events, speed, true);
+        self
+    }
+
+    /// push nimmt Events auf, bis `EVENTS_MAX` erreicht ist.
+    fn push(&mut self, events: &[ActiveEvent], speed: f64, soon: bool) {
+        let speed = if speed <= 0.0 { 1.0 } else { speed };
+        for e in events.iter().take(EVENTS_MAX - self.n) {
+            self.ids[self.n].clone_from(&e.id);
+            self.left[self.n] = (e.seconds_left / speed).ceil().max(0.0) as i64;
+            self.soon[self.n] = soon;
+            self.n += 1;
+        }
+    }
+}
+
 /// new_events_key liest höchstens drei laufende Events.
 pub fn new_events_key(lang: &str, events: &[ActiveEvent], speed: f64, m: Option<&Merchant>) -> EventsKey {
-    let speed = if speed <= 0.0 { 1.0 } else { speed };
     let mut k = EventsKey {
         lang: lang.to_string(),
         raid: m.is_some_and(|m| m.raid),
         ..EventsKey::default()
     };
-    for e in events.iter().take(EVENTS_MAX) {
-        k.ids[k.n].clone_from(&e.id);
-        k.left[k.n] = (e.seconds_left / speed).ceil().max(0.0) as i64;
-        k.n += 1;
-    }
+    k.push(events, speed, false);
     k
 }
 
-/// event_banner ist eine Zeile je Event mit Restzeit, der Händler-Überfall ohne Restzeit; ohne Event "".
+/// event_banner ist eine Zeile je Event mit Restzeit (angekündigte mit „Heute Nacht“), der Händler-Überfall ohne
+/// Restzeit; ohne Event "".
 pub fn event_banner(k: &EventsKey) -> String {
     let mut lines: Vec<String> = (0..k.n)
         .map(|i| {
             tf(
                 &k.lang,
-                "event.timed",
+                if k.soon[i] { "event.soon" } else { "event.timed" },
                 &[
                     ("name", name_of(&k.lang, "event", &k.ids[i], &k.ids[i]).into()),
                     ("left", format_time(k.left[i] as f64).into()),

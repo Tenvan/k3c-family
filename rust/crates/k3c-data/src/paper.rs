@@ -66,6 +66,15 @@ pub struct PaperKachel {
 }
 
 impl Paper {
+    /// Trophäen-Asset der Welt `world`, ersatzweise das der Standard-Welt (`None`: keine Zuordnung, B-1262).
+    pub fn trophy_asset(&self, world: &str) -> Option<&str> {
+        let map = &self.seekarte.trophaeen;
+        map.get(world)
+            .or_else(|| map.get("standard"))
+            .map(String::as_str)
+            .filter(|a| !a.is_empty())
+    }
+
     /// Leitmotiv-Asset der Welt `world`, ersatzweise das der Standard-Welt (`None`: es gibt keine Leitmotive).
     pub fn motif_asset(&self, world: &str) -> Option<&str> {
         self.leitmotive
@@ -117,6 +126,9 @@ pub struct PaperSeekarte {
     pub aufsaetze: Vec<String>,
     #[serde(rename = "zeichen")]
     pub zeichen: PaperSeekarteZeichen,
+    /// Trophäen-Asset `gruppe/id` je Welt-ID (B-1262).
+    #[serde(rename = "trophaeen")]
+    pub trophaeen: BTreeMap<String, String>,
 }
 
 /// Datei-Aufbau `.seekarte.zeichen`.

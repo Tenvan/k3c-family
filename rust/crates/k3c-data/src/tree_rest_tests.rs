@@ -126,7 +126,7 @@ fn pruefungen_rest_wie_go() {
             )
             .map(drop),
             "data/worlds/w.json: overrides: unbekannte Datei \"x\" (erlaubt: buildings, economy, enemies, events, \
-             goals, hub, monarch, ship, troops, waves)",
+             goals, hub, monarch, ship, troops, waves, welt-events)",
         ),
     ];
     for (got, want) in cases {

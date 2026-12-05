@@ -1,14 +1,19 @@
 //! GS3.8 (B-966): Vorschau des markierten Spielstands: Inhalt (Kacheln, Trophäen, Schiff, Zeilen), keine Vorschau bei
 //! nicht ladbarem Stand oder ohne Route, Wechsel mit Auf/Ab und das Zeichnen.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use k3c_platform::NullCanvas;
 use k3c_sim::island::chronicle::ChronicleEntry;
 
+use super::art::art_list;
 use super::draw::Painter;
 use super::layout::geom_of;
 use super::saves::new_saves;
-use super::saves_preview::{PreviewNode, preview_of};
+use super::saves_preview::{Preview, PreviewNode, preview_of};
 use super::testutil::{FakeSession, KEYS1, new_menus, press, save};
+use crate::art::{Config, Library};
 use crate::view::cell::rect;
 use crate::view::frame::RouteIsland;
 use crate::view::input::Action::Down;
@@ -44,7 +49,11 @@ fn with_route(name: &str) -> SaveInfo {
 #[test]
 fn inhalt_kacheln_trophaeen_schiff_und_zeilen() {
     let p = preview_of(DEFAULT_LANGUAGE, &with_route("s"));
-    let n = |done, ship| PreviewNode { done, ship };
+    let n = |done, ship| PreviewNode {
+        done,
+        ship,
+        trophy: if done { "objekte/trophaee-standard" } else { "" },
+    };
     assert!(p.on);
     assert_eq!(
         p.cols,
@@ -124,6 +133,65 @@ fn zeichnen_nur_mit_vorschau_und_platz() {
         c.rects, 0,
         "mit 5 % Rand rechts passt die Tafel nicht mehr (ohne Rand wären es 132 px)"
     );
+}
+
+/// B-1262/AC-01: Jede abgeschlossene Insel trägt das Asset ihrer Welt, unbekannte Welten das der Standard-Welt; die
+/// Menü-Grafik meldet die ladbaren Trophäen.
+#[test]
+fn trophaee_je_welt_und_in_der_menue_grafik() {
+    let mut e = with_route("s");
+    e.route[0].world = "nil".to_string();
+    e.route[1].world = "gibt-es-nicht".to_string();
+    e.completed = vec!["a".to_string(), "b".to_string()];
+    let p = preview_of(DEFAULT_LANGUAGE, &e);
+    assert_eq!(p.cols[0][0].trophy, "objekte/trophaee-nil");
+    assert_eq!(p.cols[1][0].trophy, "objekte/trophaee-standard");
+    assert_eq!(p.cols[1][1].trophy, "", "offene Insel ohne Trophäe");
+    let worlds = crate::art::WorldImages::from_data();
+    let all = |_: &str| true;
+    let none = |a: &str| !a.contains("trophaee");
+    for w in ["standard", "sengoku", "nil", "britannien"] {
+        let a = format!("objekte/trophaee-{w}");
+        assert!(art_list(&worlds, false, Some(&all)).contains(&a), "{a}");
+        assert!(!art_list(&worlds, true, Some(&none)).contains(&a), "nicht ladbar: {a}");
+    }
+}
+
+/// B-1262/AC-02: Mit geladenem Sheet zeichnet die Vorschau das Asset (ein Sprite je abgeschlossener Insel) statt des
+/// Kelchs, ohne Sheet die Form. Ohne gerenderte Grafik übersprungen.
+#[test]
+fn vorschau_zeichnet_das_trophaeen_asset() {
+    let grafik = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/grafik");
+    let mut lib = Library::new(Config {
+        grafik_dir: grafik,
+        font_path: "fehlt.ttf".into(),
+        ..Config::default()
+    })
+    .expect("Bibliothek");
+    let want = [("forest".to_string(), vec!["objekte/trophaee-standard".to_string()])].into();
+    if lib.set_levels(&want, &mut NullCanvas::default()).is_err() {
+        eprintln!("übersprungen: Grafik fehlt (task gen:paper)");
+        return;
+    }
+    let g = geom_of(rect(0, 0, 1920, 1080));
+    let mut p = preview_of(DEFAULT_LANGUAGE, &with_route("s"));
+    p.line.clear();
+    p.numbers.clear();
+    let draw = |pt: &mut Painter, p: &Preview| {
+        let mut c = NullCanvas::default();
+        pt.preview(&mut c, &g, p);
+        c
+    };
+    let mut with = Painter::new(None, Some(Rc::new(RefCell::new(lib))));
+    let (asset, form) = (draw(&mut with, &p), draw(&mut Painter::new(None, None), &p));
+    assert_eq!((asset.sprites, form.sprites), (1, 0), "Asset nur mit Sheet");
+    assert!(
+        asset.rects < form.rects,
+        "Kelch entfällt, Fahne bleibt: {asset:?} {form:?}"
+    );
+    p.cols[0][0].trophy = "objekte/gibt-es-nicht";
+    let c = draw(&mut with, &p);
+    assert_eq!((c.sprites, c.rects), (0, form.rects), "ohne Sheet die Form");
 }
 
 fn font_painter() -> Painter {

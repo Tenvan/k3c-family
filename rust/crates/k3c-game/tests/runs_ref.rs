@@ -61,6 +61,22 @@ fn without_marked_limit(line: &str) -> String {
     }
 }
 
+/// WN2.3: Die Welt-Daten sind seit dem Orakel geändert: Sengoku erbt nicht mehr von Nil, die Gegner-Namen in Nil stehen
+/// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. Aus `world values` der Welt Nil fallen genau diese
+/// Unterschiede.
+fn without_nil_edits(line: &str) -> String {
+    let line = line
+        .replacen("\"children\":[\"sengoku\"]", "\"children\":[]", 1)
+        .replacen(
+            ",\"welt-events\":{\"events\":{\"sandstorm\":{\"everyNights\":6}}}",
+            "",
+            1,
+        );
+    ["Skorpion", "Mumie"].iter().fold(line, |l, name| {
+        l.replace(&format!("\"name\":\"\\\"{name}\\\"\""), &format!("\"name\":\"{name}\""))
+    })
+}
+
 /// Der Endzustand-Hash einer Wiedergabe (`balance --play`) gleicht nicht dem von Go: Die Rust-Insel hat kein JSON, gehasht
 /// wird ihre `Debug`-Ausgabe (`k3c_balance::replay::end_hash`). Die Zeile verliert ihn vor dem Vergleich; Ticks, Burgfall und
 /// Warnungen zählen.
@@ -132,6 +148,7 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
     );
     let normalize = |l: &String| match name {
         "world-values-standard.json" => without_marked_limit(&without_per_day(&without_welt_events(l))),
+        "world-values-nil.json" => without_nil_edits(&without_marked_limit(&without_welt_events(l))),
         n if n.starts_with("world-values") => without_marked_limit(&without_welt_events(l)),
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),

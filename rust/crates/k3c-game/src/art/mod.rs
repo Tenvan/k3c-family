@@ -30,8 +30,10 @@ mod seamap;
 #[cfg(test)]
 mod seamap_tests;
 mod sheet;
+pub mod skins;
 #[cfg(test)]
 mod testutil;
+mod trophy;
 mod voyage;
 #[cfg(test)]
 mod voyage_tests;
@@ -55,6 +57,7 @@ pub use rigs::{Actor, M, Painter, Point, State, actor_frame, rig_view};
 pub use scales::{apply_sizes, apply_tiling, data_scales, data_tiling, parse_scales, parse_tiling};
 pub use seamap::{SeaLayers, SeaMap, SeaMarks};
 pub use sheet::{Sheet, SheetFrame, upload};
+pub use trophy::{trophy_asset, trophy_assets};
 pub use voyage::{VoyageLook, parse_voyage, voyage};
 pub use worldimages::{STANDARD_WORLD, WorldImage, WorldImages};
 

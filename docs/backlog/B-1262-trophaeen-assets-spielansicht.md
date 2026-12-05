@@ -1,70 +1,65 @@
 # B-1262 · Trophäen-Assets an die Spielansicht binden
 
-- **Domäne:** PAP
+- **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** eingeplant
 - **Sprint:** WN2
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude, 2026-12-05
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
+`data/paper.json` ordnet `trophaeen` Papierschnitt-Assets zu (`public/grafik/objekte/trophaee-*`), aber `k3c-data/src/paper.rs` liest das Feld nicht; Seekarte (`hud/drawsea*.rs`) und Spielstand-Vorschau (`menu/saves_preview.rs`) zeichnen Formen.
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Seekarte und Vorschau zeigen die Trophäen-Assets.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Spieler (2 Spieler); Ralf prüft am PC (B-1263).
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+Zuordnung aus `data/paper.json` › `trophaeen`; fehlt ein Asset, bleibt die gezeichnete Form.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Neue Assets, Spielstand-Format.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Frame-Budget 60 Hz; Sim unberührt.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/**`, `data/paper.json`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Abgeschlossene Insel → ihr Andenken erscheint als Papierschnitt-Asset.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Asset nicht geladen → gezeichnete Form wie heute.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Die Zuordnung wird gelesen und löst je Trophäe auf das Asset auf, mit Rückfall ohne Asset.
+- **AC-02** Seekarte und Spielstand-Vorschau nutzen das Asset (Test über die Zeichenliste); Sichtprüfung 🧑.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 

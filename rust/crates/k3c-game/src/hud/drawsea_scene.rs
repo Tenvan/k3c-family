@@ -153,9 +153,10 @@ impl Hud {
         wy: f64,
         u: f64,
     ) {
-        let Some([mini, top]) = a.island(v, at.0, at.1) else {
+        let Some(isle) = a.island(v, at.0, at.1) else {
             return; // sea_art_of hat geprüft; ohne Sheet nichts
         };
+        let [mini, top] = &isle.pair;
         let (sc, alpha) = (u * nd.look.scale, if nd.kind == SeaKind::Locked { 0.5 } else { 1.0 });
         let r = sea_island_rect(mini, nd, cx, wy, u);
         for i in 0..nd.look.layers {
@@ -177,8 +178,12 @@ impl Hud {
                 if let Some(flag) = &a.flag {
                     self.draw_sea_sprite(dst, flag, cx + 0.05 * r.w, wy - 2.0 * sc, sc, WHITE);
                 }
-                // Trophäe (gezeichnet, bis die Assets aus GS3.2 da sind) links neben der Fahne
-                self.draw_trophy(dst, cx - 0.22 * r.w, wy - 2.0 * sc, (0.34 * r.h).max(24.0 * u), false);
+                // Trophäe links neben der Fahne: das Asset der Welt (B-1262), ohne Sheet die gezeichnete Form
+                let (tx, ty, th) = (cx - 0.22 * r.w, wy - 2.0 * sc, (0.34 * r.h).max(24.0 * u));
+                match &isle.trophy {
+                    Some(t) => self.draw_sea_sprite(dst, t, tx, ty, th / t.fh, WHITE),
+                    None => self.draw_trophy(dst, tx, ty, th, false),
+                }
             }
             SeaKind::Locked => {
                 if let Some(fog) = &a.fog {
@@ -204,7 +209,7 @@ impl Hud {
                 if !nd.chosen && !nd.cursor && !nd.pointed {
                     continue;
                 }
-                let Some([mini, _]) = a.island(v, i, j) else {
+                let Some([mini, _]) = a.island(v, i, j).map(|s| &s.pair) else {
                     continue;
                 };
                 let r = sea_island_rect(mini, nd, p.node_x(i, j, row.nodes.len()), p.water_of(j), p.u);

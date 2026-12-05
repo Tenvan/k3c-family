@@ -112,6 +112,16 @@ pub fn same_levels(have: &[String], stages: &[Stage]) -> bool {
     n == have.len()
 }
 
+/// Die Welt-Skins der Stufen (alle Stufen eines Raums liegen in derselben Welt: die der ersten mit Wertesatz); ohne
+/// Allokation.
+pub fn stage_skins(stages: &[Stage]) -> &BTreeMap<String, String> {
+    static EMPTY: BTreeMap<String, String> = BTreeMap::new();
+    stages
+        .iter()
+        .find_map(|st| st.world.as_deref().and_then(|w| w.vals.as_ref()))
+        .map_or(&EMPTY, |v| &v.skins)
+}
+
 /// Go: `WantedAssets`: sammelt je Level der Stufen die Assets aller Quellen, je Level sortiert und ohne Doppelte; die
 /// Welt eines Levels ist die seiner ersten Stufe.
 pub fn wanted_assets(stages: &[Stage], sources: &[Box<dyn AssetSource>]) -> Levels {
@@ -141,6 +151,7 @@ impl Game {
             self.load_menu_art();
             return;
         }
+        self.note_skins();
         if same_levels(&self.load.levels, &self.frame.stages) {
             return;
         }
@@ -172,3 +183,7 @@ impl Game {
 #[cfg(test)]
 #[path = "levels_tests.rs"]
 pub mod levels_tests;
+
+#[cfg(test)]
+#[path = "skins_worlds_tests.rs"]
+mod skins_worlds_tests;

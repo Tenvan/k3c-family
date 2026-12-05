@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 
 use k3c_sim::state::World as SimWorld;
 
-use super::catalog::{BossEntry, Catalog};
+use super::catalog::{BossEntry, Catalog, skinned};
+use crate::art::skins::Skins;
 
 type ByDepth = BTreeMap<i64, Vec<String>>;
 
@@ -41,8 +42,9 @@ pub fn by_depth(enemies: &BTreeMap<String, serde_json::Value>, bosses: &[BossEnt
 impl Catalog {
     /// LevelSheets nennt die Sheet-Assets der Figuren, die in der Welt w vorkommen können, sortiert und je einmal.
     /// Go: ohne Welt (`nil`) alle (`sheet_assets`); in Rust gibt es immer eine Welt, der Aufrufer nimmt sonst
-    /// `sheet_assets`.
-    pub fn level_sheets(&self, w: &SimWorld) -> Vec<String> {
+    /// `sheet_assets`. Mit aktiven Welt-Skins steht das Sheet des Ersatzes statt des Basis-Sheets darin (B-994; nur
+    /// die Assets der aktiven Welt).
+    pub fn level_sheets(&self, w: &SimWorld, skins: Option<&Skins>) -> Vec<String> {
         let depth = w.biome.depth;
         let mut kinds: Vec<&String> = Vec::new();
         kinds.extend(&w.biome.enemies.portal);
@@ -51,20 +53,19 @@ impl Catalog {
             kinds.extend(k);
         }
         let mut out: Vec<String> = Vec::new();
-        for k in kinds {
-            if let Some(l) = self.enemies.get(k)
+        let mut push = |l: Option<&super::catalog::Look>| {
+            if let Some(l) = l.map(|l| skinned(l.clone(), skins))
                 && l.sheet
             {
-                out.push(l.asset.clone());
+                out.push(l.asset);
             }
+        };
+        for k in kinds {
+            push(self.enemies.get(k));
         }
         if let Some(ids) = self.depth_bosses.get(&depth) {
             for id in ids {
-                if let Some(l) = self.bosses.get(id)
-                    && l.sheet
-                {
-                    out.push(l.asset.clone());
-                }
+                push(self.bosses.get(id));
             }
         }
         for l in self.troops.values() {

@@ -11,7 +11,7 @@ use std::mem::take;
 use k3c_platform::{Canvas, log};
 
 use super::Game;
-use super::levels::{MENU_LEVEL, wanted_assets};
+use super::levels::{MENU_LEVEL, stage_skins, wanted_assets};
 use super::loadscreen::LoadScreen;
 use super::notice::Notice;
 use crate::art::{LevelLoad, Levels};
@@ -42,6 +42,8 @@ pub struct LoadState {
     pub set: Option<Levels>,
     /// abgebrochene Ladevorgänge: `draw` gibt ihre Sheets frei
     pub dropped: Vec<LevelLoad>,
+    /// Welt-Skins, für die die Level zuletzt geplant wurden (Weltwechsel bei gleichen Leveln, B-994)
+    pub skins: std::collections::BTreeMap<String, String>,
 }
 
 /// Go: `staleLoad`: meldet, ob die Level der Stufen nicht mehr die Level des laufenden Ladens `want` sind.
@@ -72,6 +74,7 @@ impl Game {
     /// Go: `syncLevels`: bringt die geladene Grafik auf den Stand der Stufen im Frame. Im Fenster: erster Takt setzt
     /// „lädt“, weiter warten, bis `draw` die Anzeige gezeichnet hat, dann planen (das Hochladen macht `draw`).
     pub(super) fn sync_levels(&mut self) {
+        self.note_skins();
         let has_art = self.parts.art.is_some();
         let stall = self.args.stall;
         if has_art && self.frame.stages.is_empty() && !stall {
@@ -98,6 +101,21 @@ impl Game {
         } else if !running && self.load.shown && !self.begin_step_load() {
             self.load_levels();
             self.loading = false;
+        }
+    }
+
+    /// Eine andere Skin-Tabelle (Weltwechsel, B-994) macht die geladene Grafik und ein laufendes Laden ungültig, auch
+    /// bei gleichen Leveln.
+    pub(super) fn note_skins(&mut self) {
+        if self.frame.stages.is_empty() {
+            return;
+        }
+        let skins = stage_skins(&self.frame.stages);
+        if self.load.skins != *skins {
+            let skins = skins.clone();
+            self.load.skins = skins;
+            self.load.levels.clear();
+            self.abort_load();
         }
     }
 

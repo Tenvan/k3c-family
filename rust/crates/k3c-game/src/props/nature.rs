@@ -110,6 +110,28 @@ pub fn tree_look(x: f64, biome: &str) -> Look {
     object(tree_asset(TREE_KINDS[(mix(x) % (n * 3) % n) as usize], x))
 }
 
+/// `skin_variants`: die Varianten-Assets einer Baum- oder Fels-Art (Höhen, dunkle Variante, Fels-Formen; ohne die Art
+/// selbst), die den Welt-Skin der Art erben (B-994); sonst keine.
+pub fn skin_variants(base: &str) -> Vec<String> {
+    let Some(id) = base.strip_prefix(OBJECT_GROUP) else {
+        return Vec::new();
+    };
+    let mut ids: Vec<&str> = Vec::new();
+    if let Some((_, heights, dark)) = TREE_VARIANTS.iter().find(|(f, _, _)| *f == id) {
+        ids.extend(heights.iter().copied().chain([*dark]));
+    }
+    if id == "pappel" {
+        ids.push("pappel-2"); // Jungbaum der Plantage
+    }
+    if ROCK_KINDS.first() == Some(&id) {
+        ids.extend(&ROCK_KINDS[1..]);
+    }
+    ids.into_iter()
+        .filter(|v| *v != id)
+        .map(|v| format!("{OBJECT_GROUP}{v}"))
+        .collect()
+}
+
 /// `crystal_kind`: Bild der Kristall-Ader je Farbe der Gewichts-Gruppe (B-900, B-901); blau ist das ursprüngliche
 /// `ader-kristall`.
 fn crystal_kind(variant: &str) -> Option<&'static str> {

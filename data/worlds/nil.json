@@ -11,6 +11,7 @@
     "end": ["Iteru hotep, FRIEDE ra, KRONE ankh.", "KRONE nefer ib, hapi sa MEER."],
     "bottles": [ ["Iteru ankh. HILFE sa SCHIFF.", "Set sekh, NACHT ka KRONE."], ["Hapi mer GOLD, sa ankh WASSER.", "Djed ib nefer, STERN aten, MOND wadj."], ["Ra ka NACHT, MOND heka ptah.", "Maat bak, KRONE sa, STERN iteru."] ]
   },
+  "skins": { "gegner/wolf": "gegner/skorpion", "gegner/zombie": "gegner/mumie", "objekte/birke": "objekte/palme", "objekte/felsen": "objekte/obelisk", "objekte/pappel": "objekte/palme", "objekte/tanne": "objekte/palme" },
   "islands": [
     { "id": "island1", "name": "Nilquelle", "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 16, "1": 16, "2": 16, "3": 16, "4": 16 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -6 } ] }, "story": { "arrival": ["Hapi ankh QUELLE, KRONE sa.", "Wadj ib, STILLE khet, SCHIFF nefer."], "boss": ["Set tep WÄCHTER, KRONE ka.", "Heka bak ib, STEIN sekh DROHT."], "done": ["QUELLE nefer, SCHIFF ra.", "Hapi sa ib, FRIEDE maat, KRONE wadj."] } },
     { "id": "island2", "name": "Weißer Nil", "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 24, "1": 24, "2": 24, "3": 24, "4": 24 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -10 } ] }, "story": { "arrival": ["Ra iteru WEISS, SCHIFF tep.", "Nefer hapi, WELLE khet KRONE."], "boss": ["Set mer NEBEL, KRONE ka.", "Heka sekh ib, DUNKEL bak DROHT."], "done": ["NEBEL sa, SCHIFF nefer.", "Maat iteru, LICHT hapi, KRONE ra."] } },
@@ -23,10 +24,17 @@
   ], "overrides": {
     "enemies": {
       "wolf": {
-        "name": "\"Skorpion\""
+        "name": "Skorpion"
       },
       "zombie": {
-        "name": "\"Mumie\""
+        "name": "Mumie"
+      }
+    },
+    "welt-events": {
+      "events": {
+        "sandstorm": {
+          "everyNights": 6
+        }
       }
     }
   }

@@ -27,6 +27,19 @@ fn leitmotiv_je_welt_ersatzweise_standard() {
     assert_eq!(p.motif_asset("unbekannt"), Some("hintergruende/leitmotiv-standard"));
 }
 
+/// B-1262/AC-01: Die Trophäen je Welt werden gelesen, mit Rückfall auf die Standard-Welt.
+#[test]
+fn trophaee_je_welt_ersatzweise_standard() {
+    let p = load(&raw(FILE)).unwrap();
+    for w in ["standard", "sengoku", "nil", "britannien"] {
+        assert_eq!(p.trophy_asset(w), Some(format!("objekte/trophaee-{w}").as_str()));
+    }
+    assert_eq!(p.trophy_asset("unbekannt"), Some("objekte/trophaee-standard"));
+    assert_eq!(p.trophy_asset(""), Some("objekte/trophaee-standard"));
+    let alt = load(r#"{"spieler": []}"#).expect("alte Datei");
+    assert_eq!(alt.trophy_asset("nil"), None, "ohne Zuordnung keine Trophäe");
+}
+
 /// Jede Welt mit Leitmotiv in paper.json hat Lage und Größe in look.json (`worlds.<level>.motif`).
 #[test]
 fn leitmotive_und_look_stimmen_ueberein() {

@@ -26,19 +26,7 @@ pub const MAX_WORLD_CHAIN: usize = 4;
 
 /// Go: `overrideFiles` (Schlüssel): die Basis-Dateien, die eine Welt übersteuern darf (Name ohne `.json`), sortiert.
 pub fn override_files() -> &'static [&'static str] {
-    &[
-        "buildings",
-        "economy",
-        "enemies",
-        "events",
-        "goals",
-        "hub",
-        "monarch",
-        "ship",
-        "troops",
-        "waves",
-        "welt-events", // Welt-Events (B-991, B-992) stehen in eigener Datei, s. k3c-data `WELT_FILE`
-    ]
+    &k3c_data::world::OVERRIDE_FILES
 }
 
 /// Eine Welt nach ID (Go: `lookup func(id string) (WorldDef, error)`, z. B. `load_world`).

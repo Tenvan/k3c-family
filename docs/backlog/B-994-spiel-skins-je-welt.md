@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** WN4
+- **Sprint:** WN2
 - **Projekt:** WZN
 - **Erstellt:** 2026-11-15
 - **Spec:** freigegeben

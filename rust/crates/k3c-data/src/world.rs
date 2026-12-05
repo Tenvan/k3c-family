@@ -72,8 +72,9 @@ const FIELDS: [&str; 11] = [
     "skins",
 ];
 
-/// Dateien, die eine Welt übersteuern darf (engine/sim `overrideFiles`), sortiert.
-pub const OVERRIDE_FILES: [&str; 10] = [
+/// Dateien, die eine Welt übersteuern darf (Name ohne `.json`), sortiert; die Sim nutzt dieselbe Liste (B-1318).
+/// `welt-events` sind die Welt-Events (B-991, B-992) in eigener Datei, s. `events::WELT_FILE`.
+pub const OVERRIDE_FILES: [&str; 11] = [
     "buildings",
     "economy",
     "enemies",
@@ -84,6 +85,7 @@ pub const OVERRIDE_FILES: [&str; 10] = [
     "ship",
     "troops",
     "waves",
+    "welt-events",
 ];
 
 /// `path` ist der Pfad der Welt in Meldungen (Go `worldPath`).

@@ -319,3 +319,50 @@ fn handwerker_hat_eine_eigene_figur() {
         "ohne Figur im Katalog bleibt es beim Bauern"
     );
 }
+
+/// B-994 (WN2.5): Mit der aufgelösten Skin-Tabelle der Welt erscheint der Wolf als Ninja (Sheet, kein Rig); eine andere
+/// Welt (andere Tabelle, Weltwechsel ohne neues Laden) zeigt wieder den Wolf.
+#[test]
+fn gegner_mit_welt_skin_und_weltwechsel() {
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+    let mut d = new_test_drawer();
+    let skins = |to: &str| BTreeMap::from([("gegner/wolf".to_string(), to.to_string())]);
+    let world = |raw: BTreeMap<String, String>| SimWorld {
+        enemies: vec![Enemy {
+            id: 1,
+            kind: "wolf".to_string(),
+            ..Enemy::default()
+        }],
+        vals: Some(Arc::new(k3c_sim::state::WorldValues {
+            skins: raw,
+            ..Default::default()
+        })),
+        ..SimWorld::default()
+    };
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
+    let probe = crate::art::skins::FileProbe {
+        grafik: root.join("grafik"),
+        rig: root.join("rig"),
+    };
+    // Ersatz mit Rig (Zombie): gilt auch ohne gerenderte Grafik
+    let sengoku = world(skins("gegner/zombie"));
+    d.prepare_skins(&sengoku, &probe);
+    d.listen(&frame_of(1.0, &sengoku));
+    let fg = &d.figs[&key(Class::Enemy, 1)];
+    assert_eq!((fg.look.asset.as_str(), fg.look.sheet), ("gegner/zombie", false));
+    let andere = world(skins("gegner/skelett"));
+    d.listen(&frame_of(2.0, &andere));
+    assert_eq!(
+        d.figs[&key(Class::Enemy, 1)].look.asset,
+        "gegner/wolf",
+        "nicht aufgelöst: Basis"
+    );
+    d.prepare_skins(&andere, &probe);
+    d.listen(&frame_of(3.0, &andere));
+    assert_eq!(
+        d.figs[&key(Class::Enemy, 1)].look.asset,
+        "gegner/skelett",
+        "Weltwechsel tauscht"
+    );
+}

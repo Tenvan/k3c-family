@@ -1,6 +1,6 @@
 //! Trophäe samt Fahne als gezeichnete Form (GS3.8): Andenken einer abgeschlossenen Insel auf der Seekarte und in der
-//! Spielstand-Vorschau. Die Assets der Trophäe liefert GS3.2 (offen); bis dahin gilt diese Form. Die Teile stehen hier
-//! einmal als Zahlen, jedes Zeichnen (HUD, Menü) setzt sie mit seinen eigenen Mitteln um.
+//! Spielstand-Vorschau, Rückfall, wenn das Trophäen-Asset (`art::trophy`, B-1262) nicht geladen ist. Die Teile stehen
+//! hier einmal als Zahlen, jedes Zeichnen (HUD, Menü) setzt sie mit seinen eigenen Mitteln um.
 
 /// Gold der Trophäe.
 pub const GOLD: u32 = 0xd4a72c;
@@ -25,16 +25,21 @@ pub fn parts(cx: f64, by: f64, h: f64, flag: bool, put: &mut impl FnMut(Part)) {
     put(Part::Ring(cx - 0.3 * h, by - 0.55 * h, 0.1 * h, GOLD)); // Henkel links
     put(Part::Ring(cx + 0.3 * h, by - 0.55 * h, 0.1 * h, GOLD)); // Henkel rechts
     if flag {
-        let px = cx + 0.45 * h;
-        put(Part::Rect(px, by - h, 0.04 * h, h, GOLD)); // Fahnenstange
-        for (i, w) in [0.3, 0.2, 0.1].into_iter().enumerate() {
-            put(Part::Rect(
-                px + 0.04 * h,
-                by - h + 0.07 * h * i as f64,
-                w * h,
-                0.07 * h,
-                RED,
-            )); // Wimpel
-        }
+        flag_parts(cx, by, h, put);
+    }
+}
+
+/// Nur die Fahne zur Trophäe derselben Maße (neben dem Trophäen-Asset, B-1262).
+pub fn flag_parts(cx: f64, by: f64, h: f64, put: &mut impl FnMut(Part)) {
+    let px = cx + 0.45 * h;
+    put(Part::Rect(px, by - h, 0.04 * h, h, GOLD)); // Fahnenstange
+    for (i, w) in [0.3, 0.2, 0.1].into_iter().enumerate() {
+        put(Part::Rect(
+            px + 0.04 * h,
+            by - h + 0.07 * h * i as f64,
+            w * h,
+            0.07 * h,
+            RED,
+        )); // Wimpel
     }
 }

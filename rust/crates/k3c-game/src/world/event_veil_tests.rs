@@ -67,3 +67,16 @@ fn zeichnen_setzt_genau_ein_rechteck() {
     world.draw_event_veil(&mut leer, &frame(night_with(&[], 0)), &c);
     assert_eq!(leer.rects, 0);
 }
+
+/// Frieden (leere `night_events`) und Dämmerungs-Ankündigung legen keinen Schleier, ein unbekanntes Event auch nicht.
+#[test]
+fn frieden_daemmerung_und_unbekanntes_event_ohne_schleier() {
+    let mut frieden = night_with(&[], 0);
+    frieden.peace = true;
+    assert_eq!(veil_of(&frieden), None);
+    let mut dusk = night_with(&[], 0);
+    dusk.cycle.phase = "dusk".into();
+    dusk.dusk_events = night_with(&["fog"], 0).night_events;
+    assert_eq!(veil_of(&dusk), None, "in der Dämmerung noch kein Schleier");
+    assert_eq!(veil_of(&night_with(&["neu"], 0)), None);
+}

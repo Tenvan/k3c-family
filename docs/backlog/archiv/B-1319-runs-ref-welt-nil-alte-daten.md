@@ -1,26 +1,26 @@
-# B-1268 · Banner und Schleier der Welt-Events erscheinen auch im Frieden, unter Tage und ohne Portale
+# B-1319 · Der Vergleichstest der Läufe scheitert an den geänderten Welt-Daten von Nil
 
-- **Domäne:** SIM
+- **Domäne:** DEV
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WN2
 - **Projekt:** WZN
-- **Erstellt:** 2026-11-24
-- **Spec:** Entwurf
+- **Erstellt:** 2026-12-05
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Klasse A, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Review WE8.6: `night_events` (k3c-sim `state_mirror.rs:28-37`, `moon.rs:40`) führt raid, sandstorm, fog auch im Frieden, unter Tage und raid ohne Portale oder dayNight. Banner (`hud/kampf.rs`) und Tönung (`tint.rs`) zeigen dann ein Event ohne Wirkung; `veil_of` fängt nur unter Tage ab.
+Seit WN2.3 (`data/worlds`: Sengoku ohne `extends`, Namen in Nil ohne wörtliche Anführungszeichen, Sandsturm-Event) scheitert `rust/crates/k3c-game/tests/runs_ref.rs` an `testdata/rust/runs/world-values-nil.json`. `check:diff` von WN2.3 hatte den Test nicht erfasst.
 
 ## Ziel
 
-Ankündigung, Tönung und Schleier erscheinen nur, wo das Event wirkt.
+Der Vergleich ist wieder grün, das eingefrorene Golden bleibt unverändert.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-1. `night_events` filtert Frieden, Tiefe und fehlende Voraussetzungen (wie storm.rs). 2. Test für Banner und Schleier im Frieden. 3. Niedrig: Schleier-Farben nach data/look.json; speed_factor-Verlust im Spielstand (bekannt, WE8.7).
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
@@ -56,16 +56,12 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** `runs_ref` grün; ausgeblendet werden nur die drei gewollten Datenunterschiede der Welt Nil.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+In WN2.5 behoben (`without_nil_edits`), Muster wie `without_per_day` (B-1246).

@@ -18,6 +18,8 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
 - Datenblöcke aus `data/paper.json` bzw. `data/native.json`: `scales.rs` (Anzeige-Maßstab, Kachelung, Größenstufen),
   `seamap.rs` (Seekarte), `voyage.rs` (Schiffsfahrt, `VoyageLook`), `worldimages.rs` (Welt-Titelbilder, `STANDARD_WORLD`).
   `datafile.rs`: Dateien aus `data/` (`K3C_DATA_DIR`, neben der EXE, sonst eingebettet). `ArtError` in `mod.rs`.
+- `skins.rs`: Welt-Skins (B-994) beim Laden der Level auflösen (`Skins::prepare` mit `Rules` je Fachmodul, Rückfall
+  auf das Basis-Asset mit Log), im Frame nur `active`/`get`.
 
 ## Flow
 
