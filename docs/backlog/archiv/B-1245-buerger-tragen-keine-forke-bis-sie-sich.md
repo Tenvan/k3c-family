@@ -1,10 +1,10 @@
-# B-1252 · Es lassen sich höchstens fünf Steine auf einmal markieren, Erzadern zählen als Markierung
+# B-1245 · Bürger tragen keine Forke, bis sie sich Werkzeug geholt haben
 
-- **Domäne:** SIM
-- **Typ:** Idee
+- **Domäne:** CLI
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK2
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Aus dem Spieltest 2026-11-22-11, Befund f16 (Zeitpunkt 1795365278735 ms Unix).
+Aus dem Spieltest 2026-11-22-11, Befund f7 (Zeitpunkt 1795364906579 ms Unix).
 
-> Okay, bei Steine, da gibt es keine zusammenhängenden Ketten. Das sollten wir aber auf, ich denke mal 5 auf einmal maximieren, sobald sie abgebaut sind. … Außer natürlich Erzadern. Wobei die gelten auch als Markierung.
+> Die Bürger laufen noch mit Forken rum. … Forken sollen nur Bauern haben und die haben wir nicht mehr. Das heißt, die Bürger haben nichts in Hand, bis sie sich Werkzeug geholt haben.
 
-- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Nacht, Tag 1
+- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Tag, Tag 1
 
 ## Ziel
 

@@ -1,6 +1,6 @@
 # WK2 · SIM, CLI · Spielwünsche aus dem Spieltest: Bürger und Handwerker
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
@@ -66,7 +66,7 @@ keine
 | WK2.1 | `WK2.1-spawn-und-arbeitsbeginn.md` | Umsetzung | autonom | fertig |
 | WK2.2 | `WK2.2-stein-markierungen.md` | Umsetzung | autonom | fertig |
 | WK2.3 | `WK2.3-figuren-anzeige.md` | Umsetzung | autonom | fertig |
-| WK2.4 | `WK2.4-review.md` | Review | autonom | offen |
+| WK2.4 | `WK2.4-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -74,6 +74,7 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-05, Review WK2.4: AC-01/02 (WK2.1), AC-03 (WK2.2), AC-04/05 (WK2.3) nachgewiesen, keine schweren Befunde.
+`task:check` grün; `check:dev` rot an `plan_digest` (schon auf `main`, außerhalb des Sprints).
+Golden-Ausnahme `truppen/bauer` in `k3c-rig` von Ralf freigegeben.
+Abnahme-Ticket: B-1292 (Prüfliste in WK2.4).

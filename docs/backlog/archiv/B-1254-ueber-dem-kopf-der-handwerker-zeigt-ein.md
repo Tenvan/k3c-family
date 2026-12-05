@@ -1,10 +1,10 @@
-# B-1245 · Bürger tragen keine Forke, bis sie sich Werkzeug geholt haben
+# B-1254 · Über dem Kopf der Handwerker zeigt ein kleines Symbol, was sie gerade tun
 
 - **Domäne:** CLI
-- **Typ:** Problem
+- **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK2
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Aus dem Spieltest 2026-11-22-11, Befund f7 (Zeitpunkt 1795364906579 ms Unix).
+Aus dem Spieltest 2026-11-22-11, Befund f19 (Zeitpunkt 1795365481347 ms Unix).
 
-> Die Bürger laufen noch mit Forken rum. … Forken sollen nur Bauern haben und die haben wir nicht mehr. Das heißt, die Bürger haben nichts in Hand, bis sie sich Werkzeug geholt haben.
+> dass die über den Kopf ein kleines Symbol kriegen, was sie jetzt gerade machen. Warten, zum Holzfällen gehen, eine Waffe holen.
 
-- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Tag, Tag 1
+- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Tag, Tag 2
 
 ## Ziel
 

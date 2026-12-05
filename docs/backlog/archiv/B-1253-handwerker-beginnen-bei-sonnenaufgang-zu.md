@@ -1,10 +1,10 @@
-# B-1254 · Über dem Kopf der Handwerker zeigt ein kleines Symbol, was sie gerade tun
+# B-1253 · Handwerker beginnen bei Sonnenaufgang zu arbeiten und suchen nur nachts oder bei Feindkontakt Schutz
 
-- **Domäne:** CLI
-- **Typ:** Idee
+- **Domäne:** SIM
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK2
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Aus dem Spieltest 2026-11-22-11, Befund f19 (Zeitpunkt 1795365481347 ms Unix).
+Aus dem Spieltest 2026-11-22-11, Befund f18 (Zeitpunkt 1795365398543 ms Unix).
 
-> dass die über den Kopf ein kleines Symbol kriegen, was sie jetzt gerade machen. Warten, zum Holzfällen gehen, eine Waffe holen.
+> die Handwerker sollten bei Sonnenaufgang auch schon anfangen wieder zu handwerken. Nur in der Nacht nicht. … Also die Handwerker suchen nur Schutz genau während der Nachtperiode am Lagerfeuer.
 
-- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Tag, Tag 2
+- **Spielkontext:** Insel 1 Stufe 0, Welt standard, Morgendämmerung, Tag 2
 
 ## Ziel
 
