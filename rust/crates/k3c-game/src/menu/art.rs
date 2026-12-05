@@ -11,7 +11,7 @@ use super::Menus;
 use super::draw::Painter;
 use super::main_screen::MAIN_COUNT;
 use super::pause::PAUSE_ROWS;
-use crate::art::{STANDARD_WORLD, WorldImage, WorldImages};
+use crate::art::{STANDARD_WORLD, WorldImage, WorldImages, trophy_assets};
 use crate::view::seal::SEAL_ART;
 
 /// Die Animation, deren erstes Bild die Karte zeigt; die Weltbilder (Rig hintergrund) heißen "stand".
@@ -46,9 +46,11 @@ pub fn art(usable: Option<&dyn Fn(&str) -> bool>) -> Vec<String> {
 /// Nennt die Karten-Illustrationen und die Weltbilder von `worlds`, die `usable` laden kann (große nur mit `big`),
 /// sortiert, ohne Doppelte.
 pub fn art_list(worlds: &WorldImages, big: bool, usable: Option<&dyn Fn(&str) -> bool>) -> Vec<String> {
+    // Weltbilder und die Trophäen der Spielstand-Vorschau (B-1262)
     let soft: Vec<String> = worlds
         .assets(big)
         .into_iter()
+        .chain(trophy_assets())
         .filter(|a| usable.is_some_and(|u| u(a)))
         .collect();
     let mut out: Vec<String> = Vec::new();

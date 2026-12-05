@@ -72,6 +72,8 @@ mod values_texts;
 pub mod voyage;
 
 #[cfg(test)]
+mod announce_tests;
+#[cfg(test)]
 mod banner_fit_tests;
 #[cfg(test)]
 mod banner_tests;
@@ -130,6 +132,8 @@ mod testutil;
 #[cfg(test)]
 mod texts_tests;
 #[cfg(test)]
+mod trophy_tests;
+#[cfg(test)]
 mod values_tests;
 #[cfg(test)]
 mod voyage_tests;
@@ -157,7 +161,9 @@ pub struct Hud {
     /// Assets der Seekarte (None: Karte aus Formen)
     sea_map: Option<SeaMap>,
     /// Puffer der Insel-Sheets des Dioramas, je Bild wiederverwendet (`sea_art_of`)
-    sea_isl: Vec<[drawsea_paper::SeaSheet; 2]>,
+    sea_isl: Vec<drawsea_paper::SeaIsle>,
+    /// ladbare Trophäen-Assets (B-1262), weich: fehlt eins, gilt die Form
+    trophies: Vec<String>,
     /// gemeldete Assets (None: nur die Icons)
     assets: Option<Vec<String>>,
     /// Tasten-Icons gemeldet (`use_key_icons`, B-911)
@@ -189,6 +195,7 @@ impl Hud {
             spots: Vec::new(),
             sea_map: None,
             sea_isl: Vec::new(),
+            trophies: Vec::new(),
             assets: None,
             key_icons: false,
             icon_cache: Vec::new(),
@@ -200,6 +207,7 @@ impl Hud {
             let usable = |a: &str| l.borrow().usable(a);
             h.use_key_icons(&usable);
             h.use_sea_map(SeaMap::from_data(), &usable);
+            h.use_trophies(crate::art::trophy_assets(), &usable);
         }
         h
     }

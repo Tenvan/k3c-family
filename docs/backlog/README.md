@@ -315,6 +315,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
 | [B-1311](B-1311-cmd-autorun-tests.md) | DEV | Problem | niedrig | offen | WN3 | Workbench-Tests scheitern an einem cmd-AutoRun des Rechners |
 | [B-1316](B-1316-abnahme-laeufe-projekt-wzn.md) | DEV | Schuld | mittel | offen | WN4 | Abnahme-Läufe Projekt WZN |
+| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | offen | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 
 ## Archiv
 

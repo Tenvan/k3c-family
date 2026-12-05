@@ -120,7 +120,16 @@ impl Hud {
         self.list_assets();
     }
 
-    /// list_assets stellt die gemeldeten Assets zusammen: Icons, Tasten-Icons und Seekarte, sortiert.
+    /// use_trophies nimmt die Trophäen-Assets, die `usable` laden kann, jedes für sich (B-1262): Was fehlt, bleibt die
+    /// gezeichnete Form.
+    pub fn use_trophies(&mut self, assets: Vec<String>, usable: &dyn Fn(&str) -> bool) {
+        self.trophies = assets.into_iter().filter(|a| usable(a)).collect();
+        if !self.trophies.is_empty() {
+            self.list_assets();
+        }
+    }
+
+    /// list_assets stellt die gemeldeten Assets zusammen: Icons, Tasten-Icons, Seekarte und Trophäen, sortiert.
     pub fn list_assets(&mut self) {
         let mut a: Vec<String> = HUD_ASSETS.iter().map(|s| (*s).to_string()).collect();
         if self.key_icons {
@@ -129,7 +138,9 @@ impl Hud {
         if let Some(m) = &self.sea_map {
             a.extend(m.assets());
         }
+        a.extend(self.trophies.iter().cloned());
         a.sort_unstable();
+        a.dedup();
         self.assets = Some(a);
     }
 }

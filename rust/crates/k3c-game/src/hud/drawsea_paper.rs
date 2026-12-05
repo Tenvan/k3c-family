@@ -16,8 +16,8 @@ use super::drawsea_memo::MEMO_H;
 use super::fonts::{WHITE, rgb};
 use super::icons::ICON_ANIM;
 use super::layout::Rect;
-use super::seekarte::SeaView;
-use crate::art::{Font, Library, SheetFrame};
+use super::seekarte::{SeaKind, SeaView};
+use crate::art::{Font, Library, SheetFrame, trophy_asset};
 
 /// SEA_ANIM ist die Animation von Meer und Miniaturen; Schiff, Aufsätze und Zeichen haben `ICON_ANIM`.
 pub const SEA_ANIM: &str = "stand";
@@ -79,13 +79,22 @@ pub struct SeaArt {
     pub ship: Option<SeaSheet>,
     pub flag: Option<SeaSheet>,
     pub fog: Option<SeaSheet>,
-    /// `[Miniatur, Aufsatz]` je Knoten
-    pub isl: Vec<[SeaSheet; 2]>,
+    /// die Sheets je Knoten
+    pub isl: Vec<SeaIsle>,
+}
+
+/// SeaIsle sind die Sheets eines Knotens.
+#[derive(Clone, Copy, Debug)]
+pub struct SeaIsle {
+    /// `[Miniatur, Aufsatz]`
+    pub pair: [SeaSheet; 2],
+    /// Trophäe der abgeschlossenen Insel (B-1262); None: gezeichnete Form
+    pub trophy: Option<SeaSheet>,
 }
 
 impl SeaArt {
-    /// island liefert Miniatur und Aufsatz des Knotens j der Zeile i von v.
-    pub fn island(&self, v: &SeaView, i: usize, j: usize) -> Option<&[SeaSheet; 2]> {
+    /// island liefert die Sheets des Knotens j der Zeile i von v.
+    pub fn island(&self, v: &SeaView, i: usize, j: usize) -> Option<&SeaIsle> {
         let before: usize = v.rows.iter().take(i).map(|r| r.nodes.len()).sum();
         self.isl.get(before + j)
     }
@@ -105,7 +114,10 @@ impl Hud {
         for n in v.rows.iter().flat_map(|r| &r.nodes) {
             let l = &n.look;
             match (one(m.island(&l.world)), one(m.topper(l.seed))) {
-                (Some(a), Some(b)) => isl.push([a, b]),
+                (Some(a), Some(b)) => isl.push(SeaIsle {
+                    pair: [a, b],
+                    trophy: (n.kind == SeaKind::Done).then(|| one(trophy_asset(&l.world))).flatten(),
+                }),
                 _ => {
                     self.sea_isl = isl;
                     return None;

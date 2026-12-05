@@ -1,6 +1,6 @@
 //! Vorschau des markierten Spielstands in der Spielstand-Auswahl (GS3.8, B-966): ein kleines Diorama der Seekarte: die
 //! Inseln der Welt als Kacheln nach Etappen von links nach rechts, das Schiff an der aktuellen Insel, auf den
-//! abgeschlossenen die Trophäe samt Fahne (gezeichnet, bis die Assets aus GS3.2 da sind). Darunter die Abschlusszeile
+//! abgeschlossenen die Trophäe samt Fahne (Asset der Welt, B-1262, ohne Sheet gezeichnet). Darunter die Abschlusszeile
 //! (`done`) und klein „<Tage> Tage · <n> Monarchen“ der zuletzt abgeschlossenen Insel. Ohne Zeiger, ohne Wahl: Auf/Ab der
 //! Liste wechselt die Vorschau sofort. Ein nicht ladbarer Stand (keine Route) hat keine; ohne Abschluss keine Trophäen.
 //! Die Seite baut die Vorschau nur bei neuer Version oder Sprache (`SavesScreen::fill`), gezeichnet wird ohne Rechnung.
@@ -10,8 +10,9 @@ use k3c_platform::Canvas;
 use super::draw::Painter;
 use super::layout::{COL_TEXT, Geom, Rgba, fade, rgb};
 use super::texts::{TextKey, tr1};
+use crate::art::trophy_asset;
 use crate::view::session::SaveInfo;
-use crate::view::trophy::{Part, parts};
+use crate::view::trophy::{Part, flag_parts, parts};
 
 const COL_BOARD: Rgba = rgb(0x0c1024);
 const COL_DONE: Rgba = rgb(0x1f3d2b);
@@ -26,6 +27,8 @@ const SAFE: f64 = 0.05;
 pub struct PreviewNode {
     pub done: bool,
     pub ship: bool,
+    /// Trophäen-Asset der Welt (nur abgeschlossen; leer: gezeichnete Form)
+    pub trophy: &'static str,
 }
 
 /// Die Vorschau eines Stands: Spalten je Etappe (aufsteigend), Zeilen darunter; `on` = es gibt eine Vorschau.
@@ -53,9 +56,13 @@ pub fn preview_of(lang: &str, e: &SaveInfo) -> Preview {
             e.route
                 .iter()
                 .filter(|i| i.etappe == *et)
-                .map(|i| PreviewNode {
-                    done: e.completed.contains(&i.id),
-                    ship: !e.island.is_empty() && e.island == i.id,
+                .map(|i| {
+                    let done = e.completed.contains(&i.id);
+                    PreviewNode {
+                        done,
+                        ship: !e.island.is_empty() && e.island == i.id,
+                        trophy: if done { trophy_asset(&i.world) } else { "" },
+                    }
                 })
                 .collect()
         })
@@ -179,12 +186,19 @@ impl Painter {
         let clr = if nd.done { COL_DONE } else { COL_OPEN };
         self.rect(dst, cx - d / 2.0, cy - d / 2.0, d, d, clr);
         if nd.done {
+            let (tx, by, h) = (cx - 0.12 * d, cy + 0.45 * d, 0.8 * d);
+            let asset = self.art_box(dst, nd.trophy, tx - h / 2.0, by - h, h, h); // false: kein Sheet, Form
             let me = &*self;
-            parts(cx - 0.12 * d, cy + 0.45 * d, 0.8 * d, true, &mut |p| match p {
+            let mut put = |p| match p {
                 Part::Rect(x, y, w, h, c) => me.rect(dst, x, y, w, h, rgb(c)),
                 Part::Disc(x, y, r, c) => me.rect(dst, x - r, y - r, 2.0 * r, 2.0 * r, rgb(c)),
                 Part::Ring(x, y, r, c) => me.rect(dst, x - r, y - r, 2.0 * r, 2.0 * r, fade(rgb(c), 0.6)),
-            });
+            };
+            if asset {
+                flag_parts(tx, by, h, &mut put);
+            } else {
+                parts(tx, by, h, true, &mut put);
+            }
         }
         if nd.ship {
             let (sx, sy) = (cx - 0.62 * d, cy + 0.5 * d);

@@ -3,7 +3,7 @@
 //! `draw` liest nur.
 
 use super::Hud;
-use super::banner::{BannerQueue, event_text};
+use super::banner::{BannerQueue, event_text, str_of};
 use super::hints::{GuideHint, GuideId, GuideSeen, action_hint, guide_keys, hint_text, step_guide};
 use super::icons::{StockPart, stock_parts};
 use super::kampf::{BossView, EventsKey, boss_bar, boss_title, event_banner, new_events_key};
@@ -293,7 +293,8 @@ impl SeatState {
             &mut self.travel_s,
             self.m_travel.get(new_travel_key(lang, w.travel.as_ref()), travel_text),
         );
-        let ek = new_events_key(lang, &w.night_events, w.cycle_speed, w.merchant.as_ref());
+        let ek = new_events_key(lang, &w.night_events, w.cycle_speed, w.merchant.as_ref())
+            .with_dusk(&w.dusk_events, w.cycle_speed);
         put(&mut self.ev_s, self.m_events.get(ek, event_banner));
         self.boss = boss_bar(lang, &w.enemies);
         put(&mut self.boss_s, self.m_boss.get(self.boss.clone(), boss_title));
@@ -310,6 +311,13 @@ impl SeatState {
             let mut t = event_text(lang, e, &w.biome.id);
             if over && e.type_() == "castleFallen" {
                 t = tr(lang, "ev.castleFallenLost").to_string();
+            }
+            // B-995: die Zusatzgruppe des Überfalls, nur wo er in der Stufe wirkt
+            if e.type_() == "eventStarted"
+                && str_of(&e.data, "event") == "raid"
+                && w.night_events.iter().any(|n| n.id == "raid")
+            {
+                t = tr(lang, "ev.raidArrived").to_string();
             }
             if !t.is_empty() {
                 self.banner.add(&t);

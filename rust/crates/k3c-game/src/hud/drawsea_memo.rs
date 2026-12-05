@@ -1,7 +1,7 @@
-//! Andenken der abgeschlossenen Inseln auf der Seekarte (GS3.8): die gezeichnete Trophäe samt Fahne (Rückfall, bis die
-//! Assets aus GS3.2 da sind) und die Zeilen unter der Karte, wenn der Zeiger des Spielers auf einer abgeschlossenen Insel
-//! steht: die erste `done`-Zeile der Insel und klein „<Tage> Tage · <n> Monarchen“. Die Texte baut `SeaView` bei der
-//! Änderung der Karte; hier wird nur gemessen und gezeichnet (keine Allokation je Frame).
+//! Andenken der abgeschlossenen Inseln auf der Seekarte (GS3.8): die gezeichnete Trophäe samt Fahne (Karte aus Formen
+//! und Rückfall des Dioramas ohne Trophäen-Asset, B-1262) und die Zeilen unter der Karte, wenn der Zeiger des Spielers
+//! auf einer abgeschlossenen Insel steht: die erste `done`-Zeile der Insel und klein „<Tage> Tage · <n> Monarchen“. Die
+//! Texte baut `SeaView` bei der Änderung der Karte; hier wird nur gemessen und gezeichnet (keine Allokation je Frame).
 
 use k3c_platform::Canvas;
 

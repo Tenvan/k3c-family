@@ -1,6 +1,6 @@
 # WN2.2 · Dämmerungs-Ankündigung und Trophäen-Assets im Spiel
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -48,5 +48,5 @@ task check:diff
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- **AC-03** umgesetzt, geprüft (`hud/announce_tests.rs`, `world/event_veil_tests.rs`, `check:diff`): Dämmerungs-Banner je Stufe, Überfall-Hinweis, im Frieden nichts. Sichtprüfung 🧑 offen.
+- **AC-04** umgesetzt, geprüft (Tests liefen mit gerenderter Grafik): Seekarte und Vorschau zeichnen die Trophäen-Assets mit Rückfall. Review: Assets sind abgeschnitten (B-1317, PN1). Sichtprüfung 🧑 offen.

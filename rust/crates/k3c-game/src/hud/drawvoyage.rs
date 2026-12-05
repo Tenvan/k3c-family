@@ -124,7 +124,7 @@ impl Hud {
 /// (`sea_art_of` hat geprüft).
 fn berth_of(a: &SeaArt, v: &SeaView, s: SeaSpot, p: &SeaPlan) -> (f64, f64) {
     let (cx, wy) = (p.node_x(s.col, s.lane, s.n), p.water_of(s.lane));
-    match a.island(v, s.col, s.lane) {
+    match a.island(v, s.col, s.lane).map(|i| &i.pair) {
         Some([mini, _]) => sea_berth(
             sea_island_rect(mini, &v.rows[s.col].nodes[s.lane], cx, wy, p.u),
             cx,
