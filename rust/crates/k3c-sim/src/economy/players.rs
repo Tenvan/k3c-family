@@ -75,7 +75,14 @@ fn step_pay(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize, 
 /// Go: `movePlayer`: Beschleunigung zum Zieltempo, Sprint auf dem Reittier, Grenzen der Welt.
 pub fn move_player(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerCommand, dt: f64) {
     let mut mult = 1.0;
-    if cmd.sprint {
+    // AU1: Mit den nativen Regeln begrenzt die Ausdauer den Galopp; ohne sie gilt der Sprint wie in Go.
+    let gallop = cmd.sprint && cmd.move_x != 0.0;
+    let sprinting = if v.native_rules {
+        crate::mounts::step_stamina(w, pi, gallop, dt)
+    } else {
+        cmd.sprint
+    };
+    if sprinting {
         mult = v.monarch.sprint_multiplier * mount_factors(w, v, pi).1; // Sprint auf dem Reittier (RU62.8: gekauftes)
     }
     let target = cmd.move_x * speed_of(w, v, pi) * mult;

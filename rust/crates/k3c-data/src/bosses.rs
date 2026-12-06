@@ -25,6 +25,9 @@ pub struct BossData {
     pub id: String,
     #[serde(rename = "Name", alias = "name")]
     pub name: String,
+    /// Englischer Name (B-1323); Go kennt ihn nicht, leer = der deutsche Name gilt.
+    #[serde(rename = "NameEn", alias = "nameEn", skip_serializing_if = "String::is_empty")]
+    pub name_en: String,
     #[serde(rename = "Kind", alias = "kind")]
     pub kind: String,
     #[serde(rename = "Depth", alias = "depth")]

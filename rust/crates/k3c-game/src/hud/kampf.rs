@@ -4,7 +4,7 @@
 
 use k3c_sim::state::{ActiveEvent, Enemy, Merchant};
 
-use super::data::{boss_names, end_boss_phases};
+use super::data::{boss_names, boss_names_en, end_boss_phases};
 use super::texts::{name_of, tf, tr};
 use super::values::{SEP, format_time};
 
@@ -47,14 +47,15 @@ pub fn boss_bar(lang: &str, enemies: &[Enemy]) -> BossView {
     }
 }
 
-/// boss_display_name ist der Name eines Bosses aus data/bosses.json (B-993); nur Englisch nimmt zuerst seine
-/// Übersetzung, die bosses.json nicht kennt. Ohne Eintrag bleibt die Id.
+/// boss_display_name ist der Name eines Bosses aus data/bosses.json (B-993, B-1323): Englisch nimmt `nameEn`, sonst und
+/// ohne englischen Namen gilt der deutsche. Ohne Eintrag bleibt die Id.
 pub fn boss_display_name(lang: &str, kind: &str) -> String {
-    let name = boss_names().get(kind).map_or(kind, String::as_str);
-    if lang == "en" {
-        return name_of(lang, "boss", kind, name);
+    if lang == "en"
+        && let Some(n) = boss_names_en().get(kind)
+    {
+        return n.clone();
     }
-    name.to_string()
+    boss_names().get(kind).map_or(kind, String::as_str).to_string()
 }
 
 /// phase_text ist „Phase n von m“ eines Endbosses; Miniboss oder ohne Phase "".
