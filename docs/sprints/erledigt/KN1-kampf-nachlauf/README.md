@@ -1,6 +1,6 @@
 # KN1 · CLI, DEV · Kampf-Nachlauf aus KMP
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI, DEV
 - **Reife:** bereit
@@ -61,10 +61,10 @@ keine (autonom entschieden: Ort der Namen ist die Dämmerungs-Warnung; „Grafik
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| KN1.1 | `KN1.1-boss-platzhalter.md` | Umsetzung | autonom | in Arbeit |
-| KN1.2 | `KN1.2-gegner-namen-der-welt.md` | Umsetzung | autonom | offen |
-| KN1.3 | `KN1.3-editor-auswahl-nachweise.md` | Umsetzung | autonom | offen |
-| KN1.4 | `KN1.4-review.md` | Review | autonom | offen |
+| KN1.1 | `KN1.1-boss-platzhalter.md` | Umsetzung | autonom | fertig |
+| KN1.2 | `KN1.2-gegner-namen-der-welt.md` | Umsetzung | autonom | fertig |
+| KN1.3 | `KN1.3-editor-auswahl-nachweise.md` | Umsetzung | autonom | fertig |
+| KN1.4 | `KN1.4-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -72,6 +72,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 bis AC-03 laut Ergebnissen KN1.1–KN1.3; `task:check` grün, `task:check:dev` bis auf zwei Git-Fixture-Tests grün (flackern unter Last, einzeln grün, B-1324). Review durch getrennten Agenten: keine schweren Befunde.
+Behoben vorab: keine. Offen (🧑): Sichtprüfung B-1320 (Gegner-Namen in Sengoku), B-1289. Neue Tickets: keine; Gen/Sim: nicht berührt, Abnahme-Läufe des Projekts laufen über B-1316.

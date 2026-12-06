@@ -992,3 +992,5 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1036](B-1036-abnahme-laeufe-si5.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI5: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1037](B-1037-abnahme-laeufe-si6.md) | INF | Schuld | mittel | erledigt | KN1 | Abnahme-Läufe SI6: Sim, Balance, Gen samt Golden und Race sind grün |
 | [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | erledigt | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |
+| [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | erledigt | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
+| [B-1003](B-1003-welten-editor-wetter-reittier-figur.md) | DEV | Idee | niedrig | erledigt | KN1 | Der Welten-Editor wählt Wetter, Reittier und Figur einer Welt aus den Katalogen |

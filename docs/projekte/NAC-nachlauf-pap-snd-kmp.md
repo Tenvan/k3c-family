@@ -16,7 +16,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 |---|---|---|
 | PN1 | Grafik-Nachlauf aus PAP | aktiv |
 | SN1 | Sound-Nachlauf aus SND | geplant |
-| KN1 | Kampf-Nachlauf aus KMP | aktiv |
+| KN1 | Kampf-Nachlauf aus KMP | erledigt |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
 | WL2 | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | geplant |
 | WK1 | Wirtschafts-Nachlauf aus WIR | geplant |

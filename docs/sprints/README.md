@@ -10,7 +10,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | `aktiv/PN1-grafik-nachlauf/` |
-| KN1 | CLI, DEV | NAC | Kampf-Nachlauf aus KMP | – | `aktiv/KN1-kampf-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -507,3 +506,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WN2 | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | `erledigt/WN2-welten-nachlauf/` |
 | WN3 | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | `erledigt/WN3-werkzeuge-nachlauf/` |
 | WN4 | Offene Tickets früher erledigter WZG-Sprints | `erledigt/WN4-altlasten-nachlauf/` |
+| KN1 | Kampf-Nachlauf aus KMP | `erledigt/KN1-kampf-nachlauf/` |

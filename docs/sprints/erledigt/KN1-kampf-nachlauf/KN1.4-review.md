@@ -1,6 +1,6 @@
 # KN1.4 · Review KN1
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -51,5 +51,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 bis AC-03 belegt (Ergebnisse KN1.1 bis KN1.3). `task:check` grün (4 min 47 s); `task:check:dev` zwei Git-Fixture-Tests rot unter Last (`assets_review_test_repo`, `basis_ungueltig`), einzeln grün (B-1324). Reviewer-Agent: keine schweren Befunde, nur Hinweis auf kleine String-Allokation je HUD-Update in der Dämmerung. Dist gebaut (`task build`, Paket vollständig).
