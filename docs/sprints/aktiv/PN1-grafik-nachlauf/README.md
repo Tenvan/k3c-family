@@ -67,7 +67,7 @@ keine
 | PN1.2 | `PN1.2-pagode-plattform-und-skin.md` | Umsetzung | autonom | fertig |
 | PN1.3 | `PN1.3-bau-grafik-und-bossnamen.md` | Umsetzung | autonom | fertig |
 | PN1.4 | `PN1.4-review.md` | Review | autonom | offen |
-| PN1.5 | `PN1.5-kamel-rig-und-gatter.md` | Umsetzung | autonom | offen |
+| PN1.5 | `PN1.5-kamel-rig-und-gatter.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

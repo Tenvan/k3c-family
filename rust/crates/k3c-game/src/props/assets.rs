@@ -134,6 +134,7 @@ pub fn level_assets(level: &str) -> Vec<String> {
         out.push(format!("{OBJECT_GROUP}pappel"));
         out.push(format!("{BUILDING_GROUP}geruest-schiff")); // B-1147
     }
+    out.extend(super::plan_sites_gate::gate_mount_assets().iter().cloned()); // B-1325: Tiere am Reittier-Gatter
     out.push(COIN_LOOK.asset.to_string());
     out.extend(super::plan_hermit::HERMIT_ASSETS.iter().map(|a| a.to_string())); // RU62.11: Hütte, Figuren, Bauwerke
     out.push(WEATHER_CLOUD_ASSET.to_string()); // RU62.7: Wolkenbank der Taifun-Vorboten (nur sichtbar bei Wetter)

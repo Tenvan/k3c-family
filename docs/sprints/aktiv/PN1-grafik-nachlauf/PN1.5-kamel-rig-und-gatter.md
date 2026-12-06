@@ -1,6 +1,6 @@
 # PN1.5 · Kamel ist reitbar sichtbar und steht am Gatter
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -56,5 +56,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-05 geprüft: B-1325 AC-01 Test kamel_hat_ein_rig_und_einen_akteur (war rot: Rig fehlte; public/rig/reittiere/kamel und soll/ nur für das Kamel exportiert, Drift anderer Rigs B-1152 zurückgesetzt). AC-02 Test das_gatter_zeichnet_das_reittier_der_welt: Gatter zeichnet Sheet 'schritt' des Welt-Reittiers, Sheets der Welt-Reittiere (kamel, rappe) stehen in level_assets. Offen: Sichtprüfung am PC (B-1325 AC-03, 🧑); Texturbudget +2 Sheets je Level prüfen.
