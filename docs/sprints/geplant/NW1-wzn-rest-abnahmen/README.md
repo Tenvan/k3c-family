@@ -65,6 +65,8 @@ Eine Abnahme fällt negativ aus → neues Ticket mit dem Befund im passenden Spr
 
 Wann wird die Sperre für Sim und Balance widerrufen? Entscheidet 🧑; bis dahin bleiben B-1231, B-1288 und B-1290 offen.
 
+NW1.3 (2026-12-06, Claude): Der erlaubte Gen-Teil ist gelaufen, `check_run task:test` (mit gen:paper und Golden) grün nach PN1. Sim, Balance und Race bleiben gesperrt. NW1.2 und NW1.4 warten auf die Rückmeldung von 🧑.
+
 ## Sessions
 
 | Nr. | Datei | Typ | Agent | Status |
