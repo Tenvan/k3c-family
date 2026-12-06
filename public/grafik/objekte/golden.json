@@ -504,27 +504,27 @@
     }
   },
   "trophaee-britannien": {
-    "renderKey": "a415bafd4050a2b0d2f8505450ee3fe20ca965be972e1abba1e4c5c128d5afac",
+    "renderKey": "904ec9d3277b091395d613ed1b7c163ac5d4394676264879085bc8403d97185f",
     "dateien": {
-      "stand.png": "648180923bc18d64d961c9abf8ba1cd9d4d62393cc467019c1a05201fab86cc4"
+      "stand.png": "090e0277fddeed29ac3975988dca0f1554e030ce84dbbbedad05e71b70d72e02"
     }
   },
   "trophaee-nil": {
-    "renderKey": "db490395bc3be912b34f991268ce204b9649d03664dcc0202399e52cae2748d3",
+    "renderKey": "a3a7687573f483fc842f20e24e7d033b3474d4be313e982a43853b8f15c06824",
     "dateien": {
-      "stand.png": "6ace1f2418ab47bbc4601f7ef15ab750ec185fe9c2f1d7b62350ccf2f8793e74"
+      "stand.png": "8d2724f76d950edf235eeac4e2b6d763aadf32d76ea51e8e520638c4a2644bc5"
     }
   },
   "trophaee-sengoku": {
-    "renderKey": "720ccd28d7f411004ab95fa013e8466c4745962e758447d39be010cae1ad22c2",
+    "renderKey": "6f12a57be2ca1772e405632a348d45c55b577bd8dd594ead34862ef2bb3bfcc0",
     "dateien": {
-      "stand.png": "57bf76e9249567b697dabeba9016fc0938efd0137c608263bcccaed8553299c6"
+      "stand.png": "3826f4212da5438ac2dcd42b7da7df3d8f8e6d839f5b2299d8a26959a1c11bbd"
     }
   },
   "trophaee-standard": {
-    "renderKey": "2dd22b7fdd21d759a8e3d3d7c1ef9955d1e2eb8774f08974bca0b62e67750a0e",
+    "renderKey": "8bfadbb2c7695eefef0664610ad1971f7db88ac0bc439c797db28058415f29aa",
     "dateien": {
-      "stand.png": "7d0ea99e8bacec9a22242ae46c5a1a5c0701949cbd8ee82217534ab98712b954"
+      "stand.png": "b5f5cb1c3e92b656d814d3593bb9ce0a4edf8ecb61931f0683ba54ab4bc9448a"
     }
   },
   "truhe-offen": {
