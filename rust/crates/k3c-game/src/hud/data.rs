@@ -92,6 +92,13 @@ struct EndBoss {
     name: String,
 }
 
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct EnemyName {
+    #[serde(rename = "Name", alias = "name")]
+    name: String,
+}
+
 /// skill_lines sind die Linien aus monarch.json › lines in Dateireihenfolge.
 pub fn skill_lines() -> &'static [LineInfo] {
     &monarch().0
@@ -131,6 +138,15 @@ pub fn boss_names() -> &'static BTreeMap<String, String> {
             .filter(|e| !e.name.is_empty())
             .map(|e| (e.id, e.name))
             .collect()
+    })
+}
+
+/// base_enemy_names sind die Namen der Gegnerarten aus data/enemies.json ohne Welt (B-1320).
+pub fn base_enemy_names() -> &'static BTreeMap<String, String> {
+    static N: OnceLock<BTreeMap<String, String>> = OnceLock::new();
+    N.get_or_init(|| {
+        let all: BTreeMap<String, EnemyName> = read_json("enemies.json");
+        all.into_iter().map(|(kind, e)| (kind, e.name)).collect()
     })
 }
 

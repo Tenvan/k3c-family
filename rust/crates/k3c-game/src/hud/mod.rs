@@ -43,6 +43,7 @@ pub mod drawstock;
 pub mod drawstory;
 pub mod drawvoyage;
 pub mod drawworld;
+pub mod foes;
 pub mod fonts;
 pub mod glyphs;
 pub mod hints;
@@ -81,6 +82,8 @@ mod banner_tests;
 mod draw_tests;
 #[cfg(test)]
 mod drawworld_tests;
+#[cfg(test)]
+mod foes_tests;
 #[cfg(test)]
 mod glyphs_tests;
 #[cfg(test)]

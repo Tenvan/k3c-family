@@ -4,6 +4,7 @@
 
 use super::Hud;
 use super::banner::{BannerQueue, event_text, str_of};
+use super::foes::night_foes;
 use super::hints::{GuideHint, GuideId, GuideSeen, action_hint, guide_keys, hint_text, step_guide};
 use super::icons::{StockPart, stock_parts};
 use super::kampf::{BossView, EventsKey, boss_bar, boss_title, event_banner, new_events_key};
@@ -294,7 +295,8 @@ impl SeatState {
             self.m_travel.get(new_travel_key(lang, w.travel.as_ref()), travel_text),
         );
         let ek = new_events_key(lang, &w.night_events, w.cycle_speed, w.merchant.as_ref())
-            .with_dusk(&w.dusk_events, w.cycle_speed);
+            .with_dusk(&w.dusk_events, w.cycle_speed)
+            .with_foes(night_foes(w));
         put(&mut self.ev_s, self.m_events.get(ek, event_banner));
         self.boss = boss_bar(lang, &w.enemies);
         put(&mut self.boss_s, self.m_boss.get(self.boss.clone(), boss_title));

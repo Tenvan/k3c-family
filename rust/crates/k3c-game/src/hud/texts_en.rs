@@ -38,6 +38,7 @@ pub static TEXTS_EN: &[(&str, &str)] = &[
     ("ev.stageSafe", "Stage secured!\nAll portals are destroyed"),
     ("ev.wave", "Portal opens!\n{n} enemies are coming"),
     ("event.bloodMoon", "Blood moon"),
+    ("event.foes", "Night foes: {names}"),
     ("event.fog", "Fog"),
     ("event.fullMoon", "Full moon"),
     ("event.merchantRaid", "Merchant raid"),

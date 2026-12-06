@@ -1,6 +1,6 @@
 # KN1.2 · Die Nacht-Warnung nennt die Gegner-Namen der Welt
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -53,5 +53,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-02 umgesetzt und geprüft: `hud/foes.rs`, Zeile „Gegner der Nacht: …“ je Bildhälfte unter den Events, nur umbenannte Arten der kommenden Welle; Tests `hud/foes_tests.rs` (5, darunter Sengoku mit 2 Spielern). Abweichung: Wald zeigt nur „Ninja“, „Samurai“ (Höhle, Elite ab Welle 6) nur dort. Risiko: Höhlenwellen sind nicht an die Nacht gebunden; Banner kann vier Zeilen hoch werden (nicht visuell geprüft). 🧑 prüft im Spiel: Lesbarkeit in Sengoku bei Dämmerung, Banner gegen Boss-Leiste.

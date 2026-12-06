@@ -90,12 +90,20 @@ pub struct EventsKey {
     pub soon: [bool; EVENTS_MAX],
     pub n: usize,
     pub raid: bool,
+    /// Welt-Namen der Gegner der kommenden Nacht (`foes::night_foes`, B-1320), leer = keine Zeile
+    pub foes: String,
 }
 
 impl EventsKey {
     /// with_dusk hängt die Welt-Events der kommenden Nacht an (`World::dusk_events`, B-995).
     pub fn with_dusk(mut self, events: &[ActiveEvent], speed: f64) -> EventsKey {
         self.push(events, speed, true);
+        self
+    }
+
+    /// with_foes hängt die Zeile mit den Welt-Namen der Gegner an (B-1320).
+    pub fn with_foes(mut self, names: String) -> EventsKey {
+        self.foes = names;
         self
     }
 
@@ -123,7 +131,7 @@ pub fn new_events_key(lang: &str, events: &[ActiveEvent], speed: f64, m: Option<
 }
 
 /// event_banner ist eine Zeile je Event mit Restzeit (angekündigte mit „Heute Nacht“), der Händler-Überfall ohne
-/// Restzeit; ohne Event "".
+/// Restzeit, darunter die Gegner-Namen der Welt; ohne Event und Namen "".
 pub fn event_banner(k: &EventsKey) -> String {
     let mut lines: Vec<String> = (0..k.n)
         .map(|i| {
@@ -139,6 +147,9 @@ pub fn event_banner(k: &EventsKey) -> String {
         .collect();
     if k.raid {
         lines.push(tr(&k.lang, "event.merchantRaid").to_string());
+    }
+    if !k.foes.is_empty() {
+        lines.push(tf(&k.lang, "event.foes", &[("names", k.foes.as_str().into())]));
     }
     lines.join("\n")
 }
