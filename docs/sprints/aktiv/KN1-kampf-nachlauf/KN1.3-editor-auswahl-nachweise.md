@@ -1,6 +1,6 @@
 # KN1.3 · Wetter, Reittier, Figur im Studio sind nachgewiesen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -53,5 +53,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-03 umgesetzt und geprüft: `catalog.rs` lehnt Reittier und Einsiedler für die Welt `standard` mit der Meldung der Engine ab und bietet dort keine Auswahl an (`catalog_tests.rs`); `WorldPick.test.tsx` belegt, dass eine Wahl speichert und ein ungültiger Wert markiert wird (4 Tests grün). Studio-Tests grün; zwei Asset-Tests (`revise::whole_tests`) flackerten unter Last mit „Permission denied“ in `.git`, einzeln grün (Muster von B-1324). B-1003 AC-01 bis AC-03 damit belegt.

@@ -56,11 +56,12 @@ fn pick_unbekannte_id_lehnt_ab() {
 fn kaputter_worlds_block_wird_nicht_ersetzt() {
     let f = checkout(|_| failing("keine Engine"));
     let e = &f.editor;
+    std::fs::write(e.file("hanse"), "{}").unwrap();
     let path = e.root.join("data").join("mounts.json");
     for block in [r#"{ "sengoku": "sengokuHorse", "\ud800": "camel" }"#, r#"["camel"]"#] {
         let broken = format!("{{\n  \"mounts\": [{{ \"id\": \"camel\" }}],\n  \"worlds\": {block}\n}}\n");
         std::fs::write(&path, &broken).unwrap();
-        let error = e.set_pick("standard", "mount", "camel").unwrap_err();
+        let error = e.set_pick("hanse", "mount", "camel").unwrap_err();
         assert!(error.starts_with("data/mounts.json: worlds: "), "{error}");
         assert_eq!(std::fs::read_to_string(&path).unwrap(), broken);
     }
@@ -113,6 +114,70 @@ fn kataloge_bleiben_byte_gleich() {
         e.set_pick("hanse", p.key, "").unwrap();
         assert_eq!(read(e, name), before, "{name}: entfernt");
     }
+}
+
+// B-1003/AC-02: Die Listen kommen allein aus den Katalog-Dateien. Erfundene IDs, die kein Code kennt, werden angeboten,
+// lassen sich setzen und entfernen; eine unbekannte ID nennt die gültigen (B-1003/AC-01). Läuft ohne Spiel-EXE.
+#[test]
+fn neuer_katalog_eintrag_erscheint_ohne_codeaenderung() {
+    let f = checkout(|_| failing("keine Engine"));
+    let e = &f.editor;
+    std::fs::write(e.file("hanse"), "{}").unwrap();
+    let catalogs = [
+        (
+            "mounts.json",
+            r#"{ "mounts": [{ "id": "camel" }, { "id": "neuesTier" }], "worlds": {} }"#,
+        ),
+        ("hermits.json", r#"{ "hermits": [], "worlds": {} }"#),
+        (
+            "weather.json",
+            r#"{ "version": 1, "notes": "x", "worlds": {}, "taifun": {}, "neuerNebel": {} }"#,
+        ),
+    ];
+    for (name, text) in catalogs {
+        std::fs::write(e.root.join("data").join(name), text).unwrap();
+    }
+    let view = e.picks_view("hanse");
+    assert!(view.error.is_empty(), "{}", view.error);
+    assert_eq!(view.options["mount"], ["camel", "neuesTier"]);
+    assert_eq!(view.options["weather"], ["taifun", "neuerNebel"]);
+    assert!(view.options["hermit"].is_empty(), "leerer Katalog: nur keins");
+    e.set_pick("hanse", "mount", "neuesTier").unwrap();
+    assert_eq!(e.picks("hanse").unwrap()["mount"], "neuesTier");
+    assert_eq!(
+        e.set_pick("hanse", "mount", "gibtEsNicht").unwrap_err(),
+        "unbekannte ID \"gibtEsNicht\" für mount (gültig: camel, neuesTier)"
+    );
+    e.set_pick("hanse", "mount", "").unwrap();
+    assert_eq!(e.picks("hanse").unwrap()["mount"], "");
+}
+
+// KN1.3: `standard` hat laut Ladeprüfung der Engine (k3c-data) weder Reittier noch Einsiedler; das Studio bietet dort
+// nichts an und schreibt nichts, sonst lüde das Spiel den Katalog nicht mehr.
+#[test]
+fn standard_hat_weder_reittier_noch_einsiedler() {
+    let f = checkout(|_| failing("keine Engine"));
+    let e = &f.editor;
+    let all = || ["weather.json", "mounts.json", "hermits.json"].map(|name| read(e, name));
+    let before = all();
+    assert_eq!(
+        e.set_pick("standard", "mount", "camel").unwrap_err(),
+        "die Welt standard hat kein Welt-Reittier"
+    );
+    assert_eq!(
+        e.set_pick("standard", "hermit", "priestess").unwrap_err(),
+        "die Welt standard hat keinen Einsiedler"
+    );
+    assert!(e.set("standard", r#"{"mount":"camel","weather":"taifun"}"#).is_err());
+    assert_eq!(all(), before);
+    e.set_pick("standard", "mount", "").unwrap();
+    let view = e.picks_view("standard");
+    assert!(view.error.is_empty(), "{}", view.error);
+    assert!(
+        view.options["mount"].is_empty() && view.options["hermit"].is_empty(),
+        "{view:?}"
+    );
+    assert!(!view.options["weather"].is_empty(), "{view:?}");
 }
 
 #[test]

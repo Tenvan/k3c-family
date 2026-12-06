@@ -11,7 +11,7 @@ use super::edit::{CreateView, ERR_STORY_TOOL, HEADER_KEYS};
 use super::overrides::{given, write_atomic, write_lock};
 use super::patch::{Span, value_span};
 use super::values::{object_items, parse_entries};
-use super::{Editor, check_id};
+use super::{Editor, STANDARD_ID, check_id};
 use crate::kitx::go_quote;
 
 /// Eine Art: Katalog-Datei und die Liste mit `id`-Einträgen (`None`: die Schlüssel der obersten Ebene mit Objekt-Wert,
@@ -20,6 +20,8 @@ struct CatalogPick {
     key: &'static str,
     file: &'static str,
     list: Option<&'static str>,
+    /// Meldung der Ladeprüfung (k3c-data), wenn die Welt `standard` die Art nicht haben darf.
+    standard_error: Option<&'static str>,
 }
 
 /// Die Arten, nach Schlüssel sortiert.
@@ -28,16 +30,19 @@ const PICKS: [CatalogPick; 3] = [
         key: "hermit",
         file: "data/hermits.json",
         list: Some("hermits"),
+        standard_error: Some("die Welt standard hat keinen Einsiedler"),
     },
     CatalogPick {
         key: "mount",
         file: "data/mounts.json",
         list: Some("mounts"),
+        standard_error: Some("die Welt standard hat kein Welt-Reittier"),
     },
     CatalogPick {
         key: "weather",
         file: "data/weather.json",
         list: None,
+        standard_error: None,
     },
 ];
 
@@ -192,6 +197,9 @@ impl Editor {
         if value.is_empty() {
             return Ok(p);
         }
+        if let Some(error) = p.standard_error.filter(|_| id == STANDARD_ID) {
+            return Err(error.to_owned());
+        }
         let ids = self.catalog_ids(p)?;
         if !ids.iter().any(|known| known == value) {
             return Err(format!(
@@ -227,6 +235,10 @@ impl Editor {
             }
         }
         for p in &PICKS {
+            if id == STANDARD_ID && p.standard_error.is_some() {
+                view.options.insert(p.key.to_owned(), Vec::new());
+                continue;
+            }
             match self.catalog_ids(p) {
                 Ok(ids) => view.options.insert(p.key.to_owned(), ids),
                 Err(e) => {
