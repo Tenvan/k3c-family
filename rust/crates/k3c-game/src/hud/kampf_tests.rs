@@ -2,6 +2,7 @@
 //! (`TestRadarMarker`, `TestRadarAusschnittUndGroesse`) prüfen `radar.rs` und stehen seit RU20.3 in `radar_tests.rs`
 //! (`radar_marker`, `radar_ausschnitt_und_groesse`).
 
+use super::data::{boss_names, boss_names_en};
 use super::kampf::*;
 use k3c_sim::state::{ActiveEvent, Enemy, Merchant};
 
@@ -123,10 +124,22 @@ fn event_banner_texte() {
     }
 }
 
-/// B-993: Ein Endboss ohne Text in den Übersetzungen zeigt den Namen aus bosses.json.
+/// B-993, B-1323: Der Bossname kommt aus bosses.json, deutsch aus `name`, englisch aus `nameEn`.
 #[test]
 fn boss_name_aus_den_werten() {
     let e = enemy(9, "forestChieftain", true, 10.0, 10.0);
     assert_eq!(boss_bar("de", std::slice::from_ref(&e)).name, "Wald-Häuptling");
-    assert_eq!(boss_bar("en", &[e]).name, "Wald-Häuptling");
+    assert_eq!(boss_bar("en", &[e]).name, "Forest Chieftain");
+    let mini = enemy(8, "goblinLeader", true, 10.0, 10.0);
+    assert_eq!(boss_bar("en", &[mini]).name, "Goblin Leader");
+}
+
+/// B-1323: Jeder Boss hat einen englischen Namen, und er unterscheidet sich vom deutschen.
+#[test]
+fn jeder_boss_hat_einen_englischen_namen() {
+    for (id, de) in boss_names() {
+        let en = boss_display_name("en", id);
+        assert!(boss_names_en().contains_key(id), "{id} ohne nameEn");
+        assert_ne!(&en, de, "{id}: englischer Name gleich dem deutschen");
+    }
 }

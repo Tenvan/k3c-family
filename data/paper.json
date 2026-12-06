@@ -135,6 +135,7 @@
     "birke-dunkel": { "gruppe": "objekte", "frame": [151, 273], "frames": 8, "rahmen": [-68,  -235,  134,  243] },
     "birke-hoch": { "gruppe": "objekte", "frame": [139, 310], "frames": 8, "rahmen": [-62,  -266,  123,  275] },
     "birke-mittel": { "gruppe": "objekte", "frame": [136, 273], "frames": 8, "rahmen": [-61,  -235,  121,  243] },
+    "bau": { "gruppe": "objekte", "frame": [236, 150], "frames": 1, "rahmen": [-110, -136, 220, 140] },
     "busch": { "gruppe": "objekte", "frame": [63, 42], "frames": 8, "rahmen": [-30,  -38,  60,  40] },
     "erzbrocken": { "gruppe": "objekte", "frame": [43, 28], "frames": 1, "rahmen": [-20,  -24,  40,  26] },
     "felsen-b": { "gruppe": "objekte", "frame": [51, 57], "frames": 1, "rahmen": [-24,  -52,  48,  54] },

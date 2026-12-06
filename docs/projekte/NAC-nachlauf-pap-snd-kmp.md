@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| PN1 | Grafik-Nachlauf aus PAP | aktiv |
+| PN1 | Grafik-Nachlauf aus PAP | erledigt |
 | KN1 | Kampf-Nachlauf aus KMP | erledigt |
 | DN1 | Flackernde Werkzeug-Tests | erledigt |
 | SN1 | Sound-Nachlauf aus SND | erledigt |
@@ -23,9 +23,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK3 | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | erledigt |
 | WK4 | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | erledigt |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | erledigt |
-| WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | geplant |
-| WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | geplant |
-| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | geplant |
+| WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | erledigt |
+| WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | erledigt |
+| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
 | NW1 | Abnahmen und Rest aus WZN | geplant |
 
 ## Nicht-Ziele

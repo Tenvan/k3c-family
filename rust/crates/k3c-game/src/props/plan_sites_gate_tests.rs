@@ -57,7 +57,7 @@ fn fehlt_einem_monarchen_das_tier_steht_es_mit_preis_am_gatter() {
     for mounts in [vec![""], vec!["camel", ""], vec!["sengokuHorse", "camel"]] {
         let p = plan(&world(&mounts));
         assert_eq!(price(&p).as_deref(), Some("30"), "Preis bei {mounts:?}");
-        assert!(p.body.len() >= 3, "Gatter und Tier bei {mounts:?}");
+        assert!(p.body.len() >= 2, "Gatter und Tier bei {mounts:?}");
     }
 }
 
@@ -74,4 +74,25 @@ fn ausserhalb_des_bilds_wird_nichts_gezeichnet() {
     let mut p = Planner::new(Some(StubSheets::rc()));
     p.mount_gate(&world(&[""]), &camera(200.0));
     assert!(p.body.is_empty());
+}
+
+/// B-1325/AC-02: Das Gatter zeichnet das Reittier der Welt als Bild (Sheet des Reittiers), nicht als Rechteck.
+#[test]
+fn das_gatter_zeichnet_das_reittier_der_welt() {
+    let p = plan(&world(&[""]));
+    let sprites: Vec<&str> = p
+        .body
+        .iter()
+        .filter(|it| it.shape == Shape::Sprite)
+        .map(|it| it.look.asset)
+        .collect();
+    assert_eq!(sprites, ["objekte/gatter", "reittiere/kamel"]);
+    assert!(
+        !p.body.iter().any(|it| it.shape == Shape::Rect),
+        "kein Platzhalter-Rechteck"
+    );
+    assert_eq!(
+        super::plan_sites_gate::gate_mount_assets(),
+        ["reittiere/kamel", "reittiere/rappe"]
+    );
 }
