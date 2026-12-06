@@ -24,7 +24,6 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Welt-Art im Welten-Editor: Ableger oder komplett neu | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
-| WK3 | SIM | NAC | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | – | Entwurf | `geplant/WK3-tiefe-ebenen/` |
 | WK4 | SIM | NAC | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | – | Entwurf | `geplant/WK4-welt-feinheiten/` |
 | WK5 | PAP | NAC | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | – | Entwurf | `geplant/WK5-wirtschaft-grafik/` |
 | WK6 | CLI | NAC | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | – | Entwurf | `geplant/WK6-anzeige-werkzeuge/` |
@@ -511,3 +510,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | DN1 | Flackernde Werkzeug-Tests | `erledigt/DN1-werkzeug-flackertests/` |
 | SN1 | Sound-Nachlauf aus SND | `erledigt/SN1-sound-nachlauf/` |
 | WK1 | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | `erledigt/WK1-wirtschaft-k2c-nachlauf/` |
+| WK3 | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | `erledigt/WK3-tiefe-ebenen/` |

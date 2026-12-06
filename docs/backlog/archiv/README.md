@@ -1004,3 +1004,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1206](B-1206-ausruestungswerte-nach-data.md) | SIM | Schuld | mittel | erledigt | WK1 | Preise, Regalgrößen und Herstellzeiten der Ausrüstung stehen in data/buildings.json |
 | [B-1208](B-1208-bogner-oben-gemeinsames-limit.md) | SIM | Problem | mittel | erledigt | WK1 | Bogner steht nur ganz oben, das Truppen-Limit gilt für die ganze Insel |
 | [B-1255](B-1255-nach-dem-rufen-geht-keiner-baeume-faelle.md) | SIM | Problem | hoch | erledigt | WK1 | Nach dem Rufen geht keiner Bäume fällen, obwohl Hämmer und Handwerker da sind |
+| [B-1196](B-1196-gebaeude-nach-tiefe-einschraenken.md) | SIM | Idee | mittel | erledigt | WK3 | In den unteren Ebenen stehen nur Verteidigungsanlagen, produzierende Gebäude nur ganz oben |
+| [B-1197](B-1197-ausruestung-von-oben-holen.md) | SIM | Idee | mittel | erledigt | WK3 | Bürger und Soldaten in den unteren Ebenen holen Ausrüstung von ganz oben oder von fallen gelassenen Stücken |
+| [B-1198](B-1198-erzadern-freiraeumen.md) | SIM | Idee | mittel | erledigt | WK3 | Erzadern in den Minen müssen erst freigeräumt werden: keine Steine oder Felsen bis zum Hub |
+| [B-1209](B-1209-besorger-sichtbarer-weg.md) | SIM | Idee | mittel | erledigt | WK3 | Besorger laufen sichtbar über die Treppe in die obere Stufe und zurück |
