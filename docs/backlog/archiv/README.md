@@ -1022,3 +1022,6 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | erledigt | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
 | [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | erledigt | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
 | [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | erledigt | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
+| [B-1191](B-1191-siegel-assets-schwierigkeit.md) | PAP | Idee | mittel | erledigt | WK5 | Je Schwierigkeitsgrad ein Wachssiegel als Papierschnitt-Symbol |
+| [B-1213](B-1213-zaun-und-mauern-lueckenlos-hoehe-nach-stufe.md) | PAP | Idee | mittel | erledigt | WK5 | Mauern: Jägerzaun auf Holz-Level, lückenloser Anschluss und Höhe nach Ausbaustufe |
+| [B-1201](B-1201-figuren-grafik-texte-standard.md) | CLI | Idee | mittel | erledigt | WK5 | Grafik und Texte der Grundfiguren und Meister-Gebäude im Standard |

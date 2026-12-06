@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK5
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-21
@@ -69,4 +69,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+WK5 belegt (2026-12-06): Assets vorhanden und zugeordnet: truppen/{bauer,handwerker,bogenschuetze,krieger,elite-*} (paper.json truppen), Gebaeude werkstatt, bogner, schmiede, ruestkammer (HUB_BUILDINGS), Icons icon-guertel/bogen/schwert/ruestung. Texte de+en: site.workshop/bowyer/smithy/armory und item.belt/bow/sword/armor (hud/texts_*, Tabellen gleich lang per texts_tests). Offen, ohne Verbraucher im Spiel und daher nicht angelegt: Namenstexte der Truppen-Arten (Bürger, Bogenschütze, Soldat, Elite).
