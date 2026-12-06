@@ -995,3 +995,12 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | erledigt | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
 | [B-1003](B-1003-welten-editor-wetter-reittier-figur.md) | DEV | Idee | niedrig | erledigt | KN1 | Der Welten-Editor wählt Wetter, Reittier und Figur einer Welt aus den Katalogen |
 | [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | erledigt | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
+| [B-1193](B-1193-werkzeugguertel-werkzeugmacher.md) | SIM | Idee | mittel | erledigt | WK1 | Der Werkzeugmacher stellt einen Werkzeuggürtel mit Hammer, Spitzhacke und Axt her |
+| [B-1194](B-1194-handwerker-alle-bauarbeiten.md) | SIM | Idee | mittel | erledigt | WK1 | Ein Bürger mit Werkzeuggürtel ist Handwerker und macht alle Bauarbeiten: roden, Felsen hauen, bauen, reparieren |
+| [B-1195](B-1195-reparatur-kostet-material-und-gold.md) | SIM | Idee | mittel | erledigt | WK1 | Gebäude reparieren kostet ein Grundmaterial der Ausbaustufe und zwei Gold |
+| [B-1199](B-1199-buerger-umbenennung-citizen.md) | SIM | Idee | mittel | erledigt | WK1 | Landstreicher und Bauer werden zum Bürger (citizen) |
+| [B-1200](B-1200-meister-gebaeude-ausruestung-kombinationen.md) | SIM | Idee | mittel | erledigt | WK1 | Waffenschmied, Rüstungsschmied und Bogner fertigen Ausrüstung; Soldat und Elite aus Bürger |
+| [B-1205](B-1205-ruestung-abholen.md) | SIM | Problem | mittel | erledigt | WK1 | Kämpfer holen die Rüstung am Gebäude ab, statt sie aus der Ferne zu bekommen |
+| [B-1206](B-1206-ausruestungswerte-nach-data.md) | SIM | Schuld | mittel | erledigt | WK1 | Preise, Regalgrößen und Herstellzeiten der Ausrüstung stehen in data/buildings.json |
+| [B-1208](B-1208-bogner-oben-gemeinsames-limit.md) | SIM | Problem | mittel | erledigt | WK1 | Bogner steht nur ganz oben, das Truppen-Limit gilt für die ganze Insel |
+| [B-1255](B-1255-nach-dem-rufen-geht-keiner-baeume-faelle.md) | SIM | Problem | hoch | erledigt | WK1 | Nach dem Rufen geht keiner Bäume fällen, obwohl Hämmer und Handwerker da sind |

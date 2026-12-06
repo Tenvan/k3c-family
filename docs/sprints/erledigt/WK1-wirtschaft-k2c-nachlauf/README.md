@@ -1,9 +1,9 @@
 # WK1 · SIM · Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -74,6 +74,9 @@ keine (autonom entschieden: Aufteilung des WIR-Nachlaufs auf WK1, WK3 bis WK6 un
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| WK1.1 | `WK1.1-faellen-tests.md` | Umsetzung | autonom | fertig |
+| WK1.2 | `WK1.2-doku-abgleich.md` | Umsetzung | autonom | fertig |
+| WK1.3 | `WK1.3-review.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -81,6 +84,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 bis AC-06 durch WK1.1 bis WK1.3 belegt (Tests, check:diff grün). Spielregeln am PC prüft 🧑 in NW1 (B-1202, B-1203). B-1255 nicht reproduzierbar. Gürtelpreis bleibt im Code (Golden).

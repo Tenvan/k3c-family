@@ -1,5 +1,5 @@
 //! Reparatur (Port von `engine/sim/building_repair.go`, B-112, materialien-gebaeude.md § 4): Bauern reparieren beschädigte,
-//! gebaute Gebäude zwischen den Wellen kostenlos. Lesart „Anteil der Bauzeit“: Die Reparatur dauert den fehlenden HP-Anteil
+//! gebaute Gebäude zwischen den Wellen (native Regel: gegen 1 Grundmaterial und 2 Gold je Auftrag, ECO1.5; sonst wie Go kostenlos). Lesart „Anteil der Bauzeit“: Die Reparatur dauert den fehlenden HP-Anteil
 //! mal die Bauzeit der Stufe (halb kaputt = halbe Bauzeit). Ein zerstörtes Gebäude (`destroy_site`) ist leer und wird neu
 //! bezahlt, nicht repariert.
 
