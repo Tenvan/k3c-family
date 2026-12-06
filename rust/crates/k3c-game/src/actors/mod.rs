@@ -12,7 +12,7 @@
 //! den Zustand als Drawer und Listener an. Die Rig-Bilder lädt der Aufrufer vorher (`Library::load_rigs`).
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use k3c_data::Source;
@@ -48,6 +48,7 @@ pub mod jobmarks;
 pub mod levels;
 pub mod markdraw;
 pub mod marks;
+pub mod placeholder;
 pub mod pose;
 pub mod sizes;
 
@@ -77,6 +78,8 @@ pub struct Actors {
     pub sheets: Vec<String>,
     /// Welt-Skins der aktiven Welt, aufgelöst beim Laden der Level (`assets`, B-994)
     pub skins: RefCell<Skins>,
+    /// Boss-Sheets, die nicht ladbar sind und als Platzhalter erscheinen (placeholder.rs, B-1322)
+    pub placeholders: RefCell<BTreeSet<String>>,
 }
 
 /// New liefert den Drawer der Figuren. lib darf `None` sein (Tests): Dann rechnet er die Posen, zeichnet aber nichts.
@@ -95,6 +98,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
         warned: BTreeMap::new(),
         sheets: Vec::new(),
         skins: RefCell::default(),
+        placeholders: RefCell::default(),
     };
     let cat = match load_catalog(&Source::from_env()) {
         Ok(c) => c,
@@ -170,7 +174,9 @@ impl AssetSource for Actors {
             self.prepare_skins(w, &probe);
         }
         let skins = self.skins.borrow();
-        let mut out = cat.level_sheets(w, skins.active(world_skins(w)).then_some(&*skins));
+        let active = skins.active(world_skins(w)).then_some(&*skins);
+        let mut out = cat.level_sheets(w, active);
+        self.drop_unloadable_bosses(&mut out, &cat.boss_sheets(w, active));
         // Banner, Krone und Schild: Papier-Bilder der Anzeigen (B-940)
         out.extend(MARK_ASSETS.iter().chain(&SIGN_ASSETS).map(|s| (*s).to_string()));
         out.sort();

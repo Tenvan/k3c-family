@@ -1,6 +1,6 @@
 # KN1.1 · Boss ohne Sheet hält das Spiel nicht an
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -54,5 +54,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 umgesetzt und geprüft: `actors/placeholder.rs` nimmt nicht ladbare Boss-Sheets vor `begin_levels` aus der Liste und zeichnet einen Platzhalter, je Asset ein Log (`placeholder_tests.rs`); `cargo test -p k3c-game --lib` 1205 grün, clippy und fmt sauber. Andere Grafik hält weiter mit „Grafik fehlt“ an. Sichtprüfung 🧑: Boss ohne Sheet erscheint als magentafarbener Block.

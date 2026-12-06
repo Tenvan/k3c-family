@@ -12,7 +12,7 @@ Port von `native/k3c-game/actors/*.go`.
   `new(lib)` lädt den Katalog (Fehler → Log, keine Figuren), `check_rigs` prüft die Rigs mit der Zeichenfläche.
   `lib` ist `Rc<RefCell<Library>>` (Abweichung von Go).
 - `catalog.rs`: Zuordnung Rolle → Asset aus den Daten (`Catalog`, `Look`, `BossEntry`, `load_catalog`; `player`,
-  `mount_of`, `enemy`, `sheet_assets`). `sizes.rs`: Größenstufen aus `data/sizes.json`. `levels.rs`: Sheets je Tiefe.
+  `mount_of`, `enemy`, `sheet_assets`). `sizes.rs`: Größenstufen aus `data/sizes.json`. `levels.rs`: Sheets je Tiefe. `placeholder.rs`: nicht ladbares Boss-Sheet wird Platzhalter (B-1322).
 - `anim.rs`: reine Funktionen Zustand → Animation und Gangart (`Want`, `Motion`, `figure_want`, `monarch_want`,
   `anim_time`, `sheet_frame`, `mount_gait`).
 - `figures.rs` / `figures_pose.rs`: `Figure`, `Key`, Anlegen (`figure`, `ensure_actors`), `apply`, Warnungen;

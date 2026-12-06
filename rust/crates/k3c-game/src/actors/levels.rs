@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use k3c_sim::state::World as SimWorld;
 
-use super::catalog::{BossEntry, Catalog, skinned};
+use super::catalog::{BossEntry, Catalog, Look, skinned};
 use crate::art::skins::Skins;
 
 type ByDepth = BTreeMap<i64, Vec<String>>;
@@ -53,7 +53,7 @@ impl Catalog {
             kinds.extend(k);
         }
         let mut out: Vec<String> = Vec::new();
-        let mut push = |l: Option<&super::catalog::Look>| {
+        let mut push = |l: Option<&Look>| {
             if let Some(l) = l.map(|l| skinned(l.clone(), skins))
                 && l.sheet
             {
@@ -63,14 +63,10 @@ impl Catalog {
         for k in kinds {
             push(self.enemies.get(k));
         }
-        if let Some(ids) = self.depth_bosses.get(&depth) {
-            for id in ids {
-                push(self.bosses.get(id));
-            }
+        for l in self.level_bosses(w) {
+            push(Some(l));
         }
-        // Der Endboss der Insel kann aus einer anderen Tiefe stammen als das Biom (B-981, B-993).
         if let Some(b) = &w.lair_boss {
-            push(self.bosses.get(&b.id));
             let phases = b.phases.iter().filter_map(|p| p.ability.as_ref());
             for a in std::iter::once(&b.ability).chain(phases) {
                 push(self.enemies.get(&a.enemy));
@@ -84,6 +80,25 @@ impl Catalog {
         out.sort_unstable();
         out.dedup();
         out
+    }
+
+    /// Die Sheet-Assets der Bosse, die in der Welt w vorkommen können (Teilmenge von `level_sheets`; beim Ersatz-Boss
+    /// das Sheet der Basisart). Fehlt eines, erscheint der Boss als Platzhalter (B-1322).
+    pub fn boss_sheets(&self, w: &SimWorld, skins: Option<&Skins>) -> Vec<String> {
+        self.level_bosses(w)
+            .map(|l| skinned(l.clone(), skins))
+            .filter(|l| l.sheet)
+            .map(|l| l.asset)
+            .collect()
+    }
+
+    /// Looks der Bosse der Tiefe und des Endbosses der Insel; der kann aus einer anderen Tiefe stammen als das Biom
+    /// (B-981, B-993).
+    fn level_bosses<'a>(&'a self, w: &'a SimWorld) -> impl Iterator<Item = &'a Look> {
+        let depth = self.depth_bosses.get(&w.biome.depth).into_iter().flatten();
+        depth
+            .chain(w.lair_boss.as_ref().map(|b| &b.id))
+            .filter_map(|id| self.bosses.get(id))
     }
 }
 

@@ -18,6 +18,7 @@ use super::anim::{anim_time, sheet_frame};
 use super::figures::{Class, Figure, Key};
 use super::markdraw::new_ink;
 use super::marks::seated;
+use super::placeholder::draw_placeholder;
 use crate::art::{actor_frame, rig_view};
 use crate::view::cell::{Camera, Cell};
 use crate::view::frame::Frame;
@@ -167,6 +168,9 @@ impl Actors {
         };
         let l = lib.borrow();
         let Some(s) = l.sheet(&fg.look.asset, &fg.pose.anim) else {
+            if self.is_placeholder(&fg.look.asset) {
+                draw_placeholder(dst, k, fg, x, y);
+            }
             return;
         };
         if s.fh <= 0 {
