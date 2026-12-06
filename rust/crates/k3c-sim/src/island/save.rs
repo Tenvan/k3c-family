@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use super::options::IslandOptions;
 use super::save_v5::saved_merchant;
 use super::{Island, WorldDef};
-use crate::state::omit::{is_false, is_zero_i64};
+use crate::state::omit::{is_false, is_zero_f64, is_zero_i64};
 use crate::state::save::{HubSave, SaveGame, hub_save};
 use crate::state::{Fehler, WorldValues};
 use crate::world::{Options as WorldOptions, create_world};
@@ -146,6 +146,12 @@ pub struct IslandPlayerSave {
     /// Version 11 (RU62.8, B-970): gekauftes Welt-Reittier (Katalog-ID); fehlt beim Standard-Pferd.
     #[serde(rename = "mount", skip_serializing_if = "String::is_empty")]
     pub mount: String,
+    /// AU1 (B-1228): verbrauchte Ausdauer; fehlt in alten Ständen (volle Ausdauer).
+    #[serde(default, rename = "staminaUsed", skip_serializing_if = "is_zero_f64")]
+    pub stamina_used: f64,
+    /// AU1: Galopp gesperrt, bis `resumeAt` erreicht ist.
+    #[serde(default, rename = "exhausted", skip_serializing_if = "is_false")]
+    pub exhausted: bool,
 }
 
 impl Island {
@@ -208,6 +214,8 @@ impl Island {
                 slots: p.slots.clone(),
                 skill_base: p.skill_base,
                 mount: p.mount.clone(),
+                stamina_used: p.stamina_used,
+                exhausted: p.exhausted,
             });
         }
         Ok(s)

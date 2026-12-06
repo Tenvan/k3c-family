@@ -1,9 +1,9 @@
 # AU1 · SIM · Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -67,6 +67,8 @@ keine (autonom entschieden: Startwerte wie oben, Austausch im Balancing; die Ent
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| AU1.1 | `AU1.1-regel-daten.md` | Umsetzung | autonom | fertig |
+| AU1.2 | `AU1.2-review.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -74,6 +76,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01..04 durch AU1.1 und AU1.2 belegt (Tests grün, check:diff grün, Reviewer ohne schwere Befunde siehe Notiz). Spielgefühl und Werte: 🧑 in NW1. Der Orakel-Vergleich `runs_ref` ignoriert die neuen Schiffskosten (WK4).

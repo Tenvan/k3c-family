@@ -69,6 +69,12 @@ pub struct Player {
     /// Gekauftes Welt-Reittier (Katalog-ID aus data/mounts.json, RU62.8, B-970); leer = Standard-Pferd.
     #[serde(rename = "mount", skip_serializing_if = "String::is_empty")]
     pub mount: String,
+    /// Verbrauchte Ausdauer des Galopps (AU1, B-1228); 0 = voll.
+    #[serde(rename = "staminaUsed", skip_serializing_if = "is_zero_f64")]
+    pub stamina_used: f64,
+    /// Galopp gesperrt, bis die Ausdauer wieder `resumeAt` erreicht (AU1).
+    #[serde(rename = "exhausted", skip_serializing_if = "is_false")]
+    pub exhausted: bool,
     /// Sekunden bis zum nächsten Schlag.
     #[serde(rename = "attackCooldown", skip_serializing_if = "is_zero_f64")]
     pub attack_cooldown: f64,
