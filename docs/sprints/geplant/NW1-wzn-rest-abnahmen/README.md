@@ -26,11 +26,14 @@ Die übernommenen Punkte sind abgenommen, erledigt oder mit Grund verworfen. Kei
 
 Alle Tickets des Sprints (`plan_list sprint NW1`) › Akzeptanzkriterien, darunter die verschobenen Abnahmen B-1202 (ECO1), B-1203 (FG1), B-1231 (WL1), B-1288 (SND), B-1290 (WIR) sowie die Sichtprüfungen B-1289 und B-1320.
 
-Geplante Sessions:
-- NW1.1 Abnahme-Liste: je Ticket eine Zeile „was 🧑 am PC oder TV prüft, in welchem Spielstand, welches Ergebnis erwartet“, abgelegt im Sprint (keine neue Datei außerhalb der Planung).
-- NW1.2 Nach der Rückmeldung von 🧑: Tickets schließen oder mit Befund als neues Ticket in den passenden Sprint legen (nie ohne die Entscheidung von 🧑).
-- NW1.3 Die Läufe der Abnahme-Tickets (Sim, Balance, Gen, Race) erst nach Widerruf der Sperre vom 2026-11-11; bis dahin bleiben sie offen (Gen als `check_run task:test` ist erlaubt).
-- NW1.4 Review.
+**Abnahme-Liste (NW1.1, Stand 2026-12-06, Claude; 🧑 prüft, Claude schließt erst nach Rückmeldung).** Start: `dist/k3c-game/k3c-game.exe` (gebaut am 2026-12-06 mit PN1), Standard-Welt neuer Spielstand, Sengoku und Nil je ein Lauf bis in die Dämmerung.
+- Am PC im Spiel: B-1202 (Siegel, Werkzeuggürtel, tiefe Ebenen: Erwartung Siegel je Grad lesbar, kein Stau am Gürtel), B-1203 (Bürger, Meister-Gebäude, Ausrüstung sichtbar und bezahlbar), B-1289 und B-1290 (Sichtprüfungen KMP und WIR), B-1320 (Sengoku: Gegner-Namen lesbar, Banner stört nicht), B-1262 (Seekarte zeigt Trophäen), B-993, B-994, B-995, B-960, B-976, B-979, B-988, B-990, B-996 (Bau und Endboss je Biom, Skins, Welt-Events, Geschäften, Sengoku Etappen 1-2-2), B-980 (Flaschenpost), B-966 und B-978 (Andenken, Seekarte in der Spielstand-Auswahl), B-1190, B-1251, B-1263, B-1267, B-1010 (14 Welten-Assets im Studio sichten).
+- Neu aus PN1 (gleiche Sichtprüfung): vier Trophäen ganz sichtbar, Pagode mit Plattform (Sengoku-Turm), Bau-Grafik im Biom, englische Bossnamen (Sprache en), Kamel (Nil) am Gatter und beim Reiten.
+- Am PC in Studio und Workbench: B-1178, B-1226 (Studio startet allein), B-879, B-987, B-895 (Speicher nach 1 h), Spieltest-Tools B-1220, B-1222, B-1224, B-1225, B-1233 bis B-1242 (Aufnahme, Marker, Statistik, kein Claude-Knopf).
+- Hörprobe: B-1288, B-935, B-936 (ruhigere Stücke, Entscheidung 🧑).
+- Nur nach Widerruf der Sperre (Sim, Balance, Race): B-1231, B-1286, B-1266, B-1202/AC-01-02, B-1203/AC-01-02.
+- Entscheidungen 🧑: B-1257, B-1259 (zwölf Fragen mit Default), B-1258 (e2e-Referenz neu aufnehmen).
+Negativer Befund → neues Ticket im passenden Sprint, das alte bleibt offen.
 
 ## Nicht-Ziele
 
