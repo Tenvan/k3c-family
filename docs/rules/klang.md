@@ -29,9 +29,10 @@ Katalog `docs/assets/sounds.md`, Urheber und Lizenz `public/audio/README.md`. Be
 **Begründung:** Gleichmäßiger, leiser Klang ermüdet nicht und stört Gespräche im Raum nicht; Holz, Stoff und Glocken
 passen zur Papierschnitt-Grafik (Entscheidung 005).
 
-**Prüfung:** `native/k3c-game/audio/klang_test.go` prüft die erste Wahl jedes Slots gegen die Ausschlüsse (Namensteile
-`kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort als
-ausdrückliche Ausnahme, bis B-936 ruhige Stücke liefert.
+**Prüfung:** `rust/crates/k3c-game/src/audio/klang_tests.rs` prüft die erste Wahl jedes Slots gegen die Ausschlüsse
+(Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort
+als ausdrückliche Ausnahmen (`PENDING_MUSIC`), bis B-936 ruhige Stücke liefert; ein Effekt-Slot hat keine Ausnahme.
+Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 
 ## 2. Mischpegel
 
@@ -43,4 +44,4 @@ springt nicht.
 **Begründung:** Die Einstellungen bleiben 0 … 1 für den Spieler; der Grundpegel des Spiels ist eine Mischentscheidung
 und gehört in die Daten, nicht in den Code.
 
-**Verweis:** `native/k3c-game/audio/register.go` (liest und prüft die Werte), `duck.go` (Ducking).
+**Verweis:** `rust/crates/k3c-game/src/audio/register.rs` (liest und prüft die Werte), `duck.rs` (Ducking).

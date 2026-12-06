@@ -38,6 +38,8 @@ mod equip_tests;
 #[cfg(test)]
 mod escort_tests;
 #[cfg(test)]
+mod felling_tests;
+#[cfg(test)]
 mod fetch_tests;
 #[cfg(test)]
 mod hammer_tests;

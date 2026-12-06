@@ -11,7 +11,7 @@ use crate::state::{PlayerCommand, World, WorldValues};
 use crate::world::testutil::DT;
 use crate::world::{step, vals};
 
-/// Go: `mountSpeeds`: zwei Spieler laufen 5 s nach rechts, Spieler 1 sprintet; Ergebnis `vx` beider.
+/// Go: `mountSpeeds`: zwei Spieler laufen 3 s (länger gallopiert nicht: Ausdauer, AU1) nach rechts, Spieler 1 sprintet; Ergebnis `vx` beider.
 fn mount_speeds(w: &mut World) -> (f64, f64) {
     let (p0, p1) = (add_player(w), add_player(w));
     let cmds = [
@@ -25,7 +25,7 @@ fn mount_speeds(w: &mut World) -> (f64, f64) {
             ..PlayerCommand::default()
         },
     ];
-    for _ in 0..150 {
+    for _ in 0..90 {
         step(w, &cmds, None, DT);
     }
     (w.players[p0].vx, w.players[p1].vx)

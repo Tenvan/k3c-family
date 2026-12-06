@@ -11,12 +11,12 @@
       "lagen": [
         {
           "art": "flaeche",
-          "form": "M0 -26L10 -8L6 6L-6 6L-10 -8Z",
+          "form": "M0 -28.8L9 -12.6L5.4 0L-5.4 0L-9 -12.6Z",
           "material": "kristall"
         },
         {
           "art": "flaeche",
-          "form": "M0 -26L10 -8L0 -8Z",
+          "form": "M0 -28.8L9 -12.6L0 -12.6Z",
           "material": "kristall",
           "ton": "licht"
         }

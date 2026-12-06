@@ -22,6 +22,38 @@ pub struct MountsFile {
     /// Welt-ID auf Reittier-ID; `standard` gehört nicht dazu, Welten ohne Eintrag haben kein Reittier.
     #[serde(rename = "worlds")]
     pub worlds: BTreeMap<String, String>,
+    /// Ausdauer des Galopps (AU1, B-1228): Vorgabe für alle Reittiere.
+    #[serde(rename = "stamina")]
+    pub stamina: StaminaData,
+}
+
+/// Ausdauer des Galopps; je Reittier überschreibt `staminaMax` das Maximum.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StaminaData {
+    /// Höchstwert.
+    #[serde(rename = "max")]
+    pub max: f64,
+    /// Verbrauch je Sekunde Galopp.
+    #[serde(rename = "drainPerSec")]
+    pub drain_per_sec: f64,
+    /// Aufladung je Sekunde ohne Galopp.
+    #[serde(rename = "regenPerSec")]
+    pub regen_per_sec: f64,
+    /// Nach dem Leerlaufen ist der Galopp erst ab diesem Wert wieder möglich.
+    #[serde(rename = "resumeAt")]
+    pub resume_at: f64,
+}
+
+impl Default for StaminaData {
+    fn default() -> Self {
+        StaminaData {
+            max: 100.0,
+            drain_per_sec: 25.0,
+            regen_per_sec: 15.0,
+            resume_at: 30.0,
+        }
+    }
 }
 
 /// Ein Reittier des Katalogs (Faktoren gelten absolut).
@@ -40,6 +72,9 @@ pub struct MountEntry {
     /// Münzen für den Kauf am Gatter.
     #[serde(rename = "price")]
     pub price: i64,
+    /// Höchstwert der Ausdauer dieses Reittiers; 0 = Vorgabe aus `stamina.max` (AU1).
+    #[serde(rename = "staminaMax")]
+    pub stamina_max: f64,
 }
 
 /// Lage und Reichweite des Gatters.
@@ -93,6 +128,21 @@ fn validate(f: &MountsFile) -> Result<(), String> {
         }
         if m.price <= 0 {
             return Err(format!("Reittier {:?}: price muss größer 0 sein", m.id));
+        }
+    }
+    let s = &f.stamina;
+    if !positive(s.max)
+        || s.drain_per_sec < 0.0
+        || s.regen_per_sec < 0.0
+        || s.resume_at < 0.0
+        || s.resume_at > s.max
+        || (s.regen_per_sec <= 0.0 && s.resume_at > 0.0)
+    {
+        return Err("stamina: max > 0, Faktoren >= 0 und resumeAt höchstens max".to_string());
+    }
+    for m in &f.mounts {
+        if m.stamina_max < 0.0 || (m.stamina_max > 0.0 && s.resume_at > m.stamina_max) {
+            return Err(format!("Reittier {:?}: staminaMax negativ oder unter resumeAt", m.id));
         }
     }
     for (world, id) in &f.worlds {
@@ -156,6 +206,26 @@ mod tests {
             ),
             ("\"minHubDistanceUnits\": 40", "\"minHubDistanceUnits\": 0"),
             ("\"nil\": \"camel\"", "\"standard\": \"camel\""),
+        ] {
+            assert!(RAW.contains(from), "Vorlage fehlt: {from}");
+            assert!(load(&RAW.replace(from, to)).is_err(), "{to}");
+        }
+    }
+
+    /// AU1 (B-1228): Ausdauer aus den Daten, ungültige Werte lehnt die Prüfung ab.
+    #[test]
+    fn mounts_ausdauer_aus_daten_und_pruefung() {
+        let f = load(RAW).expect("mounts.json");
+        assert_eq!(f.stamina.max, 100.0);
+        assert_eq!(f.entry("sengokuHorse").map(|m| m.stamina_max), Some(130.0));
+        assert_eq!(f.entry("camel").map(|m| m.stamina_max), Some(0.0), "Kamel: Vorgabe");
+        for (from, to) in [
+            ("\"drainPerSec\": 25", "\"drainPerSec\": -1"),
+            ("\"regenPerSec\": 15", "\"regenPerSec\": -1"),
+            ("\"resumeAt\": 30", "\"resumeAt\": 101"),
+            ("\"max\": 100", "\"max\": 0"),
+            ("\"staminaMax\": 130", "\"staminaMax\": -5"),
+            ("\"staminaMax\": 130", "\"staminaMax\": 20"),
         ] {
             assert!(RAW.contains(from), "Vorlage fehlt: {from}");
             assert!(load(&RAW.replace(from, to)).is_err(), "{to}");

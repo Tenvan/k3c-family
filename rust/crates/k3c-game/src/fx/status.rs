@@ -17,17 +17,19 @@ pub enum StatusKind {
     Storm,
     Shield,
     LastStand,
+    Stamina,
     Slow,
     Stun,
     Taunt,
 }
 
 /// Alle Arten in Zeichen-Reihenfolge (Go: `range statusKinds`).
-pub const STATUS_KINDS: [StatusKind; 7] = [
+pub const STATUS_KINDS: [StatusKind; 8] = [
     StatusKind::Aura,
     StatusKind::Storm,
     StatusKind::Shield,
     StatusKind::LastStand,
+    StatusKind::Stamina,
     StatusKind::Slow,
     StatusKind::Stun,
     StatusKind::Taunt,
@@ -62,6 +64,10 @@ pub const TAUNT_Y: f64 = 112.0;
 pub const TAUNT_BOSS_Y: f64 = 200.0;
 pub const SHIELD_RADIUS: f64 = 46.0;
 pub const SHIELD_Y: f64 = 48.0;
+/// AU1: Höhe und Farben der Ausdauer-Leiste am Monarchen.
+pub const STAMINA_Y: f64 = 52.0;
+pub const STAMINA_COLOR: u32 = 0x6abe30;
+pub const STAMINA_EMPTY_COLOR: u32 = 0xac3232;
 pub const LAST_STAND_RADIUS: f64 = 40.0;
 pub const AURA_FALLBACK: u32 = 0xffffff;
 
@@ -130,7 +136,7 @@ pub fn status_marks(mut out: Vec<Mark>, w: &World, auras_of: &dyn Fn(&Player) ->
                     }
                 }
             }
-            StatusKind::Shield | StatusKind::LastStand => out = player_marks(out, w, kind),
+            StatusKind::Shield | StatusKind::LastStand | StatusKind::Stamina => out = player_marks(out, w, kind),
             _ => out = enemy_marks(out, w, kind),
         }
     }
@@ -164,11 +170,28 @@ fn aura_marks(mut out: Vec<Mark>, w: &World, auras_of: &dyn Fn(&Player) -> Vec<A
 
 /// `player_marks`: Schild-Blase mit Balken bzw. Last Stand der lebenden Monarchen.
 fn player_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
-    for p in &w.players {
+    for (pi, p) in w.players.iter().enumerate() {
         if p.crown.is_some() {
             continue;
         }
-        if kind == StatusKind::Shield && p.shield_for > 0.0 && p.shield > 0.0 {
+        if kind == StatusKind::Stamina {
+            // AU1 (B-1228): Ausdauer-Leiste nur, solange sie nicht voll ist; rot, solange der Galopp gesperrt ist
+            if p.stamina_used > 0.0 {
+                let max = k3c_sim::mounts::stamina_of(w, pi).0;
+                out.push(Mark {
+                    kind: StatusKind::Stamina,
+                    x: p.x,
+                    y: STAMINA_Y,
+                    radius: 1.0,
+                    color: if p.exhausted {
+                        STAMINA_EMPTY_COLOR
+                    } else {
+                        STAMINA_COLOR
+                    },
+                    share: (1.0 - p.stamina_used / max).clamp(0.0, 1.0),
+                });
+            }
+        } else if kind == StatusKind::Shield && p.shield_for > 0.0 && p.shield > 0.0 {
             out.push(Mark {
                 kind: StatusKind::Shield,
                 x: p.x,
