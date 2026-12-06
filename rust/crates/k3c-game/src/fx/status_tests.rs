@@ -215,3 +215,37 @@ fn aura_cache() {
     assert!(c.of(&w2, &p, &source).is_empty(), "gefallen mit Auren");
     assert_eq!(calls.get(), 3, "gefallen: Quelle nicht gefragt");
 }
+
+/// AU1 (B-1228): Die Ausdauer-Leiste erscheint nur beim verbrauchten Spieler, zeigt den Rest und färbt sich bei gesperrtem
+/// Galopp; der volle Spieler 2 hat keine.
+#[test]
+fn ausdauer_leiste_je_spieler() {
+    let w = World {
+        players: vec![
+            Player {
+                index: 0,
+                x: 10.0,
+                stamina_used: 25.0,
+                ..Default::default()
+            },
+            Player {
+                index: 1,
+                x: 20.0,
+                ..Default::default()
+            },
+            Player {
+                index: 2,
+                x: 30.0,
+                stamina_used: 100.0,
+                exhausted: true,
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    };
+    let ms = status_marks(Vec::new(), &w, &no_auras);
+    let bars: Vec<&Mark> = ms.iter().filter(|m| m.kind == StatusKind::Stamina).collect();
+    assert_eq!(bars.len(), 2, "nur Spieler mit verbrauchter Ausdauer");
+    assert!((bars[0].share - 0.75).abs() < 1e-9 && bars[0].color == STAMINA_COLOR);
+    assert!(bars[1].share == 0.0 && bars[1].color == STAMINA_EMPTY_COLOR);
+}

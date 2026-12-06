@@ -34,6 +34,27 @@ fn without_welt_events(line: &str) -> String {
     }
 }
 
+/// B-1244: Das Schiff kostet seit dem Orakel mehr (`data/ship.json`). In den Zeilen `world values` fallen die drei
+/// Abschnitts-Kosten auf die Werte des Orakels zurück; alles andere bleibt byte-genau.
+fn without_ship_costs(line: &str) -> String {
+    [
+        (
+            "\"cost\":{\"gold\":25,\"wood\":240}",
+            "\"cost\":{\"gold\":10,\"wood\":80}",
+        ),
+        (
+            "\"cost\":{\"gold\":30,\"stone\":180,\"copper\":120}",
+            "\"cost\":{\"gold\":20,\"stone\":60,\"copper\":40}",
+        ),
+        (
+            "\"cost\":{\"gold\":30,\"iron\":120,\"crystal\":60}",
+            "\"cost\":{\"gold\":30,\"iron\":40,\"crystal\":20}",
+        ),
+    ]
+    .iter()
+    .fold(line.to_string(), |l, (now, old)| l.replacen(now, old, 1))
+}
+
 /// B-1246: Die Standard-Welt übersteuert `recruitCamp.perDay`, Go kennt den Nachwuchs je Tag nicht. Aus der Zeile
 /// `world values` der Standard-Welt fällt nur dieser Override (mit beliebiger Zahl); alles andere bleibt byte-genau.
 fn without_per_day(line: &str) -> String {
@@ -147,9 +168,13 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         "{name}: Exit-Code"
     );
     let normalize = |l: &String| match name {
-        "world-values-standard.json" => without_marked_limit(&without_per_day(&without_welt_events(l))),
-        "world-values-nil.json" => without_nil_edits(&without_marked_limit(&without_welt_events(l))),
-        n if n.starts_with("world-values") => without_marked_limit(&without_welt_events(l)),
+        "world-values-standard.json" => {
+            without_ship_costs(&without_marked_limit(&without_per_day(&without_welt_events(l))))
+        }
+        "world-values-nil.json" => {
+            without_ship_costs(&without_nil_edits(&without_marked_limit(&without_welt_events(l))))
+        }
+        n if n.starts_with("world-values") => without_ship_costs(&without_marked_limit(&without_welt_events(l))),
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),
     };
