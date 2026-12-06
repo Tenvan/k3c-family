@@ -5,7 +5,7 @@
 - **Prio:** hoch
 - **Umgebung:** live
 - **Status:** offen
-- **Sprint:** SN1
+- **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-15
 - **Spec:** freigegeben
@@ -71,5 +71,20 @@ Welcher Weg (1–4)? Entscheidung nach dem Variantenvergleich (🧑).
 
 ## Notizen
 
-SoundCraft (ArtCraft, https://craft.wiki/apps/soundcraft/overview/, gelesen 2026-11-15): freie Open-Source-DAW (MIT/Apache-2.0), Windows/macOS/Linux/Web, Pre-Alpha. Eingebaut: Subtraktiv-Synth, Drum-Synth, Sampler, MIDI-Editor, Effekte (EQ, Hall, Delay), Bounce nach WAV/AIFF/FLAC mit LUFS-Angabe; jeder Befehl per Kommandozeile oder KI-Agent steuerbar. Passt zu Weg 4 (Noten per Skript, Rendern in SoundCraft) und Weg 3 (Ambient aus Synth): Claude kann Sessions bauen, mischen und bouncen; für das Spiel danach nach Ogg wandeln (SoundCraft exportiert kein Ogg). Risiko: Pre-Alpha, CLI-Umfang ungeprüft.
+SoundCraft (ArtCraft, https://craft.wiki/apps/soundcraft/overview/, gelesen 2026-11-15): freie Open-Source-DAW (MIT/Apache-2.0), Windows/macOS/Linux/Web, Pre-Alpha. Eingebaut: Subtraktiv-Synth, Drum-Synth, Sampler, MIDI-Editor, Effekte (EQ, Hall, Delay), Bounce nach WAV/AIFF/FLAC mit LUFS-Angabe; jeder Befehl per Kommandozeile oder KI-Agent steuerbar. Passt zu Weg 4 und Weg 3: Claude kann Sessions bauen, mischen und bouncen; für das Spiel danach nach Ogg wandeln (SoundCraft exportiert kein Ogg). Risiko: Pre-Alpha, CLI-Umfang ungeprüft.
 - Spieltest 2026-11-22-11, Befund f2: „Die Musik im Menü ist ein bisschen nervig. Die sollte noch ruhiger gemacht werden. Eine ruhigere, transzendiale Musik.“ (Hauptmenü)
+
+### Variantenvergleich (SN1.2, 2026-12-06, AC-01)
+
+**Bestand:** Zwölf Musik-Slots in `data/sounds.json`. Bis auf `music:niederlage` (selbst erzeugt, 60 bpm, CC0) sind es OpenGameArt-Kandidaten (CC0) mit Chiptune- oder 8-Bit-Charakter; `klang_tests.rs` führt elf davon als Ausnahmen (`PENDING_MUSIC`). Die Werkzeuge liegen vor: Python-Standardbibliothek und `ffmpeg` (Ogg Vorbis) erzeugten bereits `selbst-erzeugt-niederlage.ogg`. Angaben zu fremden Anbietern stammen aus dem Gedächtnis und sind vor jeder Nutzung je Stück zu prüfen (ungeprüft).
+
+| Weg | Aufwand | Rechte | Passt zur Stimmung | Neue Abhängigkeit | Risiko |
+|---|---|---|---|---|---|
+| 1 Freie Bibliotheken | niedrig je Stück, Suche aufwändig | CC0 unkritisch; CC-BY braucht Namensnennung im Paket; Pixabay und Freesound je Stück prüfen | hängt vom Fund ab, selten genau „ruhig, Papier, Couch“ | nein | Lizenz je Stück, Stil bricht zwischen Zuständen |
+| 2 KI-Musik | niedrig | Nutzungsrechte hängen vom Tarif des Anbieters ab, Rechtslage der Trainingsdaten offen | gut steuerbar, aber nicht reproduzierbar | Konto, Kosten | Rechtslage, Abo, kein Rohmaterial im Repo |
+| 3 Prozedural (Python/ffmpeg) | mittel, Werkzeug steht | voll eigen (CC0) | Ambient, Glocken, Drones sehr gut; echte Melodien schwach | nein | klingt „Synth“, wenn nicht gut gemischt |
+| 4 Noten als MIDI plus Soundfont | hoch (Skript, Soundfont, Renderer) | eigene Melodien; Soundfont-Lizenz prüfen | warm, akustisch, gut | ja (Renderer wie FluidSynth oder SoundCraft, Soundfont) | neue Abhängigkeit braucht Zustimmung 🧑; Pre-Alpha (SoundCraft) |
+
+**Empfehlung:** Zuerst Weg 3 als Pilot für drei Zustände (Menü/Lobby, Nacht, Tiefe) — Ambient aus Drones, Glocken und Holzperkussion bei 50 bis 60 bpm, ohne neue Abhängigkeit, nach dem bewährten Verfahren von `niederlage`. 🧑 hört den Pilot; gefällt er, folgen Tag, Abend, Kampf, Boss und Fest. Gefällt er nicht, ist Weg 4 der nächste Schritt (dann mit Zustimmung zur Abhängigkeit). Weg 2 nur, wenn 🧑 die Rechtslage selbst akzeptiert; Weg 1 nur mit CC0 und nur als Ergänzung.
+
+**Entscheidung 🧑 (offen):** Weg 1, 2, 3 oder 4; Empfehlung 3 mit dem Pilot. AC-02 und AC-03 folgen erst nach dieser Entscheidung.

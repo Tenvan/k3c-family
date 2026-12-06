@@ -28,8 +28,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-911](B-911-papierschnitt-tasten-icons.md) | PAP | Idee | mittel | eingeplant | RU61 | Tastenkappen und Xbox-Tasten gibt es als Papierschnitt-Icons der Gruppe icons |
 | [B-913](B-913-abnahme-ep1.md) | CLI | Idee | mittel | offen | EP1 | Ralf nimmt EP1 ab: Eingabe-Profile und Tasten-Icons an TV und PC geprüft |
 | [B-914](B-914-abnahme-st2.md) | CLI | Idee | mittel | offen | ST2 | Ralf nimmt ST2 ab: Testing-Menü und Stresstest-Bericht am PC geprüft |
-| [B-935](B-935-klangbild-couch.md) | CLI | Problem | hoch | offen | SN1 | Klangbild für Couch-Abende festlegen und konsolige Piep-Sounds ersetzen |
-| [B-936](B-936-musik-ruhiger.md) | CLI | Problem | hoch | offen | SN1 | Ruhigere, langsamere Musikstücke passend zur Atmosphäre finden oder erzeugen |
+| [B-935](B-935-klangbild-couch.md) | CLI | Problem | hoch | offen | NW1 | Klangbild für Couch-Abende festlegen und konsolige Piep-Sounds ersetzen |
+| [B-936](B-936-musik-ruhiger.md) | CLI | Problem | hoch | offen | NW1 | Ruhigere, langsamere Musikstücke passend zur Atmosphäre finden oder erzeugen |
 | [B-938](B-938-weltauswahl-menue.md) | CLI | Idee | mittel | offen | RU61 | Neues Spiel beginnt mit der Weltauswahl im großen Bild, Spielstände und Pausenmenü zeigen das kleine |
 | [B-940](B-940-kampf-assets.md) | PAP | Idee | mittel | offen | RU60 | Papierschnitt-Assets für Krone, Banner, Schild, Zahlstellen, Portal-HP und Münzschauer ersetzen die gezeichneten Formen |
 | [B-941](B-941-ausloeser-pfahl-vor-tor.md) | SIM | Problem | mittel | offen | RU60 | Der Angriffs-Auslöser steht als Horn auf einem Pfahl vor dem Tor statt schwebend dahinter |

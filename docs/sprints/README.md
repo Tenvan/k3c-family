@@ -21,7 +21,6 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| SN1 | CLI | NAC | Sound-Nachlauf aus SND | – | Entwurf | `geplant/SN1-sound-nachlauf/` |
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Welt-Art im Welten-Editor: Ableger oder komplett neu | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
@@ -511,3 +510,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WN4 | Offene Tickets früher erledigter WZG-Sprints | `erledigt/WN4-altlasten-nachlauf/` |
 | KN1 | Kampf-Nachlauf aus KMP | `erledigt/KN1-kampf-nachlauf/` |
 | DN1 | Flackernde Werkzeug-Tests | `erledigt/DN1-werkzeug-flackertests/` |
+| SN1 | Sound-Nachlauf aus SND | `erledigt/SN1-sound-nachlauf/` |

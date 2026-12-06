@@ -1,9 +1,9 @@
 # SN1 · CLI · Sound-Nachlauf aus SND
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -66,6 +66,9 @@ Welcher Musik-Weg (B-936)? Entscheidet 🧑 nach dem Variantenvergleich; bis dah
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| SN1.1 | `SN1.1-klangbild-nachweis.md` | Umsetzung | autonom | fertig |
+| SN1.2 | `SN1.2-musik-variantenvergleich.md` | Umsetzung | autonom | fertig |
+| SN1.3 | `SN1.3-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -73,6 +76,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 und AC-02 bestanden schon (`klang.md`, `klang_tests.rs` grün, kein Slot zu ersetzen), AC-03 Variantenvergleich steht in B-936, AC-04 `check:diff` grün. Offen (🧑): Hörprobe B-935/AC-03 und die Wahl des Musik-Wegs (B-936); beide Tickets liegen deshalb in NW1. Neue Tickets: keine; Sim, Balance, Gen nicht berührt (kein Abnahme-Ticket nötig).
