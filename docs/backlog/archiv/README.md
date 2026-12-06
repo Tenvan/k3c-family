@@ -1012,3 +1012,9 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1204](B-1204-wald-baumwuchs-rodungsregeln.md) | SIM | Idee | mittel | erledigt | WK4 | Oberfläche hat vollen Baumwuchs mit Lichtungen; gerodet wird von den Rändern der Waldstücke |
 | [B-1228](B-1228-mount-ausdauer.md) | SIM | Idee | mittel | erledigt | AU1 | Reittiere haben Ausdauer: Sprint verbraucht sie, Pausen laden sie auf |
 | [B-1217](B-1217-welt-art-ableger-oder-neu.md) | DEV | Idee | mittel | erledigt | WL2 | Eine Welt hat eine Art (Ableger oder komplett neu); die Statistik erwartet danach eigene Assets, Einheiten und Werte |
+| [B-1192](B-1192-siegel-anzeige-schwierigkeit.md) | CLI | Idee | mittel | erledigt | WK6 | Das Schwierigkeits-Siegel steht in der Auswahl, bei den Spielständen und im HUD bei der Welt |
+| [B-1207](B-1207-gegenstands-icons-im-hud.md) | CLI | Idee | mittel | erledigt | WK6 | Gegenstands-Icons erscheinen am Regal und im Holen-Hinweis |
+| [B-1210](B-1210-welten-im-dist-und-repo-welten-vorrang.md) | CLI | Problem | mittel | erledigt | WK6 | Welten liegen im dist-Paket; beim Start aus dem Repo-dist gelten die Repo-Welten (Dev-Symbol) |
+| [B-1211](B-1211-welten-editor-weitere-welten-waehlbar.md) | DEV | Problem | mittel | erledigt | WK6 | Im Welten-Editor lassen sich alle Welten anwählen, nicht nur die erste |
+| [B-1212](B-1212-gamepad-hotplug-und-hud-beitreten-meldung.md) | CLI | Problem | mittel | erledigt | WK6 | Gamepad funktioniert auch, wenn es nach dem Spielstart eingeschaltet wird; die Beitreten-Meldung im HUD entfällt |
+| [B-1214](B-1214-workbench-spielstart-dev-release-dienste.md) | DEV | Idee | mittel | erledigt | WK6 | Workbench: Spielstart (Dev und Release) als Dienste eintragen und loggen |

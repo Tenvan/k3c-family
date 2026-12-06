@@ -1,9 +1,9 @@
-# WK6 · CLI · Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste
+# WK6 · DEV · Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
-- **Domäne:** CLI
-- **Reife:** Entwurf
+- **Domäne:** DEV
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -71,6 +71,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| WK6.1 | `WK6.1-stand-abgleich.md` | Umsetzung | autonom | fertig |
+| WK6.2 | `WK6.2-review.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -78,6 +80,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01..06 durch vorhandene Tests belegt (WK6.1, WK6.2), nichts neu gebaut. Offen für 🧑: Sicht (Siegel, Regal-Icons, Pad-Hotplug, Dev-Symbol), Messung alloc_je_bild. B-1251 (Hinweis am Turm) liegt in NW1.
