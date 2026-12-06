@@ -21,7 +21,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK1 | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | erledigt |
 | WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
 | WK3 | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | erledigt |
-| WK4 | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | geplant |
+| WK4 | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | erledigt |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | geplant |
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | geplant |

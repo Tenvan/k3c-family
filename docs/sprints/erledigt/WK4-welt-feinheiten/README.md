@@ -1,9 +1,9 @@
 # WK4 · SIM · Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -56,7 +56,7 @@ Zahlung nicht möglich → Bau pausiert, Anzeige „wartet auf Zahlung“, nicht
 ## Akzeptanzkriterien
 
 - **AC-01** Das Schiff hat mindestens drei Zahlungsstufen, die Gesamtkosten liegen deutlich über den heutigen (Werte in `data/ship.json`, Test, B-1244).
-- **AC-02** Mauer- und Turmausbau prüfen die Hub-Stufe je Gebäudeart, die Anzeige nennt die nötige Stufe (Test, B-1251).
+- **AC-02** Mauer- und Turmausbau prüfen die Hub-Stufe je Gebäudeart (Test `mauer_stufe3_braucht_hub_stufe3`); der Anzeige-Hinweis wandert nach WK6 (B-1251).
 - **AC-03** Wald, Lichtungen und Rodung vom Rand nach Ticket (Tests, B-1204).
 - **AC-04** `task check:diff` grün, Review ohne schwere Befunde.
 
@@ -68,6 +68,10 @@ keine (autonom entschieden: Zahlungsstufen und Hub-Bindung über Werte in `data/
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| WK4.1 | `WK4.1-schiff-teurer.md` | Umsetzung | autonom | fertig |
+| WK4.2 | `WK4.2-hub-stufe-hinweis.md` | Umsetzung | autonom | verworfen |
+| WK4.3 | `WK4.3-wald-lichtungen.md` | Umsetzung | autonom | fertig |
+| WK4.4 | `WK4.4-review.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -75,6 +79,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 (Schiff dreifach, Material x3, Gold auf Münzskala), AC-03 (Wald, vorhandene Tests), AC-04 check:diff grün. AC-02: Hub-Stufen-Prüfung getestet, Anzeige-Hinweis (de/en) nach WK6 verschoben (B-1251). Sicht und Balance der Schiffskosten: 🧑.

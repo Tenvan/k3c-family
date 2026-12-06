@@ -1008,3 +1008,5 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1197](B-1197-ausruestung-von-oben-holen.md) | SIM | Idee | mittel | erledigt | WK3 | Bürger und Soldaten in den unteren Ebenen holen Ausrüstung von ganz oben oder von fallen gelassenen Stücken |
 | [B-1198](B-1198-erzadern-freiraeumen.md) | SIM | Idee | mittel | erledigt | WK3 | Erzadern in den Minen müssen erst freigeräumt werden: keine Steine oder Felsen bis zum Hub |
 | [B-1209](B-1209-besorger-sichtbarer-weg.md) | SIM | Idee | mittel | erledigt | WK3 | Besorger laufen sichtbar über die Treppe in die obere Stufe und zurück |
+| [B-1244](B-1244-das-schiff-kostet-deutlich-mehr-und-wird.md) | SIM | Idee | mittel | erledigt | WK4 | Das Schiff kostet deutlich mehr und wird in mehreren Stufen bezahlt |
+| [B-1204](B-1204-wald-baumwuchs-rodungsregeln.md) | SIM | Idee | mittel | erledigt | WK4 | Oberfläche hat vollen Baumwuchs mit Lichtungen; gerodet wird von den Rändern der Waldstücke |
