@@ -1,20 +1,20 @@
 # DN1.2 · Review DN1
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** DEV
 - **Lane:** –
-- **Modell:** –
-- **Umgebung:** ?
+- **Modell:** sonnet
+- **Umgebung:** offline
 - **Branch:** dn1/2-review
 - **Abhängig von:** –
-- **Tickets:** –
-- **Kriterien:** –
+- **Tickets:** B-1324
+- **Kriterien:** AC-01, AC-02, AC-03
 
 ## Ziel
 
-Ein bis zwei Sätze: welches Ergebnis nach dieser Session auf `develop` liegt.
+DN1 prüfen: `task check`, drei Läufe `check:dev` in Folge, Diff lesen, Sprint abnehmen.
 
 ## Kontext
 
@@ -56,5 +56,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+`task check` grün. Review durch getrennten Agenten (k3c-workbench): keine schweren Befunde. Beim ersten Durchgang scheiterte der dritte `check:dev` an `gitcommit::repo` (dieselbe Ursache); daraufhin sind auch `gitcommit::Git::run` (nur Sperren, bei `commit` nur bei „unable to write file“), `gitops/fixture_tests.rs` und `mcp/checkout_tests.rs` der Workbench umgestellt. Danach drei Läufe `task:check:dev` in Folge grün (2:44, 2:13, 2:12 min).

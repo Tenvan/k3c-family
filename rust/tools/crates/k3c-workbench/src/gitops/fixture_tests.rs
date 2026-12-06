@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{ExitStatus, Stdio};
 
+use k3c_kit::fslock;
 use k3c_kit::proc::Cmd;
 use tokio::io::AsyncReadExt;
 
@@ -106,16 +107,17 @@ impl Fixture {
     /// „Permission denied“ (vermutlich der Virenscanner unter Last): dann bis zu zweimal erneut.
     pub(crate) async fn sh(&self, dir: &Path, args: &[&str]) -> String {
         assert!(dir.starts_with(self.tmp.path()), "außerhalb: {}", dir.display());
-        for left in (0..3).rev() {
+        for tries in 1..=fslock::TRIES {
             let (status, out, err) = self.try_sh(dir, args).await;
             if status.success() {
                 return out.trim().to_owned();
             }
             assert!(
-                left > 0 && err.contains("Permission denied"),
+                tries < fslock::TRIES && fslock::is_locked_text(&err),
                 "git {args:?}: {status}\n{err}"
             );
             eprintln!("⏳ git {args:?} erneut: {err}");
+            tokio::time::sleep(fslock::pause(tries)).await;
         }
         unreachable!("der letzte Versuch endet oben")
     }

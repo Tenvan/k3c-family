@@ -288,7 +288,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | NW1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | eingeplant | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
 | [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | eingeplant | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
-| [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | offen | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
 | [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | eingeplant | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
 
 ## Archiv

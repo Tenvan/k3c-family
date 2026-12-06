@@ -2,12 +2,10 @@
 //! echten kommen mit den folgenden Sessions).
 
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::sync::Arc;
 
 use k3c_kit::applog;
 use k3c_kit::console::Store;
-use k3c_kit::proc::Cmd;
 use serde_json::json;
 
 use super::Config;
@@ -26,18 +24,22 @@ const GIT_ENV: &[&str] = &[
 ];
 
 async fn git(repo: &Path, args: &[&str]) {
-    let repo = repo.display().to_string();
-    let mut all = vec!["git", "-C", &repo, "-c", "user.name=t", "-c", "user.email=t@t"];
+    let mut cmd = std::process::Command::new("git");
     // Ohne die Warnung zu LF und CRLF.
-    all.extend_from_slice(&["-c", "core.autocrlf=false"]);
-    all.extend_from_slice(args);
-    let mut cmd = Cmd::new(&all);
+    cmd.arg("-C")
+        .arg(repo)
+        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"])
+        .args(args);
     for name in GIT_ENV {
-        cmd.command_mut().env_remove(name);
+        cmd.env_remove(name);
     }
-    cmd.command_mut().stdout(Stdio::null()).stderr(Stdio::inherit());
-    let status = cmd.run().await.expect("git starten");
-    assert!(status.success(), "git {args:?}: {status}");
+    // Ein Virenscanner hält frische Objekte kurz offen (B-1324): `run` wiederholt nur diese Sperre.
+    let out = k3c_kit::fslock::run(&mut cmd).expect("git starten");
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// Repo des Spiels mit den Worktrees unter den relativen Pfaden `worktrees` (B-388).

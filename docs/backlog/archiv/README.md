@@ -994,3 +994,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1034](B-1034-si4-engine-anzeige-offen.md) | SIM | Frage | hoch | erledigt | KN1 | Engine und Anzeige der Reittiere je Welt sind nach Verwerfen von SI4.3 und SI4.4 ohne Ersatz |
 | [B-1322](B-1322-boss-sheet-fehlt-spiel-haelt-an.md) | CLI | Problem | niedrig | erledigt | KN1 | Fehlt ein Boss-Sheet, hält das Spiel mit „Grafik fehlt“ an statt einen Platzhalter zu zeichnen |
 | [B-1003](B-1003-welten-editor-wetter-reittier-figur.md) | DEV | Idee | niedrig | erledigt | KN1 | Der Welten-Editor wählt Wetter, Reittier und Figur einer Welt aus den Katalogen |
+| [B-1324](B-1324-studio-tests-flackern-unter-last.md) | DEV | Problem | mittel | erledigt | DN1 | Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch mit „Zugriff verweigert“ |
