@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK5
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-21
@@ -68,5 +68,5 @@ keine.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
 - Spieltest 2026-11-22-11, Befund f3: „der Zaun sollte bei Holz eigentlich ein Jägerzaun werden … Nicht so ein fester Bretterzaun.“ (Insel 1 Stufe 0, Welt standard, Tag, Tag 1)
+- WK5 belegt (2026-12-06): durch WL1.4 umgesetzt. Zaun/Mauer-Spec, Rahmen ohne Rand, wall_height 0,5 bis 1,0 (props/buildings.rs), Tests props/walls_tests.rs (AC-02 Rahmen, AC-03 Höhenfaktoren) und plan_sites_tests.rs. Sichtprüfung bleibt bei 🧑.

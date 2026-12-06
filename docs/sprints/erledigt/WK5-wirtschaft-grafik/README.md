@@ -1,6 +1,6 @@
 # WK5 · PAP · Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** PAP
 - **Reife:** Entwurf
@@ -75,6 +75,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06, ohne eigene Sessions: AC-01 durch ECO1 (siegel-* Assets, seal_tests), AC-02 durch WL1.4 (walls_tests, wall_height), AC-03 Assets und Texte de/en der Meister-Gebäude und Gegenstände vorhanden (texts_tests), Namen der Truppen-Arten ohne Verbraucher nicht angelegt; AC-04 mit PN1 grün (task check). Optik bleibt bei 🧑 (NW1).

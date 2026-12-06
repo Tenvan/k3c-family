@@ -9,7 +9,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | `aktiv/PN1-grafik-nachlauf/` |
 
 ## Offen am Gerät
 
@@ -22,7 +21,6 @@ keine
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
 | NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
-| WK5 | PAP | NAC | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | – | Entwurf | `geplant/WK5-wirtschaft-grafik/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
@@ -511,3 +509,5 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | `erledigt/AU1-mount-ausdauer/` |
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | `erledigt/WL2-standard-fuenf-inseln-editor/` |
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | `erledigt/WK6-anzeige-werkzeuge/` |
+| PN1 | Grafik-Nachlauf aus PAP | `erledigt/PN1-grafik-nachlauf/` |
+| WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | `erledigt/WK5-wirtschaft-grafik/` |

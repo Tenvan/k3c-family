@@ -1,6 +1,6 @@
 # PN1.1 · Trophäen sind ganz zu sehen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -54,5 +54,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC umgesetzt: Trophäen-Specs (standard, nil, britannien, sengoku) über assets_set überarbeitet, gen:paper rendert, Golden aktualisiert. Optische Abnahme durch Ralf offen (Vorschau nicht visuell geprüft).

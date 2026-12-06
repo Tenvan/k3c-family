@@ -11,13 +11,13 @@
       "lagen": [
         {
           "art": "flaeche",
-          "form": "M0 -14L10 -4L8 6L0 10L-8 6L-10 -4Z",
+          "form": "M0 -24L10 -14L8 -4L0 0L-8 -4L-10 -14Z",
           "material": "gold"
         },
         {
           "art": "falz",
           "breite": 0.8,
-          "form": "M0 -14L0 10",
+          "form": "M0 -24L0 0",
           "material": "gold",
           "ton": "schatten"
         }

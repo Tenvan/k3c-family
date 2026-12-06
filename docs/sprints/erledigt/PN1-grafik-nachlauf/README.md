@@ -1,6 +1,6 @@
 # PN1 · PAP · Grafik-Nachlauf aus PAP
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** PAP
 - **Reife:** bereit
@@ -63,11 +63,11 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| PN1.1 | `PN1.1-trophaeen-ganz-sichtbar.md` | Umsetzung | autonom | offen |
-| PN1.2 | `PN1.2-pagode-plattform-und-skin.md` | Umsetzung | autonom | offen |
-| PN1.3 | `PN1.3-bau-grafik-und-bossnamen.md` | Umsetzung | autonom | offen |
-| PN1.4 | `PN1.4-review.md` | Review | autonom | offen |
-| PN1.5 | `PN1.5-kamel-rig-und-gatter.md` | Umsetzung | autonom | offen |
+| PN1.1 | `PN1.1-trophaeen-ganz-sichtbar.md` | Umsetzung | autonom | fertig |
+| PN1.2 | `PN1.2-pagode-plattform-und-skin.md` | Umsetzung | autonom | fertig |
+| PN1.3 | `PN1.3-bau-grafik-und-bossnamen.md` | Umsetzung | autonom | fertig |
+| PN1.4 | `PN1.4-review.md` | Review | autonom | fertig |
+| PN1.5 | `PN1.5-kamel-rig-und-gatter.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -75,6 +75,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+PN1 umgesetzt (Second-Worker-Lane): Trophäen ganz sichtbar (B-1317), Pagode mit Plattform und Sengoku-Skin (B-1321), Bau-Grafik und englische Bossnamen aus den Daten (B-1323), Kamel-Rig und Gatter mit Reittier (B-1325). task check grün. Offen für Ralf: Sichtprüfung am PC (Trophäen in allen vier Welten, Pagode, Bau im Biom, Kamel am Gatter und beim Reiten) und Texturbudget (+2 Reittier-Sheets je Level).

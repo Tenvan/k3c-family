@@ -1,5 +1,6 @@
-//! Bau des Endbosses (Level-Entität `lair`, B-993): Er hat kein eigenes Asset und steht in jedem Biom als Felshügel mit
-//! dunklem Eingang zwischen zwei Findlingen. Fehlt deren Grafik, bleibt die Form, und das Log meldet es einmal.
+//! Bau des Endbosses (Level-Entität `lair`, B-993): Er steht in jedem Biom als Asset „bau“ (Felshügel mit dunklem
+//! Eingang) zwischen zwei Findlingen. Fehlt die Grafik des Baus, bleibt die Form aus Felsen; fehlt die der Findlinge,
+//! meldet das Log es einmal.
 
 use std::sync::Once;
 
@@ -30,9 +31,12 @@ fn peak(x: f64, y: f64, w: f64, h: f64, clr: [u8; 4]) -> Item {
 impl Planner {
     /// `lair`: der Bau am Ort x, von hinten nach vorn (Hügel, Eingang, Findlinge).
     pub fn lair(&mut self, x: f64) {
-        self.body.push(peak(x, 0.0, px(420.0), px(280.0), ROCK));
-        Planner::rect(&mut self.body, x, 0.0, px(150.0), px(110.0), MOUTH);
-        self.body.push(peak(x, px(110.0), px(150.0), px(60.0), MOUTH));
+        // B-1323: Das Asset „bau“ zeichnet den Hügel mit Eingang; ohne dessen Grafik bleibt die Form aus Felsen.
+        if !self.sprite(object("bau"), x, 0.0, 0) {
+            self.body.push(peak(x, 0.0, px(420.0), px(280.0), ROCK));
+            Planner::rect(&mut self.body, x, 0.0, px(150.0), px(110.0), MOUTH);
+            self.body.push(peak(x, px(110.0), px(150.0), px(60.0), MOUTH));
+        }
         for (id, dx) in BOULDERS {
             let bx = x + px(dx);
             if !self.sprite(object(id), bx, 0.0, anim_phase(bx, 8)) {

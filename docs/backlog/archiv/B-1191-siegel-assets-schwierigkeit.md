@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** WK5
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-21
@@ -67,4 +67,4 @@ Default (autonom entscheidbar): Prägung je Grad ein Symbol (Blatt, Schwert, Tot
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+WK5 belegt (2026-12-06): Siegel-Assets siegel-dev/easy/normal/hard/ultra liegen seit ECO1 (#808) in public/grafik/icons, Zuordnung in data/paper.json, Test menu/seal_tests.rs. AC-01/AC-02 erfüllt; Look-Abnahme bleibt bei 🧑.
