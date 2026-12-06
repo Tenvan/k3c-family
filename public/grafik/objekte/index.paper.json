@@ -40,6 +40,11 @@
     "manifest": "banner-angriff/manifest.json"
   },
   {
+    "id": "bau",
+    "rig": "requisite",
+    "manifest": "bau/manifest.json"
+  },
+  {
     "id": "birke-2",
     "rig": "requisite",
     "manifest": "birke-2/manifest.json"

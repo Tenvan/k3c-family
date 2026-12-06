@@ -2,31 +2,31 @@
   "notes": "Gold-Werte vorläufig (Ausnahme, B-635): mit der Kurve der Münzskala umgerechnet, eigenes Balancing später. Bosse (docs/rules/bosse.md § 1, § 1.1). kind: mini (Miniboss je Stufe) oder end (Endboss, K2.1c). depth: Stufe. wave: Welle der Stufe, mit der ein Miniboss über das erste Portal kommt. base: Standardgegner der Stufe als Bezug; hpFactor und damageFactor gelten relativ zu ihm, dazu Tiefen-Skalierung, Grad (enemyHp, enemyDamage) und Spielerfaktor der Insel auf die HP. speed in Units/s vor Tiefen-Skalierung, range in Units. ability: summon (enemy, count je intervalSeconds; Schwarm-Gegner zählen als ganzer Schwarm), aoe (radius um den Boss, alle intervalSeconds), flameTrail (Bodenfläche mit radius, damagePerSecond und durationSeconds an den Ort des Bosses, alle intervalSeconds, wenn dort noch keine liegt) oder shardThrow (Fernkampf bis range: jedes Geschoss trifft beim Einschlag alles im radius, alle intervalSeconds). reward: Gold als Münzen am Ort, Material der Stufe direkt in den Insel-Vorrat (Rest über dem Lager-Maximum verfällt); Skill-Punkte aus monarch.json › skillPointSources. endBosses (K2.1c): Endboss je Insel in seinem Bau (Biom mit lair, level.go) in der Stufe depth; er wartet unverwundbar, bis ein lebender Spieler näher als lair.triggerUnits ist, und kämpft dann am Bau (speed 0). phases in Reihenfolge: die erste gilt ab dem Erscheinen, jede weitere ab belowHpPercent der HP; eine Phase ohne ability behält die vorige, tempo beschleunigt Takt von Angriff und Fähigkeit und die Laufgeschwindigkeit. lair.noticeUnits (B-563): ab diesem Abstand (Units, größer als triggerUnits) nennt die Aktionsliste den Bau, solange der Endboss wartet. Endbosse der Tiefen 0–3 (B-981, wählbar je Insel über das Feld `endBoss`, sonst der der tiefsten Stufe; Werte nach der Faustregel, alle vorläufig, Balancing später): Basisart der Stufe, 30× HP, vorhandene Fähigkeiten. Namen, Tempo, Reichweite, Intervalle, triggerUnits, die Schwelle der Phase 2, der Schaden und die Beschwörung des Endbosses, die Anzahl der Ratten-Königin und die Werte von Flammenspur und Splitter-Wurf sind vorläufig (B-099).",
   "bosses": [
     {
-      "id": "goblinLeader", "name": "Goblin-Anführer", "kind": "mini", "depth": 0, "wave": 5,
+      "id": "goblinLeader", "name": "Goblin-Anführer", "nameEn": "Goblin Leader", "kind": "mini", "depth": 0, "wave": 5,
       "base": "goblin", "hpFactor": 8, "damageFactor": 2, "speed": 3, "range": 1,
       "ability": { "type": "summon", "enemy": "goblin", "count": 2, "intervalSeconds": 10 },
       "reward": { "gold": 14, "material": 50 }
     },
     {
-      "id": "trollKing", "name": "Troll-König", "kind": "mini", "depth": 1, "wave": 3,
+      "id": "trollKing", "name": "Troll-König", "nameEn": "Troll King", "kind": "mini", "depth": 1, "wave": 3,
       "base": "skeleton", "hpFactor": 8, "damageFactor": 2, "speed": 2, "range": 2,
       "ability": { "type": "aoe", "radius": 3, "intervalSeconds": 4 },
       "reward": { "gold": 14, "material": 50 }
     },
     {
-      "id": "ratQueen", "name": "Ratten-Königin", "kind": "mini", "depth": 2, "wave": 3,
+      "id": "ratQueen", "name": "Ratten-Königin", "nameEn": "Rat Queen", "kind": "mini", "depth": 2, "wave": 3,
       "base": "zombie", "hpFactor": 8, "damageFactor": 2, "speed": 2, "range": 1,
       "ability": { "type": "summon", "enemy": "ratSwarm", "count": 2, "intervalSeconds": 10 },
       "reward": { "gold": 14, "material": 50 }
     },
     {
-      "id": "lavaGolem", "name": "Lava-Golem", "kind": "mini", "depth": 3, "wave": 3,
+      "id": "lavaGolem", "name": "Lava-Golem", "nameEn": "Lava Golem", "kind": "mini", "depth": 3, "wave": 3,
       "base": "lavaSlime", "hpFactor": 8, "damageFactor": 2, "speed": 2, "range": 1,
       "ability": { "type": "flameTrail", "radius": 1.5, "damagePerSecond": 10, "durationSeconds": 5, "intervalSeconds": 1 },
       "reward": { "gold": 14, "material": 50 }
     },
     {
-      "id": "shardTitan", "name": "Splitter-Titan", "kind": "mini", "depth": 4, "wave": 3,
+      "id": "shardTitan", "name": "Splitter-Titan", "nameEn": "Shard Titan", "kind": "mini", "depth": 4, "wave": 3,
       "base": "crystalSpider", "hpFactor": 8, "damageFactor": 2, "speed": 2, "range": 8,
       "ability": { "type": "shardThrow", "radius": 2, "intervalSeconds": 2 },
       "reward": { "gold": 14, "material": 50 }
@@ -34,7 +34,7 @@
   ],
   "endBosses": [
     {
-      "id": "forestChieftain", "name": "Wald-Häuptling", "kind": "end", "depth": 0,
+      "id": "forestChieftain", "name": "Wald-Häuptling", "nameEn": "Forest Chieftain", "kind": "end", "depth": 0,
       "base": "goblin", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160 },
       "phases": [
@@ -45,7 +45,7 @@
       "reward": { "gold": 42, "material": 250 }
     },
     {
-      "id": "caveColossus", "name": "Höhlen-Koloss", "kind": "end", "depth": 1,
+      "id": "caveColossus", "name": "Höhlen-Koloss", "nameEn": "Cave Colossus", "kind": "end", "depth": 1,
       "base": "skeleton", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160 },
       "phases": [
@@ -56,7 +56,7 @@
       "reward": { "gold": 42, "material": 250 }
     },
     {
-      "id": "pitLord", "name": "Gruben-Fürst", "kind": "end", "depth": 2,
+      "id": "pitLord", "name": "Gruben-Fürst", "nameEn": "Pit Lord", "kind": "end", "depth": 2,
       "base": "zombie", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160 },
       "phases": [
@@ -67,7 +67,7 @@
       "reward": { "gold": 42, "material": 250 }
     },
     {
-      "id": "smeltTitan", "name": "Schmelz-Titan", "kind": "end", "depth": 3,
+      "id": "smeltTitan", "name": "Schmelz-Titan", "nameEn": "Smelt Titan", "kind": "end", "depth": 3,
       "base": "lavaSlime", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160 },
       "phases": [
@@ -78,7 +78,7 @@
       "reward": { "gold": 42, "material": 250 }
     },
     {
-      "id": "crystalHeartWarden", "name": "Kristallherz-Wächter", "kind": "end", "depth": 4,
+      "id": "crystalHeartWarden", "name": "Kristallherz-Wächter", "nameEn": "Crystal Heart Warden", "kind": "end", "depth": 4,
       "base": "crystalSpider", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160 },
       "phases": [

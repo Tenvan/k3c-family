@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::testutil::{raw, same_as_go};
+use crate::testutil::{raw, same_as_go, same_as_go_zahlen_aus_daten};
 use crate::{
     Fehler, balance_hints, balance_targets, biome, bosses, buildings, difficulty, economy, enemies, events, goals,
     guards, hub,
@@ -40,7 +40,8 @@ fn balance_targets_wie_go() {
 fn bosses_wie_go() {
     let depths: Vec<i64> = biomes().iter().map(|b| b.depth).collect();
     let b = bosses::load(&raw(bosses::FILE), &enemies(), &depths).expect("laden");
-    same_as_go(bosses::FILE, &b);
+    // B-1323: `nameEn` (englischer Name) ist neu, Go kennt ihn nicht; Schlüssel und Texte bleiben wie Go.
+    same_as_go_zahlen_aus_daten(bosses::FILE, &b);
 }
 
 #[test]

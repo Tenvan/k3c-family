@@ -1012,3 +1012,16 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1204](B-1204-wald-baumwuchs-rodungsregeln.md) | SIM | Idee | mittel | erledigt | WK4 | Oberfläche hat vollen Baumwuchs mit Lichtungen; gerodet wird von den Rändern der Waldstücke |
 | [B-1228](B-1228-mount-ausdauer.md) | SIM | Idee | mittel | erledigt | AU1 | Reittiere haben Ausdauer: Sprint verbraucht sie, Pausen laden sie auf |
 | [B-1217](B-1217-welt-art-ableger-oder-neu.md) | DEV | Idee | mittel | erledigt | WL2 | Eine Welt hat eine Art (Ableger oder komplett neu); die Statistik erwartet danach eigene Assets, Einheiten und Werte |
+| [B-1192](B-1192-siegel-anzeige-schwierigkeit.md) | CLI | Idee | mittel | erledigt | WK6 | Das Schwierigkeits-Siegel steht in der Auswahl, bei den Spielständen und im HUD bei der Welt |
+| [B-1207](B-1207-gegenstands-icons-im-hud.md) | CLI | Idee | mittel | erledigt | WK6 | Gegenstands-Icons erscheinen am Regal und im Holen-Hinweis |
+| [B-1210](B-1210-welten-im-dist-und-repo-welten-vorrang.md) | CLI | Problem | mittel | erledigt | WK6 | Welten liegen im dist-Paket; beim Start aus dem Repo-dist gelten die Repo-Welten (Dev-Symbol) |
+| [B-1211](B-1211-welten-editor-weitere-welten-waehlbar.md) | DEV | Problem | mittel | erledigt | WK6 | Im Welten-Editor lassen sich alle Welten anwählen, nicht nur die erste |
+| [B-1212](B-1212-gamepad-hotplug-und-hud-beitreten-meldung.md) | CLI | Problem | mittel | erledigt | WK6 | Gamepad funktioniert auch, wenn es nach dem Spielstart eingeschaltet wird; die Beitreten-Meldung im HUD entfällt |
+| [B-1214](B-1214-workbench-spielstart-dev-release-dienste.md) | DEV | Idee | mittel | erledigt | WK6 | Workbench: Spielstart (Dev und Release) als Dienste eintragen und loggen |
+| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | erledigt | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
+| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | erledigt | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
+| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | erledigt | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
+| [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | erledigt | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
+| [B-1191](B-1191-siegel-assets-schwierigkeit.md) | PAP | Idee | mittel | erledigt | WK5 | Je Schwierigkeitsgrad ein Wachssiegel als Papierschnitt-Symbol |
+| [B-1213](B-1213-zaun-und-mauern-lueckenlos-hoehe-nach-stufe.md) | PAP | Idee | mittel | erledigt | WK5 | Mauern: Jägerzaun auf Holz-Level, lückenloser Anschluss und Höhe nach Ausbaustufe |
+| [B-1201](B-1201-figuren-grafik-texte-standard.md) | CLI | Idee | mittel | erledigt | WK5 | Grafik und Texte der Grundfiguren und Meister-Gebäude im Standard |
