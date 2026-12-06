@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Problem
 - **Prio:** hoch
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
 - **Sprint:** WK1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Aus dem Spieltest 2026-11-22-11, Befund f20 (Zeitpunkt 1795365502399 ms Unix).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Nach dem Rufen (Bellen, Taste Rufen) fällt ein vorhandener Handwerker mit Werkzeug die markierten Bäume. Der Spielerfund („ich habe gebarkert und es kommt keiner zum Bäume fällen“) verschwindet.
 
 ## Beteiligte und Zielgruppen
 
@@ -32,7 +32,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Die Ursache wird zuerst mit einem Test belegt, der den Fehler vorführt (Standard-Welt, Insel 1 Stufe 0, Hämmer und Handwerker vorhanden, ein Baum markiert, Ruf ausgelöst).
+- Der Handwerker nimmt die Arbeit „Baum fällen“ an, geht zum Baum und fällt ihn; danach wird die Arbeit abgehakt.
+- Gilt mit zwei Spielern: der Ruf des einen Spielers weist Arbeit nur Handwerkern der eigenen Insel zu.
+- Die Pfade der Go-Zeit (`engine/sim`) gelten als `rust/crates/k3c-sim/src/unit/**` und `.../economy/**`.
 
 ## Nicht-Ziele
 
@@ -40,31 +43,27 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Entscheidung 013 (Logik und Test in `k3c-sim`), deterministisch. Verhängt keine neue Regel, sondern repariert die bestehende.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/unit/**`, `rust/crates/k3c-sim/src/economy/**`, `rust/crates/k3c-sim/src/state/**`, `testdata/rust/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Standard, Tag 2: Ruf bei einem markierten Baum und einem Handwerker → nach höchstens 10 s Spielzeit beginnt er zu fällen.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Kein Handwerker oder kein Werkzeug → keine Arbeit, ein Hinweis in der Anzeige, kein Fehler. Baum nicht erreichbar → Arbeit bleibt offen und wird nicht doppelt vergeben.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Ein Test führt den Fehler vor und wird mit der Korrektur grün: Ruf, Handwerker, markierter Baum → Baum fällt.
+- **AC-02** Zwei Spieler: Ruf je Insel getrennt, keine fremde Arbeit zugewiesen (Test).
+- **AC-03** `task check:diff` grün; 🧑 sieht am PC, dass nach dem Rufen Bäume fallen.
 
 ## Offene Fragen
 

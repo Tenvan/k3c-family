@@ -1,4 +1,4 @@
-# WK1 · SIM · Wirtschafts-Nachlauf aus WIR
+# WK1 · SIM · Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur
 
 - **Status:** geplant
 - **Projekt:** NAC
@@ -6,56 +6,69 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 
 ## Ausgangslage
 
-WIR ist geschlossen; seine offenen Tickets liegen hier, darunter noch umzusetzende Spielregeln.
+WIR ist geschlossen. WK2 hat die Spielwünsche zu Bürgern und Handwerkern umgesetzt; offen sind der Werkzeuggürtel, der Handwerker, Reparatur, die Grundfigur Bürger samt Kombinationen und die Rüstungsabholung. Die Ticket-Specs stammen aus der Go-Zeit (Pfade `engine/sim`); es gilt `rust/crates/k3c-sim` (Go ist entfernt). Die übrigen WIR-Tickets liegen in WK3 bis WK6, die Abnahmen in NW1.
 
 ## Ziel
 
-Die übernommenen Wirtschafts-Punkte sind erledigt. Am Ende sichtbar: geschlossene Tickets.
+Ein Bürger mit Werkzeuggürtel ist Handwerker und erledigt alle Arbeiten; Berufe entstehen aus dem Bürger durch Ausrüstung; Reparatur und Rüstungsabholung folgen den Regeln. Am Ende sichtbar: nach dem Rufen fällen Handwerker Bäume, Kämpfer holen ihre Ausrüstung am Gebäude, Tests belegen jede Regel.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Spieler am PC; Claude setzt um; 🧑 nimmt die Spielregeln danach am PC ab (Spec-Freigaben der Tickets liegen vor).
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+Tickets B-1255, B-1205, B-1206, B-1208, B-1193, B-1194, B-1195, B-1199, B-1200 › Akzeptanzkriterien (ohne die Abnahmen 🧑). Pfade der Tickets in Go-Form (`engine/sim/data.go`) lesen sich als Rust-Pendant in `rust/crates/k3c-sim`, `k3c-data`.
+
+Geplante Sessions (Reihenfolge nach Abhängigkeit):
+- WK1.1 B-1255 Nach dem Rufen fällen Handwerker Bäume (Problem hoch, zuerst mit Test, der den Fehler vorführt).
+- WK1.2 B-1205 Kämpfer holen die Rüstung am Gebäude; B-1206 Preise, Regalgrößen, Herstellzeiten in `data/buildings.json`.
+- WK1.3 B-1208 Bogner nur ganz oben, Truppen-Limit für die ganze Insel; B-1193 Werkzeugmacher stellt den Gürtel her.
+- WK1.4 B-1194 Handwerker mit Gürtel; B-1195 Reparatur kostet ein Grundmaterial und zwei Gold.
+- WK1.5 B-1199 Grundfigur Bürger; B-1200 fünf Kombinationen.
+- WK1.6 Review.
+
+Bei jeder Session zuerst prüfen, was WK2 schon erledigt hat; Erledigtes wird mit Verweis geschlossen, nicht doppelt gebaut.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Sim, Balance, Gen (Abnahme-Ticket B-1290 in NW1); tiefe Ebenen (WK3); Grafik der Figuren (B-1201 in WK5); Wald (WK4).
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Entscheidung 013: Logik und Test in `rust/crates/k3c-sim`, das Spiel zeichnet nur. Deterministisch, Zufall nur über `k3c-rng`, keine Iteration über `HashMap` ohne feste Reihenfolge. Jede Mechanik mit 2 Spielern. Werte gehören nach `data/`, nicht in den Code. Spielstand-Format: alte Stände müssen laden (Migration oder Vorgabe).
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/unit/**`, `rust/crates/k3c-sim/src/building/**`, `rust/crates/k3c-sim/src/state/**`, `rust/crates/k3c-sim/src/economy/**`, `rust/crates/k3c-sim/src/hub/**`, `rust/crates/k3c-sim/src/world/**`, `rust/crates/k3c-sim/src/island/**`, `rust/crates/k3c-data/src/**`, `data/buildings.json`, `data/troops.json`, `data/economy.json`, `data/hub.json`, `docs/rules/buerger.md`, `testdata/rust/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme (Spielregeln am PC, Tickets B-1202 und B-1203 in NW1)
+- **Sperre:** golden, spielstand
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Spieler ruft (barkt) mit Hämmern und einem Handwerker im Lager → der Handwerker geht zum nächsten markierten Baum und fällt ihn. Ein Bürger holt am Werkzeugmacher einen Gürtel → er ist Handwerker.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Kein Baum markiert → der Handwerker bleibt untätig, kein Fehler. Gürtel fehlt im Lager → der Bürger bleibt Bürger. Reparatur ohne Grundmaterial oder Gold → abgelehnt, nichts wird abgezogen. Golden-Dateien ändern sich nur, wenn die Session das im Ergebnis begründet.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Jedes übernommene Ticket ist erledigt oder mit Grund verworfen.
+- **AC-01** Nach dem Rufen fällt ein Handwerker einen markierten Baum (Test, B-1255).
+- **AC-02** Ausrüstung wird am Gebäude geholt, Werte stehen in `data/buildings.json` (B-1205, B-1206).
+- **AC-03** Bogner nur ganz oben, Truppen-Limit zählt die ganze Insel (B-1208).
+- **AC-04** Werkzeuggürtel, Handwerker und Reparaturkosten nach Ticket (B-1193, B-1194, B-1195).
+- **AC-05** Nur `citizen` als Grundfigur, die fünf Kombinationen laufen in der Sim (B-1199, B-1200).
+- **AC-06** `task check:diff` grün, Review ohne schwere Befunde.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine (autonom entschieden: Aufteilung des WIR-Nachlaufs auf WK1, WK3 bis WK6 und NW1)
 
 ## Sessions
 

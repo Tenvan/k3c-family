@@ -6,52 +6,55 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Klasse A, Claude
 
 ## Ausgangslage
 
-Befund aus WN4.4: zwei Studio-Tests scheitern sporadisch (B-1324).
+Befund aus WN4.4 und KN1.4: Studio-Tests mit Datei- und git-Zugriffen scheitern unter Last sporadisch (`assetsui::tests::assets_list_test_repo`, `localmodels::runtime_tests::ohne_laufzeit_laden_entpacken_zip_weg`, früher `revise` und `review`, Meldung „Zugriff verweigert“, os error 5). Einzeln laufen sie grün. Vermutet: Virenscanner oder Parallelität hält frische Dateien offen (B-1324).
 
 ## Ziel
 
-`task:check:dev` ist verlässlich. Am Ende sichtbar: drei grüne Läufe in Folge.
+`task:check:dev` ist auf Ralfs Rechner verlässlich. Am Ende sichtbar: drei grüne Läufe `check:dev` in Folge.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Alle, die vor dem Commit `check:diff` und `check:dev` laufen lassen; Claude setzt um; 🧑 muss nichts abnehmen.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+B-1324 › Akzeptanzkriterien, dazu:
+
+- Geplante Sessions: DN1.1 Ursache belegen (Fixture-Zugriffe der betroffenen Tests auflisten, Zugriff-verweigert-Stellen messen, „vermutet“ in „belegt“ wandeln); DN1.2 beheben (gemeinsame Test-Hilfe mit Wiederholung bei os error 5 für Datei- und git-Zugriffe, Fixtures in `.work/` statt Systemordner, keine feste Wartezeit); DN1.3 drei Dauerläufe und Review.
+- Die Hilfe liegt einmal im gemeinsamen Test-Code der Studio-Crates, nicht je Test.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Weniger Parallelität als Dauerlösung (höchstens als Befund), Umbau der Tests auf Mocks, Änderung des Produktcodes ohne Bezug zur Ursache.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Schreiben nur im Repo (`.work/`, nicht `%TEMP%`). Wiederholung nur für erwartbare Datei-Sperren (os error 5 und 32), mit Obergrenze und Log; echte Fehler schlagen weiter durch.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/tools/crates/k3c-studio/**`, `rust/tools/crates/k3c-kit/**`, `rust/tools/crates/k3c-workbench/**`, `Taskfile.yml`, `rust/tools/Taskfile.yml`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+`task:check:dev` unter Last: `assets_list_test_repo` scheitert heute einmal von fünf Läufen; nach dem Sprint dreimal grün nacheinander.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Ein Test scheitert auch nach den Wiederholungen → das Log nennt Datei und Versuche, der Test schlägt fehl (kein Verschlucken). Ursache ist der Virenscanner und nicht behebbar → Ausnahme dokumentieren, Ticket für eine Scanner-Ausnahme bei 🧑.
 
 ## Akzeptanzkriterien
 
-- **AC-01** `B-1324/AC-01`.
+- **AC-01** Ursache belegt und behoben; drei Läufe `task:check:dev` in Folge grün (B-1324/AC-01).
+- **AC-02** Die Wiederholung gilt nur für Datei-Sperren und ist durch einen Test belegt.
+- **AC-03** `task check:diff` grün.
 
 ## Offene Fragen
 

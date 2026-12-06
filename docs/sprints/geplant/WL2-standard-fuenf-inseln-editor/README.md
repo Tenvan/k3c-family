@@ -1,4 +1,4 @@
-# WL2 · DEV · Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum
+# WL2 · DEV · Welt-Art im Welten-Editor: Ableger oder komplett neu
 
 - **Status:** geplant
 - **Projekt:** NAC
@@ -6,57 +6,60 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 
 ## Ausgangslage
 
-Stand vor dem Sprint, kurz. Details stehen in den Tickets.
+Eine Welt erbt über `extends` in `data/worlds/<id>.json` Assets und Werte der Basis-Welt `standard`. Ob sie nur ein Ableger sein soll oder ein eigener Look mit eigenen Einheiten, steht nirgends. Die Statistik „Stand der Welt“ des Welten-Editors (`tools/k3c-studio/frontend/src/world/`) zählt nur Inseln, Stufen, Etappen, Geschichte und geplante Chunks. Die übrigen Punkte des früheren Titels (Fünf-Inseln-Standard, Auto-Reload, Geschichten, Prompts, Werte-Baum) sind erledigt; es bleibt B-1217.
 
 ## Ziel
 
-Ein Satz: Was kann man nach diesem Sprint, was vorher nicht ging? Dazu „Am Ende sichtbar“: was man am TV,
-in der CI oder im Terminal sieht.
+Jede Welt hat eine Art: **Ableger/Episode** oder **komplett neu**. Die Statistik zeigt je Art, was für eine funktionierende Welt noch fehlt. Am Ende sichtbar: im Studio zeigt „Stand der Welt“ für einen Ableger ohne eigene Assets Grün, für eine neue Welt ohne eigene Assets „fehlt“.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Welten-Designer im Studio; Claude setzt um; 🧑 hat die Spec am 2026-11-21 freigegeben.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+B-1217 › Akzeptanzkriterien. Pfade gelten im Studio (Go ist entfernt): Frontend `tools/k3c-studio/frontend/src/world/**`, Backend `rust/tools/crates/k3c-studio/src/world/**`.
+
+- Mindestausstattung einer neuen Welt (offen im Ticket, autonom): der Vorschlag des Tickets gilt.
+- Geplante Sessions: WL2.1 Feld `kind` in Welt-Datei, Laden und `world_check` (AC-02 Teil Prüfung); WL2.2 „Welt anlegen“ und `world_create` nehmen die Art an (AC-02); WL2.3 Statistik rechnet je Art, Chunks-Zeile als Info (AC-01, AC-03); WL2.4 Review.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Neue Welten anlegen, Assets für Welten erzeugen, Balancing der Welten.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Neue Datei-Felder nur mit Lade-Prüfung (`k3c-data`); fehlt `kind` in einer bestehenden Welt, gilt Ableger, damit alte Dateien gültig bleiben. Oberfläche nur über `@webkit` (Atomic Design).
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `tools/k3c-studio/frontend/src/world/**`, `rust/tools/crates/k3c-studio/src/world/**`, `rust/crates/k3c-data/src/**`, `data/worlds/**`, `docs/rules/welten.md`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Neue Welt `nil2` als Ableger von `standard` ohne eigene Assets → Statistik grün. Dieselbe Welt als „komplett neu“ → Zeile „eigene Assets: fehlt“.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Unbekannter Wert für die Art → `world_check` meldet den gültigen Wertebereich und ändert nichts. Welt ohne Feld → gilt als Ableger.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert, mit Herkunft, falls aus einem Ticket (`B-009/AC-01`).
+- **AC-01** Statistik rechnet je Art (Vitest `statsCount.test.ts`: Ableger ohne eigene Assets grün, neu ohne eigene Assets mit „fehlt“, B-1217/AC-01).
+- **AC-02** „Welt anlegen“ und `world_create` nehmen die Art an, die Datei enthält sie, `world_check` prüft den Wert (B-1217/AC-02).
+- **AC-03** Die Zeile für geplante Chunks ist eine Info ohne Warnfarbe (B-1217/AC-03).
+- **AC-04** `task check:dev` grün.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine (autonom entschieden: Mindestausstattung laut Vorschlag im Ticket)
 
 ## Sessions
 

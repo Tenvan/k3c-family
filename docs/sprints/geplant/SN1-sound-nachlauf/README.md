@@ -6,56 +6,61 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 
 ## Ausgangslage
 
-SND ist geschlossen; seine offenen Tickets liegen hier.
+SND ist geschlossen. Offen sind das Klangbild (B-935) und die ruhigere Musik (B-936). Die Slots in `data/sounds.json` nutzen viele Kenney-Kandidaten mit Piep-Charakter (`digital-audio`, `interface-sounds`, z. B. `sfx:warn`); die Musik ist für Couch-Abende zu schnell. Die Abnahme-Läufe und Hörproben von SND (B-1288) liegen in NW1.
 
 ## Ziel
 
-Die übernommenen Sound-Punkte sind erledigt. Am Ende sichtbar: geschlossene Tickets.
+Das Klangbild ist schriftlich festgelegt (warm, akustisch, Holz, Stoff, Glocken, gedämpft, langsam), kein Slot nutzt mehr einen konsoligen Kandidaten, und für die Musik liegt ein Variantenvergleich mit Empfehlung vor. Am Ende sichtbar: Klangbild-Regel, grüner Test über `data/sounds.json`, Variantenvergleich im Ticket B-936.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Spieler am Couch-Abend; Claude setzt um; 🧑 hört am TV ab (B-935/AC-03) und entscheidet den Musik-Weg (B-936).
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+B-935 › Akzeptanzkriterien und B-936 › Akzeptanzkriterien (ohne Hörproben 🧑), dazu:
+
+- Geplante Sessions: SN1.1 Klangbild schriftlich und Bestandsaufnahme der Slots (B-935/AC-01); SN1.2 Slots ersetzen und Test über `data/sounds.json` (B-935/AC-02); SN1.3 Musik: Variantenvergleich mit Empfehlung (B-936/AC-01); SN1.4 Review.
+- Neue Stücke und Kandidaten sind nur mit geklärter Lizenz erlaubt; die Lizenzangaben stehen im Rust-Paket (`rust/paket/**`).
+- Eine neue Abhängigkeit (z. B. FluidSynth oder eine DAW) braucht die Zustimmung von 🧑; der Variantenvergleich nennt sie.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Den Musik-Austausch selbst (B-936/AC-02) vor der Entscheidung von 🧑; Mischung und Lautstärke-Balancing; neue Sound-Slots ohne Spielbezug.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Sound nur über `data/sounds.json` und `public/audio/**`; der Sound-Atlas wird mit `task gen:soundatlas` neu erzeugt. Jede Änderung bleibt ohne Sim, Balance und Gen (B-742).
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `data/sounds.json`, `public/audio/**`, `tools/soundatlas/**`, `docs/rules/**`, `rust/paket/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme (Hörprobe am TV), Entscheidung (Musik-Weg 1 bis 4, B-936)
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+`sfx:warn` nutzt heute einen Piep-Ton aus `digital-audio` → nach SN1.2 ein gedämpfter Glocken- oder Holzklang aus einer erlaubten Kategorie.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Für einen Slot gibt es keinen passenden ruhigen Kandidaten → der Slot bleibt, steht mit Grund in der Liste der Ausnahmen und bekommt ein Ticket. Lizenz unklar → der Kandidat wird nicht verwendet.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Jedes übernommene Ticket ist erledigt oder mit Grund verworfen.
+- **AC-01** Das Klangbild steht schriftlich unter `docs/rules/` (B-935/AC-01).
+- **AC-02** Kein Slot in `data/sounds.json` nutzt einen Kandidaten aus den ausgeschlossenen Kategorien; ein Test prüft das (B-935/AC-02).
+- **AC-03** Der Variantenvergleich zu den Musik-Wegen mit Empfehlung, Lizenz- und Abhängigkeits-Hinweis steht im Ticket B-936 (B-936/AC-01); entschieden wird durch 🧑.
+- **AC-04** `task check:diff` grün.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+Welcher Musik-Weg (B-936)? Entscheidet 🧑 nach dem Variantenvergleich; bis dahin kein Austausch. Autonom entschieden: Der Sprint schließt auch ohne diese Entscheidung, B-936 wandert dann mit Grund nach NW1.
 
 ## Sessions
 

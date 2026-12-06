@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** WK1
+- **Sprint:** WK4
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
 - **Spec:** freigegeben
@@ -24,7 +24,7 @@ Aus dem Spieltest 2026-11-22-11, Befund f6 (Zeitpunkt 1795364856455 ms Unix).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Das Schiff kostet deutlich mehr als heute und wird in mehreren Stufen bezahlt (Spieltest: „das sollte deutlich teurer sein … in mehreren Stufen bezahlen“).
 
 ## Beteiligte und Zielgruppen
 
@@ -32,12 +32,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- **Bezahlung in Stufen:** Jede Bezahlstufe kostet 2 Gold. Eine Stufe verlangt ein Stück Holz, das ein oder mehrere Handwerker zur Baustelle des Schiffs bringen. Erst danach verarbeiten Handwerker das Holz in das Schiff.
-- **Anzahl der Bezahlstufen (geklärt):** 5, eine je Insel der Standard-Welt.
-- **Holzmenge je Insel (geklärt):** 8, 12, 16, 20, 24 Hölzer, von der ersten zur letzten Insel steigend. Summe 80, wie der heutige Kiel.
-- **Einstellbarkeit (geklärt):** Stufen und Holz je Insel sind nicht einstellbar. Die Werte stehen fest in `data/ship.json`; kein Override je Welt.
-- **Stapellauf (geklärt):** Nach dem Bau kostet der Stapellauf 5 Gold. Der Betrag steht als Zahl in `data/ship.json`.
-- **Animation (geklärt):** Das Schiff gleitet nach dem Bezahlen vom Steg ins Wasser, rund 4 Sekunden.
+- `data/ship.json` hat mindestens drei Zahlungsstufen mit je Preis und Fortschritt; die Gesamtkosten liegen mindestens beim Doppelten der heutigen (Startwert, Balancing später).
+- Die Sim (`rust/crates/k3c-sim/src/world/ship.rs`) bucht je Stufe einzeln; bei fehlendem Geld pausiert der Bau ohne Verlust; erst die letzte Stufe lässt das Schiff ablegen.
+- Zwei Spieler zahlen getrennt aus ihrer Kasse oder aus der gemeinsamen, wie es das bisherige Schiff tut.
+- Die Anzeige der Stufen am Bauplatz gehört zur Anzeige-Arbeit des Spiels; hier genügt der Hinweis auf die nächste Zahlung.
 
 ## Nicht-Ziele
 
@@ -45,31 +43,27 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Entscheidung 013. Werte in `data/`. Alte Spielstände: fertiges Schiff bleibt fertig, ein im Bau befindliches wird auf die erste Stufe eingeordnet.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `data/ship.json`, `rust/crates/k3c-sim/src/world/ship.rs`
+- **Bereich:** `data/ship.json`, `rust/crates/k3c-sim/src/world/ship.rs`, `rust/crates/k3c-data/src/**`
 - **Abhängig von:** –
-- **Braucht 🧑:** Sichtprüfung der Stapellauf-Animation (Anzeige nicht im Bereich dieses Tickets, eigener Punkt in der Ralf-Queue)
+- **Braucht 🧑:** Sichtprüfung der Stapellauf-Animation (eigener Punkt in der Ralf-Queue)
 - **Größe:** M
-- **Sperre:** –
+- **Sperre:** spielstand
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Drei Zahlungen à Drittel der Gesamtkosten: nach der ersten Zahlung steht der Rumpf, nach der letzten lässt sich das Schiff ablegen.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Zahlung ohne genug Geld → nichts wird abgebucht, der Bau wartet. Datei mit weniger als zwei Stufen → die Ladeprüfung lehnt sie ab.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** `data/ship.json` hat mindestens drei Stufen, die Gesamtkosten sind höher als vorher (Test über die Daten).
+- **AC-02** Die Sim bucht je Stufe einzeln, fehlendes Geld pausiert den Bau, nur die letzte Stufe schließt ihn ab (Test in `k3c-sim`).
+- **AC-03** Alter Spielstand lädt (Test); `task check:diff` grün.
 
 ## Offene Fragen
 

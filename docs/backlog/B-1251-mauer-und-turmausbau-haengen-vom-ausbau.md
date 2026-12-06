@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Frage
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** WK1
+- **Sprint:** WK4
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Aus dem Spieltest 2026-11-22-11, Befund f15 (Zeitpunkt 1795365218831 ms Unix).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Mauer- und Turmausbau hängen vom Ausbau des Hubs ab, und jeder Turm kann zeigen, welche Hub-Stufe sein nächster Ausbau braucht (Spielerfrage: „das geht nur, wenn ich den Hub ausbaue, korrekt? Das müsste man bei jedem Turm sagen können“).
 
 ## Beteiligte und Zielgruppen
 
@@ -32,7 +32,9 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Je Mauer- und Turmstufe steht in `data/hub.json` oder `data/buildings.json`, welche Hub-Stufe nötig ist (`needsHub`); die Sim lehnt den Ausbau darunter ab.
+- Die Anzeige am Turm und an der Mauer nennt beim Ausbau-Hinweis die nötige Hub-Stufe („braucht Hub Stufe n“), de und en.
+- Wo die Bindung schon besteht (Bestand prüfen), wird nur die Anzeige ergänzt.
 
 ## Nicht-Ziele
 
@@ -40,31 +42,27 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Entscheidung 013 (Logik in `k3c-sim`, das Spiel zeichnet nur). Werte in `data/`. Autonom entschieden: Die Bindung gilt je Stufe und Gebäudeart, nicht je einzelnem Turm.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/hub/**`, `rust/crates/k3c-sim/src/building/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/hud/**`, `data/hub.json`, `data/buildings.json`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** golden
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Turm Stufe 2 braucht Hub Stufe 2: bei Hub Stufe 1 ist der Ausbau gesperrt, der Hinweis am Turm sagt „braucht Hub Stufe 2“.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Alter Spielstand mit höherem Turm als erlaubt → bleibt bestehen, nur weiterer Ausbau gesperrt.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Der Ausbau von Mauer und Turm prüft die Hub-Stufe aus den Daten (Test in `k3c-sim`).
+- **AC-02** Der Hinweis am Turm nennt die nötige Hub-Stufe, de und en (Test).
+- **AC-03** `task check:diff` grün.
 
 ## Offene Fragen
 

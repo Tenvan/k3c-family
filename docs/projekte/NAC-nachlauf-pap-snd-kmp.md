@@ -15,13 +15,17 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | Sprint | Thema | Status |
 |---|---|---|
 | PN1 | Grafik-Nachlauf aus PAP | aktiv |
-| SN1 | Sound-Nachlauf aus SND | geplant |
 | KN1 | Kampf-Nachlauf aus KMP | erledigt |
-| AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
-| WL2 | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | geplant |
-| WK1 | Wirtschafts-Nachlauf aus WIR | geplant |
-| WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
 | DN1 | Flackernde Werkzeug-Tests | geplant |
+| SN1 | Sound-Nachlauf aus SND | geplant |
+| WK1 | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | geplant |
+| WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
+| WK3 | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | geplant |
+| WK4 | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | geplant |
+| AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
+| WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | geplant |
+| WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | geplant |
+| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | geplant |
 | NW1 | Abnahmen und Rest aus WZN | geplant |
 
 ## Nicht-Ziele
@@ -30,4 +34,4 @@ Neue Funktionen ohne Bezug zu den übernommenen Tickets.
 
 ## Notizen
 
-PN1 Grafik, SN1 Sound, KN1 Kampf, WK1 Wirtschaft; die geplanten Sprints AU1 (aus KMP) und WL2 (aus WIR) zogen mit.
+2026-12-06: Alle Sprints geplant und autonom freigegeben („autonom, Claude“). WK1 (29 Tickets) wurde nach Thema geteilt: WK1 Handwerker und Ausrüstung, WK3 tiefe Ebenen, WK4 Welt-Feinheiten, WK5 Grafik (Lane `zweit`), WK6 Anzeige und Werkzeuge; die Abnahme-Tickets (B-1202, B-1203, B-1231, B-1288, B-1290) liegen in NW1. Abhängigkeiten: WK3 nach WK1, WK6 (nur B-1192) nach WK5.1, WK5.3 nach B-1199. Sessions als Dateien entstehen beim Aktivieren des jeweiligen Sprints. Offen für 🧑: Musik-Weg (B-936), Sperre Sim und Balance, alle Abnahmen.
