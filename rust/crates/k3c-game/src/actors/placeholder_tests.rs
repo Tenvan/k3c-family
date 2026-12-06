@@ -125,3 +125,13 @@ fn boss_ohne_sheet_meldet_genau_einmal() {
     assert_eq!(about_boss.len(), 1, "{err}");
     assert!(about_boss[0].contains("Platzhalter"), "{err}");
 }
+
+/// B-1325/AC-01: Jedes Reittier aus `data/mounts.json` hat ein Rig, ein Monarch mit `camel` bekommt einen Akteur.
+#[test]
+fn kamel_hat_ein_rig_und_einen_akteur() {
+    let (d, mut canvas) = drawer_without_sheets();
+    let lib = d.lib.expect("Bibliothek");
+    let mut lib = lib.borrow_mut();
+    let actor = lib.new_actor(&mut canvas, "figuren/monarch", "reittiere/kamel", "");
+    assert!(actor.is_ok(), "Kamel ohne Rig: {:?}", actor.err());
+}

@@ -57,13 +57,22 @@ fn bau_in_jeder_tiefe_fuer_beide_ansichten() {
         for cam_x in [LAIR_X - 15.0, LAIR_X + 15.0] {
             let items = planned(&w, Some(Rc::new(AllSheets)), cam_x);
             let lair = at_lair(&items);
-            assert_eq!(lair.iter().filter(|it| it.shape == Shape::Tri).count(), 2, "{id}: Form");
+            assert_eq!(
+                lair.iter().filter(|it| it.shape == Shape::Tri).count(),
+                0,
+                "{id}: keine Form"
+            );
             let sprites: Vec<&str> = lair
                 .iter()
                 .filter(|it| it.shape == Shape::Sprite)
                 .map(|it| it.look.asset)
                 .collect();
-            assert_eq!(sprites, ["objekte/felsen-b", "objekte/felsen-c"], "{id}: Findlinge");
+            // B-1323/AC-03: das Asset „bau“ steht hinter den beiden Findlingen
+            assert_eq!(
+                sprites,
+                ["objekte/bau", "objekte/felsen-b", "objekte/felsen-c"],
+                "{id}: Bau und Findlinge"
+            );
         }
     }
     assert_eq!(depths, BTreeSet::from([0, 1, 2, 3, 4]));

@@ -29,6 +29,8 @@ mod keep_tests;
 #[cfg(test)]
 mod save_tests;
 #[cfg(test)]
+mod stamina_tests;
+#[cfg(test)]
 mod testutil;
 
 /// Abstand des Gatters zum Rand der Welt in Units.
@@ -50,6 +52,43 @@ pub fn mount_factors(w: &World, v: &WorldValues, pi: usize) -> (f64, f64) {
     }
     let m = crate::monarch::mount_of(v, pi);
     (m.speed_factor, m.sprint_factor)
+}
+
+/// Ausdauer des Galopps von Monarch `pi` (AU1, B-1228): Höchstwert (Reittier oder Vorgabe), Verbrauch, Aufladung,
+/// Wiedereinstieg. Ohne Katalog der Insel gilt die Vorgabe aus `StaminaData::default()`.
+pub fn stamina_of(w: &World, pi: usize) -> (f64, f64, f64, f64) {
+    let cfg = w.mounts_cfg.as_ref();
+    let s = cfg.map(|c| c.stamina.clone()).unwrap_or_default();
+    let own = &w.players[pi].mount;
+    let max = cfg
+        .and_then(|c| c.entry(own))
+        .map(|e| e.stamina_max)
+        .filter(|m| *m > 0.0)
+        .unwrap_or(s.max);
+    (max, s.drain_per_sec, s.regen_per_sec, s.resume_at)
+}
+
+/// Schritt der Ausdauer (AU1): Galopp (`gallop`) verbraucht, sonst lädt sie auf; leer sperrt den Galopp bis `resumeAt`.
+/// Gibt zurück, ob der Galopp in diesem Schritt gilt (nicht gesperrt).
+pub fn step_stamina(w: &mut World, pi: usize, gallop: bool, dt: f64) -> bool {
+    let (max, drain, regen, resume) = stamina_of(w, pi);
+    let p = &mut w.players[pi];
+    let mut active = gallop && !p.exhausted;
+    if active {
+        p.stamina_used += drain * dt;
+        if p.stamina_used >= max {
+            p.stamina_used = max;
+            p.exhausted = true;
+        }
+    } else {
+        p.stamina_used = (p.stamina_used - regen * dt).max(0.0);
+        if p.exhausted && max - p.stamina_used >= resume {
+            p.exhausted = false;
+        }
+        active = false;
+    }
+    p.stamina_used = p.stamina_used.min(max);
+    active
 }
 
 /// Der Ort des Gatters (Units): deterministisch aus Insel-Seed und Tiefe, mindestens `min_dist` vom Hub und

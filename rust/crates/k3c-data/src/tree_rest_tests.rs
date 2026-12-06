@@ -24,7 +24,7 @@ fn rest_wie_go() {
     same_as_go(sizes::FILE, &sizes::load(&raw(sizes::FILE)).expect("laden"));
     same_as_go(render::FILE, &render::load(&raw(render::FILE)).expect("laden"));
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
-    same_as_go(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"));
+    same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"));
     same_as_go(sounds::FILE, &sounds::load(&raw(sounds::FILE)).expect("laden"));
     same_as_go(story::FILE, &story::load(&raw(story::FILE)).expect("laden"));
     same_as_go(
@@ -158,4 +158,25 @@ fn art_der_welt() {
     assert!(e.contains("kind: spinoff braucht extends"), "{e}");
     let e = w(r#""kind": "episode", "#).expect_err("unbekannt").to_string();
     assert!(e.contains(r#"kind: "episode" unbekannt"#), "{e}");
+}
+
+/// B-1244: Das Schiff hat mindestens drei Zahlungsstufen und kostet deutlich mehr als die Startwerte (60 Gold, 80 Holz,
+/// 60 Stein, 40 Kupfer, 40 Eisen, 20 Kristall).
+#[test]
+fn schiff_hat_drei_stufen_und_kostet_deutlich_mehr() {
+    let f = ship::load(&raw(ship::FILE)).expect("laden");
+    assert!(f.stages.len() >= 3);
+    let sum = |pick: fn(&crate::buildings::Cost) -> i64| -> i64 { f.stages.iter().map(|s| pick(&s.cost)).sum() };
+    let totals = [
+        (sum(|c| c.gold), 30), // Gold bleibt auf der Münzskala (höchstens 30 je Stufe), das Material trägt den Rest
+        (sum(|c| c.wood), 80),
+        (sum(|c| c.stone), 60),
+        (sum(|c| c.copper), 40),
+        (sum(|c| c.iron), 40),
+        (sum(|c| c.crystal), 20),
+    ];
+    for (now, old) in totals {
+        assert!(now >= old * 2, "{now} nicht deutlich über {old}");
+    }
+    assert!(sum(|c| c.gold) > 60);
 }
