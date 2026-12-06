@@ -1,6 +1,6 @@
 # PN1.3 · Bau-Grafik und englische Bossnamen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -61,5 +61,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-03 geprüft: Asset bau über assets_create/assets_set angelegt, in data/paper.json und OBJECT_ASSETS, plan_lair zeichnet es (Test bau_in_jeder_tiefe..., Form bleibt Rückfall). AC-04 geprüft: nameEn je Boss in bosses.json, boss_display_name liest es (Tests boss_name_aus_den_werten, jeder_boss_hat_einen_englischen_namen); unbenutzte boss.*-Texte entfernt. Optische Abnahme des Baus offen.

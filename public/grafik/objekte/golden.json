@@ -51,6 +51,12 @@
       "idle@spieler4.png": "829c30e28151fc408375df4dbbdf02108b10ed67ba667f72d6c4b0f8877f6942"
     }
   },
+  "bau": {
+    "renderKey": "3a1f31384f8aaea5e09e313aca86795c8a9180c39669fffb08db113cbcd73020",
+    "dateien": {
+      "stand.png": "9139b002a11c889bfd94b5f889ecf8fed282bf4e809041c0d85213d44fa1e4a2"
+    }
+  },
   "birke-2": {
     "renderKey": "1bbaed133e23c03e7f97f35678f37281057e360eb3ccc7dad0c0484877faea83",
     "dateien": {

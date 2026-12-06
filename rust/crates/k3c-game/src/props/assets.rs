@@ -39,7 +39,8 @@ pub const BUILDING_ASSETS: [&str; 25] = [
 
 /// `OBJECT_ASSETS`: Objekte in jedem Biom (Felsen, Erz, Adern mit den Kristallfarben, Abbau-Schilder, Plantage,
 /// Portal, Ausgang, Truhen, Stern, Ladeplätze, Fracht, Doppel-Truhe, Reittier-Gatter).
-pub const OBJECT_ASSETS: [&str; 42] = [
+pub const OBJECT_ASSETS: [&str; 43] = [
+    "bau",
     "felsen",
     "felsen-b",
     "felsen-c",
