@@ -10,6 +10,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | PN1 | PAP | NAC | Grafik-Nachlauf aus PAP | – | `aktiv/PN1-grafik-nachlauf/` |
+| DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | `aktiv/DN1-werkzeug-flackertests/` |
 
 ## Offen am Gerät
 
@@ -25,7 +26,6 @@ keine
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
 | WL2 | DEV | NAC | Welt-Art im Welten-Editor: Ableger oder komplett neu | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | WK1 | SIM | NAC | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
-| DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | Entwurf | `geplant/DN1-werkzeug-flackertests/` |
 | NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
 | WK3 | SIM | NAC | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | – | Entwurf | `geplant/WK3-tiefe-ebenen/` |
 | WK4 | SIM | NAC | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | – | Entwurf | `geplant/WK4-welt-feinheiten/` |

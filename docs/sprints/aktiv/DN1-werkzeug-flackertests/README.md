@@ -1,9 +1,9 @@
 # DN1 · DEV · Flackernde Werkzeug-Tests
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -64,6 +64,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| DN1.1 | `DN1.1-ursache-belegen.md` | Umsetzung | autonom | fertig |
+| DN1.2 | `DN1.2-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

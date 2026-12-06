@@ -59,11 +59,20 @@ pub(super) fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, Error> {
 }
 
 pub(super) fn git_mit_zeit(root: &Path, args: &[&str], zeit: Duration) -> Result<Vec<u8>, Error> {
-    let a = lauf(root, args, Vec::new(), zeit)?;
-    if !a.status.success() {
-        return Err(gescheitert(args, &a));
+    let mut versuch = 1;
+    loop {
+        let a = lauf(root, args, Vec::new(), zeit)?;
+        if a.status.success() {
+            return Ok(a.stdout);
+        }
+        // Ein Virenscanner hält frische Objekte kurz offen (B-1324): nur diese Sperre wird wiederholt.
+        let gesperrt = k3c_kit::fslock::is_locked_text(&String::from_utf8_lossy(&a.stderr));
+        if !gesperrt || versuch >= k3c_kit::fslock::TRIES {
+            return Err(gescheitert(args, &a));
+        }
+        std::thread::sleep(k3c_kit::fslock::pause(versuch));
+        versuch += 1;
     }
-    Ok(a.stdout)
 }
 
 /// Eine Revision, die git als Schalter läse, wird abgelehnt.

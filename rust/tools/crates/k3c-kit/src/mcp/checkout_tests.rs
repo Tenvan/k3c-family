@@ -7,17 +7,16 @@ use crate::mcp::workspace::canon;
 use crate::testutil::tmp_dir;
 
 fn git(dir: &Path, args: &[&str]) {
-    let out = Command::new("git")
-        .arg("-C")
+    let mut cmd = Command::new("git");
+    cmd.arg("-C")
         .arg(dir)
         .args(["-c", "user.name=k3c", "-c", "user.email=k3c@localhost"])
         .args(["-c", "commit.gpgsign=false"])
         .args(args)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE")
-        .output()
-        .unwrap();
+        .env_remove("GIT_INDEX_FILE");
+    let out = crate::fslock::run(&mut cmd).unwrap();
     assert!(
         out.status.success(),
         "git {args:?}: {}",

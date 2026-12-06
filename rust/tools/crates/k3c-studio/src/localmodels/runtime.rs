@@ -7,6 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use k3c_kit::fslock;
+use k3c_kit::logger::Logger;
+
 use super::EXE;
 use super::downloads::ListFile;
 use super::run::Runner;
@@ -134,12 +137,15 @@ fn replace(from: &Path, dir: &Path) -> Result<(), String> {
     let old = sibling(dir, ".alt");
     let _ = fs::remove_dir_all(&old);
     let had = dir.exists();
+    // Ein Virenscanner hält frisch entpackte Ordner kurz offen (B-1324): kurze Sperren werden wiederholt.
+    let log = Logger::discard();
+    let rename = |a: &Path, b: &Path| fslock::retry(&b.display().to_string(), &log, || fs::rename(a, b));
     if had {
-        fs::rename(dir, &old).map_err(|e| format!("alte Laufzeit nicht verschoben (läuft sie noch?): {e}"))?;
+        rename(dir, &old).map_err(|e| format!("alte Laufzeit nicht verschoben (läuft sie noch?): {e}"))?;
     }
-    if let Err(e) = fs::rename(from, dir) {
+    if let Err(e) = rename(from, dir) {
         if had {
-            let _ = fs::rename(&old, dir);
+            let _ = rename(&old, dir);
         }
         return Err(format!("nicht installiert: {e}"));
     }

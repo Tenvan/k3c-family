@@ -290,8 +290,8 @@ pub(super) fn git_repo(wts: &[&str]) -> Option<(Wurzel, Vec<PathBuf>)> {
     let main = wurzel.pfad.clone();
     crate::test_helpers::mark_root(&main);
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
+        let mut cmd = std::process::Command::new("git");
+        cmd.arg("-C")
             .arg(&main)
             .args([
                 "-c",
@@ -301,9 +301,8 @@ pub(super) fn git_repo(wts: &[&str]) -> Option<(Wurzel, Vec<PathBuf>)> {
                 "-c",
                 "commit.gpgsign=false",
             ])
-            .args(args)
-            .output()
-            .expect("git");
+            .args(args);
+        let out = k3c_kit::fslock::run(&mut cmd).expect("git");
         assert!(
             out.status.success(),
             "git {args:?}: {}",

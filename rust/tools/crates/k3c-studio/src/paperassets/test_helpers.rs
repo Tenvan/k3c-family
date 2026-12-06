@@ -60,7 +60,7 @@ fn git(root: &Path, args: &[&str]) {
         .env("GIT_COMMITTER_NAME", "test")
         .env("GIT_COMMITTER_EMAIL", "t@example.invalid")
         .args(args);
-    let out = cmd.output().expect("git");
+    let out = k3c_kit::fslock::run(&mut cmd).expect("git");
     assert!(
         out.status.success(),
         "git {args:?}: {}",
