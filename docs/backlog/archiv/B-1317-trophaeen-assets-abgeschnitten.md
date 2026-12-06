@@ -1,10 +1,10 @@
-# B-1321 · Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus
+# B-1317 · Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein
 
 - **Domäne:** PAP
 - **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** eingeplant
+- **Umgebung:** offline
+- **Status:** erledigt
 - **Sprint:** PN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-05
@@ -16,23 +16,23 @@
 
 ## Ausgangslage
 
-WN2.5 setzte `gebaeude-paper/turm` → `gebaeude-paper/pagode` in Sengoku. Review: Die Turmschützen stehen fest auf Zinnenhöhe (`TOWER_LIFT`, `actors/figures.rs`), die Pagode hat dort keine Plattform; die Schützen schweben über der Spitze. Der Skin ist darum nicht gesetzt.
+Review WN2.2: Die Specs `public/grafik/objekte/trophaee-{standard,nil,britannien,sengoku}.paper.json` zeichnen unter y=0 hinaus (Rahmen [-16,-32,32,32]); sichtbar bleiben nil 14/32, sengoku 20/32, britannien 22/32, standard 26/32. Sichtbar erst, seit Seekarte und Spielstand-Vorschau die Assets zeichnen (B-1262).
 
 ## Ziel
 
-Sengoku zeigt die Pagode als Turm, die Schützen stehen sichtbar auf ihr.
+Die Trophäen sind ganz zu sehen und am TV erkennbar.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Spieler; Asset-Arbeit über `assets_*` (Lane zweit).
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+Formen liegen ganz im Rahmen.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Code-Änderungen im Spiel.
 
 ## Regeln und Einschränkungen
 
@@ -56,13 +56,12 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Pagode mit Plattform auf Zinnenhöhe (Asset) oder eine Höhe je Skin; Skin in Sengoku gesetzt, `world_check` ohne Fehler.
-- **AC-02** Sichtprüfung 🧑 am PC.
+- **AC-01** `assets_preview` je Trophäe zeigt keine Schnittkante; Sichtprüfung 🧑 am PC.
 
 ## Offene Fragen
 
-- Asset ändern oder Höhe je Skin? Default: Asset (Lane zweit).
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Übernimmt den Turm-Skin aus B-996.
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

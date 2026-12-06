@@ -261,11 +261,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | offen | WK2 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
-| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | eingeplant | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | NW1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
-| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | eingeplant | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
-| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | eingeplant | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
-| [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | eingeplant | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
 
 ## Archiv
 

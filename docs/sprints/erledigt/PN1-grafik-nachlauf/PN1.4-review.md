@@ -1,6 +1,6 @@
 # PN1.4 · Review PN1
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -52,5 +52,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01..AC-05 laut Ergebnissen PN1.1–PN1.3, PN1.5 belegt; task check grün, check:diff je Session grün. Abnahme: Trophäen, Pagode, Bau, Bossnamen, Kamel-Rig und Gatter umgesetzt; offen bleibt die Sichtprüfung am PC (Trophäen, Pagode-Plattform, Bau, Kamel am Gatter) durch Ralf. task check:dev nicht gelaufen (kein Tools-Code geändert). Kein Abnahme-Ticket angelegt (Second Worker legt keine Tickets an): gen:paper/Golden in dieser Session am Feature gelaufen.

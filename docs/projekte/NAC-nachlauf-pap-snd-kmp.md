@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| PN1 | Grafik-Nachlauf aus PAP | aktiv |
+| PN1 | Grafik-Nachlauf aus PAP | erledigt |
 | KN1 | Kampf-Nachlauf aus KMP | erledigt |
 | DN1 | Flackernde Werkzeug-Tests | erledigt |
 | SN1 | Sound-Nachlauf aus SND | erledigt |

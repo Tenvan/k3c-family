@@ -1018,3 +1018,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1211](B-1211-welten-editor-weitere-welten-waehlbar.md) | DEV | Problem | mittel | erledigt | WK6 | Im Welten-Editor lassen sich alle Welten anwählen, nicht nur die erste |
 | [B-1212](B-1212-gamepad-hotplug-und-hud-beitreten-meldung.md) | CLI | Problem | mittel | erledigt | WK6 | Gamepad funktioniert auch, wenn es nach dem Spielstart eingeschaltet wird; die Beitreten-Meldung im HUD entfällt |
 | [B-1214](B-1214-workbench-spielstart-dev-release-dienste.md) | DEV | Idee | mittel | erledigt | WK6 | Workbench: Spielstart (Dev und Release) als Dienste eintragen und loggen |
+| [B-1317](B-1317-trophaeen-assets-abgeschnitten.md) | PAP | Problem | mittel | erledigt | PN1 | Die vier Trophäen-Assets sind unten abgeschnitten und wirken zu klein |
+| [B-1321](B-1321-pagode-ohne-plattform-fuer-turmschuetzen.md) | PAP | Problem | mittel | erledigt | PN1 | Der Pagode fehlt eine Plattform für die Turmschützen, der Skin bleibt aus |
+| [B-1323](B-1323-bau-grafik-und-englische-bossnamen.md) | PAP | Idee | niedrig | erledigt | PN1 | Der Bau hat keine eigene Grafik, und Bossnamen fehlen auf Englisch in den Daten |
+| [B-1325](B-1325-kamel-ohne-rig.md) | PAP | Problem | hoch | erledigt | PN1 | Dem Kamel fehlt der Rig-Export, ein gekaufter Kamelreiter bleibt vermutlich unsichtbar |
