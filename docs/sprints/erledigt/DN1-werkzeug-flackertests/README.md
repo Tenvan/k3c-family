@@ -1,9 +1,9 @@
 # DN1 · DEV · Flackernde Werkzeug-Tests
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -64,6 +64,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| DN1.1 | `DN1.1-ursache-belegen.md` | Umsetzung | autonom | fertig |
+| DN1.2 | `DN1.2-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -71,6 +73,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 bis AC-03 laut DN1.1 und DN1.2; `task check` grün, drei Läufe `task:check:dev` in Folge grün (nach Korrektur der Workbench-git-Hilfen). Review: keine schweren Befunde. Behoben im Lauf: `gitcommit` und zwei Workbench-Testhilfen ohne Wiederholung. Neue Tickets: keine; Sim, Balance, Gen nicht berührt, kein Abnahme-Ticket nötig. Offen: 🧑 muss nichts abnehmen; ob es nach einer Woche Alltag stabil bleibt, zeigt sich erst im Gebrauch.

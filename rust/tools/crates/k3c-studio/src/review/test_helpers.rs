@@ -51,7 +51,7 @@ fn abgeschirmt(cmd: &mut Command, dir: &Path) {
 }
 
 fn ausgabe(mut cmd: Command, was: &str) -> String {
-    let out = cmd.output().expect(was);
+    let out = k3c_kit::fslock::run(&mut cmd).expect(was);
     assert!(
         out.status.success(),
         "{was}: {} {}",
@@ -78,6 +78,30 @@ pub fn git_in(dir: &Path, args: &[&str]) -> String {
     ausgabe(cmd, &format!("git {args:?}"))
 }
 
+/// Das Skript legt das Repo selbst an; hält ein Virenscanner dabei eine Datei, beginnt es auf leerem Ziel von vorn.
+fn erzeuge_repo(pfad: &Path) {
+    let ziel = pfad.to_str().expect("Pfad als Text");
+    for versuch in 1..=k3c_kit::fslock::TRIES {
+        let _ = std::fs::remove_dir_all(pfad);
+        let mut cmd = Command::new("bun");
+        abgeschirmt(&mut cmd, &repo_root());
+        cmd.args(["tools/paper/fixtures/review-repo/erzeuge.ts", ziel]);
+        let out = cmd.output().expect("bun");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        if out.status.success() {
+            return;
+        }
+        let gesperrt = k3c_kit::fslock::is_locked_text(&stderr);
+        assert!(
+            gesperrt && versuch < k3c_kit::fslock::TRIES,
+            "bun erzeuge.ts: {} {stderr}",
+            out.status
+        );
+        eprintln!("⏳ Datei gesperrt, neuer Versuch {} für das Test-Repo", versuch + 1);
+        std::thread::sleep(k3c_kit::fslock::pause(versuch));
+    }
+}
+
 pub struct TestRepo {
     _dir: tempfile::TempDir,
     pub pfad: PathBuf,
@@ -90,10 +114,7 @@ pub fn test_repo() -> Option<TestRepo> {
     }
     let dir = tmp_dir();
     let pfad = dir.path().join("repo");
-    bun(&[
-        "tools/paper/fixtures/review-repo/erzeuge.ts",
-        pfad.to_str().expect("Pfad als Text"),
-    ]);
+    erzeuge_repo(&pfad);
     for (name, wert) in [
         ("user.name", "Fixture"),
         ("user.email", "fixture@k3c.local"),

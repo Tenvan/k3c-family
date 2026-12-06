@@ -13,6 +13,7 @@ use std::fmt;
 use std::io;
 use std::path::PathBuf;
 
+use k3c_kit::fslock;
 use k3c_kit::proc::Cmd;
 use serde::{Deserialize, Serialize};
 
@@ -121,8 +122,27 @@ impl Git {
         Git { root, env }
     }
 
-    /// Ein Aufruf von git; ein Fehler trägt die ganze Ausgabe von stderr (auch die der Hooks).
+    /// Ein Aufruf von git; ein Fehler trägt die ganze Ausgabe von stderr (auch die der Hooks). Eine kurz gehaltene
+    /// Datei (Virenscanner, B-1324) wird begrenzt wiederholt; bei `commit` nur, wenn git das Objekt nicht schreiben
+    /// konnte, damit kein Hook wegen eines echten Rechtefehlers mehrfach läuft.
     pub async fn run(&self, stdin: Option<Vec<u8>>, args: &[&str]) -> Result<Vec<u8>, String> {
+        let sub = args.first().copied().unwrap_or_default();
+        let mut tries = 1;
+        loop {
+            let result = self.run_once(stdin.clone(), args).await;
+            let retry = result
+                .as_ref()
+                .err()
+                .is_some_and(|e| fslock::is_locked_text(e) && (sub != "commit" || e.contains("unable to write file")));
+            if !retry || tries >= fslock::TRIES {
+                return result;
+            }
+            tokio::time::sleep(fslock::pause(tries)).await;
+            tries += 1;
+        }
+    }
+
+    async fn run_once(&self, stdin: Option<Vec<u8>>, args: &[&str]) -> Result<Vec<u8>, String> {
         let mut line = vec!["git"];
         line.extend_from_slice(args);
         let mut cmd = Cmd::new(&line);

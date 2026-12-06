@@ -16,7 +16,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 |---|---|---|
 | PN1 | Grafik-Nachlauf aus PAP | aktiv |
 | KN1 | Kampf-Nachlauf aus KMP | erledigt |
-| DN1 | Flackernde Werkzeug-Tests | geplant |
+| DN1 | Flackernde Werkzeug-Tests | erledigt |
 | SN1 | Sound-Nachlauf aus SND | geplant |
 | WK1 | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | geplant |
 | WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
