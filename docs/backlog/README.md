@@ -213,7 +213,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1212](B-1212-gamepad-hotplug-und-hud-beitreten-meldung.md) | CLI | Problem | mittel | offen | WK6 | Gamepad funktioniert auch, wenn es nach dem Spielstart eingeschaltet wird; die Beitreten-Meldung im HUD entfällt |
 | [B-1213](B-1213-zaun-und-mauern-lueckenlos-hoehe-nach-stufe.md) | PAP | Idee | mittel | offen | WK5 | Mauern: Jägerzaun auf Holz-Level, lückenloser Anschluss und Höhe nach Ausbaustufe |
 | [B-1214](B-1214-workbench-spielstart-dev-release-dienste.md) | DEV | Idee | mittel | offen | WK6 | Workbench: Spielstart (Dev und Release) als Dienste eintragen und loggen |
-| [B-1217](B-1217-welt-art-ableger-oder-neu.md) | DEV | Idee | mittel | eingeplant | WL2 | Eine Welt hat eine Art (Ableger oder komplett neu); die Statistik erwartet danach eigene Assets, Einheiten und Werte |
 | [B-1220](B-1220-spieltest-flag-rec-pad-marker.md) | CLI | Idee | mittel | offen | NW1 | Spiel mit --playtest zeigt REC und schreibt Pad-Marker mit Spielkontext |
 | [B-1222](B-1222-spieltest-fragebogen-spielende.md) | CLI | Idee | niedrig | offen | NW1 | Spieltest-Modus fragt am Spielende drei Fragen je Spieler per Pad ab |
 | [B-1224](B-1224-spieltest-befunde-mcp-tickets.md) | DEV | Idee | mittel | offen | NW1 | MCP-Tools playtest_* und Prompt-Knöpfe machen aus angehakten Befunden Tickets |

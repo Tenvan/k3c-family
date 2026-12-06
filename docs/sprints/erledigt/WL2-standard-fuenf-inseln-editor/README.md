@@ -1,9 +1,9 @@
 # WL2 · DEV · Welt-Art im Welten-Editor: Ableger oder komplett neu
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** DEV
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -65,6 +65,8 @@ keine (autonom entschieden: Mindestausstattung laut Vorschlag im Ticket)
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| WL2.1 | `WL2.1-art-bei-anlage.md` | Umsetzung | autonom | fertig |
+| WL2.2 | `WL2.2-review.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -72,6 +74,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-06: AC-01 bis AC-03 waren im Code und in Tests schon umgesetzt (WL2.1), AC-04 check:dev grün (WL2.2). Offen für 🧑: `kind` in `world_create` und im Dialog (Golden `mcp_tools_golden` einfrieren oder öffnen).

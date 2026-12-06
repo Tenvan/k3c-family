@@ -25,7 +25,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | erledigt |
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | geplant |
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | geplant |
-| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | geplant |
+| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
 | NW1 | Abnahmen und Rest aus WZN | geplant |
 
 ## Nicht-Ziele

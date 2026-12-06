@@ -21,7 +21,6 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| WL2 | DEV | NAC | Welt-Art im Welten-Editor: Ableger oder komplett neu | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
 | NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
 | WK5 | PAP | NAC | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | – | Entwurf | `geplant/WK5-wirtschaft-grafik/` |
 | WK6 | CLI | NAC | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | – | Entwurf | `geplant/WK6-anzeige-werkzeuge/` |
@@ -511,3 +510,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WK3 | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | `erledigt/WK3-tiefe-ebenen/` |
 | WK4 | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | `erledigt/WK4-welt-feinheiten/` |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | `erledigt/AU1-mount-ausdauer/` |
+| WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | `erledigt/WL2-standard-fuenf-inseln-editor/` |
