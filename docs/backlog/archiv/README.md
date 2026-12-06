@@ -1026,3 +1026,20 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1213](B-1213-zaun-und-mauern-lueckenlos-hoehe-nach-stufe.md) | PAP | Idee | mittel | erledigt | WK5 | Mauern: Jägerzaun auf Holz-Level, lückenloser Anschluss und Höhe nach Ausbaustufe |
 | [B-1201](B-1201-figuren-grafik-texte-standard.md) | CLI | Idee | mittel | erledigt | WK5 | Grafik und Texte der Grundfiguren und Meister-Gebäude im Standard |
 | [B-1262](B-1262-trophaeen-assets-spielansicht.md) | CLI | Schuld | mittel | erledigt | NW1 | Trophäen-Assets an die Spielansicht binden |
+| [B-1226](B-1226-abnahme-wz63.md) | DEV | Schuld | mittel | erledigt | NW1 | Abnahme WZ63: Studio startet allein und bearbeitet eine Welt |
+| [B-987](B-987-welten-editor-neue-felder.md) | DEV | Idee | mittel | erledigt | NW1 | Welten-Editor und Welten-MCP bearbeiten Endboss, Skins, Events und Plätze einer Welt |
+| [B-879](B-879-welten-editor-workbench.md) | DEV | Problem | hoch | verworfen | NW1 | Die Workbench hat den Welten-Editor aus dem alten Studio wieder |
+| [B-1220](B-1220-spieltest-flag-rec-pad-marker.md) | CLI | Idee | mittel | verworfen | NW1 | Spiel mit --playtest zeigt REC und schreibt Pad-Marker mit Spielkontext |
+| [B-1222](B-1222-spieltest-fragebogen-spielende.md) | CLI | Idee | niedrig | verworfen | NW1 | Spieltest-Modus fragt am Spielende drei Fragen je Spieler per Pad ab |
+| [B-1224](B-1224-spieltest-befunde-mcp-tickets.md) | DEV | Idee | mittel | verworfen | NW1 | MCP-Tools playtest_* und Prompt-Knöpfe machen aus angehakten Befunden Tickets |
+| [B-1225](B-1225-abnahme-spieltest-aufnahme.md) | DEV | Frage | mittel | verworfen | NW1 | Abnahme Spieltest-Aufnahme (WZ64–WZ66): Sofa-Test mit zwei Pads und Frame-Messung bei laufender Aufnahme |
+| [B-1233](B-1233-spieltest-monitor-null-absturz.md) | DEV | Problem | hoch | verworfen | NW1 | Workbench-Fenster wird beim Start der Spieltest-Aufnahme schwarz (Monitor bekommt null-Listen) |
+| [B-1234](B-1234-spieltest-player-mikro-session.md) | DEV | Idee | hoch | verworfen | NW1 | Spieltest: Player im Fenster, Mikro-Session ohne Spiel, bessere Transkription |
+| [B-1235](B-1235-spieltest-aufnahme-mit-dem-spiel.md) | DEV | Idee | hoch | verworfen | NW1 | Spieltest: Aufnahme beginnt mit dem Spiel im Vollbild, Pegel statt Datenrate beim Ton, Whisper 30 s |
+| [B-1236](B-1236-spieltest-liste-modell-ton-mitlauf.md) | DEV | Idee | mittel | verworfen | NW1 | Spieltest: large-v3 als Standard, Liste nach Uhrzeit, Modelle bei Neu laden, Ton läuft mit dem Bild |
+| [B-1237](B-1237-spieltest-befunde-lesbar.md) | DEV | Idee | niedrig | verworfen | NW1 | Spieltest: Spielkontext, Bild und Vergleichsticket eines Befunds sind groß und gut lesbar |
+| [B-1238](B-1238-claude-knoepfe-entfernen.md) | DEV | Idee | niedrig | verworfen | NW1 | Knöpfe „In Claude öffnen“ entfallen, Prompt-Knöpfe kopieren nur |
+| [B-1239](B-1239-spieltest-auswertung-statistik-kompakt.md) | DEV | Idee | niedrig | verworfen | NW1 | Spieltest zeigt Auswertungsdauer je Minute Aufnahme und die Zeitleiste ist kompakter |
+| [B-1240](B-1240-spieltest-marker-bilder-loeschen.md) | DEV | Idee | mittel | verworfen | NW1 | Einzelne Marker-Bilder einer Session lassen sich löschen |
+| [B-1241](B-1241-spieltest-bilder-beschreiben.md) | DEV | Idee | niedrig | verworfen | NW1 | Marker-Bilder werden vorab lokal beschrieben, damit der Chat sie nicht ansehen muss |
+| [B-1242](B-1242-marker-im-menue-zeigen-keine-rueckmeldun.md) | CLI | Problem | niedrig | verworfen | NW1 | Marker im Menü zeigen keine Rückmeldung und tragen keinen Spielkontext |

@@ -4,7 +4,7 @@
 - **Typ:** Frage
 - **Prio:** mittel
 - **Umgebung:** live
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22

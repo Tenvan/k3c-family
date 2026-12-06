@@ -13,7 +13,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-699](B-699-papierschnitt-grafik-mcp-review.md) | DEV | Idee | hoch | eingeplant | PN1 | Alle Grafiken entstehen als Papierschnitt aus Specs, Assets nur über MCP, Review in der Workbench |
 | [B-720](B-720-bosse-neu.md) | PAP | Problem | hoch | eingeplant | PN1 | Bosse sind neu gestaltet, jeder mit eigener Silhouette |
 | [B-775](B-775-native-umstellung-rust-bevy.md) | CLI | Idee | hoch | eingeplant | NG9 | K3C läuft nativ in Go und Ebitengine auf dem Mini-PC, lokal für 1–2 Spieler ohne Server |
-| [B-879](B-879-welten-editor-workbench.md) | DEV | Problem | hoch | eingeplant | NW1 | Die Workbench hat den Welten-Editor aus dem alten Studio wieder |
 | [B-880](B-880-asset-pakete-je-welt.md) | PAP | Idee | mittel | eingeplant | PN1 | Assets lassen sich zusammen mit einer Welt zu Paketen bündeln |
 | [B-884](B-884-abnahme-mg11.md) | PAP | Schuld | mittel | offen | PN1 | Abnahme MG11: Sichtprüfung der Welt-Grafik und Gen-Läufe sind erledigt |
 | [B-885](B-885-native-rig-export-bosse.md) | PAP | Schuld | mittel | eingeplant | RU61 | Nativer Rig-Export der Bosse ist nach MG10 veraltet |
@@ -60,7 +59,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-982](B-982-overrides-events.md) | SIM | Idee | mittel | eingeplant | RU60 | Eine Welt übersteuert die Events der Nacht über overrides › events |
 | [B-983](B-983-overrides-hub-sites.md) | SIM | Idee | mittel | eingeplant | RU60 | Eine Welt übersteuert die Plätze hub › sites und islandSites, der Level-Generator liest den Wertesatz der Welt |
 | [B-984](B-984-welt-skins-feld.md) | SIM | Idee | mittel | eingeplant | RU60 | Die Welt-Datei ordnet mit skins Gegnern und Objekten eigene Assets zu (Gegner-Varianten je Welt) |
-| [B-987](B-987-welten-editor-neue-felder.md) | DEV | Idee | mittel | eingeplant | NW1 | Welten-Editor und Welten-MCP bearbeiten Endboss, Skins, Events und Plätze einer Welt |
 | [B-988](B-988-assets-sengoku.md) | PAP | Idee | niedrig | eingeplant | NW1 | Sengoku bekommt die Assets Torii, Pagode, Ninja, Samurai und Samurai-Lager |
 | [B-989](B-989-assets-nil.md) | PAP | Idee | niedrig | eingeplant | PN1 | Nil bekommt die Assets Palme, Barke, Obelisk, Skorpion und Mumie |
 | [B-990](B-990-assets-britannien.md) | PAP | Idee | niedrig | eingeplant | NW1 | Britannien bekommt die Assets Steinkreis, Rundhaus, römischer Späher und Moorgeist |
@@ -204,22 +202,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1189](B-1189-abnahme-la3-bauplaetze.md) | SIM | Schuld | mittel | offen | LA3 | Abnahme LA3: Bauplätze nach Gebäudegröße (PC-Sichtprüfung, Race, Rust-Aufzeichnung) |
 | [B-1202](B-1202-abnahme-eco1-siegel-eco-plan.md) | DEV | Schuld | mittel | eingeplant | NW1 | ECO1 ist am PC abgenommen: Siegel, Werkzeuggürtel, tiefe Ebenen, Minen |
 | [B-1203](B-1203-abnahme-fg1-grundfiguren.md) | DEV | Schuld | mittel | eingeplant | NW1 | FG1 ist am PC abgenommen: Bürger, Meister-Gebäude, Kombinationen, Grafik |
-| [B-1220](B-1220-spieltest-flag-rec-pad-marker.md) | CLI | Idee | mittel | offen | NW1 | Spiel mit --playtest zeigt REC und schreibt Pad-Marker mit Spielkontext |
-| [B-1222](B-1222-spieltest-fragebogen-spielende.md) | CLI | Idee | niedrig | offen | NW1 | Spieltest-Modus fragt am Spielende drei Fragen je Spieler per Pad ab |
-| [B-1224](B-1224-spieltest-befunde-mcp-tickets.md) | DEV | Idee | mittel | offen | NW1 | MCP-Tools playtest_* und Prompt-Knöpfe machen aus angehakten Befunden Tickets |
-| [B-1225](B-1225-abnahme-spieltest-aufnahme.md) | DEV | Frage | mittel | offen | NW1 | Abnahme Spieltest-Aufnahme (WZ64–WZ66): Sofa-Test mit zwei Pads und Frame-Messung bei laufender Aufnahme |
-| [B-1226](B-1226-abnahme-wz63.md) | DEV | Schuld | mittel | offen | NW1 | Abnahme WZ63: Studio startet allein und bearbeitet eine Welt |
 | [B-1231](B-1231-abnahme-wl1-sim-balance-gen-race.md) | CLI | Frage | mittel | offen | NW1 | Abnahme-Läufe WL1: Sim, Balance, Gen samt Golden, Race |
-| [B-1233](B-1233-spieltest-monitor-null-absturz.md) | DEV | Problem | hoch | eingeplant | NW1 | Workbench-Fenster wird beim Start der Spieltest-Aufnahme schwarz (Monitor bekommt null-Listen) |
-| [B-1234](B-1234-spieltest-player-mikro-session.md) | DEV | Idee | hoch | eingeplant | NW1 | Spieltest: Player im Fenster, Mikro-Session ohne Spiel, bessere Transkription |
-| [B-1235](B-1235-spieltest-aufnahme-mit-dem-spiel.md) | DEV | Idee | hoch | eingeplant | NW1 | Spieltest: Aufnahme beginnt mit dem Spiel im Vollbild, Pegel statt Datenrate beim Ton, Whisper 30 s |
-| [B-1236](B-1236-spieltest-liste-modell-ton-mitlauf.md) | DEV | Idee | mittel | eingeplant | NW1 | Spieltest: large-v3 als Standard, Liste nach Uhrzeit, Modelle bei Neu laden, Ton läuft mit dem Bild |
-| [B-1237](B-1237-spieltest-befunde-lesbar.md) | DEV | Idee | niedrig | eingeplant | NW1 | Spieltest: Spielkontext, Bild und Vergleichsticket eines Befunds sind groß und gut lesbar |
-| [B-1238](B-1238-claude-knoepfe-entfernen.md) | DEV | Idee | niedrig | eingeplant | NW1 | Knöpfe „In Claude öffnen“ entfallen, Prompt-Knöpfe kopieren nur |
-| [B-1239](B-1239-spieltest-auswertung-statistik-kompakt.md) | DEV | Idee | niedrig | eingeplant | NW1 | Spieltest zeigt Auswertungsdauer je Minute Aufnahme und die Zeitleiste ist kompakter |
-| [B-1240](B-1240-spieltest-marker-bilder-loeschen.md) | DEV | Idee | mittel | eingeplant | NW1 | Einzelne Marker-Bilder einer Session lassen sich löschen |
-| [B-1241](B-1241-spieltest-bilder-beschreiben.md) | DEV | Idee | niedrig | eingeplant | NW1 | Marker-Bilder werden vorab lokal beschrieben, damit der Chat sie nicht ansehen muss |
-| [B-1242](B-1242-marker-im-menue-zeigen-keine-rueckmeldun.md) | CLI | Problem | niedrig | eingeplant | NW1 | Marker im Menü zeigen keine Rückmeldung und tragen keinen Spielkontext |
 | [B-1243](B-1243-das-rufhorn-laesst-sich-nicht-ausloesen.md) | CLI | Problem | mittel | offen | RU36 | Das Rufhorn lässt sich nicht auslösen und seine Voraussetzung ist nicht erkennbar |
 | [B-1247](B-1247-die-meldung-die-nacht-naht-steht-fest-ob.md) | CLI | Problem | mittel | offen | RU36 | Die Meldung „Die Nacht naht“ steht fest oben unter der Dämmerungsanzeige statt über dem Monarchen |
 | [B-1248](B-1248-bogenschuetzen-stehen-auf-der-standplatt.md) | CLI | Problem | mittel | offen | RU36 | Bogenschützen stehen auf der Standplattform des Turms, nicht auf den Zinnenspitzen |
@@ -259,6 +242,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | NW1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1326](B-1326-hud-siegel-fehlt.md) | CLI | Problem | mittel | offen | NW1 | Das HUD zeigt das Siegel des Schwierigkeitsgrads nicht |
+| [B-1327](B-1327-spieltest-komplett-entfernen.md) | DEV | Schuld | mittel | offen | NW1 | Der Spieltest (Aufnahme, Marker, Befunde, MCP) wird komplett entfernt |
 
 ## Archiv
 
