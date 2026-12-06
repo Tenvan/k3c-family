@@ -1,7 +1,7 @@
 # WZN · Werkzeuge Nachlauf: offene Punkte aus WZG
 
-- **Status:** aktiv
-- **Rang:** 5
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -14,10 +14,10 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| WN1 | Spieltest-Nachlauf aus WZ64–WZ66 | aktiv |
-| WN2 | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | aktiv |
-| WN3 | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | aktiv |
-| WN4 | Offene Tickets früher erledigter WZG-Sprints | aktiv |
+| WN1 | Spieltest-Nachlauf aus WZ64–WZ66 | erledigt |
+| WN2 | Welten-Nachlauf aus WE3, WE7, WE8 und GS3 | erledigt |
+| WN3 | Werkzeug-Nachlauf aus WZ60, WZ61, WZ63 | erledigt |
+| WN4 | Offene Tickets früher erledigter WZG-Sprints | erledigt |
 | WN5 | Werkzeug-Befunde WE6 beheben | erledigt |
 
 ## Nicht-Ziele
@@ -26,4 +26,4 @@ Neue Werkzeug-Funktionen ohne Bezug zu den übernommenen Tickets.
 
 ## Notizen
 
-Sprints: WN1 Spieltest, WN2 Welten, WN3 Werkzeuge, WN4 Tickets früher erledigter Sprints. Genau ein Abnahme-Ticket für das Projekt.
+Geschlossen am 2026-12-05 auf Beschluss 🧑 („Rest verschieben“): Abnahme-Läufe grün (B-1316), offene Abnahmen und Tickets liegen in NAC › NW1. Keine Abnahme gilt durch die Verschiebung als erteilt.

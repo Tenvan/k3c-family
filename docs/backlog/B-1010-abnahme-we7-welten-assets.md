@@ -5,8 +5,8 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** WN2
-- **Projekt:** WZN
+- **Sprint:** NW1
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-15
 - **Spec:** Entwurf
 - **Revision:** 1

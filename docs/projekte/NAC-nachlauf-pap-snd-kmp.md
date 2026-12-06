@@ -1,7 +1,7 @@
 # NAC · Nachlauf: offene Punkte aus PAP, SND und KMP
 
 - **Status:** aktiv
-- **Rang:** 6
+- **Rang:** 5
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -14,14 +14,15 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| PN1 | Grafik-Nachlauf aus PAP | geplant |
+| PN1 | Grafik-Nachlauf aus PAP | aktiv |
 | SN1 | Sound-Nachlauf aus SND | geplant |
-| KN1 | Kampf-Nachlauf aus KMP | geplant |
+| KN1 | Kampf-Nachlauf aus KMP | erledigt |
 | AU1 | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | geplant |
 | WL2 | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | geplant |
 | WK1 | Wirtschafts-Nachlauf aus WIR | geplant |
 | WK2 | Spielwünsche aus dem Spieltest: Bürger und Handwerker | erledigt |
 | DN1 | Flackernde Werkzeug-Tests | geplant |
+| NW1 | Abnahmen und Rest aus WZN | geplant |
 
 ## Nicht-Ziele
 

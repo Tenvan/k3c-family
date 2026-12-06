@@ -5,8 +5,8 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** WN2
-- **Projekt:** WZN
+- **Sprint:** NW1
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-24
 - **Spec:** freigegeben
 - **Revision:** 1

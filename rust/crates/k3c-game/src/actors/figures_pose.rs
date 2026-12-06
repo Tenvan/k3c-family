@@ -175,6 +175,7 @@ impl Actors {
         let sheet = fg.look.sheet;
         let Some(a) = fg.actor.as_mut() else {
             if sheet
+                && !self.is_placeholder(&fg.look.asset) // schon beim Laden gemeldet (placeholder.rs)
                 && let Some(lib) = &self.lib
                 && lib.borrow().sheet(&fg.look.asset, &p.anim).is_none()
             {
