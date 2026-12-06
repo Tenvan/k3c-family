@@ -90,6 +90,8 @@ struct EndBoss {
     #[serde(rename = "Phases", alias = "phases")]
     phases: Vec<serde::de::IgnoredAny>,
     name: String,
+    #[serde(rename = "nameEn")]
+    name_en: String,
 }
 
 #[derive(Default, Deserialize)]
@@ -137,6 +139,20 @@ pub fn boss_names() -> &'static BTreeMap<String, String> {
             .chain(b.end_bosses)
             .filter(|e| !e.name.is_empty())
             .map(|e| (e.id, e.name))
+            .collect()
+    })
+}
+
+/// boss_names_en sind die englischen Namen der Bosse aus bosses.json (`nameEn`, B-1323); Bosse ohne Eintrag fehlen.
+pub fn boss_names_en() -> &'static BTreeMap<String, String> {
+    static N: OnceLock<BTreeMap<String, String>> = OnceLock::new();
+    N.get_or_init(|| {
+        let b: BossesFile = read_json("bosses.json");
+        b.bosses
+            .into_iter()
+            .chain(b.end_bosses)
+            .filter(|e| !e.name_en.is_empty())
+            .map(|e| (e.id, e.name_en))
             .collect()
     })
 }

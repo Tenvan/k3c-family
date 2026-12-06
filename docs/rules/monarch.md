@@ -68,6 +68,8 @@ Beschlossen von 🧑 am 2026-10-03 im Chat (Fragenkatalog Q23, Korrektur): Reitt
 | **Sprintfaktor 1,0** (bestätigt F1.4): Sprint wie heute `sprintMultiplier` 1,8 auf das Reittier, Beschleunigung 8 bleibt. | Wie oben: gleiche Bewegung wie heute. | `monarch.json` › `mount.sprintFactor`, `sprintMultiplier`, `acceleration` | wie oben |
 | **Immer beritten:** kein Auf- und Absteigen; der Monarch ist nie ohne Reittier. Das **Standard-Pferd** wird nicht gekauft und nicht verloren; ein **Welt-Reittier** (unten) wird gekauft und danach nicht mehr verloren. Beitritt (auch spät), Wiederverbinden und Stufenwechsel behalten das Reittier; es bleibt auch nach dem Verlust der Krone (kein Respawn, `kampf.md` § 5). | Reittier ohne eigene Taste; der Kauf ist die einzige neue Handlung. | – | – |
 
+**Ausdauer des Galopps (AU1, B-1228; Startwerte autonom entschieden, Balancing später):** Jeder Monarch hat Ausdauer von 0 bis `staminaMax` (Vorgabe 100, Sengoku-Pferd 130). Der Galopp (Sprint bei gehaltener Richtung) verbraucht 25 je Sekunde (4 s), ohne Galopp lädt sie 15 je Sekunde auf. Ist sie leer, endet der Galopp und ist erst wieder möglich, wenn 30 aufgeladen sind (Sperre, kein Flackern; die Leiste ist dann rot). Je Monarch getrennt, Wechsel von Stufe oder Insel und Speichern erhalten den Wert, alte Stände laden mit voller Ausdauer. Nur mit den nativen Regeln. Die kleine Leiste über dem Monarchen erscheint, solange die Ausdauer nicht voll ist. Daten: `data/mounts.json` › `stamina` (`max`, `drainPerSec`, `regenPerSec`, `resumeAt`) und `staminaMax` je Reittier; Prüfung beim Laden.
+
 **Welt-Reittiere (B-970, 🧑 2026-11-15; Zahlen vorläufig, Balancing später):**
 
 | Regel | Begründung | Daten | Zielkorridor |

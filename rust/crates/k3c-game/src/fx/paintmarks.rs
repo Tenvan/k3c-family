@@ -9,7 +9,7 @@ use k3c_platform::{Affine, Canvas};
 
 use super::effects::UNIT_PX;
 use super::paint::{Stencils, at, rgba, tint};
-use super::status::{Mark, SHIELD_Y, STORM_COLOR, STORM_FILL, StatusKind};
+use super::status::{Mark, SHIELD_Y, STAMINA_Y, STORM_COLOR, STORM_FILL, StatusKind};
 use crate::view::cell::Cell;
 
 // Takte der Status-Looks in Sekunden.
@@ -48,6 +48,11 @@ impl Stencils {
                 let (bx, by) = (x - 22.0 * s, y - (104.0 - SHIELD_Y) * s);
                 self.pixel_at(dst, bx, by, 44.0 * s, 5.0 * s, rgba(0, 0.6));
                 self.pixel_at(dst, bx, by, 44.0 * s * m.share, 5.0 * s, rgba(m.color, 1.0));
+            }
+            StatusKind::Stamina => {
+                let (bx, by) = (x - 16.0 * s, y - (96.0 - STAMINA_Y) * s);
+                self.pixel_at(dst, bx, by, 32.0 * s, 4.0 * s, rgba(0, 0.6));
+                self.pixel_at(dst, bx, by, 32.0 * s * m.share, 4.0 * s, rgba(m.color, 1.0));
             }
             StatusKind::LastStand => {
                 let pulse = 0.5 + 0.5 * (now / LAST_STAND_PULSE * PI * 2.0).sin();

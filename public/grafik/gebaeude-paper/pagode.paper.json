@@ -374,6 +374,28 @@
         },
         {
           "art": "flaeche",
+          "form": "M-29 -266L-26 -266L-26 -235L-29 -235Z",
+          "material": "holz"
+        },
+        {
+          "art": "flaeche",
+          "form": "M26 -266L29 -266L29 -235L26 -235Z",
+          "material": "holz",
+          "ton": "schatten"
+        },
+        {
+          "art": "flaeche",
+          "form": "M-31 -270L31 -270L31 -266L-31 -266Z",
+          "material": "holz"
+        },
+        {
+          "art": "flaeche",
+          "form": "M-31 -266L31 -266L31 -264L-31 -264Z",
+          "material": "koenigsrot",
+          "ton": "schatten"
+        },
+        {
+          "art": "flaeche",
           "form": "M-1.3 -253L-1.3 -278L1.3 -278L1.3 -253Z",
           "material": "gold",
           "ton": "schatten"

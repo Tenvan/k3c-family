@@ -11,13 +11,13 @@
       "lagen": [
         {
           "art": "flaeche",
-          "form": "M-8 6L-8 -22L2 -22L8 -4L2 6Z",
+          "form": "M-8 0L-8 -28L2 -28L8 -10L2 0Z",
           "material": "leder"
         },
         {
           "art": "falz",
           "breite": 0.8,
-          "form": "M-8 -10L2 -10",
+          "form": "M-8 -16L2 -16",
           "material": "leder",
           "ton": "schatten"
         }

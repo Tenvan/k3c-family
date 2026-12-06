@@ -176,13 +176,13 @@
     }
   },
   "pagode": {
-    "renderKey": "33443cc3e58cf2df79783993e25fefcc5bafaaf836dbc24f868226bbbfb36c8f",
+    "renderKey": "ecd068e2f634c927b29888b67010d99322c1251dedbbf316d76f8207d3345c3f",
     "dateien": {
-      "stand.png": "69a13a334d2a05497b90b63954755afe21233fdc9eec22f749a0b92f539bb219",
-      "stand.s2.png": "ccc3cde6384047905c7c838a835b689bc1933cafa6836a4e4100b7816d1233ef",
-      "stand.s3.png": "646bb12298cf06adc90da102a7a9e47b9e25761d634551821e14d5f98da1a3ce",
-      "stand.s4.png": "8fadcdf198e0b6bd537ee3fa47e0c3d04054164ed98a1716676c11bc74ee5758",
-      "stand.s5.png": "2d58abd8f6b87276a593c0a8daf25dc3815e962dd68ed5f69ee587a0df62bc0d"
+      "stand.png": "9a7588732294fab5eb21268fe0057707f18cd6e4dc43174801fd61879f14ceb9",
+      "stand.s2.png": "ec27929b564b5605925c1deea8b053b95fc1f44a666438dff2fbf2006cd0df64",
+      "stand.s3.png": "9da217f017fc148d734ffea059d5f31c4c5c4f1c83ca3345acebc89b8049a606",
+      "stand.s4.png": "65c6a6426981f2838ff253537a9022dd1c4487b9258c0c14f0103e4a0c4b02e9",
+      "stand.s5.png": "0b74aca1274a007b31df5d57354daada71dd00766fe2d552f9106f94e202c66d"
     }
   },
   "rekrutierungslager": {
