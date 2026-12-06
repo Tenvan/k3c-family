@@ -229,7 +229,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1257](B-1257-kritische-fragen-lane-umstellung.md) | INF | Problem | hoch | offen | NW1 | Kritische Fragen aus der Umstellung auf Lane zweit |
 | [B-1258](B-1258-e2e-ablauf-referenz-neu-aufnehmen.md) | INF | Problem | mittel | offen | NW1 | e2e-Ablauf ablauf_wie_go_zwei_laeufe_gleich ist ausgesetzt, weil die Referenz aus RU32 veraltet ist |
 | [B-1259](B-1259-sammel-kritische-fragen-autonom.md) | INF | Problem | hoch | offen | NW1 | Sammelticket: kritische Fragen aus der autonomen Arbeit, von Ralf zu entscheiden |
-| [B-1262](B-1262-trophaeen-assets-spielansicht.md) | CLI | Schuld | mittel | eingeplant | NW1 | Trophäen-Assets an die Spielansicht binden |
 | [B-1263](B-1263-gs3-abnahme-andenken-chronik.md) | PAP | Problem | mittel | offen | NW1 | Abnahme Sprint GS3: Andenken und Chronik |
 | [B-1266](B-1266-befunde-review-we6.md) | DEV | Problem | mittel | offen | NW1 | Review-Befunde WE6: gocyclo in services/config.go, MCP-Beschreibung ohne endBoss/skins/events, Go-Tests rot |
 | [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | offen | NW1 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
@@ -259,6 +258,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | offen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | NW1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
+| [B-1326](B-1326-hud-siegel-fehlt.md) | CLI | Problem | mittel | offen | NW1 | Das HUD zeigt das Siegel des Schwierigkeitsgrads nicht |
 
 ## Archiv
 

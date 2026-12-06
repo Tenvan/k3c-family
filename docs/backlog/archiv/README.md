@@ -1025,3 +1025,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1191](B-1191-siegel-assets-schwierigkeit.md) | PAP | Idee | mittel | erledigt | WK5 | Je Schwierigkeitsgrad ein Wachssiegel als Papierschnitt-Symbol |
 | [B-1213](B-1213-zaun-und-mauern-lueckenlos-hoehe-nach-stufe.md) | PAP | Idee | mittel | erledigt | WK5 | Mauern: Jägerzaun auf Holz-Level, lückenloser Anschluss und Höhe nach Ausbaustufe |
 | [B-1201](B-1201-figuren-grafik-texte-standard.md) | CLI | Idee | mittel | erledigt | WK5 | Grafik und Texte der Grundfiguren und Meister-Gebäude im Standard |
+| [B-1262](B-1262-trophaeen-assets-spielansicht.md) | CLI | Schuld | mittel | erledigt | NW1 | Trophäen-Assets an die Spielansicht binden |
