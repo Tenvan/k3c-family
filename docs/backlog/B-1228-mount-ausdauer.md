@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Idee
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
 - **Sprint:** AU1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -28,10 +28,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Entwurf, offen: Ausdauer-Leiste je Spieler, Verbrauch pro Sekunde Galopp, Aufladung pro Sekunde ohne Galopp, Mindestwert zum erneuten Galopp.
-- Werte je Reittier in `data/mounts.json` (vorläufig, Balancing später), Faktoren pro Tier.
+- Ausdauer 0 bis 100; Galopp verbraucht 25 je Sekunde, ohne Galopp lädt sie 15 je Sekunde auf; nach dem Leerlaufen ist der Galopp erst ab Mindestwert 30 wieder möglich (Startwerte, Balancing später).
+- Werte je Reittier in `data/mounts.json` (`staminaMax`, `drainPerSec`, `regenPerSec`, `resumeAt`) mit Vorgabe für Tiere ohne Eintrag; Sengoku-Pferd `staminaMax` 130, Kamel 100.
 - Logik und Test in `rust/crates/k3c-sim` (Entscheidung 013), das Spiel zeichnet nur eine kleine Anzeige am Monarchen.
-- Gilt mit 2 Spielern gleichzeitig, bleibt bei Stufen- und Inselwechsel, Speichern und Laden (Spielstand-Format prüfen, Sperre `spielstand`).
+- Gilt mit 2 Spielern gleichzeitig, bleibt bei Stufen- und Inselwechsel, Speichern und Laden erhalten (alte Stände: volle Ausdauer).
 - Regeltext `docs/rules/monarch.md` § 7 nachziehen.
 
 ## Nicht-Ziele
@@ -40,15 +40,13 @@ Ausdauer für andere Aktionen (Schlag, Skills), Nachteile je Reittier, Balancing
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Entscheidung 013, deterministisch, Spielstand-Format um ein Feld erweitert.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/monarch/**`, `rust/crates/k3c-sim/src/mounts/**`, `rust/crates/k3c-sim/src/state/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-room/src/**`, `rust/crates/k3c-game/src/hud/**`, `data/mounts.json`, `docs/rules/monarch.md`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme (Spielgefühl)
+- **Größe:** M
+- **Sperre:** spielstand
 
 ## Beispiele
 

@@ -6,9 +6,9 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 
 ## Ausgangslage
 
@@ -20,42 +20,47 @@ Die übernommenen Punkte sind abgenommen, erledigt oder mit Grund verworfen. Kei
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+🧑 nimmt am PC und am TV ab; Claude bereitet die Abnahmen vor und schließt Tickets nach der Rückmeldung von 🧑.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+Alle Tickets des Sprints (`plan_list sprint NW1`) › Akzeptanzkriterien, darunter die verschobenen Abnahmen B-1202 (ECO1), B-1203 (FG1), B-1231 (WL1), B-1288 (SND), B-1290 (WIR) sowie die Sichtprüfungen B-1289 und B-1320.
+
+Geplante Sessions:
+- NW1.1 Abnahme-Liste: je Ticket eine Zeile „was 🧑 am PC oder TV prüft, in welchem Spielstand, welches Ergebnis erwartet“, abgelegt im Sprint (keine neue Datei außerhalb der Planung).
+- NW1.2 Nach der Rückmeldung von 🧑: Tickets schließen oder mit Befund als neues Ticket in den passenden Sprint legen (nie ohne die Entscheidung von 🧑).
+- NW1.3 Die Läufe der Abnahme-Tickets (Sim, Balance, Gen, Race) erst nach Widerruf der Sperre vom 2026-11-11; bis dahin bleiben sie offen (Gen als `check_run task:test` ist erlaubt).
+- NW1.4 Review.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Abnahmen ohne 🧑, Sim und Balance vor dem Widerruf der Sperre, neue Funktionen.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Abnahmen und Freigaben gelten nur durch 🧑; die Verschiebung ersetzt keine Abnahme. Sim und Balance bleiben bis zum Widerruf gesperrt.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `docs/backlog/**`, `docs/sprints/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme (alle Tickets), Entscheidung (Sperre Sim und Balance)
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+🧑 startet das Spiel aus `dist/k3c-game`, spielt Sengoku bis in die Dämmerung und meldet: „Namen lesbar, Banner stört nicht“ → B-1320 wird geschlossen.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Eine Abnahme fällt negativ aus → neues Ticket mit dem Befund im passenden Sprint, das alte Ticket bleibt bis zur Behebung offen.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Jedes übernommene Ticket ist erledigt oder mit Grund verworfen.
+- **AC-01** Jedes übernommene Ticket ist von 🧑 abgenommen und erledigt oder mit Grund verworfen.
+- **AC-02** Die Abnahme-Liste (NW1.1) nennt je Ticket Prüfweg und Erwartung.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+Wann wird die Sperre für Sim und Balance widerrufen? Entscheidet 🧑; bis dahin bleiben B-1231, B-1288 und B-1290 offen.
 
 ## Sessions
 

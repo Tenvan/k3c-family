@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** offen
 - **Sprint:** DN1
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-05
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** Klasse A, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -28,7 +28,9 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Ursache belegen: welche Tests greifen auf Datei und git zu, wo erscheint „Zugriff verweigert“ (os error 5, 32), was hält die Datei offen (Virenscanner, paralleler Test, nicht geschlossener Handle).
+- Behebung über eine gemeinsame Test-Hilfe mit begrenzter Wiederholung bei Datei-Sperren und Fixtures unter `.work/`; keine festen Wartezeiten.
+- Echte Fehler schlagen weiter durch, die Wiederholung wird geloggt.
 
 ## Nicht-Ziele
 
@@ -36,15 +38,13 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Schreiben nur im Repo (`.work/`). Keine neue Abhängigkeit.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/tools/crates/k3c-studio/**`, `rust/tools/crates/k3c-kit/**`, `rust/tools/crates/k3c-workbench/**`, `rust/tools/Taskfile.yml`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Größe:** M
+- **Sperre:** –
 
 ## Beispiele
 
@@ -57,6 +57,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 ## Akzeptanzkriterien
 
 - **AC-01** Ursache belegt und behoben; drei Läufe `task:check:dev` in Folge grün.
+- **AC-02** Die Wiederholung gilt nur für Datei-Sperren und ist durch einen Test belegt.
 
 ## Offene Fragen
 

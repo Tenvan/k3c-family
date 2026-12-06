@@ -6,57 +6,62 @@
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 
 ## Ausgangslage
 
-Stand vor dem Sprint, kurz. Details stehen in den Tickets.
+Heute sprintet jedes Reittier ohne Dauer; der Galopp (Pad RT) kostet nichts (`docs/rules/monarch.md` § 7, `data/mounts.json`: nur `speedFactor`, `sprintFactor`). Das Sprinten rechnet `rust/crates/k3c-sim/src/monarch/mount.rs`. Auftrag Ralf 2026-11-22: Die Ausdauer fürs Reittier fehlt noch.
 
 ## Ziel
 
-Ein Satz: Was kann man nach diesem Sprint, was vorher nicht ging? Dazu „Am Ende sichtbar“: was man am TV,
-in der CI oder im Terminal sieht.
+Der Galopp verbraucht Ausdauer, ohne Galopp lädt sie auf, leer endet der Galopp bis zu einem Mindestwert. Am Ende sichtbar: kleine Ausdauer-Leiste am Monarchen, die sich beim Galopp leert und in der Pause füllt, für beide Spieler getrennt.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Spieler am PC mit Reittier; Claude setzt um; 🧑 prüft das Spielgefühl und gibt später die Balancing-Werte frei.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+B-1228 › Akzeptanzkriterien, dazu die autonom entschiedenen Startwerte (Balancing später):
+
+- Ausdauer 0 bis 100; Galopp verbraucht 25 je Sekunde (4 s Galopp), ohne Galopp lädt sie 15 je Sekunde auf; nach dem Leerlaufen ist der Galopp erst ab Mindestwert 30 wieder möglich (Sperre, kein Flackern).
+- Werte stehen in `data/mounts.json` je Reittier (`staminaMax`, `drainPerSec`, `regenPerSec`, `resumeAt`) mit Vorgabe für Tiere ohne Eintrag; Faktoren ≥ 0. Die Stärken wirken über `staminaMax`: Sengoku-Pferd 130, Kamel 100 (es sprintet schneller, nicht länger).
+- Ein Monarch ohne Reittier hat keine Ausdauer-Grenze (Verhalten wie heute).
+- Geplante Sessions: AU1.1 Regel und Daten in `k3c-sim` mit Tests (AC-01, AC-02); AU1.2 Spielstand und Stufen-/Inselwechsel (AC-03 Teil Speichern, Sperre `spielstand`); AU1.3 Anzeige am Monarchen im Spiel und Regeltext § 7 (AC-03 Anzeige); AU1.4 Review.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Ausdauer für andere Aktionen (Schlag, Skills), Nachteile je Reittier, Balancing der Werte (Abnahme-Ticket).
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Entscheidung 013: Logik und Test in `rust/crates/k3c-sim`, das Spiel zeichnet nur. Zufall nur über `k3c-rng`, die Rechnung ist deterministisch. Jede Mechanik mit 2 Spielern gleichzeitig. Das Spielstand-Format ändert sich um das Feld Ausdauer (alte Stände laden mit voller Ausdauer).
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-sim/src/monarch/**`, `rust/crates/k3c-sim/src/mounts/**`, `rust/crates/k3c-sim/src/state/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-room/src/**`, `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/actors/**`, `data/mounts.json`, `docs/rules/monarch.md`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme (Spielgefühl am PC)
+- **Sperre:** spielstand
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Spieler 1 galoppiert 4 s, die Leiste ist leer, der Galopp endet; nach 2 s Pause (30 aufgeladen) darf er wieder galoppieren; Spieler 2 ohne Galopp bleibt voll.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Reittier wechselt oder wird verloren → Ausdauer startet voll bzw. entfällt. Alter Spielstand ohne das Feld → volle Ausdauer. Wert in `data/mounts.json` negativ oder `resumeAt` über `staminaMax` → die Prüfung beim Laden lehnt die Datei ab.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert, mit Herkunft, falls aus einem Ticket (`B-009/AC-01`).
+- **AC-01** Galopp verbraucht Ausdauer, ohne Galopp lädt sie auf, leer endet der Galopp und beginnt erst ab Mindestwert wieder (Test in `k3c-sim`, B-1228/AC-01).
+- **AC-02** Werte je Reittier aus `data/mounts.json`, Faktoren ≥ 0, die Ladeprüfung lehnt ungültige Werte ab (B-1228/AC-02).
+- **AC-03** Anzeige am Monarchen, zwei Spieler getrennt; Speichern und Laden erhalten den Wert (Test, B-1228/AC-03).
+- **AC-04** `docs/rules/monarch.md` § 7 beschreibt die Regel; `task check:diff` grün (B-1228/AC-04).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine (autonom entschieden: Startwerte wie oben, Austausch im Balancing; die Entscheidung „Ausdauer für alle Reittiere“ aus § 7 gilt hiermit als getroffen und wird im Nachgang gemeldet)
 
 ## Sessions
 

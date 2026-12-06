@@ -23,10 +23,14 @@ keine
 |---|---|---|---|---|---|---|
 | SN1 | CLI | NAC | Sound-Nachlauf aus SND | – | Entwurf | `geplant/SN1-sound-nachlauf/` |
 | AU1 | SIM | NAC | Ausdauer fürs Reittier: Sprint verbraucht, Pause lädt auf | – | Entwurf | `geplant/AU1-mount-ausdauer/` |
-| WL2 | DEV | NAC | Standard-Welt aus fünf Inseln und Welten-Editor: Auto-Reload, Geschichten, Prompts, Werte-Baum | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
-| WK1 | SIM | NAC | Wirtschafts-Nachlauf aus WIR | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
+| WL2 | DEV | NAC | Welt-Art im Welten-Editor: Ableger oder komplett neu | – | Entwurf | `geplant/WL2-standard-fuenf-inseln-editor/` |
+| WK1 | SIM | NAC | Handwerker und Ausrüstung: Gürtel, Bürger, Kombinationen, Reparatur | – | Entwurf | `geplant/WK1-wirtschaft-k2c-nachlauf/` |
 | DN1 | DEV | NAC | Flackernde Werkzeug-Tests | – | Entwurf | `geplant/DN1-werkzeug-flackertests/` |
 | NW1 | DEV | NAC | Abnahmen und Rest aus WZN | – | Entwurf | `geplant/NW1-wzn-rest-abnahmen/` |
+| WK3 | SIM | NAC | Tiefe Ebenen: Verteidigung unten, Ausrüstung von oben, freie Erzadern | – | Entwurf | `geplant/WK3-tiefe-ebenen/` |
+| WK4 | SIM | NAC | Welt-Feinheiten: Wald mit Lichtungen, teures Schiff, Ausbau am Hub | – | Entwurf | `geplant/WK4-welt-feinheiten/` |
+| WK5 | PAP | NAC | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | – | Entwurf | `geplant/WK5-wirtschaft-grafik/` |
+| WK6 | CLI | NAC | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | – | Entwurf | `geplant/WK6-anzeige-werkzeuge/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
