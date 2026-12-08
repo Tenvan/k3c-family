@@ -1,13 +1,13 @@
-# B-1271 · Vier Rust-Tests in k3c-sim sind seit WL2 rot (Standard-Welt, eingebettete Welten)
+# B-1329 · Zwei k3c-balance-Tests (ship_need_tests) sind rot, weil data/ship.json neue Schiffskosten hat
 
 - **Domäne:** SIM
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
 - **Sprint:** NW2
-- **Projekt:** RSU
-- **Erstellt:** 2026-11-24
+- **Projekt:** NAC
+- **Erstellt:** 2026-12-08
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Seit WL2 (Standard-Welt mit fünf Inseln, Welten Britannien, Nil, Sengoku eingebettet) sind in `k3c-sim` vier Tests rot: `island::takt_tests::insel_nach_1000_schritten_wie_go`, `island::worlds_tests::eingebettete_welten_gueltig`, `island::worlds_tests::standard_welt_gleich_bisherigen_inseln`, `story::mod_tests::standard_welt_erzaehlt_eine_geschichte`. Die Go-Tests zog RU36 nach, die Rust-Tests nicht. Aufgefallen in RU33.1 (Lint-Korrektur in k3c-sim). `task check:diff` fährt sie nur, wenn Dateien in `k3c-sim` geändert sind.
+Beim `check:diff` zu B-1279 rot, unabhängig von dieser Änderung: `ship_need_tests::schiff_bedarf_aus_dem_verlauf` erwartet Kiel bezahlbar an Tag 3, bekommt Tag 8. `ship_need_tests::schiff_ampel` erwartet Ampel grün mit „Ziel T6–T9“, bekommt rot (Schiff in keinem Lauf bezahlbar). Die Tests rechnen mit den alten Kosten (Kiel 10 Gold, 80 Holz), `data/ship.json` hat Kiel 25 Gold, 240 Holz (zuletzt geändert in 7a3c9b729).
 
 ## Ziel
 
-Die vier Tests geben das Verhalten nach WL2 wieder und sind grün; Golden werden nicht zugunsten von Rust geändert.
+`ship_need_tests` passen zu den Schiffskosten in `data/ship.json`; die Tests sind grün.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-Erwartungen an die fünf-Inseln-Standard-Welt und die eingebetteten Welten anpassen oder, wo Rust von Go abweicht, den Port prüfen.
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
@@ -56,7 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** `cargo test -p k3c-sim` ist grün.
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 

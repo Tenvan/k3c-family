@@ -1116,3 +1116,9 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1099](B-1099-port-rumpf-tests-ru18-ausfuellen.md) | SIM | Schuld | mittel | erledigt | NW2 | Rumpf-Tests der Rust-Sim (leer oder unimplemented) mit echten Rümpfen ausfüllen |
 | [B-1116](B-1116-replay-report-auf-game-measure.md) | CLI | Schuld | niedrig | erledigt | NW2 | replay/report.rs nutzt Report, FrameStats und FrameLog aus game/measure.rs |
 | [B-1151](B-1151-texturbudget-baeume.md) | PAP | Schuld | niedrig | erledigt | NW2 | Texturbudget der Bäume um 15 MiB senken |
+| [B-1271](B-1271-rust-sim-tests-rot-seit-wl2.md) | SIM | Problem | mittel | erledigt | NW2 | Vier Rust-Tests in k3c-sim sind seit WL2 rot (Standard-Welt, eingebettete Welten) |
+| [B-1006](B-1006-steg-gehaltenes-a-zahlt-nicht.md) | CLI | Problem | mittel | erledigt | NW2 | Gehaltenes A am Steg zahlt nach der Zielwahl erst wieder nach dem Loslassen |
+| [B-1273](B-1273-regel-b925-sim-worktree-nach-ru34.md) | DEV | Schuld | niedrig | erledigt | NW2 | Regel B-925 (eigene Workbench je Sim-Worktree) gilt nach RU34 nur noch für Balancing und Replay |
+| [B-885](B-885-native-rig-export-bosse.md) | PAP | Schuld | mittel | verworfen | NW2 | Nativer Rig-Export der Bosse ist nach MG10 veraltet |
+| [B-1009](B-1009-anzeigename-geselle-troops.md) | SIM | Schuld | niedrig | erledigt | NW2 | Der Beruf craftsman heißt in data/troops.json Geselle statt Handwerker |
+| [B-1279](B-1279-vary-box-leak-arc.md) | SIM | Schuld | niedrig | erledigt | NW2 | vary::with_data gibt Variantendaten nie frei (Box::leak), der Speicher wächst je Lauf |

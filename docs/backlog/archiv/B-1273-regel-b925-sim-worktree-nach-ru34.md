@@ -1,13 +1,13 @@
-# B-1279 · vary::with_data gibt Variantendaten nie frei (Box::leak), der Speicher wächst je Lauf
+# B-1273 · Regel B-925 (eigene Workbench je Sim-Worktree) gilt nach RU34 nur noch für Balancing und Replay
 
-- **Domäne:** SIM
+- **Domäne:** DEV
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-25
+- **Erstellt:** 2026-11-24
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Review RU28.6: `rust/crates/k3c-balance/src/vary.rs:78-79` gibt bei jedem `with_data` `PriceList` und `Shared` per `Box::leak` frei (nie wieder), darin `Source::Mem` mit allen Dateien unter `data/` (rund 383 KB, vermutet). `sensitivity.rs:100` ruft es je Pfad und Stufe auf (16 Mal je Aufruf). In langlebigen Prozessen wächst der Speicher je Lauf. `prices` wird zudem geleakt, bevor `load_shared_from` fehlschlagen kann.
+CLAUDE.md (Sim-Code, B-925) verlangt für Änderungen an Sim, Level, Raum und Daten einen eigenen Worktree mit eigener Dev-Instanz der Workbench. Seit RU34 rechnen `level_generate`, `sim_run`, `world_*`, `hub_*` mit der Spiel-EXE des gewählten Checkouts (`checkout`), ein eigenes Studio je Worktree ist dafür nicht mehr nötig.
 
 ## Ziel
 
-`Arc<Shared>` im Thread-Wert statt `&'static`; `shared()` und `prices()` liefern Arc oder einen Guard; nach einem Lauf ist der Speicher frei, ein Fehler beim Laden leakt nichts.
+🧑 entscheidet, ob die Regel B-925 in CLAUDE.md auf Balancing, `sim_test` und `replay_run` eingeschränkt wird (bis RU40.3) und danach entfällt. Claude ändert CLAUDE.md nicht selbst.
 
 ## Beteiligte und Zielgruppen
 

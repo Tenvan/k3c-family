@@ -11,7 +11,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 |---|---|---|---|---|---|---|
 | [B-622](B-622-fackeln-als-spielobjekt.md) | SIM | Idee | niedrig | eingeplant | AB1 | Fackeln gibt es als Spielobjekt mit Licht in der Nacht |
 | [B-720](B-720-bosse-neu.md) | PAP | Problem | hoch | eingeplant | AB1 | Bosse sind neu gestaltet, jeder mit eigener Silhouette |
-| [B-885](B-885-native-rig-export-bosse.md) | PAP | Schuld | mittel | eingeplant | NW2 | Nativer Rig-Export der Bosse ist nach MG10 veraltet |
 | [B-889](B-889-nativ-debug-werte-und-logs.md) | CLI | Idee | hoch | offen | AB1 | Das native Spiel zeigt Debug-Werte der Sim (F10) und loggt Zustandswechsel und Zusammenfassungen |
 | [B-890](B-890-nativ-hud-icons-statt-namen.md) | CLI | Idee | hoch | offen | AB1 | Das HUD des nativen Spiels zeigt Ressourcen als Icon mit Zahl statt als Namen |
 | [B-891](B-891-biom-eigenschaften-je-welt.md) | SIM | Idee | mittel | offen | AB1 | Biome haben einstellbare Eigenschaften (Walddichte, Steindichte, Baumarten-Mischung), aus dem Seed gewürfelt oder im Welten-Editor fest gesetzt |
@@ -53,9 +52,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1000](B-1000-reittiere-assets-anzeige.md) | CLI | Idee | mittel | eingeplant | AB1 | Gatter und Welt-Reittiere sind im Spiel sichtbar, der Monarch reitet sein gekauftes Tier |
 | [B-1001](B-1001-einsiedler-assets-anzeige.md) | CLI | Idee | mittel | eingeplant | AB1 | Hütte, Figur und Bauwerk der Welt sind im Spiel sichtbar |
 | [B-1002](B-1002-fest-darstellung-musik.md) | CLI | Idee | niedrig | eingeplant | AB1 | Das Fest zeigt Jubel, Himmels-Effekt je Welt und spielt Festmusik |
-| [B-1006](B-1006-steg-gehaltenes-a-zahlt-nicht.md) | CLI | Problem | mittel | eingeplant | NW2 | Gehaltenes A am Steg zahlt nach der Zielwahl erst wieder nach dem Loslassen |
 | [B-1008](B-1008-kronenraub-ueberlebt-laden-nicht.md) | SIM | Problem | hoch | offen | AB1 | Ein laufender Kronenraub bleibt nach Verlassen und Weiter bestehen |
-| [B-1009](B-1009-anzeigename-geselle-troops.md) | SIM | Schuld | niedrig | offen | NW2 | Der Beruf craftsman heißt in data/troops.json Geselle statt Handwerker |
 | [B-1010](B-1010-abnahme-we7-welten-assets.md) | PAP | Frage | mittel | offen | AB1 | Abnahme WE7: Welten-Assets sind gesichtet, Gen-Läufe und Texturbudget geprüft |
 | [B-1011](B-1011-abnahme-gs2-seekarte.md) | CLI | Frage | mittel | offen | AB1 | Abnahme GS2: Seekarte als Papierschnitt und Schiffsfahrt sind am TV gesichtet, Gen-Läufe geprüft |
 | [B-1021](B-1021-abnahme-ru1-rust-workspace.md) | INF | Idee | mittel | offen | BAL11 | Abnahme RU1: Rust-Workspace, check:race und CI-Lauf prüfen |
@@ -153,12 +150,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | offen | BAL11 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
 | [B-1264](B-1264-wald-frame-zeit-messen.md) | CLI | Schuld | mittel | offen | BAL11 | Die Frame-Zeit des dichteren Waldes ist gemessen (Replay headless, Vorher/Nachher) |
 | [B-1265](B-1265-abnahme-laeufe-ru36.md) | CLI | Schuld | niedrig | offen | BAL11 | Abnahme-Läufe RU36: Sim, Balance, Gen samt Golden und Race |
-| [B-1271](B-1271-rust-sim-tests-rot-seit-wl2.md) | SIM | Problem | mittel | offen | NW2 | Vier Rust-Tests in k3c-sim sind seit WL2 rot (Standard-Welt, eingebettete Welten) |
 | [B-1272](B-1272-ru33-abnahme.md) | CLI | Idee | mittel | offen | BAL11 | Abnahme RU33: Fensterlauf sim run, Sim-, Balance- und Gen-Läufe |
-| [B-1273](B-1273-regel-b925-sim-worktree-nach-ru34.md) | DEV | Schuld | niedrig | offen | NW2 | Regel B-925 (eigene Workbench je Sim-Worktree) gilt nach RU34 nur noch für Balancing und Replay |
 | [B-1275](B-1275-abnahme-ru34-workbench-ruft-spiel-exe.md) | DEV | Idee | mittel | offen | AB1 | Abnahme RU34: Studio-Tools gegen die frisch gebaute Spiel-EXE |
 | [B-1276](B-1276-plan-set-sprint-ohne-pruefung.md) | DEV | Problem | niedrig | eingeplant | NW2 | plan_set und plan_create prüfen die Sprint-ID eines Tickets nicht gegen vorhandene Sprints |
-| [B-1279](B-1279-vary-box-leak-arc.md) | SIM | Schuld | niedrig | offen | NW2 | vary::with_data gibt Variantendaten nie frei (Box::leak), der Speicher wächst je Lauf |
 | [B-1282](B-1282-balance-tune-abbruch-je-lauf.md) | SIM | Schuld | niedrig | offen | NW2 | k3c-balance: Rückruf je Lauf in TuneOptions und Targets, damit --tune wie Go nach jedem Lauf abbricht |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Frage | mittel | offen | BAL11 | Abnahme RU40: Sim, Balance, Gen und Fensterläufe der Spiel-EXE am PC |
 | [B-1286](B-1286-abnahme-projekt-wzg.md) | DEV | Schuld | mittel | offen | BAL11 | Abnahme Projekt WZG: Läufe und Sichtprüfungen sind nachgeholt |
@@ -171,6 +165,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | AB1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1326](B-1326-hud-siegel-fehlt.md) | CLI | Problem | mittel | eingeplant | AB1 | Das HUD zeigt das Siegel des Schwierigkeitsgrads nicht |
 | [B-1328](B-1328-e2e-niederlage-pfad.md) | INF | Schuld | niedrig | eingeplant | NW2 | Der e2e-Ablauf deckt Niederlage und Rückkehr ins Hauptmenü wieder ab |
+| [B-1329](B-1329-ship-need-tests-rot-seit-ship-json.md) | SIM | Problem | niedrig | offen | NW2 | Zwei k3c-balance-Tests (ship_need_tests) sind rot, weil data/ship.json neue Schiffskosten hat |
 
 ## Archiv
 
