@@ -1,10 +1,10 @@
-# B-1114 · Aufnahme-Modus im Rust-Spiel mit echter Grafik gegen Go prüfen und Speicher von ShotCanvas messen
+# B-1108 · Abnahme Smoke-Version: Bildvergleich mit Grafik rot, Speicher-Rundlauf und veraltete Ignore-Marken (Lane zweit)
 
 - **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-RU30.2 portiert den Aufnahme-Modus (`--shots`) nach Rust. Die Plattform kann keine Pixel auslesen, darum zeichnet `ShotCanvas` (game/shots_canvas.rs) gegen den Software-Rasterer aus still/. Der Rasterer implementiert jede Methode von `Canvas`; die Tests laufen ohne gerenderte Grafik (gen:paper war nicht erlaubt). `ShotCanvas` behält alle Uploads und lädt sie je Bild neu hoch (Speicher doppelt, Kopie je Bild). `--load` ist nur über `shot_saves` getestet, nicht als Lauf.
+Lane: zweit (Abnahme-Läufe sind auf dem Hauptrechner gesperrt). Mit gerenderter Grafik (`task gen:paper`) schlagen in `k3c-game` `tests/still.rs` (bildvergleich_an_fuenf_staenden, lichtkarte_fehlt_in_rust) und `tests/still_hud.rs` (plaetze_stimmen_mit_go_ueberein, bilder_stimmen_mit_go_ueberein) an, ohne Grafik werden sie übersprungen (vor RU48.3 nicht von dieser Sprint-Änderung berührt, ungeprüft ob schon auf main rot). Ferner: in `k3c-sim` bleiben ca. 90 `#[ignore]`-Tests; die Marken nennen RU10/RU15/RU18/RU19, ihre Ursachen sind Test-Hilfen (B-1103) oder echte Lücken, darunter der Rundlauf Speichern, Laden, Speichern (`island::save_tests::island_save_round_trip`, `save_v3_tests`, `save_boss_tests`: Ergebnis weicht ab).
 
 ## Ziel
 
-Der Aufnahme-Modus ist mit echter Grafik gegen Go geprüft, Speicher und Zeit von `ShotCanvas` sind gemessen.
+Auf dem zweiten Rechner: Bildvergleich mit Grafik prüfen und Schwellen oder Rust-Zeichner korrigieren; je ignoriertem Test Ursache klären, Marke aktualisieren oder aufheben; den Rundlauf Speichern/Laden beheben (Weiter-Funktion im Menü hängt daran). Sim-, Balance- und Gen-Läufe nur hier.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,10 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Mit gerenderter Grafik (task gen:paper) laufen `--shots` mit `--seed`, `--menu` (alle sieben Seiten), `--flow`, `--at` und `--stall` in Rust; Sichtvergleich mit den Go-Bildern, Abweichungen als Tickets.
-- **AC-02** Ein Lauf `--shots` mit `--load <Spielstand>` schreibt Bilder (Station fehlt als Test).
-- **AC-03** Spitzenspeicher und Zeit je Bild von `ShotCanvas::next_image` sind gemessen; bei Bedarf Upload nur der genutzten Texturen (PERF).
-- **AC-04** Eine Messung der Allokationen je Takt der Schiffsfahrt (`sail`, `arrive`) steht in tests/alloc_je_bild.rs (RU30.2 prüft nur die Puffer-Kapazität).
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 

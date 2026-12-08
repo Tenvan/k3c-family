@@ -1,13 +1,13 @@
-# B-1274 · task lint ist auf main rot (15 Fehler in Workbench- und Studio-Frontend, tools/hooks, tools/paper)
+# B-1283 · sim balance --play: endHash der Rust-Insel weicht von Go ab, Entscheidung nötig
 
-- **Domäne:** DEV
-- **Typ:** Problem
+- **Domäne:** SIM
+- **Typ:** Frage
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-24
+- **Erstellt:** 2026-11-25
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-`task lint` (oxlint) meldet auf origin/main 15 Fehler und 8 Warnungen in `tools/k3c-workbench/frontend/src/playtest/*`, `tools/k3c-studio/frontend/src/world/*`, `tools/hooks/planGuard.ts`, `tempGuard.ts`, `tools/paper/cli/genParallel.ts`, `tools/rigexport/export.ts`. Aufgefallen im Sprint RU34 (`task check`); keine dieser Dateien ist dort geändert.
+RU40.1: `sim balance --play` hasht die Debug-Ausgabe der Rust-Insel, weil sie kein JSON hat; `endHash` ist nicht Go-gleich, der Vergleich lässt das Feld aus.
 
 ## Ziel
 
-`task lint` ist grün.
+Entscheiden (🧑): Rust-Insel-JSON für Go-kompatiblen Hash oder Abweichung dauerhaft dokumentieren.
 
 ## Beteiligte und Zielgruppen
 

@@ -1,13 +1,13 @@
-# B-1108 · Abnahme Smoke-Version: Bildvergleich mit Grafik rot, Speicher-Rundlauf und veraltete Ignore-Marken (Lane zweit)
+# B-1274 · task lint ist auf main rot (15 Fehler in Workbench- und Studio-Frontend, tools/hooks, tools/paper)
 
-- **Domäne:** CLI
-- **Typ:** Schuld
-- **Prio:** mittel
+- **Domäne:** DEV
+- **Typ:** Problem
+- **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-18
+- **Erstellt:** 2026-11-24
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Lane: zweit (Abnahme-Läufe sind auf dem Hauptrechner gesperrt). Mit gerenderter Grafik (`task gen:paper`) schlagen in `k3c-game` `tests/still.rs` (bildvergleich_an_fuenf_staenden, lichtkarte_fehlt_in_rust) und `tests/still_hud.rs` (plaetze_stimmen_mit_go_ueberein, bilder_stimmen_mit_go_ueberein) an, ohne Grafik werden sie übersprungen (vor RU48.3 nicht von dieser Sprint-Änderung berührt, ungeprüft ob schon auf main rot). Ferner: in `k3c-sim` bleiben ca. 90 `#[ignore]`-Tests; die Marken nennen RU10/RU15/RU18/RU19, ihre Ursachen sind Test-Hilfen (B-1103) oder echte Lücken, darunter der Rundlauf Speichern, Laden, Speichern (`island::save_tests::island_save_round_trip`, `save_v3_tests`, `save_boss_tests`: Ergebnis weicht ab).
+`task lint` (oxlint) meldet auf origin/main 15 Fehler und 8 Warnungen in `tools/k3c-workbench/frontend/src/playtest/*`, `tools/k3c-studio/frontend/src/world/*`, `tools/hooks/planGuard.ts`, `tempGuard.ts`, `tools/paper/cli/genParallel.ts`, `tools/rigexport/export.ts`. Aufgefallen im Sprint RU34 (`task check`); keine dieser Dateien ist dort geändert.
 
 ## Ziel
 
-Auf dem zweiten Rechner: Bildvergleich mit Grafik prüfen und Schwellen oder Rust-Zeichner korrigieren; je ignoriertem Test Ursache klären, Marke aktualisieren oder aufheben; den Rundlauf Speichern/Laden beheben (Weiter-Funktion im Menü hängt daran). Sim-, Balance- und Gen-Läufe nur hier.
+`task lint` ist grün.
 
 ## Beteiligte und Zielgruppen
 

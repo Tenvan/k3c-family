@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** NW2
+- **Sprint:** BAL11
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-17
 - **Spec:** Entwurf

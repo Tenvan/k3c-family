@@ -1,13 +1,13 @@
-# B-1105 · Abnahme-Läufe RU22: Durchsatz Rust gegen Go, Sim und Race (Lane: zweit)
+# B-907 · Abnahme WR1: gen:paper samt Grafik-Golden und check:race laufen nach dem Rückbau grün
 
-- **Domäne:** SIM
+- **Domäne:** SRV
 - **Typ:** Schuld
-- **Prio:** mittel
+- **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW2
-- **Projekt:** RSU
-- **Erstellt:** 2026-11-18
+- **Projekt:** NAT
+- **Erstellt:** 2026-11-14
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Lane: zweit (der Second Worker fährt dieses Ticket, nicht der Hauptrechner). RU22 hat die Golden-Abgleiche als `cargo test` umgesetzt (alle 15 gleich). Der Durchsatz Rust gegen Go und die Sim-/Race-Läufe sind wegen der Sim-Sperre und des belegten Hauptrechners nicht gefahren.
+Abnahme-Ticket des Sprints WR1 (`docs/arbeitsweise.md` › Sim, Balance und Gen). Sim und Balancing bleiben gesperrt (Beschluss 🧑 2026-11-11). `gen:paper` lief in WR1.3 lokal ohne Änderung an `golden.json`; `check:race` lief lokal nicht (ohne C-Compiler still).
 
 ## Ziel
 
-Durchsatz von Rust und Go am selben Lauf (`sim-forest-aufbau`) messen und in `docs/messung/rust-sim-abgleich.md` (Tabelle Durchsatz) eintragen; Sim-Prüfläufe und Race einmal fahren.
+Grafik-Golden und Race-Detector sind nach dem Rückbau bestätigt.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,13 +28,8 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-Beide Messungen am selben ruhigen Rechner nacheinander, ohne parallele Builds; Median und Spanne, Rechner, Datum.
-
-- **Bereich:** `docs/messung/rust-sim-abgleich.md`
-- **Abhängig von:** RU22
-- **Braucht 🧑:** –
-- **Größe:** S
-- **Sperre:** –
+- `task gen:paper` und Grafik-Golden.
+- `task check:race` mit C-Compiler oder in der CI.
 
 ## Nicht-Ziele
 
@@ -62,14 +57,12 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim: `go test ./engine/sim/ -run TestGoldenDurchsatz -durchsatz -count 5 -v` und `cargo test --release -p k3c-sim --test golden_durchsatz -- --ignored --nocapture`; Schritte/s Median und Spanne im G3-Bericht.
-- **AC-02** Balance: nicht relevant (RU22 ändert keine Werte).
-- **AC-03** Gen: nicht relevant (kein Grafik-Golden berührt); `check_run task:test` einmal grün.
-- **AC-04** Race: `check_run task:check:race` (lokal ohne gcc als übersprungen nennen).
+- **AC-01** `task gen:paper` ändert keine eingecheckte Datei.
+- **AC-02** `task check:race` grün (lokal mit gcc oder CI-Lauf auf `main`).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 

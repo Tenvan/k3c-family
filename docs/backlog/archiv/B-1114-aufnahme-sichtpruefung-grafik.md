@@ -1,10 +1,10 @@
-# B-1092 · decode_world_story (RU19) blockiert 91 Tests, Reihenfolge der Sprints prüfen; events_moon_stages_test zu RU19
+# B-1114 · Aufnahme-Modus im Rust-Spiel mit echter Grafik gegen Go prüfen und Speicher von ShotCanvas messen
 
-- **Domäne:** SIM
+- **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-In RU14.4 zeigte der Lauf mit `--ignored`: `decode_world_story` (RU19) blockiert 91 portierte Tests (jede Standard-Welt hat `story`, damit `create_island`, `must_island`); `new_hub_site`/`step_players` (RU18) blockieren weitere 57. `events_moon_stages_test.go` (5 Tests) hat keine Session und gehört zu RU19 (`nightEventsEnd`, Insel-Helfer).
+RU30.2 portiert den Aufnahme-Modus (`--shots`) nach Rust. Die Plattform kann keine Pixel auslesen, darum zeichnet `ShotCanvas` (game/shots_canvas.rs) gegen den Software-Rasterer aus still/. Der Rasterer implementiert jede Methode von `Canvas`; die Tests laufen ohne gerenderte Grafik (gen:paper war nicht erlaubt). `ShotCanvas` behält alle Uploads und lädt sie je Bild neu hoch (Speicher doppelt, Kopie je Bild). `--load` ist nur über `shot_saves` getestet, nicht als Lauf.
 
 ## Ziel
 
-In RU19 `decode_world_story` früh liefern (oder vorziehen), `events_moon_stages_test.go` portieren, damit die Ignore-Tests aus RU10 bis RU18 laufen.
+Der Aufnahme-Modus ist mit echter Grafik gegen Go geprüft, Speicher und Zeit von `ShotCanvas` sind gemessen.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,8 +56,10 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** `decode_world_story` ist portiert, die 91 Tests mit Marke RU19 `decode_world_story` laufen oder tragen einen neuen echten Blocker.
-- **AC-02** `events_moon_stages_test.go` ist in Rust portiert.
+- **AC-01** Mit gerenderter Grafik (task gen:paper) laufen `--shots` mit `--seed`, `--menu` (alle sieben Seiten), `--flow`, `--at` und `--stall` in Rust; Sichtvergleich mit den Go-Bildern, Abweichungen als Tickets.
+- **AC-02** Ein Lauf `--shots` mit `--load <Spielstand>` schreibt Bilder (Station fehlt als Test).
+- **AC-03** Spitzenspeicher und Zeit je Bild von `ShotCanvas::next_image` sind gemessen; bei Bedarf Upload nur der genutzten Texturen (PERF).
+- **AC-04** Eine Messung der Allokationen je Takt der Schiffsfahrt (`sail`, `arrive`) steht in tests/alloc_je_bild.rs (RU30.2 prüft nur die Puffer-Kapazität).
 
 ## Offene Fragen
 

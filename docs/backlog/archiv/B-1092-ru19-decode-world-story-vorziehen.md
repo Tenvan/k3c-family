@@ -1,13 +1,13 @@
-# B-1283 · sim balance --play: endHash der Rust-Insel weicht von Go ab, Entscheidung nötig
+# B-1092 · decode_world_story (RU19) blockiert 91 Tests, Reihenfolge der Sprints prüfen; events_moon_stages_test zu RU19
 
 - **Domäne:** SIM
-- **Typ:** Frage
-- **Prio:** niedrig
+- **Typ:** Schuld
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-25
+- **Erstellt:** 2026-11-18
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-RU40.1: `sim balance --play` hasht die Debug-Ausgabe der Rust-Insel, weil sie kein JSON hat; `endHash` ist nicht Go-gleich, der Vergleich lässt das Feld aus.
+In RU14.4 zeigte der Lauf mit `--ignored`: `decode_world_story` (RU19) blockiert 91 portierte Tests (jede Standard-Welt hat `story`, damit `create_island`, `must_island`); `new_hub_site`/`step_players` (RU18) blockieren weitere 57. `events_moon_stages_test.go` (5 Tests) hat keine Session und gehört zu RU19 (`nightEventsEnd`, Insel-Helfer).
 
 ## Ziel
 
-Entscheiden (🧑): Rust-Insel-JSON für Go-kompatiblen Hash oder Abweichung dauerhaft dokumentieren.
+In RU19 `decode_world_story` früh liefern (oder vorziehen), `events_moon_stages_test.go` portieren, damit die Ignore-Tests aus RU10 bis RU18 laufen.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,11 +56,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** `decode_world_story` ist portiert, die 91 Tests mit Marke RU19 `decode_world_story` laufen oder tragen einen neuen echten Blocker.
+- **AC-02** `events_moon_stages_test.go` ist in Rust portiert.
 
 ## Offene Fragen
 

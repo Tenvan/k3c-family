@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** NW2
+- **Sprint:** BAL11
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-24
 - **Spec:** Entwurf

@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** NW2
+- **Sprint:** AB1
 - **Projekt:** NAT
 - **Erstellt:** 2026-11-14
 - **Spec:** Entwurf

@@ -1081,3 +1081,19 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1278](B-1278-go-test-mauern-zuerst-rot.md) | SIM | Problem | niedrig | verworfen | NW2 | Der Go-Test TestMauernZuerstBautMauerAus ist rot (Mauer wird nicht auf Stufe 2 ausgebaut) |
 | [B-1280](B-1280-go-vergleich-bots-mehr-abdeckung.md) | SIM | Schuld | mittel | verworfen | NW2 | Der Go-Vergleich der Rust-Bots deckt nur einen Tag und zwei Bots ab |
 | [B-1281](B-1281-go-tests-html-summary-frischer-worktree.md) | SIM | Problem | niedrig | verworfen | NW2 | Go-Tests TestHTMLEigenstaendig, TestHTMLOhneGrafiken und TestRustRefSummary sind in frischen Worktrees bzw. unter Windows rot |
+| [B-1087](B-1087-protected-night-platzhalter-apply-damage.md) | SIM | Problem | mittel | erledigt | NW2 | protected_night in state/common.rs ruft den Platzhalter mit unimplemented |
+| [B-1092](B-1092-ru19-decode-world-story-vorziehen.md) | SIM | Schuld | mittel | erledigt | NW2 | decode_world_story (RU19) blockiert 91 Tests, Reihenfolge der Sprints prüfen; events_moon_stages_test zu RU19 |
+| [B-1049](B-1049-typen-worlddef-island-fuer-ru7-5-vorziehen.md) | SIM | Schuld | mittel | erledigt | NW2 | Typen WorldDef und Island für RU7.5 vorziehen |
+| [B-1274](B-1274-oxlint-rot-auf-main-frontends.md) | DEV | Problem | niedrig | erledigt | NW2 | task lint ist auf main rot (15 Fehler in Workbench- und Studio-Frontend, tools/hooks, tools/paper) |
+| [B-1139](B-1139-menue-lizenzliste-nennt-go-bibliotheken.md) | CLI | Problem | mittel | erledigt | NW2 | Die Lizenz-Seite des Rust-Spiels nennt Go-Bibliotheken statt der Rust-Crates |
+| [B-1063](B-1063-text-2px-tiefer-als-go.md) | CLI | Problem | niedrig | verworfen | NW2 | Rust setzt Text im Software-Rasterer rund 2 px tiefer als Go |
+| [B-1110](B-1110-native-json-bruchwerte.md) | CLI | Schuld | niedrig | verworfen | NW2 | Rust liest data/native.json mit i64-Feldern, Go mit float64 (Chronik, Wert 0) |
+| [B-1114](B-1114-aufnahme-sichtpruefung-grafik.md) | CLI | Schuld | mittel | verworfen | NW2 | Aufnahme-Modus im Rust-Spiel mit echter Grafik gegen Go prüfen und Speicher von ShotCanvas messen |
+| [B-1120](B-1120-ru32-abnahme-aufnahme-bildvergleich-bericht.md) | CLI | Schuld | mittel | verworfen | NW2 | RU32 Abnahme (Lane zweit): Aufnahme beider EXE, Bildvergleich Go gegen Rust, Bericht, Gen |
+| [B-1105](B-1105-abnahme-laeufe-ru22-durchsatz.md) | SIM | Schuld | mittel | verworfen | NW2 | Abnahme-Läufe RU22: Durchsatz Rust gegen Go, Sim und Race (Lane: zweit) |
+| [B-1283](B-1283-balance-play-endhash.md) | SIM | Frage | niedrig | verworfen | NW2 | sim balance --play: endHash der Rust-Insel weicht von Go ab, Entscheidung nötig |
+| [B-1108](B-1108-rust-abnahme-bildvergleich-ignore-marken.md) | CLI | Schuld | mittel | verworfen | NW2 | Abnahme Smoke-Version: Bildvergleich mit Grafik rot, Speicher-Rundlauf und veraltete Ignore-Marken (Lane zweit) |
+| [B-907](B-907-abnahme-wr1-gen-race.md) | SRV | Schuld | niedrig | verworfen | NW2 | Abnahme WR1: gen:paper samt Grafik-Golden und check:race laufen nach dem Rückbau grün |
+| [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | verworfen | NW2 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
+| [B-884](B-884-abnahme-mg11.md) | PAP | Schuld | mittel | verworfen | NW2 | Abnahme MG11: Sichtprüfung der Welt-Grafik und Gen-Läufe sind erledigt |
+| [B-886](B-886-abnahme-mg10.md) | PAP | Schuld | mittel | verworfen | NW2 | Abnahme MG10: Sichtprüfung der Bosse und Gen-Läufe sind erledigt |
