@@ -1,7 +1,7 @@
 # GEB · Gebäude-Grafik
 
-- **Status:** aktiv
-- **Rang:** 1
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** B-435
 
 ## Ziel

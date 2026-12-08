@@ -9,7 +9,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| NW1 | CLI, DEV, INF, PAP | NAC | Abnahmen und Rest aus WZN | – | `aktiv/NW1-wzn-rest-abnahmen/` |
 
 ## Offen am Gerät
 
@@ -21,6 +20,8 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
+| NW2 | DEV | NAC | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | – | Entwurf | `geplant/NW2-restbestand-sichten/` |
+| AB1 | DEV | ABN | Abnahmen am Gerät: Sammlung der offenen Abnahmen | – | Entwurf | `geplant/AB1-abnahmen-am-geraet-sammlung/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
@@ -511,3 +512,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | `erledigt/WK6-anzeige-werkzeuge/` |
 | PN1 | Grafik-Nachlauf aus PAP | `erledigt/PN1-grafik-nachlauf/` |
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | `erledigt/WK5-wirtschaft-grafik/` |
+| NW1 | Abnahmen und Rest aus WZN | `erledigt/NW1-wzn-rest-abnahmen/` |

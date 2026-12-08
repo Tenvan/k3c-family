@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** KR6
+- **Sprint:** NW2
 - **Projekt:** KRT
 - **Erstellt:** 2026-11-20
 - **Spec:** Entwurf

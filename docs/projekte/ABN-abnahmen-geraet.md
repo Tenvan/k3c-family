@@ -15,6 +15,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | Sprint | Thema | Status |
 |---|---|---|
 | HW1 | Zurückgestellte Controller-Prüfungen nachholen | erledigt |
+| AB1 | Abnahmen am Gerät: Sammlung der offenen Abnahmen | geplant |
 
 ## Nicht-Ziele
 

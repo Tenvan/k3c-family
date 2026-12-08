@@ -19,9 +19,9 @@ describe('Projekte nach Rang (B-358)', () => {
     expect(g.active[1].loose.map((t) => t.nr)).toEqual(['B-007', 'B-112']);
   });
 
-  it('ruhende und erledigte eingeklappt, ABN und „Ohne Projekt“ eigene Bereiche (AC-08)', () => {
+  it('ruhende und erledigte Projekte als eigene Gruppen, ABN und „Ohne Projekt“ eigene Bereiche (AC-08)', () => {
     const g = groupProjects(mockPlanningData());
-    expect(ids(g.folded)).toEqual(['GRA', 'FND']);
+    expect([ids(g.paused), ids(g.done)]).toEqual([['GRA'], ['FND']]);
     expect(g.abn?.project.id).toBe('ABN');
     expect(g.abnOpen.map((it) => it.session.nr)).toEqual(['X1.1']);
     expect(g.without.sprints.map((s) => s.id)).toEqual(['M5']);
@@ -31,7 +31,7 @@ describe('Projekte nach Rang (B-358)', () => {
   it('ohne Projekte bleiben alle Bereiche leer (bisherige Ansicht)', () => {
     const d = { ...mockPlanningData(), projects: [] };
     const g = groupProjects(d);
-    expect([g.active.length, g.folded.length, g.abn]).toEqual([0, 0, null]);
+    expect([g.active.length, g.idle.length + g.paused.length + g.done.length, g.abn]).toEqual([0, 0, null]);
   });
 
   it('nächste Session: erste offene, autonome mit erledigten Abhängigkeiten im ersten nicht erledigten Sprint', () => {

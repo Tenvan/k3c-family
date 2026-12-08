@@ -29,23 +29,23 @@ describe('ProjectSections mit Mock-Daten', () => {
     expect(html).toContain('data-sprint="SP11"');
   });
 
-  it('ABN, „Ohne Projekt“ und eingeklappte ruhende/erledigte als eigene Bereiche (AC-08)', () => {
-    const [abn, ohne, folded] = order('data-area="abn"', 'data-area="ohne"', 'data-area="eingeklappt"');
+  it('ABN, „Ohne Projekt“ und ruhende und erledigte Projekte als eigene Status-Gruppen (AC-08)', () => {
+    const [abn, ohne, folded] = order('data-area="abn"', 'data-area="ohne"', 'data-area="status-ruht"');
     expect(abn).toBeGreaterThan(html.indexOf('pl-pj-RGW'));
     expect(ohne).toBeGreaterThan(abn);
     expect(folded).toBeGreaterThan(ohne);
     expect(html).toContain('X1.1 · Gamepad am TV');
     expect(html).toContain('data-sprint="M5"');
-    expect(html).toContain('<details data-area="eingeklappt">'); // ohne open: eingeklappt
+    expect(html).toContain('data-area="status-filter"');
     expect(html.slice(folded)).toContain('pl-pj-GRA');
-    expect(html.slice(folded)).toContain('pl-pj-FND');
+    expect(html.slice(html.indexOf('data-area="status-erledigt"'))).toContain('pl-pj-FND');
     expect(html.slice(folded)).not.toContain('>hoch<'); // ohne Rang keine Knöpfe
   });
 });
 
 describe('ProjectCard eingeklappt', () => {
   it('zeigt alle Sprints als Chips, auch erledigte, die der Filter ausblendet', () => {
-    const fnd = groupProjects(d, d.sprints.filter((s) => s.status !== 'erledigt')).folded.find((v) => v.project.id === 'FND')!;
+    const fnd = groupProjects(d, d.sprints.filter((s) => s.status !== 'erledigt')).done.find((v) => v.project.id === 'FND')!;
     expect(fnd.sprints).toEqual([]);
     expect(render(<ProjectCard view={fnd} {...props} />)).toContain('R1 · erledigt · 2/2');
   });

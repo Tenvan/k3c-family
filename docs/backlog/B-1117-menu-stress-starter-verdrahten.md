@@ -5,7 +5,7 @@
 - **Prio:** hoch
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** RU63
+- **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
 - **Spec:** freigegeben

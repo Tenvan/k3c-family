@@ -1,7 +1,7 @@
 # REL · Release & Betrieb
 
-- **Status:** aktiv
-- **Rang:** 3
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel

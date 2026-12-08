@@ -1,7 +1,7 @@
 # WRT · Wirtschaft & Spielstand
 
-- **Status:** aktiv
-- **Rang:** 2
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel

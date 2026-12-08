@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** live
 - **Status:** eingeplant
-- **Sprint:** W15
+- **Sprint:** AB1
 - **Projekt:** WRT
 - **Erstellt:** 2026-10-25
 - **Spec:** freigegeben
