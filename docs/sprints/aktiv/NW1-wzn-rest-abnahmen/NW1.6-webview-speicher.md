@@ -1,6 +1,6 @@
 # NW1.6 · Workbench-Oberfläche: Live-Puffer begrenzen, Renderer-Speicher melden
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -57,5 +57,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 und AC-03 bereits mit WZ60 (#598) umgesetzt, hier gegengeprüft, kein neuer Code: Frontend begrenzt alle Live-Puffer (Aufrufe `MAX_CALLS = 250` mit Test `callBuffer.test.ts` „10 000 Live-Ereignisse“, Konsole `MAX_LINES = 2000`, Tasks-Verlauf `HISTORY_LIMIT`, Nachladen gedrosselt `liveReload.test.ts` „10 000 Ereignisse“); Backend `resmon` meldet den Renderer-RSS getrennt und loggt 🤒 ab 500 MiB, je 50 % mehr erneut (Test `webview_ueber_der_grenze_warnt_je_stufe`). Beides lief grün in `check:dev` (2026-12-08). AC-02 (1 h Messung mit zwei parallelen `check_run`-Schleifen, Renderer unter 500 MiB) verschoben: braucht die laufende Fenster-Workbench und eine Stunde Beobachtung; bleibt am Ticket B-895 offen (Messung durch 🧑 oder autonom nachts).

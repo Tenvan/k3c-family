@@ -1,6 +1,6 @@
 # NW1.7 · Klangbild festlegen, konsolige Slots ersetzen
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI

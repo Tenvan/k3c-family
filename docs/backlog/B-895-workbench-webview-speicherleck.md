@@ -66,4 +66,4 @@ keine (Grenze 500 MiB als Default).
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-08 (NW1.6, autonom): AC-01 und AC-03 sind durch WZ60 erfüllt und gegengeprüft. Offen: AC-02, die 1-Stunden-Messung des Renderers im Fenster (zwei parallele check_run-Schleifen, Nachweis im Ergebnis). Ticket bleibt dazu eingeplant/offen.
