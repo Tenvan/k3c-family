@@ -1,8 +1,8 @@
-# NW2 · DEV · Restbestand sichten: offene Tickets aus abgeschlossenen Sprints
+# NW3 · CLI · Spieltest-Befunde: Rufhorn, Turm, Pfeil, Hinweise, FPS-Anzeige
 
 - **Status:** geplant
 - **Projekt:** NAC
-- **Domäne:** DEV
+- **Domäne:** CLI
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)

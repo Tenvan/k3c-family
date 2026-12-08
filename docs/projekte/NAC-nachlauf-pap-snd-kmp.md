@@ -27,7 +27,11 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | erledigt |
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
 | NW1 | Abnahmen und Rest aus WZN | erledigt |
-| NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | geplant |
+| NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | erledigt |
+| NW3 | Spieltest-Befunde: Rufhorn, Turm, Pfeil, Hinweise, FPS-Anzeige | geplant |
+| NW4 | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | geplant |
+| NW5 | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | geplant |
+| NW6 | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | geplant |
 
 ## Nicht-Ziele
 

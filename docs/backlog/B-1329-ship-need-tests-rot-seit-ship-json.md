@@ -4,8 +4,8 @@
 - **Typ:** Problem
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** NW6
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-08
 - **Spec:** Entwurf

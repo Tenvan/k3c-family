@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** eingeplant
 - **Sprint:** BAL11
 - **Projekt:** BAL
 - **Erstellt:** 2026-11-18

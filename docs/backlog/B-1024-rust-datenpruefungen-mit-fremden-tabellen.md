@@ -4,8 +4,8 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** NW6
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-17
 - **Spec:** Entwurf

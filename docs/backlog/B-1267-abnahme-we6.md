@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** eingeplant
 - **Sprint:** BAL11
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-24

@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** eingeplant
 - **Sprint:** BAL11
 - **Projekt:** BAL
 - **Erstellt:** 2026-11-24
