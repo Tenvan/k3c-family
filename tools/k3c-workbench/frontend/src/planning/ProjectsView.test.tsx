@@ -36,7 +36,7 @@ describe('ProjectSections mit Mock-Daten', () => {
     expect(folded).toBeGreaterThan(ohne);
     expect(html).toContain('X1.1 · Gamepad am TV');
     expect(html).toContain('data-sprint="M5"');
-    expect(html).toContain('data-area="status-filter"');
+    expect(html).not.toContain('status-filter'); // Zustand steuert die Filterleiste
     expect(html.slice(folded)).toContain('pl-pj-GRA');
     expect(html.slice(html.indexOf('data-area="status-erledigt"'))).toContain('pl-pj-FND');
     expect(html.slice(folded)).not.toContain('>hoch<'); // ohne Rang keine Knöpfe
@@ -66,5 +66,25 @@ describe('ProjectCard Rang-Knöpfe (AC-07)', () => {
     const html = render(<ProjectCard view={g.active[2]} count={3} error="Rang 4 außerhalb 1 … 3" {...props} />);
     expect(html).toContain('Rang nicht geändert');
     expect(html).toContain('Rang 4 außerhalb 1 … 3');
+  });
+});
+
+describe('Zustand-Filter steuert die Gruppen', () => {
+  const sections = (states: string[]) =>
+    render(<ProjectSections groups={g} count={rankedCount(d.projects)} error={null} onMove={() => {}} states={states} {...props} />);
+
+  it('ohne Auswahl nur aktive Projekte, Ruht und Erledigt als Hinweis ausgeblendet', () => {
+    const out = sections([]);
+    expect(out).toContain('pl-pj-BET');
+    expect(out).not.toContain('data-area="status-ruht"');
+    expect(out).not.toContain('data-area="status-erledigt"');
+    expect(out).toContain('data-area="status-hidden"');
+  });
+
+  it('gewählte Zustände erscheinen je als eigene Gruppe, die anderen nicht', () => {
+    const out = sections(['erledigt', 'ruht']);
+    expect(out).toContain('data-area="status-ruht"');
+    expect(out).toContain('data-area="status-erledigt"');
+    expect(out).not.toContain('pl-pj-BET');
   });
 });

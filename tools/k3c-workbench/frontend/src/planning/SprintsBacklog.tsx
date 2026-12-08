@@ -68,7 +68,7 @@ export function SprintsBacklog() {
           <PickedBar picked={picked} data={data} onClear={() => setChecked(new Set())} />
           <div className="pl-list">
             {data.projects?.length
-              ? <ProjectsView data={shown} sprints={sprints} tickets={tickets} sel={filter.sel} onPick={pick} renderSprint={card} reload={load} />
+              ? <ProjectsView data={shown} sprints={sprints} tickets={tickets} sel={filter.sel} onPick={pick} renderSprint={card} reload={load} states={filter.pstatus} />
               : sprints.map(card)}
             {shown.projects?.length === 0 && sprints.length === 0 && <Text color="gray" size="2">Nichts passt zum Filter.</Text>}
           </div>
