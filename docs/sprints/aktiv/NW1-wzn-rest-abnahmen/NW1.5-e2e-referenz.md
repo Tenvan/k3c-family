@@ -1,6 +1,6 @@
 # NW1.5 · e2e-Ablauf: Referenz neu aufnehmen, Test wieder aktiv
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
@@ -56,5 +56,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 umgesetzt: `ablauf_wie_go_zwei_laeufe_gleich` läuft ohne `#[ignore]` und ist grün (26 s). AC-02: Referenz `flow.json` am heutigen Stand neu aufgenommen (Skill-Punkt P2 bei Takt 1148, Nacht 15919, Pause 16001; Eingabe-Folge neu getaktet); Begründung im Commit. AC-03: Diff nur Test, Referenz und die Zählung in `e2e_canon.rs`, kein Spielcode. Abweichungen: Station `gebaut` wurde `gesammelt` (kein Mauerbau mehr im Ablauf), `niederlage` und `ende` entfielen (heutige Verteidigung verliert bis Takt 60000 nicht; 14 auf 12 Stationen), Folge-Ticket B-1328. Geprüft: `check:diff` grün.

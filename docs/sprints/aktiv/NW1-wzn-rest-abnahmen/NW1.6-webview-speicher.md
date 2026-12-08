@@ -1,6 +1,6 @@
 # NW1.6 · Workbench-Oberfläche: Live-Puffer begrenzen, Renderer-Speicher melden
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV

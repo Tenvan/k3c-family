@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-24
@@ -67,4 +67,4 @@ keine.
 
 ## Notizen
 
-Entstanden bei der Untersuchung des roten Tests auf `fix/alloc-ratsche` (2026-11-24). Ursache und Messung stehen in der Ausgangslage. Ausgesetzt auf Ralfs Entscheidung.
+Umgesetzt in NW1.5 (2026-12-08, autonom). Referenz neu aufgenommen, Test aktiv. Niederlage-Pfad: B-1328.

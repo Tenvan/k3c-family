@@ -1,8 +1,8 @@
-//! Ende-zu-Ende-Ablauf ohne Fenster gegen das Rust-Spiel (RU32.2, AC-01), Gegenstück zu
-//! `native/k3c-game/e2e/flow_test.go`: Hauptmenü, Lobby mit zwei Geräten, Spiel (laufen, Münzen, Skill, bauen, Nacht),
-//! Pause, Spiel verlassen, Weiter, Niederlage durch Kronenraub, Hauptmenü. Die Eingabe-Folge kommt aus der Go-Referenz
-//! `testdata/rust/e2e/flow.json` (beide Spiele bekommen dieselben Eingaben), je Station stimmen Name und Takt, und der
-//! kanonische Welt-Hash wird mit Go verglichen (Abweichungen: `docs/messung/rust-bildvergleich.md`). Zwei Läufe
+//! Ende-zu-Ende-Ablauf ohne Fenster gegen das Rust-Spiel (RU32.2, AC-01): Hauptmenü, Lobby mit zwei Geräten, Spiel
+//! (laufen, Münzen, Skill, sammeln, Nacht), Pause, Spiel verlassen, Weiter, Spieler 2 tritt wieder bei. Die
+//! Eingabe-Folge kommt aus der Referenz `testdata/rust/e2e/flow.json`; je Station stimmen Name, Takt und kanonischer
+//! Welt-Hash mit dem heutigen Rust-Stand überein (B-1258: neu aufgenommen am Stand von 2026-12-08, kein Go-Orakel mehr,
+//! Entscheidung 012). Ändert sich das Spiel absichtlich, wird die Referenz neu aufgenommen. Zwei Läufe
 //! müssen dieselben Stationen liefern. Spielstände liegen unter `.work/` (nie `%TEMP%`).
 //!
 //! Abweichung zu Go: Ob eine Sitzung läuft (`r.sim.Active()`), lesen die Tests an `Frame::stages` ab (ohne Spiel
@@ -16,22 +16,20 @@ mod common;
 
 use common::flow::{Run, Station, enemy_near, has_cue, has_event};
 use k3c_det::golden;
-use k3c_game::game::stack::Mode;
-use k3c_game::view::frame::{CueKind, END_DELAY, Outcome};
+use k3c_game::view::frame::CueKind;
 use k3c_game::view::input::DeviceKind;
 use serde_json::Value;
 
-// Takte der Eingabe-Folge (wie `flow_test.go`).
+// Takte der Eingabe-Folge (`script` der Referenz).
 const START_AT: u32 = 20;
-const PAUSE_AT: u32 = 15900;
-const LEAVE_AT: u32 = 15912;
-const CONTINUE_AT: u32 = 15916;
-const REJOIN_AT: u32 = 15920;
-const MAX_TICKS: u32 = 60000;
+const PAUSE_AT: u32 = 16000;
+const LEAVE_AT: u32 = 16012;
+const CONTINUE_AT: u32 = 16016;
+const REJOIN_AT: u32 = 16020;
 const MENU_AFTER: u32 = 20;
 const SAVE_NAME: &str = "spiel-1";
 
-/// Die Go-Referenz (`flow.json`).
+/// Die Referenz (`flow.json`).
 struct Reference {
     script: String,
     found: u32,
@@ -66,7 +64,6 @@ fn flow(tag: &str, r: &Reference) -> Run {
     night(&mut run);
     let at = pause_and_leave(&mut run);
     continue_game(&mut run, at);
-    defeat(&mut run);
     run
 }
 
@@ -90,7 +87,7 @@ fn menus(r: &mut Run) {
     r.mark("spielstart");
 }
 
-/// Laufen, Münzen geben, Skill-Punkt holen und lernen, Mauer gebaut.
+/// Laufen, Münzen geben, Skill-Punkt holen und lernen, Rohstoffe sammeln.
 fn day(r: &mut Run, found: u32) {
     let x1 = r.frame().monarch(1).expect("Spieler 2").x;
     let (x0, gold) = {
@@ -112,8 +109,8 @@ fn day(r: &mut Run, found: u32) {
     // Spieler 2 lernt über das Skill-Menü genau einen Skill (B-1106); `deviations` muss am Ende leer sein.
     let learned = r.frame().monarch(1).is_some_and(|m| m.skills.len() == 1);
     r.soft(learned, "Spieler 2 lernt keinen Skill (B-1106)");
-    r.until("Mauer gebaut", 3000, |f| has_event(f, "built", -1));
-    r.mark("gebaut");
+    r.until("Rohstoffe gesammelt", 3000, |f| has_event(f, "gathered", -1));
+    r.mark("gesammelt");
     let m0 = r.frame().monarch(0).expect("Spieler 1");
     assert!(
         m0.x >= x0 + 40.0 && m0.gold < gold,
@@ -169,19 +166,6 @@ fn continue_game(r: &mut Run, at: f64) {
     r.mark("zu-zweit");
 }
 
-/// Ein Gegner trägt die Krone von Spieler 2 ins Portal (Kronenraub); nach `END_DELAY` Takten liegt das Hauptmenü oben.
-fn defeat(r: &mut Run) {
-    r.until("Niederlage", MAX_TICKS, |f| f.outcome == Outcome::Lost);
-    r.mark("niederlage");
-    let end = r.tick + u32::try_from(END_DELAY).unwrap() + 3;
-    r.until("Hauptmenü nach Spielende", end, |f| f.stages.is_empty());
-    assert_eq!(r.g.mode(), Mode::Menu);
-    assert_eq!(r.frame().outcome, Outcome::Lost, "Ausgang im Hauptmenü");
-    r.to(r.tick + 2);
-    assert!(r.in_main_menu(), "Hauptmenü nach Spielende");
-    r.mark("ende");
-}
-
 fn describe(ss: &[Station]) -> String {
     ss.iter()
         .map(|s| format!("{} @{} {}", s.name, s.tick, s.hash))
@@ -189,12 +173,11 @@ fn describe(ss: &[Station]) -> String {
         .join("\n")
 }
 
-/// Der Ablauf läuft zweimal gleich, und Name und Takt jeder Station stimmen mit Go überein.
+/// Der Ablauf läuft zweimal gleich, und Name, Takt und Welt-Hash jeder Station stimmen mit der Referenz überein.
 #[test]
-#[ignore = "Referenz aus RU32 (Go-Zeit) veraltet: Spiel hat sich seitdem geändert, Takte nicht mehr gültig; neu aufnehmen (Ticket B-1258)"]
 fn ablauf_wie_go_zwei_laeufe_gleich() {
     let r = reference();
-    assert_eq!(r.stations.len(), 14);
+    assert_eq!(r.stations.len(), 12);
     let a = flow("a", &r);
     let b = flow("b", &r);
     let _ = std::fs::remove_dir_all(&a.dir);
@@ -210,7 +193,7 @@ fn ablauf_wie_go_zwei_laeufe_gleich() {
     assert_eq!(
         names(&a.stations),
         names(&r.stations),
-        "Stationen und Takte weichen von Go ab"
+        "Stationen und Takte weichen von der Referenz ab"
     );
     let diverged: Vec<&str> = a
         .stations
@@ -221,9 +204,9 @@ fn ablauf_wie_go_zwei_laeufe_gleich() {
         .collect();
     assert!(
         diverged.is_empty(),
-        "Welt-Hash gegen Go: abweichende Stationen {diverged:?}; Hashes:
+        "Welt-Hash gegen die Referenz: abweichende Stationen {diverged:?}; Hashes:
 {}
-Go:
+Referenz:
 {}",
         describe(&a.stations),
         describe(&r.stations)

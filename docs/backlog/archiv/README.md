@@ -1045,3 +1045,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1242](B-1242-marker-im-menue-zeigen-keine-rueckmeldun.md) | CLI | Problem | niedrig | verworfen | NW1 | Marker im Menü zeigen keine Rückmeldung und tragen keinen Spielkontext |
 | [B-1266](B-1266-befunde-review-we6.md) | DEV | Problem | mittel | verworfen | NW1 | Review-Befunde WE6: gocyclo in services/config.go, MCP-Beschreibung ohne endBoss/skins/events, Go-Tests rot |
 | [B-1327](B-1327-spieltest-komplett-entfernen.md) | DEV | Schuld | mittel | erledigt | NW1 | Der Spieltest (Aufnahme, Marker, Befunde, MCP) wird komplett entfernt |
+| [B-1258](B-1258-e2e-ablauf-referenz-neu-aufnehmen.md) | INF | Problem | mittel | erledigt | NW1 | e2e-Ablauf ablauf_wie_go_zwei_laeufe_gleich ist ausgesetzt, weil die Referenz aus RU32 veraltet ist |
