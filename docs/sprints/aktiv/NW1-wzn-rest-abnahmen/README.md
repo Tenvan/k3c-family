@@ -73,7 +73,7 @@ NW1.3 (2026-12-06, Claude): Der erlaubte Gen-Teil ist gelaufen, `check_run task:
 |---|---|---|---|---|
 | NW1.1 | `NW1.1-spieltest-spiel.md` | Umsetzung | autonom | fertig |
 | NW1.2 | `NW1.2-spieltest-workbench.md` | Umsetzung | autonom | fertig |
-| NW1.3 | `NW1.3-hud-siegel.md` | Umsetzung | autonom | offen |
+| NW1.3 | `NW1.3-hud-siegel.md` | Umsetzung | autonom | fertig |
 | NW1.4 | `NW1.4-gegner-namen-hud.md` | Umsetzung | autonom | offen |
 | NW1.5 | `NW1.5-e2e-referenz.md` | Umsetzung | autonom | offen |
 | NW1.6 | `NW1.6-webview-speicher.md` | Umsetzung | autonom | offen |

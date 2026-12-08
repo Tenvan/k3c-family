@@ -65,4 +65,4 @@ keine.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Umgesetzt in NW1.3 (2026-12-08, autonom): Ursache HUD_ASSETS ohne Siegel. AC-01 und AC-02 per Test, AC-03 (Sichtprüfung 🧑 am PC) offen; Ticket bleibt bis zur Abnahme eingeplant.

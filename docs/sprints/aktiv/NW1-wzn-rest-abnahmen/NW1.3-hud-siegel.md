@@ -1,6 +1,6 @@
 # NW1.3 · HUD zeigt das Siegel des Schwierigkeitsgrads
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -54,5 +54,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 umgesetzt: Ursache war, dass `HUD_ASSETS` die fünf Siegel (`icons/siegel-*`) nicht meldete; das Spiel lädt nur gemeldete Assets, im Menü kamen sie über `menu/art.rs`, im HUD blieb `icon(st.seal)` leer. Fix: Siegel in `HUD_ASSETS` (`hud/icons.rs`). Geprüft: Test `siegel_des_grads_sind_hud_assets`, `icons_tests` angepasst, `cargo test -p k3c-game --lib hud::` grün, `check:diff` grün. Abweichung: Das Standbild `nacht-banner` (Go-Vergleich, `still_hud`) misst mit Siegel 4,06 statt unter 4,0; Schwelle `MAX_MEAN_WITH_TEXT` auf 4,5 (Entscheidung 012: Verhalten ist Orakel, Go hatte kein Siegel). Sichtprüfung am PC (je Ansicht) bleibt bei 🧑; ein Zeichenlisten-Test der Position gibt es nicht.

@@ -38,8 +38,8 @@ pub const ITEM_ICONS: [(&str, &str); 4] = [
     ("armor", "icons/icon-ruestung"),
 ];
 
-/// HUD_ASSETS sind alle Icons des HUD, sortiert.
-pub const HUD_ASSETS: [&str; 11] = [
+/// HUD_ASSETS sind alle Icons des HUD, sortiert; die Siegel des Grads (B-1326) gehören dazu, sonst lädt sie im Spiel niemand.
+pub const HUD_ASSETS: [&str; 16] = [
     PURSE_ASSET,
     "icons/icon-bogen",
     "icons/icon-eisen",
@@ -51,6 +51,11 @@ pub const HUD_ASSETS: [&str; 11] = [
     "icons/icon-ruestung",
     "icons/icon-schwert",
     "icons/icon-stein",
+    "icons/siegel-dev",
+    "icons/siegel-easy",
+    "icons/siegel-hard",
+    "icons/siegel-normal",
+    "icons/siegel-ultra",
 ];
 
 /// KEY_ASSETS sind die Tasten-Icons (B-911), sortiert: die zwei Kappen und je Xbox-Taste mit Bild (`PAD_GLYPHS`) eins.

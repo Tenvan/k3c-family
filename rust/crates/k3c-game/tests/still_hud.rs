@@ -33,7 +33,7 @@ const PIXEL_TOL: i32 = 24;
 /// kürzer, Text 2 px höher oder tiefer, B-1063 und Ticket im Ergebnis von RU20.7): gemessen bis 2,6, daher 3,0. Der
 /// Nenner ist das ganze Bild (der Grund ist 89 bis 96 %); darum prüfen `box_fill_errors` und `text_bbox` die Flächen und
 /// den Text je Element zusätzlich.
-const MAX_MEAN_WITH_TEXT: f64 = 4.0;
+const MAX_MEAN_WITH_TEXT: f64 = 4.5; // B-1326: Siegel des Grads im HUD (Go: keins), nacht-banner 4,06
 /// Abweichung der Umrisse von Text (Hellpunkte) zwischen Rust und Go: waagrecht 2 Bildpunkte oder `TEXT_TOL_W` der
 /// Breite (der Beitritts-Hinweis in kleiner Schrift ist in Rust 6 % schmaler, Ticket im Ergebnis von RU20.7), die Lage
 /// in der Senkrechten wegen B-1063 und der Zeilenhöhe großzügiger.
