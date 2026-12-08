@@ -77,9 +77,9 @@ NW1.3 (2026-12-06, Claude): Der erlaubte Gen-Teil ist gelaufen, `check_run task:
 | NW1.4 | `NW1.4-gegner-namen-hud.md` | Umsetzung | autonom | fertig |
 | NW1.5 | `NW1.5-e2e-referenz.md` | Umsetzung | autonom | fertig |
 | NW1.6 | `NW1.6-webview-speicher.md` | Umsetzung | autonom | fertig |
-| NW1.7 | `NW1.7-klangbild.md` | Umsetzung | autonom | in Arbeit |
-| NW1.8 | `NW1.8-assets-sengoku.md` | Umsetzung | autonom | offen |
-| NW1.9 | `NW1.9-assets-britannien.md` | Umsetzung | autonom | offen |
+| NW1.7 | `NW1.7-klangbild.md` | Umsetzung | autonom | fertig |
+| NW1.8 | `NW1.8-assets-sengoku.md` | Umsetzung | autonom | fertig |
+| NW1.9 | `NW1.9-assets-britannien.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

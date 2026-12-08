@@ -1,6 +1,6 @@
 # NW1.9 · Britannien-Assets: Steinkreis, Rundhaus, römischer Späher, Moorgeist
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -54,5 +54,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 und AC-02 bereits mit WE7.2 umgesetzt, hier gegengeprüft: `steinkreis`, `rundhaus`, `roemischer-spaeher`, `moorgeist` sind eingecheckt und `data/worlds/britannien.json` ordnet sie per `skins` zu (Portal, Farm, Goblin-Bogenschütze, Grubengeist); Animationen und `ausgabe` decken sich mit den Basis-Assets (Vergleich der Spec-Dateien, 2026-12-08), `assets_list` 0 ungültig. Kein neuer Code. Nicht erneut gelaufen: Agent `k3c-grafik` (AC-03) und die Sichtprüfung (🧑 im Bereich Assets).

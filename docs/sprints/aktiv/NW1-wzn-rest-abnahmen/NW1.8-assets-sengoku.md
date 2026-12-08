@@ -1,6 +1,6 @@
 # NW1.8 · Sengoku-Assets: Torii, Pagode, Ninja, Samurai, Samurai-Lager
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PAP
@@ -58,5 +58,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 und AC-02 bereits mit WE7.1 (#637) umgesetzt, hier gegengeprüft: Specs `torii`, `pagode`, `ninja`, `samurai`, `samurai-lager` liegen unter `public/grafik/` und sind eingecheckt, `assets_list` meldet 87 Assets, 0 ungültig; Animationen und `ausgabe` (Rahmen, Höhe) decken sich mit Torii=Ausgang, Pagode=Turm, Ninja=Wolf, Samurai=Höhlentroll, Samurai-Lager=Portal (Vergleich der Spec-Dateien, 2026-12-08). Kein neuer Code und keine Asset-Änderung. Nicht erneut gelaufen: Agent `k3c-grafik` (AC-03, Stand WE7.1) und die Sichtprüfung (AC-04, 🧑 im Bereich Assets). Hinweis: Das Studio lief beim Sitzungsstart nicht (ECONNREFUSED); ich startete `bin/k3c-studio-headless.exe` für die Prüfung und beendete es danach.

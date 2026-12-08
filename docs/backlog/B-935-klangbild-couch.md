@@ -64,5 +64,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
-- Spieltest 2026-11-22-11, Befund f5: „Okay, der Sound für die Truhe. Die Fontäne, die ist ja auch ganz komisch. Da gehört auch was Besseres hin.“ (Insel 1 Stufe 0, Welt standard, Tag, Tag 1)
+2026-12-08 (NW1.7, autonom): AC-01 und AC-02 durch SR1/SN1 erfüllt, gegengeprüft. Offen: AC-03 Abhören am TV (🧑), dabei auch die Truhen-Fontaene aus dem Spieltest-Befund f5 (kein Slot mit chest/treasure/loot in sounds.json gefunden).

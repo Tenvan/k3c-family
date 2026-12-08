@@ -1,6 +1,6 @@
 # NW1.7 · Klangbild festlegen, konsolige Slots ersetzen
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -58,5 +58,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 und AC-02 bereits mit SR1 (#628) und SN1 (#939) umgesetzt, hier gegengeprüft: `docs/rules/klang.md` beschreibt das Klangbild samt Ausschüssen und Mischpegel, `audio/klang_tests.rs` prüft die erste Wahl jedes Effekt-Slots gegen die Ausschüsse (`cargo test -p k3c-game --lib klang`, 3 grün). Kein neuer Code. Offen: AC-03 (Abhören am TV, 🧑); die Musik-Slots stehen weiter als Ausnahme (`PENDING_MUSIC`) bis B-936. Ungeprüft: der Befund zur Truhen-Fontaene (Notiz im Ticket) – in `data/sounds.json` fand ich keinen Slot mit chest, treasure oder loot; beim Abhören prüfen.
