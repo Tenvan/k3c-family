@@ -20,7 +20,7 @@ interface Props {
   states?: string[];
 }
 
-/** Arbeit nach Projekten (B-358): aktive nach Rang, ABN, „Ohne Projekt“, je Zustand eigene Gruppe, gesteuert vom Filter „Zustand“. */
+/** Arbeit nach Projekten (B-358): aktive nach Rang, ABN, „Ohne Projekt“, der Filter „Zustand“ bestimmt, welche Projekte in der Liste stehen (kein eigener Bereich). */
 export function ProjectsView({ data, sprints, tickets, sel, onPick, renderSprint, reload, states }: Props) {
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
   const move = (id: string, to: number) =>
@@ -35,7 +35,7 @@ export function ProjectsView({ data, sprints, tickets, sel, onPick, renderSprint
 export type ProjectStatus = 'aktiv' | 'inaktiv' | 'ruht' | 'erledigt';
 const STATUS_LABEL: Record<ProjectStatus, string> = { aktiv: 'Aktiv', inaktiv: 'Inaktiv', ruht: 'Ruht', erledigt: 'Erledigt' };
 const STATUSES = Object.keys(STATUS_LABEL) as ProjectStatus[];
-/** Ohne gewählten Zustand: nur Projekte mit Arbeit; Ruht und Erledigt blendet der Filter „Zustand“ ein. */
+/** Ohne gewählten Zustand: nur Projekte mit Arbeit; Ruht und Erledigt zeigt der Filter „Zustand“. */
 const DEFAULT_SHOWN: ProjectStatus[] = ['aktiv', 'inaktiv'];
 
 const listOf = (g: ProjectGroups, s: ProjectStatus) => (s === 'aktiv' ? g.active : s === 'inaktiv' ? g.idle : s === 'ruht' ? g.paused : g.done);
@@ -52,7 +52,6 @@ interface SectionProps extends Pick<Props, 'data' | 'sel' | 'renderSprint'>, Par
 /** Bereiche der Projekt-Ansicht ohne Zustand, damit ein Test sie statisch rendert. */
 export function ProjectSections({ groups: g, count, error, onMove, data, sel, onPick, renderSprint, states = STATUSES }: SectionProps) {
   const shown = states.length > 0 ? STATUSES.filter((s) => states.includes(s)) : DEFAULT_SHOWN;
-  const hidden = STATUSES.filter((s) => !shown.includes(s) && listOf(g, s).length > 0);
   const card = { data, sel, onPick, renderSprint };
   return (
     <>
@@ -82,17 +81,9 @@ export function ProjectSections({ groups: g, count, error, onMove, data, sel, on
           )}
         </FoldSection>
       )}
-      {(['inaktiv', 'ruht', 'erledigt'] as const).filter((s) => shown.includes(s) && listOf(g, s).length > 0).map((s) => (
-        <section key={s} data-area={`status-${s}`}>
-          <h3 className="pl-h">{STATUS_LABEL[s]} ({listOf(g, s).length})</h3>
-          <div className="pl-folded-list">{listOf(g, s).map((v) => <ProjectCard key={v.project.id} view={v} {...card} />)}</div>
-        </section>
+      {(['inaktiv', 'ruht', 'erledigt'] as const).filter((s) => shown.includes(s)).flatMap((s) => listOf(g, s)).map((v) => (
+        <ProjectCard key={v.project.id} view={v} {...card} />
       ))}
-      {hidden.length > 0 && (
-        <Text size="1" color="gray" data-area="status-hidden">
-          Ausgeblendet: {hidden.map((s) => `${STATUS_LABEL[s]} (${listOf(g, s).length})`).join(', ')}. Einblenden über den Filter „Zustand“.
-        </Text>
-      )}
     </>
   );
 }
