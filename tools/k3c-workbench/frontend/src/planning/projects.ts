@@ -30,7 +30,12 @@ export interface ProjectGroups {
   abn: ProjectView | null;
   /** Offene Sessions mit `Agent: Mensch` in ABN. */
   abnOpen: Picked[];
-  folded: ProjectView[];
+  /** Aktive Projekte ohne offenen Sprint. */
+  idle: ProjectView[];
+  /** Projekte mit Status ruht. */
+  paused: ProjectView[];
+  /** Projekte mit Status erledigt. */
+  done: ProjectView[];
   without: { sprints: PlanSprint[]; tickets: PlanTicket[] };
 }
 
@@ -64,9 +69,11 @@ export function groupProjects(d: PlanningData, shown: PlanSprint[] = d.sprints, 
   const abn = abnProject ? view(abnProject) : null;
   const abnOpen = (abn?.sprints ?? []).flatMap((sprint) =>
     sprint.sessions.filter((x) => x.agent === 'Mensch' && x.status === 'offen').map((session) => ({ sprint, session })));
-  const folded = [...ranked.filter((v) => v.open === 0), ...[...projects.filter((p) => p.status === 'ruht'), ...projects.filter((p) => p.status === 'erledigt')].map(view)];
+  const idle = ranked.filter((v) => v.open === 0);
+  const paused = projects.filter((p) => p.status === 'ruht').map(view);
+  const done = projects.filter((p) => p.status === 'erledigt').map(view);
   const listed = new Set(projects.flatMap((p) => p.sprints));
-  return { active, abn, abnOpen, folded, without: {
+  return { active, abn, abnOpen, idle, paused, done, without: {
     sprints: shown.filter((s) => !listed.has(s.id) && !hasProject(s.project)),
     tickets: tickets.filter((t) => !hasProject(t.project)),
   } };

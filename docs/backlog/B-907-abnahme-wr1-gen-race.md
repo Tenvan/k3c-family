@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** WR2
+- **Sprint:** NW2
 - **Projekt:** NAT
 - **Erstellt:** 2026-11-14
 - **Spec:** Entwurf

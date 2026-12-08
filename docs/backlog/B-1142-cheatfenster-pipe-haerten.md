@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** RU56
+- **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
 - **Spec:** Entwurf

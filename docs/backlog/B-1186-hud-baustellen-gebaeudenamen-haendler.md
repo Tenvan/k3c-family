@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** HB1
+- **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-21
 - **Spec:** freigegeben

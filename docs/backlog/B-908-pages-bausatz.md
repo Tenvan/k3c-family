@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** GP1
+- **Sprint:** NW2
 - **Projekt:** NAT
 - **Erstellt:** 2026-11-14
 - **Spec:** freigegeben

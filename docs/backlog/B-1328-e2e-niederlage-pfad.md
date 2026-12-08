@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** NW1
+- **Sprint:** NW2
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-08
 - **Spec:** freigegeben

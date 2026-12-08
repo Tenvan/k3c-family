@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** LA3
+- **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-21
 - **Spec:** Entwurf

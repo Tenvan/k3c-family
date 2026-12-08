@@ -1,7 +1,7 @@
 # NAC · Nachlauf: offene Punkte aus PAP, SND und KMP
 
 - **Status:** aktiv
-- **Rang:** 5
+- **Rang:** 1
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -26,7 +26,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | erledigt |
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | erledigt |
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
-| NW1 | Abnahmen und Rest aus WZN | aktiv |
+| NW1 | Abnahmen und Rest aus WZN | erledigt |
+| NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | geplant |
 
 ## Nicht-Ziele
 

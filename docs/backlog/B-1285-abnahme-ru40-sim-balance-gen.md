@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** RU40
+- **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-25
 - **Spec:** freigegeben

@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** ?
 - **Status:** offen
-- **Sprint:** RG2
+- **Sprint:** NW2
 - **Projekt:** BAL
 - **Erstellt:** 2026-11-15
 - **Spec:** Entwurf

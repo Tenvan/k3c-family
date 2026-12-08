@@ -8,11 +8,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 
 | Rang | Projekt | Ziel | Datei |
 |---|---|---|---|
-| 1 | GEB · Gebäude-Grafik | Gebäude und Strukturen einheitlich aus Regeln und Beschreibung im Asset-Manager | [GEB-gebaeude-grafik.md](GEB-gebaeude-grafik.md) |
-| 2 | WRT · Wirtschaft & Spielstand | Wirtschaft sichtbar, Ausrüstung fair, Spielstand vollständig | [WRT-wirtschaft-spielstand.md](WRT-wirtschaft-spielstand.md) |
-| 3 | REL · Release & Betrieb | Belegte Releases, Start im Heimnetz, Veröffentlichung | [REL-release-betrieb.md](REL-release-betrieb.md) |
-| 4 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | – | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
-| 5 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
+| 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
 
 ## Ruht
 
@@ -28,6 +24,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | BAL · Balancing & Spieleabende | [BAL-balancing-spieleabende.md](BAL-balancing-spieleabende.md) |
 | BAS · Neue Basis: Münzskala, Baumschule, Hafen | [BAS-basis-werte-baumschule-hafen.md](BAS-basis-werte-baumschule-hafen.md) |
 | BED · Bedienung & HUD | [BED-bedienung-hud.md](BED-bedienung-hud.md) |
+| GEB · Gebäude-Grafik | [GEB-gebaeude-grafik.md](GEB-gebaeude-grafik.md) |
 | GRA · Grafik | [GRA-grafik.md](GRA-grafik.md) |
 | KMP · Kampf, Bosse, Events | [KMP-kampf-bosse-events.md](KMP-kampf-bosse-events.md) |
 | KRT · Kritische Fragen | [KRT-kritische-fragen.md](KRT-kritische-fragen.md) |
@@ -37,10 +34,13 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | NAT · Native Umstellung (Go + Ebitengine, lokal, ohne Server) | [NAT-nat-native-rust-bevy.md](NAT-nat-native-rust-bevy.md) |
 | PAP · Papierschnitt-Grafik, Assets über MCP, Review | [PAP-papierschnitt.md](PAP-papierschnitt.md) |
 | PRZ · Arbeitsweise | [PRZ-arbeitsweise.md](PRZ-arbeitsweise.md) |
+| REL · Release & Betrieb | [REL-release-betrieb.md](REL-release-betrieb.md) |
 | RST · Rust-Engine | [RST-rust-engine.md](RST-rust-engine.md) |
+| RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
 | SKL · Monarch & Skills | [SKL-monarch-skills.md](SKL-monarch-skills.md) |
 | SND · Sound | [SND-sound.md](SND-sound.md) |
 | TST · Testläufe | [TST-testlaeufe.md](TST-testlaeufe.md) |
 | WIR · Wirtschaft wie K2C: Handwerker mit Hammer, Gold aus Holz, ergiebige Truhen | [WIR-wirtschaft-k2c.md](WIR-wirtschaft-k2c.md) |
+| WRT · Wirtschaft & Spielstand | [WRT-wirtschaft-spielstand.md](WRT-wirtschaft-spielstand.md) |
 | WZG · Werkzeuge | [WZG-werkzeuge-testlaeufe.md](WZG-werkzeuge-testlaeufe.md) |
 | WZN · Werkzeuge Nachlauf: offene Punkte aus WZG | [WZN-werkzeuge-nachlauf.md](WZN-werkzeuge-nachlauf.md) |

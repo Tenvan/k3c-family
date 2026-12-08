@@ -1046,3 +1046,38 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1266](B-1266-befunde-review-we6.md) | DEV | Problem | mittel | verworfen | NW1 | Review-Befunde WE6: gocyclo in services/config.go, MCP-Beschreibung ohne endBoss/skins/events, Go-Tests rot |
 | [B-1327](B-1327-spieltest-komplett-entfernen.md) | DEV | Schuld | mittel | erledigt | NW1 | Der Spieltest (Aufnahme, Marker, Befunde, MCP) wird komplett entfernt |
 | [B-1258](B-1258-e2e-ablauf-referenz-neu-aufnehmen.md) | INF | Problem | mittel | erledigt | NW1 | e2e-Ablauf ablauf_wie_go_zwei_laeufe_gleich ist ausgesetzt, weil die Referenz aus RU32 veraltet ist |
+| [B-775](B-775-native-umstellung-rust-bevy.md) | CLI | Idee | hoch | verworfen | NG9 | K3C läuft nativ in Go und Ebitengine auf dem Mini-PC, lokal für 1–2 Spieler ohne Server |
+| [B-1124](B-1124-ci-main-rot-drei-jobs.md) | INF | Problem | mittel | verworfen | RU58 | Drei CI-Jobs sind auf main rot: Natives Spiel, Go arm64 und k3c-workbench |
+| [B-1023](B-1023-go-exp-haengt-an-fma.md) | SIM | Problem | mittel | verworfen | RU22 | Go-math.Exp rechnet auf CPUs ohne AVX/FMA andere Bits als die Golden |
+| [B-699](B-699-papierschnitt-grafik-mcp-review.md) | DEV | Idee | hoch | erledigt | PN1 | Alle Grafiken entstehen als Papierschnitt aus Specs, Assets nur über MCP, Review in der Workbench |
+| [B-1014](B-1014-rust-umstellung-analyse.md) | INF | Idee | mittel | erledigt | RU1 | Spiel und Simulation laufen komplett in Rust (Analyse, Empfehlung, Gates) |
+| [B-1015](B-1015-rust-umstellung-wellen-kosten.md) | INF | Idee | mittel | erledigt | RU1 | Wellen- und Kostenplan der Rust-Umstellung |
+| [B-1016](B-1016-rust-client-spike-g1.md) | CLI | Frage | mittel | erledigt | RU2 | Ein schlanker Rust-Client hält die Messwerte der Ebitengine (Spike, Gate G1) |
+| [B-1017](B-1017-laeufe-im-game-client.md) | CLI | Idee | mittel | erledigt | RU33 | Sim und Balancing laufen im Game-Client, headless oder mit Fenster per Parameter |
+| [B-1018](B-1018-rust-port-leitfaden.md) | INF | Idee | mittel | erledigt | RU1 | Port-Leitfaden: Regeln, nach denen jede Port-Session von Go nach Rust arbeitet |
+| [B-1053](B-1053-client-sim-naehte-ersetzen.md) | CLI | Schuld | mittel | erledigt | RU30 | Sim-Nähte im Rust-Client sind durch die portierte Sim ersetzt |
+| [B-1054](B-1054-verwaiste-sim-tests-zuordnen.md) | SIM | Schuld | mittel | erledigt | RU22 | Jede Go-Testdatei aus engine/sim ist in Rust portiert oder begründet ausgelassen |
+| [B-1060](B-1060-ton-atlas-ausschnitte-rust.md) | CLI | Schuld | mittel | erledigt | RU30 | Der Rust-Client spielt Effekte aus Ausschnitten des Ton-Atlas |
+| [B-1069](B-1069-rust-fenstergroesse-aus-config.md) | CLI | Schuld | niedrig | erledigt | RU44 | k3c-platform öffnet das Fenster fest mit 1280x720, --size der Wiedergabe wirkt nicht |
+| [B-1076](B-1076-stab-sim-panics-in-result-umbauen.md) | CLI | Schuld | niedrig | erledigt | RU41 | Sim-Panics (Go-Nil-Dereferenz, Ereignis, Tag/Nacht-Zyklus) und Test-Fixtures in Result umbauen |
+| [B-1077](B-1077-perf-allokationen-im-replay-takt.md) | CLI | Schuld | mittel | erledigt | RU44 | PERF: Replay-Takt (step) allokiert bis zu 788 mal je Bild, Ziel 0 |
+| [B-1078](B-1078-perf-allokationen-im-draw-pfad.md) | CLI | Schuld | mittel | erledigt | RU44 | PERF: draw allokiert bis zu 29 mal je Bild, Ziel 0 |
+| [B-1131](B-1131-cheatfenster-protokoll-client-fenster.md) | CLI | Idee | mittel | erledigt | RU56 | Cheat-Fenster: Protokoll zwischen Spiel und Fenster als eigenes Crate k3c-devproto |
+| [B-1133](B-1133-cheatfenster-spielseite-pipe-zustand-befehle.md) | CLI | Idee | mittel | erledigt | RU56 | Cheat-Fenster: Spielseite mit Pipe-Client, Zustandsabzug und Befehlen über die Cheat-Pfade |
+| [B-880](B-880-asset-pakete-je-welt.md) | PAP | Idee | mittel | erledigt | PN1 | Assets lassen sich zusammen mit einer Welt zu Paketen bündeln |
+| [B-965](B-965-geschichte-kunstsprache.md) | REG | Idee | mittel | erledigt | RU60 | Jede Welt und Insel erzählt eine kurze Geschichte in Kunstsprache mit eingestreuten echten Wörtern |
+| [B-967](B-967-fracht-auf-dem-schiff.md) | REG | Idee | mittel | erledigt | RU62 | Vor der Abfahrt wählen die Spieler die Fracht des Schiffs |
+| [B-968](B-968-koop-aktionen-zu-zweit.md) | REG | Idee | mittel | erledigt | RU62 | Zwei Monarchen am selben Ort lösen gemeinsame Koop-Aktionen aus |
+| [B-969](B-969-wetter-je-welt.md) | REG | Idee | mittel | erledigt | RU62 | Jede Welt hat ein eigenes Wetter-Ereignis mit Spielwirkung |
+| [B-970](B-970-reittiere-je-welt.md) | REG | Idee | mittel | erledigt | RU62 | Jede Welt hat ein eigenes Reittier mit kleiner Eigenheit |
+| [B-972](B-972-einsiedler-mit-angebot.md) | REG | Idee | mittel | erledigt | RU62 | Auf jeder Insel wohnt eine besondere Figur der Welt mit einem einmaligen Angebot |
+| [B-973](B-973-fest-nach-dem-sieg.md) | REG | Idee | niedrig | erledigt | RU62 | Nach dem Sieg über den Endgegner feiert das Volk ein Fest |
+| [B-981](B-981-endboss-je-insel.md) | SIM | Idee | mittel | erledigt | RU60 | Jede Insel wählt ihren Endboss, der Bau liegt in ihrer tiefsten Stufe statt nur in der Kristallhöhle |
+| [B-982](B-982-overrides-events.md) | SIM | Idee | mittel | erledigt | RU60 | Eine Welt übersteuert die Events der Nacht über overrides › events |
+| [B-983](B-983-overrides-hub-sites.md) | SIM | Idee | mittel | erledigt | RU60 | Eine Welt übersteuert die Plätze hub › sites und islandSites, der Level-Generator liest den Wertesatz der Welt |
+| [B-984](B-984-welt-skins-feld.md) | SIM | Idee | mittel | erledigt | RU60 | Die Welt-Datei ordnet mit skins Gegnern und Objekten eigene Assets zu (Gegner-Varianten je Welt) |
+| [B-1270](B-1270-hubfixture-pfad-go-test.md) | CLI | Problem | niedrig | verworfen | NW2 | Go-Test TestHubFixtureDesMocksIstDieAntwortDerEngine liest den alten Workbench-Pfad |
+| [B-1277](B-1277-go-hash-endzustand-fixture.md) | SIM | Schuld | niedrig | verworfen | NW2 | Der Endzustand-Hash der Rust-Aufnahme lässt sich gegen eine Go-Aufnahme vergleichen |
+| [B-1278](B-1278-go-test-mauern-zuerst-rot.md) | SIM | Problem | niedrig | verworfen | NW2 | Der Go-Test TestMauernZuerstBautMauerAus ist rot (Mauer wird nicht auf Stufe 2 ausgebaut) |
+| [B-1280](B-1280-go-vergleich-bots-mehr-abdeckung.md) | SIM | Schuld | mittel | verworfen | NW2 | Der Go-Vergleich der Rust-Bots deckt nur einen Tag und zwei Bots ab |
+| [B-1281](B-1281-go-tests-html-summary-frischer-worktree.md) | SIM | Problem | niedrig | verworfen | NW2 | Go-Tests TestHTMLEigenstaendig, TestHTMLOhneGrafiken und TestRustRefSummary sind in frischen Worktrees bzw. unter Windows rot |
