@@ -1,6 +1,6 @@
 # NW1.4 · Gegner-Name der Welt in der Wellen-Ankündigung
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -53,5 +53,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 bereits umgesetzt (KN1, #936): `hud/foes.rs` (`night_foes`) nennt die umbenannten Gegner-Namen der Welt in der Dämmerungs-Warnung, `foes_tests.rs` belegt Name aus dem Wertesatz, Zeile unter den Events, ohne kommende Welle keine Zeile, Elite, je Bildhälfte eigene Stufe. Geprüft: `cargo test -p k3c-game --lib hud::` grün (inkl. foes_tests). Kein neuer Code in dieser Session. Offen: Sichtprüfung (AC-02) bei 🧑.

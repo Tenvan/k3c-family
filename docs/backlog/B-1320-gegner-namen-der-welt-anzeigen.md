@@ -63,4 +63,4 @@ keine (Ort: Ankündigung der Welle, autonom entschieden, Claude 2026-12-08; im N
 
 ## Notizen
 
-Übernimmt B-994/AC-03.
+Code und Test stammen aus KN1 (#936, `hud/foes.rs`); in NW1.4 (2026-12-08, autonom) gegengeprüft. Ort der Anzeige: Dämmerungs-Warnung unter den Events. Offen nur AC-02 (Sichtprüfung 🧑 am PC).

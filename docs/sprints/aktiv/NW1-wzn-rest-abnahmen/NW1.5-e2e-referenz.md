@@ -1,6 +1,6 @@
 # NW1.5 · e2e-Ablauf: Referenz neu aufnehmen, Test wieder aktiv
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
