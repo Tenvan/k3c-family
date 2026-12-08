@@ -4,8 +4,8 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** AB1
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
 - **Spec:** freigegeben

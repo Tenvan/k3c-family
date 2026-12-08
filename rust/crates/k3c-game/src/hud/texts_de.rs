@@ -95,7 +95,7 @@ pub static TEXTS_DE: &[(&str, &str)] = &[
     ("merchant.text", "Händler: {res} · bis Tag {day}"),
     ("prof.builder", "Baumeister"),
     ("prof.builderShort", "Baum."),
-    ("prof.craftsman", "Handwerker"),
+    ("prof.craftsman", "Geselle"),
     ("prof.craftsmanShort", "Handw."),
     ("prof.miner", "Bergmann"),
     ("prof.minerShort", "Bergm."),

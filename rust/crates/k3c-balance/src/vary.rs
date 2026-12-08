@@ -7,7 +7,8 @@
 //! Variante (`with_data`), `island_world::shared` und `prices::prices` lesen ihn zuerst, und `parallel.rs` gibt ihn an die
 //! Arbeiter weiter. Der Thread-Wert gilt nur für den Aufrufer und seine Läufe: Tests anderer Threads rechnen unberührt weiter.
 
-use std::cell::Cell;
+use std::cell::RefCell;
+use std::sync::Arc;
 
 use k3c_data::Source;
 use serde_json::{Number, Value};
@@ -42,24 +43,24 @@ pub const RELOADED: [&str; 9] = [
 ];
 
 /// Die Daten einer Variante, die der Lauf dieses Threads statt `data/` liest (Go: die Paket-Variablen nach `UseData`).
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct DataCtx {
-    pub shared: &'static Shared,
-    pub prices: &'static PriceList,
+    pub shared: Arc<Shared>,
+    pub prices: Arc<PriceList>,
 }
 
 thread_local! {
-    static CURRENT: Cell<Option<DataCtx>> = const { Cell::new(None) };
+    static CURRENT: RefCell<Option<DataCtx>> = const { RefCell::new(None) };
 }
 
 /// Die Daten der Variante, in der dieser Thread gerade rechnet; `None` = `data/`.
 pub fn current_data() -> Option<DataCtx> {
-    CURRENT.with(Cell::get)
+    CURRENT.with(|c| c.borrow().clone())
 }
 
 /// Setzt die Daten der Variante dieses Threads (die Arbeiter von `parallel.rs` übernehmen die des Aufrufers).
 pub fn set_current_data(ctx: Option<DataCtx>) {
-    CURRENT.with(|c| c.set(ctx));
+    CURRENT.with(|c| *c.borrow_mut() = ctx);
 }
 
 /// Stellt beim Verlassen von `with_data` die vorigen Daten wieder her, auch bei einer Panik.
@@ -67,16 +68,16 @@ struct Restore(Option<DataCtx>);
 
 impl Drop for Restore {
     fn drop(&mut self) {
-        set_current_data(self.0);
+        set_current_data(self.0.take());
     }
 }
 
 /// Rechnet `f` mit den Daten aus `src` (Sim und Bot-Preise) und stellt danach `data/` wieder her (Go: `withData`). Die Daten
-/// einer Variante bleiben bis zum Prozessende im Speicher (`shared()` und `prices()` liefern `&'static`). Gilt nur für diesen
-/// Thread und seine Läufe.
+/// einer Variante gehören `Arc`s und sind frei, sobald der Lauf und seine Arbeiter fertig sind; ein Fehler beim Laden
+/// hinterlässt nichts. Gilt nur für diesen Thread und seine Läufe.
 pub fn with_data<T>(src: Source, f: impl FnOnce() -> Result<T, Fehler>) -> Result<T, Fehler> {
-    let prices: &'static PriceList = Box::leak(Box::new(load_prices(&src)?));
-    let shared: &'static Shared = Box::leak(Box::new(load_shared_from(src)?));
+    let prices = Arc::new(load_prices(&src)?);
+    let shared = Arc::new(load_shared_from(src)?);
     let _restore = Restore(current_data());
     set_current_data(Some(DataCtx { shared, prices }));
     f()
@@ -151,3 +152,7 @@ pub fn child_mut<'a>(node: &'a mut Value, k: &str) -> Option<&'a mut Value> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+#[path = "vary_tests.rs"]
+mod vary_tests;

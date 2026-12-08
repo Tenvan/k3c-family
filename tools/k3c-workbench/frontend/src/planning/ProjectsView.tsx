@@ -16,52 +16,45 @@ interface Props {
   renderSprint: (s: PlanSprint) => ReactNode;
   /** Lädt die Planung neu (nach einer Rang-Änderung). */
   reload: () => Promise<unknown>;
+  /** Gewählte Zustände der Filtergruppe „Zustand“. */
+  states?: string[];
 }
 
-/** Arbeit nach Projekten (B-358): aktive nach Rang, ABN, „Ohne Projekt“, je Status ein- und ausblendbar (aktiv, aktiv ohne offenen Sprint, ruht, erledigt). */
-export function ProjectsView({ data, sprints, tickets, sel, onPick, renderSprint, reload }: Props) {
+/** Arbeit nach Projekten (B-358): aktive nach Rang, ABN, „Ohne Projekt“, der Filter „Zustand“ bestimmt, welche Projekte in der Liste stehen (kein eigener Bereich). */
+export function ProjectsView({ data, sprints, tickets, sel, onPick, renderSprint, reload, states }: Props) {
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
-  const [shown, setShown] = useState<ProjectStatus[]>(DEFAULT_SHOWN);
-  const toggle = (s: ProjectStatus) => setShown((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
   const move = (id: string, to: number) =>
     void moveRank((i, f, v) => backend.planningSet(i, f, v), id, to, reload).then((text) => setError(text ? { id, text } : null));
   return (
     <ProjectSections groups={groupProjects(data, sprints, tickets)} count={rankedCount(data.projects)} error={error}
-      onMove={move} shown={shown} onToggle={toggle} data={data} sel={sel} onPick={onPick} renderSprint={renderSprint} />
+      onMove={move} states={states} data={data} sel={sel} onPick={onPick} renderSprint={renderSprint} />
   );
 }
 
-/** Status-Gruppen der Projekte, einzeln ein- und ausblendbar. */
-export type ProjectStatus = 'aktiv' | 'idle' | 'ruht' | 'erledigt';
-const STATUS_LABEL: Record<ProjectStatus, string> = { aktiv: 'Aktiv', idle: 'Aktiv ohne offenen Sprint', ruht: 'Ruht', erledigt: 'Erledigt' };
+/** Zustände wie in der Filtergruppe „Zustand“ (planning.ts › PROJECT_STATES); „inaktiv“ ist aktiv ohne offenen Sprint. */
+export type ProjectStatus = 'aktiv' | 'inaktiv' | 'ruht' | 'erledigt';
+const STATUS_LABEL: Record<ProjectStatus, string> = { aktiv: 'Aktiv', inaktiv: 'Inaktiv', ruht: 'Ruht', erledigt: 'Erledigt' };
 const STATUSES = Object.keys(STATUS_LABEL) as ProjectStatus[];
-const DEFAULT_SHOWN: ProjectStatus[] = ['aktiv', 'idle'];
+/** Ohne gewählten Zustand: nur Projekte mit Arbeit; Ruht und Erledigt zeigt der Filter „Zustand“. */
+const DEFAULT_SHOWN: ProjectStatus[] = ['aktiv', 'inaktiv'];
 
-const listOf = (g: ProjectGroups, s: ProjectStatus) => (s === 'aktiv' ? g.active : s === 'idle' ? g.idle : s === 'ruht' ? g.paused : g.done);
+const listOf = (g: ProjectGroups, s: ProjectStatus) => (s === 'aktiv' ? g.active : s === 'inaktiv' ? g.idle : s === 'ruht' ? g.paused : g.done);
 
 interface SectionProps extends Pick<Props, 'data' | 'sel' | 'renderSprint'>, Partial<Pick<Props, 'onPick'>> {
   groups: ProjectGroups;
   count: number;
   error: { id: string; text: string } | null;
   onMove: (id: string, to: number) => void;
-  /** Gezeigte Status-Gruppen; ohne Angabe alle. */
-  shown?: ProjectStatus[];
-  onToggle?: (s: ProjectStatus) => void;
+  /** Gewählte Zustände der Filtergruppe „Zustand“; leer = Standard (aktiv, inaktiv). */
+  states?: string[];
 }
 
 /** Bereiche der Projekt-Ansicht ohne Zustand, damit ein Test sie statisch rendert. */
-export function ProjectSections({ groups: g, count, error, onMove, data, sel, onPick, renderSprint, shown = STATUSES, onToggle }: SectionProps) {
+export function ProjectSections({ groups: g, count, error, onMove, data, sel, onPick, renderSprint, states = STATUSES }: SectionProps) {
+  const shown = states.length > 0 ? STATUSES.filter((s) => states.includes(s)) : DEFAULT_SHOWN;
   const card = { data, sel, onPick, renderSprint };
   return (
     <>
-      <div className="pl-status-filter" data-area="status-filter" role="group" aria-label="Projekte nach Status">
-        {STATUSES.map((s) => (
-          <Button key={s} size="1" variant={shown.includes(s) ? 'solid' : 'soft'} color="gray" highContrast={shown.includes(s)}
-            aria-pressed={shown.includes(s)} onClick={() => onToggle?.(s)}>
-            {STATUS_LABEL[s]} ({listOf(g, s).length})
-          </Button>
-        ))}
-      </div>
       {shown.includes('aktiv') && g.active.map((v) => (
         <ProjectCard key={v.project.id} view={v} count={count} error={error?.id === v.project.id ? error.text : undefined}
           onMove={(to) => onMove(v.project.id, to)} {...card} />
@@ -88,11 +81,8 @@ export function ProjectSections({ groups: g, count, error, onMove, data, sel, on
           )}
         </FoldSection>
       )}
-      {(['idle', 'ruht', 'erledigt'] as const).filter((s) => shown.includes(s) && listOf(g, s).length > 0).map((s) => (
-        <section key={s} data-area={`status-${s}`}>
-          <h3 className="pl-h">{STATUS_LABEL[s]} ({listOf(g, s).length})</h3>
-          <div className="pl-folded-list">{listOf(g, s).map((v) => <ProjectCard key={v.project.id} view={v} {...card} />)}</div>
-        </section>
+      {(['inaktiv', 'ruht', 'erledigt'] as const).filter((s) => shown.includes(s)).flatMap((s) => listOf(g, s)).map((v) => (
+        <ProjectCard key={v.project.id} view={v} {...card} />
       ))}
     </>
   );

@@ -93,11 +93,7 @@ fn key(lang: &str, kind: HintKind, name: &str) -> HintKey {
 fn aktions_hinweis_texte() {
     let cases = [
         ("Bergmann", key("de", HintKind::Train, "miner"), "Bergmann ausbilden"),
-        (
-            "Handwerker",
-            key("de", HintKind::Train, "craftsman"),
-            "Handwerker ausbilden",
-        ),
+        ("Geselle", key("de", HintKind::Train, "craftsman"), "Geselle ausbilden"),
         ("Stein kaufen", key("de", HintKind::Buy, "stone"), "Stein kaufen"),
         ("Eisen verkaufen", key("de", HintKind::Sell, "iron"), "Eisen verkaufen"),
         ("englisch", key("en", HintKind::Train, "miner"), "train Miner"),

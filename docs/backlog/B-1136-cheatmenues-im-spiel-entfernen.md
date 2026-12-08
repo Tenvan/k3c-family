@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** NW2
+- **Sprint:** NW4
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
 - **Spec:** Entwurf

@@ -4,8 +4,8 @@
 - **Typ:** Frage
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** BAL11
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
 - **Spec:** Entwurf

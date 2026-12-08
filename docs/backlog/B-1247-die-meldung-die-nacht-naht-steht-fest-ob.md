@@ -4,8 +4,8 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** NW3
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-22
 - **Spec:** Entwurf

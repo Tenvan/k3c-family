@@ -77,6 +77,7 @@ pub fn run_all_with(
         for _ in 0..workers.min(total).max(1) {
             let tx = tx.clone();
             let (next, stop) = (&next, &stop);
+            let data = data.clone();
             s.spawn(move || {
                 set_current_data(data);
                 work(all, threshold, next, stop, &tx);

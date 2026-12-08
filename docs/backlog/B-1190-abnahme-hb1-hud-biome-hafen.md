@@ -4,8 +4,8 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** AB1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-21
 - **Spec:** Entwurf

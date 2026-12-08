@@ -29,16 +29,15 @@ describe('ProjectSections mit Mock-Daten', () => {
     expect(html).toContain('data-sprint="SP11"');
   });
 
-  it('ABN, „Ohne Projekt“ und ruhende und erledigte Projekte als eigene Status-Gruppen (AC-08)', () => {
-    const [abn, ohne, folded] = order('data-area="abn"', 'data-area="ohne"', 'data-area="status-ruht"');
+  it('ABN, „Ohne Projekt“ und ruhende und erledigte Projekte danach (AC-08)', () => {
+    const [abn, ohne, folded] = order('data-area="abn"', 'data-area="ohne"', 'pl-pj-GRA');
     expect(abn).toBeGreaterThan(html.indexOf('pl-pj-RGW'));
     expect(ohne).toBeGreaterThan(abn);
     expect(folded).toBeGreaterThan(ohne);
     expect(html).toContain('X1.1 · Gamepad am TV');
     expect(html).toContain('data-sprint="M5"');
-    expect(html).toContain('data-area="status-filter"');
     expect(html.slice(folded)).toContain('pl-pj-GRA');
-    expect(html.slice(html.indexOf('data-area="status-erledigt"'))).toContain('pl-pj-FND');
+    expect(html.slice(folded)).toContain('pl-pj-FND');
     expect(html.slice(folded)).not.toContain('>hoch<'); // ohne Rang keine Knöpfe
   });
 });
@@ -66,5 +65,26 @@ describe('ProjectCard Rang-Knöpfe (AC-07)', () => {
     const html = render(<ProjectCard view={g.active[2]} count={3} error="Rang 4 außerhalb 1 … 3" {...props} />);
     expect(html).toContain('Rang nicht geändert');
     expect(html).toContain('Rang 4 außerhalb 1 … 3');
+  });
+});
+
+describe('Zustand-Filter bestimmt die Projekte der Liste', () => {
+  const sections = (states: string[]) =>
+    render(<ProjectSections groups={g} count={rankedCount(d.projects)} error={null} onMove={() => {}} states={states} {...props} />);
+
+  it('ohne Auswahl nur aktive Projekte, ohne eigenen Bereich oder Hinweis', () => {
+    const out = sections([]);
+    expect(out).toContain('pl-pj-BET');
+    expect(out).not.toContain('pl-pj-FND');
+    expect(out).not.toContain('pl-pj-GRA');
+    expect(out).not.toContain('data-area="status-');
+  });
+
+  it('gewählte Zustände erscheinen als gewöhnliche Projektkarten, die anderen nicht', () => {
+    const out = sections(['erledigt', 'ruht']);
+    expect(out).toContain('pl-pj-FND');
+    expect(out).toContain('pl-pj-GRA');
+    expect(out).not.toContain('pl-pj-BET');
+    expect(out).not.toContain('data-area="status-');
   });
 });

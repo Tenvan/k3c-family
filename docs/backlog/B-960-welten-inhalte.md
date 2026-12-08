@@ -4,8 +4,8 @@
 - **Typ:** Idee
 - **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** offen
-- **Sprint:** NW2
+- **Status:** eingeplant
+- **Sprint:** AB1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-15
 - **Spec:** Entwurf
