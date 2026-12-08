@@ -41,7 +41,7 @@ pub use filewatch::Watch;
 pub use levels::LevelCounts;
 pub(crate) use options::go_duration;
 pub use options::{Cancel, Checker, Exit, KillPid, Listener, Options, OutFn, Sampler, Spawned, Starter, WaitError};
-pub(crate) use runtime::{executable, exit_of, spawn};
+pub(crate) use runtime::{executable, spawn};
 pub(crate) use status::go_time;
 pub use status::{State, Status};
 pub use system::{Metrics, port_listener};

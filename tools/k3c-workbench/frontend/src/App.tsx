@@ -6,7 +6,6 @@ import { GitPage } from './git/GitPage';
 import { McpPage } from './mcp/McpPage';
 import { MonitoringPage } from './monitoring/MonitoringPage';
 import { PlanningPage } from './planning/PlanningPage';
-import { PlaytestPage } from './playtest/PlaytestPage';
 import { ServicesPage } from './services/ServicesPage';
 import { TasksPage } from './tasks/TasksPage';
 import { Notices } from './ui/organisms/Notices';
@@ -69,9 +68,6 @@ export function App() {
       </Tabs.Content>
       <Tabs.Content value="monitoring" {...keep('monitoring')}>
         <PageBoundary name="Monitoring"><MonitoringPage active={shown('monitoring')} /></PageBoundary>
-      </Tabs.Content>
-      <Tabs.Content value="spieltest">
-        <PageBoundary name="Spieltest"><PlaytestPage /></PageBoundary>
       </Tabs.Content>
     </AppFrame>
     </TicketProvider>

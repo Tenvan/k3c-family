@@ -31,8 +31,6 @@ serde_json.workspace = true
 schemars.workspace = true
 rmcp.workspace = true
 axum.workspace = true
-# Player-Dateien stückweise ausliefern (schon von k3c-kit genutzt).
-tokio-stream.workspace = true
 # Uhr der Nutzungsstatistik (`k3c_kit::usage` verlangt `DateTime<Local>`).
 chrono.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "signal", "time", "macros", "sync", "io-util"] }
@@ -49,8 +47,6 @@ windows = { workspace = true, features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
     # Dienste: wer am Port lauscht, CPU/Speicher, Elternprozess (Go: gopsutil).
-    # Spieltest: aktueller PATH aus der Registry (ffmpeg-Suche).
-    "Win32_System_Registry",
     "Win32_NetworkManagement_IpHelper",
     "Win32_Networking_WinSock",
     "Win32_System_Diagnostics_ToolHelp",

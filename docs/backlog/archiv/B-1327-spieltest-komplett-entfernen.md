@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-06
@@ -66,4 +66,4 @@ keine (Umfang oben von Claude autonom freigegeben, 2026-12-08).
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Umgesetzt in NW1.1 (Spiel) und NW1.2 (Werkzeuge, Doku), 2026-12-08, autonom. AC-01 bis AC-05 geprüft: Code-Suche, `check:dev`, `check:diff` grün. Reste von „Playtest“ in der Doku meinen den Spieleabend, nicht das Werkzeug.

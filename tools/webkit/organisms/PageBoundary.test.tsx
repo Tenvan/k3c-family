@@ -19,9 +19,9 @@ describe('PageBoundary', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
-    act(() => root.render(<Theme><PageBoundary name="Spieltest"><Bomb /></PageBoundary></Theme>));
+    act(() => root.render(<Theme><PageBoundary name="Testseite"><Bomb /></PageBoundary></Theme>));
     const box = host.querySelector('[data-page-error]')!;
-    expect(box.textContent).toContain('Spieltest');
+    expect(box.textContent).toContain('Testseite');
     expect(box.textContent).toContain('kaputt');
     broken = false;
     act(() => (box.querySelector('button') as HTMLButtonElement).click());

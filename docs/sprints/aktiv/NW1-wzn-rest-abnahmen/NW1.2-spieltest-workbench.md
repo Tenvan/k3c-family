@@ -1,6 +1,6 @@
 # NW1.2 · Spieltest aus Workbench, MCP, Frontend und Doku entfernen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -62,5 +62,4 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-01 umgesetzt: Backend `playtest/`, `app/playtest*`, `mcp/playtest*`, `rpc/playtest.rs`, Frontend `playtest/`, Reiter Spieltest, MCP-Tools `playtest_*` (Werkzeugliste 45 auf 40), Hooks, Protokoll `k3c`, Abhängigkeiten `tokio-stream` und `Win32_System_Registry` entfernt; Doku, Codemaps, CLAUDE.md bereinigt. Geprüft: `check:dev` grün (nach Anpassung Test `tools_wie_go` und fmt), `check:diff` grün. Verbleibende Treffer sind allgemeine Worte (Playtest = Spielabend in docs, Hinweistext in Agenten) und `.gitignore /playtests/` (Daten bleiben). Abweichung: Studio-Hinweis „nutzt die Workbench im Spieltest“ entfernt.

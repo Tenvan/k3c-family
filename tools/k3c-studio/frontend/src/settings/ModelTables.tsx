@@ -27,7 +27,6 @@ export function InstalledTable({ models, run, onDelete }: { models: InstalledMod
             <Table.RowHeaderCell>
               <Text as="div" size="2">{m.name}</Text>
               {m.mmproj && <Text size="1" color="gray">mit mmproj-Datei</Text>}
-              {m.purpose === 'speech' && <Text size="1" color="gray">nutzt die Workbench im Spieltest</Text>}
             </Table.RowHeaderCell>
             <Table.Cell>{PURPOSE[m.purpose]}</Table.Cell>
             <Table.Cell justify="end">{mb(m.sizeMb)}</Table.Cell>

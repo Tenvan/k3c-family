@@ -241,7 +241,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1295](B-1295-abnahme-pc-rust-werkzeuge.md) | DEV | Frage | mittel | offen | RU71 | Abnahme am PC: Rust-Workbench und Rust-Studio (Fenster, Dev-Betrieb, MCP, Bauzeit) |
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | eingeplant | NW1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1326](B-1326-hud-siegel-fehlt.md) | CLI | Problem | mittel | eingeplant | NW1 | Das HUD zeigt das Siegel des Schwierigkeitsgrads nicht |
-| [B-1327](B-1327-spieltest-komplett-entfernen.md) | DEV | Schuld | mittel | eingeplant | NW1 | Der Spieltest (Aufnahme, Marker, Befunde, MCP) wird komplett entfernt |
 
 ## Archiv
 

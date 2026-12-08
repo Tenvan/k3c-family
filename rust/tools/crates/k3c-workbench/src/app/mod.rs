@@ -13,8 +13,6 @@ pub mod logview;
 mod mcp_page;
 pub mod open_url;
 mod planning;
-mod playtest;
-pub(crate) mod playtest_media;
 mod resources;
 mod services;
 mod tasks;
@@ -91,8 +89,6 @@ pub struct App {
     running: Mutex<Option<Running>>,
     /// Seite Git (B-580).
     git: GitSeat,
-    /// Seite Spieltest (B-1218).
-    playtest: playtest::PlaytestSeat,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -117,7 +113,6 @@ impl App {
         };
         App {
             git,
-            playtest: playtest::PlaytestSeat::default(),
             root,
             port,
             usage_file,
@@ -250,10 +245,6 @@ impl App {
             on_check: Some(Arc::new(move |st| {
                 check.emit_value(events::SOURCE_STATE, &logs::check_source(st));
             })),
-            playtest: mcp::PlaytestHooks {
-                active: Some(self.playtest_active()),
-                ..mcp::PlaytestHooks::default()
-            },
             ..mcp::Config::default()
         }
     }
