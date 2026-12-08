@@ -95,7 +95,7 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
   `console`, `proc`, `usage`, `uikit`, `claude`, `winicon`, `conlog`), `k3c-assetkit` (Asset-Logik), `k3c-workbench` und
   `k3c-studio` (Tauri-Backends). `k3c-kit` hängt von keiner App ab, die Apps nicht voneinander.
 - `tools/k3c-workbench` – Entwickler-Werkzeug (Tauri-Fenster + MCP-Server `k3c-workbench`) mit den Seiten Dienste, Tasks, Planung,
-  Git, MCP, Monitoring und Spieltest; hier Frontend und Taskfile.
+  Git, MCP und Monitoring; hier Frontend und Taskfile.
   `tools/k3c-studio` – Studio für Game- und Level-Designer (WZ63): eigene Tauri-App mit Balancing, Welten-Editor, Gebäude-Planer und Assets
   (Review, Katalog, Styleguide, Sound, Quellen) und eigenem MCP-Server `k3c-studio`; Assets ändern nur die
   MCP-Tools `assets_*`. Das Asset-Studio aus Entscheidung 005 kehrt damit als Studio zurück, die Workbench hat keine Assets mehr.

@@ -10,7 +10,6 @@ pub mod logs;
 pub mod mcp;
 pub mod planning;
 pub mod platform;
-pub mod playtest;
 pub mod ports;
 pub mod resmon;
 pub mod rpc;

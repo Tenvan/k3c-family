@@ -14,8 +14,6 @@ mod planning;
 mod planning_digest;
 mod planning_index;
 mod planning_waves;
-mod playtest;
-mod playtest_text;
 mod ports;
 mod resources;
 mod services;
@@ -66,7 +64,6 @@ use crate::services::Controller;
 pub use check::{CheckHook, CheckState};
 pub(crate) use logs::log_path;
 pub use notify::{Notice, NotifyHook};
-pub use playtest::PlaytestHooks;
 pub(crate) use status::log_sources;
 pub use tasks::TaskHost;
 use tools::Workbench;
@@ -106,8 +103,6 @@ pub struct Config {
     pub github: Option<Arc<crate::github::Client>>,
     /// Änderungen an der Umgebung von git für `git_commit` (Tests schotten damit ab).
     pub git_env: Vec<crate::gitops::EnvChange>,
-    /// Laufende Aufnahme der App und Attrappen für `playtest_*`.
-    pub playtest: PlaytestHooks,
     /// Ressourcen-Monitoring: Tool `workbench_resources` und Messung je Aufruf.
     pub resources: Option<Arc<Monitor>>,
 }
@@ -130,7 +125,6 @@ impl Default for Config {
             on_check: None,
             github: None,
             git_env: Vec::new(),
-            playtest: PlaytestHooks::default(),
             resources: None,
         }
     }
@@ -149,7 +143,6 @@ struct Env {
     checks: Arc<check::Checks>,
     github: Arc<crate::github::Client>,
     git_env: Vec<crate::gitops::EnvChange>,
-    playtest: PlaytestHooks,
     resources: Option<Arc<Monitor>>,
 }
 
@@ -174,7 +167,6 @@ impl Env {
                 .clone()
                 .unwrap_or_else(|| Arc::new(crate::github::Client::new(cfg.root.clone()))),
             git_env: cfg.git_env.clone(),
-            playtest: cfg.playtest.clone(),
             resources: cfg.resources.clone(),
         }
     }

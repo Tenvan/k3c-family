@@ -59,27 +59,17 @@ fn liefert_punkte_und_klemmt_den_zeitraum() {
     assert_eq!(view(&monitor, -3).window_min, MIN_WINDOW);
 }
 
-/// Verdrahtung nach `startup`: Puffer wie in Go, Messung je Aufruf der Oberfläche, Bildbeschreibung ohne Auftrag.
+/// Verdrahtung nach `startup`: Puffer wie in Go, Messung je Aufruf der Oberfläche.
 #[tokio::test(flavor = "multi_thread")]
-async fn startup_verdrahtet_messung_und_bildbeschreibung() {
+async fn startup_verdrahtet_die_messung() {
     let root = tmp_dir();
     let app = App::new(root.path().to_path_buf(), 0, None).with_usage_file(root.path().join("usage.json"));
     let app = Arc::new(app);
     app.startup().await;
     let inner = Arc::clone(&app);
-    let got = tokio::task::spawn_blocking(move || {
-        crate::rpc::call(&inner, "PlaytestVisionInfo", &[]).unwrap();
-        let idle = crate::rpc::call(&inner, "PlaytestDescribeStatus", &[]).unwrap();
-        assert_eq!(
-            idle,
-            json!({"running": false, "id": "", "done": 0, "total": 0, "error": ""})
-        );
-        let cancel = crate::rpc::call(&inner, "PlaytestDescribeCancel", &[]).unwrap_err();
-        assert_eq!(cancel.0, "keine Bildbeschreibung aktiv");
-        crate::rpc::call(&inner, "Resources", &[json!(60)]).unwrap()
-    })
-    .await
-    .unwrap();
+    let got = tokio::task::spawn_blocking(move || crate::rpc::call(&inner, "Resources", &[json!(60)]).unwrap())
+        .await
+        .unwrap();
     app.shutdown().await;
     assert_eq!(got["enabled"], json!(true));
     assert_eq!(got["intervalS"], json!(10));
@@ -101,8 +91,6 @@ async fn startup_verdrahtet_messung_und_bildbeschreibung() {
             "MCP-Sessions"
         ]
     );
-    let ops = got["ops"].to_string();
-    assert!(ops.contains("ui:PlaytestDescribeStatus"), "{ops}");
 }
 
 #[test]

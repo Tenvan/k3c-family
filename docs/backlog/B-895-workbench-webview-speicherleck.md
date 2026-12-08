@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** hoch
 - **Umgebung:** live
-- **Status:** offen
+- **Status:** eingeplant
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-14
@@ -38,9 +38,9 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Oberflächen nach Atomic Design über `@webkit`.
+Oberflächen nach Atomic Design über `@webkit`. Pfade angepasst an Rust-Backend (Go entfernt, autonom, Claude, 2026-12-08).
 
-- **Bereich:** `tools/k3c-workbench/frontend/src/**`, `tools/k3c-workbench/internal/resmon/**`, `tools/k3c-workbench/internal/mcpsrv/resources.go`
+- **Bereich:** `tools/k3c-workbench/frontend/src/**`, `rust/tools/crates/k3c-workbench/src/resmon/**`, `rust/tools/crates/k3c-workbench/src/mcp/resources*.rs`
 - **Abhängig von:** –
 - **Braucht 🧑:** –
 - **Größe:** M
@@ -62,8 +62,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-- Grenze 500 MiB? Default: ja.
+keine (Grenze 500 MiB als Default).
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-08 (NW1.6, autonom): AC-01 und AC-03 sind durch WZ60 erfüllt und gegengeprüft. Offen: AC-02, die 1-Stunden-Messung des Renderers im Fenster (zwei parallele check_run-Schleifen, Nachweis im Ergebnis). Ticket bleibt dazu eingeplant/offen.

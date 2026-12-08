@@ -26,7 +26,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | erledigt |
 | WK6 | Anzeige und Werkzeuge: Siegel-Anzeige, Icons, Gamepad, Welten im Paket, Spielstart-Dienste | erledigt |
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
-| NW1 | Abnahmen und Rest aus WZN | geplant |
+| NW1 | Abnahmen und Rest aus WZN | aktiv |
 
 ## Nicht-Ziele
 

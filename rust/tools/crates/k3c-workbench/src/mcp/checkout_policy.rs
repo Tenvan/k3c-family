@@ -12,9 +12,6 @@ const WRITE_TOOLS: &[&str] = &[
     // Go trägt beide im `init` ihrer Datei ein.
     "plan_digest",
     "plan_index",
-    "playtest_frame",
-    "playtest_findings_set",
-    "playtest_tickets_create",
     "svc_start",
     "svc_stop",
     "svc_restart",

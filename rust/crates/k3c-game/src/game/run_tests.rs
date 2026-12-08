@@ -1,6 +1,7 @@
 //! Tests von `run.rs` (RU30.6): Exit-Code und Meldungen wie `fatal` in `main.go`, ungültige Schalter vor jedem Fenster.
 
 use super::*;
+use std::path::PathBuf;
 
 fn strs(v: &[&str]) -> Vec<String> {
     v.iter().map(|s| (*s).to_string()).collect()
@@ -37,26 +38,8 @@ fn work(name: &str) -> String {
     )
 }
 
-fn options() -> Options {
-    Options {
-        dir: PathBuf::from(work("run-playtest")),
-        jank_ms: 25.0,
-    }
-}
-
 #[test]
-fn spieltest_gilt_auch_beim_messen() {
-    // B-1221/AC-03: beide Läufe vergleichbar, nur mit `--assets` und `--shots` bleibt `--playtest` ohne Wirkung
-    let parse = |v: &[&str]| launch::parse(&strs(v)).unwrap();
-    assert!(playtest_for(&parse(&["--measure", "5"]), Some(options())).is_some());
-    assert!(playtest_for(&parse(&[]), Some(options())).is_some());
-    assert!(playtest_for(&parse(&["--assets"]), Some(options())).is_none());
-    assert!(playtest_for(&parse(&["--shots", "x", "--seed", "a"]), Some(options())).is_none());
-    assert!(playtest_for(&parse(&["--measure", "5"]), None).is_none());
-}
-
-#[test]
-fn messung_mit_spieltest_arbeitet_im_wegwerf_ordner() {
+fn messung_arbeitet_im_wegwerf_ordner() {
     let saves = work("run-scratch");
     let args = launch::parse(&strs(&["--saves", &saves, "--measure", "1"])).unwrap();
     let mut seen = String::new();
@@ -74,35 +57,6 @@ fn messung_mit_spieltest_arbeitet_im_wegwerf_ordner() {
     })
     .unwrap();
     let _ = std::fs::remove_dir_all(&saves);
-}
-
-#[test]
-fn beim_messen_erzwingt_der_spieltest_kein_vollbild() {
-    // B-1221/AC-03: gleicher Fenstermodus mit und ohne `--playtest`, sonst vergleicht die Messung nichts
-    let measure = launch::parse(&strs(&["--measure", "5"])).unwrap();
-    let plain = launch::parse(&strs(&[])).unwrap();
-    assert!(!playtest_window(&measure).fullscreen);
-    assert!(playtest_window(&plain).fullscreen, "die Aufnahme zeigt den Monitor");
-    for wish in [None, Some(false), Some(true)] {
-        assert_eq!(playtest_fullscreen(true, wish), wish, "wie ohne Spieltest");
-    }
-    assert_eq!(playtest_fullscreen(false, Some(false)), Some(true));
-    assert_eq!(playtest_fullscreen(false, None), None);
-}
-
-#[test]
-fn messung_endet_ohne_fragebogen() {
-    // niemand füllt beim Messen den Fragebogen aus, sonst endet der Lauf nie
-    for (flags, survey) in [(vec!["--measure", "5"], false), (vec![], true)] {
-        let args = launch::parse(&strs(&flags)).unwrap();
-        let mut pt = playtest_of(&args, &options());
-        let mut f = crate::view::frame::Frame::default();
-        f.seats.push(crate::view::frame::Seat::default());
-        pt.step(&InputState::new(), Some(&f), 1_000);
-        pt.survey_begin(2_000);
-        assert_eq!(pt.survey().is_some(), survey, "{flags:?}");
-    }
-    let _ = std::fs::remove_dir_all(options().dir);
 }
 
 #[test]

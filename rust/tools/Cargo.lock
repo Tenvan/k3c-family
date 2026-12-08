@@ -2345,7 +2345,6 @@ dependencies = [
  "tauri-plugin-window-state",
  "tempfile",
  "tokio",
- "tokio-stream",
  "walkdir",
  "windows",
 ]

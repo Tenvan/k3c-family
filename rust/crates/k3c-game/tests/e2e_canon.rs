@@ -19,7 +19,7 @@ fn probe_hash_wie_go() {
         want,
         "kanonischer Hash des Probe-Baums weicht von Go ab"
     );
-    assert_eq!(flow["stations"].as_array().expect("stations").len(), 14);
+    assert_eq!(flow["stations"].as_array().expect("stations").len(), 12);
 }
 
 #[test]

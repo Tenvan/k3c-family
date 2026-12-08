@@ -70,6 +70,7 @@ fn every_resource_has_icon() {
     let mut icons: Vec<String> = vec![GOLD_ICON.to_string(), PURSE_ASSET.to_string()];
     icons.extend(RESOURCE_ICONS.iter().map(|(_, a)| (*a).to_string()));
     icons.extend(ITEM_ICONS.iter().map(|(_, a)| (*a).to_string())); // EQ1.2: Gegenstände im Regal
+    icons.extend(crate::view::seal::SEAL_ART.iter().map(|(_, a)| (*a).to_string())); // B-1326: Siegel des Grads
     let assets = hud().hud_assets();
     for a in &icons {
         let (group, id) = a.split_once('/').unwrap_or((a, ""));

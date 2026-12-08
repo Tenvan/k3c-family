@@ -221,3 +221,15 @@ fn hud_zeigt_das_siegel_des_grads() {
     h.listen(&f);
     assert_eq!(h.seats[0].seal, "icons/siegel-hard");
 }
+
+/// B-1326: Das Spiel lädt nur gemeldete Assets; die Siegel stehen darum in `HUD_ASSETS`.
+#[test]
+fn siegel_des_grads_sind_hud_assets() {
+    for (grade, asset) in crate::view::seal::SEAL_ART {
+        assert!(
+            super::icons::HUD_ASSETS.contains(&asset),
+            "Siegel {grade} ({asset}) fehlt in HUD_ASSETS"
+        );
+    }
+    assert!(super::icons::HUD_ASSETS.is_sorted(), "HUD_ASSETS bleibt sortiert");
+}

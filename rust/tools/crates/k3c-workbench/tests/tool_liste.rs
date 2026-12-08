@@ -91,7 +91,7 @@ async fn rust_tools() -> BTreeMap<String, Value> {
 async fn tools_wie_go() {
     let go = snapshot();
     let rust = rust_tools().await;
-    assert_eq!(go.len(), 45, "Schnappschuss: {:?}", go.keys());
+    assert_eq!(go.len(), 40, "Schnappschuss: {:?}", go.keys());
     let offered: BTreeSet<&str> = rust.keys().map(String::as_str).collect();
     let wanted: BTreeSet<&str> = go.keys().map(String::as_str).collect();
     assert_eq!(offered, wanted);
