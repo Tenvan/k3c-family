@@ -2,7 +2,7 @@
 //! `engine/balance/bots.go`).
 
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use k3c_data::Source;
 use k3c_data::buildings::Cost;
@@ -71,13 +71,13 @@ pub fn load_prices(src: &Source) -> Result<PriceList, Fehler> {
     })
 }
 
-static PRICES: OnceLock<PriceList> = OnceLock::new();
+static PRICES: OnceLock<Arc<PriceList>> = OnceLock::new();
 
 /// Die Preise aus `data/` (Go: Paket-Variable `prices`), einmal gelesen. Fehlen die Dateien, bricht Go beim Start ab;
 /// Rust rechnet mit leeren Preisen weiter, damit der Produktivcode nicht abstürzt.
-pub fn prices() -> &'static PriceList {
+pub fn prices() -> Arc<PriceList> {
     if let Some(ctx) = current_data() {
         return ctx.prices; // innerhalb von `vary::with_data`: die Preise der Variante (Go: `withData` setzt `prices`)
     }
-    PRICES.get_or_init(|| load_prices(&Source::from_env()).unwrap_or_default())
+    Arc::clone(PRICES.get_or_init(|| Arc::new(load_prices(&Source::from_env()).unwrap_or_default())))
 }

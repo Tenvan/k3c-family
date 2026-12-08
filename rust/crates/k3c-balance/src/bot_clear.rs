@@ -23,11 +23,12 @@ const LAIR_SAFE_UNITS: f64 = 60.0;
 pub fn clear_node<'a>(w: &'a World, p: &Player) -> Option<&'a ResourceNode> {
     let site = blocked_site(w)?;
     let mut best: Option<&ResourceNode> = None;
+    let price_list = prices();
     for i in site_blockers(w, site) {
         let Some(n) = w.nodes.get(i) else {
             continue;
         };
-        let Some(np) = prices().nodes.get(&n.kind) else {
+        let Some(np) = price_list.nodes.get(&n.kind) else {
             continue;
         };
         if n.marked || p.gold < np.mark_cost - n.paid_gold {

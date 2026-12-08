@@ -25,10 +25,10 @@ pub struct Shared {
     pub standard: WorldDef,
 }
 
-static SHARED: OnceLock<Result<Shared, Fehler>> = OnceLock::new();
+static SHARED: OnceLock<Result<Arc<Shared>, Fehler>> = OnceLock::new();
 
-fn load_shared() -> Result<Shared, Fehler> {
-    load_shared_from(Source::from_env())
+fn load_shared() -> Result<Arc<Shared>, Fehler> {
+    load_shared_from(Source::from_env()).map(Arc::new)
 }
 
 /// Liest die geteilten Daten aus `source` (Go: `sim.UseData(fsys)`); `vary::with_data` ruft es mit Daten im Speicher.
@@ -48,7 +48,7 @@ pub fn load_shared_from(source: Source) -> Result<Shared, Fehler> {
 
 /// Die geteilten Daten; der Fehler beim Lesen bleibt für alle Aufrufer derselbe. Innerhalb von `vary::with_data` (auf diesem
 /// Thread und in den Läufen, die er startet) sind es die Daten der Variante.
-pub fn shared() -> Result<&'static Shared, Fehler> {
+pub fn shared() -> Result<Arc<Shared>, Fehler> {
     match current_data() {
         Some(ctx) => Ok(ctx.shared),
         None => base_shared(),
@@ -56,8 +56,12 @@ pub fn shared() -> Result<&'static Shared, Fehler> {
 }
 
 /// Die geteilten Daten von `data/` ohne Varianten (Go: `data.Files`, die `with_data` nie ersetzt).
-pub fn base_shared() -> Result<&'static Shared, Fehler> {
-    SHARED.get_or_init(load_shared).as_ref().map_err(Clone::clone)
+pub fn base_shared() -> Result<Arc<Shared>, Fehler> {
+    SHARED
+        .get_or_init(load_shared)
+        .as_ref()
+        .map(Arc::clone)
+        .map_err(Clone::clone)
 }
 
 /// Lädt eine Welt (Go: `loadWorld`); `standard` ist die eingebettete Standard-Welt.
@@ -73,7 +77,7 @@ pub fn load_world(id: &str) -> Result<WorldDef, Fehler> {
 pub fn create_island(sc: &Scenario) -> Result<Island, Fehler> {
     let sh = shared()?;
     if sc.world.is_empty() {
-        let world = legacy_if(&standard_of(sh)?, sc.legacy)?;
+        let world = legacy_if(&standard_of(&sh)?, sc.legacy)?;
         return sim_create_island(&sh.data, &world, &sc.seed, &[sc.depth], 1.0, CreateOptions::default())
             .map_err(Fehler::Sim);
     }

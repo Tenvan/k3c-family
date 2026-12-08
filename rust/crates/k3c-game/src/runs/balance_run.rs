@@ -4,6 +4,7 @@
 //! (Test `balance_window_tests`). Ein öffentlicher Schritt-Einstieg in `k3c-balance` würde die Doppelung beenden (Folge-Ticket).
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
 
 use k3c_balance::bot_abstieg::deepest_of;
 use k3c_balance::bots::{Bot, bot_by_name};
@@ -68,7 +69,7 @@ struct Live {
     c: Collector,
     cmds: Vec<PlayerCommand>,
     rp: Replay,
-    shared: &'static Shared,
+    shared: Arc<Shared>,
     tick: i64,
 }
 
@@ -200,7 +201,7 @@ struct ReplayLive {
     cmds: Vec<PlayerCommand>,
     pos: Vec<usize>,
     left: Vec<i64>,
-    shared: &'static Shared,
+    shared: Arc<Shared>,
     tick: i64,
 }
 
