@@ -1,10 +1,10 @@
-# B-1111 · view::Session liefert keine Entwickler-Rolle (DevSession), Cheats im Rust-Spiel wirkungslos
+# B-1103 · 76 ignorierte Rust-Sim-Tests nach RU19 abarbeiten (Testhelfer, Ursache prüfen)
 
-- **Domäne:** CLI
+- **Domäne:** SIM
 - **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-In Go liefert die Session ihre Entwickler-Rolle (`DevSession`), `cheats.go` ruft damit die Cheat-Aktionen. In Rust hat `view::session::Session` keinen Zugang; `devtools::pending::dev_of` liefert `None`, das Cheat-Menü öffnet (F9, Pad View+Y), meldet beim Auslösen aber „Cheats gehen nur im lokalen Spiel“. Außerdem wirken F1 (Hilfe) und F10 (Debug) erst, wenn `game/devkeys` (RU30.3) `Frame::dev` setzt. Gefunden in RU29.1/RU29.3.
+Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
 
 ## Ziel
 
-`Session` bietet den Zugang zur Entwickler-Rolle, `dev_of` nutzt ihn und `pending.rs` in `devtools/` entfällt; Cheats wirken im lokalen Rust-Spiel. Sinnvoll zusammen mit RU30.3.
+Die 76 `#[ignore]` in `rust/crates/k3c-sim` (Stand nach RU19 und Merge RU18) abbauen: Testhelfer `boss_island`, `deep_island` (boss/testutil.rs, nutzen noch den Stub-Island aus enemies/testutil.rs), `ruin_island`, `island_with`, `end_island`, `fixture_island` ausimplementieren; die als „offen (Ursache ungeprueft)“ markierten (Spielstand-Rundlauf, Reisen, Truppenart archer) auf Ursache prüfen; B-1092 mitprüfen. Aufruf: `cargo test -p k3c-sim -- --ignored`.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,8 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein ausgelöster Cheat im lokalen Rust-Spiel erreicht `DevSession::dev(player, action)` (Test mit lokaler Session).
-- **AC-02** `devtools/pending.rs` ist gelöscht.
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 

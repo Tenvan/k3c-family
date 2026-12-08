@@ -1,10 +1,10 @@
-# B-1164 · Die Stimmung des Rust-Spiels (Farbe, Licht, Dunst, Tiefe) kommt dem K2C-Vorbild deutlich näher
+# B-1176 · Die Mauer der Stufe 1 sieht aus wie ein Zaun oder eine Bretterwand
 
-- **Domäne:** CLI
-- **Typ:** Problem
-- **Prio:** hoch
+- **Domäne:** PAP
+- **Typ:** Idee
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Die Grafik ist von der Stimmung immer noch zu weit von K2C entfernt. RU54 (satte Farben) und RU55 (Look und Maßstab nach K2C: drei Bänder, Spiegel-Fluss, Tönung, Lichthöfe, Dunst) sind erledigt, trafen es aber nicht. LA1 deckt nur Waldwand, Leitmotive und Maßstab-Nachträge ab, nicht die Stimmung. Zuerst mit 🧑 an den K2C-Screenshots festhalten, was fehlt (Farbe, Licht, Dunst, Tiefe, Details), dann in Sessions schneiden.
+Ralf (2026-11-20, Screenshots): Die Mauer der Stufe 1 ist eine glatte braune Platte mit gezackter Oberkante. Auf Stufe 1 soll sie mehr wie ein Zaun oder eine Bretterwand aussehen (einzelne Bretter oder Pfähle mit Fugen, ungleiche Höhe, rohes Holz), erst höhere Stufen werden Stein. Betroffen: Papierschnitt-Assets `mauer` (Stufe 1) und `hintergrundmauer` (`public/grafik/gebaeude-paper/`), Maße nach den Größenstufen (LA1.1). Assets nur über die MCP-Tools `assets_*` (Entscheidung 005).
 
 ## Ziel
 

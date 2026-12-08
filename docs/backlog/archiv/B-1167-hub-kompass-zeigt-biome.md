@@ -1,10 +1,10 @@
-# B-1161 · Nachts tragen alle Gebäude Fackeln und der Monarch hat ein folgendes Licht (Glühwürmchen oder kleiner Stern)
+# B-1167 · Der Kompass im Hub zeigt die Biome der Insel an
 
 - **Domäne:** CLI
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-RU36.2 (🧑 2026-11-20, G-11): Fackeln an Mauer und Turm passen, aber nicht alle Gebäude haben Fackeln. Dazu soll der Monarch nachts ein ihm folgendes kleines Licht haben (Glühwürmchen oder kleiner Stern). Das Licht zeichnet Rust sonst noch nicht (B-1056).
+Ralf (2026-11-20, zu B-1166): Im Hub soll der Kompass die Biome anzeigen, damit man sieht, welche Biome die Insel hat (Wald, Berg, Kristall usw.). Heute zeigt der Kompass sie nicht. Zu klären: wo der Kompass im Hub steht, welche Biome (der Insel oder je Richtung) und ob die Anzeige als Papierschnitt-Icon oder Text kommt.
 
 ## Ziel
 

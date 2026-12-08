@@ -1,10 +1,10 @@
-# B-1165 · Die Weltwahl zeigt alle Welten aus data/worlds, nicht nur die Standard-Welt
+# B-1161 · Nachts tragen alle Gebäude Fackeln und der Monarch hat ein folgendes Licht (Glühwürmchen oder kleiner Stern)
 
 - **Domäne:** CLI
-- **Typ:** Problem
+- **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,9 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20): Aus den bestehenden Welten lässt sich nicht auswählen, auch im Entwicklermodus ist Rom nicht wählbar. Getestet wird immer aus dem dist-Ordner. Vorgabe: Immer, aber definitiv im Dev-Mode, sind alle Welten auswählbar, egal wie viel dort schon umgesetzt ist.
-
-Stand im Quelltext (nicht im Spiel geprüft): `dist/k3c-game/data/worlds/` enthält `rom.json` und `standard.json`. `Manager::world_list` (`k3c-room/src/room/worlds.rs`) nimmt im Dev-Mode jede Welt-Datei, lässt aber jede Datei weg, die sich nicht laden lässt (kein Fehler, kein Log). Verdacht: `rom.json` ist für den Loader ungültig und fällt still heraus; zweiter Verdacht: Der Ordner `data/worlds` wird relativ zum Arbeitsordner gesucht (`worlds_fs`) und beim Start der Session festgelegt. Zu tun: Ursache im dist bestätigen, Welten neben der EXE suchen, im Dev-Mode jede Datei in der Liste zeigen (auch eine nicht ladbare, mit Grund), ohne Dev-Mode alle fertigen Welten. Sengoku, Nil und Britannien gibt es als Datei noch nicht (WE3, B-960).
+RU36.2 (🧑 2026-11-20, G-11): Fackeln an Mauer und Turm passen, aber nicht alle Gebäude haben Fackeln. Dazu soll der Monarch nachts ein ihm folgendes kleines Licht haben (Glühwürmchen oder kleiner Stern). Das Licht zeichnet Rust sonst noch nicht (B-1056).
 
 ## Ziel
 

@@ -1,13 +1,13 @@
-# B-1100 · 21 ignorierte k3c-sim-Tests haben leere Rümpfe und zählen als portiert, ohne es zu sein
+# B-1166 · Wald-Biome sind im Standard-Seed immer dicht, Lichtungen sind selten, man rodet sich anfangs durch
 
 - **Domäne:** SIM
-- **Typ:** Schuld
+- **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** offline
-- **Status:** offen
+- **Umgebung:** ?
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-18
+- **Erstellt:** 2026-11-20
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Beim Aufheben der Ignore-Tests in RU18.4 (`cargo test -p k3c-sim -- --ignored`) liefen 21 Tests grün, deren Rumpf leer ist (`fn x() {}`): 7 in `crown/tests.rs`, 6 in `portal/tests.rs`, 7 in `state/views_tests.rs` bzw. `state/save_tests.rs`, 1 weiterer. Sie tragen `ignore` mit dem Grund eines späteren Sprints (RU10, RU18, RU19, RU21), prüfen aber nichts. Die Go-Tests dahinter (z. B. `TestCrownKronenraubIstGameOver`) sind damit nicht portiert, obwohl die Zeile im Ergebnis der Port-Session sie als „wartet“ führt.
+Ralf (2026-11-20): Die Wald-Biome sind zu leer. Im Standard-Seed soll der Wald immer voll sein, Lichtungen mit geringer Wahrscheinlichkeit; man rodet sich am Anfang durch den Wald. Stand `data/biomes/forest.json`: Wald-Chunk 22 bis 30 Bäume, Lichtung 0 bis 2, Eigenschaft `forestDensity` 1 bis 5 mit Standard 3. Die Level-Generierung liegt in der eingefrorenen Go-Engine (Entscheidung 013); eine Wertanpassung gehört in `data/`, die Wahrscheinlichkeit der Lichtungen in den Generator (Rust, falls dort schon portiert). Balancing wird später geklärt; Sim-Sperre gilt.
 
 ## Ziel
 
-Jeder leere Rumpf wird mit dem Go-Test gefüllt (Leitfaden § 6: jeder Go-Test wird portiert) oder, wo der Test noch nicht laufen kann, als Platzhalter mit `unimplemented!` und Sprint-Nummer geführt, damit er beim Aufheben des Ignore nicht grün wird.
+Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,9 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Liste der Tests: `cargo test -p k3c-sim -- --ignored` und je grünem Test den Rumpf prüfen (leer = Fund).
-- Jeder Fund: Go-Test portieren oder `unimplemented!("RUnn: ...")` einsetzen; `ignore`-Grund auf die genaue Voraussetzung setzen.
-- RU22 (Abnahme) prüft, dass kein ignorierter Test einen leeren Rumpf hat.
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
@@ -58,8 +56,11 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Kein Test in `k3c-sim` hat einen leeren Rumpf; `grep -rn "() {}" rust/crates/k3c-sim/src --include=*tests.rs` findet nichts.
-- **AC-02** Jeder bisher leere Test ist portiert oder bricht beim Ausführen mit dem liefernden Sprint ab.
+- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
+
+Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
+(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
+`docs/arbeitsweise.md` › Sim, Balance und Gen.
 
 ## Offene Fragen
 

@@ -1,10 +1,10 @@
-# B-1167 · Der Kompass im Hub zeigt die Biome der Insel an
+# B-1164 · Die Stimmung des Rust-Spiels (Farbe, Licht, Dunst, Tiefe) kommt dem K2C-Vorbild deutlich näher
 
 - **Domäne:** CLI
-- **Typ:** Idee
-- **Prio:** mittel
+- **Typ:** Problem
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, zu B-1166): Im Hub soll der Kompass die Biome anzeigen, damit man sieht, welche Biome die Insel hat (Wald, Berg, Kristall usw.). Heute zeigt der Kompass sie nicht. Zu klären: wo der Kompass im Hub steht, welche Biome (der Insel oder je Richtung) und ob die Anzeige als Papierschnitt-Icon oder Text kommt.
+Ralf (2026-11-20): Die Grafik ist von der Stimmung immer noch zu weit von K2C entfernt. RU54 (satte Farben) und RU55 (Look und Maßstab nach K2C: drei Bänder, Spiegel-Fluss, Tönung, Lichthöfe, Dunst) sind erledigt, trafen es aber nicht. LA1 deckt nur Waldwand, Leitmotive und Maßstab-Nachträge ab, nicht die Stimmung. Zuerst mit 🧑 an den K2C-Screenshots festhalten, was fehlt (Farbe, Licht, Dunst, Tiefe, Details), dann in Sessions schneiden.
 
 ## Ziel
 

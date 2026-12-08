@@ -1,10 +1,10 @@
-# B-1160 · Im Hub steht neben dem Bogner-Haus kein einfarbiges Platzhalter-Rechteck mehr
+# B-1163 · Alle Figuren und Gebäude folgen definierten Größenstufen, Bezugswert ist der Monarch auf dem Mount, abgeglichen an den K2C-Screenshots
 
 - **Domäne:** CLI
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, Screenshots): Im Hub (Stufe 2 und 3) stehen links neben dem Bogner-Haus bzw. in der Mauerlücke vor der Burg einfarbige Platzhalter-Rechtecke ohne Grafik: ein braunes (Stufe 2, neben dem Bogner-Haus) und ein weißes (neben dem Turm, vor dem Mauerstück). Ralf weiß nicht, was sie sind (Verdacht: Schild-Gestell B-942, ein Gebäude ohne Papierschnitt-Asset oder ein Bauplatz). Zuerst klären, welcher Platz es ist (`data/hub.json`, `hub-geruest`), dann Asset belegen oder Platzhalter entfernen. Hängt mit B-1175 (Mauerlücke im Burgbereich) zusammen; Umsetzung in LA1.7.
+Ralf (2026-11-20, nach RU36.2): Die Größenverhältnisse zwischen Monarch und den anderen Figuren passen nicht. Gewünscht: Größenstufen definieren, wobei der Monarch auf dem Mount der zentrale Wert ist und alle anderen (Bürger, Truppen, Gegner, Bosse, Tiere, Gebäude, Schiff) danach ausgerichtet werden; Abgleich nochmals an den K2C-Screenshots. Vorarbeit: RU55 (Maßstab M≈ 12 % der Ansicht, erledigt) und BB1 (B-1038 bis B-1042, z. B. Bürger 0,55 bis 0,65 Monarchenhöhen, Schiff etwa 3 Monarchenhöhen); LA1 bindet das ins Rust-Spiel an (B-1146 bis B-1151).
 
 ## Ziel
 

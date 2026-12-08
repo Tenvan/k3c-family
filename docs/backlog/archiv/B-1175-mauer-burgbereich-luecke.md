@@ -1,10 +1,10 @@
-# B-1163 · Alle Figuren und Gebäude folgen definierten Größenstufen, Bezugswert ist der Monarch auf dem Mount, abgeglichen an den K2C-Screenshots
+# B-1175 · Im Burgbereich schließen Mauern die Lücke zwischen den inneren Mauerstücken
 
 - **Domäne:** CLI
 - **Typ:** Problem
-- **Prio:** hoch
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, nach RU36.2): Die Größenverhältnisse zwischen Monarch und den anderen Figuren passen nicht. Gewünscht: Größenstufen definieren, wobei der Monarch auf dem Mount der zentrale Wert ist und alle anderen (Bürger, Truppen, Gegner, Bosse, Tiere, Gebäude, Schiff) danach ausgerichtet werden; Abgleich nochmals an den K2C-Screenshots. Vorarbeit: RU55 (Maßstab M≈ 12 % der Ansicht, erledigt) und BB1 (B-1038 bis B-1042, z. B. Bürger 0,55 bis 0,65 Monarchenhöhen, Schiff etwa 3 Monarchenhöhen); LA1 bindet das ins Rust-Spiel an (B-1146 bis B-1151).
+Ralf (2026-11-20, Screenshots im Hub, Rust-Spiel): Zwischen den inneren Mauerstücken, dort wo die Burg steht, fehlt die Mauer; dort klafft eine Lücke im Mauerzug, in der nur ein weißer und ein brauner Platzhalter (B-1160) stehen. Zu klären: ob es der Platz einer Mauer ist, die nicht gebaut oder nicht gezeichnet wird, oder eine Aussparung für Tor und Gebäude (`hintergrundmauer`, `mauer`, `hub-geruest`, `data/hub.json`). Zusammen mit B-947 (Lücken zwischen den Kacheln) und B-1160 (Platzhalter-Rechtecke) in LA1.7.
 
 ## Ziel
 

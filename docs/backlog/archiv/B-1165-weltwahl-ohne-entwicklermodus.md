@@ -1,10 +1,10 @@
-# B-1176 · Die Mauer der Stufe 1 sieht aus wie ein Zaun oder eine Bretterwand
+# B-1165 · Die Weltwahl zeigt alle Welten aus data/worlds, nicht nur die Standard-Welt
 
-- **Domäne:** PAP
-- **Typ:** Idee
+- **Domäne:** CLI
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-20
@@ -16,7 +16,9 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, Screenshots): Die Mauer der Stufe 1 ist eine glatte braune Platte mit gezackter Oberkante. Auf Stufe 1 soll sie mehr wie ein Zaun oder eine Bretterwand aussehen (einzelne Bretter oder Pfähle mit Fugen, ungleiche Höhe, rohes Holz), erst höhere Stufen werden Stein. Betroffen: Papierschnitt-Assets `mauer` (Stufe 1) und `hintergrundmauer` (`public/grafik/gebaeude-paper/`), Maße nach den Größenstufen (LA1.1). Assets nur über die MCP-Tools `assets_*` (Entscheidung 005).
+Ralf (2026-11-20): Aus den bestehenden Welten lässt sich nicht auswählen, auch im Entwicklermodus ist Rom nicht wählbar. Getestet wird immer aus dem dist-Ordner. Vorgabe: Immer, aber definitiv im Dev-Mode, sind alle Welten auswählbar, egal wie viel dort schon umgesetzt ist.
+
+Stand im Quelltext (nicht im Spiel geprüft): `dist/k3c-game/data/worlds/` enthält `rom.json` und `standard.json`. `Manager::world_list` (`k3c-room/src/room/worlds.rs`) nimmt im Dev-Mode jede Welt-Datei, lässt aber jede Datei weg, die sich nicht laden lässt (kein Fehler, kein Log). Verdacht: `rom.json` ist für den Loader ungültig und fällt still heraus; zweiter Verdacht: Der Ordner `data/worlds` wird relativ zum Arbeitsordner gesucht (`worlds_fs`) und beim Start der Session festgelegt. Zu tun: Ursache im dist bestätigen, Welten neben der EXE suchen, im Dev-Mode jede Datei in der Liste zeigen (auch eine nicht ladbare, mit Grund), ohne Dev-Mode alle fertigen Welten. Sengoku, Nil und Britannien gibt es als Datei noch nicht (WE3, B-960).
 
 ## Ziel
 

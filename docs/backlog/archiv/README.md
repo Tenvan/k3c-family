@@ -1097,3 +1097,22 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1294](B-1294-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | verworfen | NW2 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-884](B-884-abnahme-mg11.md) | PAP | Schuld | mittel | verworfen | NW2 | Abnahme MG11: Sichtprüfung der Welt-Grafik und Gen-Läufe sind erledigt |
 | [B-886](B-886-abnahme-mg10.md) | PAP | Schuld | mittel | verworfen | NW2 | Abnahme MG10: Sichtprüfung der Bosse und Gen-Läufe sind erledigt |
+| [B-1082](B-1082-islandref-grade-klon-je-stufenschritt.md) | SIM | Schuld | niedrig | erledigt | NW2 | Island::stage_ref klont den Grad (Grade mit String) je Stufenschritt und Tick |
+| [B-979](B-979-sengoku-etappen-1-2-2.md) | SIM | Idee | mittel | erledigt | NW2 | Sengoku nutzt die Etappen 1, 2, 2: Insel 3 bekommt einen Hafen |
+| [B-976](B-976-geschichten-vier-welten.md) | REG | Idee | mittel | erledigt | NW2 | Die vier vorhandenen Welten haben Wortschatz und Geschichtszeilen |
+| [B-1100](B-1100-leere-ruempfe-ignorierte-tests.md) | SIM | Schuld | mittel | erledigt | NW2 | 21 ignorierte k3c-sim-Tests haben leere Rümpfe und zählen als portiert, ohne es zu sein |
+| [B-1103](B-1103-ignorierte-sim-tests-nach-ru19.md) | SIM | Schuld | mittel | erledigt | NW2 | 76 ignorierte Rust-Sim-Tests nach RU19 abarbeiten (Testhelfer, Ursache prüfen) |
+| [B-1111](B-1111-dev-session-rolle-im-view.md) | CLI | Schuld | mittel | erledigt | NW2 | view::Session liefert keine Entwickler-Rolle (DevSession), Cheats im Rust-Spiel wirkungslos |
+| [B-1160](B-1160-hub-platzhalter-rechteck.md) | CLI | Problem | mittel | erledigt | NW2 | Im Hub steht neben dem Bogner-Haus kein einfarbiges Platzhalter-Rechteck mehr |
+| [B-1161](B-1161-fackeln-alle-gebaeude-monarch-licht.md) | CLI | Idee | mittel | erledigt | NW2 | Nachts tragen alle Gebäude Fackeln und der Monarch hat ein folgendes Licht (Glühwürmchen oder kleiner Stern) |
+| [B-1163](B-1163-groessenstufen-monarch-mount.md) | CLI | Problem | hoch | erledigt | NW2 | Alle Figuren und Gebäude folgen definierten Größenstufen, Bezugswert ist der Monarch auf dem Mount, abgeglichen an den K2C-Screenshots |
+| [B-1164](B-1164-stimmung-naeher-an-k2c.md) | CLI | Problem | hoch | erledigt | NW2 | Die Stimmung des Rust-Spiels (Farbe, Licht, Dunst, Tiefe) kommt dem K2C-Vorbild deutlich näher |
+| [B-1165](B-1165-weltwahl-ohne-entwicklermodus.md) | CLI | Problem | mittel | erledigt | NW2 | Die Weltwahl zeigt alle Welten aus data/worlds, nicht nur die Standard-Welt |
+| [B-1166](B-1166-wald-biom-dicht-standard-seed.md) | SIM | Problem | mittel | erledigt | NW2 | Wald-Biome sind im Standard-Seed immer dicht, Lichtungen sind selten, man rodet sich anfangs durch |
+| [B-1167](B-1167-hub-kompass-zeigt-biome.md) | CLI | Idee | mittel | erledigt | NW2 | Der Kompass im Hub zeigt die Biome der Insel an |
+| [B-1175](B-1175-mauer-burgbereich-luecke.md) | CLI | Problem | mittel | erledigt | NW2 | Im Burgbereich schließen Mauern die Lücke zwischen den inneren Mauerstücken |
+| [B-1176](B-1176-mauer-stufe-1-zaun.md) | PAP | Idee | mittel | erledigt | NW2 | Die Mauer der Stufe 1 sieht aus wie ein Zaun oder eine Bretterwand |
+| [B-1012](B-1012-seekarte-nachtraege-review.md) | CLI | Schuld | mittel | erledigt | NW2 | Seekarten-Nachträge aus dem Review: Reihenfolge von completed abgesichert, gehaltenes A nach der Fahrt, Stufen der alten Insel im Wechsel-Frame |
+| [B-1099](B-1099-port-rumpf-tests-ru18-ausfuellen.md) | SIM | Schuld | mittel | erledigt | NW2 | Rumpf-Tests der Rust-Sim (leer oder unimplemented) mit echten Rümpfen ausfüllen |
+| [B-1116](B-1116-replay-report-auf-game-measure.md) | CLI | Schuld | niedrig | erledigt | NW2 | replay/report.rs nutzt Report, FrameStats und FrameLog aus game/measure.rs |
+| [B-1151](B-1151-texturbudget-baeume.md) | PAP | Schuld | niedrig | erledigt | NW2 | Texturbudget der Bäume um 15 MiB senken |

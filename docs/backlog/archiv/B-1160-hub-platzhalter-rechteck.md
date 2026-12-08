@@ -1,13 +1,13 @@
-# B-1103 · 76 ignorierte Rust-Sim-Tests nach RU19 abarbeiten (Testhelfer, Ursache prüfen)
+# B-1160 · Im Hub steht neben dem Bogner-Haus kein einfarbiges Platzhalter-Rechteck mehr
 
-- **Domäne:** SIM
-- **Typ:** Schuld
+- **Domäne:** CLI
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-18
+- **Erstellt:** 2026-11-20
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
+Ralf (2026-11-20, Screenshots): Im Hub (Stufe 2 und 3) stehen links neben dem Bogner-Haus bzw. in der Mauerlücke vor der Burg einfarbige Platzhalter-Rechtecke ohne Grafik: ein braunes (Stufe 2, neben dem Bogner-Haus) und ein weißes (neben dem Turm, vor dem Mauerstück). Ralf weiß nicht, was sie sind (Verdacht: Schild-Gestell B-942, ein Gebäude ohne Papierschnitt-Asset oder ein Bauplatz). Zuerst klären, welcher Platz es ist (`data/hub.json`, `hub-geruest`), dann Asset belegen oder Platzhalter entfernen. Hängt mit B-1175 (Mauerlücke im Burgbereich) zusammen; Umsetzung in LA1.7.
 
 ## Ziel
 
-Die 76 `#[ignore]` in `rust/crates/k3c-sim` (Stand nach RU19 und Merge RU18) abbauen: Testhelfer `boss_island`, `deep_island` (boss/testutil.rs, nutzen noch den Stub-Island aus enemies/testutil.rs), `ruin_island`, `island_with`, `end_island`, `fixture_island` ausimplementieren; die als „offen (Ursache ungeprueft)“ markierten (Spielstand-Rundlauf, Reisen, Truppenart archer) auf Ursache prüfen; B-1092 mitprüfen. Aufruf: `cargo test -p k3c-sim -- --ignored`.
+Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
 
 ## Beteiligte und Zielgruppen
 

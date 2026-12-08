@@ -1,13 +1,13 @@
-# B-1175 · Im Burgbereich schließen Mauern die Lücke zwischen den inneren Mauerstücken
+# B-1100 · 21 ignorierte k3c-sim-Tests haben leere Rümpfe und zählen als portiert, ohne es zu sein
 
-- **Domäne:** CLI
-- **Typ:** Problem
+- **Domäne:** SIM
+- **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** erledigt
 - **Sprint:** NW2
 - **Projekt:** RSU
-- **Erstellt:** 2026-11-20
+- **Erstellt:** 2026-11-18
 - **Spec:** Entwurf
 - **Revision:** 1
 - **Freigabe:** –
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Ralf (2026-11-20, Screenshots im Hub, Rust-Spiel): Zwischen den inneren Mauerstücken, dort wo die Burg steht, fehlt die Mauer; dort klafft eine Lücke im Mauerzug, in der nur ein weißer und ein brauner Platzhalter (B-1160) stehen. Zu klären: ob es der Platz einer Mauer ist, die nicht gebaut oder nicht gezeichnet wird, oder eine Aussparung für Tor und Gebäude (`hintergrundmauer`, `mauer`, `hub-geruest`, `data/hub.json`). Zusammen mit B-947 (Lücken zwischen den Kacheln) und B-1160 (Platzhalter-Rechtecke) in LA1.7.
+Beim Aufheben der Ignore-Tests in RU18.4 (`cargo test -p k3c-sim -- --ignored`) liefen 21 Tests grün, deren Rumpf leer ist (`fn x() {}`): 7 in `crown/tests.rs`, 6 in `portal/tests.rs`, 7 in `state/views_tests.rs` bzw. `state/save_tests.rs`, 1 weiterer. Sie tragen `ignore` mit dem Grund eines späteren Sprints (RU10, RU18, RU19, RU21), prüfen aber nichts. Die Go-Tests dahinter (z. B. `TestCrownKronenraubIstGameOver`) sind damit nicht portiert, obwohl die Zeile im Ergebnis der Port-Session sie als „wartet“ führt.
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Jeder leere Rumpf wird mit dem Go-Test gefüllt (Leitfaden § 6: jeder Go-Test wird portiert) oder, wo der Test noch nicht laufen kann, als Platzhalter mit `unimplemented!` und Sprint-Nummer geführt, damit er beim Aufheben des Ignore nicht grün wird.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,9 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Liste der Tests: `cargo test -p k3c-sim -- --ignored` und je grünem Test den Rumpf prüfen (leer = Fund).
+- Jeder Fund: Go-Test portieren oder `unimplemented!("RUnn: ...")` einsetzen; `ignore`-Grund auf die genaue Voraussetzung setzen.
+- RU22 (Abnahme) prüft, dass kein ignorierter Test einen leeren Rumpf hat.
 
 ## Nicht-Ziele
 
@@ -56,11 +58,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Kein Test in `k3c-sim` hat einen leeren Rumpf; `grep -rn "() {}" rust/crates/k3c-sim/src --include=*tests.rs` findet nichts.
+- **AC-02** Jeder bisher leere Test ist portiert oder bricht beim Ausführen mit dem liefernden Sprint ab.
 
 ## Offene Fragen
 
