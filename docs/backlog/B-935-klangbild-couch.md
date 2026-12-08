@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** hoch
 - **Umgebung:** live
-- **Status:** offen
+- **Status:** eingeplant
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-15

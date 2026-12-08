@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** offen
+- **Status:** verworfen
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-24
@@ -60,4 +60,4 @@ Keine.
 
 ## Notizen
 
-Angelegt von WE6.5.
+Verworfen (autonom, Claude, 2026-12-08): Go ist seit RU71 restlos entfernt; `tools/k3c-workbench/internal/services/config.go`, `engine/` und `task check:go` gibt es nicht mehr (Punkte 1, 3, 4 erledigt durch Entfernung). Punkt 2 (MCP-Roundtrip-Test für endBoss, skins, events am Studio-MCP) wurde nicht neu geprüft; falls noch gewollt, als eigenes Ticket im Studio anlegen.

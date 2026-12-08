@@ -1,9 +1,9 @@
-# NW1 · DEV · Abnahmen und Rest aus WZN
+# NW1 · CLI, DEV, INF, PAP · Abnahmen und Rest aus WZN
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
-- **Domäne:** DEV
-- **Reife:** Entwurf
+- **Domäne:** CLI, DEV, INF, PAP
+- **Reife:** bereit
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -71,6 +71,15 @@ NW1.3 (2026-12-06, Claude): Der erlaubte Gen-Teil ist gelaufen, `check_run task:
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW1.1 | `NW1.1-spieltest-spiel.md` | Umsetzung | autonom | fertig |
+| NW1.2 | `NW1.2-spieltest-workbench.md` | Umsetzung | autonom | offen |
+| NW1.3 | `NW1.3-hud-siegel.md` | Umsetzung | autonom | offen |
+| NW1.4 | `NW1.4-gegner-namen-hud.md` | Umsetzung | autonom | offen |
+| NW1.5 | `NW1.5-e2e-referenz.md` | Umsetzung | autonom | offen |
+| NW1.6 | `NW1.6-webview-speicher.md` | Umsetzung | autonom | offen |
+| NW1.7 | `NW1.7-klangbild.md` | Umsetzung | autonom | offen |
+| NW1.8 | `NW1.8-assets-sengoku.md` | Umsetzung | autonom | offen |
+| NW1.9 | `NW1.9-assets-britannien.md` | Umsetzung | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

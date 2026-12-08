@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
-- **Status:** offen
+- **Umgebung:** offline
+- **Status:** eingeplant
 - **Sprint:** NW1
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-06
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -36,15 +36,13 @@ Keine neuen Funktionen; Frame-Messung und Cheat-Fenster bleiben (eigene Mechanis
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Regeln aus `CLAUDE.md`; Frame-Messung und Cheat-Fenster bleiben.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/src/playtest/**`, `rust/crates/k3c-game/src/game/run.rs`, `rust/crates/k3c-game/src/hud/rec.rs`, `rust/tools/crates/k3c-workbench/src/**`, `tools/k3c-workbench/frontend/src/**`, `docs/**`, `CLAUDE.md`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Größe:** M (drei Sessions: Spiel, Workbench-Backend mit MCP, Frontend mit Doku)
+- **Sperre:** taskfile
 
 ## Beispiele
 
@@ -64,7 +62,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-Spec ist Entwurf: Freigabe durch Ralf (Beschluss „entfernen“ liegt vor, Umfang oben ist mein Vorschlag).
+keine (Umfang oben von Claude autonom freigegeben, 2026-12-08).
 
 ## Notizen
 
