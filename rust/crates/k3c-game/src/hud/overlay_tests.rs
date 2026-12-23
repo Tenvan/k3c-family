@@ -6,7 +6,7 @@ use super::testutil::{HudSession, KEYS1, PAD, has_cue, hud, input, set_world, tw
 use crate::view::frame::CueKind;
 use crate::view::input::Action::{Back, Confirm, Down, Home, Menu, Right, SkillMenu};
 use crate::view::input::{DeviceID, DeviceInput, DeviceKind, Input};
-use crate::view::profile::PROFILE_ARROWS;
+use crate::view::profile::{PROFILE_ARROWS, PROFILE_WASD};
 use crate::view::roles::Overlay;
 use crate::view::settings::default_settings;
 use k3c_sim::state::Coin;
@@ -172,6 +172,7 @@ fn menu_close_keys() {
 fn profile_switch_changes_hints() {
     let (_, mut f) = two_players(1);
     f.settings = default_settings();
+    f.settings.controls[0] = PROFILE_WASD.to_string();
     let mut h = hud();
     let mut s = HudSession::default();
     h.update(&input(&[SkillMenu], &[SkillMenu]), &f, &mut s);

@@ -35,7 +35,7 @@ fn presses(keys: &[k3c_platform::Key]) -> InputScript {
 /// Spieler, laufen und zeichnen. Ohne `task gen:paper` übersprungen (`K3C_STILL_REQUIRE=1`: Fehler).
 #[test]
 fn launch_mit_grafik_menue_und_spiel() {
-    use k3c_platform::Key::{Enter, S};
+    use k3c_platform::Key::{ArrowDown, Enter};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let grafik = root.join("public/grafik");
     let da = std::fs::read_dir(grafik.join("hintergruende"))
@@ -58,7 +58,9 @@ fn launch_mit_grafik_menue_und_spiel() {
     ])
     .expect("Schalter");
     let mut app = k3c_game::game::launch::Launch::new(&args);
-    let keys = [Enter, Enter, S, S, S, S, S, Enter];
+    let keys = [
+        Enter, Enter, ArrowDown, ArrowDown, ArrowDown, ArrowDown, ArrowDown, Enter,
+    ];
     // die Rigs und die Schrift liegen relativ zur Repo-Wurzel
     std::env::set_current_dir(&root).expect("Repo-Wurzel");
     // K3C_SMOKE_TICKS=17000 lässt das Spiel mit Grafik bis in die Nacht laufen (Standard: 900 Takte, schnell)

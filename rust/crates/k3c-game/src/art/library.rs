@@ -7,13 +7,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use k3c_platform::Canvas;
 use k3c_rig::paint::Assets;
 
 use super::png::read_png;
 use super::scales::{apply_scales, apply_sizes, apply_tiling, without_sized};
-use super::{ArtError, Budget, Font, Plan, Sheet, SheetSpec, load_font, plan_level, upload};
+use super::{ArtError, Budget, Font, Painted, Plan, Sheet, SheetSpec, load_font, plan_level, upload};
 
 /// Pfade relativ zur Repo-Wurzel (Aufruf über `task rust:game:run`).
 pub const DEFAULT_GRAFIK_DIR: &str = "public/grafik";
@@ -75,6 +76,8 @@ pub struct Library {
     /// Asset → Animation → Sheet (zweistufig, damit `sheet` ohne Schlüssel-Objekt nachschlagen kann).
     sheets: BTreeMap<String, BTreeMap<String, Sheet>>,
     budget: Budget,
+    /// Gemalte Grafik (Entscheidung 015), von allen Bibliotheken geteilt; `None` = Papierschnitt.
+    pub painted: Option<Rc<Painted>>,
 }
 
 impl Library {
@@ -91,6 +94,7 @@ impl Library {
             levels: Levels::new(),
             sheets: BTreeMap::new(),
             budget: Budget::default(),
+            painted: None,
         })
     }
 

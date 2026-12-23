@@ -1124,3 +1124,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1279](B-1279-vary-box-leak-arc.md) | SIM | Schuld | niedrig | erledigt | NW2 | vary::with_data gibt Variantendaten nie frei (Box::leak), der Speicher wächst je Lauf |
 | [B-1331](B-1331-vorschau-feste-codes.md) | DEV | Idee | hoch | erledigt | GM1 | Vorschau zeigt jedes Bild, jeden Film und jeden Klang mit festem Code und allen Fassungen |
 | [B-1332](B-1332-vorschau-aenderungswuensche.md) | DEV | Idee | hoch | erledigt | GM1 | Änderungswünsche an einer Bildstelle in der Vorschau aufnehmen und beantworten |
+| [B-1334](B-1334-malbibliothek-gen-gemalt.md) | CLI | Idee | hoch | erledigt | GM2 | Malbibliothek erzeugt alle gemalten Blätter des Spiels aus Code |
+| [B-1335](B-1335-gemalte-szene-und-welt.md) | CLI | Idee | hoch | erledigt | GM2 | Oberwelt Wald erscheint als gemalte Welt mit berechnetem Licht |
+| [B-1336](B-1336-gemalte-figuren-und-bauten.md) | CLI | Idee | hoch | erledigt | GM2 | König, Volk, Bauten und Dinge erscheinen gemalt in der Welt |
+| [B-1337](B-1337-pfeiltasten-standard.md) | CLI | Idee | hoch | erledigt | GM2 | Tastatur steuert ab Werk mit Pfeiltasten, beiden Shift-Tasten und Leertaste |

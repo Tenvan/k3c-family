@@ -23,6 +23,8 @@ const THUMB_WIDTH: usize = 320;
 /// Abstand der Bilder im Streifen in px.
 const STRIP_GAP: usize = 4;
 const STRIP_NAME: &str = "strip.png";
+/// So viele Bilder zeigt der Streifen; längere Aufnahmen sind Filme.
+const STRIP_MAX: usize = 64;
 
 /// Go: `shooter`.
 pub struct Shooter {
@@ -134,8 +136,10 @@ impl Shooter {
             "💾 Bild geschrieben",
             &[("datei", &path.display().to_string()), ("takt", &tick)],
         );
-        self.thumbs
-            .push(shrink(&img, (img.width as usize).div_ceil(THUMB_WIDTH)));
+        if self.thumbs.len() < STRIP_MAX {
+            self.thumbs
+                .push(shrink(&img, (img.width as usize).div_ceil(THUMB_WIDTH)));
+        }
         self.taken += 1;
         self.pending = false;
     }

@@ -143,9 +143,11 @@ fn menue_neues_spiel_startet_und_laeuft() {
         max_enemies: 0,
         frames: 0,
     };
-    use k3c_platform::Key::{Enter, S};
+    use k3c_platform::Key::{ArrowDown, Enter};
     // Neues Spiel, Welt bestätigen, in der Lobby fünf Zeilen nach unten auf „Start“, bestätigen
-    let keys = [Enter, Enter, S, S, S, S, S, Enter];
+    let keys = [
+        Enter, Enter, ArrowDown, ArrowDown, ArrowDown, ArrowDown, ArrowDown, Enter,
+    ];
     run_headless(&mut p, 600, Some(&presses(&keys)));
     assert_eq!(p.g.mode(), k3c_game::game::Mode::Play, "Neues Spiel läuft");
     assert!(!p.g.frame().seats.is_empty(), "mindestens ein Spieler");

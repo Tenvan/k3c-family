@@ -28,10 +28,10 @@ pub fn is_keyboard_profile(p: &str) -> bool {
 /// Steuerung je Spieler (`Settings.Controls`).
 pub type Controls = [String; MAX_PLAYERS];
 
-/// defaultControls: Spieler 1 Tastatur (WASD), Spieler 2 … 4 Gamepad.
+/// defaultControls: Spieler 1 Tastatur mit Pfeiltasten (Ralf, 2026-12-23), Spieler 2 … 4 Gamepad.
 pub(crate) fn default_controls() -> Controls {
     let mut c: Controls = std::array::from_fn(|_| PROFILE_GAMEPAD.to_string());
-    c[0] = PROFILE_WASD.to_string();
+    c[0] = PROFILE_ARROWS.to_string();
     c
 }
 
@@ -56,7 +56,7 @@ pub(crate) fn normalize_controls(mut c: Controls) -> Controls {
 }
 
 impl Settings {
-    /// KeyboardProfile ist die Belegung der Tastatur: das Tastatur-Profil eines Spielers, ohne eins ProfileWASD (die
+    /// KeyboardProfile ist die Belegung der Tastatur: das Tastatur-Profil eines Spielers, ohne eins die Pfeiltasten (die
     /// Tastatur bleibt für Menüs und Beitritt bedienbar).
     pub fn keyboard_profile(&self) -> &str {
         for p in &self.controls {
@@ -64,7 +64,7 @@ impl Settings {
                 return p;
             }
         }
-        PROFILE_WASD
+        PROFILE_ARROWS
     }
 
     /// ProfileOf ist das Profil des Geräts d: Gamepad für Pads, sonst das Tastatur-Profil (KeyboardProfile).

@@ -75,7 +75,7 @@ jobs:
 
   # Rust-Workspace (Projekt RSU, RU1.3): nur Windows (MSVC), wie das Spiel. `rustup show` installiert die Toolchain aus
   # rust/rust-toolchain.toml; es laufen nur Tests ohne Fenster und GPU. Danach baut `task rust:game:build` das Paket
-  # dist/k3c-game (RU35.3): Release-EXE, Grafik (gen:paper), data, LIZENZEN.txt; tools/sync und tools/rustpaket laufen unter bun.
+  # dist/k3c-game (RU35.3): Release-EXE, Grafik (gen:paper, gen:gemalt), data, LIZENZEN.txt; tools/sync und tools/rustpaket laufen unter bun.
   rust:
     if: github.event_name != 'pull_request'
     name: Rust · fmt · clippy · Tests · Paket (Windows)
@@ -104,8 +104,18 @@ jobs:
       - run: cargo test --workspace
       # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
       - run: cargo test -p k3c-devproto -p k3c-devwin
+      # Gemalte Grafik (Entscheidung 015, nicht eingecheckt): Der Cache hält die fertigen Bilder, der Maler malt nur Stücke mit
+      # geändertem Schlüssel. Die Tests oben brauchen sie nicht; gemalt wird erst im Paketbau (gen:gemalt).
+      - uses: actions/cache@v6
+        with:
+          path: public/grafik/gemalt
+          key: gemalt-${{ runner.os }}-${{ hashFiles('tools/paint/**') }}
+          restore-keys: gemalt-${{ runner.os }}-
       - run: task rust:game:build
         working-directory: .
+        env:
+          # sonst Kerne minus 4, auf dem Runner also nur ein Stück gleichzeitig
+          K3C_PAINT_JOBS: 4
       # Paket prüfen (RU57, B-1137): Pflicht- und verbotene Dateien, EXE höchstens 40 MB (Schwelle G1, B-1016), LIZENZEN.txt
       # mit Crate-Abschnitten. Der Bau ruft dieselbe Prüfung schon; der eigene Schritt macht ein Scheitern sichtbar. Kein Artefakt-Upload.
       - name: Paket prüfen

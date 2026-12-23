@@ -139,8 +139,8 @@ Die festen Eckdaten stehen in `data/biomes/<biom>.json`, der Generator in `rust/
 
 | Aktion | Controller (Xbox) | Tastatur |
 |---|---|---|
-| Laufen | Linker Stick / D-Pad ←→ | A/D, ←/→ |
-| Sprint | RT | Shift |
+| Laufen | Linker Stick / D-Pad ←→ | ←/→ (Profil `wasd`: A/D) |
+| Sprint | RT | Shift links oder rechts |
 | Beitreten; halten = Münzen geben/fallen lassen | A | Leertaste |
 | Interagieren | A (halten) | Leertaste (halten) |
 | Schlag | X | E |

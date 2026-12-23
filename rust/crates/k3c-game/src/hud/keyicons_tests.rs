@@ -122,8 +122,11 @@ fn kappe_nach_beschriftung() {
     for (key, label, want) in cases {
         assert_eq!(icon_asset(key, label), want, "icon_asset({key:?}, {label:?})");
     }
-    let g = glyph_of("de", "skill2", ARROWS);
-    assert!(g.icon == CAP_WIDE && g.label == "Entf", "Profil pfeile, Deutsch: {g:?}");
+    let g = glyph_of("de", "left", ARROWS);
+    assert!(
+        g.icon == CAP_WIDE && g.label == "Pfeil links",
+        "Profil pfeile, Deutsch: {g:?}"
+    );
     assert_eq!(glyph_of("de", "skill1", GP).icon, "icons/xbox-lb", "Pad");
 }
 
@@ -232,8 +235,8 @@ fn bedienhinweis_menu() {
         ),
         (
             super::seekarte::sea_line("en", ARROWS, true),
-            "Left arrow / Right arrow choose destination · Enter confirm",
-            "<key:LEFT>[/]<key:RIGHT>[choose destination ·]<key:ENTER>[confirm]",
+            "Left arrow / Right arrow choose destination · Space confirm",
+            "<key:LEFT>[/]<key:RIGHT>[choose destination ·]<key:SPACE>[confirm]",
         ),
         (
             super::seekarte::sea_line("de", GP, false),

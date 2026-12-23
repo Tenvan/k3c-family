@@ -1,37 +1,6 @@
-//! Tests des GPU-Backends ohne Adapter (Präsentationsmodus, Flächenformat, Ausschnitt).
+//! Tests des GPU-Backends ohne Adapter: Ausschnitt.
 
 use super::*;
-
-#[test]
-fn present_modus_nach_wunsch_und_angebot() {
-    use wgpu::PresentMode as M;
-    let all = [M::Fifo, M::Mailbox, M::Immediate];
-    assert_eq!(pick_present_mode(false, &all), M::Fifo);
-    assert_eq!(pick_present_mode(true, &all), M::Immediate);
-    assert_eq!(pick_present_mode(true, &[M::Fifo, M::Mailbox]), M::Mailbox);
-    assert_eq!(pick_present_mode(true, &[M::Fifo]), M::Fifo);
-    assert_eq!(pick_present_mode(true, &[]), M::Fifo);
-}
-
-/// B-1128: nie eine sRGB-Fläche, wenn eine lineare angeboten wird (sonst blasse Farben); sonst das erste Format.
-#[test]
-fn flaeche_ohne_srgb_kodierung() {
-    use wgpu::TextureFormat as F;
-    assert_eq!(
-        pick_surface_format(&[F::Bgra8UnormSrgb, F::Bgra8Unorm]),
-        Some(F::Bgra8Unorm)
-    );
-    assert_eq!(
-        pick_surface_format(&[F::Rgba8UnormSrgb, F::Rgba16Float]),
-        Some(F::Rgba16Float)
-    );
-    assert_eq!(
-        pick_surface_format(&[F::Bgra8Unorm, F::Bgra8UnormSrgb]),
-        Some(F::Bgra8Unorm)
-    );
-    assert_eq!(pick_surface_format(&[F::Bgra8UnormSrgb]), Some(F::Bgra8UnormSrgb));
-    assert_eq!(pick_surface_format(&[]), None);
-}
 
 #[test]
 fn ausschnitt_wird_auf_surface_gestreckt_und_begrenzt() {

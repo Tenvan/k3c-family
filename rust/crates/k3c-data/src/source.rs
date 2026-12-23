@@ -23,7 +23,7 @@ pub enum Source {
 }
 
 /// Eingebettete Dateien: Name unter data/ und Inhalt.
-pub const EMBEDDED: [(&str, &str); 43] = [
+pub const EMBEDDED: [(&str, &str); 44] = [
     (
         "asset-prompts.json",
         include_str!("../../../../data/asset-prompts.json"),
@@ -79,6 +79,7 @@ pub const EMBEDDED: [(&str, &str); 43] = [
     ("hermits.json", include_str!("../../../../data/hermits.json")),
     ("bottle.json", include_str!("../../../../data/bottle.json")),
     ("native.json", include_str!("../../../../data/native.json")),
+    ("painted.json", include_str!("../../../../data/painted.json")),
     ("paper.json", include_str!("../../../../data/paper.json")),
     ("render.json", include_str!("../../../../data/render.json")),
     ("ruins.json", include_str!("../../../../data/ruins.json")),

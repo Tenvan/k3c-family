@@ -22,6 +22,10 @@ use crate::view::frame::Frame;
 
 use super::clock::clock;
 
+/// Obergrenze für den Grafikspeicher in MB: eigenes Ziel, damit das Spiel auch auf schwächeren Geräten läuft. Die Grenze der
+/// Karte meldet wgpu nicht.
+const GFX_LIMIT_MB: u64 = 1024;
+
 /// Sekunden Spielzeit zwischen zwei FPS-Texten. Lage und Größe: `stats_rect_lines`.
 pub const OVERLAY_INTERVAL: f64 = 0.25;
 
@@ -229,6 +233,9 @@ impl StatsOverlay {
             let (u, d) = (self.upd.take(), self.drw.take());
             let [t1, t2] = &mut self.text1;
             stats_text_into(t1, t2, !self.fps, lines == 2, fps, f.tick, u, d);
+            if lines == 2 && !self.measuring && self.fps {
+                let _ = write!(t2, "  GRAFIK {} VON {} MB", dst.memory() >> 20, GFX_LIMIT_MB);
+            }
             self.px = 0.0;
         }
         let (w, h) = dst.size();

@@ -60,11 +60,11 @@ fn baustelle_mit_preis_und_geruest() {
     p.sites(&w, Some(&info), &camera(10.0));
     assert!(has_text(&p.top, &site_name("tower")), "Preis-Anzeige fehlt");
     assert_eq!(
-        p.top.iter().filter(|it| it.shape == Shape::Ring).count(),
+        p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count(),
         4,
         "4 Münz-Plätze"
     );
-    assert!(p.body.iter().any(|it| it.shape == Shape::Frame), "Bauschild fehlt");
+    assert!(assets_of(&p.body).contains("bauschild"), "Bauschild fehlt");
     w.sites[0].state = "waitingWorker".to_string();
     w.sites[0].build_progress = 0.5;
     p.body.clear();

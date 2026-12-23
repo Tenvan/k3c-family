@@ -18,13 +18,14 @@ mod measure;
 mod mirror;
 mod river;
 mod runner;
+mod scene;
 mod shape;
 mod ttf;
 
 pub use affine::Affine;
 pub use audio::{AudioOut, NullAudio, SoundId, VoiceId, open_audio, open_audio_with};
-pub use backend::{Config, run_window};
-pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, VERT_BYTES, Vertex};
+pub use backend::{Config, Offscreen, run_window};
+pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
 pub use headless::{NullCanvas, run_headless};
 pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
@@ -32,6 +33,9 @@ pub use measure::{Measure, Summary};
 pub use mirror::{MirrorUniforms, mirror_fragment};
 pub use river::{RiverUniforms, river_fragment};
 pub use runner::Runner;
+pub use scene::{
+    Art, CURTAINS, Curtain, FIELD, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, Scene, Sky, Source, Tones,
+};
 pub use ttf::FontId;
 
 /// Logische Auflösung; das Fenster skaliert darauf.
@@ -144,6 +148,37 @@ pub trait Canvas {
     fn can_mirror(&self) -> bool {
         false
     }
+    /// Lädt Farbe und Normalen gleicher Größe (RGBA8, vormultipliziert) als ein Bild mit Verkleinerungsstufen, für
+    /// [`Canvas::paint`]; ohne Normalen gilt das Bild als flach.
+    fn texture_pair(&mut self, color: &[u8], _normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
+        self.texture(color, w, h)
+    }
+    /// Ob gemalte Szenen gehen; sonst zeichnet das Spiel den Papierschnitt.
+    fn can_paint(&self) -> bool {
+        false
+    }
+    /// Beginnt die gemalte Szene einer Zelle: Alles Folgende auf derselben Ebene und mit demselben Ausschnitt gehört dazu
+    /// (siehe [`Scene`]). `false` = nicht unterstützt.
+    fn scene(&mut self, _s: &Scene) -> bool {
+        false
+    }
+    /// Gemaltes Stück in der laufenden Szene, sonst wie [`Canvas::sprite_tf`]; `None` = ohne Bild (Flächen der Szene).
+    fn paint(&mut self, _t: Option<TexId>, _src: Rect, _tf: Affine, _p: &Paint) {}
+    /// Beleuchtet einfache Sprites und Netze (Papierfiguren, Icons in der Welt) wie gemalte Figuren, solange eine gemalte
+    /// Szene läuft; Rechtecke, Formen und Texte bleiben, wie sie sind.
+    fn shade(&mut self, _on: bool) {}
+    /// Grafikspeicher aller Texturen in Byte (Bilder, Normalen, Verkleinerungsstufen).
+    fn memory(&self) -> u64 {
+        0
+    }
+    /// Himmel der laufenden Szene (für Schatten und Fensterlicht); `None` ohne Szene.
+    fn sky(&self) -> Option<Sky> {
+        None
+    }
+    /// Punktlicht der laufenden Szene.
+    fn lamp(&mut self, _l: &Lamp) {}
+    /// Gemaltes Wasser unter der Wasserlinie: spiegelt das bisher Gezeichnete im Strichmuster `strokes`.
+    fn water(&mut self, _strokes: TexId) {}
     /// Pixel-Schrift (5×7, nur Großbuchstaben, Ziffern, Satzzeichen); `px` = Zeichenhöhe. Rückfall, wenn die
     /// TTF-Schrift fehlt.
     fn text(&mut self, s: &str, x: f32, y: f32, px: f32, color: [f32; 4]);

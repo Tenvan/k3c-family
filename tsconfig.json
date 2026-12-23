@@ -1,6 +1,6 @@
 {
   // Typecheck der Repo-Wurzel: tests/ (B-033), tools/paper/ (Papierschnitt-Renderer unter bun, PV1.3) und die Werkzeuge
-  // tools/checkdiff, cleanup, sync, rustpaket, ruletable, soundatlas und preview (RU71, B-1331). Der Browser-Client src/ ist entfernt (B-848).
+  // tools/checkdiff, cleanup, sync, rustpaket, ruletable, soundatlas, preview und paint (RU71, B-1331). Der Browser-Client src/ ist entfernt (B-848).
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["tests", "tools/paper", "tools/checkdiff", "tools/cleanup", "tools/sync", "tools/rustpaket", "tools/ruletable", "tools/soundatlas", "tools/preview", "vitest.config.ts"]
+  "include": ["tests", "tools/paper", "tools/checkdiff", "tools/cleanup", "tools/sync", "tools/rustpaket", "tools/ruletable", "tools/soundatlas", "tools/preview", "tools/paint", "vitest.config.ts"]
 }

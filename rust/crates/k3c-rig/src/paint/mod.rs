@@ -6,7 +6,7 @@ pub mod assets;
 pub mod painter;
 
 pub use actor::{Actor, State};
-pub use assets::{Assets, ElementImage, ImageRef, Skin, read_png};
+pub use assets::{Assets, ElementImage, ImageRef, Skin, read_png, read_png_raw};
 pub use painter::{Painter, parse_color};
 
 #[cfg(test)]

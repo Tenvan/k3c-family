@@ -4,7 +4,7 @@
 use super::super::mirror_setup::{mirror_layout, mirror_pipeline, mirror_texture};
 use super::{Gfx, LOGICAL};
 use crate::mirror::{MIRROR_BYTES, pack_mirror};
-use crate::{Frame, log};
+use crate::{Frame, MirrorCall, Run, log};
 
 /// Layout und Pipeline des Spiegels; ohne kopierbare Fläche oder bei einem Shader-Fehler keine Pipeline (Wellen).
 pub(super) fn init_mirror(
@@ -25,6 +25,12 @@ pub(super) fn init_mirror(
 }
 
 impl Gfx {
+    /// Der Spiegel-Aufruf eines Runs, falls Shader und Zwischentextur bereitstehen.
+    pub(super) fn mirror_call<'f>(&self, frame: &'f Frame, r: &Run) -> Option<&'f MirrorCall> {
+        let ready = self.mirror_pipe.is_some() && self.mirror_bg.is_some();
+        frame.mirror_calls().get(r.first as usize).filter(|_| ready)
+    }
+
     /// Schreibt die Uniforms der Spiegel-Aufrufe (ein Abstand `mirror_stride` je Aufruf) und bindet sie mit der
     /// Zwischentextur (angelegt beim ersten Bedarf und nach jeder Größenänderung).
     pub(super) fn fill_mirrors(&mut self, frame: &Frame) {

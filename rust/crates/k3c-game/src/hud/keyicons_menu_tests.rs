@@ -3,7 +3,7 @@
 
 use super::Hud;
 use super::drawglyph::CAP_WIDE_MIN;
-use super::glyphs::{CAP_WIDE, glyph_of};
+use super::glyphs::{CAP_NARROW, glyph_of};
 use super::keyicons_tests::all_glyphs;
 use super::paint::TextSlot;
 use super::skillmenu::{menu_entries, slot_views};
@@ -44,11 +44,11 @@ fn glyphen_mit_icons() {
     };
     let (i0, i1) = (icon(&h, 0), icon(&h, 1));
     assert!(
-        i0 == CAP_WIDE && i1.starts_with("icons/xbox-"),
+        i0 == CAP_NARROW && i1.starts_with("icons/xbox-"),
         "zwei Spieler: Icons {i0:?} und {i1:?}"
     );
     const GH: f64 = 36.0;
-    let long = glyph_of("de", "attack", ARROWS); // „Strg rechts“
+    let long = glyph_of("de", "confirm", ARROWS); // „Leertaste“
     let w = h.glyph_width(Some(f), 0, TextSlot::menu_cap(0), &long, GH);
     let short = h.glyph_width(Some(f), 0, TextSlot::menu_cap(0), &glyph_of("de", "attack", WASD), GH);
     assert!(

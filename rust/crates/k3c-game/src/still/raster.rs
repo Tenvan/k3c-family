@@ -49,7 +49,7 @@ pub struct SoftCanvas {
 
 impl SoftCanvas {
     pub fn new(w: u32, h: u32) -> Self {
-        let mut frame = Frame::new();
+        let mut frame = Frame::without_scene();
         frame.begin();
         Self { frame, seq: 0, w, h }
     }
@@ -58,6 +58,25 @@ impl SoftCanvas {
     fn next(&mut self) {
         self.frame.layer(self.seq);
         self.seq += 1;
+    }
+
+    /// Schreibt neue Glyphen in die Schrift-Textur.
+    fn apply_glyphs(&mut self, texs: &mut [Option<Tex>]) {
+        let Some((id, ups)) = self.frame.take_atlas_updates() else {
+            return;
+        };
+        for u in ups {
+            if let Some(Some(t)) = texs
+                .get_mut(id.0 as usize)
+                .filter(|t| t.as_ref().is_some_and(|t| u.x + u.w <= t.w && u.y + u.h <= t.h))
+            {
+                for row in 0..u.h {
+                    let d = ((u.y + row) * t.w + u.x) as usize * 4;
+                    let s = (row * u.w) as usize * 4;
+                    t.rgba[d..d + u.w as usize * 4].copy_from_slice(&u.rgba[s..s + u.w as usize * 4]);
+                }
+            }
+        }
     }
 
     /// Rastert alle gesammelten Aufrufe in ein schwarzes Bild.
@@ -76,20 +95,7 @@ impl SoftCanvas {
                 rgba: p.rgba,
             });
         }
-        if let Some((id, ups)) = self.frame.take_atlas_updates() {
-            for u in ups {
-                if let Some(Some(t)) = texs
-                    .get_mut(id.0 as usize)
-                    .filter(|t| t.as_ref().is_some_and(|t| u.x + u.w <= t.w && u.y + u.h <= t.h))
-                {
-                    for row in 0..u.h {
-                        let d = ((u.y + row) * t.w + u.x) as usize * 4;
-                        let s = (row * u.w) as usize * 4;
-                        t.rgba[d..d + u.w as usize * 4].copy_from_slice(&u.rgba[s..s + u.w as usize * 4]);
-                    }
-                }
-            }
-        }
+        self.apply_glyphs(&mut texs);
         let mut img = Image::black(self.w, self.h);
         let quads: Vec<_> = self.frame.instances().copied().collect();
         for run in self.frame.runs() {
@@ -119,6 +125,8 @@ impl SoftCanvas {
                     }
                 }
                 Kind::Mirror => super::raster_mirror::run(&mut img, clip, self.frame.mirror_calls().get(first)),
+                // Gemalte Szenen meldet diese Zeichenfläche nicht an (`can_paint`)
+                Kind::Scene | Kind::Paint(_) | Kind::Water => {}
             }
         }
         img

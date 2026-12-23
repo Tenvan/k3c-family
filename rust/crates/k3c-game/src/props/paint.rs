@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 
 use k3c_platform::{Affine, Canvas, Rect, TexId};
 
+use super::painted::Works;
 use super::plan::{Item, Shape};
 use crate::actors::catalog::UNIT_PX;
 use crate::art::{Font, Library};
@@ -89,10 +90,20 @@ impl Painter {
     }
 
     /// `paint` zeichnet die Einträge in Reihenfolge in `dst` (Zelle `c`); ohne `lib` zeichnen Bilder und Texte nichts.
-    pub fn paint(&mut self, dst: &mut dyn Canvas, items: &[Item], mut lib: Option<&mut Library>, c: &Cell, clock: f64) {
+    /// Was gemalt vorliegt, zeichnet `works` (Entscheidung 015).
+    pub fn paint(
+        &mut self,
+        dst: &mut dyn Canvas,
+        items: &[Item],
+        (mut lib, works): (Option<&mut Library>, Option<&Works>),
+        c: &Cell,
+        clock: f64,
+    ) {
         let st = self.stencils(dst);
         for it in items {
             match it.shape {
+                Shape::Sprite if works.is_some_and(|w| w.sprite(dst, c, it)) => {}
+                Shape::Tiles if works.is_some_and(|w| w.tiles(dst, c, it)) => {}
                 Shape::Sprite => sprite(dst, it, lib.as_deref(), c, clock),
                 Shape::Tiles => tiles(dst, it, lib.as_deref(), c),
                 Shape::Text => {

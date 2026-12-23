@@ -8,6 +8,7 @@ use k3c_platform::{Canvas, Rect};
 use super::{CLEAR_COLOR, Game, layout};
 use crate::hud::paint::Z_CONTENT;
 use crate::view::cell::{rect, window_cell};
+use crate::view::layer::Layer;
 
 /// Ebene der Fenster-Aufrufe (Overlay-Drawer, oberster Screen, Leistungsanzeige): über dem HUD (`Z_CONTENT`). Die
 /// Plattform ordnet nach (Ebene, Ausschnitt, Aufruf); Aufrufe ohne Ausschnitt sortierten sonst vor die Zellen
@@ -75,15 +76,17 @@ impl Game {
             c.clip(Some(cell.rect.to_rect()));
             for d in &self.parts.drawers {
                 if d.layer().per_cell() {
+                    c.shade(matches!(d.layer(), Layer::BUILDINGS | Layer::ACTORS));
                     d.draw(c, &self.frame, &cell);
                 }
             }
         }
         c.clip(None);
+        c.shade(false);
         c.layer(Z_WINDOW);
         let wc = window_cell(self.win);
         for d in &self.parts.drawers {
-            if d.layer() == crate::view::layer::Layer::OVERLAY {
+            if d.layer() == Layer::OVERLAY {
                 d.draw(c, &self.frame, &wc);
             }
         }

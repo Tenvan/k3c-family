@@ -1,0 +1,170 @@
+//! Gemalte Szene auf einer echten Grafikkarte (ohne Karte übersprungen): Bild kommt an, Licht und Strahlen wirken.
+
+use crate::{Affine, Art, Lamp, Offscreen, Paint, Rect, Scene, Source, Tones};
+
+const W: u32 = 480;
+const H: u32 = 270;
+
+fn tones() -> Tones {
+    let mut t = Tones {
+        sky: [([0.2, 0.3, 0.5], 0.0); 8],
+        haze: [0.4; 3],
+        haze_light: [0.6; 3],
+        fog: 0.3,
+        above: [0.4; 3],
+        below: [0.3; 3],
+        key: [1.0, 0.9, 0.7],
+        // Figuren nur im Umgebungslicht: Sonst überstrahlt die Sonne das Feuer im Test
+        key_k: 0.0,
+        rim_k: 0.0,
+        figure_saturation: 1.0,
+        ray: [1.0, 0.9, 0.6],
+        ray_k: 1.0,
+        glint: [1.0; 3],
+        water: [0.2, 0.3, 0.4],
+        water_k: 0.3,
+        saturation: 1.0,
+        contrast: 1.0,
+        ..Tones::default()
+    };
+    for (i, l) in t.sky.iter_mut().enumerate() {
+        l.1 = i as f32 / 7.0;
+    }
+    for r in &mut t.ramps {
+        *r = [0.05, 0.2, 0.35, 0.5, 0.7, 0.9].map(|v| [v; 3]);
+    }
+    t
+}
+
+fn scene(ray_k: f32) -> Scene {
+    let mut tones = tones();
+    tones.ray_k = ray_k;
+    Scene {
+        rect: Rect::new(0.0, 0.0, 1920.0, 1080.0),
+        ground: 626.0,
+        center: 960.0,
+        scale: 1.0,
+        source: Source {
+            x: 1250.0,
+            y: 238.0,
+            r: 46.0,
+            core: 1.0,
+            color: [1.0, 0.95, 0.8],
+            halo: [1.0, 0.8, 0.5],
+            halo_r: 300.0,
+            disc: 1.0,
+            height: 0.3,
+            strength: 1.0,
+        },
+        tones,
+        // Strahlen stehen zwischen Stämmen, darum überall Wald
+        forest: [1.0; 32],
+        ..Scene::default()
+    }
+}
+
+/// Helligkeit (Summe der drei Farben) an einer Stelle in logischen Pixeln.
+fn at(px: &[u8], x: u32, y: u32) -> u32 {
+    let i = ((y * H / 1080) * W + x * W / 1920) as usize * 4;
+    px[i..i + 3].iter().map(|v| u32::from(*v)).sum()
+}
+
+/// Was außer Himmel und Figur im Bild steht.
+#[derive(Clone, Copy)]
+struct Shot {
+    lamp: bool,
+    water: bool,
+    ray_k: f32,
+}
+
+const PLAIN: Shot = Shot {
+    lamp: false,
+    water: true,
+    ray_k: 1.0,
+};
+
+/// Ein Bild mit Himmel, Figur in der Mitte und optional Feuer, Wasser und Strahlen.
+fn shoot(off: &mut Offscreen, shot: Shot) -> Vec<u8> {
+    let c = off.canvas();
+    // Alle Flächen zeigen nach rechts: Licht von rechts trifft voll, von links kaum
+    let normal = [255, 128, 128, 255].repeat(4);
+    let img = c.texture_pair(&[200; 16], Some(&normal), 2, 2);
+    let whole = Rect::new(0.0, 0.0, 2.0, 2.0);
+    let place = |x: f32, y: f32, w: f32, h: f32| Affine {
+        a: w / 2.0,
+        d: h / 2.0,
+        tx: x,
+        ty: y,
+        ..Affine::IDENTITY
+    };
+    assert!(c.scene(&scene(shot.ray_k)));
+    c.paint(Some(img), whole, place(0.0, 0.0, 1920.0, 1080.0), &Paint::new(Art::Sky));
+    c.paint(
+        Some(img),
+        whole,
+        place(800.0, 400.0, 200.0, 226.0),
+        &Paint::new(Art::Body),
+    );
+    if shot.lamp {
+        c.lamp(&Lamp {
+            x: 900.0,
+            y: 500.0,
+            r: 400.0,
+            k: 1.0,
+            color: [1.0, 0.5, 0.2],
+        });
+    }
+    c.paint(None, whole, place(0.0, 0.0, 1920.0, 1080.0), &Paint::new(Art::Rays));
+    if shot.water {
+        c.water(img);
+    }
+    off.shoot().expect("Bild lesen")
+}
+
+#[test]
+fn szene_kommt_mit_sonne_figur_und_feuer_an() {
+    let Ok(mut off) = Offscreen::open(W, H) else {
+        eprintln!("keine Grafikkarte, übersprungen");
+        return;
+    };
+    let dark = shoot(&mut off, PLAIN);
+    let lit = shoot(&mut off, Shot { lamp: true, ..PLAIN });
+    assert_eq!(dark.len(), (W * H * 4) as usize);
+    assert!(
+        at(&dark, 1250, 238) > at(&dark, 200, 120) + 150,
+        "Sonnenscheibe heller als der Himmel links"
+    );
+    let gain = |x: u32| at(&lit, x, 500) - at(&dark, x, 500);
+    assert!(
+        gain(850) > 60,
+        "Feuer hellt die Seite auf, die ihm zugewandt ist: {}",
+        gain(850)
+    );
+    assert!(
+        gain(850) > 4 * gain(950),
+        "abgewandte Seite bleibt dunkel: {}",
+        gain(950)
+    );
+    assert_eq!(
+        at(&lit, 200, 120),
+        at(&dark, 200, 120),
+        "weit weg ändert das Feuer nichts"
+    );
+    let dry = shoot(&mut off, Shot { water: false, ..PLAIN });
+    let differ = |a: &[u8], b: &[u8], x, y| at(a, x, y).abs_diff(at(b, x, y));
+    assert!(differ(&dark, &dry, 960, 900) > 20, "Wasser unter der Uferlinie");
+    assert_eq!(differ(&dark, &dry, 300, 300), 0, "darüber ändert Wasser nichts");
+    let dull = shoot(&mut off, Shot { ray_k: 0.0, ..PLAIN });
+    let mut gains = Vec::new();
+    for (x, y) in (0..1920)
+        .step_by(80)
+        .flat_map(|x| (120..620).step_by(40).map(move |y| (x, y)))
+    {
+        gains.push((at(&dark, x, y) as i64 - at(&dull, x, y) as i64, x, y));
+    }
+    gains.sort_unstable();
+    assert!(
+        gains.iter().filter(|g| g.0 > 6).count() > 12,
+        "Strahlen unter der Sonne"
+    );
+}

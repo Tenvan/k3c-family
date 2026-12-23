@@ -13,6 +13,8 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
 - `manifest.rs` (Papier-Manifest, `Manifest`, `Anim`, `read_manifest`, `resolve`, `group_assets`), `plan.rs` (`Plan`,
   `SheetSpec`: Pfade, Maße, Budget, nur Manifeste und PNG-Köpfe), `sheet.rs` (`Sheet` als Streifen auf der GPU,
   `frame_at`, `draw`, `upload`), `png.rs` (Hülle um `k3c_rig::paint::read_png`), `budget.rs` (`Budget`, Texturbytes).
+- `painted.rs` (`Painted`, `Clip`: gemalte Blätter aus `gemalt/`, einmal beim Start, mit Merkpunkten und Speicherzählung), `brush.rs`
+  (`Brush`, `View`, `Place`: Zeichnen in den Punkten der Vorbilder, 45,3 je Unit).
 - `rigs.rs`: Rig-Figuren (`load_rigs`, `new_painter`, `new_actor`, `actor_frame`; reicht `Painter`, `Actor`, `State`
   durch). `font.rs` (`Font`, `load_font`, `measure`, `draw`), `outline.rs` (Text mit schwarzer Kontur, `OutlineCache`).
 - Datenblöcke aus `data/paper.json` bzw. `data/native.json`: `scales.rs` (Anzeige-Maßstab, Kachelung, Größenstufen),

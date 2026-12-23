@@ -12,17 +12,17 @@ fn with_controls(c: Controls) -> Settings {
     }
 }
 
-/// Standard: Spieler 1 WASD, alle anderen Gamepad; unbekannte Werte fallen auf den Standard des Platzes.
+/// Standard: Spieler 1 Pfeiltasten (B-1337), alle anderen Gamepad; unbekannte Werte fallen auf den Standard des Platzes.
 #[test]
 fn default_controls_test() {
     assert_eq!(
         super::super::settings::default_settings().controls,
-        controls(&[PROFILE_WASD]),
+        controls(&[PROFILE_ARROWS]),
         "Standard"
     );
     let mut unknown: Controls = Default::default();
     unknown[0] = "joystick".into();
-    assert_eq!(normalize_controls(unknown), controls(&[PROFILE_WASD]), "unbekannt");
+    assert_eq!(normalize_controls(unknown), controls(&[PROFILE_ARROWS]), "unbekannt");
 }
 
 /// B-893/AC-02: Zwei Spieler haben nie beide ein Tastatur-Profil: Normalized macht das spätere zum Gamepad,
@@ -58,13 +58,13 @@ fn one_keyboard_player() {
     );
 }
 
-/// Die Tastatur folgt dem Tastatur-Profil; ohne eins bleibt sie WASD. Pads haben immer das Profil gamepad.
+/// Die Tastatur folgt dem Tastatur-Profil; ohne eins gelten die Pfeiltasten. Pads haben immer das Profil gamepad.
 #[test]
 fn keyboard_profile_and_profile_of() {
     let cases = [
         (controls(&[PROFILE_WASD]), PROFILE_WASD),
         (controls(&[PROFILE_GAMEPAD, PROFILE_ARROWS]), PROFILE_ARROWS),
-        (controls(&[PROFILE_GAMEPAD]), PROFILE_WASD),
+        (controls(&[PROFILE_GAMEPAD]), PROFILE_ARROWS),
     ];
     for (c, want) in cases {
         let s = with_controls(c.clone());

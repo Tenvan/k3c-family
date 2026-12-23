@@ -339,6 +339,14 @@ impl Planner {
 
     /// `build_sign`: Brett am Stock ohne Text (B-584), Fuß bei x.
     pub fn build_sign(&mut self, x: f64, variant: i64) {
+        let painted = [
+            "objekte/bauschild-siedlung",
+            "objekte/bauschild-wehr",
+            "objekte/bauschild-treppe",
+        ];
+        if self.sprite(Look::new(painted[variant as usize], "idle"), x, 0.0, 0) {
+            return;
+        }
         let c = SIGN_BOARD[variant as usize];
         let (stick, bw, bh) = (px(17.0), px(34.0), px(22.0));
         Planner::rect(&mut self.body, x, 0.0, px(8.0), stick, [111, 69, 24, 255]);

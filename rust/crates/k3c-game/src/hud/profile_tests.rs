@@ -15,6 +15,7 @@ use crate::view::settings::default_settings;
 fn profile_switch_changes_hints() {
     let (_, mut f) = two_players(1);
     f.settings = default_settings();
+    f.settings.controls[0] = PROFILE_WASD.to_string();
     let mut h = hud();
     h.listen(&f);
     assert_eq!(h.seats[0].profile, PROFILE_WASD, "WASD");

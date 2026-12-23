@@ -68,6 +68,9 @@ pub struct Look {
     pub forest: crate::look_world::Forest,
     /// Parallax-Satz je Welt (Level-ID); ohne Eintrag der Standard.
     pub worlds: BTreeMap<String, crate::look_world::WorldLook>,
+    /// Level-IDs mit gemalter Welt (Entscheidung 015); wirkt nur mit den gemalten Bildern und einer Grafikkarte, die die
+    /// Szene kann, sonst bleibt der Papierschnitt. Leer = aus.
+    pub painted: Vec<String>,
 }
 
 /// Eine Multiply-Farbe und ihre Stärke (0 = keine Wirkung, 1 = die Farbe voll).
@@ -196,6 +199,7 @@ const GO_LOOK: Look = Look {
     sky: SKY_OFF,
     forest: crate::look_world::FOREST_OFF,
     worlds: BTreeMap::new(),
+    painted: Vec::new(),
 };
 
 impl Default for Look {
@@ -216,6 +220,11 @@ impl Look {
         (world_h / self.view_units * f).max(self.min_figure_px / MONARCH_UNITS)
     }
 
+    /// Ob das Level `level` eine gemalte Welt hat.
+    pub fn painted(&self, level: &str) -> bool {
+        self.painted.iter().any(|l| l == level)
+    }
+
     /// Sichtbare Welthöhe der kleinsten Ansicht in Units (Höhle: Decke).
     pub fn view_top(&self) -> f64 {
         self.view_units * (0.5 / self.split_scale).min(1.0)
@@ -232,7 +241,7 @@ fn builtin() -> BTreeMap<String, &'static Look> {
     let k2c = Look {
         world_share: 0.58,
         bank_share: 0.07,
-        view_units: 5.0 * MONARCH_UNITS,
+        view_units: 13.828_125,
         split_scale: 0.7,
         min_figure_px: 40.0,
         sizes: true,
@@ -255,6 +264,7 @@ fn builtin() -> BTreeMap<String, &'static Look> {
             ..crate::look_world::FOREST_OFF
         },
         worlds: crate::look_world::builtin_worlds(),
+        painted: vec!["forest".to_string()],
         ..GO_LOOK
     };
     BTreeMap::from([

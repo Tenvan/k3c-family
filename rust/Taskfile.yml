@@ -41,13 +41,16 @@ tasks:
       - cargo fmt --all --check
 
   # run: startet das Spiel (Hauptmenü, Neues Spiel). Arbeitsordner ist die Repo-Wurzel, damit public/grafik, public/schrift
-  # und public/rig gefunden werden. gen:paper rendert die Grafik, die nicht eingecheckt ist (B-737); es arbeitet
-  # nur bei geänderten Quellen. Schalter des Spiels hinter `--`, z. B. `task rust:run -- --saves saves-test`.
+  # und public/rig gefunden werden. gen:paper und gen:gemalt erzeugen die Grafik, die nicht eingecheckt ist (B-737); beide
+  # arbeiten nur bei geänderten Quellen. gen:gemalt bekommt CLI_ARGS leer, sonst läse der Maler die Schalter des Spiels als
+  # Auswahl. Schalter des Spiels hinter `--`, z. B. `task rust:run -- --saves saves-test`.
   run:
-    desc: "Rust-Spiel starten (Release): Hauptmenü, Neues Spiel; rendert die Grafik bei Bedarf (gen:paper); Schalter: task rust:run -- --players 1"
+    desc: "Rust-Spiel starten (Release): Hauptmenü, Neues Spiel; erzeugt die Grafik bei Bedarf (gen:paper, gen:gemalt); Schalter: task rust:run -- --players 1"
     dir: '{{.ROOT_DIR}}'
     cmds:
       - task: :gen:paper
+      - task: :gen:gemalt
+        vars: {CLI_ARGS: ''}
       - cargo run --release --manifest-path rust/Cargo.toml -p k3c-game -- {{.CLI_ARGS}}
 
   # game:*: das Spiel als EXE-Projekt (RU35.1): exe (Release-EXE), build (EXE, Grafik, Paket nach PAKET), run (Paket bauen
@@ -72,8 +75,14 @@ tasks:
       - cargo build --release -p k3c-devwin
 
   game:build:
-    desc: "Rust-Spiel bauen: Release-EXE, Cheat-Fenster, Papierschnitt-Grafik (gen:paper) und das Paket (EXE, data, Grafik, Ton, Schrift, Rig-Teile) in den Paketordner (nur Geändertes wird kopiert; laufendes Spiel dort vorher schließen)"
-    deps: [game:exe, devwin:exe, ':gen:paper', ':tmp']
+    desc: "Rust-Spiel bauen: Release-EXE, Cheat-Fenster, Papierschnitt-Grafik (gen:paper), gemalte Grafik (gen:gemalt) und das Paket (EXE, data, Grafik, Ton, Schrift, Rig-Teile) in den Paketordner (nur Geändertes wird kopiert; laufendes Spiel dort vorher schließen)"
+    deps:
+      - game:exe
+      - devwin:exe
+      - ':gen:paper'
+      - task: ':gen:gemalt'
+        vars: {CLI_ARGS: ''}
+      - ':tmp'
     cmds:
       - task: game:dist
 
@@ -85,7 +94,7 @@ tasks:
       - |
         set -e
         p="{{.PAKET}}"
-        if [ ! -d public/grafik ]; then echo "❌ public/grafik fehlt: erst task gen:paper"; exit 1; fi
+        if [ ! -d public/grafik ]; then echo "❌ public/grafik fehlt: erst task gen:paper und gen:gemalt"; exit 1; fi
         args="{{.ROOT_DIR}}/rust/target/release/k3c-game.exe=$p/k3c-game.exe {{.ROOT_DIR}}/data=$p/data {{.ROOT_DIR}}/public/grafik=$p/public/grafik {{.ROOT_DIR}}/public/rig=$p/public/rig {{.ROOT_DIR}}/public/audio=$p/public/audio {{.ROOT_DIR}}/LICENSE=$p/LICENSE {{.ROOT_DIR}}/LICENSE-ASSETS=$p/LICENSE-ASSETS {{.ROOT_DIR}}/rust/paket/README.txt=$p/README.txt"
         if [ -d public/schrift ]; then args="$args {{.ROOT_DIR}}/public/schrift=$p/public/schrift"; fi
         bun tools/sync/main.ts $args
@@ -123,7 +132,10 @@ tasks:
   game:dev:
     desc: "Rust-Spiel im Debug-Bau starten (Arbeitsordner Repo-Wurzel, findet data/ und Grafik direkt); kein Neustart bei Änderungen (cargo-watch wäre ein neues Werkzeug)"
     dir: '{{.ROOT_DIR}}'
-    deps: [':gen:paper']
+    deps:
+      - ':gen:paper'
+      - task: ':gen:gemalt'
+        vars: {CLI_ARGS: ''}
     cmds:
       - cargo build --manifest-path rust/Cargo.toml -p k3c-game
       - '"{{.ROOT_DIR}}/rust/target/debug/k3c-game.exe" {{.CLI_ARGS}}'

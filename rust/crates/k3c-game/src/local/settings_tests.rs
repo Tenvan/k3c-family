@@ -59,7 +59,9 @@ fn settings_file_format_like_go() {
     let dir = TempDir::new();
     let path = dir.path().join(SETTINGS_FILE);
     save_settings(&path, &default_settings()).expect("speichern");
-    assert_eq!(std::fs::read_to_string(&path).expect("Datei"), GO_DEFAULT);
+    // Nur der Standard der Tastatur weicht ab: Pfeiltasten (B-1337)
+    let want = GO_DEFAULT.replace("wasd", "pfeile");
+    assert_eq!(std::fs::read_to_string(&path).expect("Datei"), want);
     let mut s = default_settings();
     (s.river, s.dev_mode, s.music, s.flashes_off, s.guide_seen) = (RIVER_TILES.to_string(), true, 0.5, true, 6);
     (s.controls[0], s.controls[1]) = ("gamepad".to_string(), "pfeile".to_string());

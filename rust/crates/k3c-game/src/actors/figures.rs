@@ -14,6 +14,8 @@ use k3c_sim::state::{Enemy, Troop, World as SimWorld};
 use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, MonarchFrame, Motion, Pose, Want, figure_want, monarch_want};
 use super::catalog::{Look, UNIT_PX, skinned};
+use super::marks::carrying;
+use super::painted::{CROWN, LOAD, painted_gait, painted_want};
 use crate::art::Actor;
 use crate::art::skins::{Skins, world_skins};
 use crate::view::frame::Frame;
@@ -77,6 +79,14 @@ pub struct Figure {
     pub dirty: bool,
     /// Darstellungszeit der Pose
     pub posed_at: f64,
+    /// Gemaltes Blatt statt Rig und Papierbild (painted.rs)
+    pub painted: bool,
+    /// Lage im Umlauf der Gangart 0 … 1, folgt dem zurückgelegten Weg
+    pub phase: f64,
+    /// Farben des zweiten Monarchen
+    pub second: bool,
+    /// Zusatz über dem Grundbild (Krone, Last); leer = keiner
+    pub extra: &'static str,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -115,6 +125,7 @@ impl Actors {
             let Some(w) = &st.world else {
                 continue;
             };
+            self.stage_painted = k3c_data::look::current().painted(&st.level);
             self.listen_players(w, st.index);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
@@ -141,21 +152,33 @@ impl Actors {
                 class: Class::Player,
                 id: p.id,
             };
+            // Gemalt ist bisher nur das Pferd des Katalogs
+            let horse = self.cat.as_ref().is_some_and(|c| c.mount_of(&p.mount) == c.mount);
+            let stage_painted = self.stage_painted;
+            self.stage_painted = stage_painted && horse;
             let mut fg = self.figure(k, look, true);
+            self.stage_painted = stage_painted;
             let mount = self.cat.as_ref().map_or("", |c| c.mount_of(&p.mount));
             if fg.mount != mount {
                 fg.mount = mount.to_string();
                 fg.actor = None;
                 fg.broken = false;
-                fg.pending = !fg.look.sheet && self.lib.is_some();
+                fg.pending = !fg.look.sheet && !fg.painted && self.lib.is_some();
             }
             let prev = MonarchFrame {
                 known: fg.known,
                 ..MonarchFrame::default()
             };
             let cur = MonarchFrame { known: true, vx: p.vx };
-            let want = monarch_want(prev, cur, mount_ref, |g| fg.has_gait(g));
+            let want = if fg.painted {
+                painted_gait(p.vx)
+            } else {
+                monarch_want(prev, cur, mount_ref, |g| fg.has_gait(g))
+            };
             self.apply(&mut fg, &want);
+            self.stride(&mut fg, p.x);
+            fg.second = p.index % 2 == 1;
+            fg.extra = if p.crown.is_none() { CROWN } else { "" };
             if p.facing != 0 {
                 fg.left = p.facing < 0;
             }
@@ -200,22 +223,11 @@ impl Actors {
             attack_cooldown: false,
         };
         let (want, dir) = troop_want(t.data_kind(), m, working(t), nearest_enemy_dir(w, t.x));
-        let (want, dir) = if w.festival.is_some() && w.biome.depth == 0 {
-            {
-                let g = super::festival::Guest {
-                    kind: t.data_kind(),
-                    id: t.id,
-                    x: t.x,
-                    hub_x: w.hub_x,
-                    working: working(t),
-                    now: self.now,
-                };
-                super::festival::festival_want(g, want, dir)
-            }
-        } else {
-            (want, dir)
-        };
+        let (want, dir) = self.at_festival(w, t, (want, dir));
+        let want = if fg.painted { painted_want(want, t) } else { want };
         self.apply(&mut fg, &want);
+        self.stride(&mut fg, t.x);
+        fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
         if dir != 0 {
             fg.left = dir < 0;
         }
@@ -228,6 +240,22 @@ impl Actors {
             fg.lift += TOWER_LIFT;
         }
         self.figs.insert(k, fg);
+    }
+
+    /// Beim Fest feiern alle am Hub, die nicht arbeiten.
+    fn at_festival(&self, w: &SimWorld, t: &Troop, (want, dir): (Want, i64)) -> (Want, i64) {
+        if w.festival.is_none() || w.biome.depth != 0 {
+            return (want, dir);
+        }
+        let guest = super::festival::Guest {
+            kind: t.data_kind(),
+            id: t.id,
+            x: t.x,
+            hub_x: w.hub_x,
+            working: working(t),
+            now: self.now,
+        };
+        super::festival::festival_want(guest, want, dir)
     }
 
     fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: Option<&Skins>) {
@@ -261,6 +289,7 @@ impl Actors {
             attack_cooldown: true,
         });
         self.apply(&mut fg, &want);
+        self.stride(&mut fg, e.x);
         if dir != 0 {
             fg.left = dir < 0;
         }

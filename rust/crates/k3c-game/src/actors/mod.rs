@@ -48,6 +48,7 @@ pub mod jobmarks;
 pub mod levels;
 pub mod markdraw;
 pub mod marks;
+pub mod painted;
 pub mod placeholder;
 pub mod pose;
 pub mod sizes;
@@ -80,6 +81,8 @@ pub struct Actors {
     pub skins: RefCell<Skins>,
     /// Boss-Sheets, die nicht ladbar sind und als Platzhalter erscheinen (placeholder.rs, B-1322)
     pub placeholders: RefCell<BTreeSet<String>>,
+    /// Die gerade abgeglichene Stufe zeigt die gemalte Welt.
+    pub stage_painted: bool,
 }
 
 /// New liefert den Drawer der Figuren. lib darf `None` sein (Tests): Dann rechnet er die Posen, zeichnet aber nichts.
@@ -99,6 +102,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
         sheets: Vec::new(),
         skins: RefCell::default(),
         placeholders: RefCell::default(),
+        stage_painted: false,
     };
     let cat = match load_catalog(&Source::from_env()) {
         Ok(c) => c,

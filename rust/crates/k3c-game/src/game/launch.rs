@@ -21,7 +21,7 @@ use super::fault::Fault;
 use super::keytable::key_rows;
 use super::sim::Sim;
 use super::{Args, Game, LibLoader, Libs, Loader, assemble, packages, parse_args};
-use crate::art::{Config as ArtConfig, Levels, Library, default_config};
+use crate::art::{Config as ArtConfig, Levels, Library, Painted, default_config};
 use crate::local::config::{Config as SessionConfig, default_saves_dir};
 use crate::local::session::Session;
 use crate::world;
@@ -259,11 +259,38 @@ pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String>
     wlib.set_levels(&levels(for_world), c).map_err(|e| fail("Grafik", &e))?;
     let mut slib = Library::new(cfg).map_err(|e| fail("Grafik", &e))?;
     slib.load_rigs(c).map_err(|e| fail("Rigs", &e))?;
+    let painted = load_painted(&slib.config().grafik_dir, c);
+    (wlib.painted, slib.painted) = (painted.clone(), painted);
     Ok(Libs {
         world: Some(Rc::new(wlib)),
         shared: Some(Rc::new(RefCell::new(slib))),
         skip,
     })
+}
+
+/// Lädt die gemalte Grafik, falls das Profil sie will und die Zeichenfläche sie kann. Fehlt etwas oder ist ein Blatt kaputt,
+/// bleibt das ganze Bild beim Papierschnitt: nie halb gemalt, nie ein Startfehler.
+fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Option<Rc<Painted>> {
+    if k3c_data::look::current().painted.is_empty() || !c.can_paint() {
+        return None;
+    }
+    let checked = Painted::load(grafik, c)
+        .map_err(|e| e.to_string())
+        .and_then(|p| p.ok_or_else(|| "Ordner fehlt (`task gen:gemalt`)".to_string()))
+        .and_then(|p| crate::world::painted_ready(&p).map(|()| p));
+    match checked {
+        Ok(p) => {
+            log::info(
+                "📂 Gemalte Grafik geladen",
+                &[("bewegungen", &p.len()), ("mib", &(p.bytes >> 20))],
+            );
+            Some(Rc::new(p))
+        }
+        Err(e) => {
+            log::warn("🤒 Gemalte Grafik fehlt, Papierschnitt statt dessen", &[("err", &e)]);
+            None
+        }
+    }
 }
 
 #[cfg(test)]

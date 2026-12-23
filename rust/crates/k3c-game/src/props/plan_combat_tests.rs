@@ -4,7 +4,7 @@
 use k3c_sim::state::{Crown, Player, World};
 
 use super::pending::{CombatSpot, SpotState};
-use super::plan::{Planner, Shape};
+use super::plan::Planner;
 use super::plan_combat::portal_down;
 use super::testutil::{FixedSimView, StubSheets};
 use crate::view::cell::Camera;
@@ -94,7 +94,11 @@ fn zahlstelle_mit_preis_nur_fuer_den_monarchen() {
     assert!(p.top.is_empty(), "ohne Monarch kein Preis");
     p.viewer = Some(0);
     p.spot(&w, &s, &v);
-    let rings = p.top.iter().filter(|it| it.shape == Shape::Ring).count();
-    let fills = p.top.iter().filter(|it| it.shape == Shape::Circle).count();
-    assert_eq!((rings, fills), (3, 1), "3 Münz-Plätze, einer bezahlt");
+    let coins = |anim| {
+        p.top
+            .iter()
+            .filter(|it| it.look.asset == "icons/muenze-platz" && it.look.anim == anim)
+            .count()
+    };
+    assert_eq!((coins("idle"), coins("voll")), (2, 1), "3 Münz-Plätze, einer bezahlt");
 }

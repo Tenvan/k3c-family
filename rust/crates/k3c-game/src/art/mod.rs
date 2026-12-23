@@ -4,6 +4,7 @@
 //!
 //! Aufbau: Planen (Pfade, Maße, Texturbudget; ohne GPU, testbar) getrennt vom Hochladen (`Canvas::texture`).
 
+pub mod brush;
 mod budget;
 mod datafile;
 mod font;
@@ -18,6 +19,7 @@ mod manifest_tests;
 mod outline;
 #[cfg(test)]
 mod outline_tests;
+mod painted;
 mod plan;
 #[cfg(test)]
 mod plan_tests;
@@ -51,6 +53,7 @@ pub use library::{
 };
 pub use manifest::{Anim, Manifest, group_assets, read_manifest};
 pub use outline::{OUTLINE4, OUTLINE8, OutlineCache, outline_pad, outline_stroke, scale_alpha};
+pub use painted::{Clip, Painted, STILL};
 pub use plan::{Plan, SheetSpec, plan_level, plan_sheet};
 pub use png::read_png;
 pub use rigs::{Actor, M, Painter, Point, State, actor_frame, rig_view};

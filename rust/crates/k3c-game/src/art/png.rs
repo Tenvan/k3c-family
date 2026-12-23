@@ -17,6 +17,12 @@ pub fn read_png(path: &Path) -> Result<Rgba, String> {
     Ok(Rgba { width, height, pix })
 }
 
+/// Wie [`read_png`], aber mit unveränderten Farben (Datenbilder der gemalten Grafik).
+pub fn read_png_raw(path: &Path) -> Result<Rgba, String> {
+    let (pix, width, height) = k3c_rig::paint::read_png_raw(path)?;
+    Ok(Rgba { width, height, pix })
+}
+
 #[cfg(test)]
 mod tests {
     use super::read_png;

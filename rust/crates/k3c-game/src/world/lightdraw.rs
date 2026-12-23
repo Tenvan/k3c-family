@@ -242,7 +242,7 @@ const LIGHT_ASSETS: [[&str; 3]; 4] = [
 /// light_asset wählt Asset, Breite (Units) und Höhe der Unterkante über dem Boden (Units): die Burg trägt
 /// Feuerschalen am Boden, Taverne und Heilplatz Laternen am Boden, alles andere Fackeln an der Wand; unbekannte
 /// Welten zeigen die der Standard-Welt.
-fn light_asset(wid: &str, kind: &str) -> (&'static str, f64, f64) {
+pub(super) fn light_asset(wid: &str, kind: &str) -> (&'static str, f64, f64) {
     let w = match wid {
         "sengoku" => 1,
         "nil" => 2,

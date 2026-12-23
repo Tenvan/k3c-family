@@ -54,6 +54,10 @@ impl Planner {
             let in_row = PER_ROW.min(total - row * PER_ROW);
             let cx = x + (i % PER_ROW) as f64 * step - (in_row - 1) as f64 * step / 2.0;
             let cy = y + row as f64 * step;
+            let coin = if i < paid { "voll" } else { "idle" };
+            if self.top_icon(Look::new("icons/muenze-platz", coin), cx, cy - r, 0.9) {
+                continue;
+            }
             if i < paid {
                 self.top.push(Item {
                     shape: Shape::Circle,
@@ -75,6 +79,22 @@ impl Planner {
             });
         }
         y + ((total + PER_ROW - 1) / PER_ROW) as f64 * step
+    }
+
+    /// `top_icon`: Bild über den Bauten in der Größe `k`; `false`, wenn es fehlt.
+    fn top_icon(&mut self, look: Look, x: f64, y: f64, k: f64) -> bool {
+        let known = self.size(look).is_some();
+        if known {
+            self.top.push(Item {
+                shape: Shape::Sprite,
+                look,
+                x,
+                y,
+                w: k,
+                ..Default::default()
+            });
+        }
+        known
     }
 
     /// `price`: Münz-Plätze, darüber ein Text; rot, wenn Material fehlt.

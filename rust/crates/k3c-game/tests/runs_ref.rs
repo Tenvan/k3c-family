@@ -150,6 +150,11 @@ fn want_lines(want: &Value) -> Vec<String> {
         .collect()
 }
 
+/// B-1009: Der Beruf `craftsman` heißt in `data/troops.json` seit dem Orakel „Geselle“.
+fn with_old_name(line: &str) -> String {
+    line.replace("Geselle", "Handwerker")
+}
+
 /// Führt einen Fall aus und vergleicht Exit-Code und Zeilen mit Go.
 fn check_case(name: &str, want: &Value, tmp: &str) {
     let pre = call_args(want, "pre", tmp);
@@ -178,7 +183,7 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),
     };
-    let got: Vec<String> = lines(&out).iter().map(normalize).collect();
+    let got: Vec<String> = lines(&out).iter().map(|l| with_old_name(&normalize(l))).collect();
     let want_lines: Vec<String> = want_lines(want).iter().map(normalize).collect();
     assert_eq!(got.len(), want_lines.len(), "{name}: Zahl der Zeilen\n{got:?}");
     for (g, w) in got.iter().zip(&want_lines) {

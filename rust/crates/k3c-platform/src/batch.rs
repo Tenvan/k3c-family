@@ -7,8 +7,9 @@
 //! Reine CPU-Seite ohne Grafikabhängigkeit; das Backend liest [`Frame::runs`], [`Frame::write_instances`],
 //! [`Frame::write_vertices`] und [`Frame::indices`]. Vollfarbe (Rechtecke, Formen, Pixel-Schrift) trägt den
 //! Schlüssel [`SOLID`] statt einer Textur.
-//! `impl Canvas for Frame` steht in `frame_canvas.rs`.
+//! `impl Canvas for Frame` steht in `frame_canvas.rs`, das Lesen des fertigen Bildes in `batch_read.rs`.
 
+use crate::scene::{Art, Lamp, PaintInst, Rgb, Scene};
 use crate::shape::Tris;
 use crate::ttf::{Atlas, AtlasUpdate, Fonts};
 use crate::{Blend, Filter, MirrorUniforms, Rect, RiverUniforms, TexId};
@@ -63,6 +64,20 @@ pub enum Kind {
     /// Spiegel-Shader (RU55.3): ein Aufruf aus [`Frame::mirror_calls`] an der Stelle `first` (`count` ist 1, nie gebündelt);
     /// das Backend kopiert dafür das bisher Gezeichnete in eine Zwischentextur.
     Mirror,
+    /// Beginn der gemalten Szene [`Frame::scene_calls`] an der Stelle `first`; sie umfasst alle folgenden Draw-Calls mit
+    /// derselben Ebene und demselben Ausschnitt.
+    Scene,
+    /// Gemalte Stücke `first..first+count` aus [`Frame::paint_calls`].
+    Paint(Art),
+    /// Gemaltes Wasser der laufenden Szene; `tex` = Strichmuster.
+    Water,
+}
+
+/// Eine gemalte Szene mit ihren Punktlichtern (Bereich in [`Frame::lamps`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneCall {
+    pub scene: Scene,
+    pub lamps: std::ops::Range<u32>,
 }
 
 /// Ein Fluss-Aufruf: Rechteck und Uniforms (B-1070).
@@ -99,6 +114,10 @@ pub struct Pending {
     pub h: u32,
     pub filter: Filter,
     pub rgba: Vec<u8>,
+    /// Normalen gleicher Größe (gemalte Stücke).
+    pub normal: Option<Vec<u8>>,
+    /// Verkleinerungsstufen anlegen.
+    pub mips: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -110,6 +129,11 @@ enum Body {
     River(u32),
     /// Index in `raw_mirrors`.
     Mirror(u32),
+    /// Index in `scenes`.
+    Scene(u32),
+    /// Index in `raw_paints`.
+    Paint(u32, Art),
+    Water,
 }
 
 #[derive(Clone, Copy)]
@@ -135,9 +159,21 @@ pub struct Frame {
     rivers: Vec<RiverCall>,
     raw_mirrors: Vec<MirrorCall>,
     mirrors: Vec<MirrorCall>,
+    scenes: Vec<SceneCall>,
+    lamps: Vec<Lamp>,
+    raw_paints: Vec<PaintInst>,
+    paints: Vec<PaintInst>,
+    /// Wahr, wenn das Backend keine gemalte Szene kann (`Canvas::can_paint` meldet dann `false`).
+    pub(crate) no_scene: bool,
+    /// Einfache Sprites und Netze der gemalten Szene beleuchten (`Canvas::shade`).
+    pub(crate) shade: bool,
+    /// Ebene, Ausschnitt und mittleres Licht der laufenden gemalten Szene.
+    scene_at: Option<(u32, u32, Rgb)>,
     /// Wahr, wenn das Backend keinen Spiegel kann (`Canvas::can_mirror` meldet dann `false`).
     pub(crate) no_mirror: bool,
     pub(crate) sizes: Vec<(u32, u32)>,
+    /// Belegter Grafikspeicher je Textur in Byte.
+    pub(crate) bytes: Vec<u64>,
     pub(crate) pending: Vec<Pending>,
     freed: Vec<TexId>,
     /// Ausschnitte dieses Bildes; `Item::clip` = Index + 1, 0 = ohne.
@@ -158,6 +194,14 @@ impl Frame {
         Self::default()
     }
 
+    /// Für Zeichner ohne gemalte Szene (Software-Rasterer): [`crate::Canvas::can_paint`] meldet dann `false`.
+    pub fn without_scene() -> Self {
+        Self {
+            no_scene: true,
+            ..Self::default()
+        }
+    }
+
     /// Beginnt ein Bild; behält die Puffer, damit im Leerlauf nichts alloziert wird.
     pub fn begin(&mut self) {
         self.items.clear();
@@ -166,10 +210,15 @@ impl Frame {
         self.raw_idx.clear();
         self.raw_rivers.clear();
         self.raw_mirrors.clear();
+        self.scenes.clear();
+        self.lamps.clear();
+        self.raw_paints.clear();
         self.clips.clear();
         self.layer = 0;
         self.clip = 0;
         self.blend = Blend::Over;
+        self.shade = false;
+        self.scene_at = None;
         self.atlas.begin_frame();
     }
 
@@ -181,32 +230,16 @@ impl Frame {
         self.idx.clear();
         self.rivers.clear();
         self.mirrors.clear();
-        for it in &self.items {
-            let (kind, first, count) = match it.body {
-                Body::Quad(inst) => {
-                    self.quads.push(inst);
-                    (Kind::Quads, self.quads.len() as u32 - 1, 1)
-                }
-                Body::Tris(a, n) => {
-                    let first = self.idx.len() as u32;
-                    self.idx.extend_from_slice(&self.raw_idx[a as usize..(a + n) as usize]);
-                    (Kind::Tris, first, n)
-                }
-                Body::River(i) => {
-                    self.rivers.push(self.raw_rivers[i as usize]);
-                    (Kind::River, self.rivers.len() as u32 - 1, 1)
-                }
-                Body::Mirror(i) => {
-                    self.mirrors.push(self.raw_mirrors[i as usize]);
-                    (Kind::Mirror, self.mirrors.len() as u32 - 1, 1)
-                }
-            };
+        self.paints.clear();
+        for n in 0..self.items.len() {
+            let it = self.items[n];
+            let (kind, first, count) = self.place(it.body);
             let clip = it.clip.checked_sub(1).map(|c| self.clips[c as usize]);
             let tex = (it.tex != SOLID).then_some(TexId(it.tex));
+            let bundles = matches!(kind, Kind::Quads | Kind::Tris | Kind::Paint(_));
             match self.runs.last_mut() {
                 Some(r)
-                    if kind != Kind::River
-                        && kind != Kind::Mirror
+                    if bundles
                         && (r.layer, r.clip, r.tex, r.kind, r.blend) == (it.layer, clip, tex, kind, it.blend) =>
                 {
                     r.count += count;
@@ -222,75 +255,42 @@ impl Frame {
                 }),
             }
         }
-    }
-
-    pub fn runs(&self) -> &[Run] {
-        &self.runs
-    }
-
-    pub fn instance_count(&self) -> usize {
-        self.quads.len()
-    }
-
-    /// Instanzen in Zeichenreihenfolge (nach `finish`).
-    pub fn instances(&self) -> impl Iterator<Item = &Inst> {
-        self.quads.iter()
-    }
-
-    /// Ecken der Dreiecke (Quelle schon als Anteil der Textur).
-    pub fn vertices(&self) -> &[Vertex] {
-        &self.verts
-    }
-
-    /// Indizes der Dreiecke in Zeichenreihenfolge (nach `finish`).
-    pub fn indices(&self) -> &[u32] {
-        &self.idx
-    }
-
-    /// Fluss-Aufrufe in Zeichenreihenfolge (nach `finish`); ein [`Kind::River`]-Run zeigt mit `first` auf einen.
-    pub fn river_calls(&self) -> &[RiverCall] {
-        &self.rivers
-    }
-
-    /// Spiegel-Aufrufe in Zeichenreihenfolge (nach `finish`); ein [`Kind::Mirror`]-Run zeigt mit `first` auf einen.
-    pub fn mirror_calls(&self) -> &[MirrorCall] {
-        &self.mirrors
-    }
-
-    /// Das Backend meldet, ob es den Spiegel kann (Standard ja); ohne ihn zeichnet das Spiel die Wellen.
-    pub fn set_mirror_support(&mut self, ok: bool) {
-        self.no_mirror = !ok;
-    }
-
-    /// Schreibt die Instanzen als Bytes (`INST_BYTES` je Stück) in `out`.
-    pub fn write_instances(&self, out: &mut [u8]) {
-        let (chunks, _) = out.as_chunks_mut::<INST_BYTES>();
-        for (chunk, i) in chunks.iter_mut().zip(&self.quads) {
-            put_floats(chunk, i.m.iter().chain(&i.t).chain(&i.c).chain(&i.uv));
+        for i in 0..self.scenes.len() {
+            let end = self
+                .scenes
+                .get(i + 1)
+                .map_or(self.lamps.len() as u32, |n| n.lamps.start);
+            self.scenes[i].lamps.end = end;
         }
     }
 
-    /// Schreibt die Ecken als Bytes (`VERT_BYTES` je Stück) in `out`.
-    pub fn write_vertices(&self, out: &mut [u8]) {
-        let (chunks, _) = out.as_chunks_mut::<VERT_BYTES>();
-        for (chunk, v) in chunks.iter_mut().zip(&self.verts) {
-            put_floats(chunk, v.pos.iter().chain(&v.uv).chain(&v.color));
+    /// Legt den Inhalt eines Aufrufs an seinen Platz in den geordneten Puffern: Art, erste Stelle, Zahl.
+    fn place(&mut self, body: Body) -> (Kind, u32, u32) {
+        match body {
+            Body::Quad(inst) => {
+                self.quads.push(inst);
+                (Kind::Quads, self.quads.len() as u32 - 1, 1)
+            }
+            Body::Tris(a, n) => {
+                let first = self.idx.len() as u32;
+                self.idx.extend_from_slice(&self.raw_idx[a as usize..(a + n) as usize]);
+                (Kind::Tris, first, n)
+            }
+            Body::River(i) => {
+                self.rivers.push(self.raw_rivers[i as usize]);
+                (Kind::River, self.rivers.len() as u32 - 1, 1)
+            }
+            Body::Mirror(i) => {
+                self.mirrors.push(self.raw_mirrors[i as usize]);
+                (Kind::Mirror, self.mirrors.len() as u32 - 1, 1)
+            }
+            Body::Scene(i) => (Kind::Scene, i, 1),
+            Body::Paint(i, art) => {
+                self.paints.push(self.raw_paints[i as usize]);
+                (Kind::Paint(art), self.paints.len() as u32 - 1, 1)
+            }
+            Body::Water => (Kind::Water, 0, 1),
         }
-    }
-
-    /// Texturen, die das Backend noch hochladen muss.
-    pub fn take_pending(&mut self) -> std::vec::Drain<'_, Pending> {
-        self.pending.drain(..)
-    }
-
-    /// Texturen, die das Backend am Bildende freigeben soll.
-    pub fn take_freed(&mut self) -> std::vec::Drain<'_, TexId> {
-        self.freed.drain(..)
-    }
-
-    /// Neue Glyphen für die Atlas-Textur (nach dem Hochladen der Textur einzuspielen).
-    pub fn take_atlas_updates(&mut self) -> Option<(TexId, std::vec::Drain<'_, AtlasUpdate>)> {
-        Some((self.atlas_tex?, self.atlas_updates.drain(..)))
     }
 
     /// Größe der Textur; `None`, wenn unbekannt oder freigegeben.
@@ -304,6 +304,9 @@ impl Frame {
     pub(crate) fn free(&mut self, t: TexId) {
         if self.tex_size(t).is_some() {
             self.sizes[t.0 as usize] = (0, 0);
+            if let Some(b) = self.bytes.get_mut(t.0 as usize) {
+                *b = 0;
+            }
             self.pending.retain(|p| p.id != t);
             self.freed.push(t);
         }
@@ -316,9 +319,10 @@ impl Frame {
     /// Dreiecke aus `verts` (Quelle in Textur-Pixeln, wird hier auf Anteile umgerechnet) und `idx`.
     pub(crate) fn push_mesh(&mut self, tex: u32, size: (f32, f32), verts: &[Vertex], idx: &[u16]) {
         let base = self.verts.len() as u32;
+        let l = self.scene_light().unwrap_or([1.0; 3]);
         self.verts.extend(verts.iter().map(|v| Vertex {
             uv: [v.uv[0] / size.0, v.uv[1] / size.1],
-            color: premul(v.color),
+            color: premul([v.color[0] * l[0], v.color[1] * l[1], v.color[2] * l[2], v.color[3]]),
             ..*v
         }));
         let first = self.raw_idx.len() as u32;
@@ -376,12 +380,10 @@ fn premul(c: [f32; 4]) -> [f32; 4] {
     [c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]]
 }
 
-fn put_floats<'a, const N: usize>(chunk: &mut [u8; N], floats: impl Iterator<Item = &'a f32>) {
-    let (cells, _) = chunk.as_chunks_mut::<4>();
-    for (cell, v) in cells.iter_mut().zip(floats) {
-        *cell = v.to_ne_bytes();
-    }
-}
+#[path = "batch_read.rs"]
+mod read;
+#[path = "batch_scene.rs"]
+mod scene_calls;
 
 #[cfg(test)]
 #[path = "batch_tests.rs"]

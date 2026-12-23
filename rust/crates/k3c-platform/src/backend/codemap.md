@@ -9,6 +9,7 @@ Die einzige Stelle im Crate mit winit, wgpu, gilrs und rodio: Fenster und Ereign
 - `mod.rs`: `Config`, `run_window(app, cfg)` (winit-Fenster, Schleife, Messring).
 - `gpu.rs`: `Gfx` (Gerät, Surface mit Fifo, Texturen, `render` zeichnet Instanzen und Dreiecke im Wechsel nach Draw-Call-Reihenfolge); `setup.rs`: Bind-Layout, Pipelines (Rechteck-Instanzen, Dreiecke, Fluss), Puffer (`Grow`), Textur-Upload.
 - Spiegel (RU55.3): `gpu_mirror.rs` (Uniforms, Bind-Group, Kopie des Streifens), `mirror_setup.rs` (Layout, Pipeline, Zwischentextur).
+- Gemalte Szene: `scene/` (`mod.rs` Puffer und Bind-Groups, `pipes.rs` Pipelines, `passes.rs` Durchgänge Lichter, Verdeckung, Strahlen, Welt, Wasser, Leuchten, Abschluss, `targets.rs` Zwischenflächen bis 1920 × 1080, `noise.rs`, WGSL daneben); `mips.rs` (Verkleinerungsstufen), `gpu_upload.rs`, `gpu_shot.rs` (`Offscreen`: Bild ohne Fenster).
 - Shader: `shader.wgsl`, `river.wgsl`, `mirror.wgsl`; die Referenzrechnung steht in `river.rs` und `mirror.rs` des Elternordners.
 - `keys.rs`: `map` (winit-`KeyCode` → `Key`, physische Taste); `pads.rs`: `Pads` über gilrs (`poll` füllt `InputState`, `PadEv`); `sound.rs`: `decode` in `Pcm`, `Sound` mit je einem Player je Stimme, `open`.
 

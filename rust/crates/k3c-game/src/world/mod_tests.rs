@@ -30,7 +30,8 @@ fn new_roles() {
             Layer::GROUND,
             Layer::RIVER,
             Layer::ACTORS,
-            Layer::RIVER
+            Layer::RIVER,
+            Layer::HUD
         ]
     );
 }

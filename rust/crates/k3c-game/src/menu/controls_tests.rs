@@ -17,8 +17,8 @@ fn controls_switch_profiles() {
     let mut press_pad = |sc: &mut super::controls::ControlsScreen, a: Action| {
         sc.update(&press(PAD1, &[a]), &mut s);
     };
-    press_pad(&mut sc, Action::Right); // Spieler 1: WASD → Pfeile
-    assert_eq!(sc.cur.controls[0], PROFILE_ARROWS, "Spieler 1 nach rechts");
+    press_pad(&mut sc, Action::Left); // Spieler 1: Pfeile (Standard) → WASD
+    assert_eq!(sc.cur.controls[0], PROFILE_WASD, "Spieler 1 nach links");
     press_pad(&mut sc, Action::Down);
     press_pad(&mut sc, Action::Right); // Spieler 2: Gamepad, Tastatur vergeben → bleibt Gamepad
     assert_eq!(
@@ -27,7 +27,7 @@ fn controls_switch_profiles() {
         sc.cur.controls
     );
     press_pad(&mut sc, Action::Up);
-    press_pad(&mut sc, Action::Right); // Spieler 1: Pfeile → Gamepad
+    press_pad(&mut sc, Action::Left); // Spieler 1: WASD → Gamepad
     press_pad(&mut sc, Action::Down);
     press_pad(&mut sc, Action::Right); // Spieler 2: Gamepad → WASD
     assert!(

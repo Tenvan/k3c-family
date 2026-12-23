@@ -101,9 +101,11 @@ impl World {
         let r = c.world_rect();
         let (x, y, w, h) = (r.min.x as f32, r.min.y as f32, r.dx() as f32, r.dy() as f32);
         let band = h * CLOUD_SHARE as f32;
+        let paper = !matches!(self.painted, crate::world::painted::Canvasser::Open(_));
         let cloud = self
             .lib
             .as_ref()
+            .filter(|_| paper)
             .and_then(|l| l.sheet(CLOUD_ASSET, ANIM_STAND))
             .and_then(|sh| sh.frame(0).map(|fr| (fr.tex, fr.src)));
         match cloud {

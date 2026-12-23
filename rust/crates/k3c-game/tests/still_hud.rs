@@ -357,7 +357,7 @@ struct KeyGlyph {
 }
 
 /// AC-02: Auf Stand (c) zeigen die Hinweise je Sitz nur Xbox-Symbole (Pad) und Tastenkappen (Tastatur): Die
-/// Glyph-Schlüssel stimmen mit Go überein, das Profil folgt dem Gerät des Sitzes.
+/// Glyph-Schlüssel stimmen mit Go überein (neu: `common::new_keys`), das Profil folgt dem Gerät des Sitzes.
 #[test]
 fn hinweise_zeigen_nur_xbox_symbole_und_tastenkappen() {
     let s = state("pad-tastatur");
@@ -370,13 +370,10 @@ fn hinweise_zeigen_nur_xbox_symbole_und_tastenkappen() {
         let profile = frame.settings.profile_of(seat.device);
         assert_eq!(profile, g.profile, "Profil von Spieler {}", g.player);
         let mine = glyph_of(&frame.settings.language, &g.action, profile);
-        assert_eq!(
-            (mine.key.as_str(), mine.label.as_str(), mine.icon.as_str()),
-            (g.key.as_str(), g.label.as_str(), g.icon.as_str()),
-            "{} {}",
-            g.player,
-            g.action
-        );
+        let go = (g.key.as_str(), g.label.as_str(), g.icon.as_str());
+        let shown = (mine.key.as_str(), mine.label.as_str(), mine.icon.as_str());
+        let want = common::new_keys::want(profile, &g.action, go);
+        assert_eq!(shown, want, "{} {}", g.player, g.action);
         if profile == "gamepad" {
             pads += 1;
             assert!(
