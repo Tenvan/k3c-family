@@ -8,16 +8,12 @@ description: Guide test-first development by writing failing tests that describe
 
 Focus on writing clear, specific failing tests that describe the desired behaviour from the current task context before any implementation exists.
 
-## TypeScript-Testing-Konventionen (orga)
+## Test-Konventionen (K3C)
 
-- Tests neben den Quelldateien halten.
-- `*.spec.ts` für Unit-/Integrationstests, `*.e2e.test.ts` für E2E-Tests, `*.test.tsx` für React-Komponenten, wo diese Konvention gilt.
-- Typischer Stack: Jest, RTL, MSW, Playwright. Projektspezifische Ergänzungen gehören in die jeweilige Projekt-Testing-Rule.
+- Rust (Spiel, Simulation, Werkzeuge): Tests in `*_tests.rs` neben dem Modul; Lauf über `task rust:test` bzw. `task tools-rust:test`.
+- TypeScript: nur Vitest, `*.test.ts(x)` in `tests/` oder neben den Quellen unter `tools/`; Lauf über `task test -- <Filter>` (Wurzel) bzw. `task check:dev` (Oberflächen der Tauri-Apps).
+- Golden unter `testdata/golden/` und `testdata/rust/` sind eingefroren.
 - Klare Arrange-Act-Assert-Struktur bevorzugen; externe Abhängigkeiten bewusst mocken, ohne Integrationsgrenzen versehentlich zu verstecken.
-- Für E2E-Daten session-scoped Kennungen oder eine gleichwertige Isolation verwenden, um Kollisionen zu vermeiden.
-- Coverage-Schwellen in der Projektkonfiguration definieren statt in prose-lastigen Rule-Texten.
-- Zentrale Fehler-Helper nutzen und direkten Zugriff auf `error.message` vermeiden, wenn ein Projekt-Helper existiert.
-- Editor-Testtool bevorzugen, wenn möglich; sonst die projektbezogene Jest-Konfiguration nutzen.
 
 ## Skill Output (Entry / Exit)
 
@@ -34,7 +30,7 @@ At the **start** of every execution output:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-At the **end** of every execution (after `🎯 Workflow complete` / `🎯 Dry run complete`) output:
+At the **end** of every execution output:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -81,20 +77,17 @@ On abort / unresolvable error:
 - **Single assertion focus** - Each test should verify one specific outcome from the task criteria
 - **Edge cases first** - Consider boundary conditions implied by the current problem situation
 
-### TypeScript Test Patterns
+### Test Patterns
 
-- Use **Jest** or **Vitest** (`describe`/`it`/`expect`) — both share the same core API, pick whichever the project already runs
-- Prefer factory functions (or `@faker-js/faker`) over inline literals for test data generation
-- Implement **`it.each`/`test.each`** for multiple input scenarios from known examples
-- Use **`expect.extend`** for domain-specific custom matchers required by the task
-- Mock external calls with `jest.mock`/`vi.mock`, or **MSW** for HTTP boundaries — never real network/DB access in unit tests
+- Prefer factory functions over inline literals for test data
+- No real network access in unit tests
 
 ## Execution Guidelines
 
 1. **Analyse the current context** - Break down the chat request or current problem into testable behaviours
 2. **Identify the first missing behaviour** - Choose the most basic scenario that demonstrates the gap
 3. **Align on working assumptions from context** - Base the test on the current conversation, observed failures, and known edge cases
-4. **Write the simplest failing test** - Start with the most basic scenario. NEVER write multiple tests at once. You will iterate on RED, GREEN, REFACTOR cycle with one test at a time
+4. **Write the simplest failing test** - Start with the most basic scenario; the next one follows in the next RED, GREEN, REFACTOR cycle
 5. **Verify the test fails** - Run the test to confirm it fails for the expected reason
    - **If the test passes immediately:** The behaviour already exists. Either the test is redundant (discard it) or it is not testing what you intended (revise the test to target the actual missing behaviour).
 6. **Link test to the task** - Reflect the requested behaviour in test names and comments

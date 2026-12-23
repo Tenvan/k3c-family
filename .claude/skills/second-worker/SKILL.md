@@ -15,7 +15,6 @@ Regelquelle: `docs/arbeitsweise.md` › Second Worker. Für den Ablauf je Sessio
 - Nur Sessions mit `Lane: zweit` in aktiven Sprints, Abhängigkeiten erledigt und auf `origin/main`.
 - Alles andere gehört dem Hauptrechner: andere Lanes, Planung, Tickets, Sprints, Lanes vergeben.
 - Reihenfolge: Projekt-Rang, im Sprint die Tabellen-Reihenfolge. Sprints mit freien `zweit`-Sessions parallel nur, wenn sich ihre Bereiche nicht berühren.
-- **Vorrang (Ralf 2026-11-26):** Projekt RSU, Werkzeuge nach Rust: RU66 → RU67 → RU70 → RU69 → RU71, Sessions in Tabellen-Reihenfolge (Abhängigkeiten in den Session-Köpfen). Leitfaden `docs/standards/rust-werkzeuge.md`. Fragen gibt es nicht: offene Punkte entscheidet der Worker nach dem Leitfaden und meldet sie unter `### Für den Hauptrechner`.
 
 ## Ablauf
 

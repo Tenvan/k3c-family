@@ -28,13 +28,13 @@ die ganze Datei nur bei Regelfragen lesen.
 
 ## 2. Beanspruchen
 
-Sprint-Branch auschecken (fehlt er: von `origin/develop`), `plan_set {Status: in Arbeit}`, committen,
+Sprint-Branch auschecken (fehlt er: von `origin/main`), `plan_set {Status: in Arbeit}`, committen,
 `git push -u origin sprint/<präfix>`.
 
 ## 3. Umsetzen in parallelen Spuren
 
 - Unabhängige Teile gleichzeitig starten (eine Nachricht, mehrere Agenten): z. B. `Explore` für Kontext ∥
-  `testing-red` für Tests ∥ `executor` für Code in anderen Dateien. Zwei Schreiber nie in derselben Datei.
+  `k3c-sim-dev` für Sim-Code ∥ `k3c-umsetzer` für Code in anderen Dateien. Zwei Schreiber nie in derselben Datei.
 - Modell: `sonnet` als Standard, `opus` nur für Protokoll, Spielstand, Nebenläufigkeit oder Architektur.
 - Nur die **Erlaubten Dateien**; neue Ideen als Ticket (`plan_create` + `plan_sections`), nicht nebenbei.
 - Während der Arbeit nur gezielte Tests: `task rust:test` bzw. `task tools-rust:test`, `check_run task:test` mit `pattern`, `cargo test -p <crate> <name>`.
@@ -54,12 +54,12 @@ Sprint-Branch auschecken (fehlt er: von `origin/develop`), `plan_set {Status: in
 
 `plan_sections` mit `Ergebnis` (je Kriterium höchstens zwei Zeilen: `umgesetzt`, `geprüft (womit)`, `verschoben (Ticket)`),
 dann `plan_set {Status: fertig}`. Ein Commit mit Session im Titel (`feat(sim): … (WZ14.3)`), `git fetch`,
-`git merge origin/develop`, push. Kein PR außer in der letzten Session des Sprints.
+`git merge origin/main`, push. Kein PR außer in der letzten Session des Sprints.
 
 ## Review-Session
 
 Nur auf dem Sprint-Branch, nie im selben Lauf wie eine Umsetzung: `task check`, `task check:dev`
-**nacheinander** (Wanduhr-Tests flackern unter Last, B-284), währenddessen den Diff `origin/develop...origin/sprint/<präfix>` lesen; Abnahme in höchstens
+**nacheinander** (Wanduhr-Tests flackern unter Last, B-284), währenddessen den Diff `origin/main...origin/sprint/<präfix>` lesen; Abnahme in höchstens
 fünf Zeilen, PR mit Auto-Merge (`docs/arbeitsweise.md` › Review-Session).
 Keine Sim-, Balance- oder Gen-Läufe: Die Review-Session legt dafür **genau ein Abnahme-Ticket**
 an (`plan_create`, Kriterien Sim, Balance, Gen samt Golden; Projektabschluss: eins für das Projekt), das Claude

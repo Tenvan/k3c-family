@@ -8,16 +8,12 @@ description: Implement minimal code to satisfy the agreed task and make failing 
 
 Write the minimal code necessary to satisfy the agreed task and make failing tests pass. Resist the urge to write more than required.
 
-## TypeScript-Testing-Konventionen (orga)
+## Test-Konventionen (K3C)
 
-- Tests neben den Quelldateien halten.
-- `*.spec.ts` für Unit-/Integrationstests, `*.e2e.test.ts` für E2E-Tests, `*.test.tsx` für React-Komponenten, wo diese Konvention gilt.
-- Typischer Stack: Jest, RTL, MSW, Playwright. Projektspezifische Ergänzungen gehören in die jeweilige Projekt-Testing-Rule.
+- Rust (Spiel, Simulation, Werkzeuge): Tests in `*_tests.rs` neben dem Modul; Lauf über `task rust:test` bzw. `task tools-rust:test`.
+- TypeScript: nur Vitest, `*.test.ts(x)` in `tests/` oder neben den Quellen unter `tools/`; Lauf über `task test -- <Filter>` (Wurzel) bzw. `task check:dev` (Oberflächen der Tauri-Apps).
+- Golden unter `testdata/golden/` und `testdata/rust/` sind eingefroren.
 - Klare Arrange-Act-Assert-Struktur bevorzugen; externe Abhängigkeiten bewusst mocken, ohne Integrationsgrenzen versehentlich zu verstecken.
-- Für E2E-Daten session-scoped Kennungen oder eine gleichwertige Isolation verwenden, um Kollisionen zu vermeiden.
-- Coverage-Schwellen in der Projektkonfiguration definieren statt in prose-lastigen Rule-Texten.
-- Zentrale Fehler-Helper nutzen und direkten Zugriff auf `error.message` vermeiden, wenn ein Projekt-Helper existiert.
-- Editor-Testtool bevorzugen, wenn möglich; sonst die projektbezogene Jest-Konfiguration nutzen.
 
 ## Skill Output (Entry / Exit)
 
@@ -34,7 +30,7 @@ At the **start** of every execution output:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-At the **end** of every execution (after `🎯 Workflow complete` / `🎯 Dry run complete`) output:
+At the **end** of every execution output:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -76,11 +72,10 @@ On abort / unresolvable error:
 - **Simple solutions first** - Choose the most straightforward implementation path from the available context
 - **Defer complexity** - Don't anticipate requirements beyond the current task scope
 
-### TypeScript Implementation Strategies
+### Implementation Strategies
 - **Start with constants** - Return hard-coded values from known examples initially
 - **Progress to conditionals** - Add if/else logic as more scenarios are tested
 - **Extract to functions** - Create simple helper functions when duplication emerges
-- **Use basic collections** - Plain `Array`/`Map`/`Set`/`Record<K, V>` over custom data structures
 
 ## Execution Guidelines
 

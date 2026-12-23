@@ -16,17 +16,16 @@ Map a repository into hierarchical `codemap.md` files: one per relevant folder p
 
 **When NOT to use:**
 
-- The question is "where is X" or "who calls Y": Grep or the `explorer` agent is cheaper.
+- The question is "where is X" or "who calls Y": Grep or the `Explore` agent is cheaper.
 - The user wants complexity metrics: use `complexity`.
 - Nobody asked for it. Mapping a repository costs many agent turns; never start it as a side effect.
 
-## ⚠️ Execution Contract
+## Execution Contract
 
-1. NEVER infer or hallucinate command output.
-2. NEVER skip a step marked `⚡ EXECUTE`.
-3. NEVER proceed to the next step until the current step result is documented.
-4. NEVER treat bundled skill files as if they were workspace source files.
-5. NEVER overwrite a filled `codemap.md` blindly: read it, then update the affected sections.
+- Steps marked `⚡ EXECUTE` run in a real terminal; report only output a command actually printed, because later steps build on it.
+- Record each step result before starting the next one.
+- Bundled skill files are not workspace source files.
+- Read a filled `codemap.md` first, then update the affected sections.
 
 ## Skill Output (Entry / Exit)
 
@@ -82,13 +81,11 @@ Each agent or subagent resolves the logical `SKILL_FOLDER` independently. Use th
 
 Document: `✅ Pre: SKILL_FOLDER: <path>`
 
-⛔ DO NOT continue to step 1 until exactly one valid logical `SKILL_FOLDER` is resolved.
+Step 1 needs exactly one valid logical `SKILL_FOLDER`.
 
 ### Step 1 - Detect state and changes `⚡ EXECUTE`
 
 `<repo-root>` is the current working directory unless the user names another folder.
-
-> ⚠️ Real terminal execution required. DO NOT simulate or guess output.
 
 ```bash
 node "<absolute-SKILL_FOLDER>/scripts/codemap.mjs" changes --root "<repo-root>"
@@ -115,8 +112,6 @@ Initialize and keep this State Table updated:
 | affected_folders | [unset] |
 | agent_file | [unset] |
 
-⛔ DO NOT continue until `mode` is set.
-
 ### Step 2 - Initialize (mode `init` only) `⚡ EXECUTE`
 
 1. Look at the top-level layout (package manifests, `src/`, `apps/`, `libs/`, language markers) and derive include/exclude globs for **core code and config only**:
@@ -133,8 +128,6 @@ Initialize and keep this State Table updated:
 
 3. Run init with the derived patterns (one `--include` / `--exclude` per glob):
 
-> ⚠️ Real terminal execution required. DO NOT simulate or guess output.
-
 ```bash
 node "<absolute-SKILL_FOLDER>/scripts/codemap.mjs" init --root "<repo-root>" \
   --include "src/**/*.ts" --include "package.json" \
@@ -149,8 +142,6 @@ Document: `✅ Step 2: <n> files selected, <m> folders to map`
 
 Update State Table (`patterns`, `affected_folders` set).
 
-⛔ DO NOT continue to step 4 until step 2 is marked ✅ and `affected_folders` is set.
-
 ### Step 3 - Review changes (mode `update` only)
 
 Take `affected_folders` from the `folders affected` section of the Step 1 output. Removed files still count: their folder's codemap must drop the stale references. If a folder has no selected files left, delete its `codemap.md` and remove its row from the root atlas.
@@ -159,15 +150,13 @@ Document: `✅ Step 3: <n> folders affected`
 
 Update State Table (`affected_folders` set).
 
-⛔ DO NOT continue to step 4 until `affected_folders` is set.
-
 ### Step 4 - Write or refresh the folder codemaps
 
 One `codemap.md` per affected folder, deepest folders first so parents can summarize their children.
 
 Delegation:
 
-- With subagent support, spawn one subagent per folder. With `orga-core` installed, use `fixer`. Each subagent reads only its folder's selected files and the existing `codemap.md`, writes only that file, and returns the one-line **Responsibility** summary. Never two writers on the same file.
+- With subagent support, spawn one subagent per folder. Each subagent reads only its folder's selected files and the existing `codemap.md`, writes only that file, and returns the one-line **Responsibility** summary. Never two writers on the same file.
 - Without subagent support, write the files yourself, one folder at a time.
 
 Content contract (a filled example is in `references/examples.md`):
@@ -181,11 +170,9 @@ Refreshing a filled codemap means reading it and rewriting only the sections tha
 
 Document: `✅ Step 4: <n> codemaps written`
 
-⛔ DO NOT continue to step 5 until every affected folder is documented.
-
 ### Step 5 - Save the new state `⚡ EXECUTE`
 
-> ⚠️ Real terminal execution required. DO NOT simulate or guess output.
+Run this once every affected folder is documented.
 
 ```bash
 node "<absolute-SKILL_FOLDER>/scripts/codemap.mjs" update --root "<repo-root>"

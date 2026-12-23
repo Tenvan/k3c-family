@@ -30,11 +30,11 @@ HUD `rust/crates/k3c-game/src/hud/` (Layout und Radar in `hud/`, Skill-Menü in 
 Prüfe nur, was der Diff berührt:
 
 1. **Zwei Spieler**: Jede Anzeige und jedes Menü funktioniert je Ansicht im Split-Screen; Eingabe eines Spielers wirkt nie auf den anderen; Eingabe-Profile je Spieler (EP1) bleiben getrennt.
-2. **Eingabe-Fokus**: Öffnen und Schließen von Menü, Overlay, Debug- oder Cheat-Menü gibt den Fokus vollständig zurück; gehaltene Tasten und Flanken (`IsKeyJustPressed`) werden beim Wechsel zurückgesetzt. Ein Zustand, der nur durch Verlassen und Fortsetzen heilt, ist HOCH.
+2. **Eingabe-Fokus**: Öffnen und Schließen von Menü, Overlay, Debug- oder Cheat-Menü gibt den Fokus vollständig zurück; gehaltene Tasten und Flanken werden beim Wechsel zurückgesetzt. Ein Zustand, der nur durch Verlassen und Fortsetzen heilt, ist HOCH.
 3. **Tasten**: Controller-Taste **B** geht in jedem Menü zurück (wie Esc), im laufenden Spiel unbelegt; Pad-Symbole im Xbox-Stil für jedes Pad; keine festen Pad-IDs, Pad-Verlust und Neuverbindung abgefangen.
 4. **Layout**: Elemente überlappen sich nicht (Radar, Overlays, Banner, Ressourcen) bei 16:9 und in beiden Split-Hälften; Texte passen in ihre Box (Tests `*_tests.rs` neben dem Modul in `hud/`, z. B. `banner_fit_tests.rs`). Feste Pixelwerte statt Layout-Funktion sind MITTEL.
 5. **Nur zeichnen**: HUD und Menüs lesen Zustand aus der Engine und rechnen keine Regeln; Werte aus `data/`.
-6. **Frame**: keine Allokationen, Font-Layouts oder `NewImage` je Frame im HUD-Pfad.
+6. **Frame**: keine Allokationen, Font-Layouts oder neuen Texturen je Frame im HUD-Pfad.
 
 Ausgabe (deutsch), höchstens 10 Befunde, schwerste zuerst:
 
