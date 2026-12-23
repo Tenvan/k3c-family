@@ -84,6 +84,18 @@ tasks:
     cmds:
       - bun tools/soundatlas/main.ts
 
+  soundpaint:
+    desc: 'Musik und Umgebungsklänge der gemalten Welt aus Rezepten rechnen (tools/soundpaint, B-1338): public/audio/selbst-erzeugt-*.ogg (eingecheckt, fester Seed, etwa 2 min); Auswahl: task gen:soundpaint -- [name …] [--pruefen]'
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: command -v bun
+        msg: Bun fehlt (requirements.md)
+      - sh: command -v ffmpeg
+        msg: ffmpeg fehlt (requirements.md)
+    # ohne sources/generates: --pruefen und die Auswahl einzelner Klänge müssen immer laufen
+    cmds:
+      - bun tools/soundpaint/main.ts {{.CLI_ARGS}}
+
   # Rig-Teile der Figuren (aus native/k3c-rig/export hierher, RU37.1): Teil-PNGs, Rig-Dateien, Elemente und Sollwerte nach public/rig
   # (eingecheckt); das Rust-Spiel liest sie von dort. Liest Specs und Stil nur.
   rig:

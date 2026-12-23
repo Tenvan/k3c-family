@@ -45,7 +45,8 @@ pub struct SoundChoice {
     pub datei: String,
 }
 
-/// Datei-Aufbau `.mischung`.
+/// Datei-Aufbau `.mischung`. Die Abschnitte `landschaft` und `uebergaenge` (B-1338) liest und prüft nur das Spiel
+/// (k3c-game `audio/tuning.rs`).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SoundsMischung {
@@ -55,6 +56,9 @@ pub struct SoundsMischung {
     pub effekte: f64,
     #[serde(rename = "musik")]
     pub musik: f64,
+    /// Umgebungsklänge (B-1338); Go kennt den Bus nicht.
+    #[serde(rename = "umgebung")]
+    pub umgebung: f64,
     #[serde(rename = "duckPegel")]
     pub duck_pegel: f64,
     #[serde(rename = "duckAnstieg")]

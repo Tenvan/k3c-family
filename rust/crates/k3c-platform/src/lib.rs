@@ -23,8 +23,8 @@ mod shape;
 mod ttf;
 
 pub use affine::Affine;
-pub use audio::{AudioOut, NullAudio, SoundId, VoiceId, open_audio, open_audio_with};
-pub use backend::{Config, Offscreen, run_window};
+pub use audio::{AudioOut, NullAudio, Pcm, SoundId, VoiceId, open_audio, open_audio_with};
+pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
 pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
 pub use headless::{NullCanvas, run_headless};

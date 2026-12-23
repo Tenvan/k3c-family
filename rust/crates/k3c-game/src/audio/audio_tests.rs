@@ -6,10 +6,9 @@ use std::sync::Arc;
 
 use super::Sound;
 use super::mix::{Mix, Request};
-use super::music::MusicVoice;
 use super::output::{Output, audible, new_device};
 use super::register::Register;
-use super::testutil::temp_dir;
+use super::testutil::{one_piece, temp_dir};
 use crate::view::frame::Frame;
 use crate::view::layer::Listener;
 use crate::view::settings::default_settings;
@@ -84,13 +83,7 @@ fn device_stays_off_without_sound() {
     );
     let music = Mix {
         music_bus: 1.0,
-        music: [
-            MusicVoice {
-                slot: "music:tag",
-                gain: 0.1,
-            },
-            MusicVoice::default(),
-        ],
+        music: one_piece("music:tag", 0.1),
         ..Mix::default()
     };
     assert!(audible(&music), "Musik ist hörbar");

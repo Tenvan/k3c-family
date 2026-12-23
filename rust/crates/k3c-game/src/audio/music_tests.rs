@@ -2,12 +2,16 @@
 
 use std::collections::BTreeMap;
 
+use super::danger::Danger;
 use super::duck::{DuckShape, DuckWindow, duck_gain, extend_duck};
 use super::events_tests::missing_files;
 use super::music::*;
 use super::testutil::real_register;
 
-const STATES: [MusicState; 9] = [
+const STATES: [MusicState; 12] = [
+    MusicState::Dawn,
+    MusicState::Warning,
+    MusicState::Clear,
     MusicState::Day,
     MusicState::Dusk,
     MusicState::Night,
@@ -50,22 +54,27 @@ fn missing_files_names_music_slot() {
     assert_eq!(missing_files(&slots, &files), ["music:boss → music:boss"]);
 }
 
+/// `next_music_state` mit den Zeiten aus data/sounds.json.
+fn next(prev: MusicState, since: f64, v: &MusicView<'_>, castle_fallen: bool) -> MusicState {
+    next_music_state((prev, since), v, castle_fallen, &real_register().times)
+}
+
 fn view(phase: &str, enemies: i64, depth: i64, boss: bool, victory: bool) -> MusicView<'_> {
     MusicView {
         lobby: false,
         phase,
-        enemies,
+        danger: if enemies > 0 { Danger::Attack } else { Danger::None },
         depth,
         boss,
         victory,
-        festival: "",
+        ..MusicView::default()
     }
 }
 
 // AC-02: Musikwechsel des Zustands-Automaten next_music_state: Tageszeit und Priorität.
 #[test]
 fn next_music_state_priority() {
-    use MusicState::{Battle, Boss, Day, Depth, Dusk, Ending, Lobby, Night, None};
+    use MusicState::{Boss, Dawn, Day, Depth, Dusk, Ending, Lobby, Night, None, Warning};
     let lobby = MusicView {
         lobby: true,
         ..view("night", 3, 0, true, true)
@@ -74,16 +83,16 @@ fn next_music_state_priority() {
         ("Tag", view("day", 0, 0, false, false), Day),
         ("Abend", view("dusk", 0, 0, false, false), Dusk),
         ("Nacht", view("night", 0, 0, false, false), Night),
-        ("Morgengrauen = Nacht", view("dawn", 0, 0, false, false), Night),
+        ("Morgen", view("dawn", 0, 0, false, false), Dawn),
         ("Lobby vor allem", lobby, Lobby),
         ("Sieg", view("night", 3, 2, false, true), Ending),
         ("Boss", view("night", 3, 2, true, false), Boss),
-        ("Kampf", view("night", 3, 2, false, false), Battle),
+        ("Angriff", view("night", 3, 2, false, false), Warning),
         ("Tiefe", view("night", 0, 2, false, false), Depth),
         ("unbekannte Phase = Lücke", view("?", 0, 0, false, false), None),
     ];
     for (name, v, want) in cases {
-        assert_eq!(next_music_state(None, &v, false), want, "{name}");
+        assert_eq!(next(None, 0.0, &v, false), want, "{name}");
     }
 }
 
@@ -94,85 +103,85 @@ fn next_music_state_sticky() {
     let day = view("day", 0, 0, false, false);
     let night = view("night", 0, 0, false, false);
     let lobby = MusicView { lobby: true, ..day };
-    assert_eq!(next_music_state(Night, &night, false), Night, "anderes Ereignis");
+    assert_eq!(next(Night, 1.0, &night, false), Night, "anderes Ereignis");
     assert_eq!(
-        next_music_state(Night, &view("night", 2, 0, false, false), true),
+        next(Night, 1.0, &view("night", 2, 0, false, false), true),
         Defeat,
         "Burg fällt"
     );
     assert_eq!(
-        next_music_state(Defeat, &view("day", 0, 0, false, true), false),
+        next(Defeat, 1.0, &view("day", 0, 0, false, true), false),
         Defeat,
         "Niederlage bleibt"
     );
-    assert_eq!(
-        next_music_state(Defeat, &lobby, false),
-        Lobby,
-        "Lobby beendet Niederlage"
-    );
-    assert_eq!(next_music_state(Ending, &day, false), Ending, "Sieg bleibt");
+    assert_eq!(next(Defeat, 1.0, &lobby, false), Lobby, "Lobby beendet Niederlage");
+    assert_eq!(next(Ending, 1.0, &day, false), Ending, "Sieg bleibt");
 }
 
-fn run(d: &mut Fader, n: i64) {
-    for _ in 0..n {
-        d.step();
+// AC-02: Warnung, Kampf und Entwarnung je nach Gefahr, Sicht und Zeit im Zustand.
+#[test]
+fn next_music_state_in_danger() {
+    use MusicState::{Battle, Clear, Night, Warning};
+    let v = |danger, sighted, cleared| MusicView {
+        phase: "night",
+        danger,
+        sighted,
+        cleared,
+        ..MusicView::default()
+    };
+    let (attack, near, calm) = (Danger::Attack, Danger::Near, Danger::None);
+    let cases = [
+        ("Angriff in der Ferne", Night, 9.0, v(attack, false, false), Warning),
+        (
+            "Angriff steht schon im Bild",
+            Night,
+            9.0,
+            v(attack, true, false),
+            Battle,
+        ),
+        ("Wache am Weg: kein Horn", Night, 9.0, v(near, true, false), Battle),
+        ("Warnung klingt aus", Warning, 16.0, v(attack, true, false), Warning),
+        ("dann Kampf", Warning, 16.4, v(attack, false, false), Battle),
+        ("Kampf bleibt", Battle, 500.0, v(attack, false, false), Battle),
+        ("besiegt", Battle, 5.0, v(calm, false, true), Clear),
+        ("besiegt noch in der Warnung", Warning, 5.0, v(calm, false, true), Clear),
+        ("weggeritten", Battle, 5.0, v(calm, false, false), Night),
+        ("Entwarnung klingt", Clear, 6.2, v(calm, false, false), Clear),
+        ("und führt zurück", Clear, 6.3, v(calm, false, false), Night),
+        ("neuer Angriff", Clear, 1.0, v(attack, false, false), Warning),
+    ];
+    for (name, prev, since, view, want) in cases {
+        assert_eq!(next(prev, since, &view, false), want, "{name}");
     }
 }
 
-// Überblenden über Takte: neues Stück steigt in CROSSFADE_TICKS auf 1, altes fällt auf 0; gleiche Leistung im Übergang.
+// AC-01/AC-02: Zeiten der Wechsel aus der bestätigten Hörprobe; kein Wechsel lässt das alte Stück abbrechen.
 #[test]
-fn fader_crossfade() {
-    let mut d = Fader::default();
-    d.target("a");
-    run(&mut d, CROSSFADE_TICKS);
-    let v = d.voices();
-    assert!(
-        v[0].slot == "a" && v[0].gain == 1.0 && v[1].slot.is_empty(),
-        "eingeblendet: {v:?}"
-    );
-    d.target("b");
-    for i in 0..CROSSFADE_TICKS {
-        d.step();
-        let v = d.voices();
-        if i < CROSSFADE_TICKS - 1 {
-            let p = v[0].gain * v[0].gain + v[1].gain * v[1].gain;
-            assert!((p - 1.0).abs() < 1e-9, "Takt {i}: Leistung {p}");
-        }
+fn change_times() {
+    let times = real_register().times;
+    let of = |a, b| {
+        let c = change(a, b, &times);
+        (c.out, c.wait, c.rise)
+    };
+    use MusicState::{Battle, Clear, Dawn, Day, Defeat, Dusk, Lobby, Night, Warning};
+    for (a, b) in [(Dawn, Day), (Day, Dusk), (Dusk, Night), (Night, Dawn)] {
+        assert_eq!(of(a, b), (4.5, 3.5, 1.5), "{a:?} → {b:?}");
     }
-    let v = d.voices();
-    assert!(
-        v[0].slot == "b" && v[0].gain == 1.0 && v[1].slot.is_empty(),
-        "nach dem Wechsel: {v:?}"
-    );
-    d.target("b");
-    assert_eq!(d.voices()[0].gain, 1.0, "dasselbe Stück läuft einfach weiter");
-}
-
-// Wechsel mitten im Übergang: kein Sprung; kehrt das ausblendende Stück zurück, steigt es vom aktuellen Pegel.
-#[test]
-fn fader_retarget_without_jump() {
-    let mut d = Fader::default();
-    d.target("a");
-    run(&mut d, CROSSFADE_TICKS);
-    d.target("b");
-    run(&mut d, CROSSFADE_TICKS / 2);
-    let before = d.voices();
-    d.target("a"); // zurück
-    let after = d.voices();
-    assert!(
-        after[0].slot == "a" && (after[0].gain - before[1].gain).abs() <= 0.03,
-        "Rückkehr: vorher {before:?}, nachher {after:?}"
-    );
-    assert!(
-        after[1].slot == "b" && after[1].gain == before[0].gain,
-        "b blendet vom aktuellen Pegel aus: vorher {before:?}, nachher {after:?}"
-    );
-    d.target("");
-    let v = d.voices();
-    assert!(
-        v[0].slot.is_empty() && v[1].slot == "a",
-        "Lücke: Stille, a blendet aus: {v:?}"
-    );
+    let (_, wait, rise) = of(Night, Warning);
+    assert_eq!((wait, rise), (0.0, 0.0), "die Warnung wartet nicht");
+    assert_eq!(of(Warning, Battle), (f64::INFINITY, 0.0, 2.7));
+    assert!((times.battle_after - 16.36).abs() < 0.01 && times.warning_length > times.battle_after + times.battle.rise);
+    assert_eq!(of(Clear, Night), (f64::INFINITY, 0.0, 2.0));
+    for (a, b) in [
+        (Battle, Clear),
+        (Battle, Night),
+        (Day, Defeat),
+        (Day, Lobby),
+        (Lobby, Day),
+        (Day, Warning),
+    ] {
+        assert!(change(a, b, &times).out >= 1.0, "{a:?} → {b:?} bricht ab");
+    }
 }
 
 // Ducking: sinkt, hält, steigt; überlappend verlängert; in der Rampe hinauf ohne Sprung.
@@ -224,13 +233,13 @@ fn duck() {
 fn festival_replaces_day_night_and_battle_music() {
     let fest = |phase: &'static str, enemies: i64| MusicView {
         phase,
-        enemies,
+        danger: if enemies > 0 { Danger::Attack } else { Danger::None },
         festival: "lanterns",
         ..MusicView::default()
     };
     for (phase, enemies) in [("day", 0), ("night", 0), ("dusk", 0), ("day", 3)] {
         assert_eq!(
-            next_music_state(MusicState::None, &fest(phase, enemies), false),
+            next(MusicState::None, 1.0, &fest(phase, enemies), false),
             MusicState::Festival,
             "{phase} mit {enemies} Gegnern"
         );
@@ -239,14 +248,14 @@ fn festival_replaces_day_night_and_battle_music() {
         lobby: true,
         ..fest("day", 0)
     };
-    assert_eq!(next_music_state(MusicState::Festival, &lobby, false), MusicState::Lobby);
+    assert_eq!(next(MusicState::Festival, 1.0, &lobby, false), MusicState::Lobby);
     assert_eq!(
-        next_music_state(MusicState::Festival, &fest("day", 0), true),
+        next(MusicState::Festival, 1.0, &fest("day", 0), true),
         MusicState::Defeat
     );
     // Abfahrt: das Fest endet, die Tagesmusik kehrt zurück
     assert_eq!(
-        next_music_state(MusicState::Festival, &view("day", 0, 0, false, false), false),
+        next(MusicState::Festival, 1.0, &view("day", 0, 0, false, false), false),
         MusicState::Day
     );
     assert_eq!(festival_slot("lanterns"), "music:fest:sengoku");

@@ -25,20 +25,39 @@ Katalog Ereignis → Sound → Quelle → Lizenz (B-167, SO2). Die Zuordnung ste
 | Boss-Auftritt | `sfx:boss` | `audio/kandidaten/kenney-impact-sounds-impactbell-heavy-00.ogg` (+1) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
 | UI-Klicks | `sfx:uiSelect` | `audio/kandidaten/selbst-erzeugt-ui-select.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-575): Auswahl wechseln in Lobby und Optionen, kein Server-Ereignis (Q08) |
 | UI-Klick Bestätigen | `sfx:uiConfirm` | `audio/kandidaten/selbst-erzeugt-ui-confirm.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-575): Bestätigen (Enter, A, Tippen) |
-| Reiten (Hufschlag, Schleife) | `sfx:ride` | `audio/kandidaten/horse-gallop-loop-01.ogg` (+2) | https://opengameart.org/content/horse-gallop-loop | AntumDeluge | CC-BY 3.0 | eingebaut (B-574): Schleife je Spieler, solange er lebt und sich bewegt (`vx`); Absteigen gibt es im Snapshot nicht (Monarch ist immer beritten) |
 
-Die Lücken Münze geben, Bau-Fortschritt, `revived`, Hub-Ausbau und Boss-Auftritt sind mit B-492 geschlossen, Reiten und UI-Klicks mit SO7 (B-574, B-575); offen bleibt nur Skill je Klasse (B-576). Selbst erzeugte Töne (UI-Klicks, Niederlage-Stück) stehen mit Rezept in `public/audio/README.md`.
+Die Lücken Münze geben, Bau-Fortschritt, `revived`, Hub-Ausbau und Boss-Auftritt sind mit B-492 geschlossen, UI-Klicks mit SO7 (B-575), der Hufschlag gehört seit B-1338 zur Umgebung; offen bleibt nur Skill je Klasse (B-576). Selbst erzeugte Töne (UI-Klicks, Niederlage-Stück) stehen mit Rezept in `public/audio/README.md`.
 
 ## Musik (Auswahl SO4.1 vorentschieden, Einbau SO4.3)
 
 | Zustand | Slot | Sound (aktiv) | Quelle | Urheber | Lizenz | Status |
 |---|---|---|---|---|---|---|
-| Tag | `music:tag` | `audio/kandidaten/happy-adventure-loop.ogg` | https://opengameart.org/content/happy-adventure-loop | TinyWorlds | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
-| Abend | `music:abend` | `audio/kandidaten/chiptune-medieval-the-old-tower-inn.ogg` | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | RandomMind | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
-| Nacht | `music:nacht` | `audio/kandidaten/haunting-chiptune-loop-void-estate.ogg` | https://opengameart.org/content/haunting-chiptune-loop-void-estate | Zane Little Music | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
-| Kampf | `music:kampf` | `audio/kandidaten/pixel-sprinter.ogg` | https://opengameart.org/content/pixel-sprinter | Zane Little Music | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
+| Morgen | `music:morgen` | `audio/selbst-erzeugt-musik-morgen.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Tag | `music:tag` | `audio/selbst-erzeugt-musik-tag.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Abend | `music:abend` | `audio/selbst-erzeugt-musik-abend.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Nacht | `music:nacht` | `audio/selbst-erzeugt-musik-nacht.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Warnung vor dem Angriff (einmal) | `music:warnung` | `audio/selbst-erzeugt-musik-warnung.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Kampf | `music:kampf` | `audio/selbst-erzeugt-musik-kampf.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Entwarnung (einmal) | `music:entwarnung` | `audio/selbst-erzeugt-musik-entwarnung.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Menü und Lobby | `music:lobby` | `audio/selbst-erzeugt-musik-menue.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
 | Tiefe/Höhle | `music:tiefe` | `audio/kandidaten/8-bit-cave-loop.ogg` | https://opengameart.org/content/8-bit-cave-loop | Wolfgang_ | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
 | Boss | `music:boss` | `audio/kandidaten/nes-shooter-music-boss.ogg` | https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles | SketchyLogic | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
-| Lobby | `music:lobby` | `audio/kandidaten/nes-shooter-music-map.ogg` | https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles | SketchyLogic | CC0 | gewählt (bestätigt 🧑 2026-10-23, B-554; übrige Kandidaten 2026-10-24 entfernt), spielt im Spiel |
 | Niederlage | `music:niederlage` | `audio/kandidaten/selbst-erzeugt-niederlage.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-573): spielt bei `castleFallen`, sanftes a-Moll, bis die Lobby läuft; Ersatz durch ein Stück aus der Kandidatensuche möglich (Auswahl 🧑) |
 | Sieg | `music:ende` | `audio/kandidaten/8-bit-victory-loop.ogg` | https://opengameart.org/content/8-bit-victory-loop | Wolfgang_ | CC0 | zugeordnet für Sieg (Zustand `ending`, noch kein Auslöser); läuft nicht bei Niederlage (B-573) |
+
+## Umgebung (B-1338)
+
+| Klang | Slot | Sound (aktiv) | Quelle | Urheber | Lizenz | Status |
+|---|---|---|---|---|---|---|
+| Laub und Wind | `ambient:wind` | `audio/selbst-erzeugt-wind-wald.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Vögel am Morgen | `ambient:voegel-morgen` | `audio/selbst-erzeugt-voegel-morgen.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Vögel am Tag | `ambient:voegel-tag` | `audio/selbst-erzeugt-voegel-tag.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Grillen | `ambient:grillen` | `audio/selbst-erzeugt-grillen.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Kauz | `ambient:kauz` | `audio/selbst-erzeugt-kauz.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Fluss | `ambient:fluss` | `audio/selbst-erzeugt-fluss.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Feuer und Fackeln | `ambient:feuer` | `audio/selbst-erzeugt-feuer.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Sturm | `ambient:sturm` | `audio/selbst-erzeugt-sturm.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Flut | `ambient:flut` | `audio/selbst-erzeugt-flut.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Hufschlag Schritt | `ambient:huf-schritt` | `audio/selbst-erzeugt-huf-schritt.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Hufschlag Trab | `ambient:huf-trab` | `audio/selbst-erzeugt-huf-trab.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |
+| Hufschlag Galopp | `ambient:huf-galopp` | `audio/selbst-erzeugt-huf-galopp.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), nach den Klangproben von 🧑 2026-12-23 |

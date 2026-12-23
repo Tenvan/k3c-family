@@ -1,15 +1,121 @@
 {
   "_comment": "Sound-Slots (CU1.2, vorher in data/assets.json): id, art (sound), kategorie (sfx|musik|ambient), beschreibung, bus (sfx|music|ambient), wahl: Dateien unter public/ (erste = aktive Wahl). Katalog docs/assets/sounds.md; liest src/audio und tools/soundatlas.",
   "mischung": {
-    "_comment": "Mischpegel (B-935, Klangbild docs/rules/klang.md): effekte und musik dämpfen die Busse vor den Einstellungen 0 … 1; duck* formt die Absenkung der Musik bei Warnungen (Pegel 0 … 1, Zeiten in Sekunden).",
+    "_comment": "Mischpegel (B-935, Klangbild docs/rules/klang.md): effekte, musik und umgebung dämpfen die Busse vor den Einstellungen 0 … 1 (die Umgebung folgt der Einstellung der Effekte, B-1338); duck* formt die Absenkung der Musik bei Warnungen (Pegel 0 … 1, Zeiten in Sekunden).",
     "effekte": 0.8,
-    "musik": 0.7,
+    "musik": 0.85,
+    "umgebung": 0.9,
     "duckPegel": 0.5,
     "duckAnstieg": 0.4,
     "duckHalten": 1.2,
-    "duckAbklingen": 1.5
+    "duckAbklingen": 1.5,
+    "landschaft": {
+      "_comment": "Umgebung (B-1338): Pegel und Anteile 0 … 1 vor dem Bus (die Dateien sind alle gleich laut), Abstände in Units, gleiten* in Sekunden bis fast zum Ziel. wind + windImWald gilt im dichten Wald (waldDicht Bäume im waldUmkreis), *OhneWald ist der Anteil ohne Bäume. Gangarten ab Tempo in Units/s, wie die gemalten Pferde.",
+      "wind": 0.2,
+      "windImWald": 0.14,
+      "fluss": {
+        "morgen": 0.45,
+        "tag": 0.35,
+        "abend": 0.75,
+        "nacht": 0.3
+      },
+      "voegelMorgen": 0.85,
+      "voegelTag": 0.85,
+      "grillen": 0.8,
+      "kauz": 0.6,
+      "voegelOhneWald": 0.35,
+      "grillenOhneWald": 0.5,
+      "kauzOhneWald": 0.3,
+      "voegelBeiGefahr": 0.4,
+      "wetter": 0.8,
+      "lagerfeuer": 0.9,
+      "fackel": 0.35,
+      "fackelAmTag": 0.3,
+      "inPause": 0.35,
+      "waldUmkreis": 24,
+      "waldDicht": 16,
+      "lagerfeuerReichweite": 26,
+      "fackelReichweite": 14,
+      "amFeuer": 3,
+      "gleitenWald": 4,
+      "gleitenFeuer": 2,
+      "gleitenGrillen": 2.5,
+      "gleitenHufe": 0.3,
+      "filmTempo": 4,
+      "schritt": {
+        "ab": 0,
+        "pegel": 0.6
+      },
+      "trab": {
+        "ab": 2.3,
+        "pegel": 0.65
+      },
+      "galopp": {
+        "ab": 6.5,
+        "pegel": 0.85
+      }
+    },
+    "uebergaenge": {
+      "_comment": "Musikwechsel (B-1338) in Sekunden: aus = Ausblenden des alten Stücks (fehlt: es klingt von selbst zu Ende), pause = Zeit bis zum Einsatz des neuen, ein = Einblenden. kampfNach zählt ab Beginn der Warnung (sechs Takte im selben Puls), rueckkehrNach ab Beginn der Entwarnung; die Dauern sind die Längen der Dateien. Ist das Horn leiser als hornHoerbarAb (Lautstärke 0 … 1), läutet die Glocke.",
+      "beginn": {
+        "aus": 0,
+        "pause": 0,
+        "ein": 1.5
+      },
+      "tageszeit": {
+        "aus": 4.5,
+        "pause": 3.5,
+        "ein": 1.5
+      },
+      "menue": {
+        "aus": 2.5,
+        "pause": 1.5,
+        "ein": 1.5
+      },
+      "warnung": {
+        "aus": 2,
+        "pause": 0,
+        "ein": 0
+      },
+      "kampf": {
+        "aus": 2,
+        "pause": 0,
+        "ein": 2.7
+      },
+      "entwarnung": {
+        "aus": 1.2,
+        "pause": 0.2,
+        "ein": 0
+      },
+      "rueckkehr": {
+        "pause": 0,
+        "ein": 2
+      },
+      "niederlage": {
+        "aus": 1.5,
+        "pause": 0.5,
+        "ein": 1
+      },
+      "kampfNach": 16.36,
+      "rueckkehrNach": 6.3,
+      "warnungDauer": 19.2,
+      "entwarnungDauer": 7.6,
+      "hornHoerbarAb": 0.2
+    }
   },
   "slots": [
+    {
+      "id": "music:morgen",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Morgen",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-morgen.ogg"
+        }
+      ]
+    },
     {
       "id": "music:tag",
       "art": "sound",
@@ -18,7 +124,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/happy-adventure-loop.ogg"
+          "datei": "audio/selbst-erzeugt-musik-tag.ogg"
         }
       ]
     },
@@ -30,7 +136,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/chiptune-medieval-the-old-tower-inn.ogg"
+          "datei": "audio/selbst-erzeugt-musik-abend.ogg"
         }
       ]
     },
@@ -42,7 +148,19 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/haunting-chiptune-loop-void-estate.ogg"
+          "datei": "audio/selbst-erzeugt-musik-nacht.ogg"
+        }
+      ]
+    },
+    {
+      "id": "music:warnung",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Warnung: Angriff kommt, Gegner noch nicht zu sehen (einmal)",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-warnung.ogg"
         }
       ]
     },
@@ -54,7 +172,19 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/pixel-sprinter.ogg"
+          "datei": "audio/selbst-erzeugt-musik-kampf.ogg"
+        }
+      ]
+    },
+    {
+      "id": "music:entwarnung",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Entwarnung: letzter Gegner gefallen (einmal)",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-entwarnung.ogg"
         }
       ]
     },
@@ -86,11 +216,11 @@
       "id": "music:lobby",
       "art": "sound",
       "kategorie": "musik",
-      "beschreibung": "Lobby",
+      "beschreibung": "Hauptmenü",
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/nes-shooter-music-map.ogg"
+          "datei": "audio/selbst-erzeugt-musik-menue.ogg"
         }
       ]
     },
@@ -521,48 +651,6 @@
       ]
     },
     {
-      "id": "sfx:ride",
-      "art": "sound",
-      "kategorie": "sfx",
-      "beschreibung": "Reiten (Hufschlag)",
-      "bus": "sfx",
-      "wahl": [
-        {
-          "datei": "audio/kandidaten/horse-gallop-loop-01.ogg"
-        },
-        {
-          "datei": "audio/kandidaten/horse-gallop-loop-02.ogg"
-        },
-        {
-          "datei": "audio/kandidaten/horse-gallop-on-different-surfaces.mp3"
-        }
-      ]
-    },
-    {
-      "id": "sfx:wetter-wind",
-      "art": "sound",
-      "kategorie": "sfx",
-      "beschreibung": "Wetter: Wind des Taifuns (Schleife, Platzhalter aus vorhandener Quelle, RU62.7)",
-      "bus": "sfx",
-      "wahl": [
-        {
-          "datei": "audio/kandidaten/kenney-rpg-audio-drawknife1.ogg"
-        }
-      ]
-    },
-    {
-      "id": "sfx:wetter-wasser",
-      "art": "sound",
-      "kategorie": "sfx",
-      "beschreibung": "Wetter: Wasser der Flut (Schleife, Platzhalter aus vorhandener Quelle, RU62.7)",
-      "bus": "sfx",
-      "wahl": [
-        {
-          "datei": "audio/kandidaten/kenney-impact-sounds-impactsoft-medium-0.ogg"
-        }
-      ]
-    },
-    {
       "id": "sfx:uiSelect",
       "art": "sound",
       "kategorie": "sfx",
@@ -583,6 +671,150 @@
       "wahl": [
         {
           "datei": "audio/kandidaten/selbst-erzeugt-ui-confirm.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:wind",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Laub und Wind",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-wind-wald.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:voegel-morgen",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Vögel am Morgen und in der Abenddämmerung",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-voegel-morgen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:voegel-tag",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Vögel am Tag",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-voegel-tag.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:grillen",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Grillen in der Nacht",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-grillen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:kauz",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Waldkauz und ferne Frösche in der Nacht",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-kauz.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:fluss",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Fluss",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-fluss.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:feuer",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Lagerfeuer und Fackeln, nach Abstand",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-feuer.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:sturm",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Wetter: Sturm des Taifuns",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-sturm.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:flut",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Wetter: Wasser der Flut",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-flut.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-schritt",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Reiten: Schritt",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-schritt.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-trab",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Reiten: Trab",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-trab.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-galopp",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Reiten: Galopp",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-galopp.ogg"
         }
       ]
     }

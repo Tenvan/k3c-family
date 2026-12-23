@@ -48,14 +48,11 @@ pub const SKILL_CAST_EVENT: &str = "skillCast";
 pub const SLOT_UI_SELECT: &str = "sfx:uiSelect";
 pub const SLOT_UI_CONFIRM: &str = "sfx:uiConfirm";
 pub const SLOT_HUB: &str = "sfx:hub";
-pub const SLOT_RIDE: &str = "sfx:ride";
-/// Wetter-Ambient (RU62.7): Wind für den Taifun, Wasser für die Flut; als Schleife, solange die Wetternacht wirkt.
-pub const SLOT_WIND: &str = "sfx:wetter-wind";
-pub const SLOT_WATER: &str = "sfx:wetter-wasser";
-/// Schleifen-Schlüssel des Wetters (Hufschlag nutzt den Spieler-Index 0 … 3).
+/// Wetter-Ambient (RU62.7): Sturm für den Taifun, strömendes Wasser für die Flut; als Schleife, solange die Wetternacht wirkt.
+pub const SLOT_STORM: &str = "ambient:sturm";
+pub const SLOT_FLOOD: &str = "ambient:flut";
+/// Schleifen-Schlüssel des Wetters (darunter liegt der Hufschlag, darüber die Landschaft).
 pub const WEATHER_LOOP_KEY: i64 = 1000;
-/// Pegel des Wetter-Teppichs vor dem Bus (überall gleich laut, ohne Dämpfung).
-pub const WEATHER_GAIN: f64 = 0.35;
 
 /// Menü-Klang eines Cues ("" = still).
 pub fn cue_slot(k: CueKind) -> &'static str {
@@ -66,11 +63,10 @@ pub fn cue_slot(k: CueKind) -> &'static str {
     }
 }
 
-/// Pegel wie events.ts: Rand des sichtbaren Bereichs, Nacht leise, Hufschlag als Teppich.
+/// Pegel wie events.ts: Rand des sichtbaren Bereichs, Nacht leise; Hufschlag ab diesem Tempo.
 pub const EDGE_GAIN: f64 = 0.5;
 pub const NIGHT_GAIN_VAL: f64 = 0.6;
 pub const RIDE_MIN_SPEED: f64 = 0.3;
-pub const RIDE_GAIN: f64 = 0.5;
 
 /// Pegelfaktor der Effekte zur Tageszeit (events.ts › nightGain).
 pub fn night_gain(phase: &str) -> f64 {
@@ -128,9 +124,9 @@ pub fn riding(p: Option<&Player>) -> bool {
     p.is_some_and(|p| p.crown.is_none() && p.vx.abs() >= RIDE_MIN_SPEED)
 }
 
-/// Wetter-Ambient der Stufe `w`: Schlüssel, Slot und Pegel, solange die Wetternacht wirkt (Phase `active`) und die Stufe an
+/// Wetter-Ambient der Stufe `w`: Schlüssel und Slot, solange die Wetternacht wirkt (Phase `active`) und die Stufe an
 /// der Oberfläche liegt; Vorboten, Morgen und Tiefe: still (RU62.7).
-pub fn weather_ambient(w: &World) -> Option<(i64, &'static str, f64)> {
+pub fn weather_ambient(w: &World) -> Option<(i64, &'static str)> {
     use k3c_sim::state::weather_view::{WeatherKind, WeatherPhase};
     if w.biome.depth != 0 {
         return None;
@@ -140,7 +136,7 @@ pub fn weather_ambient(w: &World) -> Option<(i64, &'static str, f64)> {
         return None;
     }
     Some(match s.kind {
-        WeatherKind::Taifun => (WEATHER_LOOP_KEY, SLOT_WIND, WEATHER_GAIN),
-        WeatherKind::Flut => (WEATHER_LOOP_KEY + 1, SLOT_WATER, WEATHER_GAIN),
+        WeatherKind::Taifun => (WEATHER_LOOP_KEY, SLOT_STORM),
+        WeatherKind::Flut => (WEATHER_LOOP_KEY + 1, SLOT_FLOOD),
     })
 }

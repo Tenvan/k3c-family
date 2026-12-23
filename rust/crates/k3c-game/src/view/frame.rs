@@ -58,6 +58,27 @@ pub struct Frame {
     pub campaign: Campaign,
     /// game zeigt in diesem Update die Ladeanzeige statt des Spiels (Einblendungen warten so lange, B-974)
     pub loading: bool,
+    /// Die Welt gehört dem Startfilm bzw. der Kulisse des Menüs, nicht einem Spiel: keine Preise, Balken und Marken.
+    pub scenery: Scenery,
+}
+
+/// Woher die Welt im Frame kommt (`game::film`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Scenery {
+    /// ein Spiel (oder keine Welt)
+    #[default]
+    None,
+    /// der Startfilm
+    Film,
+    /// die Landschaft hinter dem Hauptmenü
+    Menu,
+}
+
+impl Scenery {
+    /// Es ist kein Spiel, nur ein Bild.
+    pub fn on(self) -> bool {
+        self != Scenery::None
+    }
 }
 
 /// RouteIsland ist eine Insel der Welt mit ihrer Etappe (>= 1; local setzt für 0 den Listenplatz + 1 wie die

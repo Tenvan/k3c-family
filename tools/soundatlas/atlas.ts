@@ -1,4 +1,4 @@
-// Packt die erste Präferenz jedes Effekt-Slots aus data/sounds.json (Bus sfx, ohne Schleifen) zu einem Sound-Atlas
+// Packt die erste Präferenz jedes Effekt-Slots aus data/sounds.json (Bus sfx) zu einem Sound-Atlas
 // public/audio/atlas.ogg und atlas.mp3 mit atlas.json (Start und Dauer je Slot, SO6.2, B-494). ffmpeg dekodiert und
 // kodiert; die Reihenfolge folgt der Slot-ID, die Ausgabe hängt nur von den Eingaben ab.
 
@@ -10,8 +10,6 @@ import { notFound, resolveExe } from '../checkdiff/exe';
 const SAMPLE_RATE = 44100;
 // Stille zwischen zwei Effekten: fängt die Encoder-Verzögerung von MP3 (~25 ms) und Rundung ab.
 const GAP_SECONDS = 0.15;
-// Spielen als Schleife je Spieler und gehören nicht in den Atlas.
-const LOOP_SLOTS = new Set(['sfx:ride']);
 const COMMENT = 'Erzeugt von task gen:soundatlas (tools/soundatlas) aus data/sounds.json; nicht von Hand ändern.';
 
 export interface Slot {
@@ -40,7 +38,7 @@ export function pickEntries(slots: Slot[]): Entry[] {
   const out: Entry[] = [];
   for (const s of slots) {
     const first = s.wahl?.[0];
-    if (s.art !== 'sound' || s.bus !== 'sfx' || LOOP_SLOTS.has(s.id) || !first || first.sprite) continue;
+    if (s.art !== 'sound' || s.bus !== 'sfx' || !first || first.sprite) continue;
     out.push({ slot: s.id, file: first.datei ?? '' });
   }
   return out.sort((a, b) => (a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : 0));

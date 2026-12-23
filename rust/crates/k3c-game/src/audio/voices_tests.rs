@@ -1,0 +1,228 @@
+//! Lange Stimmen am Gerät: Laden ohne Warten (AC-04), Horn oder Glocke (AC-02), volle Stimmen-Grenze.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use k3c_platform::{AUDIO_VOICES, SoundId};
+
+use super::deck::MusicVoice;
+use super::mix::{Loop, Mix, Request};
+use super::output::{Device, MAX_EFFECTS, Output};
+use super::register::Register;
+use super::testutil::{FakeState, fake_decode, fake_device, one_piece, real_register, settle};
+
+const BELL: SoundId = SoundId(900);
+const FILES: [&str; 3] = ["tag.ogg", "horn.ogg", "feuer.ogg"];
+
+/// Gerät mit Tagstück, Horn, Feuer und Glocke; die Dateien in `missing` fehlen.
+fn device(name: &str, missing: &str) -> (Device, Rc<RefCell<FakeState>>) {
+    let mut reg = Register {
+        times: real_register().times,
+        ..Register::default()
+    };
+    reg.music.insert("music:tag".into(), "tag.ogg".into());
+    reg.music.insert("music:warnung".into(), "horn.ogg".into());
+    reg.ambient.insert("ambient:feuer".into(), "feuer.ogg".into());
+    let st = Rc::new(RefCell::new(FakeState::default()));
+    let d = fake_device(name, reg, &st, &Rc::new(Cell::new(0)));
+    for f in FILES.iter().filter(|f| **f != missing) {
+        std::fs::write(d.dir.join(f), b"Ton").expect(f);
+    }
+    (d, st)
+}
+
+/// Das Tagstück läuft, alles Vorgeladene ist fertig.
+fn ready(name: &str, missing: &str) -> (Device, Rc<RefCell<FakeState>>) {
+    let (mut d, st) = device(name, missing);
+    d.apply(&day());
+    settle(&mut d);
+    d.apply(&day());
+    d.bank.as_mut().expect("Bank").singles.insert("sfx:warn".into(), BELL);
+    (d, st)
+}
+
+fn day() -> Mix {
+    Mix {
+        effect_bus: 1.0,
+        ambient_bus: 1.0,
+        music_bus: 1.0,
+        music: one_piece("music:tag", 1.0),
+        ..Mix::default()
+    }
+}
+
+/// Der Takt, in dem die Welle beginnt: Horn einmalig voll, Glocke als Ersatz.
+fn wave() -> Mix {
+    let mut m = day();
+    m.music[1] = m.music[0];
+    m.music[0] = MusicVoice {
+        slot: "music:warnung",
+        gain: 1.0,
+        id: 2,
+        once: true,
+    };
+    m.bell = Some(Request {
+        slot: "sfx:warn".into(),
+        gain: 1.0,
+    });
+    m
+}
+
+/// Zahl der klingenden Glocken und Hörner (einmalige Stimmen, die keine Glocke sind).
+fn heard(st: &Rc<RefCell<FakeState>>) -> (usize, usize) {
+    let s = st.borrow();
+    let on = |bell: bool| {
+        s.players
+            .iter()
+            .filter(|p| p.is_playing() && !p.looped && (p.sound == BELL.0) == bell)
+            .count()
+    };
+    (on(true), on(false))
+}
+
+// AC-04: Solange der Ladefaden dekodiert, läuft der Takt weiter: `apply` kehrt sofort zurück und startet keine Stimme.
+// Der Dekodierer gibt nach drei Sekunden selbst auf: Ein wartender Takt macht den Test rot, statt ihn aufzuhängen.
+#[test]
+fn apply_never_waits_for_decoding() {
+    let (mut d, st) = device("warten", "");
+    let ((begun, started), (go, gate)) = (channel::<()>(), channel::<()>());
+    let gate = Mutex::new(gate);
+    d.store.set_decode(Arc::new(move |raw| {
+        let _ = begun.send(());
+        let _ = gate.lock().map(|g| g.recv_timeout(Duration::from_secs(3)));
+        fake_decode(raw)
+    }));
+    d.apply(&day());
+    started
+        .recv_timeout(Duration::from_secs(5))
+        .expect("der Ladefaden beginnt zu dekodieren");
+    let t = Instant::now();
+    for _ in 0..100 {
+        d.apply(&day());
+    }
+    assert!(
+        t.elapsed() < Duration::from_secs(2),
+        "der Takt wartet: {:?}",
+        t.elapsed()
+    );
+    assert!(st.borrow().players.is_empty(), "noch nichts geladen");
+    drop(go); // Schranke auf, auch für alle weiteren Dateien
+    settle(&mut d);
+    let mut last = 0.0;
+    for i in 0..31 {
+        d.apply(&day());
+        let v = st.borrow().players[0].vol;
+        assert!((v - last).abs() < 0.04, "Takt {i}: Sprung {last} → {v}");
+        last = v;
+    }
+    assert!((last - 1.0).abs() < 1e-6 && st.borrow().players.len() == 1);
+}
+
+// Vorgeladen setzt das Horn im selben Takt voll ein, die Glocke schweigt; nach seinem Ende startet nichts neu.
+#[test]
+fn horn_replaces_the_bell_and_plays_once() {
+    let (mut d, st) = ready("horn", "");
+    d.apply(&wave());
+    assert_eq!(heard(&st), (0, 1), "nur das Horn");
+    let horn = st.borrow().players.iter().position(|p| !p.looped).expect("Horn");
+    assert_eq!(st.borrow().players[horn].vol, 1.0, "volle Lautstärke im ersten Takt");
+    st.borrow_mut().players[horn].err = true; // zu Ende gespielt
+    let n = st.borrow().players.len();
+    let mut later = wave();
+    later.bell = None;
+    d.apply(&later);
+    d.apply(&later);
+    assert_eq!(st.borrow().players.len(), n, "kein zweites Horn");
+}
+
+// Kann das Horn nicht klingen, läutet die Glocke: Datei fehlt, lädt noch, Musik abgestellt oder zu leise.
+#[test]
+fn bell_rings_when_the_horn_cannot_be_heard() {
+    let (mut d, st) = ready("ohnehorn", "horn.ogg");
+    d.apply(&wave());
+    assert_eq!(heard(&st), (1, 0), "Datei fehlt");
+
+    let (mut d, st) = ready("laedt", "");
+    let (go, gate) = channel::<()>();
+    let gate = Mutex::new(gate);
+    let mut late = wave();
+    late.music[0].slot = "music:spaet"; // noch nie bestellt
+    let mut reg = (*d.reg).clone();
+    reg.music.insert("music:spaet".into(), "feuer.ogg".into());
+    reg.music.insert("music:warnung".into(), "tag.ogg".into());
+    d.reg = Arc::new(reg);
+    d.store.set_decode(Arc::new(move |raw| {
+        let _ = gate.lock().map(|g| g.recv_timeout(Duration::from_secs(3)));
+        fake_decode(raw)
+    }));
+    d.apply(&late);
+    assert_eq!(heard(&st).0, 1, "Horn lädt noch");
+    drop(go);
+
+    for (name, music_bus) in [("aus", 0.0), ("leise", 0.05)] {
+        let (mut d, st) = ready(name, "");
+        let mut m = wave();
+        m.music_bus = music_bus;
+        d.apply(&m);
+        assert_eq!(heard(&st).0, 1, "Musik {name}");
+    }
+}
+
+// Alle Stimmen belegt: Das Horn wird abgewiesen, die Glocke darf es versuchen, und sobald ein Platz frei ist, klingt das
+// Horn nach, einmal und voll. Eine abgewiesene Schleife blendet nach.
+#[test]
+fn rejected_voices_start_when_a_slot_is_free() {
+    let (mut d, st) = ready("voll", "");
+    st.borrow_mut().limit = Some(1); // das Tagstück belegt den einzigen Platz
+    let mut m = wave();
+    m.loops = vec![Loop {
+        key: 7,
+        slot: "ambient:feuer",
+        gain: 0.8,
+    }];
+    d.apply(&m);
+    assert_eq!(st.borrow().players.len(), 1, "alles abgewiesen");
+    m.bell = None;
+    d.apply(&m);
+    st.borrow_mut().limit = Some(3);
+    d.apply(&m);
+    assert_eq!(heard(&st), (0, 1), "das Horn holt nach");
+    settle(&mut d);
+    d.apply(&m);
+    d.apply(&m);
+    let s = st.borrow();
+    let fire = s.players.last().expect("Feuer");
+    assert!(
+        s.players.len() == 3 && fire.looped && fire.vol < 0.1,
+        "blendet ein: {s:?}"
+    );
+}
+
+// Ein Gewitter von Effekten lässt Musik und Umgebung ihre Plätze.
+#[test]
+fn effects_leave_room_for_music() {
+    let (mut d, st) = ready("gewitter", "");
+    st.borrow_mut().limit = Some(AUDIO_VOICES);
+    let mut m = day();
+    for i in 0..AUDIO_VOICES {
+        let slot = format!("sfx:{i}");
+        let id = SoundId(100 + u32::try_from(i).expect("klein"));
+        d.bank.as_mut().expect("Bank").singles.insert(slot.clone(), id);
+        m.effects.push(Request {
+            slot: slot.into(),
+            gain: 1.0,
+        });
+    }
+    d.apply(&m);
+    let on = st.borrow().players.iter().filter(|p| p.is_playing()).count();
+    assert_eq!(on, MAX_EFFECTS + 1, "Effekte begrenzt, dazu das Tagstück");
+    d.apply(&wave());
+    assert_eq!(heard(&st).0, 0, "keine Glocke nötig");
+    assert!(
+        st.borrow().players.iter().any(|p| !p.looped && p.sound < 100),
+        "das Horn hat Platz"
+    );
+}

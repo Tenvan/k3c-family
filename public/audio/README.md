@@ -1,7 +1,7 @@
 # Sound-Atlas (SO6.2, B-494)
 
 `atlas.ogg`, `atlas.mp3` und `atlas.json` erzeugt `task gen:soundatlas` (`tools/soundatlas`): die erste Präferenz jedes
-Effekt-Slots in `data/sounds.json` (Bus `sfx`, ohne die Schleife `sfx:ride`), mono 44,1 kHz, 0,15 s Stille dazwischen
+Effekt-Slots in `data/sounds.json` (Bus `sfx`), mono 44,1 kHz, 0,15 s Stille dazwischen
 (fängt die MP3-Encoder-Verzögerung ab), Ogg Vorbis q3 und MP3 64 kbit/s. `atlas.json` nennt Start und Dauer je Slot. Der Atlas
 setzt nur fremde Dateien zusammen, die unten mit Credit stehen; er selbst braucht keinen eigenen Eintrag. **Nach jeder Änderung
 der Effekt-Slots `task gen:soundatlas` laufen lassen**; ein Slot ohne Atlas-Eintrag lädt als Einzeldatei (Rückfall).
@@ -25,6 +25,14 @@ Ohne Netz und ohne fremde Dateien erzeugt (Claude, 2026-10-23), Lizenz CC0: Synt
 - `selbst-erzeugt-ui-select.ogg` (B-575): 90 ms, 880 Hz, Obertöne 1 und 0,2, Abklingen 45/s.
 - `selbst-erzeugt-ui-confirm.ogg` (B-575): 220 ms, zwei Töne 660 Hz (ab 0 s) und 990 Hz (ab 70 ms), Abklingen 18/s und 16/s.
 - `selbst-erzeugt-niederlage.ogg` (B-573): 16 s nahtlose Schleife, 60 bpm, Akkordfolge a-Moll, F-Dur, d-Moll, E-Dur (Bass A2, F2, D2, E2 plus Achtel-Arpeggio), darüber eine absteigende Melodie in Glockenklang; Ausklänge laufen über das Schleifenende hinweg.
+
+## Musik und Umgebung der gemalten Welt (B-1338)
+
+`task gen:soundpaint` (`tools/soundpaint`, TypeScript unter bun) rechnet die Dateien `selbst-erzeugt-*.ogg` in diesem Ordner. **Selbst erzeugt, keine fremden Inhalte**: reine Synthese mit festem Seed, keine Aufnahmen, keine Samples, keine fremden Melodien; ffmpeg kodiert nur (Ogg Vorbis, 48 kHz, stereo). Nicht von Hand ändern, sondern das Rezept.
+
+- Musik (`selbst-erzeugt-musik-*.ogg`, `tools/soundpaint/music/`): Morgen und Tag mit Laute und Flöte, Abend und Nacht mit Harfe und Streichern, dazu das Menüstück; -20 LUFS (Nacht -21), Güte q3. Warnung (Horn, Trommel, tiefe Streicher, 19,2 s) und Entwarnung (7,6 s) klingen einmal. Der Kampf teilt Tempo 66 und Puls mit der Warnung und ist mit -28 LUFS bewusst leise (q4, damit die Naht nicht auffällt).
+- Umgebung (`tools/soundpaint/nature/`): `wind-wald`, `voegel-morgen`, `voegel-tag`, `grillen`, `kauz`, `fluss`, `feuer`, `sturm`, `flut`, `huf-schritt`, `huf-trab`, `huf-galopp`; alle -26 LUFS, Güte q2. Den Pegel nach Ort und Tageszeit setzt das Spiel.
+- Schleifen: Der Nachklang des Endes liegt gefaltet auf dem Anfang. `task gen:soundpaint -- --pruefen` misst Lautheit, Spitze und Naht aller Dateien.
 
 ## Importe (k3c-workbench)
 
@@ -66,15 +74,9 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | kandidaten/kenney-digital-audio-threetone2.ogg | Kenney Digital Audio: threeTone2 | Kenney | CC0 | https://kenney.nl/assets/digital-audio#threeTone2 | Lizenz erkannt (Kenney) |
 | kandidaten/happy-adventure-loop.ogg | Happy Adventure (Loop) | TinyWorlds | CC0 | https://opengameart.org/content/happy-adventure-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/chiptune-medieval-the-old-tower-inn.ogg | [Chiptune] Medieval: The Old Tower Inn | RandomMind | CC0 | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/haunting-chiptune-loop-void-estate.ogg | Haunting Chiptune Loop [Void Estate] | Zane Little Music | CC0 | https://opengameart.org/content/haunting-chiptune-loop-void-estate | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/pixel-sprinter.ogg | Pixel Sprinter | Zane Little Music | CC0 | https://opengameart.org/content/pixel-sprinter | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/8-bit-cave-loop.ogg | 8-Bit Cave Loop | Wolfgang_ | CC0 | https://opengameart.org/content/8-bit-cave-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/nes-shooter-music-boss.ogg | NES Shooter Music: Boss | SketchyLogic | CC0 | https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles#Boss | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/nes-shooter-music-map.ogg | NES Shooter Music: Map | SketchyLogic | CC0 | https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles#Map | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/8-bit-victory-loop.ogg | 8-Bit Victory Loop | Wolfgang_ | CC0 | https://opengameart.org/content/8-bit-victory-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/horse-gallop-loop-01.ogg | Horse Gallop Loop 01 | AntumDeluge | CC-BY 3.0 | https://opengameart.org/content/horse-gallop-loop#gallop_01 | Lizenz erkannt (OpenGameArt) |
-| kandidaten/horse-gallop-loop-02.ogg | Horse Gallop Loop 02 | AntumDeluge | CC-BY 3.0 | https://opengameart.org/content/horse-gallop-loop#gallop_02 | Lizenz erkannt (OpenGameArt) |
-| kandidaten/horse-gallop-on-different-surfaces.mp3 | Horse gallop on different surfaces | medicinestorm | CC-BY 4.0 | https://opengameart.org/content/horse-gallop-on-different-surfaces | Lizenz erkannt (OpenGameArt) |
 | kandidaten/selbst-erzeugt-niederlage.ogg | Niederlage (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Selbst erzeugte Töne“ | erzeugt 2026-10-23 (B-573) |
 | kandidaten/selbst-erzeugt-ui-select.ogg | UI-Klick Auswahl | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Selbst erzeugte Töne“ | erzeugt 2026-10-23 (B-575) |
 | kandidaten/selbst-erzeugt-ui-confirm.ogg | UI-Klick Bestätigen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Selbst erzeugte Töne“ | erzeugt 2026-10-23 (B-575) |
@@ -85,3 +87,23 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | kandidaten/heal-rpg.mp3 | Heal - Rpg | colorsCrimsonTears | CC0 | https://freesound.org/people/colorsCrimsonTears/sounds/562292/ | Lizenz erkannt (freesound) |
 | kandidaten/whoosh-swipe-fight-sounds-sword-air.mp3 | Whoosh Swipe Fight Sounds Sword Air | benniknop | CC0 | https://freesound.org/people/benniknop/sounds/317849/ | Lizenz erkannt (freesound) |
 | kandidaten/status-effect-healing.mp3 | Status effect/Healing | hotpin7 | CC0 | https://freesound.org/people/hotpin7/sounds/852189/ | Lizenz erkannt (freesound) |
+| selbst-erzeugt-musik-morgen.ogg | Morgen (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-tag.ogg | Tag (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-abend.ogg | Abend (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-nacht.ogg | Nacht (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-menue.ogg | Hauptmenü (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-warnung.ogg | Warnung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-kampf.ogg | Kampf (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-entwarnung.ogg | Entwarnung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-wind-wald.ogg | Laub und Wind | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-voegel-morgen.ogg | Vögel am Morgen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-voegel-tag.ogg | Vögel am Tag | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-grillen.ogg | Grillen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-kauz.ogg | Waldkauz und Frösche | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-fluss.ogg | Fluss | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-feuer.ogg | Lagerfeuer | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-sturm.ogg | Sturm | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-flut.ogg | Flut | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-huf-schritt.ogg | Hufschlag Schritt | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-huf-trab.ogg | Hufschlag Trab | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-huf-galopp.ogg | Hufschlag Galopp | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
