@@ -1,0 +1,40 @@
+# Namespace `vorschau`: Vorschau des gemalten Looks (B-1331, B-1332, Entscheidung 015). Läuft unter bun, nur auf
+# 127.0.0.1:5198. `task vorschau` startet die Seite; die übrigen Aufgaben nutzt vor allem Claude.
+version: '3'
+
+vars:
+  PREVIEW: '{{.ROOT_DIR}}/tools/preview/main.ts'
+
+tasks:
+  default:
+    desc: "Vorschau starten: alle Bilder, Filme und Klänge des gemalten Looks mit Codes auf http://127.0.0.1:5198"
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: command -v bun
+        msg: Bun fehlt (requirements.md)
+    cmds:
+      - bun {{.PREVIEW}} server
+
+  zeig:
+    desc: "Stück einstellen, gleicher Name = neue Fassung: task vorschau:zeig -- --teil gegner --name wolf-lauf --titel \"Lauf\" --gruppe \"Wolf\" <datei>"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - bun {{.PREVIEW}} zeig {{.CLI_ARGS}}
+
+  ablegen:
+    desc: "Nicht gewählte Stücke nach „Abgelegt“ verschieben (Code bleibt): task vorschau:ablegen -- [zurueck] K10 K13"
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - bun {{.PREVIEW}} ablegen {{.CLI_ARGS}}
+
+  wunsch:
+    desc: "Änderungswünsche auflisten oder beantworten: task vorschau:wunsch -- [alle] | <nr> erledigt \"Antwort\""
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - bun {{.PREVIEW}} wunsch {{.CLI_ARGS}}
+
+  wache:
+    desc: "Neue Änderungswünsche fortlaufend melden, je Wunsch eine Zeile"
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - bun {{.PREVIEW}} wache

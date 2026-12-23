@@ -37,6 +37,7 @@ describe('classify', () => {
     ['rustpaket zählt als Client', ['tools/rustpaket/pruefen.ts'], 'RC'],
     ['ruletable zählt als Client', ['tools/ruletable/table.ts'], 'RC'],
     ['soundatlas zählt als Client', ['tools/soundatlas/atlas.ts'], 'RC'],
+    ['preview zählt als Client', ['tools/preview/store.ts'], 'RC'],
     ['Wurzel: Tests und Konfiguration', ['tests/planning.test.ts', 'vitest.config.ts'], 'RC'],
   ])('%s', (_name, files, want) => {
     expect(flags(classify(files))).toBe(want);

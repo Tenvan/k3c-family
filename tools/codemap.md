@@ -14,6 +14,7 @@ Entwickler-Werkzeuge außerhalb des Spiels: die Oberflächen der Apps k3c-workbe
 | [`cleanup/`](cleanup/codemap.md) | CLI `task ops:aufraeumen`: löscht lokale Branches und Worktrees nur in sicheren Fällen sowie alte EXE entfernter Programme in `bin/` |
 | [`ruletable/`](ruletable/codemap.md) | CLI `task gen:rules`: Block Hub-Stufe → Gebäude in der Regeldoku |
 | [`rustpaket/`](rustpaket/codemap.md) | CLI für den Paketbau des Rust-Spiels: `lizenzen` (LIZENZEN.txt aus `cargo metadata`) und `pruefen` (Paketordner gegen feste Liste) |
+| [`preview/`](preview/codemap.md) | `task vorschau`: Seite mit allen Bildern, Filmen und Klängen des gemalten Looks, feste Codes, Fassungen und Änderungswünsche (Entscheidung 015) |
 | [`soundatlas/`](soundatlas/codemap.md) | CLI `task gen:soundatlas`: Sound-Atlas aus den Effekt-Slots von `data/sounds.json` (ffmpeg) |
 | [`sync/`](sync/codemap.md) | CLI `sync quelle=ziel`: kopiert nur Geändertes ins Spielpaket (Ordner zusammengeführt) |
 | `measure/`, `rigexport/` | Messskript des Rust-Spiels (`measure.ps1`) und Rig-Export (`task gen:rig`); ohne eigene codemap |

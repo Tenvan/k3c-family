@@ -9,6 +9,7 @@
 #   k3c-studio   tools/k3c-studio/Taskfile.yml  Studio (Welten, Assets, Hub; Tauri): dev (Client/Server), window, build, run, headless, frontend, test, lint
 #   balance      rust/crates/k3c-balance/Taskfile.yml  Balancing-Tester (Handweg; Läufe rechnet die Spiel-EXE)
 #   gen          tools/Taskfile.yml             Generatoren: Atlas, Gebäude, Grafik-Pipeline, Regeltabelle
+#   vorschau     tools/preview/Taskfile.yml     Vorschau des gemalten Looks: Bilder, Filme, Klänge mit Codes und Änderungswünschen
 #   ops          scripts/Taskfile.yml           Betrieb: Aufräumen, Spielstände sichern
 #   tools-rust   rust/tools/Taskfile.yml   Rust-Werkzeuge (k3c-kit, Asset-Logik, Workbench, Studio): build, test, lint, fmt
 #
@@ -33,6 +34,7 @@ includes:
   k3c-studio: tools/k3c-studio/Taskfile.yml
   balance: rust/crates/k3c-balance/Taskfile.yml
   gen: tools/Taskfile.yml
+  vorschau: tools/preview/Taskfile.yml
   ops: scripts/Taskfile.yml
   rust: rust/Taskfile.yml
   tools-rust: rust/tools/Taskfile.yml
