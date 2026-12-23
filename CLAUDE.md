@@ -26,14 +26,13 @@ am PC, Simulation, Level und Balancing ebenfalls in Rust (Entscheidung 011). Wor
 - **SDD:** Ticket und Sprint-README sind die Spec (Kriterien `AC-01` …), Sessions erfüllen genannte Kriterien.
   Freigabe (`Spec: freigegeben`) und manuelle Abnahmen nur durch den Nutzer; Ausnahme: Sagt der Nutzer ausdrücklich „autonom abarbeiten“, darf Claude Specs freigeben (Feld `Freigabe`: „autonom, Claude“), offene Fragen mit Default entscheiden und im Nachgang melden; manuelle Abnahmen bleiben beim Nutzer. **Klasse A** (Typ Problem oder Schuld, Domäne DEV, INF oder PAP, ohne Spielregeln, Protokoll, Spielstand-Format, neue Abhängigkeit) gibt Claude dauerhaft selbst frei („Klasse A, Claude“) und meldet gesammelt. Details: `docs/arbeitsweise.md` › SDD.
 - **Spielstruktur (003):** Ein Raum hat einen Spielstand mit n Inseln, jede Insel n Stufen; Stufen sind pro Spieler frei begehbar und laufen alle weiter. Die Simulation rechnet eine Insel mit mehreren Stufen im selben Takt, Einzelwechsel je Spieler und einem Material-Vorrat je Insel (`rust/crates/k3c-sim/src/island`, SP12–SP14); noch offen: mehrere Inseln und Inselwechsel (B-103). Regeln: `docs/rules/stufen.md`.
-- Architektur-Entscheidungen: `docs/decisions/` – **001: Die Spiel-Engine ist Go**, überholt durch 011; Spielserver und Browser-Client von 001
-  sind seit WR1 entfernt (B-850).
-  **004: Asset-Studio getrennt vom Spiel**, Schnittstelle sind die Dateien (TS1, B-507).
+- Architektur-Entscheidungen: `docs/decisions/`. Es gelten:
+  **004: Asset-Studio getrennt vom Spiel**, Schnittstelle sind die Dateien.
   **005: Papierschnitt-Grafik aus Specs**, Assets nur über MCP `assets_*` (Server `k3c-studio`), Review im Bereich Assets des
-  Studios; das Asset-Studio kehrt seit WZ63 als eigenständiges Studio zurück (Nachtrag in 005), die Workbench hat keine Assets mehr.
-  **008: Natives Spiel in Go + Ebitengine** (Projekt NAT, B-775), überholt durch 011. **011: Spiel und Simulation in Rust, Go nur für die Werkzeuge** (angenommen 🧑 2026-11-25, RU41.2). Das Go-Spiel `native/` ist seit RU37 entfernt; der letzte Stand steht im Tag `go-referenz-final`, Bau und Messung beschreibt `docs/standards/go-referenz.md`.
-  **012: Port-Orakel ist das Verhalten, nicht Bit-Gleichheit.** **013: Neue Mechaniken nur in Rust** (Entwurf, B-1143; die Go-Engine ist seit RU41 entfernt, Annahme durch Ralf offen).
-  **014: Werkzeuge in Rust mit Tauri 2** (angenommen 🧑 2026-11-26, umgesetzt; Go ist damit auch für die Werkzeuge entfallen).
+  Studios; die Workbench hat keine Assets.
+  **011: Spiel und Simulation in Rust.** Der letzte Stand des Go-Spiels steht im Tag `go-referenz-final`, Bau und Messung beschreibt `docs/standards/go-referenz.md`.
+  **012: Port-Orakel ist das Verhalten, nicht Bit-Gleichheit.** **013: Neue Mechaniken nur in Rust** (Entwurf, Annahme durch Ralf offen).
+  **014: Werkzeuge in Rust mit Tauri 2.** 001 und 008 (Spiel in Go) sind überholt.
 - Altes Godot-Projekt (nur Referenz): `C:\WORKSPACE\FamilyCrowns`
 
 ## Befehle
