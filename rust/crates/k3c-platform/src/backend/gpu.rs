@@ -1,16 +1,17 @@
-//! wgpu-Seite: Gerät, Surface (Fifo), Texturen, Zeichnen eines [`Frame`] (Instanzen und Dreiecke im Wechsel nach
-//! Draw-Call-Reihenfolge). Aufbau der Pipelines und Puffer in `setup.rs`.
+//! wgpu-Seite: Gerät, Ziel (Fenster oder Bild), Texturen, Zeichnen eines [`Frame`] (Instanzen und Dreiecke im Wechsel nach
+//! Draw-Call-Reihenfolge). Aufbau der Pipelines und Puffer in `setup.rs`, Fensterfläche in `surface.rs`, gemalte Szenen in
+//! `scene/`, Hochladen von Bildern und Puffern in `gpu_upload.rs`, Aufnahme ohne Fenster in `gpu_shot.rs`.
 
 use std::sync::Arc;
 
 use winit::window::Window;
 
 use super::mirror_setup::mirror_stride;
-use super::setup::{Grow, bind_layout, pipeline, river_layout, river_pipelines, river_stride, sampler, upload, write};
-use crate::batch::Pending;
-use crate::log;
-use crate::river::{RIVER_BYTES, pack_river};
-use crate::{Blend, Filter, Frame, INST_BYTES, Kind, LOGICAL, Rect, VERT_BYTES};
+use super::scene::SceneGpu;
+use super::scene::passes::{Job, Plain, scene_end};
+use super::setup::{Grow, bind_layout, pipeline, river_layout, river_pipelines, river_stride, sampler, upload};
+use super::surface::tune_config;
+use crate::{Blend, Frame, Kind, LOGICAL, Rect, Run};
 
 const CLEAR: wgpu::Color = wgpu::Color {
     r: 0.118,
@@ -22,10 +23,28 @@ const START_BYTES: u64 = 1 << 18;
 
 #[path = "gpu_mirror.rs"]
 mod mirror;
+#[path = "gpu_shot.rs"]
+mod shot;
+#[path = "gpu_upload.rs"]
+mod upload;
 use mirror::init_mirror;
+pub use shot::Offscreen;
+
+/// Wohin gezeichnet wird.
+enum Target {
+    Window(wgpu::Surface<'static>),
+    Image(wgpu::Texture),
+}
+
+/// Eine hochgeladene Textur: für die üblichen Aufrufe (`bg`) und als Paar aus Farbe und Normalen für gemalte Stücke.
+pub struct TexSlot {
+    pub tex: wgpu::Texture,
+    pub bg: wgpu::BindGroup,
+    pub pair: Option<wgpu::BindGroup>,
+}
 
 pub struct Gfx {
-    surface: wgpu::Surface<'static>,
+    target: Target,
     device: wgpu::Device,
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
@@ -49,8 +68,10 @@ pub struct Gfx {
     linear: wgpu::Sampler,
     nearest: wgpu::Sampler,
     white: wgpu::BindGroup,
-    /// Je `TexId` Textur und Bind-Group; `None` = freigegeben oder nie hochgeladen.
-    texs: Vec<Option<(wgpu::Texture, wgpu::BindGroup)>>,
+    /// Je `TexId` die Textur; `None` = freigegeben oder nie hochgeladen.
+    texs: Vec<Option<TexSlot>>,
+    /// Gemalte Szene; `None`, wenn ihre Shader nicht übersetzen.
+    scene: Option<SceneGpu>,
     inst: Grow,
     verts: Grow,
     idx: Grow,
@@ -77,6 +98,20 @@ impl Gfx {
             .ok_or("Surface nicht nutzbar")?;
         let copy_src = tune_config(&mut config, &surface.get_capabilities(&adapter), novsync);
         surface.configure(&device, &config);
+        Ok((
+            Self::build(device, queue, config, Target::Window(surface), copy_src),
+            backend,
+        ))
+    }
+
+    /// Pipelines, Puffer und feste Bilder für ein Ziel mit Größe und Format aus `config`.
+    fn build(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        config: wgpu::SurfaceConfiguration,
+        target: Target,
+        copy_src: bool,
+    ) -> Self {
         let bgl = bind_layout(&device);
         let linear = sampler(&device, wgpu::FilterMode::Linear);
         let nearest = sampler(&device, wgpu::FilterMode::Nearest);
@@ -85,7 +120,7 @@ impl Gfx {
         let river_bgl = river_layout(&device);
         let river_pipes = river_pipelines(&device, &river_bgl, config.format);
         let (mirror_bgl, mirror_pipe) = init_mirror(&device, &config, copy_src);
-        let g = Self {
+        Self {
             mirror_pipe,
             mirror_stride: mirror_stride(&device),
             mirror_u: Grow::new(&device, "spiegel", U::UNIFORM, START_BYTES),
@@ -100,10 +135,11 @@ impl Gfx {
             pipes: [false, true].map(|tris| {
                 [Blend::Over, Blend::Multiply].map(|mode| pipeline(&device, &bgl, config.format, (tris, mode)))
             }),
+            scene: SceneGpu::new(&device, &queue, &bgl, config.format),
             inst: Grow::new(&device, "instanzen", U::VERTEX, START_BYTES),
             verts: Grow::new(&device, "ecken", U::VERTEX, START_BYTES),
             idx: Grow::new(&device, "indizes", U::INDEX, START_BYTES),
-            surface,
+            target,
             device,
             queue,
             config,
@@ -113,15 +149,19 @@ impl Gfx {
             white,
             texs: Vec::new(),
             scratch: Vec::new(),
-        };
-        Ok((g, backend))
+        }
     }
 
     pub fn resize(&mut self, w: u32, h: u32) {
         self.config.width = w.max(1);
         self.config.height = h.max(1);
-        self.surface.configure(&self.device, &self.config);
+        if let Target::Window(surface) = &self.target {
+            surface.configure(&self.device, &self.config);
+        }
         self.mirror_tex = None;
+        if let Some(s) = &mut self.scene {
+            s.resized();
+        }
     }
 
     /// Ob der Spiegel zeichnen kann (Pipeline steht, Fläche ist kopierbar).
@@ -129,24 +169,32 @@ impl Gfx {
         self.mirror_pipe.is_some()
     }
 
+    /// Ob gemalte Szenen gehen (alle Shader übersetzt).
+    pub fn scene_ok(&self) -> bool {
+        self.scene.is_some()
+    }
+
     /// Lädt neue Texturen hoch, schreibt Instanzen und Dreiecke, zeichnet ein Bild und gibt danach
     /// freigegebene Texturen frei. `pre_present` läuft unmittelbar vor `present` (Messpunkt der CPU-Zeit).
     pub fn render(&mut self, frame: &mut Frame, pre_present: impl FnOnce()) {
         self.upload_pending(frame);
         self.fill_buffers(frame);
-        let st = match self.surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(t) | wgpu::CurrentSurfaceTexture::Suboptimal(t) => Some(t),
-            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
-                self.surface.configure(&self.device, &self.config);
+        let st = match &self.target {
+            Target::Image(tex) => {
+                self.submit(tex, frame);
                 None
             }
-            _ => None,
+            Target::Window(surface) => match surface.get_current_texture() {
+                wgpu::CurrentSurfaceTexture::Success(t) | wgpu::CurrentSurfaceTexture::Suboptimal(t) => Some(t),
+                wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
+                    surface.configure(&self.device, &self.config);
+                    None
+                }
+                _ => None,
+            },
         };
         if let Some(st) = st {
-            let view = st.texture.create_view(&Default::default());
-            let mut enc = self.device.create_command_encoder(&Default::default());
-            self.draw(&mut enc, (&view, &st.texture), frame);
-            self.queue.submit([enc.finish()]);
+            self.submit(&st.texture, frame);
             pre_present();
             self.queue.present(st);
         }
@@ -157,149 +205,116 @@ impl Gfx {
         }
     }
 
-    fn upload_pending(&mut self, frame: &mut Frame) {
-        for Pending { id, w, h, filter, rgba } in frame.take_pending() {
-            let s = match filter {
-                Filter::Linear => &self.linear,
-                Filter::Nearest => &self.nearest,
-            };
-            let t = upload(&self.device, &self.queue, &self.bgl, s, (w, h), &rgba);
-            let i = id.0 as usize;
-            if self.texs.len() <= i {
-                self.texs.resize_with(i + 1, || None);
-            }
-            self.texs[i] = Some(t);
-        }
-        if let Some((id, ups)) = frame.take_atlas_updates()
-            && let Some(Some((tex, _))) = self.texs.get(id.0 as usize)
-        {
-            for u in ups {
-                write(&self.queue, tex, (u.x, u.y, u.w, u.h), &u.rgba);
-            }
-        }
-    }
-
-    /// Schreibt die Uniforms der Fluss-Aufrufe (ein Abstand `river_stride` je Aufruf) und bindet sie.
-    fn fill_rivers(&mut self, frame: &Frame) {
-        let calls = frame.river_calls();
-        self.river_bg = None;
-        if calls.is_empty() || self.river_pipes.is_none() {
-            return;
-        }
-        let stride = self.river_stride as usize;
-        self.river_u.reserve(&self.device, (calls.len() * stride) as u64);
-        self.scratch.clear();
-        self.scratch.resize(calls.len() * stride, 0);
-        for (c, slot) in calls.iter().zip(self.scratch.chunks_mut(stride)) {
-            pack_river(c, slot);
-        }
-        self.queue.write_buffer(&self.river_u.buf, 0, &self.scratch);
-        self.river_bg = Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("fluss"),
-            layout: &self.river_bgl,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                    buffer: &self.river_u.buf,
-                    offset: 0,
-                    size: wgpu::BufferSize::new(RIVER_BYTES as u64),
-                }),
-            }],
-        }));
-    }
-
-    fn fill_buffers(&mut self, frame: &Frame) {
-        let n = frame.instance_count() * INST_BYTES;
-        if n > 0 {
-            self.inst.reserve(&self.device, n as u64);
-            self.scratch.resize(n, 0);
-            frame.write_instances(&mut self.scratch);
-            self.queue.write_buffer(&self.inst.buf, 0, &self.scratch);
-        }
-        let n = frame.vertices().len() * VERT_BYTES;
-        if n > 0 {
-            self.verts.reserve(&self.device, n as u64);
-            self.scratch.resize(n, 0);
-            frame.write_vertices(&mut self.scratch);
-            self.queue.write_buffer(&self.verts.buf, 0, &self.scratch);
-        }
-        self.fill_rivers(frame);
-        self.fill_mirrors(frame);
-        let idx = frame.indices();
-        if !idx.is_empty() {
-            let n = idx.len() * 4;
-            self.idx.reserve(&self.device, n as u64);
-            self.scratch.clear();
-            self.scratch.extend(idx.iter().flat_map(|i| i.to_ne_bytes()));
-            self.queue.write_buffer(&self.idx.buf, 0, &self.scratch);
-        }
+    /// Zeichnet das Bild in `tex` und schickt es an die GPU.
+    fn submit(&self, tex: &wgpu::Texture, frame: &Frame) {
+        let view = tex.create_view(&Default::default());
+        let mut enc = self.device.create_command_encoder(&Default::default());
+        self.draw(&mut enc, (&view, tex), frame);
+        self.queue.submit([enc.finish()]);
     }
 
     fn draw(&self, enc: &mut wgpu::CommandEncoder, (view, tex): (&wgpu::TextureView, &wgpu::Texture), frame: &Frame) {
         let mut p = begin_pass(enc, view, wgpu::LoadOp::Clear(CLEAR));
         let (sw, sh) = (self.config.width, self.config.height);
         let mut current = None;
-        for r in frame.runs() {
+        let (runs, mut skip) = (frame.runs(), 0);
+        for (i, r) in runs.iter().enumerate() {
+            if i < skip {
+                continue;
+            }
+            if r.kind == Kind::Scene {
+                // Die gemalte Szene zeichnet ihre Aufrufe selbst, in eigene Flächen.
+                skip = scene_end(runs, i);
+                drop(p);
+                self.draw_scene(enc, view, &runs[i..skip], frame);
+                p = begin_pass(enc, view, wgpu::LoadOp::Load);
+                current = None;
+                continue;
+            }
             let Some(sc) = scissor(r.clip, sw, sh) else {
                 continue;
             };
-            let (x, y, w, h) = sc;
-            if r.kind == Kind::River {
-                if self.draw_river(&mut p, r, sc) {
-                    // Pipeline und Gruppe 0 gehören jetzt dem Fluss: der nächste Run setzt alles neu.
-                    current = None;
-                }
-                continue;
-            }
-            if r.kind == Kind::Mirror {
-                if let (Some(_), Some(_), Some(call)) = (
-                    &self.mirror_pipe,
-                    &self.mirror_bg,
-                    frame.mirror_calls().get(r.first as usize),
-                ) {
-                    // Das bisher Gezeichnete über der Gehlinie wandert in die Zwischentextur: neuer Durchgang ohne Löschen.
-                    drop(p);
-                    self.copy_strip(enc, tex, call);
-                    p = begin_pass(enc, view, wgpu::LoadOp::Load);
-                    self.draw_mirror(&mut p, r.first, sc);
-                    current = None;
-                }
-                continue;
-            }
-            let bg = match r.tex {
-                None => &self.white,
-                Some(t) => match self.texs.get(t.0 as usize) {
-                    Some(Some((_, bg))) => bg,
-                    _ => continue,
-                },
-            };
-            if current != Some((r.kind, r.blend)) {
-                if current.map(|c| c.0) != Some(r.kind) {
-                    match r.kind {
-                        Kind::Quads => p.set_vertex_buffer(0, self.inst.buf.slice(..)),
-                        Kind::Tris => {
-                            p.set_vertex_buffer(0, self.verts.buf.slice(..));
-                            p.set_index_buffer(self.idx.buf.slice(..), wgpu::IndexFormat::Uint32);
-                        }
-                        Kind::River | Kind::Mirror => {}
+            match r.kind {
+                // Pipeline und Gruppe 0 gehören danach dem Fluss: der nächste Run setzt alles neu.
+                Kind::River if self.draw_river(&mut p, r, sc) => current = None,
+                Kind::Mirror => {
+                    if let Some(call) = self.mirror_call(frame, r) {
+                        // Das bisher Gezeichnete über der Gehlinie wandert in die Zwischentextur: neuer Durchgang ohne Löschen.
+                        drop(p);
+                        self.copy_strip(enc, tex, call);
+                        p = begin_pass(enc, view, wgpu::LoadOp::Load);
+                        self.draw_mirror(&mut p, r.first, sc);
+                        current = None;
                     }
                 }
-                current = Some((r.kind, r.blend));
-                p.set_pipeline(&self.pipes[r.kind as usize][r.blend as usize]);
-            }
-            p.set_scissor_rect(x, y, w, h);
-            p.set_bind_group(0, Some(bg), &[]);
-            let range = r.first..r.first + r.count;
-            match r.kind {
-                Kind::Quads => p.draw(0..6, range),
-                Kind::Tris => p.draw_indexed(range, 0, 0..1),
-                Kind::River | Kind::Mirror => {}
+                Kind::Quads | Kind::Tris => self.draw_batch(&mut p, r, sc, &mut current),
+                // Gemaltes gibt es nur innerhalb einer Szene.
+                Kind::River | Kind::Scene | Kind::Paint(_) | Kind::Water => {}
             }
         }
     }
 
+    /// Zeichnet ein Bündel Rechtecke oder Dreiecke; `current` = zuletzt gesetzte Pipeline (Dreiecke, Mischung).
+    fn draw_batch(
+        &self,
+        p: &mut wgpu::RenderPass<'_>,
+        r: &Run,
+        (x, y, w, h): (u32, u32, u32, u32),
+        current: &mut Option<(bool, Blend)>,
+    ) {
+        let bg = match r.tex {
+            None => &self.white,
+            Some(t) => match self.texs.get(t.0 as usize) {
+                Some(Some(slot)) => &slot.bg,
+                _ => return,
+            },
+        };
+        let tris = r.kind == Kind::Tris;
+        if *current != Some((tris, r.blend)) {
+            if current.map(|c| c.0) != Some(tris) {
+                if tris {
+                    p.set_vertex_buffer(0, self.verts.buf.slice(..));
+                    p.set_index_buffer(self.idx.buf.slice(..), wgpu::IndexFormat::Uint32);
+                } else {
+                    p.set_vertex_buffer(0, self.inst.buf.slice(..));
+                }
+            }
+            *current = Some((tris, r.blend));
+            p.set_pipeline(&self.pipes[usize::from(tris)][r.blend as usize]);
+        }
+        p.set_scissor_rect(x, y, w, h);
+        p.set_bind_group(0, Some(bg), &[]);
+        let range = r.first..r.first + r.count;
+        if tris {
+            p.draw_indexed(range, 0, 0..1);
+        } else {
+            p.draw(0..6, range);
+        }
+    }
+
+    /// Zeichnet eine gemalte Szene; `runs[0]` ist ihr Beginn.
+    fn draw_scene(&self, enc: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, runs: &[Run], frame: &Frame) {
+        let Some(scene) = &self.scene else {
+            return;
+        };
+        let plain = Plain {
+            inst: &self.inst.buf,
+            verts: &self.verts.buf,
+            idx: &self.idx.buf,
+            white: &self.white,
+            texs: &self.texs,
+        };
+        let job = Job {
+            index: runs[0].first,
+            runs: &runs[1..],
+            frame,
+            plain,
+        };
+        scene.draw(&self.device, enc, view, &job);
+    }
+
     /// Zeichnet einen Fluss-Aufruf; `false`, wenn der Shader fehlt.
-    fn draw_river(&self, p: &mut wgpu::RenderPass<'_>, r: &crate::Run, (x, y, w, h): (u32, u32, u32, u32)) -> bool {
+    fn draw_river(&self, p: &mut wgpu::RenderPass<'_>, r: &Run, (x, y, w, h): (u32, u32, u32, u32)) -> bool {
         let (Some(pipes), Some(bg)) = (&self.river_pipes, &self.river_bg) else {
             return false;
         };
@@ -312,7 +327,7 @@ impl Gfx {
 }
 
 /// Beginnt einen Durchgang auf `view` mit der Anfangs-Operation `load` (Löschen im ersten, Laden nach einem Spiegel).
-fn begin_pass<'e>(
+pub fn begin_pass<'e>(
     enc: &'e mut wgpu::CommandEncoder,
     view: &wgpu::TextureView,
     load: wgpu::LoadOp<wgpu::Color>,
@@ -332,58 +347,9 @@ fn begin_pass<'e>(
     })
 }
 
-/// Stellt Präsentationsmodus, Format und Nutzung der Fläche ein; liefert, ob die Fläche kopierbar ist (Spiegel).
-fn tune_config(config: &mut wgpu::SurfaceConfiguration, caps: &wgpu::SurfaceCapabilities, novsync: bool) -> bool {
-    config.present_mode = pick_present_mode(novsync, &caps.present_modes);
-    let copy_src = caps.usages.contains(wgpu::TextureUsages::COPY_SRC);
-    if copy_src {
-        config.usage |= wgpu::TextureUsages::COPY_SRC;
-    }
-    if let Some(f) = pick_surface_format(&caps.formats) {
-        config.format = f;
-    }
-    if config.format.is_srgb() {
-        log::warn(
-            "🚦 Fläche nur als sRGB, Farben können blasser sein",
-            &[("format", &format!("{:?}", config.format))],
-        );
-    }
-    copy_src
-}
-
-/// Format der Fläche ohne sRGB-Kodierung (B-1128): Shader und Texturen liefern schon sRGB-kodierte Werte (wie Go),
-/// eine `*Srgb`-Fläche kodierte sie ein zweites Mal und die Farben würden blass. `Surface::get_default_config` nimmt
-/// das erste Format und das ist unter Windows ein sRGB-Format. Ohne lineares Format bleibt das erste.
-fn pick_surface_format(formats: &[wgpu::TextureFormat]) -> Option<wgpu::TextureFormat> {
-    use wgpu::TextureFormat as F;
-    let linear8 = |f: &&F| matches!(f, F::Bgra8Unorm | F::Rgba8Unorm);
-    formats
-        .iter()
-        .find(linear8)
-        .or_else(|| formats.iter().find(|f| !f.is_srgb()))
-        .or(formats.first())
-        .copied()
-}
-
-/// Präsentationsmodus: mit `novsync` ohne Warten (`Immediate`, sonst `Mailbox`), sonst oder ohne Treffer `Fifo`
-/// (immer verfügbar).
-fn pick_present_mode(novsync: bool, modes: &[wgpu::PresentMode]) -> wgpu::PresentMode {
-    use wgpu::PresentMode as M;
-    if !novsync {
-        return M::Fifo;
-    }
-    match [M::Immediate, M::Mailbox].into_iter().find(|m| modes.contains(m)) {
-        Some(m) => m,
-        None => {
-            log::info("🐢 novsync: kein Modus ohne Warten, Fifo", &[]);
-            M::Fifo
-        }
-    }
-}
-
 /// Ausschnitt in logischen Einheiten → Scissor in Pixeln der Surface (gleiche Streckung wie der Shader);
 /// `None` bei leerer Fläche.
-fn scissor(clip: Option<Rect>, sw: u32, sh: u32) -> Option<(u32, u32, u32, u32)> {
+pub fn scissor(clip: Option<Rect>, sw: u32, sh: u32) -> Option<(u32, u32, u32, u32)> {
     let Some(c) = clip else {
         return Some((0, 0, sw, sh));
     };

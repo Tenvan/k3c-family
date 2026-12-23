@@ -34,7 +34,18 @@ fn haendler_zeichnet_zwei_staende() {
     p.merchant(&world(true), &Camera::default());
     let icons = p.top.iter().filter(|i: &&Item| i.shape == Shape::Sprite).count();
     assert_eq!(icons, 2, "ein Icon je Stand");
-    assert!(p.body.iter().any(|i| i.shape == Shape::Rect), "Tische und Dächer");
+    let stands = p
+        .body
+        .iter()
+        .filter(|i| i.look.asset.starts_with("objekte/haendlerstand"))
+        .count();
+    assert_eq!(stands, 2, "gemalte Stände");
+    let mut alt = Planner::new(None);
+    alt.merchant(&world(true), &Camera::default());
+    assert!(
+        alt.body.iter().any(|i| i.shape == Shape::Rect),
+        "ohne Blatt Tische und Dächer"
+    );
     let mut leer = Planner::new(Some(Rc::new(AllSheets)));
     leer.merchant(&world(false), &Camera::default());
     assert!(leer.body.is_empty() && leer.top.is_empty());

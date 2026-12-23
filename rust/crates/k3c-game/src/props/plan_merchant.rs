@@ -28,7 +28,14 @@ impl Planner {
             if !visible(k, x, 3.0) {
                 continue;
             }
-            self.stall(x, cloth);
+            let stand = if side == "buy" {
+                "objekte/haendlerstand-kauf"
+            } else {
+                "objekte/haendlerstand-verkauf"
+            };
+            if !self.sprite(Look::new(stand, "idle"), x, 0.0, 0) {
+                self.stall(x, cloth);
+            }
             let icon = Look::new(resource_icon(&m.resource), "idle");
             if self.size(icon).is_some() {
                 self.top.push(Item {
@@ -39,6 +46,9 @@ impl Planner {
                     w: 0.7,
                     ..Default::default()
                 });
+            }
+            if side == "buy" {
+                self.sprite(Look::new("truppen/haendler", "idle"), x - 1.9, 0.0, 0); // nur gemalt vorhanden
             }
             if side == "buy" && m.hp < m.max_hp && m.max_hp > 0.0 {
                 self.bar(x, px(STALL.1 + ROOF + 70.0), px(60.0), m.hp / m.max_hp, HP_GREEN);

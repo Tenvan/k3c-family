@@ -140,3 +140,20 @@ fn schalter_der_aufnahme_werden_angenommen() {
         assert!(parse(&v).is_ok(), "{f:?}");
     }
 }
+
+/// Ein kaputtes oder unvollständiges gemaltes Blatt hält den Start nicht auf: Das ganze Bild bleibt beim Papierschnitt.
+#[test]
+fn kaputte_gemalte_grafik_faellt_auf_papier_zurueck() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/launch-test/gemalt-kaputt");
+    let dir = root.join("gemalt/landschaft/mond");
+    std::fs::create_dir_all(&dir).unwrap();
+    k3c_data::look::with_profile("k2c", || {
+        for manifest in ["{\"animationen\":{\"ruhe\":", "{\"animationen\":{}}"] {
+            std::fs::write(dir.join("manifest.json"), manifest).unwrap();
+            assert!(
+                load_painted(&root, &mut k3c_platform::Frame::new()).is_none(),
+                "{manifest}"
+            );
+        }
+    });
+}

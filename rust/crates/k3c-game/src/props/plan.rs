@@ -16,7 +16,7 @@ use super::simview::SimView;
 use super::sites::Texts;
 use crate::actors::catalog::UNIT_PX;
 use crate::art::skins::{Skins, world_skins};
-use crate::art::{Library, Sheet};
+use crate::art::{Library, Painted, Sheet};
 use crate::view::cell::Camera;
 
 /// `px` rechnet Spiel-Pixel des Browsers in Units um (Papier-Rahmen sind in Spiel-Pixeln, 32 je Kachel).
@@ -123,6 +123,9 @@ pub struct Planner {
     /// Welt-Skins der aktiven Welt (aufgelöst in `Props::assets`, B-994); `skin_on`: gelten für die geplante Welt
     pub skins: Skins,
     pub skin_on: bool,
+    /// Gemalte Blätter, wenn das Level die gemalte Welt zeigt (Entscheidung 015): Sie geben die Maße, und die Bäume zeichnet
+    /// die Welt selbst.
+    pub art: Option<Rc<Painted>>,
 }
 
 impl Planner {
@@ -139,6 +142,7 @@ impl Planner {
             double_seen: Vec::new(),
             skins: Skins::default(),
             skin_on: false,
+            art: None,
         }
     }
 
@@ -171,6 +175,9 @@ impl Planner {
             return None;
         }
         let l = self.skin(l);
+        if let Some(c) = self.art.as_ref().and_then(|a| a.clip(l.asset, l.anim)) {
+            return Some((f64::from(c.w / c.density), f64::from(c.foot.1 / c.density)));
+        }
         self.lib.as_ref()?.size_of(l.asset, l.anim)
     }
 

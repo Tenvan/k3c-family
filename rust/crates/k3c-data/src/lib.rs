@@ -36,6 +36,7 @@ pub mod mounts;
 pub mod native;
 mod omit;
 pub mod ordered;
+pub mod painted;
 pub mod paper;
 pub mod render;
 pub mod ruins;

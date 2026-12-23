@@ -20,6 +20,7 @@ use k3c_sim::state::World;
 
 use self::listen::Infos;
 use self::paint::Painter;
+use self::painted::Works;
 use self::pending::LiveSimView;
 use self::plan::{Planner, Sheets};
 use self::simview::SimView;
@@ -39,6 +40,7 @@ pub mod decor_glow;
 pub mod listen;
 pub mod nature;
 pub mod paint;
+pub mod painted;
 pub mod pending;
 pub mod plan;
 pub mod plan_bottle;
@@ -160,11 +162,24 @@ impl Drawer for Props {
         };
         let mut st = self.state.borrow_mut();
         let State { plan, paint, infos } = &mut *st;
+        let mut guard = self.lib.as_ref().map(|l| l.borrow_mut());
+        let art = guard.as_ref().and_then(|l| l.painted_for(&stage.level, dst).cloned());
+        plan.art.clone_from(&art);
+        drop(guard.take()); // der Planer fragt die Bibliothek selbst nach Maßen
         plan.viewer = viewer_of(w, seat.monarch);
         plan.plan(Some(w), infos.info(stage.index), &c.camera, f.clock, self.view.as_ref());
-        let mut guard = self.lib.as_ref().map(|l| l.borrow_mut());
-        paint.paint(dst, &plan.body, guard.as_deref_mut(), c, f.clock);
-        paint.paint(dst, &plan.top, guard.as_deref_mut(), c, f.clock);
+        guard = self.lib.as_ref().map(|l| l.borrow_mut());
+        let mut works = art.as_deref().map(|art| Works {
+            art,
+            clock: f.clock,
+            lit: true,
+        });
+        paint.paint(dst, &plan.body, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
+        dst.shade(false); // Preise und Balken bleiben hell
+        if let Some(w) = &mut works {
+            w.lit = false;
+        }
+        paint.paint(dst, &plan.top, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
     }
 }
 

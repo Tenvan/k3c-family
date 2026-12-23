@@ -37,9 +37,13 @@ function view(piece: Piece, state: State): PieceView {
   return { code: piece.code, title: piece.title, group: piece.group, versions };
 }
 
+/** So viele Skizzen zeigt die Seite, neueste zuerst; ältere bleiben in .preview/ gespeichert. */
+export const SHOWN_SKETCHES = 100;
+
 function sketchViews(state: State): PieceView[] {
   return Object.values(state.sketches)
     .sort((a, b) => b.time - a.time)
+    .slice(0, SHOWN_SKETCHES)
     .map((s) => ({
       code: `E${s.nr}`,
       title: s.title,

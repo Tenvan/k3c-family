@@ -15,6 +15,7 @@ pub fn write_png(path: &Path, img: &Image) -> Result<(), String> {
     let mut enc = png::Encoder::new(BufWriter::new(file), img.width, img.height);
     enc.set_color(png::ColorType::Rgba);
     enc.set_depth(png::BitDepth::Eight);
+    enc.set_compression(png::Compression::Fast); // Filme aus dem Spiel schreiben Hunderte Bilder
     let mut w = enc.write_header().map_err(|e| fail(&e))?;
     w.write_image_data(&img.pix).map_err(|e| fail(&e))?;
     w.finish().map_err(|e| fail(&e))

@@ -1,0 +1,200 @@
+//! Gemalte Figuren (Entscheidung 015): Ist ein Look unter `gemalt/` ausgemalt und zeigt das Level die gemalte Welt, tritt sein
+//! Blatt an die Stelle von Rig oder Papierbild. Licht, Lichtkante und Farbe der Tageszeit rechnet die Szene. Gangarten laufen
+//! nach der zurückgelegten Strecke, darum rutschen Hufe und Füße nicht; alles andere läuft nach der Zeit der Pose.
+
+use k3c_platform::{Art, Canvas, Paint};
+use k3c_sim::state::Troop;
+
+use super::Actors;
+use super::anim::{ANIM_ATTACK, ANIM_IDLE, GAIT_GALLOP, GAIT_STAND, GAIT_TROT, GAIT_WALK, MOVE_EPS, Want, anim_time};
+use super::catalog::UNIT_PX;
+use super::figures::Figure;
+use crate::art::brush::{Brush, Place, UNIT, View, WALK};
+use crate::art::{Clip, Painted};
+use crate::view::cell::Cell;
+
+/// Zusätze über dem Grundbild und Spielart des zweiten Monarchen (Namen in `tools/paint`).
+pub const CROWN: &str = "+krone";
+pub const LOAD: &str = "+last";
+const SECOND: &str = "@spieler2";
+const BUILD: &str = "bauen";
+const SIT: &str = "sitzt";
+/// Ab diesen Tempi (Units je Sekunde) trabt und galoppiert das gemalte Pferd; der Ritt (5) ist ein Trab, Shift ein Galopp.
+const TROT_FROM: f64 = 2.3;
+const GALLOP_FROM: f64 = 6.5;
+/// Weiter springt eine Figur nur beim Stufenwechsel oder Laden: Das zählt nicht als Schritt.
+const JUMP: f64 = 2.0;
+
+/// Einstieg in den gemalten Angriff in Sekunden: Pfeil und Schaden entstehen zu Beginn des Schlags, darum steigt das Bild kurz
+/// vor dem Loslassen der Sehne (Bild 12) und vor dem Treffer der Klinge (Bild 7) ein.
+fn lead(asset: &str, anim: &str) -> f64 {
+    if anim != ANIM_ATTACK {
+        0.0
+    } else if asset.ends_with("bogenschuetze") {
+        0.45
+    } else if asset.ends_with("krieger") {
+        0.22
+    } else {
+        0.0
+    }
+}
+
+/// Gangart des gemalten Pferds beim Tempo `vx`.
+pub fn painted_gait(vx: f64) -> Want {
+    let gait = match vx.abs() {
+        v if v <= MOVE_EPS => GAIT_STAND,
+        v if v < TROT_FROM => GAIT_WALK,
+        v if v < GALLOP_FROM => GAIT_TROT,
+        _ => GAIT_GALLOP,
+    };
+    Want {
+        anim: gait.to_string(),
+        gait: gait.to_string(),
+        ..Want::default()
+    }
+}
+
+/// Bewegung einer gemalten Truppe: Bauen und Hacken sind zweierlei, Landstreicher sitzen zur Hälfte am Feuer.
+pub fn painted_want(mut want: Want, t: &Troop) -> Want {
+    let builds = t.job.as_ref().is_some_and(|j| j.r#type == "build");
+    if want.anim == ANIM_ATTACK && !want.once && builds {
+        want.anim = BUILD.to_string();
+    }
+    if want.anim == ANIM_IDLE && t.data_kind() == "vagrant" && t.id % 2 == 0 {
+        want.anim = SIT.to_string();
+    }
+    want
+}
+
+/// Die Bewegung `anim` mit Zusatz oder Spielart `suffix`, ohne dafür einen Namen zusammenzusetzen.
+fn special<'a>(art: &'a Painted, id: &str, anim: &str, suffix: &str) -> Option<&'a Clip> {
+    let fits = |k: &str| k.strip_suffix(suffix).is_some_and(|k| k == anim);
+    art.clips(id)?.iter().find(|(k, _)| fits(k)).map(|(_, c)| c)
+}
+
+/// Grundbild der Pose: die Spielart, sonst die Bewegung selbst, sonst die Ruhe.
+fn base<'a>(art: &'a Painted, fg: &Figure) -> Option<&'a Clip> {
+    let id = &fg.look.asset;
+    let own = |anim: &str| {
+        let second = if fg.second {
+            special(art, id, anim, SECOND)
+        } else {
+            None
+        };
+        second.or_else(|| art.clip(id, anim))
+    };
+    own(&fg.pose.anim)
+        .or_else(|| own(ANIM_IDLE))
+        .or_else(|| own(GAIT_STAND))
+}
+
+impl Figure {
+    /// Bild der Bewegung `c` zur Zeit `now`.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    fn frame_of(&self, c: &Clip, now: f64) -> i64 {
+        if c.stride > 0.0 {
+            return (self.phase * c.frames as f64) as i64;
+        }
+        let t = anim_time(&self.pose, now, self.shift);
+        if self.pose.dur > 0.0 {
+            c.once(t + lead(&self.look.asset, &self.pose.anim))
+        } else {
+            c.at(t)
+        }
+    }
+}
+
+impl Actors {
+    /// Ob der Look `asset` in der gerade abgeglichenen Stufe gemalt erscheint.
+    pub(super) fn has_painting(&self, asset: &str) -> bool {
+        let art = |l: &std::cell::RefCell<crate::art::Library>| {
+            l.borrow().painted.as_ref().is_some_and(|p| p.clips(asset).is_some())
+        };
+        self.stage_painted && self.lib.as_deref().is_some_and(art)
+    }
+
+    /// Schreibt die Gangart mit dem Weg bis `x` fort.
+    pub(super) fn stride(&self, fg: &mut Figure, x: f64) {
+        let way = (x - fg.x).abs();
+        if !fg.painted || !fg.known || way > JUMP {
+            return;
+        }
+        let Some(lib) = &self.lib else {
+            return;
+        };
+        let l = lib.borrow();
+        if let Some(c) = l.painted.as_deref().and_then(|a| base(a, fg))
+            && c.stride > 0.0
+        {
+            fg.phase = (fg.phase + way / c.stride).fract();
+        }
+    }
+
+    /// Ob der Zusatz der Figur (Last) in ihrer jetzigen Bewegung gemalt ist.
+    pub(super) fn shows_extra(&self, fg: &Figure) -> bool {
+        let find = |l: &crate::art::Library| {
+            special(l.painted.as_deref()?, &fg.look.asset, &fg.pose.anim, fg.extra).map(|_| ())
+        };
+        fg.painted && !fg.extra.is_empty() && self.lib.as_ref().is_some_and(|l| find(&l.borrow()).is_some())
+    }
+
+    /// Dauer der gemalten Bewegung in Sekunden, Angriffe ab ihrem Einstieg.
+    pub(super) fn painted_seconds(&self, asset: &str, anim: &str) -> Option<f64> {
+        let l = self.lib.as_ref()?.borrow();
+        let s = l.painted.as_ref()?.clip(asset, anim)?.seconds() - lead(asset, anim);
+        (s > 0.0).then_some(s)
+    }
+
+    /// Höhe der gemalten Figur über dem Fußpunkt in Spiel-Pixeln.
+    pub(super) fn painted_top(&self, fg: &Figure) -> Option<f64> {
+        let l = self.lib.as_ref()?.borrow();
+        let c = base(l.painted.as_deref()?, fg)?;
+        Some(f64::from(c.foot.1 / c.density) * UNIT_PX)
+    }
+
+    /// Zeichnet die gemalte Figur mit Schatten, Zusätzen und Glut; `false`, wenn ihr Blatt fehlt.
+    #[allow(clippy::cast_possible_truncation)]
+    pub(super) fn draw_painted(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, x: f64) -> bool {
+        let Some(lib) = &self.lib else {
+            return false;
+        };
+        let l = lib.borrow();
+        let Some((art, clip)) = l.painted.as_deref().and_then(|a| Some((a, base(a, fg)?))) else {
+            return false;
+        };
+        let v = View::new(c);
+        let y = WALK - fg.lift as f32 * UNIT;
+        let at = Place::new(v.x(x), y).flipped(fg.left);
+        let i = fg.frame_of(clip, self.now);
+        let alpha = fg.alpha as f32;
+        let sky = dst.sky();
+        let b = &mut Brush { dst, v };
+        if fg.lift <= 0.0 {
+            b.shadow(art, clip.w * UNIT / clip.density, at, sky, alpha);
+        }
+        let body = Paint {
+            alpha,
+            foot: (y, 1.0),
+            ..Paint::new(Art::Body)
+        };
+        b.stamp(clip, i, at, &body);
+        if !fg.extra.is_empty()
+            && let Some(over) = special(art, &fg.look.asset, &fg.pose.anim, fg.extra)
+        {
+            b.stamp(over, i, at, &body);
+        }
+        if let Some(tex) = clip.glow {
+            let light = Paint {
+                alpha,
+                haze: 1.0,
+                ..Paint::new(Art::Color)
+            };
+            b.stamp(&Clip { tex, ..*clip }, i, at, &light);
+        }
+        true
+    }
+}
+
+#[cfg(test)]
+#[path = "painted_tests.rs"]
+mod painted_tests;

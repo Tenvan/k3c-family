@@ -142,6 +142,11 @@ impl Actors {
     /// topPx ist die Oberkante der gezeichneten Figur über dem Fußpunkt in Spiel-Pixeln (Rig: Rahmen-Oberkante, beritten
     /// samt Reittier; Sheet: Höhe über dem Fuß-Ursprung).
     pub fn top_px(&self, fg: &Figure) -> f64 {
+        if fg.painted
+            && let Some(top) = self.painted_top(fg)
+        {
+            return top;
+        }
         if fg.actor.is_some() {
             let (size, frame) = rig_size(fg);
             return -frame[1] * size * UNIT_PX;
@@ -160,7 +165,7 @@ impl Actors {
             return;
         };
         let top = self.top_px(fg);
-        if carrying(t.job.as_ref()) {
+        if carrying(t.job.as_ref()) && !self.shows_extra(fg) {
             let b = load_box(top, fg.left);
             ink.rect(dst, a, b, EDGE_WIDTH / 2.0, tint(LOAD_EDGE, fg.ui));
             ink.rect(dst, a, b, -EDGE_WIDTH / 2.0, tint(LOAD_FILL, fg.ui));

@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use k3c_platform::{App, InputState, log};
+use k3c_platform::{App, Canvas, InputState, Offscreen, log};
 use k3c_room::store::Stamp;
 
 use super::launch::{build_game, load_libs};
@@ -13,6 +13,45 @@ use super::shots_canvas::ShotCanvas;
 use super::{Args, Game};
 use crate::local::config::Config as SessionConfig;
 use crate::local::session::Session;
+use crate::still::Image;
+
+/// Eine Zeichenfläche der Aufnahme: nimmt die Aufrufe eines Bilds und liefert es als Pixel.
+pub trait Surface {
+    fn canvas(&mut self) -> &mut dyn Canvas;
+    /// Rechnet das laufende Bild und beginnt das nächste.
+    fn next_image(&mut self) -> Result<Image, String>;
+}
+
+impl Surface for ShotCanvas {
+    fn canvas(&mut self) -> &mut dyn Canvas {
+        self
+    }
+
+    fn next_image(&mut self) -> Result<Image, String> {
+        Ok(ShotCanvas::next_image(self))
+    }
+}
+
+/// Aufnahme auf der Grafikkarte (`--gpu`): dieselbe Kette wie im Fenster, nur sie zeigt die gemalte Welt.
+struct GpuSurface {
+    off: Offscreen,
+    w: u32,
+    h: u32,
+}
+
+impl Surface for GpuSurface {
+    fn canvas(&mut self) -> &mut dyn Canvas {
+        self.off.canvas()
+    }
+
+    fn next_image(&mut self) -> Result<Image, String> {
+        Ok(Image {
+            width: self.w,
+            height: self.h,
+            pix: self.off.shoot()?,
+        })
+    }
+}
 
 /// Die Uhr der Spielstände im Aufnahme-Modus (das Bild hängt nicht von der Wanduhr ab; Go: `shotTime`).
 fn shot_time() -> Stamp {
@@ -71,15 +110,20 @@ pub fn run(args: &Args) -> Result<(), String> {
 
 fn run_in(a: &Args) -> Result<(), String> {
     let (w, h) = (u32::try_from(a.w).unwrap_or(1), u32::try_from(a.h).unwrap_or(1));
-    let mut canvas = ShotCanvas::new(w, h);
-    let libs = load_libs(a, &mut canvas)?;
+    let mut surface: Box<dyn Surface> = if a.gpu {
+        let off = Offscreen::open(w, h).map_err(|e| format!("🚫 --gpu: keine Grafikkarte: {e}"))?;
+        Box::new(GpuSurface { off, w, h })
+    } else {
+        Box::new(ShotCanvas::new(w, h))
+    };
+    let libs = load_libs(a, surface.canvas())?;
     let mut g = build_game(a, open_recording(a), &libs)?;
-    record(&mut g, &mut canvas)
+    record(&mut g, surface.as_mut())
 }
 
 /// Nimmt auf, bis der `Shooter` den Streifen geschrieben hat: Takt, Bild, Datei. Endet das Spiel vorher (Fehler beim
 /// Laden, Ende über das Menü), ist das ein Fehler (Go beendete dann ohne Streifen und ohne Fehler).
-pub fn record(g: &mut Game, canvas: &mut ShotCanvas) -> Result<(), String> {
+pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
     let raw = InputState::new();
     while !App::done(g) {
         g.update(&raw);
@@ -89,8 +133,8 @@ pub fn record(g: &mut Game, canvas: &mut ShotCanvas) -> Result<(), String> {
         if App::done(g) {
             break;
         }
-        g.draw_frame(canvas, 0.0);
-        let img = canvas.next_image();
+        g.draw_frame(surface.canvas(), 0.0);
+        let img = surface.next_image()?;
         let tick = g.frame.tick;
         if let Some(s) = g.shots.as_mut() {
             s.store(img, tick);

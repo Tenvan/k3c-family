@@ -1,8 +1,12 @@
 //! `impl Canvas for Frame`: Aufrufe → Instanzen und Dreiecke (siehe `batch.rs`).
 
 use crate::batch::{Inst, Pending, SOLID, Vertex};
+use crate::scene::PaintInst;
 use crate::ttf::{ATLAS, quant_px};
-use crate::{Affine, Blend, Canvas, Filter, FontId, Frame, LOGICAL, MirrorUniforms, Rect, RiverUniforms, TexId, font};
+use crate::{
+    Affine, Art, Blend, Canvas, Filter, FontId, Frame, LOGICAL, Lamp, MirrorUniforms, Paint, Rect, RiverUniforms,
+    Scene, Sky, TexId, font,
+};
 
 impl Canvas for Frame {
     fn size(&self) -> (f32, f32) {
@@ -35,16 +39,63 @@ impl Canvas for Frame {
 
     fn texture_with(&mut self, rgba: &[u8], w: u32, h: u32, filter: Filter) -> TexId {
         assert_eq!(rgba.len(), w as usize * h as usize * 4, "RGBA8 erwartet");
-        let id = TexId(self.sizes.len() as u32);
-        self.sizes.push((w.max(1), h.max(1)));
-        self.pending.push(Pending {
-            id,
-            w,
-            h,
-            filter,
-            rgba: rgba.to_vec(),
-        });
-        id
+        self.add_texture((w, h), filter, rgba.to_vec(), None, false)
+    }
+
+    fn texture_pair(&mut self, color: &[u8], normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
+        let n = w as usize * h as usize * 4;
+        assert!(
+            color.len() == n && normal.is_none_or(|b| b.len() == n),
+            "RGBA8 gleicher Größe erwartet"
+        );
+        self.add_texture((w, h), Filter::Linear, color.to_vec(), normal.map(<[u8]>::to_vec), true)
+    }
+
+    fn can_paint(&self) -> bool {
+        !self.no_scene
+    }
+
+    fn scene(&mut self, s: &Scene) -> bool {
+        if self.no_scene {
+            return false;
+        }
+        self.push_scene(s);
+        true
+    }
+
+    fn paint(&mut self, t: Option<TexId>, src: Rect, tf: Affine, p: &Paint) {
+        let (key, size) = match t {
+            None => (SOLID, (1.0, 1.0)),
+            Some(t) => match self.tex_size(t) {
+                Some(size) => (t.0, size),
+                None => return,
+            },
+        };
+        self.push_paint(key, p.art, PaintInst::new(src, size, tf, p));
+    }
+
+    fn shade(&mut self, on: bool) {
+        self.shade = on;
+    }
+
+    fn memory(&self) -> u64 {
+        self.bytes.iter().sum()
+    }
+
+    fn sky(&self) -> Option<Sky> {
+        self.running_sky()
+    }
+
+    fn lamp(&mut self, l: &Lamp) {
+        if l.k > 0.0 && l.r > 0.0 {
+            self.push_lamp(l);
+        }
+    }
+
+    fn water(&mut self, strokes: TexId) {
+        if self.tex_size(strokes).is_some() {
+            self.push_water(strokes);
+        }
     }
 
     fn free_texture(&mut self, t: TexId) {
@@ -55,6 +106,17 @@ impl Canvas for Frame {
         let Some((w, h)) = self.tex_size(t) else {
             return;
         };
+        if self.scene_light().is_some() && src.w != 0.0 && src.h != 0.0 {
+            let tf = Affine {
+                a: dst.w / src.w,
+                d: dst.h / src.h,
+                tx: dst.x,
+                ty: dst.y,
+                ..Affine::IDENTITY
+            };
+            self.push_shaded(t, src, tf, tint);
+            return;
+        }
         let uv = [src.x / w, src.y / h, src.w / w, src.h / h];
         self.push_quad(t.0, Inst::rect(dst, tint, uv));
     }
@@ -63,6 +125,10 @@ impl Canvas for Frame {
         let Some((w, h)) = self.tex_size(t) else {
             return;
         };
+        if self.scene_light().is_some() {
+            self.push_shaded(t, src, tf, tint);
+            return;
+        }
         // Einheitsquadrat → Quellgröße → GeoM (wie DrawImage auf ein SubImage).
         let inst = Inst {
             m: [tf.a * src.w, tf.b * src.h, tf.c * src.w, tf.d * src.h],
@@ -190,21 +256,48 @@ impl Canvas for Frame {
 }
 
 impl Frame {
+    /// Einfaches Sprite als beleuchtete, flache Figur der Szene.
+    fn push_shaded(&mut self, t: TexId, src: Rect, tf: Affine, [r, g, b, alpha]: [f32; 4]) {
+        let p = Paint {
+            tint: [r, g, b],
+            alpha,
+            ..Paint::new(Art::Body)
+        };
+        self.paint(Some(t), src, tf, &p);
+    }
+
     /// Legt die Atlas-Textur beim ersten Bedarf an (leer; Glyphen kommen als Teil-Updates).
     fn atlas_texture(&mut self) -> TexId {
         if let Some(t) = self.atlas_tex {
             return t;
         }
+        let blank = vec![0; (ATLAS * ATLAS * 4) as usize];
+        let id = self.add_texture((ATLAS, ATLAS), Filter::Linear, blank, None, false);
+        self.atlas_tex = Some(id);
+        id
+    }
+
+    fn add_texture(
+        &mut self,
+        (w, h): (u32, u32),
+        filter: Filter,
+        rgba: Vec<u8>,
+        normal: Option<Vec<u8>>,
+        mips: bool,
+    ) -> TexId {
         let id = TexId(self.sizes.len() as u32);
-        self.sizes.push((ATLAS, ATLAS));
+        self.sizes.push((w.max(1), h.max(1)));
+        let raw = (rgba.len() + normal.as_ref().map_or(0, Vec::len)) as u64;
+        self.bytes.push(if mips { raw * 21 / 16 } else { raw });
         self.pending.push(Pending {
             id,
-            w: ATLAS,
-            h: ATLAS,
-            filter: Filter::Linear,
-            rgba: vec![0; (ATLAS * ATLAS * 4) as usize],
+            w,
+            h,
+            filter,
+            rgba,
+            normal,
+            mips,
         });
-        self.atlas_tex = Some(id);
         id
     }
 }

@@ -102,22 +102,13 @@ fn left_key(action: &str) -> Option<&'static str> {
     })
 }
 
-/// right_key: Tastatur-Profil pfeile (None = nicht belegt).
+/// right_key: Tastatur-Profil pfeile: Pfeile zum Laufen, alles andere wie im Profil wasd (None = nicht belegt).
 fn right_key(action: &str) -> Option<&'static str> {
-    Some(match action {
-        "confirm" => "ENTER",
-        "pause" => "ESC",
-        "fullscreen" => "F11",
-        "attack" => "CONTROLRIGHT",
-        "skill1" => "INSERT",
-        "skill2" => "DELETE",
-        "skill3" => "END",
-        "skill4" => "PAGEDOWN",
-        "skillMenu" => "DOWN",
-        "left" => "LEFT",
-        "right" => "RIGHT",
-        _ => return None,
-    })
+    match action {
+        "left" => Some("LEFT"),
+        "right" => Some("RIGHT"),
+        _ => left_key(action),
+    }
 }
 
 /// key_name liefert den Namen der Taste der Tastatur-Belegung layout (0 wasd, 1 pfeile) für action ("" = nicht

@@ -2,10 +2,13 @@
 
 mod gpu;
 mod keys;
+mod mips;
 mod mirror_setup;
 mod pads;
+mod scene;
 mod setup;
 mod sound;
+mod surface;
 
 #[cfg(test)]
 pub(crate) use sound::decode as decode_sound;
@@ -27,6 +30,7 @@ use crate::measure::SecondStat;
 use crate::{App, Frame, Measure, Runner};
 
 use gpu::Gfx;
+pub use gpu::Offscreen;
 use pads::Pads;
 
 /// Bilder im Messring (rund 18 Minuten bei 60 Hz).
@@ -123,6 +127,7 @@ impl<'a> WinLoop<'a> {
         log::info("🚀 Fenster offen", &[("backend", &backend)]);
         self.backend = backend;
         self.frame.set_mirror_support(gfx.mirror_ok());
+        self.frame.set_scene_support(gfx.scene_ok());
         self.gfx = Some(gfx);
         win.request_redraw();
         self.win = Some(win);

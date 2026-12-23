@@ -35,7 +35,14 @@ fn texts(items: &[Item]) -> Vec<&str> {
 fn kosten_als_icons_mit_zahl_und_kleinem_namen() {
     let mut p = Planner::new(Some(Rc::new(AllSheets)));
     p.price_cost(0.0, 1.0, (3, 1), "Mauer", &cost(), true);
-    let icons: Vec<&Item> = p.top.iter().filter(|i| i.shape == Shape::Sprite).collect();
+    let sprites = |k: &'static str| {
+        p.top
+            .iter()
+            .filter(move |i| i.shape == Shape::Sprite && i.look.asset.starts_with(k))
+    };
+    let coins: Vec<&str> = sprites("icons/muenze").map(|i| i.look.anim).collect();
+    assert_eq!(coins, ["voll", "idle", "idle"], "drei Münz-Plätze, einer bezahlt");
+    let icons: Vec<&Item> = sprites("icons/icon-").collect();
     assert_eq!(icons.len(), 2, "Holz und Stein");
     assert_eq!(icons[0].look.asset, "icons/icon-holz");
     assert_eq!(icons[1].look.asset, "icons/icon-stein");

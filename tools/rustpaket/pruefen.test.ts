@@ -16,7 +16,7 @@ function fullPackage(): Map<string, number> {
   const files = [
     'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'data/biomes.json',
     'data/worlds/standard.json', 'public/grafik/figuren/index.paper.json', 'public/audio/README.md',
-    'public/schrift/LICENSE', 'public/rig/rig.json',
+    'public/schrift/LICENSE', 'public/rig/rig.json', 'public/grafik/gemalt/landschaft/wiese/manifest.json',
   ];
   return new Map(files.map((f) => [f, 3]));
 }
@@ -39,7 +39,7 @@ const check = (files: Map<string, number>, maxExeBytes = 40 * MIB, lokal = false
 
 describe('pruefe', () => {
   it('nimmt ein vollständiges Paket an', () => {
-    expect(check(fullPackage())).toEqual({ mangel: [], n: 12 });
+    expect(check(fullPackage())).toEqual({ mangel: [], n: 13 });
   });
 
   it('meldet fehlende Pflichtdateien und -ordner', () => {
@@ -49,6 +49,14 @@ describe('pruefe', () => {
     expect(mangel).toContain('Pflichtdatei fehlt: LIZENZEN.txt');
     expect(mangel).toContain('Pflichtordner leer oder fehlt: public/audio (erwartet *)');
     expect(mangel).toContain('Pflichtordner leer oder fehlt: data/worlds (erwartet *.json)');
+  });
+
+  // Ohne gemalte Grafik zeigt das Spiel still den Papierschnitt: Das Paket wäre unbemerkt unvollständig.
+  it('verlangt die gemalte Landschaft mit Manifest', () => {
+    const p = fullPackage();
+    p.delete('public/grafik/gemalt/landschaft/wiese/manifest.json');
+    p.set('public/grafik/gemalt/landschaft/wiese/ruhe.png', 1);
+    expect(check(p).mangel).toEqual(['Pflichtordner leer oder fehlt: public/grafik/gemalt/landschaft (erwartet *manifest.json)']);
   });
 
   it('meldet verbotene Dateien und Ordner', () => {
@@ -66,7 +74,7 @@ describe('pruefe', () => {
         'verbotene Datei: public/rig/go.mod (Entwickler-Datei)',
         'verbotener Ordner: saves',
       ],
-      n: 17,
+      n: 18,
     });
   });
 
@@ -117,7 +125,7 @@ describe('main pruefen', () => {
         mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
         writeFileSync(path.join(dir, file), file === 'LIZENZEN.txt' ? LIZENZEN : 'x');
       }
-      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (12 Dateien)\n`, err: '' });
+      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (13 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
       expect(run(['pruefen', dir]).out).toBe('❌ verbotener Ordner: reports\n');
       expect(run(['pruefen', '-lokal', dir]).code).toBe(0);

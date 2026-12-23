@@ -36,15 +36,15 @@ fn glyph_schluessel() {
         (
             ARROWS,
             [
-                "key:ENTER",
+                "key:SPACE",
                 "key:ESC",
                 "key:F11",
-                "key:CONTROLRIGHT",
-                "key:INSERT",
-                "key:DELETE",
-                "key:END",
-                "key:PAGEDOWN",
-                "key:DOWN",
+                "key:E",
+                "key:Q",
+                "key:R",
+                "key:T",
+                "key:Z",
+                "key:K",
             ],
         ),
     ];
@@ -66,8 +66,8 @@ fn glyph_beschriftung() {
     assert_eq!(label("de", "confirm", WASD), "Leertaste");
     assert_eq!(label("en", "confirm", WASD), "Space");
     assert_eq!(label("de", "skillMenu", GP), "D-Pad ↓");
-    assert_eq!(label("de", "skill2", ARROWS), "Entf");
-    assert_eq!(label("en", "skill4", ARROWS), "Page Down");
+    assert_eq!(label("de", "skill2", ARROWS), "R");
+    assert_eq!(label("en", "confirm", ARROWS), "Space");
     assert_eq!(label("de", "fullscreen", GP), "RS");
     assert_eq!(label("de", "dance", GP), "dance");
     assert_eq!(slot_labels("de", WASD), ["E", "Q", "R", "T", "Z", "K"]);
@@ -95,7 +95,7 @@ fn glyph_farben_kontrast() {
 #[test]
 fn tasten_tabellen() {
     assert_eq!(key_name(0, "attack"), "E");
-    assert_eq!(key_name(1, "attack"), "CONTROLRIGHT");
+    assert_eq!(key_name(1, "attack"), "E");
     assert_eq!(key_name(0, "left"), "A");
     assert_eq!(key_name(1, "right"), "RIGHT");
     assert_eq!(key_name(0, "dance"), "");
@@ -133,20 +133,20 @@ fn beitritts_hinweis() {
     assert_eq!(
         hint("de", &[KEYS1]),
         "Enter drücken zum Beitreten",
-        "B-946: Enter statt Leertaste"
+        "B-946: Enter gilt in jedem Profil"
     );
     assert_eq!(hint("en", &[KEYS1]), "Press Enter to join", "englisch");
     assert_eq!(hint("de", &[]), "", "alle beigetreten");
 }
 
-/// Bedienhinweis des Skill-Menüs mit den Tasten des Profils: Profil pfeile nennt Pfeile und Enter.
+/// Bedienhinweis des Skill-Menüs mit den Tasten des Profils: Profil pfeile nennt Pfeile und Leertaste.
 #[test]
 fn menu_footer_per_device() {
     let cases = [
         (WASD, "A / D wählen · Leertaste bestätigen · K schließen"),
         (
             ARROWS,
-            "Pfeil links / Pfeil rechts wählen · Enter bestätigen · Pfeil unten schließen",
+            "Pfeil links / Pfeil rechts wählen · Leertaste bestätigen · K schließen",
         ),
         (GP, "◄ ► wählen · A bestätigen · B schließen"),
     ];

@@ -28,6 +28,8 @@ pub mod layers;
 pub mod light;
 pub mod lightdraw;
 pub mod mirror;
+pub mod painted;
+pub use painted::painted_ready;
 pub mod river;
 pub mod sky;
 pub mod tint;
@@ -65,6 +67,8 @@ pub struct World {
     pub dens: forest::Densities,
     /// Weißes 1×1-Bild für die Lichtkarte (Go: `w.pixel()`), beim ersten Zeichnen angelegt.
     pub light_pixel: Option<k3c_platform::TexId>,
+    /// Gemalte Welt (Entscheidung 015), beim ersten gemalten Bild geöffnet.
+    pub painted: painted::Canvasser,
 }
 
 /// Parts sind die Beiträge der Welt für game: die Drawer in Anmeldereihenfolge (fern, mitte, nah, Boden, Fluss,
@@ -101,6 +105,8 @@ pub fn new(lib: Option<Rc<Library>>) -> Parts {
             part(Layer::RIVER, Part::River),
             part(Layer::ACTORS, Part::Torches),
             part(Layer::RIVER, Part::Light),
+            // Vor den Anzeigen, damit sich auch Effekte im gemalten Wasser spiegeln
+            part(Layer::HUD, Part::Front),
         ],
         camera_rule: Some(Box::new(Far { w: Rc::clone(&w) })),
         asset_source: Some(Box::new(Far { w })),
@@ -124,6 +130,8 @@ pub enum Part {
     Light,
     /// Fackeln der Gebäude: über den Gebäuden, unter den Figuren (LA1.5)
     Torches,
+    /// Gemalte Welt: Strahlen, Ufer, Wasser und Vordergrund vor allen Figuren und Effekten
+    Front,
 }
 
 /// LayerDrawer zeichnet eine Ebene über eine Methode der Welt.
@@ -140,6 +148,9 @@ impl Drawer for LayerDrawer {
 
     fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
         let mut w = self.w.borrow_mut();
+        if w.draw_painted(self.part, dst, f, c) {
+            return;
+        }
         match self.part {
             Part::Far => w.draw_far(dst, f, c),
             Part::Mid => w.draw_mid(dst, f, c),
@@ -148,6 +159,7 @@ impl Drawer for LayerDrawer {
             Part::River => w.draw_river(dst, f, c),
             Part::Light => w.draw_light(dst, f, c),
             Part::Torches => w.draw_torch_part(dst, f, c),
+            Part::Front => {}
         }
     }
 }
@@ -193,6 +205,7 @@ impl World {
             halo_mesh: HaloMesh::default(),
             dens: forest::Densities::default(),
             light_pixel: None,
+            painted: painted::Canvasser::default(),
         }
     }
 

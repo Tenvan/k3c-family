@@ -104,7 +104,8 @@ impl Planner {
             if !visible(k, n.x, 3.0) || self.plantation_tree(w, n) {
                 continue;
             }
-            if n.kind == "tree" {
+            let drawn = self.art.is_some() && n.kind == "tree";
+            if n.kind == "tree" && !drawn {
                 self.roots.clear();
                 let per = values().roots_by_biom.get(biome).copied().unwrap_or(0);
                 deco_roots(&mut self.roots, n.x, biome, per);
@@ -114,7 +115,9 @@ impl Planner {
             }
             // Welt-Skins (B-994) tauscht `apply_skins` am Ende von `plan`; `size` misst schon das Ersatz-Asset
             let l = variant_look(&n.kind, &n.variant, biome, n.x).unwrap_or_else(|| node_look(&n.kind, n.x, biome));
-            let h = if let Some((_, h)) = self.size(l) {
+            let h = if drawn {
+                px(158.0)
+            } else if let Some((_, h)) = self.size(l) {
                 self.body.push(Item {
                     shape: Shape::Sprite,
                     look: l,

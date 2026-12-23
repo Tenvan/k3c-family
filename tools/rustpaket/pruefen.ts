@@ -22,7 +22,8 @@ const MAX_DEVWIN_BYTES = 5 * (1 << 20);
 // Pflichtordner müssen mindestens eine Datei enthalten, deren Name auf das Suffix endet (leer = beliebig).
 // data/worlds hält die Welten des Pakets (B-1210).
 const REQUIRED_DIRS: [dir: string, suffix: string][] = [
-  ['data', '.json'], ['data/worlds', '.json'], ['public/grafik', 'index.paper.json'], ['public/audio', ''], ['public/rig', ''],
+  ['data', '.json'], ['data/worlds', '.json'], ['public/grafik', 'index.paper.json'],
+  ['public/grafik/gemalt/landschaft', 'manifest.json'], ['public/audio', ''], ['public/rig', ''],
 ];
 
 const FORBIDDEN_EXT = ['.go', '.rs', '.pdb', '.tmp'];

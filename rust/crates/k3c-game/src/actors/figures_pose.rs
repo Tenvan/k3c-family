@@ -18,11 +18,12 @@ impl Actors {
     /// neu ist oder sich ihr Look geändert hat (Landstreicher wird Bauer). mounted: Monarch auf dem Reittier des
     /// Katalogs.
     pub fn figure(&mut self, k: Key, look: Look, mounted: bool) -> Figure {
+        let painted = self.has_painting(&look.asset);
         let mut fg = match self.figs.remove(&k) {
-            Some(f) if f.look == look => f,
+            Some(f) if f.look == look && f.painted == painted => f,
             _ => Figure {
                 alpha: look.alpha,
-                pending: !look.sheet && self.lib.is_some(),
+                pending: !look.sheet && !painted && self.lib.is_some(),
                 look,
                 actor: None,
                 broken: false,
@@ -40,6 +41,10 @@ impl Actors {
                 posed: false,
                 dirty: false,
                 posed_at: 0.0,
+                painted,
+                phase: 0.0,
+                second: false,
+                extra: "",
             },
         };
         fg.generation = self.generation;
@@ -172,6 +177,9 @@ impl Actors {
 
     /// setState stellt die Pose am Actor ein bzw. prüft das Sheet.
     fn set_state(&self, fg: &mut Figure, p: &Pose) -> Result<(), String> {
+        if fg.painted {
+            return Ok(());
+        }
         let sheet = fg.look.sheet;
         let Some(a) = fg.actor.as_mut() else {
             if sheet
@@ -208,6 +216,9 @@ impl Actors {
     /// duration: Länge der eingestellten Einmal-Animation (ein Zyklus des Rigs bzw. alle Bilder des Sheets).
     #[allow(clippy::cast_precision_loss)]
     pub fn duration(&self, fg: &Figure, p: &Pose) -> f64 {
+        if fg.painted {
+            return self.painted_seconds(&fg.look.asset, &p.anim).unwrap_or(DEFAULT_ONCE);
+        }
         if let Some(a) = &fg.actor
             && let Ok(f) = a.freq()
             && f > 0.0

@@ -136,7 +136,8 @@ impl Actors {
             return;
         };
         let top = self.top_px(fg);
-        if p.crown.is_none() || crown_carrier(w, p) {
+        // Der gemalte König trägt seine Krone auf dem Kopf
+        if (p.crown.is_none() && !fg.painted) || crown_carrier(w, p) {
             self.crown(dst, a, (0.0, top + CROWN_ABOVE), fg.ui);
         }
         if p.banner != 0 {

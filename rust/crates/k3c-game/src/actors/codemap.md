@@ -17,6 +17,8 @@ Port von `native/k3c-game/actors/*.go`.
   `anim_time`, `sheet_frame`, `mount_gait`).
 - `figures.rs` / `figures_pose.rs`: `Figure`, `Key`, Anlegen (`figure`, `ensure_actors`), `apply`, Warnungen;
   `pose.rs`: Pose im Takt fortschreiben (`advance_all`, `MAX_POSE_STEP`).
+- `painted.rs`: gemalte Figuren (Entscheidung 015): Blatt mit dem Namen des Papier-Assets statt Rig oder Sheet, Gangart nach
+  Strecke (`stride`), Krone, Last, zweiter Spieler, Glut; fehlt es, bleibt die alte Figur.
 - `draw.rs`: `ActorsDrawer`, `draw_figure`, Tönung. `marks.rs`, `markdraw.rs`, `combatmarks.rs`: Balken, Beute- und
   Last-Anzeigen, Spielermarker, Krone, Banner, Schild. `festival.rs`: tanzende Bürger und jubelnde Truppen im Hub
   (`festival_want`).

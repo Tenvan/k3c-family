@@ -43,6 +43,7 @@ const GOOD: &[&[&str]] = &[
     &["--grafik", "ordner"],
     &["--river", "shader"],
     &["--river", "tiles"],
+    &["--shots", "bilder", "--seed", "s", "--gpu"],
     &["--stats"],
     &["--devwin"],
     &["--stall", "--shots", "bilder", "--seed", "s"],

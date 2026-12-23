@@ -269,8 +269,19 @@ pub fn upload(
         view_formats: &[],
     });
     write(queue, &tex, (0, 0, w, h), rgba);
+    let bg = bind_texture(device, bgl, sampler, &tex);
+    (tex, bg)
+}
+
+/// Bind-Group einer Textur mit ihrem Sampler.
+pub fn bind_texture(
+    device: &wgpu::Device,
+    bgl: &wgpu::BindGroupLayout,
+    sampler: &wgpu::Sampler,
+    tex: &wgpu::Texture,
+) -> wgpu::BindGroup {
     let view = tex.create_view(&Default::default());
-    let bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: None,
         layout: bgl,
         entries: &[
@@ -283,8 +294,7 @@ pub fn upload(
                 resource: wgpu::BindingResource::Sampler(sampler),
             },
         ],
-    });
-    (tex, bg)
+    })
 }
 
 /// Schreibt RGBA8 in den Ausschnitt `(x, y, w, h)` der Textur (leer: nichts).

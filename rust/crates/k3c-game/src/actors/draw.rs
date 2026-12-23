@@ -104,6 +104,7 @@ impl Actors {
             };
             if let Some(fg) = self.figs.get(&k)
                 && !fg.broken
+                && !fg.painted
             {
                 self.player_marker(dst, c, fg, p);
             }
@@ -124,6 +125,9 @@ impl Actors {
         };
         if fg.broken {
             return false;
+        }
+        if fg.painted {
+            return self.draw_painted(dst, c, fg, x);
         }
         let y = c.screen_y(fg.lift);
         if fg.actor.is_none() {

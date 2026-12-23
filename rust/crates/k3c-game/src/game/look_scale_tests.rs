@@ -15,7 +15,8 @@ fn cell_of(r: crate::view::cell::Rectangle, n: usize) -> Cell {
     c
 }
 
-/// AC-02: M (Monarch, 3,797 Units) ist ≈ 12 % der Ansicht bei einer, ≈ 16 % der Hälfte bei zwei Ansichten; die Hälfte
+/// AC-02: M (Monarch, 3,797 Units) ist ≈ 16 % der Ansicht bei einer, ≈ 22 % der Hälfte bei zwei Ansichten (seit GM2 der
+/// Ausschnitt der gemalten Vorbilder); die Hälfte
 /// zeigt M 0,7-fach der vollen Ansicht in px. Profil `go`: 420/32 Units über der Gehlinie in beiden Fällen.
 #[test]
 #[allow(clippy::cast_precision_loss)]
@@ -28,8 +29,8 @@ fn masstab_in_monarchenhoehen() {
         })
     };
     let (one, two) = (m_share("k2c", 1), m_share("k2c", 2));
-    assert!((one - 0.12).abs() < 0.01, "M bei einer Ansicht: {one}");
-    assert!((two - 0.16).abs() < 0.01, "M je Hälfte: {two}");
+    assert!((one - 0.16).abs() < 0.01, "M bei einer Ansicht: {one}");
+    assert!((two - 0.223).abs() < 0.01, "M je Hälfte: {two}");
     assert!((two / one * 0.5 - 0.7).abs() < 0.01, "Hälfte: {two} gegen {one}");
     for n in [1_usize, 2] {
         let units = with_profile("go", || {

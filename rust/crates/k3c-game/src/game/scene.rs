@@ -8,7 +8,7 @@ use crate::view::input::{Action, Command, DeviceID, DeviceKind};
 use k3c_platform::log;
 
 /// Grenzen der Schalter.
-pub const MAX_SHOTS: i64 = 64;
+pub const MAX_SHOTS: i64 = 900;
 /// Vier Stunden Spielzeit in Takten.
 pub const MAX_TICK: i64 = 30 * 60 * 60 * 4;
 pub const MIN_WIDTH: i64 = 320;
@@ -89,6 +89,8 @@ pub struct Args {
     pub stall: bool,
     /// --devwin (oder K3C_DEVWIN=1): das Cheat-Fenster beim Start öffnen (RU56)
     pub devwin: bool,
+    /// --gpu: Aufnahme auf der Grafikkarte statt mit dem Software-Rasterer (gemalte Welt, Entscheidung 015)
+    pub gpu: bool,
 }
 
 impl Scene {
@@ -120,7 +122,7 @@ impl Scene {
 pub const USAGE: &str = concat!(
     "k3c-game [--saves <ordner>] [--seed <s> | --load <name> | --flow] [--depth <n>] [--players 1|2] [--cam <x>[,<x>]] ",
     "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|keys|licenses] [--size <B>x<H>] ",
-    "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…]] ",
+    "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
     "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] [--assets] ",
     "[--grafik <ordner>] [--river shader|tiles] [--stats] [--stall] [--devwin]"
 );
@@ -200,6 +202,7 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
         stats: fs.bool("stats"),
         stall: fs.bool("stall"),
         devwin: fs.bool("devwin"),
+        gpu: fs.bool("gpu"),
         ..Args::default()
     };
     let r = RawArgs {

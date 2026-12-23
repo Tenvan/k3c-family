@@ -47,6 +47,16 @@ tasks:
       - bun tools/paper/bin/gen.ts
 
 
+  gemalt:
+    desc: 'Gemalte Grafik malen (Entscheidung 015, tools/paint): nach public/grafik/gemalt (nicht eingecheckt), nur geänderte Stücke; Auswahl: task gen:gemalt -- [gruppe | gruppe/id] [--alles]'
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: command -v bun
+        msg: Bun fehlt (requirements.md)
+    # ohne sources/generates: main.ts vergleicht je Stück den Schlüssel im manifest.json und malt nur Geändertes
+    cmds:
+      - bun tools/paint/main.ts {{.CLI_ARGS}}
+
   rules:
     desc: "Regeltabelle Hub-Stufe → Gebäude (docs/rules/materialien-gebaeude.md § 3) aus data/hub.json erzeugen (deterministisch; bun tools/ruletable, WZ15.2, B-462)"
     dir: '{{.ROOT_DIR}}'

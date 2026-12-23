@@ -155,6 +155,20 @@ impl Assets {
 /// `read_png` liest ein PNG als vormultipliziertes RGBA8 (das Format, das `Canvas::texture` erwartet): Pixel, Breite,
 /// Höhe. Der Fehlertext ist der des Dekoders bzw. des Dateisystems.
 pub fn read_png(path: &Path) -> Result<(Vec<u8>, u32, u32), String> {
+    let (buf, color, w, h) = decode_png(path)?;
+    Ok((premultiply(&buf, color)?, w, h))
+}
+
+/// Wie [`read_png`], aber ohne Vormultiplizieren und nur für RGBA: Datenbilder, deren Deckkraft einen Wert trägt.
+pub fn read_png_raw(path: &Path) -> Result<(Vec<u8>, u32, u32), String> {
+    let (buf, color, w, h) = decode_png(path)?;
+    if color != png::ColorType::Rgba {
+        return Err(format!("RGBA erwartet, nicht {color:?}"));
+    }
+    Ok((buf, w, h))
+}
+
+fn decode_png(path: &Path) -> Result<(Vec<u8>, png::ColorType, u32, u32), String> {
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut decoder = png::Decoder::new(std::io::BufReader::new(file));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
@@ -162,7 +176,7 @@ pub fn read_png(path: &Path) -> Result<(Vec<u8>, u32, u32), String> {
     let mut buf = vec![0; reader.output_buffer_size().ok_or("PNG zu groß")?];
     let info = reader.next_frame(&mut buf).map_err(|e| e.to_string())?;
     buf.truncate(info.buffer_size());
-    Ok((premultiply(&buf, info.color_type)?, info.width, info.height))
+    Ok((buf, info.color_type, info.width, info.height))
 }
 
 /// Rechnet wie `draw.Draw(…, draw.Src)` von NRGBA nach RGBA: `c * (a·0x101) / 0xff >> 8`.

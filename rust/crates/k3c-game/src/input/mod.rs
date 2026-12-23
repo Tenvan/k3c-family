@@ -5,15 +5,15 @@
 //! ```text
 //! Befehl (gehalten)  wasd          pfeile                     Gamepad (Xbox)
 //! laufen             A / D         ← / →                      linker Stick oder Steuerkreuz ←/→
-//! Galopp (Sprint)    Shift links   Shift rechts               RT
-//! zahlen             Leertaste     Enter, Num-Enter, Leertaste  A   (B-917: die Leertaste löst in jedem Profil aus)
-//! Schlag             E             Strg rechts, Num 0         X
-//! Skill 1 … 4        Q, R, T, Z    Einfg, Entf, Ende, Bild ↓  LB, RB, LT, Steuerkreuz ↑ (der niedrigste gewinnt)
-//!                                  oder Num 1 … Num 4
+//! Galopp (Sprint)    Shift links   Shift links oder rechts    RT
+//! zahlen             Leertaste     Leertaste, Enter, Num-Enter  A   (B-917: die Leertaste löst in jedem Profil aus)
+//! Schlag             E             E, Strg rechts, Num 0      X
+//! Skill 1 … 4        Q, R, T, Z    Q, R, T, Z oder Einfg,     LB, RB, LT, Steuerkreuz ↑ (der niedrigste gewinnt)
+//!                                  Entf, Ende, Bild ↓, Num 1 … Num 4
 //!
 //! Aktion (Flanke)    wasd          pfeile                     Gamepad
 //! ↑ ↓ ← →            W S A D       Pfeile                     Steuerkreuz oder Stick (Wiederholung beim Halten)
-//! Bestätigen         Leertaste, Enter, Num-Enter  Enter, Num-Enter           A
+//! Bestätigen         Leertaste, Enter, Num-Enter (beide Profile)             A
 //! Zurück             Esc           Esc, Rücktaste             B (im Spiel unbelegt, game wertet sie dort nicht aus)
 //! Menü               Esc           Esc, Rücktaste             Menu kurz (beim Loslassen, < 600 ms, ohne View)
 //! View               Tab           Tab                        View (beim Loslassen, ohne Menu)

@@ -9,7 +9,7 @@ Zeichnet Bauten, Natur und Objekte aus dem Spielzustand (Port von `native/k3c-ga
 - Zustand: `listen.rs` (`Infos`, `HubState`, `StageInfo`, `listen`: abgeleiteter Zustand je Update), `simview.rs` (Trait `SimView`: Naht zu Sim-Funktionen), `pending.rs` (`LiveSimView`, `Economy`, `CombatSpot` als Platzhalter), `data.rs` (`Values` aus `data/`: Namen, Kosten).
 - Auswahl-Regeln: `buildings.rs` (`Look`, `site_look`, `stage_anim`), `nature.rs`, `sites.rs` (`nearest_tags`, Regale, Preis-Tafeln), `assets.rs` (`level_assets`: Papier-Assets je Level).
 - Zeichenliste (rein, getestet): `plan.rs` (`Planner`, `Item`, `Shape`, Trait `Sheets`) mit Teilen `plan_castle`, `plan_sites` (+ `_cargo`, `_gate`, `_marks`), `plan_entities`, `plan_objects`, `plan_combat`, `plan_cost`, `plan_hermit`, `plan_merchant`; `decor.rs`/`decor_glow.rs` (Natur-Eigenschaften), `coin_fountain.rs`.
-- Zeichnen: `paint.rs` (`Painter` über `k3c_platform`).
+- Zeichnen: `paint.rs` (`Painter` über `k3c_platform`), `painted.rs` (`Works`: gemalte Bauten und Dinge mit Fensterlicht nach Tageszeit, Feuer an Merkpunkten, Portalwirbel, bündige Mauer).
 
 ## Flow
 
