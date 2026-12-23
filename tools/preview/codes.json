@@ -1,5 +1,5 @@
 {
-  "next": 50,
+  "next": 70,
   "pieces": [
     {"code":"S1","name":"szene-abend","title":"Abend","part":"szenen"},
     {"code":"S2","name":"szene-nacht","title":"Nacht","part":"szenen"},
@@ -49,6 +49,26 @@
     {"code":"K46","name":"musik-menue","title":"Hauptmenü","part":"klang","group":"Musik im Spiel"},
     {"code":"K47","name":"musik-warnung","title":"Warnung, Gegner noch nicht zu sehen","part":"klang","group":"Musik im Spiel"},
     {"code":"K48","name":"musik-kampf","title":"Kampf, leise im Hintergrund","part":"klang","group":"Musik im Spiel"},
-    {"code":"K49","name":"musik-entwarnung","title":"Entwarnung","part":"klang","group":"Musik im Spiel"}
+    {"code":"K49","name":"musik-entwarnung","title":"Entwarnung","part":"klang","group":"Musik im Spiel"},
+    {"code":"F50","name":"gierling-koerper","title":"Drei Körper nebeneinander","part":"gegner","group":"Gierling (Greed)"},
+    {"code":"K51","name":"musik-ein-tag","title":"Ein Tag am Stück","part":"klang","group":"Musik im Spiel"},
+    {"code":"Z52","name":"zauber-eisenwall","title":"Eisenwall","part":"zauber","group":"Tank"},
+    {"code":"S53","name":"szene-ritt","title":"Ritt aus dem Wald","part":"szenen"},
+    {"code":"F54","name":"gierling-angriff","title":"Angriff","part":"gegner","group":"Gierling (Greed)"},
+    {"code":"Z55","name":"zauber-gewitter","title":"Gewittersturm","part":"zauber","group":"Zauberer"},
+    {"code":"F56","name":"gierling-raub","title":"Stiehlt Münzen","part":"gegner","group":"Gierling (Greed)"},
+    {"code":"S57","name":"szene-sonnenlauf","title":"Sonne wandert, Strahlen wandern mit","part":"szenen"},
+    {"code":"F58","name":"schuetze-lauf","title":"Lauf","part":"gegner","group":"Goblin-Bogenschütze"},
+    {"code":"S59","name":"szene-nacht-lebend","title":"Nacht am Lager, bewegt","part":"szenen"},
+    {"code":"F60","name":"gierling-rudel","title":"Drei Körper im Spielmaßstab bei Nacht","part":"gegner","group":"Gierling (Greed)"},
+    {"code":"F61","name":"goblin-tod","title":"Treffer und Tod","part":"gegner","group":"Goblin"},
+    {"code":"F62","name":"schuetze-angriff","title":"Schuss","part":"gegner","group":"Goblin-Bogenschütze"},
+    {"code":"F63","name":"goblin-flucht","title":"Flucht","part":"gegner","group":"Goblin"},
+    {"code":"F64","name":"gierling-tod","title":"Treffer und Tod","part":"gegner","group":"Gierling (Greed)"},
+    {"code":"F65","name":"wolf-lauf","title":"Lauf","part":"gegner","group":"Wolf"},
+    {"code":"L66","name":"landschaft-abend","title":"Abend aus Einzelstücken","part":"landschaft","group":"Bausteine"},
+    {"code":"F67","name":"wolf-angriff","title":"Sprung und Biss","part":"gegner","group":"Wolf"},
+    {"code":"F68","name":"wolf-schleichen","title":"Schleichen","part":"gegner","group":"Wolf"},
+    {"code":"F69","name":"schuetze-tod","title":"Treffer und Tod","part":"gegner","group":"Goblin-Bogenschütze"}
   ]
 }

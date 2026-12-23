@@ -1,6 +1,6 @@
 # GM1 · DEV · Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** GML
 - **Domäne:** DEV
 - **Reife:** bereit
@@ -66,7 +66,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | GM1.1 | `GM1.1-werkzeug-und-seite.md` | Umsetzung | autonom | fertig |
-| GM1.2 | `GM1.2-review.md` | Review | autonom | offen |
+| GM1.2 | `GM1.2-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -74,6 +74,7 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+- 2026-12-23: AC-01 bis AC-07 erfüllt, Nachweise in GM1.1 und GM1.2; sechs Review-Befunde behoben.
+- Neu: B-1333 (Projekt KOP, Sprint KO1), Idee 🧑 zum dritten Spieler.
+- Abnahme-Ticket: keins, der Sprint berührt weder Sim noch Balance noch Gen; das Projekt bekommt am Ende genau eins.
+- Version: v0.25.0 vorgeschlagen (Minor, neues Werkzeug Vorschau); gesetzt erst nach Bestätigung durch 🧑.

@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | aktiv |
+| GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | erledigt |
 
 ## Nicht-Ziele
 

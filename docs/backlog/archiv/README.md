@@ -1122,3 +1122,5 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-885](B-885-native-rig-export-bosse.md) | PAP | Schuld | mittel | verworfen | NW2 | Nativer Rig-Export der Bosse ist nach MG10 veraltet |
 | [B-1009](B-1009-anzeigename-geselle-troops.md) | SIM | Schuld | niedrig | erledigt | NW2 | Der Beruf craftsman heißt in data/troops.json Geselle statt Handwerker |
 | [B-1279](B-1279-vary-box-leak-arc.md) | SIM | Schuld | niedrig | erledigt | NW2 | vary::with_data gibt Variantendaten nie frei (Box::leak), der Speicher wächst je Lauf |
+| [B-1331](B-1331-vorschau-feste-codes.md) | DEV | Idee | hoch | erledigt | GM1 | Vorschau zeigt jedes Bild, jeden Film und jeden Klang mit festem Code und allen Fassungen |
+| [B-1332](B-1332-vorschau-aenderungswuensche.md) | DEV | Idee | hoch | erledigt | GM1 | Änderungswünsche an einer Bildstelle in der Vorschau aufnehmen und beantworten |

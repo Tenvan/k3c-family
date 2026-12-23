@@ -9,7 +9,6 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| GM1 | DEV | GML | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | – | `aktiv/GM1-vorschau-mit-codes/` |
 
 ## Offen am Gerät
 
@@ -519,3 +518,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | `erledigt/WK5-wirtschaft-grafik/` |
 | NW1 | Abnahmen und Rest aus WZN | `erledigt/NW1-wzn-rest-abnahmen/` |
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | `erledigt/NW2-restbestand-sichten/` |
+| GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | `erledigt/GM1-vorschau-mit-codes/` |
