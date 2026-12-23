@@ -168,7 +168,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1329](B-1329-ship-need-tests-rot-seit-ship-json.md) | SIM | Problem | niedrig | eingeplant | NW6 | Zwei k3c-balance-Tests (ship_need_tests) sind rot, weil data/ship.json neue Schiffskosten hat |
 | [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | eingeplant | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
-| [B-1338](B-1338-musik-und-umgebung-gemalte-welt.md) | CLI | Idee | hoch | eingeplant | GM3 | Musik folgt der Tageszeit, Gefahr kündigt sich an, der Wald klingt lebendig |
+| [B-1339](B-1339-startfilm-und-kulisse.md) | CLI | Idee | hoch | eingeplant | GM4 | Das Spiel beginnt mit einem Startfilm und geht nahtlos ins Menü über |
+| [B-1340](B-1340-menue-auf-lebender-welt.md) | CLI | Idee | hoch | eingeplant | GM4 | Menü auf lebender Welt mit eigener Federschrift |
+| [B-1341](B-1341-anzeige-knapp-und-lebendig.md) | CLI | Idee | hoch | eingeplant | GM4 | Knappe Anzeige, die Spaß macht: Münzbeutel, Tageszeile, Balken |
+| [B-1342](B-1342-gemalte-effekte-und-nachtlicht.md) | CLI | Idee | hoch | eingeplant | GM5 | Gemalte Effekte, Fackellicht und ruhige Glanzstriche im Wasser |
+| [B-1343](B-1343-gemalte-gegner.md) | CLI | Idee | hoch | eingeplant | GM5 | Gemalte Gegner in stimmigen Größen |
 
 ## Archiv
 

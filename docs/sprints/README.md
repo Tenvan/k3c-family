@@ -24,7 +24,8 @@ keine
 | NW4 | DEV | NAC | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | – | Entwurf | `geplant/NW4-cheat-fenster-und-rig-export/` |
 | NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
 | NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
-| GM3 | CLI | GML | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | – | Entwurf | `geplant/GM3-klang-der-gemalten-welt/` |
+| GM4 | CLI | GML | Startfilm, Menü auf lebender Welt und lebendige Anzeige | – | bereit | `geplant/GM4-startfilm-menue-anzeige/` |
+| GM5 | CLI | GML | Gemalte Gegner, Effekte und Zauber | – | Entwurf | `geplant/GM5-gemalte-gegner-und-effekte/` |
 | KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
 | AB1 | DEV | ABN | Abnahmen am Gerät: Sammlung der offenen Abnahmen | – | Entwurf | `geplant/AB1-abnahmen-am-geraet-sammlung/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
@@ -521,3 +522,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | `erledigt/NW2-restbestand-sichten/` |
 | GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | `erledigt/GM1-vorschau-mit-codes/` |
 | GM2 | Gemalte Welt im Spiel: Licht, Wald, Wasser, König, Volk und Bauten | `erledigt/GM2-gemalte-welt-im-spiel/` |
+| GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | `erledigt/GM3-klang-der-gemalten-welt/` |
