@@ -1129,3 +1129,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1336](B-1336-gemalte-figuren-und-bauten.md) | CLI | Idee | hoch | erledigt | GM2 | König, Volk, Bauten und Dinge erscheinen gemalt in der Welt |
 | [B-1337](B-1337-pfeiltasten-standard.md) | CLI | Idee | hoch | erledigt | GM2 | Tastatur steuert ab Werk mit Pfeiltasten, beiden Shift-Tasten und Leertaste |
 | [B-1338](B-1338-musik-und-umgebung-gemalte-welt.md) | CLI | Idee | hoch | erledigt | GM3 | Musik folgt der Tageszeit, Gefahr kündigt sich an, der Wald klingt lebendig |
+| [B-1329](B-1329-ship-need-tests-rot-seit-ship-json.md) | SIM | Problem | niedrig | erledigt | NW6 | Zwei k3c-balance-Tests (ship_need_tests) sind rot, weil data/ship.json neue Schiffskosten hat |

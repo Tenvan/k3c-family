@@ -5,7 +5,7 @@
 - **Domäne:** CLI
 - **Reife:** bereit
 - **Tickets:** B-1339, B-1340, B-1341
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Start-Commit:** da43c0ee4
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** autonom, Claude, 2026-12-23
