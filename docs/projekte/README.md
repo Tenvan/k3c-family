@@ -9,12 +9,14 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | Rang | Projekt | Ziel | Datei |
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
+| 2 | GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | – | [GML-gemalter-look.md](GML-gemalter-look.md) |
 
 ## Ruht
 
 | Projekt | Grund | Datei |
 |---|---|---|
 | GRJ · Grafik-Justierung | – | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
+| KOP · Couch-Koop zu dritt: Begleiter der Monarchen | – | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
 
 ## Erledigt
 

@@ -35,7 +35,7 @@ export interface Plan {
 
 /** Ordner, deren Dateien Lint, Typecheck und Vitest der Wurzel brauchen (der Browser-Client src/ ist entfernt, B-848). */
 const CLIENT_ROOTS = ['tests/', 'public/', 'data/', 'tools/paper/', 'tools/checkdiff/', 'tools/cleanup/', 'tools/sync/', 'tools/rustpaket/',
-    'tools/ruletable/', 'tools/soundatlas/'];
+    'tools/ruletable/', 'tools/soundatlas/', 'tools/preview/'];
 const CLIENT_EXTS = new Set(['.html', '.ts', '.js', '.mjs', '.json', '.lock', '.lockb']);
 const RUST_ROOT = 'rust/';
 /** Dateien direkt im Workspace-Ordner, die jede Crate dieses Workspace betreffen. */

@@ -33,6 +33,7 @@ am PC, Simulation, Level und Balancing ebenfalls in Rust (Entscheidung 011). Wor
   **011: Spiel und Simulation in Rust.** Der letzte Stand des Go-Spiels steht im Tag `go-referenz-final`, Bau und Messung beschreibt `docs/standards/go-referenz.md`.
   **012: Port-Orakel ist das Verhalten, nicht Bit-Gleichheit.** **013: Neue Mechaniken nur in Rust** (Entwurf, Annahme durch Ralf offen).
   **014: Werkzeuge in Rust mit Tauri 2.** 001 und 008 (Spiel in Go) sind überholt.
+  **015: Gemalter Look statt Papierschnitt** (Projekt GML); Bilder, Filme und Klänge zeigt die Vorschau mit festen Codes (`task vorschau`). Ralfs Codes (F14, Z33) löst `tools/preview/codes.json` auf, seine Wünsche listet `task vorschau:wunsch`.
 - Altes Godot-Projekt (nur Referenz): `C:\WORKSPACE\FamilyCrowns`
 
 ## Befehle
@@ -51,6 +52,7 @@ task build         # Rust-Spiel bauen (wie rust:game:build, Paket nach dist/k3c-
 task buildall      # alle EXE bauen: Workbench und Studio nach bin/, Rust-Spiel samt Grafik und data/ (alle Welten) nach dist/k3c-game/; laufende EXE vorher schließen; weitergebbar erst mit LIZENZEN.txt im Rust-Paket (Ticket in RU35)
 task rust:devwin:exe  # Cheat-Fenster k3c-devwin.exe bauen (F4 im Rust-Spiel, `--devwin`, `K3C_DEVWIN=1`; `task build` legt sie neben k3c-game.exe ins Paket, höchstens 5 MB)
 task gen:paper    # Papierschnitt-Grafik rendern (nicht eingecheckt, B-737; build und test rufen es selbst auf)
+task vorschau      # Vorschau des gemalten Looks auf 127.0.0.1:5198: Bilder, Filme, Klänge mit Codes; einstellen mit vorschau:zeig, Wünsche mit vorschau:wunsch
 task pages         # GitHub-Pages-Seite nach _site/ (kopiert nur site/, kein Build)
 task k3c-workbench       # Workbench als Client/Server-Dev (Backend --headless MCP 5190, UI-API 8191, Vite 5191 im Browser); Fenster: k3c-workbench:window, EXE: k3c-workbench:build
 task k3c-studio          # Studio (Welten, Assets, Hub) als Client/Server-Dev (Backend --headless MCP 5182, UI-API 8193, Vite 5193); Fenster: k3c-studio:window, EXE: k3c-studio:build
@@ -58,7 +60,7 @@ task k3c-studio          # Studio (Welten, Assets, Hub) als Client/Server-Dev (B
 
 **Taskfile-Gruppen:** `Taskfile.yml` hält nur die Kernbefehle (Workspace) und die Prüf-Aggregate `check:*`; jedes Projekt hat sein
 Taskfile im eigenen Ordner und erscheint als Namensraum (`task --list`, Tasks-Seite der Workbench): `k3c-workbench` und
-`k3c-studio` (tools/), `rust` (rust/), `tools-rust` (rust/tools/, Rust-Werkzeuge), `balance` (rust/crates/k3c-balance), `gen`
+`k3c-studio` (tools/), `rust` (rust/), `tools-rust` (rust/tools/, Rust-Werkzeuge), `balance` (rust/crates/k3c-balance), `vorschau` (tools/preview), `gen`
 (Generatoren: `gen:rules`), `ops` (`ops:aufraeumen`, `ops:backup`). Neue Aufgaben kommen in das Taskfile ihres Projekts,
 nicht in die Wurzel.
 

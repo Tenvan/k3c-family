@@ -24,6 +24,7 @@ keine
 | NW4 | DEV | NAC | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | – | Entwurf | `geplant/NW4-cheat-fenster-und-rig-export/` |
 | NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
 | NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
+| KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
 | AB1 | DEV | ABN | Abnahmen am Gerät: Sammlung der offenen Abnahmen | – | Entwurf | `geplant/AB1-abnahmen-am-geraet-sammlung/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
 
@@ -517,3 +518,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | WK5 | Wirtschafts-Grafik: Siegel, Mauern, Grundfiguren und Texte | `erledigt/WK5-wirtschaft-grafik/` |
 | NW1 | Abnahmen und Rest aus WZN | `erledigt/NW1-wzn-rest-abnahmen/` |
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | `erledigt/NW2-restbestand-sichten/` |
+| GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | `erledigt/GM1-vorschau-mit-codes/` |
