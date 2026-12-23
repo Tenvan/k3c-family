@@ -6,20 +6,28 @@
 //! Ton-Gerät, bei einem Treiberfehler, ohne Ton-Dateien, in Tests und im Aufnahme-Modus bleibt das Spiel stumm, nie
 //! ein Absturz.
 //!
-//! Teil 1 (RU17.3): `register`, `atlas`, `duck`, `events`. Teil 2 (RU17.4): `mix`, `music`. Teil 3 (RU17.5): `bank`,
-//! `output` und `Sound` (Inhalt von `audio.go`).
+//! Planer: `register` und `tuning` (Slots, Mischpegel, Stellwerte), `events` und `ears` (was klingt wie laut für wen), `danger` und `music`
+//! (Zustand der Musik), `deck` (Übergänge), `duck` (Absenken unter Warnungen), `ambient` (Landschaft, Wetter, Hufschlag),
+//! `mix` (alles zusammen je Takt). Gerät: `bank` (Effekte), `store` (Musik und Umgebung, im eigenen Faden dekodiert),
+//! `output` (Stimmen).
 //!
 //! Wegfall von `sink.go`: Die Senke kapselt oto (Ebitengine). In Rust übernimmt `k3c_platform::AudioOut` (RU4.8,
 //! `open_audio()`) diese Aufgabe; es gibt keine `sink.rs`, Tests nehmen `NullAudio` oder `testutil::FakeAudio`.
 
+pub mod ambient;
 pub mod atlas;
 pub mod bank;
+pub mod danger;
+pub mod deck;
 pub mod duck;
+pub mod ears;
 pub mod events;
 pub mod mix;
 pub mod music;
 pub mod output;
 pub mod register;
+pub mod store;
+pub mod tuning;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -102,6 +110,8 @@ mod atlas_tests;
 #[cfg(test)]
 mod audio_tests;
 #[cfg(test)]
+mod day_tests;
+#[cfg(test)]
 mod events_tests;
 #[cfg(test)]
 mod klang_tests;
@@ -110,4 +120,8 @@ mod music_tests;
 #[cfg(test)]
 mod output_tests;
 #[cfg(test)]
+mod scene_tests;
+#[cfg(test)]
 mod testutil;
+#[cfg(test)]
+mod voices_tests;

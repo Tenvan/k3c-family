@@ -4,6 +4,8 @@
 //! Fällt das Gerät im Lauf aus, meldet `failed()` den Grund und alles läuft stumm weiter (wie Go `audio/output.go`,
 //! B-805). Der Ton hängt nicht an `run_window`. Das Gerät selbst steht in `backend/sound.rs`.
 
+use std::sync::Arc;
+
 use crate::log;
 
 /// Handle eines geladenen Klangs.
@@ -14,15 +16,31 @@ pub struct SoundId(pub u32);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct VoiceId(pub u32);
 
+/// Ein dekodierter Klang: verschränkte Samples, Kanäle, Rate. 16 Bit brauchen halb so viel Speicher wie `f32`. Die
+/// Samples sind geteilt, eine Stimme kopiert sie nicht.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Pcm {
+    pub samples: Arc<[i16]>,
+    pub channels: u16,
+    pub rate: u32,
+}
+
 /// Tonausgabe: Klänge laden, Stimmen spielen, Lautstärke je Stimme (0 … 1, wie Go `Player.SetVolume`).
 pub trait AudioOut {
     /// Dekodiert OGG, MP3 oder WAV (Rate wie die Datei, Spiel-Dateien haben 44,1 kHz).
     fn load(&mut self, bytes: &[u8]) -> Result<SoundId, String>;
-    /// Spielt den Klang einmal.
-    fn play(&mut self, sound: SoundId, volume: f32) -> VoiceId;
-    /// Spielt den Klang in Schleife bis `stop`.
-    fn play_loop(&mut self, sound: SoundId, volume: f32) -> VoiceId;
+    /// Übernimmt einen schon dekodierten Klang ([`crate::decode_audio`], auch aus einem anderen Faden); kostet im Takt nichts.
+    fn add(&mut self, pcm: Pcm) -> SoundId;
+    /// Gibt den Speicher des Klangs frei; laufende Stimmen klingen weiter, neue bleiben stumm.
+    fn free(&mut self, sound: SoundId);
+    /// Spielt den Klang einmal. `None` = abgewiesen: alle Stimmen ([`crate::AUDIO_VOICES`]) belegt, Klang freigegeben oder Gerät
+    /// ausgefallen; der Aufrufer entscheidet, ob er es wieder versucht.
+    fn play(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId>;
+    /// Spielt den Klang in Schleife bis `stop`; `None` wie bei `play`.
+    fn play_loop(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId>;
+    /// Neue Lautstärke; das Gerät gleitet dorthin, ohne Stufen.
     fn set_volume(&mut self, voice: VoiceId, volume: f32);
+    /// Beendet die Stimme mit kurzem Ausklingen (kein Knacken).
     fn stop(&mut self, voice: VoiceId);
     /// Wahr, solange die Stimme noch klingt.
     fn playing(&self, voice: VoiceId) -> bool;
@@ -44,13 +62,20 @@ impl AudioOut for NullAudio {
         Ok(SoundId(self.loads - 1))
     }
 
-    fn play(&mut self, _sound: SoundId, _volume: f32) -> VoiceId {
-        self.plays += 1;
-        self.voices += 1;
-        VoiceId(self.voices - 1)
+    fn add(&mut self, _pcm: Pcm) -> SoundId {
+        self.loads += 1;
+        SoundId(self.loads - 1)
     }
 
-    fn play_loop(&mut self, sound: SoundId, volume: f32) -> VoiceId {
+    fn free(&mut self, _sound: SoundId) {}
+
+    fn play(&mut self, _sound: SoundId, _volume: f32) -> Option<VoiceId> {
+        self.plays += 1;
+        self.voices += 1;
+        Some(VoiceId(self.voices - 1))
+    }
+
+    fn play_loop(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId> {
         self.play(sound, volume)
     }
 

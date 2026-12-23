@@ -27,11 +27,11 @@ Katalog `docs/assets/sounds.md`, Urheber und Lizenz `public/audio/README.md`. Be
 - Klänge der Kenney-Pakete „digital-audio“ und „interface-sounds“.
 
 **Begründung:** Gleichmäßiger, leiser Klang ermüdet nicht und stört Gespräche im Raum nicht; Holz, Stoff und Glocken
-passen zur Papierschnitt-Grafik (Entscheidung 005).
+passen zur gemalten Welt (Entscheidung 015).
 
 **Prüfung:** `rust/crates/k3c-game/src/audio/klang_tests.rs` prüft die erste Wahl jedes Slots gegen die Ausschlüsse
 (Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort
-als ausdrückliche Ausnahmen (`PENDING_MUSIC`), bis B-936 ruhige Stücke liefert; ein Effekt-Slot hat keine Ausnahme.
+nur noch für Tiefe, Boss, Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
 Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 
 ## 2. Mischpegel
@@ -45,3 +45,17 @@ springt nicht.
 und gehört in die Daten, nicht in den Code.
 
 **Verweis:** `rust/crates/k3c-game/src/audio/register.rs` (liest und prüft die Werte), `duck.rs` (Ducking).
+
+## 3. Musik und Umgebung der gemalten Welt
+
+**Regel (B-1338, Entscheidung 🧑 2026-12-23):**
+
+- Musik folgt der Tageszeit: morgens und tags Laute und Flöte, abends und nachts Harfe und Streicher. Das alte Stück klingt
+  aus, bevor das neue einsetzt.
+- Gefahr kündigt sich vor dem Sichtkontakt deutlich an. Im Kampf selbst ist die Musik dünn und leise, nach dem letzten
+  Gegner folgt eine kurze Entwarnung.
+- Umgebung (Vögel, Grillen, Kauz, Laub, Fluss, Feuer, Wetter, Hufschlag) folgt Ort, Tageszeit und Gangart, immer weich
+  nachgeführt; in der Pause wird sie gedämpft. Bei zwei Spielern gilt das jeweils nähere Ohr.
+- Alle Stücke entstehen aus Code (`tools/soundpaint`, `task gen:soundpaint`), nichts ist einem anderen Spiel nachgebaut.
+
+**Verweis:** `rust/crates/k3c-game/src/audio/{music,danger,ambient,ears,deck,store}.rs`.

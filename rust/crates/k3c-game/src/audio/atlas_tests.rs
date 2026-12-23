@@ -11,15 +11,14 @@ use serde_json::Value;
 
 use super::atlas::{PCM_FRAME, Sprite, parse_atlas, sprite_range};
 use super::bank::{clip, load_bank};
-use super::events::{SLOT_RIDE, SLOT_WATER, SLOT_WIND};
 use super::mix::Planner;
 use super::register::Register;
 use super::testutil::{public_dir, real_register, temp_dir};
 use crate::view::frame::{Cue, CueKind, Frame};
 use crate::view::settings::Settings;
 
-// AC-01: atlas.json lesen, Start und Dauer je Slot wie in der Datei; jeder Effekt-Slot des Registers außer der
-// Hufschlag-Schleife liegt im Atlas (public/audio/README.md).
+// AC-01: atlas.json lesen, Start und Dauer je Slot wie in der Datei; jeder Effekt-Slot des Registers
+// liegt im Atlas (public/audio/README.md).
 #[test]
 fn atlas_start_and_duration_per_slot() {
     let raw = std::fs::read(public_dir().join("audio/atlas.json")).expect("atlas.json");
@@ -38,10 +37,7 @@ fn atlas_start_and_duration_per_slot() {
         assert_eq!(s.duration, w["duration"].as_f64().unwrap(), "{slot}");
     }
     for slot in real_register().effects.keys() {
-        assert!(
-            a.sprites.contains_key(slot) || [SLOT_RIDE, SLOT_WIND, SLOT_WATER].contains(&slot.as_str()),
-            "Effekt-Slot {slot} fehlt im Atlas"
-        );
+        assert!(a.sprites.contains_key(slot), "Effekt-Slot {slot} fehlt im Atlas");
     }
     let name = a.pick(|_| true);
     assert_eq!(name.as_deref(), Some("atlas.ogg"), "Ogg Vorbis zuerst");
@@ -97,8 +93,8 @@ fn sprite_range_whole_frames_and_clamped() {
     }
 }
 
-// AC-01 ohne Gerät: Der Ton lädt aus public/ über die Plattform; jeder Effekt-Slot hat einen Klang, der Hufschlag
-// lädt als Einzeldatei (Rückfall). Abweichung (Haltepunkt RU17.5): Ausschnitte aus dem Atlas kann die Plattform nicht,
+// AC-01 ohne Gerät: Der Ton lädt aus public/ über die Plattform; jeder Effekt-Slot hat einen Klang.
+// Abweichung (Haltepunkt RU17.5): Ausschnitte aus dem Atlas kann die Plattform nicht,
 // darum laufen alle Effekte als Einzeldateien; den Atlas-Zweig prüft `load_bank_atlas_clips_match_sprites`.
 #[test]
 fn load_bank_decodes_atlas_and_singles() {
@@ -108,7 +104,6 @@ fn load_bank_decodes_atlas_and_singles() {
     for slot in reg.effects.keys() {
         assert!(b.clip(slot).is_some(), "{slot}: kein Klang");
     }
-    assert!(b.clip(SLOT_RIDE).is_some(), "Hufschlag fehlt (Einzeldatei)");
     assert!(b.clip("sfx:gibtsnicht").is_none(), "unbekannter Slot muss stumm sein");
 }
 

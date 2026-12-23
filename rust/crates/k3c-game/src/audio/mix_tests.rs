@@ -1,87 +1,14 @@
 //! Port von `native/k3c-game/audio/mix_test.go`.
 
-use std::rc::Rc;
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use k3c_sim::state::{CycleInfo, Enemy, Player, World};
+use serde_json::json;
 
 use super::*;
+use crate::audio::deck::ticks;
+use crate::audio::ears::span_per_seat;
 use crate::audio::events::{EDGE_GAIN, NIGHT_GAIN_VAL, SLOT_UI_CONFIRM, SLOT_UI_SELECT};
-use crate::audio::music::CROSSFADE_TICKS;
-use crate::audio::register::Register;
-use crate::audio::testutil::real_register;
+use crate::audio::testutil::{effect, game_frame, menu_frame, planner, stage_world};
 use crate::view::cell::{Camera, Cell};
-use crate::view::frame::{Cue, CueKind, Seat, Stage};
-use crate::view::settings::default_settings;
-
-fn planner() -> Planner {
-    Planner::new(Arc::new(real_register()))
-}
-
-/// Baut eine Welt mit Monarchen an den Orten `xs` (Index = Position) zur Tageszeit `phase`.
-fn stage_world(phase: &str, xs: &[f64]) -> World {
-    let mut w = World {
-        cycle: CycleInfo {
-            phase: phase.to_string(),
-            ..CycleInfo::default()
-        },
-        ..World::default()
-    };
-    for (i, x) in xs.iter().enumerate() {
-        w.players.push(Player {
-            index: i as i64,
-            x: *x,
-            ..Player::default()
-        });
-    }
-    w
-}
-
-fn ev(v: &Value) -> Event {
-    Event {
-        data: v.as_object().unwrap().clone(),
-        ..Event::default()
-    }
-}
-
-/// Ein Frame mit einer Stufe und n lokalen Spielern darin.
-fn game_frame(w: &World, n: i64, events: &[Value]) -> Frame {
-    Frame {
-        settings: default_settings(),
-        stages: vec![Stage {
-            index: 0,
-            world: Some(Rc::new(w.clone())),
-            ..Stage::default()
-        }],
-        seats: (0..n)
-            .map(|i| Seat {
-                player: i,
-                monarch: i,
-                ..Seat::default()
-            })
-            .collect(),
-        events: events.iter().map(ev).collect(),
-        ..Frame::default()
-    }
-}
-
-fn menu_frame() -> Frame {
-    Frame {
-        settings: default_settings(),
-        ..Frame::default()
-    }
-}
-
-/// Pegel und Anzahl der Aufträge eines Slots.
-fn effect(m: &Mix, slot: &str) -> (f64, usize) {
-    let mut r = (0.0, 0);
-    for q in m.effects.iter().filter(|q| q.slot == slot) {
-        r = (q.gain, r.1 + 1);
-    }
-    r
-}
+use crate::view::frame::{Cue, CueKind};
 
 // Beispiel B-801: Monarch zahlt eine Münze → Münz-Klang, voll im Bild, nachts leiser.
 #[test]
@@ -149,7 +76,7 @@ fn plan_two_players() {
 fn plan_warn_and_skill() {
     let mut p = planner();
     let w = stage_world("day", &[0.0]);
-    for _ in 0..CROSSFADE_TICKS {
+    for _ in 0..ticks(1.5) {
         p.plan(&game_frame(&w, 1, &[]));
     }
     assert_eq!(p.mix.music[0].gain, 1.0, "Tagesmusik");
@@ -206,95 +133,80 @@ fn plan_hub_and_menu_cues() {
     assert_eq!(slots, [SLOT_UI_SELECT, SLOT_UI_CONFIRM], "Menü-Klänge");
 }
 
-// Beispiel B-801: Nacht beginnt → Musik wechselt mit Überblenden; Menü ohne Spiel = Lobby; Burg fällt = Niederlage.
+// AC-01: Jede Tageszeit hat ihr Stück; beim Wechsel klingt das alte 4,5 s aus, das neue setzt 1 s vor dessen Ende ein.
+// Menü ohne Spiel = Menüstück; Burg fällt = Niederlage, bis das Menü wieder läuft.
 #[test]
-fn plan_music_follows_state() {
+fn plan_music_follows_time_of_day() {
     let mut p = planner();
     let menu = menu_frame();
     p.plan(&menu);
     assert!(
-        p.state == MusicState::Lobby && p.mix.music[0].slot == "music:lobby",
+        p.score.state == MusicState::Lobby && p.mix.music[0].slot == "music:lobby",
         "Menü: {:?}",
         p.mix.music
     );
-    let mut w = stage_world("day", &[0.0]);
-    p.plan(&game_frame(&w, 1, &[]));
-    w.cycle.phase = "night".into();
-    let m = p.plan(&game_frame(&w, 1, &[json!({"type": "night"})]));
-    assert!(
-        m.music[0].slot == "music:nacht" && m.music[1].slot == "music:tag",
-        "Nacht blendet über: {:?}",
-        m.music
-    );
-    w.enemies = vec![Enemy::default()];
-    p.plan(&game_frame(&w, 1, &[]));
-    assert_eq!(p.state, MusicState::Battle, "Gegner");
+    let mut before = "music:lobby";
+    for (phase, slot) in [
+        ("dawn", "music:morgen"),
+        ("day", "music:tag"),
+        ("dusk", "music:abend"),
+        ("night", "music:nacht"),
+    ] {
+        let f = game_frame(&stage_world(phase, &[0.0]), 1, &[]);
+        let m = p.plan(&f);
+        assert_eq!((m.music[0].slot, m.music[1].slot), (slot, before), "{phase}: Wechsel");
+        assert_eq!(m.music[0].gain, 0.0, "{phase}: erst Abschied, dann Einsatz");
+        for _ in 0..ticks(5.0) {
+            p.plan(&f);
+        }
+        let m = &p.mix;
+        assert!(
+            m.music[0].gain == 1.0 && m.music[1].slot.is_empty(),
+            "{phase}: {:?}",
+            m.music
+        );
+        before = slot;
+    }
+    let w = stage_world("night", &[0.0]);
     p.plan(&game_frame(&w, 1, &[json!({"type": "castleFallen"})]));
-    w.enemies.clear();
     p.plan(&game_frame(&w, 1, &[]));
-    assert_eq!(p.state, MusicState::Defeat, "Niederlage bleibt");
+    assert_eq!(p.score.state, MusicState::Defeat, "Niederlage bleibt");
     p.plan(&menu);
-    assert_eq!(p.state, MusicState::Lobby, "zurück im Menü");
-}
-
-// Hufschlag je reitendem Monarch; in der Pause und für Stehende keiner; Lücke im Register = Stille.
-#[test]
-fn plan_ride_loops_and_pause() {
-    let mut p = planner();
-    let mut w = stage_world("night", &[0.0, 3.0, 5.0]);
-    w.players[0].vx = 2.0;
-    w.players[1].vx = 0.1;
-    w.players[2].vx = 2.0;
-    w.players[2].crown = Some(Default::default());
-    let m = p.plan(&game_frame(&w, 1, &[]));
-    assert!(
-        m.loops.len() == 1 && m.loops[0].key == 0 && m.loops[0].gain == NIGHT_GAIN_VAL * RIDE_GAIN,
-        "Schleifen {:?}",
-        m.loops
-    );
-    let mut f = game_frame(&w, 1, &[]);
-    f.paused = true;
-    assert!(p.plan(&f).loops.is_empty(), "Pause: kein Hufschlag");
-    let mut empty = Planner::new(Arc::new(Register::default()));
-    let m = empty.plan(&game_frame(&w, 1, &[]));
-    assert_eq!(m.music[0].slot, "", "ohne Register still: {:?}", m.music);
+    assert_eq!(p.score.state, MusicState::Lobby, "zurück im Menü");
 }
 
 // RU62.7: Wetter-Ambient startet mit `active` und endet am Morgen; Vorboten und Tiefe sind still; je Art ein Slot.
 #[test]
 fn plan_weather_ambient_starts_active_and_ends_at_dawn() {
-    use super::super::events::{SLOT_WATER, SLOT_WIND, WEATHER_GAIN, WEATHER_LOOP_KEY};
+    use super::super::events::{SLOT_FLOOD, SLOT_STORM};
     use k3c_sim::state::weather_view::{WeatherKind, WeatherPhase, WeatherState};
-    let mut p = planner();
-    let mut w = stage_world("night", &[0.0]);
-    let set = |w: &mut k3c_sim::state::World, k, ph, depth: i64| {
+    let gain = planner().reg.landscape.expect("Abschnitt landschaft").weather;
+    let level = |k, ph, depth: i64| {
+        let mut p = planner();
+        let mut w = stage_world("night", &[0.0]);
         w.weather = Some(WeatherState { kind: k, phase: ph });
         w.biome.depth = depth;
+        for _ in 0..ticks(10.0) {
+            p.plan(&game_frame(&w, 1, &[]));
+        }
+        (p, w)
     };
-    set(&mut w, WeatherKind::Taifun, WeatherPhase::Forecast, 0);
-    assert!(p.plan(&game_frame(&w, 1, &[])).loops.is_empty(), "Vorboten: still");
-    set(&mut w, WeatherKind::Taifun, WeatherPhase::Active, 0);
-    let l = p.plan(&game_frame(&w, 1, &[])).loops.clone();
-    assert_eq!(
-        l.iter().map(|x| (x.key, x.slot, x.gain)).collect::<Vec<_>>(),
-        vec![(WEATHER_LOOP_KEY, SLOT_WIND, WEATHER_GAIN)],
-        "Taifun: Wind"
-    );
-    set(&mut w, WeatherKind::Flut, WeatherPhase::Active, 0);
-    let l = p.plan(&game_frame(&w, 1, &[])).loops.clone();
-    assert_eq!(
-        (l[0].key, l[0].slot),
-        (WEATHER_LOOP_KEY + 1, SLOT_WATER),
-        "Flut: Wasser"
-    );
-    set(&mut w, WeatherKind::Flut, WeatherPhase::Active, 2);
-    assert!(p.plan(&game_frame(&w, 1, &[])).loops.is_empty(), "unter Tage: still");
+    let of = |p: &Planner, slot: &str| p.mix.loops.iter().find(|l| l.slot == slot).map_or(0.0, |l| l.gain);
+    let (p, _) = level(WeatherKind::Taifun, WeatherPhase::Forecast, 0);
+    assert_eq!(of(&p, SLOT_STORM), 0.0, "Vorboten: still");
+    let (p, _) = level(WeatherKind::Flut, WeatherPhase::Active, 0);
+    assert!((of(&p, SLOT_FLOOD) - gain).abs() < 0.01 && of(&p, SLOT_STORM) == 0.0);
+    let (p, _) = level(WeatherKind::Flut, WeatherPhase::Active, 2);
+    assert_eq!(of(&p, SLOT_FLOOD), 0.0, "unter Tage: still");
+    let (mut p, mut w) = level(WeatherKind::Taifun, WeatherPhase::Active, 0);
+    assert!((of(&p, SLOT_STORM) - gain).abs() < 0.01, "Taifun: Sturm");
     w.weather = None; // Morgen: der Sim meldet kein Wetter mehr
-    w.biome.depth = 0;
-    assert!(
-        p.plan(&game_frame(&w, 1, &[])).loops.is_empty(),
-        "Morgen: Ambient endet"
-    );
+    p.plan(&game_frame(&w, 1, &[]));
+    assert!(of(&p, SLOT_STORM) > 0.7, "klingt weich aus, kein Schnitt");
+    for _ in 0..ticks(12.0) {
+        p.plan(&game_frame(&w, 1, &[]));
+    }
+    assert_eq!(of(&p, SLOT_STORM), 0.0, "Morgen: Ambient endet");
 }
 
 // Der Listen-Pfad legt ab dem zweiten Aufruf keine Puffer neu an (Go: AllocsPerRun; hier: Kapazitäten bleiben).
@@ -303,7 +215,7 @@ fn plan_no_new_buffers_per_frame() {
     let mut p = planner();
     let mut w = stage_world("day", &[0.0, 4.0]);
     w.players[1].vx = 2.0;
-    let f = game_frame(&w, 2, &[]);
+    let f = game_frame(&w, 2, &[json!({"type": "hit", "x": 0.0})]);
     p.plan(&f);
     p.plan(&f);
     let caps = |p: &Planner| {
@@ -364,10 +276,10 @@ fn plan_music_plays_festival_slot_per_world() {
             effect: effect.to_string(),
         });
         let m = p.plan(&game_frame(&w, 1, &[])).music[0].slot;
-        assert_eq!(p.state, MusicState::Festival, "{effect}");
+        assert_eq!(p.score.state, MusicState::Festival, "{effect}");
         assert_eq!(m, slot, "{effect}");
         w.festival = None;
         p.plan(&game_frame(&w, 1, &[]));
-        assert_eq!(p.state, MusicState::Day, "Abfahrt beendet das Fest ({effect})");
+        assert_eq!(p.score.state, MusicState::Day, "Abfahrt beendet das Fest ({effect})");
     }
 }

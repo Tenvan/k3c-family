@@ -13,7 +13,8 @@ Der fensterunabhängige Kern: Takt, Eingabe-Zustand, Sprite-Sammlung, Schrift, F
 - Gemalte Szene: `scene.rs` (`Scene`, `Tones`, `Source`, `Lamp`, `Paint`, `Art`: alles, was die Shader wissen), `batch_scene.rs` (Szene je Zelle im `Frame`), `batch_read.rs` (Lesezugriff fürs Backend).
 - Text: `font.rs` (5×7-Pixel-Schrift), `ttf.rs` (`Fonts` über fontdue, Glyph-Atlas 2048 px, `AtlasUpdate`).
 - Shader-Referenzen in Rust: `river.rs` (`RiverUniforms`, `river_fragment`), `mirror.rs` (`MirrorUniforms`, `mirror_fragment`); die WGSL-Fassungen liegen in `backend/`.
-- `audio.rs`: Trait `AudioOut`, `SoundId`, `VoiceId`, `NullAudio`, `open_audio`. `log.rs`: Log nach stderr, jede Meldung beginnt mit einem Emoji.
+- Ton: `audio.rs` (Trait `AudioOut`: Klang laden oder schon dekodiert übernehmen (`load`, `add`, `free`), Stimmen spielen, deren Lautstärke gleitet; `play` und `play_loop` liefern `None`, wenn das Gerät den Start abweist, höchstens `AUDIO_VOICES` Stimmen; `Pcm` = geteilte 16-Bit-Samples, `NullAudio`, `open_audio`). `decode_audio` dekodiert ohne Gerät, auch in einem anderen Faden.
+- `log.rs`: Log nach stderr, jede Meldung beginnt mit einem Emoji.
 
 ## Flow
 
@@ -21,5 +22,5 @@ Eingabe-Schnappschuss + Uhr → `Runner` → Takte → `App::step`; danach `App:
 
 ## Integration
 
-- `backend/` konsumiert `Frame`, `InputState`, `AudioOut`, `Fonts`.
+- `backend/` konsumiert `Frame`, `InputState`, `Fonts` und stellt das Tongerät hinter `AudioOut`.
 - Konsumenten außerhalb: `k3c-game`, `k3c-rig`.

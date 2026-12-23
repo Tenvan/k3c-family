@@ -18,15 +18,10 @@ const EXCLUDED_SOUNDS: [&str; 5] = [
 ];
 
 /// Musik-Slots, deren Stück noch gegen das Klangbild verstößt und erst mit B-936 ersetzt wird (kein ruhiger Kandidat
-/// vorhanden). Nur Musik darf hier stehen; ein Effekt-Slot hat keine Ausnahme.
-const PENDING_MUSIC: [&str; 11] = [
-    "music:tag",
-    "music:abend",
-    "music:nacht",
-    "music:kampf",
+/// vorhanden); Tageszeiten, Menü und Kampf sind seit B-1338 gemalte Welt. Nur Musik darf hier stehen; ein Effekt-Slot hat keine Ausnahme.
+const PENDING_MUSIC: [&str; 6] = [
     "music:tiefe",
     "music:boss",
-    "music:lobby",
     "music:ende",
     "music:fest",
     "music:fest:sengoku",
@@ -89,7 +84,10 @@ fn first_choice_follows_sound_image() {
 #[test]
 fn mixing_softened() {
     let mx = real_register().mix;
-    assert!(mx.effects < 1.0 && mx.music < 1.0, "Busse nicht gedämpft: {mx:?}");
+    assert!(
+        mx.effects < 1.0 && mx.music < 1.0 && mx.ambient < 1.0,
+        "Busse nicht gedämpft: {mx:?}"
+    );
     let d = mx.duck;
     assert!(
         d.attack > DEFAULT_DUCK.attack && d.release > DEFAULT_DUCK.release && d.level > DEFAULT_DUCK.level,
@@ -97,24 +95,14 @@ fn mixing_softened() {
     );
 }
 
-// Ungültige Mischpegel sind ein Fehler; ohne Abschnitt gilt DEFAULT_MIXING.
+// Ohne Abschnitt mischung gilt DEFAULT_MIXING; ungültige Werte prüft `tuning_tests`.
 #[test]
-fn mixing_parse() {
-    let monarch = br#"{"skills":{}}"#;
-    let r = parse_register(br#"{"slots":[]}"#, monarch).expect("ohne mischung");
+fn mixing_defaults() {
+    let r = parse_register(br#"{"slots":[]}"#, br#"{"skills":{}}"#).expect("ohne mischung");
     assert_eq!(r.mix, DEFAULT_MIXING, "ohne mischung");
     assert_eq!(
         Register::default().mixing(),
         DEFAULT_MIXING,
         "Null-Wert ohne DEFAULT_MIXING"
     );
-    for bad in [
-        r#"{"effekte":0,"musik":1,"duckPegel":0.5,"duckAnstieg":0.1,"duckHalten":1,"duckAbklingen":1}"#,
-        r#"{"effekte":1,"musik":1.2,"duckPegel":0.5,"duckAnstieg":0.1,"duckHalten":1,"duckAbklingen":1}"#,
-        r#"{"effekte":1,"musik":1,"duckPegel":1,"duckAnstieg":0.1,"duckHalten":1,"duckAbklingen":1}"#,
-        r#"{"effekte":1,"musik":1,"duckPegel":0.5,"duckAnstieg":0,"duckHalten":1,"duckAbklingen":1}"#,
-    ] {
-        let sounds = format!(r#"{{"mischung":{bad},"slots":[]}}"#);
-        assert!(parse_register(sounds.as_bytes(), monarch).is_err(), "angenommen: {bad}");
-    }
 }

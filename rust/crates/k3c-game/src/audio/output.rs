@@ -1,27 +1,30 @@
 //! Port von `native/k3c-game/audio/output.go`: die Wiedergabe eines Mix über `k3c_platform::AudioOut`.
 //!
-//! Abweichungen von Go: `device` hält `Box<dyn AudioOut>` statt der oto-Senke; der Lader läuft synchron beim ersten
-//! hörbaren Mix (Vorentscheidung RU17.5, Ladezeit im Log `📂 Ton geladen … ms`), darum gibt es kein `loading` und
-//! `poll` fragt nur `failed()` ab. Musikstücke lädt die Plattform ganz (je Slot einmal, danach aus `music`) und spielt
-//! sie mit `play_loop`; einen Lesefehler des Stroms (Go: `player.Err`) gibt es nicht mehr, stumm bleibt ein Slot nur
-//! bei einer nicht ladbaren Datei. Stücke und Schleifen, die nicht klingen (Stimmen-Grenze 32 der Plattform), starten
-//! neu statt stumm zu bleiben (Review RU17.5). Warnungen landen zusätzlich in `notes`.
+//! Abweichungen von Go: `device` hält `Box<dyn AudioOut>` statt der oto-Senke. Kurze Effekte lädt die Bank beim ersten
+//! hörbaren Mix (Ladezeit im Log `📂 Ton geladen … ms`); Musik und Umgebung kommen aus dem Vorrat (`store`), der sie in
+//! einem eigenen Faden dekodiert (B-1338): Ist ein Klang noch nicht fertig, läuft der Takt weiter, und die Stimme blendet
+//! später weich ein. Die Plattform hat 32 Stimmen: Effekte bekommen höchstens `MAX_EFFECTS` davon, der Rest gehört Musik
+//! und Umgebung; weist sie einen Start ab, versucht ihn der nächste Takt wieder (Review RU17.5, B-1338). Warnungen landen zusätzlich in `notes`.
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use k3c_platform::{AudioOut, SoundId, VoiceId, log, open_audio};
+use k3c_platform::{AUDIO_VOICES, AudioOut, SoundId, VoiceId, log, open_audio};
 
-use super::bank::{Bank, clip, load_bank, load_file, warn};
+use super::bank::{Bank, clip, load_bank, warn};
 use super::mix::{Mix, Request};
+use super::music::MusicState;
 use super::register::Register;
+use super::store::Store;
 
 /// sampleRate des Ton-Kontexts: die Rate des Atlas (public/audio/README.md: 44,1 kHz).
 pub const SAMPLE_RATE: i64 = 44100;
 
 /// maxVoices begrenzt gleichzeitige Instanzen je Effekt-Slot (audioCore.ts › MAX_SAMPLE_VOICES).
 pub const MAX_VOICES: usize = 4;
+
+/// Höchstens so viele Effekte klingen zusammen; zwölf Stimmen bleiben für Musik (vier) und Umgebung (Landschaft, Hufschlag).
+pub const MAX_EFFECTS: usize = AUDIO_VOICES - 12;
 
 /// output setzt einen Mix um.
 pub trait Output {
@@ -50,16 +53,28 @@ struct Voice {
     p: VoiceId,
 }
 
-/// Ein offenes Musikstück.
+/// Eine lange Stimme (Musikstück oder Schleife der Umgebung).
 pub struct Track {
-    pub slot: String,
-    pub p: VoiceId,
+    /// Nummer des Musikeinsatzes bzw. Schlüssel der Schleife
+    pub key: i64,
+    /// `None`, solange der Klang noch lädt oder der Pegel 0 ist
+    pub p: Option<VoiceId>,
+    /// der Klang kam erst nach dem Einsatz: weich einblenden
+    late: bool,
+    /// Takte seit dem Start der Stimme
+    age: u32,
 }
 
-struct LoopVoice {
+/// Was eine lange Stimme gerade spielen soll.
+struct Want<'a> {
     key: i64,
-    p: VoiceId,
+    file: &'a str,
+    volume: f64,
+    once: bool,
 }
+
+/// Takte, über die ein verspätet geladener Klang einblendet (1 s).
+const LATE_TICKS: u32 = 30;
 
 /// Öffnet das Ton-Gerät (Go: `openOto`, in Tests ein Fake).
 pub type Opener = Box<dyn FnMut() -> Result<Box<dyn AudioOut>, String>>;
@@ -76,10 +91,9 @@ pub struct Device {
     pub bank: Option<Bank>,
     voices: Vec<Voice>,
     pub tracks: Vec<Track>,
-    loops: Vec<LoopVoice>,
-    warned: BTreeSet<String>,
-    /// Musik-Slot → geladenes Stück (die Plattform gibt Geladenes nicht frei: je Slot einmal laden)
-    music: BTreeMap<String, SoundId>,
+    pub loops: Vec<Track>,
+    /// Musik und Umgebung, geladen im eigenen Faden
+    pub store: Store,
     /// zuletzt angewandte Effekt-Lautstärke
     bus: f64,
     /// Warnungen des Geräts (Log-Zeilen)
@@ -87,8 +101,10 @@ pub struct Device {
 }
 
 pub fn new_device(dir: impl Into<PathBuf>, reg: Arc<Register>) -> Device {
+    let dir = dir.into();
     Device {
-        dir: dir.into(),
+        store: Store::new(dir.clone()),
+        dir,
         reg,
         open: Box::new(|| Ok(open_audio())),
         ctx: None,
@@ -97,8 +113,6 @@ pub fn new_device(dir: impl Into<PathBuf>, reg: Arc<Register>) -> Device {
         voices: Vec::new(),
         tracks: Vec::new(),
         loops: Vec::new(),
-        warned: BTreeSet::new(),
-        music: BTreeMap::new(),
         bus: -1.0,
         notes: Vec::new(),
     }
@@ -110,7 +124,8 @@ impl Output for Device {
         if self.off || (self.ctx.is_none() && !audible(m)) {
             return;
         }
-        if self.ctx.is_none() && !self.start() {
+        let first = self.ctx.is_none();
+        if first && !self.start() {
             return;
         }
         if !self.poll() {
@@ -120,15 +135,22 @@ impl Output for Device {
         for r in &m.effects {
             self.play(r, m);
         }
-        self.sync_music(m);
-        self.sync_loops(m);
+        self.sync(m);
+        if let Some(bell) = m.bell.as_ref().filter(|_| !self.horn_sounds(m)) {
+            self.play(bell, m);
+        }
+        if first {
+            self.preload(); // hinter dem, was jetzt schon klingen soll
+        }
     }
 }
 
 /// audible meldet, ob der Mix etwas Hörbares verlangt (erst dann entsteht das Gerät).
 pub fn audible(m: &Mix) -> bool {
-    let music = m.music_bus > 0.0 && (m.music[0].gain > 0.0 || m.music[1].gain > 0.0);
-    music || (m.effect_bus > 0.0 && (!m.effects.is_empty() || !m.loops.is_empty()))
+    let music = m.music_bus > 0.0 && m.music.iter().any(|v| v.gain > 0.0);
+    music
+        || (m.ambient_bus > 0.0 && !m.loops.is_empty())
+        || (m.effect_bus > 0.0 && (!m.effects.is_empty() || m.bell.is_some()))
 }
 
 /// Lautstärke für die Plattform (0 … 1 als `f32`).
@@ -170,11 +192,8 @@ impl Device {
             for v in &self.voices {
                 ctx.stop(v.p);
             }
-            for l in &self.loops {
-                ctx.stop(l.p);
-            }
-            for t in &self.tracks {
-                ctx.stop(t.p);
+            for p in self.loops.iter().chain(&self.tracks).filter_map(|t| t.p) {
+                ctx.stop(p);
             }
         }
         self.voices.clear();
@@ -215,19 +234,22 @@ impl Device {
         self.bus = m.effect_bus;
     }
 
-    /// play startet einen Effekt, wenn er hörbar ist, sein Ton geladen ist und weniger als maxVoices davon laufen.
+    /// play startet einen Effekt, wenn er hörbar ist, sein Ton geladen ist und weniger als maxVoices davon laufen; weist die
+    /// Plattform ihn ab, entfällt er (ein verspäteter Schlag klingt falsch).
     fn play(&mut self, r: &Request, m: &Mix) {
         let vol = m.effect_volume(r.gain);
         let Some(sound) = clip(self.bank.as_ref(), &r.slot) else {
             return;
         };
-        if vol <= 0.0 || self.count(&r.slot) >= MAX_VOICES {
+        if vol <= 0.0 || self.voices.len() >= MAX_EFFECTS || self.count(&r.slot) >= MAX_VOICES {
             return;
         }
         let Some(ctx) = self.ctx.as_deref_mut() else {
             return;
         };
-        let p = ctx.play(sound, f32v(vol));
+        let Some(p) = ctx.play(sound, f32v(vol)) else {
+            return;
+        };
         self.voices.push(Voice {
             slot: r.slot.to_string(),
             gain: r.gain,
@@ -241,114 +263,122 @@ impl Device {
 }
 
 impl Device {
-    /// sync_music hält genau die Stücke des Mix offen und stellt ihre Lautstärke; andere enden. Ein Stück, das nicht
-    /// mehr klingt (Stimmen-Grenze der Plattform, `NullAudio`), endet ohne Meldung und startet neu aus dem geladenen
-    /// Klang; stumm bleibt ein Slot nur, wenn seine Datei nicht ladbar ist (Go: Lesefehler, `warn_once`).
-    fn sync_music(&mut self, m: &Mix) {
+    /// Lädt vor, was ohne Verzug einsetzen muss: Warnung, Kampf und Entwarnung, dazu der Hufschlag.
+    fn preload(&mut self) {
+        for state in [MusicState::Warning, MusicState::Battle, MusicState::Clear] {
+            if let Some(file) = self.reg.music.get(state.slot()) {
+                self.store.keep(file);
+            }
+        }
+        for (slot, file) in &self.reg.ambient {
+            if slot.starts_with("ambient:huf-") {
+                self.store.keep(file);
+            }
+        }
+    }
+
+    /// Ob das Warnstück jetzt wirklich zu hören ist: geladen, gestartet und laut genug (`Times::horn_audible`).
+    fn horn_sounds(&self, m: &Mix) -> bool {
+        let Some(ctx) = self.ctx.as_deref() else {
+            return false;
+        };
+        let on = |id: i64| self.tracks.iter().find(|t| t.key == id && !t.late).and_then(|t| t.p);
+        m.music
+            .iter()
+            .filter(|v| v.slot == MusicState::Warning.slot())
+            .filter(|v| m.music_volume(v.gain) >= self.reg.times.horn_audible)
+            .any(|v| on(v.id).is_some_and(|p| ctx.playing(p)))
+    }
+
+    /// Übernimmt fertig geladene Klänge und bringt Musik und Umgebung auf den Stand des Mix.
+    fn sync(&mut self, m: &Mix) {
         let Some(ctx) = self.ctx.as_deref_mut() else {
             return;
         };
-        self.tracks.retain(|t| {
-            if ctx.playing(t.p) && (t.slot == m.music[0].slot || t.slot == m.music[1].slot) {
-                return true;
-            }
-            ctx.stop(t.p);
-            false
+        self.store.collect(ctx, &mut self.notes);
+        let reg = &self.reg;
+        let music = m.music.iter().filter_map(|v| {
+            Some(Want {
+                key: v.id,
+                file: reg.music.get(v.slot)?,
+                volume: m.music_volume(v.gain),
+                once: v.once,
+            })
         });
-        for mv in &m.music {
-            if mv.slot.is_empty() {
-                continue;
-            }
-            let Some(i) = self.track(mv.slot) else {
-                continue;
-            };
-            if let Some(ctx) = self.ctx.as_deref_mut() {
-                ctx.set_volume(self.tracks[i].p, f32v(m.music_volume(mv.gain)));
-            }
-        }
-    }
-
-    /// track liefert das offene Stück eines Musik-Slots oder öffnet es als Schleife (Datei ganz geladen, je Slot
-    /// einmal); `None` = stumm.
-    fn track(&mut self, slot: &str) -> Option<usize> {
-        if let Some(i) = self.tracks.iter().position(|t| t.slot == slot) {
-            return Some(i);
-        }
-        if self.warned.contains(slot) {
-            return None;
-        }
-        let ctx = self.ctx.as_deref_mut()?;
-        let sound = match self.music.get(slot) {
-            Some(s) => *s,
-            None => {
-                let file = self.reg.music.get(slot).map(String::as_str).unwrap_or_default();
-                match load_file(&self.dir.join(file), ctx) {
-                    Ok(s) => {
-                        self.music.insert(slot.to_string(), s);
-                        s
-                    }
-                    Err(e) => {
-                        warn_once(&mut self.warned, &mut self.notes, slot, &e);
-                        return None;
-                    }
-                }
-            }
-        };
-        let p = ctx.play_loop(sound, 0.0);
-        self.tracks.push(Track {
-            slot: slot.to_string(),
-            p,
+        follow(&mut self.tracks, music, &mut self.store, ctx);
+        let ambient = m.loops.iter().filter_map(|l| {
+            Some(Want {
+                key: l.key,
+                file: reg.ambient.get(l.slot)?,
+                volume: m.ambient_volume(l.gain),
+                once: false,
+            })
         });
-        Some(self.tracks.len() - 1)
-    }
-
-    /// sync_loops hält die Hufschlag-Schleifen auf dem gewünschten Stand: neue starten, fehlende enden, vorhandene
-    /// stellen nur die Lautstärke nach (audioCore.ts › syncLoops). Abweichung: Eine Schleife, die nicht klingt
-    /// (Stimmen-Grenze der Plattform), endet und startet im selben Takt neu.
-    fn sync_loops(&mut self, m: &Mix) {
-        let Some(ctx) = self.ctx.as_deref_mut() else {
-            return;
-        };
-        self.loops.retain(|l| {
-            if let Some(gain) = loop_gain(m, l.key).filter(|_| ctx.playing(l.p)) {
-                ctx.set_volume(l.p, f32v(m.effect_volume(gain)));
-                return true;
-            }
-            ctx.stop(l.p);
-            false
-        });
-        for w in &m.loops {
-            if self.has_loop(w.key) {
-                continue;
-            }
-            let Some(sound) = clip(self.bank.as_ref(), w.slot) else {
-                continue;
-            };
-            let Some(ctx) = self.ctx.as_deref_mut() else {
-                return;
-            };
-            let p = ctx.play_loop(sound, f32v(m.effect_volume(w.gain)));
-            self.loops.push(LoopVoice { key: w.key, p });
-        }
-    }
-
-    fn has_loop(&self, key: i64) -> bool {
-        self.loops.iter().any(|l| l.key == key)
+        follow(&mut self.loops, ambient, &mut self.store, ctx);
     }
 }
 
-pub fn loop_gain(m: &Mix, key: i64) -> Option<f64> {
-    m.loops.iter().find(|l| l.key == key).map(|l| l.gain)
+/// Hält genau die verlangten Stimmen offen: neue starten, fehlende enden, laufende bekommen ihre Lautstärke. Eine Schleife,
+/// die nicht mehr klingt, startet neu; ein einmaliges Stück bleibt nach seinem Ende still. Ein stummes Stück (Pause vor dem
+/// Einsatz, Musik abgestellt) lädt schon, belegt aber keine Stimme.
+fn follow<'a>(
+    list: &mut Vec<Track>,
+    wants: impl Iterator<Item = Want<'a>> + Clone,
+    store: &mut Store,
+    ctx: &mut dyn AudioOut,
+) {
+    list.retain(|t| {
+        let keep = wants.clone().any(|w| w.key == t.key);
+        if let (false, Some(p)) = (keep, t.p) {
+            ctx.stop(p);
+        }
+        keep
+    });
+    for w in wants {
+        let i = list.iter().position(|t| t.key == w.key).unwrap_or_else(|| {
+            list.push(Track {
+                key: w.key,
+                p: None,
+                late: false,
+                age: 0,
+            });
+            list.len() - 1
+        });
+        let sound = store.get(w.file);
+        serve(&mut list[i], &w, sound, ctx);
+    }
 }
 
-/// warn_once meldet einen Ton-Fehler je Slot genau einmal; der Slot bleibt stumm.
-fn warn_once(warned: &mut BTreeSet<String>, notes: &mut Vec<String>, slot: &str, err: &str) {
-    if !warned.insert(slot.to_string()) {
+/// Bringt eine Stimme auf Stand.
+fn serve(t: &mut Track, w: &Want<'_>, sound: Option<SoundId>, ctx: &mut dyn AudioOut) {
+    if let Some(p) = t.p {
+        t.age = t.age.saturating_add(1);
+        let volume = if t.late {
+            w.volume * f64::from(t.age.min(LATE_TICKS)) / f64::from(LATE_TICKS)
+        } else {
+            w.volume
+        };
+        if ctx.playing(p) {
+            ctx.set_volume(p, f32v(volume));
+        } else if !w.once {
+            ctx.stop(p);
+            t.p = None;
+        }
+    }
+    if t.p.is_some() || w.volume <= 0.0 {
         return;
     }
-    warn(
-        notes,
-        "❌ Ton nicht abspielbar, Slot stumm",
-        &[("slot", &slot), ("err", &err)],
-    );
+    let Some(sound) = sound else {
+        t.late = true;
+        return;
+    };
+    let volume = f32v(if t.late { 0.0 } else { w.volume });
+    t.age = 0;
+    t.p = if w.once {
+        ctx.play(sound, volume)
+    } else {
+        ctx.play_loop(sound, volume)
+    };
+    // Abgewiesen: der nächste Takt versucht es wieder; eine Schleife blendet dann ein, ein einmaliges Stück setzt voll ein.
+    t.late |= t.p.is_none() && !w.once;
 }

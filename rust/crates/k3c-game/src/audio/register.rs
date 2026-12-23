@@ -1,8 +1,9 @@
 //! Port von `native/k3c-game/audio/register.go`: Slot-Register der Klänge.
 //!
 //! data/sounds.json (wie src/audio/events.ts › sfxUrls und music.ts › musicTracks) mit den Skill-Linien aus
-//! data/monarch.json (src/audio/skills.ts). Dateien sind Pfade unter public/. Eigene kleine Strukturen lesen die
-//! Dateien wie in Go (nur `sprite` fehlt in `k3c_data::sounds`), damit die Fehlermeldungen gleich bleiben.
+//! data/monarch.json (src/audio/skills.ts), den Fackel-Versätzen aus data/light.json und den Stellwerten von Umgebung und
+//! Musikwechseln (`tuning`). Dateien sind Pfade unter public/. Eigene kleine Strukturen lesen die Dateien wie in Go (nur
+//! `sprite` fehlt in `k3c_data::sounds`), damit die Fehlermeldungen gleich bleiben.
 //!
 //! Abweichung von Go: `load_register` bekommt statt `fs.ReadFileFS` eine Lesefunktion (Name → Bytes oder Fehlertext).
 
@@ -11,12 +12,15 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use super::duck::{DEFAULT_DUCK, DuckShape};
+use super::tuning::{Landscape, Times};
 
 /// Mischpegel (B-935, Klangbild docs/rules/klang.md): Dämpfung je Bus vor den Einstellungen und Form des Duckings.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Mixing {
     pub effects: f64,
     pub music: f64,
+    /// Umgebung: Wald, Fluss, Feuer, Wetter, Hufschlag (B-1338); folgt der Einstellung der Effekte
+    pub ambient: f64,
     pub duck: DuckShape,
 }
 
@@ -25,6 +29,7 @@ impl Mixing {
     pub const ZERO: Mixing = Mixing {
         effects: 0.0,
         music: 0.0,
+        ambient: 0.0,
         duck: DuckShape {
             level: 0.0,
             attack: 0.0,
@@ -38,6 +43,7 @@ impl Mixing {
 pub const DEFAULT_MIXING: Mixing = Mixing {
     effects: 1.0,
     music: 1.0,
+    ambient: 1.0,
     duck: DEFAULT_DUCK,
 };
 
@@ -56,8 +62,16 @@ pub struct Register {
     pub effects: BTreeMap<String, String>,
     /// Musik-Slot (Bus music) → erste Präferenz
     pub music: BTreeMap<String, String>,
+    /// Umgebungs-Slot (Bus ambient) → erste Präferenz
+    pub ambient: BTreeMap<String, String>,
+    /// Fackel-Versätze je Bauplatz-Art aus light.json (Units zur Mitte, von der Hub-Mitte weg)
+    pub torches: BTreeMap<String, Vec<f64>>,
     /// Mischpegel aus sounds.json › mischung; Null-Wert = `DEFAULT_MIXING`
     pub mix: Mixing,
+    /// Pegel, Reichweiten und Gangarten der Umgebung; ohne den Abschnitt bleibt sie still
+    pub landscape: Option<Landscape>,
+    /// Zeiten der Musikwechsel
+    pub times: Times,
     pub skills: BTreeMap<String, SkillInfo>,
 }
 
@@ -101,6 +115,9 @@ struct MixingFile {
     effects: f64,
     #[serde(rename = "musik")]
     music: f64,
+    /// fehlt = ungedämpft
+    #[serde(rename = "umgebung")]
+    ambient: Option<f64>,
     #[serde(rename = "duckPegel")]
     duck_level: f64,
     #[serde(rename = "duckAnstieg")]
@@ -109,6 +126,10 @@ struct MixingFile {
     duck_hold: f64,
     #[serde(rename = "duckAbklingen")]
     duck_release: f64,
+    #[serde(rename = "landschaft")]
+    landscape: Option<Landscape>,
+    #[serde(rename = "uebergaenge")]
+    times: Option<Times>,
 }
 
 impl MixingFile {
@@ -119,6 +140,12 @@ impl MixingFile {
             return Err(format!(
                 "❌ data/sounds.json › mischung: effekte {} / musik {} nicht in (0, 1]",
                 self.effects, self.music
+            ));
+        }
+        let ambient = self.ambient.unwrap_or(1.0);
+        if !unit(ambient) {
+            return Err(format!(
+                "❌ data/sounds.json › mischung: umgebung {ambient} nicht in (0, 1]"
             ));
         }
         if self.duck_level <= 0.0 || self.duck_level >= 1.0 {
@@ -136,6 +163,7 @@ impl MixingFile {
         Ok(Mixing {
             effects: self.effects,
             music: self.music,
+            ambient,
             duck: DuckShape {
                 level: self.duck_level,
                 attack: self.duck_attack,
@@ -179,23 +207,51 @@ struct MonarchFile {
     skills: BTreeMap<String, SkillInfo>,
 }
 
-/// Liest sounds.json und monarch.json über `read` (Name unter data/ → Bytes oder Fehlertext).
+/// Liest sounds.json, monarch.json und die Fackeln aus light.json über `read` (Name unter data/ → Bytes oder Fehlertext).
 pub fn load_register(read: &dyn Fn(&str) -> Result<Vec<u8>, String>) -> Result<Register, String> {
     let sounds = read("sounds.json").map_err(|e| format!("❌ Slot-Register data/sounds.json: {e}"))?;
     let monarch = read("monarch.json").map_err(|e| format!("❌ Skills data/monarch.json: {e}"))?;
-    parse_register(&sounds, &monarch)
+    let mut r = parse_register(&sounds, &monarch)?;
+    r.torches = read_torches(read);
+    Ok(r)
+}
+
+/// Die Fackel-Versätze aus light.json; ohne lesbare Datei bleiben nur die Fackeln still, das Spiel meldet den Fehler beim Licht.
+fn read_torches(read: &dyn Fn(&str) -> Result<Vec<u8>, String>) -> BTreeMap<String, Vec<f64>> {
+    read(k3c_data::light::FILE)
+        .ok()
+        .and_then(|raw| String::from_utf8(raw).ok())
+        .and_then(|raw| k3c_data::light::load(&raw).ok())
+        .map(|l| l.torches)
+        .unwrap_or_default()
+}
+
+impl MixingFile {
+    /// Die geprüften Stellwerte von Umgebung und Musikwechseln; beide Abschnitte sind Pflicht.
+    fn tuning(&self) -> Result<(Landscape, Times), String> {
+        let missing = |name: &str| format!("❌ data/sounds.json › mischung: Abschnitt {name} fehlt");
+        let l = self.landscape.ok_or_else(|| missing("landschaft"))?;
+        let t = self.times.ok_or_else(|| missing("uebergaenge"))?;
+        l.check()?;
+        t.check()?;
+        Ok((l, t))
+    }
 }
 
 /// Baut das Register aus den Inhalten von sounds.json und monarch.json.
 pub fn parse_register(sounds: &[u8], monarch: &[u8]) -> Result<Register, String> {
     let sf: SoundsFile = serde_json::from_slice(sounds).map_err(|e| format!("❌ data/sounds.json: {e}"))?;
     let mf: MonarchFile = serde_json::from_slice(monarch).map_err(|e| format!("❌ data/monarch.json: {e}"))?;
-    let mix = match &sf.mix {
-        Some(m) => m.parse()?,
-        None => DEFAULT_MIXING,
-    };
+    let (mut mix, mut landscape, mut times) = (DEFAULT_MIXING, None, Times::default());
+    if let Some(m) = &sf.mix {
+        mix = m.parse()?;
+        let (l, t) = m.tuning()?;
+        (landscape, times) = (Some(l), t);
+    }
     let mut r = Register {
         mix,
+        landscape,
+        times,
         skills: mf.skills,
         ..Register::default()
     };
@@ -209,6 +265,11 @@ pub fn parse_register(sounds: &[u8], monarch: &[u8]) -> Result<Register, String>
             "music" => {
                 if let Some(w) = s.choices.first().filter(|w| !w.file.is_empty()) {
                     r.music.insert(s.id.clone(), w.file.clone());
+                }
+            }
+            "ambient" => {
+                if let Some(w) = s.choices.first().filter(|w| !w.file.is_empty()) {
+                    r.ambient.insert(s.id.clone(), w.file.clone());
                 }
             }
             _ => {}

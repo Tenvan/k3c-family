@@ -12,12 +12,12 @@ const slot = (id: string, files: string[], extra: Partial<Slot> = {}): Slot => (
 });
 
 describe('atlas', () => {
-  it('nimmt die erste Präferenz ohne Schleifen', () => {
+  it('nimmt die erste Präferenz jedes Effekts, sonst nichts', () => {
     const slots = [
       slot('sfx:warn', ['audio/w.ogg', 'audio/w2.ogg']),
       slot('sfx:coin', ['audio/c.ogg']),
-      slot('sfx:ride', ['audio/r.ogg']),
       slot('music:tag', ['audio/m.ogg'], { bus: 'music' }),
+      slot('ambient:huf-trab', ['audio/h.ogg'], { bus: 'ambient' }),
       slot('sfx:leer', []),
       slot('sfx:alt', [], { wahl: [{ datei: 'audio/atlas.ogg', sprite: 'coin' }] }),
       slot('bild', ['x.png'], { art: 'grafik' }),

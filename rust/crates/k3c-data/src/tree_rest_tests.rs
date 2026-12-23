@@ -25,7 +25,7 @@ fn rest_wie_go() {
     same_as_go(render::FILE, &render::load(&raw(render::FILE)).expect("laden"));
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
     same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"));
-    same_as_go(sounds::FILE, &sounds::load(&raw(sounds::FILE)).expect("laden"));
+    klang_wie_go_ohne_gemalte_welt();
     same_as_go(story::FILE, &story::load(&raw(story::FILE)).expect("laden"));
     same_as_go(
         stresstests::FILE,
@@ -33,6 +33,34 @@ fn rest_wie_go() {
     );
     same_as_go(troops::FILE, &troops::load(&raw(troops::FILE)).expect("laden"));
     same_as_go(waves::FILE, &waves::load(&raw(waves::FILE)).expect("laden"));
+}
+
+/// sounds.json: gewollte Abweichung mit B-1338 (Musik nach Tageszeit, Umgebungsklänge, Entscheidung 015); der Go-Stand ist
+/// eingefroren. Ausgenommen sind nur die ersetzten Stücke, die neuen Slots, die drei Schleifen, die jetzt zur Umgebung
+/// gehören, und die Mischpegel von Musik und Umgebung samt Kommentar. Jeder andere Slot und Pegel bleibt wie in Go.
+fn klang_wie_go_ohne_gemalte_welt() {
+    const ERSETZT: [&str; 5] = ["music:tag", "music:abend", "music:nacht", "music:kampf", "music:lobby"];
+    const ZUR_UMGEBUNG: [&str; 3] = ["sfx:ride", "sfx:wetter-wind", "sfx:wetter-wasser"];
+    let bleibt = |s: &sounds::SoundSlot| !ERSETZT.contains(&s.id.as_str()) && !ZUR_UMGEBUNG.contains(&s.id.as_str());
+    let go: sounds::Sounds = serde_json::from_value(go_tree()[sounds::FILE].clone()).expect("Go-Baum");
+    let jetzt = sounds::load(&raw(sounds::FILE)).expect("laden");
+    let alt: Vec<_> = go.slots.iter().filter(|s| bleibt(s)).collect();
+    let ids: BTreeSet<&str> = go.slots.iter().map(|s| s.id.as_str()).collect();
+    let neu: Vec<_> = jetzt
+        .slots
+        .iter()
+        .filter(|s| bleibt(s) && ids.contains(s.id.as_str()))
+        .collect();
+    assert_eq!(neu, alt, "Slot weicht von Go ab");
+    for id in ERSETZT {
+        assert!(jetzt.slots.iter().any(|s| s.id == id), "{id} fehlt");
+    }
+    let (a, b) = (&go.mischung, &jetzt.mischung);
+    assert_eq!(
+        [b.effekte, b.duck_pegel, b.duck_anstieg, b.duck_halten, b.duck_abklingen],
+        [a.effekte, a.duck_pegel, a.duck_anstieg, a.duck_halten, a.duck_abklingen],
+        "Mischpegel weichen von Go ab"
+    );
 }
 
 #[test]

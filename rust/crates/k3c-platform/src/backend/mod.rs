@@ -10,9 +10,8 @@ mod setup;
 mod sound;
 mod surface;
 
-#[cfg(test)]
-pub(crate) use sound::decode as decode_sound;
 pub(crate) use sound::open as open_sound;
+pub use sound::{MAX_VOICES, decode as decode_sound};
 
 use std::path::PathBuf;
 use std::sync::Arc;

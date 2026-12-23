@@ -1,18 +1,30 @@
-//! Port von `native/k3c-game/audio/music.go`: Musik-Zustände, Übergangstabelle und Überblendung.
+//! Musik-Zustände und Übergangstabelle (Port von `native/k3c-game/audio/music.go`, seit B-1338 mit Morgen, Warnung und
+//! Entwarnung). Das Blenden selbst macht `deck`.
+//!
+//! Ablauf eines Angriffs: Die Warnung setzt sofort ein, der leise Kampf folgt nach sechs Takten Musik im selben Puls, beim
+//! Tod des letzten Gegners löst die Entwarnung die Spannung und führt in das Stück der Tageszeit zurück.
+
+use super::danger::Danger;
+use super::deck::Change;
+use super::tuning::Times;
 
 /// Takt von Listen (game.TPS, 30 Hz; `game` ist nach der Importregel nicht erreichbar).
 pub const TPS: i64 = 30;
 
-/// Ein Musikzustand wie src/audio/music.ts › MUSIC_STATES; `None` = noch keiner bzw. Lücke. Die Reihenfolge folgt
-/// den `iota`-Konstanten von Go und indiziert `MUSIC_SLOTS`.
+/// Ein Musikzustand; `None` = noch keiner bzw. Lücke. Die Reihenfolge indiziert `MUSIC_SLOTS`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MusicState {
     #[default]
     None,
+    Dawn,
     Day,
     Dusk,
     Night,
+    /// Ein Angriff kommt, die Gegner sind noch nicht zu sehen.
+    Warning,
     Battle,
+    /// Der letzte Gegner ist gefallen.
+    Clear,
     Depth,
     Boss,
     Lobby,
@@ -22,13 +34,16 @@ pub enum MusicState {
     Festival,
 }
 
-/// Bildet jeden Zustand (Index = `MusicState as usize`) auf genau einen Musik-Slot ab (music.ts › MUSIC_SLOTS).
-pub const MUSIC_SLOTS: [&str; 11] = [
+/// Bildet jeden Zustand (Index = `MusicState as usize`) auf genau einen Musik-Slot ab.
+pub const MUSIC_SLOTS: [&str; 14] = [
     "",
+    "music:morgen",
     "music:tag",
     "music:abend",
     "music:nacht",
+    "music:warnung",
     "music:kampf",
+    "music:entwarnung",
     "music:tiefe",
     "music:boss",
     "music:lobby",
@@ -52,26 +67,51 @@ impl MusicState {
     pub fn slot(self) -> &'static str {
         MUSIC_SLOTS[self as usize]
     }
+
+    /// Dauer eines einmaligen Stücks in Sekunden; `None` = Schleife.
+    pub fn length(self, times: &Times) -> Option<f64> {
+        match self {
+            MusicState::Warning => Some(times.warning_length),
+            MusicState::Clear => Some(times.clear_length),
+            _ => None,
+        }
+    }
+
+    /// Ob gerade Gefahr klingt.
+    pub fn tense(self) -> bool {
+        matches!(self, MusicState::Warning | MusicState::Battle | MusicState::Boss)
+    }
 }
 
-/// Auszug, den der Automat braucht (music.ts › MusicView). `boss` und `victory` setzt der Browser (`music_view_of`)
-/// bisher nie; der Automat kennt sie, damit die Priorität vollständig bleibt.
+/// Auszug, den der Automat braucht. `boss` und `victory` setzt das Spiel bisher nie; der Automat kennt sie, damit die
+/// Priorität vollständig bleibt.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MusicView<'a> {
     pub lobby: bool,
     pub phase: &'a str,
-    pub enemies: i64,
+    pub danger: Danger,
+    /// Gegner sind schon im Bild: für eine Warnung ist es zu spät
+    pub sighted: bool,
+    /// die Gefahr endete, weil kein Gegner mehr übrig ist (nicht, weil die Spieler weggeritten sind)
+    pub cleared: bool,
     pub depth: i64,
     pub boss: bool,
     pub victory: bool,
+    /// der Startfilm statt eines Spiels: Das Horn klingt auch zu Gegnern im Bild, nach der Entwarnung folgt das Menüstück
+    pub film: bool,
     /// Himmels-Effekt des laufenden Fests (`lanterns`, `torches`), "" ohne Fest (RU62.13)
     pub festival: &'a str,
 }
 
-/// Zustands-Automat wie music.ts › nextMusicState. Priorität: Lobby > Niederlage > Sieg > Boss > Kampf > Tiefe >
-/// Tageszeit; Niederlage (`castle_fallen`) und Sieg bleiben, bis die Lobby wieder läuft. Morgengrauen hat kein
-/// eigenes Stück, die Nachtmusik läuft weiter. Eine unbekannte Phase ist eine Lücke (Stille).
-pub fn next_music_state(prev: MusicState, v: &MusicView<'_>, castle_fallen: bool) -> MusicState {
+/// Zustands-Automat. Priorität: Lobby > Niederlage > Sieg > Fest > Boss > Gefahr > Entwarnung > Tiefe > Tageszeit;
+/// Niederlage (`castle_fallen`) und Sieg bleiben, bis die Lobby wieder läuft. `since` = Sekunden im Zustand `prev`. Eine
+/// unbekannte Phase ist eine Lücke (Stille).
+pub fn next_music_state(
+    (prev, since): (MusicState, f64),
+    v: &MusicView<'_>,
+    castle_fallen: bool,
+    times: &Times,
+) -> MusicState {
     if v.lobby {
         return MusicState::Lobby;
     }
@@ -87,114 +127,84 @@ pub fn next_music_state(prev: MusicState, v: &MusicView<'_>, castle_fallen: bool
     if v.boss {
         return MusicState::Boss;
     }
-    if v.enemies > 0 {
-        return MusicState::Battle;
+    if v.danger != Danger::None {
+        return in_danger((prev, since), v, times);
     }
+    if (prev.tense() && v.cleared) || (prev == MusicState::Clear && since < times.back_after) {
+        return MusicState::Clear;
+    }
+    calm(v)
+}
+
+/// Warnung oder Kampf: Das Horn kündigt nur Angriffe an, eine Wache am Weg bringt gleich den leisen Kampf.
+fn in_danger((prev, since): (MusicState, f64), v: &MusicView<'_>, times: &Times) -> MusicState {
+    match prev {
+        MusicState::Warning if since < times.battle_after => MusicState::Warning,
+        MusicState::Warning | MusicState::Battle => MusicState::Battle,
+        _ if v.danger == Danger::Attack && (v.film || !v.sighted) => MusicState::Warning,
+        _ => MusicState::Battle,
+    }
+}
+
+fn calm(v: &MusicView<'_>) -> MusicState {
     if v.depth > 0 {
         return MusicState::Depth;
     }
     match v.phase {
+        "dawn" => MusicState::Dawn,
         "day" => MusicState::Day,
         "dusk" => MusicState::Dusk,
-        "night" | "dawn" => MusicState::Night,
+        "night" => MusicState::Night,
         _ => MusicState::None,
     }
 }
 
-/// Dauer eines Stückwechsels in Takten: 2 s (crossfade.ts › CROSSFADE_SECONDS) bei 30 Hz.
-pub const CROSSFADE_TICKS: i64 = 2 * TPS;
+/// Die Zeiten des Wechsels von `from` nach `to`.
+pub fn change(from: MusicState, to: MusicState, times: &Times) -> Change {
+    use MusicState::{Battle, Boss, Clear, Defeat, Lobby, None, Warning};
+    match (from, to) {
+        (None, _) => times.first,
+        (_, Warning) => times.warning,
+        // Der Kampf schleicht sich unter die Warnung, sie klingt zu Ende.
+        (Warning, Battle) => Change {
+            out: f64::INFINITY,
+            ..times.battle
+        },
+        (_, Battle | Boss) => times.battle,
+        (_, Clear) => times.clear,
+        (Clear, _) => times.back,
+        (_, Defeat) => times.defeat,
+        (Warning | Battle | Boss | Lobby, _) | (_, Lobby) => times.menu,
+        _ => times.daytime,
+    }
+}
 
-/// Ein Musikstück mit seinem Pegel 0 … 1 (vor Bus-Lautstärke); Slot "" = keins.
+/// Der laufende Musikzustand mit seiner Dauer.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct MusicVoice {
-    pub slot: &'static str,
-    pub gain: f64,
+pub struct Score {
+    pub state: MusicState,
+    /// Takte im Zustand
+    age: i64,
+    /// Schluss des Startfilms: Die Musik des Menüs läuft schon unter dem Titel an.
+    finale: bool,
 }
 
-/// Blendet die Musik über Takte über (crossfade.ts: gleiche Leistung, sin hinein, cos hinaus). Ein Wechsel mitten im
-/// Übergang blendet das laufende Stück vom aktuellen Pegel aus (`out_from`); kehrt das ausblendende Stück zurück,
-/// steigt es ohne Sprung vom aktuellen Pegel wieder an. Slots sind `'static` (aus `MUSIC_SLOTS`), so legt kein Takt
-/// Zeichenketten an.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Fader {
-    pub in_slot: &'static str,
-    pub out_slot: &'static str,
-    in_step: i64,
-    out_step: i64,
-    out_from: f64,
-}
-
-#[allow(clippy::cast_precision_loss)]
-fn ratio(step: i64) -> f64 {
-    step.min(CROSSFADE_TICKS) as f64 / CROSSFADE_TICKS as f64
-}
-
-impl Fader {
-    /// Pegel des einblendenden Stücks.
-    pub fn in_level(&self) -> f64 {
-        if self.in_slot.is_empty() {
-            return 0.0;
+impl Score {
+    /// Rechnet den Zustand des nächsten Takts und liefert den vorigen.
+    #[allow(clippy::cast_precision_loss)]
+    pub fn step(&mut self, v: &MusicView<'_>, castle_fallen: bool, times: &Times) -> MusicState {
+        let prev = self.state;
+        self.age += 1;
+        let since = self.age as f64 / TPS as f64;
+        self.state = next_music_state((prev, since), v, castle_fallen, times);
+        self.finale =
+            v.film && (self.finale || (prev == MusicState::Clear && self.state != prev && !self.state.tense()));
+        if self.finale {
+            self.state = MusicState::Lobby;
         }
-        (std::f64::consts::FRAC_PI_2 * ratio(self.in_step)).sin()
-    }
-
-    /// Pegel des ausblendenden Stücks.
-    pub fn out_level(&self) -> f64 {
-        if self.out_slot.is_empty() {
-            return 0.0;
+        if self.state != prev {
+            self.age = 0;
         }
-        self.out_from * (std::f64::consts::FRAC_PI_2 * ratio(self.out_step)).cos()
-    }
-
-    /// Setzt das gewünschte Stück ("" = Stille). Dasselbe Stück läuft einfach weiter.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-    pub fn target(&mut self, slot: &'static str) {
-        if slot == self.in_slot {
-            return;
-        }
-        let back = !slot.is_empty() && slot == self.out_slot;
-        let back_level = self.out_level();
-        if !self.in_slot.is_empty() {
-            self.out_slot = self.in_slot;
-            self.out_from = self.in_level();
-            self.out_step = 0;
-        } else if back {
-            self.out_slot = "";
-        }
-        self.in_slot = slot;
-        self.in_step = 0;
-        if back {
-            // Rückkehr: dort weitermachen, wo der Pegel gerade steht (asin, gleiche Kurve)
-            self.in_step =
-                (back_level.min(1.0).asin() * 2.0 / std::f64::consts::PI * CROSSFADE_TICKS as f64).round() as i64;
-        }
-    }
-
-    /// Rückt den Übergang um einen Takt vor; ein ausgeblendetes Stück fällt weg.
-    pub fn step(&mut self) {
-        if !self.in_slot.is_empty() && self.in_step < CROSSFADE_TICKS {
-            self.in_step += 1;
-        }
-        if !self.out_slot.is_empty() {
-            self.out_step += 1;
-            if self.out_step >= CROSSFADE_TICKS {
-                self.out_slot = "";
-                self.out_step = 0;
-            }
-        }
-    }
-
-    /// Das einblendende bzw. laufende Stück [0] und das ausblendende [1].
-    pub fn voices(&self) -> [MusicVoice; 2] {
-        [
-            MusicVoice {
-                slot: self.in_slot,
-                gain: self.in_level(),
-            },
-            MusicVoice {
-                slot: self.out_slot,
-                gain: self.out_level(),
-            },
-        ]
+        prev
     }
 }

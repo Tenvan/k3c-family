@@ -17,6 +17,7 @@ Entwickler-Werkzeuge außerhalb des Spiels: die Oberflächen der Apps k3c-workbe
 | [`paint/`](paint/codemap.md) | Maler der gemalten Grafik (`task gen:gemalt`): PNG-Raster und Manifeste nach `public/grafik/gemalt/` (Entscheidung 015) |
 | [`preview/`](preview/codemap.md) | `task vorschau`: Seite mit allen Bildern, Filmen und Klängen des gemalten Looks, feste Codes, Fassungen und Änderungswünsche (Entscheidung 015) |
 | [`soundatlas/`](soundatlas/codemap.md) | CLI `task gen:soundatlas`: Sound-Atlas aus den Effekt-Slots von `data/sounds.json` (ffmpeg) |
+| [`soundpaint/`](soundpaint/codemap.md) | CLI `task gen:soundpaint`: Musik und Umgebungsklänge der gemalten Welt aus Rezepten, OGG nach `public/audio/` (B-1338) |
 | [`sync/`](sync/codemap.md) | CLI `sync quelle=ziel`: kopiert nur Geändertes ins Spielpaket (Ordner zusammengeführt) |
 | `measure/`, `rigexport/` | Messskript des Rust-Spiels (`measure.ps1`) und Rig-Export (`task gen:rig`); ohne eigene codemap |
 | `hooks/` | `planGuard.ts`: Claude-Code-Hook, der Änderungen an Planungsdateien außerhalb der MCP-Tools ablehnt; `tempGuard.ts` prüft nur noch Go-Befehle, die es nicht mehr gibt (Entfernen liegt bei Ralf); ohne codemap |

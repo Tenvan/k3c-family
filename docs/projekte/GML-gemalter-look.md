@@ -16,7 +16,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 |---|---|---|
 | GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | erledigt |
 | GM2 | Gemalte Welt im Spiel: Licht, Wald, Wasser, König, Volk und Bauten | erledigt |
-| GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | geplant |
+| GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | erledigt |
+| GM4 | Startfilm, Menü auf lebender Welt und lebendige Anzeige | geplant |
+| GM5 | Gemalte Gegner, Effekte und Zauber | geplant |
 
 ## Nicht-Ziele
 
