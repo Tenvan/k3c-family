@@ -15,6 +15,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | Sprint | Thema | Status |
 |---|---|---|
 | GM1 | Vorschau mit festen Codes: Bilder, Filme und Klänge ansehen, vergleichen, Änderungen wünschen | erledigt |
+| GM2 | Gemalte Welt im Spiel: Licht, Wald, Wasser, König, Volk und Bauten | erledigt |
+| GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | geplant |
 
 ## Nicht-Ziele
 
