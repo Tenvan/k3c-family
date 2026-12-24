@@ -212,7 +212,7 @@ const ENEMY: &[Field] = &[
     ("Traits", texts),
     ("AttacksPerSecond", float),
     ("Aoe", || {
-        Shape::Struct(&[("Radius", float), ("IntervalSeconds", float)])
+        Shape::Struct(&[("Radius", float), ("IntervalSeconds", float), ("WindupSeconds", float)])
     }),
     ("SwarmSize", int),
     ("Phases", || {

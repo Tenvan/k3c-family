@@ -20,6 +20,7 @@
 | `bosses.*.ability.type` | Text | – | Fähigkeit: summon, aoe, flameTrail, shardThrow | je Boss |
 | `bosses.*.ability.intervalSeconds` | Zahl | s | Abstand der Fähigkeit | 1 bis 10 |
 | `bosses.*.ability.radius` | Zahl | Units | Radius der Fähigkeit | 1,5 bis 3 |
+| `bosses.*.ability.windupSeconds` | Zahl | s | Ausholzeit vor aoe, flameTrail, shardThrow; kleiner als der Abstand, 0 = sofort | 0,7 |
 | `bosses.*.ability.count` | Ganzzahl | Stück | Beschworene Gegner je Takt | 2 |
 | `bosses.*.reward.gold` | Ganzzahl | Gold | Belohnung als Münzen | 100 |
 | `bosses.*.reward.material` | Ganzzahl | Material | Belohnung in den Insel-Vorrat | 50 |

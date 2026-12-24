@@ -1,7 +1,7 @@
 //! `generate` und `generate_with` (Port von `engine/level/level.go` bis `placeEvents`): die Reihenfolge der Würfe ist
 //! Teil des Ergebnisses und bleibt wie in Go: `check_count` → `validate_plan_with` → `resolve_nature` → `Gen` bauen →
-//! `frame` → `reserve` → `place_portals` → `place_events` → Gewichte je freiem Chunk → `entities` → Bau → stabil nach
-//! `x` sortieren → `assign_variants` → `place_sites`.
+//! `frame` → `reserve` → `place_portals` → `place_events` → Gewichte je freiem Chunk → Mindestzahlen (`min_chunks.rs`,
+//! eigener Strom) → `entities` → Bau → stabil nach `x` sortieren → `assign_variants` → `place_sites`.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -13,6 +13,7 @@ use crate::biome::{Biome, Ordered};
 use crate::error::Fehler;
 use crate::level::{EVENT_KINDS, Gen, LAIR_CAMP_GAP_UNITS, check_count, hub_chunks_of};
 use crate::lines::sites_of;
+use crate::min_chunks::raise_traits;
 use crate::nature::{assign_variants, resolve_nature, with_nature};
 use crate::planned::validate_plan_with;
 use crate::planned_gen::Options;
@@ -32,15 +33,22 @@ pub fn generate_with(b: &Biome, seed: &str, o: &Options, rules: &Arc<Rules>) -> 
     check_count(b, o.chunk_count).map_err(Fehler::Level)?;
     validate_plan_with(b, &o.planned, o.chunk_count, o.hub_sites.as_deref(), rules)
         .map_err(|e| Fehler::Level(format!("geplante Chunks: {e}")))?;
-    let nature = resolve_nature(b, seed, &o.nature).map_err(|e| Fehler::Level(format!("natur: {e}")))?;
+    let mut nature = resolve_nature(b, seed, &o.nature).map_err(|e| Fehler::Level(format!("natur: {e}")))?;
+    if o.min_chunks {
+        raise_traits(b, &o.nature, &mut nature);
+    }
     let mut g = new_gen(b, seed, o, &nature, rules);
     g.frame();
     g.reserve(&o.planned);
     g.place_portals().map_err(Fehler::Level)?;
     g.place_events(seed).map_err(Fehler::Level)?;
     let w = weights(&g.b.chunk_weights);
-    for i in g.free() {
+    let free = g.free();
+    for &i in &free {
         g.kinds[i as usize] = g.r.weighted(&w);
+    }
+    if o.min_chunks {
+        g.fill_min_chunks(&free, &nature);
     }
     let chunks: Vec<Chunk> = g
         .kinds

@@ -37,7 +37,9 @@ pub use shared::{
     SwitchTarget, WarnZone, WorldValues,
 };
 pub use types::{CITIZEN, Coin, Job, Player, PlayerCommand, Troop, data_kind};
-pub use types_enemy::{Camp, Enemy, Event, Hazard, Pickup, Projectile, QueuedSpawn, Storm, Travel};
+pub use types_enemy::{
+    AreaStrike, Camp, Enemy, Event, GroundShot, Hazard, Pickup, Projectile, QueuedSpawn, Storm, Travel, Windup,
+};
 pub use types_things::{Castle, Plot, ResourceNode, Site};
 pub use types_world::World;
 

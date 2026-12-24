@@ -47,7 +47,9 @@ pub fn park_endboss(w: &mut World, isl: Option<&mut IslandRef>) {
         return;
     };
     if let Some(i) = w.enemies.iter().position(|e| e.id == f.boss_id) {
-        f.parked = Some(w.enemies.remove(i));
+        let mut e = w.enemies.remove(i);
+        e.windup = None; // B-1370: der Schlag gilt nach dem Burgfall nicht mehr
+        f.parked = Some(e);
     }
 }
 

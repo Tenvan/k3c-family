@@ -42,6 +42,7 @@ Gold-Drops je Gegnerart wie in `wirtschaft.md` § 1 (Werte in `data/enemies.json
 | `flying` | bleibt Teil von `ignoresWalls` | keine eigene Wirkung |
 | `stealsGold`, `fleesAtHalfHp`, `ignoresWalls`, `ranged`, `prefers…` | unverändert | wie heute |
 
+- **Vorwarnung des Flächenschlags (B-1370, Entscheidung 🧑 2026-12-24):** Höhlentroll und Kristallwächter holen `aoe.windupSeconds` (`data/enemies.json`, 0,7 s; ≥ 0, kleiner als `intervalSeconds`) stehend aus und treffen dann den Radius um den Ort, an dem das Ziel beim Beginn stand. Begründung: Der Schlag ist lesbar, man kann weichen. Abbruch und Betäubung wie bei den Bossen (`bosse.md` § 1.2); nur mit den nativen Regeln.
 - **Angriffsrate je Gegner** in den Daten (`attacksPerSecond`, Standard 1); Ausnahmen setzen die Startwerte der Daten.
 - Begründung: Jeder Gegner hat höchstens eine bis zwei umgesetzte Eigenheiten; der Elite hat genau eine Fähigkeit.
 

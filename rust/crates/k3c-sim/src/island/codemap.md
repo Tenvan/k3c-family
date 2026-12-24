@@ -16,7 +16,7 @@ Stufe gebunden, das Material gehört der Insel, Gold dem Spieler. Dazu Welt-Date
 - Wechsel: `travel.rs` (Einzelwechsel der Stufe), `switch.rs` (Inselwechsel am Steg).
 - Spielstand: `save.rs` (`IslandSave`, `ISLAND_SAVE_VERSION` 12), `save_parse.rs`, `save_load.rs` (`from_island_save`), `save_v3.rs`, `save_v5.rs`,
   `save_v8.rs` (Migration auf Welt und Insel-ID).
-  `fresh.rs`: Gedächtnis der frisch gebauten Stufen (Schlüssel Biom und Seed), damit das Sichern sie nicht jedes Mal neu baut.
+  `fresh.rs`: Gedächtnis der frisch gebauten Vergleichsstufen (Schlüssel: alle Erzeugungs-Werte der Stufe), damit das Sichern sie nicht jedes Mal neu baut.
 
 ## Flow
 

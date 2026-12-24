@@ -29,6 +29,8 @@ pub struct Options {
     /// Die Hub- und Insel-Plätze der Welt (hub.sites und hub.islandSites, B-983); `None` = die der Basis. Sie halten
     /// Zahlziele und Ruinen auf Abstand.
     pub hub_sites: Option<Vec<HubSite>>,
+    /// Ob die Mindestzahlen des Bioms gelten (`minChunks`, B-1380, min_chunks.rs); nur mit den nativen Regeln.
+    pub min_chunks: bool,
 }
 
 impl Options {

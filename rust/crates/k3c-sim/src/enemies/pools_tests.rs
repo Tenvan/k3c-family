@@ -180,7 +180,9 @@ fn gegner_kristallwaechter_flaechenschlag() {
     w.players[p2].x = x + 4.5;
     probe(&mut w, &[p1, p2]);
     let out = warrior_at(&mut w, x + 6.0);
-    super::step_enemies(&mut w, None, DT);
+    for _ in 0..22 {
+        super::step_enemies(&mut w, None, DT); // B-1370: Beginn und 21 Takte Ausholen
+    }
     let a = &test_values().enemies["crystalGuardian"].aoe;
     assert!(a.radius == 3.0 && a.interval_seconds == 4.0);
     assert!(was_hit(&w, p1) && was_hit(&w, p2) && w.troops[out].hp == w.troops[out].max_hp);

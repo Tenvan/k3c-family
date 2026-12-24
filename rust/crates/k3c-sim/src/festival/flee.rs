@@ -44,6 +44,7 @@ pub fn step_flee(w: &mut World, dt: f64) {
         let speed = w.enemies[ei].speed() * w.weather_speed * factor;
         let e = &mut w.enemies[ei];
         e.fleeing = true;
+        e.windup = None; // wer flieht, schlägt nicht mehr (B-1370)
         e.home_x = exit;
         let d = exit - e.x;
         e.x += sign(d) * d.abs().min(speed * dt);

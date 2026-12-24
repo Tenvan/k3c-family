@@ -73,6 +73,7 @@ fn welt_plaetze_wirken_in_level_und_sim() {
         nature: w.level.nature.clone(),
         lair: None,
         hub_sites: Some(level_sites(&values.hub)),
+        min_chunks: values.native_rules,
     };
     let b = base().unwrap_or_else(|e| panic!("{e}"));
     let want = generate_with(&w.biome, &w.seed, &lo, &b.rules).unwrap_or_else(|e| panic!("{e}"));

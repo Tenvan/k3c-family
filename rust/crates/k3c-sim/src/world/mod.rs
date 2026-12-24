@@ -173,6 +173,7 @@ pub fn create_world(b: &Biome, seed: &str, opts: &Options) -> Result<World, Stri
         nature: opts.nature.clone(),
         lair: opts.lair,
         hub_sites: Some(hub_sites),
+        min_chunks: v.native_rules, // B-1380
     };
     let lv = generate_with(b, seed, &lo, &rules).map_err(|e| e.to_string())?;
     let speed = if opts.cycle_speed == 0.0 { 1.0 } else { opts.cycle_speed };
@@ -360,6 +361,7 @@ pub fn castle_fallen(w: &mut World, mut isl: Option<&mut IslandRef>) {
     keep_guards(&mut w.enemies);
     w.spawn_queue.clear();
     w.projectiles.clear();
+    w.hazards.retain(|h| h.warn_in <= 0.0); // B-1370: angekündigte Flächen entfallen, brennende bleiben
 }
 
 /// Go: `castleLosses`: Stufenverlust. Bauplätze der Stufe leer (Ruinen zurück in den Ausgangszustand, auch zerstörte),

@@ -95,22 +95,32 @@ fn mirror_endboss_phase_und_warnkreis() {
     }];
     mirror_steps(&mut isl, DT);
     let boss = &isl.stages[0].enemies[0];
-    let ok = boss.phase == 2
-        && boss
-            .warn
-            .as_ref()
-            .is_some_and(|z| z.r == 5.0 && z.x == (boss.x * 10.0).round() / 10.0 && z.r#in == boss.aoe_in);
-    assert!(ok, "Phase 2: Phase {}, Warn {:?}", boss.phase, boss.warn);
-    let before = boss.warn.as_ref().map_or(0.0, |z| z.r#in);
-    mirror_steps(&mut isl, 1.0);
+    assert!(
+        boss.phase == 2 && boss.warn.is_none(),
+        "Phase 2 ohne Ausholen: {:?}",
+        boss.warn
+    );
+    // B-1370: der Warnkreis steht nur während des Ausholens (nach 6 s Wartezeit)
+    for _ in 0..300 {
+        if isl.stages[0].enemies[0].warn.is_some() {
+            break;
+        }
+        mirror_steps(&mut isl, DT);
+    }
+    let boss = &isl.stages[0].enemies[0];
+    let ok = boss
+        .warn
+        .as_ref()
+        .is_some_and(|z| z.r == 5.0 && z.x == (boss.x * 10.0).round() / 10.0 && z.r#in == 0.7);
+    assert!(ok, "Warn {:?}", boss.warn);
+    mirror_steps(&mut isl, 0.3);
     let boss = &isl.stages[0].enemies[0];
     let now = boss.warn.as_ref().map_or(0.0, |z| z.r#in);
-    assert!(
-        !(now >= before && before > 1.0),
-        "Warn.in sinkt nicht: {before} -> {now}"
-    );
+    assert!(now > 0.0 && now < 0.7, "Warn.in sinkt nicht: {now}");
     let s = mirror_json(boss);
     assert!(s.contains(r#""phase":2"#) && s.contains(r#""warn":{"x":"#), "JSON: {s}");
+    mirror_steps(&mut isl, 0.5);
+    assert!(isl.stages[0].enemies[0].warn.is_none(), "nach dem Schlag zurückgesetzt");
 }
 
 /// Go: `moonIsland` (events_moon_test.go): Insel mit Wald und Höhle, zwei Spielern und Zyklus kurz vor Nacht `n`.

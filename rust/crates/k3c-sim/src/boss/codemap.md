@@ -12,7 +12,9 @@ Ein besiegter Boss steht in `IslandRef::defeated_bosses` und kommt nie wieder.
   Münzen, Material in den Insel-Vorrat bis zum Lager-Maximum). `*_with`-Varianten nehmen einen bereits geholten `WorldValues`.
 - `data.rs`: Abfragen `boss_by_id`, `end_boss`, `mini_boss` über `k3c_data::bosses::BossesFile` (Lader liegen in `k3c-data`).
 - `abilities.rs`: `arm_boss`, `flame_trail` (Lava-Golem, Bodenflächen), `shard_throw` (Splitter-Wurf), `hit_splash`
-  (Splash-Einschlag von Geschossen), `step_hazards` (Flächen auslaufen lassen, Schaden einmal je Sekunde).
+  (Splash-Einschlag von Geschossen), `step_hazards` (Flächen auslaufen lassen, Schaden einmal je Sekunde),
+  `throw_if_due`/`step_ground_shot` (B-1370: Splitter auf den angekündigten Ort). Mit nativen Regeln holen `aoe` und
+  `shardThrow` erst aus (`enemies/windup.rs`), die Flammenspur schadet erst nach `windupSeconds` (`Hazard::warn_in`).
 - `endboss.rs`: `EndbossFight` (Boss-ID, Phase, Heimat-Stufe, `escort`, `parked`), `step_endboss`, `endboss_phase`
   (Phasenwechsel an HP-Schwellen, einmal gemeldet als `bossPhase`), `phase_tempo`, `endboss_defeated`, `boss_ability_of`,
   `at_lair`, `lair_x`, `player_near`, `park_endboss` (Burgfall nimmt den Endboss aus `w.enemies`, `step_endboss` stellt ihn zurück).
