@@ -8,9 +8,9 @@
 - **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 2
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -28,7 +28,7 @@ An jedem Turm und jeder Mauer ist klar, warum es gerade nicht weitergeht.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 

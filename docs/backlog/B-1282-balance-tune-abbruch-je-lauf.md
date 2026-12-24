@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Schuld
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW6
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-25
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Rückruf je Lauf in TuneOptions (und Targets), Abbruch in `runs/tune.rs` nutzt i
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
@@ -32,7 +32,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Balancing-Läufe, andere Tuning-Regeln.
 
 ## Regeln und Einschränkungen
 
@@ -46,11 +46,11 @@ Klasse A. Prüfung nur mit Attrappe, kein Balancing-Lauf.
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Abbruch während Lauf 3 von 20: Lauf 3 endet, Lauf 4 startet nicht.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Abbruch vor dem ersten Lauf: kein Lauf, kein Bericht.
 
 ## Akzeptanzkriterien
 

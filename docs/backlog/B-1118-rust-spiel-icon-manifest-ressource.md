@@ -3,14 +3,14 @@
 - **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW5
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Das Spiel hat in Explorer und Taskleiste sein Symbol und bleibt auf hochauflöse
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
@@ -47,11 +47,11 @@ Neue Bau-Abhängigkeit `winresource` von Ralf freigegeben (2026-12-24, Dialog), 
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Die Verknüpfung auf dem Desktop zeigt das Spielsymbol.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Fehlt die Symboldatei beim Bauen, bricht der Bau mit klarer Meldung ab.
 
 ## Akzeptanzkriterien
 

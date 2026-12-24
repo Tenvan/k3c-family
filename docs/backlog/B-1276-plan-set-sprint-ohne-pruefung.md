@@ -8,9 +8,9 @@
 - **Sprint:** NW6
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-25
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Kein Ticket hängt an einem Sprint, den es nicht gibt.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
@@ -32,7 +32,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Bestehende Tickets nachträglich ändern.
 
 ## Regeln und Einschränkungen
 
@@ -46,11 +46,11 @@ Klasse A. Das Beispiel `testdata/planung/ticket-sprint-unbekannt-akzeptiert` wir
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+`plan_set` mit Sprint `NW99` wird abgelehnt, die Meldung nennt die unbekannte ID.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Erledigte Sprints gelten als vorhanden.
 
 ## Akzeptanzkriterien
 

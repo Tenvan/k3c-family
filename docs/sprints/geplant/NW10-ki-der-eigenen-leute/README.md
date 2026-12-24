@@ -6,9 +6,9 @@
 - **Reife:** Entwurf
 - **Tickets:** B-1398
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „NW10 auch freigeben“ in der Sitzung
 
 ## Ausgangslage
 
@@ -54,7 +54,7 @@ Siehe Ticket.
 
 ## Offene Fragen
 
-Welche Vorschläge werden umgesetzt? Ralf entscheidet nach der Analyse.
+keine. Welche Vorschläge umgesetzt werden, wählt Ralf nach der Analyse (AC-01); die Freigabe ersetzt diese Auswahl nicht.
 
 ## Sessions
 

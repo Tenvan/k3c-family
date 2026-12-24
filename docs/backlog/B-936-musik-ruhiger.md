@@ -8,9 +8,9 @@
 - **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-15
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 2
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Kein Stück fällt mehr aus dem Klangbild.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 

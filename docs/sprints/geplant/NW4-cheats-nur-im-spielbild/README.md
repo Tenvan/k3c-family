@@ -6,9 +6,9 @@
 - **Reife:** Entwurf
 - **Tickets:** B-1399, B-1400, B-1401
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 
 ## Ausgangslage
 

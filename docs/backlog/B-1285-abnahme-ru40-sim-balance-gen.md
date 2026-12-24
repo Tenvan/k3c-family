@@ -1,67 +1,65 @@
-# B-1285 · Abnahme RU40: Sim, Balance, Gen und Fensterläufe der Spiel-EXE am PC
+# B-1285 · Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten
 
 - **Domäne:** CLI
-- **Typ:** Frage
+- **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** BAL11
-- **Projekt:** RSU
+- **Projekt:** BAL
 - **Erstellt:** 2026-11-25
-- **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** Klasse A, Claude
+- **Spec:** Entwurf
+- **Revision:** 2
+- **Freigabe:** –
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Sprint RU40 (Balancing-Läufe im Game-Client) ist umgesetzt: `k3c-game sim balance` headless und mit `--window`, `sim save`, `sim_test`/`replay_run` über die EXE, `engine/simcli` und `cmd/k3c-sim` entfernt. Sim, Balance, Gen und `check:race` laufen wegen der Sim-Sperre (Beschluss 🧑 2026-11-11) erst hier (B-742); die Fensterläufe brauchen 🧑 am PC.
+Seit dem 2026-11-11 sind Simulation und Balancing gesperrt. Jeder Sprint der Rust-Umstellung hatte dafür ein eigenes Abnahme-Ticket; sie sind am 2026-12-24 hier zusammengefasst.
 
 ## Ziel
 
-RU40 ist abgenommen: Fensterläufe von 🧑 bestätigt, die gesperrten Läufe einmal gelaufen.
+Ein Lauf zeigt, ob alle Welten stabil laufen und wo die Werte von den Zielen abweichen.
 
 ## Beteiligte und Zielgruppen
 
-🧑 prüft am PC (Gerät: PC); ein Agent fährt nach Widerruf der Sim-Sperre die gesperrten Läufe.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-1. Nach `task build` (Gerät: PC): `k3c-game sim balance --window --speed 8 --seed-list k3c-dev --bots saver --players 1 --depths 0 --days 1` läuft sichtbar; Fenster schließen ergibt Exit 130 ohne Bericht; `--players 2` zeigt zwei Zellen.
-2. Studio: `sim_test start {head:true}` zeigt das Fenster, `stop` schließt es, danach läuft keine `k3c-game.exe` mehr; `replay_run {head:true}` liefert denselben Hash wie headless.
-3. Studio: „Im Spiel ansehen“ (voll-<seed> über `sim save`), Meldung bei ungültigem Seed, Welten-Override speichern.
-4. Nach Widerruf der Sim-Sperre: `sim_test` (AC-01 Sim), ein Balancing-Lauf `task balance:run -- --seeds 2` über `k3c-game sim balance` (AC-02 Balance), `check_run task:test` samt `gen:paper` und Golden (AC-03 Gen), `check_run task:check:race` (AC-04 Race; ohne gcc lokal übersprungen, dann nennen).
+- Simulation über alle Welten, allein und zu zweit, zweimal mit gleichem Ergebnis.
+- Ein Balancing-Lauf, Bericht mit Abweichungen je Ziel.
+- Ein Lauf im sichtbaren Fenster; Schließen beendet ihn ohne Bericht.
+- Werte ändert dieses Ticket nicht.
 
 ## Nicht-Ziele
 
-Neue Funktionen; Wertänderungen aus dem Balancing (nur Lauf).
+Werte ändern, Messung der Bildrate (B-1376).
 
 ## Regeln und Einschränkungen
 
-Sim und Balancing bis auf Widerruf gesperrt (CLAUDE.md); Balancing schreibt nur unter `data/worlds/`.
+Erst nach ausdrücklicher Aufhebung der Sperre durch Ralf. Läufe über task (B-1404).
 
 - **Bereich:** `reports/**`
-- **Abhängig von:** RU40
-- **Braucht 🧑:** Abnahme
-- **Größe:** S
+- **Abhängig von:** B-1404
+- **Braucht 🧑:** Entscheidung
+- **Größe:** M
 - **Sperre:** –
 
 ## Beispiele
 
-Fenster schließen während `sim balance --window` → Zeile `aborted`, Exit 130, kein Bericht.
+Nil zu zweit, zehn Tage: gleicher Prüfwert in beiden Läufen.
 
 ## Ausnahme- und Fehlerfälle
 
-Kein gcc lokal → `check:race` als übersprungen nennen.
+Bricht eine Welt ab, bekommt der Fehler ein eigenes Ticket.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Sim: `sim_test` läuft über die Spiel-EXE und endet ohne Fehler (nach Widerruf der Sperre).
-- **AC-02** Balance: `task balance:run -- --seeds 2` schreibt einen Bericht über `k3c-game sim balance`.
-- **AC-03** Gen: `check_run task:test` samt `gen:paper` und Grafik-Golden grün.
-- **AC-04** Race: `check_run task:check:race` grün oder als übersprungen genannt.
-- **AC-05** 🧑 hat die Fensterläufe und die Studio-Prüfungen (Anforderungen 1 bis 3) am PC bestätigt.
+- **AC-01** Alle Welten laufen ohne Abbruch und mit gleichem Ergebnis im zweiten Lauf.
+- **AC-02** Ein Bericht unter `reports/` nennt je Ziel den Abstand zum Korridor.
+- **AC-03** Der Lauf im Fenster lässt sich schließen, danach läuft kein Prozess weiter.
 
 ## Offene Fragen
 
@@ -72,3 +70,5 @@ keine
 Ergebnisse RU40.2 bis RU40.4 nennen die Befehle im Einzelnen.
 
 2026-12-24, NAC aufgeräumt: Die Studio-Punkte (Anforderungen 2 und 3) entfallen mit dem Studio (B-1405).
+
+2026-12-24, AB1/BAL11 aufgeräumt: Fasst die gesperrten Läufe aller Abnahme-Tickets der Rust-Umstellung zusammen.

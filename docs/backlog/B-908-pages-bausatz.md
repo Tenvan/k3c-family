@@ -1,70 +1,70 @@
-# B-908 · Die Präsentationsseite zeigt das Spiel als Bausatz: Einzelspieler und Couch-Koop, nativ, frei für nicht-kommerzielle Nutzung, eigene Welten mit dem MCP-Server
+# B-908 · Die Präsentationsseite zeigt das gemalte Spiel und den heutigen Weg zum Bauen
 
 - **Domäne:** PLAT
 - **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** AB1
-- **Projekt:** NAT
+- **Sprint:** NW13
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-14
 - **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** Ralf, 2026-11-14 („Übernimm den überarbeiteten Entwurf“)
+- **Revision:** 2
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Die Präsentationsseite `site/` zeigte nach WR1 Papierschnitt-Bilder, aber noch das alte Layout. Ralf wollte einen auffälligeren Auftritt (drei impeccable-Entwürfe, gewählt: „Bausatz“) mit Fokus auf Einzelspieler/Couch-Koop, nativem Client in Go und dem Bau eigener Welten mit dem MCP-Server; Lizenz bleibt PolyForm Noncommercial (Ralf, 2026-11-14).
+Die Seite `site/` ist öffentlich, beschreibt aber den alten Stand: Spiel in Go mit Ebitengine, Befehle `task native:game`, Papierschnitt-Bilder, Studio-Seiten und Werkzeuge `assets_*`. Nichts davon gibt es noch so.
 
 ## Ziel
 
-`site/` ist der Bausatz-Entwurf: zwei Bögen (Spiel und eigene Welten), Lizenz-Abschnitt passend zu PolyForm Noncommercial, ohne Script und ohne Fremdadressen.
+Wer die Seite öffnet, sieht das Spiel, wie es heute aussieht, und kann es nach der Anleitung bauen.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- Nirgends „Open Source“; Text: Quellcode offen, frei für nicht-kommerzielle Nutzung (spielen, ändern, weitergeben, eigene Welten bauen); Verkauf und kommerzielle Nutzung nicht erlaubt.
-- Links auf `LICENSE`, `LICENSE-ASSETS` und den Lizenztext bei PolyForm.
-- Drehscheibe Tag/Nacht ohne Script (CSS), Schriften lokal mit Lizenzhinweis.
+- Aktuelle Bilder aus der gemalten Welt: Oberwelt, Tiefe, Nacht, zwei Spieler.
+- Bauanleitung mit Rust, Bun und Task; Plattform nur Windows.
+- Eigene Welten: Daten ändern im Gespräch mit Claude, ansehen in der Vorschau. Studio, Papierschnitt und alte Werkzeuge entfallen.
+- Lizenztext wie bisher, nirgends „Open Source“.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Ein neues Layout, Download-Paket.
 
 ## Regeln und Einschränkungen
 
-Pages lädt nur `site/` hoch, rein statisch (B-183, B-507).
+Rein statisch, ohne Script und Fremdadressen (`tests/pagesSite.test.ts`). Nach dem Einmergen ist die Seite sofort öffentlich.
 
 - **Bereich:** `site/**`, `tests/pagesSite.test.ts`
-- **Abhängig von:** B-849
+- **Abhängig von:** NW12
 - **Braucht 🧑:** Abnahme
 - **Größe:** S
 - **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Die Befehle der Anleitung laufen auf einem frischen Klon.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Handy mit 375 px Breite: kein Querscrollen.
 
 ## Akzeptanzkriterien
 
-- **AC-01** `tests/pagesSite.test.ts` grün: kein Script, keine Fremdeinbindung, jede lokale Referenz existiert.
-- **AC-02** Kein „Open Source“ im Text; Links auf LICENSE, LICENSE-ASSETS und PolyForm liefern 200.
-- **AC-03** Desktop und Handy (375 px) ohne Querscrollen, alle Bilder laden, Drehscheibe schaltet.
-- **AC-04** Sichtprüfung durch 🧑.
+- **AC-01** Test: `tests/pagesSite.test.ts` ist grün, die Seite nennt weder Go noch Ebitengine, Studio oder Papierschnitt.
+- **AC-02** Jeder Befehl der Anleitung existiert in `task --list`.
+- **AC-03** 🧑 Ralf gibt Text und Bilder vor dem Veröffentlichen frei.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, AB1/BAL11 aufgeräumt: Der alte Entwurf „Bausatz“ ist veröffentlicht, sein Inhalt überholt.

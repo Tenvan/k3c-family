@@ -3,14 +3,14 @@
 - **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW5
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Eine einzige Implementierung der Zwischenbilder: die Wiedergabe (`replay/`) nutz
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
@@ -47,11 +47,11 @@ Klasse A. Zwei Läufe der Wiedergabe bleiben gleich.
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Eine aufgezeichnete Nacht zeigt zwischen zwei Takten dieselben Zwischenbilder wie das Spiel.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Stufenwechsel in der Aufnahme: kein Gleiten zwischen zwei Stufen, wie im Spiel.
 
 ## Akzeptanzkriterien
 

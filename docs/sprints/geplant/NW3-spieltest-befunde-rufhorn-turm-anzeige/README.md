@@ -1,14 +1,14 @@
-# NW3 · CLI · Hinweise zu Rufhorn und Ausbau, letzte ruhige Musikstücke
+# NW3 · CLI · Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke
 
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1243, B-1251, B-936
+- **Tickets:** B-1243, B-1251, B-1008, B-936
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 
 ## Ausgangslage
 
@@ -26,6 +26,7 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 - B-1243 › Anforderungen
 - B-1251 › Anforderungen
+- B-1008 › Anforderungen
 - B-936 › Anforderungen
 
 ## Nicht-Ziele
@@ -36,10 +37,12 @@ Regeln und Preise ändern.
 
 Entscheidung 015.
 
-- **Bereich:** `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/audio/**`, `rust/crates/k3c-sim/src/combat/spots.rs`, `tools/soundpaint/**`, `data/sounds.json`, `public/audio/**`, `docs/rules/klang.md`
+- **Bereich:** `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/audio/**`, `rust/crates/k3c-sim/src/combat/spots.rs`, `rust/crates/k3c-sim/src/island/**`, `rust/crates/k3c-room/**`, `tools/soundpaint/**`, `data/sounds.json`, `public/audio/**`, `docs/rules/klang.md`
 - **Abhängig von:** NW10
 - **Braucht 🧑:** Freigabe, Abnahme
-- **Sperre:** –
+- **Sperre:** spielstand
+
+B-1407 (TI2) ändert denselben Speicher-Code, darum nicht gleichzeitig umsetzen.
 
 ## Beispiele
 
@@ -54,6 +57,7 @@ Siehe Tickets.
 - **AC-01** Am Horn, am Turm und an der Mauer steht, was fehlt (B-1243/AC-01, AC-02, B-1251/AC-01, AC-02).
 - **AC-02** Alle Musik ist selbst erzeugt (B-936/AC-01).
 - **AC-03** 🧑 Ralf nimmt Hinweise und Musik ab (B-1243/AC-03, B-936/AC-02).
+- **AC-04** Die Krone liegt nach dem Laden am Boden (B-1008/AC-01, AC-02, AC-03).
 
 ## Offene Fragen
 
@@ -67,8 +71,9 @@ keine
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
 - Hinweise zu Horn, Turm und Mauer (AC-01)
+- Krone im Spielstand (AC-04)
 - Vier Musikstücke, Hörprobe in der Vorschau (AC-02)
-- Review (AC-01 bis AC-03)
+- Review (AC-01 bis AC-04)
 
 ## Abnahme
 

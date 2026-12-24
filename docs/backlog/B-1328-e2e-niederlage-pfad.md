@@ -24,7 +24,7 @@ Der e2e-Ablauf prüft wieder den Weg Niederlage, Spielende, Hauptmenü.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
@@ -33,7 +33,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Neue Spielregeln. In `testdata/rust/` ändert sich nur `e2e/flow.json`, und dort kommen nur die Stationen `niederlage` und `ende` dazu.
 
 ## Regeln und Einschränkungen
 
@@ -47,11 +47,11 @@ Regeln aus `CLAUDE.md`; Golden `testdata/rust/` ist eingefroren, dieses Ticket i
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Krone geraubt, Niederlage, Rückkehr ins Hauptmenü, neues Spiel startet.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Bleibt das Spiel im Niederlage-Bild stehen, wird der Test rot.
 
 ## Akzeptanzkriterien
 
@@ -64,4 +64,4 @@ keine.
 
 ## Notizen
 
-2026-12-24, NAC aufgeräumt: Am Code geprüft, gilt weiter: `tests/e2e_flow.rs` deckt die Niederlage nicht ab. `testdata/rust/` ist eingefroren, der neue Ablauf bekommt eine eigene Datei.
+2026-12-24, NAC aufgeräumt: Am Code geprüft, gilt weiter: `tests/e2e_flow.rs` deckt die Niederlage nicht ab. Dieses Ticket ist die Freigabe für die zwei neuen Stationen in `testdata/rust/e2e/flow.json`; B-1407 (TI2) ändert dieselbe Datei an anderen Stationen, darum nicht gleichzeitig umsetzen.

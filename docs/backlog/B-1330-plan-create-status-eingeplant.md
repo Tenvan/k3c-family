@@ -3,14 +3,14 @@
 - **Domäne:** DEV
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW6
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-08
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Regel 🧑 2026-12-08 (CLAUDE.md, docs/arbeitsweise.md): Status `offen` ist kein
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
@@ -33,7 +33,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Den Status `offen` aus alten Tickets entfernen.
 
 ## Regeln und Einschränkungen
 
@@ -47,11 +47,11 @@ Klasse A.
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+`plan_create` mit Projekt und Sprint: Die Datei steht sofort auf `eingeplant`.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Ohne Projekt oder Sprint lehnt `plan_create` wie bisher ab.
 
 ## Akzeptanzkriterien
 

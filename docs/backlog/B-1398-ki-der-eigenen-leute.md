@@ -8,9 +8,9 @@
 - **Sprint:** NW10
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „NW10 auch freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -63,7 +63,7 @@ Wählt Ralf nichts aus, endet das Ticket mit der Analyse.
 
 ## Offene Fragen
 
-Welche Vorschläge werden umgesetzt? Ralf entscheidet nach der Analyse.
+keine. Welche Vorschläge umgesetzt werden, wählt Ralf nach der Analyse (AC-01); die Freigabe ersetzt diese Auswahl nicht.
 
 ## Notizen
 

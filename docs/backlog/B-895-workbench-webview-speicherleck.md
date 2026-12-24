@@ -1,16 +1,16 @@
-# B-895 · Die Oberfläche der Workbench wächst nicht unbegrenzt im Speicher und bleibt nach Stunden mit parallelen Prüfläufen bedienbar
+# B-895 · Die Workbench bleibt nach einer Stunde mit parallelen Prüfläufen unter 500 MiB
 
 - **Domäne:** DEV
 - **Typ:** Problem
 - **Prio:** hoch
 - **Umgebung:** live
 - **Status:** eingeplant
-- **Sprint:** AB1
+- **Sprint:** NW6
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-14
 - **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** Ralf, 2026-11-14 („sollte zuerst gefixt werden“)
+- **Revision:** 2
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -20,52 +20,53 @@
 
 ## Ziel
 
-Die Oberfläche bleibt nach mehreren Stunden mit parallelen Prüfläufen unter einer festen Speichergrenze und bedienbar.
+Die Oberfläche der Workbench bleibt auch nach Stunden bedienbar.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- Ursache mit Heap-Snapshot des WebView (DevTools im `-dev`-Modus unter Vite 5191) eingrenzen.
-- Alle Live-Puffer im Frontend begrenzen (Ringpuffer, z. B. letzte N Aufrufe/Zeilen/Läufe), Abos beim Seitenwechsel abmelden.
-- `workbench_resources` meldet den Renderer-RSS getrennt und warnt (🤒) ab einer Grenze.
+- Eine Stunde messen, während zwei Schleifen `check_run` laufen.
+- Liegt der Wert über 500 MiB, Ursache beheben und neu messen.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Begrenzte Puffer und Warnung im Log, beides ist gebaut (WZ60).
 
 ## Regeln und Einschränkungen
 
-Oberflächen nach Atomic Design über `@webkit`. Pfade angepasst an Rust-Backend (Go entfernt, autonom, Claude, 2026-12-08).
+Klasse A. Oberflächen nach Atomic Design über `@webkit`.
 
-- **Bereich:** `tools/k3c-workbench/frontend/src/**`, `rust/tools/crates/k3c-workbench/src/resmon/**`, `rust/tools/crates/k3c-workbench/src/mcp/resources*.rs`
-- **Abhängig von:** –
+- **Bereich:** `tools/k3c-workbench/frontend/src/**`, `rust/tools/crates/k3c-workbench/src/resmon/**`
+- **Abhängig von:** NW12
 - **Braucht 🧑:** –
-- **Größe:** M
-- **Sperre:** exe
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Start 180 MiB, nach einer Stunde 260 MiB: erfüllt.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Bricht die Messung ab, zählt sie nicht.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test simuliert 10 000 Live-Ereignisse und prüft, dass die Puffer begrenzt bleiben.
-- **AC-02** Nach 1 h mit zwei parallelen check_run-Schleifen bleibt der Renderer unter 500 MiB (Messung, Nachweis im Ergebnis).
-- **AC-03** Überschreitet der Renderer die Grenze, erscheint ein 🤒-Eintrag im Log.
+- **AC-01** Ein Test simuliert 10 000 Live-Ereignisse und prüft, dass die Puffer begrenzt bleiben (erfüllt, WZ60).
+- **AC-02** Die Notizen nennen Speicher zu Beginn und nach einer Stunde, der Wert liegt unter 500 MiB.
+- **AC-03** Überschreitet der Renderer die Grenze, erscheint ein 🤒-Eintrag im Log (erfüllt, WZ60).
 
 ## Offene Fragen
 
-keine (Grenze 500 MiB als Default).
+keine
 
 ## Notizen
 
 2026-12-08 (NW1.6, autonom): AC-01 und AC-03 sind durch WZ60 erfüllt und gegengeprüft. Offen: AC-02, die 1-Stunden-Messung des Renderers im Fenster (zwei parallele check_run-Schleifen, Nachweis im Ergebnis). Ticket bleibt dazu eingeplant/offen.
 
 2026-12-24, NAC aufgeräumt: Geprüft, gilt weiter: Offen ist nur AC-02, die Messung über eine Stunde.
+
+2026-12-24, AB1/BAL11 aufgeräumt: Auf die offene Messung gekürzt, von AB1 nach NW6 verschoben.
