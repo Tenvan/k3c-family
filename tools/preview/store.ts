@@ -10,6 +10,8 @@ import type { Codes, State } from './parts';
 const FIRST_SKETCH = 501;
 const LOCK_WAIT_MS = 50;
 const LOCK_TRIES = 400;
+const RENAME_TRIES = 20;
+const BUSY = new Set(['EPERM', 'EBUSY', 'EACCES']);
 /** Älter als das ist eine Sperre nur noch der Rest eines abgebrochenen Laufs. */
 const LOCK_STALE_MS = 20_000;
 
@@ -85,25 +87,44 @@ function acquire(lock: string): void {
   throw new Error('Speicher der Vorschau bleibt gesperrt (.preview/.lock)');
 }
 
+/** Tauscht die Datei aus. Windows hält eine eben geschriebene Datei manchmal kurz fest (Virenscanner), dann noch einmal. */
+export function replace(from: string, to: string, rename: typeof renameSync = renameSync): void {
+  for (let i = 0; ; i++) {
+    try {
+      return rename(from, to);
+    } catch (e) {
+      if (i >= RENAME_TRIES || !BUSY.has((e as NodeJS.ErrnoException).code ?? '')) throw e;
+      sleep(LOCK_WAIT_MS);
+    }
+  }
+}
+
 /** Schreibt über eine Nachbardatei, damit Leser nie einen halben Stand sehen; Gleiches bleibt unberührt. */
-function writeWhole(file: string, text: string): void {
+export function writeWhole(file: string, text: string): void {
   if (existsSync(file) && readFileSync(file, 'utf8') === text) return;
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(`${file}.neu`, text);
-  renameSync(`${file}.neu`, file);
+  replace(`${file}.neu`, file);
 }
 
-/** Ändert Codes und Zustand unter einer Sperre: Mehrere Maler dürfen gleichzeitig einstellen. */
-export function change<T>(paths: Paths, act: (data: Data) => T): T {
+/** Führt `act` allein aus: Mehrere Prozesse dürfen gleichzeitig einstellen. */
+export function locked<T>(paths: Paths, act: () => T): T {
   acquire(paths.lock);
   try {
+    return act();
+  } finally {
+    rmdirSync(paths.lock);
+  }
+}
+
+/** Ändert Codes und Zustand unter der Sperre. */
+export function change<T>(paths: Paths, act: (data: Data) => T): T {
+  return locked(paths, () => {
     const data = read(paths);
     const result = act(data);
     data.state.pieces = data.codes.pieces;
     writeWhole(paths.codes, codesJson(data.codes));
     writeWhole(paths.state, `${JSON.stringify(data.state, null, 1)}\n`);
     return result;
-  } finally {
-    rmdirSync(paths.lock);
-  }
+  });
 }

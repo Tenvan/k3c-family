@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listing } from './listing';
 import { shelve, show } from './show';
 import { collect } from './sketches';
-import { codesJson, read } from './store';
+import { codesJson, read, replace } from './store';
 import { box, type Box } from './testbox';
 
 vi.setConfig({ testTimeout: 60_000 }); // die Gleichzeitigkeit prüfen echte bun-Prozesse
@@ -113,11 +113,12 @@ describe('Fassungen (AC-02)', () => {
   });
 
   it('Abgelegtes behält Code und Fassungen und lässt sich zurückholen', async () => {
+    const filled = () => listing(b.paths).pages.filter((page) => page.groups.length > 0).map((page) => [page.id, page.groups[0].pieces[0].title]);
     await wolf(b.image('a.png'));
     expect(shelve(b.paths, ['f1', 'F9'], true)).toEqual(['F9']);
-    expect(listing(b.paths).parts.map((p) => [p.id, p.pieces[0].title])).toEqual([['abgelegt', 'Wolf: Lauf']]);
+    expect(filled()).toEqual([['werkbank', 'Wolf: Lauf']]);
     shelve(b.paths, ['F1'], false);
-    expect(listing(b.paths).parts.map((p) => p.id)).toEqual(['gegner']);
+    expect(filled()).toEqual([['gegner', 'Lauf']]);
   });
 });
 
@@ -141,5 +142,18 @@ describe('Skizzen', () => {
 
   it('fehlt der Arbeitsordner, passiert nichts', async () => {
     expect(await collect(b.paths, new Map(), ['gibt-es-nicht'])).toBe(0);
+  });
+});
+
+describe('Austausch einer Datei', () => {
+  const held = (code: string) => Object.assign(new Error(code), { code });
+
+  it('wartet, wenn Windows sie kurz festhält; andere Fehler kommen sofort', () => {
+    const rename = vi.fn().mockImplementationOnce(() => { throw held('EPERM'); });
+    replace('a', 'b', rename);
+    expect(rename).toHaveBeenCalledTimes(2);
+    const broken = vi.fn(() => { throw held('ENOSPC'); });
+    expect(() => replace('a', 'b', broken)).toThrow('ENOSPC');
+    expect(broken).toHaveBeenCalledTimes(1);
   });
 });

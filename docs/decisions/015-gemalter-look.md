@@ -34,7 +34,8 @@ Drei Bilder sind das Zielbild: Abend am Fluss (S1), Nacht mit Portal (S2), Haupt
    Warnung erklingt, solange die Gegner noch nicht zu sehen sind; im Kampf läuft die Musik dünn und leise im Hintergrund.
 6. **Vorschau mit festen Codes** (`task vorschau`, `tools/preview/`): Jedes Bild, jeder Film und jeder Klang hat einen Code wie F14,
    der sich nie ändert. Dort sieht Ralf jeden Zwischenstand und hinterlässt Änderungswünsche an der Bildstelle. Sie ersetzt den
-   Grafik- und Klangteil des Studios; Welten-Editor und Balancing bleiben im Studio.
+   Grafik- und Klangteil des Studios; Welten und Gebäude
+   zeigt sie ebenfalls mit Codes (W3, G7), nur zum Ansehen.
 
 ## Folgen
 

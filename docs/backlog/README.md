@@ -70,6 +70,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1407](B-1407-abgebautes-bleibt-nach-dem-laden-weg.md) | SIM | Idee | hoch | eingeplant | TI2 | Gefällte Bäume und geöffnete Truhen bleiben nach dem Laden weg |
 | [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | eingeplant | TI2 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
 | [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | eingeplant | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
+| [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
 
 ## Archiv
 

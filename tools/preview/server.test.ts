@@ -4,16 +4,19 @@ import { request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import type { Engine } from './level';
 import { createPreview, insideMedia, rangeOf } from './server';
 import { show } from './show';
 import { read } from './store';
 import { box, type Box } from './testbox';
-import { answer, describe as line, MAX_TEXT, wishes } from './wishes';
+import { fillData, LEVEL } from './testworld';
+import { answer, describe as line, describeIn, MAX_TEXT, wishes } from './wishes';
 
 let b: Box;
 let server: Server;
 let port = 0;
+let engine: Mock<Engine>;
 
 interface Reply {
   status: number;
@@ -40,7 +43,9 @@ const wish = (data: unknown, headers: Record<string, string> = own()) => call('P
 
 beforeEach(async () => {
   b = box();
-  server = createPreview(b.paths, () => port);
+  fillData(b);
+  engine = vi.fn(() => Promise.resolve(LEVEL as Record<string, unknown>));
+  server = createPreview(b.paths, () => port, engine);
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
   port = (server.address() as AddressInfo).port;
   await show(b.paths, { part: 'gegner', name: 'wolf', file: b.image('a.png') });
@@ -55,7 +60,8 @@ describe('Medien (B-1331/AC-03)', () => {
     expect((await call('GET', '/')).headers['content-type']).toContain('text/html');
     expect((await call('GET', '/viewer.js')).status).toBe(200);
     const list = JSON.parse((await call('GET', '/list')).body);
-    expect(list.parts[0].pieces[0]).toMatchObject({ code: 'F1', versions: [{ nr: 1, url: '/media/F1/1.png' }] });
+    const enemies = list.pages.find((page: { id: string }) => page.id === 'gegner');
+    expect(enemies.groups[0].pieces[0]).toMatchObject({ code: 'F1', versions: [{ nr: 1, url: '/media/F1/1.png' }] });
     const image = await call('GET', '/media/F1/1.png');
     expect([image.status, image.headers['content-type']]).toEqual([200, 'image/png']);
   });
@@ -110,7 +116,51 @@ describe('Medien (B-1331/AC-03)', () => {
   });
 });
 
+describe('Welten und Gebäude (B-1402, B-1403)', () => {
+  const json = async (url: string) => JSON.parse(Buffer.from((await call('GET', url)).body, 'latin1').toString('utf8'));
+
+  it('liefert Welten, Gebäude, eine Ebene und gemalte Bilder', async () => {
+    const { worlds: all } = await json('/welten');
+    expect(all.map((w: { title: string }) => w.title)).toEqual(['Standard', 'Nil']);
+    expect((await json('/gebaeude')).buildings).toHaveLength(2);
+    const { code } = all[0].islands[0].stages[1];
+    expect((await json(`/ebene?code=${code}&seed=abc`)).sections).toHaveLength(4);
+    expect(engine).toHaveBeenCalledWith({ op: 'level', world: 'standard', island: 'a', stage: 1, seed: 'abc' });
+    expect((await call('GET', '/bild/objekte/portal/stand.png?z=1')).status).toBe(200);
+  });
+
+  it('das Spiel startet nur für bekannte Ebenen und einfache Seeds', async () => {
+    const { worlds: all } = await json('/welten');
+    const { code } = all[0].islands[0].stages[0];
+    for (const query of ['', '?code=constructor', '?code=toString', `?code=${all[0].code}`, '?code=W999', `?code=${code}&seed=--data`, `?code=${code}&seed=${'a'.repeat(17)}`, `?code=${code}&seed=A%20B`]) {
+      expect((await call('GET', `/ebene${query}`)).status, query).toBe(404);
+    }
+    expect(engine).not.toHaveBeenCalled();
+    engine.mockRejectedValueOnce(new Error('kein Aufbau'));
+    expect(await call('GET', `/ebene?code=${code}`)).toMatchObject({ status: 502, body: 'kein Aufbau' });
+  });
+
+  it('nichts außerhalb der Bilder und Schriften, nichts lässt sich ändern', async () => {
+    writeFileSync(path.join(b.root, 'geheim.png'), 'x');
+    for (const url of ['/bild/../../../geheim.png', '/bild/..%2F..%2F..%2Fgeheim.png', '/schrift/../../geheim.png', '/bild/objekte/portal/manifest.json']) {
+      expect((await call('GET', url)).status, url).toBe(403);
+    }
+    for (const url of ['/welten', '/gebaeude', '/ebene', '/list', '/bild/objekte/portal/stand.png']) {
+      for (const method of ['POST', 'PUT', 'DELETE']) expect((await call(method, url, own(), '{}')).status, `${method} ${url}`).toBe(405);
+    }
+    expect((await call('GET', '/welten', { host: 'boese.example' })).status).toBe(403);
+    expect((await call('GET', '/ebene?code=W3', { ...own(), 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+    expect((await call('GET', '/', { ...own(), 'sec-fetch-site': 'cross-site' })).status).toBe(200);
+  });
+});
+
 describe('Wünsche (B-1332)', () => {
+  it('ein Wunsch zu einem Abschnitt nennt Ort und Datei', async () => {
+    await call('GET', '/welten');
+    expect((await wish({ code: 'W3-6', text: 'mehr Eisen' })).status).toBe(200);
+    expect(describeIn(b.paths, wishes(b.paths)[0])).toContain('(Standard, Insel 1, Insel a, Wald, Platz -6; data/worlds/standard.json)');
+  });
+
   it('AC-01: speichert Nummer, Code, Fassung, Feld, Lage und Sekunde', async () => {
     const reply = await wish({ code: 'F1', version: 1, field: 41, x: 0.5, y: 0.25, second: 1.5, text: ' Beine länger ' });
     expect(JSON.parse(reply.body)).toEqual({ nr: 1 });

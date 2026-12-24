@@ -4,12 +4,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { lookup } from './lookup';
 import { PARTS, WISH_STATUS } from './parts';
 import { createPreview, HOST } from './server';
 import { shelve, show } from './show';
 import { collect, type Seen } from './sketches';
 import { pathsIn, type Paths } from './store';
-import { answer, describe, isStatus, wishes } from './wishes';
+import { answer, describeIn, isStatus, wishes } from './wishes';
 
 const PORT = 5198;
 const POLL_MS = 3000;
@@ -18,11 +19,12 @@ const REPO = fileURLToPath(new URL('../../', import.meta.url));
 
 const USAGE = `Aufruf: bun tools/preview/main.ts <befehl>
   server                                        Seite auf http://${HOST}:${PORT}
-  zeig --teil <teil> --name <name> [--titel "…"] [--gruppe "…"] [--notiz "…"] <datei>
+  zeig --teil <teil> --name <name> [--titel "…"] [--gruppe "…"] [--notiz "…"] [--welt nil|alle] <datei>
                                                 Stück einstellen; gleicher Name = neue Fassung
   ablegen [zurueck] <code> …                    nicht gewählte Stücke nach „Abgelegt“ (Code bleibt)
   wunsch [alle]                                 offene Wünsche auflisten
   wunsch <nr> <${WISH_STATUS.join('|')}> ["Antwort"]
+  code <code>                                   sagen, was ein Code meint und in welcher Datei es steht
   wache                                         neue Wünsche melden, je Wunsch eine Zeile
 Teile: ${PARTS.map((p) => p.id).join(', ')}`;
 
@@ -54,12 +56,12 @@ async function showCommand(paths: Paths, argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
-    options: { teil: text, name: text, titel: text, gruppe: text, notiz: text },
+    options: { teil: text, name: text, titel: text, gruppe: text, notiz: text, welt: text },
   });
   const [file, ...rest] = positionals;
   if (!values.teil || !values.name || !file || rest.length > 0) throw new UsageError('--teil, --name und genau eine Datei nötig');
   const shown = await show(paths, {
-    part: values.teil, name: values.name, file: path.resolve(file), title: values.titel, group: values.gruppe, note: values.notiz,
+    part: values.teil, name: values.name, file: path.resolve(file), title: values.titel, group: values.gruppe, note: values.notiz, world: values.welt,
   });
   console.log(`${shown.fresh ? '✅' : '⏳ unverändert:'} ${shown.code}, Fassung ${shown.version}  →  http://${HOST}:${PORT}/#${shown.code}`);
 }
@@ -77,12 +79,19 @@ function shelveCommand(paths: Paths, argv: string[]): void {
 function wishCommand(paths: Paths, [first, status = '', text]: string[]): void {
   if (first === undefined || first === 'alle') {
     const list = wishes(paths, first === 'alle');
-    console.log(list.length > 0 ? list.map(describe).join('\n') : '✅ Keine offenen Wünsche');
+    console.log(list.length > 0 ? list.map((w) => describeIn(paths, w)).join('\n') : '✅ Keine offenen Wünsche');
     return;
   }
   if (!/^\d+$/.test(first) || !isStatus(status)) throw new UsageError(`Nummer und Stand nötig (${WISH_STATUS.join(', ')})`);
   if (!answer(paths, Number(first), status, text)) throw new Error(`Wunsch ${first} gibt es nicht`);
   console.log(`✅ Wunsch ${first}: ${status}`);
+}
+
+function codeCommand(paths: Paths, [code]: string[]): void {
+  if (!code) throw new UsageError('ein Code nötig');
+  const found = lookup(paths, code.toUpperCase());
+  if (!found) throw new Error(`${code} gibt es nicht`);
+  console.log(`📄 ${found.code}: ${found.title}  →  ${found.file}`);
 }
 
 /** Meldet Wünsche, die seit dem Start neu sind oder noch offen waren; angefangene kennt der Leser schon. */
@@ -92,7 +101,7 @@ function watch(paths: Paths): void {
     for (const wish of wishes(paths)) {
       if (known.has(wish.nr)) continue;
       known.add(wish.nr);
-      console.log(`📨 ${describe(wish)}`);
+      console.log(`📨 ${describeIn(paths, wish)}`);
     }
   };
   look();
@@ -105,6 +114,7 @@ async function main([command = 'server', ...argv]: string[]): Promise<void> {
   if (command === 'zeig') return showCommand(paths, argv);
   if (command === 'ablegen') return shelveCommand(paths, argv);
   if (command === 'wunsch') return wishCommand(paths, argv);
+  if (command === 'code') return codeCommand(paths, argv);
   if (command === 'wache') return watch(paths);
   throw new UsageError(`Unbekannter Befehl: ${command}`);
 }

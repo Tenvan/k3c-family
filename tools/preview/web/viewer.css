@@ -1,0 +1,57 @@
+/* Großansicht */
+body.open { overflow: hidden; }
+#viewer { position: fixed; inset: 0; z-index: 9; display: none; grid-template: auto 1fr / 1fr 340px; background: #070c0d; outline: none; }
+body.open #viewer { display: grid; }
+#bar { grid-column: 1 / 3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 9px 16px; border-bottom: 1px solid var(--bank); }
+#bar .code { font-size: 26px; line-height: 1; }
+#bar .gap { flex: 1; }
+#title { font-weight: 600; }
+#place { color: var(--moss); font-size: 13px; }
+#stage { position: relative; overflow: auto; display: grid; place-items: center; min-width: 0; min-height: 0; }
+#sheet { position: relative; cursor: crosshair; flex: none; }
+#sheet.sound { width: min(720px, 90%); cursor: default; }
+#sheet img, #sheet video { display: block; width: 100%; height: 100%; }
+#sheet.coarse img { image-rendering: pixelated; }
+#sheet audio { display: block; width: 100%; }
+#grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid #fff; background: #9d3f54; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; pointer-events: none; }
+.pin.new { background: var(--lantern); color: var(--night); }
+
+/* Wünsche */
+#side { border-left: 1px solid var(--bank); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+#side h4 { font-size: 16px; }
+#side p { color: var(--moss); font-size: 13px; }
+#side textarea, .wish-form textarea { width: 100%; min-height: 92px; resize: vertical; }
+#wishes, .wish-rows { display: flex; flex-direction: column; gap: 8px; }
+.wish { border-left: 3px solid var(--wine); background: var(--river); padding: 8px 10px; overflow-wrap: anywhere; }
+.wish.done { opacity: .65; border-color: var(--moss); }
+.wish div { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--moss); }
+.wish div b { color: var(--fog); white-space: nowrap; }
+.wish div button { margin-left: auto; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+
+/* Einzelheiten zu Orten und Gebäuden */
+#drawer { position: fixed; inset: 0 0 0 auto; width: var(--drawer); z-index: 6; overflow: auto; padding: 18px 22px 40px; background: var(--river); border-left: 1px solid var(--bank); display: flex; flex-direction: column; gap: 12px; }
+#drawer .head { display: flex; align-items: center; justify-content: space-between; }
+#drawer .head .code { font-size: 30px; line-height: 1; }
+#drawer button, #drawer textarea { background: var(--night); }
+#drawer h3 { margin-top: 10px; }
+#drawer .lead { color: var(--fog); }
+#drawer .file { color: var(--moss); font-size: 13px; overflow-wrap: anywhere; }
+.wish-form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.wish-form p { color: var(--moss); font-size: 13px; }
+.wish-form p:empty { display: none; }
+.wish-rows { align-self: stretch; }
+#drawer .wish { background: var(--night); }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); margin: 0; font-size: 14px; }
+.facts dt, .facts dd { margin: 0; padding: 4px 0; border-bottom: 1px solid #ffffff14; overflow-wrap: anywhere; }
+.facts dt { color: var(--moss); padding-right: 16px; }
+.facts dd { text-align: right; max-width: 240px; }
+.facts dd small { display: block; }
+
+@media (min-width: 1300px) { body.with-drawer #page { margin-right: var(--drawer); } }
+@media (max-width: 1000px) {
+  #viewer { grid-template: auto 1fr auto / 1fr; }
+  #bar { grid-column: 1; }
+  #side { border-left: 0; border-top: 1px solid var(--bank); max-height: 38vh; }
+  #drawer { width: min(100%, var(--drawer)); }
+}

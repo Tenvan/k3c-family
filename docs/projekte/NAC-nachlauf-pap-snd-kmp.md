@@ -34,7 +34,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | geplant |
 | NW3 | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | geplant |
 | NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | geplant |
-| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | geplant |
+| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | aktiv |
 | NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | geplant |
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | geplant |
 | NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | geplant |

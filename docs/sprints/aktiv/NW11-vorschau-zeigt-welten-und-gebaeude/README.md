@@ -1,22 +1,22 @@
 # NW11 · DEV · Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** DEV
-- **Reife:** Entwurf
-- **Tickets:** B-1402, B-1403
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Reife:** bereit
+- **Tickets:** B-1402, B-1403, B-1410
+- **Start-Commit:** e6984626e
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 
 ## Ausgangslage
 
-Die Vorschau zeigt Bilder, Filme und Klänge. Aufbau der Welten und Gebäude steht nur im Studio, das entfällt.
+Die Vorschau zeigt Bilder, Filme und Klänge in einer langen Seite. Aufbau der Welten und Gebäude steht nur im Studio, das entfällt. Ralf hat den Sprint am 2026-12-24 vorgezogen.
 
 ## Ziel
 
-Ralf sieht Welten und Gebäude vollständig, nennt einen Code, und Claude ändert genau diese Stelle. Am Ende sichtbar: zwei neue Teile auf 127.0.0.1:5198.
+Ralf sieht Welten und Gebäude vollständig, nennt einen Code, und Claude ändert genau diese Stelle. Am Ende sichtbar: Menü mit zehn Punkten und Umschalter für die Welt auf 127.0.0.1:5198.
 
 ## Beteiligte und Zielgruppen
 
@@ -26,6 +26,7 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 - B-1402 › Anforderungen
 - B-1403 › Anforderungen
+- B-1410 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -35,9 +36,9 @@ Bearbeiten in der Oberfläche.
 
 Entscheidung 015.
 
-- **Bereich:** `tools/preview/**`, `docs/glossar.md`
-- **Abhängig von:** NW10
-- **Braucht 🧑:** Freigabe, Abnahme
+- **Bereich:** `tools/preview/**`, `docs/glossar.md`, `docs/decisions/015-gemalter-look.md`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
 - **Sperre:** –
 
 ## Beispiele
@@ -53,7 +54,8 @@ Siehe Tickets.
 - **AC-01** Alle Welten mit Inseln, Ebenen und festen Codes (B-1402/AC-01, AC-02, AC-03).
 - **AC-02** Alle Gebäude und Bauplätze mit Werten und festen Codes (B-1403/AC-01, AC-02, AC-03).
 - **AC-03** Die Seite nimmt außer Wünschen nichts an (B-1402/AC-04).
-- **AC-04** 🧑 Ralf vermisst keine Angabe aus den alten Editoren (B-1402/AC-05, B-1403/AC-04).
+- **AC-04** 🧑 Ralf vermisst keine Angabe aus den alten Editoren und findet sich im Menü zurecht (B-1402/AC-05, B-1403/AC-04, B-1410/AC-04).
+- **AC-05** Menü und Umschalter der Welt (B-1410/AC-01, AC-02, AC-03).
 
 ## Offene Fragen
 
@@ -63,6 +65,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW11.1 | `NW11.1-menue-welten-gebaeude.md` | Umsetzung | autonom | fertig |
+| NW11.2 | `NW11.2-review.md` | Review | autonom | in Arbeit |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
