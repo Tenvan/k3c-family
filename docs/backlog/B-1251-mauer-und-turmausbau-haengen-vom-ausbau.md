@@ -1,16 +1,16 @@
-# B-1251 · Mauer- und Turmausbau hängen vom Ausbau des Hubs ab und sind je Turm erkennbar
+# B-1251 · Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau
 
-- **Domäne:** SIM
-- **Typ:** Frage
+- **Domäne:** CLI
+- **Typ:** Idee
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** AB1
+- **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-22
-- **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** autonom, Claude
+- **Spec:** Entwurf
+- **Revision:** 2
+- **Freigabe:** –
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,7 +24,7 @@ Aus dem Spieltest 2026-11-22-11, Befund f15 (Zeitpunkt 1795365218831 ms Unix).
 
 ## Ziel
 
-Mauer- und Turmausbau hängen vom Ausbau des Hubs ab, und jeder Turm kann zeigen, welche Hub-Stufe sein nächster Ausbau braucht (Spielerfrage: „das geht nur, wenn ich den Hub ausbaue, korrekt? Das müsste man bei jedem Turm sagen können“).
+An jedem Turm und jeder Mauer ist klar, warum es gerade nicht weitergeht.
 
 ## Beteiligte und Zielgruppen
 
@@ -32,42 +32,41 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Je Mauer- und Turmstufe steht in `data/hub.json` oder `data/buildings.json`, welche Hub-Stufe nötig ist (`needsHub`); die Sim lehnt den Ausbau darunter ab.
-- Die Anzeige am Turm und an der Mauer nennt beim Ausbau-Hinweis die nötige Hub-Stufe („braucht Hub Stufe n“), de und en.
-- Wo die Bindung schon besteht (Bestand prüfen), wird nur die Anzeige ergänzt.
+- Steht ein Monarch an einem Turm oder einer Mauer, deren nächste Stufe der Hub noch sperrt, nennt die Hinweiszeile die nötige Hub-Stufe.
+- Ist die höchste Stufe erreicht, erscheint kein Hinweis.
+- Die Bindung selbst bleibt (`k3c-sim/src/hub/level.rs`, `data/buildings.json`).
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Andere Stufen oder Preise.
 
 ## Regeln und Einschränkungen
 
-Entscheidung 013 (Logik in `k3c-sim`, das Spiel zeichnet nur). Werte in `data/`. Autonom entschieden: Die Bindung gilt je Stufe und Gebäudeart, nicht je einzelnem Turm.
+Nutzt den festen Platz der Hinweiszeile. Texte deutsch und englisch.
 
-- **Bereich:** `rust/crates/k3c-sim/src/hub/**`, `rust/crates/k3c-sim/src/building/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/hud/**`, `data/hub.json`, `data/buildings.json`
-- **Abhängig von:** –
+- **Bereich:** `rust/crates/k3c-game/src/hud/**`
+- **Abhängig von:** B-1243
 - **Braucht 🧑:** Abnahme
 - **Größe:** S
-- **Sperre:** golden
+- **Sperre:** –
 
 ## Beispiele
 
-Turm Stufe 2 braucht Hub Stufe 2: bei Hub Stufe 1 ist der Ausbau gesperrt, der Hinweis am Turm sagt „braucht Hub Stufe 2“.
+Hub-Stufe 2, Monarch am Turm Stufe 2: „Nächster Ausbau ab Hub-Stufe 3“.
 
 ## Ausnahme- und Fehlerfälle
 
-Alter Spielstand mit höherem Turm als erlaubt → bleibt bestehen, nur weiterer Ausbau gesperrt.
+Weicht eine Welt in den Werten ab, gilt ihr Wert.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Der Ausbau von Mauer und Turm prüft die Hub-Stufe aus den Daten (Test in `k3c-sim`).
-- **AC-02** Der Hinweis am Turm nennt die nötige Hub-Stufe, de und en (Test).
-- **AC-03** `task check:diff` grün.
+- **AC-01** Test: Bei gesperrter Stufe steht die richtige Hub-Stufe im Hinweis, für Turm und Mauer.
+- **AC-02** Test: Texte deutsch und englisch passen in die Zeile.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Die Bindung an die Hub-Stufe ist gebaut (alter AC-01), übrig ist der Hinweis; von AB1 nach NW3 verschoben.

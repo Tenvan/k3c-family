@@ -1,4 +1,4 @@
-# B-1155 · Welt-Schalter der Features nach RU41 als Felder der Welt-Datei führen
+# B-1155 · Welt-Dateien schalten Wetter, Reittiere, Einsiedler und Fest selbst
 
 - **Domäne:** SIM
 - **Typ:** Schuld
@@ -20,7 +20,7 @@ Die Features von RU62 gelten nur in Welten, die in `data/cargo.json`, `coop.json
 
 ## Ziel
 
-Nach RU41 (Go-Engine entfernen) führen die Welt-Dateien `weather`, `mount`, `hermit`, `festival` selbst; die Schalter `worlds` entfallen; Golden wird mit dem Frieden neu geschrieben.
+Was eine Welt kann, steht in ihrer Datei und nicht verstreut in sechs Listen.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,21 +28,22 @@ Claude autonom, Golden-Neuschreiben mit Begründung.
 
 ## Anforderungen
 
-- Zuordnung Welt auf Feature als Felder der Welt-Datei; Schalter `worlds` entfernt; Golden neu mit Begründung im Commit.
+- Die Listen `worlds` in `cargo.json`, `coop.json`, `festival.json`, `hermits.json`, `mounts.json` und `weather.json` entfallen, die Welt-Dateien führen die Schalter.
+- Jede Welt verhält sich danach wie vorher.
 
 ## Nicht-Ziele
 
-Neue Mechaniken.
+Neue Schalter, andere Werte.
 
 ## Regeln und Einschränkungen
 
-Erst nach RU41.
+`testdata/golden/` und `testdata/rust/` bleiben eingefroren; Vergleichsläufe schalten die Funktionen im Test ab, statt die Daten neu zu schreiben.
 
-- **Bereich:** `data/**`, `rust/crates/k3c-data/**`, `rust/crates/k3c-sim/**`
-- **Abhängig von:** RU41
+- **Bereich:** `data/**`, `rust/crates/k3c-data/**`, `rust/crates/k3c-sim/**`, `docs/rules/welten.md`
+- **Abhängig von:** NW10
 - **Braucht 🧑:** –
 - **Größe:** M
-- **Sperre:** golden
+- **Sperre:** –
 
 ## Beispiele
 
@@ -54,7 +55,9 @@ nicht relevant: Schuld.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Kein `worlds`-Schalter mehr in `data/*.json`; Tests grün; Golden neu begründet.
+- **AC-01** Test: Die sechs genannten Dateien haben kein Feld `worlds` mehr.
+- **AC-02** Test: Für jede Welt sind dieselben Funktionen an wie vorher.
+- **AC-03** Alle eingefrorenen Vergleichsdaten bleiben unverändert und grün.
 
 ## Offene Fragen
 
@@ -63,3 +66,5 @@ keine
 ## Notizen
 
 Aus der Review RU62.14.
+
+2026-12-24, NAC aufgeräumt: Neuschreiben der Golden gestrichen, sie sind eingefroren.

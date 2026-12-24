@@ -16,6 +16,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 |---|---|---|
 | TI1 | Fundament der Ebenen und Höhlenlandschaft | erledigt |
 | TI2 | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | geplant |
+| TI3 | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | geplant |
 
 ## Nicht-Ziele
 

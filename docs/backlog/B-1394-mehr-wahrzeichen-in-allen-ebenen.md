@@ -1,0 +1,69 @@
+# B-1394 · Mehr Wahrzeichen auf der Spielebene, in allen Ebenen und Welten
+
+- **Domäne:** CLI
+- **Typ:** Idee
+- **Prio:** mittel
+- **Umgebung:** offline
+- **Status:** eingeplant
+- **Sprint:** TI3
+- **Projekt:** TIE
+- **Erstellt:** 2026-12-24
+- **Spec:** Entwurf
+- **Revision:** 1
+- **Freigabe:** –
+- **Duplikat von:** –
+- **Ersetzt:** –
+
+## Ausgangslage
+
+In der Höhle steht ein bewachsener Felsbogen fest in der Landschaft. Ralf am 2026-12-24: „Das finde ich gut. Das sollte man öfter machen mit verschiedenen Varianten. Vielleicht große Felsen, irgendwas anderes noch. In allen Welten, in allen Ebenen.“
+
+## Ziel
+
+Unterwegs gibt es immer wieder etwas zu entdecken.
+
+## Beteiligte und Zielgruppen
+
+Ralf und seine Mitspieler am PC und Fernseher.
+
+## Anforderungen
+
+- Jede Ebene hat mehrere verschiedene große Stücke auf der Spielebene, in mehreren Fassungen.
+- Dasselbe Stück steht nie zweimal kurz hintereinander.
+- Sie verdecken nichts, was der Spieler braucht (Abstand wie bisher, `world/painted/places.rs`).
+
+## Nicht-Ziele
+
+Stücke mit Funktion.
+
+## Regeln und Einschränkungen
+
+Entscheidung 015, Speichergrenzen der Pakete je Ebene.
+
+- **Bereich:** `tools/paint/assets/**`, `data/painted/**`, `data/painted-packs.json`, `rust/crates/k3c-game/src/world/painted/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** M
+- **Sperre:** –
+
+## Beispiele
+
+Wald: umgestürzter Riesenbaum, Findlinge, alte Steinsäule. Höhle: Felsbogen, Riesenpilze, Skelett eines Ungetüms.
+
+## Ausnahme- und Fehlerfälle
+
+Kein freier Platz: Das Stück entfällt.
+
+## Akzeptanzkriterien
+
+- **AC-01** Test: Jede Ebene hat mindestens vier verschiedene Stücke, benachbarte sind verschieden.
+- **AC-02** Test: Kein Stück steht an einem Bauplatz, Portal oder einer Ader.
+- **AC-03** Beobachtung: Ralf findet die Strecke abwechslungsreich.
+
+## Offene Fragen
+
+keine
+
+## Notizen
+
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

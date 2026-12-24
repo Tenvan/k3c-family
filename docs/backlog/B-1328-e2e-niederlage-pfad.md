@@ -64,4 +64,4 @@ keine.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Am Code geprüft, gilt weiter: `tests/e2e_flow.rs` deckt die Niederlage nicht ab. `testdata/rust/` ist eingefroren, der neue Ablauf bekommt eine eigene Datei.

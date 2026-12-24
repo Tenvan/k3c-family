@@ -67,4 +67,4 @@ keine
 
 ## Notizen
 
-–
+2026-12-24, NAC aufgeräumt: Der Studio-Teil entfällt mit B-1405; geprüft wird nur noch die Workbench.

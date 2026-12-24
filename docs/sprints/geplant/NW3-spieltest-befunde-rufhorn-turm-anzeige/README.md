@@ -1,10 +1,10 @@
-# NW3 · CLI · Spieltest-Befunde: Rufhorn, Turm, Pfeil, Hinweise, FPS-Anzeige
+# NW3 · CLI · Hinweise zu Rufhorn und Ausbau, letzte ruhige Musikstücke
 
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1180, B-1243, B-1247, B-1248, B-1249, B-1250, B-1370, B-1380
+- **Tickets:** B-1243, B-1251, B-936
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** Entwurf
 - **Revision:** 1
@@ -12,60 +12,63 @@
 
 ## Ausgangslage
 
-Stand vor dem Sprint, kurz. Details stehen in den Tickets.
+Von den Befunden des Spieltests vom 2026-11-22 sind Turmschützen, Pfeilflug, Tageszeile und Bildrate mit der gemalten Welt gelöst. Übrig sind die Erklärungen am Horn und am Ausbau; aus dem Klang-Nachlauf fehlen vier Stücke.
 
 ## Ziel
 
-Ein Satz: Was kann man nach diesem Sprint, was vorher nicht ging? Dazu „Am Ende sichtbar“: was man am TV,
-in der CI oder im Terminal sieht.
+Das Spiel erklärt sich an Horn, Turm und Mauer selbst, und kein Stück klingt mehr nach 8 Bit. Am Ende sichtbar: Hinweise in der Zeile über dem Fluss.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+- B-1243 › Anforderungen
+- B-1251 › Anforderungen
+- B-936 › Anforderungen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Regeln und Preise ändern.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Entscheidung 015.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/audio/**`, `rust/crates/k3c-sim/src/combat/spots.rs`, `tools/soundpaint/**`, `data/sounds.json`, `public/audio/**`, `docs/rules/klang.md`
+- **Abhängig von:** NW10
+- **Braucht 🧑:** Freigabe, Abnahme
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Siehe Tickets.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Siehe Tickets.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert, mit Herkunft, falls aus einem Ticket (`B-009/AC-01`).
+- **AC-01** Am Horn, am Turm und an der Mauer steht, was fehlt (B-1243/AC-01, AC-02, B-1251/AC-01, AC-02).
+- **AC-02** Alle Musik ist selbst erzeugt (B-936/AC-01).
+- **AC-03** 🧑 Ralf nimmt Hinweise und Musik ab (B-1243/AC-03, B-936/AC-02).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine
 
 ## Sessions
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 
-Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
-wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
-Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im Abnahme-Ticket (B-742).
+Entwurf, Dateien entstehen vor dem Aktivieren:
+
+- Hinweise zu Horn, Turm und Mauer (AC-01)
+- Vier Musikstücke, Hörprobe in der Vorschau (AC-02)
+- Review (AC-01 bis AC-03)
 
 ## Abnahme
 

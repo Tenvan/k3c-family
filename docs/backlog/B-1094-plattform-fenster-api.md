@@ -70,3 +70,5 @@ keine
 ## Notizen
 
 Entstanden in RU26.5 (Abweichung: Rust setzt nur Vollbild über `App::fullscreen`).
+
+2026-12-24, NAC aufgeräumt: Am Code geprüft, gilt weiter (`game/window.rs` nennt es offen).

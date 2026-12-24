@@ -1160,3 +1160,59 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1367](B-1367-gemalte-schichten-kristallhoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Die Kristallhöhle hat gemalte Ferne, Säulen, Boden und Vordergrund |
 | [B-1368](B-1368-rohstoffe-orte-und-licht-kristallhoehle.md) | CLI | Idee | mittel | erledigt | TI1 | Die Kristallhöhle hat gemalte Rohstoffe, Orte und eigenes Licht |
 | [B-1369](B-1369-spielstand-im-hintergrund-schreiben.md) | SRV | Problem | hoch | erledigt | TI1 | Spielstand im Hintergrund schreiben, kein Stocken beim Sichern |
+| [B-1038](B-1038-buerger-truppen-masstab.md) | PAP | Idee | mittel | verworfen | AB1 | Bürger und Truppen sind 0,55–0,65 Monarchenhöhen groß |
+| [B-720](B-720-bosse-neu.md) | PAP | Problem | hoch | verworfen | AB1 | Bosse sind neu gestaltet, jeder mit eigener Silhouette |
+| [B-1039](B-1039-schiff-masstab.md) | PAP | Idee | mittel | verworfen | AB1 | Schiff ist mit Segel etwa 3 Monarchenhöhen hoch und 4–5 lang |
+| [B-1040](B-1040-hub-gebaeude-masstab.md) | PAP | Idee | mittel | verworfen | AB1 | Hub-Gebäude folgen den Monarchenhöhen, die Burg ist das größte Gebäude |
+| [B-1041](B-1041-waldwand-baumvarianten.md) | PAP | Idee | mittel | verworfen | AB1 | Waldbäume in mehreren Höhen und Tönen ergeben eine geschlossene Waldwand |
+| [B-1042](B-1042-leitmotiv-je-welt.md) | PAP | Idee | mittel | verworfen | AB1 | Jede Welt hat ein großes Leitmotiv in der Ferne des Hubs |
+| [B-988](B-988-assets-sengoku.md) | PAP | Idee | niedrig | verworfen | AB1 | Sengoku bekommt die Assets Torii, Pagode, Ninja, Samurai und Samurai-Lager |
+| [B-989](B-989-assets-nil.md) | PAP | Idee | niedrig | verworfen | AB1 | Nil bekommt die Assets Palme, Barke, Obelisk, Skorpion und Mumie |
+| [B-990](B-990-assets-britannien.md) | PAP | Idee | niedrig | verworfen | AB1 | Britannien bekommt die Assets Steinkreis, Rundhaus, römischer Späher und Moorgeist |
+| [B-1010](B-1010-abnahme-we7-welten-assets.md) | PAP | Frage | mittel | verworfen | AB1 | Abnahme WE7: Welten-Assets sind gesichtet, Gen-Läufe und Texturbudget geprüft |
+| [B-960](B-960-welten-inhalte.md) | PAP | Idee | niedrig | verworfen | AB1 | Inhalte für die neuen Welten: Assets, Events und Gegnerarten für Sengoku, Nil und Britannien |
+| [B-980](B-980-flaschenpost-im-spiel.md) | CLI | Idee | niedrig | verworfen | AB1 | Das Spiel zeigt Flaschenpost, Richtungspfeil und leuchtendes Ziel in beiden Spielerhälften |
+| [B-993](B-993-spiel-endboss-bau-je-biom.md) | CLI | Idee | mittel | verworfen | AB1 | Das Spiel zeigt Bau und Endboss in jedem Biom, ohne eigenes Asset mit dem der Basisart |
+| [B-1326](B-1326-hud-siegel-fehlt.md) | CLI | Problem | mittel | verworfen | AB1 | Das HUD zeigt das Siegel des Schwierigkeitsgrads nicht |
+| [B-1263](B-1263-gs3-abnahme-andenken-chronik.md) | PAP | Problem | mittel | verworfen | AB1 | Abnahme Sprint GS3: Andenken und Chronik |
+| [B-935](B-935-klangbild-couch.md) | CLI | Problem | hoch | verworfen | AB1 | Klangbild für Couch-Abende festlegen und konsolige Piep-Sounds ersetzen |
+| [B-966](B-966-chronik-der-reise.md) | REG | Idee | niedrig | verworfen | AB1 | Abgeschlossene Inseln hinterlassen auf der Seekarte ein Andenken und eine Zeile der Geschichte |
+| [B-978](B-978-spielstand-auswahl-seekarte.md) | CLI | Idee | niedrig | verworfen | AB1 | Die Spielstand-Auswahl zeigt die Seekarte mit den Trophäen als Vorschau |
+| [B-994](B-994-spiel-skins-je-welt.md) | CLI | Idee | mittel | verworfen | AB1 | Das Spiel zeichnet Gegner und Objekte mit den Skins der Welt |
+| [B-995](B-995-spiel-zeigt-welt-events.md) | CLI | Idee | niedrig | verworfen | AB1 | Das Spiel kündigt Überfall, Sandsturm und Nebel an und zeigt sie in der Nacht |
+| [B-996](B-996-welten-inhalte-zuordnen.md) | SIM | Idee | niedrig | verworfen | AB1 | Sengoku, Nil und Britannien nutzen ihre Assets, Gegner-Varianten und Events |
+| [B-1178](B-1178-abnahme-wz62-studio-welten.md) | DEV | Schuld | mittel | verworfen | AB1 | Abnahme WZ62: Studio feste Welten, Welt-Filter, Größenvergleich, Welten-Editor (PC-Abnahme, Sim, Balance, Gen, Race) |
+| [B-1190](B-1190-abnahme-hb1-hud-biome-hafen.md) | DEV | Schuld | mittel | verworfen | AB1 | Abnahme HB1: HUD-Baustellen, Biome, Landstreicher-Lager, Hafen (PC-Abnahme, Sim, Gen, Race) |
+| [B-1202](B-1202-abnahme-eco1-siegel-eco-plan.md) | DEV | Schuld | mittel | verworfen | AB1 | ECO1 ist am PC abgenommen: Siegel, Werkzeuggürtel, tiefe Ebenen, Minen |
+| [B-1203](B-1203-abnahme-fg1-grundfiguren.md) | DEV | Schuld | mittel | verworfen | AB1 | FG1 ist am PC abgenommen: Bürger, Meister-Gebäude, Kombinationen, Grafik |
+| [B-1292](B-1292-abnahme-wk2.md) | SIM | Schuld | mittel | verworfen | AB1 | Abnahme WK2: Ralf prüft Bürger und Handwerker im Spiel |
+| [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | verworfen | AB1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
+| [B-1231](B-1231-abnahme-wl1-sim-balance-gen-race.md) | CLI | Frage | mittel | verworfen | BAL11 | Abnahme-Läufe WL1: Sim, Balance, Gen samt Golden, Race |
+| [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | verworfen | BAL11 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
+| [B-1286](B-1286-abnahme-projekt-wzg.md) | DEV | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt WZG: Läufe und Sichtprüfungen sind nachgeholt |
+| [B-1287](B-1287-abnahme-projekt-pap.md) | PAP | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt PAP: Läufe und Sichtprüfungen sind nachgeholt |
+| [B-1288](B-1288-abnahme-projekt-snd.md) | CLI | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt SND: Läufe und Hörprobe sind nachgeholt |
+| [B-1289](B-1289-abnahme-projekt-kmp.md) | SIM | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt KMP: Läufe und Sichtprüfungen sind nachgeholt |
+| [B-1290](B-1290-abnahme-projekt-wir.md) | SIM | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt WIR: Läufe und Sichtprüfungen sind nachgeholt |
+| [B-1257](B-1257-kritische-fragen-lane-umstellung.md) | INF | Problem | hoch | erledigt | AB1 | Kritische Fragen aus der Umstellung auf Lane zweit |
+| [B-1259](B-1259-sammel-kritische-fragen-autonom.md) | INF | Problem | hoch | erledigt | AB1 | Sammelticket: kritische Fragen aus der autonomen Arbeit, von Ralf zu entscheiden |
+| [B-1180](B-1180-fps-anzeige-zu-gross-null-fps.md) | CLI | Problem | mittel | verworfen | NW3 | Die FPS-Anzeige oben rechts zeigt 0 FPS, ist zu gross und am Rand abgeschnitten |
+| [B-1247](B-1247-die-meldung-die-nacht-naht-steht-fest-ob.md) | CLI | Problem | mittel | verworfen | NW3 | Die Meldung „Die Nacht naht“ steht fest oben unter der Dämmerungsanzeige statt über dem Monarchen |
+| [B-1248](B-1248-bogenschuetzen-stehen-auf-der-standplatt.md) | CLI | Problem | mittel | verworfen | NW3 | Bogenschützen stehen auf der Standplattform des Turms, nicht auf den Zinnenspitzen |
+| [B-1249](B-1249-hinweistexte-voraussetzung-des-horns-tur.md) | CLI | Idee | mittel | verworfen | NW3 | Hinweistexte (Voraussetzung des Horns, Turm und Mauer) erscheinen im grünen Bereich zwischen Pferd und Fluss |
+| [B-1250](B-1250-der-pfeil-des-bogenschuetzen-fliegt-im-b.md) | CLI | Problem | mittel | verworfen | NW3 | Der Pfeil des Bogenschützen fliegt im Bogen vom Schützen zum Ziel |
+| [B-1152](B-1152-rig-export-drift-ausserhalb-bosse.md) | PAP | Schuld | niedrig | verworfen | NW4 | Rig-Export unter public/rig weicht außerhalb der Bosse von den Specs ab, gen:rig:check ist rot |
+| [B-1153](B-1153-kristallherz-waechter-ohne-rig-export.md) | PAP | Problem | niedrig | verworfen | NW4 | kristallherz-waechter hat keinen Rig-Export, gen:rig schreibt ihn nicht |
+| [B-1113](B-1113-rust-welt-bibliothek-je-stufe.md) | CLI | Schuld | mittel | verworfen | NW5 | Rust: Welt-Grafik wird beim Start für alle Biome geladen, nicht je Stufe |
+| [B-1067](B-1067-rust-purse-skill-values-pending-draw-glyph-ausleihe.md) | CLI | Problem | niedrig | erledigt | NW5 | Hud: Spieler mit Skills stürzen in sim::values ab, draw_glyph mit Bibliotheksschrift vermutlich Doppelausleihe |
+| [B-1109](B-1109-rust-start-grafik-aller-biome-im-speicher.md) | CLI | Schuld | mittel | erledigt | NW5 | Rust-Start lädt die Grafik aller Biome auf einmal (ohne Loader und Ladeanzeige je Stufe) |
+| [B-1024](B-1024-rust-datenpruefungen-mit-fremden-tabellen.md) | SIM | Schuld | mittel | erledigt | NW6 | Rust-Datenprüfungen, die Tabellen aus Balance oder Sim brauchen, fehlen noch in k3c-data |
+| [B-1136](B-1136-cheatmenues-im-spiel-entfernen.md) | CLI | Schuld | niedrig | verworfen | NW4 | In-Game-Cheat-Menü (F9) entfernen, sobald das Cheat-Fenster abgenommen ist |
+| [B-1132](B-1132-cheatfenster-win32-fenster-dark-layout.md) | CLI | Idee | mittel | verworfen | AB1 | Cheat-Fenster: Win32-Fenster mit Dark-Look, Layout und Pipe-Server als Crate k3c-devwin |
+| [B-1134](B-1134-cheatfenster-controls-je-bereich.md) | CLI | Idee | mittel | verworfen | AB1 | Cheat-Fenster: Controls je Bereich (Welt und Zeit, Wirtschaft, Spieler und Skills, Gegner und Welle, Anzeige) |
+| [B-1135](B-1135-cheatfenster-start-paket-ci.md) | CLI | Idee | mittel | verworfen | AB1 | Cheat-Fenster: Start per F4 und Schalter, Paket, Build und CI |
+| [B-1142](B-1142-cheatfenster-pipe-haerten.md) | CLI | Schuld | niedrig | verworfen | NW4 | Cheat-Fenster-Pipe härten: Zugriffsrechte, Pipe-Squatting, blockierendes Schreiben |
+| [B-1144](B-1144-cheatfenster-restpunkte-rev2.md) | CLI | Problem | mittel | verworfen | NW4 | Cheat-Fenster: Zielspieler und Schalterzustand bleiben erhalten, goto, Fokus und Skillpunkte fehlen |
+| [B-1179](B-1179-cheat-fenster-panel-umgebungseffekte.md) | CLI | Idee | mittel | verworfen | AB1 | Cheat-Fenster braucht ein Panel, das die Umgebungseffekte einzeln ein- und ausschaltet |
+| [B-1275](B-1275-abnahme-ru34-workbench-ruft-spiel-exe.md) | DEV | Idee | mittel | verworfen | AB1 | Abnahme RU34: Studio-Tools gegen die frisch gebaute Spiel-EXE |
+| [B-1380](B-1380-lava-fliesst-in-jeder-partie.md) | SIM | Idee | mittel | erledigt | NW7 | Im Eisenstollen fließt in jeder Partie Lava |

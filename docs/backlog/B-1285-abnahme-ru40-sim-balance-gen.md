@@ -70,3 +70,5 @@ keine
 ## Notizen
 
 Ergebnisse RU40.2 bis RU40.4 nennen die Befehle im Einzelnen.
+
+2026-12-24, NAC aufgeräumt: Die Studio-Punkte (Anforderungen 2 und 3) entfallen mit dem Studio (B-1405).

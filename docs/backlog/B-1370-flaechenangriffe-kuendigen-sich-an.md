@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** NW3
+- **Sprint:** NW7
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-24
 - **Spec:** freigegeben
@@ -39,13 +39,13 @@ Neue Fähigkeiten, andere Schadenswerte.
 
 ## Regeln und Einschränkungen
 
-Spielregel: Kämpfe werden leichter, eingefrorene Goldens ändern sich; dieses Ticket ist dafür der Anlass.
+Spielregel: Kämpfe werden leichter. Sie gilt nur mit den nativen Regeln, darum bleiben die eingefrorenen Vergleichsdaten unverändert.
 
-- **Bereich:** `rust/crates/k3c-sim/src/{boss,enemies,world}/**`, `data/bosses.json`, `data/enemies.json`, `rust/crates/k3c-game/src/fx/**`, `testdata/**`
+- **Bereich:** `rust/crates/k3c-sim/src/{boss,enemies,world,state,festival}/**`, `rust/crates/k3c-data/src/**`, `data/bosses.json`, `data/enemies.json`, `data/sounds.json`, `rust/crates/k3c-game/src/{fx,actors,audio,game}/**`, `docs/protocol.md`, `docs/data/**`, `docs/rules/**`
 - **Abhängig von:** –
 - **Braucht 🧑:** Abnahme
 - **Größe:** M
-- **Sperre:** golden
+- **Sperre:** protokoll
 
 ## Beispiele
 

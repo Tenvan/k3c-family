@@ -71,4 +71,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Das F4-Fenster entfällt (B-1400); die Umgebungseffekte schaltet danach das Menü im Spielbild (B-1399).

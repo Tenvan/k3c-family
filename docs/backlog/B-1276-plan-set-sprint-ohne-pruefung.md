@@ -1,4 +1,4 @@
-# B-1276 · plan_set und plan_create prüfen die Sprint-ID eines Tickets nicht gegen vorhandene Sprints
+# B-1276 · Ein Ticket nimmt nur einen vorhandenen Sprint an
 
 - **Domäne:** DEV
 - **Typ:** Problem
@@ -20,7 +20,7 @@ Beim Erfassen der Golden-Fälle (RU68.2) aufgefallen: `plan_set B-001 Sprint ZZ9
 
 ## Ziel
 
-Entscheiden, ob ein Ticket nur auf einen vorhandenen Sprint zeigen darf. Wenn ja: `plan_set` und `plan_create` lehnen eine unbekannte Sprint-ID mit klarer Meldung ab (wie beim Projekt), das Golden-Paar wird angepasst. Wenn nein (Sprint darf vorab genannt werden): Absicht im Code und in `docs/arbeitsweise.md` festhalten. Im Rust-Port (RU69) gilt bis dahin der Ist-Stand.
+Kein Ticket hängt an einem Sprint, den es nicht gibt.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- `plan_set` und `plan_create` lehnen eine unbekannte Sprint-ID ab, mit klarer Meldung wie beim Projekt.
 
 ## Nicht-Ziele
 
@@ -36,15 +36,13 @@ Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Klasse A. Das Beispiel `testdata/planung/ticket-sprint-unbekannt-akzeptiert` wird mit angepasst.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/tools/crates/k3c-workbench/src/planning/**`, `testdata/planung/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
@@ -56,16 +54,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Unbekannter Sprint wird abgelehnt, die Datei bleibt unverändert.
+- **AC-02** Test: Vorhandener Sprint und „–“ bei erledigten Tickets gehen weiter.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Frage entschieden: ablehnen, das folgt aus der Regel „keine ungeplanten Tickets“ (2026-11-14).

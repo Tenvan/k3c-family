@@ -64,4 +64,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Geprüft, gilt weiter; übernimmt den F12-Teil von B-1115.
