@@ -56,7 +56,8 @@ fn gegner_flaechenschlag() {
         warrior(&mut w, x + 6.0),
     );
     let mut aoe_at = Vec::new();
-    for i in 0..(4.5 / DT) as i64 {
+    // B-1370: der Schlag folgt 0,7 s nach dem Beginn
+    for i in 0..(4.9 / DT) as i64 {
         let before = w.troops[near].hp;
         step_enemies(&mut w, None, DT);
         if w.troops[near].hp < before {
@@ -87,7 +88,9 @@ fn gegner_flaechenschlag_zwei_spieler() {
     w.players[p1].x = x + 1.5;
     w.players[p2].x = x + 3.5;
     probe(&mut w, &[p1, p2]);
-    step_enemies(&mut w, None, DT);
+    for _ in 0..22 {
+        step_enemies(&mut w, None, DT); // B-1370: Beginn und 21 Takte Ausholen
+    }
     assert!(was_hit(&w, p1) && was_hit(&w, p2));
 }
 

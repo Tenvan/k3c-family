@@ -2,6 +2,7 @@
 
 use k3c_sim::state::{Player, World};
 
+use super::omen::WINDUP_EVENT;
 use crate::view::frame::{CueKind, Event};
 
 /// Klang eines Ereignisses: Slot im Register und ob er überall gleich laut klingt (Warnung).
@@ -19,7 +20,7 @@ const fn cue(slot: &'static str, global: bool) -> SoundCue {
 pub const ARRIVED_EVENT: &str = "arrived";
 
 /// Zuordnung Ereignis → Klang wie src/audio/events.ts › CUES; Warnungen (global) senken die Musik.
-pub const EVENT_CUES: [(&str, SoundCue); 17] = [
+pub const EVENT_CUES: [(&str, SoundCue); 18] = [
     ("coinPickup", cue("sfx:coin", false)),
     ("hit", cue("sfx:hit", false)),
     ("kill", cue("sfx:kill", false)),
@@ -34,6 +35,8 @@ pub const EVENT_CUES: [(&str, SoundCue); 17] = [
     ("buildProgress", cue("sfx:buildProgress", false)),
     ("bossSpawned", cue("sfx:boss", true)),
     ("bossDefeated", cue("sfx:bossFallen", false)),
+    // B-1370: tiefer Vorbote, solange ein Gegner ausholt; `omen` hält ihn selten
+    (WINDUP_EVENT, cue("sfx:windup", false)),
     ("dusk", cue("sfx:warn", true)),
     ("wave", cue("sfx:warn", true)),
     ("castleFallen", cue("sfx:warn", true)),

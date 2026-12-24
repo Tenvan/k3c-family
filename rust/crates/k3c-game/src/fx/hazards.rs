@@ -1,7 +1,6 @@
-//! Brennender Boden der Bosse: die Flächen der Flammenspur (`World::hazards`) und ihr Glutschein kurz davor. Die Simulation legt
-//! eine Fläche ohne Vorwarnung an, sie brennt ab dem ersten Takt; angekündigt wird sie darum aus der Wartezeit des Bosses
-//! (`Enemy::aoe_in`). Alles folgt aus der Welt des Frames, nichts wird gemerkt. Gemalt zeichnet `painted_hazards`, der
-//! Papierschnitt hier eine glühende Fläche.
+//! Brennender Boden der Bosse: die Flächen der Flammenspur (`World::hazards`), sobald sie schaden. Vorher sind sie nur
+//! angekündigt (`warnzones`). Alles folgt aus der Welt des Frames, nichts wird gemerkt. Gemalt zeichnet `painted_hazards`,
+//! der Papierschnitt hier eine glühende Fläche.
 
 use std::sync::OnceLock;
 
@@ -15,8 +14,6 @@ use super::effects::UNIT_PX;
 use super::paint::{Stencils, at, rgba};
 use crate::view::cell::Cell;
 
-/// So viele Sekunden vorher glüht der Boden, auf den der Boss gleich eine Fläche legt.
-pub const HERALD: f64 = 0.6;
 /// Verlöschen: In der letzten Sekunde einer Fläche schlägt kein Schaden mehr zu (einmal je Sekunde, zuerst sofort).
 pub const FADE: f64 = 0.9;
 /// Aufflammen nach dem Entstehen.
@@ -48,11 +45,6 @@ pub fn ability(e: &Enemy) -> Option<&'static BossAbility> {
     b.phases[..phase].iter().rev().find_map(|p| p.ability.as_ref())
 }
 
-/// Ob der Boss an seinem Ort bleibt: Nur dann reißt der Boden vor seinem Flächenschlag auf, sonst wanderte der Riss mit.
-pub fn stands(e: &Enemy) -> bool {
-    boss_by_id(bosses(), &e.kind).is_some_and(|b| b.speed <= 0.0)
-}
-
 /// Zustand einer Fläche, je 0 … 1: `glow` Glut des Risses, `fire` Größe der Flammen, `ground` Deckkraft der Kruste.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Blaze {
@@ -81,33 +73,21 @@ pub fn blaze(h: &Hazard) -> Blaze {
     }
 }
 
+/// Flächen, die schon brennen; angekündigte zeichnet `warnzones`.
+pub fn burning(w: &World) -> impl Iterator<Item = &Hazard> {
+    w.hazards.iter().filter(|h| h.warn_in <= 0.0)
+}
+
 /// Weicher Anlauf von 0 auf 1.
 fn smooth(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
-/// Glutschein unter einem Boss, der gleich eine Fläche legt: Ort (aus der Welt des Frames), Halbmesser, Stärke 0 … 1.
-#[allow(clippy::cast_possible_truncation)]
-pub fn herald(w: &World, e: &Enemy) -> Option<(f64, f64, f32)> {
-    let left = e.aoe_in;
-    if !e.boss || left > HERALD {
-        return None;
-    }
-    let a = ability(e).filter(|a| a.r#type == "flameTrail")?;
-    // Wo dann noch eine Fläche liegt, legt die Simulation keine zweite
-    let lies = |h: &Hazard| (h.x - e.x).abs() < h.radius && h.seconds_left > left + 0.05;
-    let free = !w.hazards.iter().any(lies);
-    free.then(|| (e.x, a.radius, smooth((1.0 - left / HERALD) as f32)))
-}
-
 impl Stencils {
     /// Brennender Boden im Papierschnitt: Glutfläche genau über dem Schadensbereich, darin ein heller Riss und kleine Flammen.
     pub fn hazards(&self, dst: &mut dyn Canvas, w: &World, c: &Cell, now: f64) {
-        for (x, r, k) in w.enemies.iter().filter_map(|e| herald(w, e)) {
-            self.plate(dst, c, (x, r), 0.4 * f64::from(k));
-        }
-        for h in &w.hazards {
+        for h in burning(w) {
             let b = blaze(h);
             self.plate(dst, c, (h.x, h.radius), 0.75 * f64::from(b.ground));
             self.flames(dst, c, h, (now, f64::from(b.fire)));

@@ -72,6 +72,13 @@ pub struct BossAbility {
     pub damage_per_second: f64,
     #[serde(rename = "DurationSeconds", alias = "durationSeconds")]
     pub duration_seconds: f64,
+    /// B-1370: Ausholzeit vor dem Flächenangriff, nur mit den nativen Regeln; Go kennt sie nicht, 0 = sofort.
+    #[serde(
+        rename = "WindupSeconds",
+        alias = "windupSeconds",
+        skip_serializing_if = "crate::enemies::is_zero"
+    )]
+    pub windup_seconds: f64,
 }
 
 /// Go: `struct { Gold int; Material int }`.
@@ -203,6 +210,7 @@ fn check_ability(a: &BossAbility, refs: &Refs) -> Result<(), String> {
     if a.interval_seconds <= 0.0 {
         return Err("ohne Intervall der Fähigkeit".into());
     }
+    crate::enemies::check_windup(a.windup_seconds, a.interval_seconds)?;
     if t == "summon" && (!known || a.count <= 0) {
         return Err("summon braucht bekannten Gegner und Anzahl > 0".into());
     }

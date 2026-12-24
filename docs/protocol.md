@@ -605,7 +605,10 @@ Phasen-Text und Zeitanzeige entstehen aus den Feldern. Zeiten in Sekunden, Orte 
 |---|---|---|
 | `enemies[].boss` | `true` bei Mini- und Endboss; `kind` ist die Boss-ID (`data/bosses.json`), `hp`/`maxHp` die Lebenspunkte | kein Boss |
 | `enemies[].phase` | Phase des Endbosses, ab 1 | kein Endboss |
-| `enemies[].warn` | nächster Flächenschlag: `x` Mitte, `r` Radius (Units), `in` Sekunden bis zum Schlag (= `aoeIn`) | Boss ohne Flächenschlag in dieser Phase |
+| `enemies[].warn` | angekündigte Fläche (B-1370): `x` Mitte, `r` Radius (Units), `in` Sekunden bis zum Schlag; Boss, Elite und fliegender Splitter. Ohne native Regeln: nächster Flächenschlag des Bosses (`in` = `aoeIn`) | niemand holt aus |
+| `enemies[].windup` | Ausholen (nur native Regeln): `x`, `r`, `in`, `ability` (`aoe`, `shardThrow`), `thrown` | niemand holt aus |
+| `projectiles[].ground` | Splitter auf einen Ort: `x`, `in`; Radius ist `splash` | sonstiges Geschoss |
+| `hazards[].warnIn` | Sekunden bis zum ersten Schaden der Fläche | Fläche schadet |
 | `nightEvents` | Liste der laufenden Nacht-Events `[{id, secondsLeft}]` (`id` aus `data/events.json`: `fullMoon`, `bloodMoon`; Nacht 91 hat beide; Welt-Events aus `data/welt-events.json`: `raid`, `sandstorm`, `fog`, nur in Welten, die sie einschalten), `secondsLeft` = Restzeit der Nacht; heißt nicht `events`, das sind die Ereignisse des Ticks | kein Event |
 | `islandSwitch` | Wechselpunkt zur nächsten Insel: `open`, `progress` (0..1), `ready`; ab B-961 `targets` (Ziele am Hafen in Listenreihenfolge: `id`, `name`, `etappe`), `choice` (Insel-ID des Ziels: Wahl, sonst erstes Ziel) und `completed` (IDs der abgeschlossenen Inseln samt der aktuellen; die aktuelle steht zuletzt, die Seekarte nimmt den letzten Eintrag, Test `world/state_mirror_tests.rs`); in allen Stufen der Insel gleich | Endboss nicht besiegt |
 
@@ -648,7 +651,9 @@ anderer Stufen kommen nie an. Auf einer Insel trägt jedes Ereignis `stage` (Ind
 | `hit` | `x`, `target` (`player`, `troop`, `enemy`, `castle`, `site`), `id` (Spieler: Index, sonst ID), `damage` | Schaden wirkt |
 | `kill` | `kind`, `x`, `gold` | Gegner besiegt, `gold` gestreute Münzen |
 | `arrow` | `from`, `to` (IDs), `x`, `team` (`player`, `enemy`) | Geschoss abgeschossen |
-| `strike` | `from`, `x`, beim Monarchen `hit` (`false` = ins Leere, setzt trotzdem die Abklingzeit; B-321) | Nahkampf-Schlag eines Gegners (ohne `hit`) oder eines Monarchen (`from` = Spieler-ID) |
+| `strike` | `from`, `x`, beim Monarchen `hit` (`false` = ins Leere, setzt trotzdem die Abklingzeit; B-321) | Nahkampf-Schlag eines Gegners (ohne `hit`) oder eines Monarchen (`from` = Spieler-ID); beim Flächenschlag mit nativen Regeln dazu `at`, `r`, `ability` |
+| `windup` | `from`, `x` (Angreifer), `at` (Fläche), `r`, `in`, `ability` (`aoe`, `flameTrail`, `shardThrow`) | Flächenangriff angekündigt (B-1370) |
+| `splash` | `x`, `r` | Splitter schlägt am Boden ein (B-1370) |
 | `castFailed` | `from` (Spieler-ID), `slot` (0 bis 3), `x` | Bereiter Skill ohne Ziel: nichts geschieht, keine Abklingzeit (B-321, B-318) |
 | `skillCast` | `from` (Spieler-ID), `skill` (Skill-ID), `x` (Wirkort), `radius` (Units, 0 = ohne Fläche) | Aktiver Skill gewirkt; Flächenzauber am Ziel mit ihrem Radius, sonst am Monarchen (B-674, ab v10); Spell Echo meldet einmal |
 | `coinPickup` | `player`, `x` | Münze aufgehoben |

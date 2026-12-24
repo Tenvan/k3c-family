@@ -1,4 +1,4 @@
-//! Gemalte Zeichen am Boden und an Figuren: Warnring vor einem Flächenschlag, Zauber und Status als weicher Lichtschein in der
+//! Gemalte Zeichen am Boden und an Figuren: Zauber und Status als weicher Lichtschein in der
 //! Farbe des Skills. Lage, Größe und Dauer sind die des Papierschnitts, nur die harten Kreise sind fort.
 
 use std::f64::consts::TAU;
@@ -11,19 +11,19 @@ use super::looks::piece_at;
 use super::painted::{GOLD, SPARK, Show, light, luck_of, soft};
 use super::painted_leaves::IDLE;
 use super::paintmarks::{LAST_STAND_PULSE, STORM_BOLT_PX, STORM_BOLTS, STUN_SPIN};
-use super::status::{Carrier, Mark, StatusKind, urgency};
+use super::status::{Carrier, Mark, StatusKind};
 use crate::art::Clip;
 use crate::art::brush::{Place, UNIT, WALK};
 
 /// Kronenzeichen über verspotteten Gegnern: Blatt und Bewegung, dazu das Bild, in dem es ruhig steht.
 const CROWN: (&str, &str) = ("zauber/spott", "krone");
 const CROWN_REST: i64 = 9;
-const RING: &str = "effekte/bodenring";
+pub(super) const RING: &str = "effekte/bodenring";
 /// Halbmesser des gemalten Rings in Punkten (`RINGMASS` in `tools/paint/assets/effects/shine.ts`).
 const RING_R: f32 = 90.0;
-const EMBER: Rgb = [1.0, 0.3, 0.12];
-/// Dunkle Glut unter dem Warnring, damit er auch auf sonnigem Gras rot bleibt.
-const COAL: Rgb = [0.42, 0.05, 0.03];
+pub(super) const EMBER: Rgb = [1.0, 0.3, 0.12];
+/// Dunkle Glut unter einem Glutring, damit er auch auf sonnigem Gras rot bleibt.
+pub(super) const COAL: Rgb = [0.42, 0.05, 0.03];
 const EARTH: Rgb = [0.16, 0.11, 0.07];
 const FROST: Rgb = [0.55, 0.85, 1.0];
 /// Sekunden, bis die Blitze des Gewitters an neue Stellen springen: höchstens drei Blitze je Sekunde, hier zwei.
@@ -31,7 +31,7 @@ pub const STORM_STEP: f64 = 0.5;
 /// Welt-px (32 je Unit) in Punkte des Vorbilds.
 const PX: f32 = UNIT / UNIT_PX as f32;
 
-/// Atem des Warnrings: ruhig, damit nichts blitzt.
+/// Ruhiger Atem eines Zeichens, damit nichts blitzt.
 fn breath(clock: f64, x: f64) -> f32 {
     #[allow(clippy::cast_possible_truncation)]
     let s = ((clock * 1.5 + x * 0.13) * TAU).sin() as f32;
@@ -61,32 +61,10 @@ impl Show<'_> {
     }
 
     /// Bild und Lage eines Rings; `spot` gibt Ringen an festen Orten einen eigenen Takt.
-    fn ring_at(&self, x: f64, r: f64, spot: f64) -> (i64, Place) {
+    pub(super) fn ring_at(&self, x: f64, r: f64, spot: f64) -> (i64, Place) {
         let i = self.art.clip(RING, IDLE).map_or(0, |c| c.at(self.clock + spot * 0.31));
         let at = Place::new(self.b.v.x(x), WALK + 3.0);
         (i, at.sized(r as f32 * UNIT / RING_R))
-    }
-
-    /// Warnringe: glühen auf, je näher der Schlag rückt, und färben alle, die darin stehen.
-    pub fn warn(&mut self, w: &World) {
-        for e in &w.enemies {
-            let Some(z) = &e.warn else { continue };
-            // Das x der Zone steht zwischen zwei Takten still, das des Bosses nicht
-            let (u, b) = (urgency(z.r#in) as f32, breath(self.clock, 0.0));
-            if !self.cracks(e) {
-                let (i, at) = self.ring_at(e.x, z.r, 0.0);
-                self.cover(RING, i, at, COAL, 0.45 + 0.4 * u);
-                self.shine(RING, i, at, EMBER, (0.5 + 0.9 * u) * b);
-            }
-            let ground = self.at(e.x, 0.0);
-            self.halo(ground, z.r as f32 * 0.8, EMBER, (0.08 + 0.16 * u) * b);
-            self.lamp(
-                self.at(e.x, 0.3),
-                (z.r as f32 * UNIT * 1.2).max(90.0),
-                EMBER,
-                (0.12 + 0.3 * u) * b,
-            );
-        }
     }
 
     /// Gewirkter Skill: Schein am Wirkort, bei Flächenzaubern ein Ring am Boden, dazu Lichtfunken auf den alten Bahnen.

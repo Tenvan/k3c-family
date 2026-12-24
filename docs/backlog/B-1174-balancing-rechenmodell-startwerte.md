@@ -1,15 +1,15 @@
-# B-1174 · Das Balancing berechnet Startwerte vorab, kalibriert sie in der Simulation und tunt über die Empfindlichkeit je Hebel
+# B-1174 · Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit
 
 - **Domäne:** SIM
 - **Typ:** Idee
-- **Prio:** mittel
-- **Umgebung:** ?
+- **Prio:** niedrig
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** BAL11
-- **Projekt:** RSU
+- **Projekt:** BAL
 - **Erstellt:** 2026-11-20
 - **Spec:** Entwurf
-- **Revision:** 1
+- **Revision:** 2
 - **Freigabe:** –
 - **Duplikat von:** –
 - **Ersetzt:** –
@@ -20,43 +20,32 @@ Frage von 🧑 (2026-11-20): Das Balancing geht heute von den gegebenen Werten d
 
 ## Ziel
 
-Das Balancing findet Werte schneller: Ein Rechenmodell liefert Startwerte, die die Zielkorridore rechnerisch treffen sollten, die Simulation prüft und kalibriert das Modell, und das Tuning wählt die Schrittweite aus der gemessenen Empfindlichkeit je Hebel statt aus einer festen Zahl. **Pflicht für den Welten-Editor und die MCP-Tools `world_*`:** Jede dort angelegte oder geänderte Welt bekommt eine berechnete, gesunde Grundbasis (Werte, die die Zielkorridore rechnerisch treffen) und wird gegen das Modell geprüft.
+Gute Werte sind mit weniger Simulationsläufen gefunden.
 
 ## Beteiligte und Zielgruppen
 
-🧑 entscheidet über Spec, Umfang und die Aufhebung der Balancing-Sperre. Agenten setzen um; die Auswertung der Berichte bleibt bei den vorhandenen Einsichten. Wer Welten über den Welten-Editor oder die MCP-Tools baut (Agenten, 🧑), bekommt dadurch von Anfang an spielbare Werte.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-Drei Stufen, jede einzeln nutzbar, dazu die Anbindung an den Welten-Editor:
-
-1. **Rechenmodell für Startwerte** (`k3c-balance`, Modul `model`): Aus den Daten in `data/` (Wirtschaft, Gebäude, Truppen, Gegner, Wellen, Schwierigkeit, Koop) rechnet es ohne Simulation vor: Einkommen je Tag (Bauern, Erträge) gegen Baukosten und damit die Zeitpunkte erste Mauer, erster Turm, Hub-Stufe 2 und 3; Angriffs- gegen Verteidigungsstärke je Welle mit den Faktoren für Grad, Spielerzahl und Tiefe (`data/difficulty.json`). Aus einem Zielkorridor folgt ein Startwert je Hebel aus `balance-hints.json`. Umfang der ersten Fassung: Wirtschaft und Zeitpunkte; der Kampf nur grob (Schranken statt Punktwert). Vorbild im Bestand: `ship_need.go` (Schiff-Bedarf gegen Bestand).
-2. **Kalibrierung durch Simulation:** Ein Lauf misst dieselben Kennzahlen, die das Modell vorhersagt. Die Abweichung je Kennzahl (Modell gegen Median der Seeds) wird als Bericht ausgegeben und als Korrekturfaktor je Kennzahl gespeichert (`data/`), damit das Modell beim nächsten Mal näher liegt. Dort, wo das Modell wegen Bot-Verhalten und Zufall nicht trägt (Laufwege, Leerlauf, Zusammenspiel), bleibt die Simulation allein maßgebend.
-3. **Tuning über die Empfindlichkeit:** `Sensitivity` liefert je Hebel die Änderung der Kennzahl pro Einheit. `Tune` wählt daraus die Schrittweite (Schätzung wie Newton: Abstand zum Korridor geteilt durch Empfindlichkeit, mit Dämpfung und Grenzen aus den Hints) statt der festen Zahl; fehlt die Empfindlichkeit, gilt die feste Schrittweite wie bisher.
-4. **Welten-Editor und MCP-Tools (Pflicht, 🧑 2026-11-20):** Welten lassen sich dort fast beliebig bauen (Inseln, Tiefen, Chunks, Bosse, Overrides). Darum gilt:
-   - **Grundbasis beim Anlegen:** `world_create` und der Welten-Editor setzen eine vom Modell berechnete gesunde Grundbasis (Wirtschaft, Skalierung je Tiefe, Wellen- und Boss-Stärke aus der Basis-Welt und den Faktoren der Insel).
-   - **Basisstand je Welt:** Die Welt-Datei trägt einen `balanceBase`-Block (Hash der balancerelevanten Werte, Modellversion, Korrekturfaktoren, ob kalibriert, Zeitpunkt). Er sagt, für welchen Stand der Welt die Basisdaten und die Kalibrierung gelten.
-   - **Pflicht zum Neuberechnen (🧑 2026-11-20):** Nach dem Generieren und nach massiven Änderungen einer Welt müssen die Basisdaten für die Kalibrierung neu berechnet werden. „Massiv“ heißt: eine Insel, Tiefe, Boss oder Chunk-Art kommt hinzu oder fällt weg, oder das Modell sagt für mindestens eine Kennzahl eine Änderung über der Schwelle voraus (Vorschlag 10 % des Korridors). Bis dahin steht die Welt als „Basisdaten veraltet“ da.
-   - **Anzeige:** Der Welten-Editor zeigt ein Banner „Basisdaten veraltet, Balancing-Läufe dieser Welt können ungültig sein“, dazu die Ampel je Kennzahl neben der Werte-Tabelle (B-1173). `world_check` und jede Antwort der Änderungs-Tools (`world_set`, `world_override_set`, `world_chunks_set`, `world_story_set`) nennen denselben Zustand und die Vorher-Nachher-Wirkung auf die Kennzahlen.
-   - **Neuberechnen möglich:** Im Editor ein Knopf „Basisdaten neu berechnen“ und ein MCP-Tool `world_base_recalc` (mit `confirm`). Es rechnet die Grundbasis neu und schreibt `balanceBase`; die Kalibrierung (Stufe 2) läuft erst nach Widerruf der Sperre und wird bis dahin als „unkalibriert“ ausgewiesen.
-   - **Alte Balancing-Läufe:** Berichte, Baselines und Replays tragen den Hash des Datenstands (`DataHash`, `baselines.go`). Stimmt er nicht mehr mit dem `balanceBase` der Welt überein, markieren Bericht, Baseline-Vergleich und die Tools `sim_test`/`level_generate` das Ergebnis als „über veraltetem Basisstand gerechnet“ (Warnung, kein Abbruch). Vergleiche zwischen Basisständen werden als solche gekennzeichnet.
-   - **Aufruf:** über die Spiel-EXE (RU33, RU34), weil das Modell in Rust liegt und die Workbench kein Rust-Modell im Prozess rechnet.
+1. **Rechenmodell** (`k3c-balance`, Modul `model`): sagt aus den Dateien in `data/` ohne Simulation Einkommen je Tag und Zeitpunkte für Mauer, Turm und Hub-Stufe voraus und schlägt Startwerte vor.
+2. **Abgleich:** Ein Lauf misst dieselben Kennzahlen, der Bericht nennt die Abweichung.
+3. **Tuning:** Die Schrittweite folgt aus der gemessenen Empfindlichkeit je Hebel; fehlt sie, gilt die feste.
+4. Aufruf über task, Ergebnis als Bericht.
 
 ## Nicht-Ziele
 
-Das Modell ersetzt die Simulation nicht. Keine Änderung der Spielregeln oder Werte in `data/` durch dieses Ticket (nur neue Dateien für Korrekturfaktoren; die Grundbasis steht in der Welt-Datei der neuen Welt). Kein Machine-Learning. Kein Port von `engine/balance` (das ist RU25 bis RU31); diese Arbeit gehört **nicht** zu den Sessions RU31.1 bis RU31.6. Kein Spielbarkeitsbeweis: Das Modell macht die Welt rechnerisch gesund, ob sie Spaß macht, entscheidet der Spieltest.
+Anzeige und Knopf im Welten-Editor (Studio entfällt, B-1405), Kampf im Rechenmodell.
 
 ## Regeln und Einschränkungen
 
-Neue Mechaniken nur in Rust (Entscheidung 013, Entwurf): Code in `rust/crates/k3c-balance/`, die Go-Engine bekommt nichts; die Workbench ruft das Modell über die Spiel-EXE auf (RU34, Sperre `exe`). Port-Sprint RU31 bleibt ein reiner Port ohne Regeländerung; dieses Ticket kommt **nach** RU31.5 (Tuning-Port) und nutzt dessen Typen. Datei ≤ 400 Zeilen, Funktion ≤ 60 Zeilen. Keine neue Abhängigkeit ohne Freigabe 🧑.
+Punkte 1 und 3 sind reine Rechnung mit festen Testdaten; Punkt 2 braucht die Aufhebung der Balancing-Sperre. Keine neue Abhängigkeit.
 
-**Abgrenzung zur Balancing-Sperre (🧑 2026-11-11, bis auf Widerruf):** Stufe 1, die Rechnung der Stufe 3 und die Welt-Prüfung des Welten-Editors (Punkt 4) sind reine Berechnung mit Unit-Tests auf festen Eingaben und brauchen keinen Balancing-Lauf; sie sind unter der Sperre erlaubt. Stufe 2 (Kalibrierung) und jeder Wirkungslauf sind Simulations- und Balancing-Läufe: Sie laufen erst nach Widerruf der Sperre durch 🧑, nur über `sim_test` und im Abnahme-Ticket des Sprints (B-742, Lane zweit darf sie nach der Ausnahme von 2026-11-18). Die Sperre selbst wird durch dieses Ticket nicht geändert. Solange Stufe 2 fehlt, rechnet das Modell mit Korrekturfaktor 1 und kennzeichnet die Prüfung als „unkalibriert“.
-
-- **Bereich:** `rust/crates/k3c-balance/**`, `data/balance-model.json` (neu), `testdata/rust/balance/**`, für Punkt 4 zusätzlich `tools/k3c-workbench/internal/world/**`, `tools/k3c-workbench/internal/mcpsrv/**`, `tools/k3c-workbench/frontend/src/world/**`
-- **Abhängig von:** RU31.5 (Tuning-Port); Punkt 4 zusätzlich RU34 (Workbench ruft die Spiel-EXE) und WZ62 (Welten-Editor); Stufe 2 zusätzlich RU40 (Balancing-Läufe im Client) und Widerruf der Sperre
-- **Braucht 🧑:** Freigabe, Entscheidung (Aufhebung der Sperre für Stufe 2; Pflicht als Sperre oder Warnung, siehe Offene Fragen)
-- **Größe:** L
-- **Sperre:** exe (Punkt 4, wie RU34)
+- **Bereich:** `rust/crates/k3c-balance/**`, `data/balance-model.json`
+- **Abhängig von:** B-1285
+- **Braucht 🧑:** Entscheidung
+- **Größe:** M
+- **Sperre:** –
 
 ## Beispiele
 
@@ -70,23 +59,17 @@ Liegt die Abweichung Modell zu Simulation über der Schwelle, bleibt die Kennzah
 
 ## Akzeptanzkriterien
 
-- **AC-01** (Stufe 1, ohne Lauf) Für eine feste Eingabe (Daten der Standard-Welt, Testdatei unter `testdata/rust/balance/`) liefert das Modell Zeitpunkte und Einkommen je Tag; Tests prüfen die Werte und dass jeder Startwert den Korridor rechnerisch trifft.
-- **AC-02** (Stufe 3, ohne Lauf) Für einen festen Empfindlichkeits-Bericht wählt `Tune` den Schritt aus der Empfindlichkeit; Test: Der Zielwert liegt nach Rechnung im Korridor, bei fehlender Empfindlichkeit gilt die feste Schrittweite.
-- **AC-03** (Stufe 2, nach Widerruf der Sperre, im Abnahme-Ticket) Modell und Simulation weichen bei den abgedeckten Kennzahlen im Median über 100 Seeds höchstens um 15 % ab; der Kalibrierbericht nennt die Abweichung je Kennzahl.
-- **AC-04** (Nutzen, im Abnahme-Ticket) Für ein Ziel aus `balance-targets.json` braucht das Tuning mit Modell und Empfindlichkeit höchstens halb so viele Simulationsläufe wie mit fester Schrittweite (gleicher Ausgangswert).
-- **AC-05** (Welten-Editor und MCP, ohne Lauf) Eine über `world_create` angelegte Welt trägt eine berechnete Grundbasis samt `balanceBase`, und `world_check` meldet für sie jede abgedeckte Kennzahl als gesund (Test mit mindestens zwei Welten mit unterschiedlicher Inselzahl); ein über `world_override_set` ungesund gesetzter Wert wird mit Kennzahl und Vorschlag gemeldet; der Welten-Editor zeigt die Ampel.
-- **AC-06** (Basisdaten veraltet, ohne Lauf) Eine massive Änderung (neue Insel, Boss oder Chunk-Art; Kennzahl über der Schwelle) setzt die Welt auf „Basisdaten veraltet“; Editor-Banner, `world_check` und die Änderungs-Tools nennen es; `world_base_recalc` setzt `balanceBase` neu und hebt den Zustand auf (Tests mit fester Welt).
-- **AC-07** (alte Läufe, ohne Lauf) Ein Bericht oder eine Baseline mit abweichendem `DataHash` wird als „über veraltetem Basisstand gerechnet“ gekennzeichnet; Test mit zwei Datenständen.
+- **AC-01** Test: Für die Standard-Welt liefert das Modell feste Zeitpunkte und Einkommen, jeder Startwert trifft rechnerisch sein Ziel.
+- **AC-02** Test: Mit Empfindlichkeit wählt das Tuning den passenden Schritt, ohne sie den festen.
+- **AC-03** Modell und Simulation weichen im Median über 100 Läufe höchstens 15 % ab.
+- **AC-04** Das Tuning braucht höchstens halb so viele Läufe wie mit fester Schrittweite.
 
 ## Offene Fragen
 
-- 🧑: Soll die erste Fassung nur Wirtschaft und Zeitpunkte abdecken (Vorschlag) oder auch den Kampf?
-- 🧑: Genauigkeitsziel 15 % in AC-03 in Ordnung?
-- 🧑: Wann wird die Balancing-Sperre für Stufe 2 aufgehoben (Vorschlag: nach RU40 und dem G4-Bericht)?
-- Entschieden (🧑 2026-11-20): „Pflicht“ heißt: Nach Generieren und massiven Änderungen müssen die Basisdaten neu berechnet werden; das wird angezeigt und lässt sich auslösen, weil bisherige Balancing-Läufe ungültig werden können. Gemeint ist eine Pflicht zur Neuberechnung und Anzeige; ob Speichern oder ein Balancing-Lauf über veraltetem Stand hart blockiert wird, ist nicht entschieden (Default: Warnung, kein Abbruch).
-- 🧑: Schwelle für „massiv“: Vorschlag 10 % des Korridors je Kennzahl oder Strukturwechsel (Insel, Tiefe, Boss, Chunk-Art); passt das?
-- Einordnung: Eigener Folge-Sprint nach RU31 (Vorschlag `BL1`), weil RU31 ein reiner Port bleibt; bis dahin hängt das Ticket an RU31. Punkt 4 wäre dort eine eigene Session nach RU34 und WZ62.
+keine
 
 ## Notizen
 
 Einordnung in die Planung: Kette RU25 (Bots), RU28 (Messungen), RU31 (Einsichten, Berichte, Tuning) portiert den Go-Stand ohne neue Funktion. Dieses Ticket setzt darauf auf: Stufe 1 und die Rechnung der Stufe 3 können direkt nach RU31.5 folgen (reine Rechnung), Punkt 4 (Welten-Editor und MCP) nach RU34 und WZ62, Stufe 2 nach RU40 (Balancing-Läufe im Client) und dem Widerruf der Sperre. Betroffene MCP-Tools: `world_create`, `world_check`, `world_set`, `world_override_set`, `world_chunks_set`, `world_story_set`. Quelle der Diskussion: Frage zum Balancing, 2026-11-20; Ralf: „eine berechnete gesunde Grundbasis wäre hier Pflicht“.
+
+2026-12-24, AB1/BAL11 aufgeräumt: Entschieden durch Ralf (Dialog): verkleinert behalten, ohne Editor-Anbindung, wartet auf die Aufhebung der Sperre.

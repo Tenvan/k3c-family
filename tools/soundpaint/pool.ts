@@ -40,5 +40,7 @@ export const stimme = (auftrag: Auftrag, n: number): Promise<Stereo> => gib({ nr
 export const natur = (name: string): Promise<Stereo> => gib({ nr: ++zaehler, natur: name });
 /** Rechnet den Klang einer Fertigkeit. */
 export const zauber = (id: string): Promise<Stereo> => gib({ nr: ++zaehler, zauber: id });
+/** Rechnet ein kurzes Signal (Menü, Münze, Bau). */
+export const signal = (name: string): Promise<Stereo> => gib({ nr: ++zaehler, signal: name });
 /** Beendet alle Fäden, sonst bliebe der Prozess offen. */
 export const feierabend = (): void => { for (const f of faeden.splice(0)) void f.w.terminate(); };

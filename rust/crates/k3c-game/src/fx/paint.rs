@@ -17,7 +17,7 @@ use k3c_sim::state::World;
 
 use super::effects::{Effect, Kind, UNIT_PX};
 use super::looks::piece_at;
-use super::status::urgency;
+use super::warnzones;
 use crate::art::{Font, Library, OUTLINE4, OutlineCache, Sheet};
 use crate::view::cell::Cell;
 
@@ -291,18 +291,23 @@ impl Painter {
         self.n_widths
     }
 
-    /// `warn` zeichnet die Warnkreise vor dem Flächenschlag um den Boden (kampfView.ts › drawWarn).
-    pub fn warn(&self, dst: &mut dyn Canvas, w: &World, c: &Cell) {
+    /// Angekündigte Flächen im Papierschnitt: Scheibe und Rand genau so breit wie der Schlag, innen schwillt eine zweite bis
+    /// zum Rand, an beiden Enden steht ein Pfosten.
+    pub fn warn(&self, dst: &mut dyn Canvas, (w, lag): (&World, f64), c: &Cell) {
         let Some(st) = self.st else { return };
-        for e in &w.enemies {
-            let Some(z) = &e.warn else { continue };
+        for z in warnzones::zones(w, lag) {
             if !c.camera.visible(z.x, z.r) {
                 continue;
             }
             let (x, y, s) = at(c, z.x, 0.0);
-            let (r, u) = (z.r * UNIT_PX * s, urgency(z.r#in));
-            st.circle(dst, x, y, r, rgba(WARN_COLOR, 0.15 + 0.35 * u));
-            st.ring_at(dst, x, y, r, rgba(WARN_COLOR, 0.6 + 0.4 * u));
+            let (r, u) = (z.r * UNIT_PX * s, f64::from(z.k));
+            st.circle(dst, x, y, r, rgba(WARN_COLOR, 0.2 + 0.15 * u));
+            st.circle(dst, x, y, r * (0.2 + 0.8 * u), rgba(WARN_COLOR, 0.2 + 0.3 * u));
+            st.ring_at(dst, x, y, r, rgba(WARN_COLOR, 0.8 + 0.2 * u));
+            let (wide, high) = (3.0 * s, (20.0 + 20.0 * u) * s);
+            for edge in [x - r, x + r - wide] {
+                st.pixel_at(dst, edge, y - high, wide, high, rgba(WARN_COLOR, 0.9));
+            }
         }
     }
 

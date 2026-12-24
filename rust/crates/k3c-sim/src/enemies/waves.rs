@@ -9,6 +9,7 @@ use serde_json::json;
 
 use super::equipment_taken::drop_carried;
 use super::guard::mark_cleared;
+use crate::boss::abilities::step_ground_shot;
 use crate::economy::add_stock;
 use crate::state::common::{apply_damage_by, event, sign};
 use crate::state::island_ref::IslandRef;
@@ -167,6 +168,9 @@ pub fn target_x(w: &World, id: i64) -> Option<f64> {
 pub fn step_projectiles(w: &mut World, isl: Option<&IslandRef>, dt: f64) {
     let mut projectiles = std::mem::take(&mut w.projectiles);
     projectiles.retain_mut(|pr| {
+        if pr.ground.is_some() {
+            return step_ground_shot(w, isl, pr); // Splitter auf den Boden (B-1370)
+        }
         let Some(x) = target_x(w, pr.target_id) else {
             return false;
         };

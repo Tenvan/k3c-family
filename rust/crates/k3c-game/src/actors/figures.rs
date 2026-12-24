@@ -89,6 +89,8 @@ pub struct Figure {
     pub extra: &'static str,
     /// Einstieg in die laufende Geste in Sekunden; `None` = der des Blatts (`painted::lead`)
     pub entry: Option<f64>,
+    /// Gestrecktes Ausholen zum Flächenangriff (windup.rs)
+    pub wind: Option<super::windup::Wind>,
     /// Platz neben dem Welt-x in Units (zwei Schützen auf einem Turm, Schwarm)
     pub side: f64,
     /// Platz in einem Schwarm (swarm.rs)

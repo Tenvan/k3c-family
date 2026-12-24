@@ -1,36 +1,36 @@
-# B-1008 · Ein laufender Kronenraub bleibt nach Verlassen und Weiter bestehen
+# B-1008 · Die Krone liegt nach dem Laden dort am Boden, wo der Gegner sie trug
 
 - **Domäne:** SIM
 - **Typ:** Problem
 - **Prio:** hoch
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** AB1
-- **Projekt:** RSU
+- **Sprint:** NW3
+- **Projekt:** NAC
 - **Erstellt:** 2026-11-15
-- **Spec:** Entwurf
-- **Revision:** 1
-- **Freigabe:** –
+- **Spec:** freigegeben
+- **Revision:** 2
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Beobachtet in NA1.2 (Diagnoselauf e2e, 2026-11-15): Trägt ein Gegner beim „Spiel verlassen“ gerade eine Krone (`crownTaken` im Takt 15608), ist sie nach „Weiter“ wieder beim Monarchen: Spieler 2 tritt mit Krone und 0 Gold neu bei, nach dem Laden (Takt 15917) gibt es keine gefallene oder getragene Krone mehr. Fundort vermutet: `engine/sim/island_save*.go` und das Wiedereintreten in `engine/room`.
+Trägt ein Gegner beim „Spiel verlassen“ eine Krone, hat der Monarch sie nach „Weiter“ zurück: Der Spielstand (`IslandPlayerSave`) kennt keine Krone. Ein Test beschreibt das Sollverhalten und ist stillgelegt (`island/save_crown_tests.rs`).
 
 ## Ziel
 
-Ein Kronenraub lässt sich nicht per Verlassen und Weiter abbrechen: Lage der Krone (am Boden, getragen, geraubt) übersteht Speichern und Laden.
+Ein Kronenraub lässt sich nicht durch Verlassen und Weiter abbrechen.
 
 ## Beteiligte und Zielgruppen
 
-Spieler (Koop 1–2). Entscheidet: 🧑.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- Spielstand trägt die Krone eines Monarchen in jedem Zustand nach `docs/rules/kampf.md` § 6.
-- Trägt ein Gegner die Krone beim Speichern, liegt sie nach dem Laden am Ort des Trägers am Boden (Gegner sind flüchtig, B-814); der Monarch bleibt ohne Krone.
-- Mit 2 Spielern, deterministisch.
+- Liegt die Krone am Boden, liegt sie nach dem Laden am selben Ort.
+- Trägt ein Gegner sie, liegt sie nach dem Laden dort am Boden, wo er war; der Monarch ist ohne Krone.
+- Gilt für jeden der zwei Monarchen, deterministisch.
 
 ## Nicht-Ziele
 
@@ -38,13 +38,11 @@ Gegner im Spielstand speichern.
 
 ## Regeln und Einschränkungen
 
-- Umgehängt auf Rust (B-1143, 2026-11-19): Pendants in `rust/crates/k3c-sim` (Insel-Speicherung, Krone) und `rust/crates/k3c-room` (Entscheidung 013); die Go-Engine bekommt keine Änderung mehr.
+Kronenregeln in `docs/rules/kampf.md` § 5 und § 6. Alte Spielstände dürfen brechen. B-1407 ändert denselben Speicher-Code, darum nicht gleichzeitig umsetzen.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `rust/crates/k3c-sim/**`, `rust/crates/k3c-room/**`
-- **Abhängig von:** –
-- **Braucht 🧑:** Entscheidung
+- **Bereich:** `rust/crates/k3c-sim/src/island/**`, `rust/crates/k3c-room/**`
+- **Abhängig von:** NW10
+- **Braucht 🧑:** –
 - **Größe:** S
 - **Sperre:** spielstand
 
@@ -58,13 +56,16 @@ Krone schon im Portal (geraubt) → Niederlage steht fest, Laden ändert nichts.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Test in `engine/sim` bzw. `engine/room`: Speichern mit getragener Krone, Laden → Krone am Boden, Monarch ohne Krone.
-- **AC-02** e2e `TestFlow` bleibt grün.
+- **AC-01** Test: Der stillgelegte Test in `island/save_crown_tests.rs` läuft und ist grün.
+- **AC-02** Test: Krone beim Gegner speichern und laden ergibt Krone am Boden an seinem Ort, Monarch ohne Krone, mit zwei Spielern.
+- **AC-03** `tests/e2e_flow.rs` bleibt grün.
 
 ## Offene Fragen
 
-Krone nach dem Laden am Boden (Default) oder Träger samt Krone speichern? Entscheidet 🧑.
+keine
 
 ## Notizen
 
 Gemeldet vom Agenten NA1.2; Verhalten nicht von Claude nachgestellt (ungeprüft).
+
+2026-12-24, AB1/BAL11 aufgeräumt: Entschieden durch Ralf (Dialog): Krone liegt nach dem Laden am Boden. Von AB1 nach NW3 verschoben.

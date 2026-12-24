@@ -1,5 +1,6 @@
 //! Gegner und Bosse je Takt: Bewegung und Richtung aus der Simulation, dazu, was nur gemalte Wesen brauchen: der Einstieg in den
-//! Schlag nach dem Treffermoment im Manifest und der Schatten der Schwebenden. Rufe stehen in `call.rs`, Schwärme in `swarm.rs`.
+//! Schlag nach dem Treffermoment im Manifest und der Schatten der Schwebenden. Rufe stehen in `call.rs`, das Ausholen zum
+//! Flächenangriff in `windup.rs`, Schwärme in `swarm.rs`.
 
 use k3c_sim::state::{Enemy, World};
 
@@ -55,7 +56,12 @@ impl Actors {
 
     /// Bewegung eines gemalten Gegners: Rufe gehen vor, ein Schlag wartet auf ihr Ende und steigt beim Treffermoment ein.
     fn foe_want(&self, fg: &mut Figure, e: &Enemy, want: Want) -> Want {
-        if let Some((anim, entry)) = self.call_of(fg, e) {
+        let call = self.call_of(fg, e);
+        if let Some(wu) = e.windup {
+            return self.windup_want(fg, e, wu);
+        }
+        fg.caller.windup = None;
+        if let Some((anim, entry)) = call {
             fg.entry = Some(entry);
             return Want {
                 anim: anim.to_string(),
@@ -67,6 +73,14 @@ impl Actors {
         if self.calling(fg) {
             return Want {
                 anim: CALL.to_string(),
+                ..Want::default()
+            };
+        }
+        // Der Endboss greift im Takt nach dem Bodenschlag schon wieder an: Erst schwingt der Schlag aus, sonst schlüge er
+        // im Bild zweimal.
+        if want.once && e.boss && self.swinging(fg) {
+            return Want {
+                anim: fg.pose.anim.clone(),
                 ..Want::default()
             };
         }

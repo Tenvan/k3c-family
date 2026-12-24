@@ -84,6 +84,7 @@ pub struct Catalog {
     pub depth_kinds: BTreeMap<i64, Vec<String>>,
     /// Fähigkeiten je Boss-ID (call.rs)
     pub powers: BTreeMap<String, super::call::Powers>,
+    pub trails: BTreeMap<String, f64>,
     /// Boss-IDs der Endbosse (bosses.json › endBosses)
     pub end_bosses: Vec<String>,
     /// Boss-IDs je Tiefe (bosses.json › depth)
@@ -149,12 +150,14 @@ struct MonarchFile {
     mount: MonarchMount,
 }
 
-/// bossAbility ist der Teil einer Boss-Fähigkeit, den die Figuren brauchen: Art und beschworener Gegner (summon).
+/// bossAbility ist der Teil einer Boss-Fähigkeit, den die Figuren brauchen: Art, beschworener Gegner (summon) und Ausholzeit.
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct BossAbility {
     pub r#type: String,
     pub enemy: String,
+    #[serde(rename = "windupSeconds")]
+    pub windup_seconds: f64,
 }
 
 #[derive(Clone, Default, Deserialize)]
@@ -237,6 +240,7 @@ pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Resul
     }
     (c.depth_kinds, c.depth_bosses) = by_depth(&e, &all);
     c.powers = super::call::powers(&all);
+    c.trails = super::call::trail_windups(&all);
     let stand_in = stand_in_factor(&p.scales, &mut errs);
     if !errs.is_empty() {
         return Err(Fehler::Pruefung(errs.join("\n")));

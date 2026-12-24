@@ -191,7 +191,7 @@ impl Island {
             ..IslandSave::default()
         };
         for w in &self.stages {
-            s.stages.push(hub_save(w, &*self.fresh.of(&w.biome, &self.seed)?));
+            s.stages.push(hub_save(w, &*self.fresh.of(w, &self.seed)?));
         }
         for p in self.players() {
             let si = self

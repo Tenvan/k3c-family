@@ -3,14 +3,13 @@
 //! Parameter stehen in data/enemies.json. Die Daten-Lader (`knownTraits`, `loadEnemyData`, `loadEnemies`) liegen seit
 //! RU3 in `k3c_data::enemies`.
 
-use serde_json::json;
-
 use super::target::{Target, TargetKind, attack};
+use super::windup::{begin, strike_event};
 use super::{BODY, is_barrier};
-use crate::state::common::{apply_damage_by, approach, event, shielded, sign};
+use crate::state::common::{apply_damage_by, approach, shielded, sign};
 use crate::state::island_ref::IslandRef;
-use crate::state::links::{crowned, emit, frost_armor_hit, is_on_tower, unit_x, values};
-use crate::state::{Enemy, World, WorldValues};
+use crate::state::links::{crowned, frost_armor_hit, is_on_tower, values};
+use crate::state::{AreaStrike, Enemy, World, WorldValues};
 
 /// Go: `shipKind` (ship.go).
 const SHIP_KIND: &str = "ship";
@@ -30,16 +29,24 @@ pub fn strike(w: &mut World, v: &WorldValues, ei: usize, t: &Target, isl: Option
         attack(w, v, ei, t, isl);
         return;
     }
-    let (radius, interval) = v
-        .enemies
-        .get(w.enemies[ei].kind.as_str())
-        .map_or((0.0, 0.0), |d| (d.aoe.radius, d.aoe.interval_seconds));
+    let (radius, interval, windup) = v.enemies.get(w.enemies[ei].kind.as_str()).map_or((0.0, 0.0, 0.0), |d| {
+        (d.aoe.radius, d.aoe.interval_seconds, d.aoe.windup_seconds)
+    });
     let e = &mut w.enemies[ei];
     e.cooldown = 1.0 / attack_rate(v, &e.kind);
     e.aoe_in = interval;
-    let (id, x, damage) = (e.id, e.x, e.damage);
-    emit(w, "strike", event(json!({"from": id, "x": unit_x(x)})));
-    let targets = aoe_targets(w, v, t.x, radius); // alle zehn Sekunden oder seltener, nie je Takt
+    if v.native_rules && windup > 0.0 {
+        begin(w, ei, AreaStrike::Aoe, t.x, radius, windup); // B-1370: der Schlag folgt nach dem Ausholen
+        return;
+    }
+    land_blow(w, v, ei, t.x, radius, isl);
+}
+
+/// Der Flächenschlag der Elite um `at`: alle Ziele, die jetzt im Radius stehen, je einmal.
+pub(crate) fn land_blow(w: &mut World, v: &WorldValues, ei: usize, at: f64, radius: f64, isl: Option<&IslandRef>) {
+    let damage = w.enemies[ei].damage;
+    strike_event(w, v, ei, at, radius);
+    let targets = aoe_targets(w, v, at, radius); // alle paar Sekunden je Gegner, nie je Takt
     let mut kind = std::mem::take(&mut w.enemies[ei].kind); // ohne Kopie als Ursache; danach zurück
     for c in &targets {
         apply_damage_by(w, c.id, damage, &kind, isl);

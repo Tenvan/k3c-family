@@ -19,6 +19,7 @@
 | `portals.count` | Ganzzahl | Portale | Anzahl Gegner-Portale | 2 |
 | `portals.minDistanceFromHubUnits` | Ganzzahl | Units | Mindestabstand der Portale zum Hub | 150 |
 | `chunkWeights.*` | Ganzzahl | Gewicht | Gewicht der Chunk-Art bei der Zufallsziehung | 1 bis 5 |
+| `minChunks.*` | Ganzzahl | Chunks | Mindestzahl dieser Chunk-Art je Stufe (≥ 0, Art muss in `chunkWeights` stehen); nur mit den nativen Regeln, nicht bei einem in der Welt fest auf 0 gesetzten Anteil | lava 1 (Eisenfeste) |
 | `eventChunks.*.min` | Ganzzahl | Chunks | Mindestzahl an Ereignis-Chunks (Truhe, Rekrutierlager) | 1 |
 | `eventChunks.*.max` | Ganzzahl | Chunks | Höchstzahl an Ereignis-Chunks | 1 bis 3 |
 | `skillPoints.min` | Ganzzahl | Punkte | Skill-Punkte-Fundorte, Minimum | 3 |

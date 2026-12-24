@@ -4,7 +4,7 @@
 - **Projekt:** TIE
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1371, B-1372, B-1373, B-1374, B-1375, B-1376, B-1377, B-1378, B-1379
+- **Tickets:** B-1371, B-1373, B-1374, B-1375, B-1376, B-1377, B-1378, B-1379, B-1407, B-1408
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** Entwurf
 - **Revision:** 1
@@ -25,7 +25,6 @@ Spieler am PC und Fernseher; 🧑 nimmt den Bildausschnitt zu zweit ab.
 ## Anforderungen
 
 - B-1371 › Anforderungen
-- B-1372 › Anforderungen
 - B-1373 › Anforderungen
 - B-1374 › Anforderungen
 - B-1375 › Anforderungen
@@ -33,6 +32,8 @@ Spieler am PC und Fernseher; 🧑 nimmt den Bildausschnitt zu zweit ab.
 - B-1377 › Anforderungen
 - B-1378 › Anforderungen
 - B-1379 › Anforderungen
+- B-1407 › Anforderungen
+- B-1408 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -58,14 +59,15 @@ Siehe Tickets.
 ## Akzeptanzkriterien
 
 - **AC-01** Alle Kriterien aus B-1371 sind erfüllt (B-1371/AC-01).
-- **AC-02** Alle Kriterien aus B-1372 sind erfüllt (B-1372/AC-01).
-- **AC-03** Alle Kriterien aus B-1373 sind erfüllt (B-1373/AC-01).
-- **AC-04** Alle Kriterien aus B-1374 sind erfüllt (B-1374/AC-01).
-- **AC-05** Alle Kriterien aus B-1375 sind erfüllt (B-1375/AC-01).
-- **AC-06** Alle Kriterien aus B-1376 sind erfüllt (B-1376/AC-01).
-- **AC-07** Alle Kriterien aus B-1377 sind erfüllt (B-1377/AC-01).
-- **AC-08** Alle Kriterien aus B-1378 sind erfüllt (B-1378/AC-01).
-- **AC-09** Alle Kriterien aus B-1379 sind erfüllt (B-1379/AC-01).
+- **AC-02** Alle Kriterien aus B-1373 sind erfüllt (B-1373/AC-01).
+- **AC-03** Alle Kriterien aus B-1374 sind erfüllt (B-1374/AC-01).
+- **AC-04** Alle Kriterien aus B-1375 sind erfüllt (B-1375/AC-01).
+- **AC-05** Alle Kriterien aus B-1376 sind erfüllt (B-1376/AC-01).
+- **AC-06** Alle Kriterien aus B-1377 sind erfüllt (B-1377/AC-01).
+- **AC-07** Alle Kriterien aus B-1378 sind erfüllt (B-1378/AC-01).
+- **AC-08** Alle Kriterien aus B-1379 sind erfüllt (B-1379/AC-01).
+- **AC-09** Alle Kriterien aus B-1407 sind erfüllt (B-1407/AC-01).
+- **AC-10** Alle Kriterien aus B-1408 sind erfüllt (B-1408/AC-01).
 
 ## Offene Fragen
 

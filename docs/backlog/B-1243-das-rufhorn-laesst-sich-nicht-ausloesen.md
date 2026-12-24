@@ -1,16 +1,16 @@
-# B-1243 · Das Rufhorn lässt sich nicht auslösen und seine Voraussetzung ist nicht erkennbar
+# B-1243 · Am Rufhorn steht, was zum Auslösen fehlt
 
 - **Domäne:** CLI
 - **Typ:** Problem
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW3
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-22
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,52 +24,50 @@ Aus dem Spieltest 2026-11-22-11, Befund f4 (Zeitpunkt 1795364783591 ms Unix).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Wer vor dem Horn steht, weiß sofort, was er noch braucht.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Steht ein Monarch am Horn und es lässt sich nicht auslösen, nennt die Hinweiszeile den Grund: kein Gruppenführer mit Schild, zu wenige Soldaten, zu wenig Gold oder kein Ziel voraus.
+- Der Schild wird erst ab Hub-Stufe 2 an der Burg verkauft; auch das steht im Hinweis.
+- Regel und Preise bleiben (`docs/rules/kampf.md` § 3.1).
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Andere Voraussetzungen für den Angriff.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Nutzt den festen Platz der Hinweiszeile (`hud/tip.rs`). Texte deutsch und englisch.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-sim/src/combat/spots.rs`
+- **Abhängig von:** NW10
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Hub-Stufe 1, 20 Gold im Beutel, Monarch am Horn: „Braucht einen Gruppenführer mit Schild (Burg ab Hub-Stufe 2)“.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Fehlt mehreres, steht nur der erste offene Schritt da. Zu zweit sieht jeder den Hinweis in seiner Bildhälfte.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Für jeden Grund erscheint der passende Hinweis, sind alle erfüllt, erscheint die Taste mit Preis.
+- **AC-02** Test: Deutsche und englische Texte passen in die Hinweiszeile, allein und zu zweit.
+- **AC-03** 🧑 Ralf löst das Horn ohne Nachfragen aus.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Am Code geprüft: Das Horn funktioniert nach Regel, es fehlt nur die Erklärung.

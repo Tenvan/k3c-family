@@ -54,6 +54,7 @@ pub mod spells_recipes;
 pub mod stage;
 pub mod status;
 pub mod texts;
+pub mod warnzones;
 
 #[cfg(test)]
 mod effects_tests;
@@ -221,6 +222,11 @@ impl Fx {
         StageFx::new(i)
     }
 
+    /// Sekunden, die das gezeichnete Bild dem letzten Takt nachläuft (`game::blend` zeichnet zwischen zwei Takten).
+    fn lag(&self, f: &Frame) -> f64 {
+        (self.time.now() - self.time.at(f.clock)).clamp(0.0, 0.05)
+    }
+
     /// `stage` liefert die Effekte der Stufe i des laufenden Frames (`None`, wenn Listen sie nicht kennt).
     pub fn stage(&self, i: i64) -> Option<&StageFx> {
         self.stages.iter().find(|s| s.index == i)
@@ -281,7 +287,7 @@ impl Drawer for Fx {
         if let Some(s) = s {
             st.marks(dst, (&s.marks, w), c, now, true);
         }
-        paint.warn(dst, w, c);
+        paint.warn(dst, (w, self.lag(f)), c);
         st.hazards(dst, w, c, now);
         {
             let lib = self.lib.as_ref().map(|l| l.borrow());

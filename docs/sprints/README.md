@@ -9,6 +9,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
+| NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
 
 ## Offen am Gerät
 
@@ -20,14 +21,20 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| NW3 | CLI | NAC | Spieltest-Befunde: Rufhorn, Turm, Pfeil, Hinweise, FPS-Anzeige | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
-| NW4 | DEV | NAC | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | – | Entwurf | `geplant/NW4-cheat-fenster-und-rig-export/` |
-| NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
-| NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
+| NW3 | CLI | NAC | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
+| NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
+| NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
+| NW8 | SIM, CLI | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | bereit | `geplant/NW8-seekarte-bossgebiete-treppen/` |
+| NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | bereit | `geplant/NW9-befunde-vom-anspielen/` |
+| NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | Entwurf | `geplant/NW10-ki-der-eigenen-leute/` |
+| NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | Entwurf | `geplant/NW11-vorschau-zeigt-welten-und-gebaeude/` |
+| NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
+| NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
+| NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
+| TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
 | KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
-| AB1 | DEV | ABN | Abnahmen am Gerät: Sammlung der offenen Abnahmen | – | Entwurf | `geplant/AB1-abnahmen-am-geraet-sammlung/` |
-| BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
+| BAL11 | SIM | BAL | Nach Aufhebung der Sperre: alle Welten messen, Startwerte berechnen | – | Entwurf | `geplant/BAL11-welten-messen-startwerte/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
 
@@ -524,3 +531,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | `erledigt/GM3-klang-der-gemalten-welt/` |
 | GM4 | Startfilm, Menü auf lebender Welt und lebendige Anzeige | `erledigt/GM4-startfilm-menue-anzeige/` |
 | TI1 | Fundament der Ebenen und Höhlenlandschaft | `erledigt/TI1-fundament-und-hoehlenlandschaft/` |
+| AB1 | Abnahmen am Gerät: Sammlung der offenen Abnahmen | `erledigt/AB1-abnahmen-am-geraet-sammlung/` |

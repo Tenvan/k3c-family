@@ -24,6 +24,7 @@
 | `*.swarmSize` | Ganzzahl | Stück | Gegner je Schwarm | 4 |
 | `*.aoe.radius` | Zahl | Units | Radius des Flächenangriffs | 3 |
 | `*.aoe.intervalSeconds` | Zahl | s | Abstand des Flächenangriffs | 4 |
+| `*.aoe.windupSeconds` | Zahl | s | Ausholzeit vor dem Flächenangriff; kleiner als der Abstand, 0 = sofort | 0,7 |
 | `mineGhost.phases.everySeconds` | Zahl | s | Minengeist wechselt in diesem Takt in die Phase | 8 |
 | `mineGhost.phases.durationSeconds` | Zahl | s | Dauer der Phase | 2 |
 

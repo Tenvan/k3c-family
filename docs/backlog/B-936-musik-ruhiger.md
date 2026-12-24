@@ -1,73 +1,67 @@
-# B-936 · Ruhigere, langsamere Musikstücke passend zur Atmosphäre finden oder erzeugen
+# B-936 · Sieg und Fest klingen ruhig und warm wie der Rest der Musik
 
 - **Domäne:** CLI
 - **Typ:** Problem
-- **Prio:** hoch
-- **Umgebung:** live
+- **Prio:** mittel
+- **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** AB1
+- **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-15
 - **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** autonom, Claude
+- **Revision:** 2
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Live-Test 🧑 2026-11-15: Die Musik ist zu schnell und unruhig für Couch-Abende. Gefragt ist: ruhigere Stücke finden oder selbst erstellen.
+Seit GM3 erzeugt `tools/soundpaint` fast die ganze Musik selbst (B-1338). Vier Stücke sind noch fremde 8-Bit-Musik: `music:ende`, `music:fest`, `music:fest:sengoku`, `music:fest:nil` (Liste `PENDING_MUSIC` in `audio/klang_tests.rs`). Herkunft: Ralfs Wunsch nach ruhiger Musik vom 2026-11-15 und 2026-11-22.
 
 ## Ziel
 
-Je Musik-Zustand (Tag, Abend, Nacht, Kampf, Menü) ein ruhiges, langsames Stück passend zur Papierschnitt-Atmosphäre, mit geklärter Lizenz.
+Kein Stück fällt mehr aus dem Klangbild.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-Wege, abgewogen in einem Variantenvergleich vor der Umsetzung:
-1. **Freie Bibliotheken** mit CC0/CC-BY (z. B. OpenGameArt, Freesound, Kevin MacLeod/incompetech, Pixabay Music): schnell, Lizenz je Stück prüfen.
-2. **KI-Musik** (z. B. Suno, Udio, ElevenLabs Music, Stable Audio): eigene Stücke nach Beschreibung; Nutzungsrechte des Anbieters prüfen.
-3. **Prozedural selbst erzeugt** in Go (Synthese aus Sinus/Rauschen plus Hüllkurven und Hall, rendert `.ogg`): voll eigene Rechte, gut für Ambient und Glöckchen, schwach für echte Melodien.
-4. **Komponieren als Noten** (MIDI per Skript) und Rendern mit freiem Soundfont (z. B. FluidSynth): eigene Melodien, warmer Klang, mehr Aufwand.
-- „SoundCraft“ gibt es als Unity-Plugin; ein Werkzeug „AniCraft“ ist nicht auffindbar (ungeprüft, Name bei 🧑 nachfragen). Für K3C (Go, kein Unity) taugt das Plugin nicht direkt.
+- Die vier Stücke kommen aus `tools/soundpaint` mit den Instrumenten der gemalten Welt; Sengoku und Nil haben eine eigene Färbung.
+- `PENDING_MUSIC` ist leer, die alten Dateien und ihre Lizenzzeilen entfallen.
+- `docs/rules/klang.md` verweist nicht mehr auf B-935.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Musik der Tageszeiten, der Tiefen und des Kampfes.
 
 ## Regeln und Einschränkungen
 
-Umgehängt (B-1143, 2026-11-19): Die Lizenz- und Quellenangaben der Musik stehen im Rust-Paket (`rust/paket/**`, RU57.1 Lizenzen); das Go-Menü `licensefile` entfällt mit RU37.
+Entscheidung 015, Klangbild in `docs/rules/klang.md`. Musik zuerst als Hörprobe mit Code in der Vorschau.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `data/sounds.json`, `public/audio/**`, `rust/paket/**`
-- **Abhängig von:** B-935, RU57
-- **Braucht 🧑:** Entscheidung
-- **Größe:** M
+- **Bereich:** `tools/soundpaint/**`, `data/sounds.json`, `public/audio/**`, `rust/crates/k3c-game/src/audio/**`, `docs/rules/klang.md`
+- **Abhängig von:** NW9
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
 - **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Endboss besiegt: ruhiges, festliches Stück mit Laute und Harfe statt Chiptune.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Eine Welt ohne eigenes Fest-Stück spielt `music:fest`.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Variantenvergleich mit Empfehlung, Entscheidung durch 🧑.
-- **AC-02** Neue Stücke je Zustand in `data/sounds.json`, Lizenz im Lizenzfile.
-- **AC-03** Abhören am TV durch 🧑.
+- **AC-01** Test: `PENDING_MUSIC` ist leer, alle Musik stammt aus eigener Erzeugung.
+- **AC-02** 🧑 Ralf wählt die vier Stücke in der Vorschau.
 
 ## Offene Fragen
 
-Welcher Weg (1–4)? Entscheidung nach dem Variantenvergleich (🧑).
+keine
 
 ## Notizen
 
@@ -88,3 +82,5 @@ SoundCraft (ArtCraft, https://craft.wiki/apps/soundcraft/overview/, gelesen 2026
 **Empfehlung:** Zuerst Weg 3 als Pilot für drei Zustände (Menü/Lobby, Nacht, Tiefe) — Ambient aus Drones, Glocken und Holzperkussion bei 50 bis 60 bpm, ohne neue Abhängigkeit, nach dem bewährten Verfahren von `niederlage`. 🧑 hört den Pilot; gefällt er, folgen Tag, Abend, Kampf, Boss und Fest. Gefällt er nicht, ist Weg 4 der nächste Schritt (dann mit Zustimmung zur Abhängigkeit). Weg 2 nur, wenn 🧑 die Rechtslage selbst akzeptiert; Weg 1 nur mit CC0 und nur als Ergänzung.
 
 **Entscheidung 🧑 (offen):** Weg 1, 2, 3 oder 4; Empfehlung 3 mit dem Pilot. AC-02 und AC-03 folgen erst nach dieser Entscheidung.
+
+2026-12-24, NAC aufgeräumt: Der Weg ist entschieden (selbst erzeugen, GM3); übrig sind vier Stücke, von AB1 nach NW3 verschoben.

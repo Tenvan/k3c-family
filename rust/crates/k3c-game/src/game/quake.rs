@@ -3,7 +3,7 @@
 //! wegläuft.
 
 use crate::art::spelltime::spell_time;
-use crate::fx::slams::Watch;
+use crate::fx::slams::slam_of;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 
@@ -34,7 +34,6 @@ struct Hit {
 #[derive(Default)]
 pub struct Quake {
     hits: Vec<Hit>,
-    watch: Watch,
     saved: Vec<f64>,
 }
 
@@ -70,18 +69,18 @@ impl Quake {
         }
     }
 
-    /// Flächenschläge von Bossen und Elite-Gegnern.
+    /// Flächenschläge von Bossen, Elite-Gegnern und Splittern; die Elite bebt schwächer.
     fn slams(&mut self, f: &Frame) {
         for e in &f.events {
             let w = f.stage(e.stage).and_then(|s| s.world.as_deref());
-            let Some(s) = w.and_then(|w| self.watch.slam(e, w, f.clock)) else {
+            let Some(s) = w.and_then(|w| slam_of(e.type_(), &e.data, w)) else {
                 continue;
             };
             self.hits.push(Hit {
                 stage: e.stage,
                 x: s.x,
                 at: f.clock,
-                k: SLAM * s.r,
+                k: SLAM * s.r * if s.boss { 1.0 } else { 0.7 },
             });
         }
     }
@@ -135,7 +134,6 @@ mod tests {
             id: 7,
             kind: "trollKing".into(),
             boss: true,
-            aoe_in: 4.0,
             ..Enemy::default()
         };
         let world = World {
@@ -158,8 +156,6 @@ mod tests {
         f.settings.flashes_off = calm;
         let (mut q, mut most) = (Quake::default(), 0.0_f64);
         q.listen(&f);
-        q.listen(&f);
-        assert!(q.hits.len() < 2 || data["type"] == "skillCast", "ein Schlag, ein Beben");
         f.events.clear();
         for i in 0..120 {
             f.clock = f64::from(i) / 60.0;
@@ -173,69 +169,19 @@ mod tests {
         most
     }
 
+    /// Ein Flächenschlag des Bosses mit Halbmesser 3.
+    fn blow() -> serde_json::Value {
+        json!({"type": "strike", "from": 7, "x": 0.0, "at": 0.0, "r": 3.0, "ability": "aoe"})
+    }
+
     /// Ein Flächenschlag bebt spürbar, aber deutlich schwächer als der Meteor; „Blitze aus“ schaltet auch ihn ab.
     #[test]
     fn flaechenschlag_bebt_kleiner() {
-        let blow = json!({"type": "strike", "from": 7, "x": 0.0});
-        let most = shake(blow.clone(), false);
+        let most = shake(blow(), false);
         assert!(most > REACH * 0.15 && most < REACH * 0.5, "{most}");
-        assert!(shake(blow, true) < 1e-12);
+        assert!(shake(blow(), true) < 1e-12);
         assert!(shake(json!({"type": "strike", "from": 7, "x": 0.0, "hit": true}), false) < 1e-12);
-    }
-
-    /// Zahl der gemerkten Einschläge: je Ebene eine Welt mit dem Gegner 7 der Art `kind`, dazu die Ereignisse (Ebene, Daten).
-    fn hits(kind: &str, (aoe_in, phase): (f64, i64), events: &[(i64, serde_json::Value)]) -> usize {
-        let e = Enemy {
-            id: 7,
-            kind: kind.into(),
-            boss: true,
-            aoe_in,
-            phase,
-            ..Enemy::default()
-        };
-        let world = Rc::new(World {
-            enemies: vec![e],
-            ..World::default()
-        });
-        let stage = |index| Stage {
-            index,
-            world: Some(world.clone()),
-            ..Stage::default()
-        };
-        let event = |(stage, d): &(i64, serde_json::Value)| Event {
-            stage: *stage,
-            data: d.as_object().cloned().unwrap_or_default(),
-            ..Event::default()
-        };
-        let f = Frame {
-            stages: vec![stage(1), stage(4)],
-            events: events.iter().map(event).collect(),
-            ..Frame::default()
-        };
-        let mut q = Quake::default();
-        q.listen(&f);
-        q.hits.len()
-    }
-
-    /// Kennungen zählt jede Ebene für sich: Gleich benannte Gegner zweier Ebenen beben jeder für sich.
-    #[test]
-    fn jede_ebene_bebt_fuer_sich() {
-        let blow = json!({"type": "strike", "from": 7, "x": 0.0});
-        let both = [(1, blow.clone()), (4, blow.clone()), (4, blow)];
-        assert_eq!(hits("trollKing", (4.0, 0), &both), 2);
-    }
-
-    /// Der Phasenwechsel stellt die Wartezeit auf voll, ohne dass der Boss auf die Fläche schlug.
-    #[test]
-    fn hieb_nach_dem_phasenwechsel_bebt_nicht() {
-        let turn = (
-            4,
-            json!({"type": "bossPhase", "boss": "crystalHeartWarden", "phase": 2}),
-        );
-        let blow = json!({"type": "strike", "from": 7, "x": 0.0});
-        let soon = (6.0 - 1.0 / 30.0, 2);
-        assert_eq!(hits("crystalHeartWarden", soon, &[turn.clone(), (4, blow.clone())]), 0);
-        assert_eq!(hits("crystalHeartWarden", soon, &[turn, (1, blow)]), 1, "andere Ebene");
+        assert!(shake(json!({"type": "splash", "x": 0.0, "r": 2.0}), false) > REACH * 0.1);
     }
 
     /// Das Beben beginnt mit dem Einschlag, bleibt im Rahmen, klingt ab und endet.

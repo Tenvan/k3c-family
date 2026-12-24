@@ -27,6 +27,7 @@ pub mod ears;
 pub mod events;
 pub mod mix;
 pub mod music;
+mod omen;
 pub mod output;
 pub mod register;
 pub mod store;

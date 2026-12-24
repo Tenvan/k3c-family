@@ -188,6 +188,16 @@ pub struct Times {
     pub horn_audible: f64,
 }
 
+/// Abschnitt `vorbote`: Mindestabstände des Klangs vor einem Flächenschlag (`omen`), in Sekunden.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+pub struct Omen {
+    #[serde(rename = "abstand")]
+    pub gap: f64,
+    /// für die Flammenspur
+    #[serde(rename = "spur")]
+    pub trail: f64,
+}
+
 /// Abschnitt `kampf`: wie laut Schlag und Treffer klingen, damit ein Nahkampf unter den Zaubern bleibt (`clash`), und wie
 /// laut Zauber nachts sind.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]

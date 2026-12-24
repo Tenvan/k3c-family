@@ -69,6 +69,8 @@ und gehört in die Daten, nicht in den Code.
   in der Tonart der Ebene (zurück oben: Gras und Harfe).
 - **Zwei Spieler in verschiedenen Ebenen:** Die Musik folgt der flacheren (steht einer oben, der Tageszeit), die Umgebung
   mischt beide je zur Hälfte.
+- **Vorbote (B-1370):** Holt ein Flächenschlag aus, klingt ein tiefes, leises Grollen, das mit dem Schlag seinen Gipfel
+  erreicht; höchstens alle 1,5 s, für die Flammenspur höchstens alle 8 s (`mischung.vorbote`).
 - In der Pause halten laufende Effekte an und klingen danach an ihrer Stelle weiter; Menüklänge klingen.
 - Alle Stücke entstehen aus Code (`tools/soundpaint`, `task gen:soundpaint`), nichts ist einem anderen Spiel nachgebaut.
 

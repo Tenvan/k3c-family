@@ -25,6 +25,9 @@ pub fn mirror_state(w: &mut World, stage: usize, endboss: Option<&EndbossFight>)
         if w.enemies[ei].boss {
             mirror_boss(w, &v, ei, stage, endboss);
         }
+        if v.native_rules {
+            w.enemies[ei].warn = announced(w, ei); // B-1370: nur während des Ausholens
+        }
     }
     mirror_events(w, &v);
 }
@@ -79,6 +82,21 @@ fn mirror_boss(w: &mut World, v: &Arc<WorldValues>, ei: usize, stage: usize, end
     let e = &mut w.enemies[ei];
     e.phase = phase;
     e.warn = warn;
+}
+
+/// B-1370: die angekündigte Fläche des Gegners `ei`: sein fliegender Splitter, sonst sein Ausholen.
+fn announced(w: &World, ei: usize) -> Option<WarnZone> {
+    let e = &w.enemies[ei];
+    let zone = |x: f64, r: f64, left: f64| WarnZone {
+        x: unit_x(x),
+        r,
+        r#in: left,
+    };
+    let shot = w.projectiles.iter().filter(|_| e.boss).find_map(|p| {
+        let g = p.ground.filter(|g| g.from == e.id)?;
+        Some(zone(g.x, p.splash, g.left))
+    });
+    shot.or_else(|| e.windup.filter(|wu| !wu.thrown).map(|wu| zone(wu.x, wu.r, wu.left)))
 }
 
 /// Go: `mirrorSwitch`: setzt den Wechselzustand der Insel in allen Stufen (nach `step_island_switch`).

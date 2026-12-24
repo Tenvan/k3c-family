@@ -1,71 +1,85 @@
-# NW5 · CLI · Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter
+# NW5 · CLI · Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12
 
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1345
+- **Tickets:** B-1090, B-1091, B-1094, B-1102, B-1115, B-1118, B-1345
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 
 ## Ausgangslage
 
-Stand vor dem Sprint, kurz. Details stehen in den Tickets.
+Beim Umzug nach Rust blieben Lücken. Am 2026-12-24 am Code geprüft: Skill-Absturz und Laden je Stufe sind gelöst, das Laden der Welt am Stück endet mit der alten Grafik (B-1383).
 
 ## Ziel
 
-Ein Satz: Was kann man nach diesem Sprint, was vorher nicht ging? Dazu „Am Ende sichtbar“: was man am TV,
-in der CI oder im Terminal sieht.
+Fenster, Bildschirmfoto und Geschichte arbeiten vollständig, die Platzhalter sind weg. Am Ende sichtbar: Fenstermodus wählbar, EXE mit Symbol, F12 speichert das echte Bild.
 
 ## Beteiligte und Zielgruppen
 
-Wer profitiert, wer arbeitet, wer entscheidet oder prüft (🧑)?
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-Verweise auf die Ticket-Specs (`B-009 › Anforderungen`) statt Kopien, dazu nur sprint-eigene Anforderungen.
+- B-1090 › Anforderungen
+- B-1091 › Anforderungen
+- B-1094 › Anforderungen
+- B-1102 › Anforderungen
+- B-1115 › Anforderungen
+- B-1118 › Anforderungen
+- B-1345 › Anforderungen
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört (verhindert Ausufern), mit Ticket-Nummer, falls es später kommt.
+Neue Funktionen im Spiel.
 
 ## Regeln und Einschränkungen
 
-Entscheidungen, Domänen-Grenzen, Budget, Verträge, die für den ganzen Sprint gelten.
+Entscheidung 015.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, nur IDs und Pfade:
-
-- **Bereich:** `pfad/**` (Vereinigung der Erlaubten Dateien der Sessions ohne Sammeldateien; ein Sprint = eine Dateimenge)
-- **Abhängig von:** – (nur IDs: SP00, B-000, SP00.1; erst starten, wenn erledigt und gemergt)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; Abnahmen am Gerät sind keine Abhängigkeit)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/src/**`, `rust/crates/k3c-platform/**`, `rust/crates/k3c-game/build.rs`, `rust/crates/k3c-game/assets/**`, `rust/Cargo.lock`, `tools/rustpaket/**`
+- **Abhängig von:** NW4
+- **Braucht 🧑:** Freigabe, Abnahme
+- **Sperre:** deps
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis.
+Siehe Tickets.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten.
+Siehe Tickets.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert, mit Herkunft, falls aus einem Ticket (`B-009/AC-01`).
+- **AC-01** Es gibt nur noch einen Weg für Zwischenbilder und keine Ausnahme der Importregel (B-1090/AC-01, B-1091/AC-01).
+- **AC-02** Fenster, rahmenlos und Vollbild wechseln, Startgröße einstellbar (B-1094/AC-01, AC-02).
+- **AC-03** Die Geschichte kommt aus der Simulation (B-1102/AC-01, AC-02).
+- **AC-04** Mausklick wählt in der Werte-Seite (B-1115/AC-01, AC-02).
+- **AC-05** EXE mit Symbol und Manifest (B-1118/AC-01, AC-02).
+- **AC-06** F12 speichert das Fensterbild (B-1345/AC-01, AC-02).
+- **AC-07** 🧑 Ralf nimmt Fenstermodi und Symbol ab (B-1094/AC-03, B-1118/AC-03).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine
 
 ## Sessions
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 
-Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
-wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
-Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im Abnahme-Ticket (B-742).
+Entwurf, Dateien entstehen vor dem Aktivieren:
+
+- Zwischenbilder und Importregel (AC-01)
+- Fenster-API und Maus (AC-02, AC-04)
+- Geschichte aus der Simulation (AC-03)
+- Symbol und Manifest (AC-05)
+- F12 (AC-06)
+- Review (AC-01 bis AC-07)
 
 ## Abnahme
 

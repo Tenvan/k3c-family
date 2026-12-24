@@ -106,13 +106,19 @@ fn bow(x0: f64, goal: f64, x: f64, (ahead, h0): (f32, f32)) -> Pose {
     }
 }
 
+/// Wohin das Geschoss fliegt: beim Splitter der angekündigte Ort (B-1370), sonst das Ziel, ohne Ziel sein eigener Ort.
+fn goal_of(w: &World, p: &Projectile) -> f64 {
+    let ground = p.ground.map(|g| g.x);
+    ground.or_else(|| target_x(w, p.target_id)).unwrap_or(p.x)
+}
+
 /// Wie schlecht das Ereignis `e` zum neuen Geschoss `p` passt: Abstand zum erwarteten Ort nach dem ersten Takt; `None`, wenn es
 /// ein anderer Schuss ist.
 fn misfit(e: &Event, w: &World, p: &Projectile) -> Option<f64> {
     let (to, x) = (num_of(&e.data, "to").0, num_of(&e.data, "x").0);
     #[allow(clippy::cast_precision_loss)]
     let same = e.type_() == "arrow" && to == p.target_id as f64;
-    let goal = target_x(w, p.target_id).unwrap_or(p.x);
+    let goal = goal_of(w, p);
     let off = (p.x - x - FIRST.copysign(goal - x)).abs();
     (same && off < STRAY).then_some(off)
 }
@@ -154,7 +160,7 @@ impl Flights {
         let (x0, h0) = start.map_or((p.x, HAND), |f| (f.x, hand(art, f.tower)));
         // Wesen der Tiefen lassen erst vor sich los; bis dahin zeigt ihr eigenes Blatt das Geschoss in der Hand
         let from = art.and_then(|a| foe_hand(a, p)).unwrap_or((0.0, h0));
-        bow(x0, target_x(w, p.target_id).unwrap_or(p.x), p.x, from)
+        bow(x0, goal_of(w, p), p.x, from)
     }
 
     #[cfg(test)]

@@ -55,9 +55,13 @@ export const zauberDatei = (id: string): string => `zauber-${id.replace(/[A-Z]/g
 export function baueZauber(id: string): Fertig {
   const q = ZAUBER[id] ?? EREIGNISSE[id];
   if (!q) throw new Error(`unbekannter Klang ${id}`);
-  const s = q.bau(new Zufall(`zauber-${id}/1`), ...q.zeit, q.dauer);
+  return pegle(q.bau(new Zufall(`zauber-${id}/1`), ...q.zeit, q.dauer), q.laut);
+}
+
+/** Bringt den lautesten Moment auf `laut` (LUFS) und begrenzt die Spitzen; auch für die kurzen Signale (`cues/`). */
+export function pegle(s: Stereo, laut: number): Fertig {
   for (let k = 0; k < 5; k++) {
-    const g = db(q.laut - momentan(s));
+    const g = db(laut - momentan(s));
     for (const x of [s.l, s.r]) for (let i = 0; i < x.length; i++) x[i] *= g;
     decke(s, db(SPITZE - 7), db(SPITZE));
   }

@@ -1,6 +1,6 @@
 //! Rufe der gemalten Bosse: beim Erscheinen, bei einer neuen Phase und zu ihrer Fähigkeit. Wer Helfer beschwört, holt vorher aus,
-//! damit sie auf dem Höhepunkt der Bewegung erscheinen; Bodenschlag und Flammenspur steigen kurz davor ein. Gelesen wird nur die
-//! Wartezeit der Fähigkeit (`Enemy::aoe_in`). Während des Rufs bleibt ein gehender Boss im Bild stehen und holt den Weg danach auf,
+//! damit sie auf dem Höhepunkt der Bewegung erscheinen; die Flammenspur erreicht ihn, wenn der Boden zündet. Bodenschlag und
+//! Wurf stehen in `windup.rs`. Gelesen wird die Wartezeit der Fähigkeit (`Enemy::aoe_in`). Während des Rufs bleibt ein gehender Boss im Bild stehen und holt den Weg danach auf,
 //! sonst rutschten seine Füße.
 
 use std::collections::BTreeMap;
@@ -8,7 +8,6 @@ use std::collections::BTreeMap;
 use k3c_sim::state::Enemy;
 
 use super::Actors;
-use super::anim::ANIM_ATTACK;
 use super::catalog::BossEntry;
 use super::figures::Figure;
 
@@ -48,6 +47,16 @@ pub fn powers(all: &[BossEntry]) -> BTreeMap<String, Powers> {
     all.iter().map(|b| (b.id.clone(), of(b))).collect()
 }
 
+/// Ausholzeit der Flammenspur je Boss (s), für den Einstieg in seinen Ruf.
+pub fn trail_windups(all: &[BossEntry]) -> BTreeMap<String, f64> {
+    let of = |b: &BossEntry| {
+        let phases = b.phases.iter().filter_map(|p| p.ability.as_ref());
+        let trail = phases.chain(&b.ability).filter(|a| a.r#type == "flameTrail");
+        trail.map(|a| a.windup_seconds).fold(0.0, k3c_det::fmax)
+    };
+    all.iter().map(|b| (b.id.clone(), of(b))).collect()
+}
+
 fn power(kind: &str, end: bool) -> Option<Power> {
     Some(match kind {
         "summon" => Power::Summon,
@@ -73,6 +82,8 @@ pub struct Caller {
     /// Beginn des letzten Rufs
     last: Option<f64>,
     halt: Option<Halt>,
+    /// Restzeit des Ausholens im letzten Takt (`windup.rs`)
+    pub(super) windup: Option<f64>,
 }
 
 /// Platz, an dem ein Boss beim Ruf stehen bleibt, und sein Welt-x am Ende des Rufs.
@@ -128,19 +139,31 @@ impl Actors {
         let rested = before.last.is_none_or(|t| self.now - t >= TRAIL_GAP);
         match power {
             Power::Summon if before.wait > shout && e.aoe_in <= shout => self.start(fg, shout - e.aoe_in),
-            Power::Slam if used => self.start(fg, self.entry(&fg.look.asset, CALL, false)?),
-            Power::Trail if used && rested => self.start(fg, self.entry(&fg.look.asset, CALL, false)?),
-            Power::Blow if used => Some((ANIM_ATTACK, self.entry(&fg.look.asset, ANIM_ATTACK, false)?)),
+            Power::Trail if used && rested => {
+                let until = self.cat.as_ref()?.trails.get(&e.kind).copied().unwrap_or(0.0);
+                let entry = self.swing_in(fg, CALL, until);
+                self.start(fg, entry)
+            }
             _ => None,
         }
     }
 
-    /// Beginnt einen Ruf: Die Figur bleibt stehen, wo sie im Bild zuletzt stand.
+    /// Die Fähigkeit, die der Boss `e` laut Katalog gerade nutzt.
+    pub(super) fn power_of(&self, e: &Enemy) -> Option<Power> {
+        active(self.cat.as_ref().filter(|_| e.boss)?.powers.get(&e.kind)?, e)
+    }
+
+    /// Beginnt einen Ruf mit dem Einstieg `entry`.
     fn start(&self, fg: &mut Figure, entry: f64) -> Option<(&'static str, f64)> {
+        self.stop(fg);
+        Some((CALL, entry))
+    }
+
+    /// Die Figur bleibt für ihren Ruf stehen, wo sie im Bild zuletzt stand.
+    pub(super) fn stop(&self, fg: &mut Figure) {
         let at = fg.stand(fg.x);
         fg.caller.halt = Some(Halt { at, end: None });
         fg.caller.last = Some(self.now);
-        Some((CALL, entry))
     }
 
     /// Ob die Figur gerade ruft; ihre Schläge warten so lange.

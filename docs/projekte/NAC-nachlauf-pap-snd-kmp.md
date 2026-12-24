@@ -6,7 +6,7 @@
 
 ## Ziel
 
-Offene Abnahmen und Tickets aus den am 2026-11-26 geschlossenen Projekten PAP, SND, KMP und WIR abarbeiten. Keine Abnahme gilt durch die Verschiebung als erteilt.
+Befunde vom Anspielen der gemalten Welt beheben, die Werkzeuge auf Vorschau und Gespräch mit Claude verkleinern und den gültigen Rest aus PAP, SND, KMP, WIR und der Rust-Portierung abschließen. Erledigt, wenn NW3 bis NW13 erledigt sind.
 
 ## Sprints
 
@@ -28,15 +28,28 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
 | NW1 | Abnahmen und Rest aus WZN | erledigt |
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | erledigt |
-| NW3 | Spieltest-Befunde: Rufhorn, Turm, Pfeil, Hinweise, FPS-Anzeige | geplant |
-| NW4 | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | geplant |
-| NW5 | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | geplant |
-| NW6 | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | geplant |
+| NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | aktiv |
+| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | geplant |
+| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | geplant |
+| NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | geplant |
+| NW3 | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | geplant |
+| NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | geplant |
+| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | geplant |
+| NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | geplant |
+| NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | geplant |
+| NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | geplant |
+| NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
 
 ## Nicht-Ziele
 
-Neue Funktionen ohne Bezug zu den übernommenen Tickets.
+Neue Welten und Ebenen (TIE), Balancing und Simulationsläufe, Nachholen von Abnahmen der Papierschnitt-Zeit.
 
 ## Notizen
 
-2026-12-06: Alle Sprints geplant und autonom freigegeben („autonom, Claude“). WK1 (29 Tickets) wurde nach Thema geteilt: WK1 Handwerker und Ausrüstung, WK3 tiefe Ebenen, WK4 Welt-Feinheiten, WK5 Grafik (Lane `zweit`), WK6 Anzeige und Werkzeuge; die Abnahme-Tickets (B-1202, B-1203, B-1231, B-1288, B-1290) liegen in NW1. Abhängigkeiten: WK3 nach WK1, WK6 (nur B-1192) nach WK5.1, WK5.3 nach B-1199. Sessions als Dateien entstehen beim Aktivieren des jeweiligen Sprints. Offen für 🧑: Musik-Weg (B-936), Sperre Sim und Balance, alle Abnahmen.
+2026-12-24: Aufgeräumt nach dem Umstieg auf den gemalten Look (Entscheidung 015). Alle alten Tickets am Code geprüft; Überholtes ist verworfen, jeweils mit Grund in den Notizen des Tickets. Entscheidungen 🧑 (Sitzung und Dialog): Auf die alten Abnahmen verzichtet Ralf, keine gilt als bestanden. Das Studio entfällt ganz, die Vorschau zeigt Welten und Gebäude nur zum Ansehen mit Codes. Anpassungen am Spiel nur im Gespräch mit Claude, Läufe über task. Cheats nur im Spielbild, das F4-Fenster und Reste der Dungeon-Master-Seite entfallen. `winresource` ist als Bau-Abhängigkeit freigegeben.
+
+Reihenfolge: NW7 bis NW10 (Anspielen) · NW3 Hinweise · NW4 Cheats · NW11 Vorschau · NW12 Studio raus · NW5 und NW6 Schulden · NW13 Weitergabe. NW12 nie vor NW11.
+
+2026-12-24, danach: Auch die Sammel-Sprints AB1 und BAL11 sind aufgeräumt. Entschieden 🧑 (Dialog): Gebaute alte Funktionen gelten als erledigt ohne Abnahme; die Krone liegt nach dem Laden am Boden (B-1008); das Rechenmodell fürs Balancing bleibt verkleinert und wartet auf die Aufhebung der Sperre (B-1174, BAL11).
+
+2026-12-06: WK1 (29 Tickets) wurde nach Thema in WK1, WK3, WK4, WK5 und WK6 geteilt.

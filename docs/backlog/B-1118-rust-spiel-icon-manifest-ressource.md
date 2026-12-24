@@ -1,16 +1,16 @@
-# B-1118 · Rust-EXE trägt Spiel-Icon und Manifest (Ressourcen-Crate braucht Freigabe)
+# B-1118 · Die Spiel-EXE trägt Symbol und Manifest
 
 - **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW5
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -20,51 +20,49 @@ Go bettet `native/k3c-game/winres/icon.png` und das Manifest (`winres.json`: Nam
 
 ## Ziel
 
-Die Rust-EXE trägt Icon und Manifest wie die Go-EXE. Vorschlag: `winresource` nur unter `cfg(windows)` als `build-dependency` mit fester Version; `rust/crates/k3c-game/build.rs`; Icon `assets/icon.ico` aus `native/k3c-game/winres/icon.png` (Konvertierung dokumentieren); Manifest mit denselben Angaben wie `winres.json`.
+Das Spiel hat in Explorer und Taskleiste sein Symbol und bleibt auf hochauflösenden Bildschirmen scharf.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- `build.rs` bettet Symbol und Manifest (`K3C.Game`, DPI per Monitor v2, lange Pfade) nur unter Windows ein.
+- Das Symbol passt zum gemalten Look und liegt vorher als Vorschlag mit Code in der Vorschau.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Symbol in der Titelleiste (Fenster-API).
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Neue Bau-Abhängigkeit `winresource` von Ralf freigegeben (2026-12-24, Dialog), feste Version, mindestens zwei Wochen alt.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/build.rs`, `rust/crates/k3c-game/assets/**`, `rust/crates/k3c-game/Cargo.toml`, `rust/Cargo.lock`, `tools/rustpaket/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** deps
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Die Verknüpfung auf dem Desktop zeigt das Spielsymbol.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Fehlt die Symboldatei beim Bauen, bricht der Bau mit klarer Meldung ab.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ralf gibt `winresource` (oder ein anderes Ressourcen-Crate) mit fester Version frei.
-- **AC-02** `build.rs` bettet `assets/icon.ico` und das Manifest (`K3C.Game`, per monitor v2, long-path-aware) nur unter `cfg(windows)` ein; Builds auf anderen Plattformen bleiben unberührt.
-- **AC-03** Die gebaute `k3c-game.exe` zeigt das Spiel-Icon im Explorer; das Manifest ist in der EXE lesbar.
-- **AC-04** Das Titelleisten-Icon braucht ein API in `k3c-platform`; als eigenes Ticket der Fenster-API entscheiden.
+- **AC-01** Die gebaute `k3c-game.exe` enthält Symbol und Manifest (Prüfung im Paket).
+- **AC-02** Bauten ohne Windows laufen unverändert.
+- **AC-03** 🧑 Ralf nimmt das Symbol ab.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Freigabe der Abhängigkeit erteilt.

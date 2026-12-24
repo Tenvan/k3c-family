@@ -10,6 +10,7 @@ pub mod guard;
 pub mod target;
 pub mod traits;
 pub mod waves;
+pub mod windup;
 
 #[cfg(test)]
 mod behaviour_tests;
@@ -29,6 +30,8 @@ pub(crate) mod testutil;
 mod traits_tests;
 #[cfg(test)]
 mod waves_tests;
+#[cfg(test)]
+pub(crate) mod windup_tests;
 
 use crate::state::common::sign;
 use crate::state::island_ref::IslandRef;
@@ -157,13 +160,19 @@ pub fn step_enemies(w: &mut World, mut isl: Option<&mut IslandRef>, dt: f64) {
         e.cooldown = (e.cooldown - dt).max(0.0);
         e.aoe_in = (e.aoe_in - dt).max(0.0);
         if stunned(e, dt) {
-            continue;
+            continue; // das Ausholen hält mit an
         }
-        if e.guard {
+        if windup::step_windup(w, &v, ei, isl.as_deref(), dt) {
+            continue; // wer ausholt, steht: kein Schritt, kein Angriff, kein Raub
+        }
+        if w.enemies[ei].guard {
             step_guard(w, &v, ei, isl.as_deref(), dt);
             continue;
         }
         boss_ability(w, ei, isl.as_deref_mut());
+        if w.enemies[ei].windup.is_some() {
+            continue;
+        }
         take_equipment(w, &v, ei);
         take_crown_or_loot(w, &v, ei, isl.as_deref());
         step_one(w, &v, ei, isl.as_deref(), dt);
@@ -198,6 +207,9 @@ fn step_one(w: &mut World, v: &WorldValues, ei: usize, isl: Option<&IslandRef>, 
         && w.enemies[ei].cooldown <= 0.0
     {
         strike(w, v, ei, t, isl);
+        if w.enemies[ei].windup.is_some() {
+            return;
+        }
     }
     if !kite(w, v, ei, dt) && t.is_none() {
         advance(w, v, ei, dir, wall, speed * dt);

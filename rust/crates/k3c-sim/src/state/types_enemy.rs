@@ -77,6 +77,50 @@ pub struct Enemy {
     /// Wache eines Gegnerlagers.
     #[serde(rename = "guard", skip_serializing_if = "is_false")]
     pub guard: bool,
+    /// B-1370: laufendes Ausholen zum Flächenangriff (nur mit den nativen Regeln).
+    #[serde(rename = "windup", skip_serializing_if = "Option::is_none")]
+    pub windup: Option<Windup>,
+}
+
+/// Angriff, zu dem ein Gegner ausholt.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AreaStrike {
+    /// Flächenschlag (`aoe`) von Boss oder Elite.
+    #[default]
+    Aoe,
+    /// Splitter-Wurf; der Name steht so in den Daten.
+    ShardThrow,
+}
+
+impl AreaStrike {
+    /// Name in Daten und Ereignissen.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Aoe => "aoe",
+            Self::ShardThrow => "shardThrow",
+        }
+    }
+}
+
+/// Beim Beginn stehen Fläche (`x`, `r`) und Restzeit fest (B-1370).
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Windup {
+    #[serde(rename = "x")]
+    pub x: f64,
+    #[serde(rename = "r")]
+    pub r: f64,
+    #[serde(rename = "in")]
+    pub left: f64,
+    #[serde(rename = "ability")]
+    pub ability: AreaStrike,
+    /// Der Splitter ist schon unterwegs.
+    #[serde(rename = "thrown", skip_serializing_if = "is_false")]
+    pub thrown: bool,
+    /// Gewähltes Ziel des Splitter-Wurfs; ohne JSON.
+    #[serde(skip)]
+    pub target: i64,
 }
 
 /// Ein laufender Lightning Storm: `per_second` Schaden je Sekunde an Gegnern im Radius um `x`, noch `left` Sekunden.
@@ -119,6 +163,25 @@ pub struct Projectile {
     /// Radius in Units, in dem der Einschlag alle Ziele trifft; 0 = nur das Ziel.
     #[serde(rename = "splash", skip_serializing_if = "is_zero_f64")]
     pub splash: f64,
+    /// B-1370: Splitter auf einen festen Ort statt auf das Ziel.
+    #[serde(rename = "ground", skip_serializing_if = "Option::is_none")]
+    pub ground: Option<GroundShot>,
+}
+
+/// Flug eines Splitters auf den Boden: Einschlag bei `x` in `left` Sekunden, Halbmesser ist `Projectile::splash`.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GroundShot {
+    #[serde(rename = "x")]
+    pub x: f64,
+    #[serde(rename = "in")]
+    pub left: f64,
+    /// Spielzeit des Einschlags; ohne JSON.
+    #[serde(skip)]
+    pub lands_at: f64,
+    /// ID des Werfers für den Warnkreis; ohne JSON.
+    #[serde(skip)]
+    pub from: i64,
 }
 
 /// Eine Bodenfläche (Flammenspur): `damage_per_second` an Spielern, Truppen und Gebäuden im Radius um `x`, noch
@@ -134,6 +197,12 @@ pub struct Hazard {
     pub damage_per_second: f64,
     #[serde(rename = "secondsLeft")]
     pub seconds_left: f64,
+    /// B-1370: Sekunden bis zum ersten Schaden; die Dauer (`seconds_left`) läuft erst danach ab.
+    #[serde(rename = "warnIn", skip_serializing_if = "is_zero_f64")]
+    pub warn_in: f64,
+    /// Spielzeit des ersten Schadens; ohne JSON.
+    #[serde(skip)]
+    pub warn_until: f64,
     /// Boss-ID für crownFallen; ohne Ausgabe.
     #[serde(skip)]
     pub cause: String,

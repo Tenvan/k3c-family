@@ -1,12 +1,13 @@
 //! Rufe der Bosse: Der Höhepunkt fällt auf die Beschwörung, der Boss steht dabei und holt danach ohne Sprung auf.
 
 use k3c_data::look::with_profile;
-use k3c_sim::state::World;
+use k3c_sim::boss::abilities::SHARD_SPEED;
+use k3c_sim::state::{AreaStrike, Windup, World};
 
 use super::super::foes::foes_tests::{HIT, SHOUT, actors, foe, of};
 use super::super::gestures::gestures_tests::{frame, world};
 use super::*;
-use crate::actors::anim::ANIM_IDLE;
+use crate::actors::anim::{ANIM_ATTACK, ANIM_IDLE};
 
 fn boss(kind: &str, x: f64, wait: f64) -> World {
     let mut w = world(0.0, &[(9, kind, true, x)]);
@@ -75,7 +76,7 @@ fn beschwoeren_beginnt_vor_den_helfern() {
 }
 
 #[test]
-fn schlag_wurf_und_neue_phase() {
+fn wurf_und_neue_phase() {
     with_profile("k2c", || {
         let after = |kind: &str, hp: f64| {
             let mut a = after_entrance(&boss(kind, 5.0, 0.0));
@@ -90,16 +91,134 @@ fn schlag_wurf_und_neue_phase() {
             assert!(anim == want && (entry - at).abs() < 1e-9, "{anim} ab {entry}");
         };
         close(after("shardTitan", 100.0), ANIM_ATTACK, HIT - 0.05);
-        close(after("trollKing", 100.0), CALL, SHOUT - 0.11);
-        close(after("caveColossus", 50.0), CALL, 0.0);
-        // Schon in der zweiten Phase: Der Flächenschlag ist der Angriff
-        let mut w = boss("caveColossus", 5.0, 1.0);
-        w.enemies[0].hp = 50.0;
+    });
+}
+
+/// Ausholen (B-1370): Die Bewegung beginnt sofort und erreicht ihren Treffermoment mit dem Ende der Ausholzeit; der Miniboss
+/// ruft, der Endboss schlägt.
+#[test]
+fn ausholen_landet_im_treffer() {
+    with_profile("k2c", || {
+        for (kind, hp, anim) in [("trollKing", 100.0, CALL), ("caveColossus", 50.0, ANIM_ATTACK)] {
+            let mut w = boss(kind, 5.0, 0.0);
+            w.enemies[0].hp = hp;
+            let mut a = after_entrance(&w);
+            let wind = |left: f64| {
+                let mut w = w.clone();
+                w.enemies[0].aoe_in = 6.0;
+                w.enemies[0].windup = Some(Windup {
+                    x: 5.0,
+                    r: 3.0,
+                    left,
+                    ..Windup::default()
+                });
+                w
+            };
+            a.listen(&frame(1.1, &wind(0.7), &[]));
+            let start = foe(&a).pose.clone();
+            assert_eq!(start.anim, anim, "{kind}");
+            a.listen(&frame(1.4, &wind(0.4), &[]));
+            let fg = foe(&a);
+            assert_eq!(fg.pose.start, start.start, "{kind}: läuft weiter");
+            let w = fg.wind.expect("Ausholen");
+            assert!(
+                (w.until - 0.7).abs() < 1e-9 && (w.at(0.7) - w.hit).abs() < 1e-9,
+                "{kind}: {w:?}"
+            );
+            assert!(w.at(0.3) > w.at(0.0) && w.at(0.3) < w.hit, "{kind}: holt aus");
+            assert!(fg.pose.dur > 0.7, "{kind}: {}", fg.pose.dur);
+        }
+    });
+}
+
+/// Der Boss `kind`, der bei `left` Sekunden Restzeit zum Bodenschlag ausholt.
+fn winding(kind: &str, hp: f64, left: f64) -> World {
+    let mut w = boss(kind, 5.0, 6.0);
+    w.enemies[0].hp = hp;
+    w.enemies[0].windup = Some(Windup {
+        x: 5.0,
+        r: 3.0,
+        left,
+        ..Windup::default()
+    });
+    w
+}
+
+/// Derselbe Boss, bevor er ausholt: So tritt er auf.
+fn calm(kind: &str, hp: f64) -> World {
+    let mut w = winding(kind, hp, 0.0);
+    w.enemies[0].windup = None;
+    w
+}
+
+/// Betäubung hält das Ausholen an: Die Bewegung bleibt vor dem Treffermoment stehen und läuft danach weiter.
+#[test]
+fn betaeubung_haelt_die_bewegung_an() {
+    with_profile("k2c", || {
+        for (kind, hp) in [("trollKing", 100.0), ("caveColossus", 50.0)] {
+            let mut a = after_entrance(&calm(kind, hp));
+            a.listen(&frame(1.1, &winding(kind, hp, 0.7), &[]));
+            a.listen(&frame(1.3, &winding(kind, hp, 0.5), &[]));
+            let time = |a: &Actors| a.now - foe(a).pose.start;
+            let before = time(&a);
+            for i in 1..=20 {
+                a.listen(&frame(1.3 + of(i) / 10.0, &winding(kind, hp, 0.5), &[]));
+                assert!((time(&a) - before).abs() < 1e-6, "{kind}: steht, {}", time(&a));
+            }
+            a.listen(&frame(3.4, &winding(kind, hp, 0.4), &[]));
+            let fg = foe(&a);
+            let wind = fg.wind.expect("Ausholen");
+            assert!(
+                (wind.start - fg.pose.start).abs() < 1e-9 && fg.pose.running(a.now),
+                "{kind}"
+            );
+            assert!(
+                (wind.until - time(&a) - 0.4).abs() < 1e-6,
+                "{kind}: Treffer mit dem Schaden"
+            );
+        }
+    });
+}
+
+/// Der Endboss greift gleich nach dem Bodenschlag an: Sein Nachschwung wird nicht abgeschnitten.
+#[test]
+fn hieb_nach_dem_bodenschlag_wartet_auf_den_nachschwung() {
+    with_profile("k2c", || {
+        let mut a = after_entrance(&calm("caveColossus", 50.0));
+        a.listen(&frame(1.1, &winding("caveColossus", 50.0, 0.7), &[]));
+        a.listen(&frame(1.75, &winding("caveColossus", 50.0, 0.05), &[]));
+        let start = foe(&a).pose.start;
+        let mut hit = boss("caveColossus", 5.0, 5.9);
+        (hit.enemies[0].hp, hit.enemies[0].cooldown) = (50.0, 1.0);
+        a.listen(&frame(1.83, &hit, &[]));
+        let fg = foe(&a);
+        assert!(
+            fg.pose.anim == ANIM_ATTACK && (fg.pose.start - start).abs() < 1e-9,
+            "läuft weiter"
+        );
+    });
+}
+
+/// Der Splitter-Titan wirft, sobald die Restzeit die Flugzeit ist: Dann steht seine Figur im Treffermoment.
+#[test]
+fn wurf_landet_beim_abwurf() {
+    with_profile("k2c", || {
+        let mut w = boss("shardTitan", 5.0, 0.0);
+        w.enemies[0].traits = vec!["ranged".into()];
         let mut a = after_entrance(&w);
-        w.enemies[0].aoe_in = 6.0;
-        a.listen(&frame(1.0, &w, &[]));
-        assert_eq!(foe(&a).pose.anim, ANIM_ATTACK);
-        assert!((foe(&a).entry.expect("Einstieg") - (HIT - 0.11)).abs() < 1e-9);
+        w.enemies[0].cooldown = 2.0;
+        w.enemies[0].windup = Some(Windup {
+            x: 11.0,
+            r: 2.0,
+            left: 0.7,
+            ability: AreaStrike::ShardThrow,
+            ..Windup::default()
+        });
+        a.listen(&frame(1.1, &w, &[]));
+        let fg = foe(&a);
+        assert_eq!(fg.pose.anim, ANIM_ATTACK);
+        let swing = fg.wind.expect("Ausholen");
+        assert!((swing.until - (0.7 - 6.0 / SHARD_SPEED)).abs() < 1e-9, "{swing:?}");
     });
 }
 

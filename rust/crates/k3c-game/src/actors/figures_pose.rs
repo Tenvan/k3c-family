@@ -47,6 +47,7 @@ impl Actors {
                 second: false,
                 extra: "",
                 entry: None,
+                wind: None,
                 side: 0.0,
                 swarm: None,
                 caller: Caller::default(),

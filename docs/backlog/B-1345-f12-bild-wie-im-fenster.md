@@ -8,9 +8,9 @@
 - **Sprint:** NW5
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-23
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -64,4 +64,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Geprüft, gilt weiter; übernimmt den F12-Teil von B-1115.

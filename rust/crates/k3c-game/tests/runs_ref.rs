@@ -98,6 +98,11 @@ fn without_nil_edits(line: &str) -> String {
     })
 }
 
+/// B-1370: `windupSeconds` (Ausholzeit des Flächenangriffs) ist neu, das Orakel kennt es nicht.
+fn without_windup(line: &str) -> String {
+    line.replace(",\"windupSeconds\":0.7", "")
+}
+
 /// Der Endzustand-Hash einer Wiedergabe (`balance --play`) gleicht nicht dem von Go: Die Rust-Insel hat kein JSON, gehasht
 /// wird ihre `Debug`-Ausgabe (`k3c_balance::replay::end_hash`). Die Zeile verliert ihn vor dem Vergleich; Ticks, Burgfall und
 /// Warnungen zählen.
@@ -155,6 +160,16 @@ fn with_old_name(line: &str) -> String {
     line.replace("Geselle", "Handwerker")
 }
 
+/// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
+fn without_world_edits(name: &str, l: &str) -> String {
+    let l = without_marked_limit(&without_welt_events(l));
+    without_ship_costs(&match name {
+        "world-values-standard.json" => without_per_day(&l),
+        "world-values-nil.json" => without_nil_edits(&l),
+        _ => l,
+    })
+}
+
 /// Führt einen Fall aus und vergleicht Exit-Code und Zeilen mit Go.
 fn check_case(name: &str, want: &Value, tmp: &str) {
     let pre = call_args(want, "pre", tmp);
@@ -173,13 +188,7 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         "{name}: Exit-Code"
     );
     let normalize = |l: &String| match name {
-        "world-values-standard.json" => {
-            without_ship_costs(&without_marked_limit(&without_per_day(&without_welt_events(l))))
-        }
-        "world-values-nil.json" => {
-            without_ship_costs(&without_nil_edits(&without_marked_limit(&without_welt_events(l))))
-        }
-        n if n.starts_with("world-values") => without_ship_costs(&without_marked_limit(&without_welt_events(l))),
+        n if n.starts_with("world-values") => without_world_edits(n, &without_windup(l)),
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),
     };

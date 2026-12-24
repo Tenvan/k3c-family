@@ -12,6 +12,7 @@ mod level_entities;
 mod level_entities_tests;
 mod level_gen;
 pub mod lines;
+mod min_chunks;
 pub mod nature;
 pub mod nature_check;
 pub mod planned;
@@ -39,6 +40,8 @@ mod hub_sites_tests;
 mod lava_tests;
 #[cfg(test)]
 mod level_tests;
+#[cfg(test)]
+mod min_chunks_tests;
 #[cfg(test)]
 mod testutil;
 #[cfg(test)]

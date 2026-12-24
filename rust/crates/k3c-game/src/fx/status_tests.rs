@@ -139,14 +139,6 @@ fn status_marken() {
     );
 }
 
-#[test]
-fn warnkreis() {
-    assert!(
-        urgency(WARN_WINDOW / 2.0) == 0.5 && urgency(WARN_WINDOW * 4.0) == 0.0 && urgency(0.0) == 1.0,
-        "Dringlichkeit: Hälfte, weit weg, jetzt"
-    );
-}
-
 /// Lernen eines passiven Skills zeigt seinen Ring am Monarchen; der erste Stand und ein Stufenwechsel nicht.
 #[test]
 fn lern_ring() {

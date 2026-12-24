@@ -17,6 +17,11 @@
       "erholung": 1.5,
       "zauberNachts": 1
     },
+    "vorbote": {
+      "_comment": "Vorbote eines Flächenschlags (B-1370): frühestens nach abstand Sekunden wieder, für die Flammenspur erst nach spur Sekunden.",
+      "abstand": 1.5,
+      "spur": 8
+    },
     "landschaft": {
       "_comment": "Umgebung (B-1338): Pegel und Anteile 0 … 1 vor dem Bus (die Dateien sind alle gleich laut), Abstände in Units, gleiten* in Sekunden bis fast zum Ziel. wind + windImWald gilt im dichten Wald (waldDicht Bäume im waldUmkreis), *OhneWald ist der Anteil ohne Bäume. Gangarten ab Tempo in Units/s, wie die gemalten Pferde. tiefe (B-1351): Klangteppich der Ebene und Fluss unter Tage; tiefe.gleiten = so schnell blendet die Umgebung beim Wechsel der Stufe über.",
       "wind": 0.2,
@@ -408,6 +413,9 @@
       "bus": "sfx",
       "wahl": [
         {
+          "datei": "audio/selbst-erzeugt-muenze-1.ogg"
+        },
+        {
           "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
         },
         {
@@ -419,12 +427,39 @@
       ]
     },
     {
+      "id": "sfx:coin:2",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze, Fassung 2",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-2.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coin:3",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze, Fassung 3",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-3.ogg"
+        }
+      ]
+    },
+    {
       "id": "sfx:arrow",
       "art": "sound",
       "kategorie": "sfx",
       "beschreibung": "Pfeil",
       "bus": "sfx",
       "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-pfeil.ogg"
+        },
         {
           "datei": "audio/kandidaten/kenney-rpg-audio-drawknife1.ogg"
         },
@@ -461,6 +496,9 @@
       "beschreibung": "Bau",
       "bus": "sfx",
       "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-bau-fertig.ogg"
+        },
         {
           "datei": "audio/kandidaten/kenney-rpg-audio-metallatch.ogg"
         },
@@ -876,6 +914,9 @@
       "bus": "sfx",
       "wahl": [
         {
+          "datei": "audio/selbst-erzeugt-muenze-geben.ogg"
+        },
+        {
           "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
         }
       ]
@@ -923,6 +964,18 @@
       ]
     },
     {
+      "id": "sfx:windup",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Vorbote: ein Flächenschlag holt aus",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-vorbote.ogg"
+        }
+      ]
+    },
+    {
       "id": "sfx:bossFallen",
       "art": "sound",
       "kategorie": "sfx",
@@ -957,7 +1010,58 @@
       "bus": "sfx",
       "wahl": [
         {
+          "datei": "audio/selbst-erzeugt-ui-zeiger-1.ogg"
+        },
+        {
           "datei": "audio/kandidaten/selbst-erzeugt-ui-select.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiSelect:2",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Auswahl wechseln, Fassung 2",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-zeiger-2.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiSelect:3",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Auswahl wechseln, Fassung 3",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-zeiger-3.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiSelect:4",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Auswahl wechseln, Fassung 4",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-zeiger-4.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiSelect:5",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Auswahl wechseln, Fassung 5",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-zeiger-5.ogg"
         }
       ]
     },
@@ -969,7 +1073,58 @@
       "bus": "sfx",
       "wahl": [
         {
+          "datei": "audio/selbst-erzeugt-ui-bestaetigen.ogg"
+        },
+        {
           "datei": "audio/kandidaten/selbst-erzeugt-ui-confirm.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiBack",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Zurück",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-zurueck.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiDenied",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Abgelehnt",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-abgelehnt.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiPause",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Pause",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-pause.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:uiResume",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "UI: Weiter nach der Pause",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ui-weiter.ogg"
         }
       ]
     },

@@ -3,14 +3,14 @@
 - **Domäne:** PLAT
 - **Typ:** Schuld
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW5
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-18
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -70,3 +70,5 @@ keine
 ## Notizen
 
 Entstanden in RU26.5 (Abweichung: Rust setzt nur Vollbild über `App::fullscreen`).
+
+2026-12-24, NAC aufgeräumt: Am Code geprüft, gilt weiter (`game/window.rs` nennt es offen).

@@ -12,6 +12,8 @@ Geschosse und Drops. Sie laufen vom Portal auf die Burg zu, eine intakte Mauer h
 - `target.rs`: `Target`/`TargetKind`/`Wall`, `blocking_wall`, `choose_target` (Taunt, Händler, Rang), `attack`;
   `for_each_candidate` läuft ohne Liste (kein Allokieren im Takt).
 - `traits.rs`: `attack_rate`, `strike` (Trait `aoe`), `invulnerable(_in)` (`phases`), `kite` (`kiting`).
+- `windup.rs` (B-1370, nur native Regeln): `begin`, `step_windup` (in `step_enemies` vor allem anderen; `true` =
+  der Gegner steht), `strike_event`; Zustand `Enemy::windup`, Ereignis `windup`. Spiegel: `world/state_mirror.rs`.
 - `waves.rs`: `plan_wave`, `spawn_orders`, `SpawnOrder`, `start_wave`, `queue_wave`, `step_projectiles`, `target_x`,
   `remove_dead_enemies`, `enemy_drop`. Die Würfe haben feste Reihenfolge (Schleife, Schwarm, Elite, Entscheidung 012).
 - `guard.rs`: Wachen der Planung (`spawn_guards`, `step_guard`, `keep_guards`, `mark_cleared`, `guards_cleared_keys`, `apply_guards`).

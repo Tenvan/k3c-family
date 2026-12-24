@@ -31,6 +31,9 @@ pub struct Biome {
     pub portals: BiomePortals,
     #[serde(rename = "chunkWeights")]
     pub chunk_weights: Ordered<f64>,
+    /// B-1380: Mindestzahl Chunks je Art (native Regel, Go kennt das Feld nicht); fehlt = keine.
+    #[serde(rename = "minChunks", skip_serializing_if = "Ordered::is_empty")]
+    pub min_chunks: Ordered<i64>,
     #[serde(rename = "eventChunks")]
     pub event_chunks: BTreeMap<String, Range>,
     #[serde(rename = "skillPoints")]
@@ -184,7 +187,12 @@ pub const MAX_WEIGHT: i64 = 5;
 pub fn load(id: &str, raw: &str) -> Result<Biome, Fehler> {
     let prefix = format!("biomes/{id}.json");
     let b: Biome = decode(&prefix, raw)?;
-    let checks = [b.cycle.check(), b.check_nature(), b.check_portals()];
+    let checks = [
+        b.cycle.check(),
+        b.check_nature(),
+        b.check_portals(),
+        b.check_min_chunks(),
+    ];
     for r in checks {
         r.map_err(|e| Fehler::Pruefung(format!("{prefix}: {e}")))?;
     }
@@ -220,6 +228,19 @@ impl Biome {
     fn check_portals(&self) -> Result<(), String> {
         if self.portals.hp <= 0.0 || self.portals.defense.interval_seconds <= 0.0 {
             return Err("portals.hp und portals.defense.intervalSeconds müssen größer 0 sein".into());
+        }
+        Ok(())
+    }
+
+    /// `check_min_chunks`: Jede Art steht in chunkWeights, die Zahl ist nicht negativ.
+    fn check_min_chunks(&self) -> Result<(), String> {
+        for e in &self.min_chunks.0 {
+            if self.chunk_weights.get(&e.key).is_none() {
+                return Err(format!("minChunks: chunk-Art {:?} steht nicht in chunkWeights", e.key));
+            }
+            if e.value < 0 {
+                return Err(format!("minChunks.{}: {} ist negativ", e.key, e.value));
+            }
         }
         Ok(())
     }

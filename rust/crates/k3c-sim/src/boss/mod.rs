@@ -18,12 +18,13 @@ use k3c_data::bosses::{BossAbility, BossData};
 use crate::enemies::spawn_with;
 use crate::enemies::target::TargetKind;
 use crate::enemies::traits::aoe_targets;
+use crate::enemies::windup::{begin, strike_event};
 use crate::state::common::{apply_damage_by, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
     add_pool_points, add_stock_capped, emit, frost_armor_hit, moon_damage, scatter_coins, unit_x, values,
 };
-use crate::state::{Enemy, World, WorldValues};
+use crate::state::{AreaStrike, Enemy, World, WorldValues};
 
 use abilities::{arm_boss, flame_trail, shard_throw};
 use data::{boss_by_id, mini_boss};
@@ -96,7 +97,7 @@ pub fn boss_ability(w: &mut World, ei: usize, isl: Option<&mut IslandRef>) {
 /// `boss_ability` mit bereits geholtem Wertesatz.
 pub fn boss_ability_with(w: &mut World, v: &WorldValues, ei: usize, isl: Option<&IslandRef>) {
     let e = &w.enemies[ei];
-    if !e.boss || e.aoe_in > 0.0 {
+    if !e.boss || e.aoe_in > 0.0 || e.windup.is_some() {
         return;
     }
     let Some(b) = boss_by_id(&v.bosses, &e.kind) else {
@@ -108,7 +109,7 @@ pub fn boss_ability_with(w: &mut World, v: &WorldValues, ei: usize, isl: Option<
             w.enemies[ei].aoe_in = a.interval_seconds;
             summon(w, v, ei, a, isl);
         }
-        "flameTrail" => flame_trail(w, ei, a),
+        "flameTrail" => flame_trail(w, v, ei, a),
         "shardThrow" => shard_throw(w, v, ei, a),
         "aoe" => boss_aoe(w, v, ei, a, isl),
         _ => {}
@@ -117,13 +118,23 @@ pub fn boss_ability_with(w: &mut World, v: &WorldValues, ei: usize, isl: Option<
 
 /// Der Flächenschlag des Bosses (`aoe`): trifft, sobald ein Ziel im Radius steht, alle Ziele dort je einmal.
 fn boss_aoe(w: &mut World, v: &WorldValues, ei: usize, a: &BossAbility, isl: Option<&IslandRef>) {
-    let (x, id, damage) = (w.enemies[ei].x, w.enemies[ei].id, w.enemies[ei].damage);
-    let targets = aoe_targets(w, v, x, a.radius);
-    if targets.is_empty() {
+    let x = w.enemies[ei].x;
+    if aoe_targets(w, v, x, a.radius).is_empty() {
         return;
     }
     w.enemies[ei].aoe_in = a.interval_seconds;
-    emit(w, "strike", event(json!({"from": id, "x": unit_x(x)})));
+    if v.native_rules && a.windup_seconds > 0.0 {
+        begin(w, ei, AreaStrike::Aoe, x, a.radius, a.windup_seconds);
+    } else {
+        land_blow(w, v, ei, x, a.radius, isl);
+    }
+}
+
+/// Der Schlag selbst um `x`: trifft, wer jetzt im Radius steht; ohne Ziel bleibt nur das Ereignis.
+pub(crate) fn land_blow(w: &mut World, v: &WorldValues, ei: usize, x: f64, radius: f64, isl: Option<&IslandRef>) {
+    let damage = w.enemies[ei].damage;
+    strike_event(w, v, ei, x, radius);
+    let targets = aoe_targets(w, v, x, radius);
     let kind = w.enemies[ei].kind.clone(); // ein Schlag je Intervall
     for c in &targets {
         let dmg = moon_damage(w, damage); // Blutmond (events_moon.go)
@@ -168,6 +179,7 @@ pub fn boss_defeated_with(w: &mut World, v: &WorldValues, e: &Enemy, mut isl: Op
     let Some(b) = boss_by_id(&v.bosses, &e.kind) else {
         return; // Go: nil-Zugriff; ein Gegner mit `boss` hat immer einen Eintrag
     };
+    w.hazards.retain(|h| h.warn_in <= 0.0 || h.cause != b.id); // B-1370: der angekündigte Schlag entfällt
     scatter_coins(w, e.x, b.reward.gold + e.carried_gold);
     let res = w.biome.primary_resource.clone(); // einmal je Boss
     let (taken, ok) = add_stock_capped(w, v, isl.as_deref(), &res, b.reward.material);
@@ -207,3 +219,5 @@ mod real_tests;
 mod tests;
 #[cfg(test)]
 pub(crate) mod testutil;
+#[cfg(test)]
+mod windup_tests;

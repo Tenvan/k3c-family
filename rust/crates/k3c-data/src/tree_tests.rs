@@ -64,7 +64,12 @@ fn economy_wie_go() {
 
 #[test]
 fn enemies_wie_go() {
-    same_as_go(enemies::FILE, &enemies());
+    // B-1370: `windupSeconds` ist neu, Go kennt es nicht; alle übrigen Werte bleiben wie Go.
+    let mut e = enemies();
+    for d in e.values_mut() {
+        d.aoe.windup_seconds = 0.0;
+    }
+    same_as_go(enemies::FILE, &e);
 }
 
 #[test]
@@ -94,7 +99,13 @@ fn biome_wie_go() {
     let en = enemies();
     for (id, b) in biome_ids().iter().zip(biomes()) {
         biome::check_pool(&b, &en).expect("Pool");
-        same_as_go(&format!("biomes/{id}.json"), &b);
+        let name = format!("biomes/{id}.json");
+        if b.min_chunks.is_empty() {
+            same_as_go(&name, &b);
+        } else {
+            // B-1380: `minChunks` ist neu, Go kennt es nicht.
+            same_as_go_zahlen_aus_daten(&name, &b);
+        }
     }
 }
 

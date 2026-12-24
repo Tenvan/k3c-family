@@ -5,12 +5,12 @@
 - **Prio:** niedrig
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** TI2
-- **Projekt:** TIE
+- **Sprint:** NW8
+- **Projekt:** NAC
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 Ansage in der Sitzung (alte Grafik komplett ersetzen)
 - **Duplikat von:** –
 - **Ersetzt:** –
 

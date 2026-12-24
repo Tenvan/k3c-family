@@ -48,6 +48,23 @@ pub struct EnemyDataAoe {
     pub radius: f64,
     #[serde(rename = "IntervalSeconds", alias = "intervalSeconds")]
     pub interval_seconds: f64,
+    /// B-1370: Ausholzeit vor dem Flächenschlag, nur mit den nativen Regeln; Go kennt sie nicht, 0 = sofort.
+    #[serde(rename = "WindupSeconds", alias = "windupSeconds", skip_serializing_if = "is_zero")]
+    pub windup_seconds: f64,
+}
+
+pub(crate) fn is_zero(v: &f64) -> bool {
+    *v == 0.0
+}
+
+/// Eine Ausholzeit ist nicht negativ und kürzer als der Abstand der Schläge (0 = ohne Ausholen).
+pub(crate) fn check_windup(windup: f64, interval: f64) -> Result<(), String> {
+    if windup < 0.0 || (windup > 0.0 && windup >= interval) {
+        return Err(format!(
+            "windupSeconds {windup} muss >= 0 und kleiner als intervalSeconds sein"
+        ));
+    }
+    Ok(())
 }
 
 /// Go: `struct { EverySeconds float64; DurationSeconds float64 }`.
@@ -88,6 +105,9 @@ pub fn load(raw: &str) -> Result<BTreeMap<String, EnemyData>, Fehler> {
             return Err(Fehler::Pruefung(format!(
                 "data/enemies.json: {kind}: name fehlt oder ist leer"
             )));
+        }
+        if let Err(err) = check_windup(e.aoe.windup_seconds, e.aoe.interval_seconds) {
+            return Err(Fehler::Pruefung(format!("data/enemies.json: {kind}: {err}")));
         }
         for t in &e.traits {
             if !KNOWN_TRAITS.contains(&t.as_str()) {

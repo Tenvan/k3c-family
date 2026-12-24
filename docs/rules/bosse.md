@@ -31,6 +31,16 @@ Zielkorridore gelten im Standardszenario **Normal, Wald-Start, 2 Spieler, Bot �
 
 **Endboss (Kristallhöhle):** Phase 1 **Beschwörung** (ruft Kristallspinnen), Phase 2 **Flächenschlag** (Radius 5, alle 6 s), Phase 3 **Wut** bei 25 % HP: +50 % Tempo. HP etwa 30× eines Standardgegners der Kristallhöhle (Startwert, B-099).
 
+### 1.2 Vorwarnung der Flächenangriffe (B-1370, Entscheidung 🧑 2026-12-24)
+
+**Regel:** Jeder Flächenangriff holt `windupSeconds` (überall 0,7 s) aus und trifft dann genau die angekündigte Fläche (nur mit den nativen Regeln, `WorldValues::native_rules`; fehlt das Feld oder ist es 0, trifft er sofort). **Begründung:** Spieler sehen den Schlag kommen und können weichen; vorher traf er im selben Takt, in dem ein Ziel in den Umkreis kam. **Daten:** `data/bosses.json` › `ability.windupSeconds`, `data/enemies.json` › `aoe.windupSeconds`, jeweils ≥ 0 und kleiner als `intervalSeconds`.
+
+- Beim Beginn stehen Ort, Radius und Zeit fest. Wer ausholt, steht: kein Schritt, kein Angriff, kein Raub. Der Abstand zweier Schläge bleibt `intervalSeconds`, das Tempo der Phasen verkürzt die Ausholzeit nicht.
+- Betäubung hält die Ausholzeit an. Tod, Flucht, Frieden, Burgfall und ein Phasenwechsel mit neuer Fähigkeit verwerfen den Schlag.
+- **Flächenschlag:** Die Fläche liegt um den Boss; getroffen wird, wer beim Schlag darin steht. Ohne Ziel kommt das Ereignis ohne Schaden.
+- **Splitter-Wurf:** Zielort ist der Ort des Ziels beim Beginn; der Splitter fliegt so ab, dass er am Ende der Ausholzeit dort einschlägt (20 Units/s, höchstens die Ausholzeit) und alles im Radius trifft. Fällt der Boss nach dem Abwurf, fliegt er weiter.
+- **Flammenspur:** Die Fläche liegt sofort und schadet erst nach der Ausholzeit, mit gleich vielen Schadensstößen wie ohne; der Boss bleibt nicht stehen.
+
 ## 2. Events
 
 | Event | Auslöser | Wirkung | Belohnung |

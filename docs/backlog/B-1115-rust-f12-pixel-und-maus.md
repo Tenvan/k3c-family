@@ -1,68 +1,67 @@
-# B-1115 · Rust-Spiel: F12 zeigt keine Sprites und die Werte-Seite hat keine Maus-Auswahl
+# B-1115 · Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt
 
 - **Domäne:** CLI
 - **Typ:** Schuld
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW5
 - **Projekt:** RSU
 - **Erstellt:** 2026-11-19
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-In Go liest F12 die Pixel des Bildschirms (`ReadPixels`), und ein Mausklick wählt in der Werte-Seite des Debug-Overlays (F10) die Stelle in der Welt (`pickAt`, `IsMouseButtonJustPressed`). In Rust kann `k3c-platform` weder Pixel auslesen noch liefert `InputState` Mauszeiger und Mausklick. RU30.3 hat F12 deshalb auf den Software-Rasterer gelegt (`game/devshot.rs`: das Bild wird mit `ShotCanvas` in 1920 x 1080 neu gezeichnet; der Rasterer kennt die Texturen des Fensters nicht, Sprites fehlen) und die Maus-Auswahl ausgelassen (`pick_at` steht bereit, `dev.pick` bleibt leer; die Werte-Seite nutzt den Monarchen).
+`game/devvalues.rs` kann die Stelle in der Welt nicht per Maus wählen, weil `InputState` weder Zeiger noch Klick liefert.
 
 ## Ziel
 
-F12 schreibt das Fensterbild mit Sprites (Auslesen der Pixel in der Plattform oder Hochladen der Texturen auch in den Rasterer), und die Plattform meldet Mauszeiger und Klick, sodass `Game::dev_values` die Auswahl der Werte-Seite setzt wie Go.
+Werte einer Stelle lassen sich beim Anspielen mit einem Klick ablesen.
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Entwicklung: Ralf und Claude.
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Die Plattform meldet Zeiger und Linksklick.
+- Ein Klick auf der Werte-Seite wählt Spieler und Stelle unter dem Zeiger, auch zu zweit.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Bildschirmfoto mit F12 (B-1345), Maus im normalen Spiel.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Klasse A.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-platform/**`, `rust/crates/k3c-game/src/game/devvalues.rs`
+- **Abhängig von:** B-1094
+- **Braucht 🧑:** –
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Klick auf einen Turm in der rechten Bildhälfte wählt Spieler 2 und die Stelle des Turms.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Klick auf den Trenner zwischen den Hälften oder außerhalb des Fensters: keine Änderung.
 
 ## Akzeptanzkriterien
 
-- **AC-01** `k3c-platform` bietet einen Weg, das letzte Bild als RGBA zu lesen (oder `InputState` liefert Zeiger und Klick); F12 schreibt `reports/shot-*.png` mit denselben Sprites wie das Fenster.
-- **AC-02** Ein Linksklick auf der Werte-Seite setzt `dev.pick` auf Spieler und Welt-x der Zelle unter dem Zeiger (`pick_at`, Test mit gesetztem Zeiger).
+- **AC-01** Test: Ein Klick setzt die Auswahl auf Spieler und Welt-x der Zelle unter dem Zeiger.
+- **AC-02** Test: Außerhalb der Werte-Seite ändert ein Klick nichts.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-24, NAC aufgeräumt: Der F12-Teil steckt in B-1345 und ist hier gestrichen.
