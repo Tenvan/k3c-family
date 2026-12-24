@@ -76,10 +76,13 @@ impl Game {
     }
 
     /// Zellen-Ebenen je Zelle (beschnitten), Overlay-Ebene, oberster Screen, Leistungsanzeige, Aufnahme.
-    fn draw_layers(&mut self, c: &mut dyn Canvas, s0: Option<f64>) {
+    pub(super) fn draw_layers(&mut self, c: &mut dyn Canvas, s0: Option<f64>) {
         let film = self.frame.scenery.on();
         for i in 0..self.frame.cells.len() {
             let cell = self.frame.cells[i];
+            if self.held(cell.player) {
+                continue; // ihre Ebene lädt noch, die Blende deckt sie zu
+            }
             c.clip(Some(cell.rect.to_rect()));
             for (i, d) in self.parts.drawers.iter().enumerate() {
                 if d.layer().per_cell() && (!film || self.parts.scenic.0.get(i) == Some(&true)) {
@@ -100,6 +103,7 @@ impl Game {
         self.draw_curtain(c);
         self.lay_ground(c);
         let hidden = self.frame.scenery == Scenery::Film || self.film_waits();
+        self.draw_veils(c, !hidden && self.stack.top().is_some());
         if let Some(top) = self.stack.top().filter(|_| !hidden) {
             c.layer(Z_WINDOW); // ein Drawer darf die Ebene verstellt haben
             top.draw(c, &self.frame, &wc);

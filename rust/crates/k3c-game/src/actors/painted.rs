@@ -9,6 +9,7 @@ use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, GAIT_GALLOP, GAIT_STAND, GAIT_TROT, GAIT_WALK, MOVE_EPS, Want, anim_time};
 use super::catalog::UNIT_PX;
 use super::figures::Figure;
+use super::foes::shadow_of;
 use super::gestures::STRIKE;
 use crate::art::brush::{Brush, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
@@ -27,7 +28,8 @@ const GALLOP_FROM: f64 = 6.5;
 const JUMP: f64 = 2.0;
 
 /// Einstieg in den gemalten Schlag in Sekunden: Pfeil und Schaden entstehen zu seinem Beginn, darum steigt das Bild kurz vor
-/// dem Loslassen der Sehne (Bild 12) und vor dem Treffer von Klinge, Keule oder Biss ein.
+/// dem Loslassen der Sehne (Bild 12) und vor dem Treffer von Klinge, Keule oder Biss ein. Wesen, deren Manifest den Treffer nennt,
+/// steigen danach ein (`foes::entry`).
 pub(super) fn lead(asset: &str, anim: &str) -> f64 {
     if anim == STRIKE {
         0.47
@@ -128,7 +130,7 @@ impl Actors {
 
     /// Schreibt die Gangart mit dem Weg bis `x` fort.
     pub(super) fn stride(&self, fg: &mut Figure, x: f64) {
-        let way = (x - fg.x).abs();
+        let way = (fg.stand(x) - fg.stand(fg.x)).abs();
         if !fg.painted || !fg.known || way > JUMP {
             return;
         }
@@ -185,17 +187,19 @@ impl Actors {
         };
         let v = View::new(c);
         let y = WALK - fg.lift as f32 * UNIT;
-        let at = Place::new(v.x(x + fg.side), y).flipped(fg.left);
+        let at = Place::new(v.x(fg.place(x)), y).flipped(fg.left);
         let i = fg.frame_of(clip, self.now);
         let alpha = fg.alpha as f32;
         let sky = dst.sky();
         let b = &mut Brush { dst, v };
         if fg.lift <= 0.0 {
-            b.shadow(art, clip.w * UNIT / clip.density, at, sky, alpha);
+            let (wide, dim) = shadow_of(art, &fg.look.asset, clip);
+            b.shadow(art, wide * UNIT, at, sky, alpha * dim);
         }
         let body = Paint {
             alpha,
             foot: (y, 1.0),
+            tint: [fg.tone(); 3],
             ..Paint::new(Art::Body)
         };
         b.stamp(clip, i, at, &body);

@@ -94,6 +94,7 @@ fn busy(d: &mut HudDrawer, f: &mut Frame) {
             };
             l.tip.step("de", &wish, 1.0 / 30.0);
             l.stock.step(true, 0.1);
+            l.eyes.step(Some(90.0), false, false, 0.1);
             l.saved.step(true, 0.1);
             st.story.add(&StoryEntry {
                 a: "Der Sohn des Wirts ist fort, seit die Lichter".to_string(),
@@ -144,12 +145,13 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
                     ITEM_SKILLS,
                     ITEM_SHARED,
                     ITEM_STORY,
+                    ITEM_EYES,
                 ] {
                     assert!(p.ok[id], "{name}: {id} fehlt");
                 }
                 let anchors = if view.len() > 1 { &SPLIT_ANCHORS } else { &LEAN_ANCHORS };
                 assert!(hint.y > c.screen_y(0.0), "{name}: {hint:?} gehört über den Fluss");
-                for id in [ITEM_PLAYER, ITEM_SHARED, ITEM_BOSS] {
+                for id in [ITEM_PLAYER, ITEM_SHARED, ITEM_BOSS, ITEM_EYES] {
                     let y = c.rect.min.y as f64 + anchors[id].dy * k;
                     let off = (p.at[id].y - y).abs();
                     assert!(off < 0.01, "{name}: {id} steht nicht an seinem Anker");
@@ -195,7 +197,7 @@ fn ruhe_ohne_kasten() {
     let view = &views()[1];
     let run = |d: &mut HudDrawer| {
         let (_, mut f) = two_players(0);
-        for i in 0..150 {
+        for i in 0..240 {
             f.clock = f64::from(i) / 30.0;
             d.listen(&f);
         }
@@ -229,4 +231,100 @@ fn zahl_vor_dem_schraegstrich() {
     assert_eq!(title("Abstieg in Tiefe 1  ■■□□"), "Abstieg in Tiefe 1");
     assert_eq!(title("Aufstieg in Tiefe 2  □□□□"), "Aufstieg in Tiefe 2");
     assert_eq!(title("Goblinkönig  ·  Phase 2 von 3"), "Goblinkönig  ·  Phase 2 von 3");
+}
+
+/// Zwei Hälften bei 1920x1080, 1920x1200 und 2560x1080.
+fn halves() -> [Vec<Cell>; 3] {
+    [(1920, 1080), (1920, 1200), (2560, 1080)].map(|(w, h)| cells(&[rect(0, 0, w, h / 2), rect(0, h / 2, w, h)]))
+}
+
+/// Oberkante der Preisschilder in der Hälfte (Pixel bei 1080 Zeilen).
+const TAGS: f64 = 100.0;
+
+/// Zu zweit steht der Name des Bosses mit Luft in der Hälfte und ganz über seinem Balken, auch die Unterlängen.
+#[test]
+fn bossname_steht_ganz_in_seiner_haelfte() {
+    with_profile("k2c", || {
+        let Some(lib) = library() else { return };
+        let lib = lib.borrow();
+        for (view, name) in halves()
+            .iter()
+            .zip(["Ratten-Königin", "Höhlen-Koloss", "Übergroßer Älg"])
+        {
+            let mut h = crate::hud::testutil::painted_hud();
+            h.cells = 2;
+            for c in view {
+                let mut st = SeatState::default();
+                st.lean.boss.step(name, 1.0);
+                let (k, area) = (scale_of(c, 2), rect_of(c.rect));
+                let (p, _) = h.lean_place(
+                    &st,
+                    c,
+                    k,
+                    (Some(&lib.font), Some(&lib.title)),
+                    &h.lean_rows(&st, false, ""),
+                    &[],
+                );
+                let (r, (w, th)) = (p.at[ITEM_BOSS], lib.title.measure(name, boss_px(2) * k));
+                assert!(p.ok[ITEM_BOSS] && r.inside(area), "{name}: {r:?} in {area:?}");
+                assert!(
+                    r.y - area.y >= 6.0 * k && w <= r.w,
+                    "{name}: klebt am Rand, {r:?} in {area:?}"
+                );
+                let bar = r.y + r.h - BAR_H * k;
+                assert!(
+                    r.y + th <= bar,
+                    "{name}: Balken ab {bar} liegt auf der Schrift bis {}",
+                    r.y + th
+                );
+                assert!(
+                    r.y + r.h - area.y <= TAGS * k,
+                    "{name}: {r:?} reicht an die Preisschilder"
+                );
+            }
+        }
+    });
+}
+
+/// Zu zweit weicht der Name der Ebene dem Bossbalken zur Seite aus: nichts überlappt, und das Preisschild darunter
+/// bleibt frei. Ohne Boss steht er in der Mitte.
+#[test]
+fn ebenenname_weicht_dem_bossbalken() {
+    with_profile("k2c", || {
+        let Some(lib) = library() else { return };
+        let lib = lib.borrow();
+        for view in halves() {
+            for text in ["Mine", "Kristallhöhle", "Loreley-Felsen", "Sie kommen"] {
+                let mut h = crate::hud::testutil::painted_hud();
+                h.cells = 2;
+                for (c, boss) in view.iter().flat_map(|c| [(c, true), (c, false)]) {
+                    let mut st = SeatState::default();
+                    let l = &mut st.lean;
+                    l.make_room(boss);
+                    l.day.say_as(text.to_string(), crate::hud::fade::Sign::Mine, 3.0);
+                    for _ in 0..20 {
+                        l.day.step(0.05);
+                        l.eyes.step(Some(90.0), false, false, 0.05);
+                        l.boss
+                            .step(if boss { "Gruben-Fürst  ·  Phase 1 von 2" } else { "" }, 0.05);
+                    }
+                    let (k, area) = (scale_of(c, 2), rect_of(c.rect));
+                    let rows = h.lean_rows(&st, false, "");
+                    let (p, px) = h.lean_place(&st, c, k, (Some(&lib.font), Some(&lib.title)), &rows, &[]);
+                    let (day, bar) = (p.at[ITEM_CLOCK], p.at[ITEM_BOSS]);
+                    assert!(
+                        p.ok[ITEM_CLOCK] && px[0] >= 24.0 * k,
+                        "{text}: fehlt oder zu klein, {px:?}"
+                    );
+                    assert!(!day.overlaps(bar), "{text}: {day:?} schneidet {bar:?}");
+                    assert!(
+                        day.y + day.h - area.y <= TAGS * k,
+                        "{text}: {day:?} reicht an die Preisschilder"
+                    );
+                    let mid = (day.x + day.w / 2.0 - area.x - area.w / 2.0).abs();
+                    assert_eq!(mid < 1.0, !boss, "{text}: in der Mitte nur ohne Boss, {day:?}");
+                }
+            }
+        }
+    });
 }

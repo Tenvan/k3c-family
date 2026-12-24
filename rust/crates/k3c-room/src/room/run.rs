@@ -65,8 +65,8 @@ impl Room {
     }
 
     /// Schließt einen abgestürzten Raum, ohne ihn zu speichern (sein Zustand ist nicht mehr sicher).
-    fn close_crashed(&mut self) {
-        self.flush(); // eine schon begonnene Hintergrund-Speicherung läuft zu Ende
+    fn close_crashed(&mut self, env: &mut Env) {
+        self.flush(env); // eine schon begonnene Hintergrund-Speicherung läuft zu Ende
         self.closed = true;
         for d in self.devices.values_mut().filter(|d| d.connected) {
             d.peer.closed(false);
@@ -121,7 +121,7 @@ impl<S: Store, L: Log> Manager<S, L> {
             "💥 Raum abgestürzt",
             &[("ns", &"room"), ("room", &r.code), ("save", &r.name), ("err", &msg)],
         );
-        r.close_crashed();
+        r.close_crashed(&mut self.split().1);
         let at = (self.now)();
         self.failures.push(Failure {
             code: r.code.clone(),

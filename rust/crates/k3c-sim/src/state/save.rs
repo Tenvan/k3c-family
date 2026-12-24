@@ -209,9 +209,25 @@ pub fn pickup_key(p: &Pickup) -> Option<String> {
     Some(key(&p.kind, p.x))
 }
 
-/// Go: `hubSave`: der Hub der Welt `w`; `base` ist die Vergleichswelt frisch aus dem Seed (was dort ist, hier aber fehlt,
-/// wurde entfernt).
-pub fn hub_save(w: &World, base: &World) -> HubSave {
+/// Was in einer frischen Welt liegt, als Schlüssel ([`key`]): die Vergleichsliste fürs Speichern.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Fresh {
+    pub nodes: Vec<String>,
+    pub pickups: Vec<String>,
+}
+
+impl Fresh {
+    pub fn of(w: &World) -> Fresh {
+        Fresh {
+            nodes: keys(&w.nodes, node_key),
+            pickups: keys(&w.pickups, pickup_key),
+        }
+    }
+}
+
+/// Go: `hubSave`: der Hub der Welt `w`; `base` kommt aus der Vergleichswelt frisch aus dem Seed (was dort ist, hier aber
+/// fehlt, wurde entfernt).
+pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     let mut h = HubSave {
         depth: w.biome.depth,
         castle_hp: w.castle.hp,
@@ -241,10 +257,10 @@ pub fn hub_save(w: &World, base: &World) -> HubSave {
     h.armor_level = w.armor_level;
     h.troops = troops_save(w);
     h.vagrants = vagrants_save(w);
-    h.nodes_gone = without(&keys(&base.nodes, node_key), &keys(&w.nodes, node_key));
+    h.nodes_gone = without(&base.nodes, &keys(&w.nodes, node_key));
     h.nodes_marked = keys(&w.nodes, |n| n.marked.then(|| key(&n.kind, n.x)));
     h.nodes_marked_by = marked_by_of(w);
-    h.pickups_taken = without(&keys(&base.pickups, pickup_key), &keys(&w.pickups, pickup_key));
+    h.pickups_taken = without(&base.pickups, &keys(&w.pickups, pickup_key));
     h.guards_cleared = guards_cleared_keys(w);
     h.portals_down = w.portals_down.clone();
     h.shields = w.combat.shields + count_fetching(w);

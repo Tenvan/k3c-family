@@ -4,6 +4,7 @@
 
 use super::Hud;
 use super::draw::{fit_px, rect_of};
+use super::draweyes::eyes_size;
 use super::drawsign::look_of;
 use super::fade::Line;
 use super::layout::*;
@@ -40,6 +41,8 @@ const SIGN: f64 = 84.0;
 const SIGN_SPLIT: f64 = 56.0;
 pub(super) const SIGN_GAP: f64 = 14.0;
 const RULE: f64 = 170.0;
+/// Was bei zwei Ansichten um die Schrift der Zeile des Tages steht: Zeichen und Abstand zu den Rauten.
+const DAY_FRAME: f64 = SIGN_SPLIT + SIGN_GAP + 2.0 * RULE_GAP;
 pub(super) const RULE_GAP: f64 = 26.0;
 /// Durchmesser und Abstand der Medaillons.
 pub(super) const MEDAL: f64 = 76.0;
@@ -49,15 +52,17 @@ pub(super) const ROW_GEM: f64 = 22.0;
 /// Höhe des Balkens samt Rauten.
 pub(super) const BAR_H: f64 = 28.0;
 
-/// Abstand des Balkens zum Namen: Bei zwei Ansichten ragen die Rauten neben die Schrift.
+/// Abstand des Balkens zum Namen; die Schrift behält ihre Unterlängen.
 pub(super) fn bar_gap(cells: usize) -> f64 {
-    if cells > 1 { -4.0 } else { 4.0 }
+    if cells > 1 { 0.0 } else { 4.0 }
 }
 pub(super) const BAR_W: f64 = 520.0;
 /// Rand links und rechts, den mittige Zeilen für Beutel und Vorrat frei lassen.
 pub(super) const SIDE: f64 = 200.0;
 /// „gesichert“ nimmt den Platz der entfallenen Beitritts-Zeile.
 pub(super) const ITEM_SAVED: ItemId = ITEM_JOIN;
+/// Die Augen stehen oben rechts, das Radar gibt es hier nicht.
+pub(super) const ITEM_EYES: ItemId = ITEM_RADAR;
 
 /// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: 9 % der Zelle und die Höhe der Taste), bei
 /// zwei Ansichten weniger; Meldungen stehen noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
@@ -79,6 +84,7 @@ pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
     a[ITEM_TRAVEL] = anchor(Center, End, 0.0, OVER_TIP, RANK_TRAVEL);
     a[ITEM_SKILLS] = anchor(Start, End, MARGIN, 22.0, RANK_MUST);
     a[ITEM_SAVED] = anchor(End, End, MARGIN, 22.0, RANK_JOIN);
+    a[ITEM_EYES] = anchor(End, Start, MARGIN, 26.0, RANK_SHARED);
     a
 };
 
@@ -87,9 +93,10 @@ pub const SPLIT_ANCHORS: [Anchor; ITEM_COUNT] = {
     let mut a = LEAN_ANCHORS;
     a[ITEM_PLAYER].dy = PURSE_TOP - 6.0;
     a[ITEM_SHARED].dy = PURSE_TOP + PURSE_SPLIT + 4.0;
-    // Darunter beginnen die Preisschilder
-    a[ITEM_BOSS].dy = 2.0;
-    a[ITEM_CLOCK].dy = 2.0;
+    // Darunter beginnen die Preisschilder; am Rand bleibt Luft, manche Fernseher schneiden ihn ab
+    a[ITEM_BOSS].dy = 8.0;
+    a[ITEM_CLOCK].dy = 6.0;
+    a[ITEM_EYES].dy = 12.0;
     a[ITEM_STORY].dy = OVER_TIP_SPLIT;
     a[ITEM_EVENTS].dy = OVER_TIP_SPLIT;
     a[ITEM_TRAVEL].dy = OVER_TIP_SPLIT;
@@ -126,8 +133,12 @@ pub(super) fn amount(s: &str) -> &str {
     s.split_once('/').map_or(s, |(n, _)| n)
 }
 
-/// Größe der Zeile des Tages um ihre Schrift: Zeichen darüber (allein) oder davor (zwei Ansichten), Zierlinien daneben.
-fn day_size(text: Size, cells: usize, cell_w: f64, k: f64) -> Size {
+/// Kleiner wird die Zeile des Tages neben dem Bossbalken nicht, dann entfällt sie.
+const DAY_LEAST: f64 = 24.0;
+
+/// Größe der Zeile des Tages um ihre Schrift: Zeichen darüber (allein) oder davor (zwei Ansichten), Zierlinien daneben,
+/// zusammen höchstens `room` breit.
+fn day_size(text: Size, cells: usize, room: f64, k: f64) -> Size {
     let (mut bare, mut h) = (text.w + 2.0 * RULE_GAP * k, text.h);
     if cells > 1 {
         bare += (SIGN_SPLIT + SIGN_GAP) * k;
@@ -136,10 +147,27 @@ fn day_size(text: Size, cells: usize, cell_w: f64, k: f64) -> Size {
         h += SIGN * k - 0.16 * text.h;
     }
     // In schmalen Hälften sind die Zierlinien kürzer: Der Vorrat links behält seinen Platz
-    let room = (cell_w - 2.0 * SIDE * k).max(bare);
+    let room = room.max(bare);
     Size {
         w: (bare + 2.0 * RULE * k).min(room),
         h,
+    }
+}
+
+/// Breite der Balken in einer Zelle.
+fn bar_width(cell_w: f64, k: f64) -> f64 {
+    (BAR_W * k).min(cell_w - 2.0 * SIDE * k)
+}
+
+/// Größe der Medaillons; ohne benutzten Skill leer.
+fn medals_size(l: &super::lean::Lean, k: f64) -> Size {
+    let n = l.medals.count() as f64;
+    if n <= 0.0 || l.medals.fade.gone() {
+        return Size::default();
+    }
+    Size {
+        w: (n * (MEDAL + MEDAL_GAP) - MEDAL_GAP) * k,
+        h: MEDAL * k,
     }
 }
 
@@ -186,19 +214,10 @@ impl Hud {
         let (p, cell_w, l) = (c.player, c.rect.dx() as f64, &st.lean);
         let mut inp = Items::default();
         let mut px = [0.0; 4];
+        let aside = self.beside_boss(st, title_font, p, k, cell_w);
         for (r, px) in rows.iter().zip(&mut px).filter(|(r, _)| r.alpha > 0.0) {
-            let base = r.px * k;
             let f = if r.tones.is_some() { title_font } else { f };
-            let (w, h) = self.paint.measure_text(f, p, r.slot, r.text, base);
-            let side = if r.gems { SIDE } else { MARGIN };
-            *px = fit_px(base, w, cell_w - 2.0 * side * k);
-            let q = *px / base;
-            let text = Size { w: w * q, h: h * q };
-            inp[r.id] = if r.id == ITEM_CLOCK {
-                day_size(text, self.cells, cell_w, k)
-            } else {
-                text
-            };
+            (inp[r.id], *px) = self.row_size(r, f, p, k, cell_w, aside);
         }
         let bag = if self.cells > 1 { PURSE_SPLIT } else { PURSE } * k;
         let (w, _) = self
@@ -211,14 +230,11 @@ impl Hud {
         if !l.stock.gone() {
             inp[ITEM_SHARED] = self.lean_stock_size(st, title_font, p, k);
         }
-        let medals = l.medals.count() as f64;
-        if medals > 0.0 && !l.medals.fade.gone() {
-            inp[ITEM_SKILLS] = Size {
-                w: (medals * (MEDAL + MEDAL_GAP) - MEDAL_GAP) * k,
-                h: MEDAL * k,
-            };
+        if !l.eyes.fade.gone() {
+            inp[ITEM_EYES] = eyes_size(self.cells, k);
         }
-        let bar_w = (BAR_W * k).min(cell_w - 2.0 * SIDE * k);
+        inp[ITEM_SKILLS] = medals_size(l, k);
+        let bar_w = bar_width(cell_w, k);
         for (id, slot, held, size) in [
             (ITEM_BOSS, TextSlot::BOSS, &l.boss, boss_px(self.cells)),
             (ITEM_TRAVEL, TextSlot::TRAVEL, &l.travel, TRAVEL_PX),
@@ -234,8 +250,43 @@ impl Hud {
             }
         }
         self.story_size(st, f, p, k, cell_w, &mut inp);
-        let anchors = if self.cells > 1 { &SPLIT_ANCHORS } else { &LEAN_ANCHORS };
-        (layout_by(anchors, &inp, rect_of(c.rect), taken, k), px)
+        let mut anchors = if self.cells > 1 { SPLIT_ANCHORS } else { LEAN_ANCHORS };
+        if let Some(gap) = aside {
+            // mittig zwischen Beutel und Balken
+            anchors[ITEM_CLOCK].h = Align::Start;
+            anchors[ITEM_CLOCK].dx = SIDE + (gap - inp[ITEM_CLOCK].w) / (2.0 * k);
+        }
+        (layout_by(&anchors, &inp, rect_of(c.rect), taken, k), px)
+    }
+
+    /// Größe und Schriftgröße einer Zeile; `aside` = Platz neben dem Bossbalken für die Zeile des Tages, reicht er nicht,
+    /// entfällt sie.
+    fn row_size(&mut self, r: &Row, f: Option<&Font>, p: i64, k: f64, cell_w: f64, aside: Option<f64>) -> (Size, f64) {
+        let base = r.px * k;
+        let (w, h) = self.paint.measure_text(f, p, r.slot, r.text, base);
+        let room = cell_w - 2.0 * if r.gems { SIDE } else { MARGIN } * k;
+        let gap = aside.filter(|_| r.id == ITEM_CLOCK);
+        let most = gap.map_or(room, |g| g - DAY_FRAME * k);
+        let px = fit_px(base, w, most);
+        if gap.is_some() && (most <= 0.0 || px < DAY_LEAST * k) {
+            return (Size::default(), px);
+        }
+        let q = px / base;
+        let text = Size { w: w * q, h: h * q };
+        if r.id == ITEM_CLOCK {
+            return (day_size(text, self.cells, gap.unwrap_or(room), k), px);
+        }
+        (text, px)
+    }
+
+    /// Breite zwischen Beutel und Bossbalken, wenn die Zeile des Tages dort steht (`Lean::aside`).
+    fn beside_boss(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64, cell_w: f64) -> Option<f64> {
+        if self.cells < 2 || !st.lean.aside {
+            return None;
+        }
+        let (s, px) = (title(&st.lean.boss.text), boss_px(self.cells) * k);
+        let (w, _) = self.paint.measure_text(f, p, TextSlot::BOSS, s, px);
+        Some((cell_w - w.max(bar_width(cell_w, k))) / 2.0 - (SIDE + GAP) * k)
     }
 
     fn lean_stock_size(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64) -> Size {

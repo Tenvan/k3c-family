@@ -35,7 +35,8 @@ pub enum MusicState {
     Festival,
 }
 
-/// Bildet jeden Zustand (Index = `MusicState as usize`) auf genau einen Musik-Slot ab.
+/// Bildet jeden Zustand (Index = `MusicState as usize`) auf genau einen Musik-Slot ab. Unter Tage und beim Fest wählt der
+/// Planer das Stück der Ebene (`depths::LEVELS`) bzw. der Welt; hier steht der Rückfall.
 pub const MUSIC_SLOTS: [&str; 14] = [
     "",
     "music:morgen",
@@ -45,7 +46,7 @@ pub const MUSIC_SLOTS: [&str; 14] = [
     "music:warnung",
     "music:kampf",
     "music:entwarnung",
-    "music:tiefe",
+    "music:tiefe:cave",
     "music:boss",
     "music:lobby",
     "music:niederlage",
@@ -78,6 +79,12 @@ impl MusicState {
         }
     }
 
+    /// Ob das Stück nur vom Ort und der Tageszeit abhängt.
+    pub fn calm(self) -> bool {
+        use MusicState::{Dawn, Day, Depth, Dusk, Night};
+        matches!(self, Dawn | Day | Dusk | Night | Depth)
+    }
+
     /// Ob gerade Gefahr klingt.
     pub fn tense(self) -> bool {
         matches!(self, MusicState::Warning | MusicState::Battle | MusicState::Boss)
@@ -96,6 +103,8 @@ pub struct MusicView<'a> {
     /// die Gefahr endete, weil kein Gegner mehr übrig ist (nicht, weil die Spieler weggeritten sind)
     pub cleared: bool,
     pub depth: i64,
+    /// Biom der Stufe, deren Tiefe gilt
+    pub biome: &'a str,
     /// ein lebender Boss ist im Bild
     pub boss: bool,
     pub victory: bool,
@@ -155,7 +164,12 @@ fn calm(v: &MusicView<'_>) -> MusicState {
     if v.depth > 0 {
         return MusicState::Depth;
     }
-    match v.phase {
+    time_of_day(v.phase)
+}
+
+/// Das Stück der Tageszeit; eine unbekannte Phase ist eine Lücke.
+pub fn time_of_day(phase: &str) -> MusicState {
+    match phase {
         "dawn" => MusicState::Dawn,
         "day" => MusicState::Day,
         "dusk" => MusicState::Dusk,

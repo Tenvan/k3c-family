@@ -16,7 +16,7 @@ use k3c_sim::state::World as SimWorld;
 use super::Actors;
 use super::anim::{anim_time, sheet_frame};
 use super::figures::{Class, Figure, Key};
-use super::markdraw::new_ink;
+use super::markdraw::{boss_on_top, new_ink};
 use super::marks::seated;
 use super::placeholder::draw_placeholder;
 use crate::art::brush::SIGNS;
@@ -91,6 +91,7 @@ impl Actors {
             }
         }
         self.draw_parapets(dst, c, w);
+        let on_top = self.cat.as_ref().and_then(|cat| boss_on_top(cat, &w.enemies));
         for e in &w.enemies {
             let k = Key {
                 stage: s.stage,
@@ -102,7 +103,7 @@ impl Actors {
                 && let Some(fg) = self.figs.get(&k)
             {
                 raise(dst, fg);
-                self.enemy_marks(dst, c, fg, e);
+                self.enemy_marks(dst, c, fg, e, on_top);
                 dst.layer(0);
             }
         }

@@ -1136,3 +1136,27 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1342](B-1342-gemalte-effekte-und-nachtlicht.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Effekte, Fackellicht und ruhige Glanzstriche im Wasser |
 | [B-1343](B-1343-gemalte-gegner.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Gegner in stimmigen Größen |
 | [B-1344](B-1344-gemalte-klassenzauber-und-endboss-im-trailer.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Zauber aller Klassen im Spiel, Trailer mit Klassen und Waldhäuptling |
+| [B-1346](B-1346-gemalte-welt-je-ebene-aus-daten.md) | CLI | Idee | hoch | erledigt | TI1 | Jede gemalte Ebene kommt aus einer eigenen Datendatei |
+| [B-1347](B-1347-ebenen-pakete-vorladen-und-freigeben.md) | CLI | Idee | hoch | erledigt | TI1 | Gemalte Ebenen werden als Paket vorgeladen und wieder freigegeben |
+| [B-1348](B-1348-gemalte-hoehlenlandschaft-blaetter.md) | PAP | Idee | hoch | erledigt | TI1 | Die Höhle hat gemalte Schichten im Stil der Oberwelt |
+| [B-1349](B-1349-hoehle-im-spiel-gemalt.md) | CLI | Idee | hoch | erledigt | TI1 | Die Höhle ist im Spiel gemalt begehbar, mit Licht unter Tage |
+| [B-1350](B-1350-gemalte-orte-rohstoffe-und-bauten-der-hoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Orte, Rohstoffe und Bauteile der Tiefen sind gemalt |
+| [B-1351](B-1351-umgebungsklang-je-ebene.md) | CLI | Idee | mittel | erledigt | TI1 | Jede Tiefe hat ihren eigenen Umgebungsklang |
+| [B-1352](B-1352-eigenes-musikstueck-je-ebene.md) | CLI | Idee | mittel | erledigt | TI1 | Jede Tiefe hat ein eigenes Musikstück in derselben Klangwelt |
+| [B-1353](B-1353-anzeige-unter-tage.md) | CLI | Idee | mittel | erledigt | TI1 | Die Anzeige meldet unter Tage Aggression statt Abend und Nacht |
+| [B-1354](B-1354-gemalte-gegner-hoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Die drei Gegner der Höhle sind gemalt |
+| [B-1355](B-1355-gemalte-bosse-hoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Miniboss und Endboss der Höhle sind gemalt |
+| [B-1356](B-1356-gemalte-gegner-mine.md) | PAP | Idee | mittel | erledigt | TI1 | Die drei Gegner der Mine sind gemalt |
+| [B-1357](B-1357-gemalte-bosse-mine.md) | PAP | Idee | mittel | erledigt | TI1 | Miniboss und Endboss der Mine sind gemalt |
+| [B-1358](B-1358-gemalte-gegner-eisenstollen.md) | PAP | Idee | mittel | erledigt | TI1 | Die drei Gegner des Eisenstollens sind gemalt |
+| [B-1359](B-1359-gemalte-bosse-eisenstollen.md) | PAP | Idee | mittel | erledigt | TI1 | Miniboss und Endboss des Eisenstollens sind gemalt |
+| [B-1360](B-1360-gemalte-gegner-kristallhoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Die drei Gegner der Kristallhöhle sind gemalt |
+| [B-1361](B-1361-gemalte-bosse-kristallhoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Miniboss und Endboss der Kristallhöhle sind gemalt |
+| [B-1362](B-1362-gemalte-schichten-mine.md) | PAP | Idee | mittel | erledigt | TI1 | Die Mine hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1363](B-1363-rohstoffe-orte-und-licht-mine.md) | CLI | Idee | mittel | erledigt | TI1 | Die Mine hat gemalte Rohstoffe, Orte und eigenes Licht |
+| [B-1364](B-1364-gemalte-schichten-eisenstollen.md) | PAP | Idee | mittel | erledigt | TI1 | Der Eisenstollen hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1365](B-1365-rohstoffe-orte-und-licht-eisenstollen.md) | CLI | Idee | mittel | erledigt | TI1 | Der Eisenstollen hat gemalte Rohstoffe, Orte und eigenes Licht |
+| [B-1366](B-1366-gemalter-lavastreifen-deckt-schadenszone.md) | CLI | Idee | mittel | erledigt | TI1 | Die gemalte Lava zeigt genau die Schadenszone |
+| [B-1367](B-1367-gemalte-schichten-kristallhoehle.md) | PAP | Idee | mittel | erledigt | TI1 | Die Kristallhöhle hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1368](B-1368-rohstoffe-orte-und-licht-kristallhoehle.md) | CLI | Idee | mittel | erledigt | TI1 | Die Kristallhöhle hat gemalte Rohstoffe, Orte und eigenes Licht |
+| [B-1369](B-1369-spielstand-im-hintergrund-schreiben.md) | SRV | Problem | hoch | erledigt | TI1 | Spielstand im Hintergrund schreiben, kein Stocken beim Sichern |

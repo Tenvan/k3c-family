@@ -2,7 +2,11 @@
 
 use super::*;
 use crate::game::stack::Mode;
+use crate::game::testutil::{Log, LogDrawer};
+use crate::local::testutil::{TWO_DEVICES, TempDir, crash_room, saved_depth, switch_stage};
+use crate::view::layer::Layer;
 use k3c_platform::run_headless;
+use std::path::Path;
 
 /// Spielstand-Ordner der Tests (im Workspace-`target/`, wird nur gelesen).
 fn saves() -> String {
@@ -141,7 +145,7 @@ fn schalter_der_aufnahme_werden_angenommen() {
     }
 }
 
-/// Ein kaputtes oder unvollständiges gemaltes Blatt hält den Start nicht auf: Das ganze Bild bleibt beim Papierschnitt.
+/// Eine kaputte oder unvollständige gemalte Ebene hält den Start nicht auf: Sie bleibt beim Papierschnitt.
 #[test]
 fn kaputte_gemalte_grafik_faellt_auf_papier_zurueck() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/launch-test/gemalt-kaputt");
@@ -150,10 +154,173 @@ fn kaputte_gemalte_grafik_faellt_auf_papier_zurueck() {
     k3c_data::look::with_profile("k2c", || {
         for manifest in ["{\"animationen\":{\"ruhe\":", "{\"animationen\":{}}"] {
             std::fs::write(dir.join("manifest.json"), manifest).unwrap();
-            assert!(
-                load_painted(&root, &mut k3c_platform::Frame::new()).is_none(),
-                "{manifest}"
-            );
+            let c = &mut k3c_platform::Frame::new();
+            let art = load_painted(&root, c).map(|p| p.art());
+            assert!(art.is_none_or(|a| !a.covers("forest")), "{manifest}");
+            assert_eq!(c.memory(), 0, "{manifest}");
         }
     });
+}
+
+/// Ein Schreibfehler im echten Spiel steht im Log des Programms (B-1369). stderr liest nur ein anderer Prozess: Der Test
+/// startet sich selbst noch einmal, dieser zweite Lauf spielt mit einem Ordner, den es nicht geben kann.
+#[test]
+fn schreibfehler_steht_im_log_des_spiels() {
+    use crate::view::input::{DeviceID, DeviceKind};
+    use crate::view::session::{NewGame, Session as _};
+    const CHILD: &str = "K3C_TEST_SCHREIBFEHLER";
+    if std::env::var_os(CHILD).is_some() {
+        let mut a = args(&[]);
+        a.saves = format!("{}/Cargo.toml/saves", env!("CARGO_MANIFEST_DIR")); // unter einer Datei
+        let mut s = play_session(&a);
+        s.new_game(NewGame {
+            name: "logprobe".into(),
+            devices: vec![
+                DeviceID::new(DeviceKind::Keyboard, 0),
+                DeviceID::new(DeviceKind::Gamepad, 0),
+            ],
+            ..NewGame::default()
+        })
+        .unwrap();
+        switch_stage(&mut s);
+        s.pause(true); // sichert den Wechsel im Thread
+        let _ = s.list(); // wartet auf den Thread
+        return;
+    }
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "--nocapture"])
+        .arg(std::thread::current().name().unwrap())
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{text}");
+    let line = text.lines().find(|l| l.contains("Spielstand nicht gespeichert"));
+    let line = line.unwrap_or_else(|| panic!("kein Schreibfehler im Log: {text}"));
+    assert!(
+        line.starts_with("ERROR 💥") && line.contains("save=logprobe err="),
+        "{line}"
+    );
+    assert!(!text.contains("campaignId"), "Inhalt des Spielstands im Log: {text}");
+}
+
+/// Das Programm mit der Sitzung `s` in einem Spiel ohne Grafik.
+fn launched(a: &Args, s: Session) -> Launch {
+    let game = build_game(a, s, &Libs::default()).unwrap();
+    Launch {
+        game: Some(game),
+        session: None,
+        ..Launch::new(a)
+    }
+}
+
+/// Schalter mit eigenem Ordner der Spielstände.
+fn args_in(dir: &TempDir, extra: &[&str]) -> Args {
+    let mut a = args(extra);
+    a.saves = dir.dir();
+    a
+}
+
+/// Ein laufendes Spiel „fenster“ der echten Sitzung, drei Takte nach einem Stufenwechsel; gespeichert ist noch nichts.
+fn switched(a: &Args) -> Session {
+    use crate::view::session::{NewGame, Session as _};
+    let mut s = play_session(a);
+    let g = NewGame {
+        name: "fenster".into(),
+        devices: TWO_DEVICES.to_vec(),
+        ..NewGame::default()
+    };
+    s.new_game(g).unwrap();
+    switch_stage(&mut s);
+    assert_eq!(
+        saved_depth(Path::new(&a.saves), "fenster"),
+        None,
+        "die Frist läuft noch"
+    );
+    s
+}
+
+/// Fenster-X oder Alt+F4 kurz nach einem Stufenwechsel: Die Datei zeigt die neue Tiefe.
+#[test]
+fn fenster_zu_sichert_den_stufenwechsel() {
+    let dir = TempDir::new();
+    let a = args_in(&dir, &[]);
+    play(&mut launched(&a, switched(&a)), |_| Ok(())).unwrap();
+    assert_eq!(saved_depth(dir.path(), "fenster"), Some(1));
+}
+
+/// Ein Panic der Grafikkarte kurz nach dem Stufenwechsel sichert die neue Tiefe und kommt als Fehler zurück.
+#[test]
+fn panic_im_fenster_sichert_den_stufenwechsel() {
+    let dir = TempDir::new();
+    let a = args_in(&dir, &[]);
+    let err = play(&mut launched(&a, switched(&a)), |_| panic!("Speicher voll")).unwrap_err();
+    assert_eq!(err, "Panic im Fenster: Speicher voll");
+    assert_eq!(saved_depth(dir.path(), "fenster"), Some(1));
+}
+
+/// Fenster-X mitten im Spiel sichert den letzten Takt; ein abgebrochener Messlauf schreibt nichts.
+#[test]
+fn fenster_zu_sichert_den_letzten_takt() {
+    for (extra, writes) in [(&[][..], true), (&["--measure", "60"][..], false)] {
+        let dir = TempDir::new();
+        let mut v = vec!["--seed", "smoke", "--players", "2"];
+        v.extend(extra);
+        let a = args_in(&dir, &v);
+        let mut app = launched(&a, play_session(&a));
+        let mut time = 0.0;
+        play(&mut app, |app| {
+            run_headless(app, 40, None);
+            assert!(!app.done(), "niemand hat beendet");
+            time = app.game().unwrap().frame().stages[0].world.as_ref().unwrap().time;
+            Ok(())
+        })
+        .unwrap();
+        let files: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+            .collect();
+        assert_eq!(files.len(), usize::from(writes), "{extra:?}");
+        for f in files {
+            let v: serde_json::Value = serde_json::from_slice(&std::fs::read(f.path()).unwrap()).unwrap();
+            assert_eq!(v["time"].as_f64(), Some(time), "Spielzeit des letzten Takts");
+        }
+    }
+}
+
+/// Ein Panic beim Zeichnen sichert, bevor das Spiel verworfen wird; ein Panic im Takt des Raums sichert nicht.
+#[test]
+fn panic_beim_zeichnen_sichert_im_takt_nicht() {
+    let dir = TempDir::new();
+    let a = args_in(&dir, &["--seed", "smoke", "--players", "2"]);
+    let mut app = launched(&a, play_session(&a));
+    run_headless(&mut app, 5, None);
+    let saves = || {
+        std::fs::read_dir(dir.path())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().is_file())
+            .count()
+    };
+    assert_eq!(saves(), 0, "noch nichts gesichert");
+    let broken = LogDrawer {
+        panics: true,
+        ..LogDrawer::new(Layer::HUD, "kaputt", &Log::default())
+    };
+    app.game.as_mut().unwrap().parts.drawers.push(Box::new(broken));
+    app.draw(&mut k3c_platform::NullCanvas::default(), 0.0);
+    assert!(app.game().is_none() && app.fault().is_some_and(|f| f.contains("Panic beim Zeichnen")));
+    assert_eq!(saves(), 1);
+
+    let dir = TempDir::new();
+    let a = args_in(&dir, &[]);
+    let mut s = switched(&a);
+    crash_room(&mut s);
+    play(&mut launched(&a, s), |_| Ok(())).unwrap();
+    assert_eq!(
+        saved_depth(dir.path(), "fenster"),
+        None,
+        "Stand eines abgestürzten Raums"
+    );
 }

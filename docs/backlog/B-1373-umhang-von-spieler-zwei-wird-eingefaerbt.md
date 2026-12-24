@@ -1,0 +1,67 @@
+# B-1373 · Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt
+
+- **Domäne:** CLI
+- **Typ:** Schuld
+- **Prio:** mittel
+- **Umgebung:** offline
+- **Status:** eingeplant
+- **Sprint:** TI2
+- **Projekt:** TIE
+- **Erstellt:** 2026-12-24
+- **Spec:** Entwurf
+- **Revision:** 1
+- **Freigabe:** –
+- **Duplikat von:** –
+- **Ersetzt:** –
+
+## Ausgangslage
+
+Alle Blätter des Monarchen liegen für Spieler 2 ein zweites Mal vor, nur der Umhang ist weinrot. Das kostet 196 MiB Grafikspeicher von 595 im gemeinsamen Paket.
+
+## Ziel
+
+Rund 190 MiB weniger Grafikspeicher und Platz für die Blätter von Spieler 3 und 4 (B-1333).
+
+## Beteiligte und Zielgruppen
+
+Ralf und seine Mitspieler am PC.
+
+## Anforderungen
+
+- Eine Umhang-Maske färbt beim Zeichnen.
+- Das Bild beider Spieler bleibt wie heute.
+
+## Nicht-Ziele
+
+Weitere Farben zur Auswahl.
+
+## Regeln und Einschränkungen
+
+Entscheidung 015 (gemalter Look), zwei Spieler gleichzeitig.
+
+- **Bereich:** `tools/paint/assets/figures/**`, `rust/crates/k3c-platform/src/backend/scene/**`, `rust/crates/k3c-game/src/{art,actors}/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** –
+- **Größe:** M
+- **Sperre:** –
+
+## Beispiele
+
+Zwei Spieler, blau und weinrot, aus einem Satz Blätter.
+
+## Ausnahme- und Fehlerfälle
+
+Ohne Maske bleibt der Umhang blau.
+
+## Akzeptanzkriterien
+
+- **AC-01** Test: Das gemeinsame Paket bleibt unter 420 MiB.
+- **AC-02** Bildvergleich vorher und nachher steht mit Code in der Vorschau.
+
+## Offene Fragen
+
+keine
+
+## Notizen
+
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

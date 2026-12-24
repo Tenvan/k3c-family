@@ -34,15 +34,19 @@ use status::{StatusKind, status_marks};
 
 pub mod effects;
 pub mod festival;
+pub mod hazards;
 pub mod looks;
 pub mod paint;
 pub mod painted;
 mod painted_bars;
+mod painted_hazards;
 pub mod painted_leaves;
 mod painted_marks;
 pub mod painted_shots;
+mod painted_slams;
 pub mod paintmarks;
 pub mod pending;
+pub mod slams;
 pub mod spells;
 mod spells_draw;
 mod spells_light;
@@ -278,6 +282,7 @@ impl Drawer for Fx {
             st.marks(dst, (&s.marks, w), c, now, true);
         }
         paint.warn(dst, w, c);
+        st.hazards(dst, w, c, now);
         {
             let lib = self.lib.as_ref().map(|l| l.borrow());
             festival::draw(&paint.stencils(dst), dst, w, c, now, lib.as_deref());

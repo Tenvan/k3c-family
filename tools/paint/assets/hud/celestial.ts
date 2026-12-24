@@ -1,5 +1,6 @@
 // Zeichen über der Zeile des Tages: Sonne, sinkende Sonne, Mond, gekreuzte Klingen (Welle), dazu der Lichtstern für Glanz und Funken.
 import { Blatt, glied, hex, klemme, kurve, mix3, type Ebenen, type Gl, type Pt, type RGB, type Stueck } from '../../core';
+import { ebenenzeichen } from './depths';
 import { fertig, GOLD, GOLD_D, GOLD_H, goldlauf, lage, lichtstern, oval, SILBER, SILBER_D, SILBER_H, still, stueck, type P2 } from './common';
 
 const DICHTE = 2;
@@ -79,6 +80,6 @@ function klingen(): Ebenen {
 }
 
 export const tageszeichen: Stueck[] = [
-  stueck('zeichen', DICHTE, { tag: still(sonne), abend: still(abend), nacht: still(mond), welle: still(klingen) }),
+  stueck('zeichen', DICHTE, { tag: still(sonne), abend: still(abend), nacht: still(mond), welle: still(klingen), ...ebenenzeichen }),
   stueck('funke', DICHTE, { ruhe: still(() => lichtstern(40, DICHTE)) }),
 ];

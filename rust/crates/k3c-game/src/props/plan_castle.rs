@@ -6,6 +6,7 @@ use super::buildings::{HUB_SCAFFOLD, Look, hub_look_of, stage_anim};
 use super::data::materials;
 use super::listen::StageInfo;
 use super::plan::{DARK, HP_GREEN, Item, Planner, STONE_GRAY, Shape, px, visible};
+use super::plan_board::UNDER_BOARD;
 use super::sites::{
     TextKey, TextWhat, WaitReason, covers_arr, hub_material, hub_title, missing_arr, offers_hub_upgrade, res_list,
     wait_of, wait_text,
@@ -41,7 +42,8 @@ impl Planner {
         }
         let c = &w.castle;
         if c.max_hp > 0.0 && c.hp < c.max_hp {
-            self.bar(x, px(310.0 - 4.0), px(240.0), c.hp / c.max_hp, HP_GREEN);
+            let y = if self.gilded() { UNDER_BOARD } else { px(310.0 - 4.0) };
+            self.bar(x, y, px(240.0), c.hp / c.max_hp, HP_GREEN);
         }
         if let Some(info) = info {
             self.castle_sign(w, info, x, h.unwrap_or_else(|| px(290.0)) + px(20.0));

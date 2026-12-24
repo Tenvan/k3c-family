@@ -87,5 +87,5 @@ fn fs_strahlen(o: Voll) -> @location(0) vec4<f32> {
   let bahn = luecke(winkel * 210.0 + 40.0, 5.0);
   frei *= mix(0.3 + 0.6 * bahn, (0.1 + 0.8 * bahn) * smoothstep(30.0, 430.0, weg), hinter);
   let steil = smoothstep(0.0, mix(0.5, 0.75, hinter), winkel);
-  return vec4(frei * schatten * steil, schatten, 0.0, 1.0);
+  return vec4(vec2(frei * schatten * steil, schatten) * z.fluss.w, 0.0, 1.0);
 }

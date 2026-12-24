@@ -4,6 +4,7 @@
 //!
 //! Aufbau: Planen (Pfade, Maße, Texturbudget; ohne GPU, testbar) getrennt vom Hochladen (`Canvas::texture`).
 
+mod background;
 pub mod brush;
 mod budget;
 mod datafile;
@@ -21,7 +22,12 @@ mod manifest_tests;
 mod outline;
 #[cfg(test)]
 mod outline_tests;
+mod pack_load;
+pub mod packs;
+#[cfg(test)]
+pub mod packs_testutil;
 mod painted;
+pub(crate) mod painted_files;
 mod plan;
 #[cfg(test)]
 mod plan_tests;

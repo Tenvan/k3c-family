@@ -4,8 +4,6 @@
 //! Der Zauberklang trifft in jeder Welt zu dieser Zeit, darum gilt das auch im Papierschnitt. Gezählt wird in eigenen Takten,
 //! die in der Pause stehen wie das Bild (`art::spelltime::ShowClock`).
 
-use std::borrow::Cow;
-
 use super::events::number;
 use super::mix::Request;
 use super::music::TPS;
@@ -156,10 +154,10 @@ impl Delay {
     }
 
     /// Stellt einen Klang um `wait` Takte zurück.
-    pub fn push(&mut self, wait: u64, slot: Cow<'static, str>, gain: f64) {
+    pub fn push(&mut self, wait: u64, request: Request) {
         self.queue.push(Waiting {
             at: self.now + wait,
-            request: Request { slot, gain },
+            request,
         });
     }
 

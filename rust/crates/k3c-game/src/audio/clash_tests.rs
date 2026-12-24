@@ -20,6 +20,7 @@ fn settle(c: &mut Clash, tick: u64, slots: &[(&'static str, f64)]) -> Vec<f64> {
         .map(|&(slot, gain)| Request {
             slot: slot.into(),
             gain,
+            ..Request::default()
         })
         .collect();
     c.settle(&mut e, &B, tick);

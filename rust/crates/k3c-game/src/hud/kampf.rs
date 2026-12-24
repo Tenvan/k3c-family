@@ -7,6 +7,7 @@ use k3c_sim::state::{ActiveEvent, Enemy, Merchant};
 use super::data::{boss_names, boss_names_en, end_boss_phases};
 use super::texts::{name_of, tf, tr};
 use super::values::{SEP, format_time};
+use crate::view::lead_boss::lead_boss;
 
 /// BossView ist die Leiste eines Bosses: Anteil HP/Maximum, Name und Phase („Phase 2 von 3“, beim Miniboss leer).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -20,17 +21,7 @@ pub struct BossView {
 
 /// boss_bar wählt den Endboss, sonst den ersten Boss; ohne Boss `ok` false.
 pub fn boss_bar(lang: &str, enemies: &[Enemy]) -> BossView {
-    let mut boss: Option<&Enemy> = None;
-    for e in enemies.iter().filter(|e| e.boss) {
-        if end_boss_phases().contains_key(&e.kind) {
-            boss = Some(e);
-            break;
-        }
-        if boss.is_none() {
-            boss = Some(e);
-        }
-    }
-    let Some(boss) = boss else {
+    let Some(boss) = lead_boss(enemies, |kind| end_boss_phases().contains_key(kind)) else {
         return BossView::default();
     };
     let share = if boss.max_hp > 0.0 {

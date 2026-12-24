@@ -92,9 +92,9 @@ fn profil_go_und_andere_level_behalten_das_volle_hud() {
     p.run(1.0);
     assert!(!p.lean().on, "Profil go: aus");
     painted(|p| {
-        p.f.stages[0].level = "cave".to_string();
+        p.f.stages[0].level = "mond".to_string();
         p.run(1.0);
-        assert!(!p.lean().on, "Höhle ist nicht gemalt");
+        assert!(!p.lean().on, "diese Ebene ist nicht gemalt");
         p.f.stages[0].level = "forest".to_string();
         p.run(1.0);
         assert!(p.lean().on);
@@ -121,9 +121,9 @@ fn ohne_gemalte_welt_volle_anzeige() {
 #[test]
 fn ruhe_zeigt_nur_den_beutel() {
     painted(|p| {
-        assert_eq!(p.run(0.5), ["Tag 1"]);
-        p.run(3.5);
+        assert_eq!(p.run(7.5), ["Wald", "Tag 1"]);
         assert_eq!(alphas(p.lean()), [0.0; 9]);
+        assert!(p.lean().eyes.fade.gone());
         assert_eq!(p.lean().coins.flying().count(), 0);
         assert!(p.run(20.0).is_empty(), "und es bleibt still");
     });
@@ -132,7 +132,7 @@ fn ruhe_zeigt_nur_den_beutel() {
 #[test]
 fn tageswechsel_und_welle_je_eine_zeile() {
     painted(|p| {
-        p.run(4.0);
+        p.run(8.0);
         p.phase("dusk", 1);
         assert_eq!(p.run(6.0), ["Dämmerung"]);
         p.phase("night", 1);
@@ -283,12 +283,12 @@ fn pause_und_neues_spiel() {
         p.run(10.0);
         assert!(p.lean().quiet && p.lean().day.fade.alpha() > 0.99);
         p.f.paused = false;
-        p.run(3.0);
+        p.run(6.0);
         assert!(!p.lean().quiet && p.lean().day.fade.gone());
         p.f.campaign.run += 1;
         p.h.listen(&p.f);
         assert_eq!(p.lean().day.fade.alpha(), 0.0);
-        assert_eq!(p.run(1.0), ["Tag 1"]);
+        assert_eq!(p.run(1.0), ["Wald"]);
     });
 }
 

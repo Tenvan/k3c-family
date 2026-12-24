@@ -48,11 +48,17 @@ fn wrong_values_name_their_key() {
         ("uebergaenge/hornHoerbarAb", json!(3), "hornHoerbarAb"),
         ("kampf/pegel", json!(1.1), "pegel"),
         ("kampf/erholung", json!(0), "erholung"),
+        ("landschaft/tiefe/teppich", json!(1.5), "tiefe.teppich"),
+        ("landschaft/tiefe/gleiten", json!(0), "tiefe.gleiten"),
+        ("uebergaenge/ebene/ein", json!(-1), "ebene"),
+        ("raeume/mine/anteil", json!(2), "mine: anteil"),
+        ("raeume/crystal/nachhall", json!(0), "crystal: nachhall"),
         // fehlende Schlüssel und Abschnitte
         ("kampf/folge", Value::Null, "folge"),
         ("landschaft", Value::Null, "landschaft"),
         ("uebergaenge", Value::Null, "uebergaenge"),
         ("landschaft/kauz", Value::Null, "kauz"),
+        ("raeume/cave", Value::Null, "cave fehlt"),
         ("uebergaenge/menue/pause", Value::Null, "pause"),
     ];
     for (path, value, want) in cases {

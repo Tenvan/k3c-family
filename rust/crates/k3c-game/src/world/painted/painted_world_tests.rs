@@ -11,7 +11,7 @@ use crate::view::frame::{Seat, Stage};
 use crate::world::testutil::cycle;
 
 /// Bibliothek auf die Grafik des Repos, unabhängig vom Arbeitsordner.
-fn library() -> Library {
+pub(super) fn library() -> Library {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let mut c = default_config();
     c.grafik_dir = root.join("public/grafik");
@@ -65,8 +65,8 @@ fn ohne_gemalte_grafik_bleibt_papier() {
     });
 }
 
-/// Künstliche Stücke: ein weißes Bild unter jedem Namen, den die Welt verlangt (`Pieces::find` nennt den nächsten).
-fn stand_ins(batch: &mut Batch) -> Painted {
+/// Künstliche Stücke: ein weißes Bild unter jedem Namen, den die Ebene verlangt (der Fehler nennt den nächsten).
+pub(super) fn stand_ins(level: &str, batch: &mut Batch) -> Painted {
     let clip = crate::art::Clip {
         tex: batch.texture(&[255; 16], 2, 2),
         glow: None,
@@ -80,8 +80,10 @@ fn stand_ins(batch: &mut Batch) -> Painted {
         stride: 0.0,
     };
     let mut art = Painted::of([]);
-    while let Err(e) = Pieces::find(&art) {
-        let id = e.strip_suffix(" fehlt").expect("Name des Stücks");
+    while let Err(e) = painted_ready(level, &art) {
+        let id = e
+            .strip_suffix(" fehlt")
+            .unwrap_or_else(|| panic!("kein fehlendes Stück: {e}"));
         art.add_still(id, clip);
     }
     art
@@ -92,15 +94,15 @@ fn painted_library() -> (Library, Batch) {
     let mut batch = Batch::new();
     batch.begin();
     let mut lib = library();
-    lib.painted = Some(Rc::new(stand_ins(&mut batch)));
+    lib.painted = Some(Rc::new(stand_ins("forest", &mut batch)));
     (lib, batch)
 }
 
 #[test]
 fn fehlendes_stueck_nennt_seinen_namen() {
-    let e = painted_ready(&Painted::of([])).expect_err("nichts gemalt");
+    let e = painted_ready("forest", &Painted::of([])).expect_err("nichts gemalt");
     assert!(e.starts_with("landschaft/"), "{e}");
-    assert_eq!(painted_ready(&stand_ins(&mut Batch::new())), Ok(()));
+    assert_eq!(painted_ready("forest", &stand_ins("forest", &mut Batch::new())), Ok(()));
 }
 
 /// Taifun und Flut sind auch in der gemalten Welt zu sehen: Regen und Flutzonen über dem Wasser.

@@ -274,6 +274,24 @@ fn castle_entities_nodes_nur_sichtbares() {
     assert!(!p.body.is_empty(), "in der Kamera stehen die Platzhalter");
 }
 
+/// Bäume malt die gemalte Welt nur, wo ihre Datei es sagt: In der Höhle bleibt der Knoten `tree` eine Wurzel als Objekt.
+#[test]
+fn baum_bleibt_objekt_wo_die_ebene_keine_baeume_malt() {
+    let w = World {
+        nodes: vec![node("tree", 5.0)],
+        ..World::default()
+    };
+    let shapes = |biome: &str, painted: bool| {
+        let mut p = Planner::new(None);
+        p.art = painted.then(|| std::rc::Rc::new(crate::art::Painted::default()));
+        p.nodes(&w, &camera(6.0), biome);
+        p.body.len()
+    };
+    assert!(shapes("cave", false) > 0 && shapes("forest", false) > 0);
+    assert_eq!(shapes("cave", true), shapes("cave", false), "Wurzel der Höhle");
+    assert_eq!(shapes("forest", true), 0, "den Baum im Wald zeichnet die Welt");
+}
+
 #[test]
 fn entities_und_nodes_stehen_an_den_positionen() {
     let mut w = World::default();

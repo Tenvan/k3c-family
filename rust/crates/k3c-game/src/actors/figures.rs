@@ -8,15 +8,16 @@
 //! legt die Figur deshalb ohne Actor an (`pending`) und stellt die Pose vorläufig nur als Wert ein; `ensure_actors`
 //! legt die Actors beim ersten Zeichnen (oder beim Start) an und stellt die Pose dann am Actor ein.
 
-use k3c_sim::state::{Enemy, Player, Troop, World as SimWorld};
+use k3c_sim::state::{Troop, World as SimWorld};
 
 use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, MonarchFrame, Motion, Pose, Want, figure_want, monarch_want};
-use super::catalog::{Look, UNIT_PX, skinned};
+use super::call::Caller;
+use super::catalog::{Look, UNIT_PX};
 use super::marks::carrying;
 use super::painted::{CROWN, LOAD, painted_want};
 use crate::art::Actor;
-use crate::art::skins::{Skins, world_skins};
+use crate::art::skins::world_skins;
 use crate::view::frame::{Event, Frame};
 
 /// class unterscheidet die Listen der Welt; IDs sind nur je Liste und Stufe eindeutig.
@@ -88,8 +89,12 @@ pub struct Figure {
     pub extra: &'static str,
     /// Einstieg in die laufende Geste in Sekunden; `None` = der des Blatts (`painted::lead`)
     pub entry: Option<f64>,
-    /// Platz neben dem Welt-x in Units (zwei Schützen auf einem Turm)
+    /// Platz neben dem Welt-x in Units (zwei Schützen auf einem Turm, Schwarm)
     pub side: f64,
+    /// Platz in einem Schwarm (swarm.rs)
+    pub swarm: Option<super::swarm::Place>,
+    /// Rufe eines Bosses (call.rs)
+    pub caller: Caller,
     /// Seit wann ein stehender Boss sich umdrehen will
     pub turn: Option<f64>,
 }
@@ -101,6 +106,11 @@ pub struct WarnKey {
 }
 
 impl Figure {
+    /// Helligkeit des gemalten Körpers: im Schwarm wechselnd, sonst voll.
+    pub fn tone(&self) -> f32 {
+        self.swarm.map_or(1.0, super::swarm::Place::tone)
+    }
+
     /// hasGait meldet, ob das Reittier der Figur die Gangart hat (ohne Rig: alle).
     pub fn has_gait(&self, g: &str) -> bool {
         let Some(m) = self.actor.as_ref().and_then(|a| a.mount.as_ref()) else {
@@ -126,14 +136,17 @@ impl Actors {
             let Some(w) = &st.world else {
                 continue;
             };
-            self.stage_painted = k3c_data::look::current().painted(&st.level);
+            self.stage_painted = self
+                .lib
+                .as_ref()
+                .is_some_and(|l| l.borrow().painted_level(&st.level).is_some());
             self.listen_players(w, st.index, &f.events);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
             }
             let active = skins.active(world_skins(w)).then_some(&skins);
             for e in &w.enemies {
-                self.listen_enemy(st.index, e, active, &w.players);
+                self.listen_enemy(st.index, e, active, w);
             }
         }
         *self.skins.get_mut() = skins;
@@ -262,59 +275,6 @@ impl Actors {
             now: self.now,
         };
         super::festival::festival_want(guest, want, dir)
-    }
-
-    fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: Option<&Skins>, kings: &[Player]) {
-        let Some(mut look) = self
-            .cat
-            .as_ref()
-            .and_then(|c| c.enemy(&e.kind, e.boss))
-            .map(|l| skinned(l, skins))
-        else {
-            self.warn(
-                WarnKey {
-                    what: "gegner".to_string(),
-                    name: e.kind.clone(),
-                },
-                &"unbekannte Gegner-Art",
-            );
-            return;
-        };
-        if let Some(own) = self.own_sheet(e) {
-            look.asset = own.to_string();
-        }
-        let k = Key {
-            stage,
-            class: Class::Enemy,
-            id: e.id,
-        };
-        let mut fg = self.figure(k, look.clone(), false);
-        let (want, dir) = figure_want(&Motion {
-            known: fg.known,
-            prev_x: fg.x,
-            x: e.x,
-            prev_cd: fg.cd,
-            cd: e.cooldown,
-            attack_cooldown: true,
-        });
-        self.apply(&mut fg, &want);
-        self.stride(&mut fg, e.x);
-        if dir != 0 {
-            fg.left = dir < 0;
-        } else if e.boss && fg.painted {
-            self.boss_gaze(&mut fg, e, kings);
-        }
-        fg.known = true;
-        fg.x = e.x;
-        fg.cd = e.cooldown;
-        fg.lift = look.lift;
-        fg.alpha = look.alpha;
-        fg.ui = 1.0;
-        if e.fleeing {
-            fg.alpha *= FLEE_ALPHA;
-            fg.ui = FLEE_ALPHA;
-        }
-        self.figs.insert(k, fg);
     }
 }
 

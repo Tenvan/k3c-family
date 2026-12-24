@@ -197,6 +197,19 @@ fn level_wechsel_gibt_frei() {
     assert_eq!((c.freed, l.sheet_count(), l.budget()), (2, 0, Budget::default()));
 }
 
+/// Zwei Laden derselben Ebene, beide vor dem Ende des anderen geplant: Das zweite ersetzt die Sheets des ersten und gibt sie frei.
+#[test]
+fn doppeltes_laden_verliert_keine_textur() {
+    let mut l = lib();
+    let mut c = NullCanvas::default();
+    let want = levels(&[("wald", &["figuren/zwerg"])]);
+    let mut loads = [l.begin_levels(&want).unwrap(), l.begin_levels(&want).unwrap()];
+    for ld in &mut loads {
+        assert!(ld.step(&mut l, 9, &mut c).unwrap());
+    }
+    assert_eq!((c.textures, c.freed, l.sheet_count()), (4, 2, 2));
+}
+
 /// Die Fixture der Demo lädt über die Library (RU2-Lader ersetzt).
 #[test]
 fn fixture_laedt_ueber_library() {
@@ -207,6 +220,11 @@ fn fixture_laedt_ueber_library() {
     assert_eq!(assets, vec!["figuren/test".to_string()]);
     l.set_levels(&BTreeMap::from([("demo".to_string(), assets)]), &mut c)
         .unwrap();
+    assert!(l.lacks("figuren/test", "gibtsnicht") && !l.lacks("figuren/test", "idle"));
+    assert!(
+        !l.lacks("figuren/fremd", "idle"),
+        "nicht geladen heißt nicht unvollständig"
+    );
     let s = l.sheet("figuren/test", "idle").unwrap();
     assert_eq!(s.frames.len(), 2);
     assert_eq!((s.origin_x, s.origin_y), (0.5, 1.0));

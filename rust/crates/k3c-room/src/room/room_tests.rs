@@ -3,6 +3,7 @@
 use k3c_sim::island::ISLAND_SAVE_VERSION;
 
 use super::save_testutil::saved;
+use super::saver::SWITCH_SAVE_TICKS;
 use super::testutil::{Fixture, create_room, join_room, manager, move_to_exit, peer, rm, room, ticks};
 use super::{Fehler, MAX_MONARCHS, MonarchState, Peer, TEST_PREFIX, valid_slots};
 
@@ -223,7 +224,8 @@ fn speicherzeitpunkte() {
     let (code, mut xi) = create_room(&mut m, "xbox", 1, "reise", 0, &[0]);
     let saves = m.store.saves;
     move_to_exit(rm(&mut m, &code), 0);
-    ticks(&mut m, &code, 70); // 2 s am Tiefen-Eingang
+    // 2 s am Tiefen-Eingang, dann die Frist: Der Raum speichert mit Absicht erst nach dem ersten Bild der neuen Stufe
+    ticks(&mut m, &code, 70 + SWITCH_SAVE_TICKS as usize);
     assert_eq!(rm(&mut m, &code).isl.stage_of(0), Some(1), "Stufenwechsel");
     assert_eq!(m.store.saves, saves + 1, "Speicherungen beim Stufenwechsel");
     assert!(xi.has("level 1"), "{:?}", xi.log());

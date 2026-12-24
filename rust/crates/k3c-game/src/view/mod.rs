@@ -79,6 +79,7 @@ pub mod frame;
 pub mod input;
 pub mod keys;
 pub mod layer;
+pub mod lead_boss;
 pub mod profile;
 pub mod roles;
 pub mod screen;

@@ -2,12 +2,14 @@
 //! Stützbalken und Verfall der Mine, Glut des Eisenstollens, Schein der Kristall-Adern. Regeln wie `decor.rs` (Wert je
 //! Stufe, Orte aus der Position).
 
-use k3c_sim::state::World;
+use k3c_platform::{Canvas, Lamp, Rgb};
+use k3c_sim::state::{ResourceNode, World};
 
 use super::decor::{cell_hash, span, trait_of};
-use super::nature::mix;
+use super::nature::{mix, node_look, variant_look};
 use super::plan::{Item, Planner, Shape, visible};
-use crate::view::cell::Camera;
+use crate::art::brush::{UNIT, View, WALK};
+use crate::view::cell::{Camera, Cell};
 
 // Maße der Darstellung in Units.
 /// Abstand der Stützbalken-Rahmen
@@ -32,6 +34,35 @@ pub const RUBBLE_STONE: [u8; 4] = [96, 80, 66, 255];
 pub const EMBER_COLOR: [u8; 4] = [255, 122, 40, 255];
 pub const HAZE_COLOR: [u8; 4] = [200, 52, 20, 255];
 
+/// Eine gemalte Ader leuchtet selbst; ihr Licht auf Boden und Figuren: Höhe in Units, Stärke, und so viele je Zelle.
+const SHINE_UP: f32 = 0.9;
+const SHINE: f32 = 0.25;
+pub const SHINES: usize = 4;
+
+/// Weiches Licht einer gemalten Kristall-Ader: Welt-x, Reichweite in Units, Farbe und Stärke.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shine {
+    pub x: f64,
+    pub r: f32,
+    pub color: Rgb,
+    pub k: f32,
+}
+
+impl Shine {
+    /// Meldet das Licht der laufenden Szene.
+    pub fn light(&self, dst: &mut dyn Canvas, c: &Cell) {
+        let v = View::new(c);
+        let (x, y) = v.at(v.x(self.x), WALK - SHINE_UP * UNIT);
+        dst.lamp(&Lamp {
+            x,
+            y,
+            r: self.r * UNIT * v.s,
+            k: self.k,
+            color: self.color,
+        });
+    }
+}
+
 /// `vein_glow` ist die Farbe des Scheins je Kristallfarbe (Basis-Ton der Materialien kristall, purpur, smaragd).
 pub fn vein_glow(variant: &str) -> Option<[u8; 4]> {
     match variant {
@@ -43,13 +74,6 @@ pub fn vein_glow(variant: &str) -> Option<[u8; 4]> {
 }
 
 impl Planner {
-    /// `decor_glow` plant Balken, Glut und Schein (Aufruf aus `decor`).
-    pub fn decor_glow(&mut self, w: &World, k: &Camera, clock: f64) {
-        self.mine_beams(w, k);
-        self.embers(w, k, clock);
-        self.crystal_glow(w, k, clock);
-    }
-
     /// `mine_beams`: alle `BEAM_STEP` Units ein Stützbalken-Rahmen; verfallen, wenn `mix % 4 < Wert` (B-904).
     pub fn mine_beams(&mut self, w: &World, k: &Camera) {
         let Some(v) = trait_of(w, "decay") else {
@@ -138,8 +162,10 @@ impl Planner {
     }
 
     /// `crystal_glow`: Schein in der Farbe jeder sichtbaren Kristall-Ader, Radius und Deckkraft nach Wert (B-906); er
-    /// liegt vor der Ader in der Zeichenliste, also hinter ihr.
+    /// liegt vor der Ader in der Zeichenliste, also hinter ihr. Eine gemalte Ader bekommt statt der Scheiben ein Licht.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn crystal_glow(&mut self, w: &World, k: &Camera, clock: f64) {
+        self.shine.clear();
         let Some(v) = trait_of(w, "brightness") else {
             return;
         };
@@ -150,6 +176,15 @@ impl Planner {
             }
             let clr = vein_glow(&n.variant).or_else(|| vein_glow("blau")).unwrap_or_default();
             let pulse = 1.0 + 0.1 * (clock * 1.5 + f64::from(mix(n.x) % 628) / 100.0).sin();
+            if self.painted_vein(n) {
+                self.shine.push(Shine {
+                    x: n.x,
+                    r: r as f32,
+                    color: [clr[0], clr[1], clr[2]].map(|c| f32::from(c) / 255.0),
+                    k: if v > 0 { SHINE * pulse as f32 } else { 0.0 },
+                });
+                continue;
+            }
             let a = (0.12 * v as f64 * pulse) as f32;
             for radius in [r, r * 0.55] {
                 self.body.push(Item {
@@ -163,5 +198,15 @@ impl Planner {
                 });
             }
         }
+        // Die nächsten zur Bildmitte: Am Rand fällt ein Licht mehr nicht auf
+        self.shine
+            .sort_by(|a, b| (a.x - k.x).abs().total_cmp(&(b.x - k.x).abs()));
+        self.shine.truncate(SHINES);
+    }
+
+    /// Ob die Ader `n` ein gemaltes Blatt hat.
+    fn painted_vein(&self, n: &ResourceNode) -> bool {
+        let l = variant_look(&n.kind, &n.variant, "", n.x).unwrap_or_else(|| node_look(&n.kind, n.x, ""));
+        self.art.as_ref().is_some_and(|a| a.clip(l.asset, l.anim).is_some())
     }
 }

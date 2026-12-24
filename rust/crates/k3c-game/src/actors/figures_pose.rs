@@ -5,6 +5,7 @@ use k3c_platform::Canvas;
 
 use super::Actors;
 use super::anim::{ANIM_IDLE, GAIT_STAND, Pose, Want, next, shift};
+use super::call::Caller;
 use super::catalog::Look;
 use super::figures::{Figure, Key, WarnKey};
 use super::pose::advance;
@@ -47,6 +48,8 @@ impl Actors {
                 extra: "",
                 entry: None,
                 side: 0.0,
+                swarm: None,
+                caller: Caller::default(),
                 turn: None,
             },
         };
@@ -188,7 +191,7 @@ impl Actors {
             if sheet
                 && !self.is_placeholder(&fg.look.asset) // schon beim Laden gemeldet (placeholder.rs)
                 && let Some(lib) = &self.lib
-                && lib.borrow().sheet(&fg.look.asset, &p.anim).is_none()
+                && lib.borrow().lacks(&fg.look.asset, &p.anim)
             {
                 return Err(format!("sheet {} hat keine Animation „{}“", fg.look.asset, p.anim));
             }

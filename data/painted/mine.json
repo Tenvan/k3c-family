@@ -1,0 +1,159 @@
+{
+  "notes": "Mine (Tiefe 2): Schacht aus gebrochenem Fels, Gerüste, Gleisbock und Förderrad. Alle 104 Units eine Bühne mit großer Hängelaterne als Lichtmitte. Tag: Bernsteinstaub, Nacht: kühler, ein Teil der Laternen ist aus.",
+  "keys": [[0, "nacht"], [0.55, "tag"], [2.3, "tag"], [3, "nacht"], [4, "nacht"]],
+  "light": {"kind": "fern", "x": 1130, "y": 252, "from": "top", "scroll": 1, "every": 4700, "strength": 1, "pulse": [0.06, 3.4], "daylight": true, "fire": 1.5},
+  "shade": {"from": "openings", "base": 0.28, "dx": 0, "radius": [700, 1500], "glow": [1, 0.55]},
+  "trees": false,
+  "ceiling": true,
+  "far": [
+    {"kind": "sky", "piece": "landschaft/himmel-striche"},
+    {"kind": "strip", "piece": "mine/schacht", "art": "far", "ramp": "cloud", "haze": 0.8, "scroll": 0.05},
+    {"kind": "scatter", "piece": "mine/schein-fern", "art": "color", "haze": 1, "alpha": 0.5, "seed": 201, "step": 1100, "scroll": 0.09, "y": [240, 380], "size": [0.9, 1.3], "chance": 0.9},
+    {"kind": "strip", "piece": "mine/wand-fern", "art": "far", "ramp": "far1", "haze": 0.9, "scroll": 0.09},
+    {"kind": "scatter", "family": "mine/geruest", "art": "far", "ramp": "far1", "haze": 1, "seed": 231, "step": 430, "scroll": 0.12, "y": 584, "size": [0.5, 0.66], "chance": 0.85},
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.1, "speed": 3, "y": 556, "ky": 0.7, "alpha": 0.8},
+    {"kind": "scatter", "piece": "mine/schein-fern", "art": "color", "haze": 1, "alpha": 0.36, "seed": 217, "step": 1300, "scroll": 0.16, "y": [250, 420], "size": [0.8, 1.2], "chance": 0.85},
+    {"kind": "scatter", "family": "mine/geruest", "art": "far", "ramp": "far2", "haze": 0.85, "seed": 203, "step": 620, "scroll": 0.2, "y": 602, "size": [0.85, 1.05], "chance": 0.85},
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.22, "speed": -4, "y": 600, "ky": 0.6, "alpha": 0.6, "offset": 900},
+    {"kind": "strip", "piece": "mine/wand-nah", "art": "far", "ramp": "far2", "haze": 0.7, "scroll": 0.32},
+    {"kind": "scatter", "family": "mine/funzel", "art": "color", "haze": 1, "seed": 204, "step": 300, "scroll": 0.32, "y": [300, 560], "size": [0.8, 1.3], "chance": 0.6},
+    {"kind": "scatter", "family": "mine/laufsteg", "art": "far", "ramp": "far2", "haze": 0.55, "seed": 232, "step": 1500, "scroll": 0.42, "y": 610, "size": [0.95, 1.12], "chance": 0.8},
+    {"kind": "light", "piece": "mine/schein-buehne", "art": "color", "haze": 1, "alpha": 0.3}
+  ],
+  "rows": {
+    "mid": [
+      {"kind": "light", "piece": "mine/foerderrad", "art": "trunk", "haze": 0.3, "soft": 60, "dx": 330, "dy": 358},
+      {"kind": "light", "dx": 330, "dy": 358, "piece": "mine/foerderbock", "art": "trunk", "haze": 0.24, "soft": 60},
+      {"kind": "scatter", "family": "mine/gleisbock", "art": "trunk", "haze": 0.2, "soft": 60, "seed": 206, "step": 1900, "scroll": 0.62, "y": 610, "chance": 0.8}
+    ],
+    "near": [
+      {"kind": "scatter", "family": "mine/stuetzwerk-tief", "art": "trunk", "haze": 0.3, "strength": 0.35, "soft": 60, "seed": 207, "step": 1300, "scroll": 1, "y": 616, "size": [0.95, 1.08], "chance": 0.75, "open": [60, 760, 1000]},
+      {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.85, "speed": 5, "y": 606, "ky": 0.4, "alpha": 0.35, "offset": 1700},
+      {"kind": "strip", "piece": "mine/boden", "art": "bank"},
+      {"kind": "light", "piece": "mine/laterne-buehne", "art": "body", "light": 0.7},
+      {"kind": "light", "piece": "mine/schein-gross", "art": "color", "haze": 1, "alpha": 0.24},
+      {"kind": "scatter", "family": "mine/laterne", "art": "body", "seed": 208, "step": 1350, "y": [262, 330], "chance": 0.7, "sway": [0.012, 0.7, 0.003], "also": {"piece": "mine/schein-gross", "art": "color", "haze": 1, "alpha": 0.45, "when": "tag"}, "when": "tag", "open": [0, 560, 800]},
+      {"kind": "scatter", "family": "mine/laterne-aus", "art": "body", "seed": 208, "step": 1350, "y": [262, 330], "chance": 0.7, "sway": [0.012, 0.7, 0.003], "when": "nacht", "open": [0, 560, 800]},
+      {"kind": "scatter", "piece": "mine/galgen", "art": "body", "seed": 218, "step": 980, "y": 628, "chance": 0.8, "clear": 2.2, "also": {"piece": "mine/schein-galgen", "art": "color", "haze": 1, "alpha": 0.55}, "lamp": {"color": "#ffae58", "flicker": 0.1, "dx": 92, "dy": -362, "radius": 520, "k": 0.6}, "open": [60, 640, 900]},
+      {"kind": "scatter", "family": "mine/stuetzwerk", "art": "body", "seed": 209, "step": 1050, "y": 628, "chance": 0.95, "clear": 6.5, "also": {"piece": "mine/schein-stock", "art": "color", "haze": 1, "alpha": 0.55}, "lamp": {"color": "#ffae58", "flicker": 0.1, "dx": 0, "dy": -362, "radius": 540, "k": 0.6}, "open": [60, 760, 1000]},
+      {"kind": "strip", "piece": "mine/decke", "art": "trunk", "soft": 60, "from": "top"},
+      {"kind": "scatter", "family": "mine/halde", "art": "body", "seed": 210, "step": 1250, "y": 612, "size": [0.8, 1.1], "chance": 0.6, "clear": 3}
+    ],
+    "path": [
+      {"kind": "scatter", "family": "mine/laternenpfahl", "art": "body", "seed": 211, "step": 1350, "y": 629, "chance": 0.7, "clear": 3, "also": {"piece": "mine/schein-pfahl", "art": "color", "haze": 1, "alpha": 0.7}, "lamp": {"color": "#ffae58", "flicker": 0.1, "dx": 40, "dy": -150, "radius": 380, "k": 0.65}},
+      {"kind": "scatter", "family": "mine/halme", "art": "grass", "seed": 212, "step": 230, "y": [636, 646], "size": [0.7, 1.1], "chance": 0.45}
+    ],
+    "over": []
+  },
+  "ground": [
+    {"kind": "strip", "piece": "mine/ufer", "art": "bank"},
+    {"kind": "scatter", "family": "mine/halme", "art": "grass", "seed": 213, "step": 190, "y": [646, 654], "size": [0.7, 1.2], "chance": 0.5},
+    {"kind": "scatter", "family": "mine/verbau", "art": "body", "seed": 214, "step": 760, "y": 631, "chance": 0.62}
+  ],
+  "front": [
+    {"kind": "scatter", "family": "mine/vorn-oben", "art": "front", "seed": 21162, "step": 3100, "scroll": 1.4, "from": "top", "y": -6, "fit": [0.62, 0.38], "chance": 0.75},
+    {"kind": "scatter", "family": "mine/vorn-unten", "art": "front", "seed": 51008, "step": 2900, "scroll": 1.3, "margin": 420, "from": "bottom", "y": 6, "size": [0.85, 1.1], "fit": [0, 1], "chance": 0.7}
+  ],
+  "tones": {
+    "tag": {
+      "sky": [[0, "#372d22"], [0.3, "#5d4a33"], [0.62, "#8d6b42"], [0.86, "#a87d48"], [1, "#805a35"]],
+      "source": {"r": 20, "core": 0, "color": "#fff0c4", "halo": "#e8a24c", "haloR": 520},
+      "haze": "#6e5336",
+      "hazeLight": "#e6ab5c",
+      "cloud": 0.6,
+      "fog": 1,
+      "above": "#cdb087",
+      "below": "#84633f",
+      "key": "#ffd48a",
+      "keyK": 0.95,
+      "rimK": 1.4,
+      "figureSaturation": 0.95,
+      "ray": "#ffa648",
+      "rayK": 0,
+      "valleyK": 0,
+      "glint": "#ffd28c",
+      "water": "#1f3b3a",
+      "waterK": 0.24,
+      "window": "#ffcf7c",
+      "fire": 1,
+      "saturation": 1.05,
+      "contrast": 1.05,
+      "vignette": 0.62,
+      "ramps": {
+        "cloud": "#212c2b #394845 #5f6b5b #948a66 #c0a470",
+        "far1": "#2b2722 #4d4030 #7a5d3d #aa8150 #d2a263",
+        "far2": "#1c130d #39271a #5f442c #8f6a40 #c08f51 #e0b36a",
+        "forest1": "#323b3b #3d4645 #4c5654 #67716d",
+        "forest2": "#2f1f15 #3e2b1c #583e28 #8a643e #b98b56",
+        "depths": "#33261a #5a4329 #8c6c42 #bd955c",
+        "leaf": "#1e140e #271a12 #352418 #503824 #7c5937 #ba8b57",
+        "bark": "#160d08 #331d12 #5c3a21 #8d5c34 #c08a52 #e6bd84",
+        "moss": "#1b1210 #3a2018 #6a3420 #a05a30 #d09058",
+        "earth": "#140d09 #251810 #3d2818 #61412a #936840 #c39a66",
+        "grass": "#140e09 #2b1f12 #4d3a20 #7c6236 #b0905a",
+        "stone": "#1a1512 #302821 #4d4236 #74634e #a28c6c #cdb891",
+        "wood": "#160d08 #331d12 #5c3a21 #8d5c34 #c08a52 #e6bd84",
+        "cloth": "#332217 #543b26 #8f6840 #be9059 #d6a866",
+        "castle": "#3e4847 #4a5451 #5e6864 #7a837d",
+        "front": "#070504 #0d0906 #17100b"
+      }
+    },
+    "nacht": {
+      "sky": [[0, "#141b1a"], [0.3, "#2a322c"], [0.62, "#4a4a38"], [0.86, "#5f5840"], [1, "#443c2b"]],
+      "source": {"r": 20, "core": 0, "color": "#ffe6b0", "halo": "#d08a40", "haloR": 430},
+      "haze": "#33423c",
+      "hazeLight": "#d9a55c",
+      "cloud": 0.6,
+      "fog": 0.95,
+      "above": "#968d79",
+      "below": "#584632",
+      "key": "#ffc878",
+      "keyK": 0.85,
+      "rimK": 1.35,
+      "figureSaturation": 0.95,
+      "ray": "#ffa648",
+      "rayK": 0,
+      "valleyK": 0,
+      "glint": "#f0b468",
+      "water": "#102a30",
+      "waterK": 0.28,
+      "window": "#ffcf7c",
+      "fire": 1,
+      "saturation": 1.04,
+      "contrast": 1.06,
+      "vignette": 0.66,
+      "ramps": {
+        "cloud": "#15211f #22342f #3a4a42 #5f6450 #8a7f5c",
+        "far1": "#1a2626 #2a3935 #435047 #6b6b54 #978a62",
+        "far2": "#110f0c #221c16 #3a3227 #5f503a #8d7450 #b89865",
+        "forest1": "#323b3b #3d4645 #4c5654 #67716d",
+        "forest2": "#2f1f15 #3e2b1c #583e28 #8a643e #b98b56",
+        "depths": "#1c1a15 #35301f #5b4c31 #8c7147",
+        "leaf": "#1e140e #271a12 #352418 #503824 #7c5937 #ba8b57",
+        "bark": "#0f0906 #24150d #432a1a #6d4629 #9d6f43 #cda06c",
+        "moss": "#120c0b #281612 #4a2519 #744227 #a06f45",
+        "earth": "#0c0807 #190f0b #2b1d13 #483020 #724f33 #a27d54",
+        "grass": "#0d0a07 #1d160e #362a19 #5a482b #866d48",
+        "stone": "#0f0f0f #1d1d1c #323230 #50504a #767468 #a19c88",
+        "wood": "#0f0906 #24150d #432a1a #6d4629 #9d6f43 #cda06c",
+        "cloth": "#332217 #543b26 #8f6840 #be9059 #d6a866",
+        "castle": "#3e4847 #4a5451 #5e6864 #7a837d",
+        "front": "#040404 #080706 #100c09"
+      }
+    }
+  },
+  "places": {
+    "shaft": [
+      {"kind": "place", "list": "mid", "piece": "mine/foerderschacht", "art": "body", "y": 612, "lamp": {"color": "#ffae58", "flicker": 0.1, "dx": 0, "dy": -104, "radius": 420, "k": 0.8}},
+      {"kind": "place", "list": "mid", "piece": "mine/schein-gross", "art": "color", "haze": 1, "y": 508, "size": 0.5, "alpha": 0.5, "clear": 4}
+    ],
+    "rails": [
+      {"kind": "strip", "list": "near", "piece": "mine/gleis", "art": "body", "y": 626, "also": {"piece": "mine/gleis-ende", "art": "body"}},
+      {"kind": "scatter", "list": "near", "family": "mine/lore", "art": "body", "seed": 221, "step": 640, "y": 628, "chance": 0.7, "clear": 2.2}
+    ],
+    "oreVein": [
+      {"kind": "place", "list": "near", "family": "mine/erzwand", "art": "body", "haze": 0.1, "light": 1.35, "y": 618, "clear": 3.5},
+      {"kind": "scatter", "list": "path", "family": "mine/erzhaufen", "art": "body", "seed": 223, "step": 430, "y": [626, 632], "size": [0.8, 1.1], "chance": 0.7, "clear": 1.8}
+    ]
+  }
+}

@@ -31,11 +31,24 @@ export function age(time) {
   return date.toDateString() === new Date().toDateString() ? clock : `${date.toLocaleDateString('de-DE')}, ${clock}`;
 }
 
+/** Der ganze Startfilm; er steht als eigener Teil ganz oben (Wunsch von Ralf). */
+const INTRO = 'S208';
+
+/** Zieht das Intro aus seinem Teil nach vorn; ohne Intro bleibt die Liste, wie sie ist. */
+export function introFirst(parts) {
+  const intro = parts.flatMap((part) => part.pieces).find((piece) => piece.code === INTRO);
+  if (!intro) return parts;
+  const rest = parts.map((part) => ({ ...part, pieces: part.pieces.filter((piece) => piece !== intro) }));
+  const top = { id: 'intro', title: 'Intro', wide: true, pieces: [{ ...intro, group: undefined }] };
+  return [top, ...rest.filter((part) => part.pieces.length > 0)];
+}
+
 /** Holt die Liste; wirft, wenn der Server nicht antwortet. */
 export async function load() {
   const reply = await fetch('/list');
   if (!reply.ok) throw new Error(`Status ${reply.status}`);
-  Object.assign(state, await reply.json());
+  const list = await reply.json();
+  Object.assign(state, list, { parts: introFirst(list.parts) });
 }
 
 export async function sendWish(wish) {

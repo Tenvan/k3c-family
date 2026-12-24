@@ -83,11 +83,11 @@ describe('Zauber', () => {
   const skills = (JSON.parse(lies('data/monarch.json')) as { skills: Record<string, { kind: string }> }).skills;
   const slots = (JSON.parse(lies('data/sounds.json')) as { slots: { id: string; wahl: { datei: string }[] }[] }).slots;
 
-  it('haben je aktiver Fertigkeit einen eigenen Klang in ihrem Slot, der Fall des Bosses seinen', () => {
+  it('haben je aktiver Fertigkeit einen eigenen Klang in ihrem Slot, Fall des Bosses und Ankunft ihren', () => {
     const aktiv = Object.keys(skills).filter((id) => skills[id].kind === 'active');
     expect(Object.keys(ZAUBER).sort()).toEqual(aktiv.sort());
     for (const k of klaenge()) if ('zauber' in k) {
-      const slot = k.zauber in EREIGNISSE ? 'sfx:bossFallen' : `sfx:skill:${k.zauber}`;
+      const slot = EREIGNISSE[k.zauber]?.slot ?? `sfx:skill:${k.zauber}`;
       expect(slots.find((s) => s.id === slot)?.wahl[0].datei).toBe(`audio/selbst-erzeugt-${k.name}.ogg`);
     }
   });
@@ -101,6 +101,16 @@ describe('Zauber', () => {
       expect(z.zeit, id).toEqual(tafel.get(id));
       expect(z.dauer, id).toBeGreaterThanOrEqual(0.6);
       expect(z.dauer, id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('lassen die Ankunft leise und kurz: 1 bis 1,5 Sekunden, unter jedem Zauber', () => {
+    const an = Object.entries(EREIGNISSE).filter(([id]) => id.startsWith('ankunft-')).map(([, e]) => e);
+    expect(an.map((e) => e.slot).sort()).toEqual(['sfx:arrived', 'sfx:arrived:cave', 'sfx:arrived:crystal', 'sfx:arrived:ironhold', 'sfx:arrived:mine']);
+    for (const e of an) {
+      expect(e.dauer).toBeGreaterThanOrEqual(1);
+      expect(e.dauer).toBeLessThanOrEqual(1.5);
+      expect(e.laut).toBeLessThan(Math.min(...Object.values(ZAUBER).map((q) => q.laut)));
     }
   });
 

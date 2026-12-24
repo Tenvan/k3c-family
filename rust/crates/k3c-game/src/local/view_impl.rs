@@ -17,6 +17,7 @@ impl ViewSession for Session {
 
     /// Legt ein neues Spiel an und startet es; ein laufendes wird vorher gespeichert und beendet.
     fn new_game(&mut self, g: NewGame) -> Result<(), Fehler> {
+        self.settle(); // der freie Name kommt aus den Dateien
         let name = if g.name.is_empty() { self.free_name() } else { g.name };
         let opts = Options {
             grade: g.grade,

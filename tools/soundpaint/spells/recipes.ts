@@ -4,6 +4,7 @@ import { begrenze, type Stereo as Fertig } from '../dsp/core';
 import { Zufall, db, type Stereo } from '../dsp/field';
 import { momentan } from '../dsp/loudness';
 import { decke } from '../nature/recipes';
+import { ankunft, type Ankunft } from './arrival';
 import { bossfall } from './fall';
 import { auferstehung, goettlich, gruppenheilung, heilung } from './healer';
 import { eiswall, feuerball, gewitter, meteor } from './mage';
@@ -34,8 +35,18 @@ export const ZAUBER: Record<string, Zauber> = {
   backstab: zauber([0.18, 0.22], 0.6, stich), smokeBomb: zauber([0.25, 0.25], 1.6, rauch),
 };
 
+/** Ankunft auf einer Ebene: höchstens 3 dB über deren Klangteppich, so lang wie die Blende. */
+const ANKUNFT = -24;
+const da = (wohin: Ankunft, slot: string): Ereignis => ({ ...zauber([0, 0.2], 1.4, ankunft(wohin), ANKUNFT), slot });
+
+export interface Ereignis extends Zauber { /** Slot in data/sounds.json */ slot: string }
+
 /** Einzelklänge zu Ereignissen; `zeit[1]` ist der Aufschlag. */
-export const EREIGNISSE: Record<string, Zauber> = { 'boss-fall': zauber([0, 0.5], 3, bossfall, KRAFT) };
+export const EREIGNISSE: Record<string, Ereignis> = {
+  'boss-fall': { ...zauber([0, 0.5], 3, bossfall, KRAFT), slot: 'sfx:bossFallen' },
+  'ankunft-hoehle': da('hoehle', 'sfx:arrived:cave'), 'ankunft-mine': da('mine', 'sfx:arrived:mine'), 'ankunft-eisen': da('eisen', 'sfx:arrived:ironhold'),
+  'ankunft-kristall': da('kristall', 'sfx:arrived:crystal'), 'ankunft-oben': da('oben', 'sfx:arrived'),
+};
 
 /** Dateiname einer Fertigkeit: `iceWall` → `zauber-ice-wall`. */
 export const zauberDatei = (id: string): string => `zauber-${id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;

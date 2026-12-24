@@ -13,8 +13,8 @@ pub const RAMP_LEN: usize = 6;
 pub const FIELD: usize = 32;
 /// Höchstzahl der Laubvorhänge je Zelle.
 pub const CURTAINS: usize = 8;
-/// Zeilen (vec4) der Szene im Uniform-Puffer: 17 einzelne, Himmel, Wald, Helle, Vorhang, Reihen.
-pub(crate) const SCENE_ROWS: usize = 17 + 4 * 8 + RAMPS * RAMP_LEN;
+/// Zeilen (vec4) der Szene im Uniform-Puffer: 18 einzelne, Himmel, Wald, Helle, Vorhang, Reihen.
+pub(crate) const SCENE_ROWS: usize = 18 + 4 * 8 + RAMPS * RAMP_LEN;
 /// Größe einer Szene im GPU-Puffer in Byte.
 pub(crate) const SCENE_BYTES: usize = SCENE_ROWS * 16;
 /// Größe einer gemalten Instanz in Byte (24 × f32).
@@ -41,6 +41,8 @@ pub struct Source {
     pub height: f32,
     /// Wie viel sie scheint: 0 unter dem Horizont, 1 frei am Himmel.
     pub strength: f32,
+    /// Wie viel ihre Lage zählt (Lichtseite von Fels und Stämmen, Strahlen): 0, wo die nächste Quelle übernimmt, sonst 1.
+    pub side: f32,
 }
 
 /// Laubvorhang: An `x` (Vorbild) entscheidet die Höhe, ob ein Strahl durchkommt.
@@ -52,7 +54,7 @@ pub struct Curtain {
     pub pattern: f32,
 }
 
-/// Farben und Stärken einer Tageszeit (`data/painted.json`), fertig gemischt.
+/// Farben und Stärken einer Tageszeit (`data/painted/<ebene>.json`), fertig gemischt.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Tones {
     pub sky: [(Rgb, f32); 8],
@@ -84,6 +86,26 @@ impl Tones {
     }
 }
 
+/// Wasser vor der Bühne; die Vorgabe ist die Strömung im Wald.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flow {
+    /// 0 = Strömung, 1 = fast ein Spiegel.
+    pub calm: f32,
+    /// Stärke der vereinzelten Glanzstriche und der Glanzbahn unter der Quelle.
+    pub sparkle: f32,
+    pub path: f32,
+}
+
+impl Default for Flow {
+    fn default() -> Self {
+        Self {
+            calm: 0.0,
+            sparkle: 1.0,
+            path: 1.0,
+        }
+    }
+}
+
 /// Alles, was die Shader über eine Zelle wissen müssen.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Scene {
@@ -103,6 +125,7 @@ pub struct Scene {
     /// Abblenden nach Schwarz (0 … 1) und Tönung über alles mit Anteil.
     pub fade: f32,
     pub tint: (Rgb, f32),
+    pub flow: Flow,
     /// Walddichte und Licht im Waldgrund an [`FIELD`] Stellen ab `field_x` (Vorbild), je 1/30 der Zelle auseinander. Die
     /// Stellen stehen fest in der Welt, sonst flimmert der Waldrand bei jeder Kamerafahrt.
     pub field_x: f32,
@@ -139,6 +162,12 @@ impl Scene {
             row(t.water, t.water_k),
             [t.saturation, t.contrast, t.vignette, self.fade],
             row(self.tint.0, self.tint.1),
+            [
+                self.flow.calm,
+                0.34 * self.flow.sparkle,
+                s.strength * self.flow.path,
+                s.side,
+            ],
         ];
         let mut out = [[0.0; 4]; SCENE_ROWS];
         let mut at = 0;
@@ -166,6 +195,8 @@ pub struct Sky {
     pub x: f32,
     pub strength: f32,
     pub height: f32,
+    /// Wie viel ihre Lage zählt ([`Source::side`]).
+    pub side: f32,
     /// 0 = Tag, 1 = Nacht.
     pub night: f32,
 }

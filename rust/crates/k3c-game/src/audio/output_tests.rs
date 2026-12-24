@@ -25,6 +25,7 @@ fn req(slot: &'static str, gain: f64) -> Request {
     Request {
         slot: slot.into(),
         gain,
+        ..Request::default()
     }
 }
 
@@ -43,6 +44,7 @@ fn one_loop(gain: f64) -> Vec<Loop> {
         key: 0,
         slot: FIRE,
         gain,
+        ..Loop::default()
     }]
 }
 

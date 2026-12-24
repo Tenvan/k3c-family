@@ -4,15 +4,17 @@
 //!
 //! Abweichungen von Go: (1) `info` prüft einen Eintrag mit `parse_island_save` und denselben Tabellen wie `Manager::load_in`
 //! (Spieldaten, Standardwerte, Standard-Welt), baut die Insel aber nicht auf; die Tabellen entstehen einmal je `list`.
-//! (2) Gespeichert wird im Takt (`InlineWriter` des Raums), es gibt keinen Thread; `WatchedStore` teilt seine Ergebnisse
-//! über `Arc<Mutex<…>>` nur, weil der Manager den Store besitzt. (3) Der Ordner der weiteren Welten ist ein `Source`
+//! (2) Gespeichert wird im Takt oder im Thread (`savethread.rs`); beide Stores melden ihre Ergebnisse über das geteilte
+//! `SaveResults`. Liste, freier Name und Löschen warten erst auf das Schreiben (`settle`). (3) Der Ordner der weiteren Welten ist ein `Source`
 //! (Datenordner mit `worlds/<id>.json`, `worlds_source`).
 
 use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 
 use k3c_room::room::Log as _;
-use k3c_room::store::{SaveInfo as StoreInfo, Stamp};
+use k3c_room::store::{SaveInfo as StoreInfo, Saves, Stamp};
 use k3c_sim::island::save::SaveTables;
 use k3c_sim::island::{STANDARD_WORLD_ID, WorldDef, parse_island_save, standard_world};
 use k3c_sim::world::base::base;
@@ -20,7 +22,9 @@ use k3c_sim::world::values_room::default_values_from;
 
 use super::error::{UserError, describe, user_err};
 use super::route::{load_world_def, route_of_def};
+use super::savethread::{JobTime, ThreadWriter};
 use super::session::Session;
+use super::watched::WatchedStore;
 use super::worlds::game_data;
 use crate::view::session::{SaveInfo, WorldInfo};
 
@@ -32,9 +36,34 @@ fn parse_time(s: &str) -> Option<std::time::SystemTime> {
 }
 
 impl Session {
+    /// Lässt den Raum des laufenden Spiels seine Spielstände in einem eigenen Thread schreiben (`Config::background`).
+    pub(super) fn start_save_thread(&mut self) {
+        if !self.background {
+            return;
+        }
+        let (dir, shared) = (self.dir.clone(), Arc::clone(&self.results));
+        let writer = ThreadWriter::start(self.log.clone(), move |time| {
+            WatchedStore::new(durable_saves(dir, time), shared)
+        });
+        self.with_room(|r, _| r.saves = Box::new(writer));
+    }
+
+    /// Speichert sofort, was nach einem Stufenwechsel noch auf seine Frist wartet (`Config::keep_pending`).
+    pub(super) fn save_pending(&mut self) {
+        if self.keep_pending {
+            self.with_room(|r, env| r.save_pending(env));
+        }
+    }
+
+    /// Wartet, bis kein Spielstand des laufenden Spiels mehr aussteht; danach stimmen die Dateien im Ordner.
+    pub(super) fn settle(&mut self) {
+        self.with_room(|r, env| r.flush(env));
+    }
+
     /// Go: `List`: neueste zuerst (gleiche Zeit: nach Name); kaputte und unbekannte Versionen stehen mit `loadable` false
     /// und Grund in der Liste.
     pub(super) fn saves_list(&mut self) -> Result<Vec<SaveInfo>, UserError> {
+        self.settle();
         let raw = self.saves.list();
         let checker = SaveChecker::new();
         let mut worlds = HashMap::new(); // Welt-ID → Welt, je Liste einmal gelesen (Vorschau, GS3.8)
@@ -103,6 +132,7 @@ impl Session {
                 None,
             ));
         }
+        self.settle();
         let saves = &mut self.saves;
         let res = match self.m.as_mut() {
             Some(m) => m.delete_save(name, || saves.discard(name)),
@@ -113,7 +143,7 @@ impl Session {
         Ok(())
     }
 
-    /// Go: `freeName`: der erste freie Name spiel-1, spiel-2 … im Ordner.
+    /// Go: `freeName`: der erste freie Name spiel-1, spiel-2 … im Ordner (vorher `settle`).
     pub(super) fn free_name(&self) -> String {
         let used: Vec<String> = self.saves.list().into_iter().map(|e| e.name).collect();
         (1..)
@@ -151,9 +181,16 @@ impl Session {
     }
 }
 
+/// Die Spielstände des Schreib-Threads: Er darf auf die Platte warten, jeder Stand übersteht darum einen Stromausfall.
+pub(super) fn durable_saves(dir: PathBuf, time: JobTime) -> Saves {
+    let mut saves = Saves::new(dir, move || time.get());
+    saves.fs.durable();
+    saves
+}
+
 /// Die Tabellen, mit denen `parse_island_save` einen Spielstand prüft (wie `Manager::load_in_from`).
 struct SaveChecker {
-    data: std::sync::Arc<k3c_data::Data>,
+    data: Arc<k3c_data::Data>,
     defaults: k3c_sim::state::WorldValues,
     std_world: k3c_sim::island::WorldDef,
 }

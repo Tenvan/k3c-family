@@ -7,12 +7,11 @@
 //! (`stage_ref`, Entscheidung 4); danach geht beides zurück (`put_stage_ref`).
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use k3c_data::difficulty::DifficultyFile;
 use k3c_data::hub::Stock;
 use k3c_data::waves::WavesDataDepthScaling;
-
-use std::sync::Arc;
 
 use crate::boss::endboss::EndbossFight;
 use crate::state::island_ref::{IslandEvents, IslandView};
@@ -28,6 +27,7 @@ pub mod data;
 pub mod defeat;
 pub mod endboss;
 pub mod errand;
+pub mod fresh;
 pub mod harbor_start;
 pub mod keys;
 pub mod nature;
@@ -198,6 +198,7 @@ pub struct Island {
     pub hermit: crate::hermit::Hermit,
     /// Das Fest der Insel (RU62.12, B-973); ohne Eintrag in festival.json trägt die Insel keines.
     pub festival: crate::festival::Festival,
+    pub fresh: fresh::FreshStages,
 }
 
 impl Island {

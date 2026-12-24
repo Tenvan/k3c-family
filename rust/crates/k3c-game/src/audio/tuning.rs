@@ -59,6 +59,8 @@ pub struct Landscape {
     /// bis zu diesem Abstand steht man am Feuer
     #[serde(rename = "amFeuer")]
     pub at_fire: f64,
+    #[serde(rename = "tiefe")]
+    pub depth: Deep,
     #[serde(rename = "gleitenWald")]
     pub slow: f64,
     #[serde(rename = "gleitenFeuer")]
@@ -91,6 +93,50 @@ pub struct River {
     pub night: f64,
 }
 
+/// Die Umgebung unter Tage.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+pub struct Deep {
+    /// der Klangteppich der Ebene
+    #[serde(rename = "teppich")]
+    pub carpet: f64,
+    /// Der Fluss fließt auch hier, unabhängig von der Tageszeit.
+    #[serde(rename = "fluss")]
+    pub river: f64,
+    /// So schnell blendet die Umgebung beim Wechsel der Stufe über.
+    #[serde(rename = "gleiten")]
+    pub glide: f64,
+}
+
+/// Der Nachhall einer Ebene (Abschnitt `raeume`, Schlüssel = Biom).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+pub struct Echoes {
+    /// Sekunden bis zum Verklingen
+    #[serde(rename = "nachhall")]
+    pub seconds: f64,
+    /// Sekunden bis zum ersten Rückwurf
+    #[serde(rename = "vorlauf")]
+    pub before: f64,
+    /// Oberhalb dieser Frequenz in Hz schlucken die Wände
+    #[serde(rename = "hoehen")]
+    pub tone: f64,
+    /// Anteil der Effekte und Hufe, der in den Raum geht
+    #[serde(rename = "anteil")]
+    pub share: f64,
+}
+
+impl Echoes {
+    pub fn check(&self, biome: &str) -> Result<(), String> {
+        let section = format!("raeume › {biome}");
+        each(&section, &[("anteil", self.share)], level, "nicht in [0, 1]")?;
+        let sizes = [
+            ("nachhall", self.seconds),
+            ("vorlauf", self.before),
+            ("hoehen", self.tone),
+        ];
+        each(&section, &sizes, positive, "nicht größer als 0")
+    }
+}
+
 /// Eine Gangart: ab diesem Tempo (Units/s), Pegel des Hufschlags.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 pub struct Gait {
@@ -109,6 +155,9 @@ pub struct Times {
     pub first: Change,
     #[serde(rename = "tageszeit")]
     pub daytime: Change,
+    /// zwischen Oberfläche und Tiefe und von Ebene zu Ebene
+    #[serde(rename = "ebene")]
+    pub level: Change,
     /// ins Hauptmenü, aus dem Menü und aus einem Kampf ohne Entwarnung
     #[serde(rename = "menue")]
     pub menu: Change,
@@ -208,6 +257,8 @@ impl Landscape {
             ("grillenOhneWald", self.crickets_open),
             ("kauzOhneWald", self.owl_open),
             ("voegelBeiGefahr", self.birds_danger),
+            ("tiefe.teppich", self.depth.carpet),
+            ("tiefe.fluss", self.depth.river),
             ("wetter", self.weather),
             ("lagerfeuer", self.campfire),
             ("fackel", self.torch),
@@ -224,6 +275,7 @@ impl Landscape {
             ("lagerfeuerReichweite", self.campfire_reach),
             ("fackelReichweite", self.torch_reach),
             ("amFeuer", self.at_fire),
+            ("tiefe.gleiten", self.depth.glide),
             ("gleitenWald", self.slow),
             ("gleitenFeuer", self.near),
             ("gleitenGrillen", self.hush),
@@ -248,6 +300,7 @@ impl Times {
         let changes = [
             ("beginn", self.first),
             ("tageszeit", self.daytime),
+            ("ebene", self.level),
             ("menue", self.menu),
             ("warnung", self.warning),
             ("kampf", self.battle),

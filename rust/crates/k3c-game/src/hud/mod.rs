@@ -37,8 +37,10 @@ pub mod banner;
 pub mod bottle;
 pub mod coins;
 pub mod data;
+mod depth;
 pub mod draw;
 mod drawcell;
+mod draweyes;
 pub mod drawglyph;
 pub mod drawlean;
 pub mod drawmenu;
@@ -254,11 +256,11 @@ impl Hud {
         self.lib.as_ref().map(|l| Ref::map(l.borrow(), |l| &l.font))
     }
 
-    /// Ob die Welt gemalt erscheinen kann: Blätter geladen und Zeichenfläche fähig, wie `Library::painted_for`. Sonst
+    /// Ob die Ebene gemalt erscheinen kann: Paket geladen und Zeichenfläche fähig, wie `Library::painted_for`. Sonst
     /// steht Papierschnitt im Bild, und dazu gehört die volle Anzeige.
-    fn sheets_shown(&self) -> bool {
+    fn sheets_shown(&self, level: &str) -> bool {
         let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
-        self.can_paint && lib.is_some_and(|l| l.painted.is_some())
+        self.can_paint && lib.is_some_and(|l| l.painted_level(level).is_some())
     }
 
     /// seat liefert den Zustand des Spielers p (None, wenn er keinen hat).

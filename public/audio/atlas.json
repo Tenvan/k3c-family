@@ -5,152 +5,168 @@
     "ogg": "atlas.ogg"
   },
   "sprites": {
-    "sfx:arrow": {
+    "sfx:arrived": {
       "start": 0,
+      "duration": 1.4
+    },
+    "sfx:arrived:cave": {
+      "start": 1.55,
+      "duration": 1.4
+    },
+    "sfx:arrived:crystal": {
+      "start": 3.1,
+      "duration": 1.4
+    },
+    "sfx:arrived:ironhold": {
+      "start": 4.65,
+      "duration": 1.4
+    },
+    "sfx:arrived:mine": {
+      "start": 6.2,
+      "duration": 1.4
+    },
+    "sfx:arrow": {
+      "start": 7.75,
       "duration": 0.4
     },
     "sfx:boss": {
-      "start": 0.55,
+      "start": 8.3,
       "duration": 1.48
     },
     "sfx:bossFallen": {
-      "start": 2.18,
+      "start": 9.93,
       "duration": 3
     },
     "sfx:build": {
-      "start": 5.33,
+      "start": 13.08,
       "duration": 0.261
     },
     "sfx:buildProgress": {
-      "start": 5.741,
+      "start": 13.491,
       "duration": 0.937
     },
     "sfx:coin": {
-      "start": 6.829,
+      "start": 14.579,
       "duration": 0.846
     },
     "sfx:coinGive": {
-      "start": 7.824,
+      "start": 15.574,
       "duration": 0.338
     },
     "sfx:death": {
-      "start": 8.312,
+      "start": 16.062,
       "duration": 1.001
     },
     "sfx:hit": {
-      "start": 9.464,
+      "start": 17.214,
       "duration": 0.431
     },
     "sfx:hub": {
-      "start": 10.044,
+      "start": 17.794,
       "duration": 0.937
     },
     "sfx:kill": {
-      "start": 11.132,
+      "start": 18.882,
       "duration": 0.115
     },
-    "sfx:portal": {
-      "start": 11.397,
-      "duration": 0.981
-    },
     "sfx:revive": {
-      "start": 12.528,
+      "start": 19.147,
       "duration": 1.233
     },
     "sfx:revived": {
-      "start": 13.911,
+      "start": 20.53,
       "duration": 1.233
     },
     "sfx:skill": {
-      "start": 15.294,
+      "start": 21.913,
       "duration": 0.981
     },
     "sfx:skill:backstab": {
-      "start": 16.425,
+      "start": 23.044,
       "duration": 0.62
     },
     "sfx:skill:divineShield": {
-      "start": 17.195,
+      "start": 23.814,
       "duration": 2.4
     },
     "sfx:skill:fireball": {
-      "start": 19.745,
+      "start": 26.364,
       "duration": 1.9
     },
     "sfx:skill:groupHeal": {
-      "start": 21.795,
+      "start": 28.414,
       "duration": 2.6
     },
     "sfx:skill:heal": {
-      "start": 24.545,
+      "start": 31.164,
       "duration": 2
     },
     "sfx:skill:healer": {
-      "start": 26.695,
+      "start": 33.314,
       "duration": 1.233
     },
     "sfx:skill:iceWall": {
-      "start": 28.078,
+      "start": 34.697,
       "duration": 1.9
     },
     "sfx:skill:ironWall": {
-      "start": 30.128,
+      "start": 36.747,
       "duration": 1.9
     },
     "sfx:skill:lastStand": {
-      "start": 32.178,
+      "start": 38.797,
       "duration": 2.7
     },
     "sfx:skill:lightningStorm": {
-      "start": 35.028,
+      "start": 41.647,
       "duration": 3
     },
     "sfx:skill:mage": {
-      "start": 38.178,
+      "start": 44.797,
       "duration": 0.981
     },
     "sfx:skill:meteor": {
-      "start": 39.31,
+      "start": 45.928,
       "duration": 3
     },
     "sfx:skill:resurrection": {
-      "start": 42.46,
+      "start": 49.078,
       "duration": 3
     },
     "sfx:skill:shieldBash": {
-      "start": 45.61,
+      "start": 52.228,
       "duration": 0.897
     },
     "sfx:skill:smokeBomb": {
-      "start": 46.657,
+      "start": 53.276,
       "duration": 1.6
     },
     "sfx:skill:tank": {
-      "start": 48.407,
+      "start": 55.026,
       "duration": 0.373
     },
     "sfx:skill:taunt": {
-      "start": 48.93,
+      "start": 55.549,
       "duration": 1.6
     },
     "sfx:skill:thief": {
-      "start": 50.68,
+      "start": 57.299,
       "duration": 0.4
     },
     "sfx:strike": {
-      "start": 51.23,
+      "start": 57.849,
       "duration": 0.24
     },
     "sfx:uiConfirm": {
-      "start": 51.62,
+      "start": 58.239,
       "duration": 0.238
     },
     "sfx:uiSelect": {
-      "start": 52.008,
+      "start": 58.627,
       "duration": 0.078
     },
     "sfx:warn": {
-      "start": 52.237,
+      "start": 58.855,
       "duration": 1.48
     }
   }

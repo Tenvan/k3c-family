@@ -24,15 +24,7 @@ keine
 | NW4 | DEV | NAC | Cheat-Fenster härten, F9-Menü entfernen, Rig-Export angleichen | – | Entwurf | `geplant/NW4-cheat-fenster-und-rig-export/` |
 | NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Blend, Importregel, Fenster-API, Ladeweg, Platzhalter | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
 | NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Sprint-Prüfung, Tune-Rückruf, Datenprüfungen, Welt-Schalter, e2e, Schiff-Tests | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
-| TI1 | SRV, CLI, PAP | TIE | Fundament der Ebenen und Höhlenlandschaft | – | bereit | `geplant/TI1-fundament-und-hoehlenlandschaft/` |
-| TI2 | CLI | TIE | Höhle: Orte, Rohstoffe und Klang der Tiefen | – | Entwurf | `geplant/TI2-hoehle-orte-rohstoffe-klang/` |
-| TI3 | PAP | TIE | Wesen der Höhle | – | Entwurf | `geplant/TI3-wesen-der-hoehle/` |
-| TI4 | PAP | TIE | Landschaft der Mine | – | Entwurf | `geplant/TI4-landschaft-der-mine/` |
-| TI5 | PAP | TIE | Wesen der Mine | – | Entwurf | `geplant/TI5-wesen-der-mine/` |
-| TI6 | PAP | TIE | Landschaft des Eisenstollens | – | Entwurf | `geplant/TI6-landschaft-des-eisenstollens/` |
-| TI7 | PAP | TIE | Wesen des Eisenstollens | – | Entwurf | `geplant/TI7-wesen-des-eisenstollens/` |
-| TI8 | PAP | TIE | Landschaft der Kristallhöhle | – | Entwurf | `geplant/TI8-landschaft-der-kristallhoehle/` |
-| TI9 | PAP | TIE | Wesen der Kristallhöhle | – | Entwurf | `geplant/TI9-wesen-der-kristallhoehle/` |
+| TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
 | AB1 | DEV | ABN | Abnahmen am Gerät: Sammlung der offenen Abnahmen | – | Entwurf | `geplant/AB1-abnahmen-am-geraet-sammlung/` |
 | BAL11 | SIM | BAL | Abnahme-Läufe der Rust-Umstellung: Sim, Balance, Gen, Race | – | Entwurf | `geplant/BAL11-abnahme-laeufe-rust-umstellung/` |
@@ -531,3 +523,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | GM2 | Gemalte Welt im Spiel: Licht, Wald, Wasser, König, Volk und Bauten | `erledigt/GM2-gemalte-welt-im-spiel/` |
 | GM3 | Klang der gemalten Welt: Musik nach Tageszeit, Warnung, leiser Kampf, lebendige Umgebung | `erledigt/GM3-klang-der-gemalten-welt/` |
 | GM4 | Startfilm, Menü auf lebender Welt und lebendige Anzeige | `erledigt/GM4-startfilm-menue-anzeige/` |
+| TI1 | Fundament der Ebenen und Höhlenlandschaft | `erledigt/TI1-fundament-und-hoehlenlandschaft/` |

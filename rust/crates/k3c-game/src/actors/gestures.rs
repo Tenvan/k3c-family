@@ -13,7 +13,12 @@ use crate::view::frame::Event;
 /// Schwerthieb des Königs aus dem Stand (Name in `tools/paint`).
 pub const STRIKE: &str = "hieb";
 /// Bosse mit eigenem gemalten Blatt, die im Papierschnitt nur ein vergrößerter Gegner sind.
-const OWN: [(&str, &str); 1] = [("forestChieftain", "bosse/wald-haeuptling")];
+const OWN: [(&str, &str); 4] = [
+    ("forestChieftain", "bosse/wald-haeuptling"),
+    ("caveColossus", "bosse/hoehlen-koloss"),
+    ("pitLord", "bosse/gruben-fuerst"),
+    ("smeltTitan", "bosse/schmelz-titan"),
+];
 /// Gesten der Zauber und Schilde.
 pub const CAST: &str = "zauber";
 pub const BLOCK: &str = "schild";

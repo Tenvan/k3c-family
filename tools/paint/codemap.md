@@ -11,6 +11,8 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 | `main.ts` | Aufruf `[gruppe \| gruppe/id] … [--alles]`; je offenem Stück ein eigener Prozess, `K3C_PAINT_JOBS` begrenzt die Zahl (Vorgabe: Kerne minus 4) |
 | `registry.ts` | Gruppen sind die Ordner unter `assets/` mit `index.ts` (`stuecke: Stueck[]`) |
 | `make.ts` | malt alle Bewegungen eines Stücks, schreibt Raster und Manifest |
+| `args.ts` | Prüft die Angaben zu `main.ts`: Unbekannte Schalter, Gruppen und Stücke brechen ab, bevor gemalt oder aufgeräumt wird |
+| `stamp.ts` | Stempelt bei jedem Lauf von `main.ts`, auch auf aktuellen Blättern, `quelle` (Quellgruppe, für die Pakete je Ebene) und `treffer` (Sekunden bis zum Schlag, Schuss oder Ruf der Wesen aus den Tiefen) ins Manifest; `bun tools/paint/stamp.ts [gruppe \| gruppe/id]` zieht nur die Manifeste nach (nicht in `make.ts`, das steckt im Schlüssel) |
 | `cache.ts` | Schlüssel je Gruppe aus `core/`, `assets/shared/` und `assets/<gruppe>/` (ohne Tests); Ziel `ZIEL`, für Tests über `K3C_PAINT_OUT` umgelenkt |
 | `core/asset.ts` | `Stueck`, `Bewegung`, Maßstab (45,3 Bildpunkte je Unit) |
 | `core/body.ts`, `core/bake.ts` | Formenblatt und sein Backen zu Farbe und Normalen mit Pinselstrichen |
@@ -21,7 +23,7 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 Die Kennung eines Stücks (`<gruppe>/<id>`, z. B. `landschaft/wiese`) ist der Zielordner, nicht der Quellordner.
 
 ## Kanäle der Bilder
-Im Speicher sind die Bilder vormultipliziert, im PNG steht gerade Farbe (`core/png.ts`). Die Art wählt das Spiel beim Zeichnen (`Art` in `rust/crates/k3c-platform/src/scene.rs`), gerechnet wird in `backend/scene/paint.wgsl` und `water.wgsl`. „Ton“ ist eine Stelle in einer Farbreihe aus `data/painted.json`: Farbe und Tageszeit kommen erst im Spiel.
+Im Speicher sind die Bilder vormultipliziert, im PNG steht gerade Farbe (`core/png.ts`). Die Art wählt das Spiel beim Zeichnen (`Art` in `rust/crates/k3c-platform/src/scene.rs`), gerechnet wird in `backend/scene/paint.wgsl` und `water.wgsl`. „Ton“ ist eine Stelle in einer Farbreihe der Ebene (`data/painted/<ebene>.json`): Farbe und Tageszeit kommen erst im Spiel.
 
 | Art (Shader) | Rot | Grün | Blau | Deckkraft |
 |---|---|---|---|---|
@@ -29,7 +31,7 @@ Im Speicher sind die Bilder vormultipliziert, im PNG steht gerade Farbe (`core/p
 | Wasser `wasser-striche` (`water.wgsl`, `roh`) | wie Himmel | wie Himmel | Helligkeit | Zufall je Strich (Takt) |
 | fern: Berge, Wälder, Burg (`FERNE`) | Ton | Seite zum Licht, 0,5 = keine | Dunstanteil | Form |
 | wolke (`WOLKEN`) | Ton | Normale x | Normale y | Form |
-| stamm (`STAMM`) | Ton | Normale x | Moos | Form |
+| stamm (`STAMM`) | Ton | Normale x (breite Stücke: Zeile mit `soft`, siehe unten) | Moos | Form |
 | laub (`BLATT`) | Ton | Normale x | Normale y | Form |
 | gras (`HALM`) | Ton im tiefen Schatten | Zuwachs bei Bodenlicht | Moos | Form |
 | ufer (`UFER`) | Ton im Schatten | Zuwachs bei Bodenlicht | Stein | Form |
@@ -39,6 +41,8 @@ Im Speicher sind die Bilder vormultipliziert, im PNG steht gerade Farbe (`core/p
 | farbe: Mond, Sterne, Blüten, Beeren (`FARBE`) | Farbe | Farbe | Farbe | Form |
 | Figuren und Bauten (`FIGUR`) | Farbe | Farbe | Farbe | Form |
 
+Die Lichtseite eines Stamms springt genau unter der Quelle um. An schmalen Stämmen sieht man das nicht, an breiten Stücken (Decke, Lochlippe, Säulen ab etwa 200 Punkten) steht dort eine senkrechte Naht. Solche Zeilen bekommen in `data/painted/<ebene>.json` das Feld `soft` (Breite des Übergangs in Punkten, üblich 60; 0 oder weggelassen = harter Wechsel wie im Wald).
+
 Figuren und Bauten haben dazu je Bewegung:
 - `<name>.n.png` (Normalen): Rot und Grün = Normale x und y (0,5 = flach), Blau = Lichtanteil × (1 + Glanz) / 2, Deckkraft wie die Farbe.
 - `<name>.g.png` (Glut): leuchtet selbst, liegt deckend auf Schwarz, das Spiel addiert sie.
@@ -47,7 +51,7 @@ Figuren und Bauten haben dazu je Bewegung:
 
 ## Ablage
 - `<name>.png` (dazu `.n.png`, `.g.png`): Raster mit `spalten` Bildern je Zeile, 4096 Punkte breit höchstens, 4 Punkte Rand; Panoramen (`ring`) unbeschnitten.
-- `manifest.json`: `schluessel`, `masstab`, `ring`, `roh` und je Bewegung `frames`, `fps`, `rahmen` (1/32 Unit, Fußpunkt bei 0/0), `frameW`, `frameH`, `spalten`, `weg`, `punkte` (Units ab Fußpunkt).
+- `manifest.json`: `schluessel`, `quelle` (`stamp.ts`), `masstab`, `ring`, `roh` und je Bewegung `frames`, `fps`, `rahmen` (1/32 Unit, Fußpunkt bei 0/0), `frameW`, `frameH`, `spalten`, `weg`, `punkte` (Units ab Fußpunkt), `treffer` (`stamp.ts`).
 - Bewegungen: ruhende Stücke heißen `ruhe`; `name+zusatz` liegt Bild für Bild über `name`, `name@variante` ersetzt es (gleiche Bildzahl).
 
 ## Flow

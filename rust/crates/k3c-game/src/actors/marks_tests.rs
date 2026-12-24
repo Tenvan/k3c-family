@@ -5,7 +5,9 @@ use std::rc::Rc;
 use k3c_sim::state::{Enemy, Job, Player, Troop, World as SimWorld};
 
 use super::*;
-use crate::actors::figures::{Class, FLEE_ALPHA, Key, STEALTH_MAX};
+use crate::actors::catalog::load_catalog;
+use crate::actors::figures::{Class, FLEE_ALPHA, Figure, Key, STEALTH_MAX};
+use crate::actors::markdraw::{boss_on_top, wears_bar};
 use crate::actors::new;
 use crate::view::frame::{Frame, Seat, Stage};
 
@@ -174,5 +176,42 @@ fn ui_alpha_follows_container() {
     ] {
         let fg = d.figs.get(&k).unwrap_or_else(|| panic!("{k:?}: keine Figur"));
         assert_eq!(fg.ui, want, "{k:?}: Anzeigen-Deckkraft");
+    }
+}
+
+/// Gemalt verliert nur der Boss den Balken über dem Kopf, den die Anzeige oben zeigt; ein zweiter Boss, Gegner und Papier
+/// behalten ihren.
+#[test]
+fn nur_der_boss_der_anzeige_verliert_den_kopfbalken() {
+    let foe = |id: i64, kind: &str, boss: bool| Enemy {
+        id,
+        kind: kind.into(),
+        boss,
+        hp: 50.0,
+        max_hp: 100.0,
+        ..Enemy::default()
+    };
+    let (rat, titan) = (foe(1, "zombie", false), foe(2, "shardTitan", true));
+    let (queen, warden) = (foe(3, "ratQueen", true), foe(4, "crystalHeartWarden", true));
+    let mut a = new(None);
+    let cat = load_catalog(&k3c_data::Source::from_env()).expect("Katalog");
+    let mut fg = a.figure(Key::default(), Default::default(), false);
+    let both = vec![rat.clone(), titan.clone(), warden.clone()];
+    let cases = [
+        (both, vec![1, 2]),
+        (vec![rat.clone(), titan.clone()], vec![1]),
+        (vec![titan, queen], vec![3]),
+        (vec![rat], vec![1]),
+    ];
+    for (enemies, bars) in cases {
+        let on_top = boss_on_top(&cat, &enemies);
+        let worn = |fg: &Figure| -> Vec<i64> {
+            let wears = |e: &&Enemy| wears_bar(fg, e, on_top);
+            enemies.iter().filter(wears).map(|e| e.id).collect()
+        };
+        fg.painted = true;
+        assert_eq!(worn(&fg), bars);
+        fg.painted = false;
+        assert_eq!(worn(&fg).len(), enemies.len(), "Papier zeigt jeden Balken");
     }
 }

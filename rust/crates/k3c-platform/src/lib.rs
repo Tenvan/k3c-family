@@ -4,6 +4,8 @@
 //! headless) ist reiner Rust-Code ohne Grafikabhängigkeit und lässt sich ohne Fenster testen.
 #![forbid(unsafe_code)]
 
+use std::sync::Arc;
+
 mod affine;
 mod audio;
 mod backend;
@@ -16,6 +18,7 @@ mod input;
 pub mod log;
 mod measure;
 mod mirror;
+mod pixels;
 mod river;
 mod runner;
 mod scene;
@@ -23,7 +26,7 @@ mod shape;
 mod ttf;
 
 pub use affine::Affine;
-pub use audio::{AudioOut, Limiter, NullAudio, Pcm, SoundId, VoiceId, open_audio, open_audio_with};
+pub use audio::{AudioOut, Echo, Hall, Limiter, NullAudio, Pcm, Room, SoundId, VoiceId, open_audio, open_audio_with};
 pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
 pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
@@ -31,10 +34,11 @@ pub use headless::{NullCanvas, run_headless};
 pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
 pub use measure::{Measure, Summary};
 pub use mirror::{MirrorUniforms, mirror_fragment};
+pub use pixels::{Pixels, Strip};
 pub use river::{RiverUniforms, river_fragment};
 pub use runner::Runner;
 pub use scene::{
-    Art, CURTAINS, Curtain, FIELD, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, Scene, Sky, Source, Tones,
+    Art, CURTAINS, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, Scene, Sky, Source, Tones,
 };
 pub use ttf::FontId;
 
@@ -152,10 +156,33 @@ pub trait Canvas {
     fn can_mirror(&self) -> bool {
         false
     }
-    /// Lädt Farbe und Normalen gleicher Größe (RGBA8, vormultipliziert) als ein Bild mit Verkleinerungsstufen, für
-    /// [`Canvas::paint`]; ohne Normalen gilt das Bild als flach.
-    fn texture_pair(&mut self, color: &[u8], _normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
-        self.texture(color, w, h)
+    /// Legt Platz für ein Bild wie `like` an (mit `normal` auch für Normalen gleicher Größe, sonst gilt es als flach); den
+    /// Inhalt bringt [`Canvas::texture_rows`], auch über mehrere Bilder verteilt. Flächen ohne Streifen laden `like` sofort.
+    fn texture_space(&mut self, like: &Pixels, _normal: bool) -> TexId {
+        let (w, h) = like.size();
+        self.texture(&like.levels()[0], w, h)
+    }
+    /// Schreibt einen Streifen in ein Bild aus [`Canvas::texture_space`].
+    fn texture_rows(&mut self, _t: TexId, _s: Strip) {}
+    /// Lädt Farbe und Normalen gleicher Größe (RGBA8, vormultipliziert) am Stück als ein Bild mit Verkleinerungsstufen, für
+    /// [`Canvas::paint`].
+    fn texture_pair(&mut self, color: &[u8], normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
+        let color = Arc::new(Pixels::shrunk(color.to_vec(), w, h));
+        let normal = normal.map(|n| Arc::new(Pixels::shrunk(n.to_vec(), w, h)));
+        let t = self.texture_space(&color, normal.is_some());
+        for (pixels, normal) in [(Some(color), false), (normal, true)] {
+            let Some(pixels) = pixels else { continue };
+            for level in 0..pixels.levels().len() as u32 {
+                let strip = Strip {
+                    pixels: Arc::clone(&pixels),
+                    normal,
+                    level,
+                    rows: 0..pixels.level_size(level).1,
+                };
+                self.texture_rows(t, strip);
+            }
+        }
+        t
     }
     /// Ob gemalte Szenen gehen; sonst zeichnet das Spiel den Papierschnitt.
     fn can_paint(&self) -> bool {

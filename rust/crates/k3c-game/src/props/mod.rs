@@ -60,6 +60,7 @@ pub mod plan_sites;
 pub mod plan_sites_cargo;
 pub mod plan_sites_gate;
 pub mod plan_sites_marks;
+mod rim;
 pub mod simview;
 pub mod sites;
 
@@ -173,7 +174,7 @@ impl Drawer for Props {
         let mut st = self.state.borrow_mut();
         let State { plan, paint, infos } = &mut *st;
         let mut guard = self.lib.as_ref().map(|l| l.borrow_mut());
-        let art = guard.as_ref().and_then(|l| l.painted_for(&stage.level, dst).cloned());
+        let art = guard.as_ref().and_then(|l| l.painted_for(&stage.level, dst));
         plan.art.clone_from(&art);
         drop(guard.take()); // der Planer fragt die Bibliothek selbst nach Maßen
         plan.viewer = viewer_of(w, seat.monarch);
@@ -186,6 +187,7 @@ impl Drawer for Props {
             lit: true,
         });
         paint.paint(dst, &plan.body, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
+        plan.shine.iter().for_each(|l| l.light(dst, c));
         dst.shade(false); // Preise und Balken bleiben hell
         if f.scenery.on() {
             return; // Startfilm und Kulisse: keine Preise und Balken

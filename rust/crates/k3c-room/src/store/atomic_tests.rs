@@ -146,3 +146,30 @@ fn read_retry_gibt_fehler_ohne_wiederholung_zurueck() {
     assert!(fs.read_retry(Path::new("x")).is_err());
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
+
+// B-1369: Mit `sync` liegt die temporäre Datei samt Inhalt auf der Platte, bevor sie den alten Stand ersetzt. Scheitert
+// das, ist es ein Schreibfehler: Der alte Stand bleibt, nichts liegt herum. Ohne `durable` wartet niemand auf die Platte.
+#[test]
+fn sync_vor_dem_umbenennen() {
+    let dir = TempDir::new();
+    let ziel = dir.path().join("stand.json");
+    let mut fs = schnell();
+    assert!(fs.sync.is_none(), "Schreiben im Takt wartet nicht");
+    fs.write_atomic(&ziel, b"alt").expect("schreiben");
+    let (calls, c) = zaehler();
+    let alt = ziel.clone();
+    fs.sync = Some(Box::new(move |f| {
+        assert_eq!(f.metadata()?.len(), 3, "Inhalt steht in der Datei");
+        assert_eq!(std::fs::read(&alt)?, b"alt", "noch nicht ersetzt");
+        c.fetch_add(1, Ordering::SeqCst);
+        f.sync_all()
+    }));
+    fs.write_atomic(&ziel, b"neu").expect("schreiben");
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(std::fs::read(&ziel).expect("lesen"), b"neu");
+    fs.sync = Some(Box::new(|_| Err(io::Error::other("Platte weg"))));
+    let err = fs.write_atomic(&ziel, b"weg").expect_err("Fehler erwartet");
+    assert_eq!(err.to_string(), "Platte weg");
+    assert_eq!(std::fs::read(&ziel).expect("lesen"), b"neu", "alter Stand bleibt");
+    assert_eq!(std::fs::read_dir(dir.path()).expect("Ordner").count(), 1, "keine Reste");
+}

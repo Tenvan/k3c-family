@@ -19,6 +19,7 @@ struct Scene {
   wasser: vec4<f32>,       // Farbe des Wassers, Anteil
   stimmung: vec4<f32>,     // Sättigung, Kontrast, Vignette, Abblenden 0..1
   ton: vec4<f32>,          // Tönung über alles (Blutmond, Wetter), Anteil
+  fluss: vec4<f32>,        // Wasser: Ruhe 0..1, Deckkraft der Glanzstriche, Stärke der Glanzbahn (mal Stärke der Quelle); w: wie viel die Lage der Quelle zählt 0..1
   himmel: array<vec4<f32>, 8>,   // rgb, Lage 0..1
   wald: array<vec4<f32>, 8>,     // Walddichte an 32 Stellen, 1/30 der Zelle auseinander
   helle: array<vec4<f32>, 8>,    // Licht im Waldgrund an denselben Stellen

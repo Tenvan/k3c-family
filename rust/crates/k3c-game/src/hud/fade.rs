@@ -51,7 +51,18 @@ pub enum Sign {
     Dusk,
     Night,
     Wave,
+    /// eine Ebene beim Betreten (`depth.rs`)
+    Forest,
+    Cave,
+    Mine,
+    Iron,
+    Crystal,
+    /// Angriff unter Tage
+    Eyes,
 }
+
+/// Bleibt einer verdrängten Zeile höchstens so viel Zeit in Sekunden, ist sie gelesen und kommt nicht wieder.
+const SEEN_ENOUGH: f64 = 1.0;
 
 /// Line zeigt Texte nacheinander, jeden eine feste Zeit.
 #[derive(Debug, Default)]
@@ -79,6 +90,23 @@ impl Line {
             return;
         }
         self.next.push((text, sign, seconds));
+    }
+
+    /// Verdrängt, was steht und wartet: Der Text kommt, sobald die alte Zeile ausgeblendet ist.
+    pub fn instead(&mut self, text: String, sign: Sign, seconds: f64) {
+        self.next.clear();
+        if self.text != text {
+            self.hold = 0.0;
+        }
+        self.say_as(text, sign, seconds);
+    }
+
+    /// Blendet die Zeile sofort aus; stand sie erst kurz, kommt sie gleich wieder.
+    pub fn yield_place(&mut self) {
+        if self.hold > SEEN_ENOUGH {
+            self.next.insert(0, (self.text.clone(), self.sign, self.hold));
+        }
+        self.hold = 0.0;
     }
 
     pub fn step(&mut self, dt: f64) {

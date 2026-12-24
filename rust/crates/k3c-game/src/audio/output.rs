@@ -9,13 +9,15 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use k3c_platform::{AUDIO_VOICES, AudioOut, SoundId, VoiceId, log, open_audio};
+use k3c_platform::{AUDIO_VOICES, AudioOut, Echo, Room, VoiceId, log, open_audio};
 
 use super::bank::{Bank, clip, in_background, load_bank, warn};
 use super::mix::{Mix, Request};
 use super::music::MusicState;
 use super::register::Register;
 use super::store::Store;
+use super::tracks::{Track, Want, follow};
+use super::tuning::Echoes;
 
 /// sampleRate des Ton-Kontexts: die Rate des Atlas (public/audio/README.md: 44,1 kHz).
 pub const SAMPLE_RATE: i64 = 44100;
@@ -51,30 +53,9 @@ struct Voice {
     slot: String,
     gain: f64,
     p: VoiceId,
+    /// angehalten, solange das Spiel steht
+    held: bool,
 }
-
-/// Eine lange Stimme (Musikstück oder Schleife der Umgebung).
-pub struct Track {
-    /// Nummer des Musikeinsatzes bzw. Schlüssel der Schleife
-    pub key: i64,
-    /// `None`, solange der Klang noch lädt oder der Pegel 0 ist
-    pub p: Option<VoiceId>,
-    /// der Klang kam erst nach dem Einsatz: weich einblenden
-    late: bool,
-    /// Takte seit dem Start der Stimme
-    age: u32,
-}
-
-/// Was eine lange Stimme gerade spielen soll.
-struct Want<'a> {
-    key: i64,
-    file: &'a str,
-    volume: f64,
-    once: bool,
-}
-
-/// Takte, über die ein verspätet geladener Klang einblendet (1 s).
-const LATE_TICKS: u32 = 30;
 
 /// Öffnet das Ton-Gerät (Go: `openOto`, in Tests ein Fake).
 pub type Opener = Box<dyn FnMut() -> Result<Box<dyn AudioOut>, String>>;
@@ -96,6 +77,8 @@ pub struct Device {
     pub store: Store,
     /// zuletzt angewandte Effekt-Lautstärke
     bus: f64,
+    /// Das Spiel stand im letzten Takt
+    paused: bool,
     /// Warnungen des Geräts (Log-Zeilen)
     pub notes: Vec<String>,
 }
@@ -114,6 +97,7 @@ pub fn new_device(dir: impl Into<PathBuf>, reg: Arc<Register>) -> Device {
         tracks: Vec::new(),
         loops: Vec::new(),
         bus: -1.0,
+        paused: false,
         notes: Vec::new(),
     }
 }
@@ -132,6 +116,7 @@ impl Output for Device {
             return;
         }
         self.reap(m);
+        self.pause(m);
         for r in &m.effects {
             self.play(r, m);
         }
@@ -155,8 +140,24 @@ pub fn audible(m: &Mix) -> bool {
 
 /// Lautstärke für die Plattform (0 … 1 als `f32`).
 #[allow(clippy::cast_possible_truncation)]
-fn f32v(v: f64) -> f32 {
+pub fn f32v(v: f64) -> f32 {
     v as f32
+}
+
+/// Der Raum einer Ebene für die Plattform.
+fn room(e: &Echoes) -> Room {
+    Room {
+        seconds: f32v(e.seconds),
+        before: f32v(e.before),
+        tone: f32v(e.tone),
+    }
+}
+
+/// Der Anteil, den ein Klang der Ebene `room` in seinen Raum schickt.
+fn echo(reg: &Register, room: Option<usize>) -> Option<Echo> {
+    let room = room?;
+    let share = f32v(reg.rooms.get(room)?.share);
+    Some(Echo { room, share })
 }
 
 impl Device {
@@ -176,6 +177,7 @@ impl Device {
         };
         log::info("🚀 Ton-Gerät angelegt (k3c-platform)", &[("rate", &SAMPLE_RATE)]);
         self.bank = Some(load_bank(&self.dir, &self.reg, ctx.as_mut()));
+        ctx.set_rooms(&self.reg.rooms.iter().map(room).collect::<Vec<_>>());
         self.ctx = Some(ctx);
         true
     }
@@ -234,6 +236,28 @@ impl Device {
         self.bus = m.effect_bus;
     }
 
+    /// Das Spiel steht: Laufende Effekte halten an und klingen danach an ihrer Stelle weiter, etwa ein Meteor im Flug. Endet
+    /// das Spiel in der Pause, enden sie auch.
+    fn pause(&mut self, m: &Mix) {
+        let Some(ctx) = self.ctx.as_deref_mut() else {
+            return;
+        };
+        if m.over {
+            for v in self.voices.iter().filter(|v| v.held) {
+                ctx.stop(v.p);
+            }
+            self.voices.retain(|v| !v.held);
+        }
+        let still = m.paused && !m.over;
+        if still != self.paused {
+            for v in self.voices.iter_mut().filter(|v| v.held != still) {
+                ctx.hold(v.p, still);
+                v.held = still;
+            }
+            self.paused = still;
+        }
+    }
+
     /// play startet einen Effekt, wenn er hörbar ist, sein Ton geladen ist und weniger als maxVoices davon laufen; weist die
     /// Plattform ihn ab, entfällt er (ein verspäteter Schlag klingt falsch).
     fn play(&mut self, r: &Request, m: &Mix) {
@@ -252,13 +276,14 @@ impl Device {
         let Some(ctx) = self.ctx.as_deref_mut() else {
             return;
         };
-        let Some(p) = ctx.play(sound, f32v(vol)) else {
+        let Some(p) = ctx.play_in(sound, f32v(vol), false, echo(&self.reg, r.room)) else {
             return;
         };
         self.voices.push(Voice {
             slot: r.slot.to_string(),
             gain: r.gain,
             p,
+            held: false,
         });
     }
 
@@ -279,10 +304,8 @@ impl Device {
         for state in [MusicState::Warning, MusicState::Battle, MusicState::Clear] {
             self.keep_music(state);
         }
-        for (slot, file) in &self.reg.ambient {
-            if slot.starts_with("ambient:huf-") {
-                self.store.keep(file);
-            }
+        for file in super::ambient::HOOVES.iter().filter_map(|s| self.reg.ambient.get(*s)) {
+            self.store.keep(file); // die Hufe unter Tage kommen mit ihrer Ebene (`Mix::soon`)
         }
         for (_, file) in self.reg.effects.iter().filter(|(slot, _)| in_background(slot)) {
             self.store.keep(file);
@@ -316,6 +339,7 @@ impl Device {
                 file: reg.music.get(v.slot)?,
                 volume: m.music_volume(v.gain),
                 once: v.once,
+                echo: None,
             })
         });
         follow(&mut self.tracks, music, &mut self.store, ctx);
@@ -325,73 +349,16 @@ impl Device {
                 file: reg.ambient.get(l.slot)?,
                 volume: m.ambient_volume(l.gain),
                 once: false,
+                echo: echo(reg, l.room),
             })
         });
         follow(&mut self.loops, ambient, &mut self.store, ctx);
-    }
-}
-
-/// Hält genau die verlangten Stimmen offen: neue starten, fehlende enden, laufende bekommen ihre Lautstärke. Eine Schleife,
-/// die nicht mehr klingt, startet neu; ein einmaliges Stück bleibt nach seinem Ende still. Ein stummes Stück (Pause vor dem
-/// Einsatz, Musik abgestellt) lädt schon, belegt aber keine Stimme.
-fn follow<'a>(
-    list: &mut Vec<Track>,
-    wants: impl Iterator<Item = Want<'a>> + Clone,
-    store: &mut Store,
-    ctx: &mut dyn AudioOut,
-) {
-    list.retain(|t| {
-        let keep = wants.clone().any(|w| w.key == t.key);
-        if let (false, Some(p)) = (keep, t.p) {
-            ctx.stop(p);
-        }
-        keep
-    });
-    for w in wants {
-        let i = list.iter().position(|t| t.key == w.key).unwrap_or_else(|| {
-            list.push(Track {
-                key: w.key,
-                p: None,
-                late: false,
-                age: 0,
-            });
-            list.len() - 1
-        });
-        let sound = store.get(w.file);
-        serve(&mut list[i], &w, sound, ctx);
-    }
-}
-
-/// Bringt eine Stimme auf Stand.
-fn serve(t: &mut Track, w: &Want<'_>, sound: Option<SoundId>, ctx: &mut dyn AudioOut) {
-    if let Some(p) = t.p {
-        t.age = t.age.saturating_add(1);
-        let volume = if t.late {
-            w.volume * f64::from(t.age.min(LATE_TICKS)) / f64::from(LATE_TICKS)
-        } else {
-            w.volume
-        };
-        if ctx.playing(p) {
-            ctx.set_volume(p, f32v(volume));
-        } else if !w.once {
-            ctx.stop(p);
-            t.p = None;
+        for file in m
+            .soon
+            .iter()
+            .filter_map(|s| reg.music.get(*s).or_else(|| reg.ambient.get(*s)))
+        {
+            self.store.get(file); // der Eingang zur nächsten Ebene ist nah
         }
     }
-    if t.p.is_some() || w.volume <= 0.0 {
-        return;
-    }
-    let Some(sound) = sound else {
-        t.late = true;
-        return;
-    };
-    let volume = f32v(if t.late { 0.0 } else { w.volume });
-    t.age = 0;
-    t.p = if w.once {
-        ctx.play(sound, volume)
-    } else {
-        ctx.play_loop(sound, volume)
-    };
-    // Abgewiesen: der nächste Takt versucht es wieder; eine Schleife blendet dann ein, ein einmaliges Stück setzt voll ein.
-    t.late |= t.p.is_none() && !w.once;
 }

@@ -21,6 +21,7 @@ pub mod clash;
 pub mod danger;
 pub mod deck;
 pub mod delay;
+pub mod depths;
 pub mod duck;
 pub mod ears;
 pub mod events;
@@ -29,6 +30,7 @@ pub mod music;
 pub mod output;
 pub mod register;
 pub mod store;
+pub mod tracks;
 pub mod tuning;
 
 use std::path::PathBuf;
@@ -121,6 +123,8 @@ mod klang_tests;
 mod music_tests;
 #[cfg(test)]
 mod output_tests;
+#[cfg(test)]
+mod ride_tests;
 #[cfg(test)]
 mod scene_tests;
 #[cfg(test)]

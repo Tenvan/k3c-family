@@ -1,105 +1,134 @@
-//! Stücke der Landschaft (`gemalt/landschaft`, gemalt von `tools/paint/assets/landscape`), beim ersten Bild nachgeschlagen.
+//! Stücke einer Ebene: schlägt die Namen ihrer Zeilen im gemalten Bestand nach, einmal beim Öffnen der Ebene.
 
+use k3c_data::painted::{Kind, Painted as Table, Row};
+
+use super::places::{LAVA, Site};
+use crate::art::brush::UNIT;
 use crate::art::{Clip, Painted};
 
-/// Baum im Freien: Laub samt Stamm und das helle Holz darüber.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Broadleaf {
-    pub leaf: Clip,
-    pub wood: Clip,
+/// Rand der Streuung über die Stückgröße hinaus (Wiegen, Schwanken).
+const SLACK: f32 = 60.0;
+
+/// Eine Zeile mit ihren Bildern.
+#[derive(Clone, Debug)]
+pub struct Drawn {
+    pub row: Row,
+    /// Spielarten; genau eine, wenn die Zeile ein einzelnes Stück nennt.
+    pub clips: Vec<Clip>,
+    /// Zweites Bild je Spielart: Holz der einzelnen Bäume, Gras am Fuß der Stämme.
+    pub second: Vec<Clip>,
+    pub also: Option<Box<Drawn>>,
+    /// Rand der Streuung in Punkten.
+    pub margin: f32,
 }
 
-/// Alle Stücke der Landschaft.
+fn one(art: &Painted, id: &str) -> Result<Clip, String> {
+    art.still(id).ok_or_else(|| format!("{id} fehlt"))
+}
+
+/// Alle Spielarten `<id>-1`, `-2` …
+fn family(art: &Painted, id: &str) -> Result<Vec<Clip>, String> {
+    let l: Vec<Clip> = (1..).map_while(|i| art.still(&format!("{id}-{i}"))).collect();
+    if l.is_empty() {
+        return Err(format!("{id}-1 fehlt"));
+    }
+    Ok(l)
+}
+
+impl Drawn {
+    fn find(row: &Row, art: &Painted) -> Result<Drawn, String> {
+        let clips = match (row.piece.as_str(), row.family.as_str()) {
+            ("", "") => Vec::new(),
+            ("", f) => family(art, f)?,
+            (p, _) => vec![one(art, p)?],
+        };
+        let second = match row.kind {
+            Kind::Lone => (1..=clips.len())
+                .map(|i| one(art, &format!("{}-{i}-stamm", row.family)))
+                .collect::<Result<_, _>>()?,
+            Kind::Stem if !row.roots.is_empty() => family(art, &row.roots)?,
+            _ => Vec::new(),
+        };
+        let also = row
+            .also
+            .as_ref()
+            .map(|a| {
+                // Das zweite Stück fährt mit dem ersten (Welle der Glut)
+                let (kind, scroll) = (row.kind, row.scroll);
+                Drawn::find(
+                    &Row {
+                        kind,
+                        scroll,
+                        ..(**a).clone()
+                    },
+                    art,
+                )
+                .map(Box::new)
+            })
+            .transpose()?;
+        let reach = |c: &Clip| c.foot.0.max(c.w - c.foot.0) * UNIT / c.density;
+        let wide = clips.iter().chain(also.iter().flat_map(|a| &a.clips)).map(reach);
+        let lamp = row.lamp.map_or(0.0, |l| l.radius);
+        let group = row.group.map_or(0.0, |g| g.count as f32 * g.spread.1);
+        let auto = wide.fold(lamp, f32::max) * row.size.1.max(1.0) + group + SLACK;
+        Ok(Drawn {
+            row: row.clone(),
+            clips,
+            second,
+            also,
+            margin: row.margin.unwrap_or(auto),
+        })
+    }
+}
+
+/// Alle Zeilen einer Ebene mit Bildern, Folge wie in der Datei.
 #[derive(Clone, Debug)]
 pub struct Pieces {
-    pub sky: Clip,
+    pub far: Vec<Drawn>,
+    pub mid: Vec<Drawn>,
+    pub near: Vec<Drawn>,
+    pub path: Vec<Drawn>,
+    pub over: Vec<Drawn>,
+    pub ground: Vec<Drawn>,
+    pub front: Vec<Drawn>,
+    pub lamps: Vec<Drawn>,
+    /// `places.lava`: erste Zeile der Streifen auf dem Weg, zweite am Ufer; leer ohne Lava.
+    pub lava: Vec<Drawn>,
+    /// Alle anderen Orte je Chunk-Art; Arten ohne Zeilen fehlen.
+    pub places: Vec<Site>,
     pub water: Clip,
-    pub fog: Clip,
-    pub stars: Clip,
-    pub moon: Clip,
-    /// Berge fern und nah, Wald fern und nah.
-    pub ranges: [Clip; 4],
-    pub castle: Clip,
-    pub grove: Clip,
-    pub meadow: Clip,
-    pub bank: Clip,
-    pub sward: Clip,
-    pub flowers: Clip,
-    pub blossoms: Clip,
-    pub clouds: Vec<Clip>,
-    pub deep: Vec<Clip>,
-    pub mid: Vec<Clip>,
-    pub front: Vec<Clip>,
-    pub crowns: Vec<Clip>,
-    pub deep_crowns: Vec<Clip>,
-    pub broadleaf: Vec<Broadleaf>,
-    pub firs: Vec<Clip>,
-    pub bushes: Vec<Clip>,
-    pub ferns: Vec<Clip>,
-    pub roots: Vec<Clip>,
-    pub tufts: Vec<Clip>,
-    pub reeds: Vec<Clip>,
-    pub near_reeds: Vec<Clip>,
-    pub boughs: Vec<Clip>,
 }
 
 impl Pieces {
     /// Schlägt alle Stücke nach; fehlt eines, nennt der Fehler seinen Namen.
-    pub fn find(art: &Painted) -> Result<Pieces, String> {
-        let still = |id: &str| art.still(&format!("landschaft/{id}"));
-        let one = |id: &str| still(id).ok_or_else(|| format!("landschaft/{id} fehlt"));
-        let some = |id: &str| {
-            let l: Vec<Clip> = (1..).map_while(|i| still(&format!("{id}-{i}"))).collect();
-            if l.is_empty() {
-                Err(format!("landschaft/{id}-1 fehlt"))
-            } else {
-                Ok(l)
-            }
+    pub fn find(table: &Table, art: &Painted) -> Result<Pieces, String> {
+        let list = |l: &[Row]| l.iter().map(|r| Drawn::find(r, art)).collect::<Result<Vec<_>, _>>();
+        let r = &table.rows;
+        let site = |(chunk, l): (&String, &Vec<Row>)| {
+            let chunk = chunk.clone();
+            Ok::<_, String>(Site { chunk, rows: list(l)? })
         };
-        let broadleaf = some("laubbaum")?
-            .into_iter()
-            .zip(1..)
-            .map(|(leaf, i)| {
-                Ok(Broadleaf {
-                    leaf,
-                    wood: one(&format!("laubbaum-{i}-stamm"))?,
-                })
-            })
-            .collect::<Result<Vec<_>, String>>()?;
+        let own = table.places.iter().filter(|(k, l)| *k != LAVA && !l.is_empty());
         Ok(Pieces {
-            sky: one("himmel-striche")?,
-            water: one("wasser-striche")?,
-            fog: one("nebel")?,
-            stars: one("sterne")?,
-            moon: one("mond")?,
-            ranges: [
-                one("berge-fern")?,
-                one("berge-nah")?,
-                one("wald-fern")?,
-                one("wald-nah")?,
-            ],
-            castle: one("burg")?,
-            grove: one("burg-hain")?,
-            meadow: one("wiese")?,
-            bank: one("ufer")?,
-            sward: one("grasnarbe")?,
-            flowers: one("blumen")?,
-            blossoms: one("blumen-blueten")?,
-            clouds: some("wolke")?,
-            deep: some("stamm-tief")?,
-            mid: some("stamm-mitte")?,
-            front: some("stamm-vorn")?,
-            crowns: some("krone")?,
-            deep_crowns: some("krone-tief")?,
-            broadleaf,
-            firs: some("tanne")?,
-            bushes: some("busch")?,
-            ferns: some("farn")?,
-            roots: some("fussgras")?,
-            tufts: some("bueschel")?,
-            reeds: some("schilf")?,
-            near_reeds: some("vorn-schilf")?,
-            boughs: some("vorn-ast")?,
+            far: list(&r.far)?,
+            mid: list(&r.mid)?,
+            near: list(&r.near)?,
+            path: list(&r.path)?,
+            over: list(&r.over)?,
+            ground: list(&r.ground)?,
+            front: list(&r.front)?,
+            lamps: list(&r.lamps)?,
+            lava: list(table.places.get(LAVA).map_or(&[], Vec::as_slice))?,
+            places: own.map(site).collect::<Result<_, _>>()?,
+            water: one(art, &table.water)?,
         })
+    }
+
+    /// Alle Zeilen, die Punktlichter tragen können.
+    pub fn lit(&self) -> impl Iterator<Item = &Drawn> {
+        [&self.mid, &self.near, &self.path, &self.over, &self.ground, &self.lamps]
+            .into_iter()
+            .flatten()
+            .filter(|d| d.row.lamp.is_some())
     }
 }

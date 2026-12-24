@@ -19,10 +19,13 @@ use k3c_sim::state::World;
 
 use super::fault::Fault;
 use super::keytable::key_rows;
+use super::levels::planner::Planner;
+use super::loading::beside::film_need;
 use super::sim::Sim;
 use super::{Args, Game, LibLoader, Libs, Loader, assemble, packages, parse_args};
-use crate::art::{Config as ArtConfig, Levels, Library, Painted, default_config};
-use crate::local::config::{Config as SessionConfig, default_saves_dir};
+use crate::art::packs::Packs;
+use crate::art::{Config as ArtConfig, Levels, Library, default_config};
+use crate::local::config::{Config as SessionConfig, PlatformLog, default_saves_dir};
 use crate::local::session::Session;
 use crate::world;
 
@@ -47,7 +50,7 @@ pub fn run(args: &Args) -> Result<(), String> {
     if !args.shots.is_empty() {
         return super::shots_run::run(args); // --shots: Bilder gegen den Software-Rasterer, ohne Fenster
     }
-    let mut app = Launch::new(args);
+    let mut app = Launch::with_session(args, play_session(args));
     let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
     let cfg = WindowConfig {
         title: "K3C".to_string(),
@@ -55,7 +58,16 @@ pub fn run(args: &Args) -> Result<(), String> {
         novsync: args.measure.no_vsync,
         ..WindowConfig::default()
     };
-    run_window(&mut app, cfg)?;
+    play(&mut app, |a| run_window(a, cfg))
+}
+
+/// Führt die Schleife `show` aus und sichert danach das laufende Spiel: Fenster-X und Alt+F4 beenden sie ohne
+/// `Mode::Quit`, ein Panic der Grafikkarte (etwa voller Speicher beim Hochladen einer Ebene) liegt außerhalb von `draw`.
+fn play(app: &mut Launch, show: impl FnOnce(&mut Launch) -> Result<(), String>) -> Result<(), String> {
+    let res = catch_unwind(AssertUnwindSafe(|| show(app)))
+        .unwrap_or_else(|p| Err(format!("Panic im Fenster: {}", panic_text(p.as_ref()))));
+    app.close_game();
+    res?;
     app.fault().map(str::to_string).map_or(Ok(()), Err)
 }
 
@@ -91,7 +103,8 @@ pub fn build_game_with(args: &Args, sim: Box<dyn Sim>, libs: &Libs) -> Result<Ga
     );
     let mut game = Game::new(parts, sim, args.clone())?;
     game.wire_stress_starter();
-    if libs.shared.as_ref().is_some_and(|l| l.borrow().painted.is_some()) {
+    let set = film_need().zip(libs.shared.as_ref());
+    if set.is_some_and(|(n, l)| l.borrow().painted_level(&n.level).is_some()) {
         game.hire_film();
     }
     Ok(game)
@@ -101,6 +114,18 @@ pub fn build_game_with(args: &Args, sim: Box<dyn Sim>, libs: &Libs) -> Result<Ga
 pub fn open_session(args: &Args) -> Session {
     Session::open(SessionConfig {
         dir: args.saves.clone(),
+        ..SessionConfig::default()
+    })
+}
+
+/// Wie `open_session` für das Spiel im Fenster: Spielstände schreibt ein eigener Thread, damit das Sichern nicht stockt;
+/// die Meldungen der Sitzung (Schreibfehler, Absturz des Threads) stehen im Log des Programms.
+fn play_session(args: &Args) -> Session {
+    Session::open(SessionConfig {
+        dir: args.saves.clone(),
+        log: Some(Box::new(PlatformLog)),
+        background: true,
+        keep_pending: args.measure.seconds <= 0.0,
         ..SessionConfig::default()
     })
 }
@@ -118,9 +143,13 @@ pub struct Launch {
 impl Launch {
     /// Das Programm mit offener Sitzung; Spiel und Grafik entstehen beim ersten Bild.
     pub fn new(args: &Args) -> Launch {
+        Launch::with_session(args, open_session(args))
+    }
+
+    fn with_session(args: &Args, session: Session) -> Launch {
         Launch {
             args: args.clone(),
-            session: Some(open_session(args)),
+            session: Some(session),
             game: None,
             fault: None,
             quit: false,
@@ -139,6 +168,21 @@ impl Launch {
             .as_ref()
             .map(Fault::err)
             .or_else(|| self.game.as_ref().and_then(Game::fault))
+    }
+
+    /// Beendet und sichert das laufende Spiel; nach einem regulären Ende gibt es keins mehr. Ein abgebrochener Messlauf
+    /// sichert nicht. Ein Panic dabei (das Spiel kann beschädigt sein) steht nur im Log.
+    fn close_game(&mut self) {
+        let measuring = self.args.measure.seconds > 0.0;
+        let Some(g) = self.game.as_mut().filter(|_| !measuring) else {
+            return;
+        };
+        if let Err(p) = catch_unwind(AssertUnwindSafe(|| g.close_sim())) {
+            log::error(
+                "💥 Sichern beim Beenden abgestürzt",
+                &[("err", &panic_text(p.as_ref()))],
+            );
+        }
     }
 
     /// Hält die Meldung fest (Fenster, stderr, Rückgabe) und verwirft das Spiel.
@@ -189,6 +233,7 @@ impl App for Launch {
         if let Some(g) = self.game.as_mut()
             && let Err(p) = catch_unwind(AssertUnwindSafe(|| g.draw(c, alpha)))
         {
+            self.close_game(); // Zeichnen ändert den Raum nicht, sein Stand ist heil
             self.fail(format!("Panic beim Zeichnen: {}", panic_text(p.as_ref())));
         }
         if let Some(f) = &self.fault {
@@ -262,8 +307,10 @@ pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String>
     wlib.set_levels(&levels(for_world), c).map_err(|e| fail("Grafik", &e))?;
     let mut slib = Library::new(cfg).map_err(|e| fail("Grafik", &e))?;
     slib.load_rigs(c).map_err(|e| fail("Rigs", &e))?;
-    let painted = load_painted(&slib.config().grafik_dir, c);
-    (wlib.painted, slib.painted) = (painted.clone(), painted);
+    if let Some(p) = load_painted(&slib.config().grafik_dir, c) {
+        (wlib.shelf, slib.painted) = (Some(p.shelf()), Some(p.art()));
+        slib.packs = Some(p);
+    }
     Ok(Libs {
         world: Some(Rc::new(wlib)),
         shared: Some(Rc::new(RefCell::new(slib))),
@@ -271,23 +318,25 @@ pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String>
     })
 }
 
-/// Lädt die gemalte Grafik, falls das Profil sie will und die Zeichenfläche sie kann. Fehlt etwas oder ist ein Blatt kaputt,
-/// bleibt das ganze Bild beim Papierschnitt: nie halb gemalt, nie ein Startfehler.
-fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Option<Rc<Painted>> {
-    if k3c_data::look::current().painted.is_empty() || !c.can_paint() {
+/// Lädt die gemalte Grafik, falls das Profil sie will und die Zeichenfläche sie kann: Gemeinsames und die Ebene von Film und
+/// Kulisse, die übrigen später neben dem Spiel. Fehlt Gemeinsames, bleibt alles beim Papierschnitt; fehlt nur etwas einer
+/// Ebene, bleibt es diese. Nie halb gemalt, nie ein Startfehler.
+fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Option<Packs> {
+    let first = film_need()?;
+    if !c.can_paint() {
         return None;
     }
-    let checked = Painted::load(grafik, c)
-        .map_err(|e| e.to_string())
-        .and_then(|p| p.ok_or_else(|| "Ordner fehlt (`task gen:gemalt`)".to_string()))
-        .and_then(|p| crate::world::painted_ready(&p).map(|()| p));
-    match checked {
+    let packs = Planner::open()
+        .and_then(|book| Packs::open(grafik, Box::new(book), first, c))
+        .and_then(|p| p.ok_or_else(|| "Ordner fehlt (`task gen:gemalt`)".to_string()));
+    match packs {
         Ok(p) => {
+            let art = p.art();
             log::info(
                 "📂 Gemalte Grafik geladen",
-                &[("bewegungen", &p.len()), ("mib", &(p.bytes >> 20))],
+                &[("bewegungen", &art.len()), ("mib", &(art.bytes() >> 20))],
             );
-            Some(Rc::new(p))
+            Some(p)
         }
         Err(e) => {
             log::warn("🤒 Gemalte Grafik fehlt, Papierschnitt statt dessen", &[("err", &e)]);

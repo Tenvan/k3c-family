@@ -16,17 +16,6 @@
     ],
     "music:boss": [
       {
-        "id": "81b39195",
-        "titel": "NES Shooter Music: Boss",
-        "link": "https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles#Boss",
-        "quelle": "OpenGameArt",
-        "urheber": "chrismthegamedude",
-        "lizenz": "CC0",
-        "lizenzStatus": "erkannt",
-        "erstellt": "2026-10-18",
-        "datei": "audio/kandidaten/nes-shooter-music-boss.ogg"
-      },
-      {
         "id": "f074d328",
         "titel": "Gods Forbid",
         "link": "https://opengameart.org/content/gods-forbid",
@@ -963,19 +952,6 @@
         "vorschau": "https://opengameart.org/sites/default/files/audio_preview/Investigating%20a%20crime%20at%20night%20SCC.wav.mp3",
         "lizenzStatus": "pruefen",
         "erstellt": "2026-10-18"
-      }
-    ],
-    "music:tiefe": [
-      {
-        "id": "734acf27",
-        "titel": "8-Bit Cave Loop",
-        "link": "https://opengameart.org/content/8-bit-cave-loop",
-        "quelle": "OpenGameArt",
-        "urheber": "haxx",
-        "lizenz": "CC0",
-        "lizenzStatus": "erkannt",
-        "erstellt": "2026-10-18",
-        "datei": "audio/kandidaten/8-bit-cave-loop.ogg"
       }
     ],
     "sfx:arrow": [

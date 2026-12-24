@@ -43,7 +43,7 @@ export function raeume(bekannt: ReadonlySet<string>): string[] {
 }
 
 /** Benennt um; Windows sperrt frische Ordner manchmal kurz (Virenscanner, Vorschau), darum mehrere Anläufe. */
-function tausche(von: string, nach: string): void {
+export function tausche(von: string, nach: string): void {
   for (let anlauf = 1; ; anlauf++) {
     try {
       return renameSync(von, nach);

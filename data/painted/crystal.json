@@ -1,0 +1,118 @@
+{
+  "notes": "Kristallhöhle (Tiefe 4): das ferne Kristallherz ist Hauptlicht und atmet langsam. Prismen tragen zwei Reihen: bark (nah, dunkel) und moss (fern, eisblau).",
+  "keys": [[0, "fest"]],
+  "tones": {
+    "fest": {
+      "sky": [
+        [0, "#060d2a"],
+        [0.3, "#0a1f49"],
+        [0.55, "#10406a"],
+        [0.8, "#227894"],
+        [1, "#52aabd"]
+      ],
+      "source": { "r": 60, "core": 0.3, "color": "#e4fcff", "halo": "#2b93b8", "haloR": 230 },
+      "haze": "#175a80",
+      "hazeLight": "#8fdfe9",
+      "cloud": 0.8,
+      "fog": 1.1,
+      "above": "#a2b2d4",
+      "below": "#62819f",
+      "key": "#b4f1fa",
+      "keyK": 1.05,
+      "rimK": 1.8,
+      "figureSaturation": 1,
+      "ray": "#b4e4e4",
+      "rayK": 0.9,
+      "valleyK": 0.35,
+      "glint": "#a6d3de",
+      "water": "#0a2450",
+      "waterK": 0.14,
+      "window": "#ffd27a",
+      "fire": 1.0,
+      "saturation": 1.08,
+      "contrast": 1.05,
+      "vignette": 0.5,
+      "ramps": {
+        "cloud": "#247c9c #399bb4 #61bbcc #84d6e0 #9adfe6 #a9e5ea",
+        "far1": "#0a2f56 #134f78 #2b7c9a #6fc0ce #cdf2f3",
+        "far2": "#071c40 #0d3860 #1d6687 #52a9bb #b9e8ec",
+        "forest1": "#103f6a #15567e #257e9d #60bacb",
+        "forest2": "#101e3c #162949 #22415f #467a8f #7dc0ca",
+        "depths": "#0c2857 #14507a #2a89a6 #72c9d7",
+        "leaf": "#0a122a #0d1834 #122342 #1e3858 #37667e #7ec0cb",
+        "bark": "#040817 #081634 #0e2f56 #1f6a8c #6cc6d6 #e2fbfd",
+        "moss": "#060d28 #0c2857 #155d88 #38a9c0 #98e4ec #f4ffff",
+        "earth": "#060a1c #0e1a38 #1b3354 #35647c #7cbfca #dcf6f8",
+        "grass": "#0c1530 #122140 #1e3959 #3e7086 #83c3cd",
+        "stone": "#060b1e #0f1d3d #1d385b #396b84 #80c3ce #def7f9",
+        "wood": "#0a122a #0d1834 #132443 #213e5d #67a5b3",
+        "cloth": "#112140 #203c5b #4c8296 #84c4ce #a5d7de",
+        "castle": "#175a81 #237899 #45a4bb #8dd9e2",
+        "front": "#01030c #030a1c #081a38 #12345a #3a7f9a #a5dbe4"
+      }
+    }
+  },
+  "light": { "kind": "fern", "x": 1195, "y": 205, "from": "top", "scroll": 0.005, "strength": 1, "pulse": [0.28, 7], "fire": 0.9 },
+  "shade": { "from": "openings", "base": 0.6, "dx": -90, "radius": [380, 1050], "glow": [0.85, 0.3] },
+  "trees": false,
+  "ceiling": true,
+  "water": "landschaft/wasser-striche",
+  "waterLook": { "calm": 0.8, "sparkle": 1, "path": 1 },
+  "far": [
+    { "kind": "sky", "piece": "landschaft/himmel-striche" },
+    { "kind": "strip", "piece": "kristall/wand-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.04, "y": 626 },
+    { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.05, "speed": 3, "y": 560, "ky": 0.6, "alpha": 0.55 },
+    { "kind": "strip", "piece": "kristall/wand-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.1, "y": 626 },
+    { "kind": "light", "piece": "kristall/herz-hof", "art": "color", "haze": 1, "alpha": 0.9, "when": "quelle" },
+    { "kind": "light", "piece": "kristall/fernsee", "art": "color", "haze": 1, "tint": "strahl", "dy": 398, "alpha": 0.8 },
+    { "kind": "light", "piece": "kristall/herz-sockel", "art": "far", "ramp": "far1", "haze": 1 },
+    { "kind": "light", "piece": "kristall/herz", "art": "color", "glow": "puls" },
+    { "kind": "light", "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.6 },
+    { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.14, "speed": -4, "y": 604, "ky": 0.45, "alpha": 0.5, "offset": 900 }
+  ],
+  "rows": {
+    "mid": [
+      { "kind": "scatter", "family": "kristall/prisma-tief", "art": "trunk", "soft": 160, "haze": 0.42, "strength": 0.7, "cover": 0.5, "glow": "welle", "scroll": 0.3, "seed": 11, "step": 520, "y": 612, "size": [0.85, 1.15], "chance": 0.75 },
+      { "kind": "strip", "piece": "kristall/staub", "art": "color", "haze": 1, "scroll": 0.35, "speed": 5, "y": 640, "alpha": 0.6 },
+      { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.4, "speed": 5, "y": 612, "ky": 0.35, "alpha": 0.4, "offset": 1700 }
+    ],
+    "near": [
+      { "kind": "scatter", "family": "kristall/prisma-mitte", "art": "trunk", "soft": 160, "haze": 0.12, "strength": 0.75, "cover": 0.75, "glow": "welle", "scroll": 0.6, "seed": 12, "step": 900, "y": 620, "size": [0.9, 1.15], "chance": 0.75 },
+      { "kind": "strip", "piece": "kristall/decke", "art": "trunk", "soft": 160, "from": "top", "limit": 0, "y": 0, "haze": 0.08 },
+      { "kind": "scatter", "family": "kristall/haenger", "art": "trunk", "soft": 160, "glow": "welle", "from": "top", "limit": 0, "y": -80, "seed": 27, "step": 640, "chance": 0.75, "size": [0.75, 1] },
+      { "kind": "scatter", "family": "kristall/querkristall", "art": "trunk", "soft": 160, "glow": "welle", "from": "top", "limit": 0, "y": -160, "seed": 28, "step": 2300, "chance": 0.85 },
+      { "kind": "strip", "piece": "kristall/boden", "art": "bank", "y": 626 },
+      { "kind": "scatter", "family": "kristall/tor", "art": "trunk", "soft": 160, "strength": 0.85, "cover": 0.9, "glow": "welle", "seed": 19, "step": 4200, "y": 624, "chance": 0.9, "clear": 9 },
+      { "kind": "scatter", "family": "kristall/prisma-vorn", "art": "trunk", "soft": 160, "strength": 0.85, "cover": 0.95, "glow": 1, "seed": 13, "step": 820, "y": 626, "size": [0.9, 1.05], "chance": 0.85, "clear": 6 },
+      { "kind": "scatter", "family": "kristall/bruchbahn", "art": "color", "haze": 1, "from": "walk", "seed": 17, "step": 1700, "y": 140, "chance": 0.7, "alpha": 0.55 }
+    ],
+    "path": [
+      { "kind": "scatter", "family": "kristall/druse", "art": "trunk", "soft": 60, "strength": 0.8, "glow": 1, "seed": 21, "step": 420, "y": [612, 640], "chance": 0.7, "size": [0.7, 1.05], "clear": 2,
+        "lamp": { "dy": -18, "color": "#3fb8dd", "radius": 120, "k": 0.3, "flicker": 0 } }
+    ],
+    "over": [
+      { "kind": "light", "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.08 }
+    ]
+  },
+  "ground": [
+    { "kind": "strip", "piece": "kristall/ufer", "art": "bank", "y": 626 },
+    { "kind": "scatter", "family": "kristall/druse", "art": "trunk", "soft": 60, "strength": 0.8, "glow": 1, "seed": 22, "step": 330, "y": [648, 690], "chance": 0.7, "size": [0.6, 1.1] }
+  ],
+  "front": [
+    { "kind": "strip", "piece": "kristall/wassersaum", "art": "color", "haze": 1, "y": 626, "alpha": 0.4 },
+    { "kind": "one", "piece": "kristall/glanzbahn", "art": "color", "haze": 1, "tint": "strahl", "x": 1195, "y": 704, "scroll": 0.005, "alpha": 0.55 },
+    { "kind": "strip", "piece": "kristall/staub", "art": "color", "haze": 1, "scroll": 1.1, "speed": -7, "offset": 1300, "y": 640, "alpha": 0.75 },
+    { "kind": "scatter", "family": "kristall/vorn-oben", "art": "front", "from": "top", "y": -250, "fit": [0.6, 0.4], "seed": 31, "step": 2600, "scroll": 1.4 },
+    { "kind": "scatter", "family": "kristall/vorn-unten", "art": "front", "from": "bottom", "y": 225, "fit": [0, 1], "seed": 32, "step": 1500, "scroll": 1.3 }
+  ],
+  "lamps": [],
+  "places": {
+    "grotto": [
+      { "kind": "place", "list": "near", "family": "kristall/grotte", "art": "trunk", "soft": 160, "haze": 0.08, "strength": 0.8, "cover": 0.8, "glow": "welle", "y": 624, "clear": 2.2 }
+    ],
+    "geode": [
+      { "kind": "place", "list": "path", "family": "kristall/geode", "art": "trunk", "soft": 60, "strength": 0.7, "glow": 0.45, "y": 632, "clear": 1.5,
+        "lamp": { "dy": -50, "color": "#3fb8dd", "radius": 180, "k": 0.22, "flicker": 0 } }
+    ]
+  }
+}

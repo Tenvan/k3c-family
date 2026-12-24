@@ -3,14 +3,16 @@
 //! `open_audio()` liefert das Gerät oder bei Fehler [`NullAudio`] mit Warnung; headless gibt es nur `NullAudio`.
 //! Fällt das Gerät im Lauf aus, meldet `failed()` den Grund und alles läuft stumm weiter (wie Go `audio/output.go`,
 //! B-805). Der Ton hängt nicht an `run_window`. Das Gerät selbst steht in `backend/sound.rs`,
-//! der Begrenzer am Ausgang in `audio/limiter.rs`.
+//! der Begrenzer am Ausgang in `audio/limiter.rs`, der Hall der Räume in `audio/hall.rs`.
 
 use std::sync::Arc;
 
 use crate::log;
 
+mod hall;
 mod limiter;
 
+pub use hall::{Hall, Room};
 pub use limiter::Limiter;
 
 /// Handle eines geladenen Klangs.
@@ -30,6 +32,13 @@ pub struct Pcm {
     pub rate: u32,
 }
 
+/// Der Anteil einer Stimme, den sie zusätzlich in einen Raum schickt (0 … 1); `room` zählt wie bei [`AudioOut::set_rooms`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Echo {
+    pub room: usize,
+    pub share: f32,
+}
+
 /// Tonausgabe: Klänge laden, Stimmen spielen, Lautstärke je Stimme (0 … 1, wie Go `Player.SetVolume`).
 pub trait AudioOut {
     /// Dekodiert OGG, MP3 oder WAV (Rate wie die Datei, Spiel-Dateien haben 44,1 kHz).
@@ -43,6 +52,20 @@ pub trait AudioOut {
     fn play(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId>;
     /// Spielt den Klang in Schleife bis `stop`; `None` wie bei `play`.
     fn play_loop(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId>;
+    /// Wie `play` bzw. `play_loop`, dazu klingt der Anteil `echo` in seinem Raum nach. Der direkte Klang ist derselbe; ohne den
+    /// Raum klingt die Stimme trocken.
+    fn play_in(&mut self, sound: SoundId, volume: f32, looped: bool, _echo: Option<Echo>) -> Option<VoiceId> {
+        if looped {
+            self.play_loop(sound, volume)
+        } else {
+            self.play(sound, volume)
+        }
+    }
+    /// Richtet die Räume einmal nach dem Öffnen ein.
+    fn set_rooms(&mut self, _rooms: &[Room]) {}
+    /// Hält die Stimme an (sie blendet kurz aus und bleibt an ihrer Stelle stehen) oder lässt sie dort weiterklingen. Eine
+    /// angehaltene Stimme gilt weiter als klingend und zählt zu den belegten.
+    fn hold(&mut self, _voice: VoiceId, _on: bool) {}
     /// Neue Lautstärke; das Gerät gleitet dorthin, ohne Stufen.
     fn set_volume(&mut self, voice: VoiceId, volume: f32);
     /// Beendet die Stimme mit kurzem Ausklingen (kein Knacken).

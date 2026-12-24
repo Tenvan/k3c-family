@@ -60,6 +60,7 @@ impl Game {
 
     /// Rechnet den Takt des Films und trägt seine Welt in den Frame ein; mit laufendem Spiel ruht er.
     pub(in crate::game) fn raise_set(&mut self) {
+        let missing = self.film_set_missing();
         let Some(film) = self.film.as_mut() else {
             return;
         };
@@ -68,6 +69,9 @@ impl Game {
                 film.rest();
             }
             return;
+        }
+        if missing {
+            return; // die Landschaft lädt nach einem Spiel noch: so lange bleibt das Bild schwarz
         }
         if !self.loading {
             film.step(); // hinter der Ladeanzeige wartet der Film

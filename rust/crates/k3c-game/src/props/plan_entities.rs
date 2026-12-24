@@ -1,6 +1,7 @@
 //! Port von `native/k3c-game/props/plan.go` (Teil 3: feste Objekte und Natur): `entities`, `exit_sign`,
 //! `entity_shape`, `nodes`, `node_shape`, `plantation_tree`.
 
+use k3c_data::painted_tables::paints_trees;
 use k3c_sim::state::{ResourceNode, World};
 
 use super::data::values;
@@ -121,7 +122,7 @@ impl Planner {
             if !visible(k, n.x, 3.0) || self.plantation_tree(w, n) {
                 continue;
             }
-            let drawn = self.art.is_some() && n.kind == "tree";
+            let drawn = self.art.is_some() && n.kind == "tree" && paints_trees(biome);
             if n.kind == "tree" && !drawn {
                 self.roots.clear();
                 let per = values().roots_by_biom.get(biome).copied().unwrap_or(0);

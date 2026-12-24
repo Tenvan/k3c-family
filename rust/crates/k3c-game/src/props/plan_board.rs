@@ -16,9 +16,8 @@ pub const OVER_KING: f64 = 4.15;
 const NOTE_RANGE: f64 = 9.0;
 /// Luft zwischen zwei Schildern in Units.
 const AIR: f64 = 0.4;
-/// Dunkler Hauch hinter Schrift und Münzen: Farbe mit Deckkraft und Überstand in Units.
-const HAZE: [u8; 4] = [10, 14, 24, 128];
-const HAZE_OVER: (f64, f64) = (1.5, 1.1);
+/// Platz für einen Balken (Units) zwischen Schild und Krone: frei von Preisen und vom Namen der Ebene, auch im geteilten Bild.
+pub const UNDER_BOARD: f64 = OVER_KING - 0.23;
 
 /// Was ein Schild sagt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -164,7 +163,7 @@ impl Planner {
         });
     }
 
-    /// Wählt die Schilder aus und legt sie samt Hauch in `top`: das nächste zuerst, höchstens ein Preis, keine Überdeckung.
+    /// Wählt die Schilder aus und legt sie in `top`: das nächste zuerst, höchstens ein Preis, keine Überdeckung.
     pub(super) fn hang_boards(&mut self) {
         let mut b = std::mem::take(&mut self.boards);
         let king = b.king;
@@ -195,24 +194,10 @@ impl Planner {
             priced |= price;
             let e = bounds(&b.items[b.list[i].items.clone()]);
             self.top.retain(|i| i.shape != Shape::Gauge || !covers(e, i)); // kein Balken quer durch ein Schild
-            self.hang(&b.items[b.list[i].items.clone()]);
+            self.top.extend_from_slice(&b.items[b.list[i].items.clone()]);
             b.list.swap(kept, i);
             kept += 1;
         }
         self.boards = b;
-    }
-
-    fn hang(&mut self, items: &[Item]) {
-        let [l, r, d, u] = bounds(items);
-        self.top.push(Item {
-            shape: Shape::Haze,
-            x: (l + r) / 2.0,
-            y: (d + u) / 2.0,
-            w: (r - l) / 2.0 + HAZE_OVER.0,
-            h: (u - d) / 2.0 + HAZE_OVER.1,
-            clr: HAZE,
-            ..Default::default()
-        });
-        self.top.extend_from_slice(items);
     }
 }

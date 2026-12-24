@@ -1,6 +1,7 @@
 // Pferd: Hufe auf Erde und Gras, Leder und Zaumzeug, Gangarten als Schleifen.
 import { SR, Zufall, type Mono, type Stereo, mono, sek, weiss, kurve, filter, moden, stoss, huelle, mal, plus, auf, spitze } from '../dsp/field';
 import { Buehne, nah } from '../dsp/stage';
+import { trittTief, type Tiefe } from './grounds';
 export type Boden = 'erde' | 'gras';
 
 /** Brösel: viele winzige Erdkörner oder Halme, dichter am Anfang */
@@ -54,12 +55,15 @@ const GANG = {
   trab: { dauer: 0.76, zahl: 22, tritte: [[0, 0, 0.75], [0.016, 3, 0.95], [0.5, 2, 0.78], [0.517, 1, 1]], streu: 0.005 }, // Zweitakt, Diagonalpaare fast zugleich
   galopp: { dauer: 0.62, zahl: 26, tritte: [[0, 0, 0.75], [0.26, 2, 0.8], [0.282, 1, 0.95], [0.5, 3, 1.15]], streu: 0.006 }, // Dreitakt, danach Schwebe
 } as const;
-export function gang(art: keyof typeof GANG, boden: Boden) {
+/** Unter Tage nur halb so viele Schritte (jede Ebene hat drei Gangarten, alle liegen entpackt im Speicher); harte Tritte halten Abstand zur Naht. */
+export function gang(art: keyof typeof GANG, boden: Boden | Tiefe) {
   return (z: Zufall): Stereo => {
-    const g = GANG[art], n = sek(g.dauer * g.zahl), b = new Buehne(n, true), last = kurve(n, z, 0.5, true);
+    const oben = boden === 'gras' || boden === 'erde', g = { ...GANG[art], zahl: oben ? GANG[art].zahl : GANG[art].zahl / 2 }, hall = oben ? 0.16 : 0.05;
+    const huf = (nr: number, kraft: number) => (oben ? tritt(z, boden, nr, kraft) : trittTief(z, boden, nr, kraft));
+    const n = sek(g.dauer * g.zahl), b = new Buehne(n, true), last = kurve(n, z, 0.5, true);
     for (let s = 0; s < g.zahl; s++) {
-      const t0 = s * g.dauer, m = 1 + 0.07 * last[sek(t0)]!;
-      for (const [p, huf, k] of g.tritte) b.setze(tritt(z, boden, huf, k * m * z.mal(1.09)), sek(t0 + p * g.dauer + z.gauss() * g.streu - 0.03), { pan: (huf % 2 ? 0.1 : -0.1) + (huf > 1 ? 0.05 : -0.05), g: k * m, hall: 0.16 });
+      const t0 = (s + (oben ? 0 : 0.12)) * g.dauer, m = 1 + 0.07 * last[sek(s * g.dauer)]!;
+      for (const [p, nr, k] of g.tritte) b.setze(huf(nr, k * m * z.mal(1.09)), sek(t0 + p * g.dauer + z.gauss() * g.streu - 0.03), { pan: (nr % 2 ? 0.1 : -0.1) + (nr > 1 ? 0.05 : -0.05), g: k * m, hall });
       if (z.roh() < 0.5) b.setze(leder(z, z.von(0.14, 0.32)), sek(t0 + z.von(0.1, 0.3) * g.dauer), { pan: 0.05, g: 0.05 * z.mal(1.5), hall: 0.12 });
       if (z.roh() < 0.4) b.setze(zaum(z, z.ganz(2, 4), 0.12), sek(t0 + z.von(0.3, 0.7) * g.dauer), { pan: 0.3, g: 0.02 * z.mal(1.6), hall: 0.12 });
     }

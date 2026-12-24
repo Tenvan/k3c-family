@@ -143,7 +143,7 @@ pub use pause::PROTECT_TICKS;
 pub use preview::{PreviewOptions, PreviewSource, build_preview, preview_site_key, valid_preview_biome};
 pub use preview_chunk::{preview_chunk_objects, preview_chunk_ruins};
 pub use run::Failure;
-pub use saver::{InlineWriter, SLOW_SAVE_MS, SaveWriter, write_save};
+pub use saver::{InlineWriter, SLOW_SAVE_MS, SaveWriter, write_save, write_to};
 pub use stages::{free_monarchs, start_stage};
 pub use status::{DeviceInfo, StageStatus, Status, Summary, TickMs, unique_prefixes};
 pub use types::*;
@@ -207,6 +207,7 @@ impl Room {
             slow_logged: None,
             slow_count: 0,
             save_due: 0,
+            switch_pending: false,
             saves: Box::new(InlineWriter::default()),
         }
     }

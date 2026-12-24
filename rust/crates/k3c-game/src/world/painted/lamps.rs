@@ -29,9 +29,44 @@ fn lamp(dst: &mut dyn Canvas, v: &View, (x, y): (f32, f32), r: f32, k: f32, colo
     });
 }
 
-/// Meldet alle Lichter der Stufe; `fire` = Stärke der Feuer nach Tageszeit, `night` 0 … 1.
+/// Höchstzahl der Lichter aus den Zeilen einer Ebene je Zelle; Fernes ist gemalte Glut.
+const MOST: usize = 24;
+
+/// Sammelt Lichter aus den Zeilen; von zu vielen bleiben die nächsten zur Bildmitte.
+#[derive(Debug)]
+pub struct Nearest {
+    lamps: [(f32, Lamp); MOST],
+    count: usize,
+}
+
+impl Default for Nearest {
+    fn default() -> Nearest {
+        Nearest {
+            lamps: [(0.0, Lamp::default()); MOST],
+            count: 0,
+        }
+    }
+}
+
+impl Nearest {
+    pub fn offer(&mut self, away: f32, lamp: Lamp) {
+        let i = self.lamps[..self.count].partition_point(|l| l.0 <= away);
+        if i == MOST {
+            return;
+        }
+        self.count = (self.count + 1).min(MOST);
+        self.lamps[i..self.count].rotate_right(1);
+        self.lamps[i] = (away, lamp);
+    }
+
+    pub fn list(&self) -> impl Iterator<Item = &Lamp> {
+        self.lamps[..self.count].iter().map(|l| &l.1)
+    }
+}
+
+/// Meldet alle Lichter der Stufe; `fire` = Stärke der Feuer, `dark` = Dunkelheit 0 … 1 (unter Tage immer 1).
 #[allow(clippy::cast_possible_truncation)]
-pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, clock: f64, (fire, night): (f32, f32)) {
+pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, clock: f64, (fire, dark): (f32, f32)) {
     let wave = |n: usize| 0.82 + 0.3 * torch_flicker(clock, n) as f32;
     if has_campfire(wd) {
         lamp(dst, v, (v.x(wd.castle.x), 598.0), 400.0, 0.6 * fire * wave(0), FIRE);
@@ -40,7 +75,7 @@ pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, cl
         let y = WALK - (TORCH_LIFT as f32) * UNIT;
         lamp(dst, v, (v.x(x), y), 290.0, 0.46 * fire * wave(n + 1), FIRE);
     });
-    let k = 0.3 + 0.7 * night;
+    let k = 0.3 + 0.7 * dark;
     for (i, x) in wd.portals.iter().enumerate() {
         let pulse = 1.0 + 0.12 * (clock * 2.6 + i as f64 * 1.9).sin() as f32;
         lamp(dst, v, (v.x(*x), 552.0), 340.0, 0.62 * k * pulse, VIOLET);

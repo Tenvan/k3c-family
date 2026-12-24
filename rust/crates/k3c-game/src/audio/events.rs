@@ -15,6 +15,9 @@ const fn cue(slot: &'static str, global: bool) -> SoundCue {
     SoundCue { slot, global }
 }
 
+/// Ein Spieler kommt auf einer anderen Ebene an.
+pub const ARRIVED_EVENT: &str = "arrived";
+
 /// Zuordnung Ereignis → Klang wie src/audio/events.ts › CUES; Warnungen (global) senken die Musik.
 pub const EVENT_CUES: [(&str, SoundCue); 17] = [
     ("coinPickup", cue("sfx:coin", false)),
@@ -25,7 +28,8 @@ pub const EVENT_CUES: [(&str, SoundCue); 17] = [
     ("built", cue("sfx:build", false)),
     ("crownFallen", cue("sfx:death", false)),
     ("skillPoint", cue("sfx:skill", false)),
-    ("arrived", cue("sfx:portal", false)),
+    // an der Oberfläche; unter Tage hat jede Ebene ihren Klang (`depths::LEVELS`)
+    (ARRIVED_EVENT, cue("sfx:arrived", false)),
     ("coinGive", cue("sfx:coinGive", false)),
     ("buildProgress", cue("sfx:buildProgress", false)),
     ("bossSpawned", cue("sfx:boss", true)),

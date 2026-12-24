@@ -10,7 +10,6 @@
 
 use k3c_data::Data;
 use k3c_data::hub::Stock;
-use k3c_level::nature::neutral_nature;
 use serde::{Deserialize, Serialize};
 
 use super::options::IslandOptions;
@@ -19,7 +18,6 @@ use super::{Island, WorldDef};
 use crate::state::omit::{is_false, is_zero_f64, is_zero_i64};
 use crate::state::save::{HubSave, SaveGame, hub_save};
 use crate::state::{Fehler, WorldValues};
-use crate::world::{Options as WorldOptions, create_world};
 
 /// Go: `IslandSaveVersion`, die Version des Insel-Spielstands.
 pub const ISLAND_SAVE_VERSION: i64 = 14;
@@ -193,13 +191,7 @@ impl Island {
             ..IslandSave::default()
         };
         for w in &self.stages {
-            // Go: `newWorld(depth, seed, Options{})`: die Vergleichswelt frisch aus dem Seed, mit neutraler Natur.
-            let opts = WorldOptions {
-                nature: neutral_nature(&w.biome),
-                ..WorldOptions::default()
-            };
-            let base = create_world(&w.biome, &self.seed, &opts).map_err(Fehler::Spielstand)?;
-            s.stages.push(hub_save(w, &base));
+            s.stages.push(hub_save(w, &*self.fresh.of(&w.biome, &self.seed)?));
         }
         for p in self.players() {
             let si = self

@@ -9,6 +9,21 @@ fn metall_je_tageszeit() {
     assert_eq!(look_of(Sign::Day).0, GILT);
     assert_eq!((look_of(Sign::Dusk).0, look_of(Sign::Wave).0), (EMBER, EMBER));
     assert_eq!(look_of(Sign::Night).0, SILVER);
+    let levels = [
+        Sign::Forest,
+        Sign::Cave,
+        Sign::Mine,
+        Sign::Iron,
+        Sign::Crystal,
+        Sign::Eyes,
+    ]
+    .map(|s| look_of(s).0);
+    for (i, a) in levels.iter().enumerate() {
+        assert!(
+            *a != GILT && levels.iter().skip(i + 1).all(|b| a != b),
+            "jede Ebene hat ihren Ton"
+        );
+    }
 }
 
 #[test]
