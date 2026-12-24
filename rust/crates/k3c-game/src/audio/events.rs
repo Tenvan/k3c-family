@@ -16,7 +16,7 @@ const fn cue(slot: &'static str, global: bool) -> SoundCue {
 }
 
 /// Zuordnung Ereignis → Klang wie src/audio/events.ts › CUES; Warnungen (global) senken die Musik.
-pub const EVENT_CUES: [(&str, SoundCue); 16] = [
+pub const EVENT_CUES: [(&str, SoundCue); 17] = [
     ("coinPickup", cue("sfx:coin", false)),
     ("hit", cue("sfx:hit", false)),
     ("kill", cue("sfx:kill", false)),
@@ -29,6 +29,7 @@ pub const EVENT_CUES: [(&str, SoundCue); 16] = [
     ("coinGive", cue("sfx:coinGive", false)),
     ("buildProgress", cue("sfx:buildProgress", false)),
     ("bossSpawned", cue("sfx:boss", true)),
+    ("bossDefeated", cue("sfx:bossFallen", false)),
     ("dusk", cue("sfx:warn", true)),
     ("wave", cue("sfx:warn", true)),
     ("castleFallen", cue("sfx:warn", true)),

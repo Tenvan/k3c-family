@@ -5,7 +5,7 @@
 //! passiver Skills, Status-Effekte an Figuren, Warnkreise vor Flächenschlägen, Geschosse und Schadenszahlen.
 //!
 //! Aufbau: Listen (Listener) legt je Frame die Effekte der Ereignisse an und lässt abgelaufene fallen (Zeit nur aus
-//! `Frame::clock`, kein Zufall); effects, looks und status rechnen rein und getestet, paint und paintmarks zeichnen.
+//! `ShowClock`, kein Zufall); effects, looks und status rechnen rein und getestet, paint und paintmarks zeichnen.
 //! Draw ändert keinen Zustand außer gemessenen Textbreiten.
 //!
 //! Abweichung von Go: `Drawer::draw` hat nur `&self`; der `Painter` (Vorlagen, gemessene Textbreiten) liegt in einer
@@ -19,28 +19,42 @@ use k3c_platform::Canvas;
 use k3c_sim::state::{Player, World};
 
 use crate::art::Library;
+use crate::art::flashes::Flashes;
+use crate::art::spelltime::ShowClock;
 use crate::view::cell::Cell;
 use crate::view::frame::{Frame, Stage};
 use crate::view::layer::{Drawer, Layer, Listener};
 use crate::view::roles::AssetSource;
 use looks::skills;
 use paint::Painter;
+pub use painted::Behind;
 use pending::{Aura, aura_of};
 use stage::StageFx;
-use status::status_marks;
+use status::{StatusKind, status_marks};
 
 pub mod effects;
 pub mod festival;
 pub mod looks;
 pub mod paint;
+pub mod painted;
+mod painted_bars;
+pub mod painted_leaves;
+mod painted_marks;
+pub mod painted_shots;
 pub mod paintmarks;
 pub mod pending;
+pub mod spells;
+mod spells_draw;
+mod spells_light;
+pub mod spells_recipes;
 pub mod stage;
 pub mod status;
 pub mod texts;
 
 #[cfg(test)]
 mod effects_tests;
+#[cfg(test)]
+mod flash_tests;
 #[cfg(test)]
 mod fx_tests;
 #[cfg(test)]
@@ -49,6 +63,8 @@ mod status_tests;
 mod testutil;
 #[cfg(test)]
 mod textrule_tests;
+#[cfg(test)]
+mod world_tests;
 
 /// Das Münz-Sheet des Münzschauers (data/paper.json › muenze); props meldet es ebenfalls an, die Library lädt es einmal.
 pub const COIN_ASSET: &str = "icons/muenze";
@@ -81,6 +97,14 @@ pub struct Fx {
     /// je Monarch-Index
     pub learned: Vec<Learned>,
     pub cells: usize,
+    /// Fehlendes Blatt der gemalten Effekte ist gemeldet
+    warned: bool,
+    /// `Behind` zeichnet, was hinter die Figuren gehört
+    behind: bool,
+    /// Uhr aller Effekte, steht in der Pause
+    time: ShowClock,
+    /// Blitz-Kontingent der Stufen, mit `actors` geteilt (`game::packages`)
+    pub flashes: Flashes,
     pub paint: RefCell<Painter>,
     aura_source: AuraSource,
 }
@@ -93,6 +117,10 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, aura_source: AuraSource) -> Fx {
         spare: Vec::new(),
         learned: Vec::new(),
         cells: 0,
+        warned: false,
+        behind: false,
+        time: ShowClock::default(),
+        flashes: Flashes::default(),
         paint: RefCell::new(Painter::default()),
         aura_source,
     }
@@ -115,22 +143,45 @@ impl Listener for Fx {
             crate::view::settings::DEFAULT_LANGUAGE
         };
         self.cells = f.seats.len().min(crate::view::MAX_PLAYERS);
+        self.time.listen(f);
+        let now = self.time.now();
         let mut keep: Vec<StageFx> = Vec::new();
         for st in &f.stages {
             let Some(w) = st.world.as_deref() else {
                 continue;
             };
             let mut s = self.stage_for(st.index);
-            s.expire(f.clock);
-            s.no_flash = f.settings.flashes_off;
-            for e in f.events_of(st.index) {
-                s.event(lang, e, w, f.clock);
+            s.flashes = self.flashes.clone();
+            if s.enter(w, f) {
+                // Was der König der anderen Welt kann, hat dieser nicht eben gelernt
+                self.learned
+                    .iter_mut()
+                    .filter(|l| l.stage == st.index)
+                    .for_each(|l| l.set = false);
             }
-            self.learn_rings(&mut s, st, w, f.clock);
+            s.painted = self.lib.as_ref().and_then(|l| painted::art_for(&l.borrow(), &st.level));
+            self.report_gap();
+            if s.painted.is_some() {
+                s.flights.update(w, &f.events, st.index);
+            }
+            s.expire(now);
+            s.no_flash = f.settings.flashes_off;
+            s.prepare(f.events_of(st.index), now);
+            for e in f.events_of(st.index) {
+                s.event(lang, e, w, now);
+            }
+            s.settle(w, now);
+            self.learn_rings(&mut s, st, w, now);
             let src = Rc::clone(&self.aura_source);
             let cache = RefCell::new(&mut s.auras);
-            let marks = std::mem::take(&mut s.marks);
-            s.marks = status_marks(marks, w, &|p: &Player| cache.borrow_mut().of(w, p, &*src).to_vec());
+            let mut marks = std::mem::take(&mut s.marks);
+            marks = status_marks(marks, w, &|p: &Player| cache.borrow_mut().of(w, p, &*src).to_vec());
+            s.spells.hush(&mut marks, w);
+            if f.scenery.on() {
+                // Im Film und hinter dem Menü stören Balken und Zeichen; die Kronen eines Rufs gehören zum Zauber und bleiben
+                marks.retain(|m| m.kind == StatusKind::Taunt && m.from.is_finite());
+            }
+            s.marks = marks;
             keep.push(s);
         }
         // Stufen, die der Frame nicht mehr nennt, bleiben als Vorrat (Go: `spare` kennt alle)
@@ -140,6 +191,18 @@ impl Listener for Fx {
 }
 
 impl Fx {
+    /// Meldet einmal, wenn der gemalten Grafik ein Effektblatt fehlt und die Effekte darum im Papierschnitt bleiben.
+    fn report_gap(&mut self) {
+        let art = self.lib.as_ref().and_then(|l| l.borrow().painted.clone());
+        if self.warned {
+            return;
+        }
+        if let Some(id) = art.and_then(|a| painted::missing(&a)) {
+            self.warned = true;
+            k3c_platform::log::warn(texts::SHEET_MISSING, &[("blatt", &id)]);
+        }
+    }
+
     /// `stage_for` liefert die Effekte der Stufe i aus dem letzten Frame oder neue (nach einer Lücke leer); die Stufe
     /// verlässt die Listen und kommt am Ende des Frames zurück (Go teilt einen Zeiger).
     fn stage_for(&mut self, i: i64) -> StageFx {
@@ -148,8 +211,7 @@ impl Fx {
         }
         if let Some(n) = self.spare.iter().position(|s| s.index == i) {
             let mut s = self.spare.remove(n);
-            s.effects.clear();
-            s.pieces = 0;
+            s.clear();
             return s;
         }
         StageFx::new(i)
@@ -204,23 +266,27 @@ impl Drawer for Fx {
         let Some(w) = f.world(c) else {
             return;
         };
+        if self.draw_painted(dst, f, c) {
+            return;
+        }
+        let now = self.time.at(f.clock);
         let mut paint = self.paint.borrow_mut();
         let st = paint.stencils(dst);
         let s = self.stage(seat.stage);
         let k = scale_of(c, self.cells);
         if let Some(s) = s {
-            st.marks(dst, &s.marks, c, f.clock, true);
+            st.marks(dst, (&s.marks, w), c, now, true);
         }
         paint.warn(dst, w, c);
         {
             let lib = self.lib.as_ref().map(|l| l.borrow());
-            festival::draw(&paint.stencils(dst), dst, w, c, f.clock, lib.as_deref());
+            festival::draw(&paint.stencils(dst), dst, w, c, now, lib.as_deref());
         }
         paint.projectiles(dst, w, c);
         if let Some(s) = s {
             let mut lib = self.lib.as_ref().map(|l| l.borrow_mut());
-            paint.effects(dst, &s.effects, lib.as_deref_mut(), c, f.clock, k);
-            st.marks(dst, &s.marks, c, f.clock, false);
+            paint.effects(dst, &s.effects, lib.as_deref_mut(), c, now, k);
+            st.marks(dst, (&s.marks, w), c, now, false);
         }
     }
 }

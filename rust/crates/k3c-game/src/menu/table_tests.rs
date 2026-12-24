@@ -2,16 +2,16 @@
 
 use super::layout::geom_of;
 use super::licenses::{license_text, licenses};
-use super::main_screen::MAIN_LICENSES;
-use super::table::{TableKind, new_keys, new_licenses, table_of};
+use super::new_shared;
+use super::options::{OPT_LICENSES, new_options};
+use super::table::{ISLE_ROWS, Table, TableKind, fill_isle, new_keys, new_licenses, table_of};
 use super::testutil::{FakeSession, KEYS1, PAD1, has_cue, new_menus, press, step_through, version_guard};
 use super::texts::{TextKey, tr};
-use super::{new_set, new_shared};
 use crate::view::cell::rect;
 use crate::view::frame::CueKind;
 use crate::view::input::{Action, DeviceInput, Input};
 use crate::view::keys::{KEY_ACTIONS, KeyRow};
-use crate::view::screen::{Screen, StepKind};
+use crate::view::screen::{IsleRow, Screen, StepKind};
 
 /// fake_keys ist eine Tastenbelegung mit einer Zeile je `KEY_ACTIONS` (wie `game.KeyRows`).
 fn fake_keys(lang: &str) -> Vec<KeyRow> {
@@ -105,21 +105,14 @@ fn licenses_page() {
         let line = format!("{} – {} – {}", l.work, l.holder, l.license);
         assert!(file.contains(&line), "Lizenzdatei ohne {}", l.work);
     }
-    // Hauptmenü › Lizenzen (über Testing, Entwickler-Build)
-    let mut set = new_set(None, None);
-    let mut main = set.main_screen();
-    let down = press(PAD1, &[Action::Down]);
-    let ins = [
-        down.clone(),
-        down.clone(),
-        down.clone(),
-        down,
-        press(PAD1, &[Action::Confirm]),
-    ];
-    let st = step_through(&mut main, &mut FakeSession::default(), &ins);
+    // Optionen › Lizenzen (zweite Zeile von unten)
+    let mut sc = new_options(&new_menus(), false);
+    let up = press(PAD1, &[Action::Up]);
+    let ins = [up.clone(), up, press(PAD1, &[Action::Confirm])];
+    let st = step_through(&mut sc, &mut FakeSession::default(), &ins);
     assert!(
-        st.kind == StepKind::Push && st.next.is_some() && main.sel == MAIN_LICENSES,
-        "Hauptmenü › Lizenzen: {:?}",
+        st.kind == StepKind::Push && st.next.is_some() && sc.sel == OPT_LICENSES,
+        "Optionen › Lizenzen: {:?}",
         st.kind
     );
 }
@@ -174,4 +167,27 @@ fn licenses_match_cargo_toml() {
         checked += 1;
     }
     assert_eq!(checked, 8, "acht Crates in der Liste");
+}
+
+/// „Lage der Insel“: links die Insel, rechts der Vorrat, auch bei ungleich vielen Zeilen und nie mehr als passen.
+#[test]
+fn isle_page_splits_land_and_goods() {
+    let row = |label: &str, goods: bool| IsleRow {
+        label: label.to_string(),
+        value: "1".to_string(),
+        goods,
+    };
+    let mut t = Table::default();
+    fill_isle(
+        &mut t,
+        "de",
+        vec![row("Zeit", false), row("Gold", true), row("Holz", true)],
+    );
+    assert_eq!(t.title, "Lage der Insel");
+    assert_eq!(t.rows.len(), 2);
+    assert_eq!((t.rows[0][0].as_str(), t.rows[0][2].as_str()), ("Zeit", "Gold"));
+    assert_eq!((t.rows[1][0].as_str(), t.rows[1][2].as_str()), ("", "Holz"));
+    let mut full = Table::default();
+    fill_isle(&mut full, "de", vec![row("x", true); 40]);
+    assert_eq!(full.rows.len(), ISLE_ROWS);
 }

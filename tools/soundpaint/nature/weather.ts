@@ -3,7 +3,7 @@ import { SR, Zufall, type Mono, type Stereo, mono, stereo, sek, rosa, kurve, fil
 import { Buehne, wald, nah } from '../dsp/stage';
 
 /** kurzes Rauschkorn um f, klingt in ms aus: ein Blatt, ein Spritzer, ein Funke */
-function korn(ziel: Mono, ab: number, z: Zufall, f: number, ms: number, g: number, q = 1.2) {
+export function korn(ziel: Mono, ab: number, z: Zufall, f: number, ms: number, g: number, q = 1.2) {
   const n = Math.round((ms / 1000) * SR * 4), w = (2 * Math.PI * f) / SR, r = Math.exp(-w / 2 / q), a1 = 2 * r * Math.cos(w), a2 = -r * r, N = ziel.length;
   const k = Math.exp(-1 / ((ms / 1000) * SR)), an = Math.max(4, Math.round(n * 0.08)), norm = g * (1 - r) * 2.2;
   let y1 = 0, y2 = 0, e = 1;

@@ -9,9 +9,12 @@ use k3c_sim::world::values_room::values;
 use k3c_sim::world::vein::gather_of;
 
 use super::Actors;
+use super::catalog::UNIT_PX;
 use super::figures::Figure;
 use super::markdraw::{Anchor, Ink, marks_anchor, tint};
 use super::marks::BoxPx;
+use crate::art::brush::{Brush, Place, UNIT, View, WALK};
+use crate::art::gilt;
 use crate::view::cell::Cell;
 
 const BOW_ICON: &str = "icons/icon-bogen";
@@ -145,6 +148,9 @@ impl Actors {
         let (Some(sign), Some(ink), Some(a)) = (job_sign(w, t), &self.ink, marks_anchor(c, fg, t.x)) else {
             return;
         };
+        if fg.painted {
+            return self.painted_sign(dst, c, fg, t, (sign, a));
+        }
         let cy = self.top_px(fg) + SIGN_ABOVE;
         let disc = |d: f64| bar(0.0, cy, d, d);
         ink.oval(dst, a, disc(SIGN_SIZE + 3.0), tint(SIGN_EDGE, SIGN_ALPHA * fg.ui));
@@ -155,6 +161,38 @@ impl Actors {
         for b in glyph(sign) {
             let at = bar(b.cx, cy + b.cy, b.w, b.h);
             ink.rect(dst, a, at, 0.0, tint(SIGN_INK, fg.ui));
+        }
+    }
+
+    /// Gemalte Welt: Arbeit und Last zeigt die Figur selbst. Zu sehen ist nur, wer wartet (drei Goldpunkte, die der Reihe nach
+    /// aufleuchten) und was einer gerade holt.
+    fn painted_sign(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, t: &Troop, (sign, a): (Sign, Anchor)) {
+        let cy = self.top_px(fg) + SIGN_ABOVE * 0.5;
+        match sign {
+            Sign::Wait => {
+                for (i, dx) in [-8.0, 0.0, 8.0].into_iter().enumerate() {
+                    let beat = (self.now * 0.7 + fg.shift - i as f64 * 0.16).rem_euclid(1.0);
+                    let k = 0.45 + 0.55 * (1.0 - (beat * 3.0).min(1.0));
+                    let (x, y) = (a.sx + dx * a.s, a.sy - cy * a.s);
+                    gilt::gem(dst, x, y, (2.6 + 0.8 * k) * a.s, k * fg.ui);
+                }
+            }
+            Sign::Icon(asset) if t.job.as_ref().is_some_and(|j| j.r#type.starts_with("fetch")) => {
+                let Some(lib) = &self.lib else {
+                    return;
+                };
+                let l = lib.borrow();
+                let Some(clip) = l.painted.as_ref().and_then(|p| p.clip(asset, "idle")) else {
+                    return;
+                };
+                let v = View::new(c);
+                let lift = fg.lift + (cy - ICON_FOOT) / UNIT_PX;
+                #[allow(clippy::cast_possible_truncation)]
+                let at = Place::new(v.x(t.x + fg.side), WALK - lift as f32 * UNIT).sized(0.8);
+                #[allow(clippy::cast_possible_truncation)]
+                Brush { dst, v }.sign(clip, 0, at, fg.ui as f32);
+            }
+            _ => {}
         }
     }
 

@@ -7,6 +7,7 @@ use k3c_sim::state::cargo_view::CargoEntry;
 
 use super::nature::{SHIP_DROP, anim_phase, object};
 use super::plan::{GOLD, Item, Planner, Shape, WHITE, px, visible};
+use super::plan_cost::Offer;
 use crate::view::cell::Camera;
 
 /// Breite des Ladedecks in Units (Rumpf des Schiffs, Frame 200 Spiel-Pixel breit).
@@ -16,7 +17,7 @@ const DECK_Y_PX: f64 = 66.0;
 /// Farbe einer Truppe an Deck (Platzhalter, es gibt kein eigenes Asset).
 const TROOP_CLR: [u8; 4] = [74, 111, 165, 255];
 /// Preis am Ladeplatz bei vollem Schiff (rot), sonst Gold.
-const FULL_CLR: [u8; 4] = [230, 57, 70, 255];
+pub(super) const FULL_CLR: [u8; 4] = [230, 57, 70, 255];
 
 /// `bay_asset`: Objekt-Asset des Ladeplatzes nach Art (`coins`, `troops`, `crates`).
 pub fn bay_asset(kind: &str) -> Option<&'static str> {
@@ -25,6 +26,15 @@ pub fn bay_asset(kind: &str) -> Option<&'static str> {
         "troops" => Some("ladeplatz-truppen"),
         "crates" => Some("ladeplatz-material"),
         _ => None,
+    }
+}
+
+/// `bay_name`: was der Ladeplatz verlädt, für das gemalte Preisschild.
+fn bay_name(kind: &str) -> &'static str {
+    match kind {
+        "coins" => "Münzen laden",
+        "troops" => "Truppe laden",
+        _ => "Material laden",
     }
 }
 
@@ -66,7 +76,16 @@ impl Planner {
                 }
             };
             let clr = if b.state == "full" { FULL_CLR } else { GOLD };
-            self.label(b.x, h + px(8.0), &b.price.to_string(), clr);
+            if self.gilded() {
+                let name = if b.state == "full" {
+                    "Schiff voll"
+                } else {
+                    bay_name(&b.kind)
+                };
+                self.offer(b.x, &Offer::coins((b.price, 0), name, clr));
+            } else {
+                self.label(b.x, h + px(8.0), &b.price.to_string(), clr);
+            }
         }
         let Some(ship) = w.sites.iter().find(|s| s.kind == "ship") else {
             return;

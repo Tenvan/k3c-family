@@ -138,20 +138,20 @@ fn skill_texts() {
         id: RESPEC_ID.to_string(),
         ..MenuEntry::default()
     };
-    assert_eq!(skill_name("shieldBash"), "Shield Bash", "Name");
+    assert_eq!(skill_name("de", "shieldBash"), "Schildstoß", "Name");
     assert_eq!(
         entry_text("de", &e, false, ""),
-        "   Zauberer I · Fireball  ·  lernen",
+        "   Zauberer I · Feuerball  ·  lernen",
         "Zeile"
     );
     assert_eq!(
         entry_text("de", &e, true, "Q"),
-        "► [Q] Zauberer I · Fireball  ·  lernen",
+        "► [Q] Zauberer I · Feuerball  ·  lernen",
         "Zeile mit Taste"
     );
     assert_eq!(
         entry_text("de", &thick, false, ""),
-        "   Tank II · Thick Skin (passiv)  ·  gelernt",
+        "   Tank II · Dicke Haut (passiv)  ·  gelernt",
         "passiv gelernt"
     );
     assert_eq!(
@@ -163,7 +163,7 @@ fn skill_texts() {
         "de",
         &slot_views(&learned(&["fireball", "taunt"]), &[0.0, 4.2]),
     ));
-    assert_eq!(bar, "Fireball bereit  ·  Taunt 5 s  ·  –  ·  –", "Leiste");
+    assert_eq!(bar, "Feuerball bereit  ·  Spott 5 s  ·  –  ·  –", "Leiste");
 }
 
 #[test]
@@ -173,7 +173,7 @@ fn menu_text() {
     let cursor = es.iter().position(|e| e.id == "fireball").unwrap() as i64;
     let kb = build_menu(&new_menu_key("de", WASD, cursor, 1, &es, &slots), &es);
     assert!(
-        kb.title == "Skills  ·  1 Punkte frei" && kb.n == MENU_WINDOW,
+        kb.title == "Skills  ·  1 Punkt frei" && kb.n == MENU_WINDOW,
         "Titel und Fenster: {:?} {}",
         kb.title,
         kb.n

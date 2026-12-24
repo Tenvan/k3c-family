@@ -45,6 +45,9 @@ impl Actors {
                 phase: 0.0,
                 second: false,
                 extra: "",
+                entry: None,
+                side: 0.0,
+                turn: None,
             },
         };
         fg.generation = self.generation;
@@ -217,7 +220,11 @@ impl Actors {
     #[allow(clippy::cast_precision_loss)]
     pub fn duration(&self, fg: &Figure, p: &Pose) -> f64 {
         if fg.painted {
-            return self.painted_seconds(&fg.look.asset, &p.anim).unwrap_or(DEFAULT_ONCE);
+            let s = match fg.entry {
+                Some(entry) => self.seconds_from(&fg.look.asset, &p.anim, entry),
+                None => self.painted_seconds(&fg.look.asset, &p.anim),
+            };
+            return s.unwrap_or(DEFAULT_ONCE);
         }
         if let Some(a) = &fg.actor
             && let Ok(f) = a.freq()

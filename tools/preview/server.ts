@@ -58,6 +58,7 @@ export function insideMedia(base: string, rest: string): string | undefined {
   } catch {
     return undefined;
   }
+  if (/[\\:\0]/.test(decoded)) return undefined; // Windows-Pfade auch unter Linux ablehnen (die CI prüft dort)
   const file = path.resolve(base, decoded);
   return file.startsWith(path.resolve(base) + path.sep) && MEDIA.test(file) ? file : undefined;
 }

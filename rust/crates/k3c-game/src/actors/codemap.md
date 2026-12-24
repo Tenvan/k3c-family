@@ -19,6 +19,12 @@ Port von `native/k3c-game/actors/*.go`.
   `pose.rs`: Pose im Takt fortschreiben (`advance_all`, `MAX_POSE_STEP`).
 - `painted.rs`: gemalte Figuren (Entscheidung 015): Blatt mit dem Namen des Papier-Assets statt Rig oder Sheet, Gangart nach
   Strecke (`stride`), Krone, Last, zweiter Spieler, Glut; fehlt es, bleibt die alte Figur.
+- `jobmarks.rs`: Tätigkeits-Blase im Papierschnitt; gemalt nur Goldpunkte für Wartende und das Icon, das einer holt.
+- `gestures.rs`: Schwerthieb des Königs aus `strike`, Gesten der Zauber und Schilde aus `skillCast` (Höhepunkt nach
+  `art/spelltime.rs`), eigene Blätter und Blick der Bosse. `fallen.rs`: Sturz gefallener Gegner und Bosse aus `kill` und
+  `bossDefeated`, nach einem Zauber erst beim Einschlag, volle Todesblitze nur aus dem Kontingent `art::flashes`, das `fx` mitbenutzt; leer bei neuer Welt.
+- `towers.rs`: Schützen auf gemalten Türmen (Merkpunkt `platz`, Brüstung `+brust` über den Figuren). `gauge.rs`: Lebens- und
+  Baubalken in Goldfassung, auch für `props`.
 - `draw.rs`: `ActorsDrawer`, `draw_figure`, Tönung. `marks.rs`, `markdraw.rs`, `combatmarks.rs`: Balken, Beute- und
   Last-Anzeigen, Spielermarker, Krone, Banner, Schild. `festival.rs`: tanzende Bürger und jubelnde Truppen im Hub
   (`festival_want`).

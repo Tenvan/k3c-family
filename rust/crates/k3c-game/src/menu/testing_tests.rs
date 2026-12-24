@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use super::layout::MAX_ROWS;
-use super::main_screen::{MAIN_TESTING, new_main};
+use super::options::{OPT_LICENSES, OPT_TESTING, new_options};
 use super::stress_presets::{load_stress_presets, parse_stress_presets};
 use super::testing::{
     TST_BACK, TST_ENEMIES, TST_FACTOR, TST_GROWTH, TST_MODE, TST_PLAYERS, TST_ROWS, TST_START, TST_TIMESCALE,
@@ -292,34 +292,23 @@ fn preset_name_per_language() {
     assert_eq!((ps[1].name("de"), ps[1].name("en")), ("Zwei", "Zwei"));
 }
 
-/// Die Karte Testing gibt es nur im Entwickler-Modus; die Navigation überspringt sie sonst (Go:
-/// `TestMainTestingOnlyForDevelopers`).
+/// Die Zeile Testing gibt es nur im Hauptmenü und nur für Entwickler; aus der Pause fehlen auch die Lizenzen.
 #[test]
-fn main_testing_only_for_developers() {
+fn options_testing_only_for_developers() {
     let _g = version_guard();
-    let mut sc = new_main(&new_menus());
-    sc.dev = false;
-    sc.fill("de");
-    {
-        let pg = sc.pg.borrow();
-        assert!(
-            pg.rows[..pg.n].iter().all(|r| r.label != "Testing"),
-            "Testing ohne Entwickler-Modus sichtbar"
-        );
-    }
-    assert!(sc.off(MAIN_TESTING), "Testing ohne Entwickler-Modus wählbar");
     let mut s = FakeSession::default();
-    let mut sc = new_main(&new_menus());
-    let down = press(PAD1, &[Action::Down]);
-    let st = step_through(
-        &mut sc,
-        &mut s,
-        &[down.clone(), down.clone(), down, press(PAD1, &[Action::Confirm])],
-    );
+    let mut sc = new_options(&new_menus(), false);
+    let up = press(PAD1, &[Action::Up]);
+    let ins = [up.clone(), up.clone(), up, press(PAD1, &[Action::Confirm])];
+    let st = step_through(&mut sc, &mut s, &ins);
     assert!(
-        st.kind == StepKind::Push && st.next.is_some() && sc.sel == MAIN_TESTING,
-        "Hauptmenü › Testing: {:?}, Auswahl {}",
+        st.kind == StepKind::Push && st.next.is_some() && sc.sel == OPT_TESTING,
+        "Optionen › Testing: {:?}, Auswahl {}",
         st.kind,
         sc.sel
     );
+    let paused = new_options(&new_menus(), true);
+    for opt in [OPT_TESTING, OPT_LICENSES] {
+        assert!(paused.hidden(opt as i64), "Zeile {opt} in der Pause");
+    }
 }

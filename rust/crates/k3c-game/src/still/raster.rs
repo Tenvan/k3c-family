@@ -311,6 +311,9 @@ impl Canvas for SoftCanvas {
     fn clip(&mut self, area: Option<Rect>) {
         self.frame.clip(area);
     }
+    fn clip_area(&self) -> Option<Rect> {
+        self.frame.clip_area()
+    }
     fn texture_with(&mut self, rgba: &[u8], w: u32, h: u32, f: Filter) -> TexId {
         self.frame.texture_with(rgba, w, h, f)
     }

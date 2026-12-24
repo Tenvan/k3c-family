@@ -13,7 +13,7 @@ use k3c_sim::world::vals;
 use k3c_sim::world::values::resolve_world_values;
 
 /// Wald-Stufe in der Dämmerung mit den Gegner-Pools aus data/biomes/forest.json und einem Portal.
-fn dusk_forest() -> (World, Frame) {
+pub(super) fn dusk_forest() -> (World, Frame) {
     let (mut w, mut f) = two_players(0);
     f.settings = default_settings();
     w.cycle.phase = "dusk".to_string();
@@ -26,7 +26,7 @@ fn dusk_forest() -> (World, Frame) {
 }
 
 /// Gibt der Welt eigene Namen (Art, Name) in ihrem Wertesatz.
-fn rename(w: &mut World, names: &[(&str, &str)]) {
+pub(super) fn rename(w: &mut World, names: &[(&str, &str)]) {
     let mut v: WorldValues = (*vals(w)).clone();
     for (kind, name) in names {
         v.enemies.get_mut(*kind).expect("Gegnerart").name = (*name).to_string();

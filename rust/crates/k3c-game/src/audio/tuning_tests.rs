@@ -46,7 +46,10 @@ fn wrong_values_name_their_key() {
         ("uebergaenge/kampfNach", json!(25), "kampfNach"),
         ("uebergaenge/rueckkehrNach", json!(0), "rueckkehrNach"),
         ("uebergaenge/hornHoerbarAb", json!(3), "hornHoerbarAb"),
+        ("kampf/pegel", json!(1.1), "pegel"),
+        ("kampf/erholung", json!(0), "erholung"),
         // fehlende Schlüssel und Abschnitte
+        ("kampf/folge", Value::Null, "folge"),
         ("landschaft", Value::Null, "landschaft"),
         ("uebergaenge", Value::Null, "uebergaenge"),
         ("landschaft/kauz", Value::Null, "kauz"),

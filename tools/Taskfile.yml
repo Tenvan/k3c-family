@@ -57,6 +57,15 @@ tasks:
     cmds:
       - bun tools/paint/main.ts {{.CLI_ARGS}}
 
+  lettering:
+    desc: 'Schriften des Spiels zeichnen (Breitfeder aus Code, tools/lettering): public/schrift/k3c-feder.ttf und k3c-feder-titel.ttf (eingecheckt, deterministisch)'
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: command -v bun
+        msg: Bun fehlt (requirements.md)
+    cmds:
+      - bun tools/lettering/main.ts
+
   rules:
     desc: "Regeltabelle Hub-Stufe → Gebäude (docs/rules/materialien-gebaeude.md § 3) aus data/hub.json erzeugen (deterministisch; bun tools/ruletable, WZ15.2, B-462)"
     dir: '{{.ROOT_DIR}}'

@@ -18,10 +18,9 @@ const EXCLUDED_SOUNDS: [&str; 5] = [
 ];
 
 /// Musik-Slots, deren Stück noch gegen das Klangbild verstößt und erst mit B-936 ersetzt wird (kein ruhiger Kandidat
-/// vorhanden); Tageszeiten, Menü und Kampf sind seit B-1338 gemalte Welt. Nur Musik darf hier stehen; ein Effekt-Slot hat keine Ausnahme.
-const PENDING_MUSIC: [&str; 6] = [
+/// vorhanden); Tageszeiten, Menü, Kampf und Boss sind seit B-1338 gemalte Welt. Nur Musik darf hier stehen; ein Effekt-Slot hat keine Ausnahme.
+const PENDING_MUSIC: [&str; 5] = [
     "music:tiefe",
-    "music:boss",
     "music:ende",
     "music:fest",
     "music:fest:sengoku",

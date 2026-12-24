@@ -91,6 +91,9 @@ pub fn build_game_with(args: &Args, sim: Box<dyn Sim>, libs: &Libs) -> Result<Ga
     );
     let mut game = Game::new(parts, sim, args.clone())?;
     game.wire_stress_starter();
+    if libs.shared.as_ref().is_some_and(|l| l.borrow().painted.is_some()) {
+        game.hire_film();
+    }
     Ok(game)
 }
 

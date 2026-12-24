@@ -8,17 +8,16 @@
 //! legt die Figur deshalb ohne Actor an (`pending`) und stellt die Pose vorläufig nur als Wert ein; `ensure_actors`
 //! legt die Actors beim ersten Zeichnen (oder beim Start) an und stellt die Pose dann am Actor ein.
 
-use k3c_det::fmax;
-use k3c_sim::state::{Enemy, Troop, World as SimWorld};
+use k3c_sim::state::{Enemy, Player, Troop, World as SimWorld};
 
 use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, MonarchFrame, Motion, Pose, Want, figure_want, monarch_want};
 use super::catalog::{Look, UNIT_PX, skinned};
 use super::marks::carrying;
-use super::painted::{CROWN, LOAD, painted_gait, painted_want};
+use super::painted::{CROWN, LOAD, painted_want};
 use crate::art::Actor;
 use crate::art::skins::{Skins, world_skins};
-use crate::view::frame::Frame;
+use crate::view::frame::{Event, Frame};
 
 /// class unterscheidet die Listen der Welt; IDs sind nur je Liste und Stufe eindeutig.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -87,6 +86,12 @@ pub struct Figure {
     pub second: bool,
     /// Zusatz über dem Grundbild (Krone, Last); leer = keiner
     pub extra: &'static str,
+    /// Einstieg in die laufende Geste in Sekunden; `None` = der des Blatts (`painted::lead`)
+    pub entry: Option<f64>,
+    /// Platz neben dem Welt-x in Units (zwei Schützen auf einem Turm)
+    pub side: f64,
+    /// Seit wann ein stehender Boss sich umdrehen will
+    pub turn: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -112,11 +117,7 @@ impl Actors {
         if self.cat.is_none() {
             return;
         }
-        if self.started && !f.paused {
-            self.now += fmax(f.clock - self.last, 0.0);
-        }
-        self.last = f.clock;
-        self.started = true;
+        self.now += self.time.listen(f);
         self.generation += 1;
         // Die Auflösung liegt während der Runde außerhalb (ohne Allokation: leere Tabellen), damit listen_enemy `&mut
         // self` nehmen kann; aufgelöst wird nur in `assets` (Laden der Level), nie hier.
@@ -126,22 +127,23 @@ impl Actors {
                 continue;
             };
             self.stage_painted = k3c_data::look::current().painted(&st.level);
-            self.listen_players(w, st.index);
+            self.listen_players(w, st.index, &f.events);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
             }
             let active = skins.active(world_skins(w)).then_some(&skins);
             for e in &w.enemies {
-                self.listen_enemy(st.index, e, active);
+                self.listen_enemy(st.index, e, active, &w.players);
             }
         }
         *self.skins.get_mut() = skins;
+        self.bury(f);
         let generation = self.generation;
         self.figs.retain(|_, fg| fg.generation == generation); // Reihenfolge egal: entfernt nur
         self.advance_all();
     }
 
-    fn listen_players(&mut self, w: &SimWorld, stage: i64) {
+    fn listen_players(&mut self, w: &SimWorld, stage: i64, events: &[Event]) {
         let mount_ref = self.cat.as_ref().map_or(0.0, |c| c.mount_ref);
         for p in &w.players {
             let Some(look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
@@ -171,7 +173,7 @@ impl Actors {
             };
             let cur = MonarchFrame { known: true, vx: p.vx };
             let want = if fg.painted {
-                painted_gait(p.vx)
+                self.king_want(&mut fg, p, stage, events)
             } else {
                 monarch_want(prev, cur, mount_ref, |g| fg.has_gait(g))
             };
@@ -236,8 +238,12 @@ impl Actors {
         fg.cd = t.cooldown;
         fg.alpha = look.alpha;
         fg.lift = look.lift;
+        fg.side = 0.0;
         if on_tower(w, t) {
-            fg.lift += TOWER_LIFT;
+            let place = if fg.painted { self.tower_place(w, t) } else { None };
+            let (up, side) = place.unwrap_or((TOWER_LIFT, 0.0));
+            fg.lift += up;
+            fg.side = side;
         }
         self.figs.insert(k, fg);
     }
@@ -258,8 +264,8 @@ impl Actors {
         super::festival::festival_want(guest, want, dir)
     }
 
-    fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: Option<&Skins>) {
-        let Some(look) = self
+    fn listen_enemy(&mut self, stage: i64, e: &Enemy, skins: Option<&Skins>, kings: &[Player]) {
+        let Some(mut look) = self
             .cat
             .as_ref()
             .and_then(|c| c.enemy(&e.kind, e.boss))
@@ -274,6 +280,9 @@ impl Actors {
             );
             return;
         };
+        if let Some(own) = self.own_sheet(e) {
+            look.asset = own.to_string();
+        }
         let k = Key {
             stage,
             class: Class::Enemy,
@@ -292,6 +301,8 @@ impl Actors {
         self.stride(&mut fg, e.x);
         if dir != 0 {
             fg.left = dir < 0;
+        } else if e.boss && fg.painted {
+            self.boss_gaze(&mut fg, e, kings);
         }
         fg.known = true;
         fg.x = e.x;

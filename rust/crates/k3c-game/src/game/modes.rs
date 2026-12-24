@@ -1,6 +1,7 @@
 //! Port von `native/k3c-game/game/modes.go`: Schalter der Abnahme-Modi (NG9): Ablauf ab dem Hauptmenü (--flow),
 //! Aufnahme zu festen Takten (--at), Messmodus (--measure) und die Liste der Grafik-Ordner (--assets).
 
+use super::film::wish::FilmWish;
 use super::flags::{Kind, Spec, spec};
 use super::scene::{Args, MAX_TICK};
 use crate::view::settings::{RIVER_SHADER, RIVER_TILES};
@@ -47,6 +48,7 @@ pub const MODE_FLAGS: &[Spec] = &[
     spec("stall", Kind::Bool, "false"),
     spec("gpu", Kind::Bool, ""),
     spec("devwin", Kind::Bool, "false"),
+    spec("film", Kind::Str, ""),
 ];
 
 impl Args {
@@ -89,6 +91,8 @@ impl Args {
                 "🚫 --river {:?}: {RIVER_SHADER} oder {RIVER_TILES}",
                 self.river
             ))
+        } else if self.film == FilmWish::Unknown {
+            err("🚫 --film: an, aus oder kulisse")
         } else if self.stall && self.shots.is_empty() {
             err("🚫 --stall nur mit --shots")
         } else {

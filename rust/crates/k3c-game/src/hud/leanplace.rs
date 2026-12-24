@@ -1,0 +1,264 @@
+//! Lage und Größen des knappen Modus (`lean.rs`, `drawlean.rs`): Beutel oben links, darunter der Vorrat; oben mittig Boss
+//! und Tageswechsel; unten über dem Wasser Geschichte, Nacht-Events, Meldungen, Reise, Medaillons und „gesichert“. Die
+//! Anker liegen so, dass sich im Normalfall nichts verschiebt, wenn etwas dazukommt; sonst weicht `layout_by` aus.
+
+use super::Hud;
+use super::draw::{fit_px, rect_of};
+use super::drawsign::look_of;
+use super::fade::Line;
+use super::layout::*;
+use super::paint::TextSlot;
+use super::state::SeatState;
+use crate::art::Font;
+use crate::art::gilt::{EMBER, GILT, Tones};
+use crate::view::cell::Cell;
+
+/// Größen in Pixeln bei 1080 Zeilen; nichts unter 24.
+pub(super) const MARGIN: f64 = 28.0;
+/// Der Beutel ist der Star der Anzeige: größer als alles, was sonst dauernd steht.
+const PURSE: f64 = 92.0;
+const PURSE_SPLIT: f64 = 78.0;
+/// Schriftgröße der Zahl als Anteil des Beutels.
+pub(super) const PURSE_PX: f64 = 0.52;
+pub(super) const PURSE_GAP: f64 = 8.0;
+/// Abstand nach oben: Platz für den Hüpfer der Münzen.
+const PURSE_TOP: f64 = 40.0;
+pub(super) const STOCK_ICON: f64 = 50.0;
+pub(super) const STOCK_PX: f64 = 32.0;
+pub(super) const STOCK_ROW: f64 = 54.0;
+pub const DAY_PX: f64 = 70.0;
+/// Bei zwei Ansichten ist die Zeile des Tages kleiner.
+pub const DAY_SPLIT_PX: f64 = 42.0;
+pub(super) const TONIGHT_PX: f64 = 32.0;
+pub(super) const NOTE_PX: f64 = 30.0;
+pub(super) const SAVED_PX: f64 = 28.0;
+const BOSS_PX: f64 = 36.0;
+const BOSS_SPLIT_PX: f64 = 24.0;
+pub(super) const TRAVEL_PX: f64 = 40.0;
+/// Zeichen über der Zeile des Tages; Länge der Zierlinien und ihr Abstand zur Schrift.
+const SIGN: f64 = 84.0;
+const SIGN_SPLIT: f64 = 56.0;
+pub(super) const SIGN_GAP: f64 = 14.0;
+const RULE: f64 = 170.0;
+pub(super) const RULE_GAP: f64 = 26.0;
+/// Durchmesser und Abstand der Medaillons.
+pub(super) const MEDAL: f64 = 76.0;
+pub(super) const MEDAL_GAP: f64 = 12.0;
+/// Abstand der Rauten neben einer Zeile.
+pub(super) const ROW_GEM: f64 = 22.0;
+/// Höhe des Balkens samt Rauten.
+pub(super) const BAR_H: f64 = 28.0;
+
+/// Abstand des Balkens zum Namen: Bei zwei Ansichten ragen die Rauten neben die Schrift.
+pub(super) fn bar_gap(cells: usize) -> f64 {
+    if cells > 1 { -4.0 } else { 4.0 }
+}
+pub(super) const BAR_W: f64 = 520.0;
+/// Rand links und rechts, den mittige Zeilen für Beutel und Vorrat frei lassen.
+pub(super) const SIDE: f64 = 200.0;
+/// „gesichert“ nimmt den Platz der entfallenen Beitritts-Zeile.
+pub(super) const ITEM_SAVED: ItemId = ITEM_JOIN;
+
+/// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: 9 % der Zelle und die Höhe der Taste), bei
+/// zwei Ansichten weniger; Meldungen stehen noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
+const OVER_TIP: f64 = 158.0;
+const OVER_TIP_SPLIT: f64 = 108.0;
+const NOTE_UP: f64 = 92.0;
+
+/// Anker des knappen Modus.
+pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
+    use Align::{Center, End, Start};
+    let mut a = ANCHORS;
+    a[ITEM_PLAYER] = anchor(Start, Start, MARGIN, PURSE_TOP, RANK_MUST);
+    a[ITEM_SHARED] = anchor(Start, Start, MARGIN, PURSE_TOP + PURSE + 10.0, RANK_SHARED);
+    a[ITEM_BOSS] = anchor(Center, Start, 0.0, 18.0, RANK_MUST);
+    a[ITEM_CLOCK] = anchor(Center, Start, 0.0, 30.0, RANK_SHARED);
+    a[ITEM_STORY] = anchor(Center, End, 0.0, OVER_TIP, RANK_SHARED);
+    a[ITEM_EVENTS] = anchor(Center, End, 0.0, OVER_TIP, RANK_SHARED);
+    a[ITEM_BANNER] = anchor(Center, End, 0.0, OVER_TIP + NOTE_UP, RANK_MUST);
+    a[ITEM_TRAVEL] = anchor(Center, End, 0.0, OVER_TIP, RANK_TRAVEL);
+    a[ITEM_SKILLS] = anchor(Start, End, MARGIN, 22.0, RANK_MUST);
+    a[ITEM_SAVED] = anchor(End, End, MARGIN, 22.0, RANK_JOIN);
+    a
+};
+
+/// Bei zwei Ansichten steht die Zeile des Tages höher: Dicht über dem König liegen dort die Preise.
+pub const SPLIT_ANCHORS: [Anchor; ITEM_COUNT] = {
+    let mut a = LEAN_ANCHORS;
+    a[ITEM_PLAYER].dy = PURSE_TOP - 6.0;
+    a[ITEM_SHARED].dy = PURSE_TOP + PURSE_SPLIT + 4.0;
+    // Darunter beginnen die Preisschilder
+    a[ITEM_BOSS].dy = 2.0;
+    a[ITEM_CLOCK].dy = 2.0;
+    a[ITEM_STORY].dy = OVER_TIP_SPLIT;
+    a[ITEM_EVENTS].dy = OVER_TIP_SPLIT;
+    a[ITEM_TRAVEL].dy = OVER_TIP_SPLIT;
+    a[ITEM_BANNER].dy = OVER_TIP_SPLIT + NOTE_UP;
+    a
+};
+
+/// Eine Zeile Text eines Elements.
+#[derive(Clone, Copy)]
+pub(super) struct Row<'a> {
+    pub id: ItemId,
+    pub slot: TextSlot,
+    pub text: &'a str,
+    pub px: f64,
+    pub alpha: f64,
+    /// Metall der Schrift, sonst Papierweiß in der Textschrift
+    pub tones: Option<Tones>,
+    /// mittige Zeile mit Schatten und einer Raute links und rechts
+    pub gems: bool,
+}
+
+/// Schriftgröße des Boss-Namens bei `cells` Ansichten.
+pub(super) fn boss_px(cells: usize) -> f64 {
+    if cells > 1 { BOSS_SPLIT_PX } else { BOSS_PX }
+}
+
+/// Kante des Zeichens der Zeile des Tages bei `cells` Ansichten: allein steht es über der Schrift, bei zwei davor.
+pub(super) fn sign_px(cells: usize) -> f64 {
+    if cells > 1 { SIGN_SPLIT } else { SIGN }
+}
+
+/// Der Teil vor dem Schrägstrich von „14/30“.
+pub(super) fn amount(s: &str) -> &str {
+    s.split_once('/').map_or(s, |(n, _)| n)
+}
+
+/// Größe der Zeile des Tages um ihre Schrift: Zeichen darüber (allein) oder davor (zwei Ansichten), Zierlinien daneben.
+fn day_size(text: Size, cells: usize, cell_w: f64, k: f64) -> Size {
+    let (mut bare, mut h) = (text.w + 2.0 * RULE_GAP * k, text.h);
+    if cells > 1 {
+        bare += (SIGN_SPLIT + SIGN_GAP) * k;
+    } else {
+        // Die Schrift hat oben Luft, das Zeichen rückt hinein
+        h += SIGN * k - 0.16 * text.h;
+    }
+    // In schmalen Hälften sind die Zierlinien kürzer: Der Vorrat links behält seinen Platz
+    let room = (cell_w - 2.0 * SIDE * k).max(bare);
+    Size {
+        w: (bare + 2.0 * RULE * k).min(room),
+        h,
+    }
+}
+
+impl Hud {
+    /// Die einzeiligen Elemente der Zelle.
+    pub(super) fn lean_rows<'a>(&self, st: &'a SeatState, last: bool, saved: &'a str) -> [Row<'a>; 4] {
+        let l = &st.lean;
+        let day = if self.cells > 1 { DAY_SPLIT_PX } else { DAY_PX };
+        let line = |id, slot, l: &'a Line, px, tones| Row {
+            id,
+            slot,
+            text: l.text.as_str(),
+            px,
+            alpha: l.fade.alpha(),
+            tones,
+            gems: true,
+        };
+        [
+            line(ITEM_CLOCK, TextSlot::CLOCK, &l.day, day, Some(look_of(l.day.sign).0)),
+            line(ITEM_EVENTS, TextSlot::EVENTS, &l.tonight, TONIGHT_PX, Some(EMBER)),
+            line(ITEM_BANNER, TextSlot::BANNER, &l.notes, NOTE_PX, None),
+            Row {
+                id: ITEM_SAVED,
+                slot: TextSlot::JOIN,
+                text: saved,
+                px: SAVED_PX,
+                alpha: if last { l.saved.alpha() } else { 0.0 },
+                tones: Some(GILT),
+                gems: false,
+            },
+        ]
+    }
+
+    /// Größe und Lage aller Elemente, dazu die Schriftgrößen der Zeilen.
+    pub(super) fn lean_place(
+        &mut self,
+        st: &SeatState,
+        c: &Cell,
+        k: f64,
+        (f, title_font): (Option<&Font>, Option<&Font>),
+        rows: &[Row; 4],
+        taken: &[Rect],
+    ) -> (Placed, [f64; 4]) {
+        let (p, cell_w, l) = (c.player, c.rect.dx() as f64, &st.lean);
+        let mut inp = Items::default();
+        let mut px = [0.0; 4];
+        for (r, px) in rows.iter().zip(&mut px).filter(|(r, _)| r.alpha > 0.0) {
+            let base = r.px * k;
+            let f = if r.tones.is_some() { title_font } else { f };
+            let (w, h) = self.paint.measure_text(f, p, r.slot, r.text, base);
+            let side = if r.gems { SIDE } else { MARGIN };
+            *px = fit_px(base, w, cell_w - 2.0 * side * k);
+            let q = *px / base;
+            let text = Size { w: w * q, h: h * q };
+            inp[r.id] = if r.id == ITEM_CLOCK {
+                day_size(text, self.cells, cell_w, k)
+            } else {
+                text
+            };
+        }
+        let bag = if self.cells > 1 { PURSE_SPLIT } else { PURSE } * k;
+        let (w, _) = self
+            .paint
+            .measure_text(title_font, p, TextSlot::GOLD, &l.coins.text, PURSE_PX * bag);
+        inp[ITEM_PLAYER] = Size {
+            w: bag + PURSE_GAP * k + w,
+            h: bag,
+        };
+        if !l.stock.gone() {
+            inp[ITEM_SHARED] = self.lean_stock_size(st, title_font, p, k);
+        }
+        let medals = l.medals.count() as f64;
+        if medals > 0.0 && !l.medals.fade.gone() {
+            inp[ITEM_SKILLS] = Size {
+                w: (medals * (MEDAL + MEDAL_GAP) - MEDAL_GAP) * k,
+                h: MEDAL * k,
+            };
+        }
+        let bar_w = (BAR_W * k).min(cell_w - 2.0 * SIDE * k);
+        for (id, slot, held, size) in [
+            (ITEM_BOSS, TextSlot::BOSS, &l.boss, boss_px(self.cells)),
+            (ITEM_TRAVEL, TextSlot::TRAVEL, &l.travel, TRAVEL_PX),
+        ] {
+            if !held.fade.gone() {
+                let (w, h) = self
+                    .paint
+                    .measure_text(title_font, p, slot, title(&held.text), size * k);
+                inp[id] = Size {
+                    w: w.max(bar_w),
+                    h: h + (bar_gap(self.cells) + BAR_H) * k,
+                };
+            }
+        }
+        self.story_size(st, f, p, k, cell_w, &mut inp);
+        let anchors = if self.cells > 1 { &SPLIT_ANCHORS } else { &LEAN_ANCHORS };
+        (layout_by(anchors, &inp, rect_of(c.rect), taken, k), px)
+    }
+
+    fn lean_stock_size(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64) -> Size {
+        let (mut w, mut n) = (0.0_f64, 0.0);
+        for (i, part) in st.parts.iter().enumerate().filter(|(_, s)| !s.res.is_empty()) {
+            let (tw, _) = self
+                .paint
+                .measure_text(f, p, TextSlot::stock(i), amount(&part.text), STOCK_PX * k);
+            w = w.max(tw);
+            n += 1.0;
+        }
+        Size {
+            w: if n > 0.0 { (STOCK_ICON + 12.0) * k + w } else { 0.0 },
+            h: n * STOCK_ROW * k,
+        }
+    }
+}
+
+/// Die Zeile ohne die Kästchen der Reise.
+pub(super) fn title(s: &str) -> &str {
+    s.split("  ■").next().and_then(|t| t.split("  □").next()).unwrap_or(s)
+}
+
+#[cfg(test)]
+#[path = "leanplace_tests.rs"]
+mod leanplace_tests;

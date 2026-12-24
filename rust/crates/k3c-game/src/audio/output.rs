@@ -1,7 +1,7 @@
 //! Port von `native/k3c-game/audio/output.go`: die Wiedergabe eines Mix über `k3c_platform::AudioOut`.
 //!
 //! Abweichungen von Go: `device` hält `Box<dyn AudioOut>` statt der oto-Senke. Kurze Effekte lädt die Bank beim ersten
-//! hörbaren Mix (Ladezeit im Log `📂 Ton geladen … ms`); Musik und Umgebung kommen aus dem Vorrat (`store`), der sie in
+//! hörbaren Mix (Ladezeit im Log `📂 Ton geladen … ms`); Zauberklänge, Musik und Umgebung kommen aus dem Vorrat (`store`), der sie in
 //! einem eigenen Faden dekodiert (B-1338): Ist ein Klang noch nicht fertig, läuft der Takt weiter, und die Stimme blendet
 //! später weich ein. Die Plattform hat 32 Stimmen: Effekte bekommen höchstens `MAX_EFFECTS` davon, der Rest gehört Musik
 //! und Umgebung; weist sie einen Start ab, versucht ihn der nächste Takt wieder (Review RU17.5, B-1338). Warnungen landen zusätzlich in `notes`.
@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use k3c_platform::{AUDIO_VOICES, AudioOut, SoundId, VoiceId, log, open_audio};
 
-use super::bank::{Bank, clip, load_bank, warn};
+use super::bank::{Bank, clip, in_background, load_bank, warn};
 use super::mix::{Mix, Request};
 use super::music::MusicState;
 use super::register::Register;
@@ -92,7 +92,7 @@ pub struct Device {
     voices: Vec<Voice>,
     pub tracks: Vec<Track>,
     pub loops: Vec<Track>,
-    /// Musik und Umgebung, geladen im eigenen Faden
+    /// Musik, Umgebung und lange Effekte, geladen im eigenen Faden
     pub store: Store,
     /// zuletzt angewandte Effekt-Lautstärke
     bus: f64,
@@ -238,7 +238,12 @@ impl Device {
     /// Plattform ihn ab, entfällt er (ein verspäteter Schlag klingt falsch).
     fn play(&mut self, r: &Request, m: &Mix) {
         let vol = m.effect_volume(r.gain);
-        let Some(sound) = clip(self.bank.as_ref(), &r.slot) else {
+        let sound = if in_background(&r.slot) {
+            self.reg.effects.get(r.slot.as_ref()).and_then(|f| self.store.get(f))
+        } else {
+            clip(self.bank.as_ref(), &r.slot)
+        };
+        let Some(sound) = sound else {
             return;
         };
         if vol <= 0.0 || self.voices.len() >= MAX_EFFECTS || self.count(&r.slot) >= MAX_VOICES {
@@ -263,18 +268,26 @@ impl Device {
 }
 
 impl Device {
-    /// Lädt vor, was ohne Verzug einsetzen muss: Warnung, Kampf und Entwarnung, dazu der Hufschlag.
+    fn keep_music(&mut self, state: MusicState) {
+        if let Some(file) = self.reg.music.get(state.slot()) {
+            self.store.keep(file);
+        }
+    }
+
+    /// Lädt im Hintergrund vor, was ohne Verzug einsetzen muss: Warnung, Kampf und Entwarnung, Hufschlag, Zauber und Boss.
     fn preload(&mut self) {
         for state in [MusicState::Warning, MusicState::Battle, MusicState::Clear] {
-            if let Some(file) = self.reg.music.get(state.slot()) {
-                self.store.keep(file);
-            }
+            self.keep_music(state);
         }
         for (slot, file) in &self.reg.ambient {
             if slot.starts_with("ambient:huf-") {
                 self.store.keep(file);
             }
         }
+        for (_, file) in self.reg.effects.iter().filter(|(slot, _)| in_background(slot)) {
+            self.store.keep(file);
+        }
+        self.keep_music(MusicState::Boss); // zuletzt: Er kommt nie als Erstes
     }
 
     /// Ob das Warnstück jetzt wirklich zu hören ist: geladen, gestartet und laut genug (`Times::horn_audible`).

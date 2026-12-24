@@ -25,6 +25,7 @@ use self::pending::LiveSimView;
 use self::plan::{Planner, Sheets};
 use self::simview::SimView;
 use crate::art::Library;
+use crate::art::brush::SIGNS;
 use crate::art::skins::{FileProbe, Probe, Rules, is_figure, world_skins};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
@@ -34,15 +35,18 @@ use crate::view::roles::AssetSource;
 pub mod assets;
 pub mod buildings;
 pub mod coin_fountain;
+pub mod coin_heap;
 pub mod data;
 pub mod decor;
 pub mod decor_glow;
+pub mod late_loot;
 pub mod listen;
 pub mod nature;
 pub mod paint;
 pub mod painted;
 pub mod pending;
 pub mod plan;
+pub mod plan_board;
 pub mod plan_bottle;
 pub mod plan_castle;
 pub mod plan_combat;
@@ -66,15 +70,21 @@ mod buildings_tests;
 #[cfg(test)]
 mod coin_fountain_tests;
 #[cfg(test)]
+mod coin_heap_tests;
+#[cfg(test)]
 mod decor_tests;
 #[cfg(test)]
 mod felling_tests;
+#[cfg(test)]
+mod late_loot_tests;
 #[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
 mod mod_tests;
 #[cfg(test)]
 mod nature_tests;
+#[cfg(test)]
+mod plan_board_tests;
 #[cfg(test)]
 mod plan_chest_tests;
 #[cfg(test)]
@@ -167,6 +177,7 @@ impl Drawer for Props {
         plan.art.clone_from(&art);
         drop(guard.take()); // der Planer fragt die Bibliothek selbst nach Maßen
         plan.viewer = viewer_of(w, seat.monarch);
+        plan.boards.grow = board_scale(c, f.seats.len());
         plan.plan(Some(w), infos.info(stage.index), &c.camera, f.clock, self.view.as_ref());
         guard = self.lib.as_ref().map(|l| l.borrow_mut());
         let mut works = art.as_deref().map(|art| Works {
@@ -176,10 +187,30 @@ impl Drawer for Props {
         });
         paint.paint(dst, &plan.body, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
         dst.shade(false); // Preise und Balken bleiben hell
+        if f.scenery.on() {
+            return; // Startfilm und Kulisse: keine Preise und Balken
+        }
         if let Some(w) = &mut works {
             w.lit = false;
+            dst.layer(SIGNS);
         }
         paint.paint(dst, &plan.top, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
+        dst.layer(0);
+    }
+}
+
+/// So viel kleiner als im ganzen Bild dürfen die Schilder im geteilten Bild höchstens sein.
+const BOARD_LEAST: f64 = 0.85;
+
+/// Vergrößerung der Schilder einer Zelle, wenn `n` Zellen im Fenster liegen: Die Welt schrumpft im geteilten Bild stärker, als
+/// Schrift es verträgt.
+#[allow(clippy::cast_precision_loss)]
+fn board_scale(c: &Cell, n: usize) -> f64 {
+    let whole = k3c_data::look::current().cell_scale(c.world_rect().dy() as f64 * n.max(1) as f64, 1);
+    if c.camera.scale > 0.0 {
+        (BOARD_LEAST * whole / c.camera.scale).max(1.0)
+    } else {
+        1.0
     }
 }
 

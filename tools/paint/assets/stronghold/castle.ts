@@ -34,10 +34,10 @@ const PLAENE: Record<Nr, Plan> = {
   5: { hoch: 602, breit: 680, ecken: [{ kranz: -298, halb: 48, dach: 104, kristall: 38 }, { kranz: -272, halb: 46, dach: 98, kristall: 34 }], bergfried: { kranz: -376, first: -452 }, spitze: { kranz: -450, dach: 100, kristall: 54 }, neben: [{ x: -192, halb: 26, kranz: -334, dach: 84, ueber: true, kristall: 26 }, { x: 188, halb: 25, kranz: -312, dach: 80, ueber: true, kristall: 24 }] },
 };
 
-/** Bergfried hinter dem Torhaus mit Walmdach zwischen den Zinnen, daneben der Treppenturm. */
+/** Bergfried hinter dem Torhaus mit Walmdach zwischen den Zinnen, daneben der Treppenturm; er steckt drei Punkte tief in der Wand, sonst scheint der Himmel durch die Fuge. */
 function kern(b: Bau, s: Stoff, p: Plan): void {
   const { kranz, first: f } = p.bergfried, x0 = -86, x1 = 26;
-  burgturm(b, { x: 52, halb: 25, stoff: s, seed: 104, ueber: true, ...p.spitze, fenster: [{ x: 2, y: p.spitze.kranz + 44, w: 4.5, h: 20 }, { x: -4, y: p.spitze.kranz + 104, art: 'scharte' }] });
+  burgturm(b, { x: 50, halb: 27, stoff: s, seed: 104, ueber: true, ...p.spitze, fenster: [{ x: 2, y: p.spitze.kranz + 44, w: 4.5, h: 20 }, { x: -4, y: p.spitze.kranz + 104, art: 'scharte' }] });
   wand(b, { x0, x1, oben: kranz, unten: -190, stoff: s, seed: 101, dicht: 0.45 });
   b.dunkle([[x0, kranz], [x1, kranz], [x1, kranz + 12], [x0, kranz + 12]], 0.4, 6);
   for (const [i, x] of [-62, -30, 2].entries()) loch(b, s, { x, y: kranz + 58, w: 7, h: 31, dunkel: s.nr === 2 && i === 2 });
@@ -48,10 +48,11 @@ function kern(b: Bau, s: Stoff, p: Plan): void {
   zinnenkranz(b, { x0: x0 - 7, x1: x1 + 7, y: kranz, stoff: s, seed: 103, n: 5, schaft: 56, krag: 12 });
 }
 
+/** Türme und Wohnhäuser im Hof; die Häuser reichen auf beiden Seiten hinter ihre Nachbarn. */
 function hof(b: Bau, s: Stoff, p: Plan): void {
   for (const [i, t] of p.neben.entries()) burgturm(b, { x: 0, halb: 24, kranz: -300, stoff: s, seed: 150 + i * 7, dunkel: 0.06, fenster: [{ x: 0, y: (t.kranz ?? 0) + 46, w: 4.5, h: 19 }], ...t });
-  palas(b, { x0: -244, x1: -92, traufe: -226 - s.nr * 3, first: -282 - s.nr * 5, stoff: s, seed: 110, fenster: 3 });
-  palas(b, { x0: 96, x1: 238, traufe: -214 - s.nr * 3, first: -262 - s.nr * 5, stoff: s, seed: 116, fenster: 3, schorn: true });
+  palas(b, { x0: -248, x1: -80, traufe: -226 - s.nr * 3, first: -282 - s.nr * 5, stoff: s, seed: 110, fenster: 3 });
+  palas(b, { x0: 84, x1: 250, traufe: -214 - s.nr * 3, first: -262 - s.nr * 5, stoff: s, seed: 116, fenster: 3, schorn: true });
 }
 
 function front(b: Bau, s: Stoff, p: Plan): void {

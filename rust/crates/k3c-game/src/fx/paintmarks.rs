@@ -6,6 +6,7 @@
 use std::f64::consts::PI;
 
 use k3c_platform::{Affine, Canvas};
+use k3c_sim::state::World;
 
 use super::effects::UNIT_PX;
 use super::paint::{Stencils, at, rgba, tint};
@@ -21,13 +22,14 @@ pub const STORM_BOLTS: i64 = 3;
 
 impl Stencils {
     /// `marks` zeichnet die Bodenflächen (`ground`) bzw. die übrigen Markierungen der Zelle zur Zeit now.
-    pub fn marks(&self, dst: &mut dyn Canvas, list: &[Mark], c: &Cell, now: f64, ground: bool) {
+    pub fn marks(&self, dst: &mut dyn Canvas, (list, w): (&[Mark], &World), c: &Cell, now: f64, ground: bool) {
         for m in list {
             let on_ground = m.kind == StatusKind::Aura || m.kind == StatusKind::Storm;
-            if on_ground != ground || !c.camera.visible(m.x, m.radius / UNIT_PX + 1.0) {
+            let x = m.at(w);
+            if on_ground != ground || !c.camera.visible(x, m.radius / UNIT_PX + 1.0) {
                 continue;
             }
-            let (x, y, s) = at(c, m.x, m.y);
+            let (x, y, s) = at(c, x, m.y);
             self.mark(dst, m, x, y, s, now);
         }
     }

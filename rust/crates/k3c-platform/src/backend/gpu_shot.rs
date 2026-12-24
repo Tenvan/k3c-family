@@ -48,6 +48,7 @@ impl Offscreen {
         });
         let gfx = Gfx::build(device, queue, config, Target::Image(image), true);
         let mut frame = Frame::new();
+        frame.set_window(w, h); // schon das erste Bild im Verhältnis der Aufnahme
         frame.set_mirror_support(gfx.mirror_ok());
         frame.set_scene_support(gfx.scene_ok());
         frame.begin();

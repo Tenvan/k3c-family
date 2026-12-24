@@ -45,6 +45,7 @@ fn liste_wie_loader() {
     let nur_spiel = [
         // Grafik, Ton, Assets und Spiel-Einstellungen
         "paper.json",
+        "painted.json",
         "sounds.json",
         "look.json",
         "render.json",

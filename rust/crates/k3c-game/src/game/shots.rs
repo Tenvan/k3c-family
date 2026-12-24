@@ -73,7 +73,7 @@ impl Shooter {
             count: a.count,
             every: a.every,
             at: a.at.clone(),
-            flow: a.flow,
+            flow: a.flow || a.film.asked(),
             pending: true,
             drawn: false,
             taken: 0,

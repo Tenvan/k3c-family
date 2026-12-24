@@ -8,10 +8,12 @@
 
 use k3c_sim::state::World;
 
+use super::late_loot::LateLoot;
 use super::pending::CombatSpot;
 use super::plan_combat::SPOTS_EVERY;
 use super::simview::SimView;
 use super::sites::{Candidate, nearest_tags, offers_hub_upgrade, offers_price, shelf_of};
+use crate::art::spelltime::ShowClock;
 use crate::view::frame::Frame;
 
 /// Dauer der offenen Truhe: steht `CHEST_HOLD` Sekunden, blendet bis `CHEST_GONE` aus.
@@ -65,13 +67,17 @@ pub struct StageInfo {
     pub spots_set: bool,
     /// Ort des markierten Flaschenpost-Ziels in dieser Stufe (GS4.7); `None` = keins hier
     pub bottle_goal: Option<f64>,
+    /// Beute, die erst mit dem Einschlag eines Zaubers erscheint
+    pub loot: LateLoot,
+    /// Darstellungszeit für Beute und Truhen, steht in der Pause
+    pub time: ShowClock,
 }
 
 /// `Opening` ist eine aufgehobene Truhe: kurz offen, dann ausgeblendet (worldRenderer.ts › openChest).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Opening {
     pub x: f64,
-    /// `Frame::clock` beim Aufheben
+    /// Darstellungszeit beim Aufheben
     pub start: f64,
 }
 
@@ -83,12 +89,14 @@ pub struct Infos {
     /// alle je angelegten Stufen
     pub spare: Vec<StageInfo>,
     next: Vec<usize>,
+    time: ShowClock,
 }
 
 impl Infos {
     /// `listen` rechnet den Zustand aller Stufen des Frames (Go: `drawer.Listen`, `view.Listener`).
     pub fn listen(&mut self, f: &Frame, view: &dyn SimView) {
         self.next.clear();
+        self.time.listen(f);
         for st in &f.stages {
             let Some(w) = st.world.as_deref() else {
                 continue;
@@ -97,8 +105,10 @@ impl Infos {
             let i = self.info_for(st.index);
             let info = &mut self.spare[i];
             info.index = st.index;
+            info.time = self.time;
             info.update(w, f.clock, view);
             info.bottle_goal = goal;
+            info.loot.update(w, info.time.now(), f.events_of(st.index));
             self.next.push(i);
         }
         std::mem::swap(&mut self.infos, &mut self.next);
@@ -167,7 +177,7 @@ impl StageInfo {
             self.spots.extend(view.combat_spots(w));
             self.spots_at = clock;
         }
-        self.chests_of(w, clock);
+        self.chests_of(w, self.time.at(clock));
     }
 
     /// `price_tags`: je lebendem Monarchen das nächste Preisschild (Plätze mit `offers_price`, Burg mit offenem Ausbau).

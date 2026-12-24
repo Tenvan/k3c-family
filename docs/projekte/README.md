@@ -10,6 +10,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
 | 2 | GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | – | [GML-gemalter-look.md](GML-gemalter-look.md) |
+| 3 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | – | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
 
 ## Ruht
 

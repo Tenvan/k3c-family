@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use k3c_data::Source;
-use k3c_data::monarch::MonarchDataLines;
+use k3c_data::monarch::{MonarchDataLines, SkillEffect};
 use k3c_data::ordered::Ordered;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -30,6 +30,11 @@ pub struct SkillInfo {
     pub kind: String,
     #[serde(rename = "Tier", alias = "tier")]
     pub tier: i64,
+    /// Abklingzeit in Sekunden (passive: 0)
+    #[serde(rename = "Cooldown", alias = "cooldown")]
+    pub cooldown: f64,
+    #[serde(rename = "Effect", alias = "effect")]
+    pub effect: SkillEffect,
 }
 
 /// LineInfo ist eine Linie aus monarch.json › lines (Reihenfolge der Datei).

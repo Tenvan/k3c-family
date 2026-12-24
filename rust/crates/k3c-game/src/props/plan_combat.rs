@@ -2,7 +2,7 @@
 //! HP-Balken über jedem stehenden Portal, gefallene Kronen (fliegend im Bogen, liegend am Boden) und die Zahlstellen der
 //! Kampfvariante (Schild, Auslöser, Banner) mit Preis. Kronen auf Köpfen (Monarch, Gegner, Mitspieler) zeichnet actors.
 //! Krone und Zahlstellen sind Papierschnitt-Icons (B-940, Gruppe icons); nur der Portal-Balken bleibt gezeichnet. Die
-//! Zahlstellen tragen keinen Text, nur Preis-Münzen.
+//! Zahlstellen tragen im Papierschnitt nur Preis-Münzen, gemalt auch ihren Namen.
 
 use k3c_sim::state::World;
 use k3c_sim::state::shared::{CROWN_FLYING, CROWN_GROUND};
@@ -11,7 +11,8 @@ use super::buildings::Look;
 use super::listen::StageInfo;
 use super::nature::{IDLE, object};
 use super::pending::CombatSpot;
-use super::plan::{Item, Planner, Shape, px, visible};
+use super::plan::{GOLD, Item, Planner, Shape, px, visible};
+use super::plan_cost::Offer;
 use super::simview::SimView;
 use crate::view::cell::Camera;
 
@@ -141,7 +142,15 @@ impl Planner {
         }
         let st = view.spot_state(w, s, v);
         if st.payable {
-            self.price(s.x, px(86.0), st.price, st.paid, "", true);
+            if !self.gilded() {
+                return self.price(s.x, px(86.0), st.price, st.paid, "", true);
+            }
+            let name = match s.kind.as_str() {
+                "shield" => "Schild",
+                "trigger" => "Angriff",
+                _ => "Banner",
+            };
+            self.offer(s.x, &Offer::coins((st.price, st.paid), name, GOLD));
         }
     }
 

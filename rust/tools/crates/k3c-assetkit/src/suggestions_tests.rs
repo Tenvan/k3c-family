@@ -88,6 +88,11 @@ fn vorschlag_ziele() {
         slots: vec![
             slot("boss", KIND_GRAPHIC, ""),
             slot("sfx:skill:mage", KIND_SOUND, "a.ogg"),
+            slot(
+                "sfx:skill:fireball",
+                KIND_SOUND,
+                "audio/selbst-erzeugt-zauber-fireball.ogg",
+            ),
             slot("castle", KIND_GRAPHIC, "b.png"),
         ],
         ..Register::default()

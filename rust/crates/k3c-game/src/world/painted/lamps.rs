@@ -38,7 +38,7 @@ pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, cl
     }
     light.for_each_torch_at(wd, |n, x, _| {
         let y = WALK - (TORCH_LIFT as f32) * UNIT;
-        lamp(dst, v, (v.x(x), y), 215.0, 0.34 * fire * wave(n + 1), FIRE);
+        lamp(dst, v, (v.x(x), y), 290.0, 0.46 * fire * wave(n + 1), FIRE);
     });
     let k = 0.3 + 0.7 * night;
     for (i, x) in wd.portals.iter().enumerate() {

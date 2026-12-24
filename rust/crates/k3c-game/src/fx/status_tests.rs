@@ -4,6 +4,7 @@ use std::cell::Cell;
 
 use k3c_sim::state::{Castle, Crown, Enemy, Player, Storm, World};
 
+use super::effects::UNIT_PX;
 use super::looks::*;
 use super::pending::Aura;
 use super::status::*;
@@ -248,4 +249,46 @@ fn ausdauer_leiste_je_spieler() {
     assert_eq!(bars.len(), 2, "nur Spieler mit verbrauchter Ausdauer");
     assert!((bars[0].share - 0.75).abs() < 1e-9 && bars[0].color == STAMINA_COLOR);
     assert!(bars[1].share == 0.0 && bars[1].color == STAMINA_EMPTY_COLOR);
+}
+
+/// Zwischen zwei Takten gleiten Figuren weiter; was an ihnen hängt, geht mit, was am Ort hängt, bleibt.
+#[test]
+fn marke_folgt_ihrer_figur() {
+    let mut w = World {
+        players: vec![Player {
+            index: 3,
+            x: 10.0,
+            stamina_used: 25.0,
+            ..Default::default()
+        }],
+        enemies: vec![Enemy {
+            id: 7,
+            x: 40.0,
+            hp: 5.0,
+            slow_for: 1.0,
+            ..Default::default()
+        }],
+        storms: vec![Storm {
+            x: 60.0,
+            left: 1.0,
+            radius: 2.0,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let ms = status_marks(Vec::new(), &w, &no_auras);
+    w.players[0].x = 9.6;
+    w.enemies[0].x = 40.3;
+    let x = |kind, w: &World| {
+        let m = ms.iter().find(|m| m.kind == kind).expect("Marke");
+        m.at(w)
+    };
+    assert!((x(StatusKind::Stamina, &w) - 9.6).abs() < 1e-9);
+    assert!((x(StatusKind::Slow, &w) - (40.3 - 18.0 / UNIT_PX)).abs() < 1e-9);
+    assert!((x(StatusKind::Storm, &w) - 60.0).abs() < 1e-9);
+    w.players.clear();
+    assert!(
+        (x(StatusKind::Stamina, &w) - 10.0).abs() < 1e-9,
+        "ohne Figur bleibt die Marke stehen"
+    );
 }

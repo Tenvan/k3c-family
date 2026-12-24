@@ -11,8 +11,10 @@ use std::sync::Arc;
 use k3c_sim::state::World;
 
 use super::ambient::{Ambience, Mood};
+use super::clash::Clash;
 use super::danger::Watch;
 use super::deck::{Deck, MusicVoice, VOICES};
+use super::delay::Delay;
 use super::duck::{DuckWindow, duck_gain, extend_duck};
 use super::ears::ears_in;
 use super::events::{Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, night_gain};
@@ -93,6 +95,8 @@ pub struct Planner {
     pub deck: Deck,
     pub duck: DuckWindow,
     watch: Watch,
+    delay: Delay,
+    clash: Clash,
     ambience: Ambience,
     hubs: Vec<HubMark>,
     next: Vec<HubMark>,
@@ -114,6 +118,8 @@ impl Planner {
             deck: Deck::default(),
             duck: DuckWindow::default(),
             watch: Watch::default(),
+            delay: Delay::default(),
+            clash: Clash::default(),
             ambience: Ambience::default(),
             hubs: Vec::new(),
             next: Vec::new(),
@@ -140,12 +146,24 @@ impl Planner {
                 self.add(Cow::Borrowed(slot), 1.0);
             }
         }
+        if f.scenery == Scenery::Menu || f.stages.is_empty() {
+            self.delay.clear();
+        } else {
+            self.delay.prepare(f);
+            self.delay.deaths(f);
+        }
         let alarm = self.score(f);
         if f.scenery != Scenery::Menu {
             for e in &f.events {
                 self.event(f, e, t, alarm);
             }
+            while let Some(r) = self.delay.due() {
+                self.add(r.slot, r.gain);
+            }
             self.hub_levels(f);
+            if let Some(k) = &self.reg.fight {
+                self.clash.settle(&mut self.mix.effects, k, self.tick);
+            }
         }
         self.music(t);
         let mood = Mood {
@@ -169,7 +187,8 @@ impl Planner {
     }
 
     /// Bildet ein Ereignis auf einen Klang ab, gedämpft nach Abstand zu den Spielern seiner Stufe und Tageszeit. Setzt im
-    /// selben Takt das Warnstück ein (`alarm`), ist die Glocke der Welle nur der Ersatz (`Mix::bell`).
+    /// selben Takt das Warnstück ein (`alarm`), ist die Glocke der Welle nur der Ersatz (`Mix::bell`). Was ein Zauber trifft,
+    /// klingt erst mit seinem Einschlag (`Delay`).
     fn event(&mut self, f: &Frame, e: &Event, t: f64, alarm: bool) {
         let typ = e.type_();
         let spare = alarm && typ == "wave";
@@ -189,9 +208,18 @@ impl Planner {
         }
         let w = f.stage(e.stage).and_then(|s| s.world.as_deref());
         let (x, has_x) = event_x(e, w);
-        let g = attenuation(x, has_x, self.ears_of(f, e.stage), global) * night_gain(phase_of(w));
+        let night = match (night_gain(phase_of(w)), &self.reg.fight) {
+            (g, Some(k)) if g < 1.0 && typ == SKILL_CAST_EVENT => k.spell_night,
+            (g, _) => g,
+        };
+        let g = attenuation(x, has_x, self.ears_of(f, e.stage), global) * night;
+        let Some(wait) = self.delay.wait(e) else {
+            return;
+        };
         if spare {
             self.mix.bell = Some(Request { slot, gain: g });
+        } else if wait > 0 {
+            self.delay.push(wait, slot, g);
         } else {
             self.add(slot, g);
         }
@@ -225,7 +253,7 @@ impl Planner {
 
     /// Bestimmt den Musikzustand und stellt das Mischpult darauf ein; wahr, wenn jetzt das Warnstück einsetzt.
     fn score(&mut self, f: &Frame) -> bool {
-        self.watch.look(f);
+        self.watch.look(f, self.delay.falling());
         let fallen = f.events.iter().any(|e| e.type_() == "castleFallen");
         let view = view_of(f, &self.watch);
         let prev = self.score.step(&view, fallen, &self.reg.times);
@@ -263,7 +291,7 @@ pub fn phase_of(w: Option<&World>) -> &str {
 }
 
 /// Der Auszug für die Musik über alle Stufen mit lokalen Spielern: Ohne Stufe und in seiner Kulisse läuft das Menü (Lobby);
-/// die Gefahr kommt aus `Watch`, Tiefe zählt nur, wenn alle Spieler unter Tage stehen, die Tageszeit der ersten Stufe gilt
+/// die Gefahr und der Boss kommen aus `Watch` (im Startfilm entscheidet über den Boss allein `Frame::tone`), Tiefe zählt nur, wenn alle Spieler unter Tage stehen, die Tageszeit der ersten Stufe gilt
 /// (der Zyklus läuft auf der Insel gemeinsam).
 pub fn view_of<'a>(f: &'a Frame, watch: &Watch) -> MusicView<'a> {
     if f.scenery == Scenery::Menu || f.stages.is_empty() {
@@ -277,7 +305,9 @@ pub fn view_of<'a>(f: &'a Frame, watch: &Watch) -> MusicView<'a> {
         danger: watch.danger,
         sighted: watch.sighted,
         cleared: watch.cleared,
+        boss: watch.boss && f.scenery == Scenery::None,
         film: f.scenery == Scenery::Film,
+        tone: f.tone,
         ..MusicView::default()
     };
     for st in &f.stages {

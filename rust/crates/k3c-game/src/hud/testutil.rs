@@ -3,9 +3,11 @@
 
 #![allow(clippy::unimplemented)] // HudSession bedient nur learn, respec und Einstellungen
 
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use super::Hud;
+use crate::art::{Config, Library, Painted};
 use crate::props::pending::{CombatSpot, Economy, SpotState};
 use crate::props::simview::SimView;
 use crate::view::frame::{Cue, CueKind, Frame, RouteIsland, Seat, Stage};
@@ -54,6 +56,13 @@ impl SimView for StubView {
 /// hud ist ein HUD ohne Grafik (Go: `New(nil)`).
 pub fn hud() -> Hud {
     Hud::new(None, Box::new(StubView))
+}
+
+/// painted_hud: wie `hud`, mit (leerer) gemalter Grafik; im Profil `k2c` gilt damit in der Oberwelt der knappe Modus.
+pub fn painted_hud() -> Hud {
+    let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Dateien");
+    lib.painted = Some(Rc::new(Painted::default()));
+    Hud::new(Some(Rc::new(RefCell::new(lib))), Box::new(StubView))
 }
 
 /// two_players baut eine Insel mit zwei Monarchen und freien Skill-Punkten; Spieler 1 an der Tastatur, 2 am Pad.

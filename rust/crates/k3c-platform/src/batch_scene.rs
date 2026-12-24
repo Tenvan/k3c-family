@@ -12,6 +12,7 @@ impl Frame {
         self.scenes.push(SceneCall {
             scene: *s,
             lamps: at..at,
+            width: self.width(),
         });
         self.push(SOLID, Body::Scene(self.scenes.len() as u32 - 1));
     }

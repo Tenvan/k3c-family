@@ -158,6 +158,11 @@ pub fn variant_look(kind: &str, variant: &str, biome: &str, x: f64) -> Option<Lo
     None
 }
 
+/// `painted_rock_look`: abbaubarer Findling der gemalten Welt, groß oder klein aus der Position.
+pub fn painted_rock_look(x: f64) -> Look {
+    object(["felsen-gross", "felsen-klein"][(mix(x) % 2) as usize])
+}
+
 /// `rock_look`: Fels-Form aus der Position (GEB15.2).
 pub fn rock_look(x: f64) -> Look {
     object(ROCK_KINDS[(mix(x) % ROCK_KINDS.len() as u32) as usize])
@@ -283,6 +288,18 @@ pub fn plant_tree_look() -> Look {
     } else {
         "pappel-niedrig"
     })
+}
+
+/// Baum der Plantage in der gemalten Welt, gewachsen oder jung; Farbe und Licht rechnet die Szene (`props::painted`).
+pub fn painted_tree_look(grown: bool) -> Look {
+    Look::new(
+        if grown {
+            "landschaft/jungbaum-1"
+        } else {
+            "landschaft/jungbaum-2"
+        },
+        "ruhe",
+    )
 }
 
 /// `young_tree_look`: Jungbaum der Plantage in der zweiten Hälfte der Wachszeit (nur Profil k2c, sonst `None`): die

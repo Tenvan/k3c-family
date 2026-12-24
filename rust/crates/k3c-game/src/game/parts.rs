@@ -53,6 +53,8 @@ pub struct Parts {
     pub names: Vec<String>,
     pub drawers: Vec<Box<dyn Drawer>>,
     pub listeners: Vec<Box<dyn Listener>>,
+    /// je Drawer bzw. Listener: Er gehört zur Welt und sieht auch den Startfilm (`OFF_STAGE`)
+    pub scenic: (Vec<bool>, Vec<bool>),
     pub input: Box<dyn Source>,
     pub keyboard: Option<Box<dyn KeyboardSource>>,
     pub menus: Box<dyn Menus>,
@@ -67,6 +69,9 @@ pub struct Parts {
     pub finishers: Vec<Box<dyn Finisher>>,
     pub art: Option<Box<dyn Loader>>,
 }
+
+/// Beiträge, die nur zu einem Spiel gehören: Der Startfilm und die Kulisse des Menüs erreichen sie nicht.
+const OFF_STAGE: [&str; 2] = ["hud", "devtools"];
 
 /// Baut die Beiträge zusammen. Drawer, die zugleich Listener sind, hören mit (`drawer_listeners`). Genau eine
 /// Eingabe-Quelle und genau ein Menü sind Pflicht, höchstens eine Kamera-Regel und eine Schiffsfahrt; ein Drawer mit
@@ -83,8 +88,8 @@ pub fn assemble(ps: Vec<Part>) -> Result<Parts, String> {
 #[derive(Default)]
 struct Acc {
     names: Vec<String>,
-    drawers: Vec<Box<dyn Drawer>>,
-    listeners: Vec<Box<dyn Listener>>,
+    drawers: Vec<(Box<dyn Drawer>, bool)>,
+    listeners: Vec<(Box<dyn Listener>, bool)>,
     input: Option<Box<dyn Source>>,
     keyboard: Option<Box<dyn KeyboardSource>>,
     finishers: Vec<Box<dyn Finisher>>,
@@ -103,9 +108,10 @@ impl Acc {
         if p.drawers.iter().any(|d| !d.layer().valid()) {
             return Err(format!("❌ {}: Drawer ohne gültige Ebene", p.name));
         }
-        self.listeners.extend(p.drawer_listeners);
-        self.listeners.extend(p.listener);
-        self.drawers.extend(p.drawers);
+        let scenic = !OFF_STAGE.contains(&p.name.as_str());
+        let heard = p.drawer_listeners.into_iter().chain(p.listener);
+        self.listeners.extend(heard.map(|l| (l, scenic)));
+        self.drawers.extend(p.drawers.into_iter().map(|d| (d, scenic)));
         set_once(&mut self.input, p.source, &p.name, "Eingabe")?;
         set_once(&mut self.keyboard, p.keyboard, &p.name, "Tastatur-Belegung")?;
         self.finishers.extend(p.finishers);
@@ -125,11 +131,14 @@ impl Acc {
         let (Some(input), Some(menus)) = (self.input, self.menus) else {
             return Err("❌ Eingabe-Quelle oder Menü fehlt".to_string());
         };
-        self.drawers.sort_by_key(|d| d.layer());
+        self.drawers.sort_by_key(|(d, _)| d.layer());
+        let (drawers, drawn) = self.drawers.into_iter().unzip();
+        let (listeners, heard) = self.listeners.into_iter().unzip();
         Ok(Parts {
             names: self.names,
-            drawers: self.drawers,
-            listeners: self.listeners,
+            drawers,
+            listeners,
+            scenic: (drawn, heard),
             input,
             keyboard: self.keyboard,
             menus,

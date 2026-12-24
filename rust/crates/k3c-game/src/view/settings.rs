@@ -54,7 +54,9 @@ pub struct Settings {
     /// Controls ist das Eingabe-Profil je Spieler (ProfileWASD, ProfileArrows, ProfileGamepad; B-893, profile.go);
     /// höchstens einer hat ein Tastatur-Profil.
     pub controls: Controls,
-    /// DevMode zeigt im Hauptmenü die Karte Testing (Optionen › Entwicklermodus, B-896); im Entwickler-Build ist sie
+    /// FilmOff lässt den Startfilm weg (Optionen › Startfilm); die Landschaft hinter dem Menü bleibt. Null-Wert = an.
+    pub film_off: bool,
+    /// DevMode zeigt in den Optionen die Zeile Testing (Optionen › Entwicklermodus, B-896); im Entwickler-Build ist sie
     /// immer da (menu). Null-Wert = aus.
     pub dev_mode: bool,
     /// Stress sind die zuletzt eingestellten Werte der Seite Testing (B-896, „eigene Einstellungen merken“).

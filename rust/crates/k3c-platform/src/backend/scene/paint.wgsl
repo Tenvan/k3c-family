@@ -153,10 +153,10 @@ fn male_figur(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let kante = textureSampleLevel(bild, klemme, o.uv - schritt, 0.0).a - textureSampleLevel(bild, klemme, o.uv + schritt, 0.0).a;
   let key = smoothstep(0.42, 0.86, dot(n, l)) * z.oben.w * lk2;
   let rand = smoothstep(0.35, 0.85, kante * 1.25) * z.unten.w * (0.35 + 0.65 * lk);
-  var c = alb * umgebung * (0.45 + 0.55 * lk) + z.saum.rgb * frei * (key * (alb * 1.15 + 0.05) + rand * (0.3 + alb * 0.8));
+  var c = alb * umgebung * (0.45 + 0.55 * lk) + z.saum.rgb * (frei * key * (alb * 1.15 + 0.05) + max(frei, 0.55) * rand * (0.3 + alb * 0.8));
   let pl = textureSampleLevel(licht, klemme, s, 0.0).rgb;
   let r = textureSampleLevel(richtung, klemme, s, 0.0).rg;
-  let warm = (smoothstep(0.12, 0.85, dot(n, r / max(length(r), 1e-3))) * 0.95 + 0.07) * lk2;
+  let warm = (smoothstep(0.12, 0.85, dot(n, r / max(length(r), 1e-3))) * 0.95 + 0.26) * lk2;
   c += pl * warm * (alb + 0.05);
   c = mix(c, dunstfarbe(g), o.p.y);
   c = mix(c, reihe(GRAS, 0.2) * 0.8, (1.0 - smoothstep(0.0, 15.0, o.q.z - g.y)) * 0.3 * o.q.w);

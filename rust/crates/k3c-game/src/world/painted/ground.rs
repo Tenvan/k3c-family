@@ -6,9 +6,8 @@ use k3c_sim::state::World as SimWorld;
 
 use super::pieces::Pieces;
 use super::woods::{Row, Tree, Woods};
-use crate::art::brush::{Brush, Luck, Place, WALK, smooth};
+use crate::art::brush::{Brush, LEAF, Luck, Place, WALK, smooth};
 
-const LEAF: u32 = 6;
 const GRASS: u32 = 10;
 /// Gehlinien der Baumreihen.
 const DEEP_Y: f32 = 606.0;

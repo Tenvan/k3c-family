@@ -120,7 +120,8 @@ impl Hud {
         };
         let ay = match dy {
             -1 => t + edge,
-            1 => t + h - edge * 2.0,
+            // im knappen Modus über der Hinweiszeile
+            1 => t + h - edge * if st.lean.on { 3.2 } else { 2.0 },
             _ => t + h / 2.0,
         };
         let len = f64::from(dx * dx + dy * dy).sqrt();

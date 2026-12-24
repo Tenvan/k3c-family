@@ -116,10 +116,11 @@ const fn row(c: Rgb, w: f32) -> [f32; 4] {
 }
 
 impl Scene {
-    /// Zeilen in der Reihenfolge von `struct Scene` in `scene.wgsl`; `target` = Größe der Zwischenfläche in Pixeln.
-    pub(crate) fn rows(&self, target: (f32, f32)) -> [[f32; 4]; SCENE_ROWS] {
+    /// Zeilen in der Reihenfolge von `struct Scene` in `scene.wgsl`; `target` = Größe der Zwischenfläche in Pixeln,
+    /// `width` = logische Breite der Zeichenfläche.
+    pub(crate) fn rows(&self, target: (f32, f32), width: f32) -> [[f32; 4]; SCENE_ROWS] {
         let (s, t, r) = (&self.source, &self.tones, &self.rect);
-        let k = (target.0 / crate::LOGICAL.0, target.1 / crate::LOGICAL.1);
+        let k = (target.0 / width, target.1 / crate::LOGICAL.1);
         let single = [
             [r.x, r.y, r.w, r.h],
             [self.ground, self.center, self.scale, self.time],

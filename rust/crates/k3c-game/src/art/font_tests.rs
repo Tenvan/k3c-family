@@ -11,7 +11,7 @@ use super::*;
 fn repo_font() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
-        .join(DEFAULT_FONT_PATH)
+        .join(PLAIN_FONT_PATH)
 }
 
 #[test]
@@ -87,4 +87,11 @@ fn default_config_font() {
         "Schrift {:?}: {f:?}",
         cfg.font_path
     );
+}
+
+/// Halbe Deckkraft macht die Schrift durchsichtig, nicht dunkler: Die Plattform bekommt die gerade Farbe.
+#[test]
+fn halb_durchsichtige_schrift_behaelt_ihre_farbe() {
+    assert_eq!(super::font::straight([100, 50, 0, 100]), [1.0, 0.5, 0.0, 100.0 / 255.0]);
+    assert_eq!(super::font::straight([0; 4]), [0.0; 4]);
 }

@@ -139,6 +139,41 @@ pub struct Times {
     pub horn_audible: f64,
 }
 
+/// Abschnitt `kampf`: wie laut Schlag und Treffer klingen, damit ein Nahkampf unter den Zaubern bleibt (`clash`), und wie
+/// laut Zauber nachts sind.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+pub struct Fight {
+    /// Pegel beider Klänge vor dem Bus (ihre Dateien sind lauter als alle Zauber)
+    #[serde(rename = "pegel")]
+    pub level: f64,
+    /// im selben Takt klingt der leisere höchstens mit diesem Anteil des lauteren
+    #[serde(rename = "zusammen")]
+    pub together: f64,
+    /// Pegel eines Schlags gleich nach dem vorigen
+    #[serde(rename = "folge")]
+    pub again: f64,
+    /// Sekunden Ruhe, bis ein Schlag wieder voll klingt
+    #[serde(rename = "erholung")]
+    pub rest: f64,
+    /// Pegel der Zauber bei Nacht; alles andere dämpft `events::night_gain`
+    #[serde(rename = "zauberNachts")]
+    pub spell_night: f64,
+}
+
+impl Fight {
+    /// Pegel und Anteile in [0, 1], die Erholung größer 0.
+    pub fn check(&self) -> Result<(), String> {
+        let levels = [
+            ("pegel", self.level),
+            ("zusammen", self.together),
+            ("folge", self.again),
+            ("zauberNachts", self.spell_night),
+        ];
+        each("kampf", &levels, level, "nicht in [0, 1]")?;
+        each("kampf", &[("erholung", self.rest)], positive, "nicht größer als 0")
+    }
+}
+
 /// Prüft benannte Werte; der erste, der `ok` nicht erfüllt, ist der Fehler.
 fn each(section: &str, values: &[(&str, f64)], ok: fn(f64) -> bool, want: &str) -> Result<(), String> {
     match values.iter().find(|(_, v)| !ok(*v)) {

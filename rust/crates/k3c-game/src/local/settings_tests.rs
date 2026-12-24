@@ -52,6 +52,19 @@ fn settings_guide_flashes_persist() {
     );
 }
 
+// B-1339: Der abgeschaltete Startfilm bleibt gespeichert; ohne das Feld läuft er, und unberührt steht es nicht in der Datei.
+#[test]
+fn settings_film_persists() {
+    let dir = TempDir::new();
+    let mut want = default_settings();
+    test_session(&dir).set_settings(want.clone()).expect("speichern");
+    let raw = std::fs::read_to_string(dir.path().join(SETTINGS_FILE)).unwrap_or_default();
+    assert!(!raw.contains("film"), "Feld ohne Änderung: {raw}");
+    want.film_off = true;
+    test_session(&dir).set_settings(want.clone()).expect("speichern");
+    assert_eq!(test_session(&dir).settings(), want, "nach Neustart");
+}
+
 // AC-02: Die Datei liegt im Format von Go (Feldnamen, Reihenfolge, ganze Zahlen ohne „.0“); die Texte stammen aus einem
 // Lauf von `saveSettings` in Go.
 #[test]

@@ -69,6 +69,10 @@ fn baum_und_fels_aus_der_position() {
         6,
         "drei Baumarten und drei Fels-Formen erwartet: {kinds:?}"
     );
+    let painted: BTreeSet<_> = (0..200)
+        .map(|i| super::nature::painted_rock_look(f64::from(i) * 3.7).asset)
+        .collect();
+    assert_eq!(painted.len(), 2, "großer und kleiner gemalter Findling");
 }
 
 fn roots(x: f64, n: i64, biome: &str) -> Vec<f64> {

@@ -78,6 +78,8 @@ pub enum Kind {
 pub struct SceneCall {
     pub scene: Scene,
     pub lamps: std::ops::Range<u32>,
+    /// logische Breite der Zeichenfläche
+    pub width: f32,
 }
 
 /// Ein Fluss-Aufruf: Rechteck und Uniforms (B-1070).
@@ -171,6 +173,8 @@ pub struct Frame {
     scene_at: Option<(u32, u32, Rgb)>,
     /// Wahr, wenn das Backend keinen Spiegel kann (`Canvas::can_mirror` meldet dann `false`).
     pub(crate) no_mirror: bool,
+    /// Logische Breite nach dem Fenster; `None` = 16:9.
+    wide: Option<f32>,
     pub(crate) sizes: Vec<(u32, u32)>,
     /// Belegter Grafikspeicher je Textur in Byte.
     pub(crate) bytes: Vec<u64>,
@@ -262,6 +266,7 @@ impl Frame {
                 .map_or(self.lamps.len() as u32, |n| n.lamps.start);
             self.scenes[i].lamps.end = end;
         }
+        self.fit_width();
     }
 
     /// Legt den Inhalt eines Aufrufs an seinen Platz in den geordneten Puffern: Art, erste Stelle, Zahl.
@@ -384,6 +389,8 @@ fn premul(c: [f32; 4]) -> [f32; 4] {
 mod read;
 #[path = "batch_scene.rs"]
 mod scene_calls;
+#[path = "batch_wide.rs"]
+mod wide;
 
 #[cfg(test)]
 #[path = "batch_tests.rs"]

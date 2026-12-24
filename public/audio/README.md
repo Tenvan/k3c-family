@@ -30,9 +30,10 @@ Ohne Netz und ohne fremde Dateien erzeugt (Claude, 2026-10-23), Lizenz CC0: Synt
 
 `task gen:soundpaint` (`tools/soundpaint`, TypeScript unter bun) rechnet die Dateien `selbst-erzeugt-*.ogg` in diesem Ordner. **Selbst erzeugt, keine fremden Inhalte**: reine Synthese mit festem Seed, keine Aufnahmen, keine Samples, keine fremden Melodien; ffmpeg kodiert nur (Ogg Vorbis, 48 kHz, stereo). Nicht von Hand ändern, sondern das Rezept.
 
-- Musik (`selbst-erzeugt-musik-*.ogg`, `tools/soundpaint/music/`): Morgen und Tag mit Laute und Flöte, Abend und Nacht mit Harfe und Streichern, dazu das Menüstück; -20 LUFS (Nacht -21), Güte q3. Warnung (Horn, Trommel, tiefe Streicher, 19,2 s) und Entwarnung (7,6 s) klingen einmal. Der Kampf teilt Tempo 66 und Puls mit der Warnung und ist mit -28 LUFS bewusst leise (q4, damit die Naht nicht auffällt).
+- Musik (`selbst-erzeugt-musik-*.ogg`, `tools/soundpaint/music/`): Morgen und Tag mit Laute und Flöte, Abend und Nacht mit Harfe und Streichern, dazu das Menüstück; -20 LUFS (Nacht -21), Güte q3. Warnung (Horn, Trommel, tiefe Streicher, 19,2 s) und Entwarnung (7,6 s) klingen einmal. Der Kampf teilt Tempo 66 und Puls mit der Warnung und ist mit -28 LUFS bewusst leise (q4, damit die Naht nicht auffällt). Der Boss nimmt Bordun und Seufzer des Kampfes auf, langsamer (Tempo 56, 57,9 s) und schwerer; -25,5 LUFS, also 2,5 LU über dem Kampf und 5 LU unter dem Menü.
 - Umgebung (`tools/soundpaint/nature/`): `wind-wald`, `voegel-morgen`, `voegel-tag`, `grillen`, `kauz`, `fluss`, `feuer`, `sturm`, `flut`, `huf-schritt`, `huf-trab`, `huf-galopp`; alle -26 LUFS, Güte q2. Den Pegel nach Ort und Tageszeit setzt das Spiel.
-- Schleifen: Der Nachklang des Endes liegt gefaltet auf dem Anfang. `task gen:soundpaint -- --pruefen` misst Lautheit, Spitze und Naht aller Dateien.
+- Zauber (`selbst-erzeugt-zauber-*.ogg`, `tools/soundpaint/spells/`): je aktiver Fertigkeit ein Klang aus Atem, Feuer, Eis, Donner, Holz, Eisen, Harfe, Glocke und Glas. Er beginnt mit dem Ereignis `skillCast`; der Einschlag liegt auf der Zeittafel des Spiels (`art/spelltime.rs`). Der Fall des Bosses (`selbst-erzeugt-boss-fall.ogg`) schlägt nach 0,5 s auf, danach folgt sein letzter Atem. Lautester Moment (400 ms) -18 LUFS, Meteor, Gewitter und Fall des Bosses -15,5; Güte q4.
+- Schleifen: Der Nachklang des Endes liegt gefaltet auf dem Anfang. `task gen:soundpaint -- --pruefen` misst Lautheit, Spitze, Naht und Einschlag aller Dateien.
 
 ## Importe (k3c-workbench)
 
@@ -94,6 +95,7 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | selbst-erzeugt-musik-menue.ogg | Hauptmenü (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-musik-warnung.ogg | Warnung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-musik-kampf.ogg | Kampf (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-boss.ogg | Boss (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-musik-entwarnung.ogg | Entwarnung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-wind-wald.ogg | Laub und Wind | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-voegel-morgen.ogg | Vögel am Morgen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
@@ -107,3 +109,18 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | selbst-erzeugt-huf-schritt.ogg | Hufschlag Schritt | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-huf-trab.ogg | Hufschlag Trab | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-huf-galopp.ogg | Hufschlag Galopp | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-fireball.ogg | Zauber: Feuerball | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-ice-wall.ogg | Zauber: Eiswall | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-lightning-storm.ogg | Zauber: Gewitter | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-meteor.ogg | Zauber: Meteor | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-taunt.ogg | Zauber: Spott | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-shield-bash.ogg | Zauber: Schildstoß | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-iron-wall.ogg | Zauber: Eisenwall | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-last-stand.ogg | Zauber: Letztes Gefecht | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-heal.ogg | Zauber: Heilung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-group-heal.ogg | Zauber: Gruppenheilung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-divine-shield.ogg | Zauber: Göttlicher Schild | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-resurrection.ogg | Zauber: Auferstehung | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-backstab.ogg | Zauber: Rückenstich | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-zauber-smoke-bomb.ogg | Zauber: Rauchbombe | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-boss-fall.ogg | Fall des Bosses | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |

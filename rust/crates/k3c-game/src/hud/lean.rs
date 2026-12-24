@@ -1,0 +1,328 @@
+//! Knapper Modus der Anzeige (Entscheidung 015): Erscheint das Level wirklich gemalt, bleibt im Bild nur der Münzbeutel.
+//! Alles andere erscheint, wenn man es braucht, und blendet weich ein und aus: Tageswechsel, Vorrat, Abklingzeiten,
+//! „gesichert“, Nacht-Events, Meldungen. Den Rest zeigt die Pause (`isle.rs`). Hier steht nur, was wann zu sehen ist;
+//! gezeichnet wird in `drawlean.rs`. Die Werte füllt weiter `state.rs`, ohne gemalte Welt gilt das volle HUD.
+
+use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner};
+use super::coins::Coins;
+use super::fade::{Fade, Held, Line, Sign, Trail};
+use super::foes::night_foes;
+use super::hints::{PRICE_TAG_RANGE_UNITS, at_price_tag};
+use super::medal::Medals;
+use super::state::{SeatState, note_text};
+use super::texts::{name_of, tf, tr};
+use super::tip::{Tip, Wish};
+use super::values::stock_of;
+use crate::props::simview::SimView;
+use crate::view::frame::{Event, Frame, Stage};
+use k3c_sim::state::{Player, World};
+
+/// Größter Zeitschritt einer Blende: Auch nach einem Hänger springt nichts.
+const MAX_STEP: f64 = 0.1;
+/// So lange steht der Vorrat nach einer Änderung.
+pub const STOCK_SECONDS: f64 = 3.0;
+/// Nach dem Verlassen eines Bauplatzes steht er noch so lange: Auf dem Ritt durch die Burg blinkt er sonst zwischen zwei
+/// Plätzen aus und ein.
+pub const STOCK_LINGER: f64 = 1.5;
+/// Zuwachs zeigt den Vorrat höchstens so oft, sonst stünde er bei fleißigen Bauern dauernd da; Ausgaben zeigen ihn immer.
+pub const STOCK_QUIET: f64 = 30.0;
+/// So lange steht eine Zeile der Nacht-Events.
+pub const TONIGHT_SECONDS: f64 = 4.5;
+/// Dauer des Hüpfers, mit dem ein Rohstoff seinen Zuwachs zeigt.
+pub const HOP_SECONDS: f64 = 0.55;
+/// Tageszeit, die eine Zeile bekommt: Morgen und Tag zählen als eine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Time {
+    Day(i64),
+    Dusk,
+    Night,
+}
+
+/// Lean ist der knappe Modus eines Spielers.
+#[derive(Debug, Default)]
+pub struct Lean {
+    pub on: bool,
+    /// In der Pause schweigt die Anzeige, die Seite „Lage der Insel“ sagt mehr.
+    pub quiet: bool,
+    run: u64,
+    clock: f64,
+    /// Länge des letzten Takts, dazwischen rechnet `lag`
+    dt: f64,
+    time: Option<Time>,
+    /// Stufe und ihre letzte Welle
+    wave: Option<(i64, i64)>,
+    /// große Zeile: Tag, Dämmerung, Nacht, Welle
+    pub day: Line,
+    pub tonight: Line,
+    told: Vec<String>,
+    told_foes: bool,
+    /// Ablehnungen, Fehler und seltene Wendungen
+    pub notes: Line,
+    seen: Option<[i64; 5]>,
+    stock_hold: f64,
+    stock_rest: f64,
+    pub stock: Fade,
+    /// Zeit seit dem letzten Zuwachs je Rohstoff, negativ: hüpft, sobald der Vorrat eingeblendet ist
+    hops: [f64; 5],
+    /// Beutel: gezeigte Zahl und fliegende Münzen
+    pub coins: Coins,
+    pub medals: Medals,
+    pub saved: Fade,
+    /// die eine Hinweiszeile unten
+    pub tip: Tip,
+    /// die Skill-Seite blendet ein
+    pub skills: Fade,
+    pub travel: Held,
+    /// Fortschritt der Reise, gleitet von Kästchen zu Kästchen
+    pub travel_share: f64,
+    pub boss: Held,
+    pub boss_share: f64,
+    /// heller Rest, der dem Verlust nachläuft
+    pub boss_trail: Trail,
+}
+
+impl Lean {
+    /// Zeit seit dem letzten Takt; Pause und Ladebild halten die Blenden an.
+    fn tick(&mut self, f: &Frame) -> f64 {
+        let dt = f.clock - self.clock;
+        self.clock = f.clock;
+        self.quiet = f.paused;
+        let dt = if f.paused || f.loading {
+            0.0
+        } else {
+            dt.clamp(0.0, MAX_STEP)
+        };
+        self.dt = dt;
+        dt
+    }
+
+    /// Zeit des Bildes `now` gegen den letzten Takt: Gezeichnet wird bis zu einem Takt dahinter, also höchstens 0.
+    pub fn lag(&self, now: Option<f64>) -> f64 {
+        now.map_or(0.0, |n| (n - self.clock).clamp(-self.dt, 0.0))
+    }
+
+    /// Zeit des letzten Takts.
+    pub fn clock(&self) -> f64 {
+        self.clock
+    }
+
+    /// Anteil des Bildes zwischen vorigem (0) und letztem Takt (1).
+    pub fn share(&self, lag: f64) -> f64 {
+        if self.dt > 0.0 { 1.0 + lag / self.dt } else { 1.0 }
+    }
+
+    /// Tageswechsel und Wellen; beim Einstieg nennt die Zeile einmal den Stand.
+    fn times(&mut self, lang: &str, w: &World, stage: i64, dt: f64) {
+        let time = match w.cycle.phase.as_str() {
+            "dusk" => Time::Dusk,
+            "night" => Time::Night,
+            _ => Time::Day(w.cycle.day),
+        };
+        if self.time != Some(time) {
+            self.time = Some(time);
+            let (text, sign) = match time {
+                Time::Day(n) => (tf(lang, "lean.day", &[("n", n.into())]), Sign::Day),
+                Time::Dusk => (tr(lang, "lean.dusk").to_string(), Sign::Dusk),
+                Time::Night => (tr(lang, "lean.night").to_string(), Sign::Night),
+            };
+            self.day.say_as(text, sign, BANNER_SECONDS);
+        }
+        if self.wave.is_some_and(|(s, n)| s == stage && w.wave > n) {
+            let text = tf(lang, "lean.wave", &[("n", w.wave.into())]);
+            self.day.say_as(text, Sign::Wave, BANNER_SECONDS);
+        }
+        self.wave = Some((stage, w.wave));
+        self.day.step(dt);
+    }
+
+    /// Nacht-Events: jedes einmal je Nacht, angekündigte zu Beginn der Dämmerung, dazu die Gegner der Nacht.
+    fn night(&mut self, lang: &str, w: &World, dt: f64) {
+        if matches!(self.time, Some(Time::Day(_))) {
+            self.told.clear();
+            self.told_foes = false;
+        }
+        self.tell(lang, w.dusk_events.iter().map(|e| e.id.as_str()), true);
+        self.tell(lang, w.night_events.iter().map(|e| e.id.as_str()), false);
+        let raid = w.merchant.as_ref().is_some_and(|m| m.raid);
+        self.tell(lang, raid.then_some("merchantRaid").into_iter(), false);
+        if self.time == Some(Time::Dusk) && !self.told_foes {
+            self.told_foes = true;
+            let names = night_foes(w);
+            if !names.is_empty() {
+                let text = tf(lang, "event.foes", &[("names", names.into())]);
+                self.tonight.say(text, TONIGHT_SECONDS);
+            }
+        }
+        self.tonight.step(dt);
+    }
+
+    fn tell<'a>(&mut self, lang: &str, ids: impl Iterator<Item = &'a str>, soon: bool) {
+        let mut names = String::new();
+        for id in ids {
+            if self.told.iter().any(|t| t == id) {
+                continue;
+            }
+            self.told.push(id.to_string());
+            if !names.is_empty() {
+                names.push_str(", ");
+            }
+            names.push_str(&name_of(lang, "event", id, id));
+        }
+        if !names.is_empty() {
+            let text = if soon {
+                tf(lang, "lean.tonight", &[("names", names.into())])
+            } else {
+                names
+            };
+            self.tonight.say(text, TONIGHT_SECONDS);
+        }
+    }
+
+    /// Vorrat: am Bauplatz immer, sonst kurz nach einer Änderung.
+    fn stocks(&mut self, now: [i64; 5], at_site: bool, dt: f64) {
+        let old = self.seen.replace(now).unwrap_or(now);
+        let spent = now.iter().zip(old).any(|(n, o)| *n < o);
+        if spent || (now != old && self.stock_rest <= 0.0) {
+            self.stock_hold = STOCK_SECONDS;
+            self.stock_rest = STOCK_QUIET;
+        }
+        self.stock_hold = (self.stock_hold - dt).max(0.0);
+        if at_site {
+            self.stock_hold = self.stock_hold.max(STOCK_LINGER);
+        }
+        self.stock_rest = (self.stock_rest - dt).max(0.0);
+        self.stock.step(self.stock_hold > 0.0, dt);
+        for (hop, (n, o)) in self.hops.iter_mut().zip(now.iter().zip(old)) {
+            *hop += dt;
+            // Ein laufender Hüpfer landet erst, bevor der nächste kommt
+            if *n > o && *hop >= HOP_SECONDS {
+                *hop = if self.stock.alpha() < 0.5 { -0.2 } else { 0.0 };
+            }
+        }
+    }
+
+    /// Höhe des Hüpfers 0..1 für den Rohstoff `i`: erst hoch, dann ein kleiner Nachhüpfer.
+    pub fn hop(&self, i: usize, lag: f64) -> f64 {
+        let t = self.hops.get(i).map_or(1.0, |h| (h + lag) / HOP_SECONDS);
+        if !(0.0..1.0).contains(&t) {
+            return 0.0;
+        }
+        let (t, high) = if t < 0.64 {
+            (t / 0.64, 1.0)
+        } else {
+            ((t - 0.64) / 0.36, 0.3)
+        };
+        high * 4.0 * t * (1.0 - t)
+    }
+
+    /// Reise und Boss: Text, Fortschritt und der nachlaufende Verlust.
+    fn bars(&mut self, travel: &str, boss: (&str, Option<f64>), dt: f64) {
+        self.travel.step(travel, dt);
+        let done = self.travel.text.matches('■').count() as f64 / 10.0;
+        if self.travel.fade.gone() {
+            self.travel_share = done;
+        }
+        self.travel_share += (done - self.travel_share) * (6.0 * dt).min(1.0);
+        let gone = self.boss.fade.gone();
+        self.boss.step(boss.0, dt);
+        if let Some(share) = boss.1 {
+            self.boss_share = share;
+        }
+        if gone {
+            self.boss_trail.reset(self.boss_share);
+        }
+        self.boss_trail.step(self.boss_share, dt);
+    }
+}
+
+/// Ob ein Ereignis im knappen Modus eine Meldung wert ist: was das Spiel wendet oder außerhalb des Bildes geschieht. Was
+/// man sieht (Truhe, fertiger Bau, neuer Bogenschütze), bleibt still; Tag und Wellen haben ihre eigene Zeile.
+pub fn worth_a_note(e: &Event) -> bool {
+    matches!(
+        e.type_(),
+        "castleFallen"
+            | "crownFallen"
+            | "crownPickedUp"
+            | "crownRestored"
+            | "crownStolen"
+            | "crownTaken"
+            | "destroyed"
+            | "eventStarted"
+            | "skillPoint"
+            | "stageSafe"
+    )
+}
+
+/// Ob der Monarch bei `x` etwas bauen oder ausbauen kann: Preisschild, bezahlbarer Platz oder Hub-Ausbau an der Burg.
+fn at_building_site(w: &World, x: f64, hub: bool, sv: &dyn SimView) -> bool {
+    let close = |at: f64| (at - x).abs() < PRICE_TAG_RANGE_UNITS;
+    (hub && close(w.castle.x)) || at_price_tag(w, x, sv) || w.sites.iter().any(|s| close(s.x) && sv.site_payable(w, s))
+}
+
+impl SeatState {
+    /// Schreibt den knappen Modus fort, nachdem `update` die Werte gelesen hat; `hub` = die Burg nimmt Münzen für den
+    /// Ausbau.
+    pub fn lean_step(
+        &mut self,
+        lang: &str,
+        f: &Frame,
+        (stage, w): (&Stage, &World),
+        m: &Player,
+        hub: bool,
+        sv: &dyn SimView,
+    ) {
+        if !(self.sheets && k3c_data::look::current().painted(&stage.level)) {
+            if self.lean.on {
+                self.lean = Lean::default();
+            }
+            return;
+        }
+        if !self.lean.on || self.lean.run != f.campaign.run {
+            self.lean = Lean {
+                on: true,
+                run: f.campaign.run,
+                clock: f.clock,
+                hops: [HOP_SECONDS; 5],
+                ..Lean::default()
+            };
+        }
+        let mut l = std::mem::take(&mut self.lean);
+        let dt = l.tick(f);
+        l.times(lang, w, stage.index, dt);
+        l.night(lang, w, dt);
+        for e in f.events_of(stage.index).filter(|e| worth_a_note(e)) {
+            let text = note_text(lang, f, stage, w, e);
+            l.notes.say(fit_banner(&text, BANNER_MAX_CHARS), BANNER_SECONDS);
+        }
+        l.notes.step(dt);
+        l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv), dt);
+        l.coins.step(m.gold, dt);
+        l.medals.step(&self.slots, dt);
+        l.saved.step(f.clock < self.saved_until, dt);
+        let wish = Wish {
+            action: (self.hint_kind, &self.hint_s),
+            guide: (self.guide, &self.guide_s),
+            profile: &self.profile,
+        };
+        l.tip.step(lang, &wish, dt);
+        if self.menu.open {
+            l.skills.step(true, dt);
+        } else {
+            l.skills = Fade::default();
+        }
+        let boss = self.boss.ok.then_some(self.boss.share);
+        l.bars(&self.travel_s, (if self.boss.ok { &self.boss_s } else { "" }, boss), dt);
+        self.lean = l;
+    }
+
+    /// Meldung an den Spieler (Ablehnung, Fehler) im knappen Modus.
+    pub fn lean_note(&mut self, text: &str) {
+        if self.lean.on {
+            self.lean.notes.say(fit_banner(text, BANNER_MAX_CHARS), BANNER_SECONDS);
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "lean_tests.rs"]
+mod lean_tests;

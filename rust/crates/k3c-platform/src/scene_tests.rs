@@ -13,7 +13,7 @@ fn zeilen_liegen_wie_im_shader() {
     s.forest[31] = 0.5;
     s.curtains[7].pattern = 9.0;
     s.tones.ramps[15][5] = [0.1, 0.2, 0.3];
-    let r = s.rows((960.0, 540.0));
+    let r = s.rows((960.0, 540.0), 1920.0);
     assert_eq!(r[0], [1.0, 2.0, 3.0, 4.0]);
     assert_eq!(r[1][0], 626.0);
     assert_eq!(r[2], [960.0, 540.0, 0.5, 0.5]);

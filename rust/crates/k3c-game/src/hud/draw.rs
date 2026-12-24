@@ -9,7 +9,7 @@ use super::Hud;
 use super::drawstock::Icons;
 use super::fonts::{
     FontRole, ROLE_BANNER, ROLE_BOSS, ROLE_FIGHT, ROLE_JOIN, ROLE_PLAYER, ROLE_ROOM_INFO, ROLE_SHARED, ROLE_TRAVEL,
-    Rgba, WHITE, font_px, rgb, scale_of,
+    Rgba, WHITE, font_px, rgb,
 };
 use super::layout::*;
 use super::paint::TextSlot;
@@ -358,35 +358,5 @@ impl Hud {
         );
         self.paint.fill_top(dst, inside, rgb(0xe63946, 1.0));
         self.paint.frame(dst, bar, 2.0 * k, WHITE);
-    }
-
-    /// draw_cell zeichnet die Anzeigen des Spielers der Zelle c (Go: `Draw` des Drawers): Vorlagen, Maßstab, Welt-Texte,
-    /// die Elemente der Zelle, Seekarte und Menü. Invariante: Ab dem Ausleihen der Bibliothek (Schrift) ruft
-    /// nichts im Zeichenweg `Hud::icon`/`Hud::font` (Doppelausleihe); Icons und Sheets der Karte stehen vorher bereit.
-    pub fn draw_cell(&mut self, dst: &mut dyn Canvas, c: &Cell) {
-        let Some(i) = usize::try_from(c.player)
-            .ok()
-            .filter(|i| self.seat(*i as i64).is_some())
-        else {
-            return;
-        };
-        // der Zustand wird für den Durchlauf herausgenommen (Draw ändert nur Messungen und Layout-Cache)
-        let mut st = std::mem::take(&mut self.seats[i]);
-        self.paint.stencils(dst);
-        self.refresh_icon_cache();
-        let k = scale_of(c, self.cells as i64);
-        let icons = self.icons();
-        let sea_art = st.sea.open.then(|| self.sea_art_of(&st.sea)).flatten();
-        let lib = self.lib.clone();
-        let mut guard = lib.as_ref().map(|l| l.borrow_mut());
-        let mut font = guard.as_mut().map(|g| &mut g.font);
-        self.draw_world_texts(dst, &st, c, k, font.as_deref_mut());
-        self.draw_items(dst, &st, c, k, font.as_deref_mut(), &icons);
-        self.draw_sea(dst, &mut st.sea, c, k, font.as_deref_mut(), sea_art);
-        if st.menu.open {
-            self.draw_menu(dst, &mut st, c, k, font);
-        }
-        self.seats[i] = st;
-        dst.layer(0);
     }
 }

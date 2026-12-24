@@ -19,7 +19,9 @@ use k3c_data::Source;
 use k3c_platform::Canvas;
 use k3c_sim::state::World as SimWorld;
 
+use crate::art::flashes::Flashes;
 use crate::art::skins::{FileProbe, Probe, Rules, Skins, is_figure, no_variants, world_skins};
+use crate::art::spelltime::ShowClock;
 use crate::art::{Library, Painter};
 
 /// Animationen, die ein Ersatz-Gegner als Sheet mindestens braucht (anim.rs; sonst bleibt die ganze Art Basis).
@@ -41,9 +43,12 @@ pub mod anim;
 pub mod catalog;
 pub mod combatmarks;
 pub mod draw;
+pub mod fallen;
 pub mod festival;
 pub mod figures;
 pub mod figures_pose;
+pub mod gauge;
+pub mod gestures;
 pub mod jobmarks;
 pub mod levels;
 pub mod markdraw;
@@ -52,6 +57,7 @@ pub mod painted;
 pub mod placeholder;
 pub mod pose;
 pub mod sizes;
+pub mod towers;
 
 use catalog::{Catalog, load_catalog};
 use combatmarks::MARK_ASSETS;
@@ -69,11 +75,9 @@ pub struct Actors {
     pub ink: Option<Ink>,
     pub figs: BTreeMap<Key, Figure>,
     pub generation: u64,
-    /// Darstellungszeit in Sekunden (aus Frame.Clock, steht in der Pause)
+    /// Darstellungszeit in Sekunden seit dem ersten Frame (steht in der Pause) und die Uhr, aus der sie läuft
     pub now: f64,
-    /// Frame.Clock des letzten Listen
-    pub last: f64,
-    pub started: bool,
+    pub time: ShowClock,
     pub warned: BTreeMap<WarnKey, bool>,
     /// Assets, die als Sheet gezeichnet werden (AssetSource)
     pub sheets: Vec<String>,
@@ -83,6 +87,11 @@ pub struct Actors {
     pub placeholders: RefCell<BTreeSet<String>>,
     /// Die gerade abgeglichene Stufe zeigt die gemalte Welt.
     pub stage_painted: bool,
+    /// Gefallene Gegner, die noch zu Boden gehen, und die Welten, in denen sie liegen (fallen.rs)
+    pub fallen: Vec<fallen::Fallen>,
+    pub grounds: Vec<fallen::Ground>,
+    /// Blitz-Kontingent der Stufen, mit `fx` geteilt (`game::packages`)
+    pub flashes: Flashes,
 }
 
 /// New liefert den Drawer der Figuren. lib darf `None` sein (Tests): Dann rechnet er die Posen, zeichnet aber nichts.
@@ -96,13 +105,15 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
         figs: BTreeMap::new(),
         generation: 0,
         now: 0.0,
-        last: 0.0,
-        started: false,
+        time: ShowClock::default(),
         warned: BTreeMap::new(),
         sheets: Vec::new(),
         skins: RefCell::default(),
         placeholders: RefCell::default(),
         stage_painted: false,
+        fallen: Vec::new(),
+        grounds: Vec::new(),
+        flashes: Flashes::default(),
     };
     let cat = match load_catalog(&Source::from_env()) {
         Ok(c) => c,

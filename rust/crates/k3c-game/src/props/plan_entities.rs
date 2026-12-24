@@ -4,8 +4,11 @@
 use k3c_sim::state::{ResourceNode, World};
 
 use super::data::values;
-use super::nature::{anim_phase, deco_roots, entity_look, mine_sign_look, node_look, object, on_plot, variant_look};
+use super::nature::{
+    anim_phase, deco_roots, entity_look, mine_sign_look, node_look, object, on_plot, painted_rock_look, variant_look,
+};
 use super::plan::{GOLD, Item, Planner, Shape, WHITE, px, visible};
+use super::plan_board::{Kind, OVER_KING};
 use super::plan_combat::portal_down;
 use super::plan_lair::LAIR_HALF;
 use super::plan_objects::fell_shrink;
@@ -74,6 +77,9 @@ impl Planner {
             n = -1;
         }
         let y = h + px(24.0);
+        if self.gilded() {
+            return self.exit_board(x, n);
+        }
         if n < 0 {
             self.label(x, y, "verschüttet", WHITE);
             return;
@@ -85,6 +91,17 @@ impl Planner {
         self.label(x, y + 1.1, line, WHITE);
         self.label(x, y, "alle hierher", WHITE);
         self.texts = texts;
+    }
+
+    /// `exit_board`: dasselbe als Schild der gemalten Welt.
+    fn exit_board(&mut self, x: f64, n: i64) {
+        self.board(x, Kind::Note, |p| {
+            if n < 0 {
+                return p.label_sized(x, OVER_KING, "verschüttet", WHITE, 0.8);
+            }
+            p.label_sized(x, OVER_KING, "alle hierher", WHITE, 0.7);
+            p.label_sized(x, OVER_KING + 0.85, &format!("Tiefe {n}"), WHITE, 0.82);
+        });
     }
 
     /// `entity_shape`: Platzhalter-Formen ohne Grafik (worldRenderer.ts › drawStatic).
@@ -114,7 +131,17 @@ impl Planner {
                 }
             }
             // Welt-Skins (B-994) tauscht `apply_skins` am Ende von `plan`; `size` misst schon das Ersatz-Asset
-            let l = variant_look(&n.kind, &n.variant, biome, n.x).unwrap_or_else(|| node_look(&n.kind, n.x, biome));
+            let painted = painted_rock_look(n.x);
+            let l = if n.kind == "rock"
+                && self
+                    .art
+                    .as_ref()
+                    .is_some_and(|a| a.clip(painted.asset, painted.anim).is_some())
+            {
+                painted
+            } else {
+                variant_look(&n.kind, &n.variant, biome, n.x).unwrap_or_else(|| node_look(&n.kind, n.x, biome))
+            };
             let h = if drawn {
                 px(158.0)
             } else if let Some((_, h)) = self.size(l) {

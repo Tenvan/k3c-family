@@ -1,6 +1,7 @@
 // Gegenstände, Zeichen und Geschosse der Oberwelt.
 import type { Stueck } from '../../core';
 import { muenzen } from './coins';
+import { muenzhaufen } from './coinHeap';
 import { kronenzeichen } from './crownIcon';
 import { rohstoffe } from './resourceIcons';
 import { ausruestung } from './gearIcons';
@@ -25,4 +26,4 @@ import { einsiedlerbauten } from './hermitBuildings';
 import { anzeigezeichen } from './hudIcons';
 import { holzschaden } from './damageWood';
 
-export const stuecke: Stueck[] = [...muenzen, kronenzeichen, ...rohstoffe, ...ausruestung, ...portal, ...truhen, lichtstern, ausgangstor, ...pfaehle, ...felsen, ...staende, haendlerfigur, ...schaden, ...geschosse, ...beutelstuecke, ...feldzeichen, ...doppeltruhen, setzlinge, wurzelwerk, ...hafenstuecke, ...feststuecke, ...einsiedlerbauten, ...anzeigezeichen, ...holzschaden];
+export const stuecke: Stueck[] = [...muenzen, muenzhaufen, kronenzeichen, ...rohstoffe, ...ausruestung, ...portal, ...truhen, lichtstern, ausgangstor, ...pfaehle, ...felsen, ...staende, haendlerfigur, ...schaden, ...geschosse, ...beutelstuecke, ...feldzeichen, ...doppeltruhen, setzlinge, wurzelwerk, ...hafenstuecke, ...feststuecke, ...einsiedlerbauten, ...anzeigezeichen, ...holzschaden];

@@ -262,19 +262,7 @@ pub fn hub_text(k: &HubKey) -> String {
         let key = pick(k.compact, "hub.levelShort", "hub.level");
         return tf(&k.lang, key, &[("n", k.level.into())]);
     }
-    let gold = tf(
-        &k.lang,
-        "cost.gold",
-        &[("paid", k.paid.into()), ("gold", k.gold.into())],
-    );
-    let mut parts = vec![gold];
-    for (i, r) in RESOURCE_ORDER.iter().enumerate() {
-        if k.material[i] > 0 {
-            let item = [("n", k.material[i].into()), ("res", res_name(&k.lang, r).into())];
-            parts.push(tf(&k.lang, "cost.item", &item));
-        }
-    }
-    let cost: Arg = parts.join(", ").into();
+    let cost: Arg = hub_cost(k).into();
     let (n, next): (Arg, Arg) = (k.level.into(), (k.level + 1).into());
     if k.steps > 0 {
         let key = pick(k.compact, "hub.upgradeStepShort", "hub.upgradeStep");
@@ -289,6 +277,23 @@ pub fn hub_text(k: &HubKey) -> String {
     }
     let key = pick(k.compact, "hub.upgradeShort", "hub.upgrade");
     tf(&k.lang, key, &[("n", n), ("next", next), ("cost", cost)])
+}
+
+/// hub_cost sind die Kosten des laufenden Ausbauschritts: „0/4 Gold, 25 Stein“.
+pub(super) fn hub_cost(k: &HubKey) -> String {
+    let gold = tf(
+        &k.lang,
+        "cost.gold",
+        &[("paid", k.paid.into()), ("gold", k.gold.into())],
+    );
+    let mut parts = vec![gold];
+    for (i, r) in RESOURCE_ORDER.iter().enumerate() {
+        if k.material[i] > 0 {
+            let item = [("n", k.material[i].into()), ("res", res_name(&k.lang, r).into())];
+            parts.push(tf(&k.lang, "cost.item", &item));
+        }
+    }
+    parts.join(", ")
 }
 
 pub(super) fn pick<'a>(short: bool, a: &'a str, b: &'a str) -> &'a str {

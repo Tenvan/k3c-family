@@ -38,7 +38,13 @@ impl Planner {
             }
             let icon = Look::new(resource_icon(&m.resource), "idle");
             if self.size(icon).is_some() {
-                self.top.push(Item {
+                // gemalt hängt das Zeichen am Stand, hinter dem König davor
+                let buf = if self.art.is_some() {
+                    &mut self.body
+                } else {
+                    &mut self.top
+                };
+                buf.push(Item {
                     shape: Shape::Sprite,
                     look: icon,
                     x,

@@ -3,6 +3,7 @@
 use k3c_sim::state::World;
 
 use super::buildings::{HUB_SCAFFOLD, Look, hub_look_of, stage_anim};
+use super::data::materials;
 use super::listen::StageInfo;
 use super::plan::{DARK, HP_GREEN, Item, Planner, STONE_GRAY, Shape, px, visible};
 use super::sites::{
@@ -65,6 +66,14 @@ impl Planner {
         }
     }
 
+    /// Die gemalte Welt nennt die Burg beim Namen; ihre Texte liegen darum unter eigenem Schlüssel.
+    fn name_castle(&self, key: &mut TextKey) -> bool {
+        if self.gilded() {
+            key.kind.push_str("castle");
+        }
+        self.gilded()
+    }
+
     /// `castle_sign`: läuft der Ausbau, der Wartegrund; sonst am nächsten Preisschild das Angebot (B-591).
     pub fn castle_sign(&mut self, w: &World, info: &StageInfo, x: f64, y: f64) {
         let hub = &info.hub;
@@ -82,26 +91,33 @@ impl Planner {
             key.state.clone_from(&hub.state);
             key.n = info.hub_step * 100 + hub.steps;
             key.m = i64::from(r as u8) * 100 + bits_arr(need);
+            let gilded = self.name_castle(&mut key);
             let mut texts = std::mem::take(&mut self.texts);
             let text = texts.get_or_insert_with(key, || {
                 format!(
                     "{}: {}",
-                    hub_title(info.hub_step, hub.steps),
+                    castle_title(gilded, info.hub_step, hub.steps),
                     wait_text(r, &hub.state, &res_list(&hub_material(need)))
                 )
             });
-            self.status(x, y, r, text);
+            if gilded {
+                let cost = hub_material(if bits_arr(m) == 0 { need } else { m });
+                self.wait_board(x, r, text, materials(&cost).first().copied().unwrap_or(""));
+            } else {
+                self.status(x, y, r, text);
+            }
             self.texts = texts;
             return;
         }
-        if !info.tagged(w.castle.id) || !offers_hub_upgrade(hub.has, &hub.state, hub.gold, hub.paid) {
+        if !self.tagged(Some(info), w.castle.id) || !offers_hub_upgrade(hub.has, &hub.state, hub.gold, hub.paid) {
             return;
         }
         let mut key = TextKey::new(TextWhat::HubPrice);
         key.n = info.hub_step * 100 + hub.steps;
         key.m = info.hub_level;
+        let gilded = self.name_castle(&mut key);
         let mut texts = std::mem::take(&mut self.texts);
-        let text = texts.get_or_insert_with(key, || hub_title(info.hub_step, hub.steps));
+        let text = texts.get_or_insert_with(key, || castle_title(gilded, info.hub_step, hub.steps));
         let cost = hub_material(hub.material);
         self.price_cost(
             x,
@@ -112,6 +128,15 @@ impl Planner {
             covers_arr(info.stock, hub.material),
         );
         self.texts = texts;
+    }
+}
+
+/// Titel des Ausbaus: „1/3“, gemalt „Burg 1/3“.
+fn castle_title(gilded: bool, step: i64, steps: i64) -> String {
+    match hub_title(step, steps) {
+        t if gilded && steps > 0 && step > 0 => format!("Burg {t}"),
+        _ if gilded => "Burg ausbauen".to_string(),
+        t => t,
     }
 }
 

@@ -9,10 +9,10 @@ use super::buildings::{
     site_look, site_marker, site_stage, wall_height,
 };
 use super::data::{build_cost, cost_of, site_name, values};
-use super::listen::{SiteFlags, StageInfo, info_flag, info_tagged};
+use super::listen::{SiteFlags, StageInfo, info_flag};
 use super::nature::ship_drop;
 use super::plan::{DARK, GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
-use super::plan_cost::SMALL;
+use super::plan_board::Kind;
 use super::sites::{
     TextKey, TextWhat, WaitReason, can_afford, shelf_count, shelf_of, shelf_rack, site_text, site_wait,
 };
@@ -175,7 +175,7 @@ impl Planner {
             }
             (full, h, full)
         };
-        self.cracks(s.x, crack, h, stage);
+        self.damage(s, l, (full, crack, h), stage);
         if show_rubble(s.ruin, &s.state, s.hp, s.max_hp) {
             self.rubble(s.x, full);
         }
@@ -184,8 +184,8 @@ impl Planner {
         if r != WaitReason::None && !labeled {
             self.site_status(s, r, st, s.level, s.x, h + px(20.0));
         }
-        if monarch_before(info, s.x, full) {
-            self.label_sized(s.x, h + 2.4, &site_name(&s.kind), GOLD, SMALL);
+        if self.king_before(info, s.x, full) {
+            self.sized_board(s.x, h + 2.4, Kind::Name, &site_name(&s.kind), GOLD);
         }
     }
 
@@ -253,7 +253,7 @@ impl Planner {
                 self.bow(s.x - px(40.0) + i as f64 * px(30.0));
             }
         }
-        if info_tagged(info, s.id)
+        if self.tagged(info, s.id)
             && shelf_of(s) < shelf_rack(&s.kind)
             && let Some(info) = info
         {
@@ -266,10 +266,10 @@ impl Planner {
                 ..TextKey::new(TextWhat::Bow)
             };
             let enough = can_afford(info.stock, &price);
+            let coins = (total, s.bow_paid_gold);
             self.with_text(key, |p, text| {
-                p.price_cost(s.x, h + px(20.0), (total, s.bow_paid_gold), text, &price, enough);
+                p.price_ware(s, h + px(20.0), coins, text, &price, enough)
             });
-            self.item_tag(s.x, h + px(20.0), &s.kind); // EQ1.2: Icon des Gegenstands neben dem Preis
             labeled = true;
         }
         labeled
@@ -308,7 +308,8 @@ impl Planner {
             self.bar(s.x, top + px(4.0), px(80.0), s.build_progress, [221, 161, 94, 255]);
         }
         if s.state == "unpaid"
-            && let Some(info) = info.filter(|i| i.tagged(s.id))
+            && self.tagged(info, s.id)
+            && let Some(info) = info
         {
             self.site_price(w, s, info, fl, h);
         }
@@ -371,7 +372,7 @@ impl Planner {
                 kind: s.kind.clone(),
                 ..TextKey::new(TextWhat::Clearing)
             };
-            self.with_text(key, |p, text| p.label_sized(s.x, h + px(20.0), text, GOLD, SMALL));
+            self.with_text(key, |p, text| p.sized_board(s.x, h + px(20.0), Kind::Note, text, GOLD));
             return;
         }
         let c = build_cost(&s.kind, w.biome.depth);

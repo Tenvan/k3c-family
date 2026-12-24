@@ -3,14 +3,17 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use super::isletable::isle_rows;
 use super::parts::Part;
 use super::shared::{HudEnd, HudOverlay, HudVoyage, Shared};
 use crate::actors::{self, draw::ActorsDrawer};
 use crate::art::Library;
+use crate::art::flashes::Flashes;
 use crate::audio::Sound;
 use crate::devtools::chronicle::{ChronicleHandle, new_chronicle};
 use crate::view::keys::KeyTable;
 use crate::view::roles::REPORTS_DIR;
+use crate::view::screen::Menus;
 use crate::{fx, hud, input, menu, props, world};
 
 /// Grafik-Bibliotheken der Module. Go reicht eine `*art.Library` an alle; in Rust liest `world` sie nur (`Rc`), die
@@ -28,11 +31,12 @@ pub struct Libs {
 /// für das Menü (Go: `KeyRows`).
 pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
     let lib = || libs.shared.clone();
+    let flashes = Flashes::default();
     vec![
         world_part(libs),
         props_part(lib()),
-        actors_part(lib()),
-        fx_part(lib()),
+        actors_part(lib(), &flashes),
+        fx_part(lib(), &flashes),
         devtools_part(lib()),
         hud_part(lib()),
         input_part(),
@@ -46,7 +50,9 @@ pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
 
 /// Das Menü hinter zwei Rollen: `Menus` (Hauptmenü, Pause) und `MenuPages` (Untermenüs für `--menu`).
 fn menu_part(lib: SharedLib, keys: Option<KeyTable>) -> Part {
-    let m = Shared(Rc::new(RefCell::new(menu::new_set(lib, keys))));
+    let mut set = menu::new_set(lib, keys);
+    Menus::set_isle(&mut set, Box::new(isle_rows));
+    let m = Shared(Rc::new(RefCell::new(set)));
     Part {
         menus: Some(Box::new(m.share())),
         menu_pages: Some(Box::new(m)),
@@ -87,8 +93,9 @@ fn props_part(lib: SharedLib) -> Part {
     }
 }
 
-fn actors_part(lib: SharedLib) -> Part {
+fn actors_part(lib: SharedLib, flashes: &Flashes) -> Part {
     let a = Shared(Rc::new(RefCell::new(actors::new(lib))));
+    a.0.borrow_mut().flashes = flashes.clone();
     let drawer = || ActorsDrawer { a: Rc::clone(&a.0) };
     Part {
         drawers: vec![Box::new(drawer())],
@@ -98,10 +105,12 @@ fn actors_part(lib: SharedLib) -> Part {
     }
 }
 
-fn fx_part(lib: SharedLib) -> Part {
+fn fx_part(lib: SharedLib, flashes: &Flashes) -> Part {
     let x = Shared(Rc::new(RefCell::new(fx::new(lib, fx::default_aura_source()))));
+    x.0.borrow_mut().flashes = flashes.clone();
     Part {
-        drawers: vec![Box::new(x.share())],
+        // Das Letzte Gefecht brennt hinter dem König, alles andere davor
+        drawers: vec![Box::new(fx::Behind::new(&x.0)), Box::new(x.share())],
         drawer_listeners: vec![Box::new(x.share())],
         assets: vec![Box::new(x)],
         ..Part::named("fx")

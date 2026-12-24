@@ -16,7 +16,7 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 | `core/body.ts`, `core/bake.ts` | Formenblatt und sein Backen zu Farbe und Normalen mit Pinselstrichen |
 | `core/brush.ts`, `core/image.ts`, `core/color.ts`, `core/noise.ts` | Striche, Bild mit vier float-Kanälen (vormultipliziert), Farben, Rauschen |
 | `core/pack.ts`, `core/png.ts` | Raster um den gemeinsamen Fußpunkt, PNG schreiben |
-| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `stronghold`, `houses`, `things`; `shared/build` sind gemeinsame Bauteile ohne eigene Liste |
+| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `foes` (Gegner und Bosse), `stronghold`, `houses`, `things`, `effects` (Treffer, Staub, Geschosse), `hud` (Anzeige); `shared/build` sind gemeinsame Bauteile ohne eigene Liste |
 
 Die Kennung eines Stücks (`<gruppe>/<id>`, z. B. `landschaft/wiese`) ist der Zielordner, nicht der Quellordner.
 

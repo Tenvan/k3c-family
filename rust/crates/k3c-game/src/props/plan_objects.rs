@@ -9,8 +9,8 @@ use super::coin_fountain::coin_pose;
 use super::data::values;
 use super::listen::{StageInfo, open_alpha};
 use super::nature::{
-    COIN_LOOK, PLOT_TOLERANCE, anim_phase, chest_open_look, object, pickup_look, plant_tree_look, plot_x,
-    seedling_look, young_tree_look,
+    COIN_LOOK, PLOT_TOLERANCE, anim_phase, chest_open_look, object, painted_tree_look, pickup_look, plant_tree_look,
+    plot_x, seedling_look, young_tree_look,
 };
 use super::plan::{GOLD, Item, Planner, Shape, px, visible};
 use super::plan_entities::pennant_max;
@@ -52,23 +52,36 @@ impl Planner {
                     continue;
                 }
                 let grow_in = s.plots.get(i as usize).map_or(0.0, |p| p.grow_in);
-                let look = young_tree_look()
-                    .filter(|_| young_stage(grow_in, grow_seconds))
-                    .unwrap_or_else(seedling_look);
+                let young = self.tree_look(false).filter(|_| young_stage(grow_in, grow_seconds));
+                let look = young.unwrap_or_else(seedling_look);
                 self.sprite(look, x, 0.0, anim_phase(x, 8));
             }
+        }
+    }
+
+    /// Gewachsener oder junger Baum der Plantage: gemalt, wenn das Blatt da ist, sonst die Pappel.
+    fn tree_look(&self, grown: bool) -> Option<Look> {
+        let own = painted_tree_look(grown);
+        if self.art.as_ref().is_some_and(|a| a.clip(own.asset, own.anim).is_some()) {
+            return Some(own);
+        }
+        if grown {
+            Some(plant_tree_look())
+        } else {
+            young_tree_look()
         }
     }
 
     /// `felled_tree`: niedrige Pappel auf dem Platz; beim Fällen schrumpft sie und der Balken läuft (worldRenderer.ts ›
     /// updateNode, wie bei den Waldbäumen in `nodes`).
     pub fn felled_tree(&mut self, n: &ResourceNode, x: f64) {
-        let Some((_, h)) = self.size(plant_tree_look()) else {
+        let look = self.tree_look(true).unwrap_or_default();
+        let Some((_, h)) = self.size(look) else {
             return;
         };
         self.body.push(Item {
             shape: Shape::Sprite,
-            look: plant_tree_look(),
+            look,
             x,
             phase: anim_phase(x, 8),
             sy: fell_shrink(n.progress),
@@ -92,7 +105,7 @@ impl Planner {
                 Some(c) => (double_chest_look(c.waiting), 0.0),
                 None => pickup_look(&pk.kind),
             };
-            if !l.ok() || !visible(k, pk.x, 1.0) {
+            if !l.ok() || !visible(k, pk.x, 1.0) || self.late.contains(&pk.id) {
                 continue;
             }
             if double.is_some() {
@@ -106,7 +119,7 @@ impl Planner {
             return;
         };
         for o in &info.openings {
-            let a = open_alpha(o, clock);
+            let a = open_alpha(o, info.time.at(clock));
             let open = if self.double_seen.iter().any(|x| (x - o.x).abs() < 0.01) {
                 double_chest_open_look()
             } else {
@@ -132,11 +145,23 @@ impl Planner {
         self.double_seen.push(x);
     }
 
+    /// `hide_loot`: welche Beute zur Zeit `clock` noch auf den Einschlag ihres Zaubers wartet.
+    pub fn hide_loot(&mut self, info: Option<&StageInfo>, clock: f64) {
+        self.late.clear();
+        if let Some(info) = info.filter(|_| self.gilded()) {
+            self.late.extend(info.loot.hidden(info.time.at(clock)));
+        }
+    }
+
     /// `coins`: Münzen am Boden (Papier-Münze, ohne Grafik ein goldener Kreis).
     pub fn coins(&mut self, w: &World, k: &Camera) {
+        if self.gilded() && self.size(super::coin_heap::HEAPS[0].1).is_some() {
+            return self.heaped_coins(w, k);
+        }
         for c in &w.coins {
             let (x, lift, shown) = coin_pose(c, w.time); // Truhen-Fontäne im Bogen (B-953)
-            if shown && visible(k, x, 0.5) && !self.sprite(COIN_LOOK, x, px(lift), anim_phase(c.x, 8)) {
+            let shown = shown && visible(k, x, 0.5) && !self.late.contains(&c.id);
+            if shown && !self.sprite(COIN_LOOK, x, px(lift), anim_phase(c.x, 8)) {
                 self.body.push(Item {
                     shape: Shape::Circle,
                     x,

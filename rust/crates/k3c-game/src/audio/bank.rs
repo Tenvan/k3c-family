@@ -54,8 +54,14 @@ pub fn warn(notes: &mut Vec<String>, msg: &str, fields: &[(&str, &dyn Display)])
     notes.push(log::line(Level::Warn, msg, fields));
 }
 
+/// Lange Klänge (Zauber, Fall des Bosses): zusammen kosten sie mehr als 100 ms, darum lädt sie der Vorrat (`store`) im
+/// Hintergrund statt der Bank im Takt.
+pub fn in_background(slot: &str) -> bool {
+    slot.starts_with("sfx:skill:") || slot == "sfx:bossFallen"
+}
+
 /// load_bank lädt Atlas und Einzeldateien aus dir (public/) über `out`. Fehlt etwas, bleibt der Slot stumm; jede
-/// fehlende oder kaputte Datei steht genau einmal im Log. Die Reihenfolge der Slots ist sortiert (gleiche Logs je Lauf).
+/// fehlende oder kaputte Datei steht genau einmal im Log. Slots aus `in_background` lässt sie aus. Die Reihenfolge der Slots ist sortiert (gleiche Logs je Lauf).
 /// Die Ladezeit steht im Log (`ms`, Vorentscheidung RU17.5: synchron, ein Thread erst über 100 ms).
 pub fn load_bank(dir: &Path, reg: &Register, out: &mut dyn AudioOut) -> Bank {
     let t0 = Instant::now();
@@ -71,6 +77,7 @@ pub fn load_bank(dir: &Path, reg: &Register, out: &mut dyn AudioOut) -> Bank {
     let slots: Vec<&String> = reg
         .effects
         .keys()
+        .filter(|slot| !in_background(slot))
         .filter(|slot| !b.atlas.sprites.contains_key(*slot) || b.pcm.is_none())
         .collect();
     for slot in slots {

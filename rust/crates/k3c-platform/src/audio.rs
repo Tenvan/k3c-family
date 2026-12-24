@@ -2,11 +2,16 @@
 //!
 //! `open_audio()` liefert das Gerät oder bei Fehler [`NullAudio`] mit Warnung; headless gibt es nur `NullAudio`.
 //! Fällt das Gerät im Lauf aus, meldet `failed()` den Grund und alles läuft stumm weiter (wie Go `audio/output.go`,
-//! B-805). Der Ton hängt nicht an `run_window`. Das Gerät selbst steht in `backend/sound.rs`.
+//! B-805). Der Ton hängt nicht an `run_window`. Das Gerät selbst steht in `backend/sound.rs`,
+//! der Begrenzer am Ausgang in `audio/limiter.rs`.
 
 use std::sync::Arc;
 
 use crate::log;
+
+mod limiter;
+
+pub use limiter::Limiter;
 
 /// Handle eines geladenen Klangs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

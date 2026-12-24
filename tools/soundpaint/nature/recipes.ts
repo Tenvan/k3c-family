@@ -3,6 +3,7 @@ import type { Stereo as Fertig } from '../dsp/core';
 import { Zufall, db, type Stereo } from '../dsp/field';
 import { lufs } from '../dsp/loudness';
 import { voegelMorgen, voegelTag } from './birds';
+import { hoehle } from './cave';
 import { gang } from './hooves';
 import { grillen, kauz } from './nightlife';
 import { feuer, fluss, windWald } from './weather';
@@ -13,12 +14,12 @@ export const ZIEL = -26;
 
 /** Der Startwert ist der Name; ein anderer Name ergibt eine andere Fassung. */
 export const REZEPTE: Record<string, (z: Zufall) => Stereo> = {
-  'wind-wald': windWald, 'voegel-morgen': voegelMorgen, 'voegel-tag': voegelTag, 'grillen-nacht': grillen, kauz, fluss, feuer, sturm, flut,
+  'wind-wald': windWald, 'voegel-morgen': voegelMorgen, 'voegel-tag': voegelTag, 'grillen-nacht': grillen, kauz, fluss, feuer, sturm, flut, hoehle,
   'schritt-gras': gang('schritt', 'gras'), 'trab-gras': gang('trab', 'gras'), 'galopp-gras': gang('galopp', 'gras'),
 };
 
 /** Weiche Decke: Spitzen oberhalb der Schwelle werden gerundet statt abgeschnitten. */
-function decke(s: Stereo, ab: number, hoechst: number): void {
+export function decke(s: Stereo, ab: number, hoechst: number): void {
   for (const x of [s.l, s.r]) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > ab) x[i] = Math.sign(x[i]) * (ab + (hoechst - ab) * Math.tanh((v - ab) / (hoechst - ab))); }
 }
 

@@ -115,6 +115,10 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Deutsch", "English"],                                       // LangName
     ["Blitze", "Flashes"],                                        // Flashes
     ["Anleitung", "Guide"],                                       // Guide
+    ["Startfilm", "Opening film"],                                // Film
+    ["Lage der Insel", "State of the island"],                    // Isle
+    ["Insel", "Island"],                                          // IsleHead
+    ["Vorrat", "Supplies"],                                       // IsleGoods
     ["Tasten", "Keys"],                                           // Keys
     ["B / Esc zurück", "B / Esc back"],                           // KeysHint
     ["Aktion", "Action"],                                         // KeyAction

@@ -74,7 +74,7 @@ impl SceneGpu {
             return;
         };
         let call = &job.frame.scene_calls()[job.index as usize];
-        let Some(area) = scissor(Some(call.scene.rect), t.size.0, t.size.1) else {
+        let Some(area) = scissor(Some(call.area()), t.size.0, t.size.1) else {
             return;
         };
         let offset = [(u64::from(job.index) * self.stride) as u32];

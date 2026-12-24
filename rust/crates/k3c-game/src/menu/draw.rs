@@ -17,6 +17,7 @@ use super::layout::{
 use super::saves_preview::Preview;
 use crate::art::{Font, Library};
 use crate::view::cell::Cell;
+use crate::view::screen::Ground;
 
 /// Page ist, was eine Menü-Seite zeigt. Die Screens füllen sie in `draw` nur bei neuer Version oder Sprache neu
 /// (Zwischenspeicher der Texte); der Painter zeichnet sie ohne weitere Rechnung.
@@ -40,6 +41,10 @@ pub struct Page {
     pub hero: Hero,
     /// Vorschau des markierten Spielstands (Spielstand-Auswahl, GS3.8); `on` false = keine
     pub preview: Preview,
+    /// Hauptmenü: Zeichen des Spiels statt Titel, Werte nur zur gewählten Zeile (`scenic.rs`)
+    pub home: bool,
+    /// darüber bzw. darunter gibt es weitere Zeilen (rollende Liste)
+    pub more: (bool, bool),
 
     /// Version des Screens, für die die Texte gelten
     pub ver: i64,
@@ -112,6 +117,8 @@ pub struct Painter {
     pub font: Option<Font>,
     /// Illustrationen der Karten (B-818); `None` = nur Text
     pub lib: Option<Rc<RefCell<Library>>>,
+    /// worauf die Seiten liegen (Papier oder lebende Welt)
+    pub ground: Ground,
 }
 
 /// Der Farbton für die Zeichenfläche: aus vormultiplizierten Bytes (Go `color.RGBA`) die gerade Farbe, denn die
@@ -127,7 +134,11 @@ pub fn tint(c: Rgba) -> [f32; 4] {
 impl Painter {
     /// Legt den Zeichner an; ohne Library hält er `font` selbst.
     pub fn new(font: Option<Font>, lib: Option<Rc<RefCell<Library>>>) -> Painter {
-        Painter { font, lib }
+        Painter {
+            font,
+            lib,
+            ground: Ground::Paper,
+        }
     }
 
     /// Füllt ein Rechteck mit `clr` (vormultipliziert).
@@ -197,6 +208,9 @@ impl Painter {
     /// Zeichnet die Seite `pg` ins Fenster der Zelle `c`.
     #[allow(clippy::cast_precision_loss)]
     pub fn page(&mut self, dst: &mut dyn Canvas, c: &Cell, pg: &Page) {
+        if let Ground::World { rise } = self.ground {
+            return self.world_page(dst, c, pg, rise);
+        }
         let g = geom_of(c.rect);
         let r = c.rect;
         self.backdrop(dst, &g);

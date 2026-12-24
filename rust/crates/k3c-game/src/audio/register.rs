@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use super::duck::{DEFAULT_DUCK, DuckShape};
-use super::tuning::{Landscape, Times};
+use super::tuning::{Fight, Landscape, Times};
 
 /// Mischpegel (B-935, Klangbild docs/rules/klang.md): Dämpfung je Bus vor den Einstellungen und Form des Duckings.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -70,6 +70,8 @@ pub struct Register {
     pub mix: Mixing,
     /// Pegel, Reichweiten und Gangarten der Umgebung; ohne den Abschnitt bleibt sie still
     pub landscape: Option<Landscape>,
+    /// Pegel von Schlag, Treffer und Zaubern bei Nacht; ohne den Abschnitt klingen sie wie jeder Effekt
+    pub fight: Option<Fight>,
     /// Zeiten der Musikwechsel
     pub times: Times,
     pub skills: BTreeMap<String, SkillInfo>,
@@ -130,6 +132,8 @@ struct MixingFile {
     landscape: Option<Landscape>,
     #[serde(rename = "uebergaenge")]
     times: Option<Times>,
+    #[serde(rename = "kampf")]
+    fight: Option<Fight>,
 }
 
 impl MixingFile {
@@ -248,9 +252,14 @@ pub fn parse_register(sounds: &[u8], monarch: &[u8]) -> Result<Register, String>
         let (l, t) = m.tuning()?;
         (landscape, times) = (Some(l), t);
     }
+    let fight = sf.mix.as_ref().and_then(|m| m.fight);
+    if let Some(k) = &fight {
+        k.check()?;
+    }
     let mut r = Register {
         mix,
         landscape,
+        fight,
         times,
         skills: mf.skills,
         ..Register::default()

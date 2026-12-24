@@ -191,7 +191,7 @@ impl SceneGpu {
         self.bytes.clear();
         for c in calls {
             let start = self.bytes.len();
-            put_rows(&mut self.bytes, &c.scene.rows(size));
+            put_rows(&mut self.bytes, &c.scene.rows(size, c.width));
             self.bytes.resize(start + self.stride as usize, 0);
         }
         let before = self.uniform.buf.size();

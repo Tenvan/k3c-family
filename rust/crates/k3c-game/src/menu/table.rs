@@ -22,12 +22,14 @@ use crate::view::keys::{
     KEY_ATTACK, KEY_FULLSCREEN, KEY_MOVE, KEY_PAUSE, KEY_PAY, KEY_SKILL_MENU, KEY_SKILL1, KEY_SKILL2, KEY_SKILL3,
     KEY_SKILL4, KEY_SPRINT,
 };
-use crate::view::screen::{Screen, Step, StepKind};
+use crate::view::screen::{Ground, IsleMark, IsleRow, Screen, Step, StepKind};
 use crate::view::session::Session;
 
 /// Grenzen der Tafel: höchstens `MAX_TABLE_ROWS` Zeilen und `TABLE_COLS` Spalten.
 pub const MAX_TABLE_ROWS: usize = 12;
 pub const TABLE_COLS: usize = 4;
+/// So viele Zeilen hat „Lage der Insel“ höchstens: jede einmal, dazu drei Ereignisse.
+pub const ISLE_ROWS: usize = 16;
 
 /// Table ist der Inhalt einer Tabellen-Seite: Kopfzeile, Zeilen und Spaltenanteile (Summe 1).
 #[derive(Clone, Debug, Default)]
@@ -36,6 +38,8 @@ pub struct Table {
     pub hint: String,
     pub head: [String; TABLE_COLS],
     pub rows: Vec<[String; TABLE_COLS]>,
+    /// Karte über der Tafel (Lage der Insel); leer = keine
+    pub map: Vec<IsleMark>,
     pub share: [f64; TABLE_COLS],
     pub lang: String,
     pub ok: bool,
@@ -50,6 +54,8 @@ pub struct Table {
 pub enum TableKind {
     Keys,
     Licenses,
+    /// Lage der Insel für den Spieler
+    Isle(usize),
 }
 
 /// TableScreen zeigt eine Tabelle; jede Menü-Taste außer Hoch/Runter/Links/Rechts führt zurück.
@@ -64,6 +70,11 @@ pub fn new_keys(m: &Shared) -> TableScreen {
     TableScreen::new(m, TableKind::Keys)
 }
 
+/// Die Seite „Lage der Insel“ für den Spieler `player`: alles, was die knappe Anzeige aus dem Bild nimmt.
+pub fn new_isle(m: &Shared, player: usize) -> TableScreen {
+    TableScreen::new(m, TableKind::Isle(player))
+}
+
 pub fn new_licenses(m: &Shared) -> TableScreen {
     TableScreen::new(m, TableKind::Licenses)
 }
@@ -76,6 +87,24 @@ impl TableScreen {
             kind,
             tb: RefCell::new(Table::default()),
         }
+    }
+
+    /// Baut die Seite „Lage der Insel“ aus dem stehenden Frame.
+    fn fill_isle(&self, f: &Frame, player: usize, lang: &str) {
+        let mut t = Table {
+            lang: lang.to_string(),
+            ok: true,
+            ..Table::default()
+        };
+        let page = self.m.borrow().isle.as_ref().map(|isle| isle(f, player, lang));
+        let page = page.unwrap_or_default();
+        t.map = page.marks;
+        fill_isle(&mut t, lang, page.rows);
+        if self.m.borrow().n_seats > 1 {
+            t.title += " · ";
+            t.title += &tr1(lang, TextKey::Player, &(player + 1).to_string());
+        }
+        *self.tb.borrow_mut() = t;
     }
 
     /// Baut die Texte der Tabelle in der Sprache `lang`.
@@ -105,6 +134,26 @@ impl TableScreen {
             }
         }
         *self.tb.borrow_mut() = t;
+    }
+}
+
+/// Baut die Seite „Lage der Insel“: links die Insel, rechts Gold und Vorrat.
+pub fn fill_isle(t: &mut Table, lang: &str, rows: Vec<IsleRow>) {
+    t.title = tr(lang, TextKey::Isle);
+    t.hint = tr(lang, TextKey::KeysHint);
+    t.head = [
+        tr(lang, TextKey::IsleHead),
+        String::new(),
+        tr(lang, TextKey::IsleGoods),
+        String::new(),
+    ];
+    t.share = [0.17, 0.41, 0.17, 0.25];
+    let (goods, land): (Vec<IsleRow>, Vec<IsleRow>) = rows.into_iter().partition(|r| r.goods);
+    let n = land.len().max(goods.len()).min(ISLE_ROWS);
+    let (mut land, mut goods) = (land.into_iter(), goods.into_iter());
+    for _ in 0..n {
+        let (l, g) = (land.next().unwrap_or_default(), goods.next().unwrap_or_default());
+        t.rows.push([l.label, l.value, g.label, g.value]);
     }
 }
 
@@ -156,7 +205,11 @@ impl Screen for TableScreen {
             !t.ok || t.lang != *lang
         };
         if stale {
-            self.fill(lang);
+            if let TableKind::Isle(p) = self.kind {
+                self.fill_isle(f, p, lang);
+            } else {
+                self.fill(lang);
+            }
         }
         let mut t = self.tb.borrow_mut();
         self.m.borrow_mut().paint.table(dst, c, &mut t);
@@ -219,7 +272,7 @@ impl TableGeom {
 }
 
 /// Die Zellen der Zeile `i` (0 = Kopfzeile).
-fn cells(tb: &Table, i: usize) -> &[String; TABLE_COLS] {
+pub(super) fn cells(tb: &Table, i: usize) -> &[String; TABLE_COLS] {
     if i == 0 { &tb.head } else { &tb.rows[i - 1] }
 }
 
@@ -242,6 +295,9 @@ impl Painter {
     /// Zeichnet die Tafel `tb` ins Fenster der Zelle `c`.
     #[allow(clippy::cast_precision_loss)]
     pub fn table(&mut self, dst: &mut dyn Canvas, c: &Cell, tb: &mut Table) {
+        if let Ground::World { rise } = self.ground {
+            return self.world_table(dst, c, tb, rise);
+        }
         let g = geom_of(c.rect);
         self.backdrop(dst, &g);
         let cx = c.rect.min.x as f64 + c.rect.dx() as f64 / 2.0;

@@ -1,5 +1,6 @@
 //! Tongerät über rodio (cpal): Klänge als 16-Bit-Samples halten, je Stimme eine eigene Quelle am Mischer mit gleitender
-//! Lautstärke; eine Schleife springt in denselben Samples zurück auf den Anfang. Einziger Ort mit `rodio`.
+//! Lautstärke; eine Schleife springt in denselben Samples zurück auf den Anfang. Hinter dem Mischer liegt der Begrenzer.
+//! Einziger Ort mit `rodio`.
 //!
 //! Gerätefehler (Fehler-Rückruf von cpal) setzen `failed` mit Warnung genau einmal; danach spielt nichts mehr
 //! (stumm bis zum Neustart wie Go `audio/output.go`, B-805).
@@ -10,9 +11,10 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use rodio::mixer::{Mixer, MixerSource, mixer};
 use rodio::{CpalErrorKind, Decoder, DeviceSinkBuilder, MixerDeviceSink, Source};
 
-use crate::audio::{AudioOut, Pcm, SoundId, VoiceId};
+use crate::audio::{AudioOut, Limiter, Pcm, SoundId, VoiceId};
 use crate::log;
 
 /// Höchstens so viele gleichzeitige Stimmen; darüber weist das Gerät den neuen Klang ab (Last im Mixer begrenzt).
@@ -161,10 +163,64 @@ impl Source for Play {
     }
 }
 
+/// Ausgang des Mischers hinter dem Begrenzer; endet nie, ohne Stimmen gibt er Stille.
+struct Master {
+    voices: MixerSource,
+    limiter: Limiter,
+    /// der laufende Zeitpunkt, ein Wert je Kanal
+    frame: Vec<f32>,
+    at: usize,
+}
+
+impl Master {
+    fn new(voices: MixerSource) -> Master {
+        let channels = voices.channels().get();
+        Master {
+            limiter: Limiter::new(channels, voices.sample_rate().get()),
+            frame: vec![0.0; usize::from(channels)],
+            at: usize::from(channels),
+            voices,
+        }
+    }
+}
+
+impl Iterator for Master {
+    type Item = f32;
+    fn next(&mut self) -> Option<f32> {
+        if self.at >= self.frame.len() {
+            for v in &mut self.frame {
+                *v = self.voices.next().unwrap_or(0.0);
+            }
+            self.limiter.frame(&mut self.frame);
+            self.at = 0;
+        }
+        self.at += 1;
+        self.frame.get(self.at - 1).copied()
+    }
+}
+
+impl Source for Master {
+    fn current_span_len(&self) -> Option<usize> {
+        None
+    }
+    fn channels(&self) -> NonZero<u16> {
+        self.voices.channels()
+    }
+    fn sample_rate(&self) -> NonZero<u32> {
+        self.voices.sample_rate()
+    }
+    fn total_duration(&self) -> Option<Duration> {
+        None
+    }
+}
+
 /// Tonausgabe am Gerät.
 pub struct Sound {
     voices: Vec<(VoiceId, Arc<Knob>)>,
-    sink: MixerDeviceSink,
+    /// Eingang des Mischers vor dem Begrenzer
+    mixer: Mixer,
+    /// hält den Strom zum Gerät offen
+    _sink: MixerDeviceSink,
     /// geladene Klänge, Index = `SoundId`; `None` = freigegeben
     sounds: Vec<Option<Pcm>>,
     next: u32,
@@ -190,9 +246,12 @@ pub fn open() -> Result<Box<dyn AudioOut>, String> {
         .open_stream()
         .map_err(|e| e.to_string())?;
     sink.log_on_drop(false);
+    let (input, output) = mixer(sink.config().channel_count(), sink.config().sample_rate());
+    sink.mixer().add(Master::new(output));
     Ok(Box::new(Sound {
         voices: Vec::new(),
-        sink,
+        mixer: input,
+        _sink: sink,
         sounds: Vec::new(),
         next: 0,
         failed,
@@ -209,7 +268,7 @@ impl Sound {
         let id = VoiceId(self.next);
         self.next += 1;
         let knob = Knob::new(volume);
-        self.sink.mixer().add(Play::new(pcm, looped, Arc::clone(&knob)));
+        self.mixer.add(Play::new(pcm, looped, Arc::clone(&knob)));
         self.voices.push((id, knob));
         Some(id)
     }
@@ -265,78 +324,5 @@ impl AudioOut for Sound {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn nur_echte_geraetefehler_schalten_stumm() {
-        assert!(fatal(CpalErrorKind::DeviceNotAvailable));
-        assert!(!fatal(CpalErrorKind::Xrun) && !fatal(CpalErrorKind::DeviceChanged));
-        assert!(!fatal(CpalErrorKind::StreamInvalidated) && !fatal(CpalErrorKind::RealtimeDenied));
-    }
-
-    #[test]
-    fn lautstaerke_bleibt_in_null_bis_eins() {
-        assert_eq!(
-            [vol(-1.0), vol(0.5), vol(3.0), vol(f32::NAN), vol(f32::INFINITY)],
-            [0.0, 0.5, 1.0, 0.0, 1.0]
-        );
-    }
-
-    fn pcm(samples: &[i16], channels: u16, rate: u32) -> Pcm {
-        Pcm {
-            samples: Arc::from(samples),
-            channels,
-            rate,
-        }
-    }
-
-    fn near(a: f32, b: f32) -> bool {
-        (a - b).abs() < 1e-4
-    }
-
-    #[test]
-    fn schleife_beginnt_von_vorn_ohne_zweite_kopie() {
-        let p = pcm(&[3277, 6553, 9830, 13107], 2, 4);
-        let samples = Arc::clone(&p.samples);
-        let once = Play::new(p.clone(), false, Knob::new(1.0));
-        assert_eq!(once.total_duration(), Some(Duration::from_millis(500)));
-        assert_eq!(once.count(), 4, "einmal: endet nach dem Klang");
-        let got: Vec<f32> = Play::new(p, true, Knob::new(1.0)).take(4000).collect();
-        for (i, v) in got.iter().enumerate() {
-            assert!(near(*v, [0.1, 0.2, 0.3, 0.4][i % 4]), "Wert {i}: {v}");
-        }
-        assert_eq!(
-            Arc::strong_count(&samples),
-            1,
-            "nach dem Spielen hält niemand mehr eine Kopie"
-        );
-    }
-
-    #[test]
-    fn lautstaerke_gleitet_und_stopp_klingt_aus() {
-        let knob = Knob::new(0.0);
-        let mut p = Play::new(pcm(&[i16::MAX; 8], 2, 48_000), true, Arc::clone(&knob));
-        assert_eq!(p.next(), Some(0.0), "beginnt mit der verlangten Lautstärke");
-        p.next();
-        knob.set(1.0);
-        let up: Vec<f32> = p.by_ref().take(9600).collect();
-        let step = up.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
-        assert!(step < 0.002, "Sprung beim Anheben: {step}");
-        assert!(up[9599] > 0.99, "nach 100 ms am Ziel: {}", up[9599]);
-        assert!(near(up[2], up[3]), "beide Kanäle gleich laut");
-        knob.stop.store(true, Ordering::Relaxed);
-        let down: Vec<f32> = p.by_ref().collect();
-        assert!(down.len() < 48_000 / 5 * 2, "verklingt in 0,2 s: {}", down.len());
-        assert!(down[0] > 0.99 && down[down.len() - 1] < 0.001, "kein Abbruch");
-        assert!(knob.done.load(Ordering::Relaxed), "meldet das Ende");
-    }
-
-    #[test]
-    fn verworfene_quelle_meldet_ihr_ende() {
-        let knob = Knob::new(1.0);
-        drop(Play::new(pcm(&[0; 4], 1, 8), true, Arc::clone(&knob)));
-        assert!(knob.done.load(Ordering::Relaxed));
-        assert_eq!([pcm16(1.0), pcm16(-2.0), pcm16(0.0)], [i16::MAX, -i16::MAX, 0]);
-    }
-}
+#[path = "sound_tests.rs"]
+mod sound_tests;

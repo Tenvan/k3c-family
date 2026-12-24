@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { mischeSpur } from './dayTrack';
 import { drehe, schliesse } from './desk';
 import { SR, stereo } from './dsp/core';
-import { naht } from './encode';
+import { einschlag, naht } from './encode';
 import { klaenge } from './registry';
+import { EREIGNISSE, ZAUBER } from './spells/recipes';
 
 const wurzel = path.resolve(import.meta.dirname, '../..');
 const lies = (p: string): string => readFileSync(path.join(wurzel, p), 'utf8');
@@ -56,13 +57,17 @@ describe('Klänge', () => {
   it('sind alle im Register des Spiels als erste Wahl vergeben', () => {
     const slots = (JSON.parse(lies('data/sounds.json')) as { slots: { bus?: string; wahl: { datei: string }[] }[] }).slots;
     const klingt = new Map(slots.flatMap((s) => (s.wahl[0] ? [[s.wahl[0].datei, s.bus] as const] : [])));
-    for (const k of alle) expect(klingt.get(`audio/selbst-erzeugt-${k.name}.ogg`), k.name).toBe('musik' in k ? 'music' : 'ambient');
+    for (const k of alle) expect(klingt.get(`audio/selbst-erzeugt-${k.name}.ogg`), k.name).toBe('musik' in k ? 'music' : 'zauber' in k ? 'sfx' : 'ambient');
   });
 
-  it('halten den Kampf leise und Warnung wie Entwarnung einmalig', () => {
+  it('halten den Kampf leise, den Boss knapp darüber und Warnung wie Entwarnung einmalig', () => {
     const von = (name: string) => alle.find((k) => k.name === name)!;
     expect(von('musik-kampf').lufs).toBeLessThanOrEqual(von('musik-warnung').lufs - 7);
-    expect(alle.filter((k) => !k.schleife).map((k) => k.name)).toEqual(['musik-warnung', 'musik-entwarnung']);
+    const mehr = von('musik-boss').lufs - von('musik-kampf').lufs;
+    expect(mehr).toBeGreaterThanOrEqual(2);
+    expect(mehr).toBeLessThanOrEqual(3);
+    expect(von('musik-boss').lufs).toBeLessThan(von('musik-menue').lufs);
+    expect(alle.filter((k) => !k.schleife && !('zauber' in k)).map((k) => k.name)).toEqual(['musik-warnung', 'musik-entwarnung']);
   });
 
   it('sind so lang, wie das Spiel es erwartet', () => {
@@ -71,6 +76,38 @@ describe('Klänge', () => {
       const k = alle.find((x) => x.name === name)!;
       expect('musik' in k && k.musik().laenge, name).toBeCloseTo(zeiten[schluessel], 1);
     }
+  });
+});
+
+describe('Zauber', () => {
+  const skills = (JSON.parse(lies('data/monarch.json')) as { skills: Record<string, { kind: string }> }).skills;
+  const slots = (JSON.parse(lies('data/sounds.json')) as { slots: { id: string; wahl: { datei: string }[] }[] }).slots;
+
+  it('haben je aktiver Fertigkeit einen eigenen Klang in ihrem Slot, der Fall des Bosses seinen', () => {
+    const aktiv = Object.keys(skills).filter((id) => skills[id].kind === 'active');
+    expect(Object.keys(ZAUBER).sort()).toEqual(aktiv.sort());
+    for (const k of klaenge()) if ('zauber' in k) {
+      const slot = k.zauber in EREIGNISSE ? 'sfx:bossFallen' : `sfx:skill:${k.zauber}`;
+      expect(slots.find((s) => s.id === slot)?.wahl[0].datei).toBe(`audio/selbst-erzeugt-${k.name}.ogg`);
+    }
+  });
+
+  it('treffen, wenn das Bild trifft: Zeiten wie in spelltime.rs', () => {
+    const tafel = new Map<string, [number, number]>();
+    for (const [, namen, loose, hit] of lies('rust/crates/k3c-game/src/art/spelltime.rs').matchAll(/^\s*("[^=]+") => \(([\d.]+), ([\d.]+)\)/gm)) {
+      for (const [, id] of namen.matchAll(/"(\w+)"/g)) tafel.set(id, [Number(loose), Number(hit)]);
+    }
+    for (const [id, z] of Object.entries(ZAUBER)) {
+      expect(z.zeit, id).toEqual(tafel.get(id));
+      expect(z.dauer, id).toBeGreaterThanOrEqual(0.6);
+      expect(z.dauer, id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('einschlag findet den Schlag auf 2 ms genau', () => {
+    const s = stereo(SR);
+    for (let i = SR * 0.4; i < SR; i++) s.l[i] = s.r[i] = Math.sin((2 * Math.PI * 900 * i) / SR) * Math.exp((-8 * (i - SR * 0.4)) / SR);
+    expect(Math.abs(einschlag(s, 0.38) - 0.4)).toBeLessThanOrEqual(0.002);
   });
 });
 

@@ -1,12 +1,23 @@
 //! Tests zu `ship_need.rs` (Port von `engine/balance/ship_need_test.go`, BS3.3/AC-04, B-638/AC-02).
 
 use k3c_data::hub::Stock;
+use serde_json::json;
 
 use crate::figures::figures_of;
 use crate::insights::{LIGHT_GREEN, LIGHT_GREY, LIGHT_RED, LIGHT_YELLOW};
 use crate::metrics::{DawnMetrics, DayMetrics, Metrics};
 use crate::run::{Matrix, Report, RunResult, Scenario, run};
-use crate::ship_need::{load_ship, ship_figures_of, ship_needs};
+use crate::ship_need::{ShipStage, load_ship, ship_figures_of, ship_needs};
+
+/// Feste Kosten für die Rechnung: `data/ship.json` ändert sich mit dem Balancing, die Tests prüfen nur den Weg (B-1329).
+fn stages() -> Vec<ShipStage> {
+    serde_json::from_value(json!([
+        {"id": "keel", "name": "Kiel", "cost": {"gold": 10, "wood": 80}},
+        {"id": "hull", "name": "Rumpf", "cost": {"gold": 20, "stone": 60, "copper": 40}},
+        {"id": "sail", "name": "Segel", "cost": {"gold": 30, "iron": 40, "crystal": 20}},
+    ]))
+    .expect("Abschnitte")
+}
 
 /// Zehn Tage mit 8 Gold und 30 Holz; Tag 4 bringt Stein und Kupfer (Rumpf), Tag 7 Eisen und Kristall (Segel).
 fn ship_run(end_day: Option<i64>) -> Metrics {
@@ -50,8 +61,9 @@ fn report_of(m: Metrics) -> Report {
 
 #[test]
 fn schiff_bedarf_aus_dem_verlauf() {
-    let stages = load_ship().expect("ship.json");
-    assert_eq!(stages.len(), 3, "{stages:?}");
+    let real = load_ship().expect("ship.json");
+    assert_eq!(real.len(), 3, "{real:?}");
+    let stages = stages();
     let mut m = ship_run(None);
     let got = ship_needs(&stages, &m);
     // Kiel: 10 Gold + 80 Holz → Holz reicht ab Tag 3 (90), Gold schon am Start (28).
@@ -67,7 +79,7 @@ fn schiff_bedarf_aus_dem_verlauf() {
 /// Ampel gegen den Korridor „Endboss-Sieg −2 bis +1 Tag“ (zielkorridore.md § 6).
 #[test]
 fn schiff_ampel() {
-    let stages = load_ship().expect("ship.json");
+    let stages = stages();
     let cases = [
         (Some(8), LIGHT_GREEN, "Ziel T6–T9"),        // Segel T7 liegt im Korridor
         (Some(11), LIGHT_YELLOW, "zu früh"),         // Segel T7, Korridor T9–T12: 2 Tage davor

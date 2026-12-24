@@ -1129,3 +1129,10 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1336](B-1336-gemalte-figuren-und-bauten.md) | CLI | Idee | hoch | erledigt | GM2 | König, Volk, Bauten und Dinge erscheinen gemalt in der Welt |
 | [B-1337](B-1337-pfeiltasten-standard.md) | CLI | Idee | hoch | erledigt | GM2 | Tastatur steuert ab Werk mit Pfeiltasten, beiden Shift-Tasten und Leertaste |
 | [B-1338](B-1338-musik-und-umgebung-gemalte-welt.md) | CLI | Idee | hoch | erledigt | GM3 | Musik folgt der Tageszeit, Gefahr kündigt sich an, der Wald klingt lebendig |
+| [B-1329](B-1329-ship-need-tests-rot-seit-ship-json.md) | SIM | Problem | niedrig | erledigt | NW6 | Zwei k3c-balance-Tests (ship_need_tests) sind rot, weil data/ship.json neue Schiffskosten hat |
+| [B-1339](B-1339-startfilm-und-kulisse.md) | CLI | Idee | hoch | erledigt | GM4 | Das Spiel beginnt mit einem Startfilm und geht nahtlos ins Menü über |
+| [B-1340](B-1340-menue-auf-lebender-welt.md) | CLI | Idee | hoch | erledigt | GM4 | Menü auf lebender Welt mit eigener Federschrift |
+| [B-1341](B-1341-anzeige-knapp-und-lebendig.md) | CLI | Idee | hoch | erledigt | GM4 | Knappe Anzeige, die Spaß macht: Münzbeutel, Tageszeile, Balken |
+| [B-1342](B-1342-gemalte-effekte-und-nachtlicht.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Effekte, Fackellicht und ruhige Glanzstriche im Wasser |
+| [B-1343](B-1343-gemalte-gegner.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Gegner in stimmigen Größen |
+| [B-1344](B-1344-gemalte-klassenzauber-und-endboss-im-trailer.md) | CLI | Idee | hoch | erledigt | GM4 | Gemalte Zauber aller Klassen im Spiel, Trailer mit Klassen und Waldhäuptling |

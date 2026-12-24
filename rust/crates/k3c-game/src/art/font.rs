@@ -123,12 +123,20 @@ impl Font {
             }
         }
         let Some(id) = self.id else { return };
-        let color = clr.map(|c| f32::from(c) / 255.0);
+        let color = straight(clr);
         for (i, line) in s.split('\n').enumerate() {
             let ly = y + LINE_SPACING * size * i as f64;
             dst.text_font(id, line, x as f32, ly as f32, size as f32, color);
         }
     }
+}
+
+/// Gerade Farbe zur vormultiplizierten `clr`: Die Plattform rechnet die Deckkraft selbst ein, sonst würde halb
+/// durchsichtige Schrift doppelt abgedunkelt.
+pub(super) fn straight(clr: [u8; 4]) -> [f32; 4] {
+    let a = f32::from(clr[3]);
+    let part = |c: u8| if a > 0.0 { (f32::from(c) / a).min(1.0) } else { 0.0 };
+    [part(clr[0]), part(clr[1]), part(clr[2]), a / 255.0]
 }
 
 /// Zählt die Zeilen von s und die Zeichen der längsten (Debug-Schrift, ein Byte je Zeichen wie DebugPrint).

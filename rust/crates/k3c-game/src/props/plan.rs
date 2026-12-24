@@ -12,6 +12,7 @@ use k3c_sim::state::World;
 
 use super::buildings::{BackWall, Look};
 use super::listen::StageInfo;
+use super::plan_board::Boards;
 use super::simview::SimView;
 use super::sites::Texts;
 use crate::actors::catalog::UNIT_PX;
@@ -46,6 +47,12 @@ pub enum Shape {
     Tri,
     /// Text Mitte x, Unterkante y, Höhe `size`
     Text,
+    /// Gemalt: weicher dunkler Hauch um (x, y), halbe Größe w × h
+    Haze,
+    /// Gemalt: Goldpunkt bei (x, y) mit Radius w, der im Takt `phase` aufleuchtet
+    Gem,
+    /// Gemalt: schmaler Balken in Goldfassung, Mitte x, Unterkante y, Breite w, gefüllter Anteil `size`
+    Gauge,
 }
 
 /// `Item` ist ein Eintrag der Zeichenliste; Maße in Units, y = Höhe über dem Boden.
@@ -126,6 +133,10 @@ pub struct Planner {
     /// Gemalte Blätter, wenn das Level die gemalte Welt zeigt (Entscheidung 015): Sie geben die Maße, und die Bäume zeichnet
     /// die Welt selbst.
     pub art: Option<Rc<Painted>>,
+    /// Schilder der gemalten Welt
+    pub boards: Boards,
+    /// Nummern der Münzen und Funde, deren Zauber noch fliegt (nur gemalt)
+    pub late: Vec<i64>,
 }
 
 impl Planner {
@@ -143,6 +154,8 @@ impl Planner {
             skins: Skins::default(),
             skin_on: false,
             art: None,
+            boards: Boards::default(),
+            late: Vec::new(),
         }
     }
 
@@ -209,8 +222,23 @@ impl Planner {
         });
     }
 
-    /// `bar` zeichnet einen Balken (Hintergrund schwarz, Anteil `frac` in `clr`), Unterkante y.
+    /// `bar` zeichnet einen Balken (Hintergrund schwarz, Anteil `frac` in `clr`), Unterkante y; gemalt schmal in Goldfassung und
+    /// nur, solange etwas fehlt.
     pub fn bar(&mut self, x: f64, y: f64, w: f64, frac: f64, clr: [u8; 4]) {
+        if self.gilded() {
+            if frac < 1.0 {
+                self.top.push(Item {
+                    shape: Shape::Gauge,
+                    x,
+                    y,
+                    w: 0.75 * w,
+                    size: frac.max(0.0),
+                    clr,
+                    ..Default::default()
+                });
+            }
+            return;
+        }
         let h = px(8.0);
         Planner::rect(&mut self.top, x, y, w, h, [0, 0, 0, 153]);
         let f = frac.clamp(0.0, 1.0);
@@ -246,6 +274,8 @@ impl Planner {
         };
         let biome = w.biome.id.as_str();
         self.skin_on = self.skins.active(world_skins(w));
+        self.clear_boards(w, info);
+        self.hide_loot(info, clock);
         self.decor(w, k, clock);
         // Mauern ganz hinten: Hintergrundmauer und Mauer-Bauplätze vor der Burg und allen Gebäuden
         self.back_walls(w, k);
@@ -266,6 +296,7 @@ impl Planner {
         self.pickups(w, info, k, clock);
         self.coins(w, k);
         self.combat(w, info, k, view);
+        self.hang_boards();
         self.apply_skins();
     }
 }

@@ -201,6 +201,32 @@ fn rejected_voices_start_when_a_slot_is_free() {
     );
 }
 
+// Zauberklänge und Bossmusik lädt der Vorrat im Hintergrund: Der Takt wartet nicht, und beim ersten Einsatz sind sie da.
+#[test]
+fn spells_and_boss_load_in_background() {
+    let (mut d, st) = device("zauber", "");
+    let mut reg = (*d.reg).clone();
+    reg.effects.insert("sfx:skill:meteor".into(), "meteor.ogg".into());
+    reg.music.insert("music:boss".into(), "boss.ogg".into());
+    d.reg = Arc::new(reg);
+    for f in ["meteor.ogg", "boss.ogg"] {
+        std::fs::write(d.dir.join(f), b"Ton").expect(f);
+    }
+    let mut m = day();
+    m.effects.push(Request {
+        slot: "sfx:skill:meteor".into(),
+        gain: 0.5,
+    });
+    d.apply(&m);
+    assert!(d.bank.as_ref().expect("Bank").singles.is_empty(), "nicht im Takt laden");
+    assert!(st.borrow().players.is_empty(), "noch nicht geladen: still");
+    settle(&mut d);
+    assert!(d.store.get("boss.ogg").is_some(), "Bossmusik liegt bereit");
+    d.apply(&m);
+    let s = st.borrow();
+    assert!(s.players.iter().any(|p| !p.looped && p.vol == 0.5_f32), "{s:?}");
+}
+
 // Ein Gewitter von Effekten lässt Musik und Umgebung ihre Plätze.
 #[test]
 fn effects_leave_room_for_music() {

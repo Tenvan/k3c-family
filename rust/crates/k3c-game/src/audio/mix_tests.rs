@@ -38,16 +38,16 @@ fn plan_throttles_same_slot_per_tick() {
         &w,
         1,
         &[
-            json!({"type": "hit", "x": far}),
-            json!({"type": "hit", "x": 10.0}),
-            json!({"type": "hit", "x": far}),
             json!({"type": "kill", "x": far}),
+            json!({"type": "kill", "x": 10.0}),
+            json!({"type": "kill", "x": far}),
+            json!({"type": "arrow", "x": far}),
             json!({"type": "unbekannt", "x": 10.0}),
         ],
     ));
-    assert_eq!(effect(m, "sfx:hit"), (1.0, 1));
-    let (g, n) = effect(m, "sfx:kill");
-    assert!(n == 1 && g > 0.0 && g < EDGE_GAIN, "kill gedämpft: {g} ×{n}");
+    assert_eq!(effect(m, "sfx:kill"), (1.0, 1));
+    let (g, n) = effect(m, "sfx:arrow");
+    assert!(n == 1 && g > 0.0 && g < EDGE_GAIN, "Pfeil gedämpft: {g} ×{n}");
     assert_eq!(m.effects.len(), 2, "Aufträge {:?}", m.effects);
     let m = p.plan(&game_frame(&w, 1, &[]));
     assert!(m.effects.is_empty(), "nächster Takt ohne Ereignis: still");
@@ -106,7 +106,7 @@ fn plan_warn_and_skill() {
         ],
     ));
     assert_eq!(effect(m, "sfx:warn"), (1.0, 1), "Warnung");
-    assert_eq!(effect(m, "sfx:skill:healer").1, 1, "Skill-Klang der Linie fehlt");
+    assert_eq!(effect(m, "sfx:skill:heal").1, 1, "Klang der Heilung fehlt");
 }
 
 #[test]
@@ -249,13 +249,13 @@ fn ears_follow_cell_camera() {
         },
         ..Cell::default()
     };
-    let hit = json!({"type": "hit", "x": 100.0});
-    let mut f = game_frame(&stage_world("day", &[10.0]), 1, std::slice::from_ref(&hit));
+    let kill = json!({"type": "kill", "x": 100.0});
+    let mut f = game_frame(&stage_world("day", &[10.0]), 1, std::slice::from_ref(&kill));
     f.cells = vec![cell(100.0)];
-    assert_eq!(effect(p.plan(&f), "sfx:hit").0, 1.0, "im Bild der Kamera");
-    let mut f = game_frame(&stage_world("day", &[100.0]), 1, &[hit]);
+    assert_eq!(effect(p.plan(&f), "sfx:kill").0, 1.0, "im Bild der Kamera");
+    let mut f = game_frame(&stage_world("day", &[100.0]), 1, &[kill]);
     f.cells = vec![cell(10.0)];
-    let g = effect(p.plan(&f), "sfx:hit").0;
+    let g = effect(p.plan(&f), "sfx:kill").0;
     assert!(g < EDGE_GAIN, "außerhalb der Kamera, am Monarchen: {g}");
 }
 

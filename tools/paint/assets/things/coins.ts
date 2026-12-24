@@ -3,10 +3,10 @@ import { Blatt, glied, hex, kurve, mix3, type Ebenen, type Pt, type RGB, type St
 import { FEIN, fertig, kippe, lage, oval, stein, still, stueck, type P2 } from './common';
 import { Glut, GLUT_GOLD, puls } from './glow';
 
-const RAND = hex('#f2b93c'), FELD = hex('#a8661a'), PRAEGE = hex('#ffd96a'), KANTE = hex('#8a5a1e');
+export const RAND = hex('#f2b93c'), FELD = hex('#a8661a'), PRAEGE = hex('#ffd96a'), KANTE = hex('#8a5a1e');
 /** Halbmesser und halbe Dicke. */
 const R = 12.6, D = 1.9;
-const KRONE: Pt[] = [[-5.6, 4.2, 1], [-6.6, -4, 1], [-2.9, -0.2, 1], [0, -6.2, 1], [2.9, -0.2, 1], [6.6, -4, 1], [5.6, 4.2, 1]];
+export const KRONE: Pt[] = [[-5.6, 4.2, 1], [-6.6, -4, 1], [-2.9, -0.2, 1], [0, -6.2, 1], [2.9, -0.2, 1], [6.6, -4, 1], [5.6, 4.2, 1]];
 
 /** Zugewandte Seite: Rand, vertieftes Feld, erhabene Krone; `schmal` = Breite durch die Drehung. */
 function seite(b: Blatt, x: number, y: number, schmal: number, r: number, neigung: number): void {
