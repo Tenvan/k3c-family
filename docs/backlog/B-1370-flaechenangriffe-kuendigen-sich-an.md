@@ -8,9 +8,9 @@
 - **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 🧑 Dialog in der Sitzung
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -28,7 +28,7 @@ Ralf und seine Mitspieler am PC.
 
 ## Anforderungen
 
-- Ausholzeit je Fähigkeit in den Daten (`windupSeconds`, Vorschlag 0,6 bis 0,8 s).
+- Ausholzeit je Fähigkeit in den Daten (`windupSeconds`), überall 0,7 s.
 - Bei Beginn steht der Ort fest und wird als Warnfläche mit Ort, Halbmesser und Restzeit gemeldet; getroffen wird, wer am Ende noch darin steht.
 - Das Ereignis `strike` nennt Mittelpunkt, Halbmesser und Art, der Splitter-Einschlag bekommt ein eigenes Ereignis.
 - Die Darstellung nutzt die neuen Felder.
@@ -39,13 +39,13 @@ Neue Fähigkeiten, andere Schadenswerte.
 
 ## Regeln und Einschränkungen
 
-Spielregel: Kämpfe werden leichter, eingefrorene Goldens ändern sich. Nur mit Freigabe durch Ralf.
+Spielregel: Kämpfe werden leichter, eingefrorene Goldens ändern sich; dieses Ticket ist dafür der Anlass.
 
-- **Bereich:** `rust/crates/k3c-sim/src/{boss,enemies,world}/**`, `data/bosses.json`, `data/enemies.json`, `rust/crates/k3c-game/src/fx/**`
+- **Bereich:** `rust/crates/k3c-sim/src/{boss,enemies,world}/**`, `data/bosses.json`, `data/enemies.json`, `rust/crates/k3c-game/src/fx/**`, `testdata/**`
 - **Abhängig von:** –
-- **Braucht 🧑:** Freigabe
+- **Braucht 🧑:** Abnahme
 - **Größe:** M
-- **Sperre:** –
+- **Sperre:** golden
 
 ## Beispiele
 
@@ -64,8 +64,8 @@ Der Boss stirbt beim Ausholen: Der Schlag entfällt. Zwei Spieler: Jeder wird f�
 
 ## Offene Fragen
 
-Soll es die Vorwarnung geben, und wie lang? Ralf (🧑) entscheidet, Vorschlag 0,7 Sekunden.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Entscheidung 🧑 2026-12-24: Vorwarnung ja, 0,7 Sekunden.

@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1370
+- **Tickets:** B-1180, B-1243, B-1247, B-1248, B-1249, B-1250, B-1370, B-1380
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** Entwurf
 - **Revision:** 1
