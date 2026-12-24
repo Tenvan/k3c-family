@@ -31,7 +31,7 @@ passen zur gemalten Welt (Entscheidung 015).
 
 **Prüfung:** `rust/crates/k3c-game/src/audio/klang_tests.rs` prüft die erste Wahl jedes Slots gegen die Ausschlüsse
 (Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort
-nur noch für Tiefe, Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
+nur noch für Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
 Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 
 ## 2. Mischpegel
@@ -61,7 +61,16 @@ und gehört in die Daten, nicht in den Code.
 - Gefahr kündigt sich vor dem Sichtkontakt deutlich an. Im Kampf selbst ist die Musik dünn und leise, nach dem letzten
   Gegner folgt eine kurze Entwarnung.
 - Umgebung (Vögel, Grillen, Kauz, Laub, Fluss, Feuer, Wetter, Hufschlag) folgt Ort, Tageszeit und Gangart, immer weich
-  nachgeführt; in der Pause wird sie gedämpft. Bei zwei Spielern gilt das jeweils nähere Ohr.
+  nachgeführt; in der Pause wird sie gedämpft. Bei zwei Spielern in derselben Stufe gilt das jeweils nähere Ohr.
+- **Unter Tage (B-1351, B-1352):** Jede Ebene (Höhle, Mine, Eisenstollen, Kristallhöhle) hat ein eigenes Musikstück, einen
+  eigenen Klangteppich, den Hufschlag auf ihrem Boden und einen eigenen Hall für Effekte und Hufe; der Fluss fließt überall,
+  Feuer bleibt. Warnung, leiser Kampf und Entwarnung gelten wie oben. Beim Wechsel der Ebene blenden Musik und Umgebung in
+  etwa 1,5 s über, ohne Loch. Dazu klingt die Ankunft leise mit: ein Luftzug, zwei Hufe auf dem neuen Boden, ein tiefer Ton
+  in der Tonart der Ebene (zurück oben: Gras und Harfe).
+- **Zwei Spieler in verschiedenen Ebenen:** Die Musik folgt der flacheren (steht einer oben, der Tageszeit), die Umgebung
+  mischt beide je zur Hälfte.
+- In der Pause halten laufende Effekte an und klingen danach an ihrer Stelle weiter; Menüklänge klingen.
 - Alle Stücke entstehen aus Code (`tools/soundpaint`, `task gen:soundpaint`), nichts ist einem anderen Spiel nachgebaut.
 
-**Verweis:** `rust/crates/k3c-game/src/audio/{music,danger,ambient,ears,deck,store}.rs`.
+**Verweis:** `rust/crates/k3c-game/src/audio/{music,danger,ambient,depths,ears,deck,store}.rs`, Hall
+`rust/crates/k3c-platform/src/audio/hall.rs`, Werte `data/sounds.json` › `mischung` (`landschaft.tiefe`, `raeume`, `uebergaenge.ebene`).

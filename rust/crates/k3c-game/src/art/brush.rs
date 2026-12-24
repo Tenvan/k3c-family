@@ -10,13 +10,15 @@ use crate::view::cell::Cell;
 pub const UNIT: f32 = 45.3;
 pub const WALK: f32 = 626.0;
 pub const MID: f32 = 960.0;
-/// Farbreihe des Laubs in `data/painted.json`.
+/// Farbreihe des Laubs in `data/painted/<ebene>.json`.
 pub const LEAF: u32 = 6;
 /// Ebene der Preise, Balken und Zeichen: über der fertigen Szene, also weder im Wasser gespiegelt noch von Figuren verdeckt.
 pub const SIGNS: u32 = 1;
 /// Weicher Schatten am Boden, gemalt für ein Stück dieser Breite in Punkten.
 const SHADOW: &str = "landschaft/schatten";
 const SHADOW_WIDTH: f32 = 190.0;
+/// So nah an der Quelle (Punkte) liegt der Schatten nach beiden Seiten, statt beim Durchreiten umzuspringen.
+const SHADOW_TURN: f32 = 120.0;
 
 /// Ausschnitt einer Zelle in Punkten des Vorbilds.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -179,19 +181,22 @@ impl Brush<'_> {
             .paint(Some(c.tex), Rect::new(src.x, src.y, src.w * part, src.h), tf, p);
     }
 
-    /// Schatten eines `wide` Punkte breiten Stücks auf dem Gras: fällt von Sonne oder Mond weg und verblasst mit ihnen.
+    /// Schatten eines `wide` Punkte breiten Stücks auf dem Gras: fällt von Sonne oder Mond weg und verblasst mit ihnen
+    /// und dort, wo die nächste Quelle übernimmt.
     pub fn shadow(&mut self, art: &Painted, wide: f32, at: Place, sky: Option<Sky>, alpha: f32) {
         let (Some(s), Some(sky)) = (art.still(SHADOW), sky) else {
             return;
         };
-        let paint = Paint {
-            alpha: alpha * (0.3 + 0.35 * sky.strength),
-            ..Paint::new(Art::Shadow)
-        };
-        let place = Place::new(at.x, at.y + 1.0)
-            .sized((wide / SHADOW_WIDTH).clamp(0.3, 2.2))
-            .flipped(sky.x > at.x);
-        self.stamp(&s, 0, place, &paint);
+        let place = Place::new(at.x, at.y + 1.0).sized((wide / SHADOW_WIDTH).clamp(0.3, 2.2));
+        for (flip, part) in shadow_sides(sky.x - at.x) {
+            if part > 0.0 {
+                let paint = Paint {
+                    alpha: alpha * (0.3 + 0.35 * sky.strength) * sky.side * part,
+                    ..Paint::new(Art::Shadow)
+                };
+                self.stamp(&s, 0, place.flipped(flip), &paint);
+            }
+        }
     }
 
     /// Panorama, das in x umläuft: `scroll` = Anteil der Kamerafahrt (1 = Boden), `drift` = eigener Lauf in Punkten,
@@ -290,6 +295,12 @@ impl Luck {
     pub fn pick<'a, T>(&mut self, l: &'a [T]) -> Option<&'a T> {
         l.get(((self.roll() * l.len() as f32) as usize).min(l.len().saturating_sub(1)))
     }
+}
+
+/// Anteil des gespiegelten und des ungespiegelten Schattens; `dx` = Quelle minus Fußpunkt. Unter der Quelle je die Hälfte.
+fn shadow_sides(dx: f32) -> [(bool, f32); 2] {
+    let t = smooth(-SHADOW_TURN, SHADOW_TURN, dx);
+    [(false, 1.0 - t), (true, t)]
 }
 
 /// Weicher Übergang 0 … 1 zwischen `a` und `b`.

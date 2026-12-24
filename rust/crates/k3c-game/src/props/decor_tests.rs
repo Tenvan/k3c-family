@@ -2,6 +2,7 @@
 //! aus einem Biom der Daten (`data/biomes/<id>.json`) mit 400 Units Breite und den gesetzten Werten.
 
 use k3c_data::biome;
+use k3c_data::painted_tables::{table, with_table};
 use k3c_sim::state::{ResourceNode, World};
 
 use super::decor::{CEILING_ROCK, STAL_COLOR, VIEW_TOP};
@@ -30,6 +31,41 @@ fn plan_decor(w: &World) -> Vec<Item> {
     let mut p = Planner::new(None);
     p.decor(w, &Camera::default(), 0.0);
     p.body
+}
+
+/// Gemalt entfallen Decke, Tropfsteine und Balken nur dort, wo die Ebene ihre Decke selbst malt; Glut und Schein bleiben.
+#[test]
+fn gemalte_decke_ersetzt_die_gezeichnete() {
+    let forest = table("forest").expect("Tabelle des Walds");
+    let level = |ceiling| {
+        let mut p = (*forest).clone();
+        p.ceiling = ceiling;
+        Ok(std::rc::Rc::new(p))
+    };
+    let plan = |id: &str, painted: bool| {
+        let mut p = Planner::new(None);
+        p.art = painted.then(|| std::rc::Rc::new(crate::art::Painted::default()));
+        p.decor(&biome_world(id, &[]), &Camera::default(), 0.0);
+        p.body
+    };
+    for id in ["cave", "mine"] {
+        let paper = plan(id, false);
+        assert!(!paper.is_empty());
+        with_table(id, level(true), || {
+            assert_eq!(plan(id, false).len(), paper.len(), "{id}: Papier behält alles");
+            assert!(plan(id, true).is_empty(), "{id}: gemalte Decke");
+        });
+        with_table(id, level(false), || {
+            assert_eq!(plan(id, true).len(), paper.len(), "{id}: ohne eigene Decke")
+        });
+        with_table(id, Err("kaputt".into()), || {
+            assert_eq!(plan(id, true).len(), paper.len(), "{id}: Datei kaputt")
+        });
+    }
+    with_table("ironhold", level(true), || {
+        let embers = |painted| plan("ironhold", painted).iter().any(|i| i.clr == EMBER_COLOR);
+        assert!(embers(false) && !embers(true), "Glut und Hitze malt die Ebene selbst");
+    });
 }
 
 /// `ceiling_y` ist die Unterkante des Decken-Rechtecks; `None` = es gibt keins.
@@ -252,4 +288,43 @@ fn schein_nach_wert() {
         assert!(it.w > prev_r && it.alpha > prev_a, "Wert {v}: Schein {it:?}");
         (prev_r, prev_a) = (it.w, it.alpha);
     }
+}
+
+/// Gemalte Adern bekommen Lichter statt Scheiben, höchstens vier und die nächsten; ohne Blatt bleibt der Schein.
+#[test]
+fn gemalte_adern_leuchten_ohne_scheiben() {
+    use crate::art::{Clip, Painted};
+    let clip = Clip {
+        tex: k3c_platform::TexId(0),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 100.0,
+        h: 100.0,
+        columns: 1,
+        foot: (50.0, 100.0),
+        density: 45.3,
+        stride: 0.0,
+    };
+    let ids = ["objekte/ader-kristall", "objekte/ader-kristall-violett"];
+    let mut p = Planner::new(None);
+    p.art = Some(std::rc::Rc::new(Painted::of(ids.map(|id| (id, "idle", clip)))));
+    let mut w = crystal_world(2);
+    p.decor(&w, &Camera::default(), 0.0);
+    let xs: Vec<f64> = p.shine.iter().map(|s| s.x).collect();
+    assert_eq!(xs, [20.0, 30.0, 50.0], "blau, violett und unbekannt sind gemalt");
+    let discs = |p: &Planner| p.body.iter().filter(|it| it.shape == Shape::Circle).count();
+    assert_eq!(discs(&p), 2, "nur die grüne Ader ohne Blatt behält ihren Schein");
+    for x in 0..6 {
+        w.nodes.push(ResourceNode {
+            kind: "crystalVein".to_string(),
+            x: 100.0 + f64::from(x),
+            ..Default::default()
+        });
+    }
+    p.decor(&w, &Camera::default(), 0.0);
+    assert_eq!(p.shine.len(), super::decor_glow::SHINES);
+    w.biome.traits = Default::default();
+    p.decor(&w, &Camera::default(), 0.0);
+    assert!(p.shine.is_empty(), "ohne brightness kein Licht");
 }

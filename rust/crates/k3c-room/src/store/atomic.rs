@@ -1,5 +1,6 @@
 //! Atomares Schreiben: erst eine temporäre Datei im selben Ordner, dann umbenennen. Ein unterbrochenes Schreiben lässt
 //! den alten Stand heil. Port von `engine/store/atomic.go`.
+use std::fs::File;
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Duration;
@@ -11,12 +12,16 @@ pub const RENAME_PAUSE: Duration = Duration::from_millis(20);
 
 type RenameFn = Box<dyn FnMut(&Path, &Path) -> io::Result<()>>;
 type ReadFn = Box<dyn FnMut(&Path) -> io::Result<Vec<u8>>>;
+type SyncFn = Box<dyn FnMut(&File) -> io::Result<()>>;
 
 /// Dateizugriff mit den Nähten aus Go (`renameFile`, `readFile`), der Wartezeit und dem Log. Log-Zeilen sammelt der
 /// Puffer `log` (jede beginnt mit einem Emoji, Felder wie in Go); der Aufrufer leert ihn mit `take_log` und gibt sie weiter.
 pub struct Fs {
     pub rename: RenameFn,
     pub read: ReadFn,
+    /// Bringt die temporäre Datei vor dem Umbenennen auf die Platte, damit ein Stromausfall keinen leeren Stand
+    /// hinterlässt (`durable`); `None`: nicht warten (Schreiben im Takt).
+    pub sync: Option<SyncFn>,
     pub pause: Duration,
     pub tries: u32,
     counter: u64,
@@ -28,6 +33,7 @@ impl Default for Fs {
         Fs {
             rename: Box::new(|a, b| std::fs::rename(a, b)),
             read: Box::new(|p| std::fs::read(p)),
+            sync: None,
             pause: RENAME_PAUSE,
             tries: RENAME_TRIES,
             counter: 0,
@@ -55,6 +61,11 @@ fn base(path: &Path) -> String {
 }
 
 impl Fs {
+    /// Schreibt ab jetzt mit `sync_all` vor jedem Umbenennen. Das wartet auf die Platte, also nur außerhalb des Takts.
+    pub fn durable(&mut self) {
+        self.sync = Some(Box::new(File::sync_all));
+    }
+
     /// Holt die gesammelten Log-Zeilen ab und leert den Puffer.
     pub fn take_log(&mut self) -> Vec<String> {
         std::mem::take(&mut self.log)
@@ -110,12 +121,16 @@ impl Fs {
         res
     }
 
-    /// Schreibt `data` nach `path` über eine temporäre Datei `.tmp-<pid>-<zähler>` im selben Ordner.
+    /// Schreibt `data` nach `path` über eine temporäre Datei `.tmp-<pid>-<zähler>` im selben Ordner, mit `sync` erst auf
+    /// die Platte und dann umbenannt.
     pub fn write_atomic(&mut self, path: &Path, data: &[u8]) -> io::Result<()> {
         let dir = path.parent().unwrap_or_else(|| Path::new("."));
         std::fs::create_dir_all(dir)?;
         let (tmp_path, mut tmp) = self.create_temp(dir)?;
-        let mut res = tmp.write_all(data).and_then(|()| tmp.flush());
+        let mut res = tmp.write_all(data).and_then(|()| match &mut self.sync {
+            Some(sync) => sync(&tmp),
+            None => tmp.flush(),
+        });
         drop(tmp);
         if res.is_ok() {
             res = self.rename_file(&tmp_path, path); // ersetzt unter Windows und Linux eine vorhandene Datei
@@ -127,7 +142,7 @@ impl Fs {
     }
 
     /// Legt eine neue Datei `.tmp-<pid>-<zähler>` an (`create_new`, bei Kollision weiterzählen; kein Zufall).
-    fn create_temp(&mut self, dir: &Path) -> io::Result<(std::path::PathBuf, std::fs::File)> {
+    fn create_temp(&mut self, dir: &Path) -> io::Result<(std::path::PathBuf, File)> {
         loop {
             self.counter += 1;
             let path = dir.join(format!(".tmp-{}-{}", std::process::id(), self.counter));

@@ -82,6 +82,10 @@ pub struct Catalog {
     pub bosses: BTreeMap<String, Look>,
     /// Gegner-Arten je Tiefe (enemies.json › depth, dazu Beschwörungen der Bosse)
     pub depth_kinds: BTreeMap<i64, Vec<String>>,
+    /// Fähigkeiten je Boss-ID (call.rs)
+    pub powers: BTreeMap<String, super::call::Powers>,
+    /// Boss-IDs der Endbosse (bosses.json › endBosses)
+    pub end_bosses: Vec<String>,
     /// Boss-IDs je Tiefe (bosses.json › depth)
     pub depth_bosses: BTreeMap<i64, Vec<String>>,
 }
@@ -145,16 +149,19 @@ struct MonarchFile {
     mount: MonarchMount,
 }
 
-/// bossAbility ist der Teil einer Boss-Fähigkeit, der eine Figur ins Level bringt (summon).
+/// bossAbility ist der Teil einer Boss-Fähigkeit, den die Figuren brauchen: Art und beschworener Gegner (summon).
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct BossAbility {
+    pub r#type: String,
     pub enemy: String,
 }
 
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct BossPhase {
+    #[serde(rename = "belowHpPercent")]
+    pub below: f64,
     pub ability: Option<BossAbility>,
 }
 
@@ -224,10 +231,12 @@ pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Resul
     errs.extend(fill(&mut c.enemies, &p.enemies, &p.figures.enemies, "gegner"));
     let all: Vec<BossEntry> = b.bosses.iter().chain(b.end_bosses.iter()).cloned().collect();
     errs.extend(add_bosses(&mut c, &all));
+    c.end_bosses = b.end_bosses.iter().map(|x| x.id.clone()).collect();
     if c.players.is_empty() {
         errs.push("paper.json › spieler ist leer".to_string());
     }
     (c.depth_kinds, c.depth_bosses) = by_depth(&e, &all);
+    c.powers = super::call::powers(&all);
     let stand_in = stand_in_factor(&p.scales, &mut errs);
     if !errs.is_empty() {
         return Err(Fehler::Pruefung(errs.join("\n")));

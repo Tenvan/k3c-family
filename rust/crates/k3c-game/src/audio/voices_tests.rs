@@ -67,6 +67,7 @@ fn wave() -> Mix {
     m.bell = Some(Request {
         slot: "sfx:warn".into(),
         gain: 1.0,
+        ..Request::default()
     });
     m
 }
@@ -182,6 +183,7 @@ fn rejected_voices_start_when_a_slot_is_free() {
         key: 7,
         slot: "ambient:feuer",
         gain: 0.8,
+        ..Loop::default()
     }];
     d.apply(&m);
     assert_eq!(st.borrow().players.len(), 1, "alles abgewiesen");
@@ -216,6 +218,7 @@ fn spells_and_boss_load_in_background() {
     m.effects.push(Request {
         slot: "sfx:skill:meteor".into(),
         gain: 0.5,
+        ..Request::default()
     });
     d.apply(&m);
     assert!(d.bank.as_ref().expect("Bank").singles.is_empty(), "nicht im Takt laden");
@@ -240,6 +243,7 @@ fn effects_leave_room_for_music() {
         m.effects.push(Request {
             slot: slot.into(),
             gain: 1.0,
+            ..Request::default()
         });
     }
     d.apply(&m);
@@ -251,4 +255,82 @@ fn effects_leave_room_for_music() {
         st.borrow().players.iter().any(|p| !p.looped && p.sound < 100),
         "das Horn hat Platz"
     );
+}
+
+// Pause: Ein laufender Zauber hält an und klingt danach weiter, Menüklänge der Pause klingen; endet das Spiel, endet er auch.
+#[test]
+fn a_running_spell_waits_for_the_end_of_the_pause() {
+    let (mut d, st) = ready("pause", "");
+    let play = |slot: &str| Request {
+        slot: slot.to_string().into(),
+        gain: 0.5,
+        ..Request::default()
+    };
+    for (id, slot) in [(700, "sfx:strike"), (701, "sfx:ui-back")] {
+        d.bank.as_mut().expect("Bank").singles.insert(slot.into(), SoundId(id));
+    }
+    let find = |id: u32| {
+        let s = st.borrow();
+        let p = s.players.iter().rfind(|p| p.sound == id).expect("Stimme");
+        (p.held, p.is_playing())
+    };
+    let mut m = day();
+    m.effects = vec![play("sfx:strike")];
+    d.apply(&m);
+    (m.paused, m.effects) = (true, vec![play("sfx:ui-back")]);
+    d.apply(&m);
+    m.effects.clear();
+    d.apply(&m);
+    assert_eq!([find(700), find(701)], [(true, true), (false, true)]);
+    assert!(st.borrow().players.iter().all(|p| !p.looped || !p.held), "Musik läuft");
+    m.paused = false;
+    d.apply(&m);
+    assert_eq!(find(700), (false, true), "klingt weiter");
+    m.paused = true;
+    d.apply(&m);
+    m.over = true;
+    d.apply(&m);
+    assert_eq!(find(700), (true, false), "Spiel beendet");
+}
+
+// Räume der Ebenen: einmal eingerichtet; ein Klang unter Tage schickt seinen Anteil, einer von oben keinen. Was gleich
+// gebraucht wird, lädt schon.
+#[test]
+fn sounds_below_ring_in_the_room_of_their_depth() {
+    let (mut d, st) = device("raum", "");
+    let mut reg = (*d.reg).clone();
+    reg.rooms = real_register().rooms;
+    reg.music.insert("music:tiefe:mine".into(), "horn.ogg".into());
+    d.reg = Arc::new(reg);
+    let mut m = day();
+    m.soon = vec!["music:tiefe:mine", "ambient:feuer", "music:gibt-es-nicht"];
+    d.apply(&m);
+    settle(&mut d);
+    assert!(d.store.get("feuer.ogg").is_some() && d.store.get("horn.ogg").is_some());
+    d.bank.as_mut().expect("Bank").singles.insert("sfx:strike".into(), BELL);
+    for room in [Some(1), None] {
+        m.effects = vec![Request {
+            slot: "sfx:strike".into(),
+            gain: 0.5,
+            room,
+        }];
+        m.loops = vec![Loop {
+            key: 7,
+            slot: "ambient:feuer",
+            gain: 0.8,
+            room,
+        }];
+        d.apply(&m);
+        let s = st.borrow();
+        assert_eq!(s.rooms, 4);
+        let echo = s.players.iter().rfind(|p| p.sound == BELL.0).expect("Schlag").echo;
+        assert_eq!(echo.map(|e| e.room), room);
+    }
+    let s = st.borrow();
+    let fire = s
+        .players
+        .iter()
+        .find(|p| p.looped && p.echo.is_some())
+        .expect("Schleife im Raum");
+    assert!(fire.echo.is_some_and(|e| e.share > 0.0));
 }

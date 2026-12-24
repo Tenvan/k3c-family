@@ -4,6 +4,7 @@
 //! davon. Orte und Formen kommen aus der Position (`mix`), kein Zufall. `decor` läuft vor allen anderen props, liegt
 //! also hinter ihnen.
 
+use k3c_data::painted_tables::paints_ceiling;
 use k3c_sim::state::World;
 
 use super::nature::mix;
@@ -62,9 +63,15 @@ pub fn ceiling_bottom(v: i64) -> f64 {
 impl Planner {
     /// `decor` plant die Darstellung der Natur-Eigenschaften der Welt `w` für Kamera `k` zur Uhr `clock` (Pulsieren).
     pub fn decor(&mut self, w: &World, k: &Camera, clock: f64) {
-        self.ceiling(w, k);
-        self.stalactites(w, k);
-        self.decor_glow(w, k, clock);
+        // Die gemalte Ebene bringt Decke, Tropfsteine, Balken, Glut und Hitze selbst mit
+        let painted = self.art.is_some() && paints_ceiling(&w.biome.id);
+        if !painted {
+            self.ceiling(w, k);
+            self.stalactites(w, k);
+            self.mine_beams(w, k);
+            self.embers(w, k, clock);
+        }
+        self.crystal_glow(w, k, clock);
     }
 
     /// `ceiling`: Felsdecke über die sichtbare Breite bis zur Unterkante der Deckenhöhe, mit Zacken nach unten (B-902).

@@ -11,7 +11,7 @@ use k3c_platform::{Canvas, Rect, TexId};
 use k3c_sim::state::{Enemy, Player, Troop};
 
 use super::Actors;
-use super::catalog::UNIT_PX;
+use super::catalog::{Catalog, UNIT_PX};
 use super::combatmarks::{BARE_ALPHA, CROWN_ABOVE};
 use super::draw::rig_size;
 use super::figures::Figure;
@@ -22,6 +22,7 @@ use super::marks::{
     has_loot, load_box, loot_center, marker_box, player_color,
 };
 use crate::view::cell::Cell;
+use crate::view::lead_boss::lead_boss;
 
 /// Kantenlänge der Scheiben-Vorlage in Bildpunkten
 pub const STENCIL_PX: u32 = 64;
@@ -133,7 +134,7 @@ pub fn marks_anchor(c: &Cell, fg: &Figure, x: f64) -> Option<Anchor> {
         return None;
     }
     Some(Anchor {
-        sx: c.camera.screen_x(x + fg.side),
+        sx: c.camera.screen_x(fg.place(x)),
         sy: c.screen_y(fg.lift),
         s: c.camera.scale / UNIT_PX,
     })
@@ -151,6 +152,16 @@ fn life(dst: &mut dyn Canvas, (ink, a, fg): (&Ink, Anchor, &Figure), l: BarLook,
     };
     let at = (a.sx, a.sy - (top + GAUGE_ABOVE) * a.s, l.width * a.s);
     gauge::gauge(dst, at, UNIT_PX * a.s, frac, fill, fg.ui);
+}
+
+/// Der Boss, dessen Balken die Anzeige oben im Bild zeigt.
+pub(super) fn boss_on_top(cat: &Catalog, enemies: &[Enemy]) -> Option<i64> {
+    lead_boss(enemies, |kind| cat.end_bosses.iter().any(|b| b == kind)).map(|e| e.id)
+}
+
+/// Ob der Gegner einen Balken über dem Kopf trägt: Gemalt verzichtet darauf nur der Boss `on_top`, sein Balken steht schon oben.
+pub(super) fn wears_bar(fg: &Figure, e: &Enemy, on_top: Option<i64>) -> bool {
+    bar_visible(e.hp, e.max_hp) && !(fg.painted && on_top == Some(e.id))
 }
 
 impl Actors {
@@ -192,7 +203,7 @@ impl Actors {
     }
 
     /// enemyMarks zeichnet Goldkreis und Lebensbalken eines Gegners.
-    pub fn enemy_marks(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, e: &Enemy) {
+    pub fn enemy_marks(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, e: &Enemy, on_top: Option<i64>) {
         let (Some(ink), Some(a)) = (&self.ink, marks_anchor(c, fg, e.x)) else {
             return;
         };
@@ -208,7 +219,7 @@ impl Actors {
             // Kronenraub: der Gegner trägt die Krone über dem Goldkreis
             self.crown(dst, a, (0.0, top + LOOT_ABOVE + 2.0 * LOOT_RADIUS + CROWN_ABOVE), fg.ui);
         }
-        if bar_visible(e.hp, e.max_hp) {
+        if wears_bar(fg, e, on_top) {
             life(dst, (ink, a, fg), ENEMY_BAR, top, bar_fraction(e.hp, e.max_hp));
         }
     }

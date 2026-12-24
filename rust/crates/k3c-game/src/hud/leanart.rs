@@ -25,6 +25,7 @@ pub(super) struct LeanArt {
     pub spark: Option<Clip>,
     pub sign: Option<Clip>,
     pub moon: Option<Clip>,
+    pub eye: Option<Clip>,
     pub medals: [Option<Clip>; 4],
     pub ring: Option<Clip>,
     pub hand: Option<Clip>,
@@ -81,6 +82,12 @@ fn sign_name(s: Sign) -> Option<&'static str> {
         Sign::Dusk => "abend",
         Sign::Night => "nacht",
         Sign::Wave => "welle",
+        Sign::Forest => "wald",
+        Sign::Cave => "hoehle",
+        Sign::Mine => "mine",
+        Sign::Iron => "eisen",
+        Sign::Crystal => "kristall",
+        Sign::Eyes => "augen",
     })
 }
 
@@ -101,6 +108,7 @@ impl Hud {
             spark: get("anzeige/funke", STILL),
             sign: sign_name(l.day.sign).and_then(|s| get("anzeige/zeichen", s)),
             moon: get("anzeige/zeichen", "nacht"),
+            eye: get("anzeige/auge", "auf"),
             medals: std::array::from_fn(|i| {
                 let m = &l.medals.list[i];
                 m.used().then(|| get("anzeige/medaillon", &m.skill)).flatten()

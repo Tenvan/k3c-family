@@ -21,7 +21,17 @@ fn rest_wie_go() {
     same_as_go(native::FILE, &native::load(&raw(native::FILE)).expect("laden"));
     // paper.json: Maße ändern die Asset-Sprints weiter (BB1, #772); Schlüssel aus Go und Texte bleiben wie Go, neue Einträge sind erlaubt.
     same_as_go_zahlen_aus_daten(paper::FILE, &paper::load(&raw(paper::FILE)).expect("laden"));
-    same_as_go(sizes::FILE, &sizes::load(&raw(sizes::FILE)).expect("laden"));
+    // sizes.json: Die gemalten Endbosse der Tiefen (B-1349) sind neu, Go ist eingefroren; alles andere bleibt wie in Go.
+    let mut groessen = sizes::load(&raw(sizes::FILE)).expect("laden");
+    for id in ["bosse/gruben-fuerst", "bosse/hoehlen-koloss", "bosse/schmelz-titan"] {
+        assert!(groessen.assets.remove(id).is_some(), "{id} fehlt");
+    }
+    assert!(groessen.stages.remove("endboss").is_some(), "Stufe endboss fehlt");
+    // Der Kristallherz-Wächter wechselt gemalt in diese Stufe
+    let warden = groessen.assets.get_mut("bosse/kristallherz-waechter").expect("Wächter");
+    assert_eq!(warden.stage, "endboss");
+    (warden.stage, warden.visible) = ("boss".into(), 0.924);
+    same_as_go(sizes::FILE, &groessen);
     same_as_go(render::FILE, &render::load(&raw(render::FILE)).expect("laden"));
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
     same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"));
@@ -37,7 +47,7 @@ fn rest_wie_go() {
 
 /// sounds.json: gewollte Abweichung mit B-1338 (Musik nach Tageszeit, Umgebungsklänge, Entscheidung 015); der Go-Stand ist
 /// eingefroren. Ausgenommen sind nur die ersetzten Stücke, die neuen Slots, die drei Schleifen, die jetzt zur Umgebung
-/// gehören, und die Mischpegel von Musik und Umgebung samt Kommentar. Jeder andere Slot und Pegel bleibt wie in Go.
+/// gehören, die alte Musik der Tiefe und die Mischpegel von Musik und Umgebung samt Kommentar. Jeder andere Slot und Pegel bleibt wie in Go.
 fn klang_wie_go_ohne_gemalte_welt() {
     const ERSETZT: [&str; 6] = [
         "music:tag",
@@ -47,8 +57,16 @@ fn klang_wie_go_ohne_gemalte_welt() {
         "music:lobby",
         "music:boss",
     ];
-    const ZUR_UMGEBUNG: [&str; 3] = ["sfx:ride", "sfx:wetter-wind", "sfx:wetter-wasser"];
-    let bleibt = |s: &sounds::SoundSlot| !ERSETZT.contains(&s.id.as_str()) && !ZUR_UMGEBUNG.contains(&s.id.as_str());
+    // B-1352: Die eine Musik der Tiefe weicht je Ebene einem eigenen Stück (`music:tiefe:<biom>`),
+    // die Ankunft einem eigenen Klang (`sfx:arrived:<biom>`)
+    const ENTFALLEN: [&str; 5] = [
+        "sfx:ride",
+        "sfx:wetter-wind",
+        "sfx:wetter-wasser",
+        "music:tiefe",
+        "sfx:portal",
+    ];
+    let bleibt = |s: &sounds::SoundSlot| !ERSETZT.contains(&s.id.as_str()) && !ENTFALLEN.contains(&s.id.as_str());
     let go: sounds::Sounds = serde_json::from_value(go_tree()[sounds::FILE].clone()).expect("Go-Baum");
     let jetzt = sounds::load(&raw(sounds::FILE)).expect("laden");
     let alt: Vec<_> = go.slots.iter().filter(|s| bleibt(s)).collect();

@@ -9,13 +9,13 @@ Bis SO6.2 war der Atlas ein selbst erzeugter Platzhalter aus drei Sinustönen (S
 
 ## Probe-Stücke und Kandidaten (SO3.2)
 
-`probe-a` (C-Dur-Akkord, 2 Hz Tremolo) und `probe-b` (a-Moll-Akkord, 3 Hz Tremolo): je 8 s, mono, `.ogg` und `.mp3`, für die Crossfade-Probe
-der früheren Hörprobenseite (entfernt, B-822; die Dateien sind ungenutzt). **Selbst erzeugt, keine fremden Inhalte** (kein Credit nötig). Die Hörprobe zeigt die Sound-Slots des
+`probe-a` (C-Dur-Akkord, 2 Hz Tremolo): 8 s, mono, `.ogg` und `.mp3`, ursprünglich für die Crossfade-Probe
+der früheren Hörprobenseite (entfernt, B-822; heute spielen es die Tests und das Beispiel `probe` von `k3c-platform`; `probe-b` ist entfernt). **Selbst erzeugt, keine fremden Inhalte** (kein Credit nötig). Die Hörprobe zeigt die Sound-Slots des
 Slot-Registers `data/sounds.json` (B-298, M10; früher `kandidaten.json`); Zuordnungen setzt k3c-workbench. Fremde Dateien nur mit Quelle und Lizenz (B-165).
 
 ```bash
 ffmpeg -f lavfi -i "aevalsrc='(sin(2*PI*262*t)+sin(2*PI*330*t)+sin(2*PI*392*t))/3*0.4*(0.7+0.3*sin(2*PI*2*t))':d=8:s=44100" -ac 1 -map_metadata -1 -c:a libvorbis -q:a 2 probe-a.ogg
-# mp3: -c:a libmp3lame -b:a 48k; probe-b: 220/277/330 Hz, Tremolo 3 Hz
+# mp3: -c:a libmp3lame -b:a 48k
 ```
 
 ## Selbst erzeugte Töne (SO7)
@@ -30,9 +30,10 @@ Ohne Netz und ohne fremde Dateien erzeugt (Claude, 2026-10-23), Lizenz CC0: Synt
 
 `task gen:soundpaint` (`tools/soundpaint`, TypeScript unter bun) rechnet die Dateien `selbst-erzeugt-*.ogg` in diesem Ordner. **Selbst erzeugt, keine fremden Inhalte**: reine Synthese mit festem Seed, keine Aufnahmen, keine Samples, keine fremden Melodien; ffmpeg kodiert nur (Ogg Vorbis, 48 kHz, stereo). Nicht von Hand ändern, sondern das Rezept.
 
-- Musik (`selbst-erzeugt-musik-*.ogg`, `tools/soundpaint/music/`): Morgen und Tag mit Laute und Flöte, Abend und Nacht mit Harfe und Streichern, dazu das Menüstück; -20 LUFS (Nacht -21), Güte q3. Warnung (Horn, Trommel, tiefe Streicher, 19,2 s) und Entwarnung (7,6 s) klingen einmal. Der Kampf teilt Tempo 66 und Puls mit der Warnung und ist mit -28 LUFS bewusst leise (q4, damit die Naht nicht auffällt). Der Boss nimmt Bordun und Seufzer des Kampfes auf, langsamer (Tempo 56, 57,9 s) und schwerer; -25,5 LUFS, also 2,5 LU über dem Kampf und 5 LU unter dem Menü.
-- Umgebung (`tools/soundpaint/nature/`): `wind-wald`, `voegel-morgen`, `voegel-tag`, `grillen`, `kauz`, `fluss`, `feuer`, `sturm`, `flut`, `huf-schritt`, `huf-trab`, `huf-galopp`; alle -26 LUFS, Güte q2. Den Pegel nach Ort und Tageszeit setzt das Spiel.
+- Musik (`selbst-erzeugt-musik-*.ogg`, `tools/soundpaint/music/`): Morgen und Tag mit Laute und Flöte, Abend und Nacht mit Harfe und Streichern, dazu das Menüstück; -20 LUFS (Nacht -21), Güte q3. Je Ebene der Tiefe ein Stück um dasselbe Motiv: Höhle (Harfe, ferne Flöte), Mine (tiefe Laute, Holz und Eisen), Eisenstollen (Amboss, tiefe Streicher), Kristallhöhle (Glas, atmende Streicher); -21 LUFS, Kristall -22. Warnung (Horn, Trommel, tiefe Streicher, 19,2 s) und Entwarnung (7,6 s) klingen einmal. Der Kampf teilt Tempo 66 und Puls mit der Warnung und ist mit -28 LUFS bewusst leise (q4, damit die Naht nicht auffällt). Der Boss nimmt Bordun und Seufzer des Kampfes auf, langsamer (Tempo 56, 57,9 s) und schwerer; -25,5 LUFS, also 2,5 LU über dem Kampf und 5 LU unter dem Menü.
+- Umgebung (`tools/soundpaint/nature/`): `wind-wald`, `voegel-morgen`, `voegel-tag`, `grillen`, `kauz`, `fluss`, `feuer`, `sturm`, `flut`, `huf-schritt`, `huf-trab`, `huf-galopp`, dazu je Ebene der Tiefe `tiefe-hoehle`, `tiefe-mine`, `tiefe-eisen`, `tiefe-kristall` und die Hufe auf ihrem Boden (`huf-schritt-fels`, `-bohlen`, `-eisen`, `-kristall`, ebenso Trab und Galopp; trocken, den Hall gibt das Spiel); alle -26 LUFS, Güte q2. Den Pegel nach Ort und Tageszeit setzt das Spiel.
 - Zauber (`selbst-erzeugt-zauber-*.ogg`, `tools/soundpaint/spells/`): je aktiver Fertigkeit ein Klang aus Atem, Feuer, Eis, Donner, Holz, Eisen, Harfe, Glocke und Glas. Er beginnt mit dem Ereignis `skillCast`; der Einschlag liegt auf der Zeittafel des Spiels (`art/spelltime.rs`). Der Fall des Bosses (`selbst-erzeugt-boss-fall.ogg`) schlägt nach 0,5 s auf, danach folgt sein letzter Atem. Lautester Moment (400 ms) -18 LUFS, Meteor, Gewitter und Fall des Bosses -15,5; Güte q4.
+- Ankunft (`selbst-erzeugt-ankunft-*.ogg`, `spells/arrival.ts`): ein Klang je Ebene und einer für die Oberfläche, 1,4 s. Ein Luftzug, nach 0,2 s zwei Hufe auf dem Boden der Ebene, darunter ein leiser Celloton in ihrer Tonart; unter Tage ohne Hall gebaut, den gibt das Spiel dazu. Lautester Moment -24 LUFS, Güte q4.
 - Schleifen: Der Nachklang des Endes liegt gefaltet auf dem Anfang. `task gen:soundpaint -- --pruefen` misst Lautheit, Spitze, Naht und Einschlag aller Dateien.
 
 ## Importe (k3c-workbench)
@@ -75,8 +76,6 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | kandidaten/kenney-digital-audio-threetone2.ogg | Kenney Digital Audio: threeTone2 | Kenney | CC0 | https://kenney.nl/assets/digital-audio#threeTone2 | Lizenz erkannt (Kenney) |
 | kandidaten/happy-adventure-loop.ogg | Happy Adventure (Loop) | TinyWorlds | CC0 | https://opengameart.org/content/happy-adventure-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/chiptune-medieval-the-old-tower-inn.ogg | [Chiptune] Medieval: The Old Tower Inn | RandomMind | CC0 | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/8-bit-cave-loop.ogg | 8-Bit Cave Loop | Wolfgang_ | CC0 | https://opengameart.org/content/8-bit-cave-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
-| kandidaten/nes-shooter-music-boss.ogg | NES Shooter Music: Boss | SketchyLogic | CC0 | https://opengameart.org/content/nes-shooter-music-5-tracks-3-jingles#Boss | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/8-bit-victory-loop.ogg | 8-Bit Victory Loop | Wolfgang_ | CC0 | https://opengameart.org/content/8-bit-victory-loop | Lizenz geprüft (Claude, 2026-10-22, CC0-Link auf der Seite) |
 | kandidaten/selbst-erzeugt-niederlage.ogg | Niederlage (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Selbst erzeugte Töne“ | erzeugt 2026-10-23 (B-573) |
 | kandidaten/selbst-erzeugt-ui-select.ogg | UI-Klick Auswahl | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Selbst erzeugte Töne“ | erzeugt 2026-10-23 (B-575) |
@@ -124,3 +123,28 @@ Kenney-Dateien (Packs Digital Audio, RPG Audio, Impact Sounds, Interface Sounds,
 | selbst-erzeugt-zauber-backstab.ogg | Zauber: Rückenstich | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-zauber-smoke-bomb.ogg | Zauber: Rauchbombe | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
 | selbst-erzeugt-boss-fall.ogg | Fall des Bosses | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-23 (B-1338) |
+| selbst-erzeugt-musik-hoehle.ogg | Höhle (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-musik-mine.ogg | Mine (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-musik-eisen.ogg | Eisenstollen (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-musik-kristall.ogg | Kristallhöhle (Schleife) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-tiefe-hoehle.ogg | Höhle: Tropfen, ferner Wasserfall, Luftzug | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-tiefe-mine.ogg | Mine: Balken, Förderrad, Ketten, Staub | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-tiefe-eisen.ogg | Eisenstollen: Lava, Glut, warmes Eisen, Dampf | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-tiefe-kristall.ogg | Kristallhöhle: Obertöne, Eisknacken, Glas | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-schritt-fels.ogg | Hufschlag Schritt auf nassem Fels | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-trab-fels.ogg | Hufschlag Trab auf nassem Fels | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-galopp-fels.ogg | Hufschlag Galopp auf nassem Fels | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-schritt-bohlen.ogg | Hufschlag Schritt auf Bohlen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-trab-bohlen.ogg | Hufschlag Trab auf Bohlen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-galopp-bohlen.ogg | Hufschlag Galopp auf Bohlen | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-schritt-eisen.ogg | Hufschlag Schritt auf Eisen und Schlacke | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-trab-eisen.ogg | Hufschlag Trab auf Eisen und Schlacke | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-galopp-eisen.ogg | Hufschlag Galopp auf Eisen und Schlacke | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-schritt-kristall.ogg | Hufschlag Schritt auf Kristallkies | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-trab-kristall.ogg | Hufschlag Trab auf Kristallkies | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-huf-galopp-kristall.ogg | Hufschlag Galopp auf Kristallkies | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-ankunft-hoehle.ogg | Ankunft: Höhle (nasser Fels) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-ankunft-mine.ogg | Ankunft: Mine (Bohlen) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-ankunft-eisen.ogg | Ankunft: Eisenstollen (Eisen) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-ankunft-kristall.ogg | Ankunft: Kristallhöhle (Kristallkies) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |
+| selbst-erzeugt-ankunft-oben.ogg | Ankunft: Oberfläche (Gras) | Claude (selbst erzeugt) | CC0 | selbst erzeugt, Rezept im Abschnitt „Musik und Umgebung der gemalten Welt“ | erzeugt 2026-12-24 |

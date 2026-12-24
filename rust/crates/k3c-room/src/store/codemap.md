@@ -6,7 +6,7 @@ Spielstände und Testberichte als Dateien (Port von `engine/store`): atomares Sc
 
 ## Design
 
-- `atomic.rs`: `Fs`, `retryable` (erst temporäre Datei im selben Ordner, dann umbenennen; ein unterbrochenes Schreiben lässt den alten Stand heil).
+- `atomic.rs`: `Fs`, `retryable` (erst temporäre Datei im selben Ordner, dann umbenennen; ein unterbrochenes Schreiben lässt den alten Stand heil; `durable`: vorher `sync_all`).
 - `saves.rs`: `Saves` (je Slot eine Datei `<slot>.json`), `is_slot`, `Header`, `parse_save`, `MAX_SAVE_BYTES`. `saves_list.rs`: `SaveInfo`, `list`.
 - `backups.rs`: `Backup`, `BACKUP_KEEP`, `rotate`, `backups`, `restore`.
 - `reports.rs`: `Reports`, `MAX_REPORT_BYTES`, `MAX_REPORTS`, `store`. `restart.rs`: `remember_rooms`, `take_remembered_rooms`, `REMEMBERED_ROOMS_MAX_AGE` (Datei mit Endung `.state`, nicht in der Spielstandliste).

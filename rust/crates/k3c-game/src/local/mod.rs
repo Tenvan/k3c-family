@@ -10,6 +10,7 @@ pub mod error;
 pub mod peer;
 pub mod route;
 pub mod saves;
+pub mod savethread;
 pub mod session;
 pub mod settings;
 pub mod step;
@@ -28,9 +29,13 @@ mod load_tests;
 #[cfg(test)]
 mod outcome_tests;
 #[cfg(test)]
+mod pending_tests;
+#[cfg(test)]
 mod route_tests;
 #[cfg(test)]
 mod saves_tests;
+#[cfg(test)]
+mod savethread_tests;
 #[cfg(test)]
 mod session_tests;
 #[cfg(test)]
@@ -42,6 +47,6 @@ mod settings_tests;
 #[cfg(test)]
 mod step_tests;
 #[cfg(test)]
-mod testutil;
+pub(crate) mod testutil;
 #[cfg(test)]
 mod world_tests;

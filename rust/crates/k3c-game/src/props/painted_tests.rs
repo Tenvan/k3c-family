@@ -11,6 +11,7 @@ fn sky(height: f32, night: f32) -> Option<Sky> {
         x: 0.0,
         strength: 1.0,
         height,
+        side: 1.0,
         night,
     })
 }
@@ -69,4 +70,42 @@ fn mauer_endet_buendig() {
     let (end, _) = v.at(v.x(15.0), 0.0);
     let last = parts[2].0 + parts[2].1;
     assert!((last - end).abs() < 0.1, "endet bei {last} statt {end}");
+}
+
+/// Zeichen über den Bauten bekommen einen dunklen Saum, die beleuchteten Bauten selbst nicht.
+#[test]
+fn saum_nur_um_zeichen() {
+    let clip = Clip {
+        tex: k3c_platform::TexId(0),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 40.0,
+        h: 40.0,
+        columns: 1,
+        foot: (20.0, 40.0),
+        density: 50.0,
+        stride: 0.0,
+    };
+    let art = Painted::of([("icons/muenze-platz", "idle", clip)]);
+    let r = rect(0, 0, 1920, 1080);
+    let c = Cell {
+        rect: r,
+        camera: new_camera(r, 0.0, f64::from(UNIT)),
+        ..Cell::default()
+    };
+    let it = Item {
+        look: Look::new("icons/muenze-platz", "idle"),
+        ..Item::default()
+    };
+    for (lit, some) in [(true, false), (false, true)] {
+        let works = Works {
+            art: &art,
+            clock: 0.0,
+            lit,
+        };
+        let mut dst = k3c_platform::NullCanvas::default();
+        works.rim(&mut dst, &c, &it);
+        assert_eq!(dst.sprites > 0, some, "beleuchtet: {lit}");
+    }
 }

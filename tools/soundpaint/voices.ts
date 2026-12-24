@@ -1,6 +1,7 @@
 // Spielt genau eine Stimme eines Stücks: Der Auftrag nennt Instrument und Noten, das Ergebnis hängt nur vom Startwert ab.
 import { filter, Zufall } from './dsp/field';
 import { Buehne, tal } from './dsp/stage';
+import { werk, type WerkTon } from './instruments/deep';
 import { fiedel, type StrichTon } from './instruments/fiddle';
 import { floete, type FloetenArt, type FloetenTon } from './instruments/flute';
 import { trommel as rahmen, type Schlag as Rahmenschlag } from './instruments/frameDrum';
@@ -20,6 +21,7 @@ export type Auftrag =
   | { art: 'harfe'; toene: O.HarfenNote[]; start: number; resonanz: number[] }
   | { art: 'glocke'; toene: O.GlockenNote[]; start: number }
   | { art: 'trommel'; toene: O.Schlag[]; start: number }
+  | { art: 'werk'; toene: WerkTon[]; name: string }
   | { art: 'horn'; toene: Ruf[]; name: string }
   | { art: 'streicher'; gruppe: string; toene: O.StreicherNote[]; start: number };
 
@@ -45,6 +47,7 @@ export function spiele(a: Auftrag, n: number): Stereo {
     case 'harfe': return O.harfe(a.toene, n, a.start, a.resonanz);
     case 'glocke': return O.glocke(a.toene, n, a.start);
     case 'trommel': return O.trommel(a.toene, n, a.start);
+    case 'werk': return werk(a.toene, n, a.name);
     case 'horn': return horn(a.toene, n, a.name);
     case 'streicher': return O.streicher(a.toene, n, a.start, O.GRUPPEN[a.gruppe]);
   }

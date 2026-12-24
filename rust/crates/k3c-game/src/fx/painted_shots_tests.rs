@@ -48,3 +48,51 @@ fn turmpfeil_und_bodenpfeil_vertauschen_sich_nicht() {
         assert!(f.pose(&w, &w.projectiles[0]).up > f.pose(&w, &w.projectiles[1]).up + 3.0);
     }
 }
+
+/// B-1349: Der Feuergeist wirft eine dunklere Kugel, der Titan einen größeren Splitter; Pfeile bleiben, wie sie waren.
+#[test]
+fn geschosse_der_tiefen() {
+    let of = |team: &str, cause: &str, splash: f64| {
+        let p = Projectile {
+            team: team.into(),
+            cause: cause.into(),
+            splash,
+            ..Projectile::default()
+        };
+        (shot_of(&p).0, form_of(&p))
+    };
+    let (id, fire) = of("enemy", FIRE, 0.0);
+    assert_eq!((id, fire.anim), ("zauber/feuerball", "kugel"));
+    assert!(
+        fire.burns && fire.size < 0.5 && fire.glow[1] < 0.5,
+        "nicht der Ball des Zauberers"
+    );
+    let (id, shard) = of("enemy", "shardTitan", 2.0);
+    assert!(id == "effekte/splitter" && shard.size > 1.0 && !shard.burns);
+    let arrows = [of("enemy", "goblinArcher", 0.0), of("player", "archer", 0.0)];
+    assert_eq!(arrows.map(|a| a.0), ["effekte/goblinpfeil", "effekte/pfeil"]);
+    assert!(
+        arrows
+            .iter()
+            .all(|(_, a)| (a.size, a.tail) == (1.0, (70.0, 4.0)) && !a.burns)
+    );
+}
+
+/// Der Splitter des Titans steckt bis zum Loslassen im Blatt seines Wurfs: Das Spiel zeichnet ihn erst dort weiter, wo die Hand ihn
+/// lässt, und nie zweimal.
+#[test]
+fn splitter_beginnt_wo_die_hand_loslaesst() {
+    let hand = (2.95, 4.06);
+    for dir in [1.0, -1.0] {
+        let at = |x: f64| bow(10.0, 10.0 + 8.0 * dir, 10.0 + x * dir, hand);
+        assert!(at(0.83).held && at(2.9).held);
+        let first = at(2.96);
+        assert!(!first.held && (first.up - 4.06).abs() < 0.05, "{first:?}");
+        assert!((at(8.0).up - CHEST).abs() < 1e-3 && at(8.0).left == (dir < 0.0));
+    }
+    assert!(
+        !bow(0.0, 2.0, 1.5, hand).held,
+        "nahes Ziel: Der Einschlag bleibt zu sehen"
+    );
+    assert!(!bow(0.0, 8.0, 0.0, (0.0, HAND)).held, "Pfeile starten am Schützen");
+}

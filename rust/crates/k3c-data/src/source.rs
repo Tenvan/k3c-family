@@ -1,7 +1,7 @@
 //! Woher die Daten kommen: ein Ordner auf der Platte oder die eingebetteten Dateien (Go: data/embed.go).
 //!
 //! Wie in Go: `K3C_DATA_DIR`, sonst der Ordner `data` neben der EXE (wenn er `worlds` enthält), sonst eingebettet.
-//! Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json`.
+//! Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json`, dazu die gemalten Ebenen `painted/*.json`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ pub enum Source {
 }
 
 /// Eingebettete Dateien: Name unter data/ und Inhalt.
-pub const EMBEDDED: [(&str, &str); 44] = [
+pub const EMBEDDED: [(&str, &str); 49] = [
     (
         "asset-prompts.json",
         include_str!("../../../../data/asset-prompts.json"),
@@ -79,7 +79,24 @@ pub const EMBEDDED: [(&str, &str); 44] = [
     ("hermits.json", include_str!("../../../../data/hermits.json")),
     ("bottle.json", include_str!("../../../../data/bottle.json")),
     ("native.json", include_str!("../../../../data/native.json")),
-    ("painted.json", include_str!("../../../../data/painted.json")),
+    ("painted/cave.json", include_str!("../../../../data/painted/cave.json")),
+    (
+        "painted/crystal.json",
+        include_str!("../../../../data/painted/crystal.json"),
+    ),
+    (
+        "painted/forest.json",
+        include_str!("../../../../data/painted/forest.json"),
+    ),
+    (
+        "painted/ironhold.json",
+        include_str!("../../../../data/painted/ironhold.json"),
+    ),
+    ("painted/mine.json", include_str!("../../../../data/painted/mine.json")),
+    (
+        "painted-packs.json",
+        include_str!("../../../../data/painted-packs.json"),
+    ),
     ("paper.json", include_str!("../../../../data/paper.json")),
     ("render.json", include_str!("../../../../data/render.json")),
     ("ruins.json", include_str!("../../../../data/ruins.json")),

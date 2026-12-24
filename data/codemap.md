@@ -23,6 +23,8 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
   - `cargo.json` (Fracht auf dem Schiff: Börse, Kiste, Plätze, drei Ladeplätze `bays`, Abschnitt `hold`), `coop.json` (Koop-Aktion Doppel-Truhe: `everyNth`, `goldFactor`),
     `festival.json` (friedliche Insel und Fest nach dem Endboss, `fleeSpeedFactor`, `exitMarginUnits`), `hermits.json` (Einsiedler mit Hütte und Hub-Platz `hubSite`),
     `mounts.json` (Welt-Reittiere mit `sprite`-Schlüssel aus `paper.json`, `mountGate`), `weather.json` (Wetter je Welt, z. B. `taifun`, `flut`).
+- Gemalte Welt: `painted/<ebene>.json` je Ebene (Farbtafeln der Tageszeiten, Licht, Verschattung, Zeilen der Stücke; Leser `k3c-data/src/painted*.rs`). Ob eine Ebene gemalt erscheint, sagt `painted` in `look.json`.
+- `painted-packs.json`: welche Quellgruppe der gemalten Grafik zum Paket welcher Ebenen gehört; `shared` nennt die mit Absicht gemeinsamen (Leser `k3c-game/src/art/painted_files.rs`).
 - Darstellung und Grenzen: `look.json` (Look-Profile `k2c`/`go` des Rust-Spiels, Wahl über `K3C_LOOK`), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe, nur Profil k2c),
   `story.json` (Obergrenzen der Geschichte in Welt-Dateien: `maxLineChars`, `maxLexicon`).
 - Balancing-Tester: `balance-targets.json` (`margin`, `frozen`, `seedMode`, `seeds`, `targets`), `balance-hints.json`

@@ -10,6 +10,7 @@ fn zeilen_liegen_wie_im_shader() {
         ground: 626.0,
         ..Scene::default()
     };
+    s.source.side = 0.25;
     s.forest[31] = 0.5;
     s.curtains[7].pattern = 9.0;
     s.tones.ramps[15][5] = [0.1, 0.2, 0.3];
@@ -17,8 +18,9 @@ fn zeilen_liegen_wie_im_shader() {
     assert_eq!(r[0], [1.0, 2.0, 3.0, 4.0]);
     assert_eq!(r[1][0], 626.0);
     assert_eq!(r[2], [960.0, 540.0, 0.5, 0.5]);
-    assert_eq!(r[17 + 8 + 7][3], 0.5, "Walddichte rechts außen");
-    assert_eq!(r[17 + 24 + 7][3], 9.0, "letzter Vorhang");
+    assert_eq!(r[17][3], 0.25, "fluss.w: wie viel die Lage der Quelle zählt");
+    assert_eq!(r[18 + 8 + 7][3], 0.5, "Walddichte rechts außen");
+    assert_eq!(r[18 + 24 + 7][3], 9.0, "letzter Vorhang");
     assert_eq!(
         r[SCENE_ROWS - 1],
         [0.1, 0.2, 0.3, 0.0],

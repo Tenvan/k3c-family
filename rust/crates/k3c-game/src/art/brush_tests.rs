@@ -65,3 +65,16 @@ fn glueck_haengt_nur_an_der_stelle() {
     assert!((mean - 0.5).abs() < 0.03, "gleich verteilt: {mean}");
     assert!(Luck::of(1, 1).pick::<u8>(&[]).is_none());
 }
+
+/// Unter einem Lichtloch wechselt der Schatten die Seite: beim Durchreiten ohne Sprung, abseits liegt er ganz auf einer.
+#[test]
+fn schatten_wandert_unter_der_quelle_ohne_sprung() {
+    let left = |dx: f32| shadow_sides(dx)[1].1;
+    assert_eq!((left(-SHADOW_TURN), left(0.0), left(SHADOW_TURN)), (0.0, 0.5, 1.0));
+    for i in -200_i16..200 {
+        let dx = f32::from(i);
+        let [(_, a), (_, b)] = shadow_sides(dx);
+        assert!((a + b - 1.0).abs() < 1e-6, "zusammen immer ein ganzer Schatten");
+        assert!((left(dx + 1.0) - b).abs() < 0.01, "Sprung bei {dx}");
+    }
+}

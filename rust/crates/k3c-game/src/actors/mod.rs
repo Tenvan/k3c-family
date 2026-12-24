@@ -40,6 +40,7 @@ pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
 use crate::view::roles::AssetSource;
 
 pub mod anim;
+pub mod call;
 pub mod catalog;
 pub mod combatmarks;
 pub mod draw;
@@ -47,6 +48,7 @@ pub mod fallen;
 pub mod festival;
 pub mod figures;
 pub mod figures_pose;
+pub mod foes;
 pub mod gauge;
 pub mod gestures;
 pub mod jobmarks;
@@ -57,6 +59,7 @@ pub mod painted;
 pub mod placeholder;
 pub mod pose;
 pub mod sizes;
+pub mod swarm;
 pub mod towers;
 
 use catalog::{Catalog, load_catalog};

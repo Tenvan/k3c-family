@@ -6,6 +6,11 @@
 //! Aufteilung (Canvas nur im Zeichen-Takt): `sync_levels` (im Takt) entscheidet und plant, `run_pending_load` (Anfang
 //! von `draw`) lädt hoch: im Fenster `LOAD_BATCH` Sheets je Bild, sonst alles vor dem ersten Bild.
 
+#[path = "loading_beside.rs"]
+pub mod beside;
+#[path = "loading_exits.rs"]
+mod exits;
+
 use std::mem::take;
 
 use k3c_platform::{Canvas, log};
@@ -44,6 +49,8 @@ pub struct LoadState {
     pub dropped: Vec<LevelLoad>,
     /// Welt-Skins, für die die Level zuletzt geplant wurden (Weltwechsel bei gleichen Leveln, B-994)
     pub skins: std::collections::BTreeMap<String, String>,
+    /// Laden neben dem laufenden Spiel und die Blende je Hälfte
+    pub beside: beside::Beside,
 }
 
 /// Go: `staleLoad`: meldet, ob die Level der Stufen nicht mehr die Level des laufenden Ladens `want` sind.
@@ -71,10 +78,24 @@ impl Game {
         self.loading
     }
 
-    /// Go: `syncLevels`: bringt die geladene Grafik auf den Stand der Stufen im Frame. Im Fenster: erster Takt setzt
-    /// „lädt“, weiter warten, bis `draw` die Anzeige gezeichnet hat, dann planen (das Hochladen macht `draw`).
+    /// Go: `syncLevels`: bringt die geladene Grafik auf den Stand der Stufen im Frame. Wechsel zwischen gemalten Ebenen laden
+    /// neben dem Spiel, alles andere hinter der Ladeanzeige; ein frisches Spiel wartet dort, bis eine Hälfte etwas zeigen kann.
     pub(super) fn sync_levels(&mut self) {
+        self.load.beside.waits |= self.loading;
         self.note_skins();
+        self.sync_packs();
+        if !self.sync_beside() {
+            self.drop_paper(); // sonst gälte es nach dem Umstellen als geladen
+            self.sync_screen();
+        }
+        self.sync_veils();
+        self.load.beside.waits = (self.load.beside.waits || self.loading) && self.all_dark();
+        self.loading |= self.load.beside.waits;
+    }
+
+    /// Im Fenster: erster Takt setzt „lädt“, weiter warten, bis `draw` die Anzeige gezeichnet hat, dann planen (das Hochladen
+    /// macht `draw`).
+    fn sync_screen(&mut self) {
         let has_art = self.parts.art.is_some();
         let stall = self.args.stall;
         if has_art && self.frame.stages.is_empty() && !stall {
@@ -150,7 +171,7 @@ impl Game {
     }
 
     /// Go: `abortLoad`: bricht ein laufendes schrittweises Laden ab; `draw` gibt dessen Sheets frei.
-    fn abort_load(&mut self) {
+    pub(super) fn abort_load(&mut self) {
         if let Some(ld) = self.load.lload.take() {
             self.load.dropped.push(ld);
         }
@@ -179,6 +200,11 @@ impl Game {
     /// Anfang von `draw`: lädt hoch, was der Takt geplant hat (Go lud in `Update`): freigeben, Menü-Illustrationen,
     /// Level in einem Zug, den nächsten Schritt des schrittweisen Ladens.
     pub(super) fn run_pending_load(&mut self, c: &mut dyn Canvas) {
+        self.run_screen_load(c);
+        self.run_beside(c);
+    }
+
+    fn run_screen_load(&mut self, c: &mut dyn Canvas) {
         for mut ld in take(&mut self.load.dropped) {
             ld.abort(c);
         }

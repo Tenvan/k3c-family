@@ -110,6 +110,8 @@ pub struct RouteIsland {
     pub chunks: i64,
     /// erste nicht leere Zeile `done` der Insel-Geschichte (GS3.8, Andenken auf der Seekarte); leer = keine
     pub done: String,
+    /// eigener Endboss der Insel (Feld `endBoss` der Welt); leer = der übliche der tiefsten Stufe
+    pub end_boss: String,
 }
 
 /// Outcome ist der Ausgang eines Spiels.

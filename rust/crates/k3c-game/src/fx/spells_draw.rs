@@ -93,8 +93,8 @@ impl Show<'_> {
         }
     }
 
-    /// Punktlicht eines Zaubers mit Reichweite `r` in Units; über der Obergrenze der Bildhälfte entfällt es.
-    fn spell_lamp(&mut self, at: Place, r: f32, tint: Rgb, k: f32) {
+    /// Punktlicht eines Zaubers oder brennenden Bodens mit Reichweite `r` in Units; über der Obergrenze der Bildhälfte entfällt es.
+    pub(super) fn spell_lamp(&mut self, at: Place, r: f32, tint: Rgb, k: f32) {
         if k > 0.01 && self.lamps_left > 0 && self.lamp(at, r * UNIT, tint, k) {
             self.lamps_left -= 1;
         }

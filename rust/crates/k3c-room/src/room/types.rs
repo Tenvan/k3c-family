@@ -183,7 +183,9 @@ pub struct Room {
     pub slow_count: i64,
     /// Ticks seit der letzten Speicherung (`saver.rs`, Go `saves.due`).
     pub save_due: i64,
+    /// Ein Stufenwechsel wartet auf seine Speicherung (`SWITCH_SAVE_TICKS`, `save_pending`).
+    pub switch_pending: bool,
     /// Schreiber der Spielstände (`saver.rs`, Go `saves`); Standard `InlineWriter`, der Aufrufer darf einen eigenen
-    /// setzen (Thread-Schreiber, RU27).
+    /// setzen (`ThreadWriter` des Spiels, B-1369).
     pub saves: Box<dyn super::saver::SaveWriter>,
 }

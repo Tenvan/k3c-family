@@ -11,6 +11,7 @@ use std::rc::Rc;
 use k3c_sim::state::World;
 
 use super::buildings::{BackWall, Look};
+use super::decor_glow::Shine;
 use super::listen::StageInfo;
 use super::plan_board::Boards;
 use super::simview::SimView;
@@ -47,8 +48,6 @@ pub enum Shape {
     Tri,
     /// Text Mitte x, Unterkante y, Höhe `size`
     Text,
-    /// Gemalt: weicher dunkler Hauch um (x, y), halbe Größe w × h
-    Haze,
     /// Gemalt: Goldpunkt bei (x, y) mit Radius w, der im Takt `phase` aufleuchtet
     Gem,
     /// Gemalt: schmaler Balken in Goldfassung, Mitte x, Unterkante y, Breite w, gefüllter Anteil `size`
@@ -137,6 +136,8 @@ pub struct Planner {
     pub boards: Boards,
     /// Nummern der Münzen und Funde, deren Zauber noch fliegt (nur gemalt)
     pub late: Vec<i64>,
+    /// Lichter der gemalten Kristall-Adern im Bild
+    pub shine: Vec<Shine>,
 }
 
 impl Planner {
@@ -156,6 +157,7 @@ impl Planner {
             art: None,
             boards: Boards::default(),
             late: Vec::new(),
+            shine: Vec::new(),
         }
     }
 

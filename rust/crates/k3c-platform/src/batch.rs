@@ -9,10 +9,11 @@
 //! Schlüssel [`SOLID`] statt einer Textur.
 //! `impl Canvas for Frame` steht in `frame_canvas.rs`, das Lesen des fertigen Bildes in `batch_read.rs`.
 
+use crate::pixels::Space;
 use crate::scene::{Art, Lamp, PaintInst, Rgb, Scene};
 use crate::shape::Tris;
 use crate::ttf::{Atlas, AtlasUpdate, Fonts};
-use crate::{Blend, Filter, MirrorUniforms, Rect, RiverUniforms, TexId};
+use crate::{Blend, Filter, MirrorUniforms, Rect, RiverUniforms, Strip, TexId};
 
 /// Größe einer Instanz in Byte (16 × f32).
 pub const INST_BYTES: usize = 64;
@@ -116,10 +117,6 @@ pub struct Pending {
     pub h: u32,
     pub filter: Filter,
     pub rgba: Vec<u8>,
-    /// Normalen gleicher Größe (gemalte Stücke).
-    pub normal: Option<Vec<u8>>,
-    /// Verkleinerungsstufen anlegen.
-    pub mips: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -179,6 +176,8 @@ pub struct Frame {
     /// Belegter Grafikspeicher je Textur in Byte.
     pub(crate) bytes: Vec<u64>,
     pub(crate) pending: Vec<Pending>,
+    pub(crate) spaces: Vec<Space>,
+    pub(crate) strips: Vec<(TexId, Strip)>,
     freed: Vec<TexId>,
     /// Ausschnitte dieses Bildes; `Item::clip` = Index + 1, 0 = ohne.
     pub(crate) clips: Vec<Rect>,
@@ -313,6 +312,8 @@ impl Frame {
                 *b = 0;
             }
             self.pending.retain(|p| p.id != t);
+            self.spaces.retain(|s| s.id != t);
+            self.strips.retain(|(id, _)| *id != t);
             self.freed.push(t);
         }
     }

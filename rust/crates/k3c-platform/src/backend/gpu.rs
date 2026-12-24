@@ -29,6 +29,7 @@ mod shot;
 mod upload;
 use mirror::init_mirror;
 pub use shot::Offscreen;
+pub use upload::filled;
 
 /// Wohin gezeichnet wird.
 enum Target {
@@ -39,6 +40,8 @@ enum Target {
 /// Eine hochgeladene Textur: für die üblichen Aufrufe (`bg`) und als Paar aus Farbe und Normalen für gemalte Stücke.
 pub struct TexSlot {
     pub tex: wgpu::Texture,
+    /// Normalen, wenn das Bild in Streifen kommt
+    pub normal: Option<wgpu::Texture>,
     pub bg: wgpu::BindGroup,
     pub pair: Option<wgpu::BindGroup>,
 }
@@ -90,8 +93,12 @@ impl Gfx {
         };
         let adapter = pollster::block_on(inst.request_adapter(&opts)).map_err(|e| e.to_string())?;
         let backend = format!("{:?}", adapter.get_info().backend);
-        let (device, queue) =
-            pollster::block_on(adapter.request_device(&Default::default())).map_err(|e| e.to_string())?;
+        // Kleine Speicherblöcke: Mit den üblichen (bis 256 MiB) lägen bei vielen Blättern einige Hundert MiB brach
+        let wants = wgpu::DeviceDescriptor {
+            memory_hints: wgpu::MemoryHints::MemoryUsage,
+            ..Default::default()
+        };
+        let (device, queue) = pollster::block_on(adapter.request_device(&wants)).map_err(|e| e.to_string())?;
         let size = win.inner_size();
         let mut config = surface
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))

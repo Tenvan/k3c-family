@@ -1,15 +1,19 @@
 //! Umgebungsklänge der gemalten Welt (B-1338): Vögel, Grillen, Laub, Fluss und Feuer nach Ort und Tageszeit, dazu Wetter
-//! und Hufschlag. Reine Logik mit Zustand über Takte: Jede Schicht bekommt je Takt einen Zielpegel und gleitet dorthin,
+//! und Hufschlag; unter Tage der Klangteppich der Ebene und der Fluss (`depths`, B-1351). Reine Logik mit Zustand über Takte: Jede Schicht bekommt je Takt einen Zielpegel und gleitet dorthin,
 //! nichts beginnt oder endet mit einem Sprung.
 //!
 //! Die Dateien sind alle gleich laut (-26 LUFS, `tools/soundpaint`); die Pegel stehen in
 //! data/sounds.json › mischung › landschaft (`tuning::Landscape`), hier stehen nur die Kurven über den Tag.
-//! Es gilt das lauteste Ohr: Bei zwei Spielern klingt eine Schicht so laut wie für den, der ihr am nächsten ist.
+//! In einer Stufe gilt das lauteste Ohr: Bei zwei Spielern klingt eine Schicht so laut wie für den, der ihr am nächsten ist.
+//! Stehen sie in verschiedenen Stufen, teilen sich diese die Umgebung nach der Zahl ihrer Spieler (je halb); der Hufschlag
+//! gehört zum eigenen Pferd und bleibt voll. Beim Wechsel der Stufe blendet alles in `tiefe.gleiten` Sekunden über.
 
 use std::collections::BTreeMap;
 
 use k3c_sim::state::{CycleInfo, World};
 
+use super::deck::ticks;
+use super::depths::{LEVELS, level_of};
 use super::ears::ears_in;
 use super::events::{Ear, attenuation, night_gain, riding, weather_ambient};
 use super::mix::Loop;
@@ -39,8 +43,13 @@ const SILENT: f64 = 0.002;
 struct Layer {
     key: i64,
     slot: &'static str,
+    /// Raum, in dem die Schicht nachhallt (Lage in `LEVELS`)
+    room: Option<usize>,
     level: f64,
+    /// Ziel über alle Stufen
     want: f64,
+    /// Ziel in der Stufe, die gerade gerechnet wird
+    here: f64,
     seconds: f64,
 }
 
@@ -58,6 +67,10 @@ pub struct Mood {
 pub struct Ambience {
     layers: Vec<Layer>,
     ears: Vec<Ear>,
+    /// Stufen des letzten Takts mit der Zahl ihrer Spieler
+    seen: Vec<(i64, usize)>,
+    /// so viele Takte gleiten alle Schichten noch im Tempo des Wechsels
+    change: i64,
 }
 
 /// Anteile der Tageszeit 0 … 1.
@@ -158,6 +171,7 @@ impl Ambience {
         for y in &mut self.layers {
             y.want = 0.0;
         }
+        self.notice(f, l.depth.glide);
         for st in &f.stages {
             let Some(w) = st.world.as_deref() else { continue };
             let mut ears = std::mem::take(&mut self.ears);
@@ -168,8 +182,10 @@ impl Ambience {
             for e in &ears {
                 self.landscape(w, e.center, (reg, l), mood);
             }
+            self.settle(self.share(st.index));
             if mood.scenery != Scenery::Menu && !f.paused {
                 self.hooves(w, &ears, l);
+                self.settle(1.0);
             }
             self.ears = ears;
         }
@@ -178,19 +194,53 @@ impl Ambience {
         } else {
             1.0
         };
-        self.follow(if f.paused { l.pause } else { 1.0 }, pace);
+        let most = if self.change > 0 { l.depth.glide } else { f64::INFINITY };
+        self.change = (self.change - 1).max(0);
+        self.follow(if f.paused { l.pause } else { 1.0 }, pace, most);
         out.extend(self.layers.iter().map(|y| Loop {
             key: y.key,
             slot: y.slot,
             gain: y.level,
+            room: y.room,
         }));
     }
 
-    /// Wald, Wind und Fluss an der Oberfläche, Feuer überall.
+    /// Merkt, wer in welcher Stufe steht; ein Wechsel lässt für das Doppelte der Zeit `glide` alles schneller gleiten.
+    fn notice(&mut self, f: &Frame, glide: f64) {
+        let players = |i: i64| f.seats.iter().filter(|s| s.stage == i).count();
+        let now = f.stages.iter().map(|s| (s.index, players(s.index)));
+        if self.seen.iter().copied().eq(now.clone()) {
+            return;
+        }
+        if !self.seen.is_empty() {
+            self.change = ticks(2.0 * glide);
+        }
+        self.seen.clear();
+        self.seen.extend(now);
+    }
+
+    /// Anteil der Stufe an der Umgebung.
+    #[allow(clippy::cast_precision_loss)]
+    fn share(&self, stage: i64) -> f64 {
+        let all: usize = self.seen.iter().map(|s| s.1).sum();
+        let here = self.seen.iter().find(|s| s.0 == stage).map_or(0, |s| s.1);
+        if all == 0 { 1.0 } else { here as f64 / all as f64 }
+    }
+
+    /// Schlägt die Ziele der Stufe mit ihrem Anteil auf das Ganze.
+    fn settle(&mut self, share: f64) {
+        for y in &mut self.layers {
+            y.want += share * std::mem::take(&mut y.here);
+        }
+    }
+
+    /// Wald, Wind und Fluss an der Oberfläche; unter Tage der Teppich der Ebene und der Fluss; Feuer überall.
     fn landscape(&mut self, w: &World, center: f64, (reg, l): (&Register, &Landscape), mood: Mood) {
         let h = hour(&w.cycle, &l.river);
         self.ask(FIRE, flames(w, &reg.torches, center, h.light, l), l.near);
-        if w.biome.depth != 0 {
+        if let Some(i) = level_of(w) {
+            self.ask(RIVER, l.depth.river, l.slow);
+            self.ask(LEVELS[i].carpet, l.depth.carpet, l.slow);
             return;
         }
         let wood = grove(w, center, l);
@@ -205,41 +255,51 @@ impl Ambience {
         self.ask(OWL, l.owl * h.night * chirp * trees(l.owl_open), l.hush);
     }
 
-    /// Hufschlag je reitendem Monarch in seiner Gangart, gedämpft nach Abstand, nachts leiser.
+    /// Hufschlag je reitendem Monarch in seiner Gangart auf dem Boden der Stufe, gedämpft nach Abstand, nachts leiser.
     fn hooves(&mut self, w: &World, ears: &[Ear], l: &Landscape) {
         let gaits = [l.walk, l.trot, l.gallop];
+        let room = level_of(w);
+        let slots = room.map_or(HOOVES, |i| LEVELS[i].hooves);
+        let ground = room.map_or(0i64, |i| 128 * (1 + i as i64));
         for m in w.players.iter().filter(|m| riding(Some(m))) {
             let gain = attenuation(m.x, true, ears, false) * night_gain(&w.cycle.phase);
-            // schnellste passende Gangart; der Schlüssel trennt sie, damit sie ineinander blenden
-            let passed = gaits.iter().zip(HOOVES).zip(0i64..);
+            // schnellste passende Gangart; der Schlüssel trennt sie und die Böden, damit sie ineinander blenden
+            let passed = gaits.iter().zip(slots).zip(0i64..);
             if let Some(((g, slot), i)) = passed.filter(|((g, _), _)| m.vx.abs() >= g.from).last() {
-                self.ask((m.index * 4 + i, slot), gain * g.level, l.hooves);
+                self.put((ground + m.index * 4 + i, slot), gain * g.level, l.hooves, room);
             }
         }
     }
 
-    /// Verlangt eine Schicht mit mindestens diesem Pegel; das lauteste Ohr gewinnt.
-    fn ask(&mut self, (key, slot): (i64, &'static str), gain: f64, seconds: f64) {
+    /// Verlangt eine Schicht ohne Raum: Ihr Hall steckt schon in der Datei.
+    fn ask(&mut self, layer: (i64, &'static str), gain: f64, seconds: f64) {
+        self.put(layer, gain, seconds, None);
+    }
+
+    /// Verlangt eine Schicht mit mindestens diesem Pegel; das lauteste Ohr der Stufe gewinnt.
+    fn put(&mut self, (key, slot): (i64, &'static str), gain: f64, seconds: f64, room: Option<usize>) {
         if let Some(l) = self.layers.iter_mut().find(|l| l.key == key) {
-            l.want = l.want.max(gain);
+            l.here = l.here.max(gain);
             return;
         }
         if gain > 0.0 {
             self.layers.push(Layer {
                 key,
                 slot,
+                room,
                 level: 0.0,
-                want: gain,
+                want: 0.0,
+                here: gain,
                 seconds,
             });
         }
     }
 
-    /// Führt alle Pegel einen Takt nach; verklungene Schichten fallen weg.
+    /// Führt alle Pegel einen Takt nach, keine Schicht braucht länger als `most` Sekunden; verklungene fallen weg.
     #[allow(clippy::cast_precision_loss)]
-    fn follow(&mut self, scale: f64, pace: f64) {
+    fn follow(&mut self, scale: f64, pace: f64, most: f64) {
         for l in &mut self.layers {
-            let step = 1.0 - (-3.0 * pace / (l.seconds * TPS as f64)).exp();
+            let step = 1.0 - (-3.0 / ((l.seconds / pace).min(most) * TPS as f64)).exp();
             l.level += (l.want * scale - l.level) * step;
         }
         self.layers.retain(|l| l.want > 0.0 || l.level > SILENT);

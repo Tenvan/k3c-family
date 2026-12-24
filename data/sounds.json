@@ -1,7 +1,7 @@
 {
   "_comment": "Sound-Slots (CU1.2, vorher in data/assets.json): id, art (sound), kategorie (sfx|musik|ambient), beschreibung, bus (sfx|music|ambient), wahl: Dateien unter public/ (erste = aktive Wahl). Katalog docs/assets/sounds.md; liest src/audio und tools/soundatlas.",
   "mischung": {
-    "_comment": "Mischpegel (B-935, Klangbild docs/rules/klang.md): effekte, musik und umgebung dämpfen die Busse vor den Einstellungen 0 … 1 (die Umgebung folgt der Einstellung der Effekte, B-1338); duck* formt die Absenkung der Musik bei Warnungen (Pegel 0 … 1, Zeiten in Sekunden).",
+    "_comment": "Mischpegel (B-935, Klangbild docs/rules/klang.md): effekte, musik und umgebung dämpfen die Busse vor den Einstellungen 0 … 1 (die Umgebung folgt der Einstellung der Effekte, B-1338); duck* formt die Absenkung der Musik bei Warnungen (Pegel 0 … 1, Zeiten in Sekunden). raeume (B-1351): Nachhall je Ebene unter Tage in Sekunden, vorlauf bis zum ersten Rückwurf, hoehen in Hz (darüber schlucken die Wände), anteil der Effekte und Hufe, der in den Raum geht.",
     "effekte": 0.8,
     "musik": 0.85,
     "umgebung": 0.9,
@@ -18,7 +18,7 @@
       "zauberNachts": 1
     },
     "landschaft": {
-      "_comment": "Umgebung (B-1338): Pegel und Anteile 0 … 1 vor dem Bus (die Dateien sind alle gleich laut), Abstände in Units, gleiten* in Sekunden bis fast zum Ziel. wind + windImWald gilt im dichten Wald (waldDicht Bäume im waldUmkreis), *OhneWald ist der Anteil ohne Bäume. Gangarten ab Tempo in Units/s, wie die gemalten Pferde.",
+      "_comment": "Umgebung (B-1338): Pegel und Anteile 0 … 1 vor dem Bus (die Dateien sind alle gleich laut), Abstände in Units, gleiten* in Sekunden bis fast zum Ziel. wind + windImWald gilt im dichten Wald (waldDicht Bäume im waldUmkreis), *OhneWald ist der Anteil ohne Bäume. Gangarten ab Tempo in Units/s, wie die gemalten Pferde. tiefe (B-1351): Klangteppich der Ebene und Fluss unter Tage; tiefe.gleiten = so schnell blendet die Umgebung beim Wechsel der Stufe über.",
       "wind": 0.2,
       "windImWald": 0.14,
       "fluss": {
@@ -31,6 +31,11 @@
       "voegelTag": 0.85,
       "grillen": 0.8,
       "kauz": 0.6,
+      "tiefe": {
+        "teppich": 0.8,
+        "fluss": 0.3,
+        "gleiten": 1.5
+      },
       "voegelOhneWald": 0.35,
       "grillenOhneWald": 0.5,
       "kauzOhneWald": 0.3,
@@ -64,7 +69,7 @@
       }
     },
     "uebergaenge": {
-      "_comment": "Musikwechsel (B-1338) in Sekunden: aus = Ausblenden des alten Stücks (fehlt: es klingt von selbst zu Ende), pause = Zeit bis zum Einsatz des neuen, ein = Einblenden. kampfNach zählt ab Beginn der Warnung (sechs Takte im selben Puls), rueckkehrNach ab Beginn der Entwarnung; die Dauern sind die Längen der Dateien. Ist das Horn leiser als hornHoerbarAb (Lautstärke 0 … 1), läutet die Glocke.",
+      "_comment": "Musikwechsel (B-1338) in Sekunden: aus = Ausblenden des alten Stücks (fehlt: es klingt von selbst zu Ende), pause = Zeit bis zum Einsatz des neuen, ein = Einblenden. kampfNach zählt ab Beginn der Warnung (sechs Takte im selben Puls), rueckkehrNach ab Beginn der Entwarnung; die Dauern sind die Längen der Dateien. Ist das Horn leiser als hornHoerbarAb (Lautstärke 0 … 1), läutet die Glocke. ebene (B-1352) gilt zwischen Oberfläche und Tiefe und von Ebene zu Ebene.",
       "beginn": {
         "aus": 0,
         "pause": 0,
@@ -73,6 +78,11 @@
       "tageszeit": {
         "aus": 4.5,
         "pause": 3.5,
+        "ein": 1.5
+      },
+      "ebene": {
+        "aus": 1.5,
+        "pause": 0,
         "ein": 1.5
       },
       "menue": {
@@ -109,6 +119,32 @@
       "warnungDauer": 19.2,
       "entwarnungDauer": 7.6,
       "hornHoerbarAb": 0.2
+    },
+    "raeume": {
+      "cave": {
+        "nachhall": 3.2,
+        "vorlauf": 0.045,
+        "hoehen": 4500,
+        "anteil": 0.3
+      },
+      "mine": {
+        "nachhall": 0.9,
+        "vorlauf": 0.01,
+        "hoehen": 2200,
+        "anteil": 0.2
+      },
+      "ironhold": {
+        "nachhall": 4.2,
+        "vorlauf": 0.06,
+        "hoehen": 3000,
+        "anteil": 0.28
+      },
+      "crystal": {
+        "nachhall": 5.0,
+        "vorlauf": 0.035,
+        "hoehen": 9000,
+        "anteil": 0.3
+      }
     }
   },
   "slots": [
@@ -197,14 +233,50 @@
       ]
     },
     {
-      "id": "music:tiefe",
+      "id": "music:tiefe:cave",
       "art": "sound",
       "kategorie": "musik",
-      "beschreibung": "Tiefe/Höhle",
+      "beschreibung": "Tiefe: Höhle",
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/8-bit-cave-loop.ogg"
+          "datei": "audio/selbst-erzeugt-musik-hoehle.ogg"
+        }
+      ]
+    },
+    {
+      "id": "music:tiefe:mine",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Tiefe: Mine",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-mine.ogg"
+        }
+      ]
+    },
+    {
+      "id": "music:tiefe:ironhold",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Tiefe: Eisenstollen",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "music:tiefe:crystal",
+      "art": "sound",
+      "kategorie": "musik",
+      "beschreibung": "Tiefe: Kristallhöhle",
+      "bus": "music",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-musik-kristall.ogg"
         }
       ]
     },
@@ -737,23 +809,62 @@
       ]
     },
     {
-      "id": "sfx:portal",
+      "id": "sfx:arrived",
       "art": "sound",
       "kategorie": "sfx",
-      "beschreibung": "Portal",
+      "beschreibung": "Ankunft an der Oberfläche",
       "bus": "sfx",
       "wahl": [
         {
-          "datei": "audio/kandidaten/fire-rpg.mp3"
-        },
+          "datei": "audio/selbst-erzeugt-ankunft-oben.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:arrived:cave",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Ankunft in der Höhle",
+      "bus": "sfx",
+      "wahl": [
         {
-          "datei": "audio/kandidaten/kenney-digital-audio-phasejump3.ogg"
-        },
+          "datei": "audio/selbst-erzeugt-ankunft-hoehle.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:arrived:mine",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Ankunft in der Mine",
+      "bus": "sfx",
+      "wahl": [
         {
-          "datei": "audio/kandidaten/kenney-digital-audio-phaserdown2.ogg"
-        },
+          "datei": "audio/selbst-erzeugt-ankunft-mine.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:arrived:ironhold",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Ankunft im Eisenstollen",
+      "bus": "sfx",
+      "wahl": [
         {
-          "datei": "audio/kandidaten/kenney-digital-audio-zapthreetoneup.ogg"
+          "datei": "audio/selbst-erzeugt-ankunft-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:arrived:crystal",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Ankunft in der Kristallhöhle",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-ankunft-kristall.ogg"
         }
       ]
     },
@@ -1003,6 +1114,198 @@
       "wahl": [
         {
           "datei": "audio/selbst-erzeugt-huf-galopp.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:tiefe:cave",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Höhle: Tropfen, ferner Wasserfall, Luftzug",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-tiefe-hoehle.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:tiefe:mine",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Mine: Balken, Förderrad, Ketten, Staub",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-tiefe-mine.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:tiefe:ironhold",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Eisenstollen: Lava, Glut, warmes Eisen, Dampf",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-tiefe-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:tiefe:crystal",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Kristallhöhle: Obertöne, Eisknacken, Glas",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-tiefe-kristall.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-schritt:cave",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Schritt auf nassem Fels",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-schritt-fels.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-trab:cave",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Trab auf nassem Fels",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-trab-fels.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-galopp:cave",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Galopp auf nassem Fels",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-galopp-fels.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-schritt:mine",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Schritt auf Bohlen",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-schritt-bohlen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-trab:mine",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Trab auf Bohlen",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-trab-bohlen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-galopp:mine",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Galopp auf Bohlen",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-galopp-bohlen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-schritt:ironhold",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Schritt auf Eisen und Schlacke",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-schritt-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-trab:ironhold",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Trab auf Eisen und Schlacke",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-trab-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-galopp:ironhold",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Galopp auf Eisen und Schlacke",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-galopp-eisen.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-schritt:crystal",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Schritt auf Kristallkies",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-schritt-kristall.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-trab:crystal",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Trab auf Kristallkies",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-trab-kristall.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ambient:huf-galopp:crystal",
+      "art": "sound",
+      "kategorie": "ambient",
+      "beschreibung": "Hufschlag Galopp auf Kristallkies",
+      "bus": "ambient",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-huf-galopp-kristall.ogg"
         }
       ]
     }

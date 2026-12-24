@@ -137,9 +137,8 @@ impl SceneGpu {
                 )
             })
             .ok()?;
-        let image = |size: (u32, u32), px: &[u8]| {
-            super::mips::upload(device, queue, size, px, false).create_view(&Default::default())
-        };
+        let image =
+            |size: (u32, u32), px: &[u8]| super::gpu::filled(device, queue, size, px).create_view(&Default::default());
         let (flat, white) = (image((1, 1), &[128, 128, 128, 255]), image((1, 1), &[255; 4]));
         let align = u64::from(device.limits().min_uniform_buffer_offset_alignment).max(1);
         use wgpu::BufferUsages as U;

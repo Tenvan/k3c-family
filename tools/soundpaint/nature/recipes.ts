@@ -7,6 +7,7 @@ import { hoehle } from './cave';
 import { gang } from './hooves';
 import { grillen, kauz } from './nightlife';
 import { feuer, fluss, windWald } from './weather';
+import { eisenstollen, kristallhoehle, mine } from './depths';
 import { flut, sturm } from './storm';
 
 /** Lautheit jeder Schleife in LUFS. */
@@ -14,8 +15,12 @@ export const ZIEL = -26;
 
 /** Der Startwert ist der Name; ein anderer Name ergibt eine andere Fassung. */
 export const REZEPTE: Record<string, (z: Zufall) => Stereo> = {
-  'wind-wald': windWald, 'voegel-morgen': voegelMorgen, 'voegel-tag': voegelTag, 'grillen-nacht': grillen, kauz, fluss, feuer, sturm, flut, hoehle,
+  'wind-wald': windWald, 'voegel-morgen': voegelMorgen, 'voegel-tag': voegelTag, 'grillen-nacht': grillen, kauz, fluss, feuer, sturm, flut, hoehle, mine, eisenstollen, kristallhoehle,
   'schritt-gras': gang('schritt', 'gras'), 'trab-gras': gang('trab', 'gras'), 'galopp-gras': gang('galopp', 'gras'),
+  'schritt-fels': gang('schritt', 'fels'), 'trab-fels': gang('trab', 'fels'), 'galopp-fels': gang('galopp', 'fels'),
+  'schritt-bohlen': gang('schritt', 'bohlen'), 'trab-bohlen': gang('trab', 'bohlen'), 'galopp-bohlen': gang('galopp', 'bohlen'),
+  'schritt-eisen': gang('schritt', 'eisen'), 'trab-eisen': gang('trab', 'eisen'), 'galopp-eisen': gang('galopp', 'eisen'),
+  'schritt-kristall': gang('schritt', 'kristall'), 'trab-kristall': gang('trab', 'kristall'), 'galopp-kristall': gang('galopp', 'kristall'),
 };
 
 /** Weiche Decke: Spitzen oberhalb der Schwelle werden gerundet statt abgeschnitten. */

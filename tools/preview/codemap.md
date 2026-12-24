@@ -19,6 +19,7 @@ TypeScript unter bun, nur Node-APIs; die Seite ist HTML, CSS und JavaScript ohne
 | `server.ts` | HTTP nur auf 127.0.0.1:5198; Medien nur aus `.preview/`, Prüfung von Host, Origin und Pfad, Range für Film und Ton |
 | `page/` | Übersicht (`overview.js`), Großansicht (`viewer.js`), Zahlenraster (`grid.js`), Wünsche (`wishes.js`), Tasten und Takt (`main.js`) |
 
+- Das Intro (S208) zeigt die Seite als eigenen Teil ganz oben (`page/data.js` › `introFirst`).
 - Eine Nummer gibt es über alle Teile nur einmal, sie ändert sich nie; der `name` verbindet neue Fassungen mit dem Code.
 - `.preview/` (Medien, Fassungen, Skizzen, Wünsche) ist nicht eingecheckt und liegt nur auf dem Rechner, auf dem gemalt wird.
 

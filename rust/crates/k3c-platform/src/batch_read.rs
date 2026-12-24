@@ -1,9 +1,10 @@
 //! Lesen des fertigen Bildes nach [`Frame::finish`]: Draw-Calls und Puffer für das Backend.
 
 use super::{Frame, INST_BYTES, Inst, MirrorCall, Pending, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
-use crate::TexId;
+use crate::pixels::Space;
 use crate::scene::{Lamp, PaintInst};
 use crate::ttf::AtlasUpdate;
+use crate::{Strip, TexId};
 
 impl Frame {
     pub fn runs(&self) -> &[Run] {
@@ -63,6 +64,16 @@ impl Frame {
     /// Texturen, die das Backend noch hochladen muss.
     pub fn take_pending(&mut self) -> std::vec::Drain<'_, Pending> {
         self.pending.drain(..)
+    }
+
+    /// Neue Plätze für Bilder in Streifen (vor [`Frame::take_strips`]).
+    pub fn take_spaces(&mut self) -> std::vec::Drain<'_, Space> {
+        self.spaces.drain(..)
+    }
+
+    /// Streifen dieses Bilds.
+    pub fn take_strips(&mut self) -> std::vec::Drain<'_, (TexId, Strip)> {
+        self.strips.drain(..)
     }
 
     /// Texturen, die das Backend am Bildende freigeben soll.

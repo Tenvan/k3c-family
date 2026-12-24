@@ -6,7 +6,7 @@
 //! Abweichungen von Go: Der Raum liegt im Manager (`Session::code` ist sein Schlüssel); der Manager kennt weder `new_code`
 //! (der Code ist zufällig, nicht `LOCL`) noch einen `fs.FS` für Welten (`worlds_source`). Takt (`step.rs`), Kampagne
 //! (`campaign.rs`), Spielstände (`saves.rs`), Aktionen (`actions.rs`) und Entwickler-Rolle (`dev.rs`) stehen daneben.
-//! Gespeichert wird im Takt (`InlineWriter` des Raums), nicht in einem Thread. Aufgeteilt (≤ 400 Zeilen): `config.rs`
+//! Gespeichert wird im Takt (`InlineWriter` des Raums), im echten Spiel in einem Thread (`savethread.rs`). Aufgeteilt (≤ 400 Zeilen): `config.rs`
 //! (Config, Log, Uhr), `error.rs` (UserError, describe), `view_impl.rs` (`impl view::session::Session`).
 
 use std::collections::BTreeMap;
@@ -87,6 +87,10 @@ pub struct Session {
     /// Aufnahme-Modus: Der Raum speichert synchron im Takt, `CueSaved` liegt darum ohne Warten im Frame des Takts
     #[allow(dead_code)]
     pub(super) recording: bool,
+    /// Spielstände schreibt ein eigener Thread (`Config::background`, nie bei der Aufnahme)
+    pub(super) background: bool,
+    /// Vorgemerkte Speicherung beim Pausieren und Neu-Laden vorziehen (`Config::keep_pending`)
+    pub(super) keep_pending: bool,
     pub(super) settings: Settings,
     pub(super) settings_path: PathBuf,
     /// Puffer von `command`, je Aufruf geleert
@@ -149,6 +153,8 @@ impl Session {
             cues: Vec::new(),
             ended: Outcome::None,
             recording: cfg.recording,
+            background: cfg.background && !cfg.recording,
+            keep_pending: cfg.keep_pending && !cfg.recording,
             settings,
             settings_path,
             cmd: BTreeMap::new(),
@@ -248,6 +254,7 @@ impl Session {
         (self.m, self.code, self.peer, self.name) = (Some(st.m), st.code, Some(st.peer), name.to_string());
         (self.paused, self.ended, self.world) = (false, Outcome::None, world);
         self.stages = StageState::default();
+        self.start_save_thread();
         self.last = devices.to_vec();
         self.sync_stages();
         self.begin_campaign(name, fresh);
@@ -303,6 +310,9 @@ impl Session {
             None => return,
         }
         self.paused = on;
+        if on {
+            self.save_pending(); // in der Pause läuft die Frist nicht weiter
+        }
         self.cue(if on { CueKind::Pause } else { CueKind::Resume }, -1, "");
         self.log.info("🚦 Pause", &[("an", &on)]);
     }

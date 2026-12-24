@@ -11,7 +11,7 @@ Das Raummodell aus `docs/protocol.md` (Port von `engine/room`): Räume, Geräte 
 - Takt: `tick.rs` (`tick`, `push_states`, `sweep`), `run.rs` (Lauf, Absturz-Schutz `Failure`, Sieg, Tick-Zeiten), `pause.rs` (Pause je Gerät, `couch_paused`), `logging.rs` (Lebenszyklus, langsame Ticks), `status.rs` (`Status`, `StageStatus`, `DeviceInfo`).
 - Aktionen: `actions.rs` (`add_slot`, `remove_slot`, `input`), `skills.rs` (`learn`, `respec`, `choose_island`), `dev.rs` mit `dev_combat.rs` und `dev_extra.rs` (`DevAction`), `observer.rs` (Beobachter ohne Platz).
 - Stufen und Inseln: `stages.rs` (`device_stage`, `push_state`, `depths`, `start_stage`), `island_switch.rs` (`switch_island`), `worlds.rs` (Welten aus Einbettung oder Quelle), `fullsave.rs` (Spielstand „voll ausgebaut“).
-- Speichern und Schließen: `saver.rs` (`SaveWriter`, `write_save`, `autosave`), `closeroom.rs`, `deletesave.rs`, `metrics.rs` (Spielmetrik je Raumlauf, Trait `SessionStore`).
+- Speichern und Schließen: `saver.rs` (`SaveWriter`, `InlineWriter`, `write_save`, `autosave`; der Schreiber mit Thread steht in `k3c-game`, `local/savethread.rs`), `closeroom.rs`, `deletesave.rs`, `metrics.rs` (Spielmetrik je Raumlauf, Trait `SessionStore`).
 - Vorschau für den Welt-Betrachter: `preview.rs` (`PreviewSource`, `PreviewOptions`), `preview_candidate.rs` (Kandidaten-`hub.json`), `preview_chunk.rs` (`preview_chunk_objects`, `preview_chunk_ruins`).
 - `*_tests.rs`, `testutil.rs`: Tests.
 

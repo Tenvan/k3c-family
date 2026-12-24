@@ -54,6 +54,10 @@
       "m": 1.3,
       "was": "Bosse"
     },
+    "endboss": {
+      "m": 2.3,
+      "was": "Gemalte Endbosse der Tiefen (2,2–2,5 M); sicht ist am gemalten Blatt gemessen, das Papierblatt behält die Stufe boss, ohne Blatt gilt der vergrößerte Gegner"
+    },
     "busch-klein": {
       "m": 0.4,
       "was": "Höhlenbusch (K2C 0,4–0,8 M)"
@@ -132,9 +136,17 @@
       "stufe": "boss",
       "sicht": 0.85
     },
+    "bosse/gruben-fuerst": {
+      "stufe": "endboss",
+      "sicht": 0.929
+    },
+    "bosse/hoehlen-koloss": {
+      "stufe": "endboss",
+      "sicht": 0.914
+    },
     "bosse/kristallherz-waechter": {
-      "stufe": "boss",
-      "sicht": 0.924
+      "stufe": "endboss",
+      "sicht": 0.92
     },
     "bosse/lava-golem": {
       "stufe": "boss",
@@ -143,6 +155,10 @@
     "bosse/ratten-koenigin": {
       "stufe": "boss",
       "sicht": 0.803
+    },
+    "bosse/schmelz-titan": {
+      "stufe": "endboss",
+      "sicht": 0.918
     },
     "bosse/splitter-titan": {
       "stufe": "boss",

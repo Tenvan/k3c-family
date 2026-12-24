@@ -264,7 +264,9 @@ fn builtin() -> BTreeMap<String, &'static Look> {
             ..crate::look_world::FOREST_OFF
         },
         worlds: crate::look_world::builtin_worlds(),
-        painted: vec!["forest".to_string()],
+        painted: ["forest", "cave", "mine", "ironhold", "crystal"]
+            .map(String::from)
+            .to_vec(),
         ..GO_LOOK
     };
     BTreeMap::from([

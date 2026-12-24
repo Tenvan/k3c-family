@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use k3c_platform::{AudioOut, Pcm, SoundId, VoiceId};
+use k3c_platform::{AudioOut, Echo, Pcm, Room, SoundId, VoiceId};
 use k3c_sim::state::{CycleInfo, Player, World};
 use serde_json::Value;
 
@@ -26,6 +26,10 @@ pub struct FakePlayer {
     pub vol: f32,
     pub looped: bool,
     pub stopped: bool,
+    /// angehalten (Pause)
+    pub held: bool,
+    /// Anteil in einem Raum
+    pub echo: Option<Echo>,
     /// Lesefehler: klingt nicht mehr
     pub err: bool,
 }
@@ -41,6 +45,8 @@ impl FakePlayer {
 pub struct FakeState {
     pub players: Vec<FakePlayer>,
     pub loads: u32,
+    /// eingerichtete Räume
+    pub rooms: usize,
     /// freigegebene Klänge
     pub freed: Vec<u32>,
     /// so viele Stimmen dürfen klingen, darüber weist das Gerät ab (`None` = keine Grenze)
@@ -85,6 +91,21 @@ impl AudioOut for FakeAudio {
         let v = self.play(sound, volume)?;
         self.0.borrow_mut().players[v.0 as usize].looped = true;
         Some(v)
+    }
+
+    fn play_in(&mut self, sound: SoundId, volume: f32, looped: bool, echo: Option<Echo>) -> Option<VoiceId> {
+        let v = self.play(sound, volume)?;
+        let p = &mut self.0.borrow_mut().players[v.0 as usize];
+        (p.looped, p.echo) = (looped, echo);
+        Some(v)
+    }
+
+    fn set_rooms(&mut self, rooms: &[Room]) {
+        self.0.borrow_mut().rooms = rooms.len();
+    }
+
+    fn hold(&mut self, voice: VoiceId, on: bool) {
+        self.0.borrow_mut().players[voice.0 as usize].held = on;
     }
 
     fn set_volume(&mut self, voice: VoiceId, volume: f32) {

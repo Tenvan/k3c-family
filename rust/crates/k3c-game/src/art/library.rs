@@ -12,7 +12,10 @@ use std::rc::Rc;
 use k3c_platform::Canvas;
 use k3c_rig::paint::Assets;
 
-use super::png::read_png;
+use super::background::Background;
+use super::packs::Packs;
+use super::painted::Shelf;
+use super::png::{Rgba, read_png};
 use super::scales::{apply_scales, apply_sizes, apply_tiling, without_sized};
 use super::{ArtError, Budget, Font, Painted, Plan, Sheet, SheetSpec, load_font, plan_level, upload};
 
@@ -85,8 +88,12 @@ pub struct Library {
     /// Asset → Animation → Sheet (zweistufig, damit `sheet` ohne Schlüssel-Objekt nachschlagen kann).
     sheets: BTreeMap<String, BTreeMap<String, Sheet>>,
     budget: Budget,
-    /// Gemalte Grafik (Entscheidung 015), von allen Bibliotheken geteilt; `None` = Papierschnitt.
+    /// Gemalte Grafik (Entscheidung 015), der jüngste Stand; `None` = Papierschnitt.
     pub painted: Option<Rc<Painted>>,
+    /// Lädt die gemalten Ebenen (nur die geteilte Bibliothek).
+    pub packs: Option<Packs>,
+    /// Liest den Stand der geteilten Bibliothek mit (nur die Bibliothek der Welt).
+    pub shelf: Option<Shelf>,
 }
 
 impl Library {
@@ -107,6 +114,8 @@ impl Library {
             sheets: BTreeMap::new(),
             budget: Budget::default(),
             painted: None,
+            packs: None,
+            shelf: None,
         })
     }
 
@@ -131,12 +140,30 @@ impl Library {
             free,
             got: BTreeMap::new(),
             done: false,
+            planning: None,
+            ahead: None,
+            waits: None,
         })
+    }
+
+    /// Lädt an den gemalten Ebenen weiter, höchstens `room` Byte, mit `None` alles.
+    pub fn run_packs(&mut self, c: &mut dyn Canvas, room: Option<&mut u64>) {
+        if let Some(p) = self.packs.as_mut()
+            && p.run(c, room)
+        {
+            self.painted = Some(p.art());
+        }
     }
 
     /// Liefert die Animation `anim` des Assets `gruppe/id` aus den geladenen Leveln, sonst `None`. Ohne Allokation.
     pub fn sheet(&self, asset: &str, anim: &str) -> Option<&Sheet> {
         self.sheets.get(asset)?.get(anim)
+    }
+
+    /// Ob dem geladenen Asset die Animation fehlt. Ein Asset, das noch nicht geladen ist (Stufe, auf der niemand steht),
+    /// fehlt nicht.
+    pub fn lacks(&self, asset: &str, anim: &str) -> bool {
+        self.sheets.get(asset).is_some_and(|s| !s.contains_key(anim))
     }
 
     /// Meldet, ob das Asset (`gruppe/id`) vollständig ladbar ist (Manifest, PNG, Maße). Weltbilder fragen das vor
@@ -192,9 +219,21 @@ pub struct LevelLoad {
     free: Vec<SheetKey>,
     got: BTreeMap<SheetKey, Sheet>,
     done: bool,
+    /// Plan im Hintergrund, solange er fehlt
+    planning: Option<Background<Result<Vec<Plan>, ArtError>>>,
+    /// Lesen im Hintergrund und das Bild, das noch keinen Platz in einem Bild fand
+    ahead: Option<Background<Result<Rgba, ArtError>>>,
+    waits: Option<(usize, Rgba)>,
 }
 
 impl LevelLoad {
+    /// Gibt nach einem Fehler die schon geladenen Sheets frei.
+    fn failed(&mut self, e: ArtError, canvas: &mut dyn Canvas) -> ArtError {
+        free_sheets(&self.got, canvas);
+        self.got.clear(); // sonst gibt ein folgendes abort dieselben Texturen ein zweites Mal frei
+        e
+    }
+
     /// Lädt bis zu n weitere Sheets und meldet, ob alles geladen und eingestellt ist. Bei einem Fehler sind die schon
     /// geladenen Sheets wieder frei und der alte Stand bleibt.
     pub fn step(&mut self, l: &mut Library, mut n: usize, canvas: &mut dyn Canvas) -> Result<bool, ArtError> {
@@ -207,11 +246,7 @@ impl LevelLoad {
                 Ok(sh) => {
                     self.got.insert((spec.asset.clone(), spec.anim.clone()), sh);
                 }
-                Err(e) => {
-                    free_sheets(&self.got, canvas);
-                    self.got.clear(); // sonst gibt ein folgendes abort dieselben Texturen ein zweites Mal frei
-                    return Err(e);
-                }
+                Err(e) => return Err(self.failed(e, canvas)),
             }
             n -= 1;
         }
@@ -233,7 +268,10 @@ impl LevelLoad {
         }
         apply_tiling(&mut self.got, &l.cfg.tiling);
         for ((asset, anim), s) in std::mem::take(&mut self.got) {
-            l.sheets.entry(asset).or_default().insert(anim, s);
+            // Ein anderes Laden kann dasselbe Sheet inzwischen eingestellt haben
+            if let Some(old) = l.sheets.entry(asset).or_default().insert(anim, s) {
+                free_sheet(&old, canvas);
+            }
         }
         l.levels = self.want.clone();
         l.budget = budget_of(&self.plans);
@@ -275,6 +313,9 @@ impl LevelLoad {
         self.got.len() as f64 / self.todo.len() as f64
     }
 }
+
+#[path = "library_ahead.rs"]
+mod ahead;
 
 /// Plant alle Level in fester Reihenfolge (nach Namen); alle Fehler gesammelt.
 pub fn plan_levels(dir: &std::path::Path, want: &Levels) -> Result<Vec<Plan>, ArtError> {
@@ -320,9 +361,12 @@ pub fn budget_of(plans: &[Plan]) -> Budget {
 
 /// Liest das PNG des Sheets und lädt es hoch.
 fn upload_one(spec: &SheetSpec, canvas: &mut dyn Canvas) -> Result<Sheet, ArtError> {
-    let rgba = read_png(&spec.path)
-        .map_err(|e| ArtError::Missing(format!("Sheet {} nicht lesbar ({e})", spec.path.display())))?;
+    let rgba = read_sheet(&spec.path)?;
     Ok(upload(spec, &rgba.pix, canvas))
+}
+
+fn read_sheet(path: &std::path::Path) -> Result<Rgba, ArtError> {
+    read_png(path).map_err(|e| ArtError::Missing(format!("Sheet {} nicht lesbar ({e})", path.display())))
 }
 
 /// Gibt die GPU-Bilder frei.

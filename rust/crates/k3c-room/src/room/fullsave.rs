@@ -116,7 +116,7 @@ impl<S: Store, L: Log> Manager<S, L> {
             );
             return Err(Fehler::SaveInUse);
         }
-        r.flush();
+        r.flush(&mut env);
         r.write_report(&mut env);
         r.closed = true;
         r.log(

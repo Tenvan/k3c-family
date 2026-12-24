@@ -7,6 +7,11 @@ use k3c_data::sizes::Sizes;
 
 use super::catalog::{BOSS_ASSETS, BossEntry, Catalog, Look, UNIT_PX};
 
+/// Stufe der gemalten Endbosse; das Papierblatt eines solchen Bosses behält die Höhe der Stufe `PAPER_BOSS`, die Papierwelten
+/// bleiben, wie sie sind.
+const END_BOSS: &str = "endboss";
+const PAPER_BOSS: &str = "boss";
+
 /// Letzter Schritt des Katalogs: Größenstufen (Profil mit `sizes`), danach die Ersatz-Bosse, deren Bezug die endgültige
 /// Höhe der Basisart ist.
 pub fn finish(c: &mut Catalog, read: &dyn Fn(&str) -> Result<String, Fehler>, bosses: &[BossEntry], stand_in: f64) {
@@ -44,7 +49,12 @@ pub fn apply(c: &mut Catalog, sizes: &Sizes) {
 }
 
 fn set(l: &mut Look, sizes: &Sizes) {
-    if let Some(px) = sizes.frame_px(&l.asset) {
+    let of = sizes.assets.get(&l.asset);
+    let px = match (of, sizes.stages.get(PAPER_BOSS)) {
+        (Some(a), Some(s)) if a.stage == END_BOSS => Some(s.m * sizes.reference_px / a.visible),
+        _ => sizes.frame_px(&l.asset),
+    };
+    if let Some(px) = px {
         l.height = px / UNIT_PX;
     }
 }

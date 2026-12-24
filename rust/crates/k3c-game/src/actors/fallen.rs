@@ -4,6 +4,7 @@
 
 use super::Actors;
 use super::anim::{ANIM_DEATH, ANIM_IDLE, Pose};
+use super::call::Caller;
 use super::figures::{Class, Figure, Key};
 use super::gestures::number;
 use crate::art::spelltime::{Blasts, Seen};
@@ -100,7 +101,8 @@ impl Actors {
                         ..Pose::default()
                     };
                 }
-                let (stage, x, from) = (e.stage, fg.x, now + wait);
+                let (stage, x, from) = (e.stage, fg.stand(fg.x), now + wait);
+                (fg.caller, fg.entry) = (Caller::default(), None);
                 #[rustfmt::skip]
                 self.fallen.push(Fallen { stage, x, fg, from, dur, glow: 1.0 });
             }

@@ -16,7 +16,8 @@ describe('Blätter der Anzeige', () => {
 
   it('Beutel, Tageszeichen, Vorrat, Balken und Tasten sind vollständig', () => {
     expect(namen('beutel')).toEqual(['leer', 'wenig', 'halb', 'viel', 'prall']);
-    expect(namen('zeichen')).toEqual(['tag', 'abend', 'nacht', 'welle']);
+    expect(namen('zeichen')).toEqual(['tag', 'abend', 'nacht', 'welle', 'wald', 'hoehle', 'mine', 'eisen', 'kristall', 'augen']);
+    expect(namen('auge')).toEqual(['auf']);
     expect(namen('vorrat')).toEqual(['holz', 'stein', 'kupfer', 'eisen', 'kristall']);
     expect(namen('balken')).toEqual(['rahmen', 'boss', 'reise', 'verlust']);
     expect([namen('taste'), namen('muenze'), namen('funke')]).toEqual([['a', 'oben', 'kappe'], ['dreht'], ['ruhe']]);

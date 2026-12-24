@@ -176,6 +176,9 @@ impl Hud {
         if pl.ok[ITEM_SKILLS] {
             self.lean_medals(&mut pen, pl.at[ITEM_SKILLS]);
         }
+        if pl.ok[ITEM_EYES] {
+            self.lean_eyes(&mut pen, pl.at[ITEM_EYES]);
+        }
         self.lean_bars(&mut pen, &pl);
         if pl.ok[ITEM_STORY] && free {
             self.lean_story(&mut pen, st, pl.at[ITEM_STORY], c.rect.dx() as f64);

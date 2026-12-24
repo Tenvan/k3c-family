@@ -1,7 +1,8 @@
 //! Wald einer Zelle: Dichte je Unit der Welt (über Sekunden geglättet), daraus Waldgrund, Licht am Waldrand und Laubvorhänge
 //! für die Strahlen. Jeder Baum der Simulation behält Reihe, Stamm und Krone, solange er steht.
 
-use k3c_platform::{CURTAINS, Curtain, FIELD};
+use k3c_data::painted::Stand;
+use k3c_platform::{CURTAINS, Curtain};
 use k3c_sim::state::{ResourceNode, World as SimWorld};
 
 use crate::art::brush::{Luck, UNIT, View, smooth};
@@ -11,6 +12,8 @@ const REACH: f64 = 3.0;
 const FULL: f32 = 1.25;
 /// Zeitkonstante, mit der sich der Wald nach dem Fällen öffnet, in Sekunden.
 const OPEN_SECONDS: f64 = 1.2;
+/// War der Spieler länger weg (andere Ebene), steht der Wald gleich richtig, ohne dass Gefälltes nachträglich fällt.
+const AWAY_SECONDS: f64 = 5.0;
 /// Halbe Breite, über die sich das Licht vom Waldrand nach innen verliert, in Units.
 const EDGE: usize = 13;
 /// Abstand der Laubvorhänge in Units.
@@ -18,21 +21,11 @@ const CURTAIN_STEP: f64 = 11.0;
 /// Sekunden, die ein gefällter Baum fällt.
 pub const FALL_SECONDS: f64 = 1.5;
 
-/// Reihe eines Baums in der Tiefe des Walds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Row {
-    Deep,
-    Mid,
-    Front,
-    /// Einzelner Baum im Freien.
-    Lone,
-}
-
 /// Ein Baum im Bild.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tree {
     pub units: f64,
-    pub row: Row,
+    pub row: Stand,
     pub luck: Luck,
     /// Neigung: zittert beim Hacken, kippt beim Fallen.
     pub lean: f32,
@@ -57,10 +50,6 @@ pub struct Woods {
     /// Stehende Bäume beim letzten Abgleich: Kennung, Ort, einzeln stehend.
     known: Vec<(i64, f64, bool)>,
     falls: Vec<Fall>,
-    /// Felder an festen Stellen der Welt; `field_x` = x der ersten im Bild.
-    pub field_x: f32,
-    pub field: [f32; FIELD],
-    pub glow: [f32; FIELD],
     pub curtains: [Curtain; CURTAINS],
 }
 
@@ -75,10 +64,11 @@ pub fn is_tree(n: &ResourceNode) -> bool {
     clippy::cast_sign_loss
 )]
 impl Woods {
-    /// Führt den Wald zur Zeit `clock` nach und rechnet die Felder für den Ausschnitt; `sun` = x der Quelle im Bild.
+    /// Führt den Wald zur Zeit `clock` nach und hängt die Vorhänge für den Ausschnitt; `sun` = x der Quelle im Bild.
     pub fn update(&mut self, wd: &SimWorld, clock: f64, v: &View, sun: f32) {
         // Zwischenbilder dürfen die Uhr um Bruchteile zurückstellen; erst ein echter Sprung beginnt neu
-        let fresh = self.seed != wd.seed || clock < self.clock - 1.0 || self.density.is_empty();
+        let jump = clock < self.clock - 1.0 || clock > self.clock + AWAY_SECONDS;
+        let fresh = self.seed != wd.seed || jump || self.density.is_empty();
         let clock = if fresh { clock } else { clock.max(self.clock) };
         self.aim(wd);
         if fresh {
@@ -94,14 +84,6 @@ impl Woods {
         }
         self.clock = clock;
         self.compare(wd, fresh);
-        let step = f64::from((v.right - v.left) / (FIELD - 2) as f32 / UNIT);
-        let first = (v.units(v.left) / step).floor() * step;
-        self.field_x = v.x(first);
-        for i in 0..FIELD {
-            let u = first + step * i as f64;
-            self.field[i] = self.at(u);
-            self.glow[i] = self.light(u);
-        }
         self.hang(v, sun);
     }
 
@@ -235,10 +217,10 @@ impl Woods {
 fn tree(units: f64, lone: bool, lean: f32, alpha: f32) -> Tree {
     let mut luck = Luck::of(17, (units * 64.0) as i64);
     let row = match luck.roll() {
-        _ if lone => Row::Lone,
-        r if r < 0.17 => Row::Front,
-        r if r < 0.46 => Row::Mid,
-        _ => Row::Deep,
+        _ if lone => Stand::Lone,
+        r if r < 0.17 => Stand::Front,
+        r if r < 0.46 => Stand::Mid,
+        _ => Stand::Deep,
     };
     Tree {
         units,

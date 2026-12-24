@@ -87,11 +87,7 @@ fn jede_haelfte_zeigt_das_schild_ihres_koenigs_auf_einer_hoehe() {
         let coin = |i: &&Item| i.look.asset == "icons/muenze-platz";
         let low = p.top.iter().filter(coin).map(|i| i.y).fold(f64::INFINITY, f64::min);
         assert!((low - OVER_KING).abs() < 1e-9, "{name}: Münzen bei {low}");
-        let high = p
-            .top
-            .iter()
-            .filter(|i| i.shape != Shape::Haze)
-            .map(|i| i.y + i.size.max(i.w));
+        let high = p.top.iter().map(|i| i.y + i.size.max(i.w));
         assert!(high.fold(0.0, f64::max) < OVER_KING + 2.3, "{name}: Schild zu hoch");
     }
 }
@@ -147,7 +143,30 @@ fn schilder_verdecken_sich_nie() {
     p.board(30.0, Kind::Note, text("zu fern", 30.0));
     p.hang_boards();
     assert_eq!(texts(&p), ["wartet auf Material", "fern"]);
-    assert_eq!(p.top.iter().filter(|i| i.shape == Shape::Haze).count(), 2);
+}
+
+/// Der Balken der Burg steht zwischen Schild und Krone und bleibt stehen, wenn ein Schild hängt; auf Papier bleibt er, wo er war.
+#[test]
+fn burgbalken_unter_dem_schild() {
+    let (mut w, info) = world(&[10.0], vec![site(1, "wall", 10.0, "unpaid")]);
+    (w.castle.x, w.castle.hp, w.castle.max_hp) = (10.0, 50.0, 100.0);
+    let cam = new_camera(rect(0, 0, 1920, 1080), 10.0, 45.0);
+    let mut p = planner(0);
+    for grow in [1.0, 1.4] {
+        p.top.clear();
+        p.clear_boards(&w, Some(&info));
+        p.boards.grow = grow;
+        p.sites(&w, Some(&info), &cam);
+        p.castle(&w, None, &cam);
+        p.hang_boards();
+        assert_eq!(texts(&p), ["Mauer"]);
+        let bar = p.top.iter().find(|i| i.shape == Shape::Gauge).expect("Balken der Burg");
+        let top = bar.y + crate::actors::gauge::HIGH;
+        assert!(top < OVER_KING, "Balken bis {top} ragt ins Schild");
+    }
+    let mut paper = Planner::new(Some(StubSheets::rc()));
+    paper.castle(&w, None, &cam);
+    assert!(paper.top.iter().any(|i| (i.y - 306.0 / 32.0).abs() < 1e-9));
 }
 
 /// Befund 12: Im geteilten Bild schrumpfen Schilder höchstens um 15 %.

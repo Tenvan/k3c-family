@@ -1,0 +1,9 @@
+{
+  "notes": "Welche Ebenen die Stücke einer Quellgruppe (tools/paint/assets/<gruppe>, im Manifest `quelle`) in ihrem Paket tragen. Eine neue Tiefe trägt sich bei `depths` ein. `shared` zählt die Gruppen auf, deren Stücke mit Absicht im gemeinsamen Paket liegen, das immer geladen ist; ein Test meldet jede Gruppe, die ohne Eintrag dort landet.",
+  "groups": {
+    "forest-things": ["forest"],
+    "depths": ["cave", "mine", "ironhold", "crystal"],
+    "lair": ["forest", "cave", "mine", "ironhold", "crystal"]
+  },
+  "shared": ["effects", "folk", "houses", "hud", "king", "landscape", "spells", "stronghold", "things"]
+}

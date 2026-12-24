@@ -10,19 +10,20 @@ Spiel stumm, nie ein Absturz.
 
 Zwei Schichten. Planer (reine Logik, getestet):
 
-- `register.rs`: Slot-Register `Register` (Busse `sfx`, `music`, `ambient`; Mischpegel; Fackel-Versätze aus `light.json`), `load_register`, Skill-Slots. `tuning.rs`: Stellwerte aus `data/sounds.json` › `mischung`: `Landscape` (Pegel, Reichweiten, Gangarten der Umgebung), `Times` (Musikwechsel) und `Fight` (Nahkampf, Zauber bei Nacht), samt Prüfung.
+- `register.rs`: Slot-Register `Register` (Busse `sfx`, `music`, `ambient`; Mischpegel; Fackel-Versätze aus `light.json`), `load_register`, Skill-Slots. `tuning.rs`: Stellwerte aus `data/sounds.json` › `mischung`: `Landscape` (Pegel, Reichweiten, Gangarten der Umgebung), `Times` (Musikwechsel) und `Fight` (Nahkampf, Zauber bei Nacht), samt Prüfung; `Echoes` = Hall je Ebene (`raeume`).
 - `events.rs` (Ereignis → `SoundCue`, `attenuation`, `night_gain`, Wetter) und `ears.rs` (sichtbarer Ausschnitt je lokalem Spieler; das lauteste Ohr gilt).
 - `danger.rs` (`Watch`: Angriff ab der Warteschlange der Welle, Wachen nur in der Nähe, Boss ab der Sicht eines Spielers, besiegt oder weggeritten), `music.rs` (`MusicState`, Übergangstabelle, Zeiten der Wechsel `change`, `Score`), `deck.rs` (`Deck`: Pegel der bis zu vier klingenden Stücke, einmalige Stücke), `duck.rs` (Absenken unter Warnglocken).
 - `delay.rs` (`Delay`): Treffer an Gegnern, ihr Tod und der Fall des Bosses klingen erst, wenn der Zauber desselben Bilds einschlägt (`art::spelltime`). Ein Gewitter trifft in jedem Takt, solange die Welt es führt (`w.storms`); hörbar ist sein Einschlag und danach alle 0,4 s ein Treffer. Auch die Entwarnung wartet auf den Einschlag (`falling`). In der Pause steht alles Wartende mit dem Bild.
 - `clash.rs` (`Clash`): Schlag und Treffer im Nahkampf unter den Zaubern halten, dichte Folgen treten zurück (`mischung.kampf`, `tuning::Fight`).
-- `tape.rs` (nur Tests): Tonband statt Soundkarte (48 kHz, Stereo) mit demselben Begrenzer (`k3c_platform::Limiter`); damit schreibt `game/film/soundtrack_tests.rs` die Tonspur des Startfilms.
+- `tape.rs` (nur Tests): Tonband statt Soundkarte (48 kHz, Stereo) mit denselben Räumen und demselben Begrenzer (`k3c_platform::{Hall, Limiter}`); damit schreibt `ride_tests.rs` den Ritt vom Wald in die Höhle (`K3C_RITT`) und `game/film/soundtrack_tests.rs` die Tonspur des Startfilms.
 - `ambient.rs` (`Ambience`): Schichten mit nachgeführtem Pegel aus Tageszeit, Baumdichte und Abstand; Hufschlag je Gangart; in der Pause gedämpft.
+- `depths.rs` (`LEVELS`): je Ebene unter Tage Musik, Teppich, Hufschlag, Raum und Klang der Ankunft über die Biom-ID; `ahead` nennt die Klänge der Ebene, vor deren Eingang oder Treppe ein Spieler steht (`Mix::soon`), damit der Wechsel ohne Lücke einsetzt. Bei zwei Spielern in verschiedenen Stufen teilt `ambient.rs` die Umgebung nach Spielern, die Musik folgt der flachsten Tiefe.
 - `mix.rs` (`Planner`, `Mix`): alles zusammen je Takt. `Frame::scenery`: Hinter dem Menü nur Menüstück und Landschaft; der Startfilm klingt wie ein Spieltag und endet im Menüstück. `Mix::bell` ist die Glocke einer Welle als Ersatz für das Horn.
 
 Gerät: `atlas.rs` und `bank.rs` (kurze Effekte, beim ersten hörbaren Mix geladen), `store.rs` (`Store`: Musik, Umgebung und lange Effekte (`bank::in_background`),
 in einem eigenen Faden dekodiert, nach einer Minute ohne Nutzung freigegeben; Warnung, Kampf, Entwarnung, Boss, Hufschlag und
 Zauber bleiben geladen; fällt der Faden aus, steht das einmal im Log), `output.rs` (`Output`-Trait, `Silent`, `Device` über
-`k3c_platform::AudioOut`: `follow` hält die langen Stimmen auf Stand und wiederholt abgewiesene Starts, Effekte belegen
+`k3c_platform::AudioOut`; hält laufende Effekte in der Pause an, schickt Klänge unter Tage in ihren Raum) und `tracks.rs` (`follow` hält die langen Stimmen auf Stand und wiederholt abgewiesene Starts, Effekte belegen
 höchstens `MAX_EFFECTS` Stimmen, die Glocke läutet nur, wenn das Horn nicht zu hören ist). `mod.rs`: `Sound { plan: Planner, out: Box<dyn Output> }`, `Sound::new` (stumm in Tests oder bei
 fehlendem Register), `new_silent`, `new_sound`. Tests nehmen `NullAudio` oder `testutil::FakeAudio`.
 

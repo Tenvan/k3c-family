@@ -46,8 +46,8 @@ fn reihen_und_einzelner_baum() {
     w.update(&wd, 0.0, &v, 1250.0);
     let mut rows = Vec::new();
     w.each_tree(&wd, &v, |t| rows.push((t.units, t.row)));
-    assert!(rows.contains(&(100.0, Row::Lone)));
-    for r in [Row::Deep, Row::Mid, Row::Front] {
+    assert!(rows.contains(&(100.0, Stand::Lone)));
+    for r in [Stand::Deep, Stand::Mid, Stand::Front] {
         assert!(rows.iter().any(|t| t.1 == r), "{r:?} fehlt");
     }
 }

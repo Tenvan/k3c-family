@@ -14,16 +14,21 @@ export interface Entry {
 // Pflichtdateien des Rust-Pakets (relativ zum Paketordner).
 const REQUIRED_FILES = [
   'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'public/schrift/LICENSE',
+  // gemalter Look (Entscheidung 015): je Ebene ihre Datei, dazu die Zuordnung der Stücke zu den Ebenenpaketen
+  ...['forest', 'cave', 'mine', 'ironhold', 'crystal'].map((ebene) => `data/painted/${ebene}.json`), 'data/painted-packs.json',
 ];
 
 // Größte erlaubte Fenster-EXE (RU56, B-1135: Schwelle 5 MB, kein GUI-Framework).
 const MAX_DEVWIN_BYTES = 5 * (1 << 20);
 
 // Pflichtordner müssen mindestens eine Datei enthalten, deren Name auf das Suffix endet (leer = beliebig).
-// data/worlds hält die Welten des Pakets (B-1210).
+// data/worlds hält die Welten des Pakets (B-1210). Die gemalten Gruppen stehen einzeln da: Fehlt eine, zeigt das Spiel
+// ihre Ebene oder ihre Wesen still als Papierschnitt.
+const PAINTED_DIRS = ['landschaft', 'hoehle', 'mine', 'eisen', 'kristall', 'gegner', 'bosse', 'objekte'];
 const REQUIRED_DIRS: [dir: string, suffix: string][] = [
   ['data', '.json'], ['data/worlds', '.json'], ['public/grafik', 'index.paper.json'],
-  ['public/grafik/gemalt/landschaft', 'manifest.json'], ['public/audio', ''], ['public/rig', ''],
+  ...PAINTED_DIRS.map((group): [string, string] => [`public/grafik/gemalt/${group}`, 'manifest.json']),
+  ['public/audio', ''], ['public/rig', ''],
 ];
 
 const FORBIDDEN_EXT = ['.go', '.rs', '.pdb', '.tmp'];

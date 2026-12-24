@@ -1,0 +1,141 @@
+{
+  "notes": "Eisenstollen (Tiefe 3): Hallen der Schmiedestadt, Hochöfen am Lavasee, Glut gegen kaltes Eisen. Die Quelle ist der Ofen; er wiederholt sich alle 2400 Punkte seiner Schicht.",
+  "keys": [
+    [0, "fest"],
+    [4, "fest"]
+  ],
+  "light": { "kind": "fern", "x": 1235, "y": 505, "scroll": 0.3, "every": 2400, "strength": 1, "fire": 1.5 },
+  "shade": { "from": "openings", "base": 0.6, "dx": 0, "radius": [420, 1100], "glow": [0.9, 0.35] },
+  "trees": false,
+  "ceiling": true,
+  "water": "landschaft/wasser-striche",
+  "far": [
+    { "kind": "sky", "piece": "landschaft/himmel-striche" },
+    { "kind": "strip", "piece": "eisen/fels", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.16, "y": 626 },
+    { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.18, "speed": 3, "y": 552, "ky": 0.55, "alpha": 0.5 },
+    { "kind": "scatter", "family": "eisen/stadt", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.2, "seed": 5, "step": 760, "y": 558, "chance": 0.85 },
+    { "kind": "light", "family": "eisen/ofen", "art": "color" },
+    { "kind": "light", "family": "eisen/ofen-maul", "art": "color" },
+    { "kind": "light", "family": "eisen/ofen-lippe", "art": "color" },
+    { "kind": "light", "family": "eisen/lavafall-links", "art": "color" },
+    { "kind": "light", "family": "eisen/lavafall-rechts", "art": "color" },
+    { "kind": "strip", "piece": "eisen/see-fern", "art": "color", "scroll": 0.3, "y": 553 },
+    { "kind": "strip", "piece": "eisen/see-kruste", "art": "color", "scroll": 0.3, "speed": -5, "y": 555, "alpha": 0.8 },
+    { "kind": "strip", "piece": "eisen/glutdunst", "art": "color", "haze": 1, "scroll": 0.3, "speed": 4, "y": 560, "alpha": 0.45 },
+    { "kind": "light", "family": "eisen/ofenschein", "art": "color", "haze": 1 },
+    { "kind": "light", "piece": "eisen/schlotrauch", "art": "color", "dx": -85, "dy": -304, "alpha": 0.8 },
+    { "kind": "strip", "piece": "eisen/halle-fern", "art": "far", "ramp": "far2", "haze": 0.95, "scroll": 0.42, "y": 626 },
+    { "kind": "strip", "piece": "eisen/see-nah", "art": "color", "scroll": 0.5, "y": 576 },
+    { "kind": "light", "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.37 },
+    { "kind": "light", "piece": "eisen/funken-1", "art": "color", "haze": 1, "dy": 50 },
+    { "kind": "light", "piece": "eisen/funken-2", "art": "color", "haze": 1, "dx": -310, "dy": 50 },
+    { "kind": "strip", "piece": "eisen/halle-nah", "art": "far", "ramp": "far2", "haze": 0.6, "scroll": 0.62, "y": 626 }
+  ],
+  "rows": {
+    "mid": [
+      { "kind": "scatter", "family": "eisen/pfeiler-tief", "art": "body", "haze": 0.35, "scroll": 0.76, "seed": 11, "step": 900, "y": 618, "chance": 0.75, "size": [0.95, 1.1] }
+    ],
+    "near": [
+      { "kind": "scatter", "family": "eisen/bruestung", "art": "body", "seed": 12, "step": 560, "y": 603, "chance": 0.85 },
+      { "kind": "strip", "piece": "eisen/weg", "art": "body", "y": 626 },
+      { "kind": "scatter", "family": "eisen/mast", "art": "body", "haze": 0.12, "scroll": 0.9, "seed": 13, "step": 1500, "y": 616, "chance": 0.7 },
+      { "kind": "scatter", "family": "eisen/pfeiler-mitte", "art": "body", "haze": 0.08, "seed": 14, "step": 1650, "y": 614, "chance": 0.7, "clear": 5 },
+      { "kind": "scatter", "family": "eisen/pfeiler-vorn", "art": "body", "seed": 15, "step": 1240, "y": 630, "size": [0.95, 1.05], "chance": 0.85, "clear": 6 },
+      { "kind": "scatter", "family": "eisen/kette-haken", "art": "body", "from": "top", "limit": 0, "y": 0, "seed": 16, "step": 900, "chance": 0.7 },
+      { "kind": "scatter", "family": "eisen/kette-bogen", "art": "body", "from": "top", "limit": 0, "y": 0, "seed": 17, "step": 1300, "chance": 0.6 },
+      { "kind": "scatter", "piece": "eisen/tiegel", "art": "body", "from": "top", "limit": 0, "y": -10, "seed": 18, "step": 2900, "chance": 0.7, "glow": 1 },
+      { "kind": "scatter", "family": "eisen/schlacke", "art": "body", "seed": 21, "step": 820, "y": [624, 634], "chance": 0.7, "clear": 3, "glow": 1 }
+    ],
+    "path": [
+      { "kind": "scatter", "piece": "eisen/esse-kalt", "art": "body", "seed": 24, "step": 3100, "y": 622, "chance": 0.6, "clear": 6 }
+    ],
+    "over": [
+      { "kind": "light", "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.09 }
+    ]
+  },
+  "ground": [
+    { "kind": "strip", "piece": "eisen/kai", "art": "body", "y": 626 },
+    { "kind": "scatter", "piece": "eisen/auslass", "art": "body", "seed": 26, "step": 2600, "y": 626, "chance": 0.8, "flip": false, "also": {"piece": "eisen/rinnsal", "art": "color"} },
+    { "kind": "scatter", "piece": "eisen/dampf", "art": "color", "seed": 26, "step": 2600, "y": 694, "chance": 0.8, "flip": false, "alpha": 0.5 }
+  ],
+  "front": [
+    { "kind": "scatter", "family": "eisen/vorn-unten", "art": "front", "from": "bottom", "y": 8, "fit": [0, 1], "seed": 31, "step": 1750, "scroll": 1.3, "chance": 0.75 },
+    { "kind": "scatter", "family": "eisen/vorn-oben", "art": "front", "from": "top", "y": -6, "fit": [0.6, 0.4], "seed": 33, "step": 2900, "scroll": 1.4, "chance": 0.6, "sway": [0.008, 0.5, 0.002] }
+  ],
+  "lamps": [],
+  "places": {
+    "gallery": [
+      { "kind": "place", "list": "near", "family": "eisen/lager", "art": "body", "y": 621, "clear": 2.2 }
+    ],
+    "forge": [
+      { "kind": "place", "piece": "eisen/esse-schein", "art": "color", "haze": 1, "y": 630, "flip": false, "list": "near", "clear": 2.2 },
+      { "kind": "place", "piece": "eisen/esse", "art": "body", "y": 623, "flip": false, "glow": 1, "also": {"piece": "eisen/esse-flammen", "art": "color"}, "lamp": {"dx": -20, "dy": -60, "color": "#ff9a40", "radius": 300, "k": 0.7, "flicker": 0.12}, "list": "near", "clear": 2.2 },
+      { "kind": "place", "piece": "eisen/esse-rauch", "art": "color", "y": 352, "flip": false, "alpha": 0.7, "list": "near", "clear": 2.2 },
+      { "kind": "place", "piece": "eisen/amboss", "art": "body", "y": 630, "list": "path", "flip": false, "dx": 150, "clear": 2.2 }
+    ],
+    "lava": [
+      { "kind": "place", "piece": "eisen/lava-weg", "art": "color", "y": 626, "glow": 1, "also": {"piece": "eisen/lava-rand", "art": "body"} },
+      { "kind": "place", "piece": "eisen/lava-ufer", "art": "color", "y": 626, "glow": 1, "also": {"piece": "eisen/lava-mauer", "art": "body"} },
+      { "kind": "place", "piece": "eisen/dampf", "art": "color", "y": 704, "dx": -96, "alpha": 0.6 },
+      { "kind": "place", "piece": "eisen/dampf", "art": "color", "y": 706, "dx": 78, "alpha": 0.5 }
+    ]
+  },
+  "tones": {
+    "fest": {
+      "sky": [
+        [0, "#101a25"],
+        [0.18, "#1a2835"],
+        [0.4, "#32414f"],
+        [0.58, "#5f5552"],
+        [0.72, "#a5633f"],
+        [0.86, "#e28a42"],
+        [1, "#f7a850"]
+      ],
+      "source": { "r": 34, "core": 0, "color": "#ffe0a0", "halo": "#ff9640", "haloR": 330 },
+      "haze": "#34424f",
+      "hazeLight": "#f39a4c",
+      "cloud": 0.8,
+      "fog": 1,
+      "above": "#6a96c8",
+      "below": "#9a5c38",
+      "key": "#ff9a48",
+      "keyK": 1.1,
+      "rimK": 1,
+      "figureSaturation": 0.95,
+      "ray": "#ff9a48",
+      "rayK": 0.62,
+      "valleyK": 0,
+      "glint": "#ffb468",
+      "water": "#16303f",
+      "waterK": 0.26,
+      "window": "#ffb546",
+      "fire": 1,
+      "saturation": 1.05,
+      "contrast": 1.05,
+      "vignette": 0.42,
+      "ramps": {
+        "cloud": "#79554b #9a6148 #c17547 #df874a #e79656 #eca05e",
+        "far1": "#4f5057 #7a5a4e #b46e48 #de8549",
+        "far2": "#2b3642 #474a52 #94634a #dd8a4c",
+        "forest1": "#3e434f #534c4f #7b554a #bf7447",
+        "forest2": "#1e242c #2a3039 #3f4349 #706156 #b1784a",
+        "depths": "#25374e #3e434f #76544b #d17d47",
+        "leaf": "#12171e #181e26 #232931 #383d45 #5e5b5a #b2784b",
+        "bark": "#11161d #161c23 #1f252d #373d45 #986f4f",
+        "moss": "#171d25 #252b34 #43464c #916c50",
+        "earth": "#12171e #161c23 #1d232b #30363f #635c59",
+        "grass": "#161b22 #212730 #393e46 #675e58 #b67b4c",
+        "stone": "#181e25 #272d36 #3f4349 #6b5f57 #b57b4c",
+        "wood": "#12171e #181e25 #242a33 #3d4148 #986f4f",
+        "cloth": "#21272f #3b4047 #786455 #b67c4c #d29157",
+        "castle": "#574d4f #75544b #a56748 #e28d4f",
+        "front": "#04070b #0a1017 #141d28"
+      }
+    }
+  },
+  "waterLook": {
+    "calm": 0.15,
+    "sparkle": 1.2,
+    "path": 1.2
+  }
+}

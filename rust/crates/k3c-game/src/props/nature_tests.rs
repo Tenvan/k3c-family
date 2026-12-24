@@ -202,6 +202,9 @@ fn variant_look_kristallfarbe() {
 fn node_und_entity_looks() {
     assert!(!node_look("unbekannt", 1.0, "forest").ok(), "unbekannte Art: keins");
     assert_eq!(node_look("copperOre", 1.0, "mine"), object("erzbrocken"));
+    // AC-43, AC-51: Die Adern der Mine und des Eisenstollens haben ihr eigenes Stück
+    assert_eq!(node_look("copperVein", 1.0, "mine"), object("ader-kupfer"));
+    assert_eq!(node_look("ironVein", 1.0, "ironhold"), object("ader-eisen"));
     assert_eq!(entity_look("harbor", "forest").map(|(_, dx)| dx), Some(-HARBOR_SHIFT));
     assert_eq!(
         entity_look("recruitCamp", "cave").map(|(l, _)| l.anim),

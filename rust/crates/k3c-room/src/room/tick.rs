@@ -18,9 +18,9 @@ fn depths_text(depths: &[Option<usize>]) -> String {
 
 impl Room {
     /// Rechnet einen Schritt mit 1/`TICK_HZ` Sekunden, im Zeitraffer `scale()` solche Schritte. Ein Raum ohne verbundenes
-    /// Gerät ist pausiert und tickt nicht. Wechselt ein Gerät die Stufe, speichert der Raum und schickt das neue Level
-    /// vor dem Zustand; dazu speichert er im Takt `SAVE_EVERY_SECS` und bei Tagesanbruch (`autosave`). `false`: Der Raum
-    /// ist geschlossen.
+    /// Gerät ist pausiert und tickt nicht. Wechselt ein Gerät die Stufe, schickt der Raum das neue Level vor dem
+    /// Zustand und speichert kurz danach; dazu speichert er im Takt `SAVE_EVERY_SECS` und bei Tagesanbruch (`autosave`).
+    /// `false`: Der Raum ist geschlossen.
     pub fn tick(&mut self, env: &mut Env) -> bool {
         if self.closed {
             return false;
@@ -58,16 +58,15 @@ impl Room {
         self.tick += 1;
         // der Tag zählt bei Tagesanbruch weiter (world_cycle.go)
         let dawn = self.isl.stages[0].cycle.day > day;
-        let mut travelled = self.push_states_saved(env);
-        if self.switch_island(env) {
+        let sent = self.push_states_saved(env);
+        let island = self.switch_island(env);
+        if island {
             // erst die Ereignisse des letzten Ticks der alten Insel, dann Level und Zustand der neuen (B-385)
             self.push_states(env);
-            travelled = true;
         }
         let after = self.depths();
         if before != after {
             // irgendein Monarch hat die Stufe gewechselt
-            travelled = true;
             let (vorher, nachher, tick) = (depths_text(&before), depths_text(&after), self.tick);
             self.log(
                 env,
@@ -77,7 +76,8 @@ impl Room {
             );
             self.broadcast_seats();
         }
-        self.autosave(env, travelled, dawn);
+        let stage = before != after && !island;
+        self.autosave(env, dawn || island || (sent && !stage), stage);
         true
     }
 

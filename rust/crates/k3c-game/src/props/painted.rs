@@ -76,6 +76,15 @@ impl Works<'_> {
         }
     }
 
+    /// Dunkler Saum um ein Zeichen über den Bauten; Bauten selbst haben keinen.
+    pub fn rim(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
+        if !self.lit
+            && let Some(clip) = self.clip(it)
+        {
+            super::rim::icon(dst, c, &clip, it.phase + clip.at(self.clock), it);
+        }
+    }
+
     /// Zeichnet ein einzelnes Bild; `false`, wenn es nicht gemalt ist.
     pub fn sprite(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) -> bool {
         let Some(clip) = self.clip(it) else {

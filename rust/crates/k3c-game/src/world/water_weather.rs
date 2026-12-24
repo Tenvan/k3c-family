@@ -91,7 +91,10 @@ impl World {
     /// Welt; nach der fernen Schicht gerufen.
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn draw_weather_sky(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
-        let Some(wd) = stage_of(f, c).and_then(|s| s.world.as_deref()) else {
+        let Some(st) = stage_of(f, c) else {
+            return;
+        };
+        let Some(wd) = st.world.as_deref() else {
             return;
         };
         let sight = sight_of(wd);
@@ -101,7 +104,7 @@ impl World {
         let r = c.world_rect();
         let (x, y, w, h) = (r.min.x as f32, r.min.y as f32, r.dx() as f32, r.dy() as f32);
         let band = h * CLOUD_SHARE as f32;
-        let paper = !matches!(self.painted, crate::world::painted::Canvasser::Open(_));
+        let paper = !self.painted.shows(&st.level);
         let cloud = self
             .lib
             .as_ref()

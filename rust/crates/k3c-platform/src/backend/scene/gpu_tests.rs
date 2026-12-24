@@ -55,6 +55,7 @@ fn scene(ray_k: f32) -> Scene {
             disc: 1.0,
             height: 0.3,
             strength: 1.0,
+            side: 1.0,
         },
         tones,
         // Strahlen stehen zwischen Stämmen, darum überall Wald
@@ -167,4 +168,60 @@ fn szene_kommt_mit_sonne_figur_und_feuer_an() {
         gains.iter().filter(|g| g.0 > 6).count() > 12,
         "Strahlen unter der Sonne"
     );
+}
+
+/// Fels, Wolke, Stamm, Laub, Halm und Ufer nebeneinander, Strahlen darüber; die erloschene Quelle steht bei `x`.
+fn wall(off: &mut Offscreen, x: f32, side: f32) -> Vec<u8> {
+    let c = off.canvas();
+    // Ton mittel, Normale nach rechts oben
+    let img = c.texture(&[128, 220, 60, 255].repeat(4), 2, 2);
+    let whole = Rect::new(0.0, 0.0, 2.0, 2.0);
+    let mut s = scene(0.0);
+    s.source = Source {
+        x,
+        y: 505.0,
+        disc: 0.0,
+        height: 0.0,
+        strength: 0.0,
+        side,
+        ..s.source
+    };
+    assert!(c.scene(&s));
+    let arts = [Art::Far, Art::Cloud, Art::Trunk, Art::Leaf, Art::Grass, Art::Bank];
+    for (art, x) in arts.into_iter().zip([0.0_f32, 320.0, 640.0, 960.0, 1280.0, 1600.0]) {
+        let tf = Affine {
+            a: 160.0,
+            d: 540.0,
+            tx: x,
+            ..Affine::IDENTITY
+        };
+        c.paint(Some(img), whole, tf, &Paint::new(art));
+    }
+    let full = Affine {
+        a: 960.0,
+        d: 540.0,
+        ..Affine::IDENTITY
+    };
+    let rays = Paint {
+        haze: 0.4,
+        ..Paint::new(Art::Rays)
+    };
+    c.paint(None, whole, full, &rays);
+    off.shoot().expect("Bild lesen")
+}
+
+/// Zwischen zwei Quellen springt ihre Lage um eine volle Wiederholung (Eisenstollen: von 2160 nach -240). Zählt die Lage
+/// dort nicht, bleibt jede Malweise gleich; zählte sie, klappte die Lichtseite im ganzen Bild um.
+#[test]
+fn wechsel_der_quelle_laesst_die_lichtseite_stehen() {
+    let Ok(mut off) = Offscreen::open(W, H) else {
+        eprintln!("keine Grafikkarte, übersprungen");
+        return;
+    };
+    let mut worst = |side: f32| {
+        let (right, left) = (wall(&mut off, 2160.0, side), wall(&mut off, -240.0, side));
+        right.iter().zip(&left).map(|(a, b)| a.abs_diff(*b)).max().unwrap_or(0)
+    };
+    assert!(worst(0.0) <= 1, "Sprung um {} von 255", worst(0.0));
+    assert!(worst(1.0) > 20, "sonst sagt die Probe nichts: {}", worst(1.0));
 }

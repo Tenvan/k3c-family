@@ -71,6 +71,7 @@ fn device_stays_off_without_sound() {
         vec![Request {
             slot: "sfx:coin".into(),
             gain: 1.0,
+            ..Request::default()
         }]
     };
     assert!(

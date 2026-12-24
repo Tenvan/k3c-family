@@ -22,6 +22,15 @@ const ENAMEL: f64 = 25.0;
 const FILL_UNITS: f64 = 187.5;
 const DIM: [f32; 4] = [0.03, 0.02, 0.06, 0.58];
 
+/// Farbtöne der Ebenen: Wald, Höhle (Moos und Türkis), Mine (Bernstein), Eisenstollen (Glut über kaltem Eisen),
+/// Kristallhöhle (Eis über Nachtblau); Magenta gehört den Gegnern.
+const LEAF: Tones = [0xfffbe0, 0xf4eeb0, 0xd8dc80, 0xb0c260, 0x86a24e, 0x647f42];
+const MOSS: Tones = [0xf2fdf2, 0xd2eede, 0xa6d8c6, 0x78bcae, 0x549c94, 0x3e7c7c];
+const AMBER: Tones = [0xfff0c0, 0xffd67e, 0xf6b048, 0xda8a30, 0xb46a28, 0x8c4e28];
+const FORGE: Tones = [0xfff2c4, 0xffc470, 0xff9040, 0xe4602c, 0xa85244, 0x74626e];
+const ICE: Tones = [0xf8ffff, 0xd4f4ff, 0x9ce0fa, 0x68bcf0, 0x4c94dc, 0x4470c0];
+const VENOM: Tones = [0xfff0f8, 0xffc4e0, 0xff8cc0, 0xf05c9e, 0xc83e7c, 0x983060];
+
 /// Metall und Schein der Zeile des Tages.
 pub(super) fn look_of(s: Sign) -> (Tones, u32) {
     match s {
@@ -29,6 +38,21 @@ pub(super) fn look_of(s: Sign) -> (Tones, u32) {
         Sign::Dusk => (EMBER, 0xff8a48),
         Sign::Wave => (EMBER, 0xff5a3c),
         Sign::Night => (SILVER, 0x9cc8ec),
+        Sign::Forest => (LEAF, 0xc8e07a),
+        Sign::Cave => (MOSS, 0x6fd8c4),
+        Sign::Mine => (AMBER, 0xffb648),
+        Sign::Iron => (FORGE, 0xff7a34),
+        Sign::Crystal => (ICE, 0x6cc4ff),
+        Sign::Eyes => (VENOM, 0xff4f9e),
+    }
+}
+
+/// Schatten unter der Zeile des Tages: am Tag schwach, die Sonne daneben soll strahlen.
+fn dark_of(s: Sign) -> f64 {
+    if matches!(s, Sign::None | Sign::Day | Sign::Dusk | Sign::Wave) {
+        0.4
+    } else {
+        0.7
     }
 }
 
@@ -61,8 +85,7 @@ impl Hud {
         // Ganze Pixel je Stufe: Jede Größe legt eigene Buchstaben an
         let q = (px * (0.9 + 0.1 * g)).round() / px;
         let (tw, top) = (w * q, r.y + r.h - h + h * (1.0 - q) / 2.0);
-        // Nur unter der Schrift und am Tag schwach: Die Sonne daneben soll strahlen
-        let dark = if l.sign == Sign::Night { 0.7 } else { 0.4 };
+        let dark = dark_of(l.sign);
         self.paint
             .shade_near(pen.dst, Rect::new(x - (tw - lead) / 2.0, top, tw, h * q), dark * a);
         let (from, y) = ((tw + lead) / 2.0 + RULE_GAP * k, r.y + r.h - h * 0.48);

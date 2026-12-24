@@ -31,6 +31,7 @@ impl Frame {
             x: s.scene.source.x,
             strength: s.scene.source.strength,
             height: s.scene.source.height,
+            side: s.scene.source.side,
             night: s.scene.night,
         })
     }

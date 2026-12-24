@@ -3,9 +3,13 @@ import type { Stueck } from './desk';
 import { entwarnung } from './music/allClear';
 import { boss } from './music/boss';
 import { kampf } from './music/battle';
+import { hoehle } from './music/cave';
+import { kristall } from './music/crystal';
 import { tag } from './music/day';
 import { abend } from './music/evening';
+import { eisen } from './music/iron';
 import { menue } from './music/menu';
+import { mine } from './music/mine';
 import { morgen } from './music/morning';
 import { nacht } from './music/night';
 import { warnung } from './music/warning';
@@ -23,8 +27,10 @@ const zauber = (id: string): Klang => ({ name: zauberDatei(id), lufs: ZAUBER[id]
 const ereignis = (id: string): Klang => ({ name: id, lufs: EREIGNISSE[id].laut, schleife: false, guete: ZAUBER_GUETE, zauber: id });
 
 export const klaenge = (): Klang[] => [
-  ...[morgen, tag, abend, nacht, menue, warnung, kampf, boss, entwarnung].map(musik),
+  ...[morgen, tag, abend, nacht, menue, warnung, kampf, boss, entwarnung, hoehle, mine, eisen, kristall].map(musik),
   natur('wind-wald'), natur('voegel-morgen'), natur('voegel-tag'), natur('grillen', 'grillen-nacht'), natur('kauz'), natur('fluss'), natur('feuer'),
   natur('sturm'), natur('flut'), natur('huf-schritt', 'schritt-gras'), natur('huf-trab', 'trab-gras'), natur('huf-galopp', 'galopp-gras'),
+  natur('tiefe-hoehle', 'hoehle'), natur('tiefe-mine', 'mine'), natur('tiefe-eisen', 'eisenstollen'), natur('tiefe-kristall', 'kristallhoehle'),
+  ...['fels', 'bohlen', 'eisen', 'kristall'].flatMap((b) => ['schritt', 'trab', 'galopp'].map((g) => natur(`huf-${g}-${b}`, `${g}-${b}`))),
   ...Object.keys(ZAUBER).map(zauber), ...Object.keys(EREIGNISSE).map(ereignis),
 ];

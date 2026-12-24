@@ -1,11 +1,12 @@
 //! `impl Canvas for Frame`: Aufrufe → Instanzen und Dreiecke (siehe `batch.rs`).
 
 use crate::batch::{Inst, Pending, SOLID, Vertex};
+use crate::pixels::Space;
 use crate::scene::PaintInst;
 use crate::ttf::{ATLAS, quant_px};
 use crate::{
-    Affine, Art, Blend, Canvas, Filter, FontId, Frame, LOGICAL, Lamp, MirrorUniforms, Paint, Rect, RiverUniforms,
-    Scene, Sky, TexId, font,
+    Affine, Art, Blend, Canvas, Filter, FontId, Frame, LOGICAL, Lamp, MirrorUniforms, Paint, Pixels, Rect,
+    RiverUniforms, Scene, Sky, Strip, TexId, font,
 };
 
 impl Canvas for Frame {
@@ -43,16 +44,26 @@ impl Canvas for Frame {
 
     fn texture_with(&mut self, rgba: &[u8], w: u32, h: u32, filter: Filter) -> TexId {
         assert_eq!(rgba.len(), w as usize * h as usize * 4, "RGBA8 erwartet");
-        self.add_texture((w, h), filter, rgba.to_vec(), None, false)
+        self.add_texture((w, h), filter, rgba.to_vec())
     }
 
-    fn texture_pair(&mut self, color: &[u8], normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
-        let n = w as usize * h as usize * 4;
-        assert!(
-            color.len() == n && normal.is_none_or(|b| b.len() == n),
-            "RGBA8 gleicher Größe erwartet"
-        );
-        self.add_texture((w, h), Filter::Linear, color.to_vec(), normal.map(<[u8]>::to_vec), true)
+    fn texture_space(&mut self, like: &Pixels, normal: bool) -> TexId {
+        let (w, h) = like.size();
+        let id = self.new_texture((w, h), like.bytes() * (1 + u64::from(normal)));
+        self.spaces.push(Space {
+            id,
+            w,
+            h,
+            levels: like.levels().len() as u32,
+            normal,
+        });
+        id
+    }
+
+    fn texture_rows(&mut self, t: TexId, s: Strip) {
+        if self.tex_size(t).is_some() {
+            self.strips.push((t, s));
+        }
     }
 
     fn can_paint(&self) -> bool {
@@ -276,32 +287,22 @@ impl Frame {
             return t;
         }
         let blank = vec![0; (ATLAS * ATLAS * 4) as usize];
-        let id = self.add_texture((ATLAS, ATLAS), Filter::Linear, blank, None, false);
+        let id = self.add_texture((ATLAS, ATLAS), Filter::Linear, blank);
         self.atlas_tex = Some(id);
         id
     }
 
-    fn add_texture(
-        &mut self,
-        (w, h): (u32, u32),
-        filter: Filter,
-        rgba: Vec<u8>,
-        normal: Option<Vec<u8>>,
-        mips: bool,
-    ) -> TexId {
+    /// Vergibt die Nummer einer Textur mit `bytes` Byte auf der Grafikkarte.
+    fn new_texture(&mut self, (w, h): (u32, u32), bytes: u64) -> TexId {
         let id = TexId(self.sizes.len() as u32);
         self.sizes.push((w.max(1), h.max(1)));
-        let raw = (rgba.len() + normal.as_ref().map_or(0, Vec::len)) as u64;
-        self.bytes.push(if mips { raw * 21 / 16 } else { raw });
-        self.pending.push(Pending {
-            id,
-            w,
-            h,
-            filter,
-            rgba,
-            normal,
-            mips,
-        });
+        self.bytes.push(bytes);
+        id
+    }
+
+    fn add_texture(&mut self, (w, h): (u32, u32), filter: Filter, rgba: Vec<u8>) -> TexId {
+        let id = self.new_texture((w, h), rgba.len() as u64);
+        self.pending.push(Pending { id, w, h, filter, rgba });
         id
     }
 }

@@ -187,7 +187,7 @@ fn pause_dampens_instead_of_cutting() {
 }
 
 #[test]
-fn danger_silences_the_crickets_and_depth_everything_but_fire() {
+fn danger_silences_the_crickets_and_depth_the_forest() {
     let mut r = run();
     let f = game_frame(&wood("night", 0.5, 0.0, &[0.0]), 1, &[]);
     r.hold(&f, Mood::default(), 20);
@@ -205,7 +205,11 @@ fn danger_silences_the_crickets_and_depth_everything_but_fire() {
     w.biome.depth = 1;
     w.castle.x = 1.0;
     let deep = settled(&w);
-    assert!(deep.out.len() == 1 && deep.of(FIRE) > 0.8, "{:?}", deep.out);
+    assert!(
+        deep.of(FIRE) > 0.8 && deep.out.len() == 3,
+        "Feuer, Fluss, Teppich: {:?}",
+        deep.out
+    );
 }
 
 // Hufschlag je reitendem Monarch in seiner Gangart; nachts leiser, Gefallene und Stehende still.
@@ -241,7 +245,8 @@ fn every_layer_has_a_file() {
     let reg = real_register();
     let slots = [WIND, BIRDS_DAWN, BIRDS_DAY, CRICKETS, OWL, RIVER, FIRE].map(|l| l.1);
     let weather = [super::super::events::SLOT_STORM, super::super::events::SLOT_FLOOD];
-    let all: Vec<&str> = slots.into_iter().chain(HOOVES).chain(weather).collect();
+    let depths = LEVELS.iter().flat_map(|l| [l.carpet.1].into_iter().chain(l.hooves));
+    let all: Vec<&str> = slots.into_iter().chain(HOOVES).chain(weather).chain(depths).collect();
     for s in &all {
         let file = reg.ambient.get(*s).unwrap_or_else(|| panic!("{s}: kein Slot"));
         assert!(

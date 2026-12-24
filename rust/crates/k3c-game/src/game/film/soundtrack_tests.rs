@@ -6,19 +6,16 @@
 //! Repo-Wurzel, nur unter `.work/`) und daneben Effekte, Musik und Umgebung einzeln.
 
 use std::cell::RefCell;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
-
-use k3c_platform::AudioOut;
 
 use super::shots::SHOTS;
 use super::{Film, Phase};
-use crate::audio::mix::{Mix, Planner, Request};
-use crate::audio::output::{Device, Output, new_device};
-use crate::audio::register::{Register, load_register};
-use crate::audio::tape::{RATE, Reel, Tape, fade_out, limit, write_wav};
+use crate::audio::mix::Planner;
+use crate::audio::output::Output;
+use crate::audio::register::load_register;
+use crate::audio::tape::{RATE, Reel, allowed, fade_out, limit, loaded, root, write_wav};
 use crate::game::layout;
 use crate::view::cell::rect;
 use crate::view::frame::Frame;
@@ -29,48 +26,6 @@ const TPS: usize = 30;
 const BACKDROP: i64 = 180;
 /// Namen der Spuren neben der fertigen Datei; die Nummer ist die Spur auf dem Band.
 const STEMS: [&str; 3] = ["effekte", "musik", "umgebung"];
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
-
-/// Nur Pfade unter `.work/`, ohne Weg nach oben.
-fn allowed(path: &Path) -> bool {
-    let plain = path.components().all(|c| matches!(c, Component::Normal(_)));
-    plain && path.starts_with(".work") && path.extension().is_some_and(|e| e == "wav")
-}
-
-/// Ein Gerät am Tonband, dessen Klänge schon alle geladen sind: Die Aufnahme hängt nicht von der Rechenzeit ab.
-fn loaded(reg: &Arc<Register>, reel: &Rc<RefCell<Reel>>) -> Device {
-    let mut d = new_device(root().join("public"), Arc::clone(reg));
-    let band = Rc::clone(reel);
-    d.open = Box::new(move || Ok(Box::new(Tape(Rc::clone(&band))) as Box<dyn AudioOut>));
-    let wake = Request {
-        slot: "".into(),
-        gain: 1.0,
-    };
-    d.apply(&Mix {
-        effect_bus: 1.0,
-        effects: vec![wake],
-        ..Mix::default()
-    });
-    let long = reg.effects.iter().filter(|(s, _)| crate::audio::bank::in_background(s));
-    let mut files: Vec<(&String, usize)> = long.map(|(_, f)| (f, 0)).collect();
-    files.extend(reg.music.values().map(|f| (f, 1)));
-    files.extend(reg.ambient.values().map(|f| (f, 2)));
-    for (file, track) in files {
-        d.store.keep(file);
-        let mut wait = 0;
-        while d.store.get(file).is_none() && wait < 6000 {
-            std::thread::sleep(Duration::from_millis(10));
-            d.store.collect(d.ctx.as_deref_mut().expect("Tonband"), &mut d.notes);
-            wait += 1;
-        }
-        let id = d.store.get(file).unwrap_or_else(|| panic!("{file} lädt nicht"));
-        reel.borrow_mut().track_of.insert(id, track);
-    }
-    d
-}
 
 /// Der Frame, den die Listener des Spiels zu diesem Takt bekommen.
 fn heard(film: &Film) -> Frame {

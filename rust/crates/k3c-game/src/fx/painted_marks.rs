@@ -24,6 +24,7 @@ const RING_R: f32 = 90.0;
 const EMBER: Rgb = [1.0, 0.3, 0.12];
 /// Dunkle Glut unter dem Warnring, damit er auch auf sonnigem Gras rot bleibt.
 const COAL: Rgb = [0.42, 0.05, 0.03];
+const EARTH: Rgb = [0.16, 0.11, 0.07];
 const FROST: Rgb = [0.55, 0.85, 1.0];
 /// Sekunden, bis die Blitze des Gewitters an neue Stellen springen: höchstens drei Blitze je Sekunde, hier zwei.
 pub const STORM_STEP: f64 = 0.5;
@@ -45,6 +46,20 @@ impl Show<'_> {
         self.shine(RING, i, at, tint, k);
     }
 
+    /// Fläche ohne eigenes Blatt: dunkel unterlegter Glutring genau um den Schadensbereich.
+    pub fn glowing_ring(&mut self, x: f64, r: f64, k: f32) {
+        let (i, at) = self.ring_at(x, r, x);
+        self.cover(RING, i, at, COAL, 0.8 * k);
+        self.shine(RING, i, at, EMBER, 1.3 * k);
+        self.halo(self.at(x, 0.0), r as f32 * 0.9, EMBER, 0.4 * k);
+    }
+
+    /// Aufgeworfene Erde, wo der Riss eines Flächenschlags kein Blatt hat: dunkler Ring genau um den getroffenen Bereich.
+    pub fn furrow(&mut self, x: f64, r: f64, k: f32) {
+        let (i, at) = self.ring_at(x, r, 0.0);
+        self.cover(RING, i, at, EARTH, 0.85 * k);
+    }
+
     /// Bild und Lage eines Rings; `spot` gibt Ringen an festen Orten einen eigenen Takt.
     fn ring_at(&self, x: f64, r: f64, spot: f64) -> (i64, Place) {
         let i = self.art.clip(RING, IDLE).map_or(0, |c| c.at(self.clock + spot * 0.31));
@@ -54,15 +69,19 @@ impl Show<'_> {
 
     /// Warnringe: glühen auf, je näher der Schlag rückt, und färben alle, die darin stehen.
     pub fn warn(&mut self, w: &World) {
-        for z in w.enemies.iter().filter_map(|e| e.warn.as_ref()) {
-            let (u, b) = (urgency(z.r#in) as f32, breath(self.clock, z.x));
-            let (i, at) = self.ring_at(z.x, z.r, z.x);
-            self.cover(RING, i, at, COAL, 0.45 + 0.4 * u);
-            self.shine(RING, i, at, EMBER, (0.5 + 0.9 * u) * b);
-            let ground = self.at(z.x, 0.0);
+        for e in &w.enemies {
+            let Some(z) = &e.warn else { continue };
+            // Das x der Zone steht zwischen zwei Takten still, das des Bosses nicht
+            let (u, b) = (urgency(z.r#in) as f32, breath(self.clock, 0.0));
+            if !self.cracks(e) {
+                let (i, at) = self.ring_at(e.x, z.r, 0.0);
+                self.cover(RING, i, at, COAL, 0.45 + 0.4 * u);
+                self.shine(RING, i, at, EMBER, (0.5 + 0.9 * u) * b);
+            }
+            let ground = self.at(e.x, 0.0);
             self.halo(ground, z.r as f32 * 0.8, EMBER, (0.08 + 0.16 * u) * b);
             self.lamp(
-                self.at(z.x, 0.3),
+                self.at(e.x, 0.3),
                 (z.r as f32 * UNIT * 1.2).max(90.0),
                 EMBER,
                 (0.12 + 0.3 * u) * b,

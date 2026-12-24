@@ -14,15 +14,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| TI1 | Fundament der Ebenen und Höhlenlandschaft | geplant |
-| TI2 | Höhle: Orte, Rohstoffe und Klang der Tiefen | geplant |
-| TI3 | Wesen der Höhle | geplant |
-| TI4 | Landschaft der Mine | geplant |
-| TI5 | Wesen der Mine | geplant |
-| TI6 | Landschaft des Eisenstollens | geplant |
-| TI7 | Wesen des Eisenstollens | geplant |
-| TI8 | Landschaft der Kristallhöhle | geplant |
-| TI9 | Wesen der Kristallhöhle | geplant |
+| TI1 | Fundament der Ebenen und Höhlenlandschaft | erledigt |
+| TI2 | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | geplant |
 
 ## Nicht-Ziele
 

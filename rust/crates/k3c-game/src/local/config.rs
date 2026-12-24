@@ -27,6 +27,12 @@ pub struct Config {
     /// Aufnahme-Modus. Go wartet im Takt auf die Schreib-Goroutine; `k3c-room` speichert synchron im Takt, `CueSaved` liegt
     /// darum ohne Warten im Frame desselben Takts (`step.rs`).
     pub recording: bool,
+    /// Spielstände in einem eigenen Thread schreiben (`savethread.rs`): nur das echte Spiel; Tests und Aufnahme schreiben
+    /// im Takt.
+    pub background: bool,
+    /// Die nach einem Stufenwechsel vorgemerkte Speicherung beim Pausieren und Neu-Laden vorziehen: nur wer wirklich spielt;
+    /// Tests, Messung und Aufnahme speichern unverändert.
+    pub keep_pending: bool,
 }
 
 /// Das Log der Session und ihres Managers: ein Ziel, von beiden geteilt.
@@ -43,6 +49,22 @@ impl LogHandle {
 impl Log for LogHandle {
     fn log(&mut self, level: Level, msg: &str, fields: &[(&str, &dyn Display)]) {
         lock(&self.0).log(level, msg, fields);
+    }
+}
+
+/// Schreibt die Meldungen der Session über `k3c_platform::log` nach stderr, wie das übrige Spiel.
+pub struct PlatformLog;
+
+impl Log for PlatformLog {
+    fn log(&mut self, level: Level, msg: &str, fields: &[(&str, &dyn Display)]) {
+        use k3c_platform::log::Level as Out;
+        let out = match level {
+            Level::Debug => Out::Debug,
+            Level::Info => Out::Info,
+            Level::Warn => Out::Warn,
+            Level::Error => Out::Error,
+        };
+        k3c_platform::log::log(out, msg, fields);
     }
 }
 

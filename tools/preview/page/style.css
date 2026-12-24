@@ -35,6 +35,8 @@ h2 { margin: 0 0 10px; font-size: 19px; font-weight: 600; color: var(--gold); }
 h3 { margin: 16px 0 8px; font-size: 15px; font-weight: 600; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); align-items: start; }
 .wide .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 760px), 1fr)); }
+#intro .cards { grid-template-columns: minmax(0, 1200px); }
+#intro .medium { max-height: none; }
 figure { margin: 0; background: var(--card); border-radius: 6px; overflow: hidden; min-width: 0; border: 1px solid transparent; }
 figure.picture { cursor: zoom-in; }
 figure.picture:hover { border-color: var(--line); }

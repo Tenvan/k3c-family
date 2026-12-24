@@ -3,8 +3,8 @@
 //! das Ergebnis jeder Speicherung merkt, damit die Session daraus Cues macht (`CueSaved`, `CueSaveFailed`).
 //!
 //! Abweichung von Go: Der Manager besitzt seinen Store, die Session liest die Ergebnisse über ein geteiltes
-//! `Arc<Mutex<SaveResults>>` (Go: `store`-Zeiger mit `sync.Mutex`). Gespeichert wird in `k3c-room` synchron im Takt, es
-//! gibt keine Schreib-Goroutine.
+//! `Arc<Mutex<SaveResults>>` (Go: `store`-Zeiger mit `sync.Mutex`). Schreibt das Spiel im Thread (`savethread.rs`), hat
+//! dieser einen eigenen `WatchedStore` mit denselben Ergebnissen; Cues kommen dann einige Takte nach der Speicherung.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 

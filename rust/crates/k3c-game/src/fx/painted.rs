@@ -60,8 +60,7 @@ pub fn missing(art: &Painted) -> Option<&'static str> {
 
 /// Die gemalte Grafik der Stufe `level`, wenn sie samt allen Effekten geladen ist (`None`: Papierschnitt).
 pub fn art_for(lib: &Library, level: &str) -> Option<Rc<Painted>> {
-    let on = k3c_data::look::current().painted(level);
-    lib.painted.as_ref().filter(|a| on && missing(a).is_none()).cloned()
+    lib.painted_level(level).filter(|a| missing(a).is_none())
 }
 
 /// Pinsel der gemalten Effekte einer Zelle für ein Bild.
@@ -70,7 +69,7 @@ pub struct Show<'a> {
     pub b: Brush<'a>,
     pub clock: f64,
     /// Aufhellung des Staubs: nachts dunkler als am Tag, aber noch zu sehen
-    dust: f32,
+    pub dust: f32,
     /// Punktlichter, die Zauber in dieser Bildhälfte noch werfen dürfen
     pub lamps_left: usize,
 }
@@ -279,14 +278,19 @@ impl<'a> Show<'a> {
 }
 
 impl Fx {
-    /// Zeichnet, was hinter die Figuren gehört (nur in gemalten Stufen).
+    /// Zeichnet, was hinter die Figuren gehört (nur in gemalten Stufen). Fragt nach den Blättern wie `draw_painted`, damit
+    /// beide Hälften desselben Feuers im selben Bild erscheinen.
     fn draw_behind(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
-        let stage = f.seat(c.player).and_then(|s| self.stage(s.stage));
-        let (Some(own), Some(w)) = (stage.filter(|s| !s.spells.casts.is_empty()), f.world(c)) else {
+        let stage = f.seat(c.player).and_then(|s| f.stage(s.stage));
+        let (Some(st), Some(lib), Some(w)) = (stage, self.lib.as_ref(), f.world(c)) else {
             return;
         };
-        if let Some(art) = own.painted.as_ref().filter(|_| dst.can_paint()) {
-            Show::new(art, dst, c, self.time.at(f.clock)).spells_behind(&own.spells, w);
+        let art = art_for(&lib.borrow(), &st.level).filter(|_| dst.can_paint());
+        if let (Some(art), Some(own)) = (art, self.stage(st.index)) {
+            let mut s = Show::new(&art, dst, c, self.time.at(f.clock));
+            s.burning_ground(w);
+            s.slams_behind(&own.slams, own.no_flash);
+            s.spells_behind(&own.spells, w);
         }
     }
 
@@ -307,6 +311,12 @@ impl Fx {
         let now = self.time.at(f.clock);
         let mut s = Show::new(&art, dst, c, now);
         s.festival(w);
+        if !self.behind {
+            s.burning_ground(w);
+            if let Some(o) = own {
+                s.slams_behind(&o.slams, o.no_flash);
+            }
+        }
         s.warn(w);
         if let Some(o) = own {
             s.marks((&o.marks, w), true, o.no_flash);
@@ -314,6 +324,9 @@ impl Fx {
         s.shots(w, own.map(|o| &o.flights));
         if let Some(o) = own {
             s.spells(&o.spells, w, self.behind);
+            s.fire_lamps(w);
+            s.front_flames(w);
+            s.slams_front(&o.slams, o.no_flash);
             s.effects(&o.effects, w);
             s.marks((&o.marks, w), false, o.no_flash);
             let texts = o

@@ -6,6 +6,9 @@
 //! (`run_pending_load`, `loading.rs`). Die Level (`LoadState::levels`) gelten ab der Entscheidung, damit `same_levels`
 //! im nächsten Takt nicht noch einmal anstößt.
 
+#[path = "levels_painted.rs"]
+pub mod planner;
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -34,6 +37,16 @@ pub trait Loader {
 
     /// Lädt bis zu `n` weitere Sheets eines mit `begin_levels` geplanten Ladens; `true` = fertig.
     fn step(&mut self, _ld: &mut LevelLoad, _n: usize, _c: &mut dyn Canvas) -> Result<bool, ArtError> {
+        Ok(true)
+    }
+
+    /// Beginnt ein Laden für [`Loader::step_ahead`]; `None` = der Loader kann das nicht.
+    fn begin_ahead(&self, _want: &Levels) -> Option<LevelLoad> {
+        None
+    }
+
+    /// Lädt neben dem laufenden Spiel höchstens `room` Byte; `true` = fertig.
+    fn step_ahead(&mut self, _ld: &mut LevelLoad, _room: &mut u64, _c: &mut dyn Canvas) -> Result<bool, ArtError> {
         Ok(true)
     }
 
@@ -87,6 +100,14 @@ impl Loader for LibLoader {
 
     fn step(&mut self, ld: &mut LevelLoad, n: usize, c: &mut dyn Canvas) -> Result<bool, ArtError> {
         ld.step(&mut self.lib.borrow_mut(), n, c)
+    }
+
+    fn begin_ahead(&self, want: &Levels) -> Option<LevelLoad> {
+        Some(self.lib.borrow().begin_ahead(&self.mine(want)))
+    }
+
+    fn step_ahead(&mut self, ld: &mut LevelLoad, room: &mut u64, c: &mut dyn Canvas) -> Result<bool, ArtError> {
+        ld.step_ahead(&mut self.lib.borrow_mut(), room, c)
     }
 
     fn usable(&self, asset: &str) -> bool {

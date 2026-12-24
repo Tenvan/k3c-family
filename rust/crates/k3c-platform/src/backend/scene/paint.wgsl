@@ -86,7 +86,7 @@ fn male_himmel(g: vec2<f32>) -> vec4<f32> {
 
 fn male_ferne(o: Out, t: vec4<f32>, g: vec2<f32>) -> vec4<f32> {
   let flach = 1.0 - 0.65 * z.welt.z;
-  let zu = clamp((z.quelle.x - g.x) / 90.0, -1.0, 1.0) * flach;
+  let zu = clamp((z.quelle.x - g.x) / 90.0, -1.0, 1.0) * flach * z.fluss.w;
   let nah = exp(-pow(abs(g.x - z.quelle.x) / 430.0, 1.5)) * flach * z.welt.w;
   let ton = t.r + 0.45 * (t.g * 2.0 - 1.0) * zu + 0.2 * nah + 0.1 * z.welt.z;
   let c = mix(reihe(u32(o.p.x), ton), dunstfarbe(g), clamp(t.b * o.p.y + nah * 0.12, 0.0, 0.97));
@@ -96,7 +96,7 @@ fn male_ferne(o: Out, t: vec4<f32>, g: vec2<f32>) -> vec4<f32> {
 fn male_wolke(o: Out, t: vec4<f32>, g: vec2<f32>) -> vec4<f32> {
   let l = normalize((z.quelle.xy - g) * vec2(1.0, 1.6));
   let nah = exp(-pow(length((z.quelle.xy - g) * vec2(1.0, 1.6)) / 620.0, 1.3)) * z.welt.w;
-  let li = dot(normale(t.gb, o.dreh), l);
+  let li = dot(normale(t.gb, o.dreh), l) * z.fluss.w;
   let ton = t.r + 0.42 * li + 0.34 * nah + 0.3 * nah * (1.0 - t.a) + 0.14 * z.welt.z;
   return vec4(reihe(WOLKE, ton), 1.0);
 }
@@ -104,7 +104,9 @@ fn male_wolke(o: Out, t: vec4<f32>, g: vec2<f32>) -> vec4<f32> {
 fn male_stamm(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let l = zur_quelle(g);
   let st = textureSampleLevel(strahlen, klemme, s, 0.0).rg;
-  let n = (t.g * 2.0 - 1.0) * sign(o.dreh.x) * sign(l.x);
+  // Breite Stücke wechseln die Lichtseite weich (q.w Punkte), sonst stünde unter der Quelle eine Naht
+  let seite = select(sign(l.x), clamp((z.quelle.x - g.x) / max(o.q.w, 1.0), -1.0, 1.0), o.q.w > 0.0);
+  let n = (t.g * 2.0 - 1.0) * sign(o.dreh.x) * seite * z.fluss.w;
   let staerke = o.q.y;
   let rand = smoothstep(0.5, 0.96, n);
   let ton = t.r + 0.13 * n + rand * (0.2 + 0.24 * st.g + 0.42 * st.r) * staerke + st.r * (0.3 + 0.2 * n) * staerke * 0.9;
@@ -117,7 +119,7 @@ fn male_blatt(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let l = zur_quelle(g);
   let n = normale(t.gb, o.dreh);
   let st = textureSampleLevel(strahlen, klemme, s, 0.0).r;
-  let ton = t.r + 0.55 * dot(n, vec2(l.x * 0.9, clamp(l.y, -0.6, 0.25))) + st * 0.16 * o.q.y;
+  let ton = t.r + 0.55 * dot(n, vec2(l.x * 0.9, clamp(l.y, -0.6, 0.25))) * z.fluss.w + st * 0.16 * o.q.y;
   var c = reihe(u32(o.p.x), ton) * o.p.z;
   c = mix(c, waldlicht(g), o.p.y);
   return vec4(punktlicht(c, n, s, 0.1), 1.0);
@@ -171,7 +173,7 @@ fn male_strahlen(o: Out, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let unten = smoothstep(500.0, 640.0, g.y);
   let aus = 1.0 - smoothstep(612.0, 690.0, g.y);
   var k = st.r + 0.13 * st.g;
-  k = mix(k, 0.55 * k + 0.16, unten) * (1.05 - 0.28 * smoothstep(500.0, 1350.0, d));
+  k = mix(k, 0.55 * k + 0.16 * z.fluss.w, unten) * (1.05 - 0.28 * smoothstep(500.0, 1350.0, d));
   k *= 0.7 + 0.55 * rauschen(vec2(g.x + z.lage.w * 5.0, g.y), vec2(70.0, 50.0));
   let q = clamp(k * z.strahl.w * o.p.w * dichte * aus, 0.0, 1.0);
   let w = atan2(g.y - z.quelle.y, g.x - z.quelle.x);

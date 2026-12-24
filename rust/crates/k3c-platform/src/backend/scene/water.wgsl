@@ -77,8 +77,8 @@ fn glanzstriche(farbe: vec3<f32>, g: vec2<f32>, tiefe: f32, t: f32) -> vec3<f32>
     let lauf = fract(r.w * 7.3 + zeit * (0.03 + 0.05 * r.y));
     // Bahn unter Sonne oder Mond
     let breit = (0.5 + 1.5 * t) * (58.0 + 46.0 * z.welt.y) * 1.25;
-    let ab = (gx - z.quelle.x) / breit;
-    let bahn = exp(-ab * ab * 2.2) * (1.0 - 0.35 * t) * (1.0 - z.welt.z) * z.welt.w;
+    let quer = (gx - z.quelle.x) / breit;
+    let bahn = exp(-quer * quer * 2.2) * (1.0 - 0.35 * t) * (1.0 - z.welt.z) * z.fluss.z;
     c = mix(c, z.glanz.rgb, deckt * smoothstep(lauf, lauf + 0.2, bahn * 1.1) * puls * 0.92);
     // Feuer, Portale und Zauber
     let l = max(licht_bei(vec2(gx, 562.0)), licht_bei(vec2(gx, 606.0)));
@@ -87,7 +87,7 @@ fn glanzstriche(farbe: vec3<f32>, g: vec2<f32>, tiefe: f32, t: f32) -> vec3<f32>
     c = mix(c, min(l / max(kraft, 1e-3) * (0.72 + 0.5 * kraft), vec3(1.0)), deckt * an * puls * 0.9);
     // vereinzelter Himmelsglanz
     let gruppe = smoothstep(0.52, 0.72, rauschen(vec2(mitte, g.y), vec2(170.0, 26.0)));
-    c = mix(c, z.glanz.rgb, deckt * gruppe * step(0.45, r.w) * puls * 0.34);
+    c = mix(c, z.glanz.rgb, deckt * gruppe * step(0.45, r.w) * puls * z.fluss.y);
   }
   return c;
 }
@@ -107,13 +107,24 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
   let takt = sin(zeit * (0.7 + zufall) + zufall * 40.0);
   let wackeln = vec2(takt * (1.0 + 9.0 * t), sin(zeit * 0.9 + zufall * 23.0) * (1.5 + 12.0 * t));
   let y = tiefe + ab.y * (0.5 + 0.8 * t);
-  let quelle = vec2(g.x + ab.x * (0.4 + 0.9 * t) + wackeln.x, ACHSE - max(y, 0.0) * (1.18 + 0.3 * t) + wackeln.y * 0.6);
-  let weit = 1.0 + 5.0 * t;
+  var quelle = vec2(g.x + ab.x * (0.4 + 0.9 * t) + wackeln.x, ACHSE - max(y, 0.0) * (1.18 + 0.3 * t) + wackeln.y * 0.6);
+  var weit = 1.0 + 5.0 * t;
+  // Ruhiges Wasser verzerrt, wackelt und verwischt weniger und zeigt seine Striche kaum. Ein Zweig, der alles neu rechnet:
+  // Der Wald (Ruhe 0) bleibt so auf den Punkt gleich
+  let zug = 1.0 - 0.7 * z.fluss.x;
+  let ruhig = z.fluss.x > 0.0;
+  if (ruhig) {
+    let still = vec2(g.x, ACHSE - tiefe * (1.18 + 0.3 * t));
+    quelle = still + (quelle - still) * zug;
+    weit *= zug;
+  }
   let roh = (szene(quelle) * 2.0 + szene(quelle + vec2(weit, 2.0 * t)) + szene(quelle - vec2(weit, 2.0 * t))) / 4.0;
   let l = hell(roh);
   let k = (z.wasser.w + 0.26 * t) * (1.0 - clamp((l - 0.72) * 2.2, 0.0, 1.0));
   var c = mix(roh * (0.97 - 0.2 * t), z.wasser.rgb * (0.5 + l), k);
-  c *= 1.0 + (mix(fein.b, grob.b, gross) - 0.5) * 1.0 + 0.04 * takt;
+  var muster = 1.0 + (mix(fein.b, grob.b, gross) - 0.5) * 1.0 + 0.04 * takt;
+  if (ruhig) { muster = mix(1.0, muster, zug); }
+  c *= muster;
   c *= 1.0 - 0.4 * exp(-tiefe / 6.0);
   // Feuer, Portale und Zauber färben das Wasser weich, darüber liegen die Glanzstriche
   c += licht_bei(vec2(g.x + ab.x * 1.2, 600.0)) * (1.0 - 0.55 * t) * 0.13 * step(1.0, tiefe);

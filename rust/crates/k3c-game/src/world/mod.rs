@@ -29,7 +29,7 @@ pub mod light;
 pub mod lightdraw;
 pub mod mirror;
 pub mod painted;
-pub use painted::painted_ready;
+pub use painted::{painted_pieces, painted_ready};
 pub mod river;
 pub mod sky;
 pub mod tint;
@@ -67,8 +67,8 @@ pub struct World {
     pub dens: forest::Densities,
     /// Weißes 1×1-Bild für die Lichtkarte (Go: `w.pixel()`), beim ersten Zeichnen angelegt.
     pub light_pixel: Option<k3c_platform::TexId>,
-    /// Gemalte Welt (Entscheidung 015), beim ersten gemalten Bild geöffnet.
-    pub painted: painted::Canvasser,
+    /// Gemalte Welt (Entscheidung 015), je Ebene beim ersten gemalten Bild geöffnet.
+    pub painted: painted::Levels,
 }
 
 /// Parts sind die Beiträge der Welt für game: die Drawer in Anmeldereihenfolge (fern, mitte, nah, Boden, Fluss,
@@ -205,7 +205,7 @@ impl World {
             halo_mesh: HaloMesh::default(),
             dens: forest::Densities::default(),
             light_pixel: None,
-            painted: painted::Canvasser::default(),
+            painted: painted::Levels::default(),
         }
     }
 

@@ -2,7 +2,6 @@
 
 mod gpu;
 mod keys;
-mod mips;
 mod mirror_setup;
 mod pads;
 mod scene;

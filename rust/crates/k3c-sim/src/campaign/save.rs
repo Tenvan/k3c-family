@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::state::WorldValues;
-use crate::state::save::{HubSave, PlayerSave, SAVE_VERSION, SaveGame, hub_save};
+use crate::state::save::{Fresh, HubSave, PlayerSave, SAVE_VERSION, SaveGame, hub_save};
 use crate::world::Options;
 
 use super::{Campaign, new_world};
@@ -24,7 +24,7 @@ impl Campaign {
                 ..Options::default()
             };
             let fresh = new_world(depth, &self.seed, opts)?;
-            let h = hub_save(world, &fresh);
+            let h = hub_save(world, &Fresh::of(&fresh));
             hubs.insert(h.depth, h);
         }
         let mut gold = self.player_gold.clone();

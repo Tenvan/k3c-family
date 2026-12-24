@@ -3,8 +3,8 @@
 //!
 //! Abweichungen von Go: (1) Der Raum übergibt `Peer::state` nur JSON; `Session::step` kopiert die Welt jeder aktiven Stufe
 //! je Takt tief aus dem Raum in einen `Rc<World>` (`Frame::stages[i].world`), Go gibt den Zeiger ohne Kopie weiter.
-//! (2) `Room::tick` speichert synchron (Autosave, Stufenwechsel); `collect_saves` im selben Step sieht die Ergebnisse, ein
-//! Warten auf eine Schreib-Goroutine (`awaitSaves`, `SAVE_WAIT`, Aufnahme-Modus) entfällt. (3) `Frame` besitzt seine Listen:
+//! (2) Ohne `Config::background` speichert `Room::tick` synchron, `collect_saves` im selben Step sieht das Ergebnis; mit
+//! dem Thread (`savethread.rs`) kommt es einige Takte später. Das Warten der Aufnahme (`awaitSaves`) entfällt. (3) `Frame` besitzt seine Listen:
 //! `stages`, `seats`, `events` sind je Takt neue `Vec`, die Puffer der Session (`seat_buf`, `StageState`) behalten ihre
 //! Kapazität.
 

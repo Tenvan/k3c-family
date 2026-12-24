@@ -1,12 +1,18 @@
 //! Tonband der Tests: rechnet die Stimmen des Geräts statt auf die Soundkarte in 48-kHz-Stereo, mit derselben gleitenden
-//! Lautstärke und demselben Begrenzer wie `k3c_platform` (`backend/sound.rs`). Damit entsteht die Tonspur des Startfilms (`game::film`).
+//! Lautstärke, denselben Räumen und demselben Begrenzer wie `k3c_platform` (`backend/sound.rs`). Damit entsteht die Tonspur des Startfilms (`game::film`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
 
-use k3c_platform::{AUDIO_VOICES, AudioOut, Limiter, Pcm, SoundId, VoiceId, decode_audio};
+use k3c_platform::{AUDIO_VOICES, AudioOut, Echo, Hall, Limiter, Pcm, Room, SoundId, VoiceId, decode_audio};
+
+use super::mix::{Mix, Request};
+use super::output::{Device, Output, new_device};
+use super::register::Register;
 
 pub const RATE: u32 = 48_000;
 /// Wie im Gerät: In dieser Zeit gleitet eine Stimme rund zwei Drittel des Wegs zur neuen Lautstärke.
@@ -23,6 +29,8 @@ struct Voice {
     want: f32,
     level: f32,
     stopped: bool,
+    held: bool,
+    echo: Option<Echo>,
     done: bool,
 }
 
@@ -47,10 +55,13 @@ impl Voice {
             }
             self.at -= len as f64;
         }
-        let want = if self.stopped { 0.0 } else { self.want };
+        let want = if self.stopped || self.held { 0.0 } else { self.want };
         self.level += (want - self.level) * glide;
         if self.stopped && self.level <= SILENT {
             return None;
+        }
+        if self.held && self.level <= SILENT {
+            return Some([0.0; 2]);
         }
         let (i, part) = (self.at as usize, self.at.fract() as f32);
         let after = if i + 1 < len {
@@ -70,6 +81,8 @@ pub struct Reel {
     sounds: Vec<Option<Pcm>>,
     voices: Vec<Voice>,
     next: u32,
+    /// Räume der Ebenen; ihr Nachhall liegt bei der Umgebung in Spur 2
+    rooms: Vec<Hall>,
     /// Klang → Spur; Unbekanntes liegt in Spur 0
     pub track_of: BTreeMap<SoundId, usize>,
     pub tracks: [Vec<f32>; 3],
@@ -84,13 +97,25 @@ impl Reel {
         for t in &mut self.tracks {
             t.resize(from + 2 * n, 0.0);
         }
+        let mut sent = vec![vec![0.0f32; n]; self.rooms.len()];
         for v in &mut self.voices {
+            let mut room = v.echo.and_then(|e| Some((e.share, sent.get_mut(e.room)?)));
             let track = self.track_of.get(&v.sound).copied().unwrap_or(0);
-            for out in self.tracks[track][from..].as_chunks_mut::<2>().0 {
+            for (i, out) in self.tracks[track][from..].as_chunks_mut::<2>().0.iter_mut().enumerate() {
                 let Some([l, r]) = v.next(glide) else {
                     v.done = true;
                     break;
                 };
+                out[0] += l;
+                out[1] += r;
+                if let Some((share, room)) = &mut room {
+                    room[i] += (l + r) / 2.0 * *share;
+                }
+            }
+        }
+        for (hall, sent) in self.rooms.iter_mut().zip(&sent) {
+            for (out, v) in self.tracks[2][from..].as_chunks_mut::<2>().0.iter_mut().zip(sent) {
+                let [l, r] = hall.frame(*v);
                 out[0] += l;
                 out[1] += r;
             }
@@ -104,7 +129,7 @@ impl Reel {
         a.iter().zip(b).zip(c).map(|((a, b), c)| a + b + c).collect()
     }
 
-    fn start(&mut self, sound: SoundId, volume: f32, looped: bool) -> Option<VoiceId> {
+    fn start(&mut self, sound: SoundId, volume: f32, looped: bool, echo: Option<Echo>) -> Option<VoiceId> {
         let pcm = self.sounds.get(sound.0 as usize)?.clone()?;
         if self.voices.iter().filter(|v| !v.stopped).count() >= AUDIO_VOICES {
             return None;
@@ -121,6 +146,8 @@ impl Reel {
             want,
             level: want,
             stopped: false,
+            held: false,
+            echo,
             done: false,
         });
         Some(id)
@@ -148,11 +175,25 @@ impl AudioOut for Tape {
     }
 
     fn play(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId> {
-        self.0.borrow_mut().start(sound, volume, false)
+        self.0.borrow_mut().start(sound, volume, false, None)
     }
 
     fn play_loop(&mut self, sound: SoundId, volume: f32) -> Option<VoiceId> {
-        self.0.borrow_mut().start(sound, volume, true)
+        self.0.borrow_mut().start(sound, volume, true, None)
+    }
+
+    fn play_in(&mut self, sound: SoundId, volume: f32, looped: bool, echo: Option<Echo>) -> Option<VoiceId> {
+        self.0.borrow_mut().start(sound, volume, looped, echo)
+    }
+
+    fn set_rooms(&mut self, rooms: &[Room]) {
+        self.0.borrow_mut().rooms = rooms.iter().map(|r| Hall::new(r, RATE)).collect();
+    }
+
+    fn hold(&mut self, voice: VoiceId, on: bool) {
+        if let Some(v) = self.0.borrow_mut().voices.iter_mut().find(|v| v.id == voice) {
+            v.held = on;
+        }
     }
 
     fn set_volume(&mut self, voice: VoiceId, volume: f32) {
@@ -197,6 +238,50 @@ pub fn fade_out(samples: &mut [f32], seconds: f32) {
     }
 }
 
+/// Wurzel des Repos.
+pub fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+/// Nur Pfade unter `.work/`, ohne Weg nach oben.
+pub fn allowed(path: &Path) -> bool {
+    let plain = path.components().all(|c| matches!(c, Component::Normal(_)));
+    plain && path.starts_with(".work") && path.extension().is_some_and(|e| e == "wav")
+}
+
+/// Ein Gerät am Tonband, dessen Klänge schon alle geladen sind: Die Aufnahme hängt nicht von der Rechenzeit ab.
+pub fn loaded(reg: &Arc<Register>, reel: &Rc<RefCell<Reel>>) -> Device {
+    let mut d = new_device(root().join("public"), Arc::clone(reg));
+    let band = Rc::clone(reel);
+    d.open = Box::new(move || Ok(Box::new(Tape(Rc::clone(&band))) as Box<dyn AudioOut>));
+    let wake = Request {
+        slot: "".into(),
+        gain: 1.0,
+        ..Request::default()
+    };
+    d.apply(&Mix {
+        effect_bus: 1.0,
+        effects: vec![wake],
+        ..Mix::default()
+    });
+    let long = reg.effects.iter().filter(|(s, _)| super::bank::in_background(s));
+    let mut files: Vec<(&String, usize)> = long.map(|(_, f)| (f, 0)).collect();
+    files.extend(reg.music.values().map(|f| (f, 1)));
+    files.extend(reg.ambient.values().map(|f| (f, 2)));
+    for (file, track) in files {
+        d.store.keep(file);
+        let mut wait = 0;
+        while d.store.get(file).is_none() && wait < 6000 {
+            std::thread::sleep(Duration::from_millis(10));
+            d.store.collect(d.ctx.as_deref_mut().expect("Tonband"), &mut d.notes);
+            wait += 1;
+        }
+        let id = d.store.get(file).unwrap_or_else(|| panic!("{file} lädt nicht"));
+        reel.borrow_mut().track_of.insert(id, track);
+    }
+    d
+}
+
 /// Schreibt 16 Bit Stereo als WAV.
 #[allow(clippy::cast_possible_truncation)]
 pub fn write_wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
@@ -216,6 +301,39 @@ pub fn write_wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
         out.extend(((v.clamp(-1.0, 1.0) * f32::from(i16::MAX)).round() as i16).to_le_bytes());
     }
     std::fs::write(path, out)
+}
+
+/// Eine Stimme mit Anteil hallt in ihrem Raum nach (Spur 2), ihr direkter Klang bleibt; angehalten steht sie.
+#[test]
+fn band_hallt_und_haelt_an() {
+    let reel = Rc::new(RefCell::new(Reel::default()));
+    let mut tape = Tape(Rc::clone(&reel));
+    tape.set_rooms(&[Room {
+        seconds: 1.0,
+        before: 0.01,
+        tone: 4000.0,
+    }]);
+    let tone = tape.add(Pcm {
+        samples: vec![i16::MAX / 2; 24_000].into(),
+        channels: 1,
+        rate: RATE,
+    });
+    let echo = Some(Echo { room: 0, share: 0.5 });
+    let voice = tape.play_in(tone, 1.0, false, echo).expect("Stimme");
+    reel.borrow_mut().roll(480);
+    tape.hold(voice, true);
+    reel.borrow_mut().roll(RATE as usize);
+    assert!(tape.playing(voice), "steht, ist aber nicht zu Ende");
+    tape.hold(voice, false);
+    reel.borrow_mut().roll(RATE as usize);
+    let r = reel.borrow();
+    let loud =
+        |t: usize, from: usize, to: usize| r.tracks[t][2 * from..2 * to].iter().fold(0.0f32, |m, v| m.max(v.abs()));
+    assert!(loud(0, 0, 480) > 0.49 && loud(0, 20_000, 48_000) < 1e-3 && loud(0, 53_000, 56_000) > 0.4);
+    assert!(
+        loud(2, 0, 400) < 1e-9 && loud(2, 1000, 20_000) > 1e-3,
+        "Nachhall ab dem Vorlauf"
+    );
 }
 
 /// Eine Stimme beginnt in dem Zeitpunkt, in dem sie startet, spielt in der Rate ihrer Datei, gleitet und endet.

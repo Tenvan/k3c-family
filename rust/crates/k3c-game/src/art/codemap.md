@@ -13,7 +13,12 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
 - `manifest.rs` (Papier-Manifest, `Manifest`, `Anim`, `read_manifest`, `resolve`, `group_assets`), `plan.rs` (`Plan`,
   `SheetSpec`: Pfade, Maße, Budget, nur Manifeste und PNG-Köpfe), `sheet.rs` (`Sheet` als Streifen auf der GPU,
   `frame_at`, `draw`, `upload`), `png.rs` (Hülle um `k3c_rig::paint::read_png`), `budget.rs` (`Budget`, Texturbytes).
-- `painted.rs` (`Painted`, `Clip`: gemalte Blätter aus `gemalt/`, einmal beim Start, mit Merkpunkten und Speicherzählung), `brush.rs`
+- Gemalte Blätter aus `gemalt/`: `painted_files.rs` (`Files`: Kennungen, Manifeste, Blätter lesen; nur Dateien), `painted.rs`
+  (`Painted`: was gerade auf der GPU liegt, je Kennung ein Stück mit `Clip`, Merkpunkten und Bytes; `epoch(ebene)` steigt mit
+  jedem neuen Laden), `packs.rs` (`Packs`: „gemeinsam“ immer, dazu höchstens zwei Ebenen; Vorladen, Frist, Freigeben,
+  kaputte Ebenen; was dazugehört, sagt `Book`, im Spiel `game/levels_painted.rs`), `pack_load.rs` (`Load`: ein Paket in Streifen
+  hochladen), `background.rs` (`Background`: Lesefäden mit begrenztem Kanal).
+- `library_ahead.rs`: Papier-Sheets neben dem laufenden Spiel laden (`LevelLoad::step_ahead`). `brush.rs`
   (`Brush`, `View`, `Place`: Zeichnen in den Punkten der Vorbilder, 45,3 je Unit).
 - `spelltime.rs`: gemeinsame Zeiten der Zauber für `actors`, `fx`, `props` und `audio` (`spell_time`, `gesture_peak`), Umkreis und
   Wartezeit bis zum Einschlag (`spell_reach`, `Blasts`), Uhr ohne Pausen (`ShowClock`), Wechsel der Welt (`Seen`). `flashes.rs`
@@ -31,6 +36,11 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
 Level-Wechsel → `plan_levels` liest Manifeste und PNG-Köpfe, meldet alle fehlenden Dateien gesammelt und das Budget →
 `LevelLoad::step` lädt Sheets (Pixel dekodieren, auf die Zeichenfläche hochladen) → Zeichner holen `sheet` bzw. den
 Rig-Actor und zeichnen. Fehlt die Schrift, wird das mit Pfad gemeldet statt still zu ersetzen.
+
+Gemalte Ebenen: `game/loading_beside.rs` meldet je Takt, wer wo steht und wohin er gleich geht (`Packs::want`) → Fäden lesen PNG
+und rechnen die Verkleinerungen → am Anfang von `draw` lädt `Packs::run` Streifen bis zum Budget des Bilds (`ROOM`, 4 MiB) hoch →
+mit dem letzten Streifen gilt die Ebene als bereit (`Library::painted_for`, `painted_level`). Bis dahin bleibt die Hälfte des
+Wartenden schwarz.
 
 ## Integration
 

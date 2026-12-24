@@ -151,14 +151,14 @@ impl Hud {
         self.guide = !f.settings.guide_off;
         self.seen = GuideSeen(guide_bits(f.settings.guide_seen).0 | self.pending.0);
         self.cues(f);
-        let (mut seen, sheets) = ([false; MAX_PLAYERS], self.sheets_shown());
+        let mut seen = [false; MAX_PLAYERS];
         for s in &f.seats {
             if s.player < 0 || s.player as usize >= MAX_PLAYERS {
                 continue;
             }
             let p = s.player as usize;
             seen[p] = true;
-            self.seats[p].sheets = sheets;
+            self.seats[p].sheets = f.stage(s.stage).is_some_and(|st| self.sheets_shown(&st.level));
             self.seats[p].update(&self.lang, self.guide, &mut self.seen, self.view.as_ref(), f, s);
         }
         for (p, st) in self.seats.iter_mut().enumerate() {

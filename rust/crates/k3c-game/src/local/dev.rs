@@ -66,6 +66,7 @@ impl Session {
             return Err(err_no_game());
         }
         let (name, devs) = (self.name.clone(), self.devices());
+        self.save_pending(); // `loadable` wartet auf das Schreiben
         if !self.loadable(&name) {
             return Err(user_err(
                 "Noch kein ladbarer Spielstand dieses Spiels (F5 speichert)",

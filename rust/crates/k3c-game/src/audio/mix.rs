@@ -15,27 +15,34 @@ use super::clash::Clash;
 use super::danger::Watch;
 use super::deck::{Deck, MusicVoice, VOICES};
 use super::delay::Delay;
+use super::depths::{LEVELS, ahead, level_index, level_of};
 use super::duck::{DuckWindow, duck_gain, extend_duck};
 use super::ears::ears_in;
-use super::events::{Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, night_gain};
+use super::events::{
+    ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, night_gain,
+};
 use super::music::{MusicState, MusicView, Score, TPS, change, festival_slot};
 use super::register::Register;
 use crate::view::frame::{Event, Frame, Scenery};
 
 /// Ein Effekt-Auftrag des Takts: Slot und Pegel 0 … 1 vor der Bus-Lautstärke.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Request {
     pub slot: Cow<'static, str>,
     pub gain: f64,
+    /// Ebene, in deren Raum der Klang nachhallt (`depths::LEVELS`); `None` = trocken
+    pub room: Option<usize>,
 }
 
 /// Eine laufende Schleife der Umgebung (`ambient`: Landschaft, Wetter, Hufschlag je Monarch) mit Pegel vor dem Bus.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Loop {
     pub key: i64,
     /// Slot im Register, aus dem die Schleife klingt
     pub slot: &'static str,
     pub gain: f64,
+    /// wie `Request::room`
+    pub room: Option<usize>,
 }
 
 /// Das Ergebnis eines Takts: was klingt, wie laut, welche Musik. Die Wiedergabe setzt es nur um.
@@ -48,6 +55,12 @@ pub struct Mix {
     pub bell: Option<Request>,
     /// Schleifen der Umgebung mit nachgeführtem Pegel; fehlende enden
     pub loops: Vec<Loop>,
+    /// Slots, die gleich gebraucht werden (`depths::ahead`): Die Wiedergabe lädt sie schon
+    pub soon: Vec<&'static str>,
+    /// Das Spiel steht: Laufende Effekte halten an und klingen danach weiter; neue (Menü) klingen
+    pub paused: bool,
+    /// kein Spiel mehr: Angehaltenes endet
+    pub over: bool,
     /// [0] aktuelles Stück, danach die ausklingenden (mit Ducking)
     pub music: [MusicVoice; VOICES],
     /// Lautstärke der Effekte: Einstellung 0 … 1 mal Mischpegel (`Register::mix`)
@@ -98,9 +111,20 @@ pub struct Planner {
     delay: Delay,
     clash: Clash,
     ambience: Ambience,
+    /// Tiefe, die im letzten Takt für die Musik galt; `None` im Menü
+    depth: Option<i64>,
     hubs: Vec<HubMark>,
     next: Vec<HubMark>,
     ears: Vec<Ear>,
+}
+
+/// Ein trockener Klang.
+fn sound(slot: &'static str, gain: f64) -> Request {
+    Request {
+        slot: Cow::Borrowed(slot),
+        gain,
+        room: None,
+    }
 }
 
 /// Lautstärke-Einstellung 0 … 1 (NaN = Standard 1), wie `Settings::normalized` für Musik und Effekte.
@@ -121,6 +145,7 @@ impl Planner {
             delay: Delay::default(),
             clash: Clash::default(),
             ambience: Ambience::default(),
+            depth: None,
             hubs: Vec::new(),
             next: Vec::new(),
             ears: Vec::new(),
@@ -136,6 +161,9 @@ impl Planner {
         self.mix.effects.clear();
         self.mix.bell = None;
         self.mix.loops.clear();
+        self.mix.soon.clear();
+        self.mix.paused = f.paused;
+        self.mix.over = f.scenery == Scenery::Menu || f.stages.is_empty();
         let mx = self.reg.mixing();
         self.mix.effect_bus = volume(f.settings.effects) * mx.effects;
         self.mix.music_bus = volume(f.settings.music) * mx.music;
@@ -143,10 +171,10 @@ impl Planner {
         for c in &f.cues {
             let slot = cue_slot(c.kind);
             if !slot.is_empty() {
-                self.add(Cow::Borrowed(slot), 1.0);
+                self.add(sound(slot, 1.0));
             }
         }
-        if f.scenery == Scenery::Menu || f.stages.is_empty() {
+        if self.mix.over {
             self.delay.clear();
         } else {
             self.delay.prepare(f);
@@ -158,7 +186,7 @@ impl Planner {
                 self.event(f, e, t, alarm);
             }
             while let Some(r) = self.delay.due() {
-                self.add(r.slot, r.gain);
+                self.add(r);
             }
             self.hub_levels(f);
             if let Some(k) = &self.reg.fight {
@@ -171,19 +199,22 @@ impl Planner {
             scenery: f.scenery,
         };
         self.ambience.plan(f, &self.reg, mood, &mut self.mix.loops);
+        if f.scenery == Scenery::None {
+            ahead(f, &mut self.mix.soon);
+        }
         &self.mix
     }
 
     /// Legt einen Effekt-Auftrag an; derselbe Slot im selben Takt klingt einmal, mit dem lautesten Pegel.
-    pub fn add(&mut self, slot: Cow<'static, str>, gain: f64) {
-        if gain <= 0.0 {
+    pub fn add(&mut self, new: Request) {
+        if new.gain <= 0.0 {
             return;
         }
-        if let Some(r) = self.mix.effects.iter_mut().find(|r| r.slot == slot) {
-            r.gain = r.gain.max(gain);
-            return;
+        match self.mix.effects.iter_mut().find(|r| r.slot == new.slot) {
+            Some(r) if r.gain < new.gain => *r = new,
+            Some(_) => {}
+            None => self.mix.effects.push(new),
         }
-        self.mix.effects.push(Request { slot, gain });
     }
 
     /// Bildet ein Ereignis auf einen Klang ab, gedämpft nach Abstand zu den Spielern seiner Stufe und Tageszeit. Setzt im
@@ -192,9 +223,13 @@ impl Planner {
     fn event(&mut self, f: &Frame, e: &Event, t: f64, alarm: bool) {
         let typ = e.type_();
         let spare = alarm && typ == "wave";
+        let w = f.stage(e.stage).and_then(|s| s.world.as_deref());
+        let level = w.and_then(level_of);
         let cue = if typ == SKILL_CAST_EVENT {
             let skill = e.data.get("skill").and_then(|v| v.as_str()).unwrap_or("");
             self.reg.skill_slot(skill).map(|s| (Cow::Owned(s), false))
+        } else if let Some(i) = level.filter(|_| typ == ARRIVED_EVENT) {
+            Some((Cow::Borrowed(LEVELS[i].arrival), false))
         } else {
             event_cue(typ).map(|c| (Cow::Borrowed(c.slot), c.global))
         };
@@ -206,22 +241,25 @@ impl Planner {
             // Warnung senkt die Musik, auch wenn der Klang fehlt
             self.duck = extend_duck(&self.duck, t, self.reg.mixing().duck);
         }
-        let w = f.stage(e.stage).and_then(|s| s.world.as_deref());
         let (x, has_x) = event_x(e, w);
         let night = match (night_gain(phase_of(w)), &self.reg.fight) {
             (g, Some(k)) if g < 1.0 && typ == SKILL_CAST_EVENT => k.spell_night,
             (g, _) => g,
         };
-        let g = attenuation(x, has_x, self.ears_of(f, e.stage), global) * night;
+        let r = Request {
+            slot,
+            gain: attenuation(x, has_x, self.ears_of(f, e.stage), global) * night,
+            room: level,
+        };
         let Some(wait) = self.delay.wait(e) else {
             return;
         };
         if spare {
-            self.mix.bell = Some(Request { slot, gain: g });
+            self.mix.bell = Some(r);
         } else if wait > 0 {
-            self.delay.push(wait, slot, g);
+            self.delay.push(wait, r);
         } else {
-            self.add(slot, g);
+            self.add(r);
         }
     }
 
@@ -240,7 +278,10 @@ impl Planner {
             let lv = w.hub_level;
             let grown = |h: &HubMark| h.stage == st.index && lv > h.level && (w.time - h.time).abs() < 1.0;
             if self.hubs.iter().any(grown) {
-                self.add(Cow::Borrowed(SLOT_HUB), 1.0);
+                self.add(Request {
+                    room: level_of(w),
+                    ..sound(SLOT_HUB, 1.0)
+                });
             }
             self.next.push(HubMark {
                 stage: st.index,
@@ -259,6 +300,9 @@ impl Planner {
         let prev = self.score.step(&view, fallen, &self.reg.times);
         let state = self.score.state;
         let mut slot = state.slot();
+        if let Some(i) = level_index(view.biome, view.depth).filter(|_| state == MusicState::Depth) {
+            slot = LEVELS[i].music;
+        }
         if state == MusicState::Festival {
             slot = festival_slot(view.festival);
             if !self.reg.music.contains_key(slot) {
@@ -269,7 +313,14 @@ impl Planner {
             slot = ""; // Lücke: Stille, das laufende Stück blendet aus
         }
         let times = &self.reg.times;
-        self.deck.play(slot, change(prev, state, times), state.length(times));
+        let depth = (!view.lobby).then_some(view.depth);
+        let before = std::mem::replace(&mut self.depth, depth);
+        let how = if state.calm() && before.is_some() && before != depth {
+            times.level // die Ebene wechselt: überblenden ohne Pause, auch mitten aus einem Kampf
+        } else {
+            change(prev, state, times)
+        };
+        self.deck.play(slot, how, state.length(times));
         state == MusicState::Warning && prev != state && !slot.is_empty()
     }
 
@@ -291,7 +342,8 @@ pub fn phase_of(w: Option<&World>) -> &str {
 }
 
 /// Der Auszug für die Musik über alle Stufen mit lokalen Spielern: Ohne Stufe und in seiner Kulisse läuft das Menü (Lobby);
-/// die Gefahr und der Boss kommen aus `Watch` (im Startfilm entscheidet über den Boss allein `Frame::tone`), Tiefe zählt nur, wenn alle Spieler unter Tage stehen, die Tageszeit der ersten Stufe gilt
+/// die Gefahr und der Boss kommen aus `Watch` (im Startfilm entscheidet über den Boss allein `Frame::tone`), Tiefe zählt nur, wenn alle Spieler unter Tage stehen,
+/// dann gilt die flachste Ebene; die Tageszeit der ersten Stufe gilt
 /// (der Zyklus läuft auf der Insel gemeinsam).
 pub fn view_of<'a>(f: &'a Frame, watch: &Watch) -> MusicView<'a> {
     if f.scenery == Scenery::Menu || f.stages.is_empty() {
@@ -321,7 +373,7 @@ pub fn view_of<'a>(f: &'a Frame, watch: &Watch) -> MusicView<'a> {
             v.festival = fs.effect.as_str();
         }
         if v.depth < 0 || st.depth < v.depth {
-            v.depth = st.depth;
+            (v.depth, v.biome) = (st.depth, w.biome.id.as_str());
         }
     }
     v.depth = v.depth.max(0);

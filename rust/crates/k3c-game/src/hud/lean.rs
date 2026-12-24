@@ -5,6 +5,7 @@
 
 use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner};
 use super::coins::Coins;
+use super::depth::{Eyes, has_daylight, stirred, title};
 use super::fade::{Fade, Held, Line, Sign, Trail};
 use super::foes::night_foes;
 use super::hints::{PRICE_TAG_RANGE_UNITS, at_price_tag};
@@ -38,6 +39,16 @@ enum Time {
     Night,
 }
 
+impl Time {
+    fn of(w: &World) -> Time {
+        match w.cycle.phase.as_str() {
+            "dusk" => Time::Dusk,
+            "night" => Time::Night,
+            _ => Time::Day(w.cycle.day),
+        }
+    }
+}
+
 /// Lean ist der knappe Modus eines Spielers.
 #[derive(Debug, Default)]
 pub struct Lean {
@@ -48,11 +59,16 @@ pub struct Lean {
     clock: f64,
     /// Länge des letzten Takts, dazwischen rechnet `lag`
     dt: f64,
+    /// zuletzt gemeldete Tageszeit; wo man den Himmel nicht sieht, bleibt sie stehen
     time: Option<Time>,
     /// Stufe und ihre letzte Welle
     wave: Option<(i64, i64)>,
-    /// große Zeile: Tag, Dämmerung, Nacht, Welle
+    /// große Zeile: Ebene, Tag, Dämmerung, Nacht, Welle
     pub day: Line,
+    /// Bei zwei Ansichten steht die große Zeile neben dem Bossbalken statt in der Mitte; gilt, bis sie ausgeblendet ist.
+    pub aside: bool,
+    /// die Augen des nahenden Angriffs unter Tage
+    pub eyes: Eyes,
     pub tonight: Line,
     told: Vec<String>,
     told_foes: bool,
@@ -111,14 +127,25 @@ impl Lean {
         if self.dt > 0.0 { 1.0 + lag / self.dt } else { 1.0 }
     }
 
-    /// Tageswechsel und Wellen; beim Einstieg nennt die Zeile einmal den Stand.
-    fn times(&mut self, lang: &str, w: &World, stage: i64, dt: f64) {
-        let time = match w.cycle.phase.as_str() {
-            "dusk" => Time::Dusk,
-            "night" => Time::Night,
-            _ => Time::Day(w.cycle.day),
-        };
-        if self.time != Some(time) {
+    /// Mit `crowded` braucht der Bossbalken die Mitte: Die nächste Zeile steht daneben, eine, die noch in der Mitte
+    /// steht, räumt den Platz. Wo eine Zeile steht, ändert sich nur, solange man sie nicht sieht.
+    pub fn make_room(&mut self, crowded: bool) {
+        if self.day.fade.gone() {
+            self.aside = crowded;
+        } else if crowded && !self.aside {
+            self.day.yield_place();
+        }
+    }
+
+    /// Name der Ebene beim Betreten, Tageswechsel und Wellen; beim Einstieg nennt die Zeile einmal den Stand.
+    fn times(&mut self, lang: &str, f: &Frame, (stage, w): (&Stage, &World), dt: f64) {
+        let before = self.wave.filter(|(s, _)| *s == stage.index).map(|(_, n)| n);
+        if before.is_none() {
+            let (name, sign) = title(lang, f, stage, w);
+            self.day.instead(name, sign, BANNER_SECONDS);
+        }
+        let time = Time::of(w);
+        if has_daylight(w) && self.time != Some(time) {
             self.time = Some(time);
             let (text, sign) = match time {
                 Time::Day(n) => (tf(lang, "lean.day", &[("n", n.into())]), Sign::Day),
@@ -127,25 +154,36 @@ impl Lean {
             };
             self.day.say_as(text, sign, BANNER_SECONDS);
         }
-        if self.wave.is_some_and(|(s, n)| s == stage && w.wave > n) {
+        let (wave, below) = (before.is_some_and(|n| w.wave > n), stirred(w));
+        if wave && below {
+            // Unter Tage zählt nicht die Nummer: Jetzt sind sie da
+            let text = tr(lang, "lean.coming").to_string();
+            self.day.instead(text, Sign::Eyes, BANNER_SECONDS);
+        } else if wave {
             let text = tf(lang, "lean.wave", &[("n", w.wave.into())]);
             self.day.say_as(text, Sign::Wave, BANNER_SECONDS);
         }
-        self.wave = Some((stage, w.wave));
+        self.wave = Some((stage.index, w.wave));
         self.day.step(dt);
+        let level = w.aggression.filter(|_| below && !w.peace);
+        self.eyes.step(level, wave && below, f.settings.flashes_off, dt);
     }
 
-    /// Nacht-Events: jedes einmal je Nacht, angekündigte zu Beginn der Dämmerung, dazu die Gegner der Nacht.
+    /// Nacht-Events: jedes einmal je Nacht, angekündigte zu Beginn der Dämmerung, dazu die Gegner der Nacht. Wo man den
+    /// Himmel nicht sieht, nur der Überfall auf den Händler.
     fn night(&mut self, lang: &str, w: &World, dt: f64) {
-        if matches!(self.time, Some(Time::Day(_))) {
+        let (time, sky) = (Time::of(w), has_daylight(w));
+        if matches!(time, Time::Day(_)) {
             self.told.clear();
             self.told_foes = false;
         }
-        self.tell(lang, w.dusk_events.iter().map(|e| e.id.as_str()), true);
-        self.tell(lang, w.night_events.iter().map(|e| e.id.as_str()), false);
+        if sky {
+            self.tell(lang, w.dusk_events.iter().map(|e| e.id.as_str()), true);
+            self.tell(lang, w.night_events.iter().map(|e| e.id.as_str()), false);
+        }
         let raid = w.merchant.as_ref().is_some_and(|m| m.raid);
         self.tell(lang, raid.then_some("merchantRaid").into_iter(), false);
-        if self.time == Some(Time::Dusk) && !self.told_foes {
+        if sky && time == Time::Dusk && !self.told_foes {
             self.told_foes = true;
             let names = night_foes(w);
             if !names.is_empty() {
@@ -271,7 +309,7 @@ impl SeatState {
         hub: bool,
         sv: &dyn SimView,
     ) {
-        if !(self.sheets && k3c_data::look::current().painted(&stage.level)) {
+        if !self.sheets {
             if self.lean.on {
                 self.lean = Lean::default();
             }
@@ -288,7 +326,10 @@ impl SeatState {
         }
         let mut l = std::mem::take(&mut self.lean);
         let dt = l.tick(f);
-        l.times(lang, w, stage.index, dt);
+        // Allein ist unter dem Balken Platz, in einer Hälfte liegen dort die Preisschilder
+        let split = f.seats.len() > 1;
+        l.make_room(split && (self.boss.ok || !l.boss.fade.gone()));
+        l.times(lang, f, (stage, w), dt);
         l.night(lang, w, dt);
         for e in f.events_of(stage.index).filter(|e| worth_a_note(e)) {
             let text = note_text(lang, f, stage, w, e);
@@ -311,7 +352,10 @@ impl SeatState {
             l.skills = Fade::default();
         }
         let boss = self.boss.ok.then_some(self.boss.share);
-        l.bars(&self.travel_s, (if self.boss.ok { &self.boss_s } else { "" }, boss), dt);
+        // Der Balken kommt erst, wenn die Mitte frei ist
+        let blocked = split && !l.aside && !l.day.fade.gone() && l.boss.fade.gone();
+        let name = if self.boss.ok && !blocked { &self.boss_s } else { "" };
+        l.bars(&self.travel_s, (name, boss), dt);
         self.lean = l;
     }
 
