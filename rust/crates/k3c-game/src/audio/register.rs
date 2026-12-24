@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 use super::depths::LEVELS;
 use super::duck::{DEFAULT_DUCK, DuckShape};
-use super::tuning::{Echoes, Fight, Landscape, Times};
+use super::tuning::{Echoes, Fight, Landscape, Omen, Times};
 
 /// Mischpegel (B-935, Klangbild docs/rules/klang.md): Dämpfung je Bus vor den Einstellungen und Form des Duckings.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -73,6 +73,8 @@ pub struct Register {
     pub landscape: Option<Landscape>,
     /// Pegel von Schlag, Treffer und Zaubern bei Nacht; ohne den Abschnitt klingen sie wie jeder Effekt
     pub fight: Option<Fight>,
+    /// Abstände des Vorboten; ohne den Abschnitt gelten die Vorgaben in `omen`
+    pub omen: Option<Omen>,
     /// Räume der Ebenen unter Tage, Reihenfolge wie `depths::LEVELS`; leer = alles klingt trocken
     pub rooms: Vec<Echoes>,
     /// Zeiten der Musikwechsel
@@ -137,6 +139,8 @@ struct MixingFile {
     times: Option<Times>,
     #[serde(rename = "kampf")]
     fight: Option<Fight>,
+    #[serde(rename = "vorbote")]
+    omen: Option<Omen>,
     #[serde(rename = "raeume")]
     rooms: BTreeMap<String, Echoes>,
 }
@@ -279,6 +283,7 @@ pub fn parse_register(sounds: &[u8], monarch: &[u8]) -> Result<Register, String>
         mix,
         landscape,
         fight,
+        omen: sf.mix.as_ref().and_then(|m| m.omen),
         rooms,
         times,
         skills: mf.skills,

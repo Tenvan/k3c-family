@@ -8,12 +8,14 @@ Katalog Ereignis → Sound → Quelle → Lizenz (B-167, SO2). Die Zuordnung ste
 |---|---|---|---|---|---|---|
 | Treffer | `sfx:hit` | `audio/kandidaten/kenney-impact-sounds-impactpunch-medium.ogg` (+2) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | zugeordnet |
 | Gegner-Tod | `sfx:kill` | `audio/kandidaten/kenney-impact-sounds-impactsoft-medium-0.ogg` (+2) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
-| Münze aufheben | `sfx:coin` | `audio/kandidaten/kenney-rpg-audio-handlecoins.ogg` (+2) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | zugeordnet |
-| Münze geben | `sfx:coinGive` | `audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg` | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | gewählt (Default Claude 2026-10-22, B-558), eingebaut SO6.4 (`coinGive`) |
-| Pfeil | `sfx:arrow` | `audio/kandidaten/kenney-rpg-audio-drawknife1.ogg` (+2) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
+| Münze aufheben | `sfx:coin` | `audio/selbst-erzeugt-muenze-1.ogg` (+3) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Münze aufheben, Fassung 2 | `sfx:coin:2` | `audio/selbst-erzeugt-muenze-2.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Münze aufheben, Fassung 3 | `sfx:coin:3` | `audio/selbst-erzeugt-muenze-3.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Münze geben | `sfx:coinGive` | `audio/selbst-erzeugt-muenze-geben.ogg` (+1) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Pfeil | `sfx:arrow` | `audio/selbst-erzeugt-pfeil.ogg` (+3) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
 | Schlag | `sfx:strike` | `audio/kandidaten/kenney-rpg-audio-chop.ogg` (+2) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | zugeordnet |
 | Bau-Fortschritt | `sfx:buildProgress` | `audio/kandidaten/kenney-impact-sounds-impactmining-000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | gewählt (Default Claude 2026-10-22, B-558), eingebaut SO6.4 (`buildProgress`) |
-| Bau fertig | `sfx:build` | `audio/kandidaten/kenney-rpg-audio-metallatch.ogg` (+1) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | zugeordnet |
+| Bau fertig | `sfx:build` | `audio/selbst-erzeugt-bau-fertig.ogg` (+2) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
 | Tod | `sfx:death` | `audio/kandidaten/block-rpg-1.mp3` (+2) | https://freesound.org/people/colorsCrimsonTears/sounds/641896/ | colorsCrimsonTears | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
 | Skill | `sfx:skill` | `audio/kandidaten/fire-rpg.mp3` (+3) | https://freesound.org/people/colorsCrimsonTears/sounds/563541/ | colorsCrimsonTears | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
 | Nacht naht | `sfx:warn` | `audio/kandidaten/kenney-impact-sounds-impactbell-heavy-00.ogg` (+2) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | zugeordnet |
@@ -39,12 +41,21 @@ Katalog Ereignis → Sound → Quelle → Lizenz (B-167, SO2). Die Zuordnung ste
 | Zauber Auferstehung | `sfx:skill:resurrection` | `audio/selbst-erzeugt-zauber-resurrection.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), Abnahme nach Gehör durch 🧑 offen |
 | Zauber Rückenstich | `sfx:skill:backstab` | `audio/selbst-erzeugt-zauber-backstab.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), Abnahme nach Gehör durch 🧑 offen |
 | Zauber Rauchbombe | `sfx:skill:smokeBomb` | `audio/selbst-erzeugt-zauber-smoke-bomb.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), Abnahme nach Gehör durch 🧑 offen |
+| Vorbote (`windup`) | `sfx:windup` | `audio/selbst-erzeugt-vorbote.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1370), Abnahme nach Gehör durch 🧑 offen |
 | Fall des Bosses (`bossDefeated`) | `sfx:bossFallen` | `audio/selbst-erzeugt-boss-fall.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), Abnahme nach Gehör durch 🧑 offen |
 | Boss-Auftritt | `sfx:boss` | `audio/kandidaten/kenney-impact-sounds-impactbell-heavy-00.ogg` (+1) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
-| UI-Klicks | `sfx:uiSelect` | `audio/kandidaten/selbst-erzeugt-ui-select.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-575): Auswahl wechseln in Lobby und Optionen, kein Server-Ereignis (Q08) |
-| UI-Klick Bestätigen | `sfx:uiConfirm` | `audio/kandidaten/selbst-erzeugt-ui-confirm.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-575): Bestätigen (Enter, A, Tippen) |
+| Menü: Auswahl wechseln | `sfx:uiSelect` | `audio/selbst-erzeugt-ui-zeiger-1.ogg` (+1) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Menü: Auswahl wechseln, Fassung 2 | `sfx:uiSelect:2` | `audio/selbst-erzeugt-ui-zeiger-2.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Auswahl wechseln, Fassung 3 | `sfx:uiSelect:3` | `audio/selbst-erzeugt-ui-zeiger-3.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Auswahl wechseln, Fassung 4 | `sfx:uiSelect:4` | `audio/selbst-erzeugt-ui-zeiger-4.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Auswahl wechseln, Fassung 5 | `sfx:uiSelect:5` | `audio/selbst-erzeugt-ui-zeiger-5.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Bestätigen | `sfx:uiConfirm` | `audio/selbst-erzeugt-ui-bestaetigen.ogg` (+1) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Menü: Zurück | `sfx:uiBack` | `audio/selbst-erzeugt-ui-zurueck.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Abgelehnt | `sfx:uiDenied` | `audio/selbst-erzeugt-ui-abgelehnt.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Pause | `sfx:uiPause` | `audio/selbst-erzeugt-ui-pause.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
+| Menü: Weiter | `sfx:uiResume` | `audio/selbst-erzeugt-ui-weiter.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | Datei und Slot da, der Einbau im Spiel fehlt noch |
 
-Die Lücken Münze geben, Bau-Fortschritt, `revived`, Hub-Ausbau und Boss-Auftritt sind mit B-492 geschlossen, UI-Klicks mit SO7 (B-575), der Hufschlag gehört seit B-1338 zur Umgebung; jede aktive Fertigkeit hat seit B-1338 ihren eigenen Klang (Rückfall: Slot der Klasse, dann `sfx:skill`). Selbst erzeugte Töne (UI-Klicks, Niederlage-Stück) stehen mit Rezept in `public/audio/README.md`.
+Die Lücken Münze geben, Bau-Fortschritt, `revived`, Hub-Ausbau und Boss-Auftritt sind mit B-492 geschlossen, UI-Klicks mit SO7 (B-575), der Hufschlag gehört seit B-1338 zur Umgebung; jede aktive Fertigkeit hat seit B-1338 ihren eigenen Klang (Rückfall: Slot der Klasse, dann `sfx:skill`). Selbst erzeugte Töne stehen mit Rezept in `public/audio/README.md`.
 
 ## Musik (Auswahl SO4.1 vorentschieden, Einbau SO4.3)
 

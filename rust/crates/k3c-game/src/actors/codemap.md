@@ -23,6 +23,7 @@ Port von `native/k3c-game/actors/*.go`.
 - `gestures.rs`: Schwerthieb des Königs aus `strike`, Gesten der Zauber und Schilde aus `skillCast` (Höhepunkt nach
   `art/spelltime.rs`), eigene Blätter und Blick der Bosse. `fallen.rs`: Sturz gefallener Gegner und Bosse aus `kill` und
   `bossDefeated`, nach einem Zauber erst beim Einschlag, volle Todesblitze nur aus dem Kontingent `art::flashes`, das `fx` mitbenutzt; leer bei neuer Welt.
+- `windup.rs`: Ausholen zu angekündigten Schlägen (B-1370): Das Blatt `angriff` bzw. `ruf` wird so gestreckt, dass sein Treffermoment auf den Schlag fällt.
 - `foes.rs`: Gegner je Takt; der Schlag steigt so ein, dass er im Treffermoment des Manifests sitzt (`Painted::hit`, ohne Angabe
   `painted::lead`), Schatten schwebender Wesen. `swarm.rs`: Platz, Takt und Helligkeit im Schwarm. `call.rs`: Bewegung `ruf` der Bosse aus `Enemy::aoe_in` und
   der Lebensphase; der Boss steht dabei im Bild still und holt danach auf (`Figure::place`).

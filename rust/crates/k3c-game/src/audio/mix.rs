@@ -22,6 +22,7 @@ use super::events::{
     ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, night_gain,
 };
 use super::music::{MusicState, MusicView, Score, TPS, change, festival_slot};
+use super::omen::{Omen, WINDUP_EVENT};
 use super::register::Register;
 use crate::view::frame::{Event, Frame, Scenery};
 
@@ -110,6 +111,7 @@ pub struct Planner {
     watch: Watch,
     delay: Delay,
     clash: Clash,
+    omen: Omen,
     ambience: Ambience,
     /// Tiefe, die im letzten Takt für die Musik galt; `None` im Menü
     depth: Option<i64>,
@@ -144,6 +146,7 @@ impl Planner {
             watch: Watch::default(),
             delay: Delay::default(),
             clash: Clash::default(),
+            omen: Omen::default(),
             ambience: Ambience::default(),
             depth: None,
             hubs: Vec::new(),
@@ -251,6 +254,9 @@ impl Planner {
             gain: attenuation(x, has_x, self.ears_of(f, e.stage), global) * night,
             room: level,
         };
+        if typ == WINDUP_EVENT && !self.omen.admit(e, r.gain, self.reg.omen, self.tick) {
+            return;
+        }
         let Some(wait) = self.delay.wait(e) else {
             return;
         };

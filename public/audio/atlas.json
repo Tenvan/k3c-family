@@ -27,147 +27,191 @@
     },
     "sfx:arrow": {
       "start": 7.75,
-      "duration": 0.4
+      "duration": 0.417
     },
     "sfx:boss": {
-      "start": 8.3,
+      "start": 8.317,
       "duration": 1.48
     },
     "sfx:bossFallen": {
-      "start": 9.93,
+      "start": 9.948,
       "duration": 3
     },
     "sfx:build": {
-      "start": 13.08,
-      "duration": 0.261
+      "start": 13.098,
+      "duration": 1.4
     },
     "sfx:buildProgress": {
-      "start": 13.491,
+      "start": 14.648,
       "duration": 0.937
     },
     "sfx:coin": {
-      "start": 14.579,
-      "duration": 0.846
+      "start": 15.735,
+      "duration": 0.471
+    },
+    "sfx:coin:2": {
+      "start": 16.356,
+      "duration": 0.447
+    },
+    "sfx:coin:3": {
+      "start": 16.953,
+      "duration": 0.447
     },
     "sfx:coinGive": {
-      "start": 15.574,
-      "duration": 0.338
+      "start": 17.55,
+      "duration": 0.347
     },
     "sfx:death": {
-      "start": 16.062,
+      "start": 18.048,
       "duration": 1.001
     },
     "sfx:hit": {
-      "start": 17.214,
+      "start": 19.199,
       "duration": 0.431
     },
     "sfx:hub": {
-      "start": 17.794,
+      "start": 19.779,
       "duration": 0.937
     },
     "sfx:kill": {
-      "start": 18.882,
+      "start": 20.867,
       "duration": 0.115
     },
     "sfx:revive": {
-      "start": 19.147,
+      "start": 21.132,
       "duration": 1.233
     },
     "sfx:revived": {
-      "start": 20.53,
+      "start": 22.515,
       "duration": 1.233
     },
     "sfx:skill": {
-      "start": 21.913,
+      "start": 23.898,
       "duration": 0.981
     },
     "sfx:skill:backstab": {
-      "start": 23.044,
+      "start": 25.029,
       "duration": 0.62
     },
     "sfx:skill:divineShield": {
-      "start": 23.814,
+      "start": 25.799,
       "duration": 2.4
     },
     "sfx:skill:fireball": {
-      "start": 26.364,
+      "start": 28.349,
       "duration": 1.9
     },
     "sfx:skill:groupHeal": {
-      "start": 28.414,
+      "start": 30.399,
       "duration": 2.6
     },
     "sfx:skill:heal": {
-      "start": 31.164,
+      "start": 33.149,
       "duration": 2
     },
     "sfx:skill:healer": {
-      "start": 33.314,
+      "start": 35.299,
       "duration": 1.233
     },
     "sfx:skill:iceWall": {
-      "start": 34.697,
+      "start": 36.682,
       "duration": 1.9
     },
     "sfx:skill:ironWall": {
-      "start": 36.747,
+      "start": 38.732,
       "duration": 1.9
     },
     "sfx:skill:lastStand": {
-      "start": 38.797,
+      "start": 40.782,
       "duration": 2.7
     },
     "sfx:skill:lightningStorm": {
-      "start": 41.647,
+      "start": 43.632,
       "duration": 3
     },
     "sfx:skill:mage": {
-      "start": 44.797,
+      "start": 46.782,
       "duration": 0.981
     },
     "sfx:skill:meteor": {
-      "start": 45.928,
+      "start": 47.914,
       "duration": 3
     },
     "sfx:skill:resurrection": {
-      "start": 49.078,
+      "start": 51.064,
       "duration": 3
     },
     "sfx:skill:shieldBash": {
-      "start": 52.228,
+      "start": 54.214,
       "duration": 0.897
     },
     "sfx:skill:smokeBomb": {
-      "start": 53.276,
+      "start": 55.261,
       "duration": 1.6
     },
     "sfx:skill:tank": {
-      "start": 55.026,
+      "start": 57.011,
       "duration": 0.373
     },
     "sfx:skill:taunt": {
-      "start": 55.549,
+      "start": 57.534,
       "duration": 1.6
     },
     "sfx:skill:thief": {
-      "start": 57.299,
+      "start": 59.284,
       "duration": 0.4
     },
     "sfx:strike": {
-      "start": 57.849,
+      "start": 59.834,
       "duration": 0.24
     },
+    "sfx:uiBack": {
+      "start": 60.224,
+      "duration": 1.1
+    },
     "sfx:uiConfirm": {
-      "start": 58.239,
-      "duration": 0.238
+      "start": 61.474,
+      "duration": 1.5
+    },
+    "sfx:uiDenied": {
+      "start": 63.124,
+      "duration": 0.497
+    },
+    "sfx:uiPause": {
+      "start": 63.771,
+      "duration": 1.6
+    },
+    "sfx:uiResume": {
+      "start": 65.521,
+      "duration": 1.3
     },
     "sfx:uiSelect": {
-      "start": 58.627,
-      "duration": 0.078
+      "start": 66.971,
+      "duration": 0.38
+    },
+    "sfx:uiSelect:2": {
+      "start": 67.501,
+      "duration": 0.357
+    },
+    "sfx:uiSelect:3": {
+      "start": 68.009,
+      "duration": 0.357
+    },
+    "sfx:uiSelect:4": {
+      "start": 68.516,
+      "duration": 0.38
+    },
+    "sfx:uiSelect:5": {
+      "start": 69.046,
+      "duration": 0.38
     },
     "sfx:warn": {
-      "start": 58.855,
+      "start": 69.576,
       "duration": 1.48
+    },
+    "sfx:windup": {
+      "start": 71.206,
+      "duration": 1.3
     }
   }
 }

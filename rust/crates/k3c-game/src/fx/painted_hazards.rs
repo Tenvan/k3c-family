@@ -1,13 +1,15 @@
 //! Brennender Boden der Bosse, gemalt (`hazards` sagt, wo und wie stark): ein glühender Riss, der den Schadensbereich genau
-//! deckt, darauf niedrige Flammen vor und hinter den Figuren. Derselbe Riss kündigt den Flächenschlag eines stehenden Bosses an,
-//! ohne Flammen. Die Blätter liegen im Paket der Tiefen; wo sie fehlen, zeigen Glutring und Schein die Fläche.
+//! deckt, darauf niedrige Flammen vor und hinter den Figuren. Vorher zeigt jede angekündigte Fläche (`warnzones`), wo gleich
+//! ein Schlag trifft. Die Blätter liegen im Paket der Tiefen; wo sie fehlen, zeigen Glutring und Schein die Fläche.
 
 use k3c_platform::{Affine, Art, Paint, Rgb};
-use k3c_sim::state::{Enemy, World};
+use k3c_sim::state::World;
 
-use super::hazards::{Blaze, blaze, herald, stands};
-use super::painted::{Show, light};
-use super::status::urgency;
+use super::hazards::{Blaze, blaze, burning};
+use super::painted::{GLOW, Show, light};
+use super::painted_leaves::IDLE;
+use super::painted_marks::RING;
+use super::warnzones::{self, Zone};
 use crate::art::Clip;
 use crate::art::brush::{Luck, Place, UNIT, WALK};
 
@@ -17,66 +19,130 @@ pub const FLAMES: &str = "effekte/bodenfeuer";
 pub const MADE: [(&str, f32); 2] = [("schmal", 1.5), ("breit", 3.0)];
 /// Glut von Boden und Flammen.
 const EMBER: Rgb = [1.0, 0.42, 0.14];
-/// Farbe der Ankündigung ohne Blau: Auf dem kühlen Stein würde sie sonst rosa.
-const DEEP: Rgb = [1.0, 0.4, 0.0];
 const HOT: Rgb = [1.0, 0.6, 0.2];
+/// Ankündigung: fast ohne Grün, sonst wird das addierte Licht auf Gras gelb.
+const DANGER: Rgb = [1.0, 0.08, 0.03];
+/// Deckendes Blutrot darunter.
+const BLOOD: Rgb = [0.55, 0.02, 0.01];
 /// Halbe Breite einer Flamme in Units; so weit bleibt sie vom Rand des Schadensbereichs fort.
 const FLAME: f32 = 0.42;
 
 #[allow(clippy::cast_possible_truncation)]
 impl Show<'_> {
-    /// Ob das Paket der Ebene den Riss trägt.
-    fn has_crack(&self) -> bool {
-        MADE.iter().all(|(a, _)| self.art.clip(CRACK, a).is_some())
-    }
-
-    /// Ob der Riss den Flächenschlag dieses Bosses ankündigt; sonst tut es der Warnring.
-    pub fn cracks(&self, e: &Enemy) -> bool {
-        e.warn.is_some() && self.has_crack() && stands(e)
-    }
-
-    /// Was am Boden liegt, vor den Figuren gezeichnet: Glutschein, Risse, hintere Flammen.
+    /// Was am Boden liegt, vor den Figuren gezeichnet: angekündigte Flächen, Risse, hintere Flammen.
     pub fn burning_ground(&mut self, w: &World) {
-        for (x, r, k) in w.enemies.iter().filter_map(|e| herald(w, e)) {
-            // Liegender Lichtstreif so breit wie die Fläche, darüber ein flacher Schein
-            let (at, half) = (self.at(x, -0.05), r as f32 * UNIT);
-            self.streak((at.x - half, at.y), (at.x + half, at.y), 58.0, DEEP, 1.4 * k);
-            self.streak((at.x - half * 0.7, at.y), (at.x + half * 0.7, at.y), 20.0, HOT, 0.8 * k);
-            self.halo(at, r as f32 * 0.9, DEEP, 0.4 * k);
+        for z in warnzones::zones(w, self.lag) {
+            self.warn_ground(z);
         }
-        for e in &w.enemies {
-            if let Some(z) = e.warn.as_ref().filter(|_| self.cracks(e)) {
-                let u = urgency(z.r#in) as f32;
-                self.crack((e.x, z.r), 0.25 + 0.75 * (u * 2.5).min(1.0), 0.12 + 0.75 * u);
-            }
-        }
-        for h in &w.hazards {
+        for h in burning(w) {
             let b = blaze(h);
             if !self.crack((h.x, h.radius), b.ground, b.glow) {
                 self.glowing_ring(h.x, h.radius, b.glow);
             }
         }
-        for h in &w.hazards {
+        for h in burning(w) {
             self.flames((h.x, h.radius), blaze(h), true);
+        }
+    }
+
+    /// Angekündigte Fläche am Boden: blutrot gedeckt, damit sie auf sonnigem Gras wie im dunklen Stollen als Gefahr zu lesen
+    /// ist; ein Ring genau um den getroffenen Bereich und darin ein zweiter, der bis zum Rand anschwillt. Alles wird nur
+    /// stärker, nie blitzt etwas.
+    fn warn_ground(&mut self, z: Zone) {
+        let (at, half) = (self.at(z.x, -0.05), z.r as f32 * UNIT);
+        let k = z.k;
+        let (i, rim) = self.ring_at(z.x, z.r, 0.0);
+        let (j, grow) = self.ring_at(z.x, z.r * f64::from(0.2 + 0.8 * k), 0.0);
+        self.band(
+            (at.x - half, at.x + half),
+            at.y,
+            46.0 + 30.0 * k,
+            BLOOD,
+            0.55 + 0.35 * k,
+        );
+        self.cover(RING, i, rim, BLOOD, 1.0);
+        self.cover(RING, i, rim, BLOOD, 0.8);
+        self.cover(RING, j, grow, BLOOD, 0.9);
+        self.shine(RING, j, grow, DANGER, 0.5 + 1.0 * k);
+        self.shine(RING, i, rim, DANGER, 0.9 + 0.9 * k);
+        self.streak(
+            (at.x - half, at.y),
+            (at.x + half, at.y),
+            14.0 + 24.0 * k,
+            DANGER,
+            0.3 + 0.9 * k,
+        );
+        self.crack((z.x, z.r), 0.4 + 0.6 * k, 0.2 + 0.8 * k);
+    }
+
+    /// Deckendes Band am Boden zwischen zwei Punkten: der Schein der Länge nach gezogen, mit Farbe statt Licht.
+    fn band(&mut self, (x0, x1): (f32, f32), y: f32, high: f32, tint: Rgb, alpha: f32) {
+        let Some(c) = self.art.clip(GLOW, IDLE) else {
+            return;
+        };
+        let s = self.b.v.s;
+        let (mx, my) = self.b.v.at((x0 + x1) / 2.0, y);
+        let (a, d) = ((x1 - x0) * s / c.w, high * s / c.h);
+        let tf = Affine {
+            a,
+            d,
+            tx: mx - a * c.w / 2.0,
+            ty: my - d * c.h / 2.0,
+            ..Affine::IDENTITY
+        };
+        let paint = Paint {
+            tint,
+            alpha,
+            ..Paint::new(Art::Color)
+        };
+        self.b.dst.paint(Some(c.tex), c.src(0), tf, &paint);
+    }
+
+    /// Vor den Figuren: an beiden Enden jeder angekündigten Fläche eine rote Säule, die mit dem Schlag wächst; so bleibt die
+    /// Breite auch im Gedränge zu sehen.
+    pub fn warn(&mut self, w: &World) {
+        for z in warnzones::zones(w, self.lag) {
+            let (r, k) = (z.r as f32, z.k);
+            for x in [z.x - z.r, z.x + z.r] {
+                let foot = self.at(x, 0.0);
+                let high = (1.1 + 0.9 * k) * UNIT;
+                let top = foot.y - high;
+                self.cover(
+                    GLOW,
+                    0,
+                    self.at(x, high / UNIT * 0.35).sized(0.7 * UNIT / 47.0),
+                    BLOOD,
+                    0.85,
+                );
+                self.streak((foot.x, foot.y + 10.0), (foot.x, top), 26.0, DANGER, 1.6 + 0.6 * k);
+                self.streak(
+                    (foot.x, foot.y + 4.0),
+                    (foot.x, top + high * 0.3),
+                    9.0,
+                    HOT,
+                    1.4 + 0.6 * k,
+                );
+                self.halo(foot, 0.45 + 0.25 * k, DANGER, 1.0);
+            }
+            self.halo(self.at(z.x, 0.0), r * 0.8, DANGER, 0.08 + 0.2 * k);
+            let reach = (r * UNIT * 1.2).max(90.0);
+            self.lamp(self.at(z.x, 0.3), reach, DANGER, 0.2 + 0.4 * k);
         }
     }
 
     /// Vordere Flammen, über den Füßen der Figuren.
     pub fn front_flames(&mut self, w: &World) {
-        for h in &w.hazards {
+        for h in burning(w) {
             self.flames((h.x, h.radius), blaze(h), false);
         }
     }
 
     /// Licht des brennenden Bodens; teilt sich die Punktlichter der Bildhälfte mit den Zaubern.
     pub fn fire_lamps(&mut self, w: &World) {
-        for h in &w.hazards {
+        for h in burning(w) {
             let flicker = 1.0 + 0.07 * (self.clock * 9.0 + h.x).sin() as f32;
             let k = 0.55 * blaze(h).fire * flicker;
             self.spell_lamp(self.at(h.x, 0.45), h.radius as f32 * 1.4 + 1.6, EMBER, k);
-        }
-        for (x, r, k) in w.enemies.iter().filter_map(|e| herald(w, e)) {
-            self.spell_lamp(self.at(x, 0.2), r as f32 * 1.3 + 0.8, EMBER, 0.3 * k);
         }
     }
 

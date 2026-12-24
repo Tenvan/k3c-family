@@ -2,9 +2,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { SIGNALE, baueSignal } from './cues/recipes';
 import { mischeSpur } from './dayTrack';
 import { drehe, schliesse } from './desk';
 import { SR, stereo } from './dsp/core';
+import { momentan } from './dsp/loudness';
+import { farbe } from './dsp/spectrum';
 import { einschlag, naht } from './encode';
 import { klaenge } from './registry';
 import { EREIGNISSE, ZAUBER } from './spells/recipes';
@@ -57,7 +60,7 @@ describe('Klänge', () => {
   it('sind alle im Register des Spiels als erste Wahl vergeben', () => {
     const slots = (JSON.parse(lies('data/sounds.json')) as { slots: { bus?: string; wahl: { datei: string }[] }[] }).slots;
     const klingt = new Map(slots.flatMap((s) => (s.wahl[0] ? [[s.wahl[0].datei, s.bus] as const] : [])));
-    for (const k of alle) expect(klingt.get(`audio/selbst-erzeugt-${k.name}.ogg`), k.name).toBe('musik' in k ? 'music' : 'zauber' in k ? 'sfx' : 'ambient');
+    for (const k of alle) expect(klingt.get(`audio/selbst-erzeugt-${k.name}.ogg`), k.name).toBe('musik' in k ? 'music' : 'zauber' in k || 'signal' in k ? 'sfx' : 'ambient');
   });
 
   it('halten den Kampf leise, den Boss knapp darüber und Warnung wie Entwarnung einmalig', () => {
@@ -67,7 +70,7 @@ describe('Klänge', () => {
     expect(mehr).toBeGreaterThanOrEqual(2);
     expect(mehr).toBeLessThanOrEqual(3);
     expect(von('musik-boss').lufs).toBeLessThan(von('musik-menue').lufs);
-    expect(alle.filter((k) => !k.schleife && !('zauber' in k)).map((k) => k.name)).toEqual(['musik-warnung', 'musik-entwarnung']);
+    expect(alle.filter((k) => !k.schleife && !('zauber' in k) && !('signal' in k)).map((k) => k.name)).toEqual(['musik-warnung', 'musik-entwarnung']);
   });
 
   it('sind so lang, wie das Spiel es erwartet', () => {
@@ -119,6 +122,31 @@ describe('Zauber', () => {
     for (let i = SR * 0.4; i < SR; i++) s.l[i] = s.r[i] = Math.sin((2 * Math.PI * 900 * i) / SR) * Math.exp((-8 * (i - SR * 0.4)) / SR);
     expect(Math.abs(einschlag(s, 0.38) - 0.4)).toBeLessThanOrEqual(0.002);
   });
+});
+
+describe('Signale', () => {
+  const slots = (JSON.parse(lies('data/sounds.json')) as { slots: { id: string; wahl: { datei: string }[] }[] }).slots;
+  const menue = klaenge().find((k) => k.name === 'musik-menue')!.lufs;
+
+  it('stehen in ihrem Slot, Fassungen lückenlos ab 2', () => {
+    for (const [name, q] of Object.entries(SIGNALE)) expect(slots.find((s) => s.id === q.slot)?.wahl[0].datei, name).toBe(`audio/selbst-erzeugt-${name}.ogg`);
+    for (const [slot, zahl] of [['sfx:uiSelect', 5], ['sfx:coin', 3]] as const) {
+      const alle = Object.values(SIGNALE).map((q) => q.slot).filter((s) => s === slot || s.startsWith(`${slot}:`));
+      expect(alle).toEqual([slot, ...Array.from({ length: zahl - 1 }, (_, i) => `${slot}:${i + 2}`)]);
+    }
+  });
+
+  it.each(Object.keys(SIGNALE).filter((n) => !/-[2-9]$/.test(n)))('%s ist warm, beginnt und endet ohne Knacken', (name) => {
+    const q = SIGNALE[name], s = baueSignal(name), w = farbe(s), n = s.l.length;
+    expect(w.mitte).toBeLessThan(1800);
+    expect(w.hoch).toBeLessThan(0.01);
+    expect(Math.abs(momentan(s) - q.laut)).toBeLessThan(0.5);
+    if (name.startsWith('ui-')) expect(q.laut).toBeLessThanOrEqual(menue - 4);
+    for (const x of [s.l, s.r]) {
+      expect(Math.abs(x[0])).toBeLessThan(1e-4);
+      for (const v of x.subarray(n - 48)) expect(Math.abs(v)).toBeLessThan(1e-4);
+    }
+  }, 30_000);
 });
 
 describe('Mitschnitt', () => {

@@ -18,6 +18,7 @@ Zwei Schichten. Planer (reine Logik, getestet):
 - `tape.rs` (nur Tests): Tonband statt Soundkarte (48 kHz, Stereo) mit denselben Räumen und demselben Begrenzer (`k3c_platform::{Hall, Limiter}`); damit schreibt `ride_tests.rs` den Ritt vom Wald in die Höhle (`K3C_RITT`) und `game/film/soundtrack_tests.rs` die Tonspur des Startfilms.
 - `ambient.rs` (`Ambience`): Schichten mit nachgeführtem Pegel aus Tageszeit, Baumdichte und Abstand; Hufschlag je Gangart; in der Pause gedämpft.
 - `depths.rs` (`LEVELS`): je Ebene unter Tage Musik, Teppich, Hufschlag, Raum und Klang der Ankunft über die Biom-ID; `ahead` nennt die Klänge der Ebene, vor deren Eingang oder Treppe ein Spieler steht (`Mix::soon`), damit der Wechsel ohne Lücke einsetzt. Bei zwei Spielern in verschiedenen Stufen teilt `ambient.rs` die Umgebung nach Spielern, die Musik folgt der flachsten Tiefe.
+- `omen.rs`: Vorbote beim Ausholen (`windup`), mit Mindestabstand aus `data/sounds.json` (`mischung.vorbote`), damit die Flammenspur nicht trommelt.
 - `mix.rs` (`Planner`, `Mix`): alles zusammen je Takt. `Frame::scenery`: Hinter dem Menü nur Menüstück und Landschaft; der Startfilm klingt wie ein Spieltag und endet im Menüstück. `Mix::bell` ist die Glocke einer Welle als Ersatz für das Horn.
 
 Gerät: `atlas.rs` und `bank.rs` (kurze Effekte, beim ersten hörbaren Mix geladen), `store.rs` (`Store`: Musik, Umgebung und lange Effekte (`bank::in_background`),

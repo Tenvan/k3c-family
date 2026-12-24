@@ -1,8 +1,8 @@
 //! Port von `native/k3c-game/fx/status.go`.
 //!
 //! Status-Effekte der Skills (Spiegel von src/scenes/effects/statusLooks.ts, B-675): Auren und Sturm am Boden, Schild
-//! und Last Stand am Monarchen, Verlangsamung, Betäubung und Spott über dem Gegner; dazu der Warnkreis vor dem
-//! Flächenschlag eines Bosses (kampfView.ts › WarnView). Nur Optik aus dem Zustand, Bewegung allein aus der Zeit.
+//! und Last Stand am Monarchen, Verlangsamung, Betäubung und Spott über dem Gegner; ohne die
+//! angekündigten Flächen (`warnzones`). Nur Optik aus dem Zustand, Bewegung allein aus der Zeit.
 
 use k3c_sim::state::{Player, World};
 
@@ -309,12 +309,4 @@ fn enemy_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
         }
     }
     out
-}
-
-/// `WARN_WINDOW`: Sekunden vor dem Flächenschlag, in denen der Warnkreis kräftiger wird.
-pub const WARN_WINDOW: f64 = 3.0;
-
-/// `urgency` ist die Dringlichkeit des Warnkreises: 0 = Schlag noch weit, 1 = jetzt.
-pub fn urgency(inn: f64) -> f64 {
-    1.0 - WARN_WINDOW.min(0.0_f64.max(inn)) / WARN_WINDOW
 }

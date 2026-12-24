@@ -1,5 +1,4 @@
-//! Brennender Boden: Ankündigung nur, wo die Simulation gleich eine Fläche legt, Verlöschen erst nach dem letzten Schaden, und die
-//! Fläche im Papierschnitt deckt den Schadensbereich.
+//! Brennender Boden: Verlöschen erst nach dem letzten Schaden, und die Fläche im Papierschnitt deckt den Schadensbereich.
 
 use k3c_platform::Frame as Sheet;
 
@@ -35,41 +34,6 @@ fn world(e: Enemy, hazards: Vec<Hazard>) -> World {
         hazards,
         ..World::default()
     }
-}
-
-#[test]
-fn glutschein_nur_kurz_vor_einer_neuen_flaeche() {
-    let look = |e: Enemy, h: Vec<Hazard>| {
-        let w = world(e, h);
-        herald(&w, &w.enemies[0])
-    };
-    let golem = |x: f64, left: f64| boss("lavaGolem", x, left, 0);
-    assert_eq!(look(golem(4.0, 0.9), vec![]), None, "noch zu früh");
-    let (x, r, k) = look(golem(4.0, 0.1), vec![]).expect("gleich brennt es");
-    assert_eq!((x, r), (4.0, 1.5), "Ort des Bosses im Frame, Halbmesser der Daten");
-    assert!(k > 0.8);
-    assert_eq!(
-        look(golem(4.0, 0.1), vec![patch(5.0, 3.0)]),
-        None,
-        "dort liegt schon eine"
-    );
-    assert!(
-        look(golem(4.0, 0.1), vec![patch(5.6, 3.0)]).is_some(),
-        "neben der alten"
-    );
-    assert!(
-        look(golem(4.0, 0.3), vec![patch(4.0, 0.1)]).is_some(),
-        "die alte ist dann aus"
-    );
-    assert_eq!(look(boss("trollKing", 4.0, 0.1, 0), vec![]), None, "andere Fähigkeit");
-    let titan = |phase| look(boss("smeltTitan", 9.0, 0.1, phase), vec![]).map(|h| h.1);
-    assert_eq!(titan(0), None, "wartet noch im Bau");
-    assert_eq!(titan(1), None, "ruft erst Gegner");
-    assert_eq!(
-        [titan(2), titan(3)],
-        [Some(3.0), Some(3.0)],
-        "Phase 3 behält die Fähigkeit"
-    );
 }
 
 /// Schaden fällt sofort und dann jede Sekunde, zuletzt eine Sekunde vor dem Ende: So lange brennt die Fläche ganz.

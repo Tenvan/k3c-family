@@ -70,6 +70,8 @@ pub struct Show<'a> {
     pub clock: f64,
     /// Aufhellung des Staubs: nachts dunkler als am Tag, aber noch zu sehen
     pub dust: f32,
+    /// Sekunden, die das Bild dem Takt der Welt nachläuft (angekündigte Flächen laufen so glatt weiter)
+    pub lag: f64,
     /// Punktlichter, die Zauber in dieser Bildhälfte noch werfen dürfen
     pub lamps_left: usize,
 }
@@ -109,6 +111,7 @@ impl<'a> Show<'a> {
             b: Brush { dst, v },
             clock,
             dust,
+            lag: 0.0,
             lamps_left: 0,
         }
     }
@@ -288,6 +291,7 @@ impl Fx {
         let art = art_for(&lib.borrow(), &st.level).filter(|_| dst.can_paint());
         if let (Some(art), Some(own)) = (art, self.stage(st.index)) {
             let mut s = Show::new(&art, dst, c, self.time.at(f.clock));
+            s.lag = self.lag(f);
             s.burning_ground(w);
             s.slams_behind(&own.slams, own.no_flash);
             s.spells_behind(&own.spells, w);
@@ -310,6 +314,7 @@ impl Fx {
         let own = self.stage(st.index);
         let now = self.time.at(f.clock);
         let mut s = Show::new(&art, dst, c, now);
+        s.lag = self.lag(f);
         s.festival(w);
         if !self.behind {
             s.burning_ground(w);

@@ -25,16 +25,15 @@ Effekt des Fests (Laternen, Fackeln, Blüten).
   Punktlichter als Tafel), `spells_draw.rs` (Sammeln, Flug, Einschlag, Gewitter; höchstens `LAMPS` Lichter je Bildhälfte).
   Zeiten und Umkreis kommen aus `art::spelltime`, Blitze zählt `art::flashes` gemeinsam mit den Todesblitzen aus `actors`. `Behind` ist der zweite Zeichner hinter den Figuren (Flammen des letzten Gefechts, brennender Boden).
   Fehlt ein Zauberblatt, bleibt der Lichtschein aus `painted_marks::skill`.
-- Brennender Boden der Bosse: `hazards.rs` rechnet aus der Welt des Frames (`blaze`: Zustand einer Fläche aus `World::hazards`; `herald`:
-  Glutschein aus `Enemy::aoe_in`, weil die Simulation Flächen ohne Vorwarnung legt; `stands`) und zeichnet ihn im Papierschnitt.
-  `painted_hazards.rs` malt ihn: `effekte/glutriss` deckt genau den Schadensbereich, `effekte/bodenfeuer` brennt vor und hinter den Figuren;
-  derselbe Riss kündigt den Flächenschlag stehender Bosse an. Blätter aus `tools/paint/assets/depths` (Paket der Tiefen), ohne sie ein Glutring.
-- Flächenschlag: `slams.rs` erkennt ihn am Ereignis `strike` ohne `hit` und daran, dass `Enemy::aoe_in` eben wieder voll ist (`slam_of`:
-  Ort, Halbmesser der Fähigkeit, Stoff je Boss; Elite kleiner, weil das Ereignis ihren Bereich nicht nennt; `Watch` verwirft je Ebene den zweiten Hieb und Hiebe kurz nach
-  `bossSpawned` und `bossPhase`, die die Wartezeit ohne Schlag auf voll stellen).
+- Warnflächen (B-1370): `warnzones.rs` liest sie aus der Welt (`Enemy::warn`, verwaister Splitter aus `projectiles[].ground`, Flammenflächen mit
+  `warn_in`): Ort, Halbmesser und Fortschritt, zwischen zwei Takten fließend (`Effects::lag`). `paint.rs` zeichnet sie im Papierschnitt,
+  `painted_hazards.rs` gemalt (rote Fläche, anschwellender Ring, Pfosten an beiden Rändern; nichts blitzt).
+- Brennender Boden der Bosse: `hazards.rs` rechnet aus der Welt des Frames (`blaze`, `burning`); `painted_hazards.rs` malt ihn:
+  `effekte/glutriss` deckt genau den Schadensbereich, `effekte/bodenfeuer` brennt vor und hinter den Figuren.
+  Blätter aus `tools/paint/assets/depths` (Paket der Tiefen), ohne sie ein Glutring.
+- Flächenschlag: `slams.rs` nimmt Ort und Halbmesser aus den Ereignissen `strike` (`ability: aoe`) und `splash` (`slam_of`), Stoff je Boss.
   `painted_slams.rs` malt Riss (genau bis zum Halbmesser), Staubwelle und Brocken als Funktion der Zeit, nur in gemalten Stufen.
-  Dasselbe `Watch` nutzt `game/quake.rs` für das Beben der Kamera (alle Stufen, „Blitze aus“ schaltet es ab).
-- Zeichnen im Papierschnitt: `paint.rs` (`Painter`: Vorlagen, gemessene Textbreiten; `ring_at`, `line`, `stamp`, `projectile_color`),
+  Dasselbe `slam_of` nutzt `game/quake.rs` für das Beben der Kamera (alle Stufen, „Blitze aus“ schaltet es ab).
   `paintmarks.rs` (Marken: Betäubung, Sturm, Letztes Gefecht), `festival.rs` (`Sky`, `sky_of`, `draw`).
 
 ## Flow

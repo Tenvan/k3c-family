@@ -106,6 +106,9 @@ impl Figure {
         }
         let t = anim_time(&self.pose, now, self.shift);
         if self.pose.dur > 0.0 {
+            if let Some(w) = self.wind.filter(|w| (w.start - self.pose.start).abs() < 1e-9) {
+                return c.once(w.at(t));
+            }
             c.once(t + self.entry.unwrap_or_else(|| lead(&self.look.asset, &self.pose.anim)))
         } else {
             c.at(t)

@@ -61,6 +61,7 @@ pub mod pose;
 pub mod sizes;
 pub mod swarm;
 pub mod towers;
+mod windup;
 
 use catalog::{Catalog, load_catalog};
 use combatmarks::MARK_ASSETS;

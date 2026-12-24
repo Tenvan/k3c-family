@@ -12,7 +12,7 @@ use super::effects::{
 use super::looks::skill_look;
 use super::painted_leaves::{body_px, dress};
 use super::painted_shots::Flights;
-use super::slams::{self, Running, Watch};
+use super::slams::{self, Running};
 use super::spells::Spells;
 use super::status::{AuraCache, Mark};
 use crate::art::Painted;
@@ -41,7 +41,6 @@ pub struct StageFx {
     pub spells: Spells,
     /// Laufende Flächenschläge der gemalten Stufe
     pub slams: Vec<Running>,
-    watch: Watch,
     /// Ausbaustufe je Platz im letzten Bild: Das Ereignis `upgraded` nennt keinen Ort
     levels: Vec<(i64, i64)>,
     /// Ort des letzten Treffers in diesem Takt (Ziel eines Rückenstichs)
@@ -65,7 +64,6 @@ impl StageFx {
             flights: Flights::default(),
             spells: Spells::default(),
             slams: Vec::new(),
-            watch: Watch::default(),
             levels: Vec::new(),
             aim: None,
             seen: None,
@@ -78,7 +76,6 @@ impl StageFx {
         self.pieces = 0;
         self.spells = Spells::default();
         self.slams.clear();
-        self.watch = Watch::default();
         self.flights = Flights::default();
         self.levels.clear(); // der alte Stand sagt nichts über Ausbauten
     }
@@ -158,8 +155,8 @@ impl StageFx {
                 }
             }
             "skillCast" => self.skill(&e.data, w, now),
-            "strike" | "bossSpawned" | "bossPhase" if self.painted.is_some() => {
-                let slam = self.watch.slam(e, w, now);
+            "strike" | "splash" if self.painted.is_some() => {
+                let slam = slams::slam_of(typ, &e.data, w);
                 self.slams.extend(slam.map(|slam| Running { slam, at: now }));
             }
             _ => {}

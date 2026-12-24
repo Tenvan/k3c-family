@@ -1,6 +1,6 @@
 //! Abschusshöhe: Jeder Pfeil gehört zu genau dem Schützen, der ihn schoss.
 
-use k3c_sim::state::{Enemy, Site, Troop};
+use k3c_sim::state::{Enemy, GroundShot, Site, Troop};
 use serde_json::json;
 
 use super::super::testutil::event_of;
@@ -46,6 +46,42 @@ fn turmpfeil_und_bodenpfeil_vertauschen_sich_nicht() {
         assert_eq!(f.0[0].tower, Some("stand.s2"), "vom Turm");
         assert_eq!(f.0[1].tower, None, "vom Boden");
         assert!(f.pose(&w, &w.projectiles[0]).up > f.pose(&w, &w.projectiles[1]).up + 3.0);
+    }
+}
+
+/// B-1370: Der Splitter fliegt zum angekündigten Ort, auch wenn das Ziel fortreitet oder die Seite wechselt.
+#[test]
+fn splitter_fliegt_zum_angekuendigten_ort() {
+    let mut w = World::default();
+    w.enemies.push(Enemy {
+        id: 9,
+        x: 294.0,
+        hp: 5.0,
+        ..Enemy::default()
+    });
+    let shard = Projectile {
+        id: 1,
+        x: 294.0,
+        target_id: 9,
+        splash: 2.0,
+        ground: Some(GroundShot {
+            x: 294.0,
+            left: 0.0,
+            lands_at: 0.0,
+            from: 2,
+        }),
+        ..Projectile::default()
+    };
+    let mut f = Flights::default();
+    f.0.push(Flight {
+        id: 1,
+        x: 300.0,
+        tower: None,
+    });
+    for target in [291.5, 310.0] {
+        w.enemies[0].x = target;
+        let end = f.pose(&w, &shard);
+        assert!((end.up - CHEST).abs() < 1e-3 && end.left, "Ziel bei {target}: {end:?}");
     }
 }
 

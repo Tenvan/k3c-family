@@ -1,7 +1,7 @@
 //! Gemalter Boden: Der Riss deckt den Schadensbereich in jeder Größe, Flammen bleiben darin, Lichter teilen sich das Kontingent.
 
 use k3c_platform::{Canvas, Frame as Sheet, Scene, TexId};
-use k3c_sim::state::{Hazard, WarnZone};
+use k3c_sim::state::{Enemy, Hazard, WarnZone};
 
 use super::super::painted::GLOW;
 use super::super::painted_leaves::IDLE;
@@ -29,7 +29,8 @@ fn clip(half: f32) -> Clip {
 fn art() -> Painted {
     Painted::of([
         (GLOW, IDLE, clip(1.0)),
-        ("effekte/bodenring", IDLE, clip(1.0)),
+        // Halbmesser des gemalten Rings in Punkten wie `RING_R`
+        ("effekte/bodenring", IDLE, clip(90.0 / UNIT)),
         (CRACK, "schmal", clip(1.5)),
         (CRACK, "breit", clip(3.0)),
         (FLAMES, "a", clip(FLAME)),
@@ -108,30 +109,42 @@ fn ohne_blatt_bleibt_ein_glutring() {
     assert_eq!(list.len(), 3, "Glut, Ring, Schein");
 }
 
-/// Ein stehender Boss lässt den Boden reißen, unter einem laufenden wandert weiter der Ring.
+/// Jede angekündigte Fläche deckt genau den getroffenen Bereich, auch die eines gehenden Bosses, und schwillt an.
 #[test]
-fn flaechenschlag_mit_riss_nur_im_stand() {
-    let foe = |kind: &str| Enemy {
-        kind: kind.into(),
-        boss: true,
-        x: 5.0,
-        warn: Some(WarnZone {
-            x: 5.0,
-            r: 5.0,
-            r#in: 1.0,
-        }),
-        ..Enemy::default()
-    };
-    for (kind, stone) in [("pitLord", 2), ("trollKing", 0)] {
-        let w = World {
-            enemies: vec![foe(kind)],
-            ..World::default()
+fn angekuendigte_flaeche_deckt_den_schlag() {
+    for (kind, r) in [("pitLord", 5.0), ("trollKing", 3.0)] {
+        let foe = |left: f64| Enemy {
+            kind: kind.into(),
+            boss: true,
+            x: 7.0,
+            warn: Some(WarnZone { x: 5.0, r, r#in: left }),
+            ..Enemy::default()
         };
-        let (list, _) = drawn(&art(), |s| s.burning_ground(&w));
-        assert_eq!(list.len(), stone, "{kind}");
-        assert!(list.iter().all(|(l, r)| l.abs() < 0.01 && (r - 10.0).abs() < 0.01));
-        let (front, _) = drawn(&art(), |s| s.warn(&w));
-        assert_eq!(front.len(), 3 - stone, "{kind}: Ring nur ohne Riss");
+        let see = |left: f64| {
+            let w = World {
+                enemies: vec![foe(left)],
+                ..World::default()
+            };
+            (
+                drawn(&art(), |s| s.burning_ground(&w)).0,
+                drawn(&art(), |s| s.warn(&w)).0,
+            )
+        };
+        let ((ground, front), (later, _)) = (see(0.7), see(0.1));
+        let exact = |p: &&(f64, f64)| (p.0 - (5.0 - r)).abs() < 0.01 && (p.1 - (5.0 + r)).abs() < 0.01;
+        assert!(ground.iter().filter(exact).count() >= 3, "{kind}: {ground:?}");
+        let inner = |list: &[(f64, f64)]| {
+            let w = list.iter().map(|p| p.1 - p.0).filter(|w| *w < 2.0 * r - 0.05);
+            w.fold(0.0, f64::max)
+        };
+        assert!(inner(&later) > inner(&ground) + r * 0.5, "{kind}: schwillt an");
+        // Säulen an beiden Enden
+        for edge in [5.0 - r, 5.0 + r] {
+            assert!(
+                front.iter().any(|(l, rr)| (0.5 * (l + rr) - edge).abs() < 0.05),
+                "{kind}: Säule bei {edge}"
+            );
+        }
     }
 }
 

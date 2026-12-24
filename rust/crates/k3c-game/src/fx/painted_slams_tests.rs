@@ -53,7 +53,6 @@ fn depths() -> Painted {
 
 fn slam(r: f64, stuff: Stuff) -> Running {
     let slam = Slam {
-        from: 1,
         x: 5.0,
         r,
         stuff,
