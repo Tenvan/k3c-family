@@ -13,7 +13,7 @@ use crate::view::frame::Frame;
 use crate::view::input::{DeviceID, Input, KeyboardSource, Source};
 use crate::view::layer::{Drawer, Layer, Listener};
 use crate::view::roles::{AssetSource, Overlay, OverlayStep};
-use crate::view::screen::{MenuPages, Menus, Screen};
+use crate::view::screen::{Ground, IsleTable, MenuPages, Menus, Screen};
 use crate::view::session::Session;
 use crate::view::story::EndHolder;
 use crate::view::stress::StressStarter;
@@ -101,6 +101,14 @@ impl<T: Menus> Menus for Shared<T> {
 
     fn set_stress_starter(&mut self, st: Box<dyn StressStarter>) {
         self.0.borrow_mut().set_stress_starter(st);
+    }
+
+    fn set_isle(&mut self, t: IsleTable) {
+        self.0.borrow_mut().set_isle(t);
+    }
+
+    fn set_ground(&mut self, g: Ground) {
+        self.0.borrow_mut().set_ground(g);
     }
 }
 

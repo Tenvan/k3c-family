@@ -31,7 +31,7 @@ passen zur gemalten Welt (Entscheidung 015).
 
 **Prüfung:** `rust/crates/k3c-game/src/audio/klang_tests.rs` prüft die erste Wahl jedes Slots gegen die Ausschlüsse
 (Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort
-nur noch für Tiefe, Boss, Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
+nur noch für Tiefe, Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
 Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 
 ## 2. Mischpegel
@@ -41,10 +41,16 @@ Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 `duckAbklingen` in Sekunden). Das Ducking senkt die Musik weich und nur so weit, dass die Warnung hörbar bleibt; es
 springt nicht.
 
+`mischung.kampf` hält den Nahkampf unter den Zaubern: `pegel` für Schlag und Treffer, `zusammen` = Anteil des leiseren im
+selben Takt (zusammen höchstens 2 dB lauter als der lautere allein), `folge` und `erholung` lassen dichte Schläge
+zurücktreten. Nachts klingen Zauber mit `zauberNachts`, alles andere gedämpfter. Hinter allen Stimmen sitzt ein Begrenzer:
+Die Summe übersteuert nie, unter der Decke bleibt der Klang unverändert.
+
 **Begründung:** Die Einstellungen bleiben 0 … 1 für den Spieler; der Grundpegel des Spiels ist eine Mischentscheidung
 und gehört in die Daten, nicht in den Code.
 
-**Verweis:** `rust/crates/k3c-game/src/audio/register.rs` (liest und prüft die Werte), `duck.rs` (Ducking).
+**Verweis:** `rust/crates/k3c-game/src/audio/register.rs` (liest und prüft die Werte), `duck.rs` (Ducking), `clash.rs` (Nahkampf),
+`rust/crates/k3c-platform/src/audio/limiter.rs` (Begrenzer).
 
 ## 3. Musik und Umgebung der gemalten Welt
 

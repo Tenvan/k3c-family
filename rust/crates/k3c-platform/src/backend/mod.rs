@@ -127,6 +127,8 @@ impl<'a> WinLoop<'a> {
         self.backend = backend;
         self.frame.set_mirror_support(gfx.mirror_ok());
         self.frame.set_scene_support(gfx.scene_ok());
+        let size = win.inner_size();
+        self.frame.set_window(size.width, size.height);
         self.gfx = Some(gfx);
         win.request_redraw();
         self.win = Some(win);
@@ -218,6 +220,7 @@ impl ApplicationHandler for WinLoop<'_> {
         match ev {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::Resized(s) => {
+                self.frame.set_window(s.width, s.height);
                 if let Some(g) = &mut self.gfx {
                     g.resize(s.width, s.height);
                 }

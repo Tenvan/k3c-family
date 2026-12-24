@@ -19,7 +19,11 @@ use super::{ArtError, Budget, Font, Painted, Plan, Sheet, SheetSpec, load_font, 
 /// Pfade relativ zur Repo-Wurzel (Aufruf über `task rust:game:run`).
 pub const DEFAULT_GRAFIK_DIR: &str = "public/grafik";
 pub const DEFAULT_RIG_DIR: &str = "public/rig";
-pub const DEFAULT_FONT_PATH: &str = "public/schrift/k3c.ttf";
+/// Text, Menüs und Anzeige; Titel und Auswahl in der kräftigeren Schwester (`tools/lettering`).
+pub const DEFAULT_FONT_PATH: &str = "public/schrift/k3c-feder.ttf";
+pub const TITLE_FONT_PATH: &str = "public/schrift/k3c-feder-titel.ttf";
+/// Go Regular: Schrift der eingefrorenen Vergleichsbilder (`still`) und Tests.
+pub const PLAIN_FONT_PATH: &str = "public/schrift/k3c.ttf";
 
 /// Config sagt, woher die Grafik kommt. `rig_dir` leer = ohne Rig-Bibliothek (Tests). `strict_font`: fehlende Schrift
 /// bricht ab (`default_config`: an, die Schrift liegt eingecheckt unter public/schrift).
@@ -28,6 +32,8 @@ pub struct Config {
     pub grafik_dir: PathBuf,
     pub rig_dir: PathBuf,
     pub font_path: PathBuf,
+    /// Titelschrift; leer = wie `font_path`
+    pub title_path: PathBuf,
     pub strict_font: bool,
     /// Anzeige-Maßstab je Asset `gruppe/id` (`data_scales`); leer = überall 1.
     pub scales: BTreeMap<String, f64>,
@@ -43,6 +49,7 @@ pub fn default_config() -> Config {
         grafik_dir: DEFAULT_GRAFIK_DIR.into(),
         rig_dir: DEFAULT_RIG_DIR.into(),
         font_path: DEFAULT_FONT_PATH.into(),
+        title_path: TITLE_FONT_PATH.into(),
         strict_font: true,
         scales: super::scales::data_scales(),
         tiling: if k3c_data::look::current().sizes {
@@ -68,6 +75,8 @@ pub type Levels = BTreeMap<String, Vec<String>>;
 /// liegt einmal auf der GPU). Nicht nebenläufig: Laden und Zeichnen laufen im Hauptfaden.
 pub struct Library {
     pub font: Font,
+    /// Titel, Überschriften und Auswahl
+    pub title: Font,
 
     pub(super) cfg: Config,
     /// Rig-Bilder (`load_rigs`, `art/rigs.rs`).
@@ -87,8 +96,11 @@ impl Library {
             super::rigs::check_rigs(&cfg.rig_dir)?;
         }
         let font = load_font(&cfg.font_path, cfg.strict_font)?;
+        let plain = cfg.title_path.as_os_str().is_empty();
+        let title = load_font(if plain { &cfg.font_path } else { &cfg.title_path }, cfg.strict_font)?;
         Ok(Self {
             font,
+            title,
             cfg,
             rigs: None,
             levels: Levels::new(),

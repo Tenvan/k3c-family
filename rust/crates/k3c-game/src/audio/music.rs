@@ -7,6 +7,7 @@
 use super::danger::Danger;
 use super::deck::Change;
 use super::tuning::Times;
+use crate::view::frame::Tone;
 
 /// Takt von Listen (game.TPS, 30 Hz; `game` ist nach der Importregel nicht erreichbar).
 pub const TPS: i64 = 30;
@@ -83,8 +84,8 @@ impl MusicState {
     }
 }
 
-/// Auszug, den der Automat braucht. `boss` und `victory` setzt das Spiel bisher nie; der Automat kennt sie, damit die
-/// Priorität vollständig bleibt.
+/// Auszug, den der Automat braucht. `victory` setzt das Spiel bisher nie; der Automat kennt es, damit die Priorität
+/// vollständig bleibt.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MusicView<'a> {
     pub lobby: bool,
@@ -95,10 +96,13 @@ pub struct MusicView<'a> {
     /// die Gefahr endete, weil kein Gegner mehr übrig ist (nicht, weil die Spieler weggeritten sind)
     pub cleared: bool,
     pub depth: i64,
+    /// ein lebender Boss ist im Bild
     pub boss: bool,
     pub victory: bool,
-    /// der Startfilm statt eines Spiels: Das Horn klingt auch zu Gegnern im Bild, nach der Entwarnung folgt das Menüstück
+    /// der Startfilm statt eines Spiels: Das Horn klingt auch zu Gegnern im Bild
     pub film: bool,
+    /// Vorgabe des Startfilms
+    pub tone: Tone,
     /// Himmels-Effekt des laufenden Fests (`lanterns`, `torches`), "" ohne Fest (RU62.13)
     pub festival: &'a str,
 }
@@ -136,11 +140,12 @@ pub fn next_music_state(
     calm(v)
 }
 
-/// Warnung oder Kampf: Das Horn kündigt nur Angriffe an, eine Wache am Weg bringt gleich den leisen Kampf.
+/// Warnung oder Kampf: Das Horn kündigt nur Angriffe an, eine Wache am Weg bringt gleich den leisen Kampf. Wer vom Boss
+/// wegreitet oder nach ihm noch seine Helfer vor sich hat, steht schon im Kampf und hört kein neues Horn.
 fn in_danger((prev, since): (MusicState, f64), v: &MusicView<'_>, times: &Times) -> MusicState {
     match prev {
         MusicState::Warning if since < times.battle_after => MusicState::Warning,
-        MusicState::Warning | MusicState::Battle => MusicState::Battle,
+        MusicState::Warning | MusicState::Battle | MusicState::Boss => MusicState::Battle,
         _ if v.danger == Danger::Attack && (v.film || !v.sighted) => MusicState::Warning,
         _ => MusicState::Battle,
     }
@@ -185,8 +190,6 @@ pub struct Score {
     pub state: MusicState,
     /// Takte im Zustand
     age: i64,
-    /// Schluss des Startfilms: Die Musik des Menüs läuft schon unter dem Titel an.
-    finale: bool,
 }
 
 impl Score {
@@ -196,12 +199,16 @@ impl Score {
         let prev = self.state;
         self.age += 1;
         let since = self.age as f64 / TPS as f64;
-        self.state = next_music_state((prev, since), v, castle_fallen, times);
-        self.finale =
-            v.film && (self.finale || (prev == MusicState::Clear && self.state != prev && !self.state.tense()));
-        if self.finale {
-            self.state = MusicState::Lobby;
-        }
+        self.state = match v.tone {
+            Tone::World => next_music_state((prev, since), v, castle_fallen, times),
+            Tone::Duel => MusicState::Battle,
+            Tone::Boss => MusicState::Boss,
+            // Die Musik des Menüs läuft schon unter dem Titel an
+            Tone::Ending if prev.tense() || (prev == MusicState::Clear && since < times.back_after) => {
+                MusicState::Clear
+            }
+            Tone::Ending => MusicState::Lobby,
+        };
         if self.state != prev {
             self.age = 0;
         }

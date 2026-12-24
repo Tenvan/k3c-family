@@ -9,6 +9,7 @@ use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, GAIT_GALLOP, GAIT_STAND, GAIT_TROT, GAIT_WALK, MOVE_EPS, Want, anim_time};
 use super::catalog::UNIT_PX;
 use super::figures::Figure;
+use super::gestures::STRIKE;
 use crate::art::brush::{Brush, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
@@ -20,20 +21,26 @@ const SECOND: &str = "@spieler2";
 const BUILD: &str = "bauen";
 const SIT: &str = "sitzt";
 /// Ab diesen Tempi (Units je Sekunde) trabt und galoppiert das gemalte Pferd; der Ritt (5) ist ein Trab, Shift ein Galopp.
-const TROT_FROM: f64 = 2.3;
+pub(super) const TROT_FROM: f64 = 2.3;
 const GALLOP_FROM: f64 = 6.5;
 /// Weiter springt eine Figur nur beim Stufenwechsel oder Laden: Das zählt nicht als Schritt.
 const JUMP: f64 = 2.0;
 
-/// Einstieg in den gemalten Angriff in Sekunden: Pfeil und Schaden entstehen zu Beginn des Schlags, darum steigt das Bild kurz
-/// vor dem Loslassen der Sehne (Bild 12) und vor dem Treffer der Klinge (Bild 7) ein.
-fn lead(asset: &str, anim: &str) -> f64 {
-    if anim != ANIM_ATTACK {
+/// Einstieg in den gemalten Schlag in Sekunden: Pfeil und Schaden entstehen zu seinem Beginn, darum steigt das Bild kurz vor
+/// dem Loslassen der Sehne (Bild 12) und vor dem Treffer von Klinge, Keule oder Biss ein.
+pub(super) fn lead(asset: &str, anim: &str) -> f64 {
+    if anim == STRIKE {
+        0.47
+    } else if anim != ANIM_ATTACK {
         0.0
     } else if asset.ends_with("bogenschuetze") {
         0.45
     } else if asset.ends_with("krieger") {
         0.22
+    } else if asset.ends_with("haeuptling") {
+        0.25
+    } else if asset.starts_with("gegner/") || asset.starts_with("bosse/") {
+        0.2
     } else {
         0.0
     }
@@ -97,7 +104,7 @@ impl Figure {
         }
         let t = anim_time(&self.pose, now, self.shift);
         if self.pose.dur > 0.0 {
-            c.once(t + lead(&self.look.asset, &self.pose.anim))
+            c.once(t + self.entry.unwrap_or_else(|| lead(&self.look.asset, &self.pose.anim)))
         } else {
             c.at(t)
         }
@@ -111,6 +118,12 @@ impl Actors {
             l.borrow().painted.as_ref().is_some_and(|p| p.clips(asset).is_some())
         };
         self.stage_painted && self.lib.as_deref().is_some_and(art)
+    }
+
+    /// Ob das gemalte Stück `asset` die Bewegung `anim` hat.
+    pub(super) fn has_clip(&self, asset: &str, anim: &str) -> bool {
+        let find = |l: &crate::art::Library| l.painted.as_ref()?.clip(asset, anim).map(|_| ());
+        self.lib.as_ref().is_some_and(|l| find(&l.borrow()).is_some())
     }
 
     /// Schreibt die Gangart mit dem Weg bis `x` fort.
@@ -140,21 +153,29 @@ impl Actors {
 
     /// Dauer der gemalten Bewegung in Sekunden, Angriffe ab ihrem Einstieg.
     pub(super) fn painted_seconds(&self, asset: &str, anim: &str) -> Option<f64> {
+        self.seconds_from(asset, anim, lead(asset, anim))
+    }
+
+    /// Dauer der gemalten Bewegung ab dem Einstieg `entry`.
+    pub(super) fn seconds_from(&self, asset: &str, anim: &str, entry: f64) -> Option<f64> {
         let l = self.lib.as_ref()?.borrow();
-        let s = l.painted.as_ref()?.clip(asset, anim)?.seconds() - lead(asset, anim);
+        let s = l.painted.as_ref()?.clip(asset, anim)?.seconds() - entry;
         (s > 0.0).then_some(s)
     }
 
-    /// Höhe der gemalten Figur über dem Fußpunkt in Spiel-Pixeln.
+    /// Höhe der ruhenden gemalten Figur über dem Fußpunkt in Spiel-Pixeln; die Blätter der Schläge und Sprünge sind höher als
+    /// der Kopf, Balken und Zeichen hingen sonst in der Luft.
     pub(super) fn painted_top(&self, fg: &Figure) -> Option<f64> {
         let l = self.lib.as_ref()?.borrow();
-        let c = base(l.painted.as_deref()?, fg)?;
+        let (art, id) = (l.painted.as_deref()?, &fg.look.asset);
+        let calm = art.clip(id, ANIM_IDLE).or_else(|| art.clip(id, GAIT_STAND));
+        let c = calm.or_else(|| base(art, fg))?;
         Some(f64::from(c.foot.1 / c.density) * UNIT_PX)
     }
 
-    /// Zeichnet die gemalte Figur mit Schatten, Zusätzen und Glut; `false`, wenn ihr Blatt fehlt.
+    /// Zeichnet die gemalte Figur mit Schatten, Zusätzen und Glut der Stärke `glow`; `false`, wenn ihr Blatt fehlt.
     #[allow(clippy::cast_possible_truncation)]
-    pub(super) fn draw_painted(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, x: f64) -> bool {
+    pub(super) fn draw_painted(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, x: f64, glow: f32) -> bool {
         let Some(lib) = &self.lib else {
             return false;
         };
@@ -164,7 +185,7 @@ impl Actors {
         };
         let v = View::new(c);
         let y = WALK - fg.lift as f32 * UNIT;
-        let at = Place::new(v.x(x), y).flipped(fg.left);
+        let at = Place::new(v.x(x + fg.side), y).flipped(fg.left);
         let i = fg.frame_of(clip, self.now);
         let alpha = fg.alpha as f32;
         let sky = dst.sky();
@@ -185,7 +206,7 @@ impl Actors {
         }
         if let Some(tex) = clip.glow {
             let light = Paint {
-                alpha,
+                alpha: alpha * glow,
                 haze: 1.0,
                 ..Paint::new(Art::Color)
             };

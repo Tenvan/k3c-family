@@ -80,7 +80,7 @@ pub struct Anchor {
     pub rank: i64,
 }
 
-const fn anchor(h: Align, v: Align, dx: f64, dy: f64, rank: i64) -> Anchor {
+pub const fn anchor(h: Align, v: Align, dx: f64, dy: f64, rank: i64) -> Anchor {
     Anchor { h, v, dx, dy, rank }
 }
 
@@ -133,7 +133,10 @@ pub const MAX_FREE: usize = 4;
 
 /// anchor_rect ist die Wunschlage des Elements id mit Größe (w, h) in der Fläche area beim Maßstab k.
 pub fn anchor_rect(id: ItemId, area: Rect, w: f64, h: f64, k: f64) -> Rect {
-    let a = ANCHORS[id];
+    rect_at(ANCHORS[id], area, w, h, k)
+}
+
+fn rect_at(a: Anchor, area: Rect, w: f64, h: f64, k: f64) -> Rect {
     Rect {
         x: pos(a.h, area.x, area.w, w, a.dx * k),
         y: pos(a.v, area.y, area.h, h, a.dy * k),
@@ -153,18 +156,24 @@ fn pos(al: Align, start: f64, size: f64, w: f64, d: f64) -> f64 {
 /// layout legt die Elemente in area ab: höherer Rang (kleinere Zahl) zuerst, bei Gleichstand nach ItemId; free sind
 /// Flächen, die frei bleiben (höchstens MAX_FREE). Ein Pflicht-Element, das nirgends passt, steht an seinem Anker.
 pub fn layout(items: &Items, area: Rect, free: &[Rect], k: f64) -> Placed {
+    layout_by(&ANCHORS, items, area, free, k)
+}
+
+/// layout_by: wie `layout` mit eigenen Ankern (knapper Modus, `drawlean.rs`).
+pub fn layout_by(anchors: &[Anchor; ITEM_COUNT], items: &Items, area: Rect, free: &[Rect], k: f64) -> Placed {
     let mut out = Placed::default();
     let mut taken = [Rect::default(); ITEM_COUNT + MAX_FREE];
     let mut n = free.len().min(MAX_FREE);
     taken[..n].copy_from_slice(&free[..n]);
     for rank in 0..=RANK_MAX {
         for id in 0..ITEM_COUNT {
-            if ANCHORS[id].rank != rank || items[id].w <= 0.0 {
+            if anchors[id].rank != rank || items[id].w <= 0.0 {
                 continue;
             }
-            let mut found = place(id, area, items[id].w, items[id].h, k, &taken[..n]);
+            let base = rect_at(anchors[id], area, items[id].w, items[id].h, k);
+            let mut found = near(base, area, k, &taken[..n]);
             if found.is_none() && rank == RANK_MUST {
-                found = Some(anchor_rect(id, area, items[id].w, items[id].h, k));
+                found = Some(base);
             }
             if let Some(r) = found {
                 out.at[id] = r;
@@ -177,11 +186,10 @@ pub fn layout(items: &Items, area: Rect, free: &[Rect], k: f64) -> Placed {
     out
 }
 
-/// place sucht die nächste freie Lage zur Wunschlage: Kandidaten sind die Wunschlage und die Lagen direkt neben jedem
+/// near sucht die nächste freie Lage zur Wunschlage `base`: Kandidaten sind die Wunschlage und die Lagen direkt neben jedem
 /// Hindernis (rechts, links, darunter, darüber); gewählt wird die mit dem kürzesten Weg.
-pub fn place(id: ItemId, area: Rect, w: f64, h: f64, k: f64, obstacles: &[Rect]) -> Option<Rect> {
-    let base = anchor_rect(id, area, w, h, k);
-    let g = GAP * k;
+fn near(base: Rect, area: Rect, k: f64, obstacles: &[Rect]) -> Option<Rect> {
+    let (w, h, g) = (base.w, base.h, GAP * k);
     let (mut best, mut best_d) = (None, f64::INFINITY);
     let span = 2 * obstacles.len() as i64;
     for i in -1..span {

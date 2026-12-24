@@ -203,6 +203,8 @@ impl Gfx {
                 *slot = None;
             }
         }
+        // Das nächste Bild zeichnet im Seitenverhältnis dieses Ziels
+        frame.set_window(self.config.width, self.config.height);
     }
 
     /// Zeichnet das Bild in `tex` und schickt es an die GPU.

@@ -29,6 +29,9 @@ pub const MAX_LABELS: usize = 24;
 /// MENU_WINDOW: Zahl der sichtbaren Zeilen des Skill-Menüs (Go: `menuWindow`, skilltext.go; RU23).
 pub const MENU_WINDOW: usize = 5;
 
+/// PAGE_SLOTS: gemessene Texte der gemalten Skill-Seite (`drawskills.rs`).
+pub const PAGE_SLOTS: usize = 24;
+
 /// Zahl der Spieler, für die Texte gemessen werden (Go: `[2][slotCount]measure`).
 const MEASURED_PLAYERS: usize = 2;
 
@@ -63,8 +66,9 @@ impl TextSlot {
     const MENU_CAP: usize = Self::MENU_GLYPH + MENU_WINDOW;
     const LABEL: usize = Self::MENU_CAP + MENU_WINDOW;
     const STOCK: usize = Self::LABEL + MAX_LABELS;
+    const PAGE: usize = Self::STOCK + super::icons::STOCK_SLOTS;
     /// Zahl aller Slots je Spieler.
-    pub const COUNT: usize = Self::STOCK + super::icons::STOCK_SLOTS;
+    pub const COUNT: usize = Self::PAGE + PAGE_SLOTS;
 
     /// Zeile i des Skill-Menüs.
     pub const fn menu_row(i: usize) -> TextSlot {
@@ -81,6 +85,10 @@ impl TextSlot {
     /// Welt-Label i.
     pub const fn label(i: usize) -> TextSlot {
         TextSlot(Self::LABEL + i)
+    }
+    /// Text i der gemalten Skill-Seite.
+    pub const fn page(i: usize) -> TextSlot {
+        TextSlot(Self::PAGE + i)
     }
     /// Teil i der Vorrats-Anzeige (drawstock).
     pub const fn stock(i: usize) -> TextSlot {
@@ -110,6 +118,8 @@ struct Stencils {
 #[derive(Debug)]
 pub struct Painter {
     st: Option<Stencils>,
+    /// weicher Fleck des knappen Modus (`drawlean.rs`), beim ersten Gebrauch angelegt
+    pub(super) soft: Option<TexId>,
     measured: Vec<Measure>,
     /// Texte mit Kontur; `sweep` je Takt in `listen`
     pub outline: OutlineCache,
@@ -119,6 +129,7 @@ impl Default for Painter {
     fn default() -> Painter {
         Painter {
             st: None,
+            soft: None,
             measured: vec![Measure::default(); MEASURED_PLAYERS * TextSlot::COUNT],
             outline: OutlineCache::default(),
         }
@@ -142,7 +153,7 @@ fn coverage(d: f64) -> f64 {
 }
 
 /// stencil_pixels rechnet eine weiße Vorlage (vormultipliziert) aus der Deckung `cov(x, y)` je Pixelmitte.
-fn stencil_pixels(cov: impl Fn(f64, f64) -> f64) -> Vec<u8> {
+pub(super) fn stencil_pixels(cov: impl Fn(f64, f64) -> f64) -> Vec<u8> {
     let n = DISC_PX as usize;
     let mut out = Vec::with_capacity(n * n * 4);
     for y in 0..n {

@@ -5,12 +5,13 @@
 use super::Hud;
 use super::banner::{BannerQueue, event_text, str_of};
 use super::foes::night_foes;
-use super::hints::{GuideHint, GuideId, GuideSeen, action_hint, guide_keys, hint_text, step_guide};
+use super::hints::{GuideHint, GuideId, GuideSeen, HintKind, action_hint, guide_keys, hint_text, step_guide};
 use super::icons::{StockPart, stock_parts};
 use super::kampf::{BossView, EventsKey, boss_bar, boss_title, event_banner, new_events_key};
 use super::radar::{RadarMarker, biomes_key, island_biomes, radar_markers};
 use super::seekarte::SeaView;
 use super::skillmenu::{MenuEntry, MenuState, SlotView, slot_views};
+use super::skillpage::SkillPage;
 use super::skilltext::{BarKey, MenuKey, MenuView, new_bar_key, slot_bar};
 use super::story::StoryQueue;
 use super::texts::tr;
@@ -18,7 +19,7 @@ use super::values::*;
 use crate::props::pending::Economy;
 use crate::props::simview::SimView;
 use crate::view::MAX_PLAYERS;
-use crate::view::frame::{CueKind, Frame, Seat, Stage};
+use crate::view::frame::{CueKind, Event, Frame, Seat, Stage};
 use crate::view::input::DeviceID;
 use crate::view::seal::grade_seal;
 use crate::view::settings::Settings;
@@ -109,13 +110,20 @@ pub struct SeatState {
     /// Schlüssel des gebauten Menü-Textes (Go: `mMenu`)
     pub m_menu: Option<MenuKey>,
     pub menu_v: MenuView,
+    /// dasselbe für die gemalte Seite (`drawskills.rs`)
+    pub page: SkillPage,
     pub slots: [SlotView; 4],
     /// Seekarte am Hafen (seekarte.go)
     pub sea: SeaView,
+    /// Gemalte Blätter sind da und die Zeichenfläche kann sie zeigen (`Hud::sheets_shown`)
+    pub sheets: bool,
+    /// knapper Modus der gemalten Welt
+    pub lean: super::lean::Lean,
+    pub hint_kind: HintKind,
 }
 
 /// put schreibt s nach dst, ohne zu allozieren, wenn der Text gleich bleibt.
-fn put(dst: &mut String, s: &str) {
+pub(super) fn put(dst: &mut String, s: &str) {
     if dst != s {
         dst.clear();
         dst.push_str(s);
@@ -143,13 +151,14 @@ impl Hud {
         self.guide = !f.settings.guide_off;
         self.seen = GuideSeen(guide_bits(f.settings.guide_seen).0 | self.pending.0);
         self.cues(f);
-        let mut seen = [false; MAX_PLAYERS];
+        let (mut seen, sheets) = ([false; MAX_PLAYERS], self.sheets_shown());
         for s in &f.seats {
             if s.player < 0 || s.player as usize >= MAX_PLAYERS {
                 continue;
             }
             let p = s.player as usize;
             seen[p] = true;
+            self.seats[p].sheets = sheets;
             self.seats[p].update(&self.lang, self.guide, &mut self.seen, self.view.as_ref(), f, s);
         }
         for (p, st) in self.seats.iter_mut().enumerate() {
@@ -173,7 +182,10 @@ impl Hud {
                 let mine = c.player < 0 || c.player == p as i64;
                 match c.kind {
                     CueKind::Saved => st.saved_until = f.clock + SAVED_SECONDS,
-                    k if is_report(k) && mine && !c.text.is_empty() => st.banner.add(&c.text),
+                    k if is_report(k) && mine && !c.text.is_empty() => {
+                        st.banner.add(&c.text);
+                        st.lean_note(&c.text);
+                    }
                     _ => {}
                 }
             }
@@ -219,6 +231,11 @@ impl SeatState {
         self.width_units = w.width_units;
         self.citizen_labels(lang, w);
         self.skills(lang, w, m);
+        let hub = e
+            .hub_upgrade
+            .as_ref()
+            .is_some_and(|u| u.state.is_empty() && u.gold > u.paid);
+        self.lean_step(lang, f, (stage, w), m, hub, sv);
         self.sea
             .refresh_with(lang, &self.profile, w.island_switch.as_ref(), &f.route, &f.chronicle);
     }
@@ -308,19 +325,8 @@ impl SeatState {
         let Some(w) = stage.world.as_deref() else {
             return;
         };
-        let over = f.events_of(stage.index).any(|e| e.type_() == "gameOver");
         for e in f.events_of(stage.index) {
-            let mut t = event_text(lang, e, &w.biome.id);
-            if over && e.type_() == "castleFallen" {
-                t = tr(lang, "ev.castleFallenLost").to_string();
-            }
-            // B-995: die Zusatzgruppe des Überfalls, nur wo er in der Stufe wirkt
-            if e.type_() == "eventStarted"
-                && str_of(&e.data, "event") == "raid"
-                && w.night_events.iter().any(|n| n.id == "raid")
-            {
-                t = tr(lang, "ev.raidArrived").to_string();
-            }
+            let t = note_text(lang, f, stage, w, e);
             if !t.is_empty() {
                 self.banner.add(&t);
             }
@@ -329,10 +335,9 @@ impl SeatState {
 
     /// hints: Aktions-Hinweis über dem Monarchen und Hinweis der geführten ersten Nacht (nur mit Anleitung an, B-809).
     fn hints(&mut self, lang: &str, w: &World, m: &Player, guide: bool, seen: &mut GuideSeen, sv: &dyn SimView) {
-        put(
-            &mut self.hint_s,
-            self.m_hint.get(action_hint(lang, w, m, sv), hint_text),
-        );
+        let hint = action_hint(lang, w, m, sv);
+        self.hint_kind = hint.kind;
+        put(&mut self.hint_s, self.m_hint.get(hint, hint_text));
         self.guide = if guide {
             step_guide(self.guide, w, m.x, m.crown.is_some(), seen)
         } else {
@@ -342,5 +347,18 @@ impl SeatState {
         if self.guide.id != GuideId::None {
             self.guide_s.push_str(tr(lang, guide_keys(self.guide.id)));
         }
+    }
+}
+
+/// note_text ist die Meldung zum Ereignis `e` der Stufe ("" = keine).
+pub(super) fn note_text(lang: &str, f: &Frame, stage: &Stage, w: &World, e: &Event) -> String {
+    let over = || f.events_of(stage.index).any(|e| e.type_() == "gameOver");
+    match e.type_() {
+        "castleFallen" if over() => tr(lang, "ev.castleFallenLost").to_string(),
+        // B-995: die Zusatzgruppe des Überfalls, nur wo er in der Stufe wirkt
+        "eventStarted" if str_of(&e.data, "event") == "raid" && w.night_events.iter().any(|n| n.id == "raid") => {
+            tr(lang, "ev.raidArrived").to_string()
+        }
+        _ => event_text(lang, e, &w.biome.id),
     }
 }

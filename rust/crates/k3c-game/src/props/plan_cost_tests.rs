@@ -59,3 +59,31 @@ fn ohne_icons_kurztext() {
     assert!(p.top.iter().all(|i| i.shape != Shape::Sprite));
     assert_eq!(texts(&p.top), ["20 Holz, 5 Stein", "Mauer"]);
 }
+
+/// Gemalte Welt: bis zwölf Münzen im Bogen, mehr stehen als eine Münze mit Zahl und Goldstrich.
+#[test]
+fn gemalter_preis_ist_kurz() {
+    let mut p = Planner::new(Some(Rc::new(AllSheets)));
+    p.art = Some(Rc::new(crate::art::Painted::default()));
+    let coins = |p: &Planner| {
+        let all = p.top.iter().filter(|i| i.look.asset == "icons/muenze-platz");
+        all.map(|i| (i.look.anim, i.y)).collect::<Vec<_>>()
+    };
+    p.coin_rows(0.0, 2.0, 5, 2);
+    let row = coins(&p);
+    assert_eq!(row.iter().filter(|c| c.0 == "voll").count(), 2);
+    assert_eq!(row.len(), 5);
+    assert!(
+        row[2].1 > row[0].1 && (row[0].1 - row[4].1).abs() < 1e-9,
+        "flacher Bogen: {row:?}"
+    );
+    p.top.clear();
+    p.coin_rows(0.0, 2.0, 25, 5);
+    assert_eq!(coins(&p).len(), 1);
+    assert_eq!(texts(&p.top), ["5 / 25"]);
+    let bars: Vec<f64> = p.top.iter().filter(|i| i.shape == Shape::Rect).map(|i| i.w).collect();
+    assert!(
+        (bars[1] / bars[0] - 0.2).abs() < 1e-9,
+        "Goldstrich zeigt ein Fünftel: {bars:?}"
+    );
+}

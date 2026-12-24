@@ -6,7 +6,7 @@ use super::data::line_name;
 use super::glyphs::{GLYPH_ACTIONS, Glyph, glyph_of, slot_labels};
 use super::keyline::{KeyLine, arg, new_key_line, text_part};
 use super::skillmenu::{MenuEntry, RESPEC_ID, SlotView};
-use super::texts::{tf, tr};
+use super::texts::{has, tf, tr};
 use super::values::SEP;
 use crate::view::profile::PROFILE_GAMEPAD;
 
@@ -15,8 +15,13 @@ pub const MENU_WINDOW: usize = 5;
 
 const TIER_NAMES: [&str; 5] = ["", "I", "II", "III", "IV"];
 
-/// skill_name macht aus der ID einen Namen („shieldBash“ → „Shield Bash“); die Texte haben keine Skill-Namen.
-pub fn skill_name(id: &str) -> String {
+/// skill_name ist der Name eines Skills in der Sprache (`skill.name.<id>`); ohne Text entsteht er aus der ID
+/// („shieldBash“ → „Shield Bash“).
+pub fn skill_name(lang: &str, id: &str) -> String {
+    let key = format!("skill.name.{id}");
+    if has(&key) {
+        return tr(lang, &key).to_string();
+    }
     let mut b = String::with_capacity(id.len() + 2);
     for (i, r) in id.chars().enumerate() {
         if i == 0 {
@@ -29,6 +34,20 @@ pub fn skill_name(id: &str) -> String {
         }
     }
     b
+}
+
+/// tier_name ist die Stufe in römischen Zahlen.
+pub fn tier_name(tier: i64) -> String {
+    usize::try_from(tier)
+        .ok()
+        .and_then(|t| TIER_NAMES.get(t))
+        .map_or_else(|| tier.to_string(), |t| (*t).to_string())
+}
+
+/// menu_title ist die Überschrift mit den freien Punkten, bei einem in der Einzahl.
+pub fn menu_title(lang: &str, points: i64) -> String {
+    let key = if points == 1 { "skill.titleOne" } else { "skill.title" };
+    tf(lang, key, &[("n", points.into())])
 }
 
 /// entry_text ist eine Menüzeile: Cursor, Taste (nur belegter Skill, "" = keine), Linie, Tier und Name, dann Zustand.
@@ -54,14 +73,11 @@ pub fn entry_text(lang: &str, e: &MenuEntry, selected: bool, key: &str) -> Strin
     } else {
         format!("[{key}] ")
     };
-    let tier = usize::try_from(e.tier)
-        .ok()
-        .and_then(|t| TIER_NAMES.get(t))
-        .map_or_else(|| e.tier.to_string(), |t| (*t).to_string());
+    let tier = tier_name(e.tier);
     format!(
         "{mark}{key}{} {tier} · {}{passive}{SEP}{state}",
         line_name(&e.line),
-        skill_name(&e.id)
+        skill_name(lang, &e.id)
     )
 }
 
@@ -134,7 +150,7 @@ pub fn new_menu_key(
 /// build_menu baut die Zeilen aus den Einträgen (Fenster von `MENU_WINDOW` Zeilen um den Cursor).
 pub fn build_menu(k: &MenuKey, entries: &[MenuEntry]) -> MenuView {
     let mut v = MenuView {
-        title: tf(&k.lang, "skill.title", &[("n", k.points.into())]),
+        title: menu_title(&k.lang, k.points),
         ..MenuView::default()
     };
     let labels = slot_labels(&k.lang, &k.profile);
@@ -223,11 +239,15 @@ pub fn slot_bar(k: &BarKey) -> String {
             if id.is_empty() {
                 tr(&k.lang, "skill.free").to_string()
             } else if k.cd[i] > 0 {
-                format!("{} {} s", skill_name(id), k.cd[i])
+                format!("{} {} s", skill_name(&k.lang, id), k.cd[i])
             } else {
-                format!("{} {}", skill_name(id), tr(&k.lang, "skill.ready"))
+                format!("{} {}", skill_name(&k.lang, id), tr(&k.lang, "skill.ready"))
             }
         })
         .collect();
     parts.join(SEP)
 }
+
+#[cfg(test)]
+#[path = "skillname_tests.rs"]
+mod skillname_tests;

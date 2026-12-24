@@ -1,7 +1,7 @@
 //! Gefahr aus Sicht der Musik (B-1338): ein laufender Angriff oder Gegner im Bild. Reine Logik mit einem Takt Gedächtnis.
 //!
 //! Ein Angriff beginnt mit der Welle, also schon, wenn die ersten Gegner noch in der Warteschlange der Portale stehen; er
-//! endet mit dem letzten Gegner. Fliehende zählen nur, solange man sie sieht, Wachen eines Lagers nur in der Nähe.
+//! endet mit dem letzten Gegner. Ein Boss zählt eigens, sobald ihn jemand sieht. Fliehende zählen nur, solange man sie sieht, Wachen eines Lagers nur in der Nähe.
 
 use k3c_sim::enemies::is_wave_enemy;
 use k3c_sim::state::{Enemy, World};
@@ -23,7 +23,7 @@ pub enum Danger {
 
 /// Abstand zur Bildmitte in Bildbreiten: bis hier ist ein Gegner zu sehen.
 const IN_VIEW: f64 = 0.5;
-/// Eine Wache, die schon Gefahr war, bleibt es bis hierhin, damit die Musik am Bildrand nicht flattert.
+/// Eine Wache, die schon Gefahr war, und ein Boss, der schon zu sehen war, bleiben es bis hierhin, damit die Musik am Bildrand nicht flattert.
 const LOSE_VIEW: f64 = 1.0;
 /// Steht in diesem Umkreis noch eine Wache, ist niemand besiegt: Die Spieler sind nur weggeritten.
 const STILL_THERE: f64 = 3.0;
@@ -34,6 +34,8 @@ pub struct Watch {
     pub danger: Danger,
     /// ein Gegner des Angriffs ist im Bild
     pub sighted: bool,
+    /// ein lebender Boss ist im Bild oder gerade erst daraus verschwunden
+    pub boss: bool,
     /// im letzten Takt endete die Gefahr, und kein Gegner ist übrig
     pub cleared: bool,
     /// Stufe der Gefahr
@@ -49,9 +51,13 @@ fn distance(e: &Enemy, ears: &[Ear]) -> f64 {
 }
 
 impl Watch {
-    pub fn look(&mut self, f: &Frame) {
+    /// `falling`: Die Simulation hat schon jemanden getötet, dessen Zauber erst noch einschlägt. Bis dahin endet weder die
+    /// Gefahr noch der Auftritt des Bosses.
+    pub fn look(&mut self, f: &Frame, falling: bool) {
         let before = self.danger;
-        let (mut danger, mut stage, mut sighted, mut left) = (Danger::None, self.stage, false, false);
+        let boss_view = if self.boss { LOSE_VIEW } else { IN_VIEW };
+        let (mut danger, mut stage) = (Danger::None, self.stage);
+        let (mut sighted, mut left, mut boss) = (false, false, false);
         for st in &f.stages {
             let Some(w) = st.world.as_deref() else { continue };
             ears_in(f, st.index, &mut self.ears);
@@ -60,10 +66,18 @@ impl Watch {
                 (danger, stage) = (d, st.index);
             }
             sighted |= attackers(w).any(|e| distance(e, &self.ears) <= IN_VIEW);
+            boss |= w
+                .enemies
+                .iter()
+                .any(|e| e.boss && e.hp > 0.0 && distance(e, &self.ears) <= boss_view);
             left |= w
                 .enemies
                 .iter()
                 .any(|e| e.guard && distance(e, &self.ears) <= STILL_THERE);
+        }
+        if falling {
+            danger = danger.max(before);
+            boss |= self.boss;
         }
         self.cleared = danger == Danger::None
             && match before {
@@ -71,7 +85,7 @@ impl Watch {
                 Danger::Near => !left && f.stage(self.stage).is_some(),
                 Danger::Attack => f.stage(self.stage).is_some(),
             };
-        (self.danger, self.stage, self.sighted) = (danger, stage, sighted);
+        (self.danger, self.stage, self.sighted, self.boss) = (danger, stage, sighted, boss);
     }
 
     fn danger_in(&self, w: &World, before: Danger) -> Danger {

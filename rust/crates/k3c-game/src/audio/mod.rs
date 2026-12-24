@@ -7,7 +7,7 @@
 //! ein Absturz.
 //!
 //! Planer: `register` und `tuning` (Slots, Mischpegel, Stellwerte), `events` und `ears` (was klingt wie laut für wen), `danger` und `music`
-//! (Zustand der Musik), `deck` (Übergänge), `duck` (Absenken unter Warnungen), `ambient` (Landschaft, Wetter, Hufschlag),
+//! (Zustand der Musik), `deck` (Übergänge), `duck` (Absenken unter Warnungen), `delay` (Treffer warten auf den Einschlag des Zaubers), `ambient` (Landschaft, Wetter, Hufschlag),
 //! `mix` (alles zusammen je Takt). Gerät: `bank` (Effekte), `store` (Musik und Umgebung, im eigenen Faden dekodiert),
 //! `output` (Stimmen).
 //!
@@ -17,8 +17,10 @@
 pub mod ambient;
 pub mod atlas;
 pub mod bank;
+pub mod clash;
 pub mod danger;
 pub mod deck;
+pub mod delay;
 pub mod duck;
 pub mod ears;
 pub mod events;
@@ -121,6 +123,8 @@ mod music_tests;
 mod output_tests;
 #[cfg(test)]
 mod scene_tests;
+#[cfg(test)]
+pub mod tape;
 #[cfg(test)]
 mod testutil;
 #[cfg(test)]

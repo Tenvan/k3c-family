@@ -20,7 +20,7 @@ const COL_OPEN: Rgba = rgb(0x2b3a67);
 const COL_SHIP: Rgba = rgb(0x8f6d4a);
 const COL_SAIL: Rgba = rgb(0xffffff);
 /// Anteil der Fenstergröße, der rechts und unten frei bleibt (TV-Overscan).
-const SAFE: f64 = 0.05;
+pub(super) const SAFE: f64 = 0.05;
 
 /// Eine Kachel der Vorschau: abgeschlossen (Trophäe) und/oder Liegeplatz des Schiffs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -167,7 +167,7 @@ impl Painter {
     }
 
     /// `s`, hinten so gekürzt und mit „...“ versehen, dass es in `w` passt (passt es schon, unverändert).
-    fn ellipsis(&self, s: &str, w: f64, size: f64) -> String {
+    pub(super) fn ellipsis(&self, s: &str, w: f64, size: f64) -> String {
         if self.measure(s, size).0 <= w {
             return s.to_string();
         }

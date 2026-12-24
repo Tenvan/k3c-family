@@ -242,7 +242,16 @@ impl Painter {
     }
 
     /// `rising` zeichnet den Text eines Effekts mittig, steigt auf und blendet aus (noTarget 24 px, Schadenszahl 28 px).
-    fn rising(&mut self, dst: &mut dyn Canvas, e: &Effect, font: Option<&mut Font>, c: &Cell, p: f64, k: f64) {
+    #[allow(clippy::too_many_arguments)] // Signatur wie Go
+    pub(super) fn rising(
+        &mut self,
+        dst: &mut dyn Canvas,
+        e: &Effect,
+        font: Option<&mut Font>,
+        c: &Cell,
+        p: f64,
+        k: f64,
+    ) {
         let Some(f) = font else { return };
         let (mut size, mut rise, mut clr) = (24.0 * k, 24.0, 0xffffff_u32);
         if e.kind == Kind::Damage {

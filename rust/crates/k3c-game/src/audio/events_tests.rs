@@ -79,15 +79,15 @@ fn cue_slots() {
     }
 }
 
-// Skill-Klang: aktive Skills über die Linie, passive still, unbekannte Linie → gemeinsamer Slot.
+// Skill-Klang: jeder aktive Skill hat seinen eigenen, ohne ihn gilt die Linie; passive still, unbekannte Linie → gemeinsamer Slot.
 #[test]
 fn skill_slot() {
     let reg = real_register();
     let cases = [
-        ("fireball", Some("sfx:skill:mage")),
-        ("taunt", Some("sfx:skill:tank")),
-        ("heal", Some("sfx:skill:healer")),
-        ("backstab", Some("sfx:skill:thief")),
+        ("fireball", Some("sfx:skill:fireball")),
+        ("taunt", Some("sfx:skill:taunt")),
+        ("heal", Some("sfx:skill:heal")),
+        ("backstab", Some("sfx:skill:backstab")),
         ("armorAura", None),
         ("gibtsnicht", None),
     ];

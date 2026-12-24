@@ -8,6 +8,12 @@ use super::input::{DeviceID, Input};
 use super::session::Session;
 use super::stress::StressStarter;
 
+/// Ebene über allen Fenster-Aufrufen für Rückfragen; Blenden liegen noch eine höher. Goldschrift zeichnet mit eigenen
+/// Ausschnitten und läge sonst über allem, was auf ihrer Ebene nach ihr kommt.
+pub const Z_ASK: u32 = 900;
+/// Ebene der Blenden über das ganze Fenster.
+pub const Z_VEIL: u32 = Z_ASK + 1;
+
 /// StepKind sagt game, was nach `Screen::update` geschieht.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StepKind {
@@ -45,6 +51,61 @@ pub trait Screen {
     fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell);
 }
 
+/// Eine Zeile der Seite „Lage der Insel“; `goods` = Vorrat (rechte Hälfte), sonst Insel.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct IsleRow {
+    pub label: String,
+    pub value: String,
+    pub goods: bool,
+}
+
+/// Was eine Marke der Inselkarte zeigt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IsleSign {
+    Castle,
+    Portal,
+    /// Treppe oder Ausgang
+    Stairs,
+    Enemy,
+    /// König des Spielers `index` (0 blau, 1 weinrot); `own` = der Spieler der Seite, `down` = gefallen
+    King {
+        index: i64,
+        own: bool,
+        down: bool,
+    },
+    /// liegende Flaschenpost
+    Bottle,
+    /// Ziel der Flaschenpost
+    Goal,
+}
+
+/// Eine Marke der Inselkarte: Lage 0 bis 1 über die Breite der Stufe. Spätere liegen über früheren.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IsleMark {
+    pub sign: IsleSign,
+    pub pos: f64,
+}
+
+/// Inhalt der Seite „Lage der Insel“: Zeilen und Karte.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct IslePage {
+    pub rows: Vec<IsleRow>,
+    pub marks: Vec<IsleMark>,
+}
+
+/// Baut die Seite für einen Spieler in einer Sprache (game: aus `hud::isle`, das `menu` nicht kennt).
+pub type IsleTable = Box<dyn Fn(&Frame, usize, &str) -> IslePage>;
+
+/// Worauf die Menüseiten liegen; game sagt es vor jedem Bild.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Ground {
+    /// deckendes Papier
+    #[default]
+    Paper,
+    /// eine gemalte Welt dahinter; `rise` (0 … 1) blendet die Seite ein
+    World { rise: f64 },
+}
+
 /// Menus liefert die Einstiege des Menüs: Main beim Start und nach Spielende, Pause bei Menu im Spiel. game ruft
 /// `Session::pause(true)` beim Auflegen des Pause-Screens und `pause(false)`, sobald der Stapel leer ist (Pop, Play).
 pub trait Menus {
@@ -53,6 +114,10 @@ pub trait Menus {
     /// Gibt dem Menü den Starter des Stresstests (game, nach dem Bau der Schleife; B-1117). Ein Menü ohne Testing-Seite
     /// ignoriert ihn.
     fn set_stress_starter(&mut self, _st: Box<dyn StressStarter>) {}
+    /// Gibt der Pause die Quelle der Seite „Lage der Insel“.
+    fn set_isle(&mut self, _t: IsleTable) {}
+    /// Sagt den Seiten, worauf sie liegen.
+    fn set_ground(&mut self, _g: Ground) {}
 }
 
 /// MenuPages ist eine optionale Rolle von Menus für den Aufnahme-Modus (--menu): `page` liefert das Untermenü `name`

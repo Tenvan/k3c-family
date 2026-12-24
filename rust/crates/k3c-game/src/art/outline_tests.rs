@@ -14,7 +14,7 @@ fn outline_draw_skips() {
     let mut dst = NullCanvas::default();
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
-        .join(DEFAULT_FONT_PATH);
+        .join(PLAIN_FONT_PATH);
     let mut f = load_font(&path, true).unwrap();
     c.draw(&mut dst, None, "x", 0.0, 0.0, 20.0, [255; 4], &OUTLINE8, 1.0);
     c.draw(&mut dst, Some(&mut f), "", 0.0, 0.0, 20.0, [0; 4], &OUTLINE8, 1.0);
@@ -36,7 +36,7 @@ fn outline_draw_direkt() {
     let mut dst = NullCanvas::default();
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
-        .join(DEFAULT_FONT_PATH);
+        .join(PLAIN_FONT_PATH);
     let mut f = load_font(&path, true).unwrap();
     c.draw(
         &mut dst,

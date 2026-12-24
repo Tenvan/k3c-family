@@ -26,16 +26,38 @@ export function reif(b: Bau, x: number, y: number, halb: number, s: Stoff, d = 2
   }
 }
 
+/** Fußpunkt der Schützen je Stufe: so tief, wie Bodenbalken und Kragsteine ihre Füße noch verdecken. */
+const PLATZ: Record<Nr, number> = { 1: -216, 2: -257, 3: -250, 4: -250, 5: -246 };
+
+/** Brüstung des Wehrgangs mit Bodenbalken und Feuerkorb; steht vor den Schützen. */
+function bruestung(b: Bau, g: number): void {
+  balken(b, [-79, g + 2], [79, g + 1], 4, 70, { ao: 0.6 });
+  bohlenwand(b, { x0: -74, x1: 74, oben: g - 29, unten: g - 1, seed: 9, breite: 9.5, ungleich: 9, schief: 2.4 });
+  balken(b, [-77, g - 16], [77, g - 18], 2.5, 90, { ao: 0.6 });
+  b.form(kurve([[-1, g - 22, 1], [13, g - 22, 1], [15.5, g - 35, 1], [-3.5, g - 35, 1]]), { f: stimme(STUFEN[2].zier, -0.4), rund: 3, glanz: 0.4, ao: 0.5, aoR: 3 }).strich([[-4, g - 35, 1.3], [6, g - 34.2, 1.3], [16, g - 35, 1.3]], stimme(STUFEN[2].zier, 0.3), { glanz: 0.5 });
+}
+
+/** Zinnenkranz der Stufe; `rueck` malt auch die Zinnen der Rückseite. */
+function kranzVon(b: Bau, nr: 2 | 3 | 4 | 5, rueck: boolean): void {
+  const aussen = (nr === 2 ? 45 : 47) + 13;
+  zinnenkranz(b, { x0: -aussen, x1: aussen, y: SCHAFT[nr] + 1, stoff: STUFEN[nr], seed: 50 + nr, rund: true, n: 5, zinne: 15, schaft: aussen - 13, rueck });
+}
+
+/** Nur die Brüstung: Das Spiel legt sie über die Schützen auf dem Turm. */
+function brustwehr(nr: Nr): Ebenen {
+  const b = new Bau(176, HOCH + 4, 10);
+  if (nr === 1) bruestung(b, SCHAFT[1] - 2);
+  else kranzVon(b, nr, false);
+  return b.fertig();
+}
+
 /** Wehrgang aus Bohlen auf Streben, vier Pfosten und das Strohdach. */
 function wehrgang(b: Bau, g: number): void {
   const s = STUFEN[1];
   for (let i = -3; i <= 3; i++) balken(b, [i * 13.5, g + 30], [i * 21.5, g + 2], 2.5, 60 + i, { lk: 0.75 });
-  balken(b, [-79, g + 2], [79, g + 1], 4, 70, { ao: 0.6 });
   b.dunkle([[-48, g + 6], [48, g + 6], [44, g + 20], [-44, g + 20]], 0.45, 6);
   for (const [i, x] of [-63, -21, 25, 65].entries()) balken(b, [x, g], [x + (i % 2 ? -1 : 2), g - 72], 3, 80 + i);
-  bohlenwand(b, { x0: -74, x1: 74, oben: g - 29, unten: g - 1, seed: 9, breite: 9.5, ungleich: 9, schief: 2.4 });
-  balken(b, [-77, g - 16], [77, g - 18], 2.5, 90, { ao: 0.6 });
-  b.form(kurve([[-1, g - 22, 1], [13, g - 22, 1], [15.5, g - 35, 1], [-3.5, g - 35, 1]]), { f: stimme(STUFEN[2].zier, -0.4), rund: 3, glanz: 0.4, ao: 0.5, aoR: 3 }).strich([[-4, g - 35, 1.3], [6, g - 34.2, 1.3], [16, g - 35, 1.3]], stimme(STUFEN[2].zier, 0.3), { glanz: 0.5 });
+  bruestung(b, g);
   b.licht(6, g - 42, 74, 0.6);
   const d = kegel({ x: 0, y: g - 64, r: 84, h: 84, schwung: -0.08 });
   decke(b, d, s, 12);
@@ -91,7 +113,7 @@ function steinturm(b: Bau, nr: 2 | 3 | 4): void {
     for (const q of [-1, 1]) wimpel(b, { x: q * (aussen - 5), y: kranz - 20, h: 50, l: 27, seed: nr + q });
   }
   wachstube(b, s, kranz - 14, holz ? 42 : 46, holz ? 58 : 66);
-  zinnenkranz(b, { x0: -aussen, x1: aussen, y: kranz + 1, stoff: s, seed: 50 + nr, rund: true, n: 5, zinne: 15, schaft: halb, rueck: false });
+  kranzVon(b, nr, false);
   dachspitze(b, 0, kranz - 34 - (holz ? 57 : 65), s, 0.8);
   if (!holz) banner(b, { x: -19, y: kranz + 20, w: 12, h: 48, seed: 3 + nr });
 }
@@ -100,7 +122,7 @@ function zauberturm(b: Bau): void {
   const s = STUFEN[5], kranz = SCHAFT[5], halb = 47;
   schaft(b, s, 5, kranz, halb);
   for (const y of [-98, -184]) reif(b, 0, y, halb + (y > -120 ? 1.5 : 0), s);
-  zinnenkranz(b, { x0: -halb - 13, x1: halb + 13, y: kranz + 1, stoff: s, seed: 55, rund: true, n: 5, zinne: 15, schaft: halb });
+  kranzVon(b, 5, true);
   zauberkrone(b, s, kranz - 26);
   druse(b, -52, 5, 17, 40, 5, 31, 0.9);
   druse(b, 55, 5, 12, 26, 4, 37, 0.9);
@@ -116,13 +138,14 @@ function turm(nr: Nr): Ebenen {
   return b.fertig();
 }
 
-/** Merkpunkte aus denselben Maßen: Scharten im Schaft, Feuerkorb des Wachturms, schwebender Kristall. */
+/** Merkpunkte aus denselben Maßen: Fußpunkt der Schützen (`platz`), Scharten im Schaft, Feuerkorb des Wachturms, schwebender Kristall. */
 function merkpunkte(nr: Nr): Record<string, [number, number]> {
   const y = SCHAFT[nr], p = (x: number, h: number): [number, number] => [x / MASSSTAB, h / MASSSTAB];
-  if (nr === 5) return { kristall: p(0, y - 74), kristall2: p(14, y + 55), kristall3: p(-10, y + 111) };
-  return { ...(nr === 1 ? { flamme: p(6, y - 37) } : {}), fenster: p(14, y + 55), fenster2: p(-10, y + 111) };
+  if (nr === 5) return { platz: p(0, PLATZ[5]), kristall: p(0, y - 74), kristall2: p(14, y + 55), kristall3: p(-10, y + 111) };
+  return { platz: p(0, PLATZ[nr]), ...(nr === 1 ? { flamme: p(6, y - 37) } : {}), fenster: p(14, y + 55), fenster2: p(-10, y + 111) };
 }
 
 const stand = (nr: Nr) => ({ frames: 1, fps: 1, punkte: () => merkpunkte(nr), male: () => turm(nr) });
+const brust = (nr: Nr) => ({ frames: 1, fps: 1, male: () => brustwehr(nr) });
 
-export const wehrturm: Stueck = { id: 'gebaeude-paper/turm', bewegungen: { stand: stand(1), 'stand.s2': stand(2), 'stand.s3': stand(3), 'stand.s4': stand(4), 'stand.s5': stand(5) } };
+export const wehrturm: Stueck = { id: 'gebaeude-paper/turm', bewegungen: { stand: stand(1), 'stand.s2': stand(2), 'stand.s3': stand(3), 'stand.s4': stand(4), 'stand.s5': stand(5), 'stand+brust': brust(1), 'stand.s2+brust': brust(2), 'stand.s3+brust': brust(3), 'stand.s4+brust': brust(4), 'stand.s5+brust': brust(5) } };

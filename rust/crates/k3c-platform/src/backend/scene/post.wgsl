@@ -51,7 +51,7 @@ fn vs_fenster(@builtin(vertex_index) v: u32) -> Zelle {
   var e = array<vec2<f32>, 6>(vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 1.0), vec2(1.0, 0.0), vec2(1.0, 1.0), vec2(0.0, 1.0));
   let p = z.rect.xy + e[v] * z.rect.zw;
   var o: Zelle;
-  o.pos = vec4(p.x / 960.0 - 1.0, 1.0 - p.y / 540.0, 0.0, 1.0);
+  o.pos = vec4(p.x * z.ziel.z / z.ziel.x * 2.0 - 1.0, 1.0 - p.y / 540.0, 0.0, 1.0);
   o.p = p;
   return o;
 }

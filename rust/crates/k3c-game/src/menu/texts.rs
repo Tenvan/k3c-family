@@ -89,6 +89,10 @@ pub enum TextKey {
     LangName,
     Flashes,
     Guide,
+    Film,
+    Isle,
+    IsleHead,
+    IsleGoods,
     Keys,
     KeysHint,
     KeyAction,
@@ -148,7 +152,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 135;
+pub const TEXT_COUNT: usize = 139;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

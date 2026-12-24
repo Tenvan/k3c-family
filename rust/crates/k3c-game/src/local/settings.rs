@@ -38,6 +38,9 @@ pub struct SettingsJson {
     pub guide_seen: Option<i64>,
     /// Eingabe-Profil je Spieler (B-893); fehlt: Standard
     pub controls: Option<Vec<String>>,
+    /// Startfilm an; fehlt: an
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub film: Option<bool>,
     /// Entwicklermodus (Karte Testing, B-896)
     #[serde(rename = "devMode", skip_serializing_if = "Option::is_none")]
     pub dev_mode: Option<bool>,
@@ -96,6 +99,9 @@ pub fn apply_guide(s: &mut Settings, j: SettingsJson) {
     for (slot, p) in s.controls.iter_mut().zip(j.controls.unwrap_or_default()) {
         *slot = p;
     }
+    if let Some(v) = j.film {
+        s.film_off = !v;
+    }
     if let Some(v) = j.dev_mode {
         s.dev_mode = v;
     }
@@ -118,6 +124,7 @@ pub fn settings_json(s: &Settings) -> SettingsJson {
         guide: Some(!s.guide_off),
         guide_seen: Some(s.guide_seen),
         controls: Some(controls.to_vec()),
+        film: s.film_off.then_some(false),
         dev_mode: s.dev_mode.then_some(true),
         stress: Some(s.stress.clone()),
     }

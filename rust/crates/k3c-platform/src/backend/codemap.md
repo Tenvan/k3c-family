@@ -12,7 +12,7 @@ Die einzige Stelle im Crate mit winit, wgpu, gilrs und rodio: Fenster und Ereign
 - Gemalte Szene: `scene/` (`mod.rs` Puffer und Bind-Groups, `pipes.rs` Pipelines, `passes.rs` Durchgänge Lichter, Verdeckung, Strahlen, Welt, Wasser, Leuchten, Abschluss, `targets.rs` Zwischenflächen bis 1920 × 1080, `noise.rs`, WGSL daneben); `mips.rs` (Verkleinerungsstufen), `gpu_upload.rs`, `gpu_shot.rs` (`Offscreen`: Bild ohne Fenster).
 - Shader: `shader.wgsl`, `river.wgsl`, `mirror.wgsl`; die Referenzrechnung steht in `river.rs` und `mirror.rs` des Elternordners.
 - `keys.rs`: `map` (winit-`KeyCode` → `Key`, physische Taste); `pads.rs`: `Pads` über gilrs (`poll` füllt `InputState`, `PadEv`); `mod.rs` reicht `decode_sound` und `MAX_VOICES` an `lib.rs` weiter.
-- `sound.rs`: `decode` (OGG, MP3, WAV → `Pcm`), `open`, `Sound` (Gerät, geladene Klänge, höchstens `MAX_VOICES` = 32 Stimmen). Jede Stimme ist eine eigene Quelle `Play` am Mischer über die geteilten Samples: Eine Schleife springt darin zurück, der Regler `Knob` lässt die Lautstärke in 15 ms gleiten und den Stopp ausklingen.
+- `sound.rs`: `decode` (OGG, MP3, WAV → `Pcm`), `open`, `Sound` (Gerät, geladene Klänge, höchstens `MAX_VOICES` = 32 Stimmen). Jede Stimme ist eine eigene Quelle `Play` am Mischer über die geteilten Samples: Eine Schleife springt darin zurück, der Regler `Knob` lässt die Lautstärke in 15 ms gleiten und den Stopp ausklingen. Hinter dem Mischer sitzt `Master` mit `audio::Limiter` (Decke 0,8, 4 ms Vorschau): Zusammen übersteuern die Stimmen nie.
 
 ## Flow
 

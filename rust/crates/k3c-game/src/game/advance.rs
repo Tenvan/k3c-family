@@ -17,14 +17,19 @@ impl Game {
             return; // Fehler im Fenster: nichts mehr rechnen
         }
         self.raw_input.clone_from(raw);
+        let busy = self.film_busy();
         if self.scripted.is_none()
             && let Some(k) = self.parts.keyboard.as_mut()
         {
             // Belegung der Tastatur nach Eingabe-Profil (B-893)
             k.set_keyboard(self.frame.settings.keyboard_profile());
-            k.set_menu(self.stack.top().is_some());
+            k.set_menu(self.stack.top().is_some() && !busy);
         }
         let input = self.poll(raw);
+        if !self.voy.on {
+            self.blend.capture(&self.frame, &self.frame.cells);
+        }
+        self.strike_set();
         self.devs.observe(&input, &self.frame.seats, &mut self.cues);
         if self.voy.on {
             self.sail(&input); // Schiffsfahrt: keine Spiel-Eingabe, kein Takt der Simulation
@@ -40,13 +45,34 @@ impl Game {
             self.sync_levels();
         }
         self.frame.loading = self.loading; // Ladeanzeige statt Spiel: Einblendungen der Geschichte warten (B-974)
-        self.place_cells();
         self.frame.recording = !self.args.shots.is_empty();
-        self.apply_window();
-        for l in &mut self.parts.listeners {
-            l.listen(&self.frame);
-        }
+        self.stage_and_listen();
         self.arrive();
+    }
+
+    /// Zellen, Fenster und Listener. Mit Startfilm oder Kulisse hören HUD und Chronik den leeren Frame, danach bekommt er
+    /// die Welt des Films für alle übrigen.
+    fn stage_and_listen(&mut self) {
+        let film = self.film.is_some() && !self.sim.active() && self.frame.stages.is_empty();
+        if film {
+            self.listen(Some(false));
+        }
+        self.raise_set();
+        self.place_cells();
+        self.film_camera(1.0);
+        self.apply_window();
+        self.listen(film.then_some(true));
+        self.quake.listen(&self.frame);
+    }
+
+    /// Ruft die Listener; `scenic` wählt nur die der Welt bzw. nur die übrigen (`Parts::scenic`).
+    fn listen(&mut self, scenic: Option<bool>) {
+        for (i, l) in self.parts.listeners.iter_mut().enumerate() {
+            let on = self.parts.scenic.1.get(i) == Some(&true);
+            if scenic.is_none_or(|s| s == on) {
+                l.listen(&self.frame);
+            }
+        }
     }
 
     /// Baut die Zellen des Frames neu, setzt die Kameras und trägt die Zellen in den Frame ein. Der Puffer wandert
@@ -68,7 +94,6 @@ impl Game {
         self.dev_keys();
         self.devwin_tick();
         self.menu_or_play(input);
-        self.blend.capture(&self.frame, &self.frame.cells);
         self.voy.note(&self.frame);
         self.cells = take(&mut self.frame.cells); // der Puffer überlebt den neuen Frame
         self.frame = self.sim.step();
@@ -81,6 +106,9 @@ impl Game {
 
     /// Der oberste Screen bekommt die Eingabe, sonst läuft das Spiel (`play`).
     fn menu_or_play(&mut self, input: &Input) {
+        if self.film_rolls() {
+            return; // der Startfilm läuft: Das Menü wartet, die Taste gehört ihm
+        }
         let Some(mut top) = self.stack.take_top() else {
             self.play(input);
             return;

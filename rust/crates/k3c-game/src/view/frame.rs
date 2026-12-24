@@ -60,6 +60,22 @@ pub struct Frame {
     pub loading: bool,
     /// Die Welt gehört dem Startfilm bzw. der Kulisse des Menüs, nicht einem Spiel: keine Preise, Balken und Marken.
     pub scenery: Scenery,
+    /// Musik, die der Startfilm vorgibt; im Spiel immer `World`
+    pub tone: Tone,
+}
+
+/// Musikwunsch einer Einstellung des Startfilms.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tone {
+    /// Tageszeit und Gefahr entscheiden wie im Spiel
+    #[default]
+    World,
+    /// leiser Kampf ohne neues Horn, auch über Schnitte und Tageszeiten hinweg
+    Duel,
+    /// Musik des Bosses
+    Boss,
+    /// Entwarnung, danach das Menüstück
+    Ending,
 }
 
 /// Woher die Welt im Frame kommt (`game::film`).

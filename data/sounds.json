@@ -9,6 +9,14 @@
     "duckAnstieg": 0.4,
     "duckHalten": 1.2,
     "duckAbklingen": 1.5,
+    "kampf": {
+      "_comment": "Nahkampf: pegel von sfx:strike und sfx:hit vor dem Bus (die Dateien sind lauter als die Zauber); zusammen = im selben Takt klingt der leisere höchstens mit diesem Anteil des lauteren; folge = Pegel eines Schlags gleich nach dem vorigen, erholung = Sekunden Ruhe, bis er wieder voll klingt; zauberNachts = Pegel der Zauber bei Nacht (alles andere: 0,6).",
+      "pegel": 0.4,
+      "zusammen": 0.7,
+      "folge": 0.35,
+      "erholung": 1.5,
+      "zauberNachts": 1
+    },
     "landschaft": {
       "_comment": "Umgebung (B-1338): Pegel und Anteile 0 … 1 vor dem Bus (die Dateien sind alle gleich laut), Abstände in Units, gleiten* in Sekunden bis fast zum Ziel. wind + windImWald gilt im dichten Wald (waldDicht Bäume im waldUmkreis), *OhneWald ist der Anteil ohne Bäume. Gangarten ab Tempo in Units/s, wie die gemalten Pferde.",
       "wind": 0.2,
@@ -208,7 +216,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/nes-shooter-music-boss.ogg"
+          "datei": "audio/selbst-erzeugt-musik-boss.ogg"
         }
       ]
     },
@@ -543,6 +551,174 @@
       ]
     },
     {
+      "id": "sfx:skill:fireball",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Feuerball",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-fireball.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:iceWall",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Eiswall",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-ice-wall.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:lightningStorm",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Gewitter",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-lightning-storm.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:meteor",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Meteor",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-meteor.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:taunt",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Spott",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-taunt.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:shieldBash",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Schildstoß",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-shield-bash.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:ironWall",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Eisenwall",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-iron-wall.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:lastStand",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Letztes Gefecht",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-last-stand.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:heal",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Heilung",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-heal.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:groupHeal",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Gruppenheilung",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-group-heal.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:divineShield",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Göttlicher Schild",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-divine-shield.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:resurrection",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Auferstehung",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-resurrection.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:backstab",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Rückenstich",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-backstab.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:skill:smokeBomb",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Zauber Rauchbombe",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-zauber-smoke-bomb.ogg"
+        }
+      ]
+    },
+    {
       "id": "sfx:warn",
       "art": "sound",
       "kategorie": "sfx",
@@ -632,6 +808,18 @@
         },
         {
           "datei": "audio/kandidaten/kenney-digital-audio-lowthreetone.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:bossFallen",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Fall des Bosses",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-boss-fall.ogg"
         }
       ]
     },

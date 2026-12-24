@@ -40,6 +40,58 @@ fn licht_bei(p: vec2<f32>) -> vec3<f32> {
   return textureSampleLevel(licht, klemme, l * z.ziel.zw / z.ziel.xy, 0.0).rgb;
 }
 
+/// Vier Zufallszahlen 0..1 zu einer Zelle (Ganzzahl-Hash, auf jeder Grafikkarte gleich).
+fn los(a: i32, b: i32, c: i32) -> vec4<f32> {
+  var v = vec4(u32(a + 32768), u32(b + 32768), u32(c + 7), u32(a * 7 + b * 13 + 65536));
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z;
+  v = v ^ (v >> vec4(16u));
+  v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z;
+  return vec4<f32>(v & vec4(0xffffu)) / 65535.0;
+}
+
+/// Glanz als einzelne Pinselstriche: Zeilen, die nach vorn höher werden, darin je Zelle ein linsenförmiger Strich. Er
+/// leuchtet als Ganzes, in der Farbe der Sonne, des Monds oder des Feuers über ihm.
+fn glanzstriche(farbe: vec3<f32>, g: vec2<f32>, tiefe: f32, t: f32) -> vec3<f32> {
+  var c = farbe;
+  let zeit = z.lage.w;
+  for (var lage = 0; lage < 2; lage++) {
+    let v = log(1.0 + tiefe / 150.0) * 40.0 + 0.5 * f32(lage);
+    let zeile = floor(v);
+    let hoch = (150.0 + tiefe) / 40.0;
+    // eine Breite je Zeile, sonst liefen die Striche schräg
+    let breite = 150.0 * exp((zeile + 0.5 - 0.5 * f32(lage)) / 40.0) / 40.0 * 7.0;
+    let r0 = los(i32(zeile), lage, 91);
+    let x = (g.x + z.welt.x) / breite + r0.x;
+    let spalte = floor(x);
+    let r = los(i32(spalte), i32(zeile), lage);
+    // Versatz 0,1 + Schwanken 0,05 + halbe Länge 0,35 = 0,5: Kein Strich ragt über seine Zelle, sonst schnitte sie ihn ab
+    let mitte = (spalte + 0.5 + (r.x - 0.5) * 0.2 - r0.x) * breite + sin(zeit * (0.5 + 0.5 * r.y) + r.y * 40.0) * breite * 0.05;
+    let dx = (g.x + z.welt.x - mitte) / (breite * (0.15 + 0.2 * r.z));
+    let dy = (v - zeile - 0.5 + (r.y - 0.5) * 0.36) * hoch;
+    let form = hoch * (0.13 + 0.17 * r.z) * (1.0 - dx * dx) - abs(dy);
+    let deckt = clamp(form * z.lage.z * z.ziel.z + 0.5, 0.0, 1.0);
+    if (deckt <= 0.0) { continue; }
+    let gx = mitte - z.welt.x;
+    let puls = 0.62 + 0.38 * sin(zeit * (0.7 + 0.9 * r.w) + r.w * 50.0);
+    let lauf = fract(r.w * 7.3 + zeit * (0.03 + 0.05 * r.y));
+    // Bahn unter Sonne oder Mond
+    let breit = (0.5 + 1.5 * t) * (58.0 + 46.0 * z.welt.y) * 1.25;
+    let ab = (gx - z.quelle.x) / breit;
+    let bahn = exp(-ab * ab * 2.2) * (1.0 - 0.35 * t) * (1.0 - z.welt.z) * z.welt.w;
+    c = mix(c, z.glanz.rgb, deckt * smoothstep(lauf, lauf + 0.2, bahn * 1.1) * puls * 0.92);
+    // Feuer, Portale und Zauber
+    let l = max(licht_bei(vec2(gx, 562.0)), licht_bei(vec2(gx, 606.0)));
+    let kraft = max(l.r, max(l.g, l.b));
+    let an = smoothstep(lauf * 0.7 + 0.3, lauf * 0.7 + 0.5, kraft * kraft * (1.55 - 0.3 * t));
+    c = mix(c, min(l / max(kraft, 1e-3) * (0.72 + 0.5 * kraft), vec3(1.0)), deckt * an * puls * 0.9);
+    // vereinzelter Himmelsglanz
+    let gruppe = smoothstep(0.52, 0.72, rauschen(vec2(mitte, g.y), vec2(170.0, 26.0)));
+    c = mix(c, z.glanz.rgb, deckt * gruppe * step(0.45, r.w) * puls * 0.34);
+  }
+  return c;
+}
+
 @fragment
 fn fs(o: Out) -> @location(0) vec4<f32> {
   let g = vorbild(logisch(o.pos.xy));
@@ -47,10 +99,10 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
   let tiefe = max(g.y - LINIE, 0.0);
   let t = clamp(tiefe / 380.0, 0.0, 1.0);
   // Feine Striche am Ufer, grobe vorn; beide Lagen wandern gegeneinander
-  let fein = strich(g, 0.42, vec2(zeit * 5.0, zeit * 3.0));
-  let grob = strich(g, 1.0, vec2(-zeit * 4.0, zeit * 2.0));
+  let fein = strich(g, 0.8, vec2(zeit * 3.0, zeit * 1.6));
+  let grob = strich(g, 1.7, vec2(-zeit * 2.4, zeit * 1.2));
   let gross = smoothstep(0.08, 0.6, t);
-  let ab = mix((fein.rg * 2.0 - 1.0) * 64.0 * 0.42, (grob.rg * 2.0 - 1.0) * 64.0, gross);
+  let ab = mix((fein.rg * 2.0 - 1.0) * 64.0 * 0.6, (grob.rg * 2.0 - 1.0) * 64.0 * 1.2, gross);
   let zufall = mix(fein.a, grob.a, step(0.5, gross));
   let takt = sin(zeit * (0.7 + zufall) + zufall * 40.0);
   let wackeln = vec2(takt * (1.0 + 9.0 * t), sin(zeit * 0.9 + zufall * 23.0) * (1.5 + 12.0 * t));
@@ -63,19 +115,9 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
   var c = mix(roh * (0.97 - 0.2 * t), z.wasser.rgb * (0.5 + l), k);
   c *= 1.0 + (mix(fein.b, grob.b, gross) - 0.5) * 1.0 + 0.04 * takt;
   c *= 1.0 - 0.4 * exp(-tiefe / 6.0);
-  // Glanzbahn unter der Quelle: Striche leuchten je nach Zufall auf
-  let breit = (0.5 + 1.5 * t) * (58.0 + 46.0 * z.welt.y) * 1.5;
-  let mitte = (g.x + ab.x - z.quelle.x) / breit;
-  let bahn = exp(-mitte * mitte * 2.4) * (1.0 - 0.45 * t) * (1.0 - z.welt.z) * step(2.0, tiefe) * z.welt.w;
-  let auf = smoothstep(1.0 - 0.55 * bahn, 1.02 - 0.5 * bahn, fract(zufall * 7.3 + zeit * (0.11 + 0.17 * zufall))) * smoothstep(0.05, 0.3, bahn);
-  c = mix(c, z.glanz.rgb, auf * (0.72 - 0.2 * t));
-  // Feuer, Portale und Zauber ziehen farbige Bahnen nach vorn
-  let schein = licht_bei(vec2(g.x + ab.x * 1.2, 600.0)) * (1.0 - 0.55 * t);
-  let funkeln = 0.16 + 0.95 * smoothstep(0.62, 0.9, fract(zufall * 3.1 + zeit * (0.2 + 0.3 * zufall)));
-  c += schein * funkeln * step(1.0, tiefe);
-  // vereinzelter Himmelsglanz
-  let gruppe = smoothstep(0.55, 0.72, rauschen(vec2(g.x + z.welt.x, g.y), vec2(170.0, 22.0)));
-  c = mix(c, mix(c, z.glanz.rgb, 0.5), gruppe * smoothstep(0.8, 0.95, zufall) * 0.4);
+  // Feuer, Portale und Zauber färben das Wasser weich, darüber liegen die Glanzstriche
+  c += licht_bei(vec2(g.x + ab.x * 1.2, 600.0)) * (1.0 - 0.55 * t) * 0.13 * step(1.0, tiefe);
+  if (tiefe > 2.0) { c = glanzstriche(c, g, tiefe, t); }
   let a = smoothstep(-3.0, 1.0, g.y - LINIE + 24.0);
   return vec4(c * a, a);
 }

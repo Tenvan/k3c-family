@@ -15,10 +15,11 @@ use super::catalog::UNIT_PX;
 use super::combatmarks::{BARE_ALPHA, CROWN_ABOVE};
 use super::draw::rig_size;
 use super::figures::Figure;
+use super::gauge;
 use super::marks::{
-    BAR_BACK, BAR_BACK_ALPHA, BarLook, BoxPx, EDGE_WIDTH, ENEMY_BAR, LOAD_EDGE, LOAD_FILL, LOOT_ABOVE, LOOT_EDGE,
-    LOOT_FILL, LOOT_RADIUS, MARKER_ALPHA, TROOP_BAR, bar_boxes, bar_fraction, bar_visible, carrying, has_loot,
-    load_box, loot_center, marker_box, player_color,
+    BAR_BACK, BAR_BACK_ALPHA, BarLook, BoxPx, EDGE_WIDTH, ENEMY_BAR, GAUGE_ABOVE, LOAD_EDGE, LOAD_FILL, LOOT_ABOVE,
+    LOOT_EDGE, LOOT_FILL, LOOT_RADIUS, MARKER_ALPHA, TROOP_BAR, bar_boxes, bar_fraction, bar_visible, carrying,
+    has_loot, load_box, loot_center, marker_box, player_color,
 };
 use crate::view::cell::Cell;
 
@@ -132,10 +133,24 @@ pub fn marks_anchor(c: &Cell, fg: &Figure, x: f64) -> Option<Anchor> {
         return None;
     }
     Some(Anchor {
-        sx: c.camera.screen_x(x),
+        sx: c.camera.screen_x(x + fg.side),
         sy: c.screen_y(fg.lift),
         s: c.camera.scale / UNIT_PX,
     })
+}
+
+/// Lebensbalken der Figur: gemalt schmal in Goldfassung dicht über dem Kopf, sonst der Balken des Papierschnitts.
+fn life(dst: &mut dyn Canvas, (ink, a, fg): (&Ink, Anchor, &Figure), l: BarLook, top: f64, frac: f64) {
+    if !fg.painted {
+        return ink.bar(dst, a, l, top, frac, fg.ui);
+    }
+    let fill = if l.color == ENEMY_BAR.color {
+        gauge::FOE
+    } else {
+        gauge::LIFE
+    };
+    let at = (a.sx, a.sy - (top + GAUGE_ABOVE) * a.s, l.width * a.s);
+    gauge::gauge(dst, at, UNIT_PX * a.s, frac, fill, fg.ui);
 }
 
 impl Actors {
@@ -172,7 +187,7 @@ impl Actors {
         }
         self.leader_marks(dst, a, fg, t, top);
         if bar_visible(t.hp, t.max_hp) {
-            ink.bar(dst, a, TROOP_BAR, top, bar_fraction(t.hp, t.max_hp), fg.ui);
+            life(dst, (ink, a, fg), TROOP_BAR, top, bar_fraction(t.hp, t.max_hp));
         }
     }
 
@@ -194,7 +209,7 @@ impl Actors {
             self.crown(dst, a, (0.0, top + LOOT_ABOVE + 2.0 * LOOT_RADIUS + CROWN_ABOVE), fg.ui);
         }
         if bar_visible(e.hp, e.max_hp) {
-            ink.bar(dst, a, ENEMY_BAR, top, bar_fraction(e.hp, e.max_hp), fg.ui);
+            life(dst, (ink, a, fg), ENEMY_BAR, top, bar_fraction(e.hp, e.max_hp));
         }
     }
 

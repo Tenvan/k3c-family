@@ -13,11 +13,9 @@ use super::Shared;
 use super::art::MAIN_ART;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, device_name, first, move_sel, run};
-use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GOLD, MAT_GREEN, MAT_PURPLE, MAT_RED, Material};
+use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GOLD, MAT_GREEN, MAT_PURPLE, Material};
 use super::options::new_options;
 use super::saves::new_saves;
-use super::table::new_licenses;
-use super::testing::new_testing;
 use super::texts::{TextKey, tr, tr1};
 use super::version::version_text;
 use super::worldpick::new_world_pick;
@@ -27,35 +25,30 @@ use crate::view::input::{DeviceID, Input};
 use crate::view::screen::{Screen, Step, StepKind};
 use crate::view::session::{SaveInfo, Session};
 
-/// Einträge des Hauptmenüs von oben nach unten (B-800: Weiter, Neues Spiel, Laden, Optionen, Beenden; B-808: Lizenzen).
+/// Einträge des Hauptmenüs von oben nach unten (B-800: Weiter, Neues Spiel, Laden, Optionen, Beenden). Lizenzen und Testing
+/// liegen in den Optionen.
 pub const MAIN_CONTINUE: i64 = 0;
 pub const MAIN_NEW: i64 = 1;
 pub const MAIN_LOAD: i64 = 2;
 pub const MAIN_OPTIONS: i64 = 3;
-pub const MAIN_TESTING: i64 = 4;
-pub const MAIN_LICENSES: i64 = 5;
-pub const MAIN_QUIT: i64 = 6;
-pub const MAIN_COUNT: i64 = 7;
+pub const MAIN_QUIT: i64 = 4;
+pub const MAIN_COUNT: i64 = 5;
 
-const MAIN_LABELS: [TextKey; 7] = [
+const MAIN_LABELS: [TextKey; MAIN_COUNT as usize] = [
     TextKey::Continue,
     TextKey::New,
     TextKey::Load,
     TextKey::Options,
-    TextKey::Testing,
-    TextKey::Licenses,
     TextKey::Quit,
 ];
-const MAIN_SUBS: [TextKey; 7] = [
+const MAIN_SUBS: [TextKey; MAIN_COUNT as usize] = [
     TextKey::ContinueSub,
     TextKey::NewSub,
     TextKey::LoadSub,
     TextKey::OptionsSub,
-    TextKey::TestingSub,
-    TextKey::LicensesSub,
     TextKey::QuitSub,
 ];
-const MAIN_MATS: [Material; 7] = [MAT_GOLD, MAT_GREEN, MAT_BLUE, MAT_PURPLE, MAT_BLUE, MAT_RED, MAT_CORAL];
+const MAIN_MATS: [Material; MAIN_COUNT as usize] = [MAT_GOLD, MAT_GREEN, MAT_BLUE, MAT_PURPLE, MAT_CORAL];
 
 /// MainScreen ist das Hauptmenü.
 pub struct MainScreen {
@@ -67,8 +60,6 @@ pub struct MainScreen {
     pub latest: SaveInfo,
     /// Ausgang des letzten Spiels, für den die Texte gelten (`Frame::outcome`)
     pub ended: StdCell<Outcome>,
-    /// Karte Testing sichtbar (Entwickler-Build oder `Settings::dev_mode`, B-896)
-    pub dev: bool,
     pub pg: RefCell<Page>,
 }
 
@@ -80,7 +71,6 @@ pub fn new_main(m: &Shared) -> MainScreen {
         listed: false,
         latest: SaveInfo::default(),
         ended: StdCell::new(Outcome::None),
-        dev: dev_build(),
         pg: RefCell::new(Page::default()),
     }
 }
@@ -116,10 +106,10 @@ impl MainScreen {
         self.base.ver += 1;
     }
 
-    /// Meldet ausgegraute bzw. verborgene Einträge (Weiter ohne Spielstand, vor dem Lesen der Liste noch nicht; Testing
-    /// ohne Entwickler-Modus). Die Navigation überspringt sie.
+    /// Meldet ausgegraute Einträge (Weiter ohne Spielstand, vor dem Lesen der Liste noch nicht). Die Navigation überspringt
+    /// sie.
     pub fn off(&self, i: i64) -> bool {
-        (i == MAIN_CONTINUE && self.listed && self.latest.name.is_empty()) || (i == MAIN_TESTING && !self.dev)
+        i == MAIN_CONTINUE && self.listed && self.latest.name.is_empty()
     }
 
     /// Löst den gewählten Eintrag aus. Untermenüs kommen über `Push`; danach ist die Spielstand-Liste neu zu lesen.
@@ -142,8 +132,6 @@ impl MainScreen {
                 Box::new(new_saves(&self.m))
             }
             MAIN_OPTIONS => Box::new(new_options(&self.m, false)),
-            MAIN_TESTING => Box::new(new_testing(&self.m)),
-            MAIN_LICENSES => Box::new(new_licenses(&self.m)),
             _ => {
                 k3c_platform::log::info("🛑 Beenden aus dem Hauptmenü", &[]);
                 self.base.cue(CueKind::Confirm, -1, "");
@@ -159,10 +147,8 @@ impl MainScreen {
         let mut p = self.pg.borrow_mut();
         p.reset(&tr(lang, TextKey::Title));
         p.sub = version_text(lang);
+        p.home = true;
         for i in 0..MAIN_COUNT {
-            if i == MAIN_TESTING && !self.dev {
-                continue; // nur für Entwickler sichtbar
-            }
             let u = i as usize;
             let mut r = Row {
                 label: tr(lang, MAIN_LABELS[u]),
@@ -178,9 +164,6 @@ impl MainScreen {
             p.add(r);
         }
         p.sel = self.sel;
-        if !self.dev && self.sel > MAIN_TESTING {
-            p.sel -= 1; // verborgene Karte Testing
-        }
         let n = if self.base.note.set {
             self.base.note.clone()
         } else {
@@ -239,11 +222,6 @@ impl Screen for MainScreen {
     fn update(&mut self, input: &Input, s: &mut dyn Session) -> Step {
         if !self.listed {
             self.refresh(s);
-        }
-        let dev = dev_build() || s.settings().dev_mode;
-        if dev != self.dev {
-            self.dev = dev;
-            self.base.ver += 1;
         }
         run(self, input, s)
     }

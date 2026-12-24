@@ -23,7 +23,7 @@ mod shape;
 mod ttf;
 
 pub use affine::Affine;
-pub use audio::{AudioOut, NullAudio, Pcm, SoundId, VoiceId, open_audio, open_audio_with};
+pub use audio::{AudioOut, Limiter, NullAudio, Pcm, SoundId, VoiceId, open_audio, open_audio_with};
 pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
 pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
@@ -102,6 +102,10 @@ pub trait Canvas {
     /// Beschneidet die folgenden Aufrufe auf `area` (Scissor, logische Einheiten); `None` hebt das auf.
     /// Koordinaten bleiben Fensterkoordinaten (wie `SubImage` bei Ebitengine). Standard je Bild: `None`.
     fn clip(&mut self, _area: Option<Rect>) {}
+    /// Der geltende Ausschnitt: Wer innerhalb eines Bilds enger beschneidet, stellt ihn danach wieder her.
+    fn clip_area(&self) -> Option<Rect> {
+        None
+    }
     /// Setzt die Mischung der folgenden Aufrufe (Standard je Bild: [`Blend::Over`]). Aufrufe mit anderer Mischung
     /// bilden eigene Draw-Calls; die Reihenfolge bleibt die der Aufrufe.
     fn blend(&mut self, _mode: Blend) {}

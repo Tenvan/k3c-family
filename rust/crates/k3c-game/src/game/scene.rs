@@ -1,5 +1,6 @@
 //! Port von `native/k3c-game/game/scene.go`: die gesteuerte Szene (Aufnahme-Modus) und die Schalter des Programms.
 
+use super::film::wish::FilmWish;
 use super::flags::{FlagSet, Kind, Spec, spec};
 use super::modes::{MODE_FLAGS, Measure};
 use super::script::parse_script;
@@ -51,7 +52,7 @@ pub struct Scene {
 
 /// Die Werte von --menu: main, saves, lobby und licenses ohne Spiel (ein Spiel der Szene endet nach dem Vorlauf mit
 /// Speichern), options und keys über dem Hauptmenü bzw. mit Szene über der Pause, pause über dem stehenden Spiel.
-pub const MENUS: [&str; 7] = ["main", "saves", "options", "lobby", "pause", "keys", "licenses"];
+pub const MENUS: [&str; 8] = ["main", "saves", "options", "lobby", "pause", "isle", "keys", "licenses"];
 
 /// Args sind die Schalter des Programms.
 #[derive(Clone, Debug, Default)]
@@ -91,12 +92,16 @@ pub struct Args {
     pub devwin: bool,
     /// --gpu: Aufnahme auf der Grafikkarte statt mit dem Software-Rasterer (gemalte Welt, Entscheidung 015)
     pub gpu: bool,
+    /// --film: Startfilm und Kulisse des Menüs (`film_wish.rs`)
+    pub film: FilmWish,
 }
 
 impl Scene {
     /// Meldet, ob das Menü der Szene über dem laufenden (pausierten) Spiel liegt.
     pub fn in_game(&self) -> bool {
-        self.menu == "pause" || ((self.menu == "options" || self.menu == "keys") && self.direct())
+        self.menu == "pause"
+            || self.menu == "isle"
+            || ((self.menu == "options" || self.menu == "keys") && self.direct())
     }
 
     /// Meldet, ob das Spiel ohne Menü startet.
@@ -121,10 +126,10 @@ impl Scene {
 /// Nennt die Schalter.
 pub const USAGE: &str = concat!(
     "k3c-game [--saves <ordner>] [--seed <s> | --load <name> | --flow] [--depth <n>] [--players 1|2] [--cam <x>[,<x>]] ",
-    "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|keys|licenses] [--size <B>x<H>] ",
+    "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
     "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
     "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] [--assets] ",
-    "[--grafik <ordner>] [--river shader|tiles] [--stats] [--stall] [--devwin]"
+    "[--grafik <ordner>] [--river shader|tiles] [--stats] [--stall] [--devwin] [--film an|aus|kulisse]"
 );
 
 /// Die Schalter der Szene (Go: `newFlagSet`; `saves` bekommt `def_saves` als Standard).
@@ -203,6 +208,7 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
         stall: fs.bool("stall"),
         devwin: fs.bool("devwin"),
         gpu: fs.bool("gpu"),
+        film: FilmWish::parse(fs.str("film")),
         ..Args::default()
     };
     let r = RawArgs {
@@ -241,11 +247,16 @@ impl Args {
     fn apply_defaults(&mut self, r: &mut RawArgs) {
         let shots = !self.shots.is_empty();
         let menu = self.scene.menu.as_str();
-        if !self.scene.direct() && !self.flow && ((shots && menu.is_empty()) || menu == "pause") {
+        let film = self.film.asked();
+        if !self.scene.direct()
+            && !self.flow
+            && !film
+            && ((shots && menu.is_empty()) || menu == "pause" || menu == "isle")
+        {
             self.scene.seed = "k3c".to_string(); // Aufnahme einer Szene bzw. der Pause braucht ein Spiel
         }
         self.script = !r.input.is_empty() || shots;
-        if r.input.is_empty() && shots && self.scene.menu.is_empty() && !self.flow {
+        if r.input.is_empty() && shots && self.scene.menu.is_empty() && !self.flow && !film {
             r.input = DEF_SCRIPT.to_string();
         }
     }

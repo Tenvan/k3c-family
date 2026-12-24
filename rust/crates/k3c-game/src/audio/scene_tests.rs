@@ -12,7 +12,7 @@ use super::mix::{Mix, Planner};
 use super::music::MusicState;
 use super::register::Register;
 use super::testutil::{effect, game_frame, planner, stage_world};
-use crate::view::frame::Scenery;
+use crate::view::frame::{Scenery, Tone};
 
 /// Ein Gegner der Welle an der Stelle `x`.
 fn foe(x: f64) -> Enemy {
@@ -88,6 +88,43 @@ fn second_wave_rings_the_bell() {
     assert_eq!(m.bell, None);
 }
 
+// Der Boss im Spiel: seine Musik ab der Sicht, leiser Kampf ohne neues Horn beim Wegreiten, nach dem Sieg Entwarnung und
+// Tageszeit. Seine Helfer halten den Kampf. Im Startfilm entscheidet allein die Vorgabe.
+#[test]
+fn boss_music_until_he_falls() {
+    let mut p = planner();
+    let back = ticks(p.reg.times.back_after) + 1;
+    let mut w = stage_world("day", &[0.0, 300.0]);
+    let run = |p: &mut Planner, w: &World, n: i64| {
+        for _ in 0..n {
+            p.plan(&game_frame(w, 2, &[]));
+        }
+        p.score.state
+    };
+    let boss = Enemy {
+        boss: true,
+        ..foe(302.0)
+    };
+    w.enemies = vec![boss];
+    assert_eq!(run(&mut p, &w, 1), MusicState::Boss, "der zweite Spieler sieht ihn");
+    assert_eq!(p.mix.music[0].slot, "music:boss");
+    w.players[1].x = 0.0;
+    assert_eq!(run(&mut p, &w, 1), MusicState::Battle, "weggeritten: kein Horn");
+    w.players[1].x = 300.0;
+    assert_eq!(run(&mut p, &w, 1), MusicState::Boss);
+    w.enemies[0].hp = 0.0;
+    w.enemies.push(foe(303.0));
+    assert_eq!(run(&mut p, &w, 1), MusicState::Battle, "ein Helfer lebt");
+    w.enemies.clear();
+    assert_eq!(run(&mut p, &w, 1), MusicState::Clear);
+    assert_eq!(run(&mut p, &w, back), MusicState::Day);
+    w.enemies = vec![Enemy { boss: true, ..foe(2.0) }];
+    let mut f = game_frame(&w, 2, &[]);
+    f.scenery = Scenery::Film;
+    p.plan(&f);
+    assert_ne!(p.score.state, MusicState::Boss, "Film ohne Vorgabe");
+}
+
 // Lücke im Register = Stille: Ohne Slots klingt keine Musik, und ein Angriff läutet die Glocke.
 #[test]
 fn empty_register_is_silent() {
@@ -120,20 +157,29 @@ fn menu_scenery_has_menu_music_and_landscape_only() {
     assert!(!slots.iter().any(|s| s.contains("huf")), "{slots:?}");
 }
 
-// Der Startfilm klingt wie ein Spieltag; das Horn setzt auch zu Gegnern im Bild ein, und nach der Entwarnung läuft das
-// Menüstück an, das ohne neuen Einsatz ins Menü führt. Ein Schnitt auf eine größere Burg ist kein Ausbau.
+// Der Startfilm klingt wie ein Spieltag; das Horn setzt auch zu Gegnern im Bild ein. Zauber und Boss haben ihre feste Musik
+// ohne neues Horn; am Ende läuft nach der Entwarnung das Menüstück an, das ohne neuen Einsatz ins Menü führt. Ein Schnitt
+// auf eine größere Burg ist kein Ausbau.
 #[test]
 fn film_ends_in_menu_music() {
     let mut p = planner();
     let mut w = stage_world("night", &[0.0]);
-    let film = |w: &World| {
+    let scene = |w: &World, tone: Tone| {
         let mut f = game_frame(w, 1, &[]);
-        f.scenery = Scenery::Film;
+        (f.scenery, f.tone) = (Scenery::Film, tone);
         f
     };
     w.enemies = vec![foe(2.0)];
-    p.plan(&film(&w));
+    p.plan(&scene(&w, Tone::World));
     assert_eq!(p.score.state, MusicState::Warning);
+    for enemies in [Vec::new(), vec![foe(2.0)]] {
+        w.enemies = enemies;
+        p.plan(&scene(&w, Tone::Duel));
+        assert_eq!(p.score.state, MusicState::Battle);
+    }
+    p.plan(&scene(&w, Tone::Boss));
+    assert_eq!(p.score.state, MusicState::Boss);
+    let film = |w: &World| scene(w, Tone::Ending);
     (w.enemies, w.hub_level, w.time) = (Vec::new(), 4, 500.0);
     w.cycle.phase = "dawn".into();
     assert_eq!(effect(p.plan(&film(&w)), SLOT_HUB).1, 0, "Schnitt klingt nach Ausbau");

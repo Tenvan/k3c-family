@@ -167,11 +167,30 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1328](B-1328-e2e-niederlage-pfad.md) | INF | Schuld | niedrig | eingeplant | NW6 | Der e2e-Ablauf deckt Niederlage und Rückkehr ins Hauptmenü wieder ab |
 | [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | eingeplant | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
-| [B-1339](B-1339-startfilm-und-kulisse.md) | CLI | Idee | hoch | eingeplant | GM4 | Das Spiel beginnt mit einem Startfilm und geht nahtlos ins Menü über |
-| [B-1340](B-1340-menue-auf-lebender-welt.md) | CLI | Idee | hoch | eingeplant | GM4 | Menü auf lebender Welt mit eigener Federschrift |
-| [B-1341](B-1341-anzeige-knapp-und-lebendig.md) | CLI | Idee | hoch | eingeplant | GM4 | Knappe Anzeige, die Spaß macht: Münzbeutel, Tageszeile, Balken |
-| [B-1342](B-1342-gemalte-effekte-und-nachtlicht.md) | CLI | Idee | hoch | eingeplant | GM5 | Gemalte Effekte, Fackellicht und ruhige Glanzstriche im Wasser |
-| [B-1343](B-1343-gemalte-gegner.md) | CLI | Idee | hoch | eingeplant | GM5 | Gemalte Gegner in stimmigen Größen |
+| [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | eingeplant | NW5 | F12 speichert das Bild so, wie es im Fenster steht |
+| [B-1346](B-1346-gemalte-welt-je-ebene-aus-daten.md) | CLI | Idee | hoch | eingeplant | TI1 | Jede gemalte Ebene kommt aus einer eigenen Datendatei |
+| [B-1347](B-1347-ebenen-pakete-vorladen-und-freigeben.md) | CLI | Idee | hoch | eingeplant | TI1 | Gemalte Ebenen werden als Paket vorgeladen und wieder freigegeben |
+| [B-1348](B-1348-gemalte-hoehlenlandschaft-blaetter.md) | PAP | Idee | hoch | eingeplant | TI1 | Die Höhle hat gemalte Schichten im Stil der Oberwelt |
+| [B-1349](B-1349-hoehle-im-spiel-gemalt.md) | CLI | Idee | hoch | eingeplant | TI1 | Die Höhle ist im Spiel gemalt begehbar, mit Licht unter Tage |
+| [B-1350](B-1350-gemalte-orte-rohstoffe-und-bauten-der-hoehle.md) | PAP | Idee | mittel | eingeplant | TI2 | Orte, Rohstoffe und Bauteile der Tiefen sind gemalt |
+| [B-1351](B-1351-umgebungsklang-je-ebene.md) | CLI | Idee | mittel | eingeplant | TI2 | Jede Tiefe hat ihren eigenen Umgebungsklang |
+| [B-1352](B-1352-eigenes-musikstueck-je-ebene.md) | CLI | Idee | mittel | eingeplant | TI2 | Jede Tiefe hat ein eigenes Musikstück in derselben Klangwelt |
+| [B-1353](B-1353-anzeige-unter-tage.md) | CLI | Idee | mittel | eingeplant | TI2 | Die Anzeige meldet unter Tage Aggression statt Abend und Nacht |
+| [B-1354](B-1354-gemalte-gegner-hoehle.md) | PAP | Idee | mittel | eingeplant | TI3 | Die drei Gegner der Höhle sind gemalt |
+| [B-1355](B-1355-gemalte-bosse-hoehle.md) | PAP | Idee | mittel | eingeplant | TI3 | Miniboss und Endboss der Höhle sind gemalt |
+| [B-1356](B-1356-gemalte-gegner-mine.md) | PAP | Idee | mittel | eingeplant | TI5 | Die drei Gegner der Mine sind gemalt |
+| [B-1357](B-1357-gemalte-bosse-mine.md) | PAP | Idee | mittel | eingeplant | TI5 | Miniboss und Endboss der Mine sind gemalt |
+| [B-1358](B-1358-gemalte-gegner-eisenstollen.md) | PAP | Idee | mittel | eingeplant | TI7 | Die drei Gegner des Eisenstollens sind gemalt |
+| [B-1359](B-1359-gemalte-bosse-eisenstollen.md) | PAP | Idee | mittel | eingeplant | TI7 | Miniboss und Endboss des Eisenstollens sind gemalt |
+| [B-1360](B-1360-gemalte-gegner-kristallhoehle.md) | PAP | Idee | mittel | eingeplant | TI9 | Die drei Gegner der Kristallhöhle sind gemalt |
+| [B-1361](B-1361-gemalte-bosse-kristallhoehle.md) | PAP | Idee | mittel | eingeplant | TI9 | Miniboss und Endboss der Kristallhöhle sind gemalt |
+| [B-1362](B-1362-gemalte-schichten-mine.md) | PAP | Idee | mittel | eingeplant | TI4 | Die Mine hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1363](B-1363-rohstoffe-orte-und-licht-mine.md) | CLI | Idee | mittel | eingeplant | TI4 | Die Mine hat gemalte Rohstoffe, Orte und eigenes Licht |
+| [B-1364](B-1364-gemalte-schichten-eisenstollen.md) | PAP | Idee | mittel | eingeplant | TI6 | Der Eisenstollen hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1365](B-1365-rohstoffe-orte-und-licht-eisenstollen.md) | CLI | Idee | mittel | eingeplant | TI6 | Der Eisenstollen hat gemalte Rohstoffe, Orte und eigenes Licht |
+| [B-1366](B-1366-gemalter-lavastreifen-deckt-schadenszone.md) | CLI | Idee | mittel | eingeplant | TI6 | Die gemalte Lava zeigt genau die Schadenszone |
+| [B-1367](B-1367-gemalte-schichten-kristallhoehle.md) | PAP | Idee | mittel | eingeplant | TI8 | Die Kristallhöhle hat gemalte Ferne, Säulen, Boden und Vordergrund |
+| [B-1368](B-1368-rohstoffe-orte-und-licht-kristallhoehle.md) | CLI | Idee | mittel | eingeplant | TI8 | Die Kristallhöhle hat gemalte Rohstoffe, Orte und eigenes Licht |
 
 ## Archiv
 

@@ -39,7 +39,14 @@ fn rest_wie_go() {
 /// eingefroren. Ausgenommen sind nur die ersetzten Stücke, die neuen Slots, die drei Schleifen, die jetzt zur Umgebung
 /// gehören, und die Mischpegel von Musik und Umgebung samt Kommentar. Jeder andere Slot und Pegel bleibt wie in Go.
 fn klang_wie_go_ohne_gemalte_welt() {
-    const ERSETZT: [&str; 5] = ["music:tag", "music:abend", "music:nacht", "music:kampf", "music:lobby"];
+    const ERSETZT: [&str; 6] = [
+        "music:tag",
+        "music:abend",
+        "music:nacht",
+        "music:kampf",
+        "music:lobby",
+        "music:boss",
+    ];
     const ZUR_UMGEBUNG: [&str; 3] = ["sfx:ride", "sfx:wetter-wind", "sfx:wetter-wasser"];
     let bleibt = |s: &sounds::SoundSlot| !ERSETZT.contains(&s.id.as_str()) && !ZUR_UMGEBUNG.contains(&s.id.as_str());
     let go: sounds::Sounds = serde_json::from_value(go_tree()[sounds::FILE].clone()).expect("Go-Baum");

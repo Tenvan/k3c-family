@@ -90,6 +90,9 @@ impl Canvas for ShotCanvas {
     fn clip(&mut self, area: Option<Rect>) {
         self.inner.clip(area);
     }
+    fn clip_area(&self) -> Option<Rect> {
+        self.inner.clip_area()
+    }
     fn texture_with(&mut self, rgba: &[u8], w: u32, h: u32, f: Filter) -> TexId {
         let inner = self.inner.texture_with(rgba, w, h, f);
         let own = TexId(u32::try_from(self.texs.len()).unwrap_or(u32::MAX));

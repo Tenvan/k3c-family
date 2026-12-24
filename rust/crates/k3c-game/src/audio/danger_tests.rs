@@ -22,7 +22,7 @@ fn look(watch: &mut Watch, enemies: Vec<Enemy>, queue: usize, n: i64) -> (Danger
     let mut w = stage_world("night", &[0.0, 300.0]);
     w.enemies = enemies;
     w.spawn_queue = vec![QueuedSpawn::default(); queue];
-    watch.look(&game_frame(&w, n, &[]));
+    watch.look(&game_frame(&w, n, &[]), false);
     (watch.danger, watch.sighted, watch.cleared)
 }
 
@@ -84,6 +84,31 @@ fn guards_and_fleeing_count_only_in_view() {
     assert_eq!(look(&mut w, vec![runs], 0, 1).0, Danger::None, "Fliehende in der Ferne");
 }
 
+fn boss(x: f64) -> Enemy {
+    Enemy { boss: true, ..foe(x) }
+}
+
+// Der Boss zählt ab der Sicht eines Spielers, flattert nicht am Bildrand und endet mit seinem Tod.
+#[test]
+fn boss_counts_once_seen() {
+    let span = span_per_seat();
+    let mut w = Watch::default();
+    let mut at = |x: f64, hp: f64, n: i64| {
+        let e = Enemy { hp, ..boss(x) };
+        look(&mut w, vec![e], 0, n);
+        w.boss
+    };
+    assert!(!at(0.8 * span, 5.0, 1), "noch nicht im Bild");
+    assert!(at(0.4 * span, 5.0, 1), "im Bild");
+    assert!(at(0.9 * span, 5.0, 1), "am Rand");
+    assert!(!at(1.1 * span, 5.0, 1), "weggeritten");
+    assert!(!at(0.9 * span, 5.0, 1), "erst wieder im Bild");
+    assert!(!at(300.0, 5.0, 1) && at(300.0, 5.0, 2), "der zweite Spieler sieht ihn");
+    assert!(!at(300.0, 0.0, 2), "tot");
+    look(&mut w, vec![foe(1.0)], 0, 1);
+    assert!(!w.boss, "gewöhnlicher Gegner");
+}
+
 // Der Spieler verlässt die Stufe mitten im Angriff: Gefahr vorbei, aber niemand ist besiegt.
 #[test]
 fn leaving_the_stage_is_no_victory() {
@@ -92,6 +117,6 @@ fn leaving_the_stage_is_no_victory() {
     let mut f = game_frame(&stage_world("night", &[0.0]), 1, &[]);
     f.stages[0].index = 1;
     f.seats[0].stage = 1;
-    w.look(&f);
+    w.look(&f, false);
     assert_eq!((w.danger, w.cleared), (Danger::None, false));
 }

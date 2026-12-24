@@ -103,7 +103,8 @@ pub fn config(root: &Path, grafik: Option<&Path>) -> Config {
     Config {
         grafik_dir,
         rig_dir: root.join("public/rig"),
-        font_path: root.join("public/schrift/k3c.ttf"),
+        font_path: root.join(crate::art::PLAIN_FONT_PATH),
+        title_path: PathBuf::new(),
         strict_font: true,
         // Maßstäbe aus data/paper.json des Repos (nicht vom Arbeitsordner abhängig); fehlt die Datei, gilt überall 1
         scales: std::fs::read(root.join("data/paper.json"))

@@ -232,7 +232,10 @@ fn option_value_texts() {
         "< English >",
         "an",
         "an",
+        "an",
+        "",
         "aus",
+        "",
         "",
         "",
     ];

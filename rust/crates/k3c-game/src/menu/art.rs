@@ -24,13 +24,12 @@ pub const MAIN_ART: [&str; MAIN_COUNT as usize] = [
     "objekte/portal",
     "objekte/truhe-offen",
     "objekte/truhe",
-    "truppen/bauer",
-    "objekte/stern",
     "objekte/ausgang",
 ];
 /// Bilder der Zeilen des Pause-Menüs.
 pub const PAUSE_ART: [&str; PAUSE_ROWS as usize] = [
     "truppen/krieger",
+    "objekte/stern",
     "objekte/truhe",
     "objekte/stern",
     "truppen/bauer",

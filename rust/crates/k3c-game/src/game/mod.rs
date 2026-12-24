@@ -15,7 +15,9 @@ pub mod devvalues;
 mod devwinhost;
 mod draw;
 pub mod fault;
+pub mod film;
 pub mod flags;
+pub mod isletable;
 pub mod keytable;
 pub mod launch;
 pub mod layout;
@@ -38,6 +40,7 @@ pub mod parts;
 mod play;
 #[cfg(test)]
 pub mod play_testutil;
+mod quake;
 pub mod run;
 pub mod scene;
 pub mod script;
@@ -48,6 +51,7 @@ mod shots_image;
 pub mod shots_run;
 pub mod sim;
 pub mod stack;
+mod start;
 pub mod stress;
 pub mod stressreport;
 #[cfg(test)]
@@ -102,11 +106,11 @@ use crate::view::devkeys::DevView;
 use crate::view::frame::{Cue, Frame};
 use crate::view::input::{DeviceInput, Input, Source};
 use crate::view::screen::Screen;
-use crate::view::session::NewGame;
 
 pub use blend::Blend;
 pub use devvalues::TpsMeter;
 pub use fault::Fault;
+pub use film::wish::FilmWish;
 pub use layout::{Cameras, VIEW_UNITS, cell_rect, cells, place, scale};
 pub use levels::{LibLoader, Loader};
 pub use measure::{Meter, Report};
@@ -164,6 +168,7 @@ pub struct Game {
     tps: TpsMeter,
     err: Option<String>,
     blend: Blend,
+    quake: quake::Quake,
     stats: StatsOverlay,
     /// gemessene Bildrate und Zeit des letzten Bilds für die Leistungsanzeige (nur mit `StatsOverlay::timing`)
     fps: f64,
@@ -188,6 +193,8 @@ pub struct Game {
     /// Uhr, Bildrate, Berichtsordner und Starter des Stresstests (`stress.rs`)
     stress_env: StressEnv,
     dw: devwinhost::DevWinState, // Cheat-Fenster (RU56)
+    /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf Papier
+    film: Option<film::Film>,
 }
 
 impl Game {
@@ -221,6 +228,7 @@ impl Game {
             tps: TpsMeter::default(),
             err: None,
             blend: Blend::new(blend_on),
+            quake: quake::Quake::default(),
             stats,
             fps: 0.0,
             last_draw: 0.0,
@@ -235,6 +243,7 @@ impl Game {
             stress: None,
             stress_env: StressEnv::default(),
             dw: devwinhost::DevWinState::default(),
+            film: None,
             args: a,
         };
         g.start()?;
@@ -261,51 +270,6 @@ impl Game {
         if !self.args.scene.direct() && self.parts.art.is_some() {
             self.sync_levels(); // Menü-Illustrationen vor dem ersten Bild
         }
-        Ok(())
-    }
-
-    /// Lässt `Scene::tick` Takte vorlaufen; im Messmodus baut es nach dem ersten Takt die Last-Szene auf (die Plätze
-    /// der Spieler stehen dann).
-    fn prerun(&mut self) -> Result<(), String> {
-        let raw = InputState::new();
-        for i in 0..self.args.scene.tick {
-            self.advance(&raw);
-            if i == 0 && self.meter.is_some() {
-                let load = self.args.measure.load.clone();
-                self.measure_load(&load)?;
-            }
-        }
-        Ok(())
-    }
-
-    /// Startet das Spiel der Szene ohne Menü.
-    fn start_scene(&mut self) -> Result<(), String> {
-        let sc = &self.args.scene;
-        let devices = sc.devices();
-        let started = if sc.load.is_empty() {
-            let g = NewGame {
-                seed: sc.seed.clone(),
-                depth: sc.depth,
-                devices,
-                ..NewGame::default()
-            };
-            self.sim.new_game(g)
-        } else {
-            self.sim.load(&sc.load, &devices)
-        };
-        started.map_err(|e| e.to_string())?;
-        self.mode = Mode::Play;
-        let sc = &self.args.scene;
-        log::info(
-            "🚀 Szene gestartet",
-            &[
-                ("seed", &sc.seed),
-                ("load", &sc.load),
-                ("tiefe", &sc.depth),
-                ("spieler", &sc.players),
-                ("vorlauf", &sc.tick),
-            ],
-        );
         Ok(())
     }
 

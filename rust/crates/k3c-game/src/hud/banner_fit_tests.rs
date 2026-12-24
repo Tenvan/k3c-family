@@ -12,7 +12,7 @@ use super::fonts::{REF_HEIGHT, ROLE_BANNER, font_px};
 use super::layout::*;
 use super::testutil::{hud, two_players};
 use super::texts::{tf, tr};
-use crate::art::{DEFAULT_FONT_PATH, Font, load_font};
+use crate::art::{Font, PLAIN_FONT_PATH, load_font};
 use crate::view::frame::Event;
 use k3c_sim::state::Event as SimEvent;
 
@@ -53,7 +53,7 @@ fn burgfall_banner_verluste() {
 fn font() -> Option<Font> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
-        .join(DEFAULT_FONT_PATH);
+        .join(PLAIN_FONT_PATH);
     load_font(&path, true).ok()
 }
 

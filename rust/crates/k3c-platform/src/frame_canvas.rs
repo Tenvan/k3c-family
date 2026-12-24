@@ -10,7 +10,7 @@ use crate::{
 
 impl Canvas for Frame {
     fn size(&self) -> (f32, f32) {
-        LOGICAL
+        (self.width(), LOGICAL.1)
     }
 
     fn layer(&mut self, z: u32) {
@@ -35,6 +35,10 @@ impl Canvas for Frame {
             }
         };
         self.clip = i as u32 + 1;
+    }
+
+    fn clip_area(&self) -> Option<Rect> {
+        self.clips.get((self.clip as usize).checked_sub(1)?).copied()
     }
 
     fn texture_with(&mut self, rgba: &[u8], w: u32, h: u32, filter: Filter) -> TexId {

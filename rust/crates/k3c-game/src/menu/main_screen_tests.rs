@@ -3,9 +3,7 @@
 
 use super::MenuSet;
 use super::keys::Note;
-use super::main_screen::{
-    MAIN_CONTINUE, MAIN_LICENSES, MAIN_LOAD, MAIN_NEW, MAIN_OPTIONS, MAIN_QUIT, new_main, outcome_note,
-};
+use super::main_screen::{MAIN_CONTINUE, MAIN_LOAD, MAIN_NEW, MAIN_OPTIONS, MAIN_QUIT, new_main, outcome_note};
 use super::pause::{PAUSE_LEAVE, new_pause};
 use super::testutil::{
     FakeSession, KEYS1, PAD1, PAD2, err_fake, has_cue, new_menus, press, save, step_through, version_guard,
@@ -102,12 +100,12 @@ fn main_ignores_back() {
     );
 }
 
-/// Weiter spielt, Beenden beendet, Lizenzen öffnet die Tabelle; jeder Schritt trägt den Cue Confirm.
+/// Weiter spielt, Beenden beendet, Optionen öffnet eine Seite; jeder Schritt trägt den Cue Confirm.
 #[test]
-fn main_confirm_play_quit_licenses() {
+fn main_confirm_play_quit_options() {
     let cases = [
         ("Weiter spielt", MAIN_CONTINUE, StepKind::Play, false),
-        ("Lizenzen öffnen die Tabelle", MAIN_LICENSES, StepKind::Push, true),
+        ("Optionen", MAIN_OPTIONS, StepKind::Push, true),
         ("Beenden", MAIN_QUIT, StepKind::Quit, false),
     ];
     for (name, sel, kind, has_next) in cases {

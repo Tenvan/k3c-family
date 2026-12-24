@@ -38,5 +38,7 @@ const gib = (arbeit: Arbeit) => new Promise<Stereo>((ja, nein) => { schlange.pus
 export const stimme = (auftrag: Auftrag, n: number): Promise<Stereo> => gib({ nr: ++zaehler, stimme: auftrag, n });
 /** Rechnet einen Naturklang nach seinem Rezept. */
 export const natur = (name: string): Promise<Stereo> => gib({ nr: ++zaehler, natur: name });
+/** Rechnet den Klang einer Fertigkeit. */
+export const zauber = (id: string): Promise<Stereo> => gib({ nr: ++zaehler, zauber: id });
 /** Beendet alle Fäden, sonst bliebe der Prozess offen. */
 export const feierabend = (): void => { for (const f of faeden.splice(0)) void f.w.terminate(); };

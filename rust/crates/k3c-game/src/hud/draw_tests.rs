@@ -104,3 +104,20 @@ fn listen_und_draw_auf_welten_der_aufzeichnung() {
     }
     assert!(c.rects > 0);
 }
+
+/// Zwischen zwei Takten gilt der König aus der Welt des gezeichneten Bildes, nicht der beim Lauschen gemerkte Ort.
+#[test]
+fn zwischenbild_nimmt_den_koenig_aus_seiner_welt() {
+    let (mut w, mut f) = two_players(0);
+    f.settings = default_settings();
+    w.players[1].x = 40.0;
+    set_world(&mut f, &w);
+    let mut d = new(None, Box::new(StubView));
+    d.listen(&f);
+    w.players[1].x = 40.3;
+    set_world(&mut f, &w);
+    d.draw(&mut NullCanvas::default(), &f, &cells()[1]);
+    let h = d.hud().borrow();
+    assert_eq!(h.king_at, Some(40.3));
+    assert_eq!(h.seats[1].x, 40.0, "Zeichnen ändert den Zustand des Spielers nicht");
+}

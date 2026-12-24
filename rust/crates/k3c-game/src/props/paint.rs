@@ -12,9 +12,12 @@ use std::collections::BTreeMap;
 use k3c_platform::{Affine, Canvas, Rect, TexId};
 
 use super::painted::Works;
-use super::plan::{Item, Shape};
+use super::plan::{HP_GREEN, Item, POOR_RED, STONE_GRAY, Shape};
+use super::plan_combat::PORTAL_RED;
+use super::plan_sites_cargo::FULL_CLR;
 use crate::actors::catalog::UNIT_PX;
-use crate::art::{Font, Library};
+use crate::actors::gauge;
+use crate::art::{Font, Library, gilt};
 use crate::view::cell::Cell;
 
 /// `STENCIL_PX`: Kantenlänge der Vorlagen für Scheibe, Ring und Dreieck.
@@ -30,6 +33,7 @@ struct Stencils {
     disc: TexId,
     ring: TexId,
     tri: TexId,
+    haze: TexId,
 }
 
 /// `Painter` hält die Vorlagen (beim ersten Zeichnen angelegt) und die gemessenen Textbreiten.
@@ -73,6 +77,13 @@ fn tri_cov(x: f64, y: f64) -> f64 {
     coverage(-d).min(coverage(n - y))
 }
 
+/// `haze_cov`: Hauch, in der Mitte dicht, zum Rand ganz weich auslaufend.
+fn haze_cov(x: f64, y: f64) -> f64 {
+    let r = (x - 32.0).hypot(y - 32.0) / 32.0;
+    let t = (1.0 - r).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 impl Painter {
     /// `stencils` legt die Vorlagen einmal an.
     fn stencils(&mut self, dst: &mut dyn Canvas) -> Stencils {
@@ -84,6 +95,7 @@ impl Painter {
             disc: dst.texture(&stencil_pixels(disc_cov(-1.0e9)), STENCIL_PX, STENCIL_PX),
             ring: dst.texture(&stencil_pixels(disc_cov(24.0)), STENCIL_PX, STENCIL_PX),
             tri: dst.texture(&stencil_pixels(tri_cov), STENCIL_PX, STENCIL_PX),
+            haze: dst.texture(&stencil_pixels(haze_cov), STENCIL_PX, STENCIL_PX),
         };
         self.st = Some(s);
         s
@@ -107,10 +119,13 @@ impl Painter {
                 Shape::Sprite => sprite(dst, it, lib.as_deref(), c, clock),
                 Shape::Tiles => tiles(dst, it, lib.as_deref(), c),
                 Shape::Text => {
-                    if let Some(l) = lib.as_deref_mut() {
+                    if let Some(l) = lib.as_deref_mut().filter(|_| works.is_some()) {
+                        gilded(dst, it, l, c);
+                    } else if let Some(l) = lib.as_deref_mut() {
                         self.text(dst, it, &mut l.font, c);
                     }
                 }
+                Shape::Haze | Shape::Gem | Shape::Gauge => jewel(dst, &st, it, c, clock),
                 _ => form(dst, &st, it, c),
             }
         }
@@ -141,6 +156,74 @@ impl Painter {
         }
         font.draw(dst, &it.text, x, y, size, it.clr);
     }
+}
+
+/// Metall der Schrift: Glut, wo etwas fehlt, voll oder gefährlich ist, Silber für Gesperrtes, sonst Gold.
+pub(super) fn tones_of(clr: [u8; 4]) -> gilt::Tones {
+    match clr {
+        POOR_RED | FULL_CLR => gilt::EMBER,
+        STONE_GRAY => gilt::SILVER,
+        _ => gilt::GILT,
+    }
+}
+
+/// Zeichen der gemalten Welt: Hauch hinter Schildern, Goldpunkt, Balken in Goldfassung.
+fn jewel(dst: &mut dyn Canvas, st: &Stencils, it: &Item, c: &Cell, clock: f64) {
+    let s = c.camera.scale;
+    let (x, y, w, h) = (c.camera.screen_x(it.x), c.screen_y(it.y), it.w * s, it.h * s);
+    match it.shape {
+        Shape::Haze => haze(dst, st.haze, [x, y, w, h], straight_of(it.clr)),
+        Shape::Gem => {
+            let beat = (clock * 0.7 - it.phase as f64 * 0.16).rem_euclid(1.0);
+            let k = 0.45 + 0.55 * (1.0 - (beat * 3.0).min(1.0));
+            gilt::gem(dst, x, y, w * (0.75 + 0.25 * k), k);
+        }
+        _ => {
+            let fill = match it.clr {
+                HP_GREEN => gauge::LIFE,
+                PORTAL_RED => gauge::FOE,
+                _ => gauge::WORK,
+            };
+            gauge::gauge(dst, (x, y, w), s, it.size, fill, 1.0);
+        }
+    }
+}
+
+/// Hauch um (x, y) mit halber Breite `w` und halber Höhe `h`: zwei weiche Enden, dazwischen der gestreckte Mittelstreifen.
+fn haze(dst: &mut dyn Canvas, tex: TexId, [x, y, w, h]: [f64; 4], tint: [f32; 4]) {
+    let (n, end) = (STENCIL_PX as f32, (1.4 * h).min(w));
+    let half = n / 2.0;
+    let parts = [
+        (0.0, half - 1.0, x - w, end),
+        (half - 1.0, 2.0, x - w + end, 2.0 * (w - end)),
+        (half + 1.0, half - 1.0, x + w - end, end),
+    ];
+    for (from, wide, left, across) in parts {
+        if across > 0.0 {
+            let to = Rect::new(left as f32, (y - h) as f32, across as f32, (2.0 * h) as f32);
+            dst.sprite(tex, Rect::new(from, 0.0, wide, n), to, tint);
+        }
+    }
+}
+
+/// Gerade Farbe `clr` als Tönung.
+fn straight_of(clr: [u8; 4]) -> [f32; 4] {
+    clr.map(|v| f32::from(v) / 255.0)
+}
+
+/// Schrift der gemalten Welt: Goldverlauf mit weichem Schatten statt schwarzer Kontur, mittig über y; was am Material fehlt,
+/// glüht rot.
+fn gilded(dst: &mut dyn Canvas, it: &Item, l: &mut Library, c: &Cell) {
+    let size = (it.size * c.camera.scale).max(8.0);
+    let w = l.title.measure(&it.text, size).0;
+    let at = (c.camera.screen_x(it.x) - w / 2.0, c.screen_y(it.y) - size * 1.2);
+    let tones = tones_of(it.clr);
+    let d = 0.05 * size; // dunkler Saum, damit die Schrift auch vor hellen Wolken steht
+    for o in TEXT_OUTLINE {
+        l.title
+            .draw(dst, &it.text, at.0 + o[0] * d, at.1 + o[1] * d, size, [20, 12, 4, 150]);
+    }
+    gilt::draw(dst, &mut l.title, tones, &it.text, at, size, 1.0);
 }
 
 /// `straight` rechnet die vormultiplizierte Farbe `clr` (Go: `color.RGBA`) mit Deckkraft `alpha` (0 = voll) in die
@@ -246,7 +329,7 @@ fn form(dst: &mut dyn Canvas, st: &Stencils, it: &Item, c: &Cell) {
             let (x1, y1) = (c.camera.screen_x(it.x2), c.screen_y(it.y2));
             line(dst, st.pixel, [x, y, x1, y1], (it.size * s).max(1.0), tint);
         }
-        Shape::Sprite | Shape::Tiles | Shape::Text => {}
+        _ => {}
     }
 }
 

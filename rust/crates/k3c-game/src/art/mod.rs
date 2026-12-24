@@ -7,9 +7,11 @@
 pub mod brush;
 mod budget;
 mod datafile;
+pub mod flashes;
 mod font;
 #[cfg(test)]
 mod font_tests;
+pub mod gilt;
 mod library;
 #[cfg(test)]
 mod library_tests;
@@ -33,6 +35,7 @@ mod seamap;
 mod seamap_tests;
 mod sheet;
 pub mod skins;
+pub mod spelltime;
 #[cfg(test)]
 mod testutil;
 mod trophy;
@@ -48,8 +51,8 @@ use std::fmt;
 pub use budget::Budget;
 pub use font::{Font, LINE_SPACING, load_font};
 pub use library::{
-    Config, DEFAULT_FONT_PATH, DEFAULT_GRAFIK_DIR, DEFAULT_RIG_DIR, LevelLoad, Levels, Library, SheetKey, budget_of,
-    default_config, diff_sheets, plan_levels,
+    Config, DEFAULT_FONT_PATH, DEFAULT_GRAFIK_DIR, DEFAULT_RIG_DIR, LevelLoad, Levels, Library, PLAIN_FONT_PATH,
+    SheetKey, TITLE_FONT_PATH, budget_of, default_config, diff_sheets, plan_levels,
 };
 pub use manifest::{Anim, Manifest, group_assets, read_manifest};
 pub use outline::{OUTLINE4, OUTLINE8, OutlineCache, outline_pad, outline_stroke, scale_alpha};

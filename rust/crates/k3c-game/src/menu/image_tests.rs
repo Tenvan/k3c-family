@@ -1,5 +1,5 @@
-//! Bildvergleich der Menü-Seiten gegen das Go-Spiel (RU9.6, B-1014): Hauptmenü, Lobby, Optionen, Tasten
-//! mit Tastatur als Gerät. Die Lizenz-Seite hat seit RU58.6 (B-1139) eine eigene Rust-Baseline `licenses.png` (Text ändert sich absichtlich, Ralf 2026-11-19). Die Go-Bilder stehen in `testdata/rust/bild/menu/<seite>.go.png` (Aufnahme-Modus,
+//! Bildvergleich der Menü-Seiten gegen das Go-Spiel (RU9.6, B-1014): Lobby, Optionen, Tasten mit Tastatur als Gerät.
+//! Das Hauptmenü hat seit B-1340 absichtlich andere Einträge und wird nicht mehr verglichen (`main_screen_tests`). Die Lizenz-Seite hat seit RU58.6 (B-1139) eine eigene Rust-Baseline `licenses.png` (Text ändert sich absichtlich, Ralf 2026-11-19). Die Go-Bilder stehen in `testdata/rust/bild/menu/<seite>.go.png` (Aufnahme-Modus,
 //! `--menu <seite> --size 1280x720`, Version `v0.24.1-164-g694bffa1`); die Anzeige „T 0“ oben rechts zeichnet game
 //! selbst und ist ausgenommen. Ohne gerenderte Grafik (`task gen:paper`) überspringt der Test.
 //! Mit `K3C_STILL_OUT=<ordner>` schreibt er die Rust-Bilder zum Ansehen.
@@ -156,7 +156,7 @@ fn menu_pages_match_go_images() {
     set_version("v0.24.1-164-g694bffa1");
     let mut report = String::new();
     let mut fails = Vec::new();
-    for name in ["main", "lobby", "options", "keys"] {
+    for name in ["lobby", "options", "keys"] {
         let Some(img) = render(name) else {
             return;
         };

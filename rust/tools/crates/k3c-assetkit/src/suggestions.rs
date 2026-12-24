@@ -11,7 +11,7 @@ use crate::catalog::license_flag;
 use crate::error::{Error, Result};
 use crate::gojson::null_default;
 use crate::net::{is_test_origin, parse_with_host};
-use crate::register::{KIND_GRAPHIC, KIND_SOUND, Register};
+use crate::register::{KIND_GRAPHIC, KIND_SOUND, Register, Slot};
 use crate::research::from_object;
 
 /// Vorschlagsliste; das Studio lädt daraus in den Vorrat `.work/vorrat/` (WZ29.6).
@@ -105,12 +105,16 @@ pub fn suggestion_license_allowed(license: &str) -> bool {
     ["CC0", "CC-BY", "OGA-BY"].iter().any(|p| upper.starts_with(p))
 }
 
+/// Anfang der Dateinamen aller Klänge aus dem eigenen Generator.
+const OWN_SOUND: &str = "audio/selbst-erzeugt-";
+
 /// Ziele, die je [`MIN_SUGGESTIONS`] Kandidaten brauchen: jede Lücke des Registers (ihre Art) und je Skill-Linie
 /// (`sfx:skill:<linie>`) ein Ton für den Slot und eine Grafik für die Gruppe `skill-effekt:<linie>`. Schlüssel ist das
-/// Ziel, Wert die Art.
+/// Ziel, Wert die Art. Klänge aus dem eigenen Generator (`tools/soundpaint`) brauchen keine fremden Kandidaten.
 pub fn suggestion_targets(reg: &Register) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
-    for s in &reg.slots {
+    let own = |s: &Slot| s.choices().first().is_some_and(|c| c.file.starts_with(OWN_SOUND));
+    for s in reg.slots.iter().filter(|s| !own(s)) {
         if s.choices().is_empty() {
             out.insert(s.id.clone(), s.kind.clone());
         }

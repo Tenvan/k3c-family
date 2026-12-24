@@ -6,6 +6,10 @@
 //! Aufbau: `state.rs` schreibt je Frame den Zustand fort (Listener), `layout.rs`, `values.rs`, `banner.rs`, `radar.rs`,
 //! `hints.rs` und `glyphs.rs` rechnen rein und sind getestet, `draw*.rs` und `paint.rs` zeichnen (RU20.5 und später).
 //! Draw ändert keinen Zustand außer gemessenen Texten und dem Layout-Cache.
+//!
+//! In einer gemalten Welt (Entscheidung 015) gilt der knappe Modus: `lean.rs` sagt, was wann zu sehen ist, `drawlean.rs`
+//! zeichnet es ohne Kästen (Beutel `drawpurse.rs`; Tag, Medaillons und Balken `drawsign.rs`); was dabei wegfällt, liefert
+//! `isle.rs` als Zeilen für die Pause.
 
 use std::cell::{Ref, RefCell};
 use std::rc::Rc;
@@ -31,42 +35,61 @@ use crate::view::settings::DEFAULT_LANGUAGE;
 
 pub mod banner;
 pub mod bottle;
+pub mod coins;
 pub mod data;
 pub mod draw;
+mod drawcell;
 pub mod drawglyph;
+pub mod drawlean;
 pub mod drawmenu;
+mod drawpurse;
 pub mod drawsea;
 pub mod drawsea_memo;
 pub mod drawsea_paper;
 pub mod drawsea_scene;
+mod drawsign;
+mod drawskillpick;
+mod drawskills;
 pub mod drawstock;
 pub mod drawstory;
+mod drawtip;
 pub mod drawvoyage;
 pub mod drawworld;
+pub mod fade;
 pub mod foes;
 pub mod fonts;
 pub mod glyphs;
 pub mod hints;
 pub mod icons;
+pub mod isle;
 pub mod kampf;
 pub mod keyline;
 pub mod layout;
+pub mod lean;
+mod leanart;
+pub mod leanplace;
+pub mod medal;
 pub mod overlay;
 pub mod paint;
 pub mod pending;
+mod plaque;
 pub mod purse;
 pub mod radar;
 pub mod seekarte;
 pub mod seekarte_input;
 pub mod seekarte_look;
 pub mod skillmenu;
+pub mod skillpage;
+pub mod skillplace;
 pub mod skilltext;
+mod softpaint;
 pub mod state;
 mod state_labels;
 pub mod story;
 pub mod texts;
 mod texts_de;
 mod texts_en;
+pub mod tip;
 pub mod values;
 mod values_texts;
 pub mod voyage;
@@ -176,6 +199,14 @@ pub struct Hud {
     voy: VoyageView,
     /// Geschichtszeilen an den Wendepunkten (story.go, B-974)
     tale: TaleState,
+    /// gemalte Blätter des knappen Modus für die Zelle, die gerade gezeichnet wird
+    lean_art: leanart::LeanArt,
+    /// Zeit des Bildes (`Frame::clock` im Zeichnen); `None`: Zeit des letzten Takts
+    now: Option<f64>,
+    /// Die Zeichenfläche kann gemalte Szenen; `HudDrawer::draw` fragt sie
+    can_paint: bool,
+    /// Ort des Königs im gezeichneten Bild (auch zwischen zwei Takten); `None` = der Ort aus `listen`
+    king_at: Option<f64>,
 }
 
 impl Hud {
@@ -203,6 +234,10 @@ impl Hud {
             icon_cache: Vec::new(),
             voy: VoyageView::default(),
             tale: TaleState::default(),
+            lean_art: leanart::LeanArt::default(),
+            now: None,
+            can_paint: true,
+            king_at: None,
         };
         if let Some(l) = lib {
             // ohne Grafik bleiben die Tasten gemalt und die Seekarte aus Formen
@@ -217,6 +252,13 @@ impl Hud {
     /// font liefert die Schrift (None ohne Grafik-Bibliothek).
     pub fn font(&self) -> Option<Ref<'_, Font>> {
         self.lib.as_ref().map(|l| Ref::map(l.borrow(), |l| &l.font))
+    }
+
+    /// Ob die Welt gemalt erscheinen kann: Blätter geladen und Zeichenfläche fähig, wie `Library::painted_for`. Sonst
+    /// steht Papierschnitt im Bild, und dazu gehört die volle Anzeige.
+    fn sheets_shown(&self) -> bool {
+        let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
+        self.can_paint && lib.is_some_and(|l| l.painted.is_some())
     }
 
     /// seat liefert den Zustand des Spielers p (None, wenn er keinen hat).
@@ -256,8 +298,12 @@ impl Drawer for HudDrawer {
     }
 
     /// Zeichnet die Anzeigen des Spielers der Zelle c (`Hud::draw_cell`, draw.rs).
-    fn draw(&self, dst: &mut dyn Canvas, _f: &Frame, c: &Cell) {
-        self.hud.borrow_mut().draw_cell(dst, c);
+    fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
+        let mut h = self.hud.borrow_mut();
+        h.now = Some(f.clock);
+        h.can_paint = dst.can_paint();
+        h.king_at = f.monarch(c.player).map(|m| m.x);
+        h.draw_cell(dst, c);
     }
 }
 impl Listener for HudDrawer {

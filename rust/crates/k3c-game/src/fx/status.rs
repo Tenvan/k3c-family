@@ -35,6 +35,32 @@ pub const STATUS_KINDS: [StatusKind; 8] = [
     StatusKind::Taunt,
 ];
 
+/// Woran eine Markierung hängt: am Ort oder an einer Figur, die zwischen zwei Takten weitergleitet (Index bzw. ID und ihr x
+/// beim Takt).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Carrier {
+    Place,
+    Player(i64, f64),
+    Enemy(i64, f64),
+    Troop(i64, f64),
+}
+
+impl Carrier {
+    /// Weg des Trägers seit dem Merken; 0 am Ort oder wenn es ihn nicht mehr gibt.
+    pub fn moved(&self, w: &World) -> f64 {
+        let now = match *self {
+            Carrier::Place => None,
+            Carrier::Player(i, x) => w.players.iter().find(|p| p.index == i).map(|p| p.x - x),
+            Carrier::Enemy(id, x) => w.enemies.iter().find(|e| e.id == id).map(|e| e.x - x),
+            Carrier::Troop(id, x) => w.troops.iter().find(|t| t.id == id).map(|t| t.x - x),
+        };
+        now.unwrap_or(0.0)
+    }
+}
+
+/// Beginn einer Marke, die schon immer zu sehen ist.
+pub const ALWAYS: f64 = f64::NEG_INFINITY;
+
 /// `Mark` ist eine Markierung: x in Units, y Höhe über dem Boden in Welt-px (Mitte bzw. Boden), Radius in Welt-px,
 /// Farbe und Anteil (Schild-Balken).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -45,6 +71,16 @@ pub struct Mark {
     pub radius: f64,
     pub color: u32,
     pub share: f64,
+    pub on: Carrier,
+    /// Darstellungszeit, ab der die Marke zu sehen ist (Kronen des Spotts); sonst schon immer
+    pub from: f64,
+}
+
+impl Mark {
+    /// Welt-x im gezeichneten Bild: Eine Marke an einer Figur rückt mit ihr weiter.
+    pub fn at(&self, w: &World) -> f64 {
+        self.x + self.on.moved(w)
+    }
 }
 
 // Werte der Looks (STATUS_LOOKS): Farben DB32, Größen und Höhen in Welt-px, Takte in Sekunden.
@@ -132,6 +168,8 @@ pub fn status_marks(mut out: Vec<Mark>, w: &World, auras_of: &dyn Fn(&Player) ->
                             radius: s.radius * UNIT_PX,
                             color: STORM_COLOR,
                             share: 1.0,
+                            on: Carrier::Place,
+                            from: ALWAYS,
                         });
                     }
                 }
@@ -150,10 +188,11 @@ fn aura_marks(mut out: Vec<Mark>, w: &World, auras_of: &dyn Fn(&Player) -> Vec<A
             continue;
         }
         for a in auras_of(p) {
-            let mut x = p.x;
-            if a.castle {
-                x = w.castle.x;
-            }
+            let (x, on) = if a.castle {
+                (w.castle.x, Carrier::Place)
+            } else {
+                (p.x, Carrier::Player(p.index, p.x))
+            };
             let c = skill_look(&a.skill).map_or(AURA_FALLBACK, |l| l.color);
             out.push(Mark {
                 kind: StatusKind::Aura,
@@ -162,6 +201,8 @@ fn aura_marks(mut out: Vec<Mark>, w: &World, auras_of: &dyn Fn(&Player) -> Vec<A
                 radius: (a.radius * UNIT_PX).max(UNIT_PX),
                 color: c,
                 share: 1.0,
+                on,
+                from: ALWAYS,
             });
         }
     }
@@ -174,6 +215,7 @@ fn player_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
         if p.crown.is_some() {
             continue;
         }
+        let on = Carrier::Player(p.index, p.x);
         if kind == StatusKind::Stamina {
             // AU1 (B-1228): Ausdauer-Leiste nur, solange sie nicht voll ist; rot, solange der Galopp gesperrt ist
             if p.stamina_used > 0.0 {
@@ -189,6 +231,8 @@ fn player_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                         STAMINA_COLOR
                     },
                     share: (1.0 - p.stamina_used / max).clamp(0.0, 1.0),
+                    on,
+                    from: ALWAYS,
                 });
             }
         } else if kind == StatusKind::Shield && p.shield_for > 0.0 && p.shield > 0.0 {
@@ -199,6 +243,8 @@ fn player_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                 radius: SHIELD_RADIUS,
                 color: SHIELD_COLOR,
                 share: 1.0_f64.min(p.shield / shield_max()),
+                on,
+                from: ALWAYS,
             });
         } else if kind == StatusKind::LastStand && p.last_stand_for > 0.0 {
             out.push(Mark {
@@ -208,6 +254,8 @@ fn player_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                 radius: LAST_STAND_RADIUS,
                 color: LAST_STAND_COLOR,
                 share: 1.0,
+                on,
+                from: ALWAYS,
             });
         }
     }
@@ -220,6 +268,7 @@ fn enemy_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
         if e.hp <= 0.0 {
             continue;
         }
+        let on = Carrier::Enemy(e.id, e.x);
         let (mut y, mut ty) = (STATUS_Y, TAUNT_Y);
         if e.boss {
             (y, ty) = (STATUS_BOSS_Y, TAUNT_BOSS_Y);
@@ -232,6 +281,8 @@ fn enemy_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                 radius: SLOW_SIZE,
                 color: SLOW_COLOR,
                 share: 1.0,
+                on,
+                from: ALWAYS,
             });
         } else if kind == StatusKind::Stun && e.stun > 0.0 {
             out.push(Mark {
@@ -241,6 +292,8 @@ fn enemy_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                 radius: STUN_ORBIT,
                 color: STUN_COLOR,
                 share: 1.0,
+                on,
+                from: ALWAYS,
             });
         } else if kind == StatusKind::Taunt && e.taunt_for > 0.0 {
             out.push(Mark {
@@ -250,6 +303,8 @@ fn enemy_marks(mut out: Vec<Mark>, w: &World, kind: StatusKind) -> Vec<Mark> {
                 radius: TAUNT_HEIGHT,
                 color: TAUNT_COLOR,
                 share: 1.0,
+                on,
+                from: ALWAYS,
             });
         }
     }

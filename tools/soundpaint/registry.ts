@@ -1,6 +1,7 @@
-// Alle Klänge, die der Generator für das Spiel baut: Musik und Umgebung, je eine Datei unter public/audio/.
+// Alle Klänge, die der Generator für das Spiel baut: Musik, Umgebung, Zauber und Einzelklänge, je eine Datei unter public/audio/.
 import type { Stueck } from './desk';
 import { entwarnung } from './music/allClear';
+import { boss } from './music/boss';
 import { kampf } from './music/battle';
 import { tag } from './music/day';
 import { abend } from './music/evening';
@@ -9,17 +10,21 @@ import { morgen } from './music/morning';
 import { nacht } from './music/night';
 import { warnung } from './music/warning';
 import { ZIEL } from './nature/recipes';
+import { EREIGNISSE, ZAUBER, zauberDatei } from './spells/recipes';
 
-interface Gemeinsam { /** Datei: selbst-erzeugt-<name>.ogg */ name: string; /** Ziel in LUFS */ lufs: number; schleife: boolean; /** Vorbis-Güte */ guete: number }
-export type Klang = Gemeinsam & ({ musik: () => Stueck } | { natur: string });
+interface Gemeinsam { /** Datei: selbst-erzeugt-<name>.ogg */ name: string; /** Ziel in LUFS (bei Zaubern der lauteste Moment, sonst das Mittel) */ lufs: number; schleife: boolean; /** Vorbis-Güte */ guete: number }
+export type Klang = Gemeinsam & ({ musik: () => Stueck } | { natur: string } | { /** Fertigkeit aus data/monarch.json oder Ereignis */ zauber: string });
 
-/** Der leise Kampf braucht mehr Güte, sonst hebt das Kodierrauschen seine Naht hervor. */
-const GUETE: Record<string, number> = { 'musik-kampf': 4 }, MUSIK_GUETE = 3, NATUR_GUETE = 2;
+/** Leiser Kampf und Boss brauchen mehr Güte, sonst hebt das Kodierrauschen ihre Naht hervor. */
+const GUETE: Record<string, number> = { 'musik-kampf': 4, 'musik-boss': 4 }, MUSIK_GUETE = 3, NATUR_GUETE = 2, ZAUBER_GUETE = 4;
 const musik = (stueck: () => Stueck): Klang => { const s = stueck(); return { name: `musik-${s.name}`, lufs: s.lufs, schleife: s.schleife, guete: GUETE[`musik-${s.name}`] ?? MUSIK_GUETE, musik: stueck }; };
 const natur = (name: string, rezept = name): Klang => ({ name, lufs: ZIEL, schleife: true, guete: NATUR_GUETE, natur: rezept });
+const zauber = (id: string): Klang => ({ name: zauberDatei(id), lufs: ZAUBER[id].laut, schleife: false, guete: ZAUBER_GUETE, zauber: id });
+const ereignis = (id: string): Klang => ({ name: id, lufs: EREIGNISSE[id].laut, schleife: false, guete: ZAUBER_GUETE, zauber: id });
 
 export const klaenge = (): Klang[] => [
-  ...[morgen, tag, abend, nacht, menue, warnung, kampf, entwarnung].map(musik),
+  ...[morgen, tag, abend, nacht, menue, warnung, kampf, boss, entwarnung].map(musik),
   natur('wind-wald'), natur('voegel-morgen'), natur('voegel-tag'), natur('grillen', 'grillen-nacht'), natur('kauz'), natur('fluss'), natur('feuer'),
   natur('sturm'), natur('flut'), natur('huf-schritt', 'schritt-gras'), natur('huf-trab', 'trab-gras'), natur('huf-galopp', 'galopp-gras'),
+  ...Object.keys(ZAUBER).map(zauber), ...Object.keys(EREIGNISSE).map(ereignis),
 ];

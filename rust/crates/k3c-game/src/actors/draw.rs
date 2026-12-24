@@ -19,6 +19,7 @@ use super::figures::{Class, Figure, Key};
 use super::markdraw::new_ink;
 use super::marks::seated;
 use super::placeholder::draw_placeholder;
+use crate::art::brush::SIGNS;
 use crate::art::{actor_frame, rig_view};
 use crate::view::cell::{Camera, Cell};
 use crate::view::frame::Frame;
@@ -46,6 +47,13 @@ impl Listener for ActorsDrawer {
     }
 }
 
+/// Balken und Zeichen gemalter Figuren liegen über der fertigen Szene: Sie spiegeln sich nicht und niemand verdeckt sie.
+fn raise(dst: &mut dyn Canvas, fg: &Figure) {
+    if fg.painted {
+        dst.layer(SIGNS);
+    }
+}
+
 impl Actors {
     /// Draw zeichnet die Figuren der Zelle c.
     pub fn draw(&mut self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
@@ -62,6 +70,10 @@ impl Actors {
             self.ink = Some(new_ink(dst));
         }
         self.ensure_actors(dst);
+        let marks = !f.scenery.on(); // Startfilm und Kulisse: keine Balken und Zeichen
+        for d in self.fallen.iter().filter(|d| d.stage == s.stage) {
+            self.draw_painted(dst, c, &d.fg, d.x, d.glow); // Gefallene liegen hinter den Lebenden
+        }
         for t in &w.troops {
             let k = Key {
                 stage: s.stage,
@@ -69,12 +81,16 @@ impl Actors {
                 id: t.id,
             };
             if self.draw_figure(dst, c, k, t.x)
+                && marks
                 && let Some(fg) = self.figs.get(&k)
             {
+                raise(dst, fg);
                 self.troop_marks(dst, c, fg, t);
                 self.job_mark(dst, c, fg, w, t);
+                dst.layer(0);
             }
         }
+        self.draw_parapets(dst, c, w);
         for e in &w.enemies {
             let k = Key {
                 stage: s.stage,
@@ -82,9 +98,12 @@ impl Actors {
                 id: e.id,
             };
             if self.draw_figure(dst, c, k, e.x)
+                && marks
                 && let Some(fg) = self.figs.get(&k)
             {
+                raise(dst, fg);
                 self.enemy_marks(dst, c, fg, e);
+                dst.layer(0);
             }
         }
         self.draw_players(dst, f, c, s.stage, w);
@@ -109,9 +128,12 @@ impl Actors {
                 self.player_marker(dst, c, fg, p);
             }
             if self.draw_figure(dst, c, k, p.x)
+                && !f.scenery.on()
                 && let Some(fg) = self.figs.get(&k)
             {
+                raise(dst, fg);
                 self.player_marks(dst, c, fg, p, w);
+                dst.layer(0);
             }
         }
     }
@@ -127,7 +149,7 @@ impl Actors {
             return false;
         }
         if fg.painted {
-            return self.draw_painted(dst, c, fg, x);
+            return self.draw_painted(dst, c, fg, x, 1.0);
         }
         let y = c.screen_y(fg.lift);
         if fg.actor.is_none() {

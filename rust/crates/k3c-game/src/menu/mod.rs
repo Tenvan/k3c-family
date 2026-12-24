@@ -32,6 +32,10 @@ pub mod pause;
 pub mod placeholder;
 pub mod saves;
 pub mod saves_preview;
+pub mod scenic;
+mod scenic_map;
+mod scenic_saves;
+mod scenic_table;
 pub mod stress_presets;
 pub mod table;
 pub mod testing;
@@ -92,7 +96,7 @@ use crate::view::MAX_PLAYERS;
 use crate::view::frame::Seat;
 use crate::view::input::DeviceID;
 use crate::view::keys::KeyTable;
-use crate::view::screen::{MenuPages, Menus as MenusRole, Screen};
+use crate::view::screen::{Ground, IsleTable, MenuPages, Menus as MenusRole, Screen};
 use crate::view::session::Session;
 use crate::view::stress::StressStarter;
 
@@ -102,6 +106,8 @@ pub struct Menus {
     pub paint: Painter,
     /// Tastenbelegung (game baut sie aus input und hud); `None` = Seite ohne Zeilen
     pub keys: Option<KeyTable>,
+    /// Zeilen der Seite „Lage der Insel“; `None` = Zeile im Pause-Menü ausgegraut
+    pub isle: Option<IsleTable>,
     /// Plätze aus `Session::seats` beim letzten Update des Pause-Menüs
     pub seats: [Seat; MAX_PLAYERS],
     pub n_seats: usize,
@@ -149,6 +155,7 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
     Rc::new(RefCell::new(Menus {
         paint: Painter::new(font, lib),
         keys,
+        isle: None,
         seats: [Seat::default(); MAX_PLAYERS],
         n_seats: 0,
         notice: Note::default(),
@@ -199,6 +206,14 @@ impl MenusRole for MenuSet {
         MenuSet::set_stress_starter(self, st);
     }
 
+    fn set_isle(&mut self, t: IsleTable) {
+        self.shared.borrow_mut().isle = Some(t);
+    }
+
+    fn set_ground(&mut self, g: Ground) {
+        self.shared.borrow_mut().paint.ground = g;
+    }
+
     /// Das Hauptmenü; eine vorgemerkte Meldung (Fehler beim Verlassen) erscheint darin.
     fn main(&mut self) -> Box<dyn Screen> {
         Box::new(self.main_screen())
@@ -212,7 +227,7 @@ impl MenusRole for MenuSet {
 
 impl MenuPages for MenuSet {
     /// Ein Untermenü für den Aufnahme-Modus: "saves", "options" (`in_game`: über der Pause), "lobby" (geführt von
-    /// `by`), "keys" (Tastenbelegung) oder "licenses"; `None` für andere Namen.
+    /// `by`), "keys" (Tastenbelegung), "isle" (Lage der Insel) oder "licenses"; `None` für andere Namen.
     fn page(&mut self, name: &str, in_game: bool, by: DeviceID) -> Option<Box<dyn Screen>> {
         let m = &self.shared;
         Some(match name {
@@ -221,6 +236,7 @@ impl MenuPages for MenuSet {
             "lobby" => Box::new(lobby::new_lobby(m, by)),
             "keys" => Box::new(table::new_keys(m)),
             "licenses" => Box::new(table::new_licenses(m)),
+            "isle" => Box::new(table::new_isle(m, 0)),
             _ => return None,
         })
     }
@@ -246,6 +262,12 @@ impl Menus {
                 self.n_seats += 1;
             }
         }
+    }
+
+    /// Der erste Spieler, der noch einen Platz hat (0 ohne Plätze).
+    pub fn first_player(&self) -> usize {
+        let first = self.seats[..self.n_seats].first();
+        first.and_then(|s| usize::try_from(s.player).ok()).unwrap_or(0)
     }
 
     /// Liefert den Spieler des Geräts `d` aus den zuletzt übernommenen Plätzen (-1 ohne Platz).

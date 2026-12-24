@@ -12,6 +12,7 @@ use k3c_sim::state::World;
 use super::buildings::Look;
 use super::nature::object;
 use super::plan::{GOLD, Planner, px, visible};
+use super::plan_cost::Offer;
 use crate::view::cell::Camera;
 
 /// Farbe des Platzhalter-Tiers (Körper) und Gatter-Fallback.
@@ -99,6 +100,10 @@ impl Planner {
             Planner::rect(&mut self.body, g.x, px(8.0), px(70.0), px(34.0), BEAST_CLR);
             Planner::rect(&mut self.body, g.x + px(40.0), px(30.0), px(22.0), px(26.0), BEAST_CLR);
         }
-        self.label(g.x, h + px(8.0), &g.price.to_string(), GOLD);
+        if self.gilded() {
+            self.offer(g.x, &Offer::coins((g.price, 0), "Reittier", GOLD));
+        } else {
+            self.label(g.x, h + px(8.0), &g.price.to_string(), GOLD);
+        }
     }
 }

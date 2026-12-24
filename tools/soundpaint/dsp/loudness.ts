@@ -18,3 +18,14 @@ export function lufs(s: Stereo): number {
   const g = z.filter((e) => L(e) > -70), rel = L(mit(g)) - 10;
   return L(mit(g.filter((e) => L(e) > rel)));
 }
+
+/** Lautester Moment in LUFS (Fenster 400 ms, Schritt 10 ms): Maß für kurze Klänge, bei denen das Mittel über die Dauer täuscht. */
+export function momentan(s: { l: ArrayLike<number>; r: ArrayLike<number> }): number {
+  const l = gewichte(Float64Array.from(s.l)), r = gewichte(Float64Array.from(s.r)), b = Math.round(0.4 * SR), h = Math.round(0.01 * SR);
+  let e = 0, m = 0;
+  for (let i = 0; i < l.length; i++) {
+    e += l[i] ** 2 + r[i] ** 2; if (i >= b) e -= l[i - b] ** 2 + r[i - b] ** 2;
+    if (i % h === 0 || i === l.length - 1) m = Math.max(m, e);
+  }
+  return -0.691 + 10 * Math.log10(m / b + 1e-20);
+}

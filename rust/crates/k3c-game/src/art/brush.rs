@@ -10,6 +10,10 @@ use crate::view::cell::Cell;
 pub const UNIT: f32 = 45.3;
 pub const WALK: f32 = 626.0;
 pub const MID: f32 = 960.0;
+/// Farbreihe des Laubs in `data/painted.json`.
+pub const LEAF: u32 = 6;
+/// Ebene der Preise, Balken und Zeichen: über der fertigen Szene, also weder im Wasser gespiegelt noch von Figuren verdeckt.
+pub const SIGNS: u32 = 1;
 /// Weicher Schatten am Boden, gemalt für ein Stück dieser Breite in Punkten.
 const SHADOW: &str = "landschaft/schatten";
 const SHADOW_WIDTH: f32 = 190.0;
@@ -110,6 +114,24 @@ pub struct Brush<'a> {
 impl Brush<'_> {
     /// Stück mit seinem Fußpunkt auf `at`; außerhalb der Zelle geschieht nichts.
     pub fn stamp(&mut self, c: &Clip, frame: i64, at: Place, p: &Paint) {
+        if p.alpha > 0.0
+            && let Some(tf) = self.lay(c, at)
+        {
+            self.dst.paint(Some(c.tex), c.src(frame), tf, p);
+        }
+    }
+
+    /// Zeichen in voller Farbe ohne Licht; der Aufrufer stellt vorher die Ebene [`SIGNS`] ein.
+    pub fn sign(&mut self, c: &Clip, frame: i64, at: Place, alpha: f32) {
+        if alpha > 0.0
+            && let Some(tf) = self.lay(c, at)
+        {
+            self.dst.sprite_tf(c.tex, c.src(frame), tf, [1.0, 1.0, 1.0, alpha]);
+        }
+    }
+
+    /// Lage des Stücks in der Zelle; `None` außerhalb.
+    fn lay(&self, c: &Clip, at: Place) -> Option<Affine> {
         let k = at.k * UNIT / c.density;
         let v = &self.v;
         let reach = (c.w.max(c.foot.0 * 2.0)).max(2.0 * (c.w - c.foot.0)) * k / 2.0;
@@ -118,23 +140,22 @@ impl Brush<'_> {
             || at.x - reach - swing > v.right
             || at.y + (c.h - c.foot.1) * k + swing < v.top
             || at.y - c.foot.1 * k > v.bottom;
-        if hidden || p.alpha <= 0.0 {
-            return;
+        if hidden {
+            return None;
         }
         let s = k * v.s;
         let sx = if at.flip { -s } else { s };
         let (px, py) = v.at(at.x, at.y);
         let (sin, cos) = at.lean.sin_cos();
         let (a, b, cc, d) = (cos * sx, -sin * s, sin * sx, cos * s);
-        let tf = Affine {
+        Some(Affine {
             a,
             b,
             c: cc,
             d,
             tx: px - a * c.foot.0 - b * c.foot.1,
             ty: py - cc * c.foot.0 - d * c.foot.1,
-        };
-        self.dst.paint(Some(c.tex), c.src(frame), tf, p);
+        })
     }
 
     /// Linker Teil (`part` = 0 … 1 der Breite) eines Stücks auf `at`, für bündige Kacheln.

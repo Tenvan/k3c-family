@@ -8,12 +8,15 @@ use k3c_platform::{Canvas, Rect};
 use super::{CLEAR_COLOR, Game, layout};
 use crate::hud::paint::Z_CONTENT;
 use crate::view::cell::{rect, window_cell};
+use crate::view::frame::Scenery;
 use crate::view::layer::Layer;
+use crate::view::screen::Z_ASK;
 
 /// Ebene der Fenster-Aufrufe (Overlay-Drawer, oberster Screen, Leistungsanzeige): über dem HUD (`Z_CONTENT`). Die
 /// Plattform ordnet nach (Ebene, Ausschnitt, Aufruf); Aufrufe ohne Ausschnitt sortierten sonst vor die Zellen
 /// (B-1127: das Pausenmenü lag unter der Welt). In Go zählt nur die Aufrufreihenfolge.
 pub(super) const Z_WINDOW: u32 = Z_CONTENT + 1;
+const _: () = assert!(Z_ASK > Z_WINDOW, "Rückfragen liegen über dem Fenster");
 
 impl Game {
     /// Zeichnet den Fehler, die Schiffsfahrt bzw. die Ladeanzeige, sonst das Spiel (`draw_game`).
@@ -51,8 +54,11 @@ impl Game {
         let mut cells = take(&mut self.frame.cells);
         self.blend.apply(&mut self.frame, &mut cells, alpha);
         self.frame.cells = cells;
+        self.film_camera(if self.blend.is_on() { alpha } else { 1.0 });
+        self.quake.apply(&mut self.frame);
         let drawn = catch_unwind(AssertUnwindSafe(|| self.draw_layers(c, s0)));
         let mut cells = take(&mut self.frame.cells);
+        self.quake.settle(&mut cells);
         self.blend.restore(&mut self.frame, &mut cells);
         self.frame.cells = cells;
         if let Err(p) = drawn {
@@ -71,11 +77,12 @@ impl Game {
 
     /// Zellen-Ebenen je Zelle (beschnitten), Overlay-Ebene, oberster Screen, Leistungsanzeige, Aufnahme.
     fn draw_layers(&mut self, c: &mut dyn Canvas, s0: Option<f64>) {
+        let film = self.frame.scenery.on();
         for i in 0..self.frame.cells.len() {
             let cell = self.frame.cells[i];
             c.clip(Some(cell.rect.to_rect()));
-            for d in &self.parts.drawers {
-                if d.layer().per_cell() {
+            for (i, d) in self.parts.drawers.iter().enumerate() {
+                if d.layer().per_cell() && (!film || self.parts.scenic.0.get(i) == Some(&true)) {
                     c.shade(matches!(d.layer(), Layer::BUILDINGS | Layer::ACTORS));
                     d.draw(c, &self.frame, &cell);
                 }
@@ -86,21 +93,29 @@ impl Game {
         c.layer(Z_WINDOW);
         let wc = window_cell(self.win);
         for d in &self.parts.drawers {
-            if d.layer() == Layer::OVERLAY {
+            if d.layer() == Layer::OVERLAY && !film {
                 d.draw(c, &self.frame, &wc);
             }
         }
-        if let Some(top) = self.stack.top() {
+        self.draw_curtain(c);
+        self.lay_ground(c);
+        let hidden = self.frame.scenery == Scenery::Film || self.film_waits();
+        if let Some(top) = self.stack.top().filter(|_| !hidden) {
             c.layer(Z_WINDOW); // ein Drawer darf die Ebene verstellt haben
             top.draw(c, &self.frame, &wc);
         }
+        self.draw_cover(c);
         if let Some(s0) = s0 {
             let dt = (self.stats.now)() - s0;
             self.stats.drw.add(dt);
         }
         self.measure_fps();
         c.layer(Z_WINDOW);
-        self.stats.draw(c, &self.frame, self.fps, None);
+        // Bildrate nur auf Papier dauerhaft; über der gemalten Welt schaltet sie F2 zu
+        let clean = film || self.film_waits() || self.painted_stage(c);
+        if !clean || self.frame.settings.stats {
+            self.stats.draw(c, &self.frame, self.fps, None);
+        }
         c.layer(0);
         if let Some(sh) = self.shots.as_mut() {
             sh.capture(c);

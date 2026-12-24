@@ -93,7 +93,7 @@ fn skill_menu_geldsack_linie() {
         if e.line == "purse" {
             let txt = entry_text("de", &e, false, "");
             assert!(
-                txt.contains("Geldsack") && txt.contains("Purse"),
+                txt.contains("Geldsack") && txt.contains("Beutel"),
                 "Zeile {txt:?} ohne Linie und Namen"
             );
             ids.push(e.id);

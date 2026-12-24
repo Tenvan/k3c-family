@@ -1,5 +1,5 @@
 //! Port von `native/k3c-game/menu/pause.go`: das Pause-Menü (Vorbild `src/scenes/pauseHub.ts`) auf dem Papier-Hintergrund:
-//! Fortsetzen, Optionen, Tasten (Belegung, B-807), Spieler abmelden, Spiel verlassen. B und Menu setzen das Spiel fort
+//! Fortsetzen, Lage der Insel, Optionen, Tasten (Belegung, B-807), Spieler abmelden, Spiel verlassen. B und Menu setzen das Spiel fort
 //! (game hebt die Pause auf, sobald der Stapel leer ist). „Spieler abmelden“ meldet den Spieler des bedienenden Geräts
 //! ab und ist ausgegraut, solange nur einer spielt (der letzte Spieler bleibt, `Session::leave`). „Spiel verlassen“
 //! speichert und beendet (`Session::close`) und führt ins Hauptmenü.
@@ -15,7 +15,7 @@ use super::keys::{Base, Handler, Key, Note, device_name, move_sel, run};
 use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GOLD, MAT_GREEN, MAT_PURPLE, Material};
 use super::main_screen::{MainScreen, by_hint, new_main};
 use super::options::new_options;
-use super::table::new_keys;
+use super::table::{new_isle, new_keys};
 use super::texts::{TextKey, tr, tr1};
 use crate::view::cell::Cell;
 use crate::view::frame::{CueKind, Frame};
@@ -25,20 +25,22 @@ use crate::view::session::Session;
 
 /// Zeilen des Pause-Menüs von oben nach unten.
 pub const PAUSE_RESUME: i64 = 0;
-pub const PAUSE_OPTIONS: i64 = 1;
-pub const PAUSE_KEYS: i64 = 2;
-pub const PAUSE_REMOVE: i64 = 3;
-pub const PAUSE_LEAVE: i64 = 4;
-pub const PAUSE_ROWS: i64 = 5;
+pub const PAUSE_ISLE: i64 = 1;
+pub const PAUSE_OPTIONS: i64 = 2;
+pub const PAUSE_KEYS: i64 = 3;
+pub const PAUSE_REMOVE: i64 = 4;
+pub const PAUSE_LEAVE: i64 = 5;
+pub const PAUSE_ROWS: i64 = 6;
 
 const PAUSE_LABELS: [TextKey; PAUSE_ROWS as usize] = [
     TextKey::Resume,
+    TextKey::Isle,
     TextKey::Options,
     TextKey::Keys,
     TextKey::Remove,
     TextKey::Leave,
 ];
-const PAUSE_MATS: [Material; PAUSE_ROWS as usize] = [MAT_GOLD, MAT_PURPLE, MAT_GREEN, MAT_BLUE, MAT_CORAL];
+const PAUSE_MATS: [Material; PAUSE_ROWS as usize] = [MAT_GOLD, MAT_GREEN, MAT_PURPLE, MAT_GREEN, MAT_BLUE, MAT_CORAL];
 
 /// PauseScreen ist das Pause-Menü über dem stehenden Spiel.
 pub struct PauseScreen {
@@ -61,9 +63,10 @@ pub fn new_pause(m: &Shared) -> PauseScreen {
 }
 
 impl PauseScreen {
-    /// Meldet ausgegraute Einträge: Abmelden braucht zwei Spieler.
+    /// Meldet ausgegraute Einträge: Abmelden braucht zwei Spieler, die Lage der Insel ihre Quelle.
     pub fn off(&self, i: i64) -> bool {
-        i == PAUSE_REMOVE && self.m.borrow().n_seats < 2
+        let m = self.m.borrow();
+        (i == PAUSE_REMOVE && m.n_seats < 2) || (i == PAUSE_ISLE && m.isle.is_none())
     }
 
     /// Löst den gewählten Eintrag aus.
@@ -72,6 +75,12 @@ impl PauseScreen {
             PAUSE_RESUME => {
                 self.base.cue(CueKind::Resume, -1, "");
                 return (StepKind::Pop, None);
+            }
+            PAUSE_ISLE => {
+                // Ein Gerät ohne Platz sieht die Insel des ersten Spielers, der noch dabei ist
+                let own = usize::try_from(self.m.borrow().seat_of(d));
+                let p = own.unwrap_or_else(|_| self.m.borrow().first_player());
+                Box::new(new_isle(&self.m, p))
             }
             PAUSE_OPTIONS => Box::new(new_options(&self.m, true)),
             PAUSE_KEYS => Box::new(new_keys(&self.m)),

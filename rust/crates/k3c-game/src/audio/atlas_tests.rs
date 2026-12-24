@@ -10,7 +10,7 @@ use k3c_platform::NullAudio;
 use serde_json::Value;
 
 use super::atlas::{PCM_FRAME, Sprite, parse_atlas, sprite_range};
-use super::bank::{clip, load_bank};
+use super::bank::{clip, in_background, load_bank};
 use super::mix::Planner;
 use super::register::Register;
 use super::testutil::{public_dir, real_register, temp_dir};
@@ -93,7 +93,8 @@ fn sprite_range_whole_frames_and_clamped() {
     }
 }
 
-// AC-01 ohne Gerät: Der Ton lädt aus public/ über die Plattform; jeder Effekt-Slot hat einen Klang.
+// AC-01 ohne Gerät: Der Ton lädt aus public/ über die Plattform; jeder Effekt-Slot hat einen Klang. Die langen Klänge fehlen
+// in der Bank mit Absicht, sie lädt der Vorrat (`voices_tests`).
 // Abweichung (Haltepunkt RU17.5): Ausschnitte aus dem Atlas kann die Plattform nicht,
 // darum laufen alle Effekte als Einzeldateien; den Atlas-Zweig prüft `load_bank_atlas_clips_match_sprites`.
 #[test]
@@ -102,7 +103,7 @@ fn load_bank_decodes_atlas_and_singles() {
     let mut out = NullAudio::default();
     let b = load_bank(&public_dir(), &reg, &mut out);
     for slot in reg.effects.keys() {
-        assert!(b.clip(slot).is_some(), "{slot}: kein Klang");
+        assert_eq!(b.clip(slot).is_none(), in_background(slot), "{slot}");
     }
     assert!(b.clip("sfx:gibtsnicht").is_none(), "unbekannter Slot muss stumm sein");
 }

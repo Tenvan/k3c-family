@@ -2,6 +2,7 @@
 //! Skill-Menü-Zustand des Spielers.
 
 use super::skillmenu::menu_entries;
+use super::skillpage::build_page;
 use super::skilltext::{build_menu, new_menu_key};
 use super::state::{Label, SeatState};
 use super::values::PlaceKey;
@@ -82,6 +83,7 @@ impl SeatState {
         );
         if self.m_menu.as_ref() != Some(&k) {
             self.menu_v = build_menu(&k, &self.entries);
+            self.page = build_page(&k, &self.entries);
             self.m_menu = Some(k);
         }
     }

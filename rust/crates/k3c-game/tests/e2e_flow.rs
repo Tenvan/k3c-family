@@ -56,9 +56,18 @@ fn reference() -> Reference {
     }
 }
 
+/// In der Pause steht seit B-1341 die Zeile „Lage der Insel“: ein Schritt mehr bis „Spiel verlassen“. Die eingefrorene
+/// Referenz bleibt, wie sie ist.
+fn with_isle_row(script: &str) -> String {
+    let last = "0@16008=a:down";
+    assert!(script.contains(last), "Weg durch die Pause geändert");
+    script.replace(last, "0@16008=a:down,0@16010=a:down")
+}
+
 /// Fährt den ganzen Ablauf mit der Eingabe-Folge der Referenz und prüft die Bedingungen jeder Station.
 fn flow(tag: &str, r: &Reference) -> Run {
-    let mut run = Run::new(tag, &["--flow", "--input", &r.script]);
+    let script = with_isle_row(&r.script);
+    let mut run = Run::new(tag, &["--flow", "--input", &script]);
     menus(&mut run);
     day(&mut run, r.found);
     night(&mut run);

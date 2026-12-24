@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use super::nature::{plant_tree_look, young_tree_look};
+use k3c_sim::state::ResourceNode;
+
+use super::nature::{painted_tree_look, plant_tree_look, young_tree_look};
+use super::plan::Planner;
 use super::plan_objects::young_stage;
 
 #[test]
@@ -45,4 +48,37 @@ fn drei_stufen_mindestens_halbe_monarchenhoehe_auseinander() {
         assert!(young_tree_look().is_none());
         assert_eq!(plant_tree_look().asset, "objekte/pappel-niedrig");
     });
+}
+
+/// Gemalte Welt: Die Baumschule zieht gemalte Jungbäume; fehlt ein Blatt, bleibt die Pappel.
+#[test]
+fn baumschule_mit_gemalten_baeumen() {
+    use crate::art::{Clip, Painted};
+    let clip = Clip {
+        tex: k3c_platform::TexId(0),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 100.0,
+        h: 150.0,
+        columns: 1,
+        foot: (50.0, 150.0),
+        density: 45.3,
+        stride: 0.0,
+    };
+    let mut p = Planner::new(None);
+    let mut n = ResourceNode {
+        kind: "tree".into(),
+        progress: 0.5,
+        ..ResourceNode::default()
+    };
+    n.x = 3.0;
+    p.art = Some(std::rc::Rc::new(Painted::of([("landschaft/jungbaum-1", "ruhe", clip)])));
+    p.felled_tree(&n, 3.0);
+    assert_eq!(p.body[0].look, painted_tree_look(true));
+    assert!(p.body[0].sy < 1.0, "beim Fällen sinkt er zusammen");
+    p.body.clear();
+    p.art = Some(std::rc::Rc::new(Painted::default()));
+    p.felled_tree(&n, 3.0);
+    assert!(p.body.is_empty(), "ohne Blatt die Pappel, hier ohne Bibliothek");
 }

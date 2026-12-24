@@ -4,7 +4,7 @@
 use k3c_platform::{Art, Canvas, Paint, Sky};
 
 use super::plan::Item;
-use crate::art::brush::{Brush, Place, UNIT, View, WALK};
+use crate::art::brush::{Brush, LEAF, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
 
@@ -41,6 +41,16 @@ fn windows(asset: &str, sky: Option<Sky>) -> f32 {
     (0.1 + s.night.max(low)).min(1.0)
 }
 
+/// Ein gefällter Baum der Baumschule sinkt zusammen (`Item::sy`).
+#[allow(clippy::cast_possible_truncation)]
+fn shrink(it: &Item) -> f32 {
+    if it.sy > 0.0 && it.look.asset.starts_with("landschaft/") {
+        it.sy as f32
+    } else {
+        1.0
+    }
+}
+
 #[allow(clippy::cast_possible_truncation)]
 impl Works<'_> {
     fn clip(&self, it: &Item) -> Option<Clip> {
@@ -49,12 +59,20 @@ impl Works<'_> {
 
     /// Farbe oder Licht für einen Eintrag.
     fn paint(&self, it: &Item, y: f32) -> Paint {
+        if it.look.asset.starts_with("landschaft/") {
+            return Paint {
+                ramp: LEAF,
+                foot: (y, 1.0),
+                cover: 0.6,
+                ..Paint::new(Art::Leaf) // Bäume der Baumschule: Farbe aus der Laubreihe der Tageszeit
+            };
+        }
         let shade = 1.0 - it.shade;
         Paint {
             alpha: if it.alpha > 0.0 { it.alpha } else { 1.0 },
             tint: [shade; 3],
             foot: (y, 1.0),
-            ..Paint::new(if self.lit { Art::Body } else { Art::Color })
+            ..Paint::new(Art::Body)
         }
     }
 
@@ -65,12 +83,16 @@ impl Works<'_> {
         };
         let v = View::new(c);
         let y = WALK - it.y as f32 * UNIT;
-        let at = Place::new(v.x(it.x), y).sized(if it.w > 0.0 { it.w as f32 } else { 1.0 });
+        let at = Place::new(v.x(it.x), y).sized(if it.w > 0.0 { it.w as f32 } else { shrink(it) });
         let sky = dst.sky();
         let b = &mut Brush { dst, v };
         let i = it.phase + clip.at(self.clock);
         let paint = self.paint(it, y);
-        if self.lit && it.y == 0.0 {
+        if !self.lit {
+            b.sign(&clip, i, at, paint.alpha);
+            return true;
+        }
+        if it.y == 0.0 {
             b.shadow(self.art, clip.w * UNIT / clip.density, at, sky, paint.alpha);
         }
         b.stamp(&clip, i, at, &paint);
@@ -82,9 +104,7 @@ impl Works<'_> {
                 &light(windows(it.look.asset, sky) * paint.alpha),
             );
         }
-        if self.lit {
-            self.alive(b, it, at);
-        }
+        self.alive(b, it, at);
         true
     }
 

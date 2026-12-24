@@ -1,7 +1,7 @@
 //! Port von `native/k3c-game/menu/options.go`: Optionen (Entscheidung 🧑 2026-11-11, B-800, dazu Blitze und Anleitung,
 //! B-809; Vorbild `src/scenes/optionsLogic.ts`): Lautstärke Musik und Effekte in Schritten von 10 %, Anzeige (Fenster,
-//! rahmenlos, Vollbild, B-826), Sprache, Blitze, Anleitung, Entwicklermodus (Karte Testing, B-896), dazu die Unterseite
-//! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`). Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
+//! rahmenlos, Vollbild, B-826), Sprache, Blitze, Anleitung, Startfilm, Entwicklermodus (B-896), dazu die Unterseiten
+//! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
 //! Links/Rechts ändert, A legt Schalter, Anzeige und Sprache um, Hoch/Runter springt am Ende zum Anfang. Jede Änderung
 //! geht sofort über `Session::set_settings` (local speichert sie); ein Fehler betrifft nur das Speichern und erscheint
 //! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2/F3 (`stats`,
@@ -16,7 +16,9 @@ use super::controls::new_controls;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, move_sel, run, window};
 use super::layout::{MAT_CORAL, MAT_PURPLE, MAX_ROWS};
-use super::main_screen::by_hint;
+use super::main_screen::{by_hint, dev_build};
+use super::table::new_licenses;
+use super::testing::new_testing;
 use super::texts::{TextKey, tr};
 use crate::view::cell::Cell;
 use crate::view::frame::{CueKind, Frame};
@@ -33,10 +35,15 @@ pub const OPT_WINDOW: usize = 2;
 pub const OPT_LANGUAGE: usize = 3;
 pub const OPT_FLASHES: usize = 4;
 pub const OPT_GUIDE: usize = 5;
-pub const OPT_DEV_MODE: usize = 6;
+pub const OPT_FILM: usize = 6;
 pub const OPT_CONTROLS: usize = 7;
-pub const OPT_BACK: usize = 8;
-pub const OPT_ROWS: usize = 9;
+pub const OPT_DEV_MODE: usize = 8;
+/// nur im Hauptmenü und mit Entwicklermodus
+pub const OPT_TESTING: usize = 9;
+/// nur im Hauptmenü
+pub const OPT_LICENSES: usize = 10;
+pub const OPT_BACK: usize = 11;
+pub const OPT_ROWS: usize = 12;
 
 /// Der Schritt der Lautstärke-Regler (0 … 1).
 const VOLUME_STEP: f64 = 0.1;
@@ -48,8 +55,11 @@ const OPT_LABELS: [TextKey; OPT_ROWS] = [
     TextKey::Language,
     TextKey::Flashes,
     TextKey::Guide,
-    TextKey::DevMode,
+    TextKey::Film,
     TextKey::Controls,
+    TextKey::DevMode,
+    TextKey::Testing,
+    TextKey::Licenses,
     TextKey::Back,
 ];
 
@@ -99,14 +109,33 @@ impl OptionsScreen {
         }
     }
 
+    /// Meldet verborgene Zeilen: Testing und Lizenzen gibt es nur aus dem Hauptmenü, Testing nur für Entwickler.
+    pub fn hidden(&self, i: i64) -> bool {
+        let i = i as usize;
+        (self.dim && (i == OPT_TESTING || i == OPT_LICENSES))
+            || (i == OPT_TESTING && !dev_build() && !self.cur.dev_mode)
+    }
+
+    /// Die Unterseite der gewählten Zeile; `None` = keine.
+    fn subpage(&self) -> Option<Box<dyn Screen>> {
+        Some(match self.sel {
+            OPT_CONTROLS => Box::new(new_controls(&self.m, self.dim)),
+            OPT_TESTING => Box::new(new_testing(&self.m)),
+            OPT_LICENSES => Box::new(new_licenses(&self.m)),
+            _ => return None,
+        })
+    }
+
     /// Baut die Zeilen „Musik  < 70 % >“, „Vollbild  an“ … in der Sprache `lang`.
     pub fn fill(&self, lang: &str) {
         let mut p = self.pg.borrow_mut();
         p.reset(&tr(lang, TextKey::Options));
-        let from = window(self.sel as i64, OPT_ROWS as i64, MAX_ROWS as i64) as usize;
-        for (i, label) in OPT_LABELS.iter().enumerate().skip(from).take(MAX_ROWS) {
+        let shown: Vec<usize> = (0..OPT_ROWS).filter(|i| !self.hidden(*i as i64)).collect();
+        let at = shown.iter().position(|i| *i == self.sel).unwrap_or(0);
+        let from = window(at as i64, shown.len() as i64, MAX_ROWS as i64) as usize;
+        for &i in shown.iter().skip(from).take(MAX_ROWS) {
             let mut r = Row {
-                label: tr(lang, *label),
+                label: tr(lang, OPT_LABELS[i]),
                 value: option_value(lang, &self.cur, i),
                 mat: MAT_PURPLE,
                 ..Row::default()
@@ -116,7 +145,8 @@ impl OptionsScreen {
             }
             p.add(r);
         }
-        p.sel = (self.sel - from) as i64;
+        p.sel = (at - from) as i64;
+        p.more = (from > 0, from + MAX_ROWS < shown.len());
         p.dim = self.dim;
         p.note = self.base.note.text(lang);
         p.bad = self.base.note.bad;
@@ -133,16 +163,20 @@ impl Handler for OptionsScreen {
         match k {
             Key::Up | Key::Down => {
                 let dir = if k == Key::Up { -1 } else { 1 };
-                self.sel = move_sel(self.sel as i64, dir, OPT_ROWS as i64, true, None) as usize;
+                let off = |i: i64| self.hidden(i);
+                self.sel = move_sel(self.sel as i64, dir, OPT_ROWS as i64, true, Some(&off)) as usize;
                 self.base.cue(CueKind::Move, -1, "");
                 self.base.ver += 1;
             }
             Key::Left | Key::Right | Key::OK => {
-                if self.sel == OPT_CONTROLS && k == Key::OK {
+                if let Some(next) = self.subpage() {
+                    if k != Key::OK {
+                        return (StepKind::Stay, None);
+                    }
                     self.base.cue(CueKind::Confirm, -1, "");
-                    return (StepKind::Push, Some(Box::new(new_controls(&self.m, self.dim))));
+                    return (StepKind::Push, Some(next));
                 }
-                if self.sel == OPT_CONTROLS || (self.sel == OPT_BACK && k != Key::OK) {
+                if self.sel == OPT_BACK && k != Key::OK {
                     return (StepKind::Stay, None);
                 }
                 if self.sel == OPT_BACK {
@@ -199,6 +233,7 @@ pub fn apply_option(s: &Settings, opt: usize, k: Key) -> Settings {
                 s.guide_seen = 0;
             }
         }
+        OPT_FILM => s.film_off = !s.film_off,
         OPT_DEV_MODE => s.dev_mode = !s.dev_mode,
         _ => {}
     }
@@ -250,6 +285,7 @@ pub fn option_value(lang: &str, s: &Settings, opt: usize) -> String {
         OPT_LANGUAGE => format!("< {} >", tr(&s.language, TextKey::LangName)),
         OPT_FLASHES => on_off(!s.flashes_off),
         OPT_GUIDE => on_off(!s.guide_off),
+        OPT_FILM => on_off(!s.film_off),
         OPT_DEV_MODE => on_off(s.dev_mode),
         _ => String::new(),
     }

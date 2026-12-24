@@ -133,6 +133,9 @@ pub fn bar_boxes(l: BarLook, top_px: f64, frac: f64) -> (BoxPx, BoxPx) {
     )
 }
 
+/// Unterkante des gemalten Balkens über der Oberkante der Figur in Spiel-Pixeln: dicht über dem Kopf.
+pub const GAUGE_ABOVE: f64 = 5.0;
+
 /// lootCenter ist die Mitte des Goldkreises über einer Figur mit Oberkante topPx.
 pub fn loot_center(top_px: f64) -> (f64, f64) {
     (0.0, top_px + LOOT_ABOVE)

@@ -30,6 +30,7 @@ const GOOD: &[&[&str]] = &[
     &["--menu", "lobby"],
     &["--menu", "keys"],
     &["--menu", "licenses"],
+    &["--menu", "isle"],
     &["--size", "800x600"],
     &["--shots", "bilder", "--seed", "s"],
     &["--shots", "bilder", "--seed", "s", "--count", "3"],
@@ -43,6 +44,7 @@ const GOOD: &[&[&str]] = &[
     &["--grafik", "ordner"],
     &["--river", "shader"],
     &["--river", "tiles"],
+    &["--film", "aus"],
     &["--shots", "bilder", "--seed", "s", "--gpu"],
     &["--stats"],
     &["--devwin"],
@@ -96,4 +98,13 @@ fn ungueltige_schalter_sind_exit_1_mit_meldung() {
         assert!(!quiet, "{b:?}");
         assert_eq!(finish(res, quiet), 1, "{b:?}");
     }
+}
+
+/// Ein unbekanntes Wort hinter `--film` beendet den Start mit einer Meldung, die die erlaubten nennt.
+#[test]
+fn unbekanntes_wort_fuer_film_ist_exit_1() {
+    let (res, quiet) = start(&strs(&["--film", "vielleicht"]));
+    let msg = res.clone().err().unwrap_or_default();
+    assert!(msg.contains("--film") && msg.contains("kulisse"), "{msg:?}");
+    assert_eq!(finish(res, quiet), 1);
 }

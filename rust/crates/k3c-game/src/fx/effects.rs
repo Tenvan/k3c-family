@@ -119,6 +119,11 @@ pub struct Effect {
     pub start: f64,
     /// Schlag: ID des ausholenden Spielers, sonst -1
     pub by: i64,
+    /// Wie viele gleiche Effekte beim Entstehen schon an der Stelle lebten (gemalte Stufen, für Streuung und Stärke)
+    pub nth: u32,
+    /// Sekunden, die der Effekt auf den Einschlag eines Zaubers wartet; `start` liegt so lange in der Zukunft. 0, sobald er
+    /// zu sehen ist (`StageFx::land`)
+    pub wait: f64,
 }
 
 impl Effect {
@@ -133,12 +138,19 @@ impl Effect {
             target: false,
             start: 0.0,
             by: -1,
+            nth: 0,
+            wait: 0.0,
         }
     }
 
     /// `none` ist der leere Effekt, den Go bei `ok == false` liefert.
     pub fn none() -> Effect {
         Effect::new(Kind::Hit, 0.0, 0.0)
+    }
+
+    /// Ob der Effekt noch auf den Einschlag seines Zaubers wartet.
+    pub fn waits(&self) -> bool {
+        self.wait > 0.0
     }
 
     /// `pieces` ist die Zahl der Teile (Ring plus Partikel; Text = 1).
