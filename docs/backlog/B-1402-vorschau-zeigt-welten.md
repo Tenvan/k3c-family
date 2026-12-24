@@ -43,7 +43,7 @@ Bearbeiten in der Oberfläche, Vorspielen des Spiels, Prüfung der Welt-Dateien 
 Entscheidung 015. Die Vorschau bleibt ohne Framework und ohne Bau, nur auf 127.0.0.1:5198. Codes ändern sich nie und sind über alle Teile einmalig.
 
 - **Bereich:** `tools/preview/**`, `docs/glossar.md`
-- **Abhängig von:** NW10
+- **Abhängig von:** –
 - **Braucht 🧑:** Abnahme
 - **Größe:** M
 - **Sperre:** –

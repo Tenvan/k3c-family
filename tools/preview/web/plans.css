@@ -1,0 +1,89 @@
+/* Gemalte Ebenen übereinander, Boden unten */
+.layers { position: absolute; left: 50%; top: 50%; min-width: 100%; min-height: 100%; translate: -50% -50%; }
+.layers img { position: absolute; display: block; max-width: none; }
+.sprite { display: block; flex: none; background-repeat: no-repeat; pointer-events: none; }
+
+/* Welt */
+.hero { position: relative; overflow: hidden; height: min(48vh, 460px); min-height: 330px; border-radius: 4px; background: #091012; }
+.hero .layers img { transition: translate .25s ease-out; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#08101299, transparent 38%, transparent 55%, #081012e6); pointer-events: none; }
+.hero-title { position: absolute; z-index: 1; left: 24px; top: 20px; text-shadow: 0 1px 6px #000; }
+.hero-name { display: flex; align-items: center; gap: 14px; }
+.hero-name h2 { font-size: 54px; }
+.hero-name .code { text-shadow: none; }
+.world-cards { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 16px; display: flex; gap: 12px; overflow-x: auto; }
+.world-card { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 5px 3px; background: #081012b3; border: 2px solid transparent; }
+.world-card span:last-child { font: 21px/1.2 var(--title); }
+.world-card[aria-current] { border-color: var(--lantern); }
+
+/* Route: Inseln auf dem Meer */
+.route { display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; padding: 18px 14px 12px; border-radius: 4px; background: linear-gradient(#1b4654, #123240); }
+.island { flex: none; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 4px 6px; opacity: .72; }
+.island:hover { opacity: 1; }
+.island > span:not(.sprite) { font: 20px/1.2 var(--title); }
+.island[aria-current] { opacity: 1; }
+.island[aria-current] > span:not(.sprite) { color: var(--lantern); font-size: 25px; }
+.island small { color: #a9c8cd; }
+
+/* Querschnitt */
+.cross-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.cross-head button:last-child { margin-left: auto; }
+.stage-row { display: grid; grid-template-columns: 168px minmax(0, 1fr); border-bottom: 2px solid var(--night); }
+.stage-name { display: flex; flex-direction: column; align-items: flex-start; border: 0; border-radius: 0; text-align: left; padding: 10px 14px; line-height: 1.35; font-size: 13px; color: var(--moss); }
+.stage-name strong { font: 23px/1.2 var(--title); color: var(--fog); }
+.stage-name:hover strong { color: var(--lantern); }
+.strip-view { position: relative; overflow: hidden; background: #091012; }
+.strip-view > .layers { filter: brightness(.62); }
+.strip-scroll { position: absolute; inset: 0; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; }
+.strip-scroll > p { padding: 16px; text-shadow: 0 1px 3px #000; }
+.parts { position: relative; height: 100%; }
+.part { position: absolute; inset-block: 0; border: 0; border-left: 1px solid #ffffff21; border-radius: 0; background: none; padding: 0 4px 13px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 12px; line-height: 1.2; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.part small { font-size: 11px; color: #c4d3ce; }
+.part span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.part.fixed { box-shadow: inset 0 3px 0 var(--lantern); }
+.part:hover { background: #f0b95b2e; }
+.part:focus-visible { outline-offset: -3px; }
+
+/* Abweichungen einer Welt */
+.specials { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px 20px; }
+.special { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: end; gap: 10px 14px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--bank); border-radius: 0; padding: 8px 6px; }
+.special:hover { background: var(--river); }
+.special .words { display: flex; flex-direction: column; }
+.special strong { font: 23px/1.2 var(--title); }
+.special .pair { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: center; gap: 22px; min-height: 180px; }
+.special .pair .sprite:first-child:not(:only-child) { opacity: .4; }
+
+/* Siedlung */
+.plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.switch { display: flex; flex-wrap: wrap; }
+.switch button { border-radius: 0; margin-left: -1px; }
+.switch button:first-child { border-radius: 5px 0 0 5px; }
+.switch button:last-child { border-radius: 0 5px 5px 0; }
+.switch [aria-pressed="true"] { background: var(--lantern); border-color: var(--lantern); color: var(--night); font-weight: 600; }
+.plan-head .switch:last-child { margin-left: auto; }
+.settlement { position: relative; overflow: hidden; border-radius: 4px; background: #091012; }
+.settlement > .layers { filter: brightness(.75); }
+.ground { position: relative; }
+.ground .sprite { pointer-events: auto; cursor: pointer; }
+.ground .sprite:hover { filter: brightness(1.2); }
+.ground .sprite.later { opacity: .28; filter: grayscale(1); }
+.site { position: absolute; translate: -50% 0; padding: 0 8px; font-size: 13px; background: #081012d9; white-space: nowrap; }
+.site.later { color: var(--moss); border-style: dashed; }
+
+.building { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 10px 32px; padding: 18px 0; border-bottom: 1px solid var(--bank); }
+.building-head { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px 12px; }
+.building-head h3 { font: 27px/1.1 var(--title); }
+.building-head p { flex-basis: 100%; color: var(--moss); }
+.building-head .facts { flex-basis: 100%; }
+.building-head .differs { color: var(--fog); }
+.steps { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px 6px; }
+.step { display: flex; flex-direction: column; align-items: center; border: 0; background: none; padding: 8px; border-radius: 4px; font-size: 13px; color: var(--moss); }
+.step:hover { background: var(--river); }
+.step em { font-style: normal; padding: 24px 8px; }
+main > .facts { max-width: 760px; }
+
+@media (max-width: 1000px) {
+  .hero-name h2 { font-size: 38px; }
+  .stage-row { grid-template-columns: 1fr; }
+  .building { grid-template-columns: 1fr; }
+}

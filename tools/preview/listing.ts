@@ -1,6 +1,7 @@
-// Inhalt der Seite als JSON: Teile mit ihren Stücken, Abgelegtes, Skizzen und Wünsche.
+// Inhalt der Seite als JSON: Menüpunkte mit Reitern und Stücken, Abgelegtes, Skizzen und Wünsche.
 
-import { PARTS, type Piece, type State } from './parts';
+import { PAGES, placeOf, type Page } from './pages';
+import type { Piece, State } from './parts';
 import { read, type Paths } from './store';
 import { wishes } from './wishes';
 
@@ -15,15 +16,21 @@ interface VersionView {
 export interface PieceView {
   code: string;
   title: string;
-  group?: string;
+  world?: string;
   versions: VersionView[];
 }
 
-export interface PartView {
-  id: string;
+export interface GroupView {
   title: string;
+  /** große Karten, sobald ein Bild quer übers Spielfeld geht */
   wide: boolean;
   pieces: PieceView[];
+}
+
+export interface PageView extends Pick<Page, 'id' | 'title' | 'lead' | 'focus' | 'plan' | 'worlds' | 'rows'> {
+  /** Bild des Streifens im Menü */
+  cover?: string;
+  groups: GroupView[];
 }
 
 function view(piece: Piece, state: State): PieceView {
@@ -34,7 +41,7 @@ function view(piece: Piece, state: State): PieceView {
     url: `/media/${piece.code}/${v.file}`,
     small: v.small && `/media/${piece.code}/${v.small}`,
   }));
-  return { code: piece.code, title: piece.title, group: piece.group, versions };
+  return { code: piece.code, title: piece.title, world: piece.world, versions };
 }
 
 /** So viele Skizzen zeigt die Seite, neueste zuerst; ältere bleiben in .preview/ gespeichert. */
@@ -51,20 +58,37 @@ function sketchViews(state: State): PieceView[] {
     }));
 }
 
-/** Alles, was die Seite zeigt; Teile ohne Inhalt fallen weg. */
-export function listing(paths: Paths): { parts: PartView[]; wishes: ReturnType<typeof wishes> } {
+/** Teile, deren Bilder ganze Szenen zeigen. */
+const SCENES = new Set(['spiel', 'szenen']);
+
+function groupsOf(page: Page, pieces: Piece[], state: State): GroupView[] {
+  const groups = new Map<string, Piece[]>(page.groups.map((title) => [title, []]));
+  for (const piece of pieces) {
+    const place = placeOf(piece.part, piece.group);
+    if (place.page !== page.id) continue;
+    groups.set(place.group, [...(groups.get(place.group) ?? []), piece]);
+  }
+  return [...groups].filter(([, own]) => own.length > 0)
+    .map(([title, own]) => ({ title, wide: own.some((p) => SCENES.has(p.part)), pieces: own.map((p) => view(p, state)) }));
+}
+
+function coverOf(code: string, state: State): string | undefined {
+  const version = state.versions[code]?.at(-1);
+  const file = version && [version.small, version.file].find((name) => name && /\.(png|jpg)$/i.test(name));
+  return file && `/media/${code}/${file}`;
+}
+
+/** Alles, was die Seite zeigt. Jedes Stück steht auf genau einer Seite; die Werkbank hält den Rest. */
+export function listing(paths: Paths): { pages: PageView[]; wishes: ReturnType<typeof wishes> } {
   const { codes, state } = read(paths);
   const shown = codes.pieces.filter((p) => state.versions[p.code]?.length);
-  const parts: PartView[] = PARTS.map((part) => ({
-    id: part.id,
-    title: part.title,
-    wide: part.wide,
-    pieces: shown.filter((p) => p.part === part.id && !p.shelved).map((p) => view(p, state)),
+  const active = shown.filter((p) => !p.shelved);
+  const pages = PAGES.map((page) => ({
+    id: page.id, title: page.title, lead: page.lead, focus: page.focus, plan: page.plan, worlds: page.worlds, rows: page.rows, cover: coverOf(page.cover, state), groups: groupsOf(page, active, state),
   }));
-  const shelved = shown
-    .filter((p) => p.shelved)
-    .map((p) => ({ ...view(p, state), group: undefined, title: p.group ? `${p.group}: ${p.title}` : p.title }));
-  parts.push({ id: 'abgelegt', title: 'Abgelegt', wide: false, pieces: shelved });
-  parts.push({ id: 'skizzen', title: 'Skizzen', wide: false, pieces: sketchViews(state) });
-  return { parts: parts.filter((p) => p.pieces.length > 0), wishes: wishes(paths, true) };
+  const shelved = shown.filter((p) => p.shelved).map((p) => ({ ...view(p, state), title: p.group ? `${p.group}: ${p.title}` : p.title }));
+  const bench = pages[pages.length - 1];
+  bench.groups.push({ title: 'Skizzen', wide: false, pieces: sketchViews(state) }, { title: 'Abgelegt', wide: false, pieces: shelved });
+  bench.groups = bench.groups.filter((group) => group.pieces.length > 0);
+  return { pages: pages.filter((page) => page.plan || page.groups.length > 0), wishes: wishes(paths, true) };
 }

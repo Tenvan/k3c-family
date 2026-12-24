@@ -1,0 +1,205 @@
+// Gebäude und Bauplätze für die Seite „Gebäude“ (B-1403), gelesen aus data/buildings.json und data/hub.json. Jedes
+// Gebäude, jede Ausbaustufe, jeder Platz und jede Hub-Stufe hat einen festen Code.
+
+import { at, facts, isObject, label, price, text, type Fact } from './facts';
+import { BIOMES, DEPTH_NAMES, depthPicture, list, name, readData, record, worldIds, type Json } from './gamedata';
+import { picture, type Picture } from './pictures';
+import { assign } from './places';
+import type { Paths } from './store';
+import { layersOf } from './worlds';
+
+export interface Step {
+  code: string;
+  nr: number;
+  picture?: Picture;
+  facts: Fact[];
+}
+
+export interface Building {
+  code: string;
+  id: string;
+  title: string;
+  effect: string;
+  steps: Step[];
+  facts: Fact[];
+  differs: { world: string; label: string; value: string; usual?: string }[];
+}
+
+export interface Site {
+  code: string;
+  building: string;
+  title: string;
+  offset: number;
+  hubLevel: number;
+  /** Ebenen, auf denen der Platz gilt */
+  depths: number[];
+  file: string;
+}
+
+export interface HubLevel {
+  code: string;
+  nr: number;
+  facts: Fact[];
+}
+
+/** Legt abweichende Werte über die üblichen, Feld für Feld. */
+function merged(usual: Json, own: Json): Json {
+  return Object.entries(own).reduce<Json>((sum, [key, value]) =>
+    ({ ...sum, [key]: isObject(value) && isObject(sum[key]) ? merged(sum[key], value) : value }), usual);
+}
+
+export interface Settlement {
+  buildings: Building[];
+  sites: Site[];
+  levels: HubLevel[];
+  depths: { title: string; layers: Picture[] }[];
+  width: number;
+  rules: Fact[];
+}
+
+/** Gemaltes Blatt je Gebäude (wie `rust/crates/k3c-game/src/props/buildings.rs`). */
+const PICTURES: Record<string, string> = {
+  castle: 'burg', wall: 'mauer', tower: 'turm', workshop: 'werkstatt', bowyer: 'bogner', storage: 'lager', nursery: 'farm', barracks: 'kaserne',
+  stairsUp: 'treppe-hoch', stairsDown: 'treppe-runter', tavern: 'taverne', healer: 'heilplatz', smithy: 'schmiede', armory: 'ruestkammer',
+};
+
+const EFFECTS: Record<string, string> = {
+  castle: 'Das Herz der Siedlung. Jede Hub-Stufe macht sie größer und schaltet neue Bauplätze frei.',
+  wall: 'Hält Gegner auf. Jede Ausbaustufe trägt mehr Lebenspunkte.',
+  tower: 'Hier stehen Bogenschützen und schießen weiter. Auf der höchsten Stufe wirkt der Turm selbst einen Zauber.',
+  workshop: 'Macht aus Bauern Handwerker und liefert Schwerter, Spitzhacken und Bauhämmer.',
+  bowyer: 'Macht aus Bauern Bogenschützen.',
+  storage: 'Nimmt Holz, Stein und Erz auf. Jede Ausbaustufe fasst mehr.',
+  nursery: 'Pflanzt neue Bäume, wo der Wald gerodet ist.',
+  barracks: 'Erhöht die Zahl der Truppen, die du halten kannst.',
+  stairsUp: 'Führt auf die Ebene darüber.',
+  stairsDown: 'Führt auf die Ebene darunter.',
+  tavern: 'Lockt jeden Morgen Landstreicher an, die du anheuern kannst.',
+  healer: 'Heilt deine Leute in der Nähe.',
+  smithy: 'Bildet Bogenschützen und Krieger zu Elite-Truppen aus.',
+  armory: 'Gibt deinen Truppen Rüstung und damit mehr Lebenspunkte.',
+};
+
+const stepState = (nr: number): string => (nr === 1 ? 'stand' : `stand.s${nr}`);
+
+function keysOf(buildings: Json, hub: Json): string[] {
+  const own = Object.entries(buildings).flatMap(([id, value]) => [
+    `gebaeude/${id}`, ...stepsOf(id, record(value), hub).map((_, i) => `gebaeude/${id}/${i + 1}`),
+  ]);
+  const sites = allSites(hub).map((site) => `platz/${String(site.kind)}`);
+  return [...own, ...sites, ...list(hub.levels).map((_, i) => `hubstufe/${i + 1}`)];
+}
+
+/** Ausbaustufen: eigene Liste, bei der Burg die Hub-Stufen, sonst eine einzige. */
+function stepsOf(id: string, building: Json, hub: Json): Json[] {
+  if (id === 'castle') return list(hub.levels);
+  const levels = list(building.levels);
+  return levels.length > 0 ? levels : [{ cost: building.cost, hp: building.hp, buildSeconds: building.buildSeconds }];
+}
+
+/** Felder, die schon bei der ersten Stufe stehen; ein abweichender Grundwert bleibt am Gebäude sichtbar. */
+const shownIn = (step: Json, building: Json): string[] => Object.keys(step).filter((key) => JSON.stringify(step[key]) === JSON.stringify(building[key]));
+
+const allSites = (hub: Json): Json[] => {
+  const place = record(hub.sitePlacement);
+  const fixed: Json[] = [{ kind: 'castle', offsetUnits: 0, hubLevel: 1 }];
+  if (place.zone1WallUnits) fixed.push({ kind: 'wall', offsetUnits: place.zone1WallUnits, hubLevel: 1 });
+  if (place.zone1TowerUnits) fixed.push({ kind: 'tower', offsetUnits: place.zone1TowerUnits, hubLevel: 1 });
+  return [...fixed, ...list(hub.sites), ...list(hub.islandSites)];
+};
+
+function depthsOf(site: Json): number[] {
+  const all = BIOMES.map((_, depth) => depth);
+  if (site.topOnly) return [0];
+  return all.filter((depth) => depth >= Number(site.fromDepth ?? 0) && !(site.needsDeeper && depth === all.length - 1));
+}
+
+/** Schritte einer Hub-Stufe in Worten statt als Tabelle. */
+function hubFacts(level: Json): Fact[] {
+  const steps = list(level.steps);
+  if (steps.length === 0) return [{ label: 'Ausbau', value: 'von Anfang an da', path: 'steps' }];
+  return steps.map((step, i) => {
+    const gate = isObject(step.gate) ? `, dafür müssen ${price(step.gate)} im Vorrat liegen` : '';
+    return { label: `Schritt ${i + 1}`, value: `${price(record(step.cost))}, ${text('buildSeconds', step.buildSeconds)}${gate}`, path: `steps.${i}` };
+  });
+}
+
+/** Nennt neben einem abweichenden Wert den üblichen. */
+const withUsual = (usual: Json, own: Fact[]): (Fact & { usual?: string })[] => own.map((fact) => {
+  const value = text(fact.path.split('.').at(-1) ?? '', at(usual, fact.path));
+  return value === undefined || value === fact.value || at(usual, fact.path) === undefined ? fact : { ...fact, usual: value };
+});
+
+function differences(paths: Paths, id: string, building: Json): Building['differs'] {
+  return worldIds(paths).flatMap((world) => {
+    let file: Json;
+    try {
+      file = readData(paths, `worlds/${world}`);
+    } catch {
+      return []; // die fehlerhafte Welt meldet die Seite „Welten“
+    }
+    const own = record(record(record(file.overrides).buildings)[id]);
+    return facts(own).map((fact) => ({
+      world: name(file.name, world), label: fact.label, value: fact.value, usual: text(fact.path.split('.').at(-1) ?? '', at(building, fact.path)),
+    }));
+  });
+}
+
+/** Daten einer Welt; eine fehlerhafte Datei meldet die Seite „Welten“, hier gilt dann das Übliche. */
+function worldData(paths: Paths, world: string): Json {
+  try {
+    return worldIds(paths).includes(world) ? readData(paths, `worlds/${world}`) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Die Siedlung mit den Bildern und Werten einer Welt. */
+export function settlement(paths: Paths, world = 'standard'): Settlement {
+  const own = worldData(paths, world);
+  const skins = record(own.skins);
+  const overrides = record(own.overrides);
+  const usual = readData(paths, 'buildings');
+  const data = merged(usual, record(overrides.buildings));
+  const hub = merged(readData(paths, 'hub'), record(overrides.hub));
+  const codes = assign(paths, 'G', keysOf(data, hub));
+  const code = (key: string): string => codes.get(key) ?? '';
+  const buildings = Object.entries(data).map(([id, value]) => {
+    const building = record(value);
+    const plain = PICTURES[id] && `gebaeude-paper/${PICTURES[id]}`;
+    const skin = String(skins[plain] ?? plain);
+    const steps = stepsOf(id, building, hub);
+    return {
+      code: code(`gebaeude/${id}`),
+      id,
+      title: name(building.name, label(id)),
+      effect: EFFECTS[id] ?? '',
+      steps: steps.map((step, i) => ({
+        code: code(`gebaeude/${id}/${i + 1}`),
+        nr: i + 1,
+        picture: plain ? (picture(paths, skin, stepState(i + 1)) ?? picture(paths, plain, stepState(i + 1))) : undefined,
+        facts: id === 'castle' ? hubFacts(step) : facts(step),
+      })),
+      facts: withUsual(record(usual[id]), facts(building, ['name', 'levels', ...(id === 'castle' ? [] : shownIn(steps[0], building))])),
+      differs: differences(paths, id, building),
+    };
+  });
+  return {
+    buildings,
+    sites: allSites(hub).flatMap((site) => siteViews(site, code(`platz/${String(site.kind)}`), data)),
+    levels: list(hub.levels).map((level, i) => ({ code: code(`hubstufe/${i + 1}`), nr: i + 1, facts: hubFacts(level) })),
+    depths: BIOMES.map((_, depth) => ({ title: DEPTH_NAMES[depth], layers: layersOf(paths, depthPicture(depth, worldIds(paths).includes(world) ? world : 'standard')) })),
+    width: Number(readData(paths, 'biomes/forest').hubWidthUnits ?? 100),
+    rules: facts(hub, ['levels', 'sites', 'islandSites']),
+  };
+}
+
+/** Mauer und Turm stehen auf beiden Seiten der Burg. */
+function siteViews(site: Json, code: string, buildings: Json): Site[] {
+  const kind = String(site.kind);
+  const view = {
+    code, building: kind, title: name(record(buildings[kind]).name, label(kind)), hubLevel: Number(site.hubLevel ?? 1), depths: depthsOf(site), file: 'data/hub.json',
+  };
+  const offset = Number(site.offsetUnits);
+  return kind === 'wall' || kind === 'tower' ? [-offset, offset].map((o) => ({ ...view, offset: o })) : [{ ...view, offset }];
+}

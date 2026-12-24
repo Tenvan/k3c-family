@@ -6,7 +6,7 @@ interface Grid {
   gridSize: (ratio: number) => { columns: number; rows: number };
   fieldAt: (x: number, y: number, ratio: number) => number;
 }
-const { gridSize, fieldAt } = (await import(new URL('./page/grid.js', import.meta.url).href)) as Grid;
+const { gridSize, fieldAt } = (await import(new URL('./web/grid.js', import.meta.url).href)) as Grid;
 
 describe('Zahlenraster', () => {
   it('16:9 hat 13 × 7 Felder, höchstens 99 bei jedem Seitenverhältnis', () => {

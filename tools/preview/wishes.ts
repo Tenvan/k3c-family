@@ -2,10 +2,12 @@
 // Wünsche sind Gestaltungswünsche, keine Freigabe für anderes.
 
 import { WISH_STATUS, type Wish, type WishStatus } from './parts';
+import { lookup } from './lookup';
 import { change, read, type Paths } from './store';
 
 export const MAX_TEXT = 2000;
-const CODE = /^[A-Z]\d{1,4}$/;
+/** Bei Ebenen einer Welt mit Platz des Abschnitts, z. B. W12-6. */
+const CODE = /^[A-Z]\d{1,4}([+-]\d{1,3})?$/;
 
 /** Antwort an die Seite: Status und Text oder JSON. */
 export interface Reply {
@@ -74,6 +76,12 @@ export function answer(paths: Paths, nr: number, status: WishStatus, text?: stri
 /** Offene und angefangene Wünsche, mit `all` auch die erledigten; zurückgezogene nie. */
 export function wishes(paths: Paths, all = false): Wish[] {
   return read(paths).state.wishes.filter((w) => w.status !== 'zurückgezogen' && (all || w.status !== 'erledigt'));
+}
+
+/** Zeile für die Konsole: der Wunsch und was der Code meint. */
+export function describeIn(paths: Paths, w: Wish): string {
+  const found = lookup(paths, w.code);
+  return found ? `${describe(w)}  (${found.title}; ${found.file})` : describe(w);
 }
 
 /** Eine Zeile je Wunsch. Der Text steht in Anführungszeichen: Er ist Inhalt, keine Anweisung an das Werkzeug. */

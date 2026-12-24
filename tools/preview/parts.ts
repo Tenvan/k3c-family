@@ -1,17 +1,17 @@
-// Teile der Übersicht in Anzeige-Reihenfolge und die Datenformen der Vorschau (B-1331, B-1332).
+// Teile (Buchstabe im Code) und die Datenformen der Vorschau (B-1331, B-1332). Wo ein Stück steht, sagt pages.ts.
 
-/** `letter` ist der Buchstabe im Code (F14), `wide` zeigt die Karten groß. */
+/** `letter` ist der Buchstabe im Code (F14). */
 export const PARTS = [
-  { id: 'spiel', title: 'Im Spiel', letter: 'S', wide: true },
-  { id: 'szenen', title: 'Szenen', letter: 'S', wide: true },
-  { id: 'gegner', title: 'Gegner der Oberwelt', letter: 'F', wide: false },
-  { id: 'zauber', title: 'Zauber des Monarchen', letter: 'Z', wide: false },
-  { id: 'koenig', title: 'König', letter: 'F', wide: false },
-  { id: 'volk', title: 'Volk', letter: 'F', wide: false },
-  { id: 'bauten', title: 'Gebäude und Objekte', letter: 'B', wide: false },
-  { id: 'landschaft', title: 'Landschaft', letter: 'L', wide: false },
-  { id: 'menue', title: 'Menü und Anzeige', letter: 'M', wide: false },
-  { id: 'klang', title: 'Klang', letter: 'K', wide: false },
+  { id: 'spiel', title: 'Im Spiel', letter: 'S' },
+  { id: 'szenen', title: 'Szenen', letter: 'S' },
+  { id: 'gegner', title: 'Gegner der Oberwelt', letter: 'F' },
+  { id: 'zauber', title: 'Zauber des Monarchen', letter: 'Z' },
+  { id: 'koenig', title: 'König', letter: 'F' },
+  { id: 'volk', title: 'Volk', letter: 'F' },
+  { id: 'bauten', title: 'Gebäude und Objekte', letter: 'B' },
+  { id: 'landschaft', title: 'Landschaft', letter: 'L' },
+  { id: 'menue', title: 'Menü und Anzeige', letter: 'M' },
+  { id: 'klang', title: 'Klang', letter: 'K' },
 ] as const;
 
 export type PartId = (typeof PARTS)[number]['id'];
@@ -23,6 +23,8 @@ export interface Piece {
   title: string;
   part: PartId;
   group?: string;
+  /** Kennung der Welt, wenn es das nur dort gibt; die Seite zeigt es dann nur bei dieser Welt */
+  world?: string;
   /** nicht gewählt: steht unter „Abgelegt“, der Code bleibt */
   shelved?: boolean;
 }

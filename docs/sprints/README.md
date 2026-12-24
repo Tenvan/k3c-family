@@ -10,6 +10,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
+| NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 
 ## Offen am Gerät
 
@@ -27,7 +28,6 @@ keine
 | NW8 | SIM, CLI | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | bereit | `geplant/NW8-seekarte-bossgebiete-treppen/` |
 | NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | bereit | `geplant/NW9-befunde-vom-anspielen/` |
 | NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | Entwurf | `geplant/NW10-ki-der-eigenen-leute/` |
-| NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | Entwurf | `geplant/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |

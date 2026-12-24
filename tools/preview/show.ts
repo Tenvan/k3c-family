@@ -17,6 +17,8 @@ export interface ShowRequest {
   file: string;
   title?: string;
   group?: string;
+  /** Kennung der Welt, „alle“ hebt die Zuordnung auf */
+  world?: string;
   note?: string;
 }
 
@@ -34,6 +36,7 @@ function check(req: ShowRequest): (typeof PARTS)[number] {
   const part = PARTS.find((p) => p.id === req.part);
   if (!part) throw new Error(`Unbekannter Teil „${req.part}“. Erlaubt: ${PARTS.map((p) => p.id).join(', ')}`);
   if (!NAME.test(req.name)) throw new Error(`Name „${req.name}“ ungültig: nur Kleinbuchstaben, Ziffern und Striche`);
+  if (req.world !== undefined && !NAME.test(req.world)) throw new Error(`Welt „${req.world}“ ungültig`);
   if (!SHOWABLE.test(req.file)) throw new Error(`Falsches Format (erlaubt: png, gif, mp4, mp3): ${req.file}`);
   const size = statSync(req.file, { throwIfNoEntry: false })?.size;
   if (size === undefined) throw new Error(`Datei fehlt: ${req.file}`);
@@ -51,6 +54,8 @@ function reserve(data: Data, req: ShowRequest, letter: string): string {
   piece.part = req.part as PartId;
   if (req.title) piece.title = req.title;
   if (req.group) piece.group = req.group;
+  if (req.world === 'alle') delete piece.world;
+  else if (req.world) piece.world = req.world;
   return piece.code;
 }
 

@@ -7,7 +7,7 @@ vars:
 
 tasks:
   default:
-    desc: "Vorschau starten: alle Bilder, Filme und Klänge des gemalten Looks mit Codes auf http://127.0.0.1:5198"
+    desc: "Vorschau starten: Bilder, Filme, Klänge, Welten und Gebäude mit Codes auf http://127.0.0.1:5198"
     dir: '{{.ROOT_DIR}}'
     preconditions:
       - sh: command -v bun
@@ -16,7 +16,7 @@ tasks:
       - bun {{.PREVIEW}} server
 
   zeig:
-    desc: "Stück einstellen, gleicher Name = neue Fassung: task vorschau:zeig -- --teil gegner --name wolf-lauf --titel \"Lauf\" --gruppe \"Wolf\" <datei>"
+    desc: "Stück einstellen, gleicher Name = neue Fassung: task vorschau:zeig -- --teil gegner --name wolf-lauf --titel \"Lauf\" --gruppe \"Wolf\" [--welt nil] <datei>"
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
       - bun {{.PREVIEW}} zeig {{.CLI_ARGS}}
@@ -32,6 +32,12 @@ tasks:
     dir: '{{.ROOT_DIR}}'
     cmds:
       - bun {{.PREVIEW}} wunsch {{.CLI_ARGS}}
+
+  code:
+    desc: "Sagen, was ein Code meint und in welcher Datei es steht: task vorschau:code -- W3-6"
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - bun {{.PREVIEW}} code {{.CLI_ARGS}}
 
   wache:
     desc: "Neue Änderungswünsche fortlaufend melden, je Wunsch eine Zeile"

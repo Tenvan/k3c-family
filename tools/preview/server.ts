@@ -1,16 +1,22 @@
-// Server der Vorschau (B-1331, B-1332): nur dieser Rechner, liest Medien nur aus .preview/ und die Seite aus page/.
+// Server der Vorschau (B-1331, B-1332): nur dieser Rechner. Er liest Medien aus .preview/, gemalte Bilder und
+// Daten des Spiels und die Seite aus web/. Er ändert nichts am Spiel, die einzige Eingabe ist ein Wunsch.
 // Schreiben darf nur die eigene Seite (Origin und Inhaltstyp geprüft).
 
 import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { settlement } from './buildings';
+import { DEFAULT_SEED, gameEngine, shared, level, SEED, type Engine } from './level';
 import { listing } from './listing';
+import { pictureDir } from './pictures';
+import { keyOf } from './places';
 import type { Paths } from './store';
 import { receive } from './wishes';
+import { worlds } from './worlds';
 
 export const HOST = '127.0.0.1';
-const PAGE = fileURLToPath(new URL('./page/', import.meta.url));
+const PAGE = fileURLToPath(new URL('./web/', import.meta.url));
 /** Mehr braucht ein Wunsch nie; der Rest wird nicht gelesen. */
 const MAX_BODY = 8000;
 const TYPES: Record<string, string> = {
@@ -22,8 +28,9 @@ const TYPES: Record<string, string> = {
   '.gif': 'image/gif',
   '.mp4': 'video/mp4',
   '.mp3': 'audio/mpeg',
+  '.ttf': 'font/ttf',
 };
-const MEDIA = /\.(png|jpg|gif|mp4|mp3)$/i;
+const MEDIA = /\.(png|jpg|gif|mp4|mp3|ttf)$/i;
 const CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
 const COMMON = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': CSP };
 
@@ -120,25 +127,65 @@ function takeWish(paths: Paths, req: IncomingMessage, res: ServerResponse, own: 
   });
 }
 
-function route(paths: Paths, req: IncomingMessage, res: ServerResponse, own: string[]): void {
+/** Aufbau einer Ebene zu ihrem Code; was das Spiel meldet, geht als Satz an die Seite. */
+async function sendLevel(paths: Paths, engine: Engine, send: Send, query: URLSearchParams): Promise<void> {
+  const seed = query.get('seed') ?? DEFAULT_SEED;
+  try {
+    const [world, island, depth] = (keyOf(paths, query.get('code') ?? '') ?? '').split('/');
+    if (!world || !island || !/^\d$/.test(depth ?? '') || !SEED.test(seed)) return send(404, 'Diese Ebene gibt es nicht');
+    send(200, JSON.stringify(await level(paths, engine, { world, island, depth: Number(depth), seed })), 'application/json');
+  } catch (e) {
+    send(502, e instanceof Error ? e.message : String(e));
+  }
+}
+
+interface Site {
+  paths: Paths;
+  engine: Engine;
+  own: string[];
+}
+
+type Answer = (site: Site, send: Send, query: URLSearchParams) => void;
+
+const JSON_TYPE = 'application/json';
+/** Daten der Seite; jede Adresse liest nur. */
+const ANSWERS: Record<string, Answer> = {
+  '/list': ({ paths }, send) => send(200, JSON.stringify({ ...listing(paths), stamp: pageStamp() }), JSON_TYPE),
+  '/welten': ({ paths }, send) => send(200, JSON.stringify(worlds(paths)), JSON_TYPE),
+  '/gebaeude': ({ paths }, send, query) => send(200, JSON.stringify(settlement(paths, query.get('welt') ?? undefined)), JSON_TYPE),
+  '/ebene': ({ paths, engine }, send, query) => void sendLevel(paths, engine, send, query),
+};
+
+/** Ordner, aus denen Dateien kommen. */
+const FOLDERS: [string, (paths: Paths) => string][] = [
+  ['/media/', (paths) => paths.media],
+  ['/sketch/', (paths) => paths.sketches],
+  ['/bild/', pictureDir],
+  ['/schrift/', (paths) => path.join(paths.root, 'public', 'schrift')],
+];
+
+function route(site: Site, req: IncomingMessage, res: ServerResponse): void {
   const send = sender(res);
   // Pfad roh, nicht über URL: URL würde `..` still auflösen statt es abzulehnen.
-  const url = (req.url ?? '/').split('?')[0] ?? '/';
-  if (!own.includes(`http://${req.headers.host}`)) return send(403, '🚫 falscher Host');
-  if (req.method === 'POST' && url === '/wish') return takeWish(paths, req, res, own);
+  const [url = '/', query = ''] = (req.url ?? '/').split('?');
+  if (!site.own.includes(`http://${req.headers.host}`)) return send(403, '🚫 falscher Host');
+  if (req.method === 'POST' && url === '/wish') return takeWish(site.paths, req, res, site.own);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, '🚫 nur lesen');
-  if (url === '/list') return send(200, JSON.stringify({ ...listing(paths), stamp: pageStamp() }), 'application/json');
-  if (url.startsWith('/media/')) return sendMedia(req, res, paths.media, url.slice('/media/'.length));
-  if (url.startsWith('/sketch/')) return sendMedia(req, res, paths.sketches, url.slice('/sketch/'.length));
+  // Verweise von außen öffnen die Seite; Daten und Spielstarts holt nur sie selbst
+  if (url in ANSWERS && req.headers['sec-fetch-site'] === 'cross-site') return send(403, '🚫 nur von der eigenen Seite');
+  const answer = ANSWERS[url];
+  if (answer) return answer(site, send, new URLSearchParams(query));
+  const folder = FOLDERS.find(([prefix]) => url.startsWith(prefix));
+  if (folder) return sendMedia(req, res, folder[1](site.paths), url.slice(folder[0].length));
   sendPage(send, url === '/' ? 'index.html' : url.slice(1));
 }
 
-/** Server ohne `listen`; `port` legt fest, welche Adressen als eigene Seite gelten. */
-export function createPreview(paths: Paths, port: () => number): Server {
+/** Server ohne `listen`; `port` legt fest, welche Adressen als eigene Seite gelten, `engine` baut die Ebenen. */
+export function createPreview(paths: Paths, port: () => number, engine: Engine = shared(gameEngine(paths))): Server {
   return createServer((req, res) => {
     const own = [`http://${HOST}:${port()}`, `http://localhost:${port()}`];
     try {
-      route(paths, req, res, own);
+      route({ paths, engine, own }, req, res);
     } catch (e) {
       fail(req, res, e);
     }
