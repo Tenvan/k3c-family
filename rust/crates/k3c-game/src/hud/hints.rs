@@ -10,7 +10,7 @@
 use super::data::building_info;
 use super::kampf::boss_display_name;
 use super::seekarte_input::at_harbor;
-use super::sitehints::{combat_hint, horn_missing, need_text};
+use super::sitehints::{combat_hint, missing_step, need_text};
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
@@ -50,16 +50,21 @@ pub enum HintKind {
     /// NW16.1: Das Horn wirkt noch nicht, der erste fehlende Schritt; bzw. das Gold reicht nicht.
     HornNeeds(TriggerNeed),
     HornGold,
+    /// NW16.2: Turm oder Mauer, der nächste Ausbau braucht die Hub-Stufe `n`.
+    NeedsHub,
 }
 
 impl HintKind {
     /// Bewirkt die Aktionstaste hier etwas? Nur dann steht sie vor dem Hinweis.
     pub fn acts(self) -> bool {
-        !matches!(self, Self::None | Self::Lair | Self::HornNeeds(_) | Self::HornGold)
+        !matches!(
+            self,
+            Self::None | Self::Lair | Self::HornNeeds(_) | Self::HornGold | Self::NeedsHub
+        )
     }
 }
 
-/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff) und seiner Zahl (voller Preis).
+/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff) und seiner Zahl (voller Preis bzw. Hub-Stufe).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HintKey {
     pub lang: String,
@@ -141,7 +146,7 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         sv.at_lair(w, p),
     );
     if matches!(kind, HintKind::None | HintKind::Lair)
-        && let Some(h) = horn_missing(w, p, isl.as_ref())
+        && let Some(h) = missing_step(w, p, isl.as_ref())
     {
         return site_hint(h);
     }
@@ -183,6 +188,7 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::Follow => tr(lang, "hint.follow").to_string(),
         HintKind::HornNeeds(need) => need_text(lang, need),
         HintKind::HornGold => tf(lang, "hint.hornGold", &[("n", k.n.into())]),
+        HintKind::NeedsHub => tf(lang, "hint.needsHub", &[("n", k.n.into())]),
         HintKind::None => String::new(),
     }
 }

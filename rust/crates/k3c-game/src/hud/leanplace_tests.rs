@@ -182,9 +182,9 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
 #[test]
 fn lange_hinweise_passen_in_jede_ansicht() {
     let Some(lib) = library() else { return };
-    let keys = ["hint.hornHub", "hint.hornShield", "hint.hornWarrior", "hint.hornGold"];
+    let keys = ["hornHub", "hornShield", "hornWarrior", "hornGold", "needsHub"];
     for (lang, key) in ["de", "en"].iter().flat_map(|l| keys.map(|k| (*l, k))) {
-        let text = crate::hud::texts::tf(lang, key, &[("n", 5.into())]);
+        let text = crate::hud::texts::tf(lang, &format!("hint.{key}"), &[("n", 5.into())]);
         for view in views() {
             let d = new(Some(Rc::clone(&lib)), Box::new(StubView));
             let mut h = d.hud().borrow_mut();

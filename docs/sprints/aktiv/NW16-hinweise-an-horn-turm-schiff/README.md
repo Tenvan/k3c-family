@@ -65,7 +65,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW16.1 | `NW16.1-horn-hinweis.md` | Umsetzung | autonom | fertig |
-| NW16.2 | `NW16.2-ausbau-hinweis.md` | Umsetzung | autonom | offen |
+| NW16.2 | `NW16.2-ausbau-hinweis.md` | Umsetzung | autonom | fertig |
 | NW16.3 | `NW16.3-schiff-tippen-halten.md` | Umsetzung | autonom | offen |
 | NW16.4 | `NW16.4-review.md` | Review | autonom | offen |
 

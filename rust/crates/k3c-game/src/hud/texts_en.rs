@@ -76,6 +76,7 @@ pub static TEXTS_EN: &[(&str, &str)] = &[
     ("hint.lair", "boss lair: arriving wakes the final boss"),
     ("hint.lairBoss", "lair of {name}: arriving wakes it"),
     ("hint.left", "Left arrow"),
+    ("hint.needsHub", "Next upgrade at hub level {n}"),
     ("hint.recall", "Sound the retreat: {n} gold"),
     ("hint.right", "Right arrow"),
     ("hint.sea", "Sea chart"),

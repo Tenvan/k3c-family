@@ -4,6 +4,7 @@ use super::combat_hints_tests::{hint, stage};
 use crate::hud::hints::HintKind;
 use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::{Site, World};
+use std::sync::Arc;
 
 fn kind(w: &World, i: usize) -> HintKind {
     hint("de", w, i).0
@@ -66,7 +67,7 @@ fn nur_im_stand_und_nur_in_reichweite() {
     w.players[0].vx = -4.0;
     assert_eq!(kind(&w, 0), HintKind::None, "reitet vorbei");
     w.players[0].vx = 0.0;
-    w.players[0].x -= 2.5;
+    w.players[0].x += 2.5;
     assert_eq!(kind(&w, 0), HintKind::None, "zu weit weg");
 }
 
@@ -107,8 +108,67 @@ fn taste_nur_wo_sie_wirkt() {
     for k in [HintKind::Attack, HintKind::Recall, HintKind::Follow, HintKind::Train] {
         assert!(k.acts(), "{k:?}");
     }
-    let none = [HintKind::None, HintKind::Lair, HintKind::HornGold];
+    let none = [HintKind::None, HintKind::Lair, HintKind::HornGold, HintKind::NeedsHub];
     for k in none.into_iter().chain([HintKind::HornNeeds(TriggerNeed::Target)]) {
         assert!(!k.acts(), "{k:?}");
     }
+}
+
+/// Zwei Monarchen an einem Turm (Stufe 2) und einer Mauer (Stufe 1), weit weg vom Horn; Hub-Stufe 2.
+fn towers() -> World {
+    let mut w = empty_stage();
+    w.hub_level = 2;
+    let (hub, wall) = (w.hub_x, w.sites[0].clone());
+    w.sites.push(Site {
+        id: 960,
+        kind: "tower".into(),
+        level: 2,
+        x: hub - 8.0,
+        ..wall.clone()
+    });
+    w.sites.push(Site {
+        id: 961,
+        level: 3,
+        x: hub - 14.0,
+        ..wall
+    });
+    (w.players[0].x, w.players[1].x) = (hub - 8.0, hub - 14.0);
+    w
+}
+
+#[test]
+fn turm_und_mauer_nennen_die_hub_stufe() {
+    let mut w = towers();
+    let is = |s: &str| (HintKind::NeedsHub, s.to_string());
+    assert_eq!(hint("de", &w, 0), is("Nächster Ausbau ab Hub-Stufe 3"));
+    assert_eq!(hint("en", &w, 1), is("Next upgrade at hub level 4"));
+    w.hub_level = 3;
+    assert_eq!(kind(&w, 0), HintKind::None, "der Turm ist frei");
+    assert_eq!(kind(&w, 1), HintKind::NeedsHub, "die Mauer noch nicht");
+    w.players[1].vx = 4.0;
+    assert_eq!(kind(&w, 1), HintKind::None, "reitet vorbei");
+}
+
+#[test]
+fn am_ende_der_stufen_kein_hinweis() {
+    let mut w = towers();
+    let mut v = (**w.vals.as_ref().expect("Wertesatz")).clone();
+    v.buildings.get_mut("tower").expect("Turm").levels.truncate(2);
+    w.vals = Some(Arc::new(v));
+    assert_eq!(kind(&w, 0), HintKind::None, "diese Welt endet bei Stufe 2");
+    assert_eq!(kind(&w, 1), HintKind::NeedsHub);
+}
+
+/// Das Horn steht 2,5 Units vor der Mauer, dazwischen sind beide in Reichweite.
+#[test]
+fn zwischen_mauer_und_horn_gilt_das_naehere() {
+    let mut w = empty_stage();
+    let (wall, horn) = (w.sites[0].x, w.players[0].x);
+    w.hub_level = 1;
+    w.players[0].x = wall + 0.4 * (horn - wall);
+    w.players[1].x = wall + 0.6 * (horn - wall);
+    assert_eq!(kind(&w, 0), HintKind::NeedsHub, "näher an der Mauer");
+    assert!(matches!(kind(&w, 1), HintKind::HornNeeds(_)), "näher am Horn");
+    w.players[0].x = (wall + horn) / 2.0;
+    assert!(matches!(kind(&w, 0), HintKind::HornNeeds(_)), "gleich weit: das Horn");
 }

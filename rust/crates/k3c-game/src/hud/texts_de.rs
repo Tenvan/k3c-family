@@ -76,6 +76,7 @@ pub static TEXTS_DE: &[(&str, &str)] = &[
     ("hint.lair", "Bau des Endbosses: Ankunft löst ihn aus"),
     ("hint.lairBoss", "Bau von {name}: Ankunft löst ihn aus"),
     ("hint.left", "Pfeil links"),
+    ("hint.needsHub", "Nächster Ausbau ab Hub-Stufe {n}"),
     ("hint.recall", "Zum Rückzug blasen: {n} Gold"),
     ("hint.right", "Pfeil rechts"),
     ("hint.sea", "Seekarte"),
