@@ -11,6 +11,7 @@ pub mod archer;
 pub mod armor;
 pub mod arrivals;
 pub mod camp_guard;
+mod cover;
 pub mod escort;
 pub mod flee;
 pub mod hammer;
@@ -18,6 +19,7 @@ pub mod jobs;
 pub mod melee;
 mod post;
 pub mod professions;
+mod rest;
 mod sally;
 pub mod spot;
 pub mod walk;
@@ -38,6 +40,8 @@ mod combo_tests;
 #[cfg(test)]
 mod common_tests;
 #[cfg(test)]
+mod cover_tests;
+#[cfg(test)]
 mod danger_tests;
 #[cfg(test)]
 mod disarm_tests;
@@ -57,6 +61,8 @@ mod hammer_tests;
 mod march_tests;
 #[cfg(test)]
 mod professions_tests;
+#[cfg(test)]
+mod rest_tests;
 #[cfg(test)]
 mod sally_tests;
 #[cfg(test)]
@@ -135,6 +141,7 @@ pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
 
 /// Go: `stepTroops`.
 pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRef>, dt: f64) {
+    rest::choose(w, v, isl.as_deref());
     for ti in 0..w.troops.len() {
         if matches!(w.troops[ti].kind.as_str(), "warrior" | "archer") && armor::step_errand(w, v, ti, dt) {
             continue; // EQ1.1: auf dem Weg zum Rüstungsschmied; sein Platz in der Reihe bleibt frei
@@ -203,6 +210,8 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
     let Some(kind) = w.troops[ti].job.as_ref().map(job_kind) else {
         if danger {
             flee::seek_shelter(w, v, ti, dt);
+        } else if let Some(x) = rest::place(w, v, ti) {
+            walk_to(w, v, ti, x, dt);
         } else {
             let hub_x = w.hub_x;
             wander(w, v, ti, hub_x, v.hub.home_radius_units, dt);

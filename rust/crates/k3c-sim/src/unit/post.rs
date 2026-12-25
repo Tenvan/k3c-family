@@ -6,7 +6,8 @@ use super::archer::archer_reach;
 use super::escort::{escort_post_at, escorts};
 use super::sally::sally;
 use super::spot::{Duty, GAP, Key, LOOSE, Row, in_row};
-use super::{ARRIVE, walk_to};
+use super::walk::pace_to;
+use super::{ARRIVE, cover, rest, walk_to};
 use crate::combat::{is_soldier, squad_stance};
 use crate::enemies::BODY;
 use crate::state::common::outer_wall;
@@ -20,12 +21,22 @@ pub(super) const ARCHERS: f64 = 2.0;
 /// Posten ohne Mauer: Abstand zum Hub.
 const OPEN: f64 = 10.0;
 
-/// Läuft auf den Platz der Truppe `ti`. Wer ein Schild holt, geht geradewegs zur Burg und belegt keinen.
+/// Läuft auf den Platz der Truppe `ti`, bei einem angekündigten Flächenschlag erst aus der Fläche (`cover`). Wer ein Schild holt, geht geradewegs zur Burg und belegt keinen.
 pub(super) fn go(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
-    let x = match row(w, v, isl, ti) {
-        Some(r) => in_row(w, ti, r),
-        None => w.hub_x,
+    if let Some((x, factor)) = cover::escape(w, v, ti) {
+        w.troops[ti].spot.live = true; // sein Platz bleibt ihm
+        pace_to(w, v, ti, x, factor, dt);
+        return;
+    }
+    let x = if let Some(x) = rest::place(w, v, ti) {
+        x
+    } else {
+        match row(w, v, isl, ti) {
+            Some(r) => in_row(w, ti, r),
+            None => w.hub_x,
+        }
     };
+    let x = cover::stop_short(w, v, ti, x);
     walk_to(w, v, ti, x, dt);
 }
 

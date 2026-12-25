@@ -42,6 +42,8 @@ pub enum Duty {
     Gate,
     /// Gegenfeuer kurz vor der Mauer (NW10.3)
     Sally,
+    /// Am Heilplatz (NW10.4)
+    Rest,
     Boss,
     Halt,
     Squad,
@@ -369,13 +371,13 @@ fn within((lo, hi): (f64, f64), x: f64) -> bool {
 }
 
 /// Der Hof zwischen den äußersten Mauern; auf einer Seite ohne Mauer reicht er bis zum Rand der Stufe.
-fn yard(w: &World) -> (f64, f64) {
+pub(super) fn yard(w: &World) -> (f64, f64) {
     let (lo, hi) = stage(w);
     let wall = |side: f64| outer_wall(w, side).map(|s| s.x);
     (wall(-1.0).unwrap_or(lo), wall(1.0).unwrap_or(hi))
 }
 
-fn stage(w: &World) -> (f64, f64) {
+pub(super) fn stage(w: &World) -> (f64, f64) {
     (EDGE, (w.width_units - EDGE).max(EDGE))
 }
 
