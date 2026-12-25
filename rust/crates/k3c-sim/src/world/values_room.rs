@@ -24,6 +24,7 @@ use crate::combat::data::chain_combat;
 use crate::island::WorldDef;
 use crate::island::worlds::load_world;
 pub use crate::monarch::new_skill_table; // Von RU18.4 portiert (monarch_data.go)
+use crate::state::folk::{FolkValues, read_folk};
 use crate::state::node_mark::read_max_marked_stones;
 use crate::state::{World, WorldValues};
 
@@ -45,6 +46,7 @@ pub fn default_values_from(data: &Data) -> Result<WorldValues, String> {
         bosses: data.bosses.clone(),
         native_rules: true,
         max_marked_stones: max_marked_stones(&Source::Embedded)?,
+        folk: folk(&Source::Embedded)?,
         ..WorldValues::default()
     })
 }
@@ -53,6 +55,12 @@ pub fn default_values_from(data: &Data) -> Result<WorldValues, String> {
 fn max_marked_stones(src: &Source) -> Result<i64, String> {
     let raw = src.read(k3c_data::economy::FILE).map_err(|e| e.to_string())?;
     read_max_marked_stones(&raw)
+}
+
+/// NW10: `folk` aus economy.json in `src`; `EconomyData` kennt das Objekt nicht.
+fn folk(src: &Source) -> Result<FolkValues, String> {
+    let raw = src.read(k3c_data::economy::FILE).map_err(|e| e.to_string())?;
+    read_folk(&raw)
 }
 
 /// Go: `defaultValues`: der Basis-Wertesatz der eingebetteten Daten, einmal gebaut. Scheitern die eingebetteten Daten
@@ -86,6 +94,7 @@ pub fn resolve_world(
 ) -> Result<WorldDef, String> {
     let mut defaults = default_values_from(data)?;
     defaults.max_marked_stones = max_marked_stones(src)?;
+    defaults.folk = folk(src)?;
     let defaults = Arc::new(defaults);
     resolve_world_with(world, &|name| src.read(name), defaults, data, rules, lookup)
 }

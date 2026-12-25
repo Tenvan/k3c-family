@@ -8,6 +8,8 @@ Stufe gebunden, das Material gehört der Insel, Gold dem Spieler. Dazu Welt-Date
 ## Design
 
 - `mod.rs`: `Island`, `step_island` (Takt aller Stufen, danach Aufträge, Einsiedler, Fest, Fracht, Reise, Wechsel, Sieg).
+- `squad_stairs.rs`: Das Gefolge nimmt mit seinem Monarchen die Treppe. `watch.rs`: Wache in Ebenen, in denen gearbeitet
+  wird; das Gefolge dort zählt mit. Beides nur nativ. `interplay_tests.rs`: alle NW10-Regeln zugleich, zwei Monarchen.
 - `create.rs`: `CreateOptions`, `create_island`, `create_island_in`, `create_island_at`. `harbor_start.rs`: Start am Hafen mit gerodeten Bäumen (HB1.5).
 - Welt-Datei: `data.rs` (`IslandDef`, `check_island`), `worlds.rs` (`WorldDef`, `load_world`, `parse_world`, `standard_world`), `worlds_decode.rs`
   (strenges Lesen), `keys.rs` (Schlüssel in Datei-Reihenfolge), `sizes.rs` (Chunk-Anzahlen), `nature.rs`, `endboss.rs` (Endboss der Insel, freiwilliger je höherer Stufe: `lair_options`, Kämpfe `Island::endboss` je Stufe, Siege `beaten_lairs`), `targets.rs` (Etappen).

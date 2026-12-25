@@ -674,8 +674,9 @@ anderer Stufen kommen nie an. Auf einer Insel trägt jedes Ereignis `stage` (Ind
 | `shield` | `troop`, `x` | Ein Soldat hat sein Schild an der Burg geholt und führt nun eine Gruppe (Variante `groups`, `kampf.md` § 3.1, B-932) |
 | `attackOrdered` | `side` (-1, 1), `groups` | Der Auslöser am Tor schickt alle Gruppen der Seite zum Angriff |
 | `groupReturned` | `troop` (Führer), `x` | Die Gruppe hat kein Ziel mehr und kehrt ans Tor zurück |
-| `bannerTaken` | `player`, `side` | Der Monarch hat das Banner am Tor der Seite aufgenommen, ihm folgt ein Trupp (Variante `general`, B-933) |
-| `bannerReturned` | `player` | Das Banner steht wieder am Tor (Monarch hinter dem äußersten Tor, ohne Krone oder Tor weg); der Trupp kehrt zurück |
+| `groupsRecalled` | `side` (-1, 1), `groups` | Das Horn am Tor ruft alle Gruppen der Seite zurück, die unterwegs sind (nur native Regeln, NW10.1) |
+| `bannerTaken` | `player`, `side` | Der Monarch hat das Banner am Tor der Seite aufgenommen, ihm folgt ein Trupp (Variante `general`, B-933) oder ein Gefolge (Variante `groups` mit nativen Regeln, NW10.1) |
+| `bannerReturned` | `player` | Das Banner steht wieder am Tor (Monarch hinter dem äußersten Tor, ohne Krone oder Tor weg); der Trupp kehrt zurück. Mit nativen Regeln in `groups` entlässt ein fehlendes Tor nicht, und der Monarch muss vorher ausgerückt sein (NW10.1) |
 | `bossSpawned` | `boss`, `x`, beim freiwilligen Endboss `side: true` (B-1419) | Boss erscheint |
 | `bossPhase` | `boss`, `phase` (ab 2) | Endboss wechselt die Phase |
 | `bossDefeated` | `boss`, `x`, beim freiwilligen Endboss `side: true` | Boss besiegt |

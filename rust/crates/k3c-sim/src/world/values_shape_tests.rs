@@ -29,6 +29,8 @@ const OMITTED: &[&str] = &[
     "economy.RecruitCamp.PerDay",
     // B-1252: liest nur die Sim (`state/node_mark.rs`)
     "economy.MaxMarkedStones",
+    // NW10: liest nur die Sim (`state/folk.rs`)
+    "economy.Folk",
     // B-1385: nur die Treppe nach unten in `sites` setzt den Wert
     "hub.IslandSites[].TopHubLevel",
 ];

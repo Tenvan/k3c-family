@@ -13,7 +13,7 @@ use k3c_data::bosses::{BossAbility, BossData};
 
 use super::abilities::arm_boss;
 use super::data::boss_by_id;
-use super::sleep::{fall_asleep, step_quiet};
+use super::sleep::{fall_asleep, monarch_near, step_quiet};
 use super::spawn_boss;
 use crate::portal::drop_loot;
 use crate::state::common::event;
@@ -32,8 +32,12 @@ pub struct EndbossFight {
     pub boss_id: i64,
     pub phase: usize,
     pub home: usize,
-    /// Begleitschutz läuft (unit_escort.go): rastet ein, sobald ein Monarch nahe kam, bis der Boss stirbt.
+    /// Begleitschutz läuft (unit_escort.go): rastet ein, sobald ein Monarch nahe kam, bis der Boss stirbt; mit nativen Regeln
+    /// endet er vorher, wenn alle Monarchen weg sind (`alone`).
     pub escort: bool,
+    /// NW10.2, nur native Regeln: So viele Sekunden am Stück ist kein Monarch mehr näher als `noticeUnits`; `None`: Es war noch
+    /// keiner so nah.
+    pub alone: Option<f64>,
     /// Der aus der Stufe abgeräumte Endboss (nach einem Burgfall), bis `step_endboss` ihn zurückstellt.
     pub parked: Option<Enemy>,
     /// B-1419: So viele Sekunden am Stück ist beim freiwilligen Endboss schon kein Monarch mehr.
@@ -88,7 +92,7 @@ pub fn step_endboss(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>,
             return;
         }
         endboss_phase(w, v, f, dt);
-        escort_check(w, f);
+        escort_check(w, v, f, dt);
         return;
     }
     let Some(x) = lair_x(w) else {
@@ -130,14 +134,37 @@ fn end_fight_in_peace(w: &mut World, isl: &mut IslandRef) {
 }
 
 /// Go: `escortCheck`: rastet den Begleitschutz ein, sobald ein lebender Monarch näher als `lair.escortUnits` am Boss ist.
-pub fn escort_check(w: &World, f: &mut EndbossFight) {
+/// Mit nativen Regeln endet er, wenn `folk.escortEndSeconds` lang keiner mehr da ist; danach rastet er erst wieder ein, wenn
+/// einer mit Krone näher als `lair.sleepUnits` kommt, sonst liefen die Truppen zwischen beiden Weiten hin und her.
+pub fn escort_check(w: &World, v: &WorldValues, f: &mut EndbossFight, dt: f64) {
     let Some(b) = w.lair_boss.as_ref() else {
         return;
     };
     let Some(boss) = w.enemies.iter().find(|e| e.id == f.boss_id) else {
         return;
     };
-    if !f.escort && b.lair.escort_units > 0.0 && player_near(w, boss.x, b.lair.escort_units) {
+    if b.lair.escort_units <= 0.0 {
+        return;
+    }
+    if v.native_rules {
+        let over = |f: &EndbossFight| f.alone.is_some_and(|s| s >= v.folk.escort_end_seconds);
+        if over(f) {
+            if player_near(w, boss.x, b.lair.sleep_units) {
+                (f.escort, f.alone) = (true, Some(0.0));
+            }
+            return;
+        }
+        if monarch_near(w, boss.x, b.lair.notice_units) {
+            f.alone = Some(0.0);
+        } else if let Some(s) = f.alone.as_mut() {
+            *s += dt;
+        }
+        if over(f) {
+            f.escort = false;
+            return;
+        }
+    }
+    if !f.escort && player_near(w, boss.x, b.lair.escort_units) {
         f.escort = true;
     }
 }
