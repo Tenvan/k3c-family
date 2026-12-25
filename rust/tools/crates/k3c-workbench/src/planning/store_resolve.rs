@@ -82,6 +82,14 @@ pub fn find_sprint(root: &Path, id: &str) -> Option<Ref> {
     })
 }
 
+/// Das Feld Sprint eines Tickets nennt einen vorhandenen Sprint, auch einen erledigten, oder `–` (B-1276).
+pub fn check_sprint_ref(root: &Path, value: &str) -> Result<(), String> {
+    if value == "–" || (is_sprint_id(value) && find_sprint(root, value).is_some()) {
+        return Ok(());
+    }
+    Err(format!("unbekannter Sprint {}", quoted(value)))
+}
+
 fn ticket_ref(id: &str, folder: &str, file: &str) -> Ref {
     let rel = if folder.is_empty() {
         format!("backlog/{file}")

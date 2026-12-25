@@ -11,6 +11,7 @@ use super::testsupport::{read, temp_repo, write};
 fn gleichzeitige_aenderungen_gehen_nicht_verloren() {
     let tmp = fixtures::rel_repo();
     let root = tmp.path();
+    fixtures::sprint(root, "X1", "–");
     let changes = [
         ("Prio", "hoch"),
         ("Umgebung", "live"),

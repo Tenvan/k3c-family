@@ -14,7 +14,7 @@ use super::projects_tables::sync_project_sprint;
 use super::relations::{FIELD_DUP, check_relations, rel_ids, reverse_lines, with_reverse};
 use super::similar::similar_notes;
 use super::store::{ChangeSet, Ref, docs_path, lock_writes, quoted, read_text, resolve};
-use super::store_resolve::{find_entry, find_sprint, is_slug, is_sprint_id, session_parts};
+use super::store_resolve::{check_sprint_ref, find_entry, find_sprint, is_slug, is_sprint_id, session_parts};
 use super::tables::{
     find_row, find_table, heading, join_lines, remove_row, split_lines, sync_roadmap, sync_session_row,
     take_roadmap_row,
@@ -124,11 +124,19 @@ fn create_ticket(c: &mut ChangeSet, input: &NewDoc, template: &str) -> Result<()
     }
     check_relations(&c.root, &nr, &head_fields(&text), &input.fields)?;
     let similar = similar_notes(c, &input.title);
-    let ticket = parse_ticket(&text);
+    let mut ticket = parse_ticket(&text);
     if ticket.status != "offen" && ticket.status != "eingeplant" {
         return Err("ein neues Ticket ist offen oder eingeplant".to_owned());
     }
     check_project_ref(c, &ticket.project)?;
+    check_sprint_ref(&c.root, &ticket.sprint)?;
+    let mut text = text;
+    if ticket.status == "offen" && ticket.project != "–" && ticket.sprint != "–" {
+        // B-1330: mit Projekt und Sprint ist es eingeplant, auch wenn der Aufruf „offen“ nennt
+        let planned = [("Status".to_owned(), "eingeplant".to_owned())].into();
+        text = set_fields(&c.root, "ticket", &text, &planned)?;
+        ticket = parse_ticket(&text);
+    }
     let file = format!("{nr}-{}.md", input.slug);
     let rel = format!("backlog/{file}");
     let row = Row {

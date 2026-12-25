@@ -13,8 +13,8 @@ use serde_json::{Map, Value, json};
 mod test_client;
 
 /// Tools, deren Beschreibung (nur sie) abweichen darf: ohne Go-Laufzeit gibt es Threads statt Goroutinen und keine
-/// Heap-Profile.
-const ABWEICHUNG_BESCHREIBUNG: &[&str] = &["workbench_resources"];
+/// Heap-Profile; `plan_create` verlangt einen vorhandenen Sprint (B-1276).
+const ABWEICHUNG_BESCHREIBUNG: &[&str] = &["plan_create", "workbench_resources"];
 
 fn snapshot_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/go-tools.json")

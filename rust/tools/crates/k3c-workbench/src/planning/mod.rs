@@ -121,6 +121,8 @@ mod session_ids_tests;
 #[cfg(test)]
 mod session_title_tests;
 #[cfg(test)]
+mod sprint_ref_tests;
+#[cfg(test)]
 mod store_tests;
 #[cfg(test)]
 mod testhooks;
