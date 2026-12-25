@@ -4,6 +4,7 @@
 
 use super::archer::archer_reach;
 use super::escort::{escort_post_at, escorts};
+use super::sally::sally;
 use super::spot::{Duty, GAP, Key, LOOSE, Row, in_row};
 use super::{ARRIVE, walk_to};
 use crate::combat::{is_soldier, squad_stance};
@@ -15,7 +16,7 @@ use crate::world::lava::off_lava;
 
 /// So weit hinter der Mauer beginnen Krieger und Schützen. An der Mauer selbst bleibt Platz für den, der sie repariert.
 const SOLDIERS: f64 = 1.0;
-const ARCHERS: f64 = 2.0;
+pub(super) const ARCHERS: f64 = 2.0;
 /// Posten ohne Mauer: Abstand zum Hub.
 const OPEN: f64 = 10.0;
 
@@ -42,7 +43,7 @@ fn row(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> Option
     if t.shield_fetch {
         return None;
     }
-    Some(squad(w, v, t).unwrap_or_else(|| gate(w, t)))
+    Some(squad(w, v, t).or_else(|| sally(w, v, t)).unwrap_or_else(|| gate(w, t)))
 }
 
 /// Die Reihe hinter der äußersten Mauer der eigenen Seite; sie wächst nach innen, über die Burg hinaus.

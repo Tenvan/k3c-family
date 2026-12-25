@@ -40,6 +40,8 @@ pub enum Duty {
     /// Aus dem Spielstand: steht noch dort, wo er beim Speichern war
     Loaded,
     Gate,
+    /// Gegenfeuer kurz vor der Mauer (NW10.3)
+    Sally,
     Boss,
     Halt,
     Squad,
@@ -197,16 +199,37 @@ pub(crate) fn work_x(w: &mut World, native: bool, ti: usize, x: f64) -> f64 {
 }
 
 impl Row {
-    /// Grenzen der Reihe: am Posten der Hof zwischen den äußersten Mauern, sonst die Stufe.
+    /// Grenzen der Reihe: am Posten der Hof zwischen den äußersten Mauern, beim Gegenfeuer bis zum Ersten davor, sonst die
+    /// Stufe.
     fn bounds(&self, w: &World) -> (f64, f64) {
-        if self.key.duty == Duty::Gate { yard(w) } else { stage(w) }
+        let ((lo, hi), first) = (self.home(w), self.first());
+        if self.key.duty == Duty::Sally {
+            (lo.min(first), hi.max(first))
+        } else {
+            (lo, hi)
+        }
+    }
+
+    /// Hier findet jeder Platz, für den in der Reihe keiner mehr ist: nie vor der Mauer.
+    fn home(&self, w: &World) -> (f64, f64) {
+        if matches!(self.key.duty, Duty::Gate | Duty::Sally) {
+            yard(w)
+        } else {
+            stage(w)
+        }
+    }
+
+    /// Der Anfang der Reihe.
+    fn first(&self) -> f64 {
+        self.base + self.key.back * self.start
     }
 
     /// Der erste freie Platz ab dem Anfang der Reihe; mit `own` zählt nur, wer zur selben Reihe gehört. Das Gefolge weicht
     /// Gebäuden nicht aus, es zieht ja weiter; ist hinter dem Monarchen alles voll, sammelt es sich um ihn herum.
     fn search(&self, w: &World, ti: usize, own: bool) -> f64 {
         let (bounds, taken) = (self.bounds(w), Taken::of(w, ti, own.then_some(self.key)));
-        let first = self.base + self.key.back * self.start;
+        let first = self.first();
+        let home = self.home(w);
         let follows = self.key.duty == Duty::Follow;
         let passes = PASSES.iter().filter(|p| !(p.1 && follows));
         let found = passes.map(|p| taken.first_free(first, self.key.back, *p));
@@ -214,7 +237,7 @@ impl Row {
         let mut fits = found.filter(|x| within(bounds, *x));
         fits.next()
             .filter(|x| !crowded(*x))
-            .unwrap_or_else(|| near(w, ti, first.clamp(bounds.0, bounds.1.max(bounds.0)), f64::INFINITY))
+            .unwrap_or_else(|| near(w, ti, first.clamp(home.0, home.1.max(home.0)), f64::INFINITY))
     }
 
     /// So weit steht `x` hinter dem Bezugsort.

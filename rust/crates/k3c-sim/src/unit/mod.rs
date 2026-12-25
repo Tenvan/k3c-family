@@ -6,6 +6,7 @@
 //! Zeiger auf Truppen sind Indizes (`ti`); die Werte (`v`) holt der Aufrufer einmal je Schritt (kein `values(w)` je
 //! Truppe). Die Aufträge (`find_job` …) stehen in `jobs.rs`.
 
+mod aim;
 pub mod archer;
 pub mod armor;
 pub mod arrivals;
@@ -17,10 +18,13 @@ pub mod jobs;
 pub mod melee;
 mod post;
 pub mod professions;
+mod sally;
 pub mod spot;
 pub mod walk;
 pub mod warrior;
 
+#[cfg(test)]
+mod aim_tests;
 #[cfg(test)]
 mod archer_tests;
 #[cfg(test)]
@@ -53,6 +57,8 @@ mod hammer_tests;
 mod march_tests;
 #[cfg(test)]
 mod professions_tests;
+#[cfg(test)]
+mod sally_tests;
 #[cfg(test)]
 mod shelter_tests;
 #[cfg(test)]

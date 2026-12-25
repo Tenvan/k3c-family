@@ -2,6 +2,7 @@
 
 use k3c_data::troops::TroopData;
 
+use super::aim::strike;
 use super::escort::escort_post;
 use super::spot::effect_x;
 use super::{post, walk_to};
@@ -61,11 +62,15 @@ pub fn step_warrior(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti:
     let d = v.troops.get(t.data_kind()).unwrap_or(&fallback);
     let (range, damage, rate) = (d.range, d.damage, d.attacks_per_second);
     let damage = damage * crate::hermit::bonus::damage_factor(w); // RU62.10: Dojo
-    let hit = |x: f64| nearest(&w.enemies, |e| e.x, x, range + BODY + 0.1, |_| true);
-    let Some(ei) = hit(from[0]).or_else(|| hit(from[1])) else {
+    let reach = range + BODY + 0.1;
+    let target = if v.native_rules {
+        strike(w, v, from, reach)
+    } else {
+        nearest(&w.enemies, |e| e.x, from[0], reach, |_| true).map(|ei| w.enemies[ei].id)
+    };
+    let Some(id) = target else {
         return;
     };
-    let id = w.enemies[ei].id;
     apply_damage(w, id, damage);
     w.troops[ti].cooldown = 1.0 / rate;
 }
