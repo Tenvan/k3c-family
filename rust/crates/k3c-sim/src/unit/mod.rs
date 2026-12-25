@@ -58,6 +58,8 @@ mod flee_tests;
 #[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]
+mod job_choice_tests;
+#[cfg(test)]
 mod march_tests;
 #[cfg(test)]
 mod professions_tests;
@@ -147,6 +149,15 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
             continue; // EQ1.1: auf dem Weg zum Rüstungsschmied; sein Platz in der Reihe bleibt frei
         }
         w.troops[ti].spot.live = false;
+        let moves = w.troops[ti]
+            .job
+            .as_ref()
+            .is_some_and(|j| stairs_of(&j.r#type).is_some());
+        if moves && !w.troops[ti].serving() {
+            jobs::to_stairs(w, v, ti, dt); // NW10.5: als Wache in die Tiefe
+            spot::release(&mut w.troops[ti]);
+            continue;
+        }
         match w.troops[ti].kind.as_str() {
             crate::state::CITIZEN if w.troops[ti].wild => {
                 let anchor = w.troops[ti].anchor_x;
@@ -201,7 +212,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
     }
     let danger = danger_for(w, ti);
     // Bei Gefahr: Arbeit außerhalb der Mauern und Ausbauten liegen lassen und in die Burg.
-    if danger && leave_on_danger(w, w.troops[ti].job.as_ref()) {
+    if danger && (leave_on_danger(w, w.troops[ti].job.as_ref()) || jobs::leave_build(w, v, ti)) {
         release_job(w, ti);
     }
     if !danger {
