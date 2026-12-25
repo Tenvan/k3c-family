@@ -1,5 +1,5 @@
 //! Zustand des Fests für die Anzeige (RU62.12, B-973; Quelle `festival/`). `World::festival` trägt ihn in jeder Stufe einer
-//! Insel, auf der der Endboss besiegt ist und die Welt in data/festival.json › `worlds` steht; sonst fehlt das Feld. Er gilt
+//! Insel, auf der der Endboss besiegt ist und die Welt `features.festival` nennt; sonst fehlt das Feld. Er gilt
 //! vom Sieg bis zur Abfahrt, auf der letzten Insel der Welt bis zum Spielende (`docs/rules/kampf.md` § 10).
 use serde::{Deserialize, Serialize};
 
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FestivalState {
-    /// Himmels-Effekt des Fests (data/festival.json › `worlds`).
+    /// Himmels-Effekt des Fests (`features.festival` der Welt-Datei).
     #[serde(rename = "effect")]
     pub effect: String,
 }

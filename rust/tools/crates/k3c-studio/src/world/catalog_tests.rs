@@ -1,11 +1,9 @@
-use std::path::Path;
-
 use super::super::Editor;
 use super::super::world_tests::{Fixture, checkout, failing, fixture};
-use super::{PICKS, worlds_of};
+use super::PICKS;
 
-fn read(e: &Editor, name: &str) -> String {
-    std::fs::read_to_string(e.root.join("data").join(name)).unwrap()
+fn world(e: &Editor, id: &str) -> String {
+    std::fs::read_to_string(e.file(id)).unwrap()
 }
 
 /// Fixture mit der angelegten Welt „hanse“.
@@ -15,8 +13,8 @@ fn with_hanse() -> Option<Fixture> {
     Some(f)
 }
 
-// SI7.1 (B-1003): Wetter, Reittier und Einsiedler je Welt über world_set; die Zuordnung steht in den Katalog-Dateien,
-// die Reihenfolge und der Rest der Datei bleiben, „null“ entfernt den Eintrag.
+// SI7.1 (B-1003): Wetter, Reittier und Einsiedler je Welt über world_set; sie stehen in `features` der Welt-Datei
+// (NW6.8), „null“ entfernt das Feld.
 #[test]
 fn picks_setzen_und_entfernen() {
     let Some(f) = with_hanse() else { return };
@@ -28,16 +26,11 @@ fn picks_setzen_und_entfernen() {
         (got["weather"].as_str(), got["mount"].as_str(), got["hermit"].as_str()),
         ("taifun", "camel", "priestess")
     );
-    let weather = read(e, "weather.json");
-    assert!(
-        weather.contains(r#""sengoku": "taifun""#) && weather.contains(r#""hanse": "taifun""#),
-        "weather.json: {weather}"
-    );
     e.set("hanse", r#"{"mount":null}"#).unwrap();
-    let mounts = read(e, "mounts.json");
+    let text = world(e, "hanse");
     assert!(
-        !mounts.contains(r#""hanse""#) && mounts.contains(r#""sengoku": "sengokuHorse""#),
-        "mounts.json nach keins: {mounts}"
+        text.contains(r#""weather": "taifun""#) && !text.contains(r#""mount""#),
+        "{text}"
     );
 }
 
@@ -45,25 +38,23 @@ fn picks_setzen_und_entfernen() {
 fn pick_unbekannte_id_lehnt_ab() {
     let Some(f) = with_hanse() else { return };
     let e = &f.editor;
-    let before = read(e, "hermits.json");
+    let before = world(e, "hanse");
     let error = e.set("hanse", r#"{"hermit":"gibtEsNicht"}"#).unwrap_err();
     assert!(error.contains("gibtEsNicht"), "{error}");
-    assert_eq!(read(e, "hermits.json"), before);
+    assert_eq!(world(e, "hanse"), before);
 }
 
-// Ein nicht lesbarer Block `worlds` gilt nie als leer: sonst ersetzte das Schreiben die Zuordnungen der anderen Welten.
+// Ein nicht lesbares Objekt `features` gilt nie als leer: sonst gingen Fracht, Koop und Fest beim Schreiben verloren.
 #[test]
-fn kaputter_worlds_block_wird_nicht_ersetzt() {
+fn kaputtes_features_wird_nicht_ersetzt() {
     let f = checkout(|_| failing("keine Engine"));
     let e = &f.editor;
-    std::fs::write(e.file("hanse"), "{}").unwrap();
-    let path = e.root.join("data").join("mounts.json");
-    for block in [r#"{ "sengoku": "sengokuHorse", "\ud800": "camel" }"#, r#"["camel"]"#] {
-        let broken = format!("{{\n  \"mounts\": [{{ \"id\": \"camel\" }}],\n  \"worlds\": {block}\n}}\n");
-        std::fs::write(&path, &broken).unwrap();
+    for block in [r#"["camel"]"#, r#"{ "mount": 3 }"#] {
+        let broken = format!("{{ \"id\": \"hanse\", \"features\": {block} }}\n");
+        std::fs::write(e.file("hanse"), &broken).unwrap();
         let error = e.set_pick("hanse", "mount", "camel").unwrap_err();
-        assert!(error.starts_with("data/mounts.json: worlds: "), "{error}");
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), broken);
+        assert!(error.starts_with("features: "), "{error}");
+        assert_eq!(world(e, "hanse"), broken);
     }
 }
 
@@ -71,7 +62,8 @@ fn kaputter_worlds_block_wird_nicht_ersetzt() {
 fn picks_view_liefert_optionen_und_lehnt_ab() {
     let Some(f) = with_hanse() else { return };
     let e = &f.editor;
-    let view = e.picks_view("sengoku");
+    e.set_pick("hanse", "weather", "taifun").unwrap();
+    let view = e.picks_view("hanse");
     assert!(view.error.is_empty(), "{}", view.error);
     assert_eq!(view.values["weather"], "taifun");
     assert!(view.options["mount"].iter().any(|id| id == "camel"), "{view:?}");
@@ -84,36 +76,52 @@ fn picks_view_liefert_optionen_und_lehnt_ab() {
 fn pick_patch_mit_ungueltiger_art_schreibt_nichts() {
     let Some(f) = with_hanse() else { return };
     let e = &f.editor;
-    let before = (read(e, "weather.json"), read(e, "mounts.json"));
+    let before = world(e, "hanse");
     assert!(
         e.set("hanse", r#"{"weather":"taifun","hermit":"gibtEsNicht"}"#)
             .is_err()
     );
-    assert_eq!((read(e, "weather.json"), read(e, "mounts.json")), before);
+    assert_eq!(world(e, "hanse"), before);
 }
 
-/// Kataloge des Repos (Kopie, auf LF wie eingecheckt): denselben Eintrag erneut setzen ändert kein Byte; neu setzen und
-/// entfernen stellt die Datei wieder her. Wie Go schreibt der Block `worlds` immer LF, auch in einer CRLF-Datei, darum
-/// wird vorher normalisiert. Läuft ohne Spiel-EXE.
+// AC-03: Setzen, Ändern und Leeren fasst nur die eine Art an; Fracht, Koop und Fest sowie der Rest der Datei bleiben
+// byte-gleich, auch mit CRLF. Läuft ohne Spiel-EXE.
 #[test]
-fn kataloge_bleiben_byte_gleich() {
+fn andere_funktionen_bleiben_beim_schreiben() {
     let f = checkout(|_| failing("keine Engine"));
     let e = &f.editor;
-    std::fs::write(e.file("sengoku"), "{}").unwrap();
-    std::fs::write(e.file("hanse"), "{}").unwrap();
-    for p in &PICKS {
-        let name = Path::new(p.file).file_name().unwrap().to_str().unwrap();
-        let before = read(e, name).replace("\r\n", "\n");
-        std::fs::write(e.root.join("data").join(name), &before).unwrap();
-        let worlds = worlds_of(before.as_bytes()).unwrap();
-        let (_, value) = worlds.iter().find(|(w, _)| w == "sengoku").unwrap();
-        e.set_pick("sengoku", p.key, value).unwrap();
-        assert_eq!(read(e, name), before, "{name}: gleicher Wert");
-        e.set_pick("hanse", p.key, value).unwrap();
-        assert_ne!(read(e, name), before, "{name}: neuer Eintrag");
+    let plain = "{\r\n  \"id\": \"hanse\",\r\n  \"features\": { \"cargo\": true, \"coop\": true, \"festival\": \"torches\" },\r\n  \
+                 \"islands\": []\r\n}\r\n";
+    for (p, (one, two)) in PICKS.iter().zip([
+        ("priestess", "swordsmith"),
+        ("camel", "sengokuHorse"),
+        ("flut", "taifun"),
+    ]) {
+        std::fs::write(e.file("hanse"), plain).unwrap();
+        for value in [one, two] {
+            e.set_pick("hanse", p.key, value).unwrap();
+            let added = format!("\"torches\", \"{}\": \"{value}\" }},", p.key);
+            assert_eq!(world(e, "hanse"), plain.replace("\"torches\" },", &added));
+            assert_eq!(e.picks("hanse").unwrap()[p.key], value);
+        }
         e.set_pick("hanse", p.key, "").unwrap();
-        assert_eq!(read(e, name), before, "{name}: entfernt");
+        assert_eq!(world(e, "hanse"), plain, "{}: entfernt", p.key);
     }
+}
+
+// Eine Welt ohne `features` bekommt das Objekt mit der ersten Art und verliert es mit der letzten.
+#[test]
+fn features_entsteht_und_verschwindet() {
+    let f = checkout(|_| failing("keine Engine"));
+    let e = &f.editor;
+    let plain = "{\n  \"id\": \"hanse\"\n}\n";
+    std::fs::write(e.file("hanse"), plain).unwrap();
+    e.set_pick("hanse", "mount", "camel").unwrap();
+    e.set_pick("hanse", "weather", "flut").unwrap();
+    assert!(world(e, "hanse").contains(r#""features": { "mount": "camel", "weather": "flut" }"#));
+    e.set_pick("hanse", "mount", "").unwrap();
+    e.set_pick("hanse", "weather", "").unwrap();
+    assert_eq!(world(e, "hanse"), plain);
 }
 
 // B-1003/AC-02: Die Listen kommen allein aus den Katalog-Dateien. Erfundene IDs, die kein Code kennt, werden angeboten,
@@ -122,16 +130,16 @@ fn kataloge_bleiben_byte_gleich() {
 fn neuer_katalog_eintrag_erscheint_ohne_codeaenderung() {
     let f = checkout(|_| failing("keine Engine"));
     let e = &f.editor;
-    std::fs::write(e.file("hanse"), "{}").unwrap();
+    std::fs::write(e.file("hanse"), r#"{ "id": "hanse" }"#).unwrap();
     let catalogs = [
         (
             "mounts.json",
-            r#"{ "mounts": [{ "id": "camel" }, { "id": "neuesTier" }], "worlds": {} }"#,
+            r#"{ "mounts": [{ "id": "camel" }, { "id": "neuesTier" }] }"#,
         ),
-        ("hermits.json", r#"{ "hermits": [], "worlds": {} }"#),
+        ("hermits.json", r#"{ "hermits": [] }"#),
         (
             "weather.json",
-            r#"{ "version": 1, "notes": "x", "worlds": {}, "taifun": {}, "neuerNebel": {} }"#,
+            r#"{ "version": 1, "notes": "x", "taifun": {}, "neuerNebel": {} }"#,
         ),
     ];
     for (name, text) in catalogs {
@@ -152,14 +160,13 @@ fn neuer_katalog_eintrag_erscheint_ohne_codeaenderung() {
     assert_eq!(e.picks("hanse").unwrap()["mount"], "");
 }
 
-// KN1.3: `standard` hat laut Ladeprüfung der Engine (k3c-data) weder Reittier noch Einsiedler; das Studio bietet dort
-// nichts an und schreibt nichts, sonst lüde das Spiel den Katalog nicht mehr.
+// KN1.3: `standard` hat laut Ladeprüfung der Engine (k3c-sim) weder Reittier noch Einsiedler; das Studio bietet dort
+// nichts an und schreibt nichts, sonst lüde das Spiel die Welt nicht mehr.
 #[test]
 fn standard_hat_weder_reittier_noch_einsiedler() {
     let f = checkout(|_| failing("keine Engine"));
     let e = &f.editor;
-    let all = || ["weather.json", "mounts.json", "hermits.json"].map(|name| read(e, name));
-    let before = all();
+    let before = world(e, "standard");
     assert_eq!(
         e.set_pick("standard", "mount", "camel").unwrap_err(),
         "die Welt standard hat kein Welt-Reittier"
@@ -169,7 +176,7 @@ fn standard_hat_weder_reittier_noch_einsiedler() {
         "die Welt standard hat keinen Einsiedler"
     );
     assert!(e.set("standard", r#"{"mount":"camel","weather":"taifun"}"#).is_err());
-    assert_eq!(all(), before);
+    assert_eq!(world(e, "standard"), before);
     e.set_pick("standard", "mount", "").unwrap();
     let view = e.picks_view("standard");
     assert!(view.error.is_empty(), "{}", view.error);

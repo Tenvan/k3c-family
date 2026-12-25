@@ -1,7 +1,5 @@
 //! Feste Objekte einer geplanten Insel (Go: `island_planned_world_test.go`, B-461/AC-07): Sie stehen an der geplanten Stelle
-//! und wirken in der Sim wie gewürfelte, mit 2 Spielern. Alle vier Tests bauen eine Insel und rechnen sie
-//! (`create_world_with`, `step`, RU14) und tragen `ignore`; die Marke nennt den letzten Sprint, der fehlt.
-#![allow(clippy::unimplemented)] // Rümpfe der ignorierten Tests: warten auf den genannten Sprint
+//! und wirken in der Sim wie gewürfelte, mit 2 Spielern.
 
 use std::collections::BTreeMap;
 

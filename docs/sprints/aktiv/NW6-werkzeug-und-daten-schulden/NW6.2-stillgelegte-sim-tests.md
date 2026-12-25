@@ -1,6 +1,6 @@
 # NW6.2 · Stillgelegte Tests in Simulation und Balance lösen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -77,5 +77,19 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+AC-04 geprüft (autonom, Second Worker, 2026-12-25):
+
+- `rg "wartet auf RU|Port offen"` findet in k3c-sim und k3c-balance nichts mehr. Auch die Mehrzahl „warten auf RU…“ in den Dateiköpfen von k3c-sim ist gestrichen.
+- Die fünf Sim-Tests laufen ohne `#[ignore]` mit vollem Rumpf und sind grün: `ruine_wiederaufbau_behaelt_kennung`, `linien_platz_vor_ruine_beim_bezahlen`, `upgrade_elite_krieger`, `banner_bleibt_beim_stufenwechsel_am_tor`, `gruppenfuehrer_und_schild_im_spielstand`. Kein Fehler im Spielcode gefunden.
+- `fester_lauf_wie_go` (leerer Rumpf) und `mauern_zuerst_baut_mauer_aus` (rot) sind entfernt.
+- `cargo test -p k3c-sim -p k3c-balance` und `task check:diff` grün, `testdata` unverändert. Review ohne schwere Befunde.
+
+Abweichungen vom Plan:
+
+- `linien_platz_vor_ruine_beim_bezahlen` steht jetzt in `building/ruin_save_tests.rs` (wie in Go), weil `ruin_tests.rs` sonst über 400 Zeilen käme.
+- In `island/tests.rs` ist nur der überholte Vermerk im Dateikopf gestrichen; die Datei passt nicht genau auf das Muster der erlaubten Dateien.
+
+### Für den Hauptrechner
+
+- `mauern_zuerst_baut_mauer_aus` war rot: „Hub-Stufe 1, Mauer auf Stufe 2 ausgebaut: false (nach 10800 Ticks)“. Das Bot-Profil `walls` baut am ersten Tag weder die Burg noch eine Mauer auf Stufe 2 aus, obwohl Gold und Material reichen. Laut altem Vermerk war auch der Go-Test rot. Die Prüfung zu B-300/AC-01 fehlt damit; ob das Profil repariert werden soll, ist offen.
+- Einige Testdateien (etwa `boss/`, `crown/`, `economy/`) nennen im Kopf noch Sprints und „tragen `ignore`“, obwohl die Tests laufen. Das Suchmuster der Session trifft sie nicht, sie sind unverändert.

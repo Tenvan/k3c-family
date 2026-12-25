@@ -7,7 +7,7 @@ gesteuerte Monarchen gleichzeitig davorstehen, und wirft mehr Gold (`goldFactor`
 
 ## Design
 
-- `mod.rs`: `world_has_coop` (`coop.json › worlds`, nicht `standard`), `is_double_chest(seed, stage, x, every_nth)`
+- `mod.rs`: `is_double_chest(seed, stage, x, every_nth)`
   (deterministisch, ohne rng-Strom), `enable_coop`, `prepare_coop` (Methoden der Insel).
 - `chest.rs`: `begin` (Zustand für die Anzeige je Takt neu), `is_on` (Welt mit Koop-Regeln und mindestens zwei gesteuerten
   Monarchen), `is_marked` (Zwischenspeicher je Truhen-ID), `try_open` (`true` = Truhe bleibt liegen).

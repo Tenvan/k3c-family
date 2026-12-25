@@ -119,10 +119,10 @@ Startwerte (Gold + Material, Bauzeit; Tor nur in Schritt 3):
 
 | Ausbau auf Hub-Stufe | Schritt 1 | Schritt 2 | Schritt 3 | Material-Tor (Schritt 3) |
 |---|---|---|---|---|
-| 2 | 25 Stein + 13 Gold, 5 s | 25 Stein + 12 Gold, 5 s | 50 Stein + 25 Gold, 10 s | 20 Stein |
-| 3 | 40 Kupfer + 25 Gold, 8 s | 35 Kupfer + 25 Gold, 7 s | 75 Kupfer + 50 Gold, 15 s | 20 Kupfer |
-| 4 | 50 Eisen + 50 Gold, 10 s | 50 Eisen + 50 Gold, 10 s | 100 Eisen + 100 Gold, 20 s | 20 Eisen |
-| 5 | 65 Kristall + 100 Gold, 13 s | 60 Kristall + 100 Gold, 12 s | 125 Kristall + 200 Gold, 25 s | – |
+| 2 | 25 Stein + 4 Gold, 5 s | 25 Stein + 4 Gold, 5 s | 50 Stein + 6 Gold, 10 s | 20 Stein |
+| 3 | 40 Kupfer + 6 Gold, 8 s | 35 Kupfer + 6 Gold, 7 s | 75 Kupfer + 10 Gold, 15 s | 20 Kupfer |
+| 4 | 50 Eisen + 10 Gold, 10 s | 50 Eisen + 10 Gold, 10 s | 100 Eisen + 15 Gold, 20 s | 20 Eisen |
+| 5 | 65 Kristall + 15 Gold, 13 s | 60 Kristall + 15 Gold, 12 s | 125 Kristall + 25 Gold, 25 s | – |
 
 Beispiel: Hub-Stufe 1, Schritt 3 → der Ausbau auf Hub-Stufe 2 braucht 50 + 20 Stein, kein Kupfer; sind die 50 Stein
 des Schritts da und fehlen nur die 20 Stein des Tors, steht an der Burg „Material der nächsten Insel“ (B-631).

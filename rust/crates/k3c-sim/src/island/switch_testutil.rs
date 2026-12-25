@@ -1,10 +1,8 @@
 //! Hilfen der Tests zu Wechsel, Zielen, Reise und Sieg (Go: `testIslands`, `gateIsland`, `stepSeconds`, `etappenWelt`,
-//! `targetIDs`, `nordmeerIsland`, `fell`, `built` aus `island_switch_*_test.go` und Nachbarn). Go-Hilfen aus anderen Dateien
-//! (`completeShip`, `cyclePhases`) kommen mit RU14; ihre Rümpfe melden den liefernden Sprint, Tests, die sie rufen, tragen
-//! `ignore`.
-#![allow(clippy::unimplemented)] // Rümpfe der Test-Hilfen: warten auf den genannten Sprint
+//! `targetIDs`, `nordmeerIsland`, `fell`, `built` aus `island_switch_*_test.go` und Nachbarn).
 
 use k3c_data::Data;
+use k3c_data::world::WorldFeatures;
 
 use super::testutil::{DT, run_island, standard_world};
 use super::{CreateOptions, Island, IslandDef, WorldDef, add_island_player, create_island_in};
@@ -30,6 +28,45 @@ pub fn test_islands(data: &Data) -> (WorldDef, IslandDef) {
         ..WorldDef::default()
     };
     (world, two)
+}
+
+/// Daten und Funktionen der Test-Welt `test`; als `&Data` nutzbar.
+pub struct TestGame {
+    pub data: Data,
+    pub features: WorldFeatures,
+}
+
+impl TestGame {
+    pub fn new(features: WorldFeatures) -> TestGame {
+        let data = super::testutil::test_data();
+        TestGame { data, features }
+    }
+
+    /// Eine Welt ohne besondere Funktionen, wie `standard`.
+    pub fn plain() -> TestGame {
+        TestGame::new(WorldFeatures::default())
+    }
+
+    /// Die Test-Welt (`test_islands`) mit den Funktionen.
+    pub fn world(&self) -> WorldDef {
+        let (mut world, _) = test_islands(&self.data);
+        world.features = self.features.clone();
+        world
+    }
+}
+
+impl std::ops::Deref for TestGame {
+    type Target = Data;
+
+    fn deref(&self) -> &Data {
+        &self.data
+    }
+}
+
+impl std::ops::DerefMut for TestGame {
+    fn deref_mut(&mut self) -> &mut Data {
+        &mut self.data
+    }
 }
 
 /// Go: `completeShip` (ship_test.go): baut das Schiff der Insel fertig und liefert die X-Position des Stegs. Der Rumpf
@@ -184,7 +221,7 @@ pub fn parse_world(raw: &str, name: &str) -> Result<WorldDef, String> {
     super::testutil::parse_world_in(raw, name)
 }
 
-/// Go: `defaultValues()` (world_values.go): der Basis-Wertesatz; kommt mit RU14 (`values_of`).
+/// Go: `defaultValues()` (world_values.go): der Basis-Wertesatz.
 pub fn default_values(data: &Data) -> std::sync::Arc<crate::state::WorldValues> {
     crate::state::links::values_of(&standard_world(data)).expect("Basis-Wertesatz")
 }

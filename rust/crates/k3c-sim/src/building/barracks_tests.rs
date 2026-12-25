@@ -1,6 +1,5 @@
-//! Tests zu `barracks.rs` (Go: `building_barracks_test.go`, W3.1, B-116/AC-01, Sprint W3 AC-01): Kämpfer-Limit je Hub (Q29),
-//! Basis plus Zuschlag je gebauter Kaserne; geprüft nur beim Waffe-Holen. Die Tests über `step` warten auf RU18 (Zahlplatz
-//! `new_hub_site`, Schritte der Wirtschaft).
+//! Tests zu `barracks.rs` (Go: `building_barracks_test.go`, W3.1, B-116/AC-01, Sprint W3 AC-01): Kämpfer-Limit je Hub
+//! (Q29), Basis plus Zuschlag je gebauter Kaserne; geprüft nur beim Waffe-Holen.
 
 use super::barracks::{fighters, troop_limit};
 use super::testutil::*;

@@ -45,7 +45,7 @@ pub fn mount_look(mount: &str) -> Option<Look> {
     look
 }
 
-/// Die Sheets der Welt-Reittiere (`data/mounts.json › worlds`), damit das Gatter sein Tier zeichnen kann (B-1325).
+/// Die Sheets aller Welt-Reittiere des Katalogs (`mounts.json`), damit das Gatter sein Tier zeichnen kann (B-1325).
 pub fn gate_mount_assets() -> &'static [String] {
     static A: OnceLock<Vec<String>> = OnceLock::new();
     A.get_or_init(|| {
@@ -57,9 +57,9 @@ pub fn gate_mount_assets() -> &'static [String] {
             return Vec::new();
         };
         let mut out: Vec<String> = m
-            .worlds
-            .values()
-            .filter_map(|id| mount_look(id))
+            .mounts
+            .iter()
+            .filter_map(|entry| mount_look(&entry.id))
             .map(|l| l.asset.to_string())
             .collect();
         out.sort_unstable();

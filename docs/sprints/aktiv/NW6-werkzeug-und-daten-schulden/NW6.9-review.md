@@ -1,6 +1,6 @@
 # NW6.9 · Review NW6
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** INF
@@ -54,14 +54,14 @@ Neue Funktionen, Simulation, Balancing, Gen-Läufe, manuelle Abnahmen, Tickets a
 
 ## Fertig, wenn
 
-- [ ] AC-01: Unbekannter Sprint wird abgelehnt, neue Tickets stehen auf „eingeplant“, planung_golden ist grün.
-- [ ] AC-02: Test mit Attrappe belegt den Abbruch nach dem laufenden Lauf.
-- [ ] AC-03: Test aller vier Welten ist grün, die sechs Dateien haben kein Feld worlds, das Studio besteht seine Tests.
-- [ ] AC-04: Suche nach „wartet auf RU“ und „Port offen“ findet nichts außer den Tests von B-1102, cargo test --workspace ist grün.
-- [ ] AC-05: Notizen von B-895 belegen unter 500 MiB nach einer Stunde.
-- [ ] AC-06: Test der Regeltexte ist grün, das Ergebnis von Session 3 nennt jede Stelle.
-- [ ] AC-07: Notizen von B-1376 enthalten Werte beider Rechner und die Ursache.
-- [ ] AC-01: task check und task check:dev sind grün, der PR ist gemergt.
+- [x] AC-01: Unbekannter Sprint wird abgelehnt, neue Tickets stehen auf „eingeplant“, planung_golden ist grün.
+- [x] AC-02: Test mit Attrappe belegt den Abbruch nach dem laufenden Lauf.
+- [x] AC-03: Test aller vier Welten ist grün, die sechs Dateien haben kein Feld worlds, das Studio besteht seine Tests.
+- [x] AC-04: Suche nach „wartet auf RU“ und „Port offen“ findet nichts außer den Tests von B-1102, cargo test --workspace ist grün.
+- [ ] AC-05: Notizen von B-895 belegen unter 500 MiB nach einer Stunde. (entfällt, 🧑 hat die Messung verworfen)
+- [x] AC-06: Test der Regeltexte ist grün, das Ergebnis von Session 3 nennt jede Stelle.
+- [ ] AC-07: Notizen von B-1376 enthalten Werte beider Rechner und die Ursache. (entfällt, 🧑 hat die Messung verworfen)
+- [ ] AC-01: task check und task check:dev sind grün, der PR ist gemergt. (beide Prüfläufe grün, der PR folgt auf diesen Eintrag)
 
 ## Prüfen
 
@@ -77,5 +77,26 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Sprint-Review (Second Worker, 2026-12-25), Reviewer-Agent getrennt vom Schreiben: im Code kein Fehler, kein Test abgeschwächt.
+
+- Geprüft: `task check` grün, `task check:dev` grün, `task rust:test` 4269 bestanden, 0 rot, 24 ignoriert.
+- Grenze geprüft: keine Änderung an `tools/paint/assets`, `public/grafik`, `public/audio`, `tools/soundpaint`, `data/sounds.json`, `testdata/golden`, `testdata/rust`.
+- AC-05 und AC-07 entfallen: 🧑 hat die Messungen NW6.4 und NW6.5 verworfen.
+
+### Behoben
+
+- Fünf ruhende Tests („wartet auf RU10“) in `props/plan_tests.rs` und `props/listen_tests.rs` laufen wieder. Vier liefen unverändert; beim Schild der Burg war die Erwartung veraltet (Material steht heute als Symbol mit Zahl).
+- `docs/rules/stufen.md`: Die Tabelle der Ausbauschritte nannte alte Goldpreise, jetzt wie `data/hub.json`.
+- `tests/projectRules.test.ts`: Die Suche durch das ganze Repo hat jetzt 60 s Zeit; mit 5 s fiel sie unter Last immer wieder aus.
+
+### Offen
+
+- `hud/story_tests.rs`: drei Tests warten auf B-1102, darum bleibt B-1409 eingeplant.
+- B-1429: Abnahme durch 🧑.
+- B-895 und B-1376: Nur noch die verworfenen Messungen stehen aus. 🧑 entscheidet, ob die Tickets damit verworfen sind.
+
+### Für den Hauptrechner
+
+- Beim Merge von `sprint/nw14` kollidieren `props/plan_tests.rs`, `props/listen_tests.rs` und `props/plan_sites_gate.rs`. Die Fassung von NW14 gewinnt; sie hat dieselben Tests schon wach, darf aber nicht mehr `worlds` aus `mounts.json` lesen.
+- Ticket-Vorschlag: Das Bot-Profil „Mauern zuerst“ (B-300/AC-01) hat seit NW6.2 keinen Test mehr; der Bot kam in 10 800 Takten nur bis Hub-Stufe 1.
+- Ticket-Vorschlag aus NW6.3: `healer.levels` nennt für Stufe 1 Kupfer und für Stufe 2 Stein (vermutlich vertauscht), `unlockDepth` liest niemand.

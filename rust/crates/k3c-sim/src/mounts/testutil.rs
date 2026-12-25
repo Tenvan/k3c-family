@@ -1,24 +1,26 @@
 //! Hilfen der Reittier-Tests (RU62.8): eine Test-Welt `test` mit Welt-Reittier Kamel, eine Insel mit `n` Spielern.
 use k3c_data::Data;
+use k3c_data::world::WorldFeatures;
 
-use crate::island::switch_testutil::{gate_island, test_islands};
-use crate::island::testutil::{DT, test_data};
+use crate::island::switch_testutil::{TestGame, gate_island};
+use crate::island::testutil::DT;
 use crate::island::{Island, WorldDef, step_island};
 use crate::state::mount_view::MountGate;
 use crate::state::{Event, PlayerCommand};
 use crate::world::ship::harbor;
 
 /// Die Daten mit der Test-Welt `test` unter den Welten mit Reittier (Kamel).
-pub fn mounts_data() -> Data {
-    let mut data = test_data();
-    data.mounts.worlds.insert("test".to_string(), "camel".to_string());
-    data
+pub fn mounts_data() -> TestGame {
+    TestGame::new(WorldFeatures {
+        mount: Some("camel".into()),
+        ..WorldFeatures::default()
+    })
 }
 
 /// Eine Insel der Welt `test` mit `n` Spielern (je 100 Gold) am Steg, Endboss lebt (kein Inselwechsel). Liefert Welt, Insel
 /// und Steg-X.
-pub fn mounts_island(data: &Data, n: usize) -> (WorldDef, Island, f64) {
-    let (world, _) = test_islands(data);
+pub fn mounts_island(data: &TestGame, n: usize) -> (WorldDef, Island, f64) {
+    let world = data.world();
     let mut isl = gate_island(data, &world, n);
     crate::island::switch_testutil::set_native(&mut isl, true);
     isl.endboss_defeated = false;

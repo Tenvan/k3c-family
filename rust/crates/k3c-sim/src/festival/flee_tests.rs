@@ -3,7 +3,7 @@
 use super::flee::exit_x;
 use super::testutil::{count, enemies_total, festival_data, festival_island, put_enemy, run, tick};
 use crate::island::Island;
-use crate::island::testutil::test_data;
+use crate::island::switch_testutil::TestGame;
 use crate::state::shared::{CROWN_ENEMY, CROWN_GROUND, Crown};
 use crate::state::{Event, World};
 
@@ -69,7 +69,7 @@ fn lebende_gegner_fliehen_und_schaden_nicht() {
 /// friedlich.
 #[test]
 fn ohne_frieden_bleiben_gegner_gegner() {
-    let data = test_data();
+    let data = TestGame::plain();
     let (_, mut isl) = festival_island(&data, 1);
     run(&mut isl, &data, 1.0);
     let hub0 = isl.stages[0].hub_x;
@@ -88,7 +88,7 @@ fn ohne_frieden_bleiben_gegner_gegner() {
 /// bei ihrem Besitzer; geraubtes Gold fällt als Münzen. Gegenprobe: ohne Frieden ist der Kronenraub das Ende.
 #[test]
 fn getragene_krone_faellt_vor_der_flucht() {
-    for (data, peace) in [(festival_data(), true), (test_data(), false)] {
+    for (data, peace) in [(festival_data(), true), (TestGame::plain(), false)] {
         let (_, mut isl) = festival_island(&data, 1);
         run(&mut isl, &data, 1.0);
         let w = &mut isl.stages[0];

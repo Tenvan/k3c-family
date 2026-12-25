@@ -1,6 +1,6 @@
 //! Himmels-Effekt des Fests (RU62.13, B-1002): Solange `World::festival` gilt, steigen in Sengoku Laternen auf, am Nil
 //! stehen Fackeln am Ufer und treiben Blüten auf dem Wasser. Der Effekt kommt aus `World::festival` (Sim, RU62.12, Datei
-//! `data/festival.json › worlds`); Welten ohne Eintrag haben keinen Zustand und feiern ohne Himmels-Effekt. Gezeichnet
+//! `features.festival` der Welt-Datei); Welten ohne Eintrag haben keinen Zustand und feiern ohne Himmels-Effekt. Gezeichnet
 //! wird nur an der Oberfläche und nur, wenn der Hub im Bild ist. Alles ist reine Rechnung aus der Uhr des Frames (keine
 //! Zufallsquelle); die Bilder `objekte/fest-*` ersetzen die Formen, sobald ihre Sheets geladen sind.
 

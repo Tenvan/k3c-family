@@ -2,7 +2,7 @@
 //! Stelle; Welten ohne Reittier bleiben unverändert.
 
 use super::testutil::{gate, mounts_data, mounts_island};
-use super::{EDGE_MARGIN_UNITS, gate_x, world_mount};
+use super::{EDGE_MARGIN_UNITS, gate_x};
 use crate::island::switch_testutil::{gate_island, test_islands};
 use crate::island::testutil::test_data;
 
@@ -29,7 +29,7 @@ fn gatter_genau_eines_an_der_oberflaeche() {
 #[test]
 fn gatter_mindestabstand_zum_hub_und_im_spielfeld() {
     let data = mounts_data();
-    let (world, _) = test_islands(&data);
+    let world = data.world();
     let min = data.mounts.mount_gate.min_hub_distance_units;
     for n in 0..24 {
         let isl = crate::island::create_island_in(
@@ -60,7 +60,7 @@ fn gatter_mindestabstand_zum_hub_und_im_spielfeld() {
 #[test]
 fn gatter_gleicher_seed_gleiche_stelle() {
     let data = mounts_data();
-    let (world, _) = test_islands(&data);
+    let world = data.world();
     let make = |seed: &str| {
         let isl = crate::island::create_island_in(
             &data,
@@ -95,7 +95,7 @@ fn gatter_x_ohne_platz_steht_am_fernen_rand() {
 
 #[test]
 fn welt_ohne_reittier_hat_kein_gatter() {
-    let data = test_data(); // `test` steht nicht in mounts.json
+    let data = test_data(); // `test` nennt kein Reittier
     let (world, _) = test_islands(&data);
     let isl = gate_island(&data, &world, 1);
     assert!(
@@ -103,9 +103,4 @@ fn welt_ohne_reittier_hat_kein_gatter() {
             .iter()
             .all(|w| w.mount_gate.is_none() && w.mounts_cfg.is_none())
     );
-    // die echten Daten: standard hat keins, sengoku und nil haben je eins
-    assert_eq!(world_mount(&data, "standard"), None);
-    assert_eq!(world_mount(&data, "britannien"), None);
-    assert_eq!(world_mount(&data, "sengoku"), Some("sengokuHorse"));
-    assert_eq!(world_mount(&data, "nil"), Some("camel"));
 }

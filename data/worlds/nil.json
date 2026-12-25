@@ -3,6 +3,7 @@
   "name": "Ägypten",
   "gewaesser": "Nil",
   "combat": { "mode": "groups", "groupSize": 5 },
+  "features": { "cargo": true, "coop": true, "festival": "torches", "hermit": "priestess", "mount": "camel", "weather": "flut" },
   "notes": "Thema Ägypten; der Nil ist nur der Fluss. Inselkette von der Nilquelle bis zum Delta, die Inseln werden flussabwärts breiter.",
   "story": {
     "lexicon": ["hapi", "nefer", "ra", "iteru", "sa", "tep", "sekh", "nub", "ka", "ptah", "mer", "hotep", "ankh", "set", "amen", "wadj", "khet", "maat", "djed", "sen", "ib", "heka", "aten", "bak"],

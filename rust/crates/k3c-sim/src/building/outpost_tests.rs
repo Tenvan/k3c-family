@@ -1,6 +1,6 @@
 //! Tests zu `outpost.rs` (Go: `building_outpost_test.go`, WZ14.4, B-468/AC-03, docs/rules/geplante-chunks.md § 8): Plätze
-//! jenseits des äußersten Tors laut Layout, mit 2 Spielern über `fixture_island` (alle drei Ruinen der Fixture liegen dort).
-//! Die Tests über `fixture_island` warten auf RU18 (Zahlplatz `new_hub_site`).
+//! jenseits des äußersten Tors laut Layout, mit 2 Spielern über `fixture_island` (alle drei Ruinen der Fixture liegen
+//! dort).
 
 use k3c_level::types::WallSite;
 

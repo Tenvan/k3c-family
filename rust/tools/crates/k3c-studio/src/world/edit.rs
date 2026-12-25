@@ -166,17 +166,16 @@ impl Editor {
     }
 
     /// Ändert Kopf und Inseln der Welt `id` nach `patch` (JSON-Objekt): Kopf-Felder (`null` entfernt das Feld),
-    /// `islands` und die Katalog-Arten.
+    /// `islands` und die Arten (`features`).
     pub fn set(&self, id: &str, patch: &str) -> Result<Warnings, String> {
         let patch = serde_json::from_str::<Option<BTreeMap<String, Box<RawValue>>>>(patch)
             .ok()
             .flatten()
             .ok_or_else(|| "patch muss ein JSON-Objekt sein".to_owned())?;
         check_patch_keys(&patch)?;
-        self.apply_picks(id, &patch)?;
         let _guard = write_lock();
         let raw = self.read(id)?;
-        let mut out = raw.clone();
+        let mut out = self.apply_picks(id, &raw, &patch)?;
         for key in HEADER_KEYS {
             if let Some(value) = patch.get(key) {
                 out = set_field(&out, Span::whole(&out), key, value.get(), true)?;

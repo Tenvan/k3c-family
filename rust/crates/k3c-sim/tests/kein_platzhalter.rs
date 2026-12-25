@@ -1,7 +1,6 @@
 //! RU22.5: In `k3c-sim` steht kein Platzhalter mehr: kein `unimplemented!`, kein `todo!`, keine Datei `pending.rs` und kein
 //! `panic!` mit Sprint-Marke (`RU…:`). Der Test liest die Quelltexte unter `src/`. Ausgenommen sind Testdateien
-//! (`*_tests.rs`, `tests.rs`, `testutil.rs`, `*_testutil.rs`): Dort stehen die offenen Testhelfer von B-1103
-//! (`fixture_island` u. a.) als `unimplemented!`; sie laufen nicht im Spielpfad.
+//! (`*_tests.rs`, `tests.rs`, `testutil.rs`, `*_testutil.rs`); sie laufen nicht im Spielpfad.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode: Fehlschlag ist der Befund
 
 use std::path::{Path, PathBuf};

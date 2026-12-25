@@ -40,11 +40,39 @@ pub struct WorldFile {
     /// `None` = Feld fehlt, `Some(Null)` = `"skins": null` (Go: `json.RawMessage` ist dann nicht `nil`).
     #[serde(rename = "skins", deserialize_with = "present")]
     pub skins: Option<serde_json::Value>,
+    #[serde(rename = "features", skip_serializing_if = "WorldFeatures::is_empty")]
+    pub features: WorldFeatures,
 }
 
 /// Ein vorhandenes Feld ist `Some`, auch wenn sein Wert `null` ist.
 fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<serde_json::Value>, D::Error> {
     serde_json::Value::deserialize(d).map(Some)
+}
+
+/// Welche Funktionen eine Welt hat (NW6.7); ein fehlendes Feld heißt: die Welt hat sie nicht. `extends` vererbt sie nicht.
+/// Ob die Werte im Katalog stehen, prüft die Sim beim Bauen der Welt.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct WorldFeatures {
+    /// Fracht am Schiff (`cargo.json`).
+    pub cargo: bool,
+    /// Koop-Aktionen (`coop.json`).
+    pub coop: bool,
+    /// Himmels-Effekt des Fests (`festival.json`).
+    pub festival: Option<String>,
+    /// Einsiedler (`hermits.json`).
+    pub hermit: Option<String>,
+    /// Welt-Reittier (`mounts.json`).
+    pub mount: Option<String>,
+    /// Wetterart (`weather.json`).
+    pub weather: Option<String>,
+}
+
+impl WorldFeatures {
+    /// Hat die Welt keine der Funktionen?
+    pub fn is_empty(&self) -> bool {
+        *self == WorldFeatures::default()
+    }
 }
 
 /// Go: `detvec.rawCombat`.
@@ -58,7 +86,7 @@ pub struct RawCombat {
 }
 
 /// Erlaubte Felder des Kopfes (`strictDecode` in decodeWorld).
-const FIELDS: [&str; 11] = [
+const FIELDS: [&str; 12] = [
     "id",
     "name",
     "notes",
@@ -70,6 +98,7 @@ const FIELDS: [&str; 11] = [
     "islands",
     "story",
     "skins",
+    "features",
 ];
 
 /// Dateien, die eine Welt übersteuern darf (Name ohne `.json`), sortiert; die Sim nutzt dieselbe Liste (B-1318).
@@ -207,5 +236,24 @@ impl RawCombat {
             return Err("combat.groupSize muss eine ganze Zahl ≥ 1 sein".into());
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// AC-03 (NW6.8): Welche Funktionen eine Welt hat, steht nur in ihrer Welt-Datei, nicht mehr in den sechs Katalogen.
+    #[test]
+    fn kataloge_nennen_keine_welten() {
+        for (name, raw) in [
+            ("cargo", include_str!("../../../../data/cargo.json")),
+            ("coop", include_str!("../../../../data/coop.json")),
+            ("festival", include_str!("../../../../data/festival.json")),
+            ("hermits", include_str!("../../../../data/hermits.json")),
+            ("mounts", include_str!("../../../../data/mounts.json")),
+            ("weather", include_str!("../../../../data/weather.json")),
+        ] {
+            let file: serde_json::Value = serde_json::from_str(raw).expect(name);
+            assert!(file.get("worlds").is_none(), "{name}.json");
+        }
     }
 }

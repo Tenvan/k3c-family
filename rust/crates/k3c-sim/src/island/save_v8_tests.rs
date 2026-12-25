@@ -1,9 +1,5 @@
 //! Spielstand Version 8 (Go: `island_save_v8_test.go`, WZ18.3, B-488/AC-03, docs/rules/welten.md § 5): Welt-ID und Insel-ID
-//! statt des Index, Migration alter Stände auf die Standard-Welt, unbekannte Welt oder Insel ist ein Fehler. Die Go-Tests, die
-//! eine Welt-Datei laden (`LoadWorld`, RU10.5) oder eine Insel bauen und laden (`create_world_with`, `values_of`, RU14),
-//! tragen `ignore`; ihre Lese-Seite (Migration, `island_in`, Pflichtfelder) läuft.
-
-#![allow(clippy::unimplemented)] // Rümpfe der ignorierten Tests: warten auf den genannten Sprint
+//! statt des Index, Migration alter Stände auf die Standard-Welt, unbekannte Welt oder Insel ist ein Fehler.
 
 use serde_json::Value;
 

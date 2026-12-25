@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Fracht auf dem Schiff (RU62.1, B-967, docs/rules/stufen.md § 1, wirtschaft.md § 8): Laderaum mit Plätzen, drei Ladeplätze am Steg (Münzen, Truppen, Material), optionaler Abschnitt Laderaum. Alles vorläufig (Balancing später). Neue Datei, weil data/ship.json unverändert bleibt (die Go-Ladepfade lehnen unbekannte Felder ab). Nur Welten aus `worlds` tragen Fracht; `standard` nicht.",
+  "notes": "Fracht auf dem Schiff (RU62.1, B-967, docs/rules/stufen.md § 1, wirtschaft.md § 8): Laderaum mit Plätzen, drei Ladeplätze am Steg (Münzen, Truppen, Material), optionaler Abschnitt Laderaum. Alles vorläufig (Balancing später). Neue Datei, weil data/ship.json unverändert bleibt (die Go-Ladepfade lehnen unbekannte Felder ab). Fracht tragen nur Welten mit `features.cargo` in der Welt-Datei.",
   "purseCoins": 10,
   "crateUnits": 20,
   "baseSlots": 6,
@@ -9,7 +9,6 @@
   "carrierSpeed": 3,
   "bayRangeUnits": 2,
   "bays": { "coins": -6, "troops": 6, "crates": 12 },
-  "worlds": ["sengoku", "nil"],
   "hold": {
     "id": "hold",
     "name": "Laderaum",

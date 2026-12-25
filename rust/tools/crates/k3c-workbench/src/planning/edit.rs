@@ -11,6 +11,7 @@ use super::projects::{check_project_ref, set_project};
 use super::projects_tables::sync_project_sprint;
 use super::relations::{FIELD_DUP, FIELD_REPLACE, check_rel_format, ticket_relations};
 use super::store::{ChangeSet, Ref, STATES, lock_writes, quoted, read_text, resolve};
+use super::store_resolve::check_sprint_ref;
 use super::tables::{join_lines, split_lines, sync_index, sync_roadmap, sync_session_row};
 
 pub const DOMAINS: [&str; 8] = ["REG", "SIM", "SRV", "CLI", "PLAT", "INF", "DEV", "PAP"];
@@ -151,6 +152,9 @@ pub fn set(root: &Path, id: &str, values: &BTreeMap<String, String>) -> Result<S
     } else {
         if let Some(project) = values.get("Projekt") {
             check_project_ref(&mut c, project)?;
+        }
+        if let Some(sprint) = values.get("Sprint").filter(|_| r.kind == "ticket") {
+            check_sprint_ref(root, sprint.trim())?;
         }
         let mut text = c.read(&r.rel)?;
         if let Some(title) = title {

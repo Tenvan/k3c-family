@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** offen
-- **Sprint:** ZZ9
+- **Sprint:** –
 - **Projekt:** –
 - **Erstellt:** 2026-01-02
 - **Spec:** Entwurf

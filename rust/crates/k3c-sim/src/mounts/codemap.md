@@ -7,7 +7,7 @@ reitet es bis zum Ende der Welt. Neue Mechanik nur in Rust.
 
 ## Design
 
-- `mod.rs`: `EDGE_MARGIN_UNITS`, `world_mount` (Reittier-ID der Welt), `mount_factors` (Faktoren für Tempo und mehr je Spieler), `gate_x` (Gatter aus
+- `mod.rs`: `EDGE_MARGIN_UNITS`, `mount_factors` (Faktoren für Tempo und mehr je Spieler), `gate_x` (Gatter aus
   Seed, Tiefe, Breite, Hub-Position), `Island::enable_mounts`.
 - `buy.rs`: `step_gate` (Einwurf mit Zahlen-Taste; zu wenig Münzen oder schon gekauft: abgelehnt, nichts abgezogen; beide Monarchen kaufen in
   Reihenfolge der Spieler-Indizes).

@@ -19,14 +19,10 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1115](B-1115-rust-f12-pixel-und-maus.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt |
 | [B-1118](B-1118-rust-spiel-icon-manifest-ressource.md) | CLI | Schuld | mittel | eingeplant | NW13 | Die Spiel-EXE trägt Symbol und Manifest |
 | [B-1141](B-1141-rust-paket-auf-anderem-pc-abnehmen.md) | INF | Schuld | mittel | eingeplant | NW5 | Das Spielpaket startet auf einem anderen PC |
-| [B-1155](B-1155-welt-schalter-nach-ru41-entfernen.md) | SIM | Schuld | niedrig | eingeplant | NW6 | Welt-Dateien schalten Wetter, Reittiere, Einsiedler und Fest selbst |
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | niedrig | eingeplant | BAL11 | Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit |
 | [B-1243](B-1243-das-rufhorn-laesst-sich-nicht-ausloesen.md) | CLI | Problem | mittel | eingeplant | NW16 | Am Rufhorn steht, was zum Auslösen fehlt |
 | [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | CLI | Idee | mittel | eingeplant | NW16 | Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau |
-| [B-1276](B-1276-plan-set-sprint-ohne-pruefung.md) | DEV | Problem | niedrig | eingeplant | NW6 | Ein Ticket nimmt nur einen vorhandenen Sprint an |
-| [B-1282](B-1282-balance-tune-abbruch-je-lauf.md) | SIM | Schuld | niedrig | eingeplant | NW6 | k3c-balance: Rückruf je Lauf in TuneOptions und Targets, damit --tune wie Go nach jedem Lauf abbricht |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
-| [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | eingeplant | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
 | [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | eingeplant | NW14 | F12 speichert das Bild so, wie es im Fenster steht |
 | [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |

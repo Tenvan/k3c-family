@@ -1,8 +1,5 @@
 //! Tests zu `monarch/mod.rs` (Go: `monarch_test.go`, S1.1, B-118, docs/rules/monarch.md §§ 1–3): Schlag, Fund-Pool, Gating,
-//! Respec, Presets.
-//!
-//! Die Tests über `emit` und `unit_x` (Schlag, Truhe: events.go) und `hit_event` warten auf RU19 und tragen `ignore`. Die
-//! Tests mit Präfix `own_` haben kein Go-Gegenstück.
+//! Respec, Presets. Die Tests mit Präfix `own_` haben kein Go-Gegenstück.
 
 use serde_json::json;
 

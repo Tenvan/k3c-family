@@ -1,8 +1,8 @@
 # Golden-Fälle der Planungslogik
 
-Orakel für `tools/k3c-workbench/internal/planning` (Go) und einen späteren Rust-Port (Sprint RU68, RU69). Ein Fall hält
-das **heutige Verhalten** fest, auch wenn es ein Fehler ist; Fehler werden als Ticket erfasst, nicht im Golden korrigiert.
-Das Format kennt keinen Go-Typ: Dateien, JSON und Text genügen für einen Rust-Test.
+Orakel für die Planung der Workbench (`rust/tools/crates/k3c-workbench/src/planning`), geprüft von
+`rust/tools/crates/k3c-workbench/tests/planung_golden.rs`. Ein Fall hält das **heutige Verhalten** fest, auch wenn es ein
+Fehler ist; geändert wird ein Fall nur mit einem Ticket, das die neue Regel nennt.
 
 ## Aufbau
 
@@ -45,7 +45,7 @@ Namen und Argumente sind die der MCP-Tools der Workbench (ohne `checkout`):
 | `plan_queue` | `device` (optional) |
 | `plan_index` | `dry` (optional, Standard `true`) |
 
-Nicht Teil der Fälle sind Prüfungen der MCP-Schicht (`ticketPlanned` in `mcpsrv`: Ticket braucht Projekt und Sprint, das
+Nicht Teil der Fälle sind Prüfungen der MCP-Schicht (`ticket_planned` in `mcp/planning.rs`: Ticket braucht Projekt und Sprint, das
 Argument `checkout`) und alles, was Git braucht (Worktrees, `origin/sprint/…`, Ticket-Nummern aus anderen Checkouts).
 
 ## Maskierung beim Vergleich
@@ -61,11 +61,6 @@ Fehler hinterlässt (meist gleich `vorher/`).
 
 ## Fälle schreiben und erneuern
 
-`vorher/` und `aufruf.json` entstehen von Hand. Den Rest schreibt ein bewusster Lauf (Begründung in den Commit):
-
-```powershell
-$env:UPDATE_GOLDEN = "1"; go test ./internal/planning -run Golden   # im Ordner tools/k3c-workbench
-```
-
-Danach `git diff testdata/planung` lesen: Jede Änderung an `antwort.txt` oder `nachher/` ist eine Verhaltensänderung der
-Planungslogik. Prüfen (ohne Schreiben): `check_run go:test` mit Muster `Golden`.
+Alle Dateien eines Falls entstehen von Hand, es gibt keinen Schreibweg; ein neuer Fall erhöht `FAELLE_GESAMT` im Test. Jede
+Änderung an `antwort.txt` oder `nachher/` ist eine Verhaltensänderung der Planungslogik (Begründung in den Commit). Prüfen:
+`cargo test -p k3c-workbench --test planung_golden` in `rust/tools`.

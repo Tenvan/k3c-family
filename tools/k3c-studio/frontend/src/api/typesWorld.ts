@@ -195,7 +195,7 @@ export interface WorldBackend {
   worldNatureSet(id: string, island: string, stage: number, key: string, value: number | null, seed: string): Promise<WorldLevel>;
 }
 
-/** Arten je Welt (SI7.1): Wetter, Reittier und Einsiedler, gespeichert in den Katalog-Dateien */
+/** Arten je Welt (SI7.1): Wetter, Reittier und Einsiedler, gespeichert in `features` der Welt-Datei */
 export type PickKey = 'weather' | 'mount' | 'hermit';
 
 /** Wählbarer Endboss (WE6.4): ID und Anzeigename aus data/bosses.json */

@@ -21,5 +21,5 @@ meldet Vorboten am Vortag und die Wirkung von Nachtbeginn bis Tagesanbruch. Neue
 ## Integration
 
 - Abhängigkeiten: `state` (`weather_view`), `island`, `k3c-rng`, `k3c-data` (Wetter).
-- Daten: `data/weather.json` (`worlds`, Art, Parameter).
+- Daten: `data/weather.json` (Parameter je Art).
 - Konsumenten: `world/step.rs`, `enemies`, `unit`, `portal`/`step_spawns`.

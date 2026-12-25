@@ -1,6 +1,5 @@
 //! Tests zu `tavern.rs` (Go: `building_tavern_test.go`, W3.1, B-116/AC-01, Sprint W3 AC-01): Die gebaute Taverne liefert bei
-//! jedem Morgengrauen Landstreicher bis zum Maximum (Q30), Werte aus data/buildings.json › tavern.vagrants. Der Test über
-//! `step` wartet auf RU18 (Zahlplatz `new_hub_site`) und RU19 (`pure`).
+//! jedem Morgengrauen Landstreicher bis zum Maximum (Q30), Werte aus data/buildings.json › tavern.vagrants.
 
 use super::tavern::{vagrants_at, wander_radius};
 use super::testutil::*;

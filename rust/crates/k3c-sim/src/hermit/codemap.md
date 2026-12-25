@@ -23,5 +23,5 @@ Der Einwurf (`pay.rs`) markiert die Zahlung; `step_island` ruft `step_hermit` na
 ## Integration
 
 - Abhängigkeiten: `state` (`HermitState`, `Site`), `island`, `hub` (Prüfung), `k3c-rng`, `k3c-data` (`hermits.rs`).
-- Daten: `data/hermits.json` (`worlds`, Hütte, Preis, `hubSite`).
+- Daten: `data/hermits.json` (Hütte, Preis, `hubSite`).
 - Konsumenten: `economy`, `island`, `combat` (Schadensfaktor); Anzeige über `state/hermit_view.rs`.

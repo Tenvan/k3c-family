@@ -9,7 +9,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 
 | Nr. | Domäne | Typ | Prio | Status | Sprint | Titel |
 |---|---|---|---|---|---|---|
-| [B-001](B-001-altes-ticket.md) | SRV | Idee | mittel | offen | ZZ9 | Altes Ticket |
+| [B-001](B-001-altes-ticket.md) | SRV | Idee | mittel | offen | – | Altes Ticket |
 
 ## Archiv
 

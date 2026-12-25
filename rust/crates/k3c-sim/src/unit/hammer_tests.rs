@@ -1,5 +1,4 @@
-//! Tests zu `hammer.rs` (Go: `unit_hammer_test.go`, WI1, B-950 bis B-953). Jede Mechanik läuft mit 2 Spielern; die
-//! Tests über `Step` und `create_world` warten auf RU14.
+//! Tests zu `hammer.rs` (Go: `unit_hammer_test.go`, WI1, B-950 bis B-953). Jede Mechanik läuft mit 2 Spielern.
 
 use std::sync::Arc;
 

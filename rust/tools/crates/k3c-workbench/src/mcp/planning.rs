@@ -154,7 +154,7 @@ impl Workbench {
     }
 
     #[tool(
-        description = "Legt Ticket (nächste Nummer, Index), Sprint (in geplant/, Fahrplan), Session (Session-Tabelle) \
+        description = "Legt Ticket (nächste Nummer, Index; mit Projekt und vorhandenem Sprint, Status eingeplant), Sprint (in geplant/, Fahrplan), Session (Session-Tabelle) \
             oder Projekt (docs/projekte, Übersicht, Rang = letzter + 1) als Kopie der Vorlage an. Inhalte danach mit \
             plan_sections füllen. Nutze es bei: neues Ticket, neuer Sprint, neue Session, neues Projekt. Statt: Vorlage \
             von Hand kopieren.",

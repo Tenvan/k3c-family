@@ -1,8 +1,6 @@
-//! Inselgrößen (Go: `island_sizes_test.go`, WZ17.2, B-485/AC-02, AC-03; docs/rules/geplante-chunks.md § 7). Tests, die eine
-//! Insel bauen (`create_island`, RU14), tragen `ignore`; die Welt-Datei liest `parse_test_world`; `own_*` prüft,
+//! Inselgrößen (Go: `island_sizes_test.go`, WZ17.2, B-485/AC-02, AC-03; docs/rules/geplante-chunks.md § 7). Die
+//! Welt-Datei liest `parse_test_world`; `own_*` prüft,
 //! was schon läuft: `check_chunk_count(s)` auf einer von Hand gebauten `IslandDef`.
-
-#![allow(clippy::unimplemented)] // Rümpfe der ignorierten Tests: warten auf den genannten Sprint
 
 use std::collections::BTreeMap;
 

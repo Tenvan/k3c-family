@@ -1,9 +1,12 @@
 //! Review-Fixes KS4 (Port von `engine/sim/combat_review_test.go`): Zahlziel-Vorrang, Ziel-Prüfung, Banner je Monarch,
-//! Stufenwechsel, Spielstand. Tests, die Takt (RU14), Inseln (RU10) oder Zahlziele (RU18) brauchen, tragen `ignore`.
+//! Stufenwechsel, Spielstand.
 
 use super::SpotKind;
 use super::data::COMBAT_GENERAL;
 use super::testutil::{combat_pay, combat_stage, group_ready, run, spawn_soldiers, spot_for};
+use crate::enemies::testutil::{DT, build_site, legacy_rules};
+use crate::island::testutil::{load_island, must_island, save_json, test_data};
+use crate::island::{add_island_player, step_island};
 
 #[test]
 fn ausloeser_baner_nicht_von_bauplatz_ueberdeckt() {
@@ -67,13 +70,50 @@ fn schluessel_von_schild_und_ausloeser_ohne_monarch() {
 }
 
 #[test]
-#[ignore = "Port offen (B-1103): Rumpf nur `panic!`; Go-Test braucht Stufenwechsel am Tor (`moveToStage`, Banner `bannerOut`)"]
 fn banner_bleibt_beim_stufenwechsel_am_tor() {
-    panic!("RU10: mustIsland, moveToStage (Banner, bannerOut)");
+    let data = test_data();
+    let mut isl = must_island(&data, "banner-wechsel", &[0, 1]);
+    for _ in 0..2 {
+        add_island_player(&mut isl, 0);
+    }
+    for (w, kind) in isl.stages.iter_mut().zip(["stairsDown", "stairsUp"]) {
+        legacy_rules(w); // Go-Regel; nativ zieht das Banner ab NW10.2 mit
+        w.cycle_speed = 0.0;
+        build_site(w, kind);
+    }
+    let w = &mut isl.stages[0];
+    let stairs = w.sites.iter().find(|s| s.kind == "stairsDown").expect("Treppe").x;
+    for p in &mut w.players {
+        (p.x, p.vx, p.banner, p.banner_out) = (stairs, 0.0, 1, true);
+    }
+    // Ohne native Regeln geht hinunter, wer lange genug an der Treppe steht.
+    let seconds = isl.stages[0].vals.as_ref().map_or(0.0, |v| v.hub.travel.seconds);
+    for _ in 0..(2.0 * seconds / DT) as usize {
+        if isl.stages[1].players.len() < 2 {
+            step_island(&mut isl, &[], &data.difficulty, DT);
+        }
+    }
+    assert_eq!(isl.stages[1].players.len(), 2, "beide sind unten");
+    for p in &isl.stages[1].players {
+        assert_eq!((p.banner, p.banner_out), (0, false), "Monarch {}", p.index);
+    }
 }
 
 #[test]
-#[ignore = "Port offen (B-1103): Rumpf nur `panic!`; Go-Test braucht Insel-Spielstand mit Gruppenführer, Gruppe und `combat.shields`"]
 fn gruppenfuehrer_und_schild_im_spielstand() {
-    panic!("RU10: mustIsland, ToSave, loadIsland (Leader, Group, combat.shields)");
+    let data = test_data();
+    let mut isl = must_island(&data, "stand-gruppe", &[0]);
+    for _ in 0..2 {
+        add_island_player(&mut isl, 0);
+    }
+    let w = &mut isl.stages[0];
+    spawn_soldiers(w, 4);
+    let lead = w.troops.last_mut().expect("Soldat");
+    (lead.leader, lead.group) = (true, lead.id);
+    w.combat.shields = 2;
+    let loaded = load_island(&data, &save_json(&isl, "2026-11-15T10:00:00Z"));
+    let w = &loaded.stages[0];
+    let leaders: Vec<_> = w.troops.iter().filter(|t| t.leader).collect();
+    assert_eq!((leaders.len(), w.combat.shields), (1, 2));
+    assert_eq!(leaders[0].group, leaders[0].id, "Gruppe aus dem Führer gebildet");
 }

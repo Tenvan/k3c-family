@@ -145,7 +145,7 @@ describe('Flaschenpost entfernt (B-1389)', () => {
       .split('\n').filter(Boolean);
     expect(named).toContain('tests/projectRules.test.ts'); // die Suche greift
     expect(named.filter((file) => !MAY_NAME_IT.some((ok) => file.startsWith(ok)))).toEqual([]);
-  });
+  }, 60_000); // sucht das ganze Repo ab, unter Last länger als die 5 s von Vitest
 
   it('auch ihre Dateinamen sind weg', () => {
     for (const gone of ['data/bottle.json', 'rust/crates/k3c-sim/src/bottle', 'rust/crates/k3c-data/src/bottle.rs',

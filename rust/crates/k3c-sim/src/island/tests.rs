@@ -1,6 +1,5 @@
-//! Insel-Tests (Go: `island_test.go`, SP12.1): mehrere Stufen ticken gemeinsam, ein Vorrat je Insel, deterministisch.
-//! Alle sechs Go-Tests bauen eine Insel (`create_island`, `step_island`) und warten auf RU14 (`create_world_with`, `step`).
-//! Die Tests darunter (ohne Go-Gegenstück) prüfen, was schon läuft: die Fehlerwege der Erzeugung, `stage_ref` und
+//! Insel-Tests (Go: `island_test.go`, SP12.1): mehrere Stufen ticken gemeinsam, ein Vorrat je Insel, deterministisch. Die
+//! Tests darunter (ohne Go-Gegenstück) prüfen, was schon läuft: die Fehlerwege der Erzeugung, `stage_ref` und
 //! `put_stage_ref`.
 
 use std::sync::Arc;

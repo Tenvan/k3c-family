@@ -1,7 +1,5 @@
 //! data/mounts.json: Welt-Reittiere (RU62.8, B-970). Neue Datei neben `monarch.json`, die Go-Ladepfade kennen sie nicht;
 //! die Sim liest sie in `k3c-sim/src/mounts/`.
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{Fehler, check, decode};
@@ -19,9 +17,6 @@ pub struct MountsFile {
     /// Das Gatter, an dem das Reittier gekauft wird.
     #[serde(rename = "mountGate")]
     pub mount_gate: MountGateData,
-    /// Welt-ID auf Reittier-ID; `standard` gehört nicht dazu, Welten ohne Eintrag haben kein Reittier.
-    #[serde(rename = "worlds")]
-    pub worlds: BTreeMap<String, String>,
     /// Ausdauer des Galopps (AU1, B-1228): Vorgabe für alle Reittiere.
     #[serde(rename = "stamina")]
     pub stamina: StaminaData,
@@ -97,8 +92,7 @@ impl MountsFile {
     }
 }
 
-/// Liest und prüft mounts.json: Faktoren >= 1, Preis > 0, IDs eindeutig, jede ID in `worlds` im Katalog, kein Eintrag für
-/// `standard`, Abstand und Reichweite größer 0.
+/// Liest und prüft mounts.json: Faktoren >= 1, Preis > 0, IDs eindeutig, Abstand und Reichweite größer 0.
 pub fn load(raw: &str) -> Result<MountsFile, Fehler> {
     let f: MountsFile = decode("data/mounts.json", raw)?;
     check("data/mounts.json", validate(&f))?;
@@ -146,14 +140,6 @@ fn validate(f: &MountsFile) -> Result<(), String> {
             return Err(format!("Reittier {:?}: staminaMax negativ oder unter resumeAt", m.id));
         }
     }
-    for (world, id) in &f.worlds {
-        if world == "standard" {
-            return Err("worlds: die Welt standard hat kein Welt-Reittier".to_string());
-        }
-        if f.entry(id).is_none() {
-            return Err(format!("worlds: Welt {world:?} nennt das unbekannte Reittier {id:?}"));
-        }
-    }
     if !positive(f.mount_gate.min_hub_distance_units) {
         return Err("mountGate.minHubDistanceUnits muss größer 0 sein".to_string());
     }
@@ -169,28 +155,17 @@ mod tests {
 
     const RAW: &str = include_str!("../../../../data/mounts.json");
 
-    /// AC-04 `mounts_load`: die Datei lädt, Faktoren und Preise stimmen, `standard` hat kein Reittier.
+    /// AC-04 `mounts_load`: die Datei lädt, Faktoren und Preise stimmen.
     #[test]
     fn mounts_load() {
         let f = load(RAW).expect("mounts.json");
         assert_eq!(f.mounts.len(), 2);
-        assert_eq!(f.worlds.get("sengoku").map(String::as_str), Some("sengokuHorse"));
-        assert_eq!(f.worlds.get("nil").map(String::as_str), Some("camel"));
-        assert!(!f.worlds.contains_key("standard"));
         assert!(
             f.mounts
                 .iter()
                 .all(|m| m.price > 0 && m.sprint_factor >= 1.0 && m.speed_factor >= 1.0)
         );
         assert_eq!(f.mount_gate.min_hub_distance_units, 40.0);
-    }
-
-    /// AC-04: eine unbekannte ID in `worlds` lässt das Laden mit klarer Meldung scheitern.
-    #[test]
-    fn mounts_unbekannte_id_scheitert() {
-        let bad = RAW.replace("\"nil\": \"camel\"", "\"nil\": \"drache\"");
-        let e = load(&bad).expect_err("unbekannte ID").to_string();
-        assert!(e.contains("drache") && e.contains("nil"), "{e}");
     }
 
     #[test]
@@ -206,7 +181,6 @@ mod tests {
                 "\"sprintFactor\": 1.3, \"price\": 0",
             ),
             ("\"minHubDistanceUnits\": 40", "\"minHubDistanceUnits\": 0"),
-            ("\"nil\": \"camel\"", "\"standard\": \"camel\""),
         ] {
             assert!(RAW.contains(from), "Vorlage fehlt: {from}");
             assert!(load(&RAW.replace(from, to)).is_err(), "{to}");

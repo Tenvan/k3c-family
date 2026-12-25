@@ -1,6 +1,5 @@
 //! Skill-Rahmen (Go: `skills_test.go`): Slot-Befehl, Abklingzeit je Spieler, nicht gelernt = nichts, Gating (S1.2a, B-119).
-//! Wo ein Skill wirkt, meldet er `skillCast` über `emit` und `unit_x` (events.go): diese Tests warten auf RU19, ebenso jeder
-//! Test über `step` (`pure`). Die Tests ab `own_` haben kein Go-Gegenstück und prüfen die Teile ohne diese Funktionen.
+//! Die Tests ab `own_` haben kein Go-Gegenstück und prüfen die Teile ohne diese Funktionen.
 
 use super::testutil::*;
 use crate::enemies::testutil::{add_player, quiet_world, spawn};

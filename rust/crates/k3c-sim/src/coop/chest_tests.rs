@@ -139,7 +139,7 @@ fn stufe_ohne_truhe_hat_keine_doppel_truhe() {
 #[test]
 fn welt_ohne_koop_regeln_bleibt_normal() {
     let mut data = coop_data();
-    data.coop.worlds.clear(); // wie `standard`: Welt nicht in coop.json
+    data.features.coop = false; // wie `standard`
     let (mut isl, x) = coop_island(&data, 2);
     assert!(isl.stages[0].coop_cfg.is_none());
     add_chest(&mut isl, 0, x);
