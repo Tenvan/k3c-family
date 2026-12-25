@@ -1,6 +1,6 @@
-//! Vergleichslisten fürs Speichern (B-1369): Der Spielstand nennt nur, was gegenüber der frischen Welt fehlt. In Biomen
-//! mit Mindestzahlen (`minChunks`, B-1380) entsteht sie mit denselben Erzeugungs-Werten wie die gespielte Stufe, sonst
-//! hängt sie wie in Go an Seed, Biom und neutraler Natur. Sie bei jedem Speichern neu zu bauen, kostete je Stufe rund
+//! Vergleichslisten fürs Speichern (B-1369): Der Spielstand nennt nur, was gegenüber der frischen Welt fehlt. Mit nativen
+//! Regeln (B-1407) und in Biomen mit Mindestzahlen (`minChunks`, B-1380) entsteht sie wie die gespielte Stufe, sonst hängt
+//! sie wie in Go an Seed, Biom und neutraler Natur. Sie bei jedem Speichern neu zu bauen, kostete je Stufe rund
 //! 1 ms im Takt.
 
 use std::cell::RefCell;
@@ -76,9 +76,9 @@ impl FreshStages {
 
 /// Die Vergleichsstufe frisch aus dem Seed.
 fn build(w: &World, seed: &str, lair: bool, vals: &Arc<WorldValues>) -> Result<Fresh, Fehler> {
-    let opts = if w.biome.min_chunks.is_empty() {
-        // Go: `newWorld(depth, seed, Options{})`. Weicht von der gespielten Stufe ab; Abgebautes kann nach dem Laden
-        // wieder dastehen (B-1407). Die eingefrorene Referenz e2e/flow.json hält diesen Stand fest.
+    let exact = vals.native_rules || !w.biome.min_chunks.is_empty();
+    let opts = if !exact {
+        // Go: `newWorld(depth, seed, Options{})`. Weicht von der gespielten Stufe ab; nur für alte Regeln.
         Options {
             nature: neutral_nature(&w.biome),
             ..Options::default()
@@ -94,7 +94,10 @@ fn build(w: &World, seed: &str, lair: bool, vals: &Arc<WorldValues>) -> Result<F
             ..Options::default()
         }
     };
-    let world = create_world(&w.biome, seed, &opts).map_err(Fehler::Spielstand)?;
+    let mut world = create_world(&w.biome, seed, &opts).map_err(Fehler::Spielstand)?;
+    if exact {
+        super::create::finish_stage(&mut world, vals);
+    }
     Ok(Fresh::of(&world))
 }
 

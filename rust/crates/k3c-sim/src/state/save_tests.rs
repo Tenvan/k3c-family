@@ -8,7 +8,7 @@ use k3c_data::{Source, load_all};
 
 use super::fehler::Fehler;
 use super::save::*;
-use super::save_apply::{apply_upgrade, set};
+use super::save_apply::apply_upgrade;
 use super::save_economy::*;
 use super::{Plot, ResourceNode, Site, Troop, World, WorldValues};
 
@@ -47,7 +47,10 @@ fn keys_und_without_behalten_die_reihenfolge() {
     let marked = keys(&nodes, |n| n.marked.then(|| key(&n.kind, n.x)));
     assert_eq!(marked, ["tree@3.00"]);
     assert_eq!(without(&all, &["rock@1.50".to_string()]), ["tree@3.00", "tree@9.00"]);
-    assert_eq!(set(&all).len(), 3);
+    let twins = ["a", "b", "a"].map(String::from);
+    let one_left = ["a".to_string()];
+    assert_eq!(missing(&twins, &one_left), ["b", "a"], "gezählt fehlt ein Zwilling");
+    assert_eq!(without(&twins, &one_left), ["b"], "als Menge fehlt keiner");
 }
 
 #[test]

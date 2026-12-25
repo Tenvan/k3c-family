@@ -16,6 +16,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 | NW6 | DEV, SIM, INF, PLAT | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | `aktiv/NW6-werkzeug-und-daten-schulden/` |
 | NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | `aktiv/NW14-alte-grafik-abbauen/` |
+| NW15 | SIM, SRV, INF | NAC | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | – | `aktiv/NW15-spielstand-und-regel-fehler/` |
 
 ## Offen am Gerät
 
@@ -32,7 +33,6 @@ keine
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW15 | SIM, SRV, INF | NAC | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | – | bereit | `geplant/NW15-spielstand-und-regel-fehler/` |
 | NW16 | CLI | NAC | Hinweise an Horn, Turm, Mauer und Schiff | – | bereit | `geplant/NW16-hinweise-an-horn-turm-schiff/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
