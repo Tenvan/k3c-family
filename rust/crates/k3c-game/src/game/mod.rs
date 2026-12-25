@@ -7,6 +7,7 @@
 mod advance;
 pub mod assets;
 pub mod blend;
+pub mod chart;
 pub mod clock;
 pub mod devices;
 pub mod devkeys;

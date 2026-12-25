@@ -22,8 +22,12 @@ const PAPER: &str = "papier";
 
 /// Ein Spiel mit Paketen, in denen nur `first` schon liegt.
 fn game(name: &str, first: &str, c: &mut Batch) -> Game {
+    game_from(grafik(name), first, c)
+}
+
+fn game_from(grafik_dir: std::path::PathBuf, first: &str, c: &mut Batch) -> Game {
     let mut lib = Library::new(Config {
-        grafik_dir: grafik(name),
+        grafik_dir,
         font_path: "gibt-es-nicht.ttf".into(),
         ..Config::default()
     })
@@ -217,7 +221,11 @@ fn stairs(at: &[f64]) -> Vec<Stage> {
 
 /// Ein Spiel in der Höhle mit fertigem Paket.
 fn cave_game(name: &str, c: &mut Batch, at: &[f64]) -> Game {
-    let mut g = game(name, "cave", c);
+    cave_from(grafik(name), c, at)
+}
+
+pub(in crate::game) fn cave_from(dir: std::path::PathBuf, c: &mut Batch, at: &[f64]) -> Game {
+    let mut g = game_from(dir, "cave", c);
     (g.load.levels, g.load.menu_art) = (vec!["cave".to_string()], false);
     g.frame.campaign.run = 1; // vergisst die Menükulisse
     g.frame.seats = seats(&vec![0; at.len()]);
@@ -226,7 +234,7 @@ fn cave_game(name: &str, c: &mut Batch, at: &[f64]) -> Game {
 }
 
 /// Läuft `n` Takte und lädt dabei.
-fn run(g: &mut Game, c: &mut Batch, n: u32) {
+pub(in crate::game) fn run(g: &mut Game, c: &mut Batch, n: u32) {
     for _ in 0..n {
         g.sync_levels();
         g.run_pending_load(c);
@@ -346,7 +354,8 @@ fn vorladen_kennt_den_endboss_der_insel() {
         for (boss, stages, want) in [
             ("forestChieftain", 3, Lair::Boss("forestChieftain".into())),
             ("", 3, Lair::Usual),
-            ("forestChieftain", 5, Lair::None),
+            ("forestChieftain", 5, Lair::Usual),
+            ("forestChieftain", 2, Lair::None),
         ] {
             let mut g = cave_game("beside-endboss", c, &[107.0]);
             g.frame.campaign.island = "insel".into();
@@ -380,7 +389,12 @@ fn frisches_spiel_wartet_hinter_dem_ladebildschirm() {
             g.loading() && g.load.levels == ["forest"],
             "Papier da, gemaltes Paket noch nicht"
         );
+        g.draw_loading(c);
+        assert!((0.1..0.9).contains(&g.load.progress), "der Balken springt nicht zurück");
         finish(&mut g, c);
         assert!(!g.loading() && !g.held(0));
     });
 }
+
+#[path = "loading_apart_tests.rs"]
+mod apart;

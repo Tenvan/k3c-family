@@ -5,6 +5,18 @@
   "shade": {"from": "openings", "base": 0.28, "dx": 0, "radius": [700, 1500], "glow": [1, 0.55]},
   "trees": false,
   "ceiling": true,
+  "river": {
+    "look": {"calm": 0.76, "sparkle": 0.35, "path": 0.9},
+    "tones": {
+      "tag": {"water": "#5e3e16", "waterK": 0.36, "glint": "#ffd28c"},
+      "nacht": {"water": "#3d2a12", "waterK": 0.36, "glint": "#f0b468"}
+    },
+    "ground": [
+      {"kind": "strip", "piece": "fluss-mine/ufer", "art": "bank"},
+      {"kind": "scatter", "family": "mine/halme", "art": "grass", "seed": 213, "step": 240, "y": [646, 654], "size": [0.7, 1.2], "chance": 0.45},
+      {"kind": "scatter", "family": "fluss-mine/sohle", "art": "body", "seed": 2131, "step": 1750, "margin": 560, "y": 645, "chance": 0.8}
+    ]
+  },
   "far": [
     {"kind": "sky", "piece": "landschaft/himmel-striche"},
     {"kind": "strip", "piece": "mine/schacht", "art": "far", "ramp": "cloud", "haze": 0.8, "scroll": 0.05},

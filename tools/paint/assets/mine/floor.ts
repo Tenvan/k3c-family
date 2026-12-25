@@ -1,6 +1,6 @@
 // Boden der Mine auf denselben Linien: festgefahrene Erde mit Fahrspuren und Steinen, davor die Uferbank aus Lehm und Bruchstein (Art „ufer“).
 // Bohlenverbau, Pflöcke und dürre Halme stehen als Streuung darauf.
-import { fbm, glatt, hash2, klemme, mix, ringfbm, zufall, type Ebenen, type Stueck } from '../../core';
+import { glatt, hash2, klemme, mix, ringfbm, zufall, type Ebenen, type Stueck } from '../../core';
 import { linie, type Buckel } from '../cave/common';
 import { maleFels, type Stelle } from '../cave/limestone';
 import { Relief } from '../cave/relief';
@@ -12,7 +12,8 @@ import { balken, bund } from './timber';
 
 const wellen = (tief: number, liste: readonly number[]): Buckel[] => liste.map((x, i) => [x, 80 + (i % 3) * 40, (i % 2 ? -1 : 1) * tief * (0.6 + 0.2 * (i % 3))]);
 const RAND = linie(BREITE, 598, wellen(4, [240, 610, 980, 1330, 1720, 2090, 2460, 2830, 3190, 3570]), 8, 1721, true);
-const KANTE = linie(BREITE, 645, wellen(5, [90, 470, 800, 1170, 1510, 1880, 2240, 2620, 2960, 3300, 3680]), 7, 1731, true);
+/** Kante des Ufers; der Fluss der Mine (`river-mine`) schließt daran an. */
+export const KANTE = linie(BREITE, 645, wellen(5, [90, 470, 800, 1170, 1510, 1880, 2240, 2620, 2960, 3300, 3680]), 7, 1731, true);
 const WASSER = linie(BREITE, 697, wellen(13, [300, 690, 1040, 1400, 1790, 2160, 2510, 2880, 3230, 3620]), 11, 1741, true);
 const X = (x: number) => ((Math.floor(x) % BREITE) + BREITE) % BREITE;
 
@@ -56,7 +57,7 @@ function ufer(): Ebenen {
     for (let k = 0; k < 3; k++) R.stein(x + (r() - 0.5) * s * 4, WASSER[X(x)] + 1 - r() * 5, 2 + r() * 5, 2 + r() * 3, 1900 + n * 4 + k, 30);
   }
   const tief = (x: number, y: number) => klemme((y - KANTE[X(x)]) / (WASSER[X(x)] - KANTE[X(x)])), b = maleFels(R, { seed: 1797, moos: 0, strich: 0.7, fuge: 0.3, zuwachs: true, dunkel: (x, y) => 1.05 - 0.5 * tief(x, y), werte: (q) => {
-    const stein = klemme(0.25 + 0.75 * glatt(0.42, 0.6, fbm(q.x / 90, q.y / 40, 3, 1798))), [t, g, s] = alsBoden(stein, mix(1.05, 0.5, tief(q.x, q.y)))(q);
+    const stein = klemme(0.25 + 0.75 * glatt(0.42, 0.6, ringfbm(q.x, q.y, BREITE, 90, 40, 3, 1798))), [t, g, s] = alsBoden(stein, mix(1.05, 0.5, tief(q.x, q.y)))(q);
     return [t * 0.85, g, s];
   } });
   return { farbe: b.ebene(), fx: 0, fy: GEH - oben };

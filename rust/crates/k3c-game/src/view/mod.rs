@@ -91,6 +91,7 @@ pub mod stress;
 pub mod stress_limits;
 pub mod trophy;
 pub mod voyage;
+pub mod weather;
 
 /// MaxPlayers ist die Höchstzahl lokaler Spieler (Zellen) im Split-Screen.
 pub const MAX_PLAYERS: usize = 2;

@@ -2,6 +2,7 @@
 //! Hub-Stufe ausbauen. Gos Abschnitt vor `DevBuildAll`.
 
 use crate::island::Island;
+use crate::island::stairs::pair_stairs;
 use crate::state::World;
 use crate::state::links::values;
 use crate::state::site_view::site_hub_level_of;
@@ -11,7 +12,8 @@ use crate::world::ship::{harbor, ship_base_stages};
 
 /// Go: `DevBuildAll`: baut jede Stufe der Insel auf `level` aus: Hub-Stufe, gebaute Plätze mit Ausbau-Stufen (Mauer, Turm)
 /// und alle noch freien Plätze, deren Hub-Stufe und Linie bis `level` reicht (Tore bleiben, sie hängen an der äußersten
-/// Mauer). Laufende Ausbauten und Aufträge entfallen. `false`: `level` außerhalb 1 bis Anzahl `hub.json › levels`.
+/// Mauer). Laufende Ausbauten und Aufträge entfallen. Zu jeder Treppe steht danach die Gegentreppe (B-1385). `false`:
+/// `level` außerhalb 1 bis Anzahl `hub.json › levels`.
 pub fn dev_build_all(isl: &mut Island, level: i64) -> bool {
     let Some(first) = isl.stages.first() else {
         return false;
@@ -32,6 +34,7 @@ pub fn dev_build_all(isl: &mut Island, level: i64) -> bool {
             dev_build_site(w, si, level);
         }
     }
+    pair_stairs(isl);
     true
 }
 
@@ -82,6 +85,7 @@ pub fn dev_ready_to_sail(isl: &mut Island) -> bool {
     let stages = ship_base_stages(w);
     dev_build_site(w, si, stages);
     isl.endboss_defeated = true;
-    isl.endboss = None;
+    let stages = &isl.stages;
+    isl.endboss.retain(|f| stages.get(f.home).is_some_and(|w| w.side_lair));
     true
 }

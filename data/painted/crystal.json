@@ -58,6 +58,19 @@
   "ceiling": true,
   "water": "landschaft/wasser-striche",
   "waterLook": { "calm": 0.8, "sparkle": 1, "path": 1 },
+  "river": {
+    "look": { "calm": 0.95, "sparkle": 0.45, "path": 0.9, "clear": 0.62 },
+    "tones": { "fest": { "water": "#0b3a66", "waterK": 0.12, "glint": "#c4f2fa" } },
+    "under": [
+      { "kind": "strip", "piece": "fluss-kristall/grund", "art": "color" },
+      { "kind": "strip", "piece": "fluss-kristall/lichtnetz-1", "art": "color", "haze": 1, "speed": 5, "alpha": 0.95 },
+      { "kind": "strip", "piece": "fluss-kristall/lichtnetz-2", "art": "color", "haze": 1, "speed": -4, "offset": 700, "alpha": 0.8 }
+    ],
+    "ground": [
+      { "kind": "strip", "piece": "kristall/ufer", "art": "bank", "y": 626 },
+      { "kind": "scatter", "family": "kristall/druse", "art": "trunk", "soft": 60, "strength": 0.8, "glow": 1, "seed": 22, "step": 560, "y": [650, 688], "chance": 0.7, "size": [0.6, 1.1] }
+    ]
+  },
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
     { "kind": "strip", "piece": "kristall/wand-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.04, "y": 626 },

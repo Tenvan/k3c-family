@@ -105,6 +105,8 @@ impl Library {
         mount: &str,
         variant: &str,
     ) -> Result<Actor, ArtError> {
+        #[cfg(test)]
+        super::asked::note(|| format!("Rig {rider}{mount}"));
         let a = self.rigs.as_mut().ok_or_else(not_loaded)?;
         let r = rig(a, rider)?;
         let m = rig(a, mount)?;

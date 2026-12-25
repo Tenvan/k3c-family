@@ -53,6 +53,7 @@ fn inhalt_kacheln_trophaeen_schiff_und_zeilen() {
         done,
         ship,
         trophy: if done { "objekte/trophaee-standard" } else { "" },
+        painted: if done { "weltbilder/trophaee-standard" } else { "" },
     };
     assert!(p.on);
     assert_eq!(

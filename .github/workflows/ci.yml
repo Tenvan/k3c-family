@@ -80,7 +80,8 @@ jobs:
     if: github.event_name != 'pull_request'
     name: Rust · fmt · clippy · Tests · Paket (Windows)
     runs-on: windows-latest
-    timeout-minutes: 45
+    # Üblich sind 40 Minuten. Nach einem großen Umbau am Maler malt der Lauf alles neu, das allein dauert 20 bis 40 Minuten.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust
@@ -101,21 +102,34 @@ jobs:
       # Vor den Tests: Spiel-Tests lesen die gerenderte Grafik (nicht eingecheckt, B-737).
       - run: task gen:paper
         working-directory: .
-      - run: cargo test --workspace
-      # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
-      - run: cargo test -p k3c-devproto -p k3c-devwin
       # Gemalte Grafik (Entscheidung 015, nicht eingecheckt): Der Cache hält die fertigen Bilder, der Maler malt nur Stücke mit
-      # geändertem Schlüssel. Die Tests oben brauchen sie nicht; gemalt wird erst im Paketbau (gen:gemalt).
-      - uses: actions/cache@v6
+      # geändertem Schlüssel. Auch sie steht vor den Tests: Obergrenzen je Blatt und der Nachweis, dass kein altes Bild mehr
+      # erscheint (B-1383), prüfen die echten Blätter; der Paketbau unten malt dann nichts mehr. Gespeichert wird gleich nach
+      # dem Malen: Scheitert später ein Test, muss der nächste Lauf nicht von vorn malen.
+      - uses: actions/cache/restore@v6
+        id: gemalt
         with:
           path: public/grafik/gemalt
           key: gemalt-${{ runner.os }}-${{ hashFiles('tools/paint/**') }}
           restore-keys: gemalt-${{ runner.os }}-
-      - run: task rust:game:build
+      - run: task gen:gemalt
         working-directory: .
         env:
           # sonst Kerne minus 4, auf dem Runner also nur ein Stück gleichzeitig
           K3C_PAINT_JOBS: 4
+      - uses: actions/cache/save@v6
+        if: steps.gemalt.outputs.cache-hit != 'true'
+        with:
+          path: public/grafik/gemalt
+          key: ${{ steps.gemalt.outputs.cache-primary-key }}
+      - run: cargo test --workspace
+        env:
+          # fehlende gemalte Blätter sind hier ein Fehler; ohne den Schalter überspringen sich die Tests
+          K3C_PAINTED_REQUIRE: 1
+      # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
+      - run: cargo test -p k3c-devproto -p k3c-devwin
+      - run: task rust:game:build
+        working-directory: .
       # Paket prüfen (RU57, B-1137): Pflicht- und verbotene Dateien, EXE höchstens 40 MB (Schwelle G1, B-1016), LIZENZEN.txt
       # mit Crate-Abschnitten. Der Bau ruft dieselbe Prüfung schon; der eigene Schritt macht ein Scheitern sichtbar. Kein Artefakt-Upload.
       - name: Paket prüfen

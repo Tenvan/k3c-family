@@ -68,6 +68,27 @@ fn zeichnen_setzt_genau_ein_rechteck() {
     assert_eq!(leer.rects, 0);
 }
 
+/// Gemalt reicht die Zelle bis unter Ufer und Wasser: Der Nebel deckt sie ganz, sonst endete er an der Gehlinie in einer Kante.
+/// Wo der gemalte Staub liegt, bleibt vom Schleier des Sandsturms die Hälfte.
+#[test]
+fn gemalt_ohne_kante_an_der_gehlinie() {
+    let (world, c) = (World::new(None), layer_cell(10.0));
+    let drawn = |event: &str, dusty: bool| {
+        let mut b = k3c_platform::Frame::new();
+        b.begin();
+        world.draw_painted_veil(&mut b, &frame(night_with(&[event], 0)), &c, dusty);
+        b.finish();
+        b.instances()
+            .map(|i| ([i.t[0], i.t[1], i.m[0], i.m[3]], i.c[3]))
+            .collect::<Vec<_>>()
+    };
+    let r = c.rect.to_rect();
+    let whole = [r.x, r.y, r.w, r.h];
+    assert_eq!(drawn("fog", true), [(whole, FOG_VEIL[3])]);
+    assert_eq!(drawn("sandstorm", false), [(whole, SANDSTORM_VEIL[3])]);
+    assert_eq!(drawn("sandstorm", true), [(whole, SANDSTORM_VEIL[3] / 2.0)]);
+}
+
 /// Frieden (leere `night_events`) und Dämmerungs-Ankündigung legen keinen Schleier, ein unbekanntes Event auch nicht.
 #[test]
 fn frieden_daemmerung_und_unbekanntes_event_ohne_schleier() {

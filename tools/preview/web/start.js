@@ -1,7 +1,11 @@
-// Startseite: das Intro ganz oben (Wunsch von Ralf), darunter das Neueste und die offenen Wünsche.
+// Startseite: das Intro ganz oben (Wunsch von Ralf), darunter die offenen Änderungen und das Neueste. Alle gemerkten
+// Änderungen haben ihren eigenen Reiter (B-1415).
 
-import { el, last, pieces, state } from './data.js';
-import { gallery } from './gallery.js';
+import { buildingPicture } from './buildings.js';
+import { el, kind, last, openChanges, pieces, state } from './data.js';
+import { arrange, gallery } from './gallery.js';
+import { sprite } from './sprite.js';
+import { isEditing, wishRow } from './wishrow.js';
 
 /** Der ganze Startfilm mit Ton. */
 const INTRO = 'S208';
@@ -21,23 +25,74 @@ function intro() {
   return [film];
 }
 
-function wishList(open) {
-  const waiting = state.wishes.filter((w) => w.status !== 'erledigt');
-  if (waiting.length === 0) return [];
-  const rows = waiting.map((wish) => {
-    const row = el('button', 'waiting');
-    row.append(el('b', 'code', wish.code), el('span', '', wish.text), el('i', '', wish.status));
-    row.onclick = () => open(wish.code);
-    return row;
-  });
-  const list = el('div', 'waiting-list');
-  list.append(...rows);
-  return [el('h2', '', 'Offene Wünsche'), list];
+/** Adresse des Standbilds; Filme und Klänge ohne Standbild haben keins. */
+function stillOf(piece) {
+  const version = piece && last(piece);
+  return version && [version.small, version.url].find((address) => address && kind(address) === 'img');
+}
+
+/** Kleines Bild der Stelle. */
+function thumb(picture, url) {
+  if (picture) return sprite(picture, Math.min(132 / picture.box[2], 84 / picture.box[3]));
+  if (!url) return el('span');
+  const image = el('img');
+  Object.assign(image, { alt: '', loading: 'lazy', src: url });
+  return image;
+}
+
+const cards = new Map();
+
+/** Karte mit Bild, Ort und bearbeitbarer Zeile; sie bleibt beim Nachladen stehen. */
+function changeCard(place, wish, open, refresh) {
+  const piece = pieces().find((p) => p.code === wish.code);
+  const title = piece ? `${piece.group}: ${piece.title}` : (wish.title ?? 'gibt es nicht mehr');
+  const key = `${place}/${wish.nr}`;
+  const row = wishRow(wish, place, refresh);
+  const card = cards.get(key) ?? { box: el('article', 'change-card'), spot: el('button', 'spot'), shown: '' };
+  if (!cards.has(key)) card.box.append(card.spot, row);
+  cards.set(key, card);
+  const picture = piece ? undefined : buildingPicture(wish.code);
+  const url = stillOf(piece);
+  const shown = [title, picture?.url, url].join('|');
+  if (card.shown !== shown) {
+    card.shown = shown;
+    const words = el('span');
+    words.append(el('b', 'code', wish.code), el('small', '', title));
+    card.spot.replaceChildren(thumb(picture, url), words);
+  }
+  card.spot.onclick = () => open(wish.code);
+  return card.box;
+}
+
+const lists = new Map();
+
+/** Liste einer Ansicht; `key` hält sie über das Nachladen hinweg. `place` ist auf einem Reiter gleich: Wechselt ein Wunsch die Liste, wandert seine Zeile mit. */
+function changes(key, place, list, open, refresh) {
+  const box = lists.get(key) ?? el('div', 'changes');
+  lists.set(key, box);
+  arrange(box, [...list].sort((a, b) => b.nr - a.nr).map((wish) => changeCard(place, wish, open, refresh)));
+  return box;
+}
+
+/** Reiter „Gemerkte Änderungen“: alles, was Ralf sich notiert hat. `refresh` holt nach einer Änderung den neuen Stand. */
+export function showChanges(open, refresh) {
+  const done = state.wishes.filter((w) => w.status === 'erledigt');
+  const waiting = openChanges();
+  if (state.wishes.length === 0) return [el('p', 'empty', 'Noch nichts gemerkt. Öffne ein Bild, einen Ort oder ein Gebäude und schreib dazu, was anders werden soll.')];
+  return [
+    ...(waiting.length > 0 ? [el('h2', '', 'Offen'), changes('open', 'list', waiting, open, refresh)] : [el('p', 'empty', 'Alle Änderungen sind erledigt.')]),
+    ...(done.length > 0 ? [el('h2', '', 'Erledigt'), changes('done', 'list', done, open, refresh)] : []),
+  ];
 }
 
 /** `open` öffnet ein Stück oder einen Ort. */
-export function showStart(open) {
+export function showStart(open, refresh) {
   const newest = pieces().filter((p) => p.code !== INTRO && !p.code.startsWith('E'))
     .sort((a, b) => last(b).time - last(a).time).slice(0, NEWEST);
-  return [...intro(), ...wishList(open), el('h2', '', 'Zuletzt dazugekommen'), gallery('neu', newest, false, open)];
+  // ein eben erledigter Wunsch bleibt stehen, solange Ralf an ihm schreibt
+  const waiting = state.wishes.filter((w) => w.status !== 'erledigt' || isEditing(w.nr, 'start'));
+  return [
+    ...intro(), ...(waiting.length > 0 ? [el('h2', '', 'Gemerkte Änderungen'), changes('start', 'start', waiting, open, refresh)] : []),
+    el('h2', '', 'Zuletzt dazugekommen'), gallery('neu', newest, false, open),
+  ];
 }

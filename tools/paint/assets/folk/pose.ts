@@ -18,6 +18,8 @@ export const FERSE = 36;
 export interface Haltung extends Record<string, number> {
   /** Becken gegenüber dem Stand: nach vorn, nach unten. */
   hx: number; hy: number;
+  /** Drehung des Beckens: nahe Hüfte nach vorn, ferne nach hinten. */
+  hd: number;
   /** Neigung nach vorn: Becken, Rumpf, dazu der obere Rücken; der Kopf zählt ab der Senkrechten. */
   becken: number; neig: number; rund: number; kopf: number;
   /** Streckung des Rumpfs, Schulterdrehung (+ = nahe Schulter vor), Schultern hochgezogen, Kopf vorgeschoben. */
@@ -33,7 +35,7 @@ export interface Haltung extends Record<string, number> {
 }
 
 export const STAND: Haltung = {
-  hx: 0, hy: 0, becken: 0, neig: 1, rund: 3, kopf: 0, dehn: 1, dreh: 0, heb: 0, vor: 0, no: -6, nu: 16, fo: 10, fu: 18,
+  hx: 0, hy: 0, hd: 0, becken: 0, neig: 1, rund: 3, kopf: 0, dehn: 1, dreh: 0, heb: 0, vor: 0, no: -6, nu: 16, fo: 10, fu: 18,
   nx: -46, ny: -KNOECHEL, nd: 0, fx: 48, fy: -KNOECHEL, fd: 0, schw: 0, weh: 0, wz: 0,
 };
 
@@ -120,7 +122,7 @@ function schossabbildung(h: Haltung, rumpf: Abb, beine: Beinlage[]): Abb {
 
 export function gerippe(h: Haltung): Gerippe {
   const rumpf = rueckgrat(h), hoch = h.heb;
-  const nahBein = bein(rumpf(416, 612), [h.nx, h.ny], h.nd), fernBein = bein(rumpf(448, 608), [h.fx, h.fy], h.fd);
+  const nahBein = bein(rumpf(416 + h.hd, 612), [h.nx, h.ny], h.nd), fernBein = bein(rumpf(448 - h.hd, 608), [h.fx, h.fy], h.fd);
   return {
     h, rumpf, nahBein, fernBein, schoss: schossabbildung(h, rumpf, [nahBein, fernBein]), kopf: kopfkreuz(h, rumpf),
     nahArm: armlage(rumpf(398 + h.dreh, 318 - hoch), h.no, h.nu), fernArm: armlage(rumpf(484 - h.dreh * 0.8, 316 - hoch), h.fo, h.fu),

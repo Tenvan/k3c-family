@@ -195,3 +195,36 @@ fn boss_sieht_den_koenig_an() {
         assert_eq!(left(&a), Some(true));
     });
 }
+
+/// Jeder Monarch auf einem Welt-Reittier zeigt dessen gemalten Reiter, zu zweit auch zwei verschiedene; bis das Blatt
+/// geladen ist, bleibt das bisherige Bild.
+#[test]
+fn welt_reittier_nimmt_den_gemalten_reiter() {
+    with_profile("k2c", || {
+        let mut a = actors();
+        let lib = Rc::clone(a.lib.as_ref().unwrap());
+        lib.borrow_mut().painted = Some(Rc::new(Painted::of([
+            ("figuren/monarch", GAIT_STAND, clip(24, 6.0)),
+            ("figuren/monarch-rappe", GAIT_STAND, clip(24, 6.0)),
+        ])));
+        let mut w = world(0.0, &[]);
+        w.players[0].mount = "sengokuHorse".into();
+        w.players.push(Player {
+            id: 2,
+            index: 1,
+            mount: "camel".into(),
+            ..Player::default()
+        });
+        a.listen(&frame(1.0, &w, &[]));
+        let look = |a: &Actors, id| {
+            let fg = &a.figs[&Key { id, ..KING }];
+            (fg.painted, fg.look.asset.clone())
+        };
+        assert_eq!(look(&a, 1), (true, "figuren/monarch-rappe".to_string()));
+        assert_eq!(
+            look(&a, 2),
+            (true, "figuren/monarch".to_string()),
+            "Kamel noch nicht geladen: Das Pferd bleibt"
+        );
+    });
+}

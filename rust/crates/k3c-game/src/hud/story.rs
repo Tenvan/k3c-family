@@ -2,7 +2,7 @@
 //! Kampagne blenden 1 bis 2 Zeilen der Geschichte in jeder Spielerhälfte ein und wieder aus, ohne Eingabe und ohne
 //! Pause. Welche Zeilen gelten, sagt die Engine (`WorldDef::story_…`, RU19); hier steht nur, welches Ereignis welche
 //! Funktion fragt, und der Ablauf der Einblendung. Die Zeit kommt nur aus `Frame::clock`; in der Pause, hinter der
-//! Ladeanzeige und während der Schiffsfahrt (die Uhr steht) wartet die Einblendung. Menüs und Seekarte verdecken sie,
+//! Ladeanzeige, in einer noch dunklen Hälfte und während der Schiffsfahrt (die Uhr steht) wartet die Einblendung. Menüs und Seekarte verdecken sie,
 //! sie läuft dahinter ab.
 //!
 //! Abweichung von Go: `Campaign::world` (die Welt-Definition) gibt es erst mit RU19; `pending::campaign_world` liefert
@@ -14,6 +14,7 @@ use super::data::end_boss_phases;
 use super::pending::{WorldDef, campaign_world, story_done_lines};
 use crate::view::frame::{Frame, Outcome};
 use crate::view::story::EndHolder;
+use k3c_sim::state::Event as SimEvent;
 
 /// Ablauf einer Einblendung in Sekunden (B-974/R4: Startwerte, vorläufig bis zur Abstimmung am TV).
 pub const STORY_FADE_IN: f64 = 0.5;
@@ -114,7 +115,7 @@ impl Hud {
         }
         for st in &mut self.seats {
             if st.active {
-                st.story.step(dt);
+                st.story.step(if st.loads { 0.0 } else { dt });
             } else {
                 st.story.reset(); // wer später dazukommt, sieht erst den nächsten Wendepunkt
             }
@@ -138,10 +139,10 @@ impl Hud {
                         self.tell(&w.story_arrival(&to), 0);
                     }
                 }
-                "bossSpawned" if is_end_boss(&str_of(&e.data, "boss")) => {
+                "bossSpawned" if is_island_boss(&e.data) => {
                     self.tell(&w.story_boss(&c.island), 0);
                 }
-                "bossDefeated" if is_end_boss(&str_of(&e.data, "boss")) => {
+                "bossDefeated" if is_island_boss(&e.data) => {
                     self.tell(
                         &w.story_defeated(&c.island, &c.completed),
                         story_done_lines(w, &c.island),
@@ -200,6 +201,11 @@ impl EndHolder for Hud {
             .iter()
             .any(|st| st.active && (!st.story.showing.a.is_empty() || !st.story.queue.is_empty()))
     }
+}
+
+/// Das Boss-Ereignis gehört dem Endboss der Insel: ein Endboss, und nicht der freiwillige einer höheren Stufe (B-1419).
+pub fn is_island_boss(data: &SimEvent) -> bool {
+    !data.contains_key("side") && is_end_boss(&str_of(data, "boss"))
 }
 
 /// is_end_boss meldet, ob die Boss-ID ein Endboss ist (bosses.json › endBosses).

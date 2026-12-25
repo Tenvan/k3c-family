@@ -47,7 +47,7 @@ fn crown_theft(isl: &mut Island) {
         (c.state, c.carrier) = (CROWN_ENEMY.into(), eid);
     }
     let e = &mut w.enemies[ei];
-    (e.crown, e.fleeing, e.home_x) = (crown, true, e.x);
+    (e.crown, e.fleeing, e.x, e.home_x) = (crown, true, w.portals[0], w.portals[0]); // B-1425: am Portal
     crate::enemies::leave_through_portal(w, Some(&mut r));
     std::mem::swap(&mut isl.stock, &mut isl.stages[0].stock);
     isl.put_stage_ref(r);

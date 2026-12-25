@@ -244,18 +244,25 @@ pub fn unwritable_session(dir: &TempDir) -> Session {
     })
 }
 
-/// Spieler 1 steht am Eingang und wechselt die Stufe; danach laufen noch drei Takte. Das Speichern dazu ist erst vorgemerkt
+/// Spieler 1 steht vor der gebauten Treppe, drückt die Aktionstaste und wechselt die Stufe (B-1385); danach laufen noch drei Takte. Das Speichern dazu ist erst vorgemerkt
 /// (`SWITCH_SAVE_TICKS`).
 pub fn switch_stage(s: &mut Session) {
     use crate::game::sim::Sim as _;
     s.with_room(|r, _| {
         let w = &mut r.isl.stages[0];
-        let x = w.level.entities.iter().find(|e| e.kind == "exit").expect("Eingang").x;
-        w.players[0].x = x;
+        let stairs = w.sites.iter_mut().find(|s| s.kind == "stairsDown").expect("Treppe");
+        stairs.state = "built".into();
+        w.players[0].x = stairs.x;
     });
+    let press = |pay| Command {
+        pay,
+        ..Command::default()
+    };
+    s.command(0, press(true)).expect("Befehl");
     for _ in 0..100 {
         s.step();
         if s.with_room(|r, _| r.isl.stage_of(0)) == Some(Some(1)) {
+            s.command(0, press(false)).expect("Befehl");
             for _ in 0..3 {
                 s.step();
             }

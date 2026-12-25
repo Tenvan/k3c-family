@@ -3,7 +3,7 @@
 //! „gesichert“, Nacht-Events, Meldungen. Den Rest zeigt die Pause (`isle.rs`). Hier steht nur, was wann zu sehen ist;
 //! gezeichnet wird in `drawlean.rs`. Die Werte füllt weiter `state.rs`, ohne gemalte Welt gilt das volle HUD.
 
-use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner};
+use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner, worth_a_note};
 use super::coins::Coins;
 use super::depth::{Eyes, has_daylight, stirred, title};
 use super::fade::{Fade, Held, Line, Sign, Trail};
@@ -15,7 +15,7 @@ use super::texts::{name_of, tf, tr};
 use super::tip::{Tip, Wish};
 use super::values::stock_of;
 use crate::props::simview::SimView;
-use crate::view::frame::{Event, Frame, Stage};
+use crate::view::frame::{Frame, Stage};
 use k3c_sim::state::{Player, World};
 
 /// Größter Zeitschritt einer Blende: Auch nach einem Hänger springt nichts.
@@ -53,6 +53,8 @@ impl Time {
 #[derive(Debug, Default)]
 pub struct Lean {
     pub on: bool,
+    /// Die Hälfte ist dunkel, ihre Ebene lädt: Meldungen warten, alles andere beginnt mit dem Aufgehen neu.
+    dark: bool,
     /// In der Pause schweigt die Anzeige, die Seite „Lage der Insel“ sagt mehr.
     pub quiet: bool,
     run: u64,
@@ -98,6 +100,25 @@ pub struct Lean {
 }
 
 impl Lean {
+    /// Der Anfang im laufenden Spiel.
+    fn fresh(f: &Frame) -> Lean {
+        Lean {
+            on: true,
+            run: f.campaign.run,
+            clock: f.clock,
+            hops: [HOP_SECONDS; 5],
+            ..Lean::default()
+        }
+    }
+
+    /// Reiht ein, was in der Ebene des Spielers eine Meldung wert ist.
+    fn report(&mut self, lang: &str, f: &Frame, (stage, w): (&Stage, &World)) {
+        for e in f.events_of(stage.index).filter(|e| worth_a_note(e)) {
+            let text = note_text(lang, f, stage, w, e);
+            self.notes.say(fit_banner(&text, BANNER_MAX_CHARS), BANNER_SECONDS);
+        }
+    }
+
     /// Zeit seit dem letzten Takt; Pause und Ladebild halten die Blenden an.
     fn tick(&mut self, f: &Frame) -> f64 {
         let dt = f.clock - self.clock;
@@ -273,24 +294,6 @@ impl Lean {
     }
 }
 
-/// Ob ein Ereignis im knappen Modus eine Meldung wert ist: was das Spiel wendet oder außerhalb des Bildes geschieht. Was
-/// man sieht (Truhe, fertiger Bau, neuer Bogenschütze), bleibt still; Tag und Wellen haben ihre eigene Zeile.
-pub fn worth_a_note(e: &Event) -> bool {
-    matches!(
-        e.type_(),
-        "castleFallen"
-            | "crownFallen"
-            | "crownPickedUp"
-            | "crownRestored"
-            | "crownStolen"
-            | "crownTaken"
-            | "destroyed"
-            | "eventStarted"
-            | "skillPoint"
-            | "stageSafe"
-    )
-}
-
 /// Ob der Monarch bei `x` etwas bauen oder ausbauen kann: Preisschild, bezahlbarer Platz oder Hub-Ausbau an der Burg.
 fn at_building_site(w: &World, x: f64, hub: bool, sv: &dyn SimView) -> bool {
     let close = |at: f64| (at - x).abs() < PRICE_TAG_RANGE_UNITS;
@@ -309,6 +312,9 @@ impl SeatState {
         hub: bool,
         sv: &dyn SimView,
     ) {
+        if self.loads {
+            return self.lean_wait(lang, f, (stage, w));
+        }
         if !self.sheets {
             if self.lean.on {
                 self.lean = Lean::default();
@@ -316,25 +322,17 @@ impl SeatState {
             return;
         }
         if !self.lean.on || self.lean.run != f.campaign.run {
-            self.lean = Lean {
-                on: true,
-                run: f.campaign.run,
-                clock: f.clock,
-                hops: [HOP_SECONDS; 5],
-                ..Lean::default()
-            };
+            self.lean = Lean::fresh(f);
         }
         let mut l = std::mem::take(&mut self.lean);
+        l.dark = false;
         let dt = l.tick(f);
         // Allein ist unter dem Balken Platz, in einer Hälfte liegen dort die Preisschilder
         let split = f.seats.len() > 1;
         l.make_room(split && (self.boss.ok || !l.boss.fade.gone()));
         l.times(lang, f, (stage, w), dt);
         l.night(lang, w, dt);
-        for e in f.events_of(stage.index).filter(|e| worth_a_note(e)) {
-            let text = note_text(lang, f, stage, w, e);
-            l.notes.say(fit_banner(&text, BANNER_MAX_CHARS), BANNER_SECONDS);
-        }
+        l.report(lang, f, (stage, w));
         l.notes.step(dt);
         l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv), dt);
         l.coins.step(m.gold, dt);
@@ -357,6 +355,21 @@ impl SeatState {
         let name = if self.boss.ok && !blocked { &self.boss_s } else { "" };
         l.bars(&self.travel_s, (name, boss), dt);
         self.lean = l;
+    }
+
+    /// Hinter der dunklen Hälfte steht die Zeit: Was geschieht, kommt nach dem Aufgehen zur Sprache.
+    fn lean_wait(&mut self, lang: &str, f: &Frame, at: (&Stage, &World)) {
+        if !self.lean.dark || self.lean.run != f.campaign.run {
+            let same = self.lean.run == f.campaign.run;
+            let notes = std::mem::take(&mut self.lean.notes);
+            self.lean = Lean {
+                dark: true,
+                notes: if same { notes } else { Line::default() },
+                ..Lean::fresh(f)
+            };
+        }
+        self.lean.clock = f.clock;
+        self.lean.report(lang, f, at);
     }
 
     /// Meldung an den Spieler (Ablehnung, Fehler) im knappen Modus.

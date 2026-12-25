@@ -222,21 +222,26 @@ impl Painter {
     }
 
     /// fill zeichnet die Fläche einer Box r in Farbe clr (Ebene `Z_BOX`, unter dem Inhalt).
+    #[cfg_attr(test, track_caller)]
     pub fn fill(&self, dst: &mut dyn Canvas, r: Rect, clr: Rgba) {
         dst.layer(Z_BOX);
         self.rect(dst, r, clr);
     }
 
     /// fill_top zeichnet eine Fläche im Inhalt einer Box (Ebene `Z_CONTENT`, über der Fläche der Box).
+    #[cfg_attr(test, track_caller)]
     pub fn fill_top(&self, dst: &mut dyn Canvas, r: Rect, clr: Rgba) {
         dst.layer(Z_CONTENT);
         self.rect(dst, r, clr);
     }
 
+    #[cfg_attr(test, track_caller)]
     fn rect(&self, dst: &mut dyn Canvas, r: Rect, clr: Rgba) {
         if r.w <= 0.0 || r.h <= 0.0 || clr[3] == 0 {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::form("Rechteck");
         dst.rect(
             PRect::new(r.x as f32, r.y as f32, r.w as f32, r.h as f32),
             straight(clr),
@@ -244,6 +249,7 @@ impl Painter {
     }
 
     /// frame zeichnet vier Kanten der Breite lw innen an r.
+    #[cfg_attr(test, track_caller)]
     pub fn frame(&self, dst: &mut dyn Canvas, r: Rect, lw: f64, clr: Rgba) {
         self.fill_top(dst, Rect::new(r.x, r.y, r.w, lw), clr);
         self.fill_top(dst, Rect::new(r.x, r.y + r.h - lw, r.w, lw), clr);
@@ -263,7 +269,10 @@ impl Painter {
         dst.sprite_tf(tex, src, g, straight(clr));
     }
 
+    #[cfg_attr(test, track_caller)]
     fn stencil(&self, dst: &mut dyn Canvas, pick: fn(&Stencils) -> TexId, r: Rect, clr: Rgba) {
+        #[cfg(test)]
+        crate::art::asked::form("Vorlage");
         if let Some(st) = &self.st {
             let n = DISC_PX as f32;
             self.stamp(dst, pick(st), PRect::new(0.0, 0.0, n, n), r, clr);
@@ -271,16 +280,19 @@ impl Painter {
     }
 
     /// circle zeichnet eine Scheibe um (x, y) mit Radius r.
+    #[cfg_attr(test, track_caller)]
     pub fn circle(&self, dst: &mut dyn Canvas, x: f64, y: f64, r: f64, clr: Rgba) {
         self.stencil(dst, |s| s.disc, Rect::new(x - r, y - r, 2.0 * r, 2.0 * r), clr);
     }
 
     /// ring_at zeichnet einen Ring um (x, y) mit Außenradius r.
+    #[cfg_attr(test, track_caller)]
     pub fn ring_at(&self, dst: &mut dyn Canvas, x: f64, y: f64, r: f64, clr: Rgba) {
         self.stencil(dst, |s| s.ring, Rect::new(x - r, y - r, 2.0 * r, 2.0 * r), clr);
     }
 
     /// triangle zeichnet ein Dreieck mit Spitze oben in die Fläche r.
+    #[cfg_attr(test, track_caller)]
     pub fn triangle(&self, dst: &mut dyn Canvas, r: Rect, clr: Rgba) {
         self.stencil(dst, |s| s.tri, r, clr);
     }

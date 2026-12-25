@@ -1,13 +1,19 @@
 //! Tests zu `plan_combat.go`. `TestCombatPlan` ruft in Go `plan` ganz; `plan` braucht `decor` (RU16.5), darum ruft der
 //! Test hier `combat` (das den Balken und die Krone legt) direkt, mit derselben Welt und `Camera::default()`.
 
+use std::rc::Rc;
+
+use k3c_sim::state::shared::{CROWN_FLYING, CROWN_GROUND};
 use k3c_sim::state::{Crown, Player, World};
 
+use super::painted::Works;
 use super::pending::{CombatSpot, SpotState};
 use super::plan::Planner;
-use super::plan_combat::portal_down;
+use super::plan_combat::{CROWN_LOOK, portal_down};
 use super::testutil::{FixedSimView, StubSheets};
-use crate::view::cell::Camera;
+use crate::art::brush::UNIT;
+use crate::art::{Clip, Painted};
+use crate::view::cell::{Camera, Cell, new_camera, rect};
 
 #[test]
 fn combat_plan() {
@@ -34,6 +40,55 @@ fn combat_plan() {
         portal_down(&w, 50.0) && !portal_down(&w, 10.0),
         "portal_down erkennt zerstörte Portale falsch"
     );
+}
+
+/// B-1383: Die verlorene Krone im Flug und am Boden kommt aus dem gemalten Paket, ein Papierblatt braucht sie nicht.
+#[test]
+fn verlorene_krone_ist_gemalt() {
+    let clip = Clip {
+        tex: k3c_platform::TexId(7),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 40.0,
+        h: 40.0,
+        columns: 1,
+        foot: (20.0, 35.0),
+        density: UNIT,
+        stride: 0.0,
+    };
+    let art = Rc::new(Painted::of([(CROWN_LOOK.asset, CROWN_LOOK.anim, clip)]));
+    let r = rect(0, 0, 1920, 1080);
+    let c = Cell {
+        rect: r,
+        camera: new_camera(r, 12.0, f64::from(UNIT)),
+        ..Cell::default()
+    };
+    for state in [CROWN_FLYING, CROWN_GROUND] {
+        let lost = Crown {
+            state: state.to_string(),
+            x: 12.0,
+            ..Crown::default()
+        };
+        let w = World {
+            players: vec![Player {
+                crown: Some(lost),
+                ..Player::default()
+            }],
+            ..World::default()
+        };
+        let mut p = Planner::new(None);
+        p.art = Some(Rc::clone(&art));
+        p.combat(&w, None, &c.camera, &FixedSimView::default());
+        let crown = p.top.iter().find(|it| it.look == CROWN_LOOK).expect("Krone");
+        let works = Works {
+            art: &art,
+            clock: 0.0,
+            lit: false,
+        };
+        let mut dst = k3c_platform::NullCanvas::default();
+        assert!(works.sprite(&mut dst, &c, crown) && dst.sprites > 0, "{state}");
+    }
 }
 
 /// Das Gestell (B-942) erscheint erst ab Hub-Stufe 2 und trägt dann je gebautem, nicht abgeholtem Schild ein Bild mehr.

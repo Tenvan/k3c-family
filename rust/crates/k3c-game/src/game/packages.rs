@@ -86,7 +86,8 @@ type SharedLib = Option<Rc<RefCell<Library>>>;
 fn props_part(lib: SharedLib) -> Part {
     let p = Shared(Rc::new(RefCell::new(props::new_pending(lib))));
     Part {
-        drawers: vec![Box::new(p.share())],
+        // Das Vordere der Boss-Gebiete über den Figuren (NW8.4)
+        drawers: vec![Box::new(p.share()), Box::new(props::front(&p.0))],
         drawer_listeners: vec![Box::new(p.share())],
         assets: vec![Box::new(p)],
         ..Part::named("props")
@@ -147,3 +148,7 @@ fn hud_part(lib: SharedLib) -> Part {
         ..Part::named("hud")
     }
 }
+
+#[cfg(test)]
+#[path = "packages_tests.rs"]
+mod packages_tests;

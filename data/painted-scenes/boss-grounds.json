@@ -1,0 +1,76 @@
+{
+  "notes": "Gebiete der Endbosse im gemalten Look, je Ebene eine Liste in Malreihenfolge (hinten zuerst). `dx` = Units vom Platz des Bosses, negativ zum Levelinneren; liegt der Bau am linken Rand, kehrt der Einbau das Vorzeichen von `dx` und `flip` um. `dy` = Units ab Gehlinie, negativ nach oben, Standard 0. `scale` = Maß des Stücks, `flip` = gespiegelt. `layer`: hinten und mitte hinter den Figuren, vorn davor (nur Niedriges). `light` = Lichtquelle am Stück: `radius` in Units, `y` = Höhe über dem Fußpunkt in Units. Alle Stücke spielen die Bewegung `idle`. Um dx 0 bleibt der Boden für den Kampf frei: `clear` = halbe Breite in Units, näher steht kein Fußpunkt. Um dx -(chunkWidthUnits / 2) stehen Portal, Truhe und Lava des Nachbar-Chunks, dort bleibt die gemalte Breite frei; hohe Stücke beginnen erst neben dem Boss, damit sein Umriss vor ruhigem Hintergrund steht. `lamp`: `k` = Stärke der Lichter bei Nacht, `day` = Anteil davon am Tag (auch für die Glut), `flicker` = Flackern 0 … 1.",
+  "clear": 5,
+  "lamp": { "k": 0.6, "day": 0.45, "flicker": 0.35 },
+  "levels": {
+    "forest": [
+      { "asset": "bossplatz/forest-zelt", "dx": -13, "scale": 0.92, "layer": "hinten" },
+      { "asset": "bossplatz/forest-zelt", "dx": 16.4, "scale": 1.05, "layer": "hinten", "flip": true },
+      { "asset": "bossplatz/forest-palisade", "dx": -18.6, "scale": 1, "layer": "hinten" },
+      { "asset": "bossplatz/forest-palisade", "dx": 18.6, "scale": 1.1, "layer": "hinten", "flip": true },
+      { "asset": "bossplatz/forest-rauch", "dx": 7.4, "dy": -9.9, "scale": 1, "layer": "hinten" },
+      { "asset": "bossplatz/forest-tipi", "dx": 7.2, "scale": 1, "layer": "hinten", "light": { "color": "#ff9a48", "radius": 5, "y": 1.6 } },
+      { "asset": "bossplatz/forest-totem", "dx": -10.6, "scale": 0.92, "layer": "hinten" },
+      { "asset": "bossplatz/forest-totem", "dx": 14, "scale": 1, "layer": "hinten", "flip": true },
+      { "asset": "bossplatz/forest-trophaeen", "dx": -15, "scale": 0.95, "layer": "hinten" },
+      { "asset": "bossplatz/forest-feuerstelle", "dx": -5.6, "scale": 1.18, "layer": "hinten" },
+      { "asset": "bossplatz/forest-feuer", "dx": -5.6, "dy": -0.25, "scale": 1.22, "layer": "hinten", "light": { "color": "#ff8a35", "radius": 13, "y": 2 } },
+      { "asset": "bossplatz/forest-trommeln", "dx": 11, "scale": 0.82, "layer": "mitte" }
+    ],
+    "cave": [
+      { "asset": "bossplatz/cave-tropfsteine", "dx": -16.8, "scale": 1.1, "layer": "hinten" },
+      { "asset": "bossplatz/cave-saeule", "dx": -10.8, "scale": 1.05, "layer": "hinten" },
+      { "asset": "bossplatz/cave-tropfsteine", "dx": 22, "scale": 1.2, "layer": "hinten", "flip": true },
+      { "asset": "bossplatz/cave-schlund", "dx": 12.4, "scale": 1, "layer": "hinten", "light": { "color": "#8cffd0", "radius": 6, "y": 2 } },
+      { "asset": "bossplatz/cave-pilze", "dx": 21, "scale": 1.05, "layer": "hinten", "light": { "color": "#7dffd6", "radius": 9, "y": 4 } },
+      { "asset": "bossplatz/cave-gerippe", "dx": -14.6, "scale": 0.95, "layer": "hinten" },
+      { "asset": "bossplatz/cave-pilze", "dx": -7.4, "scale": 0.72, "layer": "hinten", "flip": true, "light": { "color": "#7dffd6", "radius": 5.5, "y": 3 } },
+      { "asset": "bossplatz/cave-truemmer", "dx": 22.4, "scale": 0.8, "layer": "mitte" },
+      { "asset": "bossplatz/cave-sporen", "dx": -8, "scale": 1, "layer": "mitte" },
+      { "asset": "bossplatz/cave-sporen", "dx": 13, "scale": 1.1, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/cave-vorn", "dx": -11.5, "dy": 0.55, "scale": 1, "layer": "vorn" },
+      { "asset": "bossplatz/cave-vorn", "dx": 14, "dy": 0.6, "scale": 1.1, "layer": "vorn", "flip": true }
+    ],
+    "mine": [
+      { "asset": "bossplatz/mine-foerderturm", "dx": -16, "scale": 1, "layer": "hinten", "light": { "color": "#ffab50", "radius": 5, "y": 1.9 } },
+      { "asset": "bossplatz/mine-einsturz", "dx": 22, "scale": 1.1, "layer": "hinten", "flip": true },
+      { "asset": "bossplatz/mine-thron", "dx": 12, "scale": 1, "layer": "hinten", "light": { "color": "#ffab50", "radius": 9, "y": 6 } },
+      { "asset": "bossplatz/mine-galgen", "dx": -9.2, "scale": 1, "layer": "hinten" },
+      { "asset": "bossplatz/mine-lampe", "dx": -9.2, "scale": 1, "layer": "hinten", "light": { "color": "#ffa648", "radius": 9, "y": 4.6 } },
+      { "asset": "bossplatz/mine-loren", "dx": 21, "scale": 1, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/mine-staub", "dx": -9, "scale": 1.1, "layer": "mitte" },
+      { "asset": "bossplatz/mine-staub", "dx": 13, "scale": 1.1, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/mine-vorn", "dx": -14, "scale": 1, "layer": "vorn", "dy": 0.55 },
+      { "asset": "bossplatz/mine-vorn", "dx": 14, "scale": 1, "layer": "vorn", "dy": 0.6, "flip": true }
+    ],
+    "ironhold": [
+      { "asset": "bossplatz/ironhold-pfeiler", "dx": -18.7, "scale": 1, "layer": "hinten", "light": { "color": "#ff8a35", "radius": 8, "y": 8 } },
+      { "asset": "bossplatz/ironhold-schalenfeuer", "dx": -18.7, "scale": 1.1, "layer": "hinten", "dy": -7.7 },
+      { "asset": "bossplatz/ironhold-pfeiler", "dx": 22, "scale": 1, "layer": "hinten", "light": { "color": "#ff8a35", "radius": 8, "y": 8 }, "flip": true },
+      { "asset": "bossplatz/ironhold-schalenfeuer", "dx": 22, "scale": 1.1, "layer": "hinten", "dy": -7.7, "flip": true },
+      { "asset": "bossplatz/ironhold-tiegel", "dx": -25, "scale": 0.95, "layer": "hinten", "light": { "color": "#ff8a35", "radius": 7, "y": 2 } },
+      { "asset": "bossplatz/ironhold-guss", "dx": -25, "scale": 0.95, "layer": "hinten" },
+      { "asset": "bossplatz/ironhold-ofen", "dx": 11, "scale": 1, "layer": "hinten", "light": { "color": "#ff8a35", "radius": 12, "y": 2.4 } },
+      { "asset": "bossplatz/ironhold-ofenglut", "dx": 11, "scale": 1, "layer": "hinten" },
+      { "asset": "bossplatz/ironhold-schrott", "dx": 19, "scale": 0.85, "layer": "mitte" },
+      { "asset": "bossplatz/ironhold-amboss", "dx": -5.6, "scale": 0.62, "layer": "hinten" },
+      { "asset": "bossplatz/ironhold-funken", "dx": -25, "scale": 1.1, "layer": "mitte" },
+      { "asset": "bossplatz/ironhold-funken", "dx": 12, "scale": 1.2, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/ironhold-vorn", "dx": -20, "scale": 1, "layer": "vorn", "dy": 0.55 },
+      { "asset": "bossplatz/ironhold-vorn", "dx": 14, "scale": 1, "layer": "vorn", "dy": 0.6, "flip": true }
+    ],
+    "crystal": [
+      { "asset": "bossplatz/crystal-riesen", "dx": -24.5, "scale": 1, "layer": "hinten", "light": { "color": "#58b8ff", "radius": 7, "y": 2 }, "flip": true },
+      { "asset": "bossplatz/crystal-geode", "dx": -20, "scale": 0.9, "layer": "hinten", "light": { "color": "#9a78ff", "radius": 6, "y": 2 } },
+      { "asset": "bossplatz/crystal-riesen", "dx": 18.8, "scale": 0.95, "layer": "hinten", "light": { "color": "#58b8ff", "radius": 7, "y": 2 } },
+      { "asset": "bossplatz/crystal-druse", "dx": 10, "scale": 1, "layer": "hinten", "light": { "color": "#ff5fa8", "radius": 13, "y": 5.8 } },
+      { "asset": "bossplatz/crystal-herz", "dx": 10, "scale": 1, "layer": "hinten" },
+      { "asset": "bossplatz/crystal-rand", "dx": -6.8, "scale": 0.45, "layer": "hinten" },
+      { "asset": "bossplatz/crystal-rand", "dx": 16.4, "scale": 0.7, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/crystal-splitter", "dx": -21.6, "scale": 1, "layer": "mitte" },
+      { "asset": "bossplatz/crystal-splitter", "dx": 11, "scale": 1.2, "layer": "mitte", "flip": true },
+      { "asset": "bossplatz/crystal-vorn", "dx": -20, "scale": 1, "layer": "vorn", "dy": 0.55 },
+      { "asset": "bossplatz/crystal-vorn", "dx": 11.6, "scale": 1.1, "layer": "vorn", "dy": 0.6, "flip": true }
+    ]
+  }
+}

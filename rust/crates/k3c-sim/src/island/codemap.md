@@ -10,10 +10,10 @@ Stufe gebunden, das Material gehört der Insel, Gold dem Spieler. Dazu Welt-Date
 - `mod.rs`: `Island`, `step_island` (Takt aller Stufen, danach Aufträge, Einsiedler, Fest, Fracht, Reise, Wechsel, Sieg).
 - `create.rs`: `CreateOptions`, `create_island`, `create_island_in`, `create_island_at`. `harbor_start.rs`: Start am Hafen mit gerodeten Bäumen (HB1.5).
 - Welt-Datei: `data.rs` (`IslandDef`, `check_island`), `worlds.rs` (`WorldDef`, `load_world`, `parse_world`, `standard_world`), `worlds_decode.rs`
-  (strenges Lesen), `keys.rs` (Schlüssel in Datei-Reihenfolge), `sizes.rs` (Chunk-Anzahlen), `nature.rs`, `endboss.rs` (Endboss je Insel), `targets.rs` (Etappen).
+  (strenges Lesen), `keys.rs` (Schlüssel in Datei-Reihenfolge), `sizes.rs` (Chunk-Anzahlen), `nature.rs`, `endboss.rs` (Endboss der Insel, freiwilliger je höherer Stufe: `lair_options`, Kämpfe `Island::endboss` je Stufe, Siege `beaten_lairs`), `targets.rs` (Etappen).
 - Regeln: `options.rs` (`IslandOptions`, Ziel/Niederlage), `victory.rs` (`check_victory`), `defeat.rs` (`defeat_losses`, `game_over`),
   `storage.rs` (Lager-Maximum), `errand.rs` (Ausrüstung von oben, `ascend`).
-- Wechsel: `travel.rs` (Einzelwechsel der Stufe), `switch.rs` (Inselwechsel am Steg).
+- Wechsel: `travel.rs` (Einzelwechsel der Stufe), `stairs.rs` (eine fertige Treppe setzt die Gegentreppe, B-1385), `switch.rs` (Inselwechsel am Steg).
 - Spielstand: `save.rs` (`IslandSave`, `ISLAND_SAVE_VERSION` 12), `save_parse.rs`, `save_load.rs` (`from_island_save`), `save_v3.rs`, `save_v5.rs`,
   `save_v8.rs` (Migration auf Welt und Insel-ID).
   `fresh.rs`: Gedächtnis der frisch gebauten Vergleichsstufen (Schlüssel: alle Erzeugungs-Werte der Stufe), damit das Sichern sie nicht jedes Mal neu baut.

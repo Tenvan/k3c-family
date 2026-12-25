@@ -11,14 +11,16 @@ use k3c_sim::state::World;
 
 use super::Fx;
 use super::effects::{Effect, Kind, UNIT_PX};
-use super::painted_bars::BAR;
 use super::painted_leaves::{IDLE, Part, SPARK_SECONDS, SWING, leaves};
 use super::texts::is_no_target;
 use crate::art::brush::{Brush, Luck, Place, UNIT, View, WALK};
-use crate::art::{Clip, Library, Painted};
+use crate::art::{Clip, Painted};
+use crate::art::{HORSE, rider_sheet};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer};
+
+pub use crate::art::effect_sheets::{NEEDED, art_for, missing};
 
 pub const GLOW: &str = "effekte/schein";
 pub const SPARK: &str = "effekte/lichtfunke";
@@ -28,40 +30,6 @@ const NO_TARGET: &str = "effekte/kein-ziel";
 pub const GOLD: Rgb = [1.0, 0.76, 0.36];
 const FIRE: Rgb = [1.0, 0.58, 0.26];
 const NIGHT_DUST: f32 = 0.45;
-
-/// Blätter, ohne die ein Effekt unsichtbar bliebe. Fehlt eines, zeigt die Stufe alle Effekte im Papierschnitt; Zauber
-/// (`spells`) prüfen ihre Blätter selbst.
-pub const NEEDED: [(&str, &str); 16] = [
-    (GLOW, IDLE),
-    (SPARK, IDLE),
-    (NO_TARGET, IDLE),
-    (SWING, IDLE),
-    (BAR, "rahmen"),
-    ("effekte/bodenring", IDLE),
-    ("effekte/funken", "schlag-1"),
-    ("effekte/funken", "schlag-2"),
-    ("effekte/sturz", IDLE),
-    ("effekte/baustaub", IDLE),
-    ("effekte/baufertig", IDLE),
-    ("effekte/muenzglanz", IDLE),
-    ("effekte/pfeil", IDLE),
-    ("effekte/goblinpfeil", IDLE),
-    ("effekte/splitter", IDLE),
-    ("icons/muenze", IDLE),
-];
-
-/// Das erste fehlende Blatt der Effekte.
-pub fn missing(art: &Painted) -> Option<&'static str> {
-    NEEDED
-        .iter()
-        .find(|(id, a)| art.clip(id, a).is_none())
-        .map(|(id, _)| *id)
-}
-
-/// Die gemalte Grafik der Stufe `level`, wenn sie samt allen Effekten geladen ist (`None`: Papierschnitt).
-pub fn art_for(lib: &Library, level: &str) -> Option<Rc<Painted>> {
-    lib.painted_level(level).filter(|a| missing(a).is_none())
-}
 
 /// Pinsel der gemalten Effekte einer Zelle für ein Bild.
 pub struct Show<'a> {
@@ -265,11 +233,20 @@ impl<'a> Show<'a> {
         }
     }
 
+    /// Ob der König auf `mount` selbst schlägt: auf dem Pferd des Katalogs oder als gemalter Reiter.
+    fn strikes_itself(&self, mount: &str) -> bool {
+        let sheet = if mount.is_empty() {
+            Some(HORSE)
+        } else {
+            rider_sheet(mount)
+        };
+        sheet.is_some_and(|r| self.art.clip(r, "hieb").is_some())
+    }
+
     /// Schwungbogen in Blickrichtung des Königs; im Stand schlägt die Figur selbst (`actors::gestures`).
     fn swing(&mut self, e: &Effect, w: &World, t: f64) {
         let p = w.players.iter().find(|p| p.id == e.by);
-        let own = self.art.clip("figuren/monarch", "hieb").is_some();
-        if own && p.is_some_and(|p| p.vx.abs() < 0.05 && p.mount.is_empty()) {
+        if p.is_some_and(|p| p.vx.abs() < 0.05 && self.strikes_itself(&p.mount)) {
             return;
         }
         let (x, dir) = p.map_or((e.x, 1.0), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
@@ -292,6 +269,7 @@ impl Fx {
         if let (Some(art), Some(own)) = (art, self.stage(st.index)) {
             let mut s = Show::new(&art, dst, c, self.time.at(f.clock));
             s.lag = self.lag(f);
+            s.weather_behind(w);
             s.burning_ground(w);
             s.slams_behind(&own.slams, own.no_flash);
             s.spells_behind(&own.spells, w);
@@ -317,6 +295,7 @@ impl Fx {
         s.lag = self.lag(f);
         s.festival(w);
         if !self.behind {
+            s.weather_behind(w);
             s.burning_ground(w);
             if let Some(o) = own {
                 s.slams_behind(&o.slams, o.no_flash);
@@ -326,6 +305,7 @@ impl Fx {
         if let Some(o) = own {
             s.marks((&o.marks, w), true, o.no_flash);
         }
+        s.weather_front(w); // über Figuren und Boden, unter Geschossen und Zeichen
         s.shots(w, own.map(|o| &o.flights));
         if let Some(o) = own {
             s.spells(&o.spells, w, self.behind);

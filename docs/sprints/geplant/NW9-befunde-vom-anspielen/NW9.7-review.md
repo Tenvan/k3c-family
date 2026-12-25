@@ -8,9 +8,9 @@
 - **Modell:** –
 - **Umgebung:** offline
 - **Branch:** sprint/nw9
-- **Abhängig von:** NW9.1, NW9.2, NW9.3, NW9.4, NW9.5, NW9.6
-- **Tickets:** B-1386, B-1387, B-1388, B-1389, B-1390, B-1391, B-1392, B-1395, B-1396, B-1397
-- **Kriterien:** AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12
+- **Abhängig von:** NW9.1, NW9.2, NW9.3, NW9.4, NW9.5, NW9.6, NW9.8
+- **Tickets:** B-1386, B-1387, B-1388, B-1389, B-1390, B-1391, B-1392, B-1395, B-1396, B-1397, B-1412, B-1424, B-1428, B-1430, B-1435
+- **Kriterien:** AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17
 
 ## Ziel
 

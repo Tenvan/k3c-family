@@ -65,7 +65,15 @@ impl Book for Shelfmark {
             return Err("Tabelle kaputt".to_string());
         }
         let boss = (need.lair != Lair::None).then_some("bosse/haeuptling");
-        Ok(list.split(' ').chain(boss).map(String::from).collect())
+        let mount = need.world.is_some().then_some("mine/stollen"); // steht für das Tier am Gatter
+        let ground = ["bossplatz/a", "bossplatz/b"].into_iter().filter(|_| boss.is_some());
+        Ok(list
+            .split(' ')
+            .chain(boss)
+            .chain(mount)
+            .chain(ground)
+            .map(String::from)
+            .collect())
     }
 
     fn check(&self, level: &str, _art: &Painted) -> Result<(), String> {
@@ -80,5 +88,26 @@ pub fn need(level: &str) -> Need {
         level: level.to_string(),
         lair: Lair::None,
         skins: Rc::new(BTreeMap::new()),
+        world: None,
     }
+}
+
+/// Legt den Reiter `id` mit einer Bewegung in zwei Farben an.
+pub fn rider(root: &Path, id: &str) {
+    let dir = root.join("gemalt").join(id);
+    std::fs::create_dir_all(&dir).unwrap();
+    for f in ["a.png", "b.png", "n.png", "g.png"] {
+        png(&dir.join(f), SIDE, SIDE);
+    }
+    let row = |file: &str| {
+        format!(
+            r#"{{"datei":"{file}","normalen":"n.png","glut":"g.png","rahmen":[0,0,32,32],"frameW":{SIDE},"frameH":{SIDE},"treffer":0.5}}"#
+        )
+    };
+    let text = format!(
+        r#"{{"animationen":{{"hieb":{},"hieb@spieler2":{}}}}}"#,
+        row("a.png"),
+        row("b.png")
+    );
+    std::fs::write(dir.join("manifest.json"), text).unwrap();
 }

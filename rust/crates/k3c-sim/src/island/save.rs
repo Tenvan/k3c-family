@@ -93,6 +93,9 @@ pub struct IslandSave {
     /// als Index in `island`).
     #[serde(rename = "defeatedBosses", skip_serializing_if = "Vec::is_empty")]
     pub defeated_bosses: Vec<String>,
+    /// B-1419 (ohne neue Version, ältere Stände: leer): Tiefen mit besiegtem freiwilligem Endboss.
+    #[serde(rename = "beatenLairs", default, skip_serializing_if = "Vec::is_empty")]
+    pub beaten_lairs: Vec<i64>,
     #[serde(rename = "goldCollected", skip_serializing_if = "is_zero_i64")]
     pub gold_collected: i64,
     #[serde(rename = "won", skip_serializing_if = "is_false")]
@@ -172,6 +175,7 @@ impl Island {
             options: self.options.clone(),
             skill_pool: self.skill_pool,
             defeated_bosses: self.defeated_bosses.clone(),
+            beaten_lairs: self.beaten_lairs.clone(),
             gold_collected: self.gold_collected,
             won: self.won,
             merchant_visits: self.merchant_visits,

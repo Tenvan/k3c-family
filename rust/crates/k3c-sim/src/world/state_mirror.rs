@@ -101,6 +101,7 @@ fn announced(w: &World, ei: usize) -> Option<WarnZone> {
 
 /// Go: `mirrorSwitch`: setzt den Wechselzustand der Insel in allen Stufen (nach `step_island_switch`).
 pub fn mirror_switch(isl: &mut Island) {
+    let manual = isl.gate_open && isl.values().native_rules;
     let s = isl.gate_open.then(|| {
         let mut completed = isl.completed.clone();
         completed.push(isl.island_id.clone());
@@ -109,8 +110,15 @@ pub fn mirror_switch(isl: &mut Island) {
             progress: isl.switch_progress.min(1.0),
             ready: isl.switch_ready,
             targets: isl.targets(),
-            choice: isl.chosen_target(),
+            // nativ zählt nur das bestätigte Ziel (B-1381)
+            choice: if manual {
+                isl.chosen.clone()
+            } else {
+                isl.chosen_target()
+            },
             completed,
+            manual,
+            missing: manual && isl.someone_missing(),
         }
     });
     for w in &mut isl.stages {

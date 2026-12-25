@@ -49,6 +49,14 @@ pub struct HubSite {
     pub needs_deeper: bool,
     #[serde(rename = "HubLevel", alias = "hubLevel")]
     pub hub_level: i64,
+    /// Abweichende Hub-Stufe auf der obersten Stufe (Tiefe 0), 0 = keine (B-1385: Treppe runter). Nur die nativen Regeln
+    /// werten es aus; die Go-Läufe kennen das Feld nicht.
+    #[serde(
+        rename = "TopHubLevel",
+        alias = "topHubLevel",
+        skip_serializing_if = "crate::omit::is_zero_i64"
+    )]
+    pub top_hub_level: i64,
     /// Produktion: steht nur ganz oben (Tiefe 0), unten bauen nur Kampfgebäude (ECO1.6, B-1196). Nur die nativen Regeln
     /// (`WorldValues::native_rules`) werten es aus; die Go-Läufe kennen das Feld nicht.
     #[serde(rename = "TopOnly", alias = "topOnly")]

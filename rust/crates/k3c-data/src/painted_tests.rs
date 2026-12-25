@@ -65,7 +65,7 @@ fn broken(change: impl FnOnce(&mut Value)) -> String {
 #[test]
 fn fehler_nennen_datei_und_feld() {
     type Change = fn(&mut Value);
-    let cases: [(Change, &[&str]); 17] = [
+    let cases: [(Change, &[&str]); 18] = [
         (|v| v["light"]["from"] = json!("top"), &["light.from"]),
         (|v| v["rows"]["near"][1]["soft"] = json!(60), &["rows.near[1]", "soft"]),
         (|v| v["keys"][0][1] = json!("nacht"), &["keys", "nacht"]),
@@ -95,6 +95,10 @@ fn fehler_nennen_datei_und_feld() {
         (|v| v["ground"] = json!([]), &["ground", "leer"]),
         (|v| v["trees"] = json!(false), &["rows.mid[1].kind"]),
         (|v| v["shade"]["from"] = json!("openings"), &["shade.from"]),
+        (
+            |v| v["waterLook"] = json!({ "calm": 0.5, "clear": 0.5 }),
+            &["waterLook", "clear", "river.look"],
+        ),
     ];
     for (i, (change, want)) in cases.into_iter().enumerate() {
         let e = broken(change);
@@ -181,7 +185,9 @@ fn wasser_hat_grenzen() {
         WaterLook {
             calm: 0.0,
             sparkle: 1.0,
-            path: 1.0
+            path: 1.0,
+            rings: 0.0,
+            clear: 0.0,
         }
     );
     assert!(broken(|v| v["waterLook"] = json!({ "calm": 1.5 })).contains("waterLook"));

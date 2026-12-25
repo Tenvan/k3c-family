@@ -33,6 +33,13 @@ pub struct TroopData {
     pub upgrade_from: String,
     #[serde(rename = "FetchEnemyDistance", alias = "fetchEnemyDistance")]
     pub fetch_enemy_distance: f64,
+    /// B-1420: Tempo-Faktor der Bürger, die vor Feinden davonlaufen, nur mit den nativen Regeln; Go kennt ihn nicht, 0 = 1.
+    #[serde(
+        rename = "FleeSpeedFactor",
+        alias = "fleeSpeedFactor",
+        skip_serializing_if = "crate::enemies::is_zero"
+    )]
+    pub flee_speed_factor: f64,
 }
 
 /// Go: `sim.ProfessionData`.

@@ -44,6 +44,7 @@ pub mod painted_leaves;
 mod painted_marks;
 pub mod painted_shots;
 mod painted_slams;
+pub mod painted_weather;
 pub mod paintmarks;
 pub mod pending;
 pub mod slams;
@@ -279,6 +280,8 @@ impl Drawer for Fx {
         if self.draw_painted(dst, f, c) {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::form("Papier-Effekt");
         let now = self.time.at(f.clock);
         let mut paint = self.paint.borrow_mut();
         let st = paint.stencils(dst);

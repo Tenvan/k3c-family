@@ -40,8 +40,6 @@ enum Target {
 /// Eine hochgeladene Textur: für die üblichen Aufrufe (`bg`) und als Paar aus Farbe und Normalen für gemalte Stücke.
 pub struct TexSlot {
     pub tex: wgpu::Texture,
-    /// Normalen, wenn das Bild in Streifen kommt
-    pub normal: Option<wgpu::Texture>,
     pub bg: wgpu::BindGroup,
     pub pair: Option<wgpu::BindGroup>,
 }

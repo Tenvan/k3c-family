@@ -92,6 +92,21 @@ fn plain_site(kind: &str) -> Option<&'static str> {
     }
 }
 
+/// Gemaltes Treppentor aus dem Gestein der Ebene, in der es steht (`biome`, B-1411). Wald hinab und Höhle hinauf sind die
+/// Blätter aus `plain_site`; die gelten auch, wo das eigene Tor fehlt.
+pub fn stairs_gate(kind: &str, biome: &str) -> Option<Look> {
+    let id = match (kind, biome) {
+        ("stairsDown", "cave") => "gebaeude-paper/treppe-runter-cave",
+        ("stairsDown", "mine") => "gebaeude-paper/treppe-runter-mine",
+        ("stairsDown", "ironhold") => "gebaeude-paper/treppe-runter-ironhold",
+        ("stairsUp", "mine") => "gebaeude-paper/treppe-hoch-mine",
+        ("stairsUp", "ironhold") => "gebaeude-paper/treppe-hoch-ironhold",
+        ("stairsUp", "crystal") => "gebaeude-paper/treppe-hoch-crystal",
+        _ => return None,
+    };
+    Some(Look::new(id, "stand"))
+}
+
 /// `is_hub_building`: Hub-Gebäude ohne eigene Stufen zeigen die Grafik der Hub-Stufe (GEB9, B-569).
 pub fn is_hub_building(kind: &str) -> bool {
     hub_building(kind).is_some() && building_level_count(kind) == 0

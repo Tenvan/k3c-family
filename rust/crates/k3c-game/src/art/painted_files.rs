@@ -6,18 +6,27 @@ use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use k3c_platform::{Pixels, TexId, log};
+use k3c_platform::{Pixels, TexId};
 use serde::Deserialize;
 
+use super::pack_homes::Homes;
 use super::painted::{Clip, Points};
 use super::png::{Rgba, read_png, read_png_raw};
+use super::riders::{RIDERS, split};
+
+#[cfg(test)]
+#[path = "painted_files_plan.rs"]
+mod plan;
 
 /// Unterordner der gemalten Blätter im Grafik-Ordner.
 pub const DIR: &str = "gemalt";
 /// Rahmen-Einheiten je Unit (wie beim Papierschnitt).
 const FRAME_PER_UNIT: f32 = 32.0;
+/// Gruppen mit Figuren und die Dichte (Punkte je Unit), ab der ihre Normalen in halber Auflösung genügen.
+const FIGURES: [&str; 4] = ["figuren/", "gegner/", "reittiere/", "truppen/"];
+const FINE: f32 = 40.0;
 
-#[derive(Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 struct AnimRow {
     frames: i64,
@@ -46,8 +55,19 @@ struct ManifestRow {
     animationen: BTreeMap<String, AnimRow>,
 }
 
+/// Was ein Job von seiner Bewegung lädt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    /// Farbe, Normalen und Glut
+    Whole,
+    /// nur Normalen und Glut (für alle Spielerfarben, `riders.rs`)
+    Light,
+    /// nur die Farbe; das Licht liegt in einem anderen Stück
+    Color,
+}
+
 /// Eine Bewegung eines Stücks vor dem Lesen.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Job {
     /// `gruppe/id`
     pub id: String,
@@ -55,11 +75,14 @@ pub struct Job {
     dir: PathBuf,
     raw: bool,
     row: AnimRow,
+    pub part: Part,
+    /// Bewegung der Grundfarbe, deren Normalen und Glut bytegleich sind: Sie liegen dann nur einmal auf der Karte
+    shares: Option<String>,
 }
 
-/// Die Bilder einer Bewegung, fertig zum Hochladen.
+/// Die Bilder einer Bewegung, fertig zum Hochladen; die Farbe fehlt nur beim Licht der Reiter.
 pub struct Images {
-    pub color: Arc<Pixels>,
+    pub color: Option<Arc<Pixels>>,
     pub normal: Option<Arc<Pixels>>,
     pub glow: Option<Arc<Pixels>>,
 }
@@ -67,7 +90,7 @@ pub struct Images {
 impl Images {
     /// Belegter Texturspeicher in Byte samt Verkleinerungsstufen.
     pub fn bytes(&self) -> u64 {
-        [Some(&self.color), self.normal.as_ref(), self.glow.as_ref()]
+        [&self.color, &self.normal, &self.glow]
             .into_iter()
             .flatten()
             .map(|p| p.bytes())
@@ -83,34 +106,73 @@ impl Job {
             let img = if raw { read_png_raw(&path) } else { read_png(&path) };
             img.map_err(|e| format!("{}: {e}", path.display()))
         };
-        let optional = |name: &Option<String>| name.as_deref().map(|n| open(n, false)).transpose();
-        let color = open(&self.row.datei, self.raw)?;
+        let optional = |name: &Option<String>| {
+            let own = name.as_deref().filter(|_| self.lit());
+            own.map(|n| open(n, false)).transpose()
+        };
+        let color = (self.part != Part::Light).then(|| open(&self.row.datei, self.raw));
+        let color = color.transpose()?;
         let (normal, glow) = (optional(&self.row.normalen)?, optional(&self.row.glut)?);
-        if !self.fits(&color, [&normal, &glow]) {
+        if !self.fits([&color, &normal, &glow]) {
             return Err(format!("{}/{}: Maße passen nicht zum Manifest", self.id, self.anim));
         }
-        let shrink = |i: Rgba| Arc::new(Pixels::shrunk(i.pix, i.width, i.height));
+        let shrink = |i: Rgba, half: bool| {
+            let make = if half { Pixels::halved } else { Pixels::shrunk };
+            Arc::new(make(i.pix, i.width, i.height))
+        };
+        let (half_normal, half_glow) = self.halves();
         Ok(Images {
-            color: shrink(color),
-            normal: normal.map(shrink),
-            glow: glow.map(shrink),
+            color: color.map(|i| shrink(i, false)),
+            normal: normal.map(|i| shrink(i, half_normal)),
+            glow: glow.map(|i| shrink(i, half_glow)),
         })
     }
 
-    /// Ob die Bilder zum Manifest passen: Raster samt aller Zeilen, Rahmen mit Größe, Normalen und Glut so groß wie die Farbe.
-    fn fits(&self, color: &Rgba, others: [&Option<Rgba>; 2]) -> bool {
+    /// Ob der Job Normalen und Glut selbst lädt.
+    fn lit(&self) -> bool {
+        self.shares.is_none() && self.part != Part::Color
+    }
+
+    /// Ob Normalen und Glut in halber Auflösung genügen. Bei Figuren in voller Dichte sieht man den Unterschied auch bei Full HD
+    /// nicht (verglichen bei Tag, Nacht und am Feuer); grob gemalte Wesen streckt das Bild schon, dort würde er sichtbar. Ihre
+    /// Glut bleibt ganz, sonst verlieren kleine Augen und Kristalle ihre Zeichnung.
+    fn halves(&self) -> (bool, bool) {
+        let figure = FIGURES.iter().any(|g| self.id.starts_with(g));
+        let fine = self.density() >= FINE;
+        (figure && fine, figure && fine && self.id.starts_with(RIDERS))
+    }
+
+    /// Gemalte Punkte je Unit.
+    #[allow(clippy::cast_precision_loss)]
+    fn density(&self) -> f32 {
+        self.row.frame_w as f32 / self.row.rahmen[2].max(1e-3) * FRAME_PER_UNIT
+    }
+
+    /// Derselbe Job im Stück `id`, das nur `part` trägt.
+    pub(super) fn part(&self, id: String, part: Part) -> Job {
+        Job {
+            id,
+            part,
+            shares: None,
+            ..self.clone()
+        }
+    }
+
+    /// Ob die Bilder zum Manifest passen: Raster samt aller Zeilen, Rahmen mit Größe, alle gleich groß.
+    fn fits(&self, images: [&Option<Rgba>; 3]) -> bool {
         let r = &self.row;
         let (w, h) = self.grid();
+        let mut images = images.into_iter().flatten();
+        let Some(first) = images.next() else {
+            return false;
+        };
         r.frame_w > 0
             && r.frame_h > 0
             && r.rahmen[2] > 0.0
             && r.rahmen[3] > 0.0
-            && i64::from(color.width) >= w
-            && i64::from(color.height) >= h
-            && others
-                .into_iter()
-                .flatten()
-                .all(|i| (i.width, i.height) == (color.width, color.height))
+            && i64::from(first.width) >= w
+            && i64::from(first.height) >= h
+            && images.all(|i| (i.width, i.height) == (first.width, first.height))
     }
 
     /// Maße des Rasters in Punkten.
@@ -121,12 +183,9 @@ impl Job {
         (r.frame_w * columns.min(frames), r.frame_h * rows)
     }
 
-    /// Texturspeicher der Bewegung in Byte laut Manifest, mit zwei Verkleinerungsstufen.
-    #[cfg(test)]
-    pub fn planned_bytes(&self) -> u64 {
-        let (w, h) = self.grid();
-        let sheets = 1 + i64::from(self.row.normalen.is_some()) + i64::from(self.row.glut.is_some());
-        u64::try_from(w * h * 4 * sheets * 21 / 16).unwrap_or(0)
+    /// Die Bewegung, deren Normalen und Glut diese mitnutzt.
+    pub fn shares(&self) -> Option<&str> {
+        self.shares.as_deref()
     }
 
     pub fn hit(&self) -> Option<f64> {
@@ -159,37 +218,13 @@ impl Job {
 
 type Jobs = Vec<Arc<Job>>;
 
-/// Daten: welche Quellgruppe zu welchen Ebenen gehört.
-const HOMES: &str = "painted-packs.json";
-
-#[derive(Debug, Default, Deserialize)]
-pub struct Homes {
-    /// Quellgruppe → Ebenen, deren Paket ihre Stücke trägt
-    groups: BTreeMap<String, Vec<String>>,
-    /// Quellgruppen, die mit Absicht gemeinsam sind (nur zur Prüfung)
-    #[cfg(test)]
-    pub shared: BTreeSet<String>,
-}
-
-impl Homes {
-    /// Ohne die Datei bleiben alle Stücke, wo ihre Zielgruppe sie hinlegt.
-    fn load() -> Homes {
-        let text = super::datafile::read(HOMES);
-        let homes = text.and_then(|t| serde_json::from_slice(&t).map_err(|e| format!("data/{HOMES}: {e}")));
-        homes.unwrap_or_else(|e| {
-            log::warn("🤒 Zuordnung der gemalten Gruppen fehlt", &[("err", &e)]);
-            Homes::default()
-        })
-    }
-}
-
 /// Alle Stücke unter `<grafik>/gemalt`; ein kaputtes Manifest betrifft nur sein Stück.
 #[derive(Debug, Default)]
 pub struct Files {
     pieces: BTreeMap<String, Result<Jobs, String>>,
     /// Stück → Quellgruppe
     sources: BTreeMap<String, String>,
-    homes: Homes,
+    pub(crate) homes: Homes,
 }
 
 impl Files {
@@ -209,15 +244,33 @@ impl Files {
                 if path.is_file() {
                     // sonst halb geschriebener Ordner eines laufenden Malers
                     let id = format!("{}/{}", name(&group), name(&dir));
-                    let jobs = manifest(&id, &dir, &path).map(|(source, jobs)| {
-                        out.sources.insert(id.clone(), source);
-                        jobs
-                    });
-                    out.pieces.insert(id, jobs);
+                    out.add(id, &dir, &path);
                 }
             }
         }
         Ok(Some(out))
+    }
+
+    /// Liest das Manifest des Stücks `id`; ein Reiter wird zu mehreren Stücken. Zeigt niemand eine Bewegung, fehlt das Stück
+    /// ganz: Jedes vorhandene hat etwas zu laden oder einen Fehler, sonst käme das Laden nie ans Ende.
+    fn add(&mut self, id: String, dir: &Path, path: &Path) {
+        match manifest(&id, dir, path) {
+            Ok((source, jobs)) if jobs.is_empty() => {
+                let e = format!("{}: keine Bewegung", path.display());
+                self.sources.insert(id.clone(), source); // der Fehler trifft nur die Ebenen seiner Gruppe
+                self.pieces.insert(id, Err(e));
+            }
+            Ok((source, mut jobs)) => {
+                jobs.retain(|j| self.homes.shows(&id, &j.anim));
+                for (id, jobs) in split(&id, jobs).into_iter().filter(|(_, jobs)| !jobs.is_empty()) {
+                    self.sources.insert(id.clone(), source.clone());
+                    self.pieces.insert(id, Ok(jobs));
+                }
+            }
+            Err(e) => {
+                self.pieces.insert(id, Err(e));
+            }
+        }
     }
 
     pub fn ids(&self) -> impl Iterator<Item = &str> {
@@ -238,10 +291,32 @@ impl Files {
         out
     }
 
+    /// Streicht die Grundgegner, die der Ersatz der Welt (`skins`) verdrängt, wenn dessen gemaltes Blatt dabei ist.
+    pub fn drop_replaced(&self, ids: &mut BTreeSet<String>, skins: &BTreeMap<String, String>) {
+        for (base, to) in skins.iter().filter(|(base, _)| base.starts_with("gegner/")) {
+            if ids.contains(to) {
+                ids.remove(base);
+            }
+        }
+    }
+
     /// Die Ebenen, denen die Daten das Stück zuordnen; ohne Zuordnung `None`.
     pub fn homes(&self, id: &str) -> Option<&[String]> {
         let levels = self.homes.groups.get(self.sources.get(id)?)?;
         Some(levels)
+    }
+
+    /// Die vorhandenen Stücke, die nur die Welt `world` zeigt.
+    pub fn of_world(&self, world: &str) -> BTreeSet<String> {
+        self.homes
+            .worlds
+            .get(world)
+            .map_or_else(BTreeSet::new, |n| self.matching(n))
+    }
+
+    /// Die vorhandenen Stücke aller Welten; keines davon ist gemeinsam.
+    pub fn world_bound(&self) -> BTreeSet<String> {
+        self.homes.worlds.keys().flat_map(|w| self.of_world(w)).collect()
     }
 
     /// Die Stücke, die die Daten der Ebene zuordnen.
@@ -285,19 +360,35 @@ fn folders(dir: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(out)
 }
 
+/// Die Grundfarbe zu einer Spielerfarbe (`hieb@spieler2` → `hieb`), wenn beide dasselbe Raster und bytegleiche Normalen und
+/// Glut haben.
+fn twin(dir: &Path, anims: &BTreeMap<String, AnimRow>, anim: &str) -> Option<String> {
+    let (base, _) = anim.split_once('@')?;
+    let (a, b) = (anims.get(base)?, anims.get(anim)?);
+    let same = |x: &Option<String>, y: &Option<String>| match (x, y) {
+        (Some(x), Some(y)) => std::fs::read(dir.join(x))
+            .ok()
+            .is_some_and(|x| std::fs::read(dir.join(y)).is_ok_and(|y| x == y)),
+        (x, y) => x.is_none() && y.is_none(),
+    };
+    let grid = (a.frames, a.frame_w, a.frame_h, a.spalten) == (b.frames, b.frame_w, b.frame_h, b.spalten);
+    (grid && a.normalen.is_some() && same(&a.normalen, &b.normalen) && same(&a.glut, &b.glut)).then(|| base.to_string())
+}
+
 /// Quellgruppe und Bewegungen eines Stücks.
-fn manifest(id: &str, dir: &Path, path: &Path) -> Result<(String, Jobs), String> {
+fn manifest(id: &str, dir: &Path, path: &Path) -> Result<(String, Vec<Job>), String> {
     let bad = |e: &dyn Display| format!("{}: {e}", path.display());
     let text = std::fs::read(path).map_err(|e| bad(&e))?;
     let m: ManifestRow = serde_json::from_slice(&text).map_err(|e| bad(&e))?;
-    let job = |(anim, row)| {
-        Arc::new(Job {
-            id: id.to_string(),
-            anim,
-            dir: dir.to_path_buf(),
-            raw: m.roh,
-            row,
-        })
+    let shares: Vec<Option<String>> = m.animationen.keys().map(|a| twin(dir, &m.animationen, a)).collect();
+    let job = |((anim, row), shares)| Job {
+        id: id.to_string(),
+        anim,
+        dir: dir.to_path_buf(),
+        raw: m.roh,
+        row,
+        part: Part::Whole,
+        shares,
     };
-    Ok((m.quelle, m.animationen.into_iter().map(job).collect()))
+    Ok((m.quelle, m.animationen.into_iter().zip(shares).map(job).collect()))
 }

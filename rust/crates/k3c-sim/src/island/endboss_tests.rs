@@ -60,7 +60,7 @@ fn end_steps(isl: &mut Island, stage: usize, seconds: f64) -> Vec<crate::state::
 }
 
 /// Go: `TestInselTiefsteStufeTraegtBauUndEndboss` (AC-01): Eine Insel mit tiefster Stufe 0, 1, 2 oder 3 lädt und hat ihren
-/// Endboss; den Bau trägt nur die tiefste Stufe.
+/// Endboss; mit nativen Regeln hat jede andere Stufe einen freiwilligen Bau (B-1419).
 #[test]
 fn insel_tiefste_stufe_traegt_bau_und_endboss() {
     let data = test_data();
@@ -76,7 +76,7 @@ fn insel_tiefste_stufe_traegt_bau_und_endboss() {
         for (i, w) in isl.stages.iter().enumerate() {
             let has_lair = lair_x(w).is_some();
             assert!(
-                has_lair == (i as i64 == deepest) && w.lair_boss.is_some() == has_lair,
+                has_lair && w.lair_boss.is_some() && w.side_lair == (i as i64 != deepest),
                 "tiefste Stufe {deepest}, Stufe {i}: Bau {has_lair}, Endboss {:?}",
                 w.lair_boss
             );
@@ -177,9 +177,9 @@ fn own_lair_options_nur_die_tiefste_stufe_traegt_bau_und_endboss() {
     let data = test_data();
     let w = parse_test_world(r#","depths":[0,2,3]"#).expect("Welt");
     let def = &w.islands[0];
-    assert_eq!(lair_options(def, 0, &data), (Some(false), None));
-    assert_eq!(lair_options(def, 2, &data), (Some(false), None));
-    let (lair, boss) = lair_options(def, 3, &data);
+    assert_eq!(lair_options(def, 0, &data, false), (Some(false), None));
+    assert_eq!(lair_options(def, 2, &data, false), (Some(false), None));
+    let (lair, boss) = lair_options(def, 3, &data, false);
     assert_eq!(lair, Some(true));
     assert_eq!(boss.as_ref(), end_boss(&data.bosses, 3));
 }

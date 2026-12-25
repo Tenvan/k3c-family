@@ -7,7 +7,7 @@ use super::*;
 use crate::view::frame::{Frame, Seat, Stage};
 use crate::world::testutil::layer_cell;
 use k3c_platform::NullCanvas;
-use k3c_sim::state::weather_view::{FloodZone, WeatherState};
+use k3c_sim::state::weather_view::{FloodZone, WeatherKind, WeatherPhase, WeatherState};
 
 fn weather(kind: WeatherKind, phase: WeatherPhase) -> Option<WeatherState> {
     Some(WeatherState { kind, phase })
@@ -136,5 +136,20 @@ fn flut_zone_wird_auf_die_zelle_begrenzt() {
         flood_span(120.0, -50.0, 0.0, 100.0),
         Some((0.0, 100.0)),
         "Reihenfolge egal"
+    );
+}
+
+#[test]
+fn verlauf_am_himmel_hat_keine_sichtbaren_stufen() {
+    let steps: Vec<(f32, f32, f32)> = crate::view::weather::fade_strips(10.0, 324.0, 0.28, 0.0).collect();
+    assert_eq!(steps.first().map(|s| s.0), Some(10.0));
+    for pair in steps.windows(2) {
+        assert!((pair[0].0 + pair[0].1 - pair[1].0).abs() < 1e-3, "lückenlos: {pair:?}");
+        assert!((pair[0].2 - pair[1].2).abs() <= 0.01, "Stufe sichtbar: {pair:?}");
+    }
+    let last = steps.last().copied().unwrap_or_default();
+    assert!(
+        (last.0 + last.1 - 334.0).abs() < 1e-3 && last.2 < 0.01,
+        "läuft aus: {last:?}"
     );
 }

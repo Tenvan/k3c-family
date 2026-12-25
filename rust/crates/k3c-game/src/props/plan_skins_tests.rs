@@ -11,6 +11,7 @@ use k3c_sim::state::{ResourceNode, Site, World, WorldValues};
 use super::plan::{Item, Planner, Shape, Sheets};
 use super::testutil::{FixedSimView, camera};
 use crate::art::skins::Probe;
+use crate::art::skins::skins_tests::{PaintedDir, world_of};
 
 /// Jedes Sheet ist geladen; der Torii ist höher als der Ausgang (Schild darüber misst das Ersatz-Asset).
 struct AllSheets;
@@ -229,7 +230,51 @@ fn varianten_der_baum_und_fels_arten() {
     );
     assert_eq!(
         skin_variants("objekte/felsen"),
-        ["objekte/felsen-b", "objekte/felsen-c"]
+        ["objekte/felsen-b", "objekte/felsen-c", "objekte/felsen-gross"],
+        "der kleine Findling bleibt Fels"
     );
     assert!(skin_variants("objekte/ausgang").is_empty() && skin_variants("gebaeude-paper/turm").is_empty());
+}
+
+/// B-1383: In Ägypten steht der große Findling als Obelisk da, der kleine bleibt gemalter Fels. Die Tabelle löst der Takt
+/// auf, ohne dass jemand die Asset-Listen fragt.
+#[test]
+fn findlinge_in_aegypten_ueber_den_takt() {
+    use super::nature::painted_rock_look;
+    use crate::view::frame::{Frame, Stage};
+    use crate::view::layer::Listener;
+    let dir = PaintedDir::new(
+        "findlinge",
+        &[
+            ("objekte/obelisk", &["idle"]),
+            ("objekte/felsen-gross", &["idle"]),
+            ("objekte/felsen-klein", &["idle"]),
+        ],
+    );
+    let mut props = super::new(Some(Rc::new(dir.library())), Box::new(FixedSimView::default()));
+    let egypt = world_of(&[("objekte/felsen", "objekte/obelisk")]);
+    props.listen(&Frame {
+        stages: vec![Stage {
+            level: "forest".into(),
+            world: Some(Rc::new(egypt.clone())),
+            ..Stage::default()
+        }],
+        ..Frame::default()
+    });
+    let plan = &mut props.state.get_mut().plan;
+    assert!(plan.skins.active(crate::art::skins::world_skins(&egypt)));
+    plan.skin_on = true;
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for i in 0..40 {
+        let base = painted_rock_look(f64::from(i) * 3.7);
+        let shown = plan.skin(base).asset;
+        let want = if base.asset == "objekte/felsen-gross" {
+            "objekte/obelisk"
+        } else {
+            base.asset
+        };
+        assert_eq!(shown, want);
+        seen.insert(shown);
+    }
+    assert_eq!(seen, BTreeSet::from(["objekte/felsen-klein", "objekte/obelisk"]));
 }

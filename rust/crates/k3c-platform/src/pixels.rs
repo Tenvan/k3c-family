@@ -12,7 +12,10 @@ const LEVELS: u32 = 3;
 /// Ein Bild (RGBA8, vormultipliziert), größte Stufe zuerst.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pixels {
+    /// Größe, in der es gezeichnet wird
     size: (u32, u32),
+    /// so viele große Stufen fehlen
+    skip: u32,
     levels: Vec<Vec<u8>>,
 }
 
@@ -22,6 +25,7 @@ impl Pixels {
         assert_eq!(rgba.len(), w as usize * h as usize * 4, "RGBA8 erwartet");
         Pixels {
             size: (w, h),
+            skip: 0,
             levels: vec![rgba],
         }
     }
@@ -38,13 +42,26 @@ impl Pixels {
         p
     }
 
+    /// Wie [`Pixels::shrunk`] ohne die größte Stufe: ein Viertel des Speichers, gezeichnet so groß wie das Original (Normalen
+    /// und Glut, deren halbe Auflösung man nicht sieht).
+    pub fn halved(rgba: Vec<u8>, w: u32, h: u32) -> Pixels {
+        let mut p = Pixels::shrunk(rgba, w, h);
+        if p.levels.len() > 1 {
+            p.levels.remove(0);
+            p.skip = 1;
+        }
+        p
+    }
+
+    /// Größe, in der das Bild gezeichnet wird; die größte Stufe kann kleiner sein.
     pub fn size(&self) -> (u32, u32) {
         self.size
     }
 
     /// Größe der Stufe `level`.
     pub fn level_size(&self, level: u32) -> (u32, u32) {
-        ((self.size.0 >> level).max(1), (self.size.1 >> level).max(1))
+        let n = level + self.skip;
+        ((self.size.0 >> n).max(1), (self.size.1 >> n).max(1))
     }
 
     pub fn levels(&self) -> &[Vec<u8>] {
@@ -61,8 +78,6 @@ impl Pixels {
 #[derive(Clone, Debug)]
 pub struct Strip {
     pub pixels: Arc<Pixels>,
-    /// in die Normalen statt in die Farbe
-    pub normal: bool,
     pub level: u32,
     pub rows: Range<u32>,
 }
@@ -106,11 +121,12 @@ fn halve(px: &[u8], w: usize, h: usize) -> Vec<u8> {
 /// Platz für ein Bild, das in Streifen kommt ([`crate::Canvas::texture_space`]).
 pub struct Space {
     pub id: TexId,
+    /// Größe der größten Stufe
     pub w: u32,
     pub h: u32,
     pub levels: u32,
-    /// samt Normalen gleicher Größe (gemalte Stücke)
-    pub normal: bool,
+    /// Bild mit den Normalen (gemalte Stücke); mehrere Farben können es sich teilen
+    pub normal: Option<TexId>,
 }
 
 #[cfg(test)]

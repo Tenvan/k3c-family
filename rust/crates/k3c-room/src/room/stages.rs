@@ -124,3 +124,7 @@ pub fn free_monarchs(isl: &Island) -> Option<Vec<Monarch>> {
             .collect()
     })
 }
+
+#[cfg(test)]
+#[path = "apart_tests.rs"]
+mod apart_tests;

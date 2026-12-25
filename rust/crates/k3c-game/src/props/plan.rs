@@ -126,7 +126,7 @@ pub struct Planner {
     /// Orte der Doppel-Truhen, die zuletzt gezeichnet wurden (höchstens 16): beim Aufheben ist die Truhe aus der Welt
     /// verschwunden, das Offen-Bild soll trotzdem das doppelte sein (RU62.4)
     pub double_seen: Vec<f64>,
-    /// Welt-Skins der aktiven Welt (aufgelöst in `Props::assets`, B-994); `skin_on`: gelten für die geplante Welt
+    /// Welt-Skins der aktiven Welt (aufgelöst beim Laden und im Takt, B-994); `skin_on`: gelten für die geplante Welt
     pub skins: Skins,
     pub skin_on: bool,
     /// Gemalte Blätter, wenn das Level die gemalte Welt zeigt (Entscheidung 015): Sie geben die Maße, und die Bäume zeichnet

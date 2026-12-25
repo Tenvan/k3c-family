@@ -5,6 +5,7 @@
 use k3c_sim::state::World;
 use k3c_sim::state::cargo_view::CargoEntry;
 
+use super::buildings::Look;
 use super::nature::{SHIP_DROP, anim_phase, object};
 use super::plan::{GOLD, Item, Planner, Shape, WHITE, px, visible};
 use super::plan_cost::Offer;
@@ -45,6 +46,17 @@ pub fn load_asset(kind: &str) -> Option<&'static str> {
         "crate" => Some("fracht-kiste"),
         _ => None,
     }
+}
+
+/// Gemalte Truppe an Deck (S446): Bewegung je Truppenart.
+pub(super) fn deck_crew(kind: &str, id: &str) -> Option<Look> {
+    let anim = ["archer", "warrior", "eliteArcher", "eliteWarrior"]
+        .into_iter()
+        .find(|a| *a == id)?;
+    (kind == "troop").then(|| Look {
+        anim,
+        ..object("fracht-truppe")
+    })
 }
 
 /// `deck_x`: Mitte von Platz `i` von `slots` auf dem Deck des Schiffs bei `ship_x`.
@@ -105,6 +117,9 @@ impl Planner {
         if let Some(id) = load_asset(&e.kind)
             && self.sprite(object(id), x, y, 0)
         {
+            return;
+        }
+        if deck_crew(&e.kind, &e.id).is_some_and(|l| self.sprite(l, x, y, 0)) {
             return;
         }
         // Truppe oder fehlendes Asset: kleines Rechteck, bei Truppen mit Rahmen

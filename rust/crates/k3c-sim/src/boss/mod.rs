@@ -10,6 +10,7 @@
 pub mod abilities;
 pub mod data;
 pub mod endboss;
+mod sleep;
 
 use serde_json::json;
 
@@ -48,11 +49,17 @@ pub fn trigger_boss_with(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>
     if w.wave < b.wave || w.portals.is_empty() || isl.defeated_bosses.contains(&b.id) {
         return;
     }
-    if w.enemies.iter().any(|e| e.boss) {
+    // B-1419: ein freiwilliger Endboss hält den Miniboss der Stufe nicht auf
+    if w.enemies.iter().any(|e| e.boss && !e.side) {
         return;
     }
     let x = w.portals[0];
     spawn_boss(w, v, b, x, Some(isl));
+}
+
+/// Ist `id` der freiwillige Endboss dieser Stufe (`World::side_lair`)?
+fn is_side_boss(w: &World, id: &str) -> bool {
+    w.side_lair && w.lair_boss.as_ref().is_some_and(|b| b.id == id)
 }
 
 /// Go: `spawnBoss`: stellt den Boss bei `x` auf und gibt seinen Index zurück: Werte des Bezugs-Gegners × Boss-Faktoren,
@@ -61,7 +68,11 @@ pub fn trigger_boss_with(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>
 /// wie einer.
 pub fn spawn_boss(w: &mut World, v: &WorldValues, b: &BossData, x: f64, isl: Option<&IslandRef>) -> usize {
     let ei = place_boss(w, v, b, x, isl);
-    emit(w, "bossSpawned", event(json!({"boss": b.id, "x": unit_x(x)})));
+    let mut fields = event(json!({"boss": b.id, "x": unit_x(x)}));
+    if is_side_boss(w, &b.id) {
+        fields.insert("side".into(), true.into()); // B-1419: Anzeigen halten ihn nicht für den Endboss der Insel
+    }
+    emit(w, "bossSpawned", fields);
     ei
 }
 
@@ -73,11 +84,13 @@ pub(crate) fn place_boss(w: &mut World, v: &WorldValues, b: &BossData, x: f64, i
     let ei = spawn_with(w, v, &b.base, x, b.hp_factor * hp, b.damage_factor * damage, isl);
     let extra = v.waves.boss_hp_per_extra_player.unwrap_or(0.0);
     let speed = b.speed * v.waves.depth_scaling.speed.powf(w.biome.depth as f64);
+    let side = is_side_boss(w, &b.id);
     let e = &mut w.enemies[ei];
     e.hp = (e.hp * (1.0 + extra * (players - 1) as f64)).round();
     e.max_hp = e.hp;
     e.kind.clone_from(&b.id);
     e.boss = true;
+    e.side = side;
     e.traits.clear();
     e.range = b.range;
     e.speed = speed;
@@ -148,7 +161,7 @@ pub(crate) fn land_blow(w: &mut World, v: &WorldValues, ei: usize, x: f64, radiu
 }
 
 /// Go: `summon`: `count` Gegner (ein Schwarm-Gegner als ganzer Schwarm) mit den Wellenfaktoren der Insel am Ort des
-/// Bosses; sie fliehen zu seinem Portal.
+/// Bosses; Heimat ist sein Ort. Auf der Flucht lenkt `enemies::leave_through_portal` sie zu einem Portal (B-1425).
 fn summon(w: &mut World, v: &WorldValues, ei: usize, a: &BossAbility, isl: Option<&IslandRef>) {
     let (hp, damage) = isl.map_or((1.0, 1.0), |i| {
         let (_, hp, damage) = i.wave_factors();
@@ -160,10 +173,11 @@ fn summon(w: &mut World, v: &WorldValues, ei: usize, a: &BossAbility, isl: Optio
     {
         n *= d.swarm_size.max(1);
     }
-    let (x, home_x) = (w.enemies[ei].x, w.enemies[ei].home_x);
+    let (x, home_x, side) = (w.enemies[ei].x, w.enemies[ei].home_x, w.enemies[ei].side);
     for _ in 0..n {
         let si = spawn_with(w, v, &a.enemy, x, hp, damage, isl);
         w.enemies[si].home_x = home_x;
+        w.enemies[si].side = side;
     }
 }
 
@@ -185,6 +199,19 @@ pub fn boss_defeated_with(w: &mut World, v: &WorldValues, e: &Enemy, mut isl: Op
     let (taken, ok) = add_stock_capped(w, v, isl.as_deref(), &res, b.reward.material);
     if ok && taken > 0 {
         emit(w, "gathered", event(json!({"resource": res, "amount": taken})));
+    }
+    if is_side_boss(w, &b.id) {
+        // B-1419: nur Gold und Material; die Stufe merkt sich den Sieg, die Insel-Bedingung bleibt offen
+        if let Some(i) = isl {
+            i.lair_beaten = true;
+            i.endboss = None;
+        }
+        emit(
+            w,
+            "bossDefeated",
+            event(json!({"boss": b.id, "x": unit_x(e.x), "side": true})),
+        );
+        return;
     }
     let sources = &v.monarch.skill_point_sources;
     let points = if b.kind == "end" {

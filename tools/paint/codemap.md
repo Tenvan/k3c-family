@@ -18,7 +18,10 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 | `core/body.ts`, `core/bake.ts` | Formenblatt und sein Backen zu Farbe und Normalen mit Pinselstrichen |
 | `core/brush.ts`, `core/image.ts`, `core/color.ts`, `core/noise.ts` | Striche, Bild mit vier float-Kanälen (vormultipliziert), Farben, Rauschen |
 | `core/pack.ts`, `core/png.ts` | Raster um den gemeinsamen Fußpunkt, PNG schreiben |
-| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `foes` (Gegner und Bosse), `stronghold`, `houses`, `things`, `effects` (Treffer, Staub, Geschosse), `hud` (Anzeige); `shared/build` sind gemeinsame Bauteile ohne eigene Liste |
+| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `foes` (Gegner und Bosse), `stronghold`, `houses`, `things`, `effects` (Treffer, Staub, Geschosse), `spells` (Zauber der Klassen), `hud` und `hud-extra` (Anzeige), `seachart` (Seekarte), `worldviews` (Lade- und Weltbilder, Weltkarten, Trophäen nach `weltbilder/`; gehören in kein Paket, das Spiel lädt sie einzeln, `art/stills.rs`); `river-<tiefe>` (eigener Fluss je Tiefe nach `fluss-*/`, mit den Helfern aus `river/`) |
+| `assets/<gruppe>/` je Ebene | `cave`, `mine`, `ironhold`, `crystal` (Landschaft unter Tage), `foes-<tiefe>` (Gegner und Bosse), `forest-things` (nur Oberwelt), `depths` (Rohstoffe und Orte unter Tage), `lair` (Bau des Endbosses), `bossground-<tiefe>` samt `bossground-forest` (Gebiet des Endbosses) |
+| `assets/<gruppe>/` je Welt | `landscape-<welt>`, `houses-<welt>` (gleiche Kennungen und Maße wie `landscape` und `houses`), `things-worlds`, `foes-worlds`, `mounts-worlds` (Rappe und Kamel) |
+| Ordner ohne `index.ts` | gemeinsame Bauteile: `shared/build`, `river`, `bossground` (Risse, Schwärme, Schädel); Entwürfe weiterer Reittiere, noch nicht im Spiel: `mounts-beasts`, `mounts-forest`, `mounts-noble` |
 
 Die Kennung eines Stücks (`<gruppe>/<id>`, z. B. `landschaft/wiese`) ist der Zielordner, nicht der Quellordner.
 

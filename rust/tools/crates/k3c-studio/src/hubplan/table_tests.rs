@@ -20,7 +20,7 @@ fn block_inhalt_fuer_die_heutigen_fuenf_stufen() {
     let got = block(read_repo("data/hub.json").as_bytes()).unwrap();
     for want in [
         "| 1 | Holz | Werkstatt −16; Bogner −28 | Zone 1: Baugrund Mauer ±44, Turm ±36, dazu 0…2 Plätze je Seed | Kaufen +16, Verkaufen +20 (nur Tiefe 0) |",
-        "| 2 | Stein | Treppe hoch +16 (ab Tiefe 1); Treppe runter +8 (nur mit tieferer Stufe); Taverne −32; Kaserne +24; Lager −24 (je Insel) | Zone 2: 1…3 Mauern, 1…3 Türme je Seed | – |",
+        "| 2 | Stein | Treppe hoch +16 (ab Tiefe 1); Treppe runter +8 (nur mit tieferer Stufe) (auf Tiefe 0 ab Hub-Stufe 1); Taverne −32; Kaserne +24; Lager −24 (je Insel) | Zone 2: 1…3 Mauern, 1…3 Türme je Seed | – |",
         "| 5 | Kristall | – | Zone 5: 1…3 Mauern, 1…3 Türme je Seed | – |",
     ] {
         assert!(got.contains(want), "Zeile fehlt: {want}\n{got}");
@@ -90,6 +90,15 @@ fn block_kommazahlen_und_stufen_grenzen() {
     assert!(got.contains("Baumschule +52"), "{got}");
     let outside = run(r#"{"kind":"nursery","offsetUnits":52,"hubLevel":3}"#, one);
     assert!(outside.is_err(), "hubLevel außerhalb von levels muss ein Fehler sein");
+    // B-1385: eigene Hub-Stufe der Oberfläche
+    let top = run(
+        r#"{"kind":"stairsDown","offsetUnits":8,"hubLevel":1,"topHubLevel":3}"#,
+        one,
+    );
+    assert_eq!(
+        top.unwrap_err(),
+        "hub.json: platz stairsDown hat topHubLevel 3, aber nur 1 levels"
+    );
     let site = r#"{"kind":"nursery","offsetUnits":52,"hubLevel":1}"#;
     let two = run(site, r#"[{"cost":{}},{"cost":{"stone":1,"iron":2}}]"#);
     assert_eq!(

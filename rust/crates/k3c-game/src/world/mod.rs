@@ -29,7 +29,7 @@ pub mod light;
 pub mod lightdraw;
 pub mod mirror;
 pub mod painted;
-pub use painted::{painted_pieces, painted_ready};
+pub use painted::{painted_pieces, painted_ready, painted_river};
 pub mod river;
 pub mod sky;
 pub mod tint;

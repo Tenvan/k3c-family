@@ -82,7 +82,7 @@ function route(world, chosen, go) {
 
 function stageInfo(world, island, stage) {
   const depth = model.depths[stage.depth];
-  const boss = [stage.boss && `Miniboss ${stage.boss}`, stage.endBoss && `Endboss ${stage.endBoss}`].filter(Boolean).join(', ');
+  const boss = [stage.boss && `Miniboss ${stage.boss}`, stage.endBoss && `Endboss ${stage.endBoss} (${stage.goal ? 'sein Sieg zählt für die Insel' : 'freiwillig'})`].filter(Boolean).join(', ');
   showDrawer({
     code: stage.code, title: `${island.title}, ${stage.title}`, lead: boss, file: `${world.file}, ${depth.file}`,
     parts: [{ title: 'Nur auf dieser Insel', facts: stage.facts }, { title: `Gilt für jede Ebene „${stage.title}“`, facts: depth.facts }],
@@ -146,7 +146,7 @@ function special(world, own) {
   const words = el('span', 'words');
   words.append(el('small', '', own.title), el('strong', '', own.value), el('small', '', own.usual ? `sonst ${own.usual}` : 'nur in dieser Welt'));
   row.append(el('b', 'code', own.code), words);
-  row.onclick = () => showDrawer({ code: own.code, title: own.title, lead: world.title, file: world.file, parts: [{ title: 'Wert', facts: [{ label: 'hier', value: own.value, usual: own.usual }] }] });
+  row.onclick = () => showDrawer({ code: own.code, title: own.title, lead: world.title, file: own.file ?? world.file, parts: [{ title: 'Wert', facts: [{ label: 'hier', value: own.value, usual: own.usual }] }] });
   return row;
 }
 

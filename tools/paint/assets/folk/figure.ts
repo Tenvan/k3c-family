@@ -1,5 +1,6 @@
 // Bühne einer Figur: Blatt in Spielgröße, dessen Strichraster am Rumpf hängt, dazu Zusätze (Last), die nur ihren sichtbaren Teil behalten.
 import { backe, Blatt, M, MASSSTAB, type Bewegung, type Ebenen, type Form } from '../../core';
+import { sohle, type Schrittmass } from './gait';
 import { gerippe, type Gerippe, type Haltung, type P2 } from './pose';
 
 /** Punkte im Spiel je Einheit: Menschen 0,60 M, Elite 0,65 M hoch (Größentafel), bei 960 Einheiten. */
@@ -63,6 +64,16 @@ export function bewegung(o: { frames: number; fps: number; weg?: number; haltung
     male: (i, n) => bild(o.haltung(i / n), o.zeichne, o.art),
     ...(merk ? { punkte: (i, n) => Object.fromEntries(Object.entries(merk(gerippe(o.haltung(i / n)), i / n)).map(([k, p]) => [k, punkt(p)])) } : {}),
   };
+}
+
+/** Bilder je Umlauf einer Gangart: Zwischen den Bildern hält das Spiel den stehenden Fuß fest (`actors/walk.rs`), darum reichen zwölf. */
+const SCHRITTBILDER = 12;
+
+/** Gangart mit dem Schrittmaß `mass` beim Tempo `tempo` (Units je Sekunde). Die Merkpunkte `nah` und `fern` sind die Sohlen: Steht ein Fuß, ist y = 0. */
+export function gangart(o: { mass: Schrittmass; tempo: number; haltung: (t: number) => Haltung; zeichne: Zeichner; art: Malart }): Bewegung {
+  const weg = Math.round((o.mass.weg / jeUnit(o.art.faktor)) * 1000) / 1000, fps = Math.round((SCHRITTBILDER * o.tempo * 10) / weg) / 10;
+  const fuesse = ({ h }: Gerippe) => ({ nah: sohle([h.nx, h.ny], h.nd), fern: sohle([h.fx, h.fy], h.fd) });
+  return bewegung({ frames: SCHRITTBILDER, fps, weg, haltung: o.haltung, zeichne: o.zeichne, art: o.art, ...(o.art.nurZusatz ? {} : { merk: fuesse }) });
 }
 
 /** Bild ohne Gerippe (Sitzende): gemalt direkt in Einheiten ab Fußpunkt, das Strichraster steht fest. */

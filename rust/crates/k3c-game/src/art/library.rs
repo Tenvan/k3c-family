@@ -17,7 +17,7 @@ use super::packs::Packs;
 use super::painted::Shelf;
 use super::png::{Rgba, read_png};
 use super::scales::{apply_scales, apply_sizes, apply_tiling, without_sized};
-use super::{ArtError, Budget, Font, Painted, Plan, Sheet, SheetSpec, load_font, plan_level, upload};
+use super::{ArtError, Budget, Font, Painted, Plan, Sheet, SheetSpec, Stills, load_font, plan_level, upload};
 
 /// Pfade relativ zur Repo-Wurzel (Aufruf über `task rust:game:run`).
 pub const DEFAULT_GRAFIK_DIR: &str = "public/grafik";
@@ -94,6 +94,8 @@ pub struct Library {
     pub packs: Option<Packs>,
     /// Liest den Stand der geteilten Bibliothek mit (nur die Bibliothek der Welt).
     pub shelf: Option<Shelf>,
+    /// Einzeln geladene Bilder (`stills.rs`)
+    pub stills: Stills,
 }
 
 impl Library {
@@ -116,6 +118,7 @@ impl Library {
             painted: None,
             packs: None,
             shelf: None,
+            stills: Stills::default(),
         })
     }
 
@@ -157,12 +160,16 @@ impl Library {
 
     /// Liefert die Animation `anim` des Assets `gruppe/id` aus den geladenen Leveln, sonst `None`. Ohne Allokation.
     pub fn sheet(&self, asset: &str, anim: &str) -> Option<&Sheet> {
+        #[cfg(test)]
+        super::asked::note(|| format!("{asset} › {anim}"));
         self.sheets.get(asset)?.get(anim)
     }
 
     /// Ob dem geladenen Asset die Animation fehlt. Ein Asset, das noch nicht geladen ist (Stufe, auf der niemand steht),
     /// fehlt nicht.
     pub fn lacks(&self, asset: &str, anim: &str) -> bool {
+        #[cfg(test)]
+        super::asked::note(|| format!("{asset} › {anim}"));
         self.sheets.get(asset).is_some_and(|s| !s.contains_key(anim))
     }
 

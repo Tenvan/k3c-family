@@ -56,6 +56,8 @@ pub struct IslandRef {
     pub endboss: Option<EndbossFight>,
     /// Der Endboss der Insel ist besiegt (Go: `island.EndbossDefeated`).
     pub endboss_defeated: bool,
+    /// Der freiwillige Endboss dieser Stufe (`World::side_lair`, B-1419) ist besiegt.
+    pub lair_beaten: bool,
     /// Die Stufe hat die Insel beendet (Go: `island.Over = true`, `game_over`); die Insel übernimmt es in `put_stage_ref`.
     pub over: bool,
     /// Gold-Verlust des Modus `resources`: Die Stufe hat ihren Teil schon halbiert, die Insel halbiert das Gold der Spieler
@@ -125,6 +127,7 @@ impl IslandView {
             stock_bonus: self.stock_bonus,
             cheap_build: self.cheap_build,
             endboss_defeated: self.lair_closed,
+            lair_beaten: self.lair_closed,
             ..IslandRef::default()
         }
     }

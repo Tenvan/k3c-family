@@ -73,7 +73,7 @@ impl View {
     }
 }
 
-/// Lage eines Stücks: Fußpunkt, Größe, gespiegelt, Neigung im Bogenmaß.
+/// Lage eines Stücks: Fußpunkt, Größe, gespiegelt, Neigung im Bogenmaß, Scherung (Punkte nach rechts je Punkt Höhe).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
     pub x: f32,
@@ -81,6 +81,7 @@ pub struct Place {
     pub k: f32,
     pub flip: bool,
     pub lean: f32,
+    pub shear: f32,
 }
 
 impl Place {
@@ -91,6 +92,7 @@ impl Place {
             k: 1.0,
             flip: false,
             lean: 0.0,
+            shear: 0.0,
         }
     }
 
@@ -137,7 +139,7 @@ impl Brush<'_> {
         let k = at.k * UNIT / c.density;
         let v = &self.v;
         let reach = (c.w.max(c.foot.0 * 2.0)).max(2.0 * (c.w - c.foot.0)) * k / 2.0;
-        let swing = if at.lean == 0.0 { 0.0 } else { c.h * k * at.lean.abs() };
+        let swing = c.h * k * (at.lean.abs() + at.shear.abs());
         let hidden = at.x + reach + swing < v.left
             || at.x - reach - swing > v.right
             || at.y + (c.h - c.foot.1) * k + swing < v.top
@@ -149,7 +151,7 @@ impl Brush<'_> {
         let sx = if at.flip { -s } else { s };
         let (px, py) = v.at(at.x, at.y);
         let (sin, cos) = at.lean.sin_cos();
-        let (a, b, cc, d) = (cos * sx, -sin * s, sin * sx, cos * s);
+        let (a, b, cc, d) = (cos * sx, -sin * s - at.shear * s, sin * sx, cos * s);
         Some(Affine {
             a,
             b,

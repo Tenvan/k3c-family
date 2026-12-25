@@ -52,6 +52,7 @@ impl Actors {
                 swarm: None,
                 caller: Caller::default(),
                 turn: None,
+                walk: super::walk::Walk::default(),
             },
         };
         fg.generation = self.generation;

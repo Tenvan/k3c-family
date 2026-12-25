@@ -238,3 +238,13 @@ fn story_events_during_run() {
 fn story_new_run_discards() {
     unimplemented!("RU19: Campaign::world (Go: TestGeschichteNeuesSpielUndBeitritt, Teil Run und Fresh)");
 }
+
+/// B-1419: Nur der Endboss der tiefsten Stufe ist ein Wendepunkt der Geschichte.
+#[test]
+fn freiwilliger_endboss_erzaehlt_nichts() {
+    let event = |v: serde_json::Value| v.as_object().expect("Objekt").clone();
+    let deep = event(serde_json::json!({"type": "bossDefeated", "boss": "crystalHeartWarden"}));
+    let side = event(serde_json::json!({"type": "bossDefeated", "boss": "forestChieftain", "side": true}));
+    assert!(super::story::is_island_boss(&deep));
+    assert!(!super::story::is_island_boss(&side));
+}

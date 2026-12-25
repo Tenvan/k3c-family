@@ -44,14 +44,13 @@ function check(req: ShowRequest): (typeof PARTS)[number] {
   return part;
 }
 
-/** Findet oder vergibt den Code und frischt Titel, Teil und Gruppe auf. */
+/** Findet oder vergibt den Code (Name je Teil: nie über Teile hinweg) und frischt Titel und Gruppe auf. */
 function reserve(data: Data, req: ShowRequest, letter: string): string {
-  let piece = data.codes.pieces.find((p) => p.name === req.name);
+  let piece = data.codes.pieces.find((p) => p.name === req.name && p.part === req.part);
   if (!piece) {
     piece = { code: `${letter}${data.codes.next++}`, name: req.name, title: req.title ?? req.name, part: req.part as PartId };
     data.codes.pieces.push(piece);
   }
-  piece.part = req.part as PartId;
   if (req.title) piece.title = req.title;
   if (req.group) piece.group = req.group;
   if (req.world === 'alle') delete piece.world;

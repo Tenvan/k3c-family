@@ -61,30 +61,22 @@ impl Gfx {
             bg: bind_texture(&self.device, &self.bgl, s, &tex),
             pair: self.scene.as_ref().map(|g| g.pair(&self.device, &tex, None)),
             tex,
-            normal: None,
         }
     }
 
     fn space(&self, s: &Space) -> TexSlot {
         let d = &self.device;
         let tex = blank(d, (s.w, s.h), s.levels);
-        let normal = s.normal.then(|| blank(d, (s.w, s.h), s.levels));
+        // Die Bindung hält die Normalen am Leben, auch wenn ihr Bild zuerst geht
+        let normal = s.normal.and_then(|t| Some(&self.texs.get(t.0 as usize)?.as_ref()?.tex));
         TexSlot {
             bg: bind_texture(d, &self.bgl, &self.linear, &tex),
-            pair: self.scene.as_ref().map(|g| g.pair(d, &tex, normal.as_ref())),
+            pair: self.scene.as_ref().map(|g| g.pair(d, &tex, normal)),
             tex,
-            normal,
         }
     }
 
     fn strip(&self, slot: &TexSlot, s: &Strip) {
-        let Some(texture) = (if s.normal {
-            slot.normal.as_ref()
-        } else {
-            Some(&slot.tex)
-        }) else {
-            return;
-        };
         let (w, px) = s.data();
         if px.is_empty() {
             return;
@@ -92,7 +84,7 @@ impl Gfx {
         let rows = s.rows.end - s.rows.start;
         self.queue.write_texture(
             wgpu::TexelCopyTextureInfo {
-                texture,
+                texture: &slot.tex,
                 mip_level: s.level,
                 origin: wgpu::Origin3d {
                     x: 0,

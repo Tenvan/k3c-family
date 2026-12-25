@@ -9,7 +9,7 @@ Je Regel: **Regel · Begründung · Daten**. Teil 1 kennt feste Objekte und den 
 |---|---|---|
 | Geplante Chunks stehen je Insel und Tiefe in der Welt-Datei `data/worlds/<id>.json` (Standard-Welt `data/worlds/standard.json`, [`welten.md`](welten.md)) unter `plannedChunks` (Schlüssel = Tiefe, Wert = Liste). Level ohne Planung (andere Inseln oder Tiefen, Biom-Level ohne Insel) bleiben rein zufällig. Fehlt das Feld, ist es `{}` oder eine leere Liste, gibt es keine Planung. | Feste Gegenden gehören zu einer Insel, nicht zum Biom. | `data/worlds/<id>.json` › `islands[]` › `plannedChunks` |
 | Der **Chunk-Platz** `slot` zählt relativ zu den Hub-Chunks: `-n` ist der n-te Chunk links, `+n` der n-te rechts davon. Platz `0` gibt es nicht. Anfang von +n = Hub + 50 + (n−1)·Chunk-Breite, Anfang von −n = Hub − 50 − n·Chunk-Breite. Die Lage `at` eines Objekts zählt in Units ab Chunk-Anfang. | Der Chunk liegt bei jeder gewürfelten Länge gleich weit vom Hub. | – |
-| Planbar sind bei kürzester Länge: Wald ±1…±7, Höhle ±1…±5, Mine ±1…±4, Eisenstollen ±1…±7, Kristallhöhle ±1…±5 (die letzten beiden gerechnet, WZ8.2 bestätigt sie gegen den Generator). Hub, `exit` und `edge` sind nicht planbar, die Art `hub` ist verboten. | Hub, Tiefen-Eingang und Rand gehören dem Generator. | `data/biomes/*.json` |
+| Planbar sind bei kürzester Länge: Wald ±1…±7, Höhle ±1…±5, Mine ±1…±4, Eisenstollen ±1…±7, Kristallhöhle ±1…±5 (die letzten beiden gerechnet, WZ8.2 bestätigt sie gegen den Generator). Hub, `exit` und `edge` sind nicht planbar, die Art `hub` ist verboten. | Hub, Ende der Stufe (`exit`, Gebiet des Endbosses) und Rand gehören dem Generator. | `data/biomes/*.json` |
 
 Beispiel (Reihenfolge der Schlüssel: `slot`, `kind`, `seed`, `objects`; Teil-2-Felder legt B-468 fest):
 

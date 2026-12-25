@@ -185,7 +185,8 @@ pub fn site_name(s: &HubSite) -> String {
     format!("{}@{:+.0}", s.kind, s.offset_units)
 }
 
-/// Go: `checkHubLevels`: Es gibt Hub-Stufen, und jede Stufe eines Platzes liegt in 1 … Anzahl levels.
+/// Go: `checkHubLevels`: Es gibt Hub-Stufen, und jede Stufe eines Platzes liegt in 1 … Anzahl levels. Dasselbe gilt für
+/// die eigene Stufe der Oberfläche (`topHubLevel`, B-1385); 0 heißt dort „keine Angabe“.
 pub fn check_hub_levels(h: &HubData) -> Vec<HubFinding> {
     let n = h.levels.len() as i64;
     if n == 0 {
@@ -195,14 +196,14 @@ pub fn check_hub_levels(h: &HubData) -> Vec<HubFinding> {
             "mindestens eine Hub-Stufe erwartet",
         )];
     }
+    let wrong = |s: &HubSite, field: &str, level: i64, from: i64| {
+        let text = format!("{field} {level} außerhalb {from}…{n}");
+        (level < from || level > n).then(|| HubFinding::new(RULE_LEVELS, site_name(s), text))
+    };
     all_sites(h)
-        .filter(|s| s.hub_level < 1 || s.hub_level > n)
-        .map(|s| {
-            HubFinding::new(
-                RULE_LEVELS,
-                site_name(s),
-                format!("hubLevel {} außerhalb 1…{n}", s.hub_level),
-            )
+        .flat_map(|s| {
+            let top = wrong(s, "topHubLevel", s.top_hub_level, 0);
+            wrong(s, "hubLevel", s.hub_level, 1).into_iter().chain(top)
         })
         .collect()
 }

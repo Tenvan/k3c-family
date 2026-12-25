@@ -17,6 +17,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | TI1 | Fundament der Ebenen und Höhlenlandschaft | erledigt |
 | TI2 | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | geplant |
 | TI3 | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | geplant |
+| TI4 | Ägypten, Sengoku und Britannien gemalt im Spiel | geplant |
+| TI5 | Alle Reittiere gemalt und in den Welten verteilt | geplant |
+| TI6 | Besondere Bauten: jede Welt spielt sich anders | geplant |
 
 ## Nicht-Ziele
 

@@ -31,6 +31,10 @@ export const TREFFER: Record<string, Record<string, number>> = {
   'gegner/kristallwaechter': { angriff: 7 },
   'bosse/splitter-titan': { angriff: 6, ruf: 5 }, // der Splitter verlässt die Hand
   'bosse/kristallherz-waechter': { angriff: 6, ruf: 5 },
+  'gegner/roemischer-spaeher': { angriff: 8 }, // der Pfeil verlässt die Sehne
+  'gegner/moorgeist': { angriff: 7 },
+  'gegner/skorpion': { angriff: 5 },
+  'gegner/mumie': { angriff: 7 },
 };
 
 interface Bewegung { frames: number; fps: number; treffer?: number }

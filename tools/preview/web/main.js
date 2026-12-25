@@ -1,25 +1,29 @@
 // Start der Seite: Adresse und Menüpunkt, Nachladen, Tasten und Klicks.
 
 import { findBuilding, loadBuildings, showBuildings } from './buildings.js';
-import { $, age, el, last, load, pageById, pieces, state } from './data.js';
+import { $, age, el, homeOf, last, load, pageById, pieces, state } from './data.js';
 import { closeDrawer, drawer } from './drawer.js';
 import { arrange, gallery, refreshAges } from './gallery.js';
+import { loadMounts, showMounts } from './mounts.js';
 import { showRail } from './rail.js';
 import { chooseWorld, hashOf, parse, PIECE, PLACE, route } from './route.js';
-import { showStart } from './start.js';
+import { showChanges, showStart } from './start.js';
 import { forgetLevels } from './strip.js';
 import { close, fit, open, showButtons, showPins, step, stepVersion, toggleGrid, togglePause, toggleSlow, toggleSound, view } from './viewer.js';
-import { ALL, groupsOf, hasOwn, isOther, OWN, ownPieces, showTabs, tabsOf } from './tabs.js';
+import { ALL, CHANGES, groupsOf, hasOwn, isOther, OWN, ownPieces, showTabs, tabsOf } from './tabs.js';
 import { clearMark, markSpot, saveWish, showWishes } from './wishes.js';
 import { allWorlds, findWorldPlace, loadWorlds, showOwn, showWorlds, subjectsOn, worldById, worldSwitch } from './worlds.js';
 
 const POLL_MS = 3000;
 let stamp = '';
+/** Hinter Großansicht oder Detailfeld hat sich etwas geändert, die Seite ist noch nicht neu gezeichnet. */
+let stale = false;
 
-/** Ansichten aus den Spieldaten: laden, zeichnen und Codes finden. */
+/** Ansichten aus den Spieldaten: laden, zeichnen und Codes finden; Tiere haben keine eigenen Codes. */
 const PLANS = {
   welten: { letter: 'W', load: loadWorlds, show: () => showWorlds([route.world, ...route.rest.slice(1)], pickPlace, draw), find: findWorldPlace, changed: forgetLevels },
   gebaeude: { letter: 'G', load: loadBuildings, show: () => showBuildings(draw), find: findBuilding, changed: () => {} },
+  reittiere: { load: loadMounts, show: () => showMounts(open), changed: () => {} },
 };
 
 const onPlan = () => Boolean(PLANS[route.page]) && route.tab === pageById(route.page)?.plan?.title;
@@ -37,7 +41,8 @@ function pickPlace(rest) {
 }
 
 function content(page) {
-  if (page.id === 'start' && route.tab === page.plan.title) return showStart(openCode);
+  if (page.id === 'start' && route.tab === page.plan.title) return showStart(openCode, refresh);
+  if (page.id === 'start' && route.tab === CHANGES) return showChanges(openCode, refresh);
   if (onPlan()) return PLANS[page.id].show();
   const world = worldById(route.world);
   if (route.tab === OWN) return showOwn(world, page.id, ownPieces(page), open);
@@ -50,6 +55,7 @@ function content(page) {
 
 /** Zeichnet Kopf, Reiter und Inhalt der gewählten Seite. */
 function draw() {
+  stale = false;
   const page = pageById(route.page) ?? state.pages[0];
   route.page = page.id;
   if (allWorlds().length > 0 && !worldById(route.world)) chooseWorld(allWorlds()[0]?.id ?? 'standard');
@@ -73,7 +79,7 @@ async function go(target) {
   if (route.page === 'welten' && worldById(route.rest[0])) chooseWorld(route.rest[0]);
   history.replaceState(null, '', hashOf(route));
   if (moved) closeDrawer();
-  for (const id of plansOf(route.page)) await loadPlan(id);
+  await Promise.all(plansOf(route.page).map(loadPlan));
   const render = () => {
     draw();
     if (moved) scrollTo({ top: 0, behavior: 'instant' });
@@ -87,7 +93,10 @@ async function go(target) {
 }
 
 /** Spieldaten, die eine Seite braucht. */
-const plansOf = (id) => [...(pageById(id)?.worlds ? ['welten'] : []), ...(id === 'gebaeude' ? ['gebaeude'] : [])];
+function plansOf(id) {
+  const buildings = id === 'start' && state.wishes.some((w) => w.code.startsWith('G'));
+  return [...new Set([...(pageById(id)?.worlds ? ['welten'] : []), ...(PLANS[id] ? [id] : []), ...(buildings ? ['gebaeude'] : [])])];
+}
 
 async function loadPlan(id) {
   try {
@@ -101,19 +110,24 @@ async function loadPlan(id) {
   return false;
 }
 
+/** Öffnet einen Ort oder ein Gebäude; false, wenn es den Code nicht gibt. */
+async function openPlace(code) {
+  const id = Object.keys(PLANS).find((key) => PLANS[key].letter === code[0]);
+  await loadPlan(id);
+  const found = PLANS[id].find(code);
+  if (!found) return false;
+  if (view.current) close();
+  // ein Gebäude, das es nur in anderen Welten gibt, zeigt seine eigene
+  if (found.homes?.length > 0 && route.world !== 'standard' && !found.homes.includes(route.world)) chooseWorld(found.homes[0]);
+  found.before?.();
+  await go({ page: id, tab: pageById(id).plan.title, rest: found.rest });
+  found.show();
+  return true;
+}
+
 /** Öffnet ein Stück, einen Ort oder ein Gebäude; false, wenn es den Code nicht gibt. */
 async function openCode(code) {
-  if (PLACE.test(`#${code}`)) {
-    const id = Object.keys(PLANS).find((key) => PLANS[key].letter === code[0]);
-    await loadPlan(id);
-    const found = PLANS[id].find(code);
-    if (!found) return false;
-    if (view.current) close();
-    found.before?.();
-    await go({ page: id, tab: pageById(id).plan.title, rest: found.rest });
-    found.show();
-    return true;
-  }
+  if (PLACE.test(`#${code}`)) return openPlace(code);
   const piece = pieces().find((p) => p.code === code);
   if (!piece) return false;
   const stays = !isOther(piece);
@@ -138,8 +152,7 @@ async function follow() {
     return;
   }
   if (view.current) close();
-  const target = parse(hash);
-  await go(pageById(target.page) ? target : { page: 'start', tab: '', rest: [] });
+  await go(homeOf(parse(hash)));
 }
 
 async function refresh() {
@@ -156,6 +169,7 @@ async function refresh() {
   if (first) return follow();
   if (!$('#status').textContent.includes('gibt es nicht')) showNewest();
   if (view.current) {
+    stale ||= changed;
     showWishes(refresh);
     showPins();
     showButtons();
@@ -163,7 +177,8 @@ async function refresh() {
   }
   // nur bei Neuem zeichnen: Sonst verlöre die Tastatur alle drei Sekunden ihren Platz
   for (const id of plansOf(route.page)) changed = (await loadPlan(id)) || changed;
-  if (changed) draw();
+  drawer.showWishes();
+  if (changed || stale) draw();
   else refreshAges();
 }
 
@@ -223,7 +238,12 @@ view.onChange = () => {
   clearMark();
   showWishes(refresh);
 };
-drawer.refresh = load;
+view.onClose = () => {
+  if (stale) draw();
+};
+drawer.refresh = async () => {
+  if (await load()) draw();
+};
 $('#sheet').onclick = markSpot;
 $('#older').onclick = () => stepVersion(-1);
 $('#newer').onclick = () => stepVersion(1);

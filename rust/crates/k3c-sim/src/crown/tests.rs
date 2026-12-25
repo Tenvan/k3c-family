@@ -362,7 +362,7 @@ fn kronenraub_stuft_mit_insel_over() {
         c
     });
     let e = &mut w.enemies[ei];
-    (e.crown, e.fleeing, e.home_x) = (crown, true, e.x);
+    (e.crown, e.fleeing, e.x, e.home_x) = (crown, true, w.portals[0], w.portals[0]);
     let mut isl = IslandRef::default();
     crate::enemies::leave_through_portal(&mut w, Some(&mut isl));
     assert!(isl.over, "Island.Over nach Kronenraub nicht gesetzt");

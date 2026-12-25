@@ -33,6 +33,14 @@ describe('Codes (AC-01)', () => {
     expect([first.code, sound.code, again.code]).toEqual(['F1', 'Z2', 'F1']);
   });
 
+  it('gleicher Name in einem anderen Teil ergibt einen neuen Code, der alte bleibt unberührt', async () => {
+    const picture = await wolf(b.image('a.png'));
+    const other = await show(b.paths, { part: 'zauber', name: 'wolf-lauf', title: 'Heulen', file: b.image('b.png', 'b') });
+    expect([picture.code, other.code, other.version]).toEqual(['F1', 'Z2', 1]);
+    expect((await wolf(b.image('c.png', 'c'))).code).toBe('F1');
+    expect(read(b.paths).codes.pieces.map((p) => [p.code, p.part, p.title])).toEqual([['F1', 'gegner', 'Lauf'], ['Z2', 'zauber', 'Heulen']]);
+  });
+
   it('zehn gleichzeitige Aufrufe ergeben zehn verschiedene Nummern', async () => {
     const names = Array.from({ length: 10 }, (_, i) => `stueck-${i}`);
     const env = { ...process.env, K3C_PREVIEW_ROOT: b.root };

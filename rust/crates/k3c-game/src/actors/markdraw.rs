@@ -12,15 +12,16 @@ use k3c_sim::state::{Enemy, Player, Troop};
 
 use super::Actors;
 use super::catalog::{Catalog, UNIT_PX};
-use super::combatmarks::{BARE_ALPHA, CROWN_ABOVE};
+use super::combatmarks::BARE_ALPHA;
 use super::draw::rig_size;
 use super::figures::Figure;
 use super::gauge;
 use super::marks::{
-    BAR_BACK, BAR_BACK_ALPHA, BarLook, BoxPx, EDGE_WIDTH, ENEMY_BAR, GAUGE_ABOVE, LOAD_EDGE, LOAD_FILL, LOOT_ABOVE,
-    LOOT_EDGE, LOOT_FILL, LOOT_RADIUS, MARKER_ALPHA, TROOP_BAR, bar_boxes, bar_fraction, bar_visible, carrying,
-    has_loot, load_box, loot_center, marker_box, player_color,
+    BAR_BACK, BAR_BACK_ALPHA, BarLook, BoxPx, EDGE_WIDTH, ENEMY_BAR, GAUGE_ABOVE, LOAD_EDGE, LOAD_FILL, LOOT_EDGE,
+    LOOT_FILL, LOOT_RADIUS, MARKER_ALPHA, TROOP_BAR, bar_boxes, bar_fraction, bar_visible, carrying, has_loot,
+    load_box, loot_center, marker_box, player_color, stolen_crown_foot,
 };
+use super::painted_signs::{Badge, LOAD_SIGN, LOOT_SIGN, player_sign};
 use crate::view::cell::Cell;
 use crate::view::lead_boss::lead_boss;
 
@@ -97,17 +98,21 @@ fn area(x: f64, y: f64, w: f64, h: f64) -> Rect {
 
 impl Ink {
     /// rect füllt b (px über dem Fußpunkt, y nach oben) mit clr; grow vergrößert es rundum um so viele px.
+    #[cfg_attr(test, track_caller)]
     pub fn rect(&self, dst: &mut dyn Canvas, a: Anchor, b: BoxPx, grow: f64, clr: [f32; 4]) {
         let (w, h) = (b.w + 2.0 * grow, b.h + 2.0 * grow);
         if w <= 0.0 || h <= 0.0 || clr[3] == 0.0 {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::form("Rechteck");
         let (x, y) = (a.sx + (b.cx - w / 2.0) * a.s, a.sy - (b.cy + h / 2.0) * a.s);
         dst.rect(area(x, y, w * a.s, h * a.s), clr);
     }
 
     /// oval füllt die Ellipse in b.
     #[allow(clippy::cast_precision_loss)]
+    #[cfg_attr(test, track_caller)]
     pub fn oval(&self, dst: &mut dyn Canvas, a: Anchor, b: BoxPx, clr: [f32; 4]) {
         let Some(disc) = self.disc else {
             return;
@@ -115,12 +120,15 @@ impl Ink {
         if b.w <= 0.0 || b.h <= 0.0 || clr[3] == 0.0 {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::form("Scheibe");
         let src = Rect::new(0.0, 0.0, STENCIL_PX as f32, STENCIL_PX as f32);
         let (x, y) = (a.sx + (b.cx - b.w / 2.0) * a.s, a.sy - (b.cy + b.h / 2.0) * a.s);
         dst.sprite(disc, src, area(x, y, b.w * a.s, b.h * a.s), clr);
     }
 
     /// bar zeichnet den Lebensbalken: schwarzer Hintergrund, Füllung in der Farbe des Balkens.
+    #[cfg_attr(test, track_caller)]
     pub fn bar(&self, dst: &mut dyn Canvas, a: Anchor, l: BarLook, top_px: f64, frac: f64, alpha: f64) {
         let (back, fill) = bar_boxes(l, top_px, frac);
         self.rect(dst, a, back, 0.0, tint(BAR_BACK, BAR_BACK_ALPHA * alpha));
@@ -154,9 +162,9 @@ fn life(dst: &mut dyn Canvas, (ink, a, fg): (&Ink, Anchor, &Figure), l: BarLook,
     gauge::gauge(dst, at, UNIT_PX * a.s, frac, fill, fg.ui);
 }
 
-/// Der Boss, dessen Balken die Anzeige oben im Bild zeigt.
-pub(super) fn boss_on_top(cat: &Catalog, enemies: &[Enemy]) -> Option<i64> {
-    lead_boss(enemies, |kind| cat.end_bosses.iter().any(|b| b == kind)).map(|e| e.id)
+/// Der Boss, dessen Balken die Anzeige oben im Bild des Monarchen bei Welt-x `at` zeigt.
+pub(super) fn boss_on_top(cat: &Catalog, enemies: &[Enemy], at: f64) -> Option<i64> {
+    lead_boss(enemies, at, |kind| cat.end_bosses.iter().any(|b| b == kind)).map(|e| e.id)
 }
 
 /// Ob der Gegner einen Balken über dem Kopf trägt: Gemalt verzichtet darauf nur der Boss `on_top`, sein Balken steht schon oben.
@@ -191,12 +199,14 @@ impl Actors {
             return;
         };
         let top = self.top_px(fg);
-        if carrying(t.job.as_ref()) && !self.shows_extra(fg) {
-            let b = load_box(top, fg.left);
+        let load = (carrying(t.job.as_ref()) && !self.shows_extra(fg)).then(|| load_box(top, fg.left));
+        if let Some(b) =
+            load.filter(|b| !self.ground_sign(dst, (c, fg, t.x), Badge::new(LOAD_SIGN, (b.cx, b.cy)), fg.ui))
+        {
             ink.rect(dst, a, b, EDGE_WIDTH / 2.0, tint(LOAD_EDGE, fg.ui));
             ink.rect(dst, a, b, -EDGE_WIDTH / 2.0, tint(LOAD_FILL, fg.ui));
         }
-        self.leader_marks(dst, a, fg, t, top);
+        self.leader_marks(dst, a, (c, fg), t, top);
         if bar_visible(t.hp, t.max_hp) {
             life(dst, (ink, a, fg), TROOP_BAR, top, bar_fraction(t.hp, t.max_hp));
         }
@@ -208,16 +218,18 @@ impl Actors {
             return;
         };
         let top = self.top_px(fg);
-        if has_loot(e.carried_gold) {
-            let (cx, cy) = loot_center(top);
+        let loot = has_loot(e.carried_gold).then(|| loot_center(top));
+        if let Some((cx, cy)) =
+            loot.filter(|at| !self.ground_sign(dst, (c, fg, e.x), Badge::new(LOOT_SIGN, *at), fg.ui))
+        {
             let d = 2.0 * LOOT_RADIUS;
             let oval = |w: f64| BoxPx { cx, cy, w, h: w };
             ink.oval(dst, a, oval(d + EDGE_WIDTH), tint(LOOT_EDGE, fg.ui));
             ink.oval(dst, a, oval(d - EDGE_WIDTH), tint(LOOT_FILL, fg.ui));
         }
         if e.crown.is_some() {
-            // Kronenraub: der Gegner trägt die Krone über dem Goldkreis
-            self.crown(dst, a, (0.0, top + LOOT_ABOVE + 2.0 * LOOT_RADIUS + CROWN_ABOVE), fg.ui);
+            // Kronenraub: der Gegner trägt die Krone über dem Kopf, mit Beute über dem Goldkreis
+            self.crown(dst, a, (c, fg, e.x), stolen_crown_foot(top, has_loot(e.carried_gold)));
         }
         if wears_bar(fg, e, on_top) {
             life(dst, (ink, a, fg), ENEMY_BAR, top, bar_fraction(e.hp, e.max_hp));
@@ -229,11 +241,17 @@ impl Actors {
         let (Some(ink), Some(a)) = (&self.ink, marks_anchor(c, fg, p.x)) else {
             return;
         };
-        let mut alpha = MARKER_ALPHA;
-        if p.crown.is_some() {
-            // ohne Krone: Spielerfarbe bleibt, der Punkt ist gedämpft
-            alpha *= BARE_ALPHA;
+        // ohne Krone: Spielerfarbe bleibt, die Marke ist gedämpft
+        let dim = if p.crown.is_some() { BARE_ALPHA } else { 1.0 };
+        if self.ground_sign(
+            dst,
+            (c, fg, p.x),
+            Badge::new(player_sign(p.index), (0.0, 0.0)),
+            dim * fg.ui,
+        ) {
+            return;
         }
+        let alpha = MARKER_ALPHA * dim;
         ink.oval(dst, a, marker_box(), tint(player_color(p.index), alpha * fg.ui));
     }
 }

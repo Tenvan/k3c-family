@@ -56,12 +56,12 @@ fn gangart_folgt_der_strecke_schlag_der_zeit() {
     let mut fg = a.figure(Default::default(), Default::default(), false);
     fg.phase = 0.5;
     fg.shift = 0.0;
-    assert_eq!(fg.frame_of(&clip(4.0), 99.0), 8, "Hufe hängen am Weg");
+    assert_eq!(fg.frame_of(&clip(4.0), 99.0, 0.0), 8, "Hufe hängen am Weg");
     fg.pose = Pose {
         dur: 0.8,
         start: 10.0,
         ..Pose::default()
     };
-    assert_eq!(fg.frame_of(&clip(0.0), 10.25), 5);
-    assert_eq!(fg.frame_of(&clip(0.0), 99.0), 15, "Schlag bleibt am Ende stehen");
+    assert_eq!(fg.frame_of(&clip(0.0), 10.25, 0.0), 5);
+    assert_eq!(fg.frame_of(&clip(0.0), 99.0, 0.0), 15, "Schlag bleibt am Ende stehen");
 }

@@ -1,6 +1,6 @@
 //! data/painted/<ebene>.json: Farbtafeln, Licht und Zeilen einer Ebene im gemalten Look (Entscheidung 015, B-1346).
 //! Nur das Rust-Spiel liest die Dateien. Zeitachse `u`: Morgengrauen 0 … 1, Tag 1 … 2, Dämmerung 2 … 3, Nacht 3 … 4.
-//! Farbtafeln: `painted_tones`, Zeilen: `painted_rows`, Hauptlicht und Verschattung: `painted_light`.
+//! Farbtafeln: `painted_tones`, Zeilen: `painted_rows`, Hauptlicht und Verschattung: `painted_light`, Fluss: `painted_river`.
 
 use std::collections::BTreeMap;
 
@@ -14,6 +14,12 @@ use crate::painted_rows::{place_rows, rows};
 pub use crate::painted_tones::{Palette, RAMP_LEN, RAMP_NAMES, RAMPS, Rgb, SKY, Strengths};
 use crate::painted_tones::{ToneRow, palette};
 use crate::{Fehler, decode};
+
+#[path = "painted_river.rs"]
+mod painted_river;
+
+pub use painted_river::River;
+use painted_river::RiverRow;
 
 /// `FOREST` ist die Ebene der Oberwelt; ihre Farben gelten auch dort, wo keine Ebene gefragt ist.
 pub const FOREST: &str = "forest";
@@ -50,6 +56,8 @@ struct FileRow {
     water: String,
     #[serde(default, rename = "waterLook")]
     water_look: WaterLook,
+    #[serde(default)]
+    river: Option<RiverRow>,
     far: Vec<Value>,
     rows: RowsRow,
     ground: Vec<Value>,
@@ -77,6 +85,8 @@ pub struct Rows {
     pub path: Vec<Row>,
     /// Vor den Figuren.
     pub over: Vec<Row>,
+    /// Grund unter klarem Wasser; nur mit eigenem Fluss ([`Painted::flowing`]).
+    pub under: Vec<Row>,
     /// Ufer, vor und nach dem Wasser gezeichnet.
     pub ground: Vec<Row>,
     /// Dunkler Vordergrund.
@@ -97,9 +107,48 @@ pub struct Painted {
     pub ceiling: bool,
     pub water: String,
     pub water_look: WaterLook,
+    /// Eigener Fluss der Ebene; er gilt erst mit [`Painted::flowing`].
+    pub river: Option<River>,
     pub rows: Rows,
     /// Orte je Chunk-Art; eine leere Liste heißt: bewusst ohne.
     pub places: BTreeMap<String, Vec<Row>>,
+}
+
+/// Prüft, ob die Arten einer Liste zu Hauptlicht und Bäumen der Ebene passen; der Fehler nennt die Zeile.
+fn fits(name: &str, rows: &[Row], f: &FileRow) -> Result<(), String> {
+    let fits = |r: &Row| {
+        r.list.is_none()
+            && match r.kind {
+                Kind::Moon | Kind::Clouds => f.light.kind == LightKind::Sky,
+                Kind::Light => matches!(f.light.kind, LightKind::Hole | LightKind::Far),
+                Kind::Stem | Kind::Crown | Kind::Lone => f.trees,
+                Kind::Place => false,
+                _ => true,
+            }
+    };
+    rows.iter()
+        .enumerate()
+        .find(|(_, r)| !fits(r))
+        .map_or(Ok(()), |(i, r)| {
+            Err(format!(
+                "{name}[{i}].kind: {:?} passt nicht zu light, trees oder dieser Liste (list gibt es nur unter places)",
+                r.kind
+            ))
+        })
+}
+
+/// Liest den eigenen Fluss; seine Zeilen folgen denselben Regeln wie die der Ebene.
+fn river(f: &mut FileRow) -> Result<Option<River>, String> {
+    // Den Grund unter klarem Wasser kennt nur der eigene Fluss
+    if f.water_look.clear > 0.0 {
+        return Err("waterLook: clear gibt es nur in river.look".to_string());
+    }
+    let Some(row) = f.river.take() else { return Ok(None) };
+    let keys: Vec<&str> = f.keys.iter().map(|(_, n)| n.as_str()).collect();
+    let out = row.read(&keys)?;
+    fits("river.under", &out.under, f)?;
+    fits("river.ground", &out.ground, f)?;
+    Ok(Some(out))
 }
 
 /// Liest alle Listen der Datei und prüft, was sie voneinander brauchen.
@@ -111,6 +160,7 @@ fn lists(f: &mut FileRow) -> Result<(Rows, BTreeMap<String, Vec<Row>>), String> 
         near: take("rows.near", &mut f.rows.near)?,
         path: take("rows.path", &mut f.rows.path)?,
         over: take("rows.over", &mut f.rows.over)?,
+        under: Vec::new(),
         ground: take("ground", &mut f.ground)?,
         front: take("front", &mut f.front)?,
         lamps: take("lamps", &mut f.lamps)?,
@@ -122,21 +172,7 @@ fn lists(f: &mut FileRow) -> Result<(Rows, BTreeMap<String, Vec<Row>>), String> 
         }
     }
     for (name, l) in out.lists() {
-        for (i, r) in l.iter().enumerate() {
-            let fits = match r.kind {
-                Kind::Moon | Kind::Clouds => f.light.kind == LightKind::Sky,
-                Kind::Light => matches!(f.light.kind, LightKind::Hole | LightKind::Far),
-                Kind::Stem | Kind::Crown | Kind::Lone => f.trees,
-                Kind::Place => false,
-                _ => true,
-            } && r.list.is_none();
-            if !fits {
-                return Err(format!(
-                    "{name}[{i}].kind: {:?} passt nicht zu light, trees oder dieser Liste (list gibt es nur unter places)",
-                    r.kind
-                ));
-            }
-        }
+        fits(name, l, f)?;
     }
     let places = std::mem::take(&mut f.places)
         .into_iter()
@@ -188,6 +224,7 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
             "keys braucht eine Tafel, mit Tageslicht mindestens zwei aufsteigende Zeiten".to_string(),
         ));
     }
+    let river = river(&mut f).map_err(fail)?;
     let (rows, places) = lists(&mut f).map_err(fail)?;
     Ok(Painted {
         keys,
@@ -197,6 +234,7 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
         ceiling: f.ceiling,
         water: f.water,
         water_look: f.water_look,
+        river,
         rows,
         places,
     })
@@ -222,14 +260,30 @@ impl Painted {
         a.1.mix(&b.1, smooth((u - a.0) / (b.0 - a.0)) as f32)
     }
 
-    /// Alle Stücke der Ebene, sortiert und je einmal: Namen genau, Familien mit Bindestrich am Ende.
+    /// Die Ebene mit ihrem eigenen Fluss: Farben, Verhalten, Grund und Ufer sind getauscht; `None`, wenn sie keinen hat.
+    pub fn flowing(&self) -> Option<Painted> {
+        let r = self.river.as_ref()?;
+        let mut out = self.clone();
+        r.dye(out.keys.iter_mut().map(|k| &mut k.1));
+        out.water_look = r.look;
+        out.rows.under.clone_from(&r.under);
+        out.rows.ground.clone_from(&r.ground);
+        Some(out)
+    }
+
+    /// Alle Stücke der Ebene, sortiert und je einmal: Namen genau, Familien mit Bindestrich am Ende. Die des eigenen Flusses
+    /// nennt erst [`Painted::flowing`], dann ohne das Ufer, das er ersetzt.
     pub fn pieces(&self) -> Vec<String> {
         let lists = self.rows.lists();
         let all = lists
             .iter()
             .flat_map(|(_, l)| l.iter())
             .chain(self.places.values().flatten());
-        let mut out: Vec<String> = all.flat_map(Row::names).chain([self.water.clone()]).collect();
+        let mut out: Vec<String> = all
+            .chain(&self.rows.under)
+            .flat_map(Row::names)
+            .chain([self.water.clone()])
+            .collect();
         out.sort();
         out.dedup();
         out

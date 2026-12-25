@@ -161,6 +161,7 @@ const TROOP: &[Field] = &[
     ("PostUnits", float),
     ("UpgradeFrom", text),
     ("FetchEnemyDistance", float),
+    ("FleeSpeedFactor", float),
 ];
 
 fn troop() -> Shape {
@@ -253,6 +254,7 @@ fn hub_site() -> Shape {
         ("FromDepth", int),
         ("NeedsDeeper", boolean),
         ("HubLevel", int),
+        ("TopHubLevel", int),
         ("TopOnly", boolean),
     ])
 }

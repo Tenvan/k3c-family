@@ -6,7 +6,7 @@ use k3c_sim::state::{Site, World};
 
 use super::buildings::{
     DAMAGE_SHADE, Look, Marker, back_wall_look, back_walls, damage_stage, scaffold_look, show_rubble, sign_variant,
-    site_look, site_marker, site_stage, wall_height,
+    site_look, site_marker, site_stage, stairs_gate, wall_height,
 };
 use super::data::{build_cost, cost_of, site_name, values};
 use super::listen::{SiteFlags, StageInfo, info_flag};
@@ -146,7 +146,9 @@ impl Planner {
     /// `built_site_look`: wie `built_site`, mit eigener Grafik (Bauwerk des Einsiedlers, RU62.11).
     pub fn built_site_look(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags, own: Option<Look>) {
         let hub_level = w.hub_level.max(1);
-        let mut l = own.unwrap_or_else(|| site_look(&s.kind, &s.state, site_stage(&s.kind, s.level, hub_level)));
+        let mut l = own
+            .or_else(|| stairs_gate(&s.kind, &w.biome.id))
+            .unwrap_or_else(|| site_look(&s.kind, &s.state, site_stage(&s.kind, s.level, hub_level)));
         if self.size(l).is_none() {
             l = site_look(&s.kind, &s.state, 1); // Stufe nicht geladen: Grundform statt leerer Fläche
         }

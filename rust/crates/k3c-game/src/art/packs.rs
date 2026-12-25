@@ -9,8 +9,20 @@ use std::rc::Rc;
 use k3c_platform::{Canvas, log};
 
 use super::pack_load::Load;
+use super::pack_need::GROUND;
+pub(crate) use super::pack_need::shared;
+pub use super::pack_need::{Book, Lair, Need, Pack};
+pub use super::pack_river::River;
 use super::painted::{Painted, Piece, Shelf};
 use super::painted_files::Files;
+use super::riders::{HOME, joined};
+
+#[path = "pack_faults.rs"]
+mod faults;
+#[path = "pack_riders.rs"]
+mod stable;
+use faults::Broken;
+use stable::Stable;
 
 /// So viel lädt ein Bild höchstens hoch, in Byte (AC-08 erlaubt 8 MiB; mit der Hälfte bleibt Luft für schwere Bilder).
 pub const ROOM: u64 = 4 << 20;
@@ -22,69 +34,11 @@ pub const IDLE: u32 = 600;
 const THREADS: usize = 3;
 const START_THREADS: usize = 8;
 
-/// Gruppen, die jede Ebene braucht; Quellgruppen aus `data/painted-packs.json` gehören stattdessen ihren Ebenen.
-const SHARED_GROUPS: [&str; 8] = [
-    "anzeige/",
-    "effekte/",
-    "figuren/",
-    "gebaeude-paper/",
-    "icons/",
-    "objekte/",
-    "truppen/",
-    "zauber/",
-];
-/// Gemeinsame Landschaftsstücke; mit Bindestrich am Ende alle Spielarten.
-const SHARED_PIECES: [&str; 5] = [
-    "landschaft/himmel-striche",
-    "landschaft/jungbaum-",
-    "landschaft/nebel",
-    "landschaft/schatten",
-    "landschaft/wasser-striche",
-];
-
-/// Der Bau in der tiefsten Stufe der Insel.
-#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Lair {
-    #[default]
-    None,
-    /// Kennung des Endbosses
-    Boss(String),
-    /// Es gibt einen Bau, der Boss ist noch nicht bekannt: der übliche der Tiefe.
-    Usual,
-}
-
-/// Eine Ebene, wie die Insel sie braucht.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Need {
-    pub level: String,
-    pub lair: Lair,
-    /// Welt-Skins (Basis → Ersatz)
-    pub skins: Rc<BTreeMap<String, String>>,
-}
-
-/// Weiß, was zu einer Ebene gehört.
-pub trait Book {
-    /// Alle Stücke der Ebene außer den gemeinsamen als `gruppe/id`; mit Bindestrich am Ende alle, die so beginnen. Stücke, die
-    /// es nicht gibt, überspringt das Laden.
-    fn pieces(&self, need: &Need) -> Result<Vec<String>, String>;
-    /// Prüft das geladene Paket; der Fehler nennt, was fehlt.
-    fn check(&self, level: &str, art: &Painted) -> Result<(), String>;
-}
-
-/// Wie weit das Paket einer Ebene ist.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Pack {
-    /// nicht verlangt
-    Absent,
-    Loading,
-    Ready,
-    /// fehlt oder ist kaputt: Papierschnitt
-    Broken,
-}
-
 struct Level {
     need: Need,
     ids: BTreeSet<String>,
+    /// was davon nur der eigene Fluss braucht; leer: die Ebene lädt den bisherigen
+    river: BTreeSet<String>,
     /// Nummer des Ladens, sobald alles liegt
     ready: Option<u64>,
     /// Takte seit dem Verlassen
@@ -98,7 +52,12 @@ pub struct Packs {
     pieces: BTreeMap<String, Rc<Piece>>,
     /// in der Reihenfolge der Dringlichkeit
     levels: Vec<Level>,
-    broken: BTreeSet<String>,
+    broken: Broken,
+    /// Ebenen, deren eigener Fluss kaputt ist
+    dry: BTreeSet<String>,
+    /// Ebenen, deren Boss-Gebiet kaputt ist: Sie laden ohne es, `props` zeigt den alten Bau
+    razed: BTreeSet<String>,
+    stable: Stable,
     load: Option<Load>,
     /// Ebenen oder Inhalte haben sich geändert: überzählige Stücke suchen
     dirty: bool,
@@ -112,32 +71,42 @@ impl Packs {
         let Some(files) = Files::scan(grafik)? else {
             return Ok(None);
         };
-        let mut p = Packs {
+        let mut p = Packs::empty(files, book);
+        p.ride(&HOME);
+        p.want(&[first], &[]);
+        p.advance(START_THREADS, c, None);
+        match p.first_missing() {
+            None => Ok(Some(p)),
+            Some(id) => {
+                let why = p.files.jobs(&id).err().unwrap_or_else(|| format!("{id} nicht lesbar"));
+                p.free_all(c);
+                Err(why)
+            }
+        }
+    }
+
+    /// Noch ohne geladene Stücke.
+    pub(super) fn empty(files: Files, book: Box<dyn Book>) -> Packs {
+        Packs {
             shared: shared(&files),
             files,
             book,
             pieces: BTreeMap::new(),
             levels: Vec::new(),
-            broken: BTreeSet::new(),
+            broken: Broken::default(),
+            dry: BTreeSet::new(),
+            razed: BTreeSet::new(),
+            stable: Stable::default(),
             load: None,
             dirty: false,
             epoch: 0,
             shelf: Shelf::default(),
-        };
-        p.want(&[first], &[]);
-        if p.levels.is_empty() {
-            // Schon die Tabelle der Ebene ist kaputt; Gemeinsames lädt sonst nur mit einer Ebene
-            (p.dirty, p.load) = (false, Some(Load::start("", p.shared.iter(), &p.files, START_THREADS)));
         }
-        p.advance(START_THREADS, c, None);
-        match p.shared.iter().find(|id| !p.pieces.contains_key(*id)) {
-            None => Ok(Some(p)),
-            Some(id) => {
-                let why = p.files.jobs(id).err().unwrap_or_else(|| format!("{id} nicht lesbar"));
-                p.free_all(c);
-                Err(why)
-            }
-        }
+    }
+
+    /// Die Blätter auf der Platte (auch für die einzeln geladenen Bilder).
+    pub(super) fn files(&self) -> &Files {
+        &self.files
     }
 
     /// Der jüngste Stand zum Mitlesen.
@@ -154,13 +123,13 @@ impl Packs {
     /// zuerst. Verlassene bleiben [`IDLE`] Takte, weichen aber sofort einer dritten Ebene.
     pub fn want(&mut self, here: &[Need], near: &[Need]) {
         self.levels.iter_mut().for_each(|l| l.idle = l.idle.saturating_add(1));
-        let is = |list: &[Need], l: &Level| list.iter().any(|n| n.need_of(l));
+        let is = |list: &[Need], l: &Level| list.iter().any(|n| n.level == l.need.level);
         here.iter().take(LEVELS).for_each(|n| self.hold(n));
         // Was schon liegt, geht vor: Zwischen zwei Reisepunkten lüde sonst jeder Schritt um
         let (known, new): (Vec<&Need>, Vec<&Need>) = near
             .iter()
             .filter(|n| here.iter().all(|h| h.level != n.level))
-            .partition(|n| self.levels.iter().any(|l| n.need_of(l)));
+            .partition(|n| self.levels.iter().any(|l| n.level == l.need.level));
         let free = LEVELS.saturating_sub(here.len());
         known.into_iter().chain(new).take(free).for_each(|n| self.hold(n));
         let before = self.levels.len();
@@ -176,7 +145,7 @@ impl Packs {
         self.dirty |= self
             .load
             .as_ref()
-            .is_some_and(|load| self.urgent() != Some(&load.level));
+            .is_some_and(|load| !load.level.is_empty() && self.urgent() != Some(&load.level));
     }
 
     /// Die Ebene, deren Paket als nächstes fehlt.
@@ -187,33 +156,32 @@ impl Packs {
     /// Gibt alle Ebenen auf, die niemand mehr betritt (Inselwechsel).
     pub fn forget(&mut self, here: &[Need]) {
         let before = self.levels.len();
-        self.levels.retain(|l| here.iter().any(|n| n.need_of(l)));
+        self.levels.retain(|l| here.iter().any(|n| n.level == l.need.level));
         self.dirty |= self.levels.len() != before;
     }
 
     /// Nimmt die Ebene auf bzw. frischt sie auf; ein anderer Endboss oder andere Skins ändern nur den Unterschied.
     fn hold(&mut self, n: &Need) {
-        if self.broken.contains(&n.level) {
+        if self.broken.holds(n) {
             return;
         }
-        let at = self.levels.iter().position(|l| n.need_of(l));
+        let at = self.levels.iter().position(|l| n.level == l.need.level);
         if let Some(l) = at.and_then(|i| self.levels.get_mut(i)) {
             l.idle = 0;
             if l.need == *n {
                 return;
             }
         }
-        let names = match self.book.pieces(n) {
-            Ok(names) => names,
-            Err(e) => return self.give_up(&n.level, &e),
+        let (ids, river) = match self.pick(n) {
+            Ok(picked) => picked,
+            Err(e) => return self.give_up(&n.level, None, &e),
         };
-        let mut ids = self.files.matching(&names);
-        ids.extend(self.files.at_home(&n.level).map(String::from));
         self.dirty = true;
         let Some(l) = at.and_then(|i| self.levels.get_mut(i)) else {
             self.levels.push(Level {
                 need: n.clone(),
                 ids,
+                river,
                 ready: None,
                 idle: 0,
             });
@@ -222,22 +190,27 @@ impl Packs {
         if !ids.iter().all(|id| self.pieces.contains_key(id)) {
             l.ready = None;
         }
-        (l.need, l.ids) = (n.clone(), ids);
+        (l.need, l.ids, l.river) = (n.clone(), ids, river);
     }
 
-    /// Diese Ebene bleibt für den Rest des Programms beim Papierschnitt.
-    fn give_up(&mut self, level: &str, err: &str) {
-        log::warn(
-            "🤒 Gemalte Ebene fehlt, Papierschnitt statt dessen",
-            &[("ebene", &level), ("err", &err)],
-        );
-        self.levels.retain(|l| l.need.level != level);
-        self.broken.insert(level.to_string());
-        self.dirty = true;
+    /// Die vorhandenen Stücke der Ebene und welche davon nur ihr eigener Fluss braucht.
+    fn pick(&self, n: &Need) -> Result<(BTreeSet<String>, BTreeSet<String>), String> {
+        let mut ids = self.files.matching(&self.book.pieces(n)?);
+        ids.extend(self.files.at_home(&n.level).map(String::from));
+        if let Some(world) = n.world.as_deref() {
+            ids.extend(self.files.of_world(world));
+        }
+        self.files.drop_replaced(&mut ids, &n.skins);
+        if self.razed.contains(&n.level) {
+            ids.retain(|id| !id.starts_with(GROUND));
+        }
+        let river = self.book.river(&n.level);
+        let river = river.map(|r| r.settle(&mut ids, &self.files, self.dry.contains(&n.level)));
+        Ok((ids, river.unwrap_or_default()))
     }
 
     pub fn state(&self, level: &str) -> Pack {
-        if self.broken.contains(level) {
+        if self.broken.has(level) {
             return Pack::Broken;
         }
         match self.levels.iter().find(|l| l.need.level == level) {
@@ -250,6 +223,13 @@ impl Packs {
     /// Die Ebenen mit geladenem oder ladendem Paket.
     pub fn levels(&self) -> impl Iterator<Item = &str> {
         self.levels.iter().map(|l| l.need.level.as_str())
+    }
+
+    /// Wie weit das Paket der Ebene ist, die als nächstes fehlt (0 … 1); 1, wenn keine fehlt.
+    pub fn share(&self) -> f64 {
+        let Some(level) = self.urgent() else { return 1.0 };
+        let load = self.load.as_ref().filter(|l| l.level == *level);
+        load.map_or(0.0, Load::share)
     }
 
     /// Lädt und gibt frei: höchstens `room` Byte in diesem Bild, mit `None` alles in einem Zug. Meldet einen neuen Stand.
@@ -276,13 +256,18 @@ impl Packs {
         changed
     }
 
-    /// Beginnt das dringendste fehlende Paket; `false`, wenn nichts fehlt.
+    /// Beginnt das dringendste fehlende Paket samt der Reiter, ohne Ebene nur sie; `false`, wenn nichts fehlt.
     fn begin(&mut self, threads: usize) -> bool {
-        let Some(l) = self.levels.iter().find(|l| l.ready.is_none()) else {
+        let l = self.levels.iter().find(|l| l.ready.is_none());
+        let always: BTreeSet<&String> = self.shared.union(&self.stable.ids).collect();
+        let always = always.into_iter().filter(|id| !self.stable.lost.contains(*id));
+        let all = always.chain(l.iter().flat_map(|l| &l.ids));
+        let mut missing = all.filter(|id| !self.pieces.contains_key(*id)).peekable();
+        if l.is_none() && missing.peek().is_none() {
             return false;
-        };
-        let missing = self.shared.union(&l.ids).filter(|id| !self.pieces.contains_key(*id));
-        self.load = Some(Load::start(&l.need.level, missing, &self.files, threads));
+        }
+        let level = l.map_or("", |l| l.need.level.as_str());
+        self.load = Some(Load::start(level, missing, &self.files, threads).lit_by(&self.pieces));
         true
     }
 
@@ -293,10 +278,24 @@ impl Packs {
         self.dirty = true; // was nur dieses Laden wollte
         let mib = pieces.values().map(|p| p.bytes).sum::<u64>() >> 20;
         self.pieces.extend(pieces.into_iter().map(|(id, p)| (id, Rc::new(p))));
+        self.unhorse(errs.iter());
         let Some(l) = self.levels.iter_mut().find(|l| l.need.level == level) else {
+            self.trim(c);
             return;
         };
-        let bad = errs.iter().find(|(id, _)| l.ids.contains(*id)).map(|(_, e)| e.clone());
+        if let Some((_, e)) = errs.iter().find(|(id, _)| id.starts_with(GROUND)) {
+            log::warn(
+                "🤒 Gemaltes Boss-Gebiet ist kaputt, der alte Bau statt dessen",
+                &[("ebene", &level), ("err", e)],
+            );
+            self.razed.insert(level.clone());
+            l.ids.retain(|id| !id.starts_with(GROUND));
+        }
+        let bad: Vec<_> = errs.iter().filter(|(id, _)| l.ids.contains(*id)).collect();
+        // Fehlt etwas anderes als der eigene Fluss, hilft der bisherige nicht
+        let river = !l.river.is_empty() && bad.iter().all(|(id, _)| l.river.contains(*id));
+        let names: Vec<String> = bad.iter().map(|(id, _)| (*id).clone()).collect();
+        let (bad, need) = (bad.first().map(|(_, e)| (*e).clone()), l.need.clone());
         let art = Painted {
             pieces: self.pieces.clone(),
             levels: None,
@@ -311,7 +310,8 @@ impl Packs {
                     &[("ebene", &level), ("mib", &mib), ("texturen_mib", &all)],
                 );
             }
-            Err(e) => self.give_up(&level, &e),
+            Err(e) if river => self.run_dry(&level, &e),
+            Err(e) => self.give_up(&level, self.blamed(&need, &names), &e),
         }
         self.trim(c);
     }
@@ -322,6 +322,9 @@ impl Packs {
             return false;
         }
         let stale = |load: &mut Load| {
+            if load.level.is_empty() {
+                return false; // nur Reiter: gleich fertig
+            }
             // Eine Ebene mit Spieler geht dem Vorladen vor
             let l = self
                 .levels
@@ -334,9 +337,10 @@ impl Packs {
             log::info("🛑 Gemaltes Laden abgebrochen", &[("ebene", &load.level)]);
             load.abort(c);
         }
-        let used: BTreeSet<&String> = self.levels.iter().flat_map(|l| &l.ids).chain(&self.shared).collect();
+        let used: BTreeSet<&String> = self.levels.iter().flat_map(|l| &l.ids).collect();
+        let used = |id: &String| used.contains(id) || self.shared.contains(id) || self.stable.ids.contains(id);
         self.pieces.retain(|id, p| {
-            let keep = used.contains(id);
+            let keep = used(id);
             if !keep {
                 free(p, c);
             }
@@ -348,7 +352,7 @@ impl Packs {
     fn publish(&self) {
         let ready = |l: &Level| Some((l.need.level.clone(), l.ready?));
         *self.shelf.borrow_mut() = Rc::new(Painted {
-            pieces: self.pieces.clone(),
+            pieces: joined(&self.pieces),
             levels: Some(self.levels.iter().filter_map(ready).collect()),
         });
     }
@@ -362,29 +366,11 @@ impl Packs {
     }
 }
 
-impl Need {
-    fn need_of(&self, l: &Level) -> bool {
-        self.level == l.need.level
-    }
-}
-
-/// Gibt die Texturen eines Stücks frei.
+/// Gibt die Texturen eines Stücks frei; geliehenes Licht gehört einem anderen.
 pub(super) fn free(p: &Piece, c: &mut dyn Canvas) {
-    for clip in p.clips.values() {
-        c.free_texture(clip.tex);
-        if let Some(g) = clip.glow {
-            c.free_texture(g);
-        }
-    }
-}
-
-/// Die gemeinsamen Stücke unter allen vorhandenen.
-pub(crate) fn shared(files: &Files) -> BTreeSet<String> {
-    let mut out = files.matching(&SHARED_PIECES.map(String::from));
-    let group = |id: &&str| SHARED_GROUPS.iter().any(|g| id.starts_with(g));
-    out.extend(files.ids().filter(group).map(String::from));
-    out.retain(|id| files.homes(id).is_none());
-    out
+    let lights = p.lights.values().flat_map(|l| [l.normal, l.glow]).flatten();
+    let colors = p.clips.values().map(|clip| clip.tex);
+    colors.chain(lights).for_each(|t| c.free_texture(t));
 }
 
 #[cfg(test)]

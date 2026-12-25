@@ -130,6 +130,12 @@ pub struct SwitchState {
     pub choice: String,
     #[serde(rename = "completed", skip_serializing_if = "Vec::is_empty")]
     pub completed: Vec<String>,
+    /// B-1381, native Regeln: Die Karte öffnet nur per Tastendruck, ohne bestätigtes Ziel legt nichts ab.
+    #[serde(rename = "manual", skip_serializing_if = "std::ops::Not::not")]
+    pub manual: bool,
+    /// Nur mit `manual`: Mindestens ein lebender Monarch steht nicht am Steg.
+    #[serde(rename = "missing", skip_serializing_if = "std::ops::Not::not")]
+    pub missing: bool,
 }
 
 /// Go: `sim.CycleInfo` (world_cycle.go), Stand des Tag/Nacht-Zyklus.

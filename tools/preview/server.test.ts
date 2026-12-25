@@ -145,7 +145,7 @@ describe('Welten und Gebäude (B-1402, B-1403)', () => {
     for (const url of ['/bild/../../../geheim.png', '/bild/..%2F..%2F..%2Fgeheim.png', '/schrift/../../geheim.png', '/bild/objekte/portal/manifest.json']) {
       expect((await call('GET', url)).status, url).toBe(403);
     }
-    for (const url of ['/welten', '/gebaeude', '/ebene', '/list', '/bild/objekte/portal/stand.png']) {
+    for (const url of ['/welten', '/gebaeude', '/reittiere', '/ebene', '/list', '/bild/objekte/portal/stand.png']) {
       for (const method of ['POST', 'PUT', 'DELETE']) expect((await call(method, url, own(), '{}')).status, `${method} ${url}`).toBe(405);
     }
     expect((await call('GET', '/welten', { host: 'boese.example' })).status).toBe(403);
@@ -186,6 +186,40 @@ describe('Wünsche (B-1332)', () => {
     expect((await wish({ code: 'F1', text: 'x'.repeat(20_000) })).status).toBe(413);
     expect((await wish('kein json')).status).toBe(400);
     expect(read(b.paths).state.wishes).toEqual([]);
+  });
+
+  it('B-1415/AC-01: ein offener Wunsch bekommt einen neuen Text und behält Nummer und Stelle', async () => {
+    await wish({ code: 'F1', field: 41, x: 0.5, y: 0.25, text: 'mehr Äste' });
+    const [before] = wishes(b.paths);
+    const reply = await wish({ edit: 1, text: ' mehr Äste links ', code: 'F9' });
+    expect([reply.status, JSON.parse(reply.body)]).toEqual([200, { nr: 1 }]);
+    expect(wishes(b.paths)).toEqual([{ ...before, text: 'mehr Äste links' }]);
+    for (const status of ['in Arbeit', 'erledigt', 'zurückgezogen'] as const) {
+      answer(b.paths, 1, status);
+      for (const data of [{ edit: 1, text: 'anders' }, { withdraw: 1 }]) {
+        const refused = await wish(data);
+        expect([refused.status, Buffer.from(refused.body, 'latin1').toString('utf8')]).toEqual([400, `🚫 Wunsch 1 ist schon ${status}`]);
+      }
+      expect(read(b.paths).state.wishes[0].status).toBe(status);
+    }
+    expect(read(b.paths).state.wishes[0].text).toBe('mehr Äste links');
+  });
+
+  it('B-1415/AC-02: nur die eigene Seite ändert, unsinnige Änderungen fallen durch', async () => {
+    await wish({ code: 'F1', text: 'eins' });
+    expect((await wish({ edit: 1, text: 'x' }, { ...own(), origin: 'http://boese.example' })).status).toBe(403);
+    for (const bad of [{ edit: 1, text: '  ' }, { edit: 1 }, { edit: 9, text: 'x' }, { edit: '1a', text: 'x' }, { edit: true, text: 'x' }, { edit: [1], text: 'x' }, { withdraw: '1' }, { edit: null, code: 'F1', text: 'x' }, { edit: 1, text: 'x'.repeat(MAX_TEXT + 1) }]) {
+      expect((await wish(bad)).status, JSON.stringify(bad).slice(0, 40)).toBe(400);
+    }
+    expect(read(b.paths).state.wishes.map((w) => w.text)).toEqual(['eins']);
+  });
+
+  it('B-1415/AC-01: die Liste nennt zu Orten und Gebäuden den Namen', async () => {
+    const { buildings } = JSON.parse(Buffer.from((await call('GET', '/gebaeude')).body, 'latin1').toString('utf8'));
+    await wish({ code: buildings[0].code, text: 'höher' });
+    await wish({ code: 'F1', text: 'dunkler' });
+    const list = JSON.parse(Buffer.from((await call('GET', '/list')).body, 'latin1').toString('utf8'));
+    expect(list.wishes.map((w: { title?: string }) => w.title)).toEqual(['Mauer', undefined]);
   });
 
   it('AC-03: Stand und Antwort setzen, Zurückgezogenes verschwindet', async () => {

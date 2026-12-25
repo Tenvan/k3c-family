@@ -133,3 +133,7 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
 fn has_story(file: &WorldFile, islands: &[Value]) -> bool {
     !file.story.is_null() || islands.iter().any(|d| d.get("story").is_some_and(|s| !s.is_null()))
 }
+
+#[cfg(test)]
+#[path = "worlds_start_tests.rs"]
+mod start_tests;

@@ -78,7 +78,7 @@ fn sea_completed_and_one_target() {
         }
     }
     // GS3.8: Der Zeiger erreicht auch die abgeschlossenen Inseln, darum gilt der Hinweis mit Pfeilen; gewählt wird nur das Ziel
-    let many = sea_line(DEFAULT_LANGUAGE, &h.seats[0].profile, true).plain;
+    let many = sea_line(DEFAULT_LANGUAGE, &h.seats[0].profile, true, false).plain;
     let v = &mut h.seats[0].sea;
     assert_eq!(v.hint, many, "Ziel plus abgeschlossene Inseln: Hinweis mit Pfeilen");
     let r = v.step(&[Confirm]);

@@ -15,6 +15,7 @@ use super::layout::{
     MAT_LINEN, MAT_RED, MAX_ROWS, Material, Rgba, SHADOW_LAYERS, fade, geom_of, text_scale,
 };
 use super::saves_preview::Preview;
+use super::scenic_cards::Card;
 use crate::art::{Font, Library};
 use crate::view::cell::Cell;
 use crate::view::screen::Ground;
@@ -39,6 +40,9 @@ pub struct Page {
     pub ask_sel: i64,
     /// großes Weltbild mit Name (Weltauswahl); leer = keins
     pub hero: Hero,
+    /// Karten der Weltauswahl mit gemalten Bildern; leer = keine (dann `hero`)
+    pub cards: Vec<Card>,
+    pub card_sel: usize,
     /// Vorschau des markierten Spielstands (Spielstand-Auswahl, GS3.8); `on` false = keine
     pub preview: Preview,
     /// Hauptmenü: Zeichen des Spiels statt Titel, Werte nur zur gewählten Zeile (`scenic.rs`)
@@ -213,6 +217,9 @@ impl Painter {
         }
         let g = geom_of(c.rect);
         let r = c.rect;
+        if !pg.cards.is_empty() {
+            return self.cards_page(dst, c, pg, 1.0); // gemalt: ohne Papier-Hintergrund
+        }
         self.backdrop(dst, &g);
         if pg.dim {
             self.rect(

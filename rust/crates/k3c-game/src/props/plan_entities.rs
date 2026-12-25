@@ -3,7 +3,9 @@
 
 use k3c_data::painted_tables::paints_trees;
 use k3c_sim::state::{ResourceNode, World};
+use k3c_sim::world::travel::exit_open;
 
+use super::boss_ground;
 use super::data::values;
 use super::nature::{
     anim_phase, deco_roots, entity_look, mine_sign_look, node_look, object, on_plot, painted_rock_look, variant_look,
@@ -49,7 +51,8 @@ impl Planner {
     pub fn entities(&mut self, w: &World, k: &Camera, biome: &str) {
         for e in &w.level.entities {
             if e.kind == "lair" {
-                if visible(k, e.x, LAIR_HALF) {
+                // NW8.4: Das gemalte Gebiet ersetzt Bau und Findlinge (`boss_ground`, gezeichnet in `Props::draw`)
+                if visible(k, e.x, LAIR_HALF) && !boss_ground::covers(self.art.as_deref(), biome) {
                     self.lair(e.x);
                 }
                 continue;
@@ -58,6 +61,9 @@ impl Planner {
                 continue;
             };
             let x = e.x + dx;
+            if e.kind == "exit" && !exit_open(w) {
+                continue; // B-1385: kein Tiefen-Eingang, weder Bild noch Schild
+            }
             if !visible(k, x, 4.0) || (e.kind == "portal" && portal_down(w, e.x)) {
                 continue;
             }

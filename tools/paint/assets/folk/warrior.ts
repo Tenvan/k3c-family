@@ -1,11 +1,11 @@
 // Krieger: Nasalhelm, Kettenhemd, blauer Waffenrock, Rundschild vor sich und Schwert. Ruhe, Lauf und Hieb teilt er mit dem Elite-Krieger.
 import { hex, type RGB, type Stueck } from '../../core';
 import { brustplatte, haube, helm, KETTE, kettenschoss, klingenspitze, schild, schulterplatte, schwert, STAHL, waffenrock, type Helm, type Schildart } from './armor';
-import { kampflauf, KAMPF_WEG } from './archer';
+import { kampfgang } from './archer';
 import { umhang, type Umhang } from './cape';
 import { geflecht, type Paar } from './cloth';
 import { bewegung, MENSCH, type Feld, type Zeichner } from './figure';
-import { lauf, type Schrittmass, welle } from './gait';
+import { eilig, gang, lauf, type Schrittmass, welle } from './gait';
 import { stuetzen, type Stuetze } from './keys';
 import { arm, bein, type Beinkleid } from './limbs';
 import { griff, mitHand, STAND, type Gerippe, type Haltung, type P2 } from './pose';
@@ -59,10 +59,16 @@ export function wacht(t: number): Haltung {
   return mitHand(steht({ hx: 3 * welle(t, 1, 0.8), hy: 11 - 2 * a, dehn: 1 + 0.007 * a, neig: 2 + 0.5 * a, kopf: 1 + 2.5 * s, heb: 2 * a, sy: -540 - 4 * a, sx: 172 + 2 * s, wz: 204 + 1.6 * s, schw: welle(t, 1, 0.45), weh: 1 + 3 * welle(t, 1, 0.5) }), HAND);
 }
 
-export function rennt(t: number, m: Schrittmass): Haltung {
-  const k = welle(t, 1, 0.02), h = lauf(t, m, { weh: -20 + 6 * welle(t, 2, 0.5) });
-  return mitHand({ ...h, ...RUHE, dreh: -12 * k, sx: 176 + 14 * k, sy: -548 + 9 * welle(t, 2, 0.28), sd: 0.1 + 0.05 * k, wz: 222 + 5 * k } as Haltung, (g) => g.rumpf(384 - 26 * k, 506 - 10 * k));
+/** Schild vor sich, Klinge an der Schulter: `k` = Schwung der Schulter, `s` = Wucht von Schild und Klinge. */
+function ruestig(h: Haltung, k: number, [s, wz, y]: [number, number, number]): Haltung {
+  return mitHand({ ...h, ...RUHE, dreh: -s * k, sx: 172 + s * k, sy: -540 - 0.5 * h.hy + h.neig, sd: 0.04 + 0.003 * h.neig + 0.003 * s * k, wz: wz + 0.35 * s * k } as Haltung, (g) => g.rumpf(382 - 1.8 * s * k, y - 0.6 * s * k));
 }
+/** Schwerer, breiter Schritt in Rüstung. */
+export const schreitet = (t: number, m: Schrittmass): Haltung => ruestig(gang(t, m, { tief: 12, wippe: 6, neig: 3 }), welle(t, 1, 0.04), [7, 208, 522]);
+/** Marsch zum Posten. */
+export const marschiert = (t: number, m: Schrittmass): Haltung => ruestig(eilig(t, m, { tief: 22, neig: 9, weh: -12 + 5 * welle(t, 2, 0.4) }), welle(t, 1, 0.03), [10, 215, 516]);
+/** Sturmlauf hinter dem Schild. */
+export const stuermt = (t: number, m: Schrittmass): Haltung => ruestig(lauf(t, m, { tief: 14, neig: 17, weh: -20 + 6 * welle(t, 2, 0.5) }), welle(t, 1, 0.02), [13, 224, 506]);
 
 /** Zeitpunkt des Treffers im Hieb. */
 export const TREFFER = 7 / 16;
@@ -80,14 +86,13 @@ const HIEB: Stuetze[] = [
 ];
 export const schlaegt = (t: number): Haltung => stuetzen(HIEB, t);
 
-/** Die drei Bewegungen eines Kriegers; ein Hieb dauert 0,8 s und passt damit auch in den schnelleren Takt der Elite. */
+/** Die Bewegungen eines Kriegers; ein Hieb dauert 0,8 s und passt damit auch in den schnelleren Takt der Elite. */
 export function kriegerstueck(id: string, faktor: number, malt: Zeichner, weite: Feld, hiebfeld: Feld): Stueck {
-  const schritt = kampflauf(faktor);
   return {
     id,
     bewegungen: {
       idle: bewegung({ frames: 20, fps: 7, haltung: wacht, zeichne: malt, art: { faktor, feld: weite } }),
-      lauf: bewegung({ frames: 16, fps: 24.3, weg: KAMPF_WEG, haltung: (t) => rennt(t, schritt), zeichne: malt, art: { faktor, feld: weite } }),
+      ...kampfgang(faktor, malt, weite, [schreitet, marschiert, stuermt]),
       angriff: bewegung({ frames: 16, fps: 20, haltung: schlaegt, zeichne: malt, art: { faktor, feld: hiebfeld }, merk: (g) => ({ spitze: klingenspitze(g.nahArm.hand, g.h.wz) }) }),
     },
   };

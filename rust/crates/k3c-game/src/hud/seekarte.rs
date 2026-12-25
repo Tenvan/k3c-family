@@ -31,8 +31,9 @@ pub enum SeaKind {
     Target,
 }
 
-/// SeaNode ist eine Insel der Karte: `chosen` = gewähltes Ziel (für alle), `cursor` = Cursor dieses Spielers, `current`
-/// = die Insel, an der das Schiff liegt. `look` ist ihr Aussehen im Diorama (`seekarte_look.rs`).
+/// SeaNode ist eine Insel der Karte: `chosen` = gewähltes Ziel (für alle), `cursor` = Cursor dieses Spielers auf einem Ziel
+/// oder einer gesperrten Insel, `current` = die Insel, an der das Schiff liegt. `look` ist ihr Aussehen im Diorama
+/// (`seekarte_look.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeaNode {
     pub id: String,
@@ -65,6 +66,7 @@ pub struct SeaShown {
     pub lang: String,
     pub profile: String,
     pub choice: String,
+    pub missing: bool,
     /// Zeiger auf den ersten Eintrag der Route und ihre Länge (local hält sie je Spiel stabil)
     pub route: (usize, usize),
     pub targets: Vec<String>,
@@ -72,7 +74,8 @@ pub struct SeaShown {
     pub chronicle: Vec<ChronicleEntry>,
 }
 
-/// SeaView ist die Seekarte eines Spielers. `open`: der Wechselpunkt ist offen und es gibt Ziele. `ids` sind die Ziele
+/// SeaView ist die Seekarte eines Spielers. `offered`: der Wechselpunkt ist offen und es gibt Ziele. `open`: die Karte
+/// ist zu sehen; mit `manual` (native Regeln, B-1381) nur, nachdem der Spieler sie verlangt hat (`asked`). `ids` sind die Ziele
 /// in Reihenfolge der Simulation, `cursor` ihr Index; `choice` ist die zuletzt gelesene Wahl (ändert sie sich, springt
 /// der Cursor darauf). Texte, Zeilen und Messungen (`sizes` bei Skalierung `sizes_k`) gelten, bis sich `shown` ändert.
 /// `hold`: der Spieler hat am Steg bestätigt und hält A noch; bis zum Loslassen bleibt seine Eingabe verbraucht
@@ -80,10 +83,14 @@ pub struct SeaShown {
 #[derive(Clone, Debug, Default)]
 pub struct SeaView {
     pub open: bool,
+    pub offered: bool,
+    pub manual: bool,
+    pub asked: bool,
     pub hold: bool,
     pub ids: Vec<String>,
-    /// Zeiger-Reihe (GS3.8): zuerst die Ziele (`ids`), dann die abgeschlossenen Inseln in Listenreihenfolge; `cursor`
-    /// zeigt in diese Reihe, bestätigt wird nur ein Ziel
+    /// Zeiger-Reihe (GS3.8): zuerst die Ziele (`ids`), mit `manual` dann die gesperrten Inseln (nur zum Ansehen: Die Kamera
+    /// folgt dem Zeiger, B-1382/AC-01), zuletzt die abgeschlossenen, je von links nach rechts. `cursor` zeigt in diese Reihe,
+    /// bestätigt wird nur ein Ziel
     pub ring: Vec<String>,
     pub cursor: usize,
     pub choice: String,
@@ -103,7 +110,7 @@ pub struct SeaView {
 pub struct SeaResult {
     pub moved: bool,
     pub pick: String,
-    /// Bestätigen auf einer abgeschlossenen Insel (GS3.8): gilt als abgelehnt, die Eingabe hat Feedback
+    /// Bestätigen auf einer abgeschlossenen (GS3.8) oder gesperrten Insel: gilt als abgelehnt, die Eingabe hat Feedback
     pub denied: bool,
 }
 
@@ -129,7 +136,9 @@ impl SeaView {
             self.close();
             return;
         };
-        self.open = true;
+        self.offered = true;
+        self.manual = sw.manual;
+        self.open = !sw.manual || self.asked;
         let mut fallback = std::mem::take(&mut self.fallback);
         let mut route = route;
         if route.is_empty() {
@@ -154,15 +163,33 @@ impl SeaView {
             self.build(lang, sw, route, chronicle);
             if self.choice != sw.choice || self.cursor >= self.ring.len() {
                 self.choice.clone_from(&sw.choice);
-                self.cursor = self.ids.iter().position(|i| *i == sw.choice).unwrap_or(0);
+                // ohne Wahl (zurückgenommen) bleibt der Zeiger stehen
+                let old = if self.cursor < self.ring.len() { self.cursor } else { 0 };
+                self.cursor = self.ids.iter().position(|i| *i == sw.choice).unwrap_or(old);
             }
-            self.line = sea_line(lang, profile, self.ring.len() > 1);
+            self.line = sea_line(lang, profile, self.ring.len() > 1, sw.manual);
             self.title = tr(lang, "sea.title").to_string();
+            if sw.missing {
+                self.title = format!("{} · {}", self.title, tr(lang, "sea.missing"));
+            }
             self.hint.clone_from(&self.line.plain);
             self.sizes_k = 0.0;
         }
         self.mark_cursor();
         self.fallback = fallback;
+    }
+
+    /// ask öffnet die angebotene Karte (Tastendruck am Schiff); der Zeiger steht auf einem Ziel, damit Bestätigen gleich gilt.
+    pub fn ask(&mut self) {
+        (self.asked, self.open) = (true, true);
+        if self.cursor >= self.ids.len() {
+            self.cursor = self.ids.iter().position(|i| *i == self.choice).unwrap_or(0);
+        }
+    }
+
+    /// shut legt die verlangte Karte wieder weg; der Wechselpunkt bleibt offen.
+    pub fn shut(&mut self) {
+        (self.asked, self.open) = (false, false);
     }
 
     /// close schließt die Karte und behält die Puffer.
@@ -193,6 +220,7 @@ impl SeaView {
             && sh.lang == lang
             && sh.profile == profile
             && sh.choice == sw.choice
+            && sh.missing == sw.missing
             && sh.route == (route.as_ptr() as usize, route.len())
             && sh.targets.len() == sw.targets.len()
             && sh.done_id == sw.completed
@@ -209,6 +237,7 @@ impl SeaView {
         sh.profile.clear();
         sh.profile.push_str(profile);
         sh.choice.clone_from(&sw.choice);
+        sh.missing = sw.missing;
         sh.route = (route.as_ptr() as usize, route.len());
         sh.targets.clear();
         sh.targets.extend(sw.targets.iter().map(|t| t.id.clone()));
@@ -222,8 +251,6 @@ impl SeaView {
     /// andere ist gesperrt. Die aktuelle Insel nennt die Simulation als letzte der Abgeschlossenen.
     fn build(&mut self, lang: &str, sw: &SwitchState, route: &[RouteIsland], chr: &[ChronicleEntry]) {
         self.rows.clear();
-        self.ring.clear();
-        self.ring.extend(self.ids.iter().cloned());
         for isl in route {
             let i = match self.rows.iter().position(|r| r.etappe == isl.etappe) {
                 Some(i) => i,
@@ -244,9 +271,6 @@ impl SeaView {
                 SeaKind::Locked
             };
             let done = kind == SeaKind::Done;
-            if done {
-                self.ring.push(isl.id.clone());
-            }
             self.rows[i].nodes.push(SeaNode {
                 id: isl.id.clone(),
                 done_line: if done { isl.done.clone() } else { String::new() },
@@ -264,22 +288,33 @@ impl SeaView {
             });
         }
         self.rows.sort_by_key(|r| r.etappe); // stabil
+        self.ring.clear();
+        self.ring.extend(self.ids.iter().cloned());
+        let mut line_up = |kind: SeaKind| {
+            let nodes = self.rows.iter().flat_map(|r| &r.nodes);
+            self.ring.extend(nodes.filter(|n| n.kind == kind).map(|n| n.id.clone()));
+        };
+        if sw.manual {
+            line_up(SeaKind::Locked);
+        }
+        line_up(SeaKind::Done);
     }
 
-    /// mark_cursor setzt den Cursor-Marker auf das Ziel unter dem Cursor und die Wahl-Marker (ohne Allokation).
-    fn mark_cursor(&mut self) {
+    /// mark_cursor setzt die Marker auf die Insel unter dem Cursor und auf die Wahl (ohne Allokation). `pointed` zeigt das
+    /// Andenken, das nur eine abgeschlossene Insel hat.
+    pub fn mark_cursor(&mut self) {
         let under = self.ring.get(self.cursor);
         for r in &mut self.rows {
             for n in &mut r.nodes {
-                let on = n.kind != SeaKind::Locked && under.is_some_and(|u| *u == n.id);
-                n.cursor = n.kind == SeaKind::Target && on;
+                let on = under.is_some_and(|u| *u == n.id);
+                n.cursor = n.kind != SeaKind::Done && on;
                 n.pointed = n.kind == SeaKind::Done && on;
                 n.chosen = n.id == self.choice;
             }
         }
     }
 
-    /// step wertet die Flanken eines Updates aus: Links/Rechts blättern die Ziele im Kreis (bei einem Ziel nichts),
+    /// step wertet die Flanken eines Updates aus: Links/Rechts blättern die Reihe im Kreis (bei einer Insel nichts),
     /// Bestätigen wählt das Ziel unter dem Cursor.
     pub fn step(&mut self, acts: &[Action]) -> SeaResult {
         let mut r = SeaResult::default();
@@ -306,13 +341,17 @@ impl SeaView {
     }
 }
 
-/// sea_line ist der Bedienhinweis mit den Tasten des Eingabe-Profils; bei einem Ziel ohne Pfeile (nichts zu blättern).
-pub fn sea_line(lang: &str, profile: &str, several: bool) -> KeyLine {
+/// sea_line ist der Bedienhinweis mit den Tasten des Eingabe-Profils; bei einem Ziel ohne Pfeile (nichts zu blättern),
+/// mit `manual` samt Zurück-Taste.
+pub fn sea_line(lang: &str, profile: &str, several: bool, manual: bool) -> KeyLine {
     let ok = arg("ok", vec![glyph_of(lang, "confirm", profile)]);
-    if several {
-        return new_key_line(tr(lang, "sea.hint"), &[move_arg(lang, profile), ok]);
+    let back = arg("back", vec![glyph_of(lang, "back", profile)]);
+    match (several, manual) {
+        (true, false) => new_key_line(tr(lang, "sea.hint"), &[move_arg(lang, profile), ok]),
+        (false, false) => new_key_line(tr(lang, "sea.hintOne"), &[ok]),
+        (true, true) => new_key_line(tr(lang, "sea.hintMan"), &[move_arg(lang, profile), ok, back]),
+        (false, true) => new_key_line(tr(lang, "sea.hintOneMan"), &[ok, back]),
     }
-    new_key_line(tr(lang, "sea.hintOne"), &[ok])
 }
 
 /// numbers_of liefert „<Tage> Tage · <n> Monarchen“ der Insel `id` aus der Chronik (Einzahl bei 1); leer ohne Eintrag.

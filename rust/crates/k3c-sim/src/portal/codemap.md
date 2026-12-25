@@ -21,4 +21,4 @@ angreifen, spawnt es Verteidiger. Sind alle zerstört, ist die Stufe dauerhaft s
 
 - Abhängigkeiten: `state` (`World`, `Troop`), `island` (`IslandRef`), `enemies`, `world` (`WorldValues`).
 - Daten: `data/biomes/*.json › portals` (HP, Verteidigung).
-- Konsumenten: `world/step.rs`, `festival/flee.rs` (Fluchtziel, `drop_loot`), `unit`, `state/save_apply.rs`.
+- Konsumenten: `enemies` (Fluchtziel `standing_portal_near`, `drop_loot`, B-1425), `world/step.rs`, `festival/flee.rs` (Fluchtziel, `drop_loot`), `unit`, `state/save_apply.rs`.

@@ -1,6 +1,6 @@
 //! Gemalte Szene auf einer echten Grafikkarte (ohne Karte übersprungen): Bild kommt an, Licht und Strahlen wirken.
 
-use crate::{Affine, Art, Lamp, Offscreen, Paint, Rect, Scene, Source, Tones};
+use crate::{Affine, Art, Flow, Lamp, Offscreen, Paint, Rect, Scene, Source, Surge, Tones};
 
 const W: u32 = 480;
 const H: u32 = 270;
@@ -76,12 +76,23 @@ struct Shot {
     lamp: bool,
     water: bool,
     ray_k: f32,
+    flow: Flow,
 }
 
 const PLAIN: Shot = Shot {
     lamp: false,
     water: true,
     ray_k: 1.0,
+    flow: STREAM,
+};
+
+/// Strömung wie im Wald.
+const STREAM: Flow = Flow {
+    calm: 0.0,
+    sparkle: 1.0,
+    path: 1.0,
+    rings: 0.0,
+    clear: 0.0,
 };
 
 /// Ein Bild mit Himmel, Figur in der Mitte und optional Feuer, Wasser und Strahlen.
@@ -98,7 +109,11 @@ fn shoot(off: &mut Offscreen, shot: Shot) -> Vec<u8> {
         ty: y,
         ..Affine::IDENTITY
     };
-    assert!(c.scene(&scene(shot.ray_k)));
+    let flow = shot.flow;
+    assert!(c.scene(&Scene {
+        flow,
+        ..scene(shot.ray_k)
+    }));
     c.paint(Some(img), whole, place(0.0, 0.0, 1920.0, 1080.0), &Paint::new(Art::Sky));
     c.paint(
         Some(img),
@@ -224,4 +239,71 @@ fn wechsel_der_quelle_laesst_die_lichtseite_stehen() {
     };
     assert!(worst(0.0) <= 1, "Sprung um {} von 255", worst(0.0));
     assert!(worst(1.0) > 20, "sonst sagt die Probe nichts: {}", worst(1.0));
+}
+
+/// Ringe und Durchsicht (B-1413) wirken nur auf ruhigem Wasser und nur unter dem Ufer; der strömende Fluss bleibt punktgleich.
+#[test]
+fn ringe_und_durchsicht_nur_auf_ruhigem_wasser() {
+    let Ok(mut off) = Offscreen::open(W, H) else {
+        return;
+    };
+    let mut water = |calm: f32, rings: f32, clear: f32| {
+        let flow = Flow {
+            calm,
+            rings,
+            clear,
+            ..STREAM
+        };
+        shoot(&mut off, Shot { flow, ..PLAIN })
+    };
+    assert!(water(0.0, 0.0, 0.0) == water(0.0, 1.0, 1.0), "Strömung");
+    let calm = water(0.9, 0.0, 0.0);
+    let shore = (H * 600 / 1080 * W * 4) as usize;
+    let most = |a: &[u8], b: &[u8]| a.iter().zip(b).map(|(x, y)| x.abs_diff(*y)).max().unwrap_or(0);
+    for (what, other) in [("Ringe", water(0.9, 1.0, 0.0)), ("Durchsicht", water(0.9, 0.0, 1.0))] {
+        // Über dem Wasser ändert sich höchstens der Schein, der weich über das Bild läuft
+        let (above, below) = (
+            most(&calm[..shore], &other[..shore]),
+            most(&calm[shore..], &other[shore..]),
+        );
+        assert!(above <= 3 && below > 6, "{what}: {above} über, {below} im Wasser");
+    }
+}
+
+/// Hochwasser: Der Fluss steht dort höher, wo die Linie angehoben ist, daneben bleibt sein Ufer. Ohne Hub ist alles punktgleich.
+#[test]
+fn hochwasser_hebt_nur_seine_stellen() {
+    let Ok(mut off) = Offscreen::open(W, H) else {
+        return;
+    };
+    let mut water = |surge: Surge| {
+        let c = off.canvas();
+        let img = c.texture_pair(&[200; 16], Some(&[255, 128, 128, 255].repeat(4)), 2, 2);
+        assert!(c.scene(&Scene { surge, ..scene(0.0) }));
+        let whole = Affine {
+            a: 960.0,
+            d: 540.0,
+            ..Affine::IDENTITY
+        };
+        c.paint(Some(img), Rect::new(0.0, 0.0, 2.0, 2.0), whole, &Paint::new(Art::Color));
+        c.water(img);
+        off.shoot().expect("Bild lesen")
+    };
+    let calm = water(Surge::default());
+    let mut surge = Surge::default();
+    surge.lift[..15].fill(90.0);
+    let high = water(surge);
+    assert!(
+        calm == water(Surge {
+            x: 300.0,
+            ..Surge::default()
+        }),
+        "ohne Hub zählt nichts"
+    );
+    let gap = |x: u32, y: u32| at(&calm, x, y).abs_diff(at(&high, x, y));
+    assert!(gap(300, 640) > 25, "Wasser über dem Bett: {}", gap(300, 640));
+    assert!(gap(300, 560) < 12, "darüber bleibt das Land: {}", gap(300, 560));
+    // Weiter vorn verschieben sich nur Glanzstriche, sie liegen über das ganze Bild waagerecht
+    let dry = (0..176).map(|i| gap(1500, i * 4)).max().unwrap_or(0);
+    assert!(dry <= 9, "neben dem Hochwasser (höchstens Schein): {dry}");
 }

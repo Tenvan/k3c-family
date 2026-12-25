@@ -42,6 +42,8 @@ mod felling_tests;
 #[cfg(test)]
 mod fetch_tests;
 #[cfg(test)]
+mod flee_tests;
+#[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]
 mod professions_tests;
@@ -115,6 +117,7 @@ pub fn step_troops(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, dt: 
                 wander(w, v, ti, anchor, radius, dt);
             }
             crate::state::CITIZEN => {
+                flee::listen(w, v, ti);
                 if !w.troops[ti].fleeing || !flee(w, v, ti, dt) {
                     step_peasant(w, v, ti, isl, dt);
                 }
@@ -146,12 +149,17 @@ pub fn wander(w: &mut World, v: &WorldValues, ti: usize, center: f64, radius: f6
 
 /// Go: `walkTo`: `true`, sobald die Truppe `x` erreicht hat.
 pub fn walk_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, dt: f64) -> bool {
+    pace_to(w, v, ti, x, 1.0, dt)
+}
+
+/// `walk_to` mit dem Tempo mal `factor` (Flucht, `flee.rs`).
+fn pace_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, factor: f64, dt: f64) -> bool {
     let weather = w.weather_speed; // RU62.5: Taifun bremst (sonst 1.0)
     let t = &mut w.troops[ti];
     t.x = approach(
         t.x,
         x,
-        v.troops.get(t.data_kind()).map_or(0.0, |d| d.speed) * weather,
+        v.troops.get(t.data_kind()).map_or(0.0, |d| d.speed) * weather * factor,
         dt,
     );
     (t.x - x).abs() < ARRIVE
@@ -200,8 +208,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&Isla
     }
     let Some(kind) = w.troops[ti].job.as_ref().map(job_kind) else {
         if danger {
-            let x = shelter_x(w, ti);
-            walk_to(w, v, ti, x, dt);
+            flee::seek_shelter(w, v, ti, dt);
         } else {
             let hub_x = w.hub_x;
             wander(w, v, ti, hub_x, v.hub.home_radius_units, dt);
@@ -349,7 +356,12 @@ fn carry(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, dt:
         return;
     }
     let hub_x = w.hub_x;
-    if !walk_to(w, v, ti, hub_x, dt) {
+    let there = if danger_for(w, ti) {
+        flee::run_home(w, v, ti, hub_x, dt)
+    } else {
+        walk_to(w, v, ti, hub_x, dt)
+    };
+    if !there {
         return;
     }
     let Some(job) = w.troops[ti].job.take() else {

@@ -42,8 +42,11 @@ impl Drawer for ActorsDrawer {
 }
 
 impl Listener for ActorsDrawer {
+    /// Löst nach einem Weltwechsel die Welt-Skins auf und gleicht dann die Figuren ab.
     fn listen(&mut self, f: &Frame) {
-        self.a.borrow_mut().listen(f);
+        let mut a = self.a.borrow_mut();
+        a.follow_skins(f.stages.iter().filter_map(|s| s.world.as_deref()));
+        a.listen(f);
     }
 }
 
@@ -70,9 +73,13 @@ impl Actors {
             self.ink = Some(new_ink(dst));
         }
         self.ensure_actors(dst);
+        self.run_out(f.clock);
         let marks = !f.scenery.on(); // Startfilm und Kulisse: keine Balken und Zeichen
         for d in self.fallen.iter().filter(|d| d.stage == s.stage) {
             self.draw_painted(dst, c, &d.fg, d.x, d.glow); // Gefallene liegen hinter den Lebenden
+        }
+        if marks {
+            self.group_rings(dst, c, s.stage, w);
         }
         for t in &w.troops {
             let k = Key {
@@ -91,7 +98,8 @@ impl Actors {
             }
         }
         self.draw_parapets(dst, c, w);
-        let on_top = self.cat.as_ref().and_then(|cat| boss_on_top(cat, &w.enemies));
+        let at = f.monarch(c.player).map_or(c.camera.x, |m| m.x);
+        let on_top = self.cat.as_ref().and_then(|cat| boss_on_top(cat, &w.enemies, at));
         for e in &w.enemies {
             let k = Key {
                 stage: s.stage,
@@ -113,6 +121,7 @@ impl Actors {
     /// drawPlayers zeichnet die Monarchen der Zelle: Punkt, Figur, Balken. Freie Monarchen (kein Platz in
     /// Frame.Seats) bleiben unsichtbar.
     fn draw_players(&mut self, dst: &mut dyn Canvas, f: &Frame, c: &Cell, stage: i64, w: &SimWorld) {
+        let marks = !f.scenery.on();
         for p in &w.players {
             if !seated(&f.seats, p.index) {
                 continue;
@@ -122,14 +131,14 @@ impl Actors {
                 class: Class::Player,
                 id: p.id,
             };
-            if let Some(fg) = self.figs.get(&k)
+            if marks
+                && let Some(fg) = self.figs.get(&k)
                 && !fg.broken
-                && !fg.painted
             {
                 self.player_marker(dst, c, fg, p);
             }
             if self.draw_figure(dst, c, k, p.x)
-                && !f.scenery.on()
+                && marks
                 && let Some(fg) = self.figs.get(&k)
             {
                 raise(dst, fg);

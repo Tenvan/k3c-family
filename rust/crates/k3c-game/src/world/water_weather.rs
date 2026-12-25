@@ -6,10 +6,12 @@
 
 use k3c_platform::Canvas;
 use k3c_sim::state::World as SimWorld;
-use k3c_sim::state::weather_view::{WeatherKind, WeatherPhase};
 
+use crate::art::effect_sheets::covers;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
+use crate::view::weather::fade_strips;
+pub use crate::view::weather::{Sight, rise_units, sight_of};
 use crate::world::World;
 use crate::world::layers::{ANIM_STAND, stage_of};
 
@@ -21,34 +23,6 @@ pub const WIND_STREAKS: usize = 14;
 /// Höhe der überfluteten Zone und der Wolkenbank (Anteil der Welt-Höhe).
 const FLOOD_DEPTH_UNITS: f64 = 0.9;
 const CLOUD_SHARE: f64 = 0.3;
-/// Höchster Anstieg des Wassers am Ufer bei den Vorboten der Flut, in Units.
-const RISE_MAX_UNITS: f64 = 0.45;
-
-/// Was die Zelle vom Wetter zeigt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Sight {
-    None,
-    TaifunForecast,
-    TaifunActive,
-    FloodForecast,
-    FloodActive,
-}
-
-/// `sight_of`: das Wetter der Stufe `wd`; unter Tage (Tiefe über 0) und ohne Wetter nichts.
-pub fn sight_of(wd: &SimWorld) -> Sight {
-    if wd.biome.depth != 0 {
-        return Sight::None;
-    }
-    match wd.weather {
-        Some(s) => match (s.kind, s.phase) {
-            (WeatherKind::Taifun, WeatherPhase::Forecast) => Sight::TaifunForecast,
-            (WeatherKind::Taifun, WeatherPhase::Active) => Sight::TaifunActive,
-            (WeatherKind::Flut, WeatherPhase::Forecast) => Sight::FloodForecast,
-            (WeatherKind::Flut, WeatherPhase::Active) => Sight::FloodActive,
-        },
-        None => Sight::None,
-    }
-}
 
 fn frac(v: f64) -> f64 {
     v - v.floor()
@@ -81,11 +55,6 @@ pub fn flood_span(sx0: f64, sx1: f64, min: f64, max: f64) -> Option<(f64, f64)> 
     (b > a).then_some((a, b))
 }
 
-/// `rise_units`: Anstieg des Wassers am Ufer bei den Vorboten der Flut nach dem Fortschritt des Tages (0 … 1).
-pub fn rise_units(progress: f64) -> f64 {
-    RISE_MAX_UNITS * progress.clamp(0.0, 1.0)
-}
-
 impl World {
     /// `draw_weather_sky`: Wolkenbank der Vorboten am Himmel und, solange der Taifun wirkt, ein dunkler Schleier über der
     /// Welt; nach der fernen Schicht gerufen.
@@ -101,6 +70,8 @@ impl World {
         if !matches!(sight, Sight::TaifunForecast | Sight::TaifunActive) {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::form("Taifun-Himmel");
         let r = c.world_rect();
         let (x, y, w, h) = (r.min.x as f32, r.min.y as f32, r.dx() as f32, r.dy() as f32);
         let band = h * CLOUD_SHARE as f32;
@@ -114,12 +85,8 @@ impl World {
         match cloud {
             Some((tex, src)) => dst.sprite(tex, src, k3c_platform::Rect::new(x, y, w, band), [1.0, 1.0, 1.0, 0.95]),
             None => {
-                for i in 0..4 {
-                    let a = 0.28 * (1.0 - i as f32 / 4.0);
-                    dst.rect(
-                        k3c_platform::Rect::new(x, y + band * i as f32 / 4.0, w, band / 4.0),
-                        [0.12, 0.13, 0.18, a],
-                    );
+                for (top, tall, a) in fade_strips(y, band * 1.3, 0.28, 0.0) {
+                    dst.rect(k3c_platform::Rect::new(x, top, w, tall), [0.12, 0.13, 0.18, a]);
                 }
             }
         }
@@ -132,9 +99,20 @@ impl World {
     /// überfluteten Randzonen der aktiven Flut; vor dem Licht gerufen.
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn draw_weather_front(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
-        let Some(wd) = stage_of(f, c).and_then(|s| s.world.as_deref()) else {
+        let Some(st) = stage_of(f, c) else {
             return;
         };
+        let Some(wd) = st.world.as_deref() else {
+            return;
+        };
+        // Gemaltes Wetter zeigt `fx::painted_weather`
+        if self.lib.as_deref().is_some_and(|l| covers(l, &st.level, dst)) {
+            return;
+        }
+        #[cfg(test)]
+        if sight_of(wd) != Sight::None {
+            crate::art::asked::form("Papier-Wetter");
+        }
         let r = c.world_rect();
         let (x, y, w, h) = (r.min.x as f64, r.min.y as f64, r.dx() as f64, r.dy() as f64);
         match sight_of(wd) {

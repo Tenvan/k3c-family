@@ -297,6 +297,7 @@ fn entities_und_nodes_stehen_an_den_positionen() {
     let mut w = World::default();
     w.level.entities = vec![entity("exit", 20.0), entity("portal", 30.0), entity("unbekannt", 40.0)];
     w.portals_down = vec![30.0];
+    w.vals = Some(Default::default()); // Go-Werte: mit Tiefen-Eingang
     w.nodes = vec![node("tree", 5.0), node("rock", 8.0)];
     w.nodes[0].marked = true;
     w.nodes[0].progress = 0.5;
@@ -341,4 +342,14 @@ fn burg_balken_und_platzhalter() {
     );
     assert_eq!(p.top.len(), 2, "Lebensbalken der verletzten Burg");
     assert_eq!(bits_arr([0, 100, 0, 0, 1]), 0b10010);
+}
+
+/// B-1385 AC-04: Mit den nativen Regeln zeichnet der Tiefen-Eingang weder Bild noch Schild.
+#[test]
+fn tiefen_eingang_wird_nicht_gezeichnet() {
+    let mut w = World::default();
+    w.level.entities = vec![entity("exit", 20.0)];
+    let mut p = Planner::new(None);
+    p.entities(&w, &camera(20.0), "forest");
+    assert!(p.body.is_empty() && p.top.is_empty(), "{:?}", p.body);
 }

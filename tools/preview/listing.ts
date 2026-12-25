@@ -1,7 +1,9 @@
 // Inhalt der Seite als JSON: Menüpunkte mit Reitern und Stücken, Abgelegtes, Skizzen und Wünsche.
 
+import { lookup } from './lookup';
 import { PAGES, placeOf, type Page } from './pages';
-import type { Piece, State } from './parts';
+import type { Piece, State, Wish } from './parts';
+import { PLACE_CODE } from './places';
 import { read, type Paths } from './store';
 import { wishes } from './wishes';
 
@@ -78,8 +80,14 @@ function coverOf(code: string, state: State): string | undefined {
   return file && `/media/${code}/${file}`;
 }
 
+/** Wunsch mit dem Namen seines Ortes; Stücke kennt die Seite selbst. */
+export type WishView = Wish & { title?: string };
+
+const wishViews = (paths: Paths): WishView[] =>
+  wishes(paths, true).map((wish) => (PLACE_CODE.test(wish.code) ? { ...wish, title: lookup(paths, wish.code)?.title } : wish));
+
 /** Alles, was die Seite zeigt. Jedes Stück steht auf genau einer Seite; die Werkbank hält den Rest. */
-export function listing(paths: Paths): { pages: PageView[]; wishes: ReturnType<typeof wishes> } {
+export function listing(paths: Paths): { pages: PageView[]; wishes: WishView[] } {
   const { codes, state } = read(paths);
   const shown = codes.pieces.filter((p) => state.versions[p.code]?.length);
   const active = shown.filter((p) => !p.shelved);
@@ -90,5 +98,5 @@ export function listing(paths: Paths): { pages: PageView[]; wishes: ReturnType<t
   const bench = pages[pages.length - 1];
   bench.groups.push({ title: 'Skizzen', wide: false, pieces: sketchViews(state) }, { title: 'Abgelegt', wide: false, pieces: shelved });
   bench.groups = bench.groups.filter((group) => group.pieces.length > 0);
-  return { pages: pages.filter((page) => page.plan || page.groups.length > 0), wishes: wishes(paths, true) };
+  return { pages: pages.filter((page) => page.plan || page.groups.length > 0), wishes: wishViews(paths) };
 }

@@ -7,9 +7,10 @@ use k3c_data::{Data, Source};
 
 use crate::actors::catalog::{Catalog, load_catalog};
 use crate::art::Painted;
-use crate::art::packs::{Book, Lair, Need};
+use crate::art::packs::{Book, Lair, Need, River};
 use crate::local::worlds::game_data;
-use crate::world::{painted_pieces, painted_ready};
+use crate::props::boss_ground;
+use crate::world::{painted_pieces, painted_ready, painted_river};
 
 /// Kennt die Arten je Tiefe und ihre Blätter.
 pub struct Planner {
@@ -43,7 +44,7 @@ impl Planner {
         self.data.bosses.end_bosses.iter().filter(move |b| match &need.lair {
             Lair::None => false,
             Lair::Boss(id) => b.id == *id,
-            Lair::Usual => b.depth == depth,
+            Lair::Usual | Lair::Guest => b.depth == depth,
         })
     }
 }
@@ -67,7 +68,7 @@ impl Planner {
                 .iter()
                 .filter_map(|b| Some(self.cat.bosses.get(&b.id)?.asset.as_str())),
         );
-        // Der Ersatz einer Welt kann ausfallen, dann zeigt sie die Basis
+        // Fehlt der Ersatz einer Welt auf der Platte, zeigt sie die Basis; ist er kaputt, bleibt die Ebene in dieser Welt Papier
         let mut out: Vec<String> = looks.iter().filter_map(|a| need.skins.get(*a).cloned()).collect();
         out.extend(looks.into_iter().map(String::from));
         out.extend(bosses.iter().map(|b| own_sheet(&b.name)));
@@ -79,7 +80,19 @@ impl Book for Planner {
     fn pieces(&self, need: &Need) -> Result<Vec<String>, String> {
         let mut out = painted_pieces(&need.level)?;
         out.extend(self.creatures(need)?);
+        if matches!(need.lair, Lair::Boss(_) | Lair::Usual) {
+            out.extend(boss_ground::sheets(&need.level)); // NW8.4: das Gebiet nur mit Bau
+        }
+        // Das Gatter mit dem Tier der Welt steht nur an der Oberfläche; ihre Reiter laden mit den Spielern
+        let surface = self.data.biomes.iter().any(|b| b.id == need.level && b.depth == 0);
+        let world = need.world.as_deref().filter(|_| surface);
+        let mount = world.and_then(|w| self.data.mounts.worlds.get(w));
+        out.extend(mount.and_then(|id| self.cat.world_mounts.get(id)).cloned());
         Ok(out)
+    }
+
+    fn river(&self, level: &str) -> Option<River> {
+        painted_river(level)
     }
 
     fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
@@ -104,5 +117,17 @@ fn own_sheet(name: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "levels_painted_ground_tests.rs"]
+mod levels_painted_ground_tests;
+
+#[cfg(test)]
 #[path = "levels_painted_tests.rs"]
 mod levels_painted_tests;
+
+#[cfg(test)]
+#[path = "levels_painted_spare_tests.rs"]
+mod levels_painted_spare_tests;
+
+#[cfg(test)]
+#[path = "old_art_tests.rs"]
+mod old_art_tests;

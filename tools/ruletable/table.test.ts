@@ -20,7 +20,7 @@ describe('block', () => {
     const text = block(read('data/hub.json'));
     for (const want of [
       '| 1 | Holz | Werkstatt −16; Bogner −28 | Zone 1: Baugrund Mauer ±44, Turm ±36, dazu 0…2 Plätze je Seed | Kaufen +16, Verkaufen +20 (nur Tiefe 0) |',
-      '| 2 | Stein | Treppe hoch +16 (ab Tiefe 1); Treppe runter +8 (nur mit tieferer Stufe); Taverne −32; Kaserne +24; Lager −24 (je Insel) | Zone 2: 1…3 Mauern, 1…3 Türme je Seed | – |',
+      '| 2 | Stein | Treppe hoch +16 (ab Tiefe 1); Treppe runter +8 (nur mit tieferer Stufe) (auf Tiefe 0 ab Hub-Stufe 1); Taverne −32; Kaserne +24; Lager −24 (je Insel) | Zone 2: 1…3 Mauern, 1…3 Türme je Seed | – |',
       '| 5 | Kristall | – | Zone 5: 1…3 Mauern, 1…3 Türme je Seed | – |',
     ]) {
       expect(text).toContain(want);
@@ -53,6 +53,8 @@ describe('block', () => {
     // ein fehlender hubLevel heißt Stufe 1 wie in der Engine
     expect(block(doc('{"kind":"nursery","offsetUnits":52}'))).toContain('Baumschule +52');
     expect(() => block(doc('{"kind":"nursery","offsetUnits":52,"hubLevel":3}'))).toThrow('hubLevel 3');
+    // B-1385: eigene Hub-Stufe der Oberfläche
+    expect(() => block(doc('{"kind":"stairsDown","offsetUnits":8,"hubLevel":1,"topHubLevel":3}'))).toThrow('topHubLevel 3');
     expect(() => block(doc(nursery, '[{"cost":{}},{"cost":{"stone":1,"iron":2}}]'))).toThrow('[iron stone]');
     expect(() => block(doc(nursery, '[{"cost":{}},{"cost":{"mithril":1}}]'))).toThrow('mithril');
     // Ausbauschritte (B-592): Material aus den Kosten der Schritte, das Material-Tor zählt nicht

@@ -9,6 +9,15 @@
   "trees": false,
   "ceiling": true,
   "water": "landschaft/wasser-striche",
+  "river": {
+    "look": { "calm": 0.42, "sparkle": 0.8, "path": 1.1, "rings": 0.6 },
+    "tones": { "fest": { "water": "#16303f", "waterK": 0.24, "glint": "#ffc27a" } },
+    "ground": [
+      { "kind": "strip", "piece": "fluss-eisen/kanal", "art": "body" },
+      { "kind": "scatter", "family": "fluss-eisen/auslass", "art": "body", "seed": 6401, "step": 1250, "chance": 0.75, "flip": false },
+      { "kind": "scatter", "piece": "eisen/dampf", "art": "color", "seed": 6401, "step": 1250, "y": 706, "chance": 0.75, "flip": false, "alpha": 0.6 }
+    ]
+  },
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
     { "kind": "strip", "piece": "eisen/fels", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.16, "y": 626 },

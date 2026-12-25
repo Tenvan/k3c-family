@@ -17,6 +17,7 @@ use k3c_level::planned_gen::Options as LevelOptions;
 use k3c_level::rules::Rules;
 use k3c_level::validate::validate_with;
 use k3c_sim::island::data::biome_for_depth;
+use k3c_sim::island::endboss::lair_options;
 use k3c_sim::island::{WorldDef, load_world, parse_world};
 use k3c_sim::world::level_sites;
 use k3c_sim::world::values::{resolve_world_files, resolve_world_values};
@@ -168,14 +169,14 @@ fn level(env: &Env, input: &WorldInput) -> Result<String, RunError> {
     let base = |name: &str| env.read(name);
     let lookup = |w: &str| env.world(w);
     let vals = resolve_world_values(&base, &lookup, &input.world).map_err(failed)?;
-    // der Bau liegt wie im Spiel in der tiefsten Stufe der Insel (B-981)
-    let lair = depth == isl.lair_depth();
+    // wie im Spiel: mit nativen Regeln trägt jede Stufe einen Bau (B-1419), sonst die tiefste der Insel (B-981)
+    let (lair, _) = lair_options(isl, depth, &env.data, vals.native_rules);
     let opts = LevelOptions {
         planned: isl.planned_chunks.get(&key).cloned().unwrap_or_default(),
         chunk_count: isl.chunk_counts.get(&key).copied().unwrap_or(0),
         nature: isl.nature_at(&env.data.biomes, depth),
         hub_sites: Some(level_sites(&vals.hub)),
-        lair: Some(lair),
+        lair,
         min_chunks: vals.native_rules,
     };
     let layout = generate_with(b, &input.seed, &opts, &env.rules)

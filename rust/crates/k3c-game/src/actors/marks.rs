@@ -141,6 +141,16 @@ pub fn loot_center(top_px: f64) -> (f64, f64) {
     (0.0, top_px + LOOT_ABOVE)
 }
 
+/// Fuß der geraubten Krone über einem Gegner mit Oberkante `top_px`: über dem Goldkreis, ohne Beute dicht über dem Balken.
+pub fn stolen_crown_foot(top_px: f64, loot: bool) -> f64 {
+    top_px
+        + if loot {
+            LOOT_ABOVE + 2.0 * LOOT_RADIUS + 10.0
+        } else {
+            GAUGE_ABOVE + 9.0
+        }
+}
+
 /// loadBox ist das Rechteck der Last einer Figur der Höhe topPx, die nach links (left) schaut.
 pub fn load_box(top_px: f64, left: bool) -> BoxPx {
     BoxPx {

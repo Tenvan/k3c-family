@@ -1298,3 +1298,8 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1189](B-1189-abnahme-la3-bauplaetze.md) | SIM | Schuld | mittel | verworfen | BAL11 | Abnahme LA3: Bauplätze nach Gebäudegröße (PC-Sichtprüfung, Race, Rust-Aufzeichnung) |
 | [B-1162](B-1162-messluecken-gate-g4.md) | CLI | Schuld | mittel | verworfen | BAL11 | Die Gate-Messung ist vollständig: Lauf mit 300 s und VSync, FPS ohne Deckel, RAM von Rust gegen Go |
 | [B-1264](B-1264-wald-frame-zeit-messen.md) | CLI | Schuld | mittel | verworfen | BAL11 | Die Frame-Zeit des dichteren Waldes ist gemessen (Replay headless, Vorher/Nachher) |
+| [B-1381](B-1381-seekarte-oeffnen-waehlen-schliessen.md) | SIM | Problem | hoch | erledigt | NW8 | Die Seekarte lässt sich öffnen, bedienen und schließen |
+| [B-1385](B-1385-abstieg-nur-ueber-treppen.md) | SIM | Idee | hoch | erledigt | NW8 | In die Tiefe geht es nur über Treppen |
+| [B-1419](B-1419-endboss-in-jeder-ebene.md) | SIM | Idee | hoch | erledigt | NW8 | Die Gebiete der Endbosse sind in jeder Ebene zu erleben |
+| [B-1425](B-1425-krone-erst-am-portal-geraubt.md) | SIM | Idee | hoch | erledigt | NW8 | Die Krone ist erst am Portal geraubt, nicht am Bau des Endbosses |
+| [B-1426](B-1426-ablauf-referenz-neu-aufnehmen.md) | CLI | Idee | mittel | erledigt | NW8 | Die Referenz des Ablauf-Tests passt zum Wald mit Boss-Gebiet |

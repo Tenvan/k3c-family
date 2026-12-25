@@ -111,6 +111,8 @@ fn read_data(name: &str) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(test)]
+mod apart_tests;
+#[cfg(test)]
 mod atlas_tests;
 #[cfg(test)]
 mod audio_tests;

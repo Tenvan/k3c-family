@@ -42,6 +42,8 @@ fn mine_bleibt_unter_der_grenze_der_punktlichter() {
                     clock: 41.3,
                     fade: 0.0,
                     light: &light,
+                    wid: "",
+                    flood: None,
                 };
                 batch.begin();
                 levels

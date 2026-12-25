@@ -1,8 +1,8 @@
 // Bauer: Strohhut, rotes Halstuch, Leinenkittel mit Gürteltasche; Axt über der Schulter, Holz auf dem Rücken wie im Vorbild.
 import { type Blatt, glied, hex, kurve, type Stueck } from '../../core';
 import { falten, LEDER, type Paar, riemen, stoff } from './cloth';
-import { bewegung, jeUnit, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
-import { lauf, type Schrittmass, welle } from './gait';
+import { bewegung, gangart, jeUnit, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
+import { eilig, gang, lauf, type Schrittmass, welle } from './gait';
 import { gesicht, strohhut } from './head';
 import { arm, bein, hand } from './limbs';
 import { rueckenkreuz } from './loads';
@@ -88,15 +88,22 @@ const haemmert: Zeichner = (b, g) => {
   arm(b, g.nahArm, AERMEL, 1, 4);
 };
 
-/** Laufmaß bei 3 Units je Sekunde: 2 Units je Umlauf, zwei Drittel Sekunde. */
-export const LAUF_WEG = 2;
-export const LAUF: Schrittmass = { weg: LAUF_WEG * jeUnit(MENSCH), stand: 0.42, vorn: 158, hub: 100, ab: 52, auf: 14 };
+/** Arbeiter gehen mit 3 Units je Sekunde, ohne Aufgabe halb so schnell; gerannt wird im selben Tempo (`data/troops.json`). */
+export const TEMPO = 3;
+const JE_UNIT = jeUnit(MENSCH);
+export const GANG: Schrittmass = { weg: 1.38 * JE_UNIT, stand: 0.6, vorn: 164, hub: 24, ab: 46, auf: 18 };
+export const EILIG: Schrittmass = { weg: 2 * JE_UNIT, stand: 0.52, vorn: 196, hub: 38, ab: 56, auf: 20 };
+export const LAUF: Schrittmass = { weg: 2.1 * JE_UNIT, stand: 0.35, vorn: 138, hub: 104, ab: 64, auf: 6, zug: 0.85 };
 const SCHULTER = 224;
+/** Die nahe Hand hält den Stiel vor der Brust; `s` = Federn der Axt, `k` = Schwung der Schulter. */
+const schultert = (h: Haltung, s: number, k: number): Haltung => mitHand(h, (g) => g.rumpf(506 + 4 * k, 396 + s));
 
-function laeuft(t: number): Haltung {
-  const s = 5 * welle(t, 2, 0.32);
-  return mitHand({ ...lauf(t, LAUF), wz: SCHULTER + 2 * welle(t, 2, 0.36), dreh: -8 * welle(t, 1, 0.02) }, (g) => g.rumpf(506 + 4 * welle(t, 1, 0.02), 396 + s));
-}
+/** Bummelt: aufrecht, der freie Arm baumelt. */
+const bummelt = (t: number): Haltung => schultert({ ...gang(t, GANG), dreh: -6 * welle(t, 1, 0.04), wz: SCHULTER + 1.2 * welle(t, 2, 0.36) }, 2.5 * welle(t, 2, 0.32), welle(t, 1, 0.04));
+/** Hat etwas vor: weiter Schritt, der freie Arm zieht mit. */
+const eilt = (t: number): Haltung => schultert({ ...eilig(t, EILIG), dreh: -8 * welle(t, 1, 0.03), wz: SCHULTER + 1.6 * welle(t, 2, 0.36) }, 4 * welle(t, 2, 0.32), welle(t, 1, 0.03));
+/** Rennt um sein Leben. */
+const rennt = (t: number): Haltung => schultert({ ...lauf(t, LAUF), dreh: -9 * welle(t, 1, 0.02), wz: SCHULTER + 2.4 * welle(t, 2, 0.36) }, 6 * welle(t, 2, 0.32), welle(t, 1, 0.02));
 
 /** Ruhe: atmet, verlagert das Gewicht, schaut sich um. */
 function ruht(t: number): Haltung {
@@ -107,13 +114,18 @@ function ruht(t: number): Haltung {
 const art = (feld: Feld, nurZusatz = false) => ({ faktor: MENSCH, feld, nurZusatz });
 const WEITE: Feld = [-80, -126, 74, 16];
 
+const gangarten = (plus: string, last: boolean) => {
+  const je = (mass: Schrittmass, tempo: number, haltung: (t: number) => Haltung) => gangart({ mass, tempo, haltung, zeichne: traegt(last), art: art(WEITE, last) });
+  return { [`gang${plus}`]: je(GANG, TEMPO / 2, bummelt), [`eilig${plus}`]: je(EILIG, TEMPO, eilt), [`lauf${plus}`]: je(LAUF, TEMPO, rennt) };
+};
+
 export const bauer: Stueck = {
   id: 'truppen/bauer',
   bewegungen: {
     idle: bewegung({ frames: 20, fps: 7, haltung: ruht, zeichne: traegt(false), art: art(WEITE) }),
-    lauf: bewegung({ frames: 16, fps: 24, weg: LAUF_WEG, haltung: laeuft, zeichne: traegt(false), art: art(WEITE) }),
+    ...gangarten('', false),
     'idle+last': bewegung({ frames: 20, fps: 7, haltung: ruht, zeichne: traegt(true), art: art(WEITE, true) }),
-    'lauf+last': bewegung({ frames: 16, fps: 24, weg: LAUF_WEG, haltung: laeuft, zeichne: traegt(true), art: art(WEITE, true) }),
+    ...gangarten('+last', true),
     angriff: bewegung({ frames: 18, fps: 18, haltung: hacken, zeichne: hackt, art: art([-86, -156, 104, 16]), merk: (g) => ({ spitze: stielkreuz(g.nahArm.hand, g.h.wz)(110, -g.h.lang) }) }),
     bauen: bewegung({ frames: 14, fps: 18, haltung: haemmern, zeichne: haemmert, art: art([-86, -140, 94, 16]), merk: () => ({ spitze: [PFLOCK[0], -PFLOCK[1]] }) }),
   },

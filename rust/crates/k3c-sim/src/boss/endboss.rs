@@ -2,9 +2,9 @@
 //! (Entität `lair` im Level, nur in Biomen mit `lair`) und wartet ohne Zeitdruck; solange er wartet, gibt es ihn nicht
 //! als Gegner, er ist also unverwundbar und tut nichts. Sobald ein lebender Spieler näher als `lair.triggerUnits` am Bau
 //! ist, erscheint er dort (`bossSpawned`, HP mit dem Spielerfaktor der Insel in diesem Moment) und bleibt aktiv bis zu
-//! seinem Tod, auch über einen Burgfall hinweg. Er läuft nicht (speed 0), sondern kämpft am Bau; Beschwörungen laufen wie
-//! jeder Gegner zum Hub. Seine Phasen (`phases`) wechseln an den HP-Schwellen, jeder Wechsel wird einmal gemeldet
-//! (`bossPhase`). Der Sieg setzt `IslandRef::endboss_defeated`; danach bleibt der Bau leer. Kein rng außer den Münzen der
+//! seinem Tod, auch über einen Burgfall hinweg; nur der freiwillige schläft wieder ein (`sleep.rs`). Er läuft nicht
+//! (speed 0), sondern kämpft am Bau; Beschwörungen laufen wie jeder Gegner zum Hub. Seine Phasen (`phases`) wechseln an den
+//! HP-Schwellen, jeder Wechsel wird einmal gemeldet (`bossPhase`). Der Sieg setzt `IslandRef::endboss_defeated`; danach bleibt der Bau leer. Kein rng außer den Münzen der
 //! Belohnung.
 
 use serde_json::json;
@@ -13,7 +13,9 @@ use k3c_data::bosses::{BossAbility, BossData};
 
 use super::abilities::arm_boss;
 use super::data::boss_by_id;
+use super::sleep::{fall_asleep, step_quiet};
 use super::spawn_boss;
+use crate::portal::drop_loot;
 use crate::state::common::event;
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{crowned, emit};
@@ -34,10 +36,13 @@ pub struct EndbossFight {
     pub escort: bool,
     /// Der aus der Stufe abgeräumte Endboss (nach einem Burgfall), bis `step_endboss` ihn zurückstellt.
     pub parked: Option<Enemy>,
+    /// B-1419: So viele Sekunden am Stück ist beim freiwilligen Endboss schon kein Monarch mehr.
+    pub quiet: f64,
 }
 
 /// Burgfall (Go: `castleFallen` räumt die Gegner ab, der Endboss bleibt): nimmt den Endboss der Stufe aus `w.enemies` und
-/// parkt ihn im Kampf; `step_endboss` stellt ihn wieder auf. Ohne Kampf in dieser Stufe passiert nichts.
+/// parkt ihn im Kampf; `step_endboss` stellt ihn wieder auf. Der freiwillige schläft stattdessen ein (B-1419). Ohne Kampf in
+/// dieser Stufe passiert nichts.
 pub fn park_endboss(w: &mut World, isl: Option<&mut IslandRef>) {
     let Some(isl) = isl else {
         return;
@@ -47,6 +52,11 @@ pub fn park_endboss(w: &mut World, isl: Option<&mut IslandRef>) {
         return;
     };
     if let Some(i) = w.enemies.iter().position(|e| e.id == f.boss_id) {
+        if w.enemies[i].side {
+            isl.endboss = None;
+            fall_asleep(w);
+            return;
+        }
         let mut e = w.enemies.remove(i);
         e.windup = None; // B-1370: der Schlag gilt nach dem Burgfall nicht mehr
         f.parked = Some(e);
@@ -59,6 +69,10 @@ pub fn step_endboss(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>,
         return;
     };
     let stage = isl.stage;
+    if w.peace {
+        end_fight_in_peace(w, isl);
+        return;
+    }
     if let Some(f) = isl.endboss.as_mut() {
         if f.home != stage {
             return;
@@ -67,6 +81,11 @@ pub fn step_endboss(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>,
             && let Some(e) = f.parked.take()
         {
             w.enemies.push(e); // castleFallen räumt die Gegner ab, der Endboss bleibt
+        }
+        if step_quiet(w, f, dt) {
+            isl.endboss = None;
+            fall_asleep(w);
+            return;
         }
         endboss_phase(w, v, f, dt);
         escort_check(w, f);
@@ -78,7 +97,7 @@ pub fn step_endboss(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>,
     let Some(b) = w.lair_boss.as_ref() else {
         return;
     };
-    if isl.endboss_defeated || isl.defeated_bosses.contains(&b.id) || !player_near(w, x, b.lair.trigger_units) {
+    if lair_done(w, isl, b) || !player_near(w, x, b.lair.trigger_units) {
         return;
     }
     let b = b.clone(); // einmal beim Auslösen
@@ -91,6 +110,23 @@ pub fn step_endboss(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>,
         home: stage,
         ..EndbossFight::default()
     });
+}
+
+/// Friedliche Insel (kampf.md § 10): Ein Endboss, der noch kämpft (oben ein freiwilliger, B-1419), kann nicht fliehen, er
+/// läuft nicht. Er lässt seine Beute fallen und verschwindet am Bau, ohne Sieg und ohne Belohnung. Wer in diesem Takt schon
+/// besiegt ist, bleibt für `remove_dead_enemies`.
+fn end_fight_in_peace(w: &mut World, isl: &mut IslandRef) {
+    let Some(f) = isl.endboss.as_ref().filter(|f| f.home == isl.stage) else {
+        return;
+    };
+    if let Some(ei) = w.enemies.iter().position(|e| e.id == f.boss_id) {
+        if w.enemies[ei].hp <= 0.0 {
+            return;
+        }
+        drop_loot(w, ei);
+        w.enemies.remove(ei);
+    }
+    isl.endboss = None;
 }
 
 /// Go: `escortCheck`: rastet den Begleitschutz ein, sobald ein lebender Monarch näher als `lair.escortUnits` am Boss ist.
@@ -117,10 +153,19 @@ pub fn at_lair(w: &World, isl: Option<&IslandRef>, p: &Player) -> bool {
     let (Some(isl), Some(b), Some(x)) = (isl, w.lair_boss.as_ref(), lair_x(w)) else {
         return false;
     };
-    if isl.endboss.is_some() || isl.endboss_defeated || isl.defeated_bosses.contains(&b.id) {
+    if isl.endboss.is_some() || lair_done(w, isl, b) {
         return false;
     }
     !p.free && crowned(p) && (p.x - x).abs() < b.lair.notice_units
+}
+
+/// Der Endboss `b` im Bau dieser Stufe ist besiegt. Ein freiwilliger Bau (`side_lair`, B-1419) zählt je Stufe, der der
+/// tiefsten Stufe über die Insel.
+fn lair_done(w: &World, isl: &IslandRef, b: &BossData) -> bool {
+    if w.side_lair {
+        return w.peace || isl.lair_beaten; // friedliche Insel (B-973): auch kein freiwilliger Angriff
+    }
+    isl.endboss_defeated || isl.defeated_bosses.contains(&b.id)
 }
 
 /// Go: `playerNear`: Ein lebender, gesteuerter Spieler ist näher als `dist` an `x`.

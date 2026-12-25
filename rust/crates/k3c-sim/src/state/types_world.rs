@@ -227,6 +227,10 @@ pub struct World {
     /// Der Endboss im Bau dieser Stufe; `None` = die Stufe trägt keinen Bau. Ohne JSON.
     #[serde(skip)]
     pub lair_boss: Option<BossData>,
+    /// Der Bau liegt nicht in der tiefsten Stufe (B-1419, nur native Regeln): Sein Sieg ist freiwillig und zählt nicht für
+    /// die Insel. Ohne JSON.
+    #[serde(skip)]
+    pub side_lair: bool,
     /// Spielzeit der letzten Welle; ohne JSON.
     #[serde(skip)]
     pub last_wave_at: f64,
@@ -338,6 +342,7 @@ impl Default for World {
             no_travel: Default::default(),
             lava_in: Default::default(),
             lair_boss: Default::default(),
+            side_lair: Default::default(),
             last_wave_at: Default::default(),
             castle_fell_night: Default::default(),
             guards_spawned: Default::default(),

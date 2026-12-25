@@ -41,11 +41,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | eingeplant | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1378](B-1378-abnahme-laeufe-gml.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe GML |
 | [B-1379](B-1379-abnahme-laeufe-tie.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe TIE |
-| [B-1381](B-1381-seekarte-oeffnen-waehlen-schliessen.md) | SIM | Problem | hoch | eingeplant | NW8 | Die Seekarte lässt sich öffnen, bedienen und schließen |
 | [B-1382](B-1382-seekarte-gemalt.md) | CLI | Idee | hoch | eingeplant | NW8 | Die Seekarte ist gemalt und füllt das Bild |
 | [B-1383](B-1383-letzte-alte-grafik.md) | CLI | Problem | hoch | eingeplant | NW8 | Ladebilder und Spielauswahl sind gemalt, alte Grafik ist weg |
 | [B-1384](B-1384-gebiete-der-endbosse.md) | CLI | Idee | mittel | eingeplant | NW8 | Jeder Endboss hat sein eigenes Gebiet |
-| [B-1385](B-1385-abstieg-nur-ueber-treppen.md) | SIM | Idee | hoch | eingeplant | NW8 | In die Tiefe geht es nur über Treppen |
 | [B-1386](B-1386-menueklaenge-weich-und-warm.md) | CLI | Idee | mittel | eingeplant | NW9 | Die Menüklänge sind weich und warm |
 | [B-1387](B-1387-radar-im-fluss.md) | CLI | Idee | hoch | eingeplant | NW9 | Das Radar ist wieder da, unten im Fluss über die ganze Breite |
 | [B-1388](B-1388-ausdauer-und-startgold.md) | SIM | Idee | hoch | eingeplant | NW9 | Dreifache Ausdauer und 100 Gold zum Start |
@@ -71,6 +69,29 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | eingeplant | TI2 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
 | [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | eingeplant | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
 | [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
+| [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
+| [B-1412](B-1412-meteor-gewitter-eisenwall-klingen.md) | CLI | Idee | mittel | eingeplant | NW9 | Meteor, Gewitter und Eisenwall klingen nach dem, was man sieht |
+| [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
+| [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
+| [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | eingeplant | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
+| [B-1416](B-1416-malwerkzeug-bemerkt-aenderungen-in-fremden-gruppen-nicht.md) | DEV | Problem | mittel | eingeplant | TI2 | Malwerkzeug bemerkt Änderungen in mitbenutzten Gruppen nicht |
+| [B-1417](B-1417-eigene-welten-mit-gemalter-landschaft-und-siedlung.md) | CLI | Idee | hoch | eingeplant | TI4 | Ägypten, Sengoku und Britannien haben ihre eigene gemalte Landschaft und Siedlung |
+| [B-1418](B-1418-besondere-bauten-je-welt.md) | SIM | Idee | mittel | eingeplant | TI6 | Jede eigene Welt hat besondere Bauten mit eigener Wirkung |
+| [B-1420](B-1420-leute-gehen-natuerlich.md) | CLI | Idee | hoch | eingeplant | NW8 | Bürger und Truppen gehen und laufen natürlich |
+| [B-1421](B-1421-vorschau-seite-reittiere.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau hat eine Seite Reittiere |
+| [B-1422](B-1422-neun-reittiere-gemalt.md) | PAP | Idee | mittel | eingeplant | TI5 | Die neun fehlenden Reittiere sind gemalt |
+| [B-1423](B-1423-reittiere-in-den-welten-verteilt.md) | SIM | Idee | mittel | eingeplant | TI5 | Alle Reittiere sind in den Welten zu finden |
+| [B-1424](B-1424-waffen-kommen-in-der-tiefe-an.md) | SIM | Idee | hoch | eingeplant | NW9 | Schwerter und Bögen kommen auch in der Tiefe an |
+| [B-1427](B-1427-alte-grafik-komplett-abbauen.md) | CLI | Idee | hoch | eingeplant | NW14 | Das Spiel lädt nur noch gemalte Bilder, Papier und Rig sind entfernt |
+| [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | eingeplant | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
+| [B-1429](B-1429-texte-mit-alten-preisen-und-wegen.md) | INF | Idee | niedrig | eingeplant | NW6 | Regeltexte nennen heutige Preise, Werkstätten und Wege |
+| [B-1430](B-1430-eiswall-knistert-muenzen-klimpern.md) | CLI | Idee | mittel | eingeplant | NW9 | Der Eiswall knistert vor Kälte, Münzen klimpern wie echtes Gold |
+| [B-1431](B-1431-ninja-dojo-in-sengoku.md) | SIM | Idee | mittel | eingeplant | TI6 | Das Ninja-Dojo macht aus Kriegern Ninjas im Hinterhalt |
+| [B-1432](B-1432-info-schild-neben-jedem-gebaeude.md) | CLI | Idee | mittel | eingeplant | NW3 | Ein kleines Schild neben jedem Gebäude öffnet eine Tafel mit allem Wichtigen |
+| [B-1433](B-1433-schild-am-reittier-gatter.md) | CLI | Idee | mittel | eingeplant | TI5 | Vor jedem Reittier-Gatter zeigt ein Schild Preis und Stärken des Tieres |
+| [B-1434](B-1434-laderaum-nach-dem-endboss-kaufen.md) | CLI | Idee | niedrig | eingeplant | NW3 | Der Laderaum am Schiff lässt sich auch nach dem Endboss kaufen |
+| [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | eingeplant | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
+| [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
 
 ## Archiv
 

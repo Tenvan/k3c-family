@@ -242,7 +242,7 @@ Die Grenzen passen zum Raspberry Pi (SP11) und zur Snapshot-Schätzung für 4 Sp
 (Beschluss 4) Ein Raum ist genau ein Spielstand, ein Spielstand ist höchstens in einem Raum offen. Der Raum speichert
 selbst, ohne Zutun der Geräte:
 
-- bei jedem Stufenwechsel (Tiefen-Eingang, Treppe),
+- bei jedem Stufenwechsel (Treppe),
 - bei jedem Verlassen und Abbruch eines Geräts, auch wenn andere Geräte bleiben (B-147); beim letzten ist der Raum
   danach leer und pausiert,
 - beim Aufräumen nach 10 min Leere,
@@ -604,17 +604,18 @@ Phasen-Text und Zeitanzeige entstehen aus den Feldern. Zeiten in Sekunden, Orte 
 | Feld | Inhalt | Fehlt, wenn |
 |---|---|---|
 | `enemies[].boss` | `true` bei Mini- und Endboss; `kind` ist die Boss-ID (`data/bosses.json`), `hp`/`maxHp` die Lebenspunkte | kein Boss |
+| `enemies[].side` | `true` beim freiwilligen Endboss der Stufe und bei seinen Beschwörungen (B-1419) | alle anderen Gegner |
 | `enemies[].phase` | Phase des Endbosses, ab 1 | kein Endboss |
 | `enemies[].warn` | angekündigte Fläche (B-1370): `x` Mitte, `r` Radius (Units), `in` Sekunden bis zum Schlag; Boss, Elite und fliegender Splitter. Ohne native Regeln: nächster Flächenschlag des Bosses (`in` = `aoeIn`) | niemand holt aus |
 | `enemies[].windup` | Ausholen (nur native Regeln): `x`, `r`, `in`, `ability` (`aoe`, `shardThrow`), `thrown` | niemand holt aus |
 | `projectiles[].ground` | Splitter auf einen Ort: `x`, `in`; Radius ist `splash` | sonstiges Geschoss |
 | `hazards[].warnIn` | Sekunden bis zum ersten Schaden der Fläche | Fläche schadet |
 | `nightEvents` | Liste der laufenden Nacht-Events `[{id, secondsLeft}]` (`id` aus `data/events.json`: `fullMoon`, `bloodMoon`; Nacht 91 hat beide; Welt-Events aus `data/welt-events.json`: `raid`, `sandstorm`, `fog`, nur in Welten, die sie einschalten), `secondsLeft` = Restzeit der Nacht; heißt nicht `events`, das sind die Ereignisse des Ticks | kein Event |
-| `islandSwitch` | Wechselpunkt zur nächsten Insel: `open`, `progress` (0..1), `ready`; ab B-961 `targets` (Ziele am Hafen in Listenreihenfolge: `id`, `name`, `etappe`), `choice` (Insel-ID des Ziels: Wahl, sonst erstes Ziel) und `completed` (IDs der abgeschlossenen Inseln samt der aktuellen; die aktuelle steht zuletzt, die Seekarte nimmt den letzten Eintrag, Test `world/state_mirror_tests.rs`); in allen Stufen der Insel gleich | Endboss nicht besiegt |
+| `islandSwitch` | Wechselpunkt zur nächsten Insel: `open`, `progress` (0..1), `ready`; ab B-961 `targets` (Ziele am Hafen in Listenreihenfolge: `id`, `name`, `etappe`), `choice` (Insel-ID des Ziels; native Regeln: nur das auf der Seekarte bestätigte, sonst leer, B-1381; ohne sie: Wahl, sonst erstes Ziel), `manual` (native Regeln, sobald der Wechselpunkt offen ist: ohne Bestätigung legt das Schiff nicht ab), `missing` (nur mit `manual`: mindestens ein Monarch steht noch nicht am Steg) und `completed` (IDs der abgeschlossenen Inseln samt der aktuellen; die aktuelle steht zuletzt, die Seekarte nimmt den letzten Eintrag, Test `world/state_mirror_tests.rs`); in allen Stufen der Insel gleich | Endboss nicht besiegt |
 
 Beispiele: `s2c-snapshot-boss.json` (Endboss in Phase 2 mit Warnkreis) und `s2c-snapshot-event.json` (Vollmond-Nacht,
 Wechselpunkt halb gefüllt), auf dem Zustand von `s2c-snapshot-full.json` aufgebaut. Geprüft von `TestKampfZustand`,
-`TestKampfDelta`, `TestKampfBeispiele` und `src/online/clientCombat.test.ts`. Der Wechsel entsteht durch Anwesenheit (keine Eingabe), siehe Strom-Regel „Inselwechsel“; das Ereignis `islandSwitch` kommt mit dem letzten `delta` der alten Insel (B-385, `TestKampfInselwechselEreignisErreichtGeraete`).
+`TestKampfDelta`, `TestKampfBeispiele` und `src/online/clientCombat.test.ts`. Der Wechsel braucht die Anwesenheit aller am Steg und mit nativen Regeln vorher das bestätigte Ziel (B-1381), siehe Strom-Regel „Inselwechsel“; das Ereignis `islandSwitch` kommt mit dem letzten `delta` der alten Insel (B-385, `TestKampfInselwechselEreignisErreichtGeraete`).
 
 ### Status-Effekte
 
@@ -675,9 +676,9 @@ anderer Stufen kommen nie an. Auf einer Insel trägt jedes Ereignis `stage` (Ind
 | `groupReturned` | `troop` (Führer), `x` | Die Gruppe hat kein Ziel mehr und kehrt ans Tor zurück |
 | `bannerTaken` | `player`, `side` | Der Monarch hat das Banner am Tor der Seite aufgenommen, ihm folgt ein Trupp (Variante `general`, B-933) |
 | `bannerReturned` | `player` | Das Banner steht wieder am Tor (Monarch hinter dem äußersten Tor, ohne Krone oder Tor weg); der Trupp kehrt zurück |
-| `bossSpawned` | `boss`, `x` | Boss erscheint |
+| `bossSpawned` | `boss`, `x`, beim freiwilligen Endboss `side: true` (B-1419) | Boss erscheint |
 | `bossPhase` | `boss`, `phase` (ab 2) | Endboss wechselt die Phase |
-| `bossDefeated` | `boss`, `x` | Boss besiegt |
+| `bossDefeated` | `boss`, `x`, beim freiwilligen Endboss `side: true` | Boss besiegt |
 | `eventStarted` | `event`, `day`, bei `merchantRaid` `visit` | Nacht-Event oder Händler-Überfall beginnt |
 | `eventEnded` | `event`, `day`, bei `merchantRaid` `protected`, `resource`, `amount` | Event endet |
 | `islandGateOpen` | `island`, `x` | Wechselpunkt der Insel offen |

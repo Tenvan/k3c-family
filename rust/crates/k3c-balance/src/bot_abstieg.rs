@@ -1,5 +1,5 @@
 //! Abstieg (Port von `engine/balance/bot_abstieg.go`, BS11.2, B-642, Regel nach B-643): Im Insel-Lauf steigen die Bots über
-//! den Tiefen-Eingang am Levelende ab, sobald ihre Stufe sicher steht: die Mauern der Linie 1 stehen auf beiden Seiten, es
+//! die Treppe nach unten ab (B-1385: bauen, dann die Aktionstaste drücken; ohne native Regeln über den Tiefen-Eingang), sobald ihre Stufe sicher steht: die Mauern der Linie 1 stehen auf beiden Seiten, es
 //! ist heller Tag und mindestens Tag `MIN_DESCENT_DAY`. Der Hub-Ausbau gehört nicht zur Regel: Den Stein für Hub-Stufe 2
 //! liefert die Höhle (Adern, Regel materialien-gebaeude.md § 1), der Weg nach unten kommt also vor dem Ausbau. Jeder Spieler
 //! wechselt allein (Einzelwechsel, stufen.md § 1). Mit mehreren Monarchen steigen zuerst nur die mit ungeradem Index ab
@@ -14,10 +14,12 @@ use k3c_data::Source;
 use k3c_sim::island::Island;
 use k3c_sim::state::site_view::site_zone;
 use k3c_sim::state::{Player, PlayerCommand, ResourceNode, World};
+use k3c_sim::world::travel::exit_open;
+use k3c_sim::world::vals;
 
-use crate::bot_material::node_for;
-use crate::bot_wirtschaft::FIGHTER_WANT;
-use crate::bots::{Bot, economy_view, go_to};
+use crate::bot_material::{covers, node_for};
+use crate::bot_wirtschaft::{FIGHTER_WANT, HubGo, hub_step};
+use crate::bots::{Bot, economy_view, go_to, gold_left};
 use k3c_data::buildings::Cost;
 
 /// Der früheste Tag des Abstiegs (Tag 1 gehört dem Aufbau der ersten Mauern).
@@ -29,22 +31,61 @@ const DESCENT_WOOD: i64 = 400;
 
 /// Go: `withDescent`: der Abstieg-Dekorator um `inner`.
 pub fn descent_decide(inner: &Bot, deepest: i64, isl: &Island, w: &World, p: &Player) -> PlayerCommand {
-    if let Some(x) = descent_x(w, deepest)
+    if w.biome.depth < deepest
         && may_descend(isl, w, p)
         && stage_safe(w)
+        && let Some(cmd) = descent_step(isl, w, p, deepest)
     {
-        if mini_defeated(isl, w.biome.depth) && (isl.stock.wood >= DESCENT_WOOD || w.biome.depth > 0) {
-            return go_to(p, x, false);
-        }
-        // Unter Tage kommt der Miniboss mit der Welle, und die füllt der Aggressionspool. Erst die Armee: Ein Miniboss mit
-        // Tausenden HP trifft sonst auf einen Hub ohne Kämpfer (BS3.4, Eisenstollen: Lava-Golem gegen Monarch und einen Bauern).
-        if let Some(n) = pump_node(isl, w, p)
-            && economy_view(w).fighters >= FIGHTER_WANT
-        {
-            return go_to(p, n.x, true);
-        }
+        return cmd;
     }
     inner.decide(isl, w, p)
+}
+
+/// Auf der sicheren Stufe: hinab, sonst pumpen, sonst das Material der Treppe markieren; `None`: das Profil entscheidet.
+fn descent_step(isl: &Island, w: &World, p: &Player, deepest: i64) -> Option<PlayerCommand> {
+    let defeated = mini_defeated(isl, w.biome.depth);
+    let goal = descent_goal(isl, w, p, deepest);
+    // die Holz-Reserve gilt für den Abstieg, nicht für den Bau der Treppe
+    if defeated
+        && let Some(g) = &goal
+        && (g.build || isl.stock.wood >= DESCENT_WOOD || w.biome.depth > 0)
+    {
+        return Some(go_to(p, g.x, g.pay));
+    }
+    // ein bezahlbarer Hub-Ausbau hat Vorrang
+    if hub_step(isl, w, p).0 == Some(HubGo::Castle) {
+        return None;
+    }
+    // Unter Tage kommt der Miniboss mit der Welle, und die füllt der Aggressionspool. Erst die Armee: Ein Miniboss mit
+    // Tausenden HP trifft sonst auf einen Hub ohne Kämpfer (BS3.4, Eisenstollen: Lava-Golem gegen Monarch und einen Bauern).
+    // Die Treppe spielt dafür keine Rolle (B-1385).
+    if (!defeated || goal.is_some())
+        && economy_view(w).fighters >= FIGHTER_WANT
+        && let Some(n) = pump_node(isl, w, p)
+    {
+        return Some(go_to(p, n.x, true));
+    }
+    if defeated && goal.is_none() {
+        return stairs_node(isl, w, p).map(|n| go_to(p, n.x, true));
+    }
+    None
+}
+
+/// Ein Knoten für das Material, das der unbezahlten Treppe noch fehlt (nur mit nativen Regeln, B-1385).
+fn stairs_node<'a>(isl: &Island, w: &'a World, p: &Player) -> Option<&'a ResourceNode> {
+    if exit_open(w) {
+        return None;
+    }
+    let s = w.sites.iter().find(|s| s.kind == "stairsDown" && s.state == "unpaid")?;
+    node_for(isl, w, p, &stairs_cost(w, &s.kind)?)
+}
+
+/// Die Kosten der Treppe in dieser Tiefe (`costByDepth`, Rückfall `cost`).
+fn stairs_cost(w: &World, kind: &str) -> Option<Cost> {
+    let v = vals(w);
+    let b = v.buildings.get(kind)?;
+    let deep = usize::try_from(w.biome.depth).ok().and_then(|d| b.cost_by_depth.get(d));
+    Some(deep.filter(|c| **c != Cost::default()).unwrap_or(&b.cost).clone())
 }
 
 /// Ein unmarkierter Knoten (Baum, Fels, Ader), den der Bot markiert, damit die Bauern sammeln: Unter Tage füllt jede
@@ -117,12 +158,37 @@ pub fn may_descend(isl: &Island, w: &World, p: &Player) -> bool {
     e.fighters >= FIGHTER_WANT && e.hub_level >= 2
 }
 
-/// Der Tiefen-Eingang der Stufe, wenn es eine tiefere Stufe der Insel gibt.
-pub fn descent_x(w: &World, deepest: i64) -> Option<f64> {
+/// Wohin der Bot zum Abstieg geht, ob er dort die Taste drückt und ob die Treppe erst noch zu bezahlen ist.
+pub struct DescentGoal {
+    pub x: f64,
+    pub pay: bool,
+    pub build: bool,
+}
+
+/// Der Weg nach unten, wenn es eine tiefere Stufe der Insel gibt: die gebaute Treppe (jedes Mal ein neuer Druck) oder die
+/// bezahlbare, deren Gold und Material reichen; ohne native Regeln der Tiefen-Eingang.
+pub fn descent_goal(isl: &Island, w: &World, p: &Player, deepest: i64) -> Option<DescentGoal> {
     if w.biome.depth >= deepest {
         return None;
     }
-    w.level.entities.iter().find(|e| e.kind == "exit").map(|e| e.x)
+    let goal = |x: f64, pay: bool, build: bool| Some(DescentGoal { x, pay, build });
+    if exit_open(w) {
+        let exit = w.level.entities.iter().find(|e| e.kind == "exit")?;
+        return goal(exit.x, false, false);
+    }
+    let s = w.sites.iter().find(|s| s.kind == "stairsDown")?;
+    if s.state == "built" {
+        return goal(s.x, !p.paying && !p.stairs_held, false);
+    }
+    let (gold, payable) = gold_left(w, s);
+    if s.state != "unpaid" || !payable || p.gold < gold {
+        return None;
+    }
+    covers(&isl.stock, &stairs_cost(w, &s.kind)?).then_some(DescentGoal {
+        x: s.x,
+        pay: true,
+        build: true,
+    })
 }
 
 /// Mauern der innersten Linie auf beiden Seiten gebaut, heller Tag, ab Tag `MIN_DESCENT_DAY`.

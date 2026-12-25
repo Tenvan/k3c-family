@@ -9,12 +9,14 @@
 
 use super::data::building_info;
 use super::kampf::boss_display_name;
+use super::seekarte_input::at_harbor;
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
 use crate::props::simview::SimView;
 use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};
+use k3c_sim::world::travel::stairs_at;
 
 /// Höhen über dem Boden in Units (Browser: Welt-Pixel / 32): Aktions-Hinweis über dem Monarchen, Hinweis über einem
 /// Objekt bzw. über dem Aktions-Hinweis.
@@ -34,6 +36,11 @@ pub enum HintKind {
     Buy,
     Sell,
     Lair,
+    /// B-1385: an einer gebauten Treppe, die Aktionstaste führt hinab bzw. hinauf.
+    StairsDown,
+    StairsUp,
+    /// B-1381: am fertigen Schiff, die Aktionstaste öffnet die Seekarte.
+    SeaChart,
 }
 
 /// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff).
@@ -83,6 +90,21 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
     }
     // Insel-Sicht wie Go `w.island` (B-1125): volles Lager am Händler, Dev-Bonus; ohne Insel `None` (Standbild, Replay).
     let isl = w.island_ref_view();
+    if w.island_switch.as_ref().is_some_and(|s| s.manual) && at_harbor(w, p) {
+        return HintKey {
+            lang: lang.to_string(),
+            kind: HintKind::SeaChart,
+            name: String::new(),
+        };
+    }
+    if let Some(stairs) = stairs_at(w, isl.as_ref(), p) {
+        let up = stairs.via == "stairsUp";
+        return HintKey {
+            lang: lang.to_string(),
+            kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
+            name: String::new(),
+        };
+    }
     let (side, res) = trade_at(w, p, isl.as_ref());
     let (kind, name) = choose_hint(
         false,
@@ -121,6 +143,9 @@ pub fn hint_text(k: &HintKey) -> String {
             "hint.lairBoss",
             &[("name", boss_display_name(lang, &k.name).into())],
         ),
+        HintKind::StairsDown => tr(lang, "hint.stairsDown").to_string(),
+        HintKind::StairsUp => tr(lang, "hint.stairsUp").to_string(),
+        HintKind::SeaChart => tr(lang, "hint.sea").to_string(),
         HintKind::None => String::new(),
     }
 }

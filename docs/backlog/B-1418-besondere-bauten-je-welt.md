@@ -1,0 +1,71 @@
+# B-1418 · Jede eigene Welt hat besondere Bauten mit eigener Wirkung
+
+- **Domäne:** SIM
+- **Typ:** Idee
+- **Prio:** mittel
+- **Umgebung:** offline
+- **Status:** eingeplant
+- **Sprint:** TI6
+- **Projekt:** TIE
+- **Erstellt:** 2026-12-24
+- **Spec:** freigegeben
+- **Revision:** 1
+- **Freigabe:** 2026-12-24 autonom, Claude (Auswahl 🧑 im Dialog)
+- **Duplikat von:** –
+- **Ersetzt:** –
+
+## Ausgangslage
+
+Ralf am 2026-12-24: „Vielleicht haben wir auch exklusive Gebäude pro Welt.“ Zu jeder Welt gibt es drei Skizzen (B529 bis B531, B557, B559, B560, B565 bis B567).
+
+## Ziel
+
+Jede Welt spielt sich durch eigene Bauten anders.
+
+## Beteiligte und Zielgruppen
+
+Ralf und seine Mitspieler am PC und Fernseher.
+
+## Anforderungen
+
+Entscheidung 🧑 2026-12-24 (Dialog). Ägypten und Britannien bekommen alle drei Bauten, Sengoku Trommelturm und Teehaus, dazu das Ninja-Dojo (B-1431). Das große Torii kommt nicht.
+
+- Ägypten: Sphinx jagt einmal je Nacht die vorderste Welle zurück. Nilpegel sagt die Flut voraus und bringt am Tag danach doppelte Ernte der Baumschule. Sonnentempel speichert Tageslicht und verbrennt nachts den ersten starken Gegner.
+- Sengoku: Trommelturm ruft alle Truppen an die bedrohte Seite und macht sie eine Weile schneller. Teehaus heilt Rastende schneller und lockt wandernde Meister als Helden an.
+- Britannien: Schwert im Stein, ein Versuch je Monarch und Blutmond, gelingt er, führt er bis zum Morgen das Königsschwert. Tafelrunde: Jeder Held mit eigenem Platz stärkt alle anderen, solange er lebt. Zauberturm zeigt am Abend die Richtung der stärksten Welle.
+
+## Nicht-Ziele
+
+Besondere Bauten im Königswald.
+
+## Regeln und Einschränkungen
+
+Neue Regeln nur nach Auswahl und Freigabe durch 🧑, nur mit `native_rules`.
+
+- **Bereich:** `rust/crates/k3c-sim/src/**`, `rust/crates/k3c-game/src/props/**`, `data/**`, `docs/rules/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** M
+- **Sperre:** –
+
+## Beispiele
+
+In Britannien zieht ein König beim Blutmond das Schwert und führt es bis zum Morgen.
+
+## Ausnahme- und Fehlerfälle
+
+Zu zweit wirkt jeder Bau für beide Spieler.
+
+## Akzeptanzkriterien
+
+- **AC-01** 🧑 Auswahl der Bauten getroffen (erfüllt 2026-12-24) und als Regel in `docs/rules/` festgehalten.
+- **AC-02** Test: Jeder gewählte Bau wirkt mit zwei Spielern wie beschrieben und steht nur in seiner Welt.
+- **AC-03** 🧑 Ralf gefallen Bilder und Wirkung im Spiel.
+
+## Offene Fragen
+
+keine
+
+## Notizen
+
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

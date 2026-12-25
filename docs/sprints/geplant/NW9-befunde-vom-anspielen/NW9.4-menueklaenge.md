@@ -9,8 +9,8 @@
 - **Umgebung:** offline
 - **Branch:** sprint/nw9
 - **Abhängig von:** –
-- **Tickets:** B-1386
-- **Kriterien:** AC-05
+- **Tickets:** B-1386, B-1412, B-1430
+- **Kriterien:** AC-05, AC-13, AC-16
 
 ## Ziel
 
@@ -41,10 +41,13 @@ Neue Musik.
 3. Prüfen, dass „Weiter“ nicht doppelt klingt (`menu/pause.rs` und `local/session.rs` melden beide).
 4. Eigene Auslöser für Seekarte auf und zu, Skill-Menü zu und „Schiff voll“.
 5. Pegel des Pfeils im Gefecht mit vielen Schützen prüfen.
+6. Meteor, Gewitter (3 s) und Eisenwall aus `.work/klangproben/wucht/` nach `tools/soundpaint/spells/` übernehmen (B-1412, Ralf hat zugestimmt).
+7. Eiswall und Goldmünzen nach Ralfs Ja übernehmen (B-1430); Bezahlen und Anwerben bekommen eigene Klänge.
 
 ## Fertig, wenn
 
 - [ ] AC-05: Test, Klänge in der Vorschau.
+- [ ] AC-13, AC-16: Tests, Klänge in der Vorschau.
 
 ## Prüfen
 

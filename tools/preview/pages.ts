@@ -19,7 +19,7 @@ export interface Page {
   parts: PartId[];
   /** Gruppen in Anzeige-Reihenfolge */
   groups: string[];
-  /** volle Seiten: Reiter in Zeilen mit Überschrift */
+  /** volle Seiten: Reiter in Zeilen mit Überschrift; die eigene Ansicht steht vorn in der ersten */
   rows?: Row[];
 }
 
@@ -47,23 +47,31 @@ export const PAGES: Page[] = [
     parts: ['landschaft', 'spiel'],
     ...inRows(
       ['Überblick', 'Stand der gemalten Welt', 'Alle Ebenen im Spiel', 'Endboss-Gebiete'],
-      ['In der Tiefe', ...DEPTHS, 'Ebenen unter dem Wald'],
+      ['In der Tiefe', ...DEPTHS, 'Fluss je Tiefe', 'Ebenen unter dem Wald'],
       ['Werkstatt', 'Bausteine', 'Befunde gemalte Welt'],
     ),
   },
   {
     id: 'gebaeude', title: 'Gebäude', lead: 'Was du wann wo bauen kannst, was es kostet und wie es aussieht.', cover: 'S128', focus: 58, worlds: true,
     plan: { id: 'plan', title: 'Bauplan' }, parts: ['bauten'],
-    groups: ['Bauten im Spiel', 'Burg und Wehr', 'Häuser der Siedlung', 'Gegenstände', 'Rohstoffe der Tiefe'],
+    ...inRows(
+      ['Überblick', 'Bauten im Spiel'],
+      ['In allen Welten', 'Burg und Wehr', 'Häuser der Siedlung', 'Gegenstände'],
+      ['In der Tiefe', 'Treppenpaar', 'Rohstoffe der Tiefe'],
+    ),
   },
   {
     id: 'volk', title: 'König und Volk', lead: 'Der König auf seinem Pferd und alle, die für ihn arbeiten und kämpfen.', cover: 'S92', focus: 64, worlds: true,
     parts: ['koenig', 'volk'],
     ...inRows(
-      ['König', 'König im Spiel', 'König zu Pferd', 'Zwei Spieler', 'Reittiere'],
+      ['König', 'König im Spiel', 'König zu Pferd', 'Zwei Spieler'],
       ['Volk', 'Landstreicher', 'Bauer', 'Handwerker', 'Priesterin', 'Schwertschmied'],
       ['Truppen', 'Bogenschütze', 'Krieger', 'Elite-Bogenschütze', 'Elite-Krieger'],
     ),
+  },
+  {
+    id: 'reittiere', title: 'Reittiere', lead: 'Alle Tiere, auf denen der König reiten kann: wo sie stehen, was sie kosten und was sie können.', cover: 'F622', focus: 42, worlds: true,
+    plan: { id: 'stall', title: 'Stall' }, parts: [], groups: ['Reittiere', 'Reittiere im Spiel', 'Reittiere: Entwürfe'],
   },
   {
     id: 'gegner', title: 'Gegner', lead: 'Vom Wolf bis zum Endboss, alle im richtigen Größenverhältnis zum König.', cover: 'S412', focus: 60, worlds: true,
@@ -97,6 +105,7 @@ export const PAGES: Page[] = [
 /** Gruppen, die es in mehreren Teilen gibt: hier entscheidet der Teil über Seite und Reiter. */
 const BY_PART: Record<string, { page: string; group: string }> = {
   'gegner/Eigene Welten': { page: 'gegner', group: 'Eigene Welten' },
+  'bauten/Eigene Welten': { page: 'gebaeude', group: 'Eigene Welten' },
   'gegner/Höhle': { page: 'gegner', group: 'Höhle' },
   'gegner/Mine': { page: 'gegner', group: 'Mine' },
   'gegner/Eisenstollen': { page: 'gegner', group: 'Eisenstollen' },

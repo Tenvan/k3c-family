@@ -14,6 +14,7 @@ use serde_json::json;
 use crate::state::common::{danger_for, event, way_blocked};
 use crate::state::island_ref::IslandRef;
 use crate::state::{World, WorldValues};
+use crate::unit::flee::run_home;
 use crate::unit::jobs::build_job;
 use crate::unit::{gather_pressure, walk_to};
 
@@ -74,15 +75,17 @@ pub fn deposit_point(w: &World, x: f64) -> f64 {
 }
 
 /// Go: `carryToStock` bringt das Material zur Abgabestelle und legt höchstens bis zum Maximum ab. Der Rest bleibt im Job, der
-/// Bauer wartet dort und versucht es jeden Tick erneut. Bei Gefahr geht er zur Burg (wie ohne Insel).
+/// Bauer wartet dort und versucht es jeden Tick erneut. Bei Gefahr geht er zur Burg (wie ohne Insel), vor einem nahen Feind
+/// läuft er (B-1420).
 pub fn carry_to_stock(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, dt: f64) {
-    let deposit = deposit_point(w, w.troops[ti].x);
-    let x = if danger_for(w, ti) || way_blocked(w, ti, deposit) {
-        w.hub_x
+    let (deposit, hub_x) = (deposit_point(w, w.troops[ti].x), w.hub_x);
+    let there = if danger_for(w, ti) {
+        run_home(w, v, ti, hub_x, dt)
     } else {
-        deposit
+        let x = if way_blocked(w, ti, deposit) { hub_x } else { deposit };
+        walk_to(w, v, ti, x, dt)
     };
-    if !walk_to(w, v, ti, x, dt) {
+    if !there {
         return;
     }
     let Some((resource, amount)) = w.troops[ti].job.as_ref().map(|j| (j.resource.clone(), j.amount)) else {
@@ -138,4 +141,12 @@ pub fn add_stock_capped(
     };
     *field += taken;
     (taken, true)
+}
+
+/// Gebaute Lager einer Stufe (Go: `Kind == "storage" && State == "built"`).
+pub(super) fn built_storages(w: &World) -> i64 {
+    w.sites
+        .iter()
+        .filter(|s| s.kind == "storage" && s.state == "built")
+        .count() as i64
 }

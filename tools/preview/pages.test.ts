@@ -31,6 +31,28 @@ describe('Menüpunkte', () => {
   });
 });
 
+describe('Reittiere', () => {
+  const pageOf = (code: string) => {
+    const piece = codes.pieces.find((p) => p.code === code);
+    return piece && placeOf(piece.part, piece.group).page;
+  };
+
+  it('stehen direkt unter König und Volk und beginnen mit dem Stall', () => {
+    const at = PAGES.findIndex((page) => page.id === 'volk');
+    expect(PAGES[at + 1]).toMatchObject({ id: 'reittiere', title: 'Reittiere', plan: { title: 'Stall' }, worlds: true });
+  });
+
+  it('haben ein eigenes Tier als Titelbild, nicht den Gegner auf dem Kamel', () => {
+    const page = PAGES.find((p) => p.id === 'reittiere');
+    expect(codes.pieces.find((piece) => piece.code === page?.cover)?.name).toMatch(/^entwurf-reittier-(?!.*-gang$)/);
+  });
+
+  it('nehmen ihre Stücke mit, der König zu Pferd und die Bilder der Gegner bleiben', () => {
+    expect(['F460', 'F461', 'F462', 'F6', 'F554', 'F556'].map(pageOf)).toEqual(['reittiere', 'reittiere', 'reittiere', 'volk', 'gegner', 'gegner']);
+    for (const part of ['koenig', 'gegner', 'volk', 'spiel'] as const) expect(placeOf(part, 'Reittiere: Entwürfe')).toEqual({ page: 'reittiere', group: 'Reittiere: Entwürfe' });
+  });
+});
+
 describe('Liste', () => {
   let b: Box;
   beforeEach(() => {

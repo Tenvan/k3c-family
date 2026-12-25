@@ -17,6 +17,14 @@ fn banner_flag_points_away_from_back() {
     }
 }
 
+/// Ohne Beute sitzt die geraubte Krone dicht über dem Kopf des Diebs, mit Beute über dem Goldkreis.
+#[test]
+fn geraubte_krone_schwebt_nicht() {
+    use super::super::marks::{LOOT_ABOVE, LOOT_RADIUS, stolen_crown_foot};
+    assert!((10.0..=16.0).contains(&stolen_crown_foot(0.0, false)));
+    assert!(stolen_crown_foot(0.0, true) >= LOOT_ABOVE + LOOT_RADIUS);
+}
+
 #[test]
 fn variant_anim_faelle() {
     assert!(

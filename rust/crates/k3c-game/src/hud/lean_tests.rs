@@ -3,6 +3,7 @@
 use super::*;
 use crate::hud::Hud;
 use crate::hud::testutil::{StubView, hud, painted_hud, set_world, two_players};
+use crate::view::frame::Event;
 use crate::view::frame::{Cue, CueKind};
 use k3c_data::look::with_profile;
 use k3c_sim::state::{ActiveEvent, Site};

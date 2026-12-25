@@ -1,13 +1,13 @@
 // Bogenschütze wie im Vorbild: grüne Kapuze mit Schulterkragen und Umhang, braunes Wams, Köcher, Langbogen.
 import { type Blatt, hex, kurve, type RGB, type Stueck } from '../../core';
-import { bogen, koecher, laeuft, LANGBOGEN, pfeil, pfeilkreuz, pfeilspitze, ruht, schiesst, schuetzenarme, type Bogenart } from './archery';
+import { bogen, bummelt, eilt, koecher, LANGBOGEN, pfeil, pfeilkreuz, pfeilspitze, rennt, ruht, schiesst, schuetzenarme, type Bogenart } from './archery';
 import { umhang, type Umhang } from './cape';
 import { falten, GOLD, type Paar, riemen, stoff } from './cloth';
-import { bewegung, jeUnit, MENSCH, type Feld, type Zeichner } from './figure';
+import { bewegung, gangart, jeUnit, MENSCH, type Feld, type Zeichner } from './figure';
 import type { Schrittmass } from './gait';
 import { gesicht, kapuze, kragen } from './head';
 import { arm, bein, hand, type Aermel, type Beinkleid } from './limbs';
-import { F, G, strecke, type Armlage, type Gerippe } from './pose';
+import { F, G, strecke, type Armlage, type Gerippe, type Haltung } from './pose';
 
 export interface Schuetzenkleid {
   wams: Paar; schnalle?: RGB; umhang: Umhang; bein: Beinkleid; nah: Aermel; fern: Aermel; bogen: Bogenart; federn: [RGB, RGB]; beschlag?: RGB;
@@ -63,17 +63,25 @@ const zeichne = schuetzenzeichner({
   },
 });
 
-/** Lauf der Kämpfer bei 3,5 Units je Sekunde. */
-export const KAMPF_WEG = 2.3;
-export const kampflauf = (faktor: number): Schrittmass => ({ weg: KAMPF_WEG * jeUnit(faktor), stand: 0.38, vorn: 162, hub: 112, ab: 56, auf: 14 });
-/** Die drei Bewegungen eines Schützen; `takt` = Bilder je Sekunde im Schuss. */
+/** Kämpfer sind mit 3,5 Units je Sekunde unterwegs; langsamer gehen sie nur, wenn der Trupp einem gemächlichen König folgt. */
+const TEMPO = 3.5;
+type Schritt = (t: number, m: Schrittmass) => Haltung;
+/** Die drei Gangarten eines Kämpfers der Größe `faktor`. */
+export function kampfgang(faktor: number, zeichne: Zeichner, feld: Feld, [gehen, eilen, rennen]: [Schritt, Schritt, Schritt]): Stueck['bewegungen'] {
+  const e = jeUnit(faktor), je = (m: Schrittmass, tempo: number, s: Schritt) => gangart({ mass: m, tempo, haltung: (t) => s(t, m), zeichne, art: { faktor, feld } });
+  return {
+    gang: je({ weg: 1.55 * e, stand: 0.58, vorn: 176, hub: 24, ab: 48, auf: 18 }, TEMPO / 2, gehen),
+    eilig: je({ weg: 2.2 * e, stand: 0.51, vorn: 206, hub: 40, ab: 58, auf: 20 }, TEMPO, eilen),
+    lauf: je({ weg: 2.35 * e, stand: 0.34, vorn: 144, hub: 112, ab: 66, auf: 6, zug: 0.85 }, TEMPO, rennen),
+  };
+}
+/** Die Bewegungen eines Schützen; `takt` = Bilder je Sekunde im Schuss. */
 export function schuetzenstueck(id: string, faktor: number, malt: Zeichner, takt: number, weite: Feld, schussfeld: Feld): Stueck {
-  const schritt = kampflauf(faktor);
   return {
     id,
     bewegungen: {
       idle: bewegung({ frames: 20, fps: 7, haltung: ruht, zeichne: malt, art: { faktor, feld: weite } }),
-      lauf: bewegung({ frames: 16, fps: 24.3, weg: KAMPF_WEG, haltung: (t) => laeuft(t, schritt), zeichne: malt, art: { faktor, feld: weite } }),
+      ...kampfgang(faktor, malt, weite, [bummelt, eilt, rennt]),
       angriff: bewegung({ frames: 18, fps: takt, haltung: schiesst, zeichne: malt, art: { faktor, feld: schussfeld }, merk: (g) => ({ spitze: pfeilspitze(g) }) }),
     },
   };

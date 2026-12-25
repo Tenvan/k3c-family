@@ -31,12 +31,13 @@ impl Hud {
     /// voyage_ready meldet, ob die Fahrt `v` zu zeichnen ist: Schrift, alle Assets der Karte und beide Inseln auf der
     /// Route (`VoyageDrawer`; sonst zeigt game den Ladebildschirm, B-977/R5).
     pub fn voyage_ready(&mut self, f: &Frame, v: &Voyage) -> bool {
-        if self.font().is_none() || self.sea_map.is_none() {
+        let painted = self.painted_maps();
+        if self.font().is_none() || (self.sea_map.is_none() && !painted) {
             return false;
         }
         let mut y = std::mem::take(&mut self.voy);
         let mut ok = y.build(&self.lang, &f.route, v);
-        if ok {
+        if ok && !painted {
             ok = self.sea_art_of(&y.sea).is_some_and(|a| {
                 self.sea_isl = a.isl; // Puffer der Insel-Sheets zurück
                 true
@@ -62,6 +63,14 @@ impl Hud {
         if !y.build(&self.lang, &f.route, v) {
             return false;
         }
+        if self.painted_maps() {
+            return self.draw_chart_voyage(dst, y, v);
+        }
+        self.draw_voyage_paper(dst, y, v)
+    }
+
+    /// Die Überfahrt auf der Papierkarte (Welten ohne gemalte Grafik).
+    fn draw_voyage_paper(&mut self, dst: &mut dyn Canvas, y: &mut VoyageView, v: &Voyage) -> bool {
         let Some(a) = self.sea_art_of(&y.sea) else {
             return false;
         };
@@ -141,6 +150,9 @@ impl VoyageDrawer for HudDrawer {
     }
 
     fn draw_voyage(&self, dst: &mut dyn Canvas, f: &Frame, v: &Voyage) -> bool {
-        self.hud.try_borrow_mut().is_ok_and(|mut h| h.draw_voyage(dst, f, v))
+        self.hud.try_borrow_mut().is_ok_and(|mut h| {
+            h.can_paint = dst.can_paint();
+            h.draw_voyage(dst, f, v)
+        })
     }
 }

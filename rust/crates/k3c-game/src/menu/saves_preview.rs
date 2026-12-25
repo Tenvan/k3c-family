@@ -10,7 +10,7 @@ use k3c_platform::Canvas;
 use super::draw::Painter;
 use super::layout::{COL_TEXT, Geom, Rgba, fade, rgb};
 use super::texts::{TextKey, tr1};
-use crate::art::trophy_asset;
+use crate::art::{STAND, WorldViews, stamp_on, trophy_asset};
 use crate::view::session::SaveInfo;
 use crate::view::trophy::{Part, flag_parts, parts};
 
@@ -29,6 +29,8 @@ pub struct PreviewNode {
     pub ship: bool,
     /// Trophäen-Asset der Welt (nur abgeschlossen; leer: gezeichnete Form)
     pub trophy: &'static str,
+    /// gemalte Trophäe der Welt (nur abgeschlossen; leer: keine)
+    pub painted: &'static str,
 }
 
 /// Die Vorschau eines Stands: Spalten je Etappe (aufsteigend), Zeilen darunter; `on` = es gibt eine Vorschau.
@@ -62,6 +64,10 @@ pub fn preview_of(lang: &str, e: &SaveInfo) -> Preview {
                         done,
                         ship: !e.island.is_empty() && e.island == i.id,
                         trophy: if done { trophy_asset(&i.world) } else { "" },
+                        painted: match WorldViews::shared().of(&i.world) {
+                            Some(v) if done => &v.trophy,
+                            _ => "",
+                        },
                     }
                 })
                 .collect()
@@ -133,6 +139,23 @@ impl Painter {
         }
     }
 
+    /// Zeichnet die gemalte Trophäe `id` mit der Standlinie `at`, Höhe `h`; `false`, solange sie fehlt.
+    #[allow(clippy::cast_possible_truncation)]
+    pub(super) fn painted_trophy(&self, dst: &mut dyn Canvas, id: &str, at: (f64, f64), h: f64, a: f64) -> bool {
+        let Some(lib) = self.lib.as_ref().filter(|_| !id.is_empty()) else {
+            return false;
+        };
+        let mut lib = lib.borrow_mut();
+        if !(lib.still_has(id) && lib.still(id, dst)) {
+            return false;
+        }
+        let Some(c) = lib.still_clip(id, STAND) else {
+            return false;
+        };
+        stamp_on(dst, &c, (at.0 as f32, at.1 as f32), h as f32, a as f32);
+        true
+    }
+
     /// wrap legt `s` in höchstens `max_lines` Zeilen der Breite `w` bei Schriftgröße `size` (nie kleiner): bricht an
     /// Leerzeichen um, kürzt, was dann noch zu breit ist, mit „...“.
     pub fn wrap(&self, s: &str, w: f64, size: f64, max_lines: usize) -> Vec<String> {
@@ -187,7 +210,9 @@ impl Painter {
         self.rect(dst, cx - d / 2.0, cy - d / 2.0, d, d, clr);
         if nd.done {
             let (tx, by, h) = (cx - 0.12 * d, cy + 0.45 * d, 0.8 * d);
-            let asset = self.art_box(dst, nd.trophy, tx - h / 2.0, by - h, h, h); // false: kein Sheet, Form
+            // erst das gemalte Bild, dann das Sheet, sonst die Form
+            let asset = self.painted_trophy(dst, nd.painted, (tx, by), h, 1.0)
+                || self.art_box(dst, nd.trophy, tx - h / 2.0, by - h, h, h);
             let me = &*self;
             let mut put = |p| match p {
                 Part::Rect(x, y, w, h, c) => me.rect(dst, x, y, w, h, rgb(c)),

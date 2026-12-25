@@ -285,3 +285,59 @@ fn mauer_zeigt_die_hoehe_der_stufe() {
         assert!((it.sy - sy).abs() < 1e-9, "Stufe {level}: sy {}", it.sy);
     }
 }
+
+/// B-1411/AC-04: Jede Ebene fragt je Richtung ihr eigenes Treppentor an; fehlt es, steht das gemeinsame da.
+#[test]
+fn treppentor_je_ebene_und_richtung() {
+    use crate::art::{Clip, Painted};
+    let clip = Clip {
+        tex: k3c_platform::TexId(0),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 100.0,
+        h: 150.0,
+        columns: 1,
+        foot: (50.0, 150.0),
+        density: 45.3,
+        stride: 0.0,
+    };
+    let gates = [
+        ("forest", "stairsDown", "treppe-runter"),
+        ("cave", "stairsDown", "treppe-runter-cave"),
+        ("mine", "stairsDown", "treppe-runter-mine"),
+        ("ironhold", "stairsDown", "treppe-runter-ironhold"),
+        ("cave", "stairsUp", "treppe-hoch"),
+        ("mine", "stairsUp", "treppe-hoch-mine"),
+        ("ironhold", "stairsUp", "treppe-hoch-ironhold"),
+        ("crystal", "stairsUp", "treppe-hoch-crystal"),
+    ];
+    let id = |name: &str| format!("gebaeude-paper/{name}");
+    let ids = gates.map(|g| id(g.2));
+    let all = std::rc::Rc::new(Painted::of(ids.each_ref().map(|i| (i.as_str(), "stand", clip))));
+    let drawn = |biome: &str, kind: &str, art: &std::rc::Rc<Painted>| {
+        let mut w = World {
+            sites: vec![open_site("built", kind)],
+            ..Default::default()
+        };
+        w.biome.id = biome.to_string();
+        let mut p = Planner::new(None);
+        p.art = Some(art.clone());
+        let flags = SiteFlags {
+            visible: true,
+            ..Default::default()
+        };
+        p.sites(&w, Some(&info_for(vec![flags], vec![7])), &camera(10.0));
+        assets_of(&p.body)
+    };
+    for (biome, kind, name) in gates {
+        assert_eq!(
+            drawn(biome, kind, &all),
+            format!("{}:stand", id(name)),
+            "{biome} {kind}"
+        );
+    }
+    let base = std::rc::Rc::new(Painted::of([(ids[0].as_str(), "stand", clip)]));
+    let fallback = format!("{}:stand", id("treppe-runter"));
+    assert_eq!(drawn("mine", "stairsDown", &base), fallback, "ohne eigenes Tor");
+}

@@ -13,6 +13,7 @@ use super::festival::{
 use super::painted::{GOLD, Show, light, luck_of};
 use super::painted_leaves::IDLE;
 use crate::art::brush::{Place, UNIT, WALK};
+use crate::art::skins::tower_sheet;
 use crate::art::{Clip, Painted};
 use crate::view::frame::Event;
 
@@ -21,7 +22,6 @@ const COIN: &str = "icons/muenze";
 const HAND: f32 = 1.3;
 /// Der Turm und seine Bilder je Ausbaustufe; ihr Merkpunkt `platz` ist der Fußpunkt der Schützen (wie `actors::towers`). Ohne
 /// ihn gilt `DECK`.
-const TOWER: &str = "gebaeude-paper/turm";
 const STAGES: [&str; 5] = ["stand", "stand.s2", "stand.s3", "stand.s4", "stand.s5"];
 const DECK: f32 = 5.5;
 /// Weg in Units, den ein Geschoss im Takt seines Abschusses schon geflogen ist, und wie weit es davon abweichen darf.
@@ -78,9 +78,9 @@ fn tower_of(w: &World, from: f64) -> Option<&'static str> {
 }
 
 /// Höhe der Hand am Anfang des Flugs.
-fn hand(art: Option<&Painted>, tower: Option<&'static str>) -> f32 {
+fn hand(art: Option<&Painted>, w: &World, tower: Option<&'static str>) -> f32 {
     let deck = |anim| {
-        art.and_then(|a| a.point(TOWER, anim, "platz", 0))
+        art.and_then(|a| a.point(tower_sheet(w, a), anim, "platz", 0))
             .map_or(DECK, |p| -p[1] as f32)
     };
     HAND + tower.map_or(0.0, deck)
@@ -157,7 +157,7 @@ impl Flights {
     /// Flugbahn: flacher Bogen von der Hand zum Ziel; die Neigung folgt der Bahn.
     pub fn path(&self, w: &World, p: &Projectile, art: Option<&Painted>) -> Pose {
         let start = self.0.iter().find(|f| f.id == p.id);
-        let (x0, h0) = start.map_or((p.x, HAND), |f| (f.x, hand(art, f.tower)));
+        let (x0, h0) = start.map_or((p.x, HAND), |f| (f.x, hand(art, w, f.tower)));
         // Wesen der Tiefen lassen erst vor sich los; bis dahin zeigt ihr eigenes Blatt das Geschoss in der Hand
         let from = art.and_then(|a| foe_hand(a, p)).unwrap_or((0.0, h0));
         bow(x0, goal_of(w, p), p.x, from)

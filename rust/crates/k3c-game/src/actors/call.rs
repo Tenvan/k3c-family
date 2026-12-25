@@ -111,9 +111,9 @@ impl Figure {
         self.caller.halt.map_or(x, |h| h.stand(x))
     }
 
-    /// x der Figur im Bild samt Platz neben der Mitte (Turm, Schwarm).
+    /// x der Figur im Bild samt Auslaufen (walk.rs) und Platz neben der Mitte (Turm, Schwarm).
     pub fn place(&self, x: f64) -> f64 {
-        self.stand(x) + self.side
+        self.stand(x) + self.walk.shift(x) + self.side
     }
 }
 

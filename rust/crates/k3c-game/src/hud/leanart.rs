@@ -15,6 +15,20 @@ use crate::art::{Clip, STILL};
 pub(super) const BAR_CUT: (f64, f64) = (190.0, 14.0);
 pub(super) const CAP_CUT: (f64, f64) = (40.0, 16.0);
 
+/// Runde Controller-Tasten aus `anzeige/taste` und `anzeige/taste-pad` (L447): Glyphe, Blatt, Bewegung.
+const ROUND_KEYS: [(&str, &str, &str); 10] = [
+    ("pad:A", "anzeige/taste", "a"),
+    ("pad:UP", "anzeige/taste", "oben"),
+    ("pad:X", "anzeige/taste-pad", "x"),
+    ("pad:Y", "anzeige/taste-pad", "y"),
+    ("pad:B", "anzeige/taste-pad", "b"),
+    ("pad:MENU", "anzeige/taste-pad", "menue"),
+    ("pad:RS", "anzeige/taste-pad", "rs"),
+    ("pad:DOWN", "anzeige/taste-pad", "unten"),
+    ("pad:LEFT", "anzeige/taste-pad", "links"),
+    ("pad:RIGHT", "anzeige/taste-pad", "rechts"),
+];
+
 /// Die Blätter eines Zeichendurchlaufs (`None`: nicht gemalt).
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct LeanArt {
@@ -33,8 +47,8 @@ pub(super) struct LeanArt {
     pub boss: Option<Clip>,
     pub loss: Option<Clip>,
     pub travel: Option<Clip>,
-    pub key_a: Option<Clip>,
-    pub key_up: Option<Clip>,
+    /// runde Tasten in der Reihenfolge von `ROUND_KEYS`
+    pub keys: [Option<Clip>; ROUND_KEYS.len()],
     pub key_cap: Option<Clip>,
 }
 
@@ -119,10 +133,17 @@ impl Hud {
             boss: get("anzeige/balken", "boss"),
             loss: get("anzeige/balken", "verlust"),
             travel: get("anzeige/balken", "reise"),
-            key_a: get("anzeige/taste", "a"),
-            key_up: get("anzeige/taste", "oben"),
+            keys: ROUND_KEYS.map(|(_, id, anim)| get(id, anim)),
             key_cap: get("anzeige/taste", "kappe"),
         }
+    }
+}
+
+impl LeanArt {
+    /// Die gemalte runde Taste zur Glyphe `key` (`pad:X`); `None`: Kappe oder Zeichen.
+    pub(super) fn round_key(&self, key: &str) -> Option<Clip> {
+        let i = ROUND_KEYS.iter().position(|(k, ..)| *k == key)?;
+        self.keys.get(i).copied().flatten()
     }
 }
 

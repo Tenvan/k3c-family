@@ -25,14 +25,16 @@ use std::rc::Rc;
 
 /// Takt (seit dem Spielstart), ab dem überfallen wird: beide Spieler sind dann eine Weile gelaufen.
 const RAID_AT: u32 = 200;
-/// Takte zwischen zwei Überfällen und Zahl der Gegner je Spieler.
+/// Takte zwischen zwei Überfällen und Zahl der Gegner je Spieler. Trägt ein Gegner eine Krone, kommt keiner nach: Der
+/// Dieb muss bis zum Portal laufen (B-1425), ein Burgfall unterwegs räumte ihn ab.
 const RAID_EVERY: u32 = 90;
 const RAID_SIZE: i64 = 12;
 
 /// Eingabe-Folge wie im Go-Ablauf: Neues Spiel, Welt Standard, Spieler 2 tritt der Lobby bei, Grad Ultra, Starten;
-/// Spieler 1 läuft nach rechts, Spieler 2 sprintet.
+/// beide laufen nach links, weg von der Burg auf ein Portal zu, Spieler 2 sprintet. An der Burg fiele diese, bevor der Dieb
+/// sein Portal erreicht (B-1425).
 const FLOW: &str = "0@2=a:confirm,0@3=a:confirm,1@4=a:confirm,0@6=a:right,0@8=a:right,\
-0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=R,1@21=RS";
+0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=L,1@21=LS";
 
 /// Wegwerf-Ordner der Spielstände unter `.work/` (nie `%TEMP%`).
 fn saves() -> String {
@@ -48,6 +50,10 @@ fn saves() -> String {
 struct Seen {
     raided: Cell<bool>,
     seats_at_raid: Cell<usize>,
+    /// Im letzten Takt trug ein Gegner eine Krone
+    thief: Cell<bool>,
+    /// So nah kam ein Dieb mit Krone einem Portal; tragen zwei eine Krone, zählt der schnellere
+    to_portal: Cell<Option<f64>>,
 }
 
 /// Die echte Sitzung, die ab dem Takt `RAID_AT` nach dem Spielstart Überfälle auslöst.
@@ -153,7 +159,8 @@ impl Sim for Fall {
     fn step(&mut self) -> Frame {
         if self.inner.active() {
             self.play_ticks += 1;
-            if self.play_ticks >= RAID_AT && (self.play_ticks - RAID_AT).is_multiple_of(RAID_EVERY) {
+            let due = self.play_ticks >= RAID_AT && (self.play_ticks - RAID_AT).is_multiple_of(RAID_EVERY);
+            if due && !self.seen.thief.get() {
                 if !self.seen.raided.get() {
                     self.seen.seats_at_raid.set(self.inner.seats().len());
                 }
@@ -161,7 +168,17 @@ impl Sim for Fall {
                 self.seen.raided.set(true);
             }
         }
-        self.inner.step()
+        let f = self.inner.step();
+        self.seen.thief.set(false);
+        for w in f.stages.iter().filter_map(|s| s.world.as_ref()) {
+            for e in w.enemies.iter().filter(|e| e.crown.is_some()) {
+                self.seen.thief.set(true);
+                let near = w.portals.iter().map(|x| (x - e.x).abs()).reduce(f64::min);
+                let best = self.seen.to_portal.get().into_iter().chain(near).reduce(f64::min);
+                self.seen.to_portal.set(best);
+            }
+        }
+        f
     }
 
     fn dev_session(&mut self) -> Option<&mut dyn DevSession> {
@@ -234,6 +251,11 @@ fn zwei_spieler_vom_hauptmenue_bis_zur_niederlage() {
     assert_eq!(p.seen.seats_at_raid.get(), 2, "beide Spieler im Spiel");
     assert_eq!(p.max_seats, 2);
     let lost = p.lost_at.expect("Niederlage (Kronenraub, Insel verloren)");
+    let left = p.seen.to_portal.get().expect("ein Gegner trug die Krone");
+    assert!(
+        left < 1.0,
+        "Kronenraub zählt erst am Portal, der Dieb war {left} Units entfernt"
+    );
     let menu = p.menu_at.expect("Hauptmenü nach der Niederlage");
     assert!(
         menu - lost >= u32::try_from(END_DELAY).unwrap() - 1,

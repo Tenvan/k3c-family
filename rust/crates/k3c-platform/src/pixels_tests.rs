@@ -38,7 +38,6 @@ fn streifen_liefern_ihre_zeilen_und_ausserhalb_nichts() {
     let pixels = Arc::new(Pixels::flat(rows, 2, 4));
     let strip = |level, rows| Strip {
         pixels: Arc::clone(&pixels),
-        normal: false,
         level,
         rows,
     };
@@ -52,27 +51,46 @@ fn streifen_liefern_ihre_zeilen_und_ausserhalb_nichts() {
 fn platz_streifen_und_freigeben() {
     let mut f = Frame::new();
     let pixels = Arc::new(Pixels::shrunk(vec![1; 16 * 16 * 4], 16, 16));
-    let (a, b) = (f.texture_space(&pixels, true), f.texture_space(&pixels, false));
-    assert_eq!(f.memory(), 3 * pixels.bytes());
+    let a = f.texture_space(&pixels, None);
+    let b = f.texture_space(&pixels, Some(a));
+    assert_eq!(f.memory(), 2 * pixels.bytes());
     for t in [a, b] {
         f.texture_rows(
             t,
             Strip {
                 pixels: Arc::clone(&pixels),
-                normal: false,
                 level: 0,
                 rows: 0..8,
             },
         );
     }
     f.free_texture(b);
-    assert_eq!(f.memory(), 2 * pixels.bytes());
+    assert_eq!(f.memory(), pixels.bytes());
     assert_eq!(
         f.take_spaces().map(|s| (s.id, s.levels, s.normal)).collect::<Vec<_>>(),
-        [(a, 3, true)]
+        [(a, 3, None)]
     );
     assert_eq!(
         f.take_strips().map(|(t, s)| (t, s.bytes())).collect::<Vec<_>>(),
         [(a, 512)]
     );
+}
+
+/// Halbe Auflösung: ein Viertel des Speichers, gezeichnet wird mit dem Maß des Originals.
+#[test]
+fn halbiertes_bild_behaelt_sein_mass() {
+    let p = Pixels::halved(vec![7; 16 * 10 * 4], 16, 10);
+    assert_eq!((p.size(), p.level_size(0), p.level_size(1)), ((16, 10), (8, 5), (4, 2)));
+    assert_eq!(p.levels(), &Pixels::shrunk(vec![7; 16 * 10 * 4], 16, 10).levels()[1..]);
+    let dot = Pixels::halved(vec![7; 5 * 4], 5, 1);
+    assert_eq!(
+        (dot.level_size(0), dot.levels().len()),
+        ((5, 1), 1),
+        "zu klein zum Halbieren"
+    );
+    let mut f = Frame::new();
+    let id = f.texture_space(&p, None);
+    assert_eq!((f.tex_size(id), f.memory()), (Some((16.0, 10.0)), p.bytes()));
+    let space = f.take_spaces().next().map(|s| (s.w, s.h, s.levels));
+    assert_eq!(space, Some((8, 5, 2)));
 }

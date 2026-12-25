@@ -43,7 +43,8 @@ fn voll_ausgebaut_haelt_ausbauregeln() {
         for site in h.sites.iter().filter(|s| s.state == "built") {
             let at = format!("Tiefe {}, Hub {hub}: {}@{}", h.depth, site.kind, site.x);
             assert!(site.level <= hub, "{at} hat Stufe {}", site.level);
-            if let Some(&l) = min_hub.get(&site.kind) {
+            // eine Treppe nach oben gehört zur Treppe darüber und braucht keine eigene Hub-Stufe (B-1385)
+            if let Some(&l) = min_hub.get(&site.kind).filter(|_| site.kind != "stairsUp") {
                 assert!(l <= hub, "{at} gebaut, braucht Hub {l}");
             }
             assert!(
@@ -51,6 +52,18 @@ fn voll_ausgebaut_haelt_ausbauregeln() {
                 "{at}: Tor braucht Hub {gate_hub}"
             );
         }
+    }
+}
+
+// B-1385: Aus jeder Tiefe des Voll-Stands führt eine Treppe nach oben, auch aus der untersten (Hub-Stufe 1).
+#[test]
+fn voll_ausgebaut_hat_treppen_in_beide_richtungen() {
+    let m = dev_manager();
+    let s: IslandSave = m.full_island("abc", "2026-10-25T12:00:00.000Z").expect("full_island");
+    let built = |i: usize, kind: &str| s.stages[i].sites.iter().any(|t| t.kind == kind && t.state == "built");
+    for i in 1..s.stages.len() {
+        assert!(built(i - 1, "stairsDown"), "hinunter nach Tiefe {i}");
+        assert!(built(i, "stairsUp"), "hinauf aus Tiefe {i}");
     }
 }
 

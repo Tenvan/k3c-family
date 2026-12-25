@@ -109,6 +109,24 @@ fn boss_counts_once_seen() {
     assert!(!w.boss, "gewöhnlicher Gegner");
 }
 
+// B-1419: Der freiwillige Endboss und seine Helfer sind kein Angriff. Sie zählen in der Nähe, wegreiten ist kein Sieg.
+#[test]
+fn side_foes_count_only_nearby() {
+    let span = span_per_seat();
+    let side = |e: Enemy| Enemy { side: true, ..e };
+    let mut w = Watch::default();
+    let far = vec![side(boss(20.0 * span)), side(foe(19.0 * span))];
+    assert_eq!(look(&mut w, far, 0, 1), (Danger::None, false, false), "fern");
+    look(&mut w, vec![side(foe(0.2 * span))], 0, 1);
+    assert_eq!(w.danger, Danger::Near, "im Bild");
+    look(&mut w, vec![side(foe(0.9 * span))], 0, 1);
+    assert_eq!(w.danger, Danger::Near, "am Rand");
+    let away = look(&mut w, vec![side(foe(1.2 * span))], 0, 1);
+    assert_eq!(away, (Danger::None, false, false), "weggeritten");
+    look(&mut w, vec![side(foe(0.2 * span))], 0, 1);
+    assert_eq!(look(&mut w, vec![], 0, 1), (Danger::None, false, true), "besiegt");
+}
+
 // Der Spieler verlässt die Stufe mitten im Angriff: Gefahr vorbei, aber niemand ist besiegt.
 #[test]
 fn leaving_the_stage_is_no_victory() {

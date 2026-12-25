@@ -1,6 +1,7 @@
-//! Einzelwechsel der Stufe (Port von `engine/sim/island_travel.go`, Entscheidung 003, B-100): Jeder Spieler wechselt allein,
-//! indem er `hub.travel.seconds` im Bereich `hub.travel.range_units` eines Reisepunkts seiner Stufe steht (Tiefen-Eingang
-//! nach unten, gebaute Treppen). Die anderen Spieler bleiben stehen. Tote und freie Monarchen (B-059) wechseln nicht selbst.
+//! Einzelwechsel der Stufe (Port von `engine/sim/island_travel.go`, Entscheidung 003, B-100): Jeder Spieler wechselt allein.
+//! Mit den nativen Regeln (B-1385) sofort mit dem Druck der Aktionstaste an einer gebauten Treppe (Ereignis `stairsUse`,
+//! `world/travel.rs`). Ohne sie, indem er `hub.travel.seconds` im Bereich `hub.travel.range_units` eines Reisepunkts seiner
+//! Stufe steht. Die anderen Spieler bleiben stehen. Tote und freie Monarchen (B-059) wechseln nicht selbst.
 //!
 //! Go hält `*Player` in den Listen der Stufen und verschiebt sie; in Rust sind es Werte: `remove_player` nimmt den Spieler
 //! aus der Liste der alten Stufe, `insert_player` setzt ihn in die neue (Reihenfolge nach Spieler-Index).
@@ -34,6 +35,41 @@ pub fn point_near(points: &[TravelPoint], x: f64, range_units: f64) -> Option<&T
 /// Go: `stepIslandTravel` rechnet den Reisefortschritt aller Spieler und führt fertige Wechsel aus (nach dem Tick der
 /// Stufen). Es läuft über die Stufen- und Spielerlisten, nie über die Map `travel`.
 pub fn step_island_travel(isl: &mut Island, dt: f64) {
+    let moves = if isl.values().native_rules {
+        pressed_moves(isl)
+    } else {
+        standing_moves(isl, dt)
+    };
+    for m in moves {
+        isl.travel.remove(&m.index);
+        move_to_stage(isl, &m);
+    }
+}
+
+/// Die Wechsel aus den Treppen-Drücken dieses Takts (B-1385). Kostet derselbe Takt den Monarchen die Krone, bleibt er: Sie
+/// fliegt in seiner alten Stufe und läge in der neuen womöglich außerhalb der Karte.
+fn pressed_moves(isl: &Island) -> Vec<IslandMove> {
+    let mut moves = Vec::new();
+    for (from, w) in isl.stages.iter().enumerate() {
+        for e in &w.events {
+            if e.get("type").and_then(Value::as_str) != Some("stairsUse") {
+                continue;
+            }
+            let int = |key: &str| e.get(key).and_then(Value::as_i64);
+            let (Some(index), Some(to_depth)) = (int("player"), int("toDepth")) else {
+                continue;
+            };
+            let travels = |p: &Player| p.index == index && crowned(p) && !p.free;
+            if w.players.iter().any(travels) {
+                moves.push(IslandMove { index, from, to_depth });
+            }
+        }
+    }
+    moves
+}
+
+/// Go: die Wechsel aus dem Stehen am Reisepunkt (ohne native Regeln).
+fn standing_moves(isl: &mut Island, dt: f64) -> Vec<IslandMove> {
     let (range, seconds) = {
         let t = &isl.values().hub.travel;
         (t.range_units, t.seconds)
@@ -65,10 +101,7 @@ pub fn step_island_travel(isl: &mut Island, dt: f64) {
             }
         }
     }
-    for m in moves {
-        isl.travel.remove(&m.index);
-        move_to_stage(isl, &m);
-    }
+    moves
 }
 
 /// Go: `moveToStage` setzt einen Spieler in die Zielstufe: neue ID, Gold und Index bleiben, Position an der Burg. Hat die
@@ -157,3 +190,7 @@ impl Island {
         out
     }
 }
+
+#[cfg(test)]
+#[path = "apart_tests.rs"]
+mod apart_tests;

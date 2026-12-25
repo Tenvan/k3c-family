@@ -47,9 +47,9 @@ impl Canvas for Frame {
         self.add_texture((w, h), filter, rgba.to_vec())
     }
 
-    fn texture_space(&mut self, like: &Pixels, normal: bool) -> TexId {
-        let (w, h) = like.size();
-        let id = self.new_texture((w, h), like.bytes() * (1 + u64::from(normal)));
+    fn texture_space(&mut self, like: &Pixels, normal: Option<TexId>) -> TexId {
+        let id = self.new_texture(like.size(), like.bytes());
+        let (w, h) = like.level_size(0);
         self.spaces.push(Space {
             id,
             w,

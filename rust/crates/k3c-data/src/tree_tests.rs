@@ -44,6 +44,24 @@ fn bosses_wie_go() {
     same_as_go_zahlen_aus_daten(bosses::FILE, &b);
 }
 
+/// B-1419: Einschlafen darf nicht näher am Bau beginnen als der Hinweis, 0 s schaltet es ab.
+#[test]
+fn einschlafen_der_endbosse_wird_geprueft() {
+    let depths: Vec<i64> = biomes().iter().map(|b| b.depth).collect();
+    let load = |units: f64, seconds: f64| {
+        let mut v: serde_json::Value = serde_json::from_str(&raw(bosses::FILE)).expect("json");
+        for b in v["endBosses"].as_array_mut().expect("Endbosse") {
+            (b["lair"]["sleepUnits"], b["lair"]["sleepSeconds"]) = (units.into(), seconds.into());
+        }
+        bosses::load(&v.to_string(), &enemies(), &depths).map(drop)
+    };
+    assert!(load(40.0, 20.0).is_ok() && load(0.0, 0.0).is_ok());
+    for (units, seconds) in [(39.0, 20.0), (100.0, -1.0)] {
+        let e = load(units, seconds).expect_err("abgelehnt").to_string();
+        assert!(e.contains("lair.sleepSeconds"), "{e}");
+    }
+}
+
 #[test]
 fn buildings_wie_go() {
     same_as_go(buildings::FILE, &buildings::load(&raw(buildings::FILE)).expect("laden"));
@@ -91,7 +109,10 @@ fn guards_wie_go() {
 
 #[test]
 fn hub_wie_go() {
-    same_as_go(hub::FILE, &hub::load(&raw(hub::FILE)).expect("laden"));
+    let mut h = hub::load(&raw(hub::FILE)).expect("laden");
+    // B-1385: `topHubLevel` ist neu, Go kennt es nicht.
+    h.sites.iter_mut().for_each(|s| s.top_hub_level = 0);
+    same_as_go(hub::FILE, &h);
 }
 
 #[test]

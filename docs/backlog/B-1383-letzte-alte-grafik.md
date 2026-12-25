@@ -29,8 +29,8 @@ Ralf und seine Mitspieler am PC und Fernseher.
 ## Anforderungen
 
 - Alle Stellen mit alter Grafik sind aufgelistet.
-- Ladebilder, Weltbilder und Leitmotive aller vier Welten sind gemalt.
-- Alte Bilder, Zuordnungen und Zeichenwege ohne Nutzer sind entfernt.
+- Ladebilder und Weltbilder aller vier Welten sind gemalt. Leitmotive im Hintergrund kommen mit B-1417.
+- In der gemalten Welt ist keine alte Grafik mehr zu sehen; der Abbau dahinter ist B-1427.
 
 ## Nicht-Ziele
 

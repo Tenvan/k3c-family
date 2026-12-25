@@ -14,7 +14,7 @@ kostet Münzen, ohne Gold fällt die Krone nach hinten. Gegner tragen sie ins Po
 ## Flow
 
 `world::step::step` ruft `step_crowns` nach `step_players`: Flug, Mitnehmen durch Träger, Aufheben durch Monarche. Gegner
-heben Kronen in `enemies::step_enemies` über `take_crown_or_loot` auf; im Portal gilt `crown_stolen`, ohne Portale in der
+heben Kronen in `enemies::step_enemies` über `take_crown_or_loot` auf; im Portal (nie am Bau eines Bosses, B-1425, `enemies::leave_through_portal`) gilt `crown_stolen`, ohne Portale in der
 Stufe lässt der Gegner die Krone fallen. Treffer am Monarchen laufen über `hit_coins`.
 
 ## Integration

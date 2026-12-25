@@ -89,6 +89,8 @@ pub struct Pieces {
     pub near: Vec<Drawn>,
     pub path: Vec<Drawn>,
     pub over: Vec<Drawn>,
+    /// Grund unter klarem Wasser.
+    pub under: Vec<Drawn>,
     pub ground: Vec<Drawn>,
     pub front: Vec<Drawn>,
     pub lamps: Vec<Drawn>,
@@ -115,6 +117,7 @@ impl Pieces {
             near: list(&r.near)?,
             path: list(&r.path)?,
             over: list(&r.over)?,
+            under: list(&r.under)?,
             ground: list(&r.ground)?,
             front: list(&r.front)?,
             lamps: list(&r.lamps)?,

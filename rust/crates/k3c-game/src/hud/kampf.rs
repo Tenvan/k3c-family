@@ -19,9 +19,9 @@ pub struct BossView {
     pub phase: String,
 }
 
-/// boss_bar wählt den Endboss, sonst den ersten Boss; ohne Boss `ok` false.
-pub fn boss_bar(lang: &str, enemies: &[Enemy]) -> BossView {
-    let Some(boss) = lead_boss(enemies, |kind| end_boss_phases().contains_key(kind)) else {
+/// boss_bar zeigt den Boss aus `lead_boss` für den Monarchen bei Welt-x `at`; ohne Boss `ok` false.
+pub fn boss_bar(lang: &str, enemies: &[Enemy], at: f64) -> BossView {
+    let Some(boss) = lead_boss(enemies, at, |kind| end_boss_phases().contains_key(kind)) else {
         return BossView::default();
     };
     let share = if boss.max_hp > 0.0 {

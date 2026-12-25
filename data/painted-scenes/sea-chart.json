@@ -1,0 +1,393 @@
+{
+  "notes": [
+    "Gemalte Seekarte „Lebendes Meer“ (B-1382), waagerecht scrollend für beliebig viele Inseln. Alle Maße in Bildpunkten bei 1080p; `formats.wide` ist das ganze Bild mit 1920×1080 (allein und auf der Fahrt); eine Bildhälfte nutzt dieselben Bilder und Plätze, ihre Lage steht in `split`. Stücke: tools/paint/assets/seachart, Bilder unter gemalt/seekarte/. Die Formeln stehen in tools/paint/assets/seachart/layout.ts und sind dort getestet.",
+    "`layout`: Jede Etappe belegt Spalten zu höchstens `perColumn` Inseln, volle zuerst. Spalte j nimmt das Muster `columns[j mod Anzahl]`: eine Insel `single`, zwei `upper` und `lower`, je [x-Versatz, y, Größe]. Abstand zur Spalte davor: `advance` nach Belegung (eins und eins `single`, eins und zwei `mixed`, zwei und zwei `pair`) plus `shift`. Rand des Meers: äußerste Insel ± `reach` × Größe ± `edge`.",
+    "`camera`: Feder mit w = 4,74 / `seconds`, Beschleunigung höchstens `accel`, fester Takt `step`; Ziel ist die Insel unter dem Zeiger in der Bildmitte, an beiden Enden Halt. `openHold`: So lange steht sie beim Öffnen auf dem Schiff. `more`: Zeichen am Bildrand, wenn dort noch Inseln liegen.",
+    "`scroll`: Anteil der Kamerafahrt je Schicht (0 steht im Bild, 1 läuft mit den Inseln). `background.sea` und `coast` sind waagerecht nahtlos und breiter als die 3200 Punkte einer Bildhälfte, damit sich im Bild nichts wiederholt. `light` steht fest und trägt den Dunst über und unter dem Horizont (`horizon`), die Sonnenbahn beginnt dort. Wolken ziehen nur über y 200 bis 340, damit sie weder Namen noch Schiff verdecken (Gipfel der oberen Reihe dürfen sie streifen); ihr x ist (`phase` × `period` + Zeit × `speed` − Kamera × `scroll`) mod max(`period`, sichtbare Breite + 560) − 420. Abstände in `marks`, `name` und `ship` gelten bei Größe 1 und werden mit der Größe des Platzes malgenommen.",
+    "`route`: Weg zwischen Nachbarspalten als kubische Bézierkurve. `voyage`: Fahrt auf derselben Karte, nur Start- und Zielinsel mit `length` Punkten Meer dazwischen, nach links gespiegelt; Schiff und Kamera nutzen denselben weichen Verlauf. Beim Ablegen geht die Fahrt in `fade` Sekunden aus einer dunklen Abblende auf. `wake`: `count` Paare Gischt, verteilt über die letzten `life` Sekunden der Fahrt. `footer.cells`: Mitte der drei Bedienhinweise (Wählen, Segel setzen, Zurück) relativ zur Mitte der Fußzeile. `notice`: Fläche für „Warten auf Spieler 2“. `ship.berths`: Liegeplätze neben der Insel, der Reihe nach; es gilt der erste, an dem das Schiff mit seinem Umriss `size` (links, oben, rechts, unten vom Fußpunkt) keine Insel, keinen Namen und keinen Bildrand berührt.",
+    "`load.near`: So nah (Units) an das fertige Schiff muss ein Monarch kommen, damit die Bilder der Karte laden. `split`: Lage in einer Bildhälfte, die ab `aspect` (Breite/Höhe) als Streifen gilt: Sichtbar ist die Höhe `height` ab `top`; `title` und `text` sind der Maßstab von Titel sowie Namen und Fußzeile, `squash` staucht die Höhen der Inseln zum Horizont hin, damit unten Platz für die Fußzeile bleibt."
+  ],
+  "formats": {
+    "wide": {
+      "size": [1920, 1080],
+      "sky": "breit",
+      "light": "breit",
+      "sun": [330, 116],
+      "title": {
+        "clip": "breit",
+        "at": [960, 84],
+        "text": 38
+      },
+      "notice": {
+        "clip": "ruhe",
+        "at": [960, 157],
+        "text": 24
+      },
+      "footer": {
+        "clip": "breit",
+        "at": [960, 1040],
+        "text": 22,
+        "cells": [-245, 0, 245]
+      },
+      "compass": {
+        "at": [1690, 96],
+        "scale": 0.52
+      }
+    }
+  },
+  "frame": {
+    "corners": [
+      "ecke-lo",
+      "ecke-ro",
+      "ecke-lu",
+      "ecke-ru"
+    ],
+    "corner": 210,
+    "wide": [
+      "oben-breit",
+      "unten-breit",
+      "links",
+      "rechts"
+    ]
+  },
+  "background": {
+    "horizon": 150,
+    "sea": {
+      "piece": "meer",
+      "width": 3264,
+      "scroll": 1
+    },
+    "coast": {
+      "piece": "kueste",
+      "width": 3264,
+      "scroll": 0.07
+    },
+    "sunTrack": {
+      "fps": 7,
+      "alpha": 0.9
+    },
+    "clouds": [
+      {
+        "clip": "gross",
+        "y": 292,
+        "scale": 0.56,
+        "scroll": 0.35,
+        "speed": 7,
+        "phase": 0.33,
+        "period": 2700
+      },
+      {
+        "clip": "breit",
+        "y": 236,
+        "scale": 0.46,
+        "scroll": 0.25,
+        "speed": 5,
+        "phase": 0.05,
+        "period": 3100
+      },
+      {
+        "clip": "klein",
+        "y": 322,
+        "scale": 0.72,
+        "scroll": 0.45,
+        "speed": 10,
+        "phase": 0.86,
+        "period": 3700
+      }
+    ],
+    "cloudShadow": {
+      "offset": [70, 150],
+      "alpha": 0.8
+    },
+    "glint": {
+      "tile": [512, 256],
+      "scroll": 1,
+      "bands": [
+        {
+          "y": [170, 330],
+          "scale": 0.45,
+          "alpha": 0.6
+        },
+        {
+          "y": [330, 600],
+          "scale": 0.7,
+          "alpha": 0.6
+        },
+        {
+          "y": [600, 1080],
+          "scale": 1,
+          "alpha": 0.55
+        }
+      ]
+    }
+  },
+  "layout": {
+    "perColumn": 2,
+    "edge": 54,
+    "reach": 210,
+    "advance": {
+      "single": 346,
+      "mixed": 484,
+      "pair": 500
+    },
+    "columns": [
+      {
+        "shift": 10,
+        "single": [0, 800, 1.02],
+        "upper": [-40, 396, 0.76],
+        "lower": [34, 788, 0.92]
+      },
+      {
+        "shift": 6,
+        "single": [0, 500, 0.88],
+        "upper": [-82, 468, 0.78],
+        "lower": [80, 843, 0.9]
+      },
+      {
+        "shift": -4,
+        "single": [0, 792, 1],
+        "upper": [-8, 400, 0.75],
+        "lower": [16, 790, 0.92]
+      },
+      {
+        "shift": 4,
+        "single": [0, 444, 0.8],
+        "upper": [-78, 456, 0.77],
+        "lower": [84, 838, 0.91]
+      },
+      {
+        "shift": 0,
+        "single": [0, 700, 0.95],
+        "upper": [-52, 394, 0.76],
+        "lower": [30, 792, 0.91]
+      },
+      {
+        "shift": 8,
+        "single": [0, 470, 0.82],
+        "upper": [-86, 474, 0.78],
+        "lower": [76, 845, 0.89]
+      },
+      {
+        "shift": -2,
+        "single": [0, 796, 1.01],
+        "upper": [-20, 398, 0.75],
+        "lower": [44, 790, 0.92]
+      },
+      {
+        "shift": 4,
+        "single": [0, 556, 0.9],
+        "upper": [-76, 462, 0.78],
+        "lower": [82, 841, 0.9]
+      }
+    ]
+  },
+  "load": { "near": 30 },
+  "split": { "aspect": 2.5, "top": 90, "height": 900, "title": 0.62, "text": 0.8, "squash": 0.85 },
+  "camera": {
+    "seconds": 0.6,
+    "accel": 48000,
+    "step": 0.016666667,
+    "openHold": 0.7
+  },
+  "more": {
+    "at": 58,
+    "y": 655,
+    "alpha": 0.85,
+    "pulse": {
+      "seconds": 1.6,
+      "move": 5
+    }
+  },
+  "islands": {
+    "standard": {
+      "island1": "alpenquelle",
+      "island2": "waldburg",
+      "island3": "loreley",
+      "island4": "hansestadt",
+      "island5": "wattenmeer"
+    },
+    "sengoku": {
+      "island1": "feuerberg",
+      "island2": "kirschpagode",
+      "island3": "feuerberg",
+      "island4": "kirschpagode",
+      "island5": "feuerberg",
+      "island6": "fuerstenland",
+      "island7": "fuerstenland"
+    },
+    "nil": {
+      "island1": "oase",
+      "island2": "oase",
+      "island3": "pyramiden",
+      "island4": "oase",
+      "island5": "tempelinsel",
+      "island6": "tempelinsel",
+      "island7": "pyramiden",
+      "island8": "oase"
+    },
+    "britannien": {
+      "island1": "kreideklippen",
+      "island2": "camelot",
+      "island3": "waldburg",
+      "island4": "kreideklippen",
+      "island5": "camelot",
+      "island6": "hochland"
+    }
+  },
+  "fallback": {
+    "standard": [
+      "alpenquelle",
+      "waldburg",
+      "loreley",
+      "hansestadt",
+      "wattenmeer"
+    ],
+    "sengoku": [
+      "kirschpagode",
+      "fuerstenland",
+      "feuerberg"
+    ],
+    "nil": [
+      "pyramiden",
+      "tempelinsel",
+      "oase"
+    ],
+    "britannien": [
+      "kreideklippen",
+      "camelot",
+      "hochland"
+    ]
+  },
+  "radius": {
+    "alpenquelle": [195, 113, 240],
+    "waldburg": [205, 120, 210],
+    "loreley": [170, 104, 175],
+    "hansestadt": [190, 107, 125],
+    "wattenmeer": [200, 104, 115],
+    "kirschpagode": [185, 110, 260],
+    "fuerstenland": [200, 108, 225],
+    "feuerberg": [190, 112, 225],
+    "pyramiden": [210, 113, 175],
+    "tempelinsel": [185, 107, 170],
+    "oase": [195, 106, 160],
+    "kreideklippen": [190, 104, 150],
+    "camelot": [205, 117, 250],
+    "hochland": [195, 113, 205]
+  },
+  "marks": {
+    "ring": {
+      "radius": [232, 150],
+      "grow": 34,
+      "offset": [0, 6],
+      "pointer": 1,
+      "chosen": 0.45
+    },
+    "banner": {
+      "at": [-0.52, 0.57],
+      "scale": 0.95
+    },
+    "seal": {
+      "at": [0.74, -0.85],
+      "scale": 0.9
+    },
+    "fog": [
+      {
+        "clip": "dicht",
+        "offset": [-50, -30],
+        "scale": 0.95,
+        "alpha": 0.95,
+        "drift": 14
+      },
+      {
+        "clip": "schleier",
+        "offset": [95, 25],
+        "scale": 1,
+        "alpha": 0.95,
+        "drift": 20
+      },
+      {
+        "clip": "schleier",
+        "offset": [60, -70],
+        "scale": 0.8,
+        "alpha": 0.8,
+        "drift": 11
+      }
+    ],
+    "lockedTint": [0.55, 0.62, 0.78]
+  },
+  "name": {
+    "below": 34,
+    "gap": 10,
+    "text": 22,
+    "pointed": 1.12,
+    "normal": 0.95,
+    "lockedAlpha": 0.7,
+    "slices": [24, 220, 24],
+    "maxWidth": 262
+  },
+  "route": {
+    "rim": [240, 150],
+    "flat": 1.6,
+    "turn": 0.32,
+    "pull": 0.3,
+    "bend": 0.2,
+    "bendMax": 60
+  },
+  "routeLook": {
+    "spacing": 21,
+    "sailed": {
+      "clip": "hell",
+      "alpha": 0.7,
+      "scale": 1.15
+    },
+    "open": {
+      "clip": "mittel",
+      "alpha": 1,
+      "scale": 1.15
+    },
+    "locked": {
+      "clip": "matt",
+      "alpha": 0.5,
+      "scale": 0.95
+    },
+    "depth": [0.45, 1.1],
+    "pulse": {
+      "length": 160,
+      "speed": 90,
+      "boost": 0.5
+    }
+  },
+  "ship": {
+    "scale": 1.3,
+    "size": [82, 108, 104, 18],
+    "berths": [[250, 60], [-285, 15], [-225, -90]],
+    "directions": [
+      "ost",
+      "nordost",
+      "nord",
+      "nordwest",
+      "west",
+      "suedwest",
+      "sued",
+      "suedost"
+    ],
+    "bob": 2.5
+  },
+  "wake": {
+    "count": 60,
+    "life": 1.6,
+    "spread": 22,
+    "scale": 0.95,
+    "alpha": 0.8
+  },
+  "voyage": {
+    "length": 2600,
+    "seconds": 5,
+    "start": 0.27,
+    "end": 0.73,
+    "rim": 250,
+    "dip": 905,
+    "pull": 0.32,
+    "fade": 0.35
+  }
+}

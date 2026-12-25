@@ -114,9 +114,10 @@ fn guard_foe(w: &World, e: &Enemy) -> Option<Target> {
     best
 }
 
-/// Go: `isWaveEnemy`: Gegner, die zu einer Welle gehören (alle außer den Wachen eines Lagers).
+/// Go: `isWaveEnemy`: Gegner, die zu einer Welle gehören: alle außer den Wachen eines Lagers und dem freiwilligen
+/// Endboss samt seinen Beschwörungen (B-1419).
 pub fn is_wave_enemy(e: &Enemy) -> bool {
-    !e.guard
+    !e.guard && !e.side
 }
 
 /// Go: `keepGuards`: nach dem Burgfall verschwinden die Gegner der Welle, die Wachen bleiben.

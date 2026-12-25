@@ -85,11 +85,11 @@ fn zweiter_wechsel_verschiebt_das_speichern_nicht() {
     let start = m.store.saves;
     let wait = usize::try_from(SWITCH_SAVE_TICKS).expect("Takte");
     move_to_exit(rm(&mut m, &code), 0);
-    ticks(&mut m, &code, 5);
-    move_to_exit(rm(&mut m, &code), 1);
     until_stage(&mut m, &code, 0);
+    ticks(&mut m, &code, 4);
+    move_to_exit(rm(&mut m, &code), 1);
     assert_eq!(rm(&mut m, &code).isl.stage_of(1), Some(0), "der zweite folgt noch");
-    ticks(&mut m, &code, wait - 1);
+    ticks(&mut m, &code, wait - 1 - 4);
     assert_eq!(rm(&mut m, &code).isl.stage_of(1), Some(1), "der zweite ist auch unten");
     assert_eq!(m.store.saves, start, "noch nicht");
     ticks(&mut m, &code, 1);

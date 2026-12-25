@@ -244,7 +244,7 @@ fn stage_ref_und_put_stage_ref_geben_vorrat_und_bosse_unveraendert_zurueck() {
     let data = test_data();
     let mut isl = bare_island();
     isl.defeated_bosses = vec!["wald".into(), "hoehle".into()];
-    isl.endboss = Some(EndbossFight::default());
+    isl.endboss = vec![EndbossFight::default()];
     isl.endboss_defeated = true;
     isl.dev.cheap_build = true;
     isl.stages[0].vals = Some(Arc::new(WorldValues {
@@ -268,7 +268,7 @@ fn stage_ref_und_put_stage_ref_geben_vorrat_und_bosse_unveraendert_zurueck() {
     );
     assert_eq!(r.defeated_bosses, vec!["wald".to_string(), "hoehle".to_string()]);
     assert!(
-        isl.defeated_bosses.is_empty() && isl.endboss.is_none(),
+        isl.defeated_bosses.is_empty() && isl.endboss.is_empty(),
         "herausgenommen"
     );
 

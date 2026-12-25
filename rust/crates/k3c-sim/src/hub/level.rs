@@ -60,6 +60,10 @@ pub fn hub_level_of(w: &World, s: &Site) -> i64 {
     let h = hub_of(w);
     for hs in h.sites.iter().chain(&h.island_sites) {
         if hs.kind == s.kind && w.hub_x + hs.offset_units == s.x {
+            let native = w.vals.as_ref().is_some_and(|v| v.native_rules);
+            if native && w.biome.depth == 0 && hs.top_hub_level > 0 {
+                return hs.top_hub_level; // B-1385: die erste Treppe nach unten geht früher
+            }
             return hs.hub_level.max(1);
         }
     }

@@ -3,7 +3,8 @@
 ## Responsibility
 
 Minibosse und Endbosse (Port von `engine/sim/boss*.go`, docs/rules/bosse.md): Erscheinen, Fähigkeiten, Phasen, Belohnung.
-Ein besiegter Boss steht in `IslandRef::defeated_bosses` und kommt nie wieder.
+Ein besiegter Boss steht in `IslandRef::defeated_bosses` und kommt nie wieder. Der freiwillige Endboss einer höheren Stufe
+(`World::side_lair`, B-1419) setzt nur `IslandRef::lair_beaten`; er und seine Beschwörungen tragen `Enemy::side`.
 
 ## Design
 
@@ -17,14 +18,19 @@ Ein besiegter Boss steht in `IslandRef::defeated_bosses` und kommt nie wieder.
   `shardThrow` erst aus (`enemies/windup.rs`), die Flammenspur schadet erst nach `windupSeconds` (`Hazard::warn_in`).
 - `endboss.rs`: `EndbossFight` (Boss-ID, Phase, Heimat-Stufe, `escort`, `parked`), `step_endboss`, `endboss_phase`
   (Phasenwechsel an HP-Schwellen, einmal gemeldet als `bossPhase`), `phase_tempo`, `endboss_defeated`, `boss_ability_of`,
-  `at_lair`, `lair_x`, `player_near`, `park_endboss` (Burgfall nimmt den Endboss aus `w.enemies`, `step_endboss` stellt ihn zurück).
+  `at_lair`, `lair_x`, `player_near`, `park_endboss` (Burgfall nimmt den Endboss aus `w.enemies`, `step_endboss` stellt ihn zurück),
+  `end_fight_in_peace` (im Frieden verschwindet er ohne Belohnung).
+- `sleep.rs`: Der freiwillige Endboss schläft wieder ein (B-1419): `step_quiet` zählt `EndbossFight::quiet`, `fall_asleep` räumt
+  ihn, Beschwörungen, Flächen und Geschosse ab; auch beim Burgfall.
+
+Beschworene (`summon`) haben den Ort des Bosses als Heimat; fliehen sie, lenkt `enemies` sie zum nächsten Portal (B-1425).
 
 ## Flow
 
 `world::step::step` ruft `step_endboss` vor `step_enemies` und `step_hazards` danach. Der Endboss liegt im Bau (`lair`) und
 existiert nicht als Gegner, bis ein lebender Spieler näher als `lair.triggerUnits` ist; dann entsteht er (Ereignis
-`bossSpawned`), kämpft am Bau (Tempo 0) und bleibt bis zum Tod aktiv, auch über einen Burgfall. Sieg setzt
-`IslandRef::endboss_defeated`. Minibosse laufen als normale Gegner über das erste Portal, ihre Fähigkeit feuert in `step_enemies`.
+`bossSpawned`), kämpft am Bau (Tempo 0) und bleibt bis zum Tod aktiv, auch über einen Burgfall; der freiwillige schläft dabei oder ohne Monarch in der Nähe ein. Der Sieg in der
+tiefsten Stufe setzt `IslandRef::endboss_defeated`, oben zählt er nur für die Stufe. Minibosse laufen als normale Gegner über das erste Portal, ihre Fähigkeit feuert in `step_enemies`.
 
 ## Integration
 

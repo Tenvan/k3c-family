@@ -11,16 +11,6 @@ use super::{Island, add_island_player, step_island};
 use crate::state::links::TravelPoint;
 use crate::state::{Player, PlayerCommand, World};
 
-/// Go: `exitX`, die X-Position des Tiefen-Eingangs der Stufe.
-fn exit_x(w: &World) -> f64 {
-    w.level
-        .entities
-        .iter()
-        .find(|e| e.kind == "exit")
-        .map(|e| e.x)
-        .expect("Stufe hat keinen Ausgang")
-}
-
 /// Go: `builtSite`, baut den ersten Platz der Art `kind` und liefert seine X-Position.
 fn built_site(w: &mut World, kind: &str) -> f64 {
     let s = w.sites.iter_mut().find(|s| s.kind == kind).expect("Bauplatz");
@@ -28,16 +18,22 @@ fn built_site(w: &mut World, kind: &str) -> f64 {
     s.x
 }
 
-/// Go: `standFor` lässt die Insel `seconds` ticken (ohne Eingaben) und hält die Spieler (Stufe, Platz → x) dabei an ihrem
+/// Der Weg nach unten (B-1385): die gebaute Treppe; liefert ihre X-Position.
+fn down_x(w: &mut World) -> f64 {
+    built_site(w, "stairsDown")
+}
+
+/// Go: `standFor` lässt die Insel `seconds` ticken und hält die Spieler (Stufe, Platz → x) dabei an ihrem
 /// Platz.
 fn stand_for(isl: &mut Island, data: &k3c_data::Data, seconds: f64, hold: &BTreeMap<(usize, usize), f64>) {
-    let cmds = vec![PlayerCommand::default(); isl.next_player as usize];
+    let mut cmds = vec![PlayerCommand::default(); isl.next_player as usize];
     // Go hält die Spieler (Zeiger) fest, auch nach einem Stufenwechsel: Der Platz (Stufe, Position) gilt zu Beginn, danach
     // folgt der Halt dem Spieler über seinen Index.
     let holds: Vec<(i64, f64)> = hold
         .iter()
         .map(|(&(si, pi), &x)| (isl.stages[si].players[pi].index, x))
         .collect();
+    // Die gehaltenen Spieler lassen erst los, drücken dann die Aktionstaste und halten sie (B-1385).
     let mut tm = 0.0;
     while tm < seconds {
         for &(index, x) in &holds {
@@ -49,13 +45,16 @@ fn stand_for(isl: &mut Island, data: &k3c_data::Data, seconds: f64, hold: &BTree
                 p.vx = 0.0;
             }
         }
+        for &(index, _) in &holds {
+            cmds[index as usize].pay = tm > 0.0;
+        }
         step_island(isl, &cmds, &data.difficulty, DT);
         tm += DT;
     }
 }
 
 #[test]
-fn island_single_player_travels_via_exit() {
+fn island_single_player_travels_down() {
     let data = test_data();
     let mut isl = must_island(&data, "reise-a", &[0, 1, 2]);
     let (a, b, c) = (
@@ -66,7 +65,7 @@ fn island_single_player_travels_via_exit() {
     isl.stages[0].players[a].gold = 55;
     isl.stages[0].players[b].gold = 33;
     let (bx, cx) = (isl.stages[0].players[b].x, isl.stages[1].players[c].x);
-    let hold = BTreeMap::from([((0, a), exit_x(&isl.stages[0]))]);
+    let hold = BTreeMap::from([((0, a), down_x(&mut isl.stages[0]))]);
     stand_for(&mut isl, &data, 2.5, &hold);
 
     assert_eq!(isl.stage_of(0), Some(1), "Spieler 0 muss in der Höhle (Stufe 1) sein");
@@ -123,12 +122,118 @@ fn island_travel_needs_built_stairs() {
     assert_eq!(isl.stage_of(0), Some(0), "ungebaute Treppe darf nicht reisen lassen");
 }
 
+/// B-1385 AC-06: Stehen allein wechselt nie, ein Druck wechselt genau einmal, gehalten führt er nicht zurück.
+#[test]
+fn island_travel_needs_a_new_press() {
+    let data = test_data();
+    let mut isl = must_island(&data, "druck", &[0, 1]);
+    let p = add_island_player(&mut isl, 0);
+    let down = down_x(&mut isl.stages[0]);
+    let up = built_site(&mut isl.stages[1], "stairsUp");
+    let step = |isl: &mut Island, pay: bool, x: f64, seconds: f64| {
+        let mut changes = 0;
+        for _ in 0..(seconds / DT) as usize {
+            let si = isl.stage_of(0).expect("Spieler");
+            isl.stages[si].players[0].x = x;
+            isl.stages[si].players[0].gold = 9;
+            let cmd = PlayerCommand {
+                pay,
+                ..PlayerCommand::default()
+            };
+            step_island(isl, &[cmd], &data.difficulty, DT);
+            changes += i32::from(isl.stage_of(0) != Some(si));
+            assert_eq!(
+                isl.stages.iter().map(|w| w.coins.len()).sum::<usize>(),
+                0,
+                "keine Münze fällt"
+            );
+        }
+        changes
+    };
+    assert_eq!(step(&mut isl, false, down, 30.0), 0, "langes Stehen wechselt nie");
+    assert_eq!(isl.stage_of(0), Some(0));
+    assert_eq!(step(&mut isl, true, down, 0.1), 1, "ein Druck wechselt sofort");
+    assert_eq!(
+        step(&mut isl, true, up, 10.0),
+        0,
+        "die gehaltene Taste führt nicht zurück"
+    );
+    assert_eq!((isl.stage_of(0), isl.stages[1].players[p].gold), (Some(1), 9));
+    assert_eq!(step(&mut isl, false, up, 1.0), 0, "Loslassen allein");
+    assert_eq!(step(&mut isl, true, up, 0.1), 1, "neuer Druck");
+    assert_eq!(isl.stage_of(0), Some(0));
+}
+
+/// B-1385 AC-06: Zwei Spieler an derselben Treppe sind unabhängig.
+#[test]
+fn island_travel_press_is_per_player() {
+    let data = test_data();
+    let mut isl = must_island(&data, "zwei", &[0, 1]);
+    let (a, b) = (add_island_player(&mut isl, 0), add_island_player(&mut isl, 0));
+    let down = down_x(&mut isl.stages[0]);
+    isl.stages[0].players[a].x = down;
+    isl.stages[0].players[b].x = down;
+    let cmds = [
+        PlayerCommand::default(),
+        PlayerCommand {
+            pay: true,
+            ..PlayerCommand::default()
+        },
+    ];
+    step_island(&mut isl, &cmds, &data.difficulty, DT);
+    assert_eq!((isl.stage_of(0), isl.stage_of(1)), (Some(0), Some(1)));
+}
+
+/// B-1385: Liegt ein bezahlbarer Platz näher als die Treppe, gehört ihm der Druck.
+#[test]
+fn island_nearer_pay_target_wins_over_stairs() {
+    let data = test_data();
+    let mut isl = must_island(&data, "vorrang", &[0, 1]);
+    let p = add_island_player(&mut isl, 0);
+    let down = down_x(&mut isl.stages[0]);
+    let id = isl.stages[0].new_id();
+    let x = down - 2.5;
+    isl.stages[0].troops.push(crate::state::Troop {
+        id,
+        kind: crate::state::CITIZEN.into(),
+        wild: true,
+        x,
+        hp: 10.0,
+        max_hp: 10.0,
+        anchor_x: x,
+        target_x: x,
+        ..crate::state::Troop::default()
+    });
+    assert!(
+        isl.stages[0].troops.last().is_some_and(|t| t.is_wild()),
+        "Landstreicher"
+    );
+    isl.stages[0].players[p].x = x + 0.3;
+    let player = isl.stages[0].players[p].clone();
+    assert!(
+        crate::world::travel::stairs_at(&isl.stages[0], None, &player).is_none(),
+        "das Ziel ist näher"
+    );
+    isl.stages[0].players[p].x = down - 0.3;
+    let player = isl.stages[0].players[p].clone();
+    assert!(
+        crate::world::travel::stairs_at(&isl.stages[0], None, &player).is_some(),
+        "die Treppe ist näher"
+    );
+}
+
 #[test]
 fn island_travel_aborts_when_leaving_point() {
     let data = test_data();
     let mut isl = must_island(&data, "reise-d", &[0, 1]);
+    let mut v = (*isl.values()).clone();
+    v.native_rules = false; // Stehen als Reise kennt nur Go
+    let v = std::sync::Arc::new(v);
+    isl.stages
+        .iter_mut()
+        .for_each(|w| w.vals = Some(std::sync::Arc::clone(&v)));
     let p = add_island_player(&mut isl, 0);
-    let x = exit_x(&isl.stages[0]);
+    let x = down_x(&mut isl.stages[0]);
     stand_for(&mut isl, &data, 1.2, &BTreeMap::from([((0, p), x)]));
     stand_for(&mut isl, &data, 0.5, &BTreeMap::from([((0, p), x - 20.0)])); // weg vom Punkt: Fortschritt zurück auf 0
     stand_for(&mut isl, &data, 1.2, &BTreeMap::from([((0, p), x)]));
@@ -148,7 +253,7 @@ fn island_dead_and_free_players_do_not_travel() {
     let (dead, free) = (add_island_player(&mut isl, 0), add_island_player(&mut isl, 0));
     fell(&mut isl.stages[0], dead);
     isl.stages[0].players[free].free = true;
-    let x = exit_x(&isl.stages[0]);
+    let x = down_x(&mut isl.stages[0]);
     stand_for(&mut isl, &data, 3.0, &BTreeMap::from([((0, dead), x), ((0, free), x)]));
     assert!(
         isl.stage_of(0) == Some(0) && isl.stage_of(1) == Some(0),
@@ -161,7 +266,7 @@ fn island_travel_without_target_stage_stays() {
     let data = test_data();
     let mut isl = must_island(&data, "reise-f", &[0, 1]); // Tiefe 2 gibt es global, aber nicht in dieser Insel
     let p = add_island_player(&mut isl, 1);
-    let x = exit_x(&isl.stages[1]);
+    let x = down_x(&mut isl.stages[1]);
     stand_for(&mut isl, &data, 3.0, &BTreeMap::from([((1, p), x)]));
     assert_eq!(isl.stage_of(0), Some(1), "ohne Zielstufe bleibt der Spieler stehen");
 }
@@ -172,9 +277,9 @@ fn island_travel_deterministic() {
     let run = || {
         let mut isl = must_island(&data, "reise-g", &[0, 1, 2]);
         let (a, b) = (add_island_player(&mut isl, 0), add_island_player(&mut isl, 1));
-        let xa = exit_x(&isl.stages[0]);
+        let xa = down_x(&mut isl.stages[0]);
         stand_for(&mut isl, &data, 2.5, &BTreeMap::from([((0, a), xa)]));
-        let xb = exit_x(&isl.stages[1]);
+        let xb = down_x(&mut isl.stages[1]);
         stand_for(&mut isl, &data, 5.0, &BTreeMap::from([((1, b), xb)]));
         island_json(&isl)
     };

@@ -11,7 +11,8 @@ use super::links::{
     MERCHANT_ID, crowned, damage_merchant, drop_crown, each_passive, hit_coins, hit_event, invulnerable, is_ruin,
     is_wave_enemy, troop_damage, values,
 };
-use super::{Event, Player, ResourceNode, Site, Troop, World};
+use super::{Enemy, Event, Player, ResourceNode, Site, Troop, World, WorldValues};
+use crate::unit::flee::NEAR_REST;
 
 /// Go: `causeOther`, die Todesursache in crownFallen, wenn kein Gegner den Schaden verursacht hat.
 pub const CAUSE_OTHER: &str = "other";
@@ -87,19 +88,30 @@ pub fn is_dangerous(w: &World) -> bool {
 }
 
 /// B-1253: Handwerker (mit Hammer) arbeiten ab Sonnenaufgang weiter, auch wenn noch Wellen-Gegner leben; sie suchen
-/// nur nachts oder bei Feindkontakt (Gegner in Hörweite) Schutz. Alle anderen wie `is_dangerous`. Native Regel: Die
-/// Vergleichsläufe mit Go (`native_rules = false`) rechnen für alle mit `is_dangerous`.
+/// nur nachts oder bei Feindkontakt (Gegner in Hörweite) Schutz. Alle anderen wie `is_dangerous`, dazu bei Kontakt mit dem
+/// freiwilligen Endboss oder seinen Beschwörungen (B-1419), die zu keiner Welle gehören. Native Regel: Die Vergleichsläufe
+/// mit Go (`native_rules = false`) rechnen für alle mit `is_dangerous`.
 pub fn danger_for(w: &World, ti: usize) -> bool {
+    let t = &w.troops[ti];
+    // Wer den Feind schon hört, hört ihn bis `NEAR_REST` weiter: Fliehen und Bummeln wechseln an der Grenze nicht hin und her
+    let rest = if t.near_foe { NEAR_REST } else { 0.0 };
+    let (from, to) = (t.x - rest, t.x + rest);
     if !own_danger(w, ti) {
-        return is_dangerous(w);
+        return is_dangerous(w) || side_foe_on_way(w, from, to);
     }
-    w.cycle.phase == "night" || enemy_on_way(w, w.troops[ti].x, w.troops[ti].x)
+    w.cycle.phase == "night" || enemy_on_way(w, from, to, |_| true)
 }
 
 /// B-1253: Liegt ein Gegner in Hörweite des Wegs des Handwerkers nach `to`? Solche Ziele wählt er nicht: Er ließe den
-/// Auftrag am Rand der Hörweite liegen, nähme ihn gleich wieder an und pendelte.
+/// Auftrag am Rand der Hörweite liegen, nähme ihn gleich wieder an und pendelte. Die anderen Bauern meiden so nur den
+/// freiwilligen Endboss und seine Beschwörungen (B-1419).
 pub fn way_blocked(w: &World, ti: usize, to: f64) -> bool {
-    own_danger(w, ti) && enemy_on_way(w, w.troops[ti].x, to)
+    let x = w.troops[ti].x;
+    if own_danger(w, ti) {
+        enemy_on_way(w, x, to, |_| true)
+    } else {
+        side_foe_on_way(w, x, to)
+    }
 }
 
 /// B-1253: Gefahr, wie sie die Handwerker sehen, für die Anzeige an Bauplätzen: mit nativen Regeln nur die Nacht.
@@ -115,11 +127,17 @@ fn own_danger(w: &World, ti: usize) -> bool {
     w.troops[ti].hammer && crate::state::links::values(w).native_rules
 }
 
-fn enemy_on_way(w: &World, from: f64, to: f64) -> bool {
+fn side_foe_on_way(w: &World, from: f64, to: f64) -> bool {
+    w.enemies.iter().any(|e| e.side) && enemy_on_way(w, from, to, |e| e.side)
+}
+
+fn enemy_on_way(w: &World, from: f64, to: f64, counts: impl Fn(&Enemy) -> bool) -> bool {
     let values = crate::state::links::values(w);
     let near = values.troops.get("peasant").map_or(0.0, |d| d.fetch_enemy_distance);
     let (lo, hi) = (from.min(to) - near, from.max(to) + near);
-    w.enemies.iter().any(|e| e.hp > 0.0 && e.x >= lo && e.x <= hi)
+    w.enemies
+        .iter()
+        .any(|e| e.hp > 0.0 && e.x >= lo && e.x <= hi && counts(e))
 }
 
 /// Go: `outerWall`, die intakte Mauer auf der Seite `side` (-1 links, 1 rechts), die am weitesten außen steht.
@@ -209,9 +227,15 @@ pub fn apply_damage_by(w: &mut World, target_id: i64, damage: f64, cause: &str, 
     hit_site(w, target_id, damage, isl);
 }
 
+/// Die Treppe nach oben nimmt mit nativen Regeln keinen Schaden (B-1385, 🧑 2026-12-24): Ein Monarch kommt immer hoch.
+pub fn indestructible(v: &WorldValues, s: &Site) -> bool {
+    v.native_rules && s.kind == "stairsUp"
+}
+
 /// Der Platz-Zweig von `applyDamageBy`: nur gebaute Plätze nehmen Schaden; ein zerstörter wird wieder leer.
 fn hit_site(w: &mut World, id: i64, damage: f64, isl: Option<&IslandRef>) {
-    let Some(s) = w.site_mut(id).filter(|s| s.state == "built") else {
+    let v = values(w);
+    let Some(s) = w.site_mut(id).filter(|s| s.state == "built" && !indestructible(&v, s)) else {
         return;
     };
     s.hp -= damage;
@@ -289,13 +313,14 @@ pub fn free_hit(w: &mut World, pi: usize) -> bool {
 }
 
 /// Go: `destroySite`: Der Bauplatz ist wieder leer und muss neu bezahlt werden; eine Ruine bleibt Ruine. `id` ist die ID
-/// des Platzes (in `sites` oder der Hub-Ausbau-Platz).
+/// des Platzes (in `sites` oder der Hub-Ausbau-Platz). Die Treppe nach oben bleibt stehen (`indestructible`).
 pub fn destroy_site(w: &mut World, id: i64) {
-    let Some(s) = w.site(id) else {
+    let v = values(w);
+    let Some(s) = w.site(id).filter(|s| !indestructible(&v, s)) else {
         return;
     };
     let (kind, x, sid, was_built) = (s.kind.clone(), s.x, s.id, s.state == "built");
-    let max_hp = values(w).buildings.get(&kind).map_or(0.0, |b| b.hp);
+    let max_hp = v.buildings.get(&kind).map_or(0.0, |b| b.hp);
     let fresh = Site {
         id: sid,
         kind: kind.clone(),

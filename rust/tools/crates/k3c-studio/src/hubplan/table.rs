@@ -25,6 +25,8 @@ struct Site {
     from_depth: i64,
     needs_deeper: bool,
     hub_level: i64,
+    /// Eigene Hub-Stufe auf Tiefe 0, 0 = keine (B-1385).
+    top_hub_level: i64,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -185,11 +187,13 @@ fn hub_level_of(site: &Site) -> i64 {
 fn check_levels(hub: &Hub) -> Result<(), String> {
     let count = hub.levels.len();
     for site in hub.sites.iter().chain(&hub.island_sites) {
-        if usize::try_from(hub_level_of(site)).is_ok_and(|level| level > count) {
-            let (kind, level) = (&site.kind, site.hub_level);
-            return Err(format!(
-                "hub.json: platz {kind} hat hubLevel {level}, aber nur {count} levels"
-            ));
+        for (field, level) in [("hubLevel", site.hub_level), ("topHubLevel", site.top_hub_level)] {
+            if usize::try_from(level).is_ok_and(|level| level > count) {
+                let kind = &site.kind;
+                return Err(format!(
+                    "hub.json: platz {kind} hat {field} {level}, aber nur {count} levels"
+                ));
+            }
         }
     }
     Ok(())
@@ -250,6 +254,9 @@ fn site_text(site: &Site, island: bool) -> String {
     }
     if site.needs_deeper {
         text += " (nur mit tieferer Stufe)";
+    }
+    if site.top_hub_level > 0 {
+        text += &format!(" (auf Tiefe 0 ab Hub-Stufe {})", site.top_hub_level);
     }
     if island {
         text += " (je Insel)";

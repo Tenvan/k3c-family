@@ -46,7 +46,7 @@ impl Room {
                 ])
             }
             "shieldPlus" => dev_add_shield(&mut self.isl, map.index(a)?).then(Vec::new), // RU36.3, B-1158
-            "bossPhase" => dev_boss_phase(&mut self.isl).map(|phase| vec![attr("phase", phase)]),
+            "bossPhase" => dev_boss_phase(&mut self.isl, map.index(a)).map(|phase| vec![attr("phase", phase)]),
             "event" => {
                 dev_start_event(&mut self.isl, &env.data.difficulty, &a.event).then(|| vec![attr("event", &a.event)])
             }

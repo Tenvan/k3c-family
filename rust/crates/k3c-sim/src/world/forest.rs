@@ -1,7 +1,7 @@
 //! WD1.1 (B-1204): Voller Baumwuchs auf der Oberfläche. Mit nativen Regeln hat auf Tiefe 0 jeder Chunk außer dem Hub-Chunk
 //! die volle Dichte des Chunk-Typs `forest` (Bereich `tree` in `resourcesPerChunk`, sonst 32 bis 42), auch Ereignis-,
 //! Portal- und Ausgang-Chunks. Baumfrei bleiben der Hub-Streifen (bis `HUB_MARGIN` Units vor dem ersten Mauer-Bauplatz je
-//! Seite) und je Truhe, Lager, Portal, Ausgang und Hafen eine Lichtung vom Radius `CLEARING_RADIUS`. Die Würfel kommen aus
+//! Seite) und je Truhe, Lager, Portal, Ausgang, Hafen und Bau eine Lichtung vom Radius `CLEARING_RADIUS`. Die Würfel kommen aus
 //! einem eigenen Strom `<seed>:wald`, die Sim-Würfel bleiben unberührt. Der Hafen-Chunk gehört `plant_harbor_trees`.
 
 use k3c_level::level::HARBOR_KIND;
@@ -14,7 +14,7 @@ pub const CLEARING_RADIUS: f64 = 6.0;
 /// Abstand des Waldrands im Hub in Units vor dem ersten Mauer-Bauplatz.
 pub const HUB_MARGIN: f64 = 4.0;
 /// Ereignisse, um die eine Lichtung bleibt.
-const CLEARING_KINDS: [&str; 5] = ["chest", "recruitCamp", "portal", "exit", HARBOR_KIND];
+const CLEARING_KINDS: [&str; 6] = ["chest", "recruitCamp", "portal", "exit", "lair", HARBOR_KIND];
 
 /// Ist der Wald dieser Regel aktiv? Nur native Regeln auf der Oberfläche (Tiefe 0).
 pub fn forest_active(w: &World, v: &WorldValues) -> bool {

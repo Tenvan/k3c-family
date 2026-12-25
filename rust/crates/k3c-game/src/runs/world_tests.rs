@@ -61,15 +61,15 @@ fn world_check() {
     );
 }
 
-/// B-981 (Review WE5.7): level setzt den Bau wie das Spiel in die tiefste Stufe der Insel, auch in Biomen ohne Feld `lair`.
+/// B-981, B-1419: level setzt den Bau wie das Spiel in jede Stufe der Insel, auch in Biomen ohne Feld `lair`.
 #[test]
-fn world_level_bau_in_tiefster_stufe() {
+fn world_level_bau_in_jeder_stufe() {
     let copy = DataCopy::new("kurz");
     let kurz = r#"{"id":"kurz","name":"Kurz","extends":"standard",
         "combat":{"mode":"groups","groupSize":5},
         "islands":[{"id":"island1","name":"Insel 1","depths":[0,1],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}]}"#;
     std::fs::write(copy.0.join("worlds/kurz.json"), kurz).expect("Welt schreiben");
-    for (stage, want) in [0, 1].into_iter().zip([0usize, 1]) {
+    for stage in [0, 1] {
         let input = format!(r#"{{"op":"level","world":"kurz","island":"island1","stage":{stage},"seed":"k3c"}}"#);
         let (code, out, err) = call_in(&copy.path(), &input, &["world"]);
         assert_eq!(code, EXIT_OK, "{err} {out}");
@@ -79,6 +79,6 @@ fn world_level_bau_in_tiefster_stufe() {
             .iter()
             .filter(|e| e["kind"] == "lair")
             .count();
-        assert_eq!(got, want, "Stufe {stage}: {got} Baue, erwartet {want}");
+        assert_eq!(got, 1, "Stufe {stage}: {got} Baue");
     }
 }

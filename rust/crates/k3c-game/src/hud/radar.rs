@@ -8,6 +8,7 @@ use super::texts::name_of;
 use crate::view::cell::Camera;
 use crate::view::frame::Stage;
 use k3c_sim::state::World;
+use k3c_sim::world::travel::exit_open;
 
 /// RadarKind ist die Art eines Markers (Zeichenreihenfolge: Burg, Portale, Ausgang, Treppen, Gegner, Monarchen).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -62,7 +63,7 @@ pub fn radar_markers(out: &mut Vec<RadarMarker>, w: &World, self_index: i64) {
         out.push(marker(RadarKind::Portal, x));
     }
     for e in &w.level.entities {
-        if e.kind == "exit" {
+        if e.kind == "exit" && exit_open(w) {
             out.push(marker(RadarKind::Exit, e.x));
         }
     }

@@ -99,6 +99,8 @@ pub struct Figure {
     pub caller: Caller,
     /// Seit wann ein stehender Boss sich umdrehen will
     pub turn: Option<f64>,
+    /// Schritte der gemalten Leute (walk.rs)
+    pub walk: super::walk::Walk,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -129,20 +131,26 @@ impl Actors {
         if self.cat.is_none() {
             return;
         }
-        self.now += self.time.listen(f);
+        self.step = self.time.listen(f);
+        self.now += self.step;
         self.generation += 1;
         // Die Auflösung liegt während der Runde außerhalb (ohne Allokation: leere Tabellen), damit listen_enemy `&mut
-        // self` nehmen kann; aufgelöst wird nur in `assets` (Laden der Level), nie hier.
+        // self` nehmen kann; aufgelöst hat sie `follow_skins`.
         let skins = std::mem::take(self.skins.get_mut());
         for st in &f.stages {
             let Some(w) = &st.world else {
                 continue;
             };
-            self.stage_painted = self
-                .lib
-                .as_ref()
-                .is_some_and(|l| l.borrow().painted_level(&st.level).is_some());
+            self.stage_painted = false;
+            if let Some(l) = &self.lib {
+                let l = l.borrow();
+                if l.loads(&st.level) {
+                    continue; // dort zeichnet niemand; Rig-Bilder zu laden, hielte die andere Hälfte auf
+                }
+                self.stage_painted = l.painted_level(&st.level).is_some();
+            }
             self.listen_players(w, st.index, &f.events);
+            self.scout(w);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
             }
@@ -161,7 +169,7 @@ impl Actors {
     fn listen_players(&mut self, w: &SimWorld, stage: i64, events: &[Event]) {
         let mount_ref = self.cat.as_ref().map_or(0.0, |c| c.mount_ref);
         for p in &w.players {
-            let Some(look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
+            let Some(mut look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
                 return;
             };
             let k = Key {
@@ -169,8 +177,12 @@ impl Actors {
                 class: Class::Player,
                 id: p.id,
             };
-            // Gemalt ist bisher nur das Pferd des Katalogs
-            let horse = self.cat.as_ref().is_some_and(|c| c.mount_of(&p.mount) == c.mount);
+            let rider = self.rider_of(&k, p);
+            if let Some(r) = rider {
+                look.asset.clear();
+                look.asset.push_str(r);
+            }
+            let horse = rider.is_some() || self.cat.as_ref().is_some_and(|c| c.mount_of(&p.mount) == c.mount);
             let stage_painted = self.stage_painted;
             self.stage_painted = stage_painted && horse;
             let mut fg = self.figure(k, look, true);
@@ -241,13 +253,15 @@ impl Actors {
         };
         let (want, dir) = troop_want(t.data_kind(), m, working(t), nearest_enemy_dir(w, t.x));
         let (want, dir) = self.at_festival(w, t, (want, dir));
-        let want = if fg.painted { painted_want(want, t) } else { want };
-        self.apply(&mut fg, &want);
-        self.stride(&mut fg, t.x);
-        fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
-        if dir != 0 {
-            fg.left = dir < 0;
+        if fg.painted {
+            self.walk(w, t, &mut fg, painted_want(want, t), dir);
+        } else {
+            self.apply(&mut fg, &want);
+            if dir != 0 {
+                fg.left = dir < 0;
+            }
         }
+        fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
         fg.known = true;
         fg.x = t.x;
         fg.cd = t.cooldown;

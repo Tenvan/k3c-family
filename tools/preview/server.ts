@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { settlement } from './buildings';
 import { DEFAULT_SEED, gameEngine, shared, level, SEED, type Engine } from './level';
 import { listing } from './listing';
+import { stable } from './mounts';
 import { pictureDir } from './pictures';
 import { keyOf } from './places';
 import type { Paths } from './store';
@@ -153,6 +154,7 @@ const ANSWERS: Record<string, Answer> = {
   '/list': ({ paths }, send) => send(200, JSON.stringify({ ...listing(paths), stamp: pageStamp() }), JSON_TYPE),
   '/welten': ({ paths }, send) => send(200, JSON.stringify(worlds(paths)), JSON_TYPE),
   '/gebaeude': ({ paths }, send, query) => send(200, JSON.stringify(settlement(paths, query.get('welt') ?? undefined)), JSON_TYPE),
+  '/reittiere': ({ paths }, send, query) => send(200, JSON.stringify(stable(paths, query.get('welt') ?? undefined)), JSON_TYPE),
   '/ebene': ({ paths, engine }, send, query) => void sendLevel(paths, engine, send, query),
 };
 
