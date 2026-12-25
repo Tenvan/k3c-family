@@ -20,14 +20,14 @@ use k3c_platform::Canvas;
 use k3c_sim::state::World as SimWorld;
 
 use crate::art::flashes::Flashes;
-use crate::art::skins::{FileProbe, Probe, Rules, Skins, is_figure, no_variants, world_skins};
+use crate::art::skins::{Probe, Rules, Skins, is_figure, no_variants, world_skins};
 use crate::art::spelltime::ShowClock;
 use crate::art::{Library, Painter};
 
 /// Animationen, die ein Ersatz-Gegner als Sheet mindestens braucht (anim.rs; sonst bleibt die ganze Art Basis).
 const FIGURE_ANIMS: [&str; 3] = [anim::ANIM_IDLE, anim::ANIM_RUN, anim::ANIM_ATTACK];
 
-/// `skin_rules`: Ersatz-Gegner und -Bosse brauchen Ruhe, Lauf und Angriff als Sheet oder ein Rig (B-994).
+/// `skin_rules`: Ersatz-Gegner und -Bosse brauchen Ruhe, Lauf und Angriff (B-994).
 pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
     Rules {
         probe,
@@ -49,19 +49,27 @@ pub mod festival;
 pub mod figures;
 pub mod figures_pose;
 pub mod foes;
+mod footing;
 pub mod gauge;
 pub mod gestures;
+mod halt;
 pub mod jobmarks;
 pub mod levels;
 pub mod markdraw;
 pub mod marks;
 pub mod painted;
+mod painted_signs;
 pub mod placeholder;
 pub mod pose;
+mod riders;
 pub mod sizes;
 pub mod swarm;
 pub mod towers;
+mod walk;
 mod windup;
+
+#[cfg(test)]
+mod loading_tests;
 
 use catalog::{Catalog, load_catalog};
 use combatmarks::MARK_ASSETS;
@@ -82,10 +90,14 @@ pub struct Actors {
     /// Darstellungszeit in Sekunden seit dem ersten Frame (steht in der Pause) und die Uhr, aus der sie läuft
     pub now: f64,
     pub time: ShowClock,
+    /// Sekunden seit dem Takt davor (0 in der Pause)
+    pub step: f64,
+    /// Welt-x der lebenden Gegner der gerade abgeglichenen Stufe, sortiert (walk.rs)
+    pub foes: Vec<f64>,
     pub warned: BTreeMap<WarnKey, bool>,
     /// Assets, die als Sheet gezeichnet werden (AssetSource)
     pub sheets: Vec<String>,
-    /// Welt-Skins der aktiven Welt, aufgelöst beim Laden der Level (`assets`, B-994)
+    /// Welt-Skins der aktiven Welt, aufgelöst beim Laden der Level (`assets`, B-994) und im Takt (`ActorsDrawer`)
     pub skins: RefCell<Skins>,
     /// Boss-Sheets, die nicht ladbar sind und als Platzhalter erscheinen (placeholder.rs, B-1322)
     pub placeholders: RefCell<BTreeSet<String>>,
@@ -110,6 +122,8 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
         generation: 0,
         now: 0.0,
         time: ShowClock::default(),
+        step: 0.0,
+        foes: Vec::new(),
         warned: BTreeMap::new(),
         sheets: Vec::new(),
         skins: RefCell::default(),
@@ -171,11 +185,11 @@ impl Actors {
         k3c_platform::log::info("✅ Figuren geladen", &[("rigs", &n), ("sheets", &self.sheets.len())]);
     }
 
-    /// Löst die Skin-Tabelle der Welt w auf (Weltwechsel tauscht). Eine Welt ohne Wertesatz (Asset-Listen ohne Spiel)
-    /// lässt die Auflösung stehen.
-    pub fn prepare_skins(&self, w: &SimWorld, probe: &dyn Probe) {
-        if w.vals.is_some() {
-            self.skins.borrow_mut().prepare(world_skins(w), &skin_rules(probe));
+    /// Löst die Skin-Tabelle der laufenden Welt auf (Weltwechsel tauscht). Welten ohne Wertesatz (Asset-Listen ohne Spiel)
+    /// lassen die Auflösung stehen.
+    pub fn follow_skins<'w>(&self, worlds: impl IntoIterator<Item = &'w SimWorld>) {
+        if let Some(lib) = &self.lib {
+            self.skins.borrow_mut().follow(worlds, lib, skin_rules);
         }
     }
 }
@@ -183,15 +197,12 @@ impl Actors {
 impl AssetSource for Actors {
     /// Assets nennt die Sheets der `requisite`-Figuren, die im Level vorkommen können (Biom und Tiefe der Welt,
     /// levels.rs).
-    /// Löst vorher die Welt-Skins auf (nur hier, nicht im Frame) und nennt die Sheets der Ersatz-Figuren mit.
+    /// Löst vorher die Welt-Skins auf und nennt die Sheets der Ersatz-Figuren mit.
     fn assets(&self, _level: &str, w: &SimWorld) -> Vec<String> {
         let Some(cat) = &self.cat else {
             return Vec::new();
         };
-        if let Some(lib) = &self.lib {
-            let probe = FileProbe::of(lib.borrow().config());
-            self.prepare_skins(w, &probe);
-        }
+        self.follow_skins([w]);
         let skins = self.skins.borrow();
         let active = skins.active(world_skins(w)).then_some(&*skins);
         let mut out = cat.level_sheets(w, active);

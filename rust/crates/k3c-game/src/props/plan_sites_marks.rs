@@ -43,6 +43,31 @@ pub const RUBBLE_STONES: [[f64; 3]; 6] = [
 /// Gemalte Schäden je Schadensstufe, auf Mauerwerk (2 × 2,6 Units) und auf Holz (2 × 1,5 Units).
 const STONE_CRACKS: [&str; 3] = ["objekte/riss-1", "objekte/riss-2", "objekte/riss-3"];
 const WOOD_CRACKS: [&str; 3] = ["objekte/riss-holz-1", "objekte/riss-holz-2", "objekte/riss-holz-3"];
+/// Die Pagode (Turm in Sengoku) hat eigene Schadensblätter, deckungsgleich auf ihrem Fußpunkt.
+const PAGODA: &str = "gebaeude-paper/pagode";
+const PAGODA_CRACKS: [&str; 3] = [
+    "objekte/riss-pagode-1",
+    "objekte/riss-pagode-2",
+    "objekte/riss-pagode-3",
+];
+
+/// Blatt und Lage des Schadens der Stufe `stage` (1 … 3) am Bau mit Bild `asset`, `anim`.
+fn crack_of(kind: &str, asset: &str, anim: &str, stage: i64) -> Option<(Look, Wound)> {
+    let i = usize::try_from(stage - 1).ok().filter(|i| *i < 3)?;
+    if asset == PAGODA {
+        let pose = if anim == "stand" { "stand" } else { "idle" };
+        let whole = Wound {
+            x: 0.0,
+            y: 0.0,
+            k: 1.0,
+            wood: false,
+        };
+        return Some((Look::new(PAGODA_CRACKS[i], pose), whole));
+    }
+    let w = wound(kind, anim)?;
+    let sheets = if w.wood { WOOD_CRACKS } else { STONE_CRACKS };
+    Some((Look::new(sheets[i], "idle"), w))
+}
 
 /// Freie Wandfläche eines Baus für den Schaden (die Treppe hinab hat keine): Mitte und Fuß in Units ab Fußpunkt, Größe, Holz oder Stein.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -211,11 +236,10 @@ impl Planner {
         if !self.gilded() {
             return self.cracks(s.x, crack, h, stage);
         }
-        let Some(w) = wound(&s.kind, l.anim).filter(|_| (1..=3).contains(&stage)) else {
+        let Some((crack, w)) = crack_of(&s.kind, self.skin(l).asset, l.anim, stage) else {
             return;
         };
-        let sheets = if w.wood { WOOD_CRACKS } else { STONE_CRACKS };
-        self.wall_mark(Look::new(sheets[stage as usize - 1], "idle"), s.x + w.x, w.y, w.k);
+        self.wall_mark(crack, s.x + w.x, w.y, w.k);
     }
 
     /// Ein gemaltes Stück auf der Wand; knapp über dem Boden, damit es keinen eigenen Schatten wirft.
@@ -251,3 +275,7 @@ impl Planner {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "plan_sites_marks_tests.rs"]
+mod plan_sites_marks_tests;

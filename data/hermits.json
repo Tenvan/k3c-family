@@ -10,7 +10,7 @@
     "edgeMarginMaxUnits": 16,
     "rangeUnits": 2.5
   },
-  "hubSite": { "id": "hermitHall", "offsetUnits": -48, "hubLevel": 2 },
+  "hubSite": { "id": "hermitHall", "offsetUnits": 48, "hubLevel": 2 },
   "worlds": {
     "sengoku": "swordsmith",
     "nil": "priestess"

@@ -1,7 +1,8 @@
 //! Gefahr aus Sicht der Musik (B-1338): ein laufender Angriff oder Gegner im Bild. Reine Logik mit einem Takt Gedächtnis.
 //!
 //! Ein Angriff beginnt mit der Welle, also schon, wenn die ersten Gegner noch in der Warteschlange der Portale stehen; er
-//! endet mit dem letzten Gegner. Ein Boss zählt eigens, sobald ihn jemand sieht. Fliehende zählen nur, solange man sie sieht, Wachen eines Lagers nur in der Nähe.
+//! endet mit dem letzten Gegner. Ein Boss zählt eigens, sobald ihn jemand sieht. Fliehende zählen nur, solange man sie sieht,
+//! Wachen eines Lagers und der freiwillige Endboss samt Beschwörungen (B-1419) nur in der Nähe.
 
 use k3c_sim::enemies::is_wave_enemy;
 use k3c_sim::state::{Enemy, World};
@@ -73,7 +74,7 @@ impl Watch {
             left |= w
                 .enemies
                 .iter()
-                .any(|e| e.guard && distance(e, &self.ears) <= STILL_THERE);
+                .any(|e| !is_wave_enemy(e) && distance(e, &self.ears) <= STILL_THERE);
         }
         if falling {
             danger = danger.max(before);
@@ -94,7 +95,7 @@ impl Watch {
         }
         let guard = if before == Danger::None { IN_VIEW } else { LOSE_VIEW };
         let near = w.enemies.iter().filter(|e| e.hp > 0.0).any(|e| {
-            let limit = if e.guard { guard } else { IN_VIEW };
+            let limit = if is_wave_enemy(e) { IN_VIEW } else { guard };
             distance(e, &self.ears) <= limit
         });
         if near { Danger::Near } else { Danger::None }

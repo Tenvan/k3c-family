@@ -11,7 +11,7 @@ dazu Flucht, Begleitschutz, Rüstung und Lager.
 - `jobs.rs`: `find_job`, `site_job`, `build_job`, `release_job`, `ascend_job`/`ascend`. `professions.rs`: `OfferTarget`, Berufe an Angebots-Zahlzielen.
 - Kämpfer: `warrior.rs` (Schwert, Verlust, `pay_sword`, `is_fighter`), `archer.rs` (`step_archer`, Turm), `armor.rs` (`fetchArmor`, `assign`,
   `step_errand`), `escort.rs` (Begleitschutz im Endboss-Kampf).
-- `hammer.rs`: `Product`, `PlaceProduct`, `belt_cost` (Hammer als Werkzeuggürtel, nur Bauer mit Hammer baut). `flee.rs`: Flucht getroffener Bürger.
+- `hammer.rs`: `Product`, `PlaceProduct`, `belt_cost` (Hammer als Werkzeuggürtel, nur Bauer mit Hammer baut). `flee.rs`: Flucht getroffener Bürger, `Troop::near_foe` (Feind in Hörweite, mit Nachlauf; auch `danger_for` und Waffen-Holen richten sich danach) und Fluchttempo (`run_home`, auch für Träger, B-1420).
 - `camp_guard.rs`: Landstreicher-Lager zwischen Bäumen, Taverne an der Stelle (`step_native_rules`).
 - Truppen sind Indizes (`ti`), Türme ihre Platz-ID.
 

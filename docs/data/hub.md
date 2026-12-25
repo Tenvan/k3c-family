@@ -17,6 +17,8 @@
 | `sites.*.kind` | Text | – | Gebäudeart am Bauplatz | workshop, nursery, tavern, … |
 | `sites.*.offsetUnits` | Zahl | Units | Position relativ zur Hub-Mitte | -52 bis 52 |
 | `sites.*.hubLevel` | Ganzzahl | Hub-Stufe | Ab dieser Stufe bezahlbar | 1 bis 4 |
+| `sites.*.topHubLevel` | Ganzzahl | Hub-Stufe | Eigene Stufe auf Tiefe 0 statt `hubLevel`; fehlt das Feld oder ist es 0, gilt `hubLevel`. Nur native Regeln (B-1385) | 1 (Treppe runter) |
+| `sites.*.topOnly` | Wahrheitswert | – | Platz nur auf Tiefe 0. Nur native Regeln (ECO1.6, B-1196) | true |
 | `sites.*.fromDepth` | Ganzzahl | Tiefe | Nur ab dieser Tiefe vorhanden | 1 |
 | `sites.*.needsDeeper` | Wahrheitswert | – | Nur wenn eine tiefere Stufe existiert | true |
 | `islandSites.*.offsetUnits` | Zahl | Units | Position der Insel-Bauplätze (Lager) | -26 |
@@ -41,8 +43,8 @@
 | `startTroops.craftsman` | Ganzzahl | Handwerker | Handwerker (Bauern mit Hammer) zu Spielbeginn zusätzlich, je Welt übersteuerbar (B-950) | 1 |
 | `castleSpareHammer` | Wahrheitswert | – | Die Burg legt zum Tagesbeginn einen Hammer ab, wenn es keinen Handwerker und keinen Hammer mehr gibt (B-950) | true |
 | `startTroops.archer` | Ganzzahl | Bogenschützen | Bogenschützen zu Spielbeginn | 2 |
-| `travel.rangeUnits` | Zahl | Units | Reichweite am Eingang bzw. an der Treppe | 3 |
-| `travel.seconds` | Zahl | s | Wartezeit für den Stufenwechsel | 2 |
+| `travel.rangeUnits` | Zahl | Units | Reichweite an der Treppe und am Steg des Hafens | 3 |
+| `travel.seconds` | Zahl | s | Wartezeit am Steg, bis das Schiff mit bestätigtem Ziel ablegt; an der Treppe wechselt nativ sofort die Aktionstaste (B-1385) | 2 |
 
 ## Wirkung auf das Balancing
 

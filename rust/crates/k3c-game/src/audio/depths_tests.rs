@@ -285,6 +285,16 @@ fn the_next_depth_loads_before_the_change() {
         up.contains(&LEVELS[0].music) && up.contains(&LEVELS[0].hooves[0]),
         "{up:?}"
     );
+    // B-1385 AC-04: Am alten Tiefen-Eingang lädt nichts vor
+    let mut w = world(2, &[0.0]);
+    w.level.entities = vec![k3c_level::types::Entity {
+        kind: "exit".into(),
+        x: 10.0,
+        ..Default::default()
+    }];
+    let mut f = frame(&[2]);
+    f.stages[0].world = Some(Rc::new(w));
+    assert_eq!(planner().plan(&f).soon, LEVELS[1].hooves);
     for (state, x) in [("unpaid", 10.0), ("built", 60.0)] {
         assert_eq!(
             at("stairsDown", state, x),

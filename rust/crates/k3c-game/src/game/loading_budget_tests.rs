@@ -109,10 +109,14 @@ fn nach_einem_grossen_blatt_wartet_das_gemalte() {
         .unwrap()
         .want(&[need("forest"), need("cave")], &[]);
     c.take_strips().for_each(drop); // der Wald vom Öffnen
-    // Ohne Platz gelesen: Das Blatt und die Streifen der Höhle liegen bereit
-    for _ in 0..100 {
+    // Ohne Platz lesen, bis das Blatt und die Streifen der Höhle bereitliegen; unter Last dauert das
+    let before = c.memory();
+    for _ in 0..12_000 {
         assert!(!ld.step_ahead(&mut lib.borrow_mut(), &mut 0, c).unwrap());
         lib.borrow_mut().run_packs(c, Some(&mut 0));
+        if ld.waiting() && c.memory() > before {
+            break;
+        }
         pause();
     }
     assert_eq!(c.take_strips().count(), 0);
@@ -123,4 +127,72 @@ fn nach_einem_grossen_blatt_wartet_das_gemalte() {
     g.run_beside(c);
     let painted: u64 = c.take_strips().map(|(_, s)| s.bytes()).sum();
     assert!(painted > 0 && painted <= ROOM, "im nächsten Bild: {painted}");
+}
+
+/// Über der Hälfte des Wartenden lädt sein Ladebild (`loading_view.rs`): Es teilt sich das Bild mit seiner Ebene, damit der
+/// andere Spieler flüssig weiterspielt, und erscheint trotzdem bald.
+#[test]
+fn ladebild_teilt_das_budget_mit_der_ebene() {
+    let c = &mut Batch::new();
+    let (mut g, lib, _) = game("budget-ladebild", &[], c);
+    let dir = lib.borrow().config().grafik_dir.join("gemalt");
+    // Beide aus drei Blättern von je 5 MiB
+    big(&dir.join("weltbilder/cave"), &["hinten", "mitte", "vorn"]);
+    big(&dir.join("hoehle/fels"), &["ruhe", "a", "b"]);
+    let packs = Packs::open(dir.parent().unwrap(), Box::new(Shelfmark::default()), need("forest"), c);
+    lib.borrow_mut().packs = packs.unwrap();
+    let start = |lib: &Rc<RefCell<Library>>, c: &mut Batch| {
+        let mut lib = lib.borrow_mut();
+        lib.packs.as_mut().unwrap().want(&[need("forest"), need("cave")], &[]);
+        lib.run_packs(c, Some(&mut 0));
+        lib.still("weltbilder/cave", c);
+    };
+    // Beginnt, wenn von beiden das erste Blatt gelesen ist und auf Platz wartet
+    let before = c.memory();
+    for _ in 0..12_000 {
+        start(&lib, c);
+        if c.memory() - before >= 2 * BIG {
+            break;
+        }
+        pause();
+    }
+    c.take_strips().for_each(drop);
+    let mut both = 0;
+    for _ in 0..12_000 {
+        g.run_pending_load(c);
+        let level: u64 = c.take_strips().map(|(_, s)| s.bytes()).sum();
+        let done = lib.borrow_mut().still("weltbilder/cave", c);
+        let picture: u64 = c.take_strips().map(|(_, s)| s.bytes()).sum();
+        assert!(level + picture <= ROOM, "{level} + {picture} Byte in einem Bild");
+        both += u32::from(level > 0 && picture > 0);
+        let ready = lib
+            .borrow()
+            .packs
+            .as_ref()
+            .is_some_and(|p| p.state("cave") == Pack::Ready);
+        if done && ready {
+            assert!(both > 0, "keiner wartet auf den anderen");
+            return;
+        }
+        pause();
+    }
+    panic!("wird nie fertig");
+}
+
+/// Ein großes Blatt samt Verkleinerungen.
+const BIG: u64 = 1000 * 1000 * 4;
+
+/// Legt ein Stück mit großen Blättern an.
+fn big(dir: &Path, anims: &[&str]) {
+    std::fs::create_dir_all(dir).unwrap();
+    let row = |a: &&str| {
+        png(&dir.join(format!("{a}.png")), 1000, 1000);
+        format!(r#""{a}":{{"datei":"{a}.png","rahmen":[0,0,9,9],"frameW":1000,"frameH":1000}}"#)
+    };
+    let rows: Vec<String> = anims.iter().map(row).collect();
+    std::fs::write(
+        dir.join("manifest.json"),
+        format!(r#"{{"animationen":{{{}}}}}"#, rows.join(",")),
+    )
+    .unwrap();
 }

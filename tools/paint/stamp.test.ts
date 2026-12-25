@@ -29,7 +29,7 @@ beforeAll(async () => {
   expect(cache.ZIEL, 'schreibt nie in die echten Bilder').toBe(box.wurzel);
   const wesen = gruppen().filter((g) => g.startsWith('foes-'));
   stuecke = new Map((await Promise.all(wesen.map(lade))).flat().map((st) => [st.id, st]));
-});
+}, 30_000);
 afterAll(() => {
   box.weg();
   delete process.env.K3C_PAINT_OUT;

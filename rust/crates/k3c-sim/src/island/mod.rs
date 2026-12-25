@@ -20,82 +20,80 @@ use crate::state::{IslandRef, PlayerCommand, World, WorldValues};
 use crate::world::state_mirror::{mirror_state, mirror_switch};
 use crate::world::{add_player_at, step};
 use stage_tag::tag_stage;
-
-pub mod chronicle;
-pub mod create;
-pub mod data;
-pub mod defeat;
-pub mod endboss;
-pub mod errand;
-pub mod fresh;
-pub mod harbor_start;
-pub mod keys;
-pub mod nature;
-pub mod options;
-pub mod save;
-pub mod save_load;
-pub mod save_parse;
-pub mod save_v3;
-pub mod save_v5;
-pub mod save_v8;
-pub mod sizes;
-mod stage_tag;
-pub mod storage;
-pub mod switch;
-pub mod targets;
-pub mod travel;
-pub mod victory;
-pub mod worlds;
-pub mod worlds_decode;
+use storage::built_storages;
 
 #[cfg(test)]
 mod carry_tests;
+pub mod chronicle;
 #[cfg(test)]
 mod chronicle_tests;
+pub mod create;
+pub mod data;
+pub mod defeat;
 #[cfg(test)]
 mod defeat_tests;
 #[cfg(test)]
 mod depths_tests;
+pub mod endboss;
 #[cfg(test)]
 mod endboss_tests;
+pub mod errand;
 #[cfg(test)]
 mod errand_tests;
+pub mod fresh;
+pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
+pub mod keys;
 #[cfg(test)]
 mod limit_tests;
+pub mod nature;
 #[cfg(test)]
 mod nature_tests;
+pub mod options;
 #[cfg(test)]
 mod options_tests;
 #[cfg(test)]
 mod planned_tests;
 #[cfg(test)]
 mod planned_world_tests;
+pub mod save;
 #[cfg(test)]
 mod save_boss_tests;
 #[cfg(test)]
 mod save_crown_tests;
+pub mod save_load;
 #[cfg(test)]
 mod save_null_tests;
+pub mod save_parse;
 #[cfg(test)]
 mod save_planned_tests;
 #[cfg(test)]
 mod save_tests;
+pub mod save_v3;
 #[cfg(test)]
 mod save_v3_tests;
 #[cfg(test)]
 mod save_v4_tests;
+pub mod save_v5;
+pub mod save_v8;
 #[cfg(test)]
 mod save_v8_tests;
+pub mod sizes;
 #[cfg(test)]
 mod sizes_tests;
+mod stage_tag;
+pub mod stairs;
 #[cfg(test)]
 mod start_tests;
+pub mod storage;
 #[cfg(test)]
 mod storage_tests;
+pub mod switch;
 #[cfg(test)]
 mod switch_etappe_tests;
+#[cfg(test)]
+mod switch_manual_tests;
 #[cfg(test)]
 mod switch_tests;
 #[cfg(test)]
@@ -104,16 +102,21 @@ pub(crate) mod switch_testutil;
 mod switch_world_tests;
 #[cfg(test)]
 mod takt_tests;
+pub mod targets;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 pub(crate) mod testutil;
+pub mod travel;
 #[cfg(test)]
 mod travel_tests;
+pub mod victory;
 #[cfg(test)]
 mod victory_tests;
 #[cfg(test)]
 mod view_tests;
+pub mod worlds;
+pub mod worlds_decode;
 #[cfg(test)]
 mod worlds_error_tests;
 #[cfg(test)]
@@ -154,8 +157,10 @@ pub struct Island {
     pub defeated_bosses: Vec<String>,
     /// Der Endboss der Insel ist besiegt (Siegvariante, Inselwechsel).
     pub endboss_defeated: bool,
-    /// Der laufende Kampf gegen den Endboss (boss_endboss.go); `None`, solange er wartet oder nach dem Sieg.
-    pub endboss: Option<EndbossFight>,
+    /// Tiefen, deren freiwilliger Endboss besiegt ist (B-1419); die tiefste steht in `defeated_bosses`.
+    pub beaten_lairs: Vec<i64>,
+    /// Die laufenden Endboss-Kämpfe (boss_endboss.go), mit nativen Regeln höchstens einer je Stufe (B-1419), sonst einer.
+    pub endboss: Vec<EndbossFight>,
     /// Münzen, die Spieler auf der Insel aufgehoben haben (Siegvariante gold, island_victory.go).
     pub gold_collected: i64,
     /// Die Insel hat ihr Ziel erreicht, `victory` kam schon.
@@ -181,6 +186,8 @@ pub struct Island {
     pub chronicle: Vec<chronicle::ChronicleEntry>,
     /// Gewähltes Ziel am Hafen (leer = erstes Ziel).
     pub chosen: String,
+    /// Wer das Ziel bestätigt hat (B-1381, nur native Regeln); nicht im Spielstand, nach dem Laden neu wählen.
+    pub chooser: Option<i64>,
     /// Wahlen des Takts je Spielerindex (island_targets.go); nur über den Schlüssel zugreifen.
     pub pending_choice: BTreeMap<i64, String>,
     /// Niederlage-Modus „Komplett verloren“ (defeat.rs): Die Insel ist zu Ende, `step_island` ändert nichts mehr.
@@ -255,8 +262,9 @@ impl Island {
             stage: i,
             defeat_resources: self.options.defeat == "resources",
             defeated_bosses: std::mem::take(&mut self.defeated_bosses),
-            endboss: self.endboss.take(),
+            endboss: self.take_fight(i),
             endboss_defeated: self.endboss_defeated,
+            lair_beaten: self.beaten_lairs.contains(&self.stages[i].biome.depth),
             over: false,
             halve_other_gold: false,
             stages: self.stages.len() as i64,
@@ -282,7 +290,7 @@ impl Island {
     pub fn sync_stock(&mut self) {
         let total: i64 = self.stages.iter().map(built_storages).sum();
         let (stages, stock_bonus, cheap_build) = (self.stages.len() as i64, self.dev.stock_bonus, self.dev.cheap_build);
-        let boss_gone = self.endboss.is_some() || self.endboss_defeated;
+        let closed: Vec<bool> = (0..self.stages.len()).map(|i| self.lair_closed(i)).collect();
         for (i, w) in self.stages.iter_mut().enumerate() {
             w.stock.clone_from(&self.stock);
             w.island_events = Some(IslandEvents {
@@ -290,17 +298,13 @@ impl Island {
                 nights: self.dev.nights.clone(),
             });
             // Lesende Sicht für HUD und Anzeige (B-1125): `IslandView::to_ref` baut daraus den `IslandRef` ohne Allokation
-            let lair_closed = boss_gone
-                || w.lair_boss
-                    .as_ref()
-                    .is_some_and(|b| self.defeated_bosses.contains(&b.id));
             w.island_view = Some(IslandView {
                 stage: i,
                 stages,
                 storages_elsewhere: total - built_storages(w),
                 stock_bonus,
                 cheap_build,
-                lair_closed,
+                lair_closed: closed[i],
             });
         }
     }
@@ -308,8 +312,8 @@ impl Island {
     /// Legt den Bezug nach dem Schritt einer Stufe zurück und übernimmt, was die Stufe an der Insel geändert hat.
     pub fn put_stage_ref(&mut self, r: IslandRef) {
         self.defeated_bosses = r.defeated_bosses;
-        self.endboss = r.endboss;
         self.endboss_defeated = r.endboss_defeated;
+        self.put_fight(r.stage, r.endboss, r.lair_beaten);
         self.gold_collected += r.gold_collected;
         self.chests_opened = r.chests_opened;
         self.merchant_visits = r.merchant_visits;
@@ -369,6 +373,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
         isl.put_stage_ref(r);
     }
     crate::bottle::step_bottle(isl); // B-1261: Flasche aufheben, Ziel setzen, erreichen oder verlieren
+    stairs::step_stairs(isl); // B-1385: eine fertige Treppe setzt die Gegentreppe
     errand::step_errands(isl, dt); // ECO1.7: Bürger gehen für Ausrüstung nach oben und zurück
     isl.sync_stock();
     crate::hermit::step::step_hermit(isl, dt); // RU62.10: Einwurf an der Hütte startet den Bau im Hub
@@ -381,7 +386,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
         check_victory(isl);
     }
     for (i, w) in isl.stages.iter_mut().enumerate() {
-        mirror_state(w, i, isl.endboss.as_ref());
+        mirror_state(w, i, isl.endboss.iter().find(|f| f.home == i));
     }
     for (i, w) in isl.stages.iter_mut().enumerate() {
         // nach dem Wechsel, damit auch `arrived` seine Stufe trägt
@@ -389,12 +394,4 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
             tag_stage(ev, i);
         }
     }
-}
-
-/// Gebaute Lager einer Stufe (Go: `Kind == "storage" && State == "built"`).
-fn built_storages(w: &World) -> i64 {
-    w.sites
-        .iter()
-        .filter(|s| s.kind == "storage" && s.state == "built")
-        .count() as i64
 }

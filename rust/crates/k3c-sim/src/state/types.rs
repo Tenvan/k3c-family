@@ -46,6 +46,10 @@ pub struct Player {
     pub pay_cooldown: f64,
     #[serde(rename = "paying")]
     pub paying: bool,
+    /// Der gehaltene Druck der Bezahl-Taste hat eine Treppe benutzt (B-1385): Bis zum Loslassen wirkt er nicht weiter,
+    /// auch nicht nach der Ankunft in der anderen Stufe. Nur mit nativen Regeln.
+    #[serde(rename = "stairsHeld", skip_serializing_if = "is_false")]
+    pub stairs_held: bool,
     /// Ziel, an dem gerade gezahlt wird ("site:3").
     #[serde(rename = "payKey")]
     pub pay_key: Option<String>,
@@ -210,6 +214,9 @@ pub struct Troop {
     /// Getroffener Bürger auf der Flucht zur Burg; ohne JSON.
     #[serde(skip)]
     pub fleeing: bool,
+    /// Bürger im Dienst: Ein Feind ist in Hörweite, mit Nachlauf (B-1420, `unit::flee`, nur native Regeln); ohne JSON.
+    #[serde(skip)]
+    pub near_foe: bool,
     /// Truppe im Angriff auf ein Portal; ohne JSON.
     #[serde(skip)]
     pub attacking: bool,

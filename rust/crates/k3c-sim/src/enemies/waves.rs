@@ -213,6 +213,9 @@ pub fn remove_dead_enemies(w: &mut World, mut isl: Option<&mut IslandRef>) {
             mark_cleared(w, &e); // keine Wirkung auf den Aggressionspool, kein Respawn
             continue;
         }
+        if e.side {
+            continue; // B-1419: gehört zu keiner Welle, sonst löste die Beschwörung laufend neue aus
+        }
         let percent = w.biome.cycle.percent_per_kill;
         add_pool(w, percent);
     }

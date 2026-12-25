@@ -41,7 +41,10 @@ fn rest_wie_go() {
         stresstests::FILE,
         &stresstests::load(&raw(stresstests::FILE)).expect("laden"),
     );
-    same_as_go(troops::FILE, &troops::load(&raw(troops::FILE)).expect("laden"));
+    // B-1420: `fleeSpeedFactor` ist neu, Go kennt es nicht.
+    let mut t = troops::load(&raw(troops::FILE)).expect("laden");
+    t.values_mut().for_each(|d| d.flee_speed_factor = 0.0);
+    same_as_go(troops::FILE, &t);
     same_as_go(waves::FILE, &waves::load(&raw(waves::FILE)).expect("laden"));
 }
 

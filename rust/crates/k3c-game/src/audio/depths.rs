@@ -2,6 +2,7 @@
 //! ein Raum, in dem Schläge und Zauber nachhallen. Dazu, was vor einem Wechsel der Ebene schon geladen sein muss.
 
 use k3c_sim::state::World;
+use k3c_sim::world::travel::exit_open;
 
 use super::ambient::{HOOVES, LAYER_KEY, WIND};
 use super::music::time_of_day;
@@ -103,7 +104,7 @@ pub fn ahead(f: &Frame, out: &mut Vec<&'static str>) {
             let built = w.sites.iter().filter(|s| s.state == "built" && s.kind == kind);
             built.into_iter().any(|s| near(s.x))
         };
-        let exit = w.level.entities.iter().any(|e| e.kind == "exit" && near(e.x));
+        let exit = exit_open(w) && w.level.entities.iter().any(|e| e.kind == "exit" && near(e.x));
         if exit || stairs("stairsDown") {
             load(w.biome.depth + 1, &w.cycle.phase, out);
         }

@@ -140,6 +140,14 @@ fn island_id(m: &mut TestManager, code: &str) -> i64 {
 }
 
 /// Nummer der Insel des Raums (Gos Zeigervergleich `r.isl != old`: der Wechsel zählt sie hoch).
+/// B-1381: Die Xbox bestätigt nach dem Öffnen des Wechselpunkts das Ziel; ohne Wahl legt nichts ab.
+fn confirm_target(g: &mut Gate) {
+    ticks(&mut g.m, &g.code, 1);
+    g.m.with_room(&g.code, |r, env| r.choose_island(env, "xbox", 1, 0, "eisinsel"))
+        .expect("Raum")
+        .expect("Wahl");
+}
+
 /// Rechnet Takte, bis die Insel getauscht ist (höchstens 120); `true`: getauscht.
 fn until_switched(g: &mut Gate, old: i64) -> bool {
     for _ in 0..120 {
@@ -167,6 +175,7 @@ fn kampf_inselwechsel_tauscht_mit_geraeten() {
     let old = island_id(&mut g.m, &g.code);
     let (xi, hi) = (g.x.msgs().len(), g.h.msgs().len());
     rm(&mut g.m, &g.code).isl.endboss_defeated = true;
+    confirm_target(&mut g);
     assert!(until_switched(&mut g, old), "Insel nicht getauscht");
     switched_together(&mut g);
     // Level vor Zustand: Das Gerät beginnt die neue Insel mit einem vollen Zustand.
@@ -234,6 +243,7 @@ fn kampf_inselwechsel_ereignis_erreicht_geraete() {
     let old = island_id(&mut g.m, &g.code);
     let (xi, hi) = (g.x.msgs().len(), g.h.msgs().len());
     rm(&mut g.m, &g.code).isl.endboss_defeated = true;
+    confirm_target(&mut g);
     assert!(until_switched(&mut g, old), "Insel nicht getauscht");
     let want: Vec<String> = ["state 0", "islandSwitch 0", "level 0", "state 0"]
         .iter()

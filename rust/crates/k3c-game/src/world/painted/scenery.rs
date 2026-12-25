@@ -34,6 +34,8 @@ pub struct Scenery<'a> {
     pub ambient: Rgb,
     /// Wetter: Wolken dichter.
     pub storm: bool,
+    /// Deckung aller Zeilen; unter 1 nur für das Ufer, das im Hochwasser versinkt.
+    pub shown: f32,
 }
 
 /// Leuchtendes Bild: wird addiert.
@@ -112,7 +114,7 @@ impl Scenery<'_> {
             ramp: r.slot(),
             haze: r.haze,
             light,
-            alpha: r.alpha * self.when(r.when, source),
+            alpha: r.alpha * self.when(r.when, source) * self.shown,
             tint,
             cover: r.cover,
             strength: r.strength,

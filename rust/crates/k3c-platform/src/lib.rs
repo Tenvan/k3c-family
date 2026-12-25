@@ -38,7 +38,8 @@ pub use pixels::{Pixels, Strip};
 pub use river::{RiverUniforms, river_fragment};
 pub use runner::Runner;
 pub use scene::{
-    Art, CURTAINS, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, Scene, Sky, Source, Tones,
+    Art, CURTAINS, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, SURGE, SURGE_STEPS, Scene, Sky,
+    Source, Surge, Tones,
 };
 pub use ttf::FontId;
 
@@ -156,10 +157,11 @@ pub trait Canvas {
     fn can_mirror(&self) -> bool {
         false
     }
-    /// Legt Platz für ein Bild wie `like` an (mit `normal` auch für Normalen gleicher Größe, sonst gilt es als flach); den
-    /// Inhalt bringt [`Canvas::texture_rows`], auch über mehrere Bilder verteilt. Flächen ohne Streifen laden `like` sofort.
-    fn texture_space(&mut self, like: &Pixels, _normal: bool) -> TexId {
-        let (w, h) = like.size();
+    /// Legt Platz für ein Bild wie `like` an; den Inhalt bringt [`Canvas::texture_rows`], auch über mehrere Bilder verteilt.
+    /// `normal` ist ein so angelegtes Bild mit den Normalen: dasselbe Raster in beliebiger Auflösung, mehrere Farben können es
+    /// sich teilen; ohne gilt das Bild als flach. Flächen ohne Streifen laden `like` sofort.
+    fn texture_space(&mut self, like: &Pixels, _normal: Option<TexId>) -> TexId {
+        let (w, h) = like.level_size(0);
         self.texture(&like.levels()[0], w, h)
     }
     /// Schreibt einen Streifen in ein Bild aus [`Canvas::texture_space`].
@@ -167,20 +169,20 @@ pub trait Canvas {
     /// Lädt Farbe und Normalen gleicher Größe (RGBA8, vormultipliziert) am Stück als ein Bild mit Verkleinerungsstufen, für
     /// [`Canvas::paint`].
     fn texture_pair(&mut self, color: &[u8], normal: Option<&[u8]>, w: u32, h: u32) -> TexId {
-        let color = Arc::new(Pixels::shrunk(color.to_vec(), w, h));
-        let normal = normal.map(|n| Arc::new(Pixels::shrunk(n.to_vec(), w, h)));
-        let t = self.texture_space(&color, normal.is_some());
-        for (pixels, normal) in [(Some(color), false), (normal, true)] {
-            let Some(pixels) = pixels else { continue };
-            for level in 0..pixels.levels().len() as u32 {
-                let strip = Strip {
-                    pixels: Arc::clone(&pixels),
-                    normal,
-                    level,
-                    rows: 0..pixels.level_size(level).1,
-                };
-                self.texture_rows(t, strip);
-            }
+        let normal = normal.map(|n| self.texture_whole(n, (w, h), None));
+        self.texture_whole(color, (w, h), normal)
+    }
+    /// Lädt ein Bild mit Verkleinerungsstufen am Stück, sonst wie [`Canvas::texture_space`].
+    fn texture_whole(&mut self, rgba: &[u8], (w, h): (u32, u32), normal: Option<TexId>) -> TexId {
+        let pixels = Arc::new(Pixels::shrunk(rgba.to_vec(), w, h));
+        let t = self.texture_space(&pixels, normal);
+        for level in 0..pixels.levels().len() as u32 {
+            let strip = Strip {
+                pixels: Arc::clone(&pixels),
+                level,
+                rows: 0..pixels.level_size(level).1,
+            };
+            self.texture_rows(t, strip);
         }
         t
     }

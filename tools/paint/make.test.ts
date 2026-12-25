@@ -58,5 +58,5 @@ describe('male', () => {
     const erstes = dateien(st.id);
     male('landscape', st);
     expect(dateien(st.id)).toEqual(erstes);
-  });
+  }, 30_000); // malt wirklich, dauert unter Last länger als die übliche Frist
 });

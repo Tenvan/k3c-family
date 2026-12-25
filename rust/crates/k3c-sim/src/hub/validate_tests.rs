@@ -153,6 +153,20 @@ fn site_data_hub_stufe_im_bereich() {
     }
 }
 
+/// B-1385: Auch die eigene Hub-Stufe der Oberfläche muss es geben; 0 heißt „keine Angabe“.
+#[test]
+fn site_data_hub_stufe_der_oberflaeche_im_bereich() {
+    let n = hub_copy().levels.len() as i64;
+    for (level, wrong) in [(-1, true), (0, false), (1, false), (n, false), (n + 1, true)] {
+        let mut h = hub_copy();
+        let i = h.sites.iter().position(|s| s.kind == "stairsDown").expect("stairsDown");
+        h.sites[i].top_hub_level = level;
+        let r = validate(&h);
+        let found = has_finding(&r, RULE_LEVELS, "stairsDown@+8");
+        assert_eq!(found, wrong, "topHubLevel {level}: {:?}", r.findings);
+    }
+}
+
 #[test]
 fn site_data_abstand_bei_voller_streuung() {
     let mut h = hub_copy();

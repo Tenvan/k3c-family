@@ -212,6 +212,20 @@
   "trees": false,
   "ceiling": true,
   "water": "landschaft/wasser-striche",
+  "river": {
+    "look": { "calm": 0.94, "sparkle": 0.2, "path": 0.6, "rings": 1 },
+    "tones": {
+      "nacht": { "water": "#0a2c38", "waterK": 0.36, "glint": "#bfe6e2" },
+      "morgen": { "water": "#0c3340", "waterK": 0.36, "glint": "#d9f0e8" },
+      "tag": { "water": "#0c3340", "waterK": 0.36, "glint": "#e2f2dc" },
+      "abend": { "water": "#0c2f3a", "waterK": 0.36, "glint": "#f0dcb0" }
+    },
+    "ground": [
+      { "kind": "strip", "piece": "fluss-hoehle/ufer", "art": "bank" },
+      { "kind": "scatter", "family": "hoehle/leuchtpilz", "art": "color", "seed": 4701, "step": 1500, "y": [672, 682], "chance": 0.7, "glow": 1, "lamp": { "dy": -14, "color": "#4fe0d0", "radius": 110, "k": 0.36, "flicker": 0.05 } },
+      { "kind": "scatter", "family": "fluss-hoehle/insel", "art": "bank", "seed": 4702, "step": 1050, "y": [722, 742], "size": [1.1, 1.6], "chance": 0.6 }
+    ]
+  },
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
     { "kind": "strip", "piece": "hoehle/wand-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.08, "y": 626 },

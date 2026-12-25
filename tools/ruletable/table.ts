@@ -13,6 +13,8 @@ interface Site {
   fromDepth: number;
   needsDeeper: boolean;
   hubLevel: number;
+  /** eigene Hub-Stufe auf Tiefe 0, 0 = keine (B-1385) */
+  topHubLevel: number;
   /** aus `islandSites`: gilt je Insel, nicht je Hub */
   island: boolean;
 }
@@ -67,6 +69,7 @@ function site(v: unknown, island: boolean): Site {
     fromDepth: int(raw.fromDepth, 'fromDepth'),
     needsDeeper: bool(raw.needsDeeper, 'needsDeeper'),
     hubLevel: int(raw.hubLevel, 'hubLevel'),
+    topHubLevel: int(raw.topHubLevel, 'topHubLevel'),
     island,
   };
 }
@@ -114,9 +117,11 @@ const hubLevelOf = (s: Site): number => Math.max(1, s.hubLevel);
 
 // Plätze mit einer Stufe außerhalb von `levels` würden sonst still aus dem Block fallen.
 function checkLevels(h: Hub): void {
-  const wrong = [...h.sites, ...h.islandSites].find((s) => hubLevelOf(s) > h.levels.length);
-  if (wrong) {
-    throw new Error(`hub.json: platz ${wrong.kind} hat hubLevel ${wrong.hubLevel}, aber nur ${h.levels.length} levels`);
+  const count = h.levels.length;
+  for (const s of [...h.sites, ...h.islandSites]) {
+    for (const field of ['hubLevel', 'topHubLevel'] as const) {
+      if (s[field] > count) throw new Error(`hub.json: platz ${s.kind} hat ${field} ${s[field]}, aber nur ${count} levels`);
+    }
   }
 }
 
@@ -135,6 +140,7 @@ function siteText(s: Site): string {
   let text = signed(s.offsetUnits);
   if (s.fromDepth > 0) text += ` (ab Tiefe ${s.fromDepth})`;
   if (s.needsDeeper) text += ' (nur mit tieferer Stufe)';
+  if (s.topHubLevel > 0) text += ` (auf Tiefe 0 ab Hub-Stufe ${s.topHubLevel})`;
   if (s.island) text += ' (je Insel)';
   return text;
 }

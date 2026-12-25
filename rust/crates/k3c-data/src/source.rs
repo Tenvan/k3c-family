@@ -1,7 +1,8 @@
 //! Woher die Daten kommen: ein Ordner auf der Platte oder die eingebetteten Dateien (Go: data/embed.go).
 //!
 //! Wie in Go: `K3C_DATA_DIR`, sonst der Ordner `data` neben der EXE (wenn er `worlds` enthält), sonst eingebettet.
-//! Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json`, dazu die gemalten Ebenen `painted/*.json`.
+//! Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json`, dazu die gemalten Ebenen `painted/*.json` und Szenen
+//! `painted-scenes/*.json`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -23,7 +24,7 @@ pub enum Source {
 }
 
 /// Eingebettete Dateien: Name unter data/ und Inhalt.
-pub const EMBEDDED: [(&str, &str); 49] = [
+pub const EMBEDDED: [(&str, &str); 51] = [
     (
         "asset-prompts.json",
         include_str!("../../../../data/asset-prompts.json"),
@@ -93,6 +94,14 @@ pub const EMBEDDED: [(&str, &str); 49] = [
         include_str!("../../../../data/painted/ironhold.json"),
     ),
     ("painted/mine.json", include_str!("../../../../data/painted/mine.json")),
+    (
+        "painted-scenes/boss-grounds.json",
+        include_str!("../../../../data/painted-scenes/boss-grounds.json"),
+    ),
+    (
+        "painted-scenes/sea-chart.json",
+        include_str!("../../../../data/painted-scenes/sea-chart.json"),
+    ),
     (
         "painted-packs.json",
         include_str!("../../../../data/painted-packs.json"),

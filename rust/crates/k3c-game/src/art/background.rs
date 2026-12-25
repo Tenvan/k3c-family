@@ -1,5 +1,5 @@
 //! Arbeit in Hintergrundfäden: wenige Fäden nehmen sich Aufträge der Reihe nach, die Ergebnisse holt der Hauptfaden ab.
-//! Der Kanal fasst nur wenige Ergebnisse, damit entpackte Bilder nicht den Speicher füllen. Ist er voll, sehen die Fäden
+//! Der Kanal fasst nur wenige Ergebnisse ([`READY`]), damit entpackte Bilder nicht den Speicher füllen. Ist er voll, sehen die Fäden
 //! selbst wieder nach: Müsste der Hauptfaden sie wecken, kostete ihn jedes Abholen 1 bis 6 ms (gemessen, B-1347).
 
 use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_channel};
@@ -8,6 +8,10 @@ use std::time::Duration;
 
 /// So lange schläft ein Faden vor dem vollen Kanal.
 const NAP: Duration = Duration::from_millis(2);
+
+/// So viele Ergebnisse warten höchstens. Mit nur einem je Faden bekam das Hochladen je Bild oft zu wenig, und eine Ebene
+/// brauchte bis zu 40 % länger (gemessen, NW8.7).
+const READY: usize = 8;
 
 /// Was [`Background::next`] bringt.
 #[derive(Debug, PartialEq, Eq)]
@@ -33,7 +37,7 @@ impl<T: Send + 'static> Background<T> {
     /// Rechnet `work(0)` bis `work(count - 1)` in höchstens `threads` Fäden.
     pub fn start(count: usize, threads: usize, work: impl Fn(usize) -> T + Send + Sync + 'static) -> Self {
         let threads = threads.min(count);
-        let (tx, rx) = sync_channel(threads.max(1));
+        let (tx, rx) = sync_channel(READY);
         let (queue, work) = (Arc::new(Mutex::new(0..count)), Arc::new(work));
         for _ in 0..threads {
             let (tx, queue, work) = (tx.clone(), Arc::clone(&queue), Arc::clone(&work));
@@ -130,6 +134,21 @@ mod tests {
         assert!(put(&tx, 1));
         drop(rx);
         assert!(!put(&tx, 2));
+    }
+
+    /// Bis zu [`READY`] Ergebnisse liegen bereit, auch mit weniger Fäden: So füllt ein Bild seinen Anteil am Hochladen.
+    #[test]
+    fn mehr_ergebnisse_als_faeden_liegen_bereit() {
+        let done = Arc::new(Mutex::new(0));
+        let seen = Arc::clone(&done);
+        let _b = Background::start(100, 2, move |_| *seen.lock().unwrap() += 1);
+        let end = std::time::Instant::now() + Duration::from_secs(20);
+        while *done.lock().unwrap() < READY && std::time::Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        std::thread::sleep(Duration::from_millis(30));
+        let n = *done.lock().unwrap();
+        assert!((READY..=READY + 2).contains(&n), "{n}");
     }
 
     /// Wer den Leser fallen lässt, hält die Fäden an: Sie rechnen nicht alle Aufträge zu Ende.

@@ -25,6 +25,7 @@ fn is_end_boss(data: &Data, id: &str) -> bool {
 /// steht (eine Quelle der Wahrheit). Der Händler kommt in die Stufe der Tiefe `hub.merchant.onlyDepth`.
 pub fn restore_progress(isl: &mut Island, s: &IslandSave, data: &Data) {
     isl.defeated_bosses = s.defeated_bosses.clone();
+    isl.beaten_lairs = s.beaten_lairs.clone();
     isl.endboss_defeated = isl.defeated_bosses.iter().any(|id| is_end_boss(data, id));
     isl.gold_collected = s.gold_collected;
     isl.won = s.won;

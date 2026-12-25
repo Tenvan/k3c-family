@@ -24,7 +24,7 @@ Zielgruppe: die eigene Familie (ab 12), später evtl. itch.io.
 ```text
 Tag:   Erkunden → Ressourcen/Gold sammeln → Rekrutieren → Hub ausbauen → Truppen ausrüsten
 Nacht: Portale öffnen sich → Gegnerwellen laufen auf den Hub zu → Verteidigen
-Ziel:  Hub halten, Stufe erkunden, Tiefen-Eingang am Ende nutzen → nächste Stufe
+Ziel:  Hub halten, Stufe erkunden, Treppe nach unten bauen und mit der Aktionstaste nutzen → nächste Stufe
 ```
 
 Typische Session: 30–60 Minuten.
@@ -44,7 +44,7 @@ Typische Session: 30–60 Minuten.
 ## Monarch
 
 - Bewegung nur **horizontal** (links/rechts), Sprint, **kein Springen**.
-- Interagieren (Münze geben, Truhe öffnen, Eingang nutzen; A halten), Skill-Menü, **Schlag** (X) und vier Skill-Slots. Es gibt **kein Bau-Menü**: Gebäude haben feste Plätze, Angebote je eigenes Zahlziel (Fragenkatalog Q34, 2026-10-04).
+- Interagieren (Münze geben, Truhe öffnen, Treppe nehmen mit neuem Druck; A halten), Skill-Menü, **Schlag** (X) und vier Skill-Slots. Es gibt **kein Bau-Menü**: Gebäude haben feste Plätze, Angebote je eigenes Zahlziel (Fragenkatalog Q34, 2026-10-04).
 - Hauptrolle ist das Management der Bürger. Im Kampf unterstützt er per Skill und mit einem einfachen Schlag, trägt aber nicht den Hauptschaden.
 - Werte: Speed 5 Units/s, Schlag 10 Schaden; **keine HP** (B-926, 🧑 2026-11-15; im Code heute noch HP 100, Verteidigung 5). **Kein Level**, der Monarch wächst nur über Skills.
 - **Kein Tod, Gold statt HP:** Jeder Treffer kostet 1 Münze (fällt aufsammelbar zu Boden, Gegner können sie rauben); ohne Gold fällt die **Krone** nach hinten. Ohne Krone kann der Monarch nur laufen und eine Krone aufheben; ein Mitspieler darf sie zurücktragen. Trägt ein Gegner eine Krone ins Portal, ist das Spiel verloren (**Kronenraub**). Grabstein, Wiederbeleben und Respawn entfallen. Details: `rules/kampf.md`, `rules/monarch.md`.
@@ -81,7 +81,7 @@ Der Hub hat **Ausbaustufen 1 bis 5** (Holz, Stein, Kupfer, Eisen, Kristall); jed
 
 ## Welt & Stufen
 
-**Aufbau:** Ein Raum hat einen Spielstand, der Spielstand hat **n Inseln**, jede Insel hat **n Stufen** (je Stufe ein Level, Q61). Die Stufen einer Insel sind **pro Spieler frei begehbar** (jeder wechselt allein über Tiefen-Eingang oder Treppe) und laufen alle weiter, auch ohne Spieler. Der **Endboss** sitzt immer in der tiefsten Stufe (Q60) und macht den Weg zur nächsten Insel frei (gemeinsamer Wechsel); je Stufe gibt es einen **Miniboss**. Das Baumaterial gehört der Insel (alle Stufen teilen einen Vorrat). Die Inseln folgen klassisch als Insel 1 bis n; später sind mehrere Inseln je Ebene wählbar (nächste Ebene nach k besiegten Inseln). Die Stufen werden **nach unten schmaler, dafür dichter**. Erste Ausbaustufe: 1 Insel mit 5 Stufen; die drei Stufen unten kommen zuerst, Eisenstollen (Tiefe 3) und Kristallhöhle (Tiefe 4) folgen. Details: `rules/stufen.md`, Entscheidung `decisions/003-spielstruktur-inseln-stufen.md`.
+**Aufbau:** Ein Raum hat einen Spielstand, der Spielstand hat **n Inseln**, jede Insel hat **n Stufen** (je Stufe ein Level, Q61). Die Stufen einer Insel sind **pro Spieler frei begehbar** (jeder wechselt allein, nur über eine gebaute Treppe mit der Aktionstaste, hinab wie hinauf) und laufen alle weiter, auch ohne Spieler. Der **Endboss** der Insel sitzt immer in der tiefsten Stufe (Q60) und macht den Weg zur nächsten Insel frei (gemeinsamer Wechsel); je Stufe gibt es einen **Miniboss** und, in den höheren Stufen, einen freiwilligen Endboss (🧑 2026-12-24). Das Baumaterial gehört der Insel (alle Stufen teilen einen Vorrat). Die Inseln folgen klassisch als Insel 1 bis n; später sind mehrere Inseln je Ebene wählbar (nächste Ebene nach k besiegten Inseln). Die Stufen werden **nach unten schmaler, dafür dichter**. Erste Ausbaustufe: 1 Insel mit 5 Stufen; die drei Stufen unten kommen zuerst, Eisenstollen (Tiefe 3) und Kristallhöhle (Tiefe 4) folgen. Details: `rules/stufen.md`, Entscheidung `decisions/003-spielstruktur-inseln-stufen.md`.
 
 | Stufe | Biom | Länge (Units) | Primär-Ressource | Zyklus | Gegner |
 |---|---|---|---|---|---|
@@ -92,7 +92,7 @@ Der Hub hat **Ausbaustufen 1 bis 5** (Holz, Stein, Kupfer, Eisen, Kristall); jed
 Gold gibt es überall (Truhen, Gegner-Drops). Post-MVP: Tiefe 3 (Eisen, Lava), Tiefe 4 (Kristall).
 
 - **Jede Stufe hat einen eigenen Hub**, der von Grund auf neu gebaut wird. Alle Hubs bleiben bestehen.
-- **Tiefen-Eingang** am Ende der Stufe führt nach unten. Zurück geht es nur über gebaute **Treppen**. Jeder Spieler wechselt für sich.
+- **Treppen** sind der einzige Weg zwischen den Stufen: gebaut, hinab wie hinauf mit einem neuen Druck der Aktionstaste (B-1385). Jeder Spieler wechselt für sich; fällt die Burg einer Tiefe, bleibt die Treppe nach oben stehen.
 - **Aggressionspool** (unter Tage statt Tag/Nacht): +1%/min, +5% pro Kill, +1% pro gesammelter Ressource.
   Bei 100% folgt ein Portal-Angriff, danach Reset auf 0. So bestimmen die Spieler das Tempo selbst.
 - Globaler Tag/Nacht-Zyklus läuft auch unter Tage weiter (Skelette nachts; Events: jede 7. Nacht Vollmond mit Alpha-Wolf, jede 13. Blutmond, siehe `rules/bosse.md`).
@@ -123,7 +123,7 @@ Die festen Eckdaten stehen in `data/biomes/<biom>.json`, der Generator in `rust/
 - Pools je Stufe (2 Standard + 1 Elite): Wald, Höhle, Mine wie bisher; **Eisenstollen:** Lavaschleim, Eisenkäfer, Feuergeist; **Kristallhöhle:** Kristallspinne, Splitterwicht, Kristallwächter (`rules/gegner.md`).
 - Wellen: 1–5 → 5–10 Standard. 6–10 → 10–15 Standard + 1–2 Elite. Ab 11 → 15–20 Standard + 3–5 Elite; dazu Wellenfaktor je Spieleranzahl und Schwierigkeitsgrad. Eine Welle je Nacht (Oberwelt) bzw. je 100 % Aggressionspool, 2 Portale je Stufe (ab Tiefe 3 drei) mit HP, Wellenzähler je Stufe. Sind alle Portale einer Stufe zerstört, ist sie dauerhaft sicher (keine Wellen, kein Miniboss, Endboss bleibt; das letzte Portal gibt den Skill-Punkt des Minibosses; `rules/kampf.md` § 2). Das Tor blockiert Gegner wie die Mauer.
 - Skalierung je Tiefe und je Insel (eigene Tabelle je Insel, Startwerte HP +50 %, Schaden +30 %, Tempo +10 % je Tiefe).
-- **Bosse:** je Stufe ein Miniboss (kommt mit Welle 5 im Wald, Welle 3 unten), je Insel ein Endboss in seinem Bau in der tiefsten Stufe (wartet, wird bei Ankunft ausgelöst); Gold, Material und Skill-Punkte als Belohnung, sie kehren nie zurück. Der Sieg über den Endboss öffnet die nächste Insel. Details: `rules/bosse.md`.
+- **Bosse:** je Stufe ein Miniboss (kommt mit Welle 5 im Wald, Welle 3 unten), je Stufe ein Endboss in seinem Bau (wartet, wird bei Ankunft ausgelöst; 🧑 2026-12-24). Nur der in der tiefsten Stufe zählt für die Insel und gibt Skill-Punkte, sein Sieg öffnet die nächste Insel; die anderen sind freiwillig und geben Gold und Material. Bosse kehren nie zurück. Details: `rules/bosse.md`.
 - **Events:** Vollmond (jede 7. Nacht), Blutmond (jede 13.), Händler-Überfall (jeder 4. Besuch), siehe `rules/bosse.md`.
 - Drops: Gold je Gegnerart wie in `data/enemies.json` (Standard etwa 3–25, Elite etwa 15–80), 10% Chance auf Stufen-Ressource.
 

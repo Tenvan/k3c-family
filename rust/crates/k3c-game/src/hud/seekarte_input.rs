@@ -1,15 +1,18 @@
 //! Port von `native/k3c-game/hud/seekarte_input.go`: Eingabe der Seekarte als Teil des Overlays (`overlay.rs`).
-//! Links/Rechts bewegen im Spiel den Monarchen, darum zählen die Flanken nur, solange der Monarch am Steg steht
-//! (`harbor_reach`); der Monarch läuft beim Blättern mit, die Karte bleibt in jeder Zelle sichtbar. A ist im Spiel auch
+//! Mit nativen Regeln (B-1381) öffnet die Karte nur mit einem Druck der Aktionstaste am Schiff; offen verbraucht sie
+//! alle Eingaben ihres Spielers, B und Esc schließen sie und nehmen seine Wahl zurück (leere Insel-ID), ebenso ein
+//! verlorener Steg, die verlorene Krone oder das Gerät. Ohne native Regeln wie in Go: Die Karte steht offen, die Flanken
+//! zählen nur am Steg (`harbor_reach`), der Monarch läuft beim Blättern mit, B bleibt unbelegt. A ist im Spiel auch
 //! Bezahlen: Ein Bestätigen am Steg verbraucht die Eingabe des Spielers (`Overlay::consumed`), damit nichts mitbezahlt
-//! wird, und zwar bis er A loslässt: Bezahlen ist ein gehaltener Befehl (B-1006). B bleibt unbelegt.
+//! wird, und zwar bis er A loslässt: Bezahlen ist ein gehaltener Befehl (B-1006).
 
 use std::sync::OnceLock;
 
 use super::Hud;
+use super::seekarte::SeaView;
 use super::texts::tr;
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
-use crate::view::input::Input;
+use crate::view::input::{Action, DeviceInput, Input};
 use crate::view::session::Session;
 use k3c_data::Source;
 use k3c_sim::state::{Player, World};
@@ -63,9 +66,50 @@ pub fn at_harbor(w: &World, m: &Player) -> bool {
     w.sites.iter().any(|s| s.kind == SHIP_KIND && (m.x - s.x).abs() <= r)
 }
 
+/// withdraw nimmt die Wahl des Spielers zurück (die Simulation ignoriert es, wenn er nicht gewählt hat). Eine
+/// Ablehnung heißt: Der Wechselpunkt ist zu oder das Schiff legt schon ab, dann gibt es nichts zurückzunehmen.
+fn withdraw(s: &mut dyn Session, player: i64) {
+    if let Err(e) = s.choose_island(player, "") {
+        k3c_platform::log::info("🚫 Seekarte: Rücknahme abgelehnt", &[("player", &player), ("err", &e)]);
+    }
+}
+
+/// Was die Eingabe mit der verlangten Karte (native Regeln) macht.
+enum Lid {
+    /// zu und nicht verlangt
+    Idle,
+    /// eben geöffnet
+    Opened,
+    /// eben mit B bzw. Esc geschlossen
+    Shut,
+    /// Menu-Taste des Pads, View und Menu gemeinsam oder Pos1: Pause wie überall
+    Pause,
+    /// offen: blättern und bestätigen
+    Use,
+}
+
+fn lid(sea: &mut SeaView, di: &DeviceInput) -> Lid {
+    if !sea.open {
+        if !di.actions.contains(&Action::Confirm) {
+            return Lid::Idle;
+        }
+        sea.ask(); // der Druck öffnet nur, er wählt noch nicht
+        return Lid::Opened;
+    }
+    if di.actions.contains(&Action::Back) {
+        sea.shut();
+        sea.hold = di.command.pay; // zahlt erst nach dem Loslassen wieder
+        return Lid::Shut;
+    }
+    if di.actions.iter().any(|a| matches!(a, Action::Menu | Action::Home)) {
+        return Lid::Pause;
+    }
+    Lid::Use
+}
+
 impl Hud {
     /// update_sea bedient die Seekarte des Spielers `seat`; Monarch ohne Krone, getrenntes Gerät oder fern vom Steg:
-    /// keine Eingabe. `busy`: das Skill-Menü hat die Eingabe schon verbraucht, dann wird nur die Sperre geführt.
+    /// keine Eingabe (eine verlangte Karte schließt). `busy`: das Skill-Menü hat die Eingabe schon verbraucht, dann wird nur die Sperre geführt.
     /// Rückgabe: Eingabe verbraucht (Bestätigen am Steg, auch bei Ablehnung, und danach, solange der Spieler A hält:
     /// `SeaView::hold`, B-1006).
     pub fn update_sea(&mut self, input: &Input, f: &Frame, s: &mut dyn Session, seat: &Seat, busy: bool) -> bool {
@@ -79,15 +123,18 @@ impl Hud {
             (Some(m), Some(w)) => m.crown.is_none() && at_harbor(w, m),
             _ => false,
         };
-        if !sea.open || !ok || seat.lost || !at {
+        if !sea.offered || !ok || seat.lost || !at {
             sea.hold = false; // Steg verlassen, Krone verloren, Gerät getrennt, Karte zu: Sperre endet
+            if sea.manual && sea.asked {
+                sea.shut();
+                withdraw(s, seat.player);
+            }
             return false;
         }
         sea.hold = sea.hold && di.command.pay; // losgelassen: Sperre endet, A zahlt wieder
         if busy {
             return sea.hold;
         }
-        let r = sea.step(&di.actions);
         let mut cue = |kind: CueKind, text: &str| {
             self.cue_buf.push(Cue {
                 kind,
@@ -96,25 +143,49 @@ impl Hud {
                 ..Cue::default()
             });
         };
-        if r.moved {
+        if sea.manual {
+            match lid(sea, &di) {
+                Lid::Idle => return sea.hold,
+                Lid::Opened => {
+                    cue(CueKind::Confirm, "");
+                    return true;
+                }
+                Lid::Shut => {
+                    withdraw(s, seat.player);
+                    cue(CueKind::Back, "");
+                    return true;
+                }
+                Lid::Pause => return false,
+                Lid::Use => {}
+            }
+        }
+        let (moved, said, used) = browse(sea, &di, s, seat.player);
+        if moved {
             cue(CueKind::Move, "");
         }
-        if r.denied {
-            sea.hold = true; // wie eine abgelehnte Wahl: A zahlt nicht mit, bis es losgelassen ist
-            cue(CueKind::Denied, tr(&self.lang, "sea.denied"));
-            return true;
+        if let Some(kind) = said {
+            let denied = kind == CueKind::Denied;
+            cue(kind, if denied { tr(&self.lang, "sea.denied") } else { "" });
         }
-        if r.pick.is_empty() {
-            return sea.hold;
-        }
-        sea.hold = true; // gilt, bis ein Update A nicht mehr gehalten sieht
-        if let Err(e) = s.choose_island(seat.player, &r.pick) {
-            k3c_platform::log::info("🚫 Seekarte abgelehnt", &[("player", &seat.player), ("err", &e)]);
-            // Grund steht im Log, der Cue in der Sprache des Spiels
-            cue(CueKind::Denied, tr(&self.lang, "sea.denied"));
-            return true;
-        }
-        cue(CueKind::Confirm, "");
-        true
+        used
     }
+}
+
+/// browse blättert und bestätigt auf der offenen Karte; liefert: Zeiger bewegt, Cue der Wahl, Eingabe verbraucht.
+fn browse(sea: &mut SeaView, di: &DeviceInput, s: &mut dyn Session, player: i64) -> (bool, Option<CueKind>, bool) {
+    let r = sea.step(&di.actions);
+    if r.denied {
+        sea.hold = true; // wie eine abgelehnte Wahl: A zahlt nicht mit, bis es losgelassen ist
+        return (r.moved, Some(CueKind::Denied), true);
+    }
+    if r.pick.is_empty() {
+        return (r.moved, None, sea.manual || sea.hold);
+    }
+    sea.hold = true; // gilt, bis ein Update A nicht mehr gehalten sieht
+    if let Err(e) = s.choose_island(player, &r.pick) {
+        // Grund steht im Log, der Cue in der Sprache des Spiels
+        k3c_platform::log::info("🚫 Seekarte abgelehnt", &[("player", &player), ("err", &e)]);
+        return (r.moved, Some(CueKind::Denied), true);
+    }
+    (r.moved, Some(CueKind::Confirm), true)
 }

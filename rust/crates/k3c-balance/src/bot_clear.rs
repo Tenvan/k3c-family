@@ -129,8 +129,9 @@ fn taken_zones(w: &World) -> Vec<TakenZone<'_>> {
 }
 
 /// `x` liegt nahe am Bau des Endbosses dieser Stufe, solange das Heer ihn nicht tragen kann (< `ENDBOSS_WANT` Kämpfer).
+/// Einen freiwilligen Bau (B-1419) meidet der Bot immer.
 pub fn near_lair(w: &World, x: f64) -> bool {
-    if economy_view(w).fighters >= ENDBOSS_WANT {
+    if !w.side_lair && economy_view(w).fighters >= ENDBOSS_WANT {
         return false;
     }
     w.level

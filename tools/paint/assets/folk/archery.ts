@@ -1,7 +1,7 @@
 // Bogen, Pfeil, Köcher und die Bewegungen der Schützen: Pfeil aus dem Köcher, auflegen, spannen, lösen.
 import { type Blatt, glied, hex, kurve, mix, zufall, type Gl, type RGB } from '../../core';
 import { EISEN, HOLZ, HOLZ_D, LEDER, maserung, riemen } from './cloth';
-import { lauf, type Schrittmass, welle } from './gait';
+import { eilig, gang, lauf, type Schrittmass, welle } from './gait';
 import { stuetzen, type Stuetze } from './keys';
 import { F, G, griff, kreuz, mitHand, plus, STAND, zwischen, type Abb, type Armlage, type Gerippe, type Haltung, type P2 } from './pose';
 
@@ -65,11 +65,17 @@ export function ruht(t: number): Haltung {
   return mitHand(steht({ hx: 3 * welle(t, 1, 0.8), hy: 7 - 2 * a, dehn: 1 + 0.008 * a, neig: 1 + 0.5 * a, kopf: 1 + 3 * s, heb: 2 * a, by: -512 - 3 * a, bx: 214 + 2 * s, bo: 2 + 0.8 * s, weh: 1 + 3 * welle(t, 1, 0.5), schw: welle(t, 1, 0.45) }), GUERTEL);
 }
 
-/** Lauf mit dem Bogen in der fernen Hand, leicht nach vorn gekippt. */
-export function laeuft(t: number, m: Schrittmass): Haltung {
-  const k = welle(t, 1, 0.52);
-  return { ...lauf(t, m, { weh: -20 + 6 * welle(t, 2, 0.5) }), ...RUHE, bx: 196 + 16 * k, by: -478 - 10 * welle(t, 2, 0.24), bo: 30 + 4 * welle(t, 2, 0.3) } as Haltung;
+/** Bogen in der fernen Hand: `vor` = Abstand vor der Hüfte, `kippt` = Neigung nach vorn; er schwingt mit dem Arm. */
+function traegtBogen(t: number, h: Haltung, { vor, hoch, schwung, kippt }: { vor: number; hoch: number; schwung: number; kippt: number }): Haltung {
+  const k = welle(t, 1, 0.53);
+  return { ...h, ...RUHE, bx: vor - schwung * k, by: -hoch - 0.5 * schwung * welle(t, 2, 0.24), bo: kippt + 3 * welle(t, 2, 0.3) } as Haltung;
 }
+/** Leichtfüßig und aufrecht, der Bogen pendelt neben dem Knie. */
+export const bummelt = (t: number, m: Schrittmass): Haltung => traegtBogen(t, gang(t, m, { tief: 8, wippe: 8, arme: 21 }), { vor: 196, hoch: 486, schwung: 10, kippt: 12 });
+/** Auf dem Weg zum Posten: Bogen nach vorn gekippt, der freie Arm zieht. */
+export const eilt = (t: number, m: Schrittmass): Haltung => traegtBogen(t, eilig(t, m, { wippe: 12, neig: 7 }), { vor: 200, hoch: 494, schwung: 16, kippt: 22 });
+/** Rennt geduckt um den Bogen. */
+export const rennt = (t: number, m: Schrittmass): Haltung => traegtBogen(t, lauf(t, m, { weh: -20 + 6 * welle(t, 2, 0.5) }), { vor: 204, hoch: 500, schwung: 18, kippt: 32 });
 
 const KOECHER = (g: Gerippe): P2 => g.rumpf(286, 176);
 const RUHEBILD = mitHand(steht({ weh: 1 }), GUERTEL);

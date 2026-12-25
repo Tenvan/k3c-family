@@ -14,18 +14,24 @@ fn zeilen_liegen_wie_im_shader() {
     s.forest[31] = 0.5;
     s.curtains[7].pattern = 9.0;
     s.tones.ramps[15][5] = [0.1, 0.2, 0.3];
+    s.surge.x = -7.0;
+    s.surge.lift[39] = 12.0;
     let r = s.rows((960.0, 540.0), 1920.0);
     assert_eq!(r[0], [1.0, 2.0, 3.0, 4.0]);
     assert_eq!(r[1][0], 626.0);
     assert_eq!(r[2], [960.0, 540.0, 0.5, 0.5]);
     assert_eq!(r[17][3], 0.25, "fluss.w: wie viel die Lage der Quelle zählt");
-    assert_eq!(r[18 + 8 + 7][3], 0.5, "Walddichte rechts außen");
-    assert_eq!(r[18 + 24 + 7][3], 9.0, "letzter Vorhang");
+    assert_eq!(r[19 + 8 + 7][3], 0.5, "Walddichte rechts außen");
+    assert_eq!(r[19 + 24 + 7][3], 9.0, "letzter Vorhang");
     assert_eq!(
-        r[SCENE_ROWS - 1],
+        r[SCENE_ROWS - 11],
         [0.1, 0.2, 0.3, 0.0],
         "letzte Farbe der letzten Reihe"
     );
+    assert_eq!(r[18][2..], [-7.0, 12.0], "wasserart.zw: erste Stelle und höchster Hub");
+    assert_eq!(r[SCENE_ROWS - 1][3], 12.0, "Hub an der letzten Stelle");
+    // Szenen liegen auf Vielfachen von 256 Byte: Bis 160 Zeilen kostet das Hochwasser keinen Speicher
+    const { assert!(SCENE_ROWS <= 160) }
 }
 
 #[test]

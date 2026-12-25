@@ -1,49 +1,64 @@
 //! Welt-Skins im Spiel (B-994, WN2.5): Die Welt nennt in `WorldValues::skins` je Basis-Asset ein Ersatz-Asset
-//! (`gruppe/id`, docs/rules/welten.md § 2.3). Die Fachmodule (`actors`, `props`) lösen die Tabelle einmal beim Laden
-//! der Level auf (`prepare` aus `AssetSource::assets`), nie im Frame: Ein Ersatz gilt nur, wenn sein Sheet ladbar ist
-//! und es jede Animation des Basis-Assets und die geforderten (`Rules::need`) hat, oder wenn ein Rig da ist und die
-//! Regeln Rigs erlauben (Figuren); sonst bleibt das Basis-Asset, ein Log je Paar. Varianten einer Art (`Rules::variants`,
-//! z. B. Baum-Höhen) erben den Skin der Art, solange die Welt keinen eigenen nennt.
+//! (`gruppe/id`, docs/rules/welten.md § 2.3). Die Fachmodule (`actors`, `props`) lösen die Tabelle einmal je Welt auf
+//! (`follow` aus `AssetSource::assets` und im Takt), nie beim Zeichnen: Ein Ersatz gilt nur, wenn er gemalt vorliegt (B-1383)
+//! und jede Animation des Basis-Assets und die geforderten (`Rules::need`) hat; sonst bleibt das Basis-Asset, ein Log je
+//! Paar. Varianten einer Art (`Rules::variants`, z. B. Baum-Höhen) erben den Skin der Art, solange die Welt keinen eigenen
+//! nennt.
 //!
 //! Zeichnen fragt nur `active` (gehört die Auflösung zur Tabelle der Welt?) und `get` (ohne Allokation).
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use super::{Config, plan_level};
+use k3c_sim::state::World;
+use serde::Deserialize;
+
+use super::painted_files::DIR;
+use super::{Config, Library, Painted};
 
 /// `Probe` sagt, was an Grafik da ist (Datei-Zugriff nur beim Auflösen).
 pub trait Probe {
     /// Animationen des Sheets `gruppe/id`; `None`: nicht vollständig ladbar (Manifest, PNG).
     fn anims(&self, asset: &str) -> Option<BTreeSet<String>>;
     /// Ob es zum Asset `gruppe/id` ein Rig gibt.
-    fn rig(&self, asset: &str) -> bool;
+    fn rig(&self, _asset: &str) -> bool {
+        false
+    }
 }
 
-/// `FileProbe` prüft die Ordner der Bibliothek (`public/grafik`, `public/rig`).
+/// `FileProbe` prüft die gemalten Blätter der Bibliothek (`public/grafik/gemalt`); Papierblätter und Rigs zählen nicht.
 pub struct FileProbe {
-    pub grafik: PathBuf,
-    pub rig: PathBuf,
+    pub painted: PathBuf,
 }
 
 impl FileProbe {
     pub fn of(cfg: &Config) -> FileProbe {
         FileProbe {
-            grafik: cfg.grafik_dir.clone(),
-            rig: cfg.rig_dir.clone(),
+            painted: cfg.grafik_dir.join(DIR),
         }
     }
 }
 
+/// Was die Prüfung aus dem Manifest eines gemalten Blatts braucht.
+#[derive(Deserialize)]
+struct SheetRow {
+    animationen: BTreeMap<String, ImageRow>,
+}
+
+#[derive(Deserialize)]
+struct ImageRow {
+    datei: String,
+}
+
 impl Probe for FileProbe {
     fn anims(&self, asset: &str) -> Option<BTreeSet<String>> {
-        let p = plan_level(&self.grafik, "", &[asset.to_string()]).ok()?;
-        Some(p.sheets.into_iter().map(|s| s.anim).collect())
-    }
-
-    fn rig(&self, asset: &str) -> bool {
-        !self.rig.as_os_str().is_empty() && self.rig.join(asset).join("rig.json").is_file()
+        let dir = self.painted.join(asset);
+        let raw = std::fs::read_to_string(dir.join("manifest.json")).ok()?;
+        let rows = serde_json::from_str::<SheetRow>(&raw).ok()?.animationen;
+        let whole = !rows.is_empty() && rows.values().all(|r| dir.join(&r.datei).is_file());
+        whole.then(|| rows.into_keys().collect())
     }
 }
 
@@ -100,6 +115,24 @@ impl Skins {
         self.map = resolve(raw, rules);
     }
 
+    /// Löst die Tabelle der laufenden Welt gegen die gemalten Blätter von `lib` auf; alle Stufen teilen eine Tabelle, darum
+    /// zählt die erste Welt mit Wertesatz. Ohne eine solche Welt oder bei gleicher Tabelle bleibt alles stehen, ohne
+    /// Allokation.
+    pub fn follow<'w>(
+        &mut self,
+        worlds: impl IntoIterator<Item = &'w World>,
+        lib: &RefCell<Library>,
+        rules: fn(&dyn Probe) -> Rules<'_>,
+    ) {
+        let Some(w) = worlds.into_iter().find(|w| w.vals.is_some()) else {
+            return;
+        };
+        if self.raw != *world_skins(w) {
+            let probe = FileProbe::of(lib.borrow().config());
+            self.prepare(world_skins(w), &rules(&probe));
+        }
+    }
+
     /// Ob die Auflösung zur Tabelle `raw` der Welt gehört; sonst zeichnet das Spiel die Basis-Assets.
     pub fn active(&self, raw: &BTreeMap<String, String>) -> bool {
         !self.map.is_empty() && self.raw == *raw
@@ -117,9 +150,18 @@ impl Skins {
 }
 
 /// Die Skin-Tabelle einer Welt (`WorldValues::skins`); ohne Werte eine leere Tabelle.
-pub fn world_skins(w: &k3c_sim::state::World) -> &BTreeMap<String, String> {
+pub fn world_skins(w: &World) -> &BTreeMap<String, String> {
     static EMPTY: BTreeMap<String, String> = BTreeMap::new();
     w.vals.as_ref().map_or(&EMPTY, |v| &v.skins)
+}
+
+/// Der gemalte Turm; eine Welt kann ihn durch ihren Bau ersetzen (Pagode in Sengoku).
+pub const TOWER: &str = "gebaeude-paper/turm";
+
+/// Das Turmblatt der Welt `w`: ihr Ersatz, wenn er gemalt und geladen ist, sonst der Steinturm.
+pub fn tower_sheet<'a>(w: &'a World, art: &Painted) -> &'a str {
+    let own = world_skins(w).get(TOWER).map(String::as_str);
+    own.filter(|id| art.clip(id, "stand").is_some()).unwrap_or(TOWER)
 }
 
 /// `resolve` prüft jedes Paar und nimmt nur passende Ersatz-Assets an; Varianten erben den Skin ihrer Art.
@@ -189,4 +231,4 @@ pub fn intern(s: &str) -> &'static str {
 
 #[cfg(test)]
 #[path = "skins_tests.rs"]
-mod skins_tests;
+pub mod skins_tests;

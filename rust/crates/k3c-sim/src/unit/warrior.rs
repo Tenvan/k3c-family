@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde_json::json;
 
 use super::escort::escort_post;
-use super::flee::enemy_within;
+use super::flee::{enemy_within, hears_foe};
 use super::hammer::{HAMMER_KIND, drop_hammer};
 use super::jobs::{make_fighter, release_job};
 use super::professions::{craft_seconds, near_offer};
@@ -125,7 +125,7 @@ struct Pick {
 pub fn weapon_to_fetch(w: &World, v: &WorldValues, ti: usize) -> Option<Job> {
     let t = &w.troops[ti];
     let near = v.troops.get("peasant").map_or(0.0, |p| p.fetch_enemy_distance);
-    if t.hammer || (v.native_rules && !t.profession.is_empty()) || enemy_within(w, t.x, near) {
+    if t.hammer || (v.native_rules && !t.profession.is_empty()) || hears_foe(w, ti, near) {
         return None; // ein Handwerker bleibt Handwerker: Werkzeug und Waffe schließen sich aus (B-950)
     }
     let full = island_fighters(w) + weapons_in_flight(w, ti) >= island_limit(w);
@@ -222,7 +222,7 @@ pub fn drop_by_id(w: &World, id: i64) -> Option<usize> {
 /// zurückbekommen).
 pub fn fetch_weapon(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     let near = v.troops.get("peasant").map_or(0.0, |p| p.fetch_enemy_distance);
-    if enemy_within(w, w.troops[ti].x, near) {
+    if hears_foe(w, ti, near) {
         w.troops[ti].job = None; // ein Gegner kommt näher: nicht mitten im Kampf holen (kampf.md § 4)
         return;
     }

@@ -117,6 +117,8 @@ impl Hud {
         if st.lean.quiet {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::show("Skill-Seite");
         let (l, a) = (if self.cells > 1 { &HALF } else { &FULL }, st.lean.skills.alpha());
         let plan = place(rect_of(c.rect), k, l, &st.entries);
         let lag = st.lean.lag(self.now);
@@ -231,7 +233,11 @@ impl Hud {
         }
         match art.medals.get(i).and_then(Option::as_ref) {
             Some(c) => lay(pen.dst, c, 0, Lay::at(x, y, unit, a)),
-            None => self.paint.circle(pen.dst, x, y, ENAMEL * unit, rgb(0x2f4a64, a)),
+            None => {
+                #[cfg(test)]
+                crate::art::asked::lack("anzeige/medaillon", "Zeichen");
+                self.paint.circle(pen.dst, x, y, ENAMEL * unit, rgb(0x2f4a64, a));
+            }
         }
         if bloom == Bloom::Closed {
             self.paint.circle(pen.dst, x, y, ENAMEL * unit, rgb(0x080c12, 0.62 * a));

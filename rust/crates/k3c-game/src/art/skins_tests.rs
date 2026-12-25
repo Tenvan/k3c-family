@@ -1,9 +1,80 @@
 //! Tests der Welt-Skins (B-994/AC-01, AC-02; WN2.5): Auflösung mit und ohne Skin, fehlendes und unpassendes
-//! Ersatz-Asset, Rig gegen Sheet, Varianten und Weltwechsel. Die Welten-Dateien prüft `game/skins_worlds_tests.rs`.
+//! Ersatz-Asset, Rig gegen Sheet, Varianten, Weltwechsel und die Prüfung gegen gemalte Blätter (B-1383). Die Welten-Dateien
+//! prüft `game/skins_worlds_tests.rs`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::sync::Arc;
+
+use k3c_sim::state::WorldValues;
 
 use super::*;
+use crate::art::packs_testutil::png;
+use crate::art::testutil::temp_dir;
+
+/// Grafik-Ordner mit gemalten Blättern, der sich nach dem Test selbst löscht.
+pub struct PaintedDir(pub PathBuf);
+
+impl PaintedDir {
+    /// Je Asset ein Manifest mit seinen Bewegungen, alle auf einem Bild.
+    pub fn new(name: &str, pieces: &[(&str, &[&str])]) -> PaintedDir {
+        let root = temp_dir(name);
+        for (asset, anims) in pieces {
+            sheet(&root.join("gemalt").join(asset), anims, true);
+        }
+        PaintedDir(root)
+    }
+
+    pub fn probe(&self) -> FileProbe {
+        FileProbe {
+            painted: self.0.join("gemalt"),
+        }
+    }
+
+    pub fn library(&self) -> RefCell<Library> {
+        let cfg = Config {
+            grafik_dir: self.0.clone(),
+            font_path: "gibt-es-nicht.ttf".into(),
+            ..Config::default()
+        };
+        RefCell::new(Library::new(cfg).expect("Bibliothek"))
+    }
+}
+
+impl Drop for PaintedDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0); // ein Rest stört niemanden
+    }
+}
+
+/// Schreibt Manifest und, mit `image`, das Bild eines Blatts.
+fn sheet(dir: &Path, anims: &[&str], image: bool) {
+    std::fs::create_dir_all(dir).expect("Ordner");
+    if image {
+        png(&dir.join("bild.png"), 4, 4);
+    }
+    let rows: Vec<String> = anims
+        .iter()
+        .map(|a| {
+            format!(r#""{a}":{{"frames":1,"fps":1,"datei":"bild.png","rahmen":[-2,-4,4,4],"frameW":4,"frameH":4}}"#)
+        })
+        .collect();
+    let text = format!(
+        r#"{{"id":"x","rahmen":[-2,-4,4,4],"frameW":4,"frameH":4,"animationen":{{{}}}}}"#,
+        rows.join(",")
+    );
+    std::fs::write(dir.join("manifest.json"), text).expect("Manifest");
+}
+
+/// Eine Welt mit dieser Skin-Tabelle.
+pub fn world_of(pairs: &[(&str, &str)]) -> World {
+    World {
+        vals: Some(Arc::new(WorldValues {
+            skins: table(pairs),
+            ..WorldValues::default()
+        })),
+        ..World::default()
+    }
+}
 
 /// Probe aus festen Tabellen (Asset → Animationen; Rigs).
 #[derive(Default)]
@@ -171,4 +242,68 @@ fn weltwechsel_tauscht_die_skins() {
     assert_eq!(s.get("objekte/tanne").map(|t| t.asset), Some("objekte/palme"));
     s.prepare(&BTreeMap::new(), &props(&p));
     assert_eq!(s.pairs().count(), 0, "Welt ohne Skins: alles Basis");
+}
+
+#[test]
+fn turmblatt_folgt_der_welt_nur_wenn_es_geladen_ist() {
+    use crate::art::Clip;
+    let clip = Clip {
+        tex: k3c_platform::TexId(0),
+        glow: None,
+        frames: 1,
+        fps: 1.0,
+        w: 1.0,
+        h: 1.0,
+        columns: 1,
+        foot: (0.0, 0.0),
+        density: 1.0,
+        stride: 0.0,
+    };
+    let japan = world_of(&[(TOWER, "gebaeude-paper/pagode")]);
+    let painted = Painted::of([("gebaeude-paper/pagode", "stand", clip)]);
+    assert_eq!(tower_sheet(&japan, &painted), "gebaeude-paper/pagode");
+    assert_eq!(tower_sheet(&japan, &Painted::of([(TOWER, "stand", clip)])), TOWER);
+    assert_eq!(tower_sheet(&World::default(), &painted), TOWER);
+}
+
+/// B-1383: Ein Ersatz gilt nur gemalt. Papierblatt, Rig, fehlendes Bild und kaputtes Manifest zählen nicht.
+#[test]
+fn datei_probe_nimmt_nur_gemalte_blaetter() {
+    let dir = PaintedDir::new("probe", &[("gegner/skorpion", FIGURE), ("objekte/leer", &[])]);
+    sheet(&dir.0.join("gegner/ninja"), FIGURE, true);
+    sheet(&dir.0.join("gemalt/objekte/ohne-bild"), &["idle"], false);
+    std::fs::create_dir_all(dir.0.join("gemalt/objekte/kaputt")).expect("Ordner");
+    std::fs::write(dir.0.join("gemalt/objekte/kaputt/manifest.json"), "{").expect("Manifest");
+    let probe = dir.probe();
+    let want = FIGURE.iter().map(|a| (*a).to_string()).collect();
+    assert_eq!(probe.anims("gegner/skorpion"), Some(want));
+    for none in [
+        "gegner/ninja",
+        "gegner/zombie",
+        "objekte/leer",
+        "objekte/ohne-bild",
+        "objekte/kaputt",
+    ] {
+        assert_eq!(probe.anims(none), None, "{none}");
+        assert!(!probe.rig(none), "{none}");
+    }
+}
+
+/// Ohne Asset-Liste: Die Auflösung folgt der Welt, die gerade läuft. Eine Welt ohne Wertesatz lässt sie stehen.
+#[test]
+fn aufloesung_folgt_der_laufenden_welt() {
+    let dir = PaintedDir::new("folgt", &[("gegner/skorpion", FIGURE), ("gegner/mumie", FIGURE)]);
+    let lib = dir.library();
+    let rules: fn(&dyn Probe) -> Rules<'_> = crate::actors::skin_rules;
+    let get = |s: &Skins| s.get("gegner/wolf").map(|t| (t.asset, t.sheet));
+    let mut s = Skins::default();
+    s.follow([&world_of(&[("gegner/wolf", "gegner/skorpion")])], &lib, rules);
+    assert_eq!(get(&s), Some(("gegner/skorpion", true)));
+    s.follow([&World::default()], &lib, rules);
+    assert_eq!(get(&s), Some(("gegner/skorpion", true)));
+    let next = [World::default(), world_of(&[("gegner/wolf", "gegner/mumie")])];
+    s.follow(&next, &lib, rules);
+    assert_eq!(get(&s), Some(("gegner/mumie", true)));
+    s.follow([&world_of(&[])], &lib, rules);
+    assert_eq!(get(&s), None);
 }

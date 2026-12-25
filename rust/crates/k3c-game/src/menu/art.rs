@@ -42,6 +42,11 @@ pub fn art(usable: Option<&dyn Fn(&str) -> bool>) -> Vec<String> {
     art_list(&WorldImages::from_data(), true, usable)
 }
 
+/// Wie [`art`]; mit gemalten Weltbildern (`painted`) ohne die großen Papierblätter.
+pub fn art_for(painted: bool, usable: Option<&dyn Fn(&str) -> bool>) -> Vec<String> {
+    art_list(&WorldImages::from_data(), !painted, usable)
+}
+
 /// Nennt die Karten-Illustrationen und die Weltbilder von `worlds`, die `usable` laden kann (große nur mit `big`),
 /// sortiert, ohne Doppelte.
 pub fn art_list(worlds: &WorldImages, big: bool, usable: Option<&dyn Fn(&str) -> bool>) -> Vec<String> {

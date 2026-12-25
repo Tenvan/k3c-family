@@ -19,9 +19,9 @@
 | `*.levels.*.cost.gold` | Zahl | Gold | Goldanteil der Stufe | 5 bis 300 |
 | `*.levels.*.hp` | Zahl | HP | HP der Stufe | Mauer 300, 600, 1000, 1600, 2500; Tor 250, 500, 850, 1350, 2100 |
 | `*.levels.*.buildSeconds` | Zahl | s | Bauzeit der Stufe | 6 bis 40 |
-| `stairsDown.costByDepth` | Liste | Gold und Material | Kosten der Treppe runter je Biom-Tiefe 0 bis 4: 100 Material der eigenen Stufe + 50 Gold (Holz, Stein, Kupfer, Eisen; Tiefe 4 leer); leer oder fehlt = `cost` (B-631) | 100 Material, 50 Gold |
-| `stairsUp.costByDepth` | Liste | Gold und Material | Kosten der Treppe hoch je Biom-Tiefe 0 bis 4: 100 Material der Stufe darüber + 50 Gold (Tiefe 0 leer); leer oder fehlt = `cost` | 100 Material, 50 Gold |
-| `stairsUp.costByDepth.*.gold` | Zahl | Gold | Goldanteil der Treppe je Tiefe | 50 |
+| `stairsDown.costByDepth` | Liste | Gold und Material | Kosten der Treppe runter je Biom-Tiefe 0 bis 4: 100 Material der eigenen Stufe + 10 Gold (Holz, Stein, Kupfer, Eisen; Tiefe 4 leer); leer oder fehlt = `cost` (B-631) | 100 Material, 10 Gold |
+| `stairsUp.costByDepth` | Liste | Gold und Material | Kosten der Treppe hoch je Biom-Tiefe 0 bis 4: 100 Material der Stufe darüber + 10 Gold (Tiefe 0 leer); leer oder fehlt = `cost` | 100 Material, 10 Gold |
+| `stairsUp.costByDepth.*.gold` | Zahl | Gold | Goldanteil der Treppe je Tiefe | 10 |
 | `tower.archerSlots` | Ganzzahl | Schützen | Bogenschützen-Plätze am Turm | 2 |
 | `tower.rangeBonus` | Zahl | Units | Reichweitenbonus für Schützen im Turm | 3 |
 | `tower.spell.fromLevel` | Ganzzahl | Stufe | Ab dieser Stufe ein Zauberturm | 5 |

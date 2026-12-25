@@ -16,7 +16,7 @@ use crate::view::roles::AssetSource;
 
 /// Zeichenfläche, die Textur und Quelle jedes Sprites merkt.
 #[derive(Default)]
-struct Sprites(Vec<(TexId, PRect)>);
+pub(super) struct Sprites(pub(super) Vec<(TexId, PRect)>);
 
 impl Canvas for Sprites {
     fn size(&self) -> (f32, f32) {

@@ -13,8 +13,12 @@ pub const RAMP_LEN: usize = 6;
 pub const FIELD: usize = 32;
 /// Höchstzahl der Laubvorhänge je Zelle.
 pub const CURTAINS: usize = 8;
-/// Zeilen (vec4) der Szene im Uniform-Puffer: 18 einzelne, Himmel, Wald, Helle, Vorhang, Reihen.
-pub(crate) const SCENE_ROWS: usize = 18 + 4 * 8 + RAMPS * RAMP_LEN;
+/// Stützstellen der angehobenen Wasserlinie je Zelle, 1/[`SURGE_STEPS`] der Zelle auseinander.
+pub const SURGE: usize = 40;
+pub const SURGE_STEPS: f32 = 36.0;
+/// Zeilen (vec4) der Szene im Uniform-Puffer: einzelne, Himmel, Wald, Helle, Vorhang, Reihen, Hochwasser.
+const SINGLE_ROWS: usize = 19;
+pub(crate) const SCENE_ROWS: usize = SINGLE_ROWS + 4 * 8 + RAMPS * RAMP_LEN + SURGE / 4;
 /// Größe einer Szene im GPU-Puffer in Byte.
 pub(crate) const SCENE_BYTES: usize = SCENE_ROWS * 16;
 /// Größe einer gemalten Instanz in Byte (24 × f32).
@@ -94,6 +98,9 @@ pub struct Flow {
     /// Stärke der vereinzelten Glanzstriche und der Glanzbahn unter der Quelle.
     pub sparkle: f32,
     pub path: f32,
+    /// Tropfen, die Ringe ziehen, und Durchsicht auf den Grund (0 … 1); beide nur mit `calm` über 0.
+    pub rings: f32,
+    pub clear: f32,
 }
 
 impl Default for Flow {
@@ -102,6 +109,25 @@ impl Default for Flow {
             calm: 0.0,
             sparkle: 1.0,
             path: 1.0,
+            rings: 0.0,
+            clear: 0.0,
+        }
+    }
+}
+
+/// Hochwasser: Um so viele Punkte des Vorbilds steht die Wasserlinie über dem Bett, an [`SURGE`] Stellen ab `x`. Die Stellen
+/// stehen fest in der Welt wie die der Walddichte. Alles 0 = der Fluss bleibt im Bett, sein Bild ändert sich um keinen Punkt.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Surge {
+    pub x: f32,
+    pub lift: [f32; SURGE],
+}
+
+impl Default for Surge {
+    fn default() -> Self {
+        Self {
+            x: 0.0,
+            lift: [0.0; SURGE],
         }
     }
 }
@@ -126,6 +152,7 @@ pub struct Scene {
     pub fade: f32,
     pub tint: (Rgb, f32),
     pub flow: Flow,
+    pub surge: Surge,
     /// Walddichte und Licht im Waldgrund an [`FIELD`] Stellen ab `field_x` (Vorbild), je 1/30 der Zelle auseinander. Die
     /// Stellen stehen fest in der Welt, sonst flimmert der Waldrand bei jeder Kamerafahrt.
     pub field_x: f32,
@@ -144,7 +171,7 @@ impl Scene {
     pub(crate) fn rows(&self, target: (f32, f32), width: f32) -> [[f32; 4]; SCENE_ROWS] {
         let (s, t, r) = (&self.source, &self.tones, &self.rect);
         let k = (target.0 / width, target.1 / crate::LOGICAL.1);
-        let single = [
+        let single: [[f32; 4]; SINGLE_ROWS] = [
             [r.x, r.y, r.w, r.h],
             [self.ground, self.center, self.scale, self.time],
             [target.0, target.1, k.0, k.1],
@@ -168,6 +195,12 @@ impl Scene {
                 s.strength * self.flow.path,
                 s.side,
             ],
+            [
+                self.flow.rings,
+                self.flow.clear,
+                self.surge.x,
+                self.surge.lift.iter().copied().fold(0.0, f32::max),
+            ],
         ];
         let mut out = [[0.0; 4]; SCENE_ROWS];
         let mut at = 0;
@@ -184,6 +217,7 @@ impl Scene {
             .iter()
             .for_each(|c| put([c.x, c.strength, c.depth, c.pattern]));
         t.ramps.iter().flatten().for_each(|c| put(row(*c, 0.0)));
+        self.surge.lift.as_chunks::<4>().0.iter().for_each(|c| put(*c));
         out
     }
 }

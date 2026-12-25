@@ -346,20 +346,23 @@ pub fn ticks(m: &mut TestManager, code: &str, n: usize) {
     }
 }
 
-/// Stellt Monarch `i` an den Tiefen-Eingang seiner Stufe (Ausgang nach unten, Go `moveToExit`).
+/// Schickt Monarch `i` die Treppe nach unten (Go `moveToExit`): baut sie in seiner Stufe, stellt ihn davor und drückt
+/// seine Aktionstaste (B-1385). Gewechselt wird im nächsten Takt.
 pub fn move_to_exit(r: &mut Room, i: i64) {
     let Some(stage) = r.isl.stage_of(i) else {
         panic!("Monarch {i} ohne Stufe")
     };
     let w = &mut r.isl.stages[stage];
-    let Some(x) = w.level.entities.iter().find(|e| e.kind == "exit").map(|e| e.x) else {
-        panic!("kein Ausgang für Monarch {i}")
+    let Some(s) = w.sites.iter_mut().find(|s| s.kind == "stairsDown") else {
+        panic!("keine Treppe für Monarch {i}")
     };
-    if let Some(p) = w.players.iter_mut().find(|p| p.index == i) {
-        p.x = x;
-        return;
-    }
-    panic!("kein Spieler {i} in Stufe {stage}");
+    s.state = "built".into();
+    let x = s.x;
+    let Some(p) = w.players.iter_mut().find(|p| p.index == i) else {
+        panic!("kein Spieler {i} in Stufe {stage}")
+    };
+    p.x = x;
+    r.monarchs[i as usize].input.pay = true;
 }
 
 impl WorldDir {

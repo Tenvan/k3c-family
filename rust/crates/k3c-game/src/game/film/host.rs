@@ -5,7 +5,7 @@ use k3c_platform::{Canvas, InputState, Key, PadButton, Rect, log};
 
 use super::{Film, Phase, curtain};
 use crate::game::{Game, layout};
-use crate::view::frame::{Scenery, Tone};
+use crate::view::frame::{Scenery, Stage, Tone};
 use crate::view::screen::{Ground, Z_VEIL};
 
 /// Eine frisch gedrückte Taste oder ein Knopf.
@@ -112,13 +112,13 @@ impl Game {
         self.parts.menus.set_ground(ground);
     }
 
-    /// Ob das Spiel gemalt erscheint (alle sichtbaren Stufen).
+    /// Ob das Spiel gemalt erscheint (alle sichtbaren Stufen); eine Ebene, die noch lädt, wird es gleich.
     pub(in crate::game) fn painted_stage(&self, c: &dyn Canvas) -> bool {
         let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
             return false;
         };
-        let lib = lib.borrow();
-        !self.frame.stages.is_empty() && self.frame.stages.iter().all(|s| lib.painted_for(&s.level, c).is_some())
+        let shown = |s: &Stage| lib.borrow().painted_for(&s.level, c).is_some() || self.on_the_way(&s.level);
+        !self.frame.stages.is_empty() && self.frame.stages.iter().all(shown)
     }
 
     /// Zeichnet die Blende der Kulisse über das Menü.

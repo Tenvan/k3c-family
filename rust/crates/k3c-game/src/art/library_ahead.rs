@@ -48,6 +48,12 @@ impl LevelLoad {
         Ok(true)
     }
 
+    /// Ob ein gelesenes Blatt auf Platz im Bild wartet.
+    #[cfg(test)]
+    pub fn waiting(&self) -> bool {
+        self.waits.is_some()
+    }
+
     /// Lädt neben dem laufenden Spiel: Lesen in Fäden, hochgeladen werden höchstens `room` Byte. Ergebnis wie [`LevelLoad::step`].
     pub fn step_ahead(&mut self, l: &mut Library, room: &mut u64, canvas: &mut dyn Canvas) -> Result<bool, ArtError> {
         if self.done {

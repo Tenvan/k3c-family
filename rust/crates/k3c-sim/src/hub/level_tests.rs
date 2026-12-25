@@ -208,7 +208,7 @@ fn hub_platz_erst_ab_hub_stufe() {
     }
     let w = &isl.stages[0];
     let want = [
-        ("stairsDown", 2),
+        ("stairsDown", 1), // B-1385: oben ab Hub-Stufe 1
         ("storage", 2),
         ("barracks", 2),
         ("tavern", 2),

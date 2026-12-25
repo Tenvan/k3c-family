@@ -14,6 +14,8 @@ use crate::art::gilt::{crown, facet, gem};
 const ISLE: f64 = 17.0;
 const STACK: f64 = 92.0;
 const MIDDLE: f64 = 150.0;
+/// Höhe der gemalten Trophäe auf einer besuchten Insel.
+const TROPHY: f64 = 62.0;
 
 /// Lage aller Inseln (Etappe, Platz darin, x, y) in der Breite `w` ab `x` um die Höhe `y`.
 #[allow(clippy::cast_precision_loss)]
@@ -62,13 +64,16 @@ impl Painter {
             let nd = &p.cols[i][j];
             diamond(dst, (x, y + 2.0 * k), (ISLE + 4.0) * k, fade(DUSK, 0.5 * a));
             diamond(dst, (x, y), ISLE * k, fade(GOLD, a));
-            if nd.done {
+            let stand = (x, y + 0.4 * ISLE * k);
+            let trophy = nd.done && self.painted_trophy(dst, nd.painted, stand, TROPHY * k, a);
+            if nd.done && !trophy {
                 gem(dst, x, y, 0.72 * ISLE * k, a);
-            } else {
+            } else if !nd.done {
                 diamond(dst, (x, y), 0.76 * ISLE * k, fade(DUSK, a));
             }
             if nd.ship {
-                crown(dst, x, y - (ISLE + 5.0) * k, 40.0 * k, a);
+                let over = if trophy { TROPHY - 0.4 * ISLE + 2.0 } else { ISLE + 5.0 };
+                crown(dst, x, y - over * k, 40.0 * k, a);
             }
         }
         let size = g.small_px;

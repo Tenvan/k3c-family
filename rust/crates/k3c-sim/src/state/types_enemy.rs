@@ -77,6 +77,9 @@ pub struct Enemy {
     /// Wache eines Gegnerlagers.
     #[serde(rename = "guard", skip_serializing_if = "is_false")]
     pub guard: bool,
+    /// B-1419: der freiwillige Endboss der Stufe oder ein Gegner, den er beschworen hat. Beide gehören zu keiner Welle.
+    #[serde(rename = "side", skip_serializing_if = "is_false")]
+    pub side: bool,
     /// B-1370: laufendes Ausholen zum Flächenangriff (nur mit den nativen Regeln).
     #[serde(rename = "windup", skip_serializing_if = "Option::is_none")]
     pub windup: Option<Windup>,

@@ -19,6 +19,8 @@ mod equipment_taken_tests;
 #[cfg(test)]
 mod guard_tests;
 #[cfg(test)]
+mod loot_flight_tests;
+#[cfg(test)]
 mod pools_tests;
 #[cfg(test)]
 mod protect_tests;
@@ -33,6 +35,7 @@ mod waves_tests;
 #[cfg(test)]
 pub(crate) mod windup_tests;
 
+use crate::portal::{drop_loot, standing_portal_near};
 use crate::state::common::sign;
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{boss_ability, crown_stolen, take_crown_or_loot, values};
@@ -144,7 +147,7 @@ pub fn step_spawns(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>) {
 pub fn send_enemies_home(w: &mut World) {
     let has_portal = !w.portals.is_empty(); // ohne Portal gibt es kein Ziel der Flucht
     for e in &mut w.enemies {
-        e.fleeing = !e.boss && is_wave_enemy(e) && has_portal;
+        e.fleeing = !e.boss && !e.guard && has_portal;
     }
     w.spawn_queue.clear();
 }
@@ -216,9 +219,30 @@ fn step_one(w: &mut World, v: &WorldValues, ei: usize, isl: Option<&IslandRef>, 
     }
 }
 
+/// B-1425 (kampf.md §§ 5, 6; gegner.md § 4, nur native Regeln): Ausgang der Flucht ist immer ein stehendes Portal. Wer eine
+/// andere Heimat hat (Beschworene am Bau eines Bosses, Dev-Gegner), läuft zum nächsten; ohne Portal fällt seine Beute.
+fn aim_at_portals(w: &mut World) {
+    for ei in 0..w.enemies.len() {
+        let e = &w.enemies[ei];
+        if !e.fleeing || e.guard || e.hp <= 0.0 {
+            continue;
+        }
+        if w.portals.is_empty() {
+            if e.crown.is_some() || e.carried.is_some() || e.carried_gold > 0 {
+                drop_loot(w, ei);
+            }
+        } else if !w.portals.contains(&e.home_x) {
+            w.enemies[ei].home_x = standing_portal_near(w, w.enemies[ei].x);
+        }
+    }
+}
+
 /// Go: `leaveThroughPortal`: Geflohene lebende Gegner verschwinden im Portal (mitsamt geklautem Gold); besiegte nie
 /// (B-189). Trägt einer eine Krone, ist das Kronenraub und das Spiel verloren (crown.go).
 pub fn leave_through_portal(w: &mut World, isl: Option<&mut IslandRef>) {
+    if values(w).native_rules {
+        aim_at_portals(w);
+    }
     let mut thief: Option<Enemy> = None;
     w.enemies.retain(|e| {
         let stays = e.hp <= 0.0 || e.guard || !(e.fleeing && (e.x - e.home_x).abs() < 0.3);

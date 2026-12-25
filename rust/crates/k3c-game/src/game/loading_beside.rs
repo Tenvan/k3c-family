@@ -14,9 +14,10 @@ use crate::art::{ArtError, LevelLoad, Levels};
 use crate::game::Game;
 use crate::game::levels::{stage_skins, wanted_assets};
 use crate::game::loading::exits::Exits;
+use crate::game::loading::riders::Wanted;
 use crate::local::worlds::game_data;
 use crate::view::MAX_PLAYERS;
-use crate::view::frame::{RouteIsland, Stage};
+use crate::view::frame::Stage;
 use crate::view::screen::Z_VEIL;
 use crate::world::camera::fade_alpha;
 
@@ -30,8 +31,8 @@ enum Veil {
     Open,
     /// schwarz, die Ebene lädt noch
     Held,
-    /// geht seit dieser Zeit (`Frame::clock`) auf
-    Opening(f64),
+    /// geht seit der Zeit `since` (`Frame::clock`) auf; `view`: das Ladebild stand schon ganz und verblasst mit
+    Opening { since: f64, view: bool },
 }
 
 #[derive(Default)]
@@ -40,7 +41,12 @@ pub struct Beside {
     here: Vec<Need>,
     near: Vec<Need>,
     exits: Exits,
+    pub(super) riders: Wanted,
+    /// Ein Spiel oder eine Insel beginnt: Bis alle Reiter liegen, bleiben die Hälften dunkel. Danach steigt jeder ohne Blende um.
+    saddling: bool,
     skins: Rc<BTreeMap<String, String>>,
+    /// Welt der laufenden Insel, damit ihre Pakete Reiter und eigene Stücke tragen
+    pub(in crate::game) world: Option<Rc<str>>,
     /// Spiel und Insel, für die geladen ist
     run: (u64, String),
     ticks: u32,
@@ -62,23 +68,19 @@ impl Game {
 
     /// Stand des gemalten Pakets; `None`, wenn die Ebene Papier ist.
     fn pack(&self, level: &str) -> Option<Pack> {
-        if !k3c_data::look::current().painted(level) {
-            return None;
-        }
-        let lib = self.parts.art.as_ref()?.library()?;
-        let state = lib.borrow().packs.as_ref()?.state(level);
-        (state != Pack::Broken).then_some(state)
+        self.parts.art.as_ref()?.library()?.borrow().pack_of(level)
     }
 
     /// Ob die Ebene gemalt erscheinen soll, aber noch unterwegs ist.
-    fn on_the_way(&self, level: &str) -> bool {
+    pub(in crate::game) fn on_the_way(&self, level: &str) -> bool {
         self.pack(level).is_some_and(|p| p != Pack::Ready)
     }
 
     /// Ob der Hälfte in der Ebene noch etwas fehlt.
     fn dark(&self, level: &str) -> bool {
-        self.pack(level)
-            .is_some_and(|p| p != Pack::Ready || !self.load.levels.iter().any(|l| l == level))
+        self.pack(level).is_some_and(|p| {
+            p != Pack::Ready || self.load.beside.saddling || !self.load.levels.iter().any(|l| l == level)
+        })
     }
 
     /// Ob der Film auf seine Landschaft wartet.
@@ -104,10 +106,17 @@ impl Game {
         if moved {
             b.run = (c.run, c.island.clone());
         }
+        let tight = lib.borrow().stills_busy();
+        self.look_at_riders(&mut b, tight);
         if let Some(p) = lib.borrow_mut().packs.as_mut() {
             if moved {
                 p.forget(&b.here);
             }
+            p.ride(b.riders.list());
+            if tight {
+                p.unsaddle(b.riders.list());
+            }
+            b.saddling = (moved || b.saddling) && !p.seated(b.riders.list());
             p.want(&b.here, &b.near);
         }
         self.load.beside = b;
@@ -120,14 +129,22 @@ impl Game {
         if *b.skins != *skins {
             b.skins = Rc::new(skins.clone());
         }
+        self.island_world(&mut b.world);
+        let film = self.film.is_some() && !self.sim.active();
         b.here.clear();
         for st in self.frame.stages.iter().filter(|st| look.painted(&st.level)) {
             if b.here.iter().all(|n| n.level != st.level) {
                 let boss = st.world.as_deref().and_then(|w| w.lair_boss.as_ref());
                 b.here.push(Need {
                     level: st.level.clone(),
-                    lair: boss.map_or(Lair::None, |x| Lair::Boss(x.id.clone())),
+                    // Der Film stellt seinen Häuptling abseits des Baus auf, dort lädt kein Gebiet
+                    lair: match boss {
+                        None => Lair::None,
+                        Some(_) if film => Lair::Guest,
+                        Some(x) => Lair::Boss(x.id.clone()),
+                    },
                     skins: Rc::clone(&b.skins),
+                    world: b.world.clone(),
                 });
             }
         }
@@ -152,18 +169,29 @@ impl Game {
                     level,
                     lair: self.lair(depth),
                     skins: Rc::clone(&b.skins),
+                    world: b.world.clone(),
                 })
             })
             .collect();
     }
 
-    /// Der Bau in dieser Tiefe; er liegt in der untersten der Insel.
+    /// Schreibt die Welt fort, in der die laufende Insel liegt.
+    fn island_world(&self, held: &mut Option<Rc<str>>) {
+        let island = &self.frame.campaign.island;
+        let entry = self.frame.route.iter().find(|r| r.id == *island);
+        let want = entry.map(|r| r.world.as_str());
+        if held.as_deref() != want {
+            *held = want.map(Rc::from);
+        }
+    }
+
+    /// Der Bau in dieser Tiefe: in der untersten Stufe der Endboss der Insel, darüber der Endboss der Tiefe (B-1419).
     fn lair(&self, depth: i64) -> Lair {
         let here = &self.frame.campaign.island;
-        let deepest = |r: &&RouteIsland| r.id == *here && r.stages == depth + 1;
-        match self.frame.route.iter().find(deepest) {
+        match self.frame.route.iter().find(|r| r.id == *here) {
+            Some(r) if depth < 0 || depth >= r.stages => Lair::None,
             None => Lair::None,
-            Some(r) if r.end_boss.is_empty() => Lair::Usual,
+            Some(r) if depth + 1 < r.stages || r.end_boss.is_empty() => Lair::Usual,
             Some(r) => Lair::Boss(r.end_boss.clone()),
         }
     }
@@ -261,11 +289,15 @@ impl Game {
             let level = self.frame.stage(s.stage).map(|st| st.level.as_str());
             veils[p] = match self.load.beside.veils[p] {
                 _ if !self.at_once() && level.is_some_and(|l| self.dark(l)) => Veil::Held,
-                Veil::Held => Veil::Opening(clock),
-                Veil::Opening(t) if fade_alpha(clock - t) <= 0.0 => Veil::Open,
+                Veil::Held => Veil::Opening {
+                    since: clock,
+                    view: level.is_some_and(|l| self.view_stands(l)),
+                },
+                Veil::Opening { since, .. } if fade_alpha(clock - since) <= 0.0 => Veil::Open,
                 v => v,
             };
         }
+        self.frame.dark = veils.map(|v| v == Veil::Held);
         self.load.beside.veils = veils;
     }
 
@@ -287,26 +319,41 @@ impl Game {
             let veil = usize::try_from(cell.player)
                 .ok()
                 .and_then(|p| self.load.beside.veils.get(p));
-            let k = match veil {
-                Some(Veil::Held) => 1.0,
-                Some(Veil::Opening(t)) => fade_alpha(self.frame.clock - t),
+            let (k, view) = match veil {
+                Some(Veil::Held) => (1.0, true),
+                Some(Veil::Opening { since, view }) => (fade_alpha(self.frame.clock - since), *view),
                 _ => continue,
             };
             if !menu {
                 c.layer(Z_VEIL);
             }
             let r = cell.rect.to_rect();
+            let r = Rect::new(r.x, r.y, r.w, r.h);
             #[allow(clippy::cast_possible_truncation)]
-            c.rect(Rect::new(r.x, r.y, r.w, r.h), [0.0, 0.0, 0.0, k as f32]);
+            let k = k as f32;
+            c.rect(r, [0.0, 0.0, 0.0, k]);
+            if view {
+                self.draw_veil_view(c, cell.player, r, k);
+            }
         }
     }
 
-    /// Anfang von `draw`: lädt höchstens [`ROOM`] Byte hoch, Papier und gemalte Ebenen zusammen.
+    /// Anfang von `draw`: lädt höchstens [`ROOM`] Byte hoch, Papier, Seekarte und gemalte Ebenen zusammen. Was übrig bleibt, und
+    /// ein fester Anteil, gehört den Ladebildern, die dieses Bild noch zeichnet.
     pub(super) fn run_beside(&mut self, c: &mut dyn Canvas) {
+        let lib = self.parts.art.as_ref().and_then(|a| a.library());
+        let kept = lib.as_ref().map_or(0, |l| l.borrow().stills_share());
+        let mut room = ROOM - kept;
+        self.load_beside(c, &mut room);
+        if let Some(lib) = lib {
+            lib.borrow_mut().leave_room(kept + room);
+        }
+    }
+
+    fn load_beside(&mut self, c: &mut dyn Canvas, room: &mut u64) {
         let once = self.at_once();
-        let mut room = ROOM;
         if let (Some((_, ld)), Some(art)) = (self.load.beside.paper.as_mut(), self.parts.art.as_mut()) {
-            match art.step_ahead(ld, &mut room, c) {
+            match art.step_ahead(ld, room, c) {
                 Ok(false) => {}
                 Ok(true) => {
                     if let Some((want, _)) = self.load.beside.paper.take() {
@@ -317,11 +364,12 @@ impl Game {
                 Err(e) => self.paper_failed(&e),
             }
         }
+        self.feed_chart(c, room);
         if self.load.lload.is_some() {
             return; // der Ladebildschirm lädt in diesem Bild schon hoch
         }
         if let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) {
-            lib.borrow_mut().run_packs(c, (!once).then_some(&mut room));
+            lib.borrow_mut().run_packs(c, (!once).then_some(room));
         }
         self.load.beside.settled |= !self.frame.stages.is_empty();
     }
@@ -331,8 +379,9 @@ impl Game {
 pub fn film_need() -> Option<Need> {
     Some(Need {
         level: k3c_data::look::current().painted.first()?.clone(),
-        lair: Lair::Usual,
+        lair: Lair::Guest,
         skins: Rc::default(),
+        world: None,
     })
 }
 
@@ -340,7 +389,7 @@ const _: () = assert!(LEVELS >= 2, "zwei Spieler in zwei Ebenen");
 
 #[cfg(test)]
 #[path = "loading_beside_tests.rs"]
-mod loading_beside_tests;
+pub(in crate::game) mod loading_beside_tests;
 
 #[cfg(test)]
 #[path = "loading_budget_tests.rs"]

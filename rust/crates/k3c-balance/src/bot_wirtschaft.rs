@@ -203,9 +203,9 @@ pub fn peasants(w: &World) -> i64 {
 }
 
 /// So viele Kämpfer will der Bot in dieser Stufe; in der Stufe mit dem Bau des Endbosses sind es `ENDBOSS_WANT`, damit das
-/// Heer den Endboss tragen kann (B-652), sonst `FIGHTER_WANT`.
+/// Heer den Endboss tragen kann (B-652), sonst `FIGHTER_WANT`. Freiwillige Baue (B-1419) greift er nicht an.
 pub fn fighter_target(w: &World) -> i64 {
-    if w.level.entities.iter().any(|e| e.kind == "lair") {
+    if !w.side_lair && w.level.entities.iter().any(|e| e.kind == "lair") {
         return crate::bot_boss::ENDBOSS_WANT;
     }
     FIGHTER_WANT

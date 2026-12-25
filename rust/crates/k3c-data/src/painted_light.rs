@@ -158,6 +158,10 @@ pub struct WaterLook {
     /// Stärke der vereinzelten Glanzstriche und der Glanzbahn unter der Quelle.
     pub sparkle: f32,
     pub path: f32,
+    /// Tropfen von der Decke, die Ringe ziehen (0 = keine).
+    pub rings: f32,
+    /// Wie klar es ist: 1 = der Grund (`river.under`) scheint ganz durch.
+    pub clear: f32,
 }
 
 impl Default for WaterLook {
@@ -166,6 +170,8 @@ impl Default for WaterLook {
             calm: 0.0,
             sparkle: 1.0,
             path: 1.0,
+            rings: 0.0,
+            clear: 0.0,
         }
     }
 }
@@ -175,6 +181,13 @@ impl WaterLook {
         let glints = [self.sparkle, self.path];
         if !(0.0..=1.0).contains(&self.calm) || !glints.iter().all(|v| (0.0..=2.0).contains(v)) {
             return Err("waterLook: calm 0 bis 1, sparkle und path 0 bis 2".to_string());
+        }
+        if ![self.rings, self.clear].iter().all(|v| (0.0..=1.0).contains(v)) {
+            return Err("waterLook: rings und clear 0 bis 1".to_string());
+        }
+        // Beide rechnet der Shader nur für ruhiges Wasser, die Strömung im Wald bleibt davon frei
+        if self.calm <= 0.0 && self.rings + self.clear > 0.0 {
+            return Err("waterLook: rings und clear brauchen calm über 0".to_string());
         }
         Ok(())
     }

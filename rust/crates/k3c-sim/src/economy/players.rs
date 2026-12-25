@@ -32,6 +32,8 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
             continue;
         }
         move_player(w, &v, pi, &cmd, dt);
+        // B-1385: Ein Druck an der Treppe wechselt die Stufe und zahlt nirgends
+        let cmd = crate::world::travel::take_press(w, isl.as_deref(), pi, cmd);
         step_attack(w, &v, pi, &cmd, dt);
         step_skills(w, &v, pi, &cmd, dt);
         let pressed = cmd.pay && !w.players[pi].paying;

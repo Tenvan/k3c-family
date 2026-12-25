@@ -1,9 +1,34 @@
 {
-  "notes": "Welche Ebenen die Stücke einer Quellgruppe (tools/paint/assets/<gruppe>, im Manifest `quelle`) in ihrem Paket tragen. Eine neue Tiefe trägt sich bei `depths` ein. `shared` zählt die Gruppen auf, deren Stücke mit Absicht im gemeinsamen Paket liegen, das immer geladen ist; ein Test meldet jede Gruppe, die ohne Eintrag dort landet.",
+  "notes": "Welche Ebenen die Stücke einer Quellgruppe (tools/paint/assets/<gruppe>, im Manifest `quelle`) in ihrem Paket tragen. Eine neue Tiefe trägt sich bei `depths` ein. `shared` zählt die Gruppen auf, deren Stücke mit Absicht im gemeinsamen Paket liegen, das immer geladen ist; `worlds` nennt je Welt die Stücke, die nur in ihr mitladen (sie zählen nie zum Gemeinsamen); ein Test meldet jede Gruppe, die ohne Eintrag dort landet. `unseen` nennt je Stück gemalte Bewegungen, die das Spiel nirgends zeigt: Sie bleiben auf der Platte und laden erst, wenn sie hier gestrichen sind. Die `bossground-*`-Gruppen (Gebiete der Endbosse) gehören zu keiner Ebene (ebenso `seachart`: eigenes Paket der Seekarte, das nur am Schiff und auf der Fahrt lädt): Ihre Blätter lädt wie das Boss-Blatt nur die Stufe mit Bau (Namen aus `painted-scenes/boss-grounds.json`).",
   "groups": {
+    "bossground-forest": [],
+    "bossground-cave": [],
+    "bossground-mine": [],
+    "bossground-ironhold": [],
+    "bossground-crystal": [],
+    "river-cave": ["cave"],
+    "river-mine": ["mine"],
+    "river-ironhold": ["ironhold"],
+    "river-crystal": ["crystal"],
     "forest-things": ["forest"],
     "depths": ["cave", "mine", "ironhold", "crystal"],
-    "lair": ["forest", "cave", "mine", "ironhold", "crystal"]
+    "lair": ["forest", "cave", "mine", "ironhold", "crystal"],
+    "mounts-worlds": [],
+    "worldviews": [],
+    "seachart": []
   },
-  "shared": ["effects", "folk", "houses", "hud", "king", "landscape", "spells", "stronghold", "things"]
+  "worlds": {
+    "britannien": ["gebaeude-paper/rundhaus", "objekte/steinkreis", "objekte/steinkreis-wirbel", "objekte/licht-fackel-britannien", "objekte/licht-laterne-britannien", "objekte/licht-schale-britannien"],
+    "nil": ["objekte/obelisk", "objekte/obelisk-b", "effekte/sand-", "objekte/licht-fackel-nil", "objekte/licht-laterne-nil", "objekte/licht-schale-nil"],
+    "sengoku": ["gebaeude-paper/pagode", "objekte/riss-pagode-", "objekte/licht-fackel-sengoku", "objekte/licht-laterne-sengoku", "objekte/licht-schale-sengoku"]
+  },
+  "unseen": {
+    "gegner/alphawolf": ["heulen"],
+    "gegner/skorpion": ["heulen"],
+    "gegner/wolf": ["heulen"],
+    "objekte/portal-wirbel": ["offen", "bruch"],
+    "objekte/setzling": ["wachsen"],
+    "objekte/steinkreis-wirbel": ["offen", "bruch"]
+  },
+  "shared": ["effects", "folk", "houses", "hud", "hud-extra", "king", "landscape", "spells", "stronghold", "things", "things-worlds"]
 }

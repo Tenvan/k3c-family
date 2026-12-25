@@ -1,4 +1,4 @@
-// Bau des Endbosses: Er liegt in der tiefsten Stufe jeder Insel, also in jeder der fünf Ebenen, und reist darum mit jedem Paket.
+// Bau für Endbosse ohne eigenes Gebiet: ein Hügel mit dunklem Eingang, der in jede Ebene passt.
 import type { Stueck } from '../../core';
 import { bossbau } from './lair';
 

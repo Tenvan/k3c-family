@@ -40,6 +40,7 @@ pub fn step_island_switch(isl: &mut Island, dt: f64) {
     if !isl.endboss_defeated || isl.is_last() || isl.switch_ready {
         return;
     }
+    let manual = isl.values().native_rules;
     isl.apply_choices();
     let ship = harbor(isl).and_then(|(wi, si)| {
         let w = &isl.stages[wi];
@@ -50,6 +51,9 @@ pub fn step_island_switch(isl: &mut Island, dt: f64) {
         // Schiff verloren (Stufenverlust): der Wechselpunkt schließt
         isl.gate_open = false;
         isl.switch_progress = 0.0;
+        if manual {
+            isl.withdraw_choice();
+        }
         return;
     };
     let island = Value::from(isl.number + 1);
@@ -58,7 +62,11 @@ pub fn step_island_switch(isl: &mut Island, dt: f64) {
         let ev = event(&[("island", island.clone()), ("x", Value::from(unit_x(x)))]);
         emit(&mut isl.stages[wi], "islandGateOpen", ev);
     }
-    if !all_at_gate(isl, wi, x) {
+    // B-1381: Die Wahl gilt nur, solange der Wählende lebt, gesteuert ist und am Steg steht
+    if manual && !isl.chooser.is_some_and(|i| at_gate(isl, i, wi, x)) {
+        isl.withdraw_choice();
+    }
+    if !all_at_gate(isl, wi, x) || (manual && isl.chooser.is_none()) {
         isl.switch_progress = 0.0;
         return;
     }
@@ -68,6 +76,30 @@ pub fn step_island_switch(isl: &mut Island, dt: f64) {
         crate::cargo::arrive::release_for_departure(isl); // RU62.1: offene Träger lassen ihre Kiste zurück
         let ev = event(&[("island", island), ("target", Value::from(isl.chosen_target()))]);
         emit(&mut isl.stages[wi], "islandSwitch", ev);
+    }
+}
+
+/// Der Monarch mit Spieler-Index `index` lebt, ist gesteuert und steht in der Stufe `wi` am Steg bei `x`.
+fn at_gate(isl: &Island, index: i64, wi: usize, x: f64) -> bool {
+    let range = isl.values().hub.travel.range_units;
+    let here = |p: &crate::state::Player| p.index == index && crowned(p) && !p.free && (p.x - x).abs() <= range;
+    isl.stages.get(wi).is_some_and(|w| w.players.iter().any(here))
+}
+
+impl Island {
+    /// B-1381: Am Steg des fertigen Schiffs fehlt noch ein lebender, gesteuerter Monarch.
+    pub fn someone_missing(&self) -> bool {
+        harbor(self).is_some_and(|(wi, si)| {
+            let x = self.stages[wi].sites.get(si).map(|s| s.x);
+            x.is_some_and(|x| !all_at_gate(self, wi, x))
+        })
+    }
+
+    /// B-1381: Das bestätigte Ziel verfällt.
+    pub(super) fn withdraw_choice(&mut self) {
+        self.chooser = None;
+        self.chosen.clear();
+        self.switch_progress = 0.0;
     }
 }
 

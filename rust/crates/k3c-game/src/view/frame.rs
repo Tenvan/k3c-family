@@ -58,6 +58,8 @@ pub struct Frame {
     pub campaign: Campaign,
     /// game zeigt in diesem Update die Ladeanzeige statt des Spiels (Einblendungen warten so lange, B-974)
     pub loading: bool,
+    /// Hälften, die dunkel bleiben, weil ihrer Ebene noch etwas fehlt (game, je Spieler): Anzeigen warten so lange.
+    pub dark: [bool; super::MAX_PLAYERS],
     /// Die Welt gehört dem Startfilm bzw. der Kulisse des Menüs, nicht einem Spiel: keine Preise, Balken und Marken.
     pub scenery: Scenery,
     /// Musik, die der Startfilm vorgibt; im Spiel immer `World`

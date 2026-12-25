@@ -101,6 +101,25 @@ fn dev_ausbau_baut_hub_stufe_mauern_und_tuerme() {
     assert!(walls == want && want > 0, "{walls} Mauern, erwartet {want}");
 }
 
+/// B-1385: Zu jeder Treppe des Dev-Baus steht die Gegentreppe, auch wo die Hub-Stufe sie nicht bezahlbar machte.
+#[test]
+fn dev_ausbau_setzt_die_gegentreppen() {
+    let data = crate::island::testutil::test_data();
+    let built = |w: &crate::state::World, kind: &str| crate::island::errand::built_stairs(w, kind).is_some();
+    for level in 1..=5 {
+        let mut isl = crate::island::testutil::must_island(&data, "dev-treppen", &[0, 1, 2]);
+        assert!(dev_build_all(&mut isl, level));
+        assert!(built(&isl.stages[0], "stairsDown"), "Stufe {level}: Treppe hinunter");
+        for i in 1..isl.stages.len() {
+            let (down, up) = (
+                built(&isl.stages[i - 1], "stairsDown"),
+                built(&isl.stages[i], "stairsUp"),
+            );
+            assert_eq!(down, up, "Stufe {level}, Tiefe {i}");
+        }
+    }
+}
+
 #[test]
 fn naechste_tageszeit_wechselt_im_naechsten_schritt() {
     let (data, mut isl, _) = island_with_player("dev-next-phase");

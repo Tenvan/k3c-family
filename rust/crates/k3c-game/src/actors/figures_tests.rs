@@ -7,8 +7,11 @@ use k3c_sim::state::{Enemy, Player, Site, Troop, World as SimWorld};
 use super::*;
 use crate::actors::anim::{ANIM_ATTACK, ANIM_IDLE, ANIM_RUN, GAIT_GALLOP, GAIT_STAND, GAIT_WALK};
 use crate::actors::catalog::UNIT_PX;
+use crate::actors::draw::ActorsDrawer;
 use crate::actors::new;
+use crate::art::skins::skins_tests::{PaintedDir, world_of};
 use crate::view::frame::Stage;
+use crate::view::layer::Listener;
 
 /// newTestDrawer: Drawer ohne Grafik (lib `None`); Listen rechnet die Posen trotzdem.
 fn new_test_drawer() -> Actors {
@@ -320,49 +323,33 @@ fn handwerker_hat_eine_eigene_figur() {
     );
 }
 
-/// B-994 (WN2.5): Mit der aufgelösten Skin-Tabelle der Welt erscheint der Wolf als Ninja (Sheet, kein Rig); eine andere
-/// Welt (andere Tabelle, Weltwechsel ohne neues Laden) zeigt wieder den Wolf.
+/// B-994 (WN2.5), B-1383: Der Drawer löst die Skin-Tabelle der laufenden Welt im Takt auf, ohne dass jemand die Asset-Listen
+/// fragt: Der Wolf erscheint als Skorpion, nach dem Weltwechsel als Mumie. Eine nicht aufgelöste Tabelle zeigt den Wolf.
 #[test]
 fn gegner_mit_welt_skin_und_weltwechsel() {
-    use std::collections::BTreeMap;
-    use std::sync::Arc;
-    let mut d = new_test_drawer();
-    let skins = |to: &str| BTreeMap::from([("gegner/wolf".to_string(), to.to_string())]);
-    let world = |raw: BTreeMap<String, String>| SimWorld {
+    let anims: &[&str] = &["idle", "lauf", "angriff"];
+    let dir = PaintedDir::new("weltwechsel", &[("gegner/skorpion", anims), ("gegner/mumie", anims)]);
+    let world = |to: &str| SimWorld {
         enemies: vec![Enemy {
             id: 1,
             kind: "wolf".to_string(),
             ..Enemy::default()
         }],
-        vals: Some(Arc::new(k3c_sim::state::WorldValues {
-            skins: raw,
-            ..Default::default()
-        })),
-        ..SimWorld::default()
+        ..world_of(&[("gegner/wolf", to)])
     };
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
-    let probe = crate::art::skins::FileProbe {
-        grafik: root.join("grafik"),
-        rig: root.join("rig"),
+    let (nil, other) = (world("gegner/skorpion"), world("gegner/mumie"));
+    let mut d = new_test_drawer();
+    d.lib = Some(Rc::new(dir.library()));
+    let a = Rc::new(std::cell::RefCell::new(d));
+    let look = || {
+        let fg = &a.borrow().figs[&key(Class::Enemy, 1)];
+        (fg.look.asset.clone(), fg.look.sheet)
     };
-    // Ersatz mit Rig (Zombie): gilt auch ohne gerenderte Grafik
-    let sengoku = world(skins("gegner/zombie"));
-    d.prepare_skins(&sengoku, &probe);
-    d.listen(&frame_of(1.0, &sengoku));
-    let fg = &d.figs[&key(Class::Enemy, 1)];
-    assert_eq!((fg.look.asset.as_str(), fg.look.sheet), ("gegner/zombie", false));
-    let andere = world(skins("gegner/skelett"));
-    d.listen(&frame_of(2.0, &andere));
-    assert_eq!(
-        d.figs[&key(Class::Enemy, 1)].look.asset,
-        "gegner/wolf",
-        "nicht aufgelöst: Basis"
-    );
-    d.prepare_skins(&andere, &probe);
-    d.listen(&frame_of(3.0, &andere));
-    assert_eq!(
-        d.figs[&key(Class::Enemy, 1)].look.asset,
-        "gegner/skelett",
-        "Weltwechsel tauscht"
-    );
+    let mut drawer = ActorsDrawer { a: Rc::clone(&a) };
+    drawer.listen(&frame_of(1.0, &nil));
+    assert_eq!(look(), ("gegner/skorpion".to_string(), true));
+    a.borrow_mut().listen(&frame_of(2.0, &other));
+    assert_eq!(look().0, "gegner/wolf", "nicht aufgelöst: Basis");
+    drawer.listen(&frame_of(3.0, &other));
+    assert_eq!(look().0, "gegner/mumie", "Weltwechsel tauscht");
 }

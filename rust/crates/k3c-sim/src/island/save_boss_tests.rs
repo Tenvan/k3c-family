@@ -77,7 +77,7 @@ fn spielstand_boss_endboss_bleibt_besiegt() {
         .collect();
     let got = load_island(&data, &save_json(&isl, "x"));
     assert!(got.endboss_defeated, "Endboss nach dem Laden nicht besiegt");
-    assert!(got.endboss.is_none(), "besiegter Endboss erscheint wieder");
+    assert!(got.endboss.is_empty(), "besiegter Endboss erscheint wieder");
 }
 
 /// Go: `TestSpielstandBossStufenverlust`: Ein Stufenverlust und erneutes Speichern ändern die Liste nicht (`castle_fallen`,

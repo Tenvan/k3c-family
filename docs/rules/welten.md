@@ -158,7 +158,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderung
 | `depthScaling` | ja | Objekt | `hp`, `damage`, `speed`: Basen der Potenz je Tiefe (`stufen.md` § 1, Skalierung), alle > 0. |
 | `plannedChunks` | nein | Objekt | Geplante Chunks je Tiefe (`geplante-chunks.md` § 1–5); fehlt oder `{}` = reiner Zufall. |
 | `chunkCounts` | nein | Objekt | Chunk-Anzahl je Tiefe (`geplante-chunks.md` § 7); ohne Eintrag gilt die Länge des Bioms. |
-| `endBoss` | nein | Text | ID eines Endbosses aus `data/bosses.json › endBosses` (B-981); fehlt das Feld, gilt der Endboss der **tiefsten** Tiefe der Insel. Der **Bau** des Endbosses liegt immer in der tiefsten Stufe, in jedem Biom (`bosse.md` § 1). |
+| `endBoss` | nein | Text | ID eines Endbosses aus `data/bosses.json › endBosses` (B-981); fehlt das Feld, gilt der Endboss der **tiefsten** Tiefe der Insel. `endBoss` gilt nur für die tiefste Stufe; höhere Stufen haben in ihrem Bau den freiwilligen Endboss ihrer Tiefe (🧑 2026-12-24, `bosse.md` § 1). |
 | `nature` | nein | Objekt | Natur-Werte als Vorgabe der Insel (§ 2.1): `{traits, weights}`; gilt in jeder Stufe, deren Biom die Eigenschaft hat. |
 | `natureByDepth` | nein | Objekt | Natur-Werte je Tiefe (§ 2.1), gewinnen über `nature`; nur Eigenschaften des Bioms der Tiefe. |
 
@@ -296,7 +296,7 @@ geladen, nichts wird repariert.
 |---|---|---|
 | Datei ist JSON nach § 2: keine unbekannten Felder, alle Pflichtfelder da; `id` passt zum Dateinamen; `name` nicht leer; mindestens eine Insel. | Fehler in Hand- oder Prompt-Entwürfen fallen sofort auf. | `data/worlds/<id>.json` |
 | Je Insel: `id` nach § 4 und eindeutig in der Welt; `name` nicht leer; `depths` nicht leer, jede Tiefe bekannt und höchstens einmal. | Die Insel-ID ist der Verweis im Spielstand (§ 5). | `data/biomes/*.json` |
-| Je Insel: jede Tiefe hat einen **Miniboss**. Der **Endboss** ist `endBoss` (eine ID aus `endBosses`, kein Miniboss), ohne Feld der Endboss der **tiefsten** Tiefe (`endBosses` kennt die Tiefen 0 bis 4, B-981). Die tiefste Stufe trägt den **Bau**: Ihr Biom muss ihn samt Camp-Abstand tragen (`level.CheckLairFit`, mit der Inselgröße aus `chunkCounts`, sonst der kürzesten Länge). | Jede Stufe hat ihr Ziel, jede Insel ihr Ende (`stufen.md` § 3), in dem Biom, das zu ihrem Thema passt. | `data/bosses.json`, `data/biomes/*.json` |
+| Je Insel: jede Tiefe hat einen **Miniboss**. Der **Endboss** ist `endBoss` (eine ID aus `endBosses`, kein Miniboss), ohne Feld der Endboss der **tiefsten** Tiefe (`endBosses` kennt die Tiefen 0 bis 4, B-981). Jede Stufe trägt einen **Bau** (🧑 2026-12-24); beim Laden geprüft wird die tiefste: Ihr Biom muss ihn samt Camp-Abstand tragen (`level.CheckLairFit`, mit der Inselgröße aus `chunkCounts`, sonst der kürzesten Länge). | Jede Stufe hat ihr Ziel, jede Insel ihr Ende (`stufen.md` § 3), in dem Biom, das zu ihrem Thema passt. | `data/bosses.json`, `data/biomes/*.json` |
 | Je Insel: `etappe` ab 1, über die Liste lückenlos (die erste Insel hat Etappe 1, jede weitere dieselbe oder um 1 höher) und nicht fallend. Jede Insel braucht einen Hafen, außer der einzigen Insel der letzten Etappe (B-961). | Jede Etappe öffnet erst nach der vorigen; ein Ziel ohne Hafen ließe das Schiff stranden. | – |
 | Je Insel: `depthScaling` mit `hp`, `damage`, `speed` jeweils > 0. | Keine Gegner mit 0 HP oder Stillstand. | – |
 | `chunkCounts`: Schlüssel ist eine Tiefe der Insel (Dezimalzahl ohne führende Null), Wert eine Inselgröße aus der Tabelle. | `geplante-chunks.md` § 7. | `data/island-sizes.json` |
@@ -386,7 +386,7 @@ Inseln einer **Etappe** sind in beliebiger Reihenfolge anfahrbar; die nächste E
 
 - **Abgeschlossen** ist eine Insel mit besiegtem Endboss beim Ablegen. Der Spielstand trägt die abgeschlossenen Insel-IDs (`completed`) und das gewählte Ziel (`chosen`) mit (Version 9, beide optional; ältere Stände: leer).
 - **Ziele** (`Island.Targets`): die nicht abgeschlossenen Inseln der Etappe der aktuellen Insel in Listenreihenfolge; sind alle abgeschlossen, die Inseln der nächsten Etappe. Keine Ziele = letzte Insel der Welt (Kampagnensieg wie bisher). Der Wechselpunkt öffnet nur, wenn es Ziele gibt.
-- **Wahl:** Ein gekrönter Spieler wählt am **offenen** Wechselpunkt (vor dem Ablegen) ein Ziel (`Room.ChooseIsland`, `sim.ChooseIsland`); eine Insel außerhalb der Ziele oder ein geschlossener Wechselpunkt wird abgelehnt, das Ziel bleibt. Wählen mehrere Spieler im selben Takt, gewinnt der **höchste Spieler-Index** (unabhängig von der Aufrufreihenfolge); in späteren Takten gilt die letzte Wahl. Ohne Wahl gilt das erste Ziel in Listenreihenfolge.
+- **Wahl (B-1381, native Regeln):** Die Seekarte öffnet nur mit einem neuen Druck der Aktionstaste am Schiff; offen steht der Monarch, der andere Spieler spielt weiter; Esc bzw. B schließt sie, ohne die Pause zu öffnen. Links und Rechts führen den Zeiger über die Ziele, dann über die gesperrten Inseln (nur zum Ansehen) und die abgeschlossenen (mit Andenken); bestätigen lässt sich nur ein Ziel. Ein gekrönter Spieler bestätigt am **offenen** Wechselpunkt ein Ziel (`Room.ChooseIsland`, `sim.ChooseIsland`; ein Ziel außerhalb der Liste wird abgelehnt). **Ohne bestätigtes Ziel legt das Schiff nie ab**, auch bei nur einem Ziel; mit Ziel nach `travel.seconds`, sobald alle lebenden Monarchen am Steg stehen (sonst sagt die Karte das). Die letzte Bestätigung gilt, im selben Takt die des höchsten Spieler-Index; ein neues Ziel beginnt die Wartezeit neu. Schließen, Verlassen des Stegs, Verlust der Krone oder des Geräts des Wählenden nimmt die Wahl zurück; nach dem Laden wird neu gewählt. Ohne native Regeln (Go-Läufe) gilt wie bisher ohne Wahl das erste Ziel.
 - **Bau der Zielinsel:** `NextIsland` baut das Ziel; der Seed ergibt sich aus Spiel-ID und **Listenplatz** des Ziels (`<id>:<Listenplatz>`), `Number` ist der Listenplatz. Die abgeschlossenen Inseln ziehen mit.
 - **Beispiel:** Etappen 1, 2, 2 (Inseln a, b, c): Nach a bietet der Hafen b und c; Wahl c, danach bietet er nur b; nach b gibt es keine Ziele, b ist die letzte (Sieg möglich).
 
@@ -400,8 +400,8 @@ Moment der Kampagne, an dem Zeilen der Geschichte (§ 2.2) gelten. Die Engine ne
 |---|---|---|
 | Neue Kampagne | Start einer neuen Kampagne | `start` der Welt, danach `arrival` der Startinsel |
 | Ankunft | Inselwechsel (`islandSwitch`) | `arrival` der Zielinsel |
-| Endboss ausgelöst | `bossSpawned` des Endbosses | `boss` der Insel |
-| Endboss besiegt | `bossDefeated` des Endbosses | `done` der Insel; schließt der Sieg die Etappe ab, danach `etappen[<Nr>]`; ist es die letzte Insel der Welt, statt dessen `end` |
+| Endboss ausgelöst | `bossSpawned` des Endbosses der Insel (ohne `side`, B-1419) | `boss` der Insel |
+| Endboss besiegt | `bossDefeated` des Endbosses der Insel (ohne `side`) | `done` der Insel; schließt der Sieg die Etappe ab, danach `etappen[<Nr>]`; ist es die letzte Insel der Welt, statt dessen `end` |
 
 - **Etappe abgeschlossen** heißt: Alle übrigen Inseln der Etappe sind abgeschlossen (§ 6.1); die Insel mit dem eben
   besiegten Endboss zählt dabei schon mit, nicht erst beim Ablegen. Ohne `etappe` ist jede Insel eine eigene Etappe, die

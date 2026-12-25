@@ -297,6 +297,11 @@ fn form(dst: &mut dyn Canvas, st: &Stencils, it: &Item, c: &Cell) {
     let (x, y) = (c.camera.screen_x(it.x), c.screen_y(it.y));
     let (w, h, r) = (it.w * s, it.h * s, it.w * s);
     let tint = straight(it.clr, it.alpha);
+    #[cfg(test)]
+    {
+        let [r, g, b, _] = it.clr;
+        crate::art::asked::form(&format!("{:?} #{r:02x}{g:02x}{b:02x}", it.shape));
+    }
     match it.shape {
         Shape::Rect => solid(dst, [x - w / 2.0, y - h, w, h], straight(it.clr, it.alpha)),
         Shape::Frame => frame(

@@ -135,3 +135,20 @@ pub fn str_of(d: &SimEvent, key: &str) -> String {
         _ => String::new(),
     }
 }
+/// Ob ein Ereignis im knappen Modus eine Meldung wert ist: was das Spiel wendet oder außerhalb des Bildes geschieht. Was
+/// man sieht (Truhe, fertiger Bau, neuer Bogenschütze), bleibt still; Tag und Wellen haben ihre eigene Zeile.
+pub fn worth_a_note(e: &Event) -> bool {
+    matches!(
+        e.type_(),
+        "castleFallen"
+            | "crownFallen"
+            | "crownPickedUp"
+            | "crownRestored"
+            | "crownStolen"
+            | "crownTaken"
+            | "destroyed"
+            | "eventStarted"
+            | "skillPoint"
+            | "stageSafe"
+    )
+}

@@ -94,6 +94,10 @@ fn sammler_insel_ereignisse() {
         &ev(json!({"type": "bossDefeated", "boss": "mini2"})),
         120,
     );
+    for kind in ["bossSpawned", "bossDefeated"] {
+        let side = ev(json!({"type": kind, "boss": "trollKing", "side": true}));
+        c.island_event(&isl, &isl.stages[1], &side, 125);
+    }
     c.island_event(&isl, &isl.stages[2], &ev(json!({"type": "castleFallen"})), 130);
     isl.endboss_defeated = true;
     c.observe_island(&isl, 200);
@@ -108,6 +112,7 @@ fn sammler_insel_ereignisse() {
         "Bosse {:?}",
         m.bosses
     );
+    assert!(m.boss_spawns.is_empty(), "freiwilliger Endboss zählt nicht");
     assert_eq!(m.endboss_tick, Some(200), "Endboss");
     check_insel_bericht(&m);
 }

@@ -8,6 +8,7 @@
 //! Daten des Managers (`Data::hub`); `readJSON` entfällt ebenso.
 use k3c_sim::dev::dev_build_all;
 use k3c_sim::island::save::SaveTables;
+use k3c_sim::island::stairs::pair_stairs;
 use k3c_sim::island::{CreateOptions, Island, IslandSave, create_island_in, from_island_save_in};
 use k3c_sim::world::values_room::default_values_from;
 
@@ -83,6 +84,7 @@ impl<S: Store, L: Log> Manager<S, L> {
                 )));
             }
         }
+        pair_stairs(&mut isl); // die Sicht je Stufe kennt ihre Nachbarn nicht (B-1385)
         let s = isl.to_save(saved_at).map_err(|e| Fehler::Io(e.to_string()))?;
         // Der Vollausbau baut immer einen Stand der Standard-Welt, daher die Probe gegen sie (B-694).
         let defaults = default_values_from(&self.data).map_err(Fehler::Io)?;

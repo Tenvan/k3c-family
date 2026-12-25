@@ -11,10 +11,10 @@ use crate::art::brush::{MID, UNIT};
 use crate::view::cell::{new_camera, rect};
 use crate::world::testutil::cycle;
 
-const PARTS: [Part; 5] = [Part::Far, Part::Mid, Part::Near, Part::Ground, Part::Front];
+pub(super) const PARTS: [Part; 5] = [Part::Far, Part::Mid, Part::Near, Part::Ground, Part::Front];
 
 /// Welt der Ebene mit einer Burg, einem Turm und auf Wunsch einem Ereignis.
-fn world(phase: &str, event: Option<&str>) -> SimWorld {
+pub(super) fn world(phase: &str, event: Option<&str>) -> SimWorld {
     let mut wd = SimWorld {
         width_units: 130.0,
         hub_x: 65.0,
@@ -43,7 +43,12 @@ pub(super) fn draw(level: &str, wd: &SimWorld, x: f64) -> (Scene, Batch) {
 }
 
 /// Wie [`draw`]; `more` ändert vorher die künstlichen Stücke.
-fn draw_with(level: &str, wd: &SimWorld, x: f64, more: impl FnOnce(&mut Painted, &mut Batch)) -> (Scene, Batch) {
+pub(super) fn draw_with(
+    level: &str,
+    wd: &SimWorld,
+    x: f64,
+    more: impl FnOnce(&mut Painted, &mut Batch),
+) -> (Scene, Batch) {
     // Die Lage der Gehlinie gilt für den ganzen Prozess, sonst spränge sie mitten im Vergleich
     crate::view::cell::set_world_share_source(|| k3c_data::look::current().world_share);
     let mut batch = Batch::new();
@@ -62,6 +67,8 @@ fn draw_with(level: &str, wd: &SimWorld, x: f64, more: impl FnOnce(&mut Painted,
         clock: 41.3,
         fade: 0.0,
         light: &light,
+        wid: "",
+        flood: None,
     };
     let mut levels = Levels::default();
     batch.begin();

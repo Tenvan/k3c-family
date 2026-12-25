@@ -155,6 +155,9 @@ impl Painter {
     /// Zeichnet die Seite `pg` über die Welt; `rise` (0 … 1) blendet sie ein.
     #[allow(clippy::cast_precision_loss)]
     pub fn world_page(&mut self, dst: &mut dyn Canvas, c: &Cell, pg: &Page, rise: f64) {
+        if !pg.cards.is_empty() {
+            return self.cards_page(dst, c, pg, rise.clamp(0.0, 1.0));
+        }
         let mut g = geom(c.rect, pg);
         let k = g.k;
         if !pg.home {

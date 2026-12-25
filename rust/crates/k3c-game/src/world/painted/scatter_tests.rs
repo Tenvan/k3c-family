@@ -137,6 +137,7 @@ fn ride(table: &Table, pieces: &Pieces, wd: &SimWorld, rows: &[&Drawn], seen: &m
             clock: 1.0,
             ambient: [1.0; 3],
             storm: false,
+            shown: 1.0,
         };
         for (d, count) in rows.iter().zip(seen.iter_mut()) {
             assert!((d.row.scroll - 1.0).abs() < 1e-6, "clear nur auf der Spielebene");

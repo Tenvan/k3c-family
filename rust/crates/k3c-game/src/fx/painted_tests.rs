@@ -10,6 +10,7 @@ use k3c_platform::{Frame as Sheet, Scene, TexId};
 use k3c_sim::state::{Enemy, Player, Projectile, Troop, WarnZone};
 
 use super::super::effects::{BODY_PX, Look, Motion, config, look};
+use super::super::painted_bars::BAR;
 use super::super::painted_leaves::{Leaf, body_px, dress};
 use super::super::painted_shots::{Flights, shot_of};
 use super::super::stage::StageFx;
@@ -17,6 +18,7 @@ use super::super::testutil::{event_of, stage_of};
 use super::super::{Fx, new};
 use super::*;
 use crate::art::Config;
+use crate::art::Library;
 use crate::view::cell::{new_camera, rect};
 use crate::view::frame::{Scenery, Seat, Stage};
 use crate::view::layer::{Drawer, Listener};
@@ -376,5 +378,14 @@ fn papier_bleibt_ohne_gemalte_grafik_und_im_profil_go() {
             assert!(dst.paint_calls().is_empty(), "{profile}: nichts Gemaltes");
             assert!(dst.instance_count() >= 7, "{profile}: Ring und Partikel");
         });
+    }
+}
+
+/// Die Blattliste liegt in `art` mit eigenen Namen; sie muss zu denen der Effekte passen.
+#[test]
+fn blattliste_nennt_die_namen_der_effekte() {
+    use crate::fx::painted_leaves::SWING;
+    for id in [GLOW, SPARK, NO_TARGET, SWING, BAR] {
+        assert!(NEEDED.iter().any(|(n, _)| *n == id), "{id}");
     }
 }

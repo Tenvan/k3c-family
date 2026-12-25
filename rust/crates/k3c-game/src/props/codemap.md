@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Zeichnet Bauten, Natur und Objekte aus dem Spielzustand (Port von `native/k3c-game/props/`): Burg mit Wachstumsreihe, Bauplätze mit Stufe, Schaden und Ruine, Mauern, Baustellen, Preis-Anzeigen und Wartegründe, Bäume, Felsen, Adern, Plantage, Portal, Hafen, Fracht, Truhen, Münzen, Händler, Einsiedler und den Bau des Endbosses (`plan_lair.rs`, ohne eigenes Asset). Fackeln zeichnet `world`.
+Zeichnet Bauten, Natur und Objekte aus dem Spielzustand (Port von `native/k3c-game/props/`): Burg mit Wachstumsreihe, Bauplätze mit Stufe, Schaden und Ruine, Mauern, Baustellen, Preis-Anzeigen und Wartegründe, Bäume, Felsen, Adern, Plantage, Portal, Hafen, Fracht, Truhen, Münzen, Händler, Einsiedler und den Bau des Endbosses: gemalt das Gebiet der Ebene (`boss_ground.rs`, Anordnung in `data/painted-scenes/boss-grounds.json`; `Front` zeichnet das Vordere über den Figuren, sofern angemeldet), sonst `plan_lair.rs` (`objekte/bau` und Findlinge). Fackeln zeichnet `world`.
 
 ## Design
 

@@ -8,12 +8,12 @@ use crate::source::EMBEDDED;
 use crate::testutil::data_dir;
 use crate::{Source, load_all};
 
-/// Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json` und die gemalten Ebenen.
+/// Eingebettet sind genau die Dateien von `//go:embed *.json biomes/*.json worlds/standard.json` die gemalten Ebenen und Szenen.
 #[test]
 fn eingebettet_wie_go_embed() {
     let dir = data_dir();
     let mut want = BTreeSet::new();
-    for sub in ["", "biomes/", "painted/"] {
+    for sub in ["", "biomes/", "painted/", "painted-scenes/"] {
         for e in std::fs::read_dir(dir.join(sub)).expect("data/") {
             let name = e.expect("Eintrag").file_name().into_string().expect("Name");
             if name.ends_with(".json") {

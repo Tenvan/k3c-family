@@ -110,8 +110,12 @@ pub fn tree_look(x: f64, biome: &str) -> Look {
     object(tree_asset(TREE_KINDS[(mix(x) % (n * 3) % n) as usize], x))
 }
 
+/// Große und kleine Form des gemalten Findlings.
+const PAINTED_ROCKS: [&str; 2] = ["felsen-gross", "felsen-klein"];
+
 /// `skin_variants`: die Varianten-Assets einer Baum- oder Fels-Art (Höhen, dunkle Variante, Fels-Formen; ohne die Art
-/// selbst), die den Welt-Skin der Art erben (B-994); sonst keine.
+/// selbst), die den Welt-Skin der Art erben (B-994); sonst keine. Der kleine gemalte Findling bleibt Fels, sonst stünde an
+/// jedem Fels in Ägypten derselbe Obelisk.
 pub fn skin_variants(base: &str) -> Vec<String> {
     let Some(id) = base.strip_prefix(OBJECT_GROUP) else {
         return Vec::new();
@@ -125,6 +129,7 @@ pub fn skin_variants(base: &str) -> Vec<String> {
     }
     if ROCK_KINDS.first() == Some(&id) {
         ids.extend(&ROCK_KINDS[1..]);
+        ids.push(PAINTED_ROCKS[0]);
     }
     ids.into_iter()
         .filter(|v| *v != id)
@@ -160,7 +165,7 @@ pub fn variant_look(kind: &str, variant: &str, biome: &str, x: f64) -> Option<Lo
 
 /// `painted_rock_look`: abbaubarer Findling der gemalten Welt, groß oder klein aus der Position.
 pub fn painted_rock_look(x: f64) -> Look {
-    object(["felsen-gross", "felsen-klein"][(mix(x) % 2) as usize])
+    object(PAINTED_ROCKS[(mix(x) % 2) as usize])
 }
 
 /// `rock_look`: Fels-Form aus der Position (GEB15.2).

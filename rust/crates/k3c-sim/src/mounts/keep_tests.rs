@@ -28,6 +28,7 @@ fn reittier_bleibt_nach_inselwechsel_und_belegt_keinen_frachtplatz() {
     for p in &mut isl.stages[0].players {
         p.x = steg;
     }
+    isl.chooser = Some(0); // B-1381: bestätigtes Ziel
     depart(&mut isl, &data);
     assert!(isl.switch_ready);
     let old_gate = super::testutil::gate(&isl).x;

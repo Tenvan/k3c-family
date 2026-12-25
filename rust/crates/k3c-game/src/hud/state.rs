@@ -5,7 +5,7 @@
 use super::Hud;
 use super::banner::{BannerQueue, event_text, str_of};
 use super::foes::night_foes;
-use super::hints::{GuideHint, GuideId, GuideSeen, HintKind, action_hint, guide_keys, hint_text, step_guide};
+use super::hints::{GuideHint, GuideId, GuideSeen, HintKey, HintKind, action_hint, guide_keys, hint_text, step_guide};
 use super::icons::{StockPart, stock_parts};
 use super::kampf::{BossView, EventsKey, boss_bar, boss_title, event_banner, new_events_key};
 use super::radar::{RadarMarker, biomes_key, island_biomes, radar_markers};
@@ -117,6 +117,8 @@ pub struct SeatState {
     pub sea: SeaView,
     /// Gemalte Blätter sind da und die Zeichenfläche kann sie zeigen (`Hud::sheets_shown`)
     pub sheets: bool,
+    /// Die Hälfte des Spielers ist dunkel (`Frame::dark`) oder ihre gemalte Ebene lädt noch (`Library::loads`)
+    pub loads: bool,
     /// knapper Modus der gemalten Welt
     pub lean: super::lean::Lean,
     pub hint_kind: HintKind,
@@ -158,7 +160,9 @@ impl Hud {
             }
             let p = s.player as usize;
             seen[p] = true;
-            self.seats[p].sheets = f.stage(s.stage).is_some_and(|st| self.sheets_shown(&st.level));
+            let level = f.stage(s.stage).map(|st| st.level.as_str());
+            self.seats[p].sheets = level.is_some_and(|l| self.sheets_shown(l));
+            self.seats[p].loads = f.dark[p] || level.is_some_and(|l| self.loads(l));
             self.seats[p].update(&self.lang, self.guide, &mut self.seen, self.view.as_ref(), f, s);
         }
         for (p, st) in self.seats.iter_mut().enumerate() {
@@ -169,6 +173,7 @@ impl Hud {
             }
         }
         self.story(f);
+        self.chart_listen(f);
         for st in &mut self.seats {
             st.banner.step(f.clock);
         }
@@ -315,7 +320,7 @@ impl SeatState {
             .with_dusk(&w.dusk_events, w.cycle_speed)
             .with_foes(night_foes(w));
         put(&mut self.ev_s, self.m_events.get(ek, event_banner));
-        self.boss = boss_bar(lang, &w.enemies);
+        self.boss = boss_bar(lang, &w.enemies, self.x);
         put(&mut self.boss_s, self.m_boss.get(self.boss.clone(), boss_title));
     }
 
@@ -335,7 +340,14 @@ impl SeatState {
 
     /// hints: Aktions-Hinweis über dem Monarchen und Hinweis der geführten ersten Nacht (nur mit Anleitung an, B-809).
     fn hints(&mut self, lang: &str, w: &World, m: &Player, guide: bool, seen: &mut GuideSeen, sv: &dyn SimView) {
-        let hint = action_hint(lang, w, m, sv);
+        let mut hint = action_hint(lang, w, m, sv);
+        if self.sea.manual && self.sea.open {
+            // die offene Seekarte braucht keinen Hinweis darunter
+            hint = HintKey {
+                lang: lang.to_string(),
+                ..HintKey::default()
+            };
+        }
         self.hint_kind = hint.kind;
         put(&mut self.hint_s, self.m_hint.get(hint, hint_text));
         self.guide = if guide {

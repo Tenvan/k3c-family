@@ -11,6 +11,9 @@ use crate::world::lightdraw::{TORCH_LIFT, light_asset};
 const FIRE: Rgb = [1.0, 0.54, 0.22];
 const VIOLET: Rgb = [0.63, 0.23, 0.63];
 const MAGENTA: Rgb = [0.75, 0.29, 0.69];
+/// Der Steinkreis (Portal Britanniens) leuchtet blau.
+const HENGE_FAR: Rgb = [0.28, 0.42, 0.9];
+const HENGE_NEAR: Rgb = [0.42, 0.56, 0.96];
 /// Lichter weiter als so viele Punkte außerhalb der Zelle fallen weg.
 const MARGIN: f32 = 460.0;
 
@@ -64,9 +67,22 @@ impl Nearest {
     }
 }
 
-/// Meldet alle Lichter der Stufe; `fire` = Stärke der Feuer, `dark` = Dunkelheit 0 … 1 (unter Tage immer 1).
+/// Meldet alle Lichter der Stufe in der Welt `wid`; `fire` = Stärke der Feuer, `dark` = Dunkelheit 0 … 1 (unter Tage immer 1).
 #[allow(clippy::cast_possible_truncation)]
-pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, clock: f64, (fire, dark): (f32, f32)) {
+pub fn draw(
+    dst: &mut dyn Canvas,
+    v: &View,
+    wd: &SimWorld,
+    light: &LightData,
+    clock: f64,
+    (fire, dark): (f32, f32),
+    wid: &str,
+) {
+    let (far, near) = if wid == "britannien" {
+        (HENGE_FAR, HENGE_NEAR)
+    } else {
+        (VIOLET, MAGENTA)
+    };
     let wave = |n: usize| 0.82 + 0.3 * torch_flicker(clock, n) as f32;
     if has_campfire(wd) {
         lamp(dst, v, (v.x(wd.castle.x), 598.0), 400.0, 0.6 * fire * wave(0), FIRE);
@@ -78,8 +94,8 @@ pub fn draw(dst: &mut dyn Canvas, v: &View, wd: &SimWorld, light: &LightData, cl
     let k = 0.3 + 0.7 * dark;
     for (i, x) in wd.portals.iter().enumerate() {
         let pulse = 1.0 + 0.12 * (clock * 2.6 + i as f64 * 1.9).sin() as f32;
-        lamp(dst, v, (v.x(*x), 552.0), 340.0, 0.62 * k * pulse, VIOLET);
-        lamp(dst, v, (v.x(*x), 622.0), 240.0, 0.8 * k * pulse, MAGENTA);
+        lamp(dst, v, (v.x(*x), 552.0), 340.0, 0.62 * k * pulse, far);
+        lamp(dst, v, (v.x(*x), 622.0), 240.0, 0.8 * k * pulse, near);
     }
 }
 
@@ -113,3 +129,7 @@ pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, (
     });
     true
 }
+
+#[cfg(test)]
+#[path = "lamps_tests.rs"]
+mod lamps_tests;

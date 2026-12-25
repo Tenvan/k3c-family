@@ -22,7 +22,9 @@ impl Overlay for Hud {
                 continue;
             };
             seated[p] = true;
-            let menu = self.update_seat(input, f, s, seat);
+            // B-1381: Die verlangte Seekarte nimmt alle Eingaben, auch die Skill-Menü-Taste
+            let chart = self.seats.get(p).is_some_and(|st| st.sea.manual && st.sea.open);
+            let menu = !chart && self.update_seat(input, f, s, seat);
             // Seekarte am Hafen: Bestätigen wird verbraucht, danach bis zum Loslassen von A (B-1006)
             out.consumed[p] = self.update_sea(input, f, s, seat, menu) || menu;
         }

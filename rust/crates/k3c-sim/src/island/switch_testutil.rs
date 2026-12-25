@@ -68,7 +68,18 @@ pub fn gate_island(data: &Data, w: &WorldDef, n: usize) -> Island {
         isl.stages[0].players[pi].x = steg;
     }
     isl.endboss_defeated = true;
+    set_native(&mut isl, false); // Go-Verhalten: Ablegen ohne Wahl; die native Regel prüft switch_manual_tests (B-1381)
     isl
+}
+
+/// Stellt die nativen Regeln aller Stufen der Insel um.
+pub fn set_native(isl: &mut Island, on: bool) {
+    let mut v = (*isl.values()).clone();
+    v.native_rules = on;
+    let v = std::sync::Arc::new(v);
+    isl.stages
+        .iter_mut()
+        .for_each(|w| w.vals = Some(std::sync::Arc::clone(&v)));
 }
 
 /// Go: `stepSeconds` rechnet die Insel so viele Sekunden und sammelt die Ereignisse aller Stufen.
@@ -139,6 +150,7 @@ pub fn nordmeer_island(data: &Data, w: &WorldDef, n: usize) -> Island {
         isl.stages[0].players[pi].x = steg;
     }
     isl.endboss_defeated = true;
+    set_native(&mut isl, false); // Go-Verhalten: Ablegen ohne Wahl; die native Regel prüft switch_manual_tests (B-1381)
     isl
 }
 

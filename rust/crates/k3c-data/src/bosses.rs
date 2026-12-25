@@ -101,6 +101,20 @@ pub struct BossDataLair {
     pub notice_units: f64,
     #[serde(rename = "EscortUnits", alias = "escortUnits")]
     pub escort_units: f64,
+    /// B-1419: So weit weg gilt ein Monarch nicht mehr als am freiwilligen Endboss; Go kennt es nicht.
+    #[serde(
+        rename = "SleepUnits",
+        alias = "sleepUnits",
+        skip_serializing_if = "crate::enemies::is_zero"
+    )]
+    pub sleep_units: f64,
+    /// B-1419: So lange ist kein Monarch am freiwilligen Endboss, bis er wieder einschläft; 0 = nie.
+    #[serde(
+        rename = "SleepSeconds",
+        alias = "sleepSeconds",
+        skip_serializing_if = "crate::enemies::is_zero"
+    )]
+    pub sleep_seconds: f64,
 }
 
 /// Go: `sim.BossPhase`.
@@ -185,6 +199,9 @@ fn check_phases(b: &BossData, refs: &Refs) -> Result<(), String> {
     }
     if b.lair.notice_units < b.lair.trigger_units {
         return Err("lair.noticeUnits darf nicht unter triggerUnits liegen".into());
+    }
+    if b.lair.sleep_seconds < 0.0 || (b.lair.sleep_seconds > 0.0 && b.lair.sleep_units < b.lair.notice_units) {
+        return Err("lair.sleepSeconds braucht Sekunden ab 0 und sleepUnits nicht unter noticeUnits".into());
     }
     let mut below = 100.0;
     for (i, p) in b.phases.iter().enumerate() {

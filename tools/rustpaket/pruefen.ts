@@ -16,6 +16,8 @@ const REQUIRED_FILES = [
   'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'public/schrift/LICENSE',
   // gemalter Look (Entscheidung 015): je Ebene ihre Datei, dazu die Zuordnung der Stücke zu den Ebenenpaketen
   ...['forest', 'cave', 'mine', 'ironhold', 'crystal'].map((ebene) => `data/painted/${ebene}.json`), 'data/painted-packs.json',
+  // gemalte Szenen: Gebiete der Endbosse und Seekarte
+  'data/painted-scenes/boss-grounds.json', 'data/painted-scenes/sea-chart.json',
 ];
 
 // Größte erlaubte Fenster-EXE (RU56, B-1135: Schwelle 5 MB, kein GUI-Framework).
@@ -23,8 +25,14 @@ const MAX_DEVWIN_BYTES = 5 * (1 << 20);
 
 // Pflichtordner müssen mindestens eine Datei enthalten, deren Name auf das Suffix endet (leer = beliebig).
 // data/worlds hält die Welten des Pakets (B-1210). Die gemalten Gruppen stehen einzeln da: Fehlt eine, zeigt das Spiel
-// ihre Ebene oder ihre Wesen still als Papierschnitt.
-const PAINTED_DIRS = ['landschaft', 'hoehle', 'mine', 'eisen', 'kristall', 'gegner', 'bosse', 'objekte'];
+// ihre Ebene, ihre Wesen oder ihre Anzeige still als Papierschnitt. Der Test gleicht die Liste mit `tools/paint` ab.
+export const PAINTED_DIRS = [
+  'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', // die fünf Ebenen
+  'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall', // eigener Fluss je Tiefe, sonst bliebe still der alte
+  'figuren', 'reittiere', 'truppen', 'gegner', 'bosse', 'bossplatz',
+  'gebaeude-paper', 'objekte', 'icons', 'effekte', 'zauber', // `gebaeude-paper` heißt auch die gemalte Gruppe
+  'anzeige', 'seekarte', 'weltbilder',
+];
 const REQUIRED_DIRS: [dir: string, suffix: string][] = [
   ['data', '.json'], ['data/worlds', '.json'], ['public/grafik', 'index.paper.json'],
   ...PAINTED_DIRS.map((group): [string, string] => [`public/grafik/gemalt/${group}`, 'manifest.json']),

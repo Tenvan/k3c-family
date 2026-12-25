@@ -77,9 +77,23 @@ pub mod pending;
 mod plaque;
 pub mod purse;
 pub mod radar;
+mod seachart_back;
+pub mod seachart_berth;
+pub mod seachart_camera;
+mod seachart_deco;
+mod seachart_draw;
+mod seachart_footer;
+mod seachart_isles;
+pub mod seachart_layout;
+pub mod seachart_model;
+pub mod seachart_state;
+pub mod seachart_view;
+mod seachart_voyage;
 pub mod seekarte;
 pub mod seekarte_input;
 pub mod seekarte_look;
+#[cfg(test)]
+mod seekarte_manual_tests;
 pub mod skillmenu;
 pub mod skillpage;
 pub mod skillplace;
@@ -98,6 +112,8 @@ pub mod voyage;
 
 #[cfg(test)]
 mod announce_tests;
+#[cfg(test)]
+mod apart_tests;
 #[cfg(test)]
 mod banner_fit_tests;
 #[cfg(test)]
@@ -136,6 +152,14 @@ mod profile_tests;
 mod purse_tests;
 #[cfg(test)]
 mod radar_tests;
+#[cfg(test)]
+mod seachart_camera_tests;
+#[cfg(test)]
+mod seachart_fix_tests;
+#[cfg(test)]
+mod seachart_layout_tests;
+#[cfg(test)]
+mod seachart_tests;
 #[cfg(test)]
 mod seekarte_hold_tests;
 #[cfg(test)]
@@ -197,6 +221,8 @@ pub struct Hud {
     key_icons: bool,
     /// Tasten-Icons für den Zeichendurchlauf, solange die Bibliothek geliehen ist (`refresh_icon_cache`)
     icon_cache: Vec<(&'static str, drawstock::Icon)>,
+    /// gemalte Seekarte: je Bildhälfte Modell und Kamera (B-1382)
+    chart: seachart_state::ChartState,
     /// Schiffsfahrt im Vollbild (voyage.go, B-977)
     voy: VoyageView,
     /// Geschichtszeilen an den Wendepunkten (story.go, B-974)
@@ -234,6 +260,7 @@ impl Hud {
             assets: None,
             key_icons: false,
             icon_cache: Vec::new(),
+            chart: Default::default(),
             voy: VoyageView::default(),
             tale: TaleState::default(),
             lean_art: leanart::LeanArt::default(),
@@ -245,7 +272,10 @@ impl Hud {
             // ohne Grafik bleiben die Tasten gemalt und die Seekarte aus Formen
             let usable = |a: &str| l.borrow().usable(a);
             h.use_key_icons(&usable);
-            h.use_sea_map(SeaMap::from_data(), &usable);
+            // Gemalte Welten brauchen die Papierkarte nicht: Ihre Blätter werden nicht angefragt (B-1382)
+            if l.borrow().painted.is_none() {
+                h.use_sea_map(SeaMap::from_data(), &usable);
+            }
             h.use_trophies(crate::art::trophy_assets(), &usable);
         }
         h
@@ -261,6 +291,11 @@ impl Hud {
     fn sheets_shown(&self, level: &str) -> bool {
         let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
         self.can_paint && lib.is_some_and(|l| l.painted_level(level).is_some())
+    }
+
+    fn loads(&self, level: &str) -> bool {
+        let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
+        self.can_paint && lib.is_some_and(|l| l.loads(level))
     }
 
     /// seat liefert den Zustand des Spielers p (None, wenn er keinen hat).
@@ -304,6 +339,7 @@ impl Drawer for HudDrawer {
         let mut h = self.hud.borrow_mut();
         h.now = Some(f.clock);
         h.can_paint = dst.can_paint();
+        h.chart.paused = f.paused;
         h.king_at = f.monarch(c.player).map(|m| m.x);
         h.draw_cell(dst, c);
     }

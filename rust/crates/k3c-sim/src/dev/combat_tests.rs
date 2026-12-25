@@ -29,14 +29,18 @@ fn miniboss_erscheint_am_naechsten_portal() {
 fn endboss_schaltet_je_aufruf_eine_phase_weiter() {
     let (data, mut isl, index) = island_with_player("dev-phase-boss");
     let d = &data.difficulty;
-    assert_eq!(dev_boss_phase(&mut isl), None, "Phase ohne Endboss");
+    assert_eq!(dev_boss_phase(&mut isl, Some(index)), None, "Phase ohne Endboss");
     dev_spawn_boss(&mut isl, d, index, WARDEN_ID).expect("Endboss");
     for want in 2..=3_i64 {
-        assert_eq!(dev_boss_phase(&mut isl), Some(want));
+        assert_eq!(dev_boss_phase(&mut isl, Some(index)), Some(want));
         let n = isl.stages[0].events.iter().filter(|e| e["type"] == "bossPhase").count();
         assert_eq!(n as i64, want - 1);
     }
-    assert_eq!(dev_boss_phase(&mut isl), None, "über die letzte Phase hinaus");
+    assert_eq!(
+        dev_boss_phase(&mut isl, Some(index)),
+        None,
+        "über die letzte Phase hinaus"
+    );
     step_island(&mut isl, &[], d, DT);
     let w = &isl.stages[0];
     let e = &w.enemies[bosses_in(w)[0]];

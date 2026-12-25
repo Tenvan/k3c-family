@@ -23,7 +23,9 @@ pub fn dev_spawn_boss(isl: &mut Island, difficulty: &DifficultyFile, index: i64,
     let v = values(&isl.stages[stage]);
     let b = boss_by_id(&v.bosses, id).ok_or(Fehler::DevInvalid)?;
     let w = &isl.stages[stage];
-    if isl.endboss.is_some() || w.enemies.iter().any(|e| e.boss) {
+    // ohne native Regeln gibt es nur einen Kampf je Insel, mit ihnen sperrt der Boss der Stufe selbst
+    let elsewhere = !v.native_rules && !isl.endboss.is_empty();
+    if elsewhere || w.enemies.iter().any(|e| e.boss) {
         return Err(Fehler::DevBossPresent);
     }
     let x = nearest_portal(w, index).ok_or(Fehler::DevInvalid)?;
@@ -57,12 +59,17 @@ fn nearest_portal(w: &World, index: i64) -> Option<f64> {
 }
 
 /// Go: `DevBossPhase`: wechselt den laufenden Endboss in seine nächste Phase: Seine HP fallen knapp unter deren Schwelle
-/// (höher bleiben sie nie), der Wechsel samt Meldung läuft über `endboss_phase`. Liefert die neue Phase (ab 1); `None`:
-/// kein Endboss-Kampf oder schon die letzte Phase.
-pub fn dev_boss_phase(isl: &mut Island) -> Option<i64> {
-    let mut f = isl.endboss.take()?;
-    let out = boss_phase_of(isl, &mut f);
-    isl.endboss = Some(f);
+/// (höher bleiben sie nie), der Wechsel samt Meldung läuft über `endboss_phase`. Laufen mehrere Kämpfe (B-1419), geht der
+/// in der Stufe des Spielers `index` vor. Liefert die neue Phase (ab 1); `None`: kein Endboss-Kampf oder schon die letzte
+/// Phase.
+pub fn dev_boss_phase(isl: &mut Island, index: Option<i64>) -> Option<i64> {
+    let own = index.and_then(|i| isl.stage_of(i));
+    let mut fights = std::mem::take(&mut isl.endboss);
+    let out = match fights.iter_mut().find(|f| Some(f.home) == own) {
+        Some(f) => boss_phase_of(isl, f),
+        None => fights.iter_mut().find_map(|f| boss_phase_of(isl, f)),
+    };
+    isl.endboss = fights;
     out
 }
 

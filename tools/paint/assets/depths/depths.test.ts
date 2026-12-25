@@ -1,5 +1,5 @@
-// Wächter der Rohstoffe unter Tage: Namen, die das Spiel im Papierschnitt kennt, ein Bild `idle` je Stück, Rohstoffe mit Glanz,
-// und alles zusammen bleibt klein.
+// Wächter der Rohstoffe unter Tage: Namen, unter denen das Spiel sie sucht, ein Bild `idle` je Stück, Rohstoffe mit Glanz,
+// Höhen nach data/sizes.json, und alles zusammen bleibt klein.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,9 @@ import { stuecke as bau } from '../lair';
 import { stuecke as tiefe } from './index';
 
 const WURZEL = resolve(import.meta.dirname, '../../../..'), GEMALT = resolve(WURZEL, 'public/grafik/gemalt');
+const lies = (datei: string): string => readFileSync(resolve(WURZEL, datei), 'utf8');
+/** Hier wählt das Spiel Rohstoffe, Felsen, Büsche und den Bau aus. */
+const AUSWAHL = ['nature.rs', 'plan_lair.rs'].map((datei) => `rust/crates/k3c-game/src/props/${datei}`);
 /** Grenze des Auftrags in MiB. */
 const GRENZE = 25;
 const ROHSTOFFE = ['ader-stein', 'ader-kupfer', 'ader-eisen', 'ader-kristall', 'ader-kristall-violett', 'ader-kristall-gruen', 'erzbrocken'];
@@ -19,11 +22,12 @@ const objekte = [...tiefe, ...bau].filter((s) => !EFFEKTE.includes(s.id));
 const namen = objekte.map((s) => s.id.replace('objekte/', ''));
 
 interface Blatt { frames: number; spalten: number; frameW: number; frameH: number; rahmen: number[]; normalen?: string; glut?: string }
+interface Groessen { bezugPx: number; stufen: Record<string, { m: number }>; assets: Record<string, { stufe: string }> }
 const blatt = (name: string) => (JSON.parse(readFileSync(resolve(GEMALT, 'objekte', name, 'manifest.json'), 'utf8')) as { animationen: { idle: Blatt } }).animationen.idle;
 const speicher = (a: Blatt) => (a.frameW * a.spalten * a.frameH * Math.ceil(a.frames / a.spalten) * (1 + (a.normalen ? 1 : 0) + (a.glut ? 1 : 0)) * 4 * 21) / 16 / 2 ** 20;
 
 describe('gemalte Rohstoffe der Tiefe', () => {
-  it('malt genau die Stücke, die im Spiel noch Papier waren', () => {
+  it('malt genau die Rohstoffe und Orte der Tiefe', () => {
     expect([...namen].sort()).toEqual([...ROHSTOFFE, ...ORTE].sort());
   });
 
@@ -31,9 +35,9 @@ describe('gemalte Rohstoffe der Tiefe', () => {
     for (const s of objekte) expect(Object.keys(s.bewegungen), s.id).toEqual(['idle']);
   });
 
-  it('heißt wie das Stück im Papierschnitt', () => {
-    const papier = readFileSync(resolve(WURZEL, 'public/grafik/objekte/index.paper.json'), 'utf8') + readFileSync(resolve(WURZEL, 'data/paper.json'), 'utf8');
-    expect(namen.filter((n) => !papier.includes(`${n}"`))).toEqual([]);
+  it('heißt so, wie das Spiel das Stück sucht', () => {
+    const spiel = AUSWAHL.map(lies).join('\n');
+    expect(namen.filter((n) => !spiel.includes(`"${n}"`))).toEqual([]);
   });
 
   describe.skipIf(!namen.every((n) => existsSync(resolve(GEMALT, 'objekte', n, 'manifest.json'))))('gemalte Blätter', () => {
@@ -48,6 +52,12 @@ describe('gemalte Rohstoffe der Tiefe', () => {
         expect(y + h, n).toBeGreaterThan(0);
         expect(y + h, n).toBeLessThan(16);
       }
+    });
+
+    it('der Höhlenbusch ist so hoch wie seine Stufe in data/sizes.json (±20 %)', () => {
+      const { bezugPx, stufen, assets } = JSON.parse(lies('data/sizes.json')) as Groessen;
+      const soll = stufen[assets['objekte/hoehlenbusch'].stufe].m * bezugPx, hoehe = -blatt('hoehlenbusch').rahmen[1];
+      expect(Math.abs(hoehe / soll - 1)).toBeLessThan(0.2);
     });
 
     it(`bleiben zusammen unter ${GRENZE} MiB Grafikspeicher`, () => {

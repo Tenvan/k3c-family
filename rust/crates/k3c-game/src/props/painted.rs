@@ -14,6 +14,18 @@ const FLAME: (&str, &str) = ("gebaeude-paper/feuer", "klein");
 const FLAMES: [(&str, (&str, &str)); 3] = [("feuer", FIRE), ("flamme", FLAME), ("flamme2", FLAME)];
 const PORTAL: &str = "objekte/portal";
 const WHIRL: (&str, &str) = ("objekte/portal-wirbel", "idle");
+/// Der Steinkreis (Portal in Britannien) hat seinen eigenen Wirbel, gezeichnet hinter den Steinen.
+const HENGE: &str = "objekte/steinkreis";
+const HENGE_WHIRL: (&str, &str) = ("objekte/steinkreis-wirbel", "idle");
+
+/// Wirbel zum Bild `asset` und ob er vor dem Bild gezeichnet wird (also dahinter liegt).
+fn whirl_of(asset: &str) -> Option<((&'static str, &'static str), bool)> {
+    match asset {
+        PORTAL => Some((WHIRL, false)),
+        HENGE => Some((HENGE_WHIRL, true)),
+        _ => None,
+    }
+}
 
 /// Pinsel der Bauten einer Zelle für ein Bild.
 pub struct Works<'a> {
@@ -104,6 +116,9 @@ impl Works<'_> {
         if it.y == 0.0 {
             b.shadow(self.art, clip.w * UNIT / clip.density, at, sky, paint.alpha);
         }
+        if let Some((whirl, true)) = whirl_of(it.look.asset) {
+            self.burn(b, whirl, at, it.x);
+        }
         b.stamp(&clip, i, at, &paint);
         if let Some(tex) = clip.glow {
             b.stamp(
@@ -125,8 +140,8 @@ impl Works<'_> {
                 self.burn(b, (asset, anim), at, it.x + x);
             }
         }
-        if it.look.asset == PORTAL {
-            self.burn(b, WHIRL, at, it.x);
+        if let Some((whirl, false)) = whirl_of(it.look.asset) {
+            self.burn(b, whirl, at, it.x);
         }
     }
 

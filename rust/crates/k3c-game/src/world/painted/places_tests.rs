@@ -173,6 +173,8 @@ fn drawn(wd: &SimWorld, places: &serde_json::Value, parts: &[Part], cell: &Cell)
         clock: 1.0,
         fade: 0.0,
         light: &crate::world::light::load_light(),
+        wid: "",
+        flood: None,
     };
     let mut batch = Batch::new();
     with_table("mine", t.map(Rc::new), || {

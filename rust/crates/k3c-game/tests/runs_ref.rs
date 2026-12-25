@@ -69,6 +69,16 @@ fn without_per_day(line: &str) -> String {
     }
 }
 
+/// B-1385: `hub.json` kennt `topHubLevel` (Treppe runter auf Tiefe 0), Go nicht. Aus den Zeilen `world values` fällt nur
+/// dieses Feld (letztes Feld seines Platzes).
+fn without_top_hub_level(line: &str) -> String {
+    let key = ",\"topHubLevel\":";
+    let Some((head, rest)) = line.split_once(key) else {
+        return line.to_string();
+    };
+    format!("{head}{}", rest.trim_start_matches(|c: char| c.is_ascii_digit()))
+}
+
 /// B-1252: `economy.json` kennt `maxMarkedStones`, Go die Markier-Grenze nicht. Aus den Zeilen `world values` fällt nur
 /// dieses Feld (mit beliebiger Zahl).
 fn without_marked_limit(line: &str) -> String {
@@ -98,9 +108,11 @@ fn without_nil_edits(line: &str) -> String {
     })
 }
 
-/// B-1370: `windupSeconds` (Ausholzeit des Flächenangriffs) ist neu, das Orakel kennt es nicht.
-fn without_windup(line: &str) -> String {
+/// `windupSeconds` (B-1370, Ausholzeit des Flächenangriffs) und `fleeSpeedFactor` (B-1420, Tempo der Flucht) sind neu, das
+/// Orakel kennt sie nicht.
+fn without_new_fields(line: &str) -> String {
     line.replace(",\"windupSeconds\":0.7", "")
+        .replace(",\"fleeSpeedFactor\":1.25", "")
 }
 
 /// Der Endzustand-Hash einer Wiedergabe (`balance --play`) gleicht nicht dem von Go: Die Rust-Insel hat kein JSON, gehasht
@@ -160,9 +172,35 @@ fn with_old_name(line: &str) -> String {
     line.replace("Geselle", "Handwerker")
 }
 
+/// B-1385: Die Erklärung `notes` der hub.json ist Freitext; ihr geänderter Schluss fällt aus beiden Seiten.
+fn without_hub_notes(line: &str) -> String {
+    let key = "startTroops: damit die erste Nacht";
+    let Some((head, rest)) = line.split_once(key) else {
+        return line.to_string();
+    };
+    // Der geänderte Teil ist der Schluss des Textes, bis zu seinem schließenden Anführungszeichen
+    match rest.find('"') {
+        Some(end) => format!("{head}{key}{}", &rest[end..]),
+        None => line.to_string(),
+    }
+}
+
+/// B-1419: Jede Stufe trägt einen Bau, Go kennt ihn nur in der tiefsten. Aus der Zeile `world level` fällt nur dieser Eintrag.
+fn without_side_lair(line: &str) -> String {
+    let key = "{\"kind\":\"lair\",";
+    let Some((head, rest)) = line.split_once(key) else {
+        return line.to_string();
+    };
+    match rest.split_once("},") {
+        Some((_, tail)) => format!("{head}{tail}"),
+        None => line.to_string(),
+    }
+}
+
 /// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
 fn without_world_edits(name: &str, l: &str) -> String {
-    let l = without_marked_limit(&without_welt_events(l));
+    let l = without_top_hub_level(&without_marked_limit(&without_welt_events(l)));
+    let l = without_hub_notes(&l);
     without_ship_costs(&match name {
         "world-values-standard.json" => without_per_day(&l),
         "world-values-nil.json" => without_nil_edits(&l),
@@ -188,7 +226,8 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         "{name}: Exit-Code"
     );
     let normalize = |l: &String| match name {
-        n if n.starts_with("world-values") => without_world_edits(n, &without_windup(l)),
+        n if n.starts_with("world-values") => without_world_edits(n, &without_new_fields(l)),
+        "world-level-standard.json" => without_side_lair(l),
         "balance-play.json" => without_end_hash(l),
         _ => l.clone(),
     };

@@ -9,7 +9,8 @@ use std::rc::Rc;
 
 use k3c_platform::{Canvas, Rect, TexId};
 
-use super::Library;
+use super::packs::Pack;
+use super::{Library, riders};
 
 /// Bewegung der Stücke, die nur ein Bild haben (Landschaft, Bauten).
 pub const STILL: &str = "ruhe";
@@ -67,6 +68,13 @@ impl Clip {
     }
 }
 
+/// Normalen und Glut einer Bewegung auf der Grafikkarte.
+#[derive(Debug, Default, Clone, Copy)]
+pub(super) struct Light {
+    pub normal: Option<TexId>,
+    pub glow: Option<TexId>,
+}
+
 /// Ein geladenes Stück: Bewegungen und Merkpunkte nach Name.
 #[derive(Debug, Default, Clone)]
 pub struct Piece {
@@ -74,6 +82,8 @@ pub struct Piece {
     pub(super) points: BTreeMap<String, Points>,
     /// Zeitpunkt des Treffers in Sekunden ab dem ersten Bild
     pub(super) hits: BTreeMap<String, f64>,
+    /// Bilder mit Normalen und Glut je Bewegung; mehrere Spielerfarben teilen sie
+    pub(super) lights: BTreeMap<String, Light>,
     /// Belegter Texturspeicher in Byte (samt Verkleinerungsstufen).
     pub(super) bytes: u64,
 }
@@ -105,6 +115,14 @@ impl Painted {
     /// Alle Bewegungen des Stücks `gruppe/id`.
     pub fn clips(&self, id: &str) -> Option<&BTreeMap<String, Clip>> {
         self.pieces.get(id).map(|p| &p.clips)
+    }
+
+    /// Ob der Reiter `sheet` in der Farbe des ersten bzw. zweiten Spielers geladen ist.
+    pub fn has_rider(&self, sheet: &str, second: bool) -> bool {
+        match self.levels {
+            Some(_) => riders::has(&self.pieces, sheet, second),
+            None => self.pieces.contains_key(sheet), // Tests
+        }
     }
 
     /// Bewegung `anim` des Stücks `gruppe/id`.
@@ -161,15 +179,23 @@ impl Painted {
         piece.hits.insert(anim.to_string(), at);
     }
 
+    /// Ergänzt die Merkpunkte einer Bewegung (Tests).
     #[cfg(test)]
-    fn add(&mut self, id: &str, anim: &str, c: Clip) {
+    pub fn add_points(&mut self, id: &str, anim: &str, points: Points) {
+        let piece = Rc::make_mut(self.pieces.entry(id.to_string()).or_default());
+        piece.points.insert(anim.to_string(), points);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn add(&mut self, id: &str, anim: &str, c: Clip) {
         let piece = Rc::make_mut(self.pieces.entry(id.to_string()).or_default());
         piece.clips.insert(anim.to_string(), c);
     }
 
     /// Zahl der geladenen Bewegungen.
     pub fn len(&self) -> usize {
-        self.pieces.values().map(|p| p.clips.len()).sum()
+        let whole = self.pieces.iter().filter(|(id, _)| riders::light_of(id).is_none());
+        whole.map(|(_, p)| p.clips.len()).sum()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -200,5 +226,19 @@ impl Library {
             None => Rc::clone(self.painted.as_ref()?),
         };
         art.covers(level).then_some(art)
+    }
+
+    /// Stand des gemalten Pakets; `None`, wenn die Ebene Papier ist oder Papier bleibt.
+    pub fn pack_of(&self, level: &str) -> Option<Pack> {
+        if !k3c_data::look::current().painted(level) {
+            return None;
+        }
+        let state = self.packs.as_ref()?.state(level);
+        (state != Pack::Broken).then_some(state)
+    }
+
+    /// Ob das gemalte Paket der Ebene gerade lädt: Ihre Hälfte ist dunkel, dort zeichnet niemand.
+    pub fn loads(&self, level: &str) -> bool {
+        self.pack_of(level) == Some(Pack::Loading)
     }
 }

@@ -27,8 +27,9 @@ Im Spiel:
 
 - Münzen geben: an Bauplätze, Werkstatt (Bögen), Landstreicher (werden Bauern), Bäume/Felsen (Bauer holt das Material).
 - Nachts kommen Gegner aus den Portalen. Mauern halten sie auf, Bogenschützen schießen automatisch.
-- Am Levelende liegt der **Tiefen-Eingang**: Stehen alle Spieler dort, geht es eine Stufe tiefer (eigener Hub).
-  Zurück nach oben geht es über eine gebaute **Treppe hoch** im Hub.
+- Eine Stufe tiefer (eigener Hub) geht es über die **Treppe runter** im Hub: bauen lassen, davorstellen und die
+  Aktionstaste neu drücken. Jeder Spieler wechselt für sich. Unten steht dann schon die Treppe nach oben.
+- Am Ende jeder Stufe schläft ein **Endboss**. Nur der tiefste zählt für die Weiterfahrt mit dem Schiff.
 
 ## Level anpassen
 

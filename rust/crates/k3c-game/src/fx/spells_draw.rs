@@ -12,12 +12,12 @@ use super::spells_light::{ease, glows};
 use crate::art::Clip;
 use crate::art::brush::{Luck, Place, UNIT, WALK};
 use crate::art::spelltime::gesture_peak;
+use crate::art::{HORSE, rider_sheet};
 
 /// Diese Flammen gehören hinter König und Pferd.
 const HIND: Hold = Hold::LastStand;
 /// Liegen sie doch davor (kein `Behind` angemeldet), scheinen sie durch.
 const VEIL: f32 = 0.6;
-const KING: &str = "figuren/monarch";
 /// So viele Punktlichter werfen Zauber je Bildhälfte höchstens.
 pub const LAMPS: usize = 6;
 /// Hand am Zügel, in Units neben und über dem Fußpunkt des Königs.
@@ -105,12 +105,14 @@ impl Show<'_> {
         let p = w.players.iter().find(|p| p.id == c.by);
         let (x, dir) = p.map_or((c.x, c.dir), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
         let (anim, peak) = gesture_peak(c.recipe.skill);
+        let own = p.and_then(|p| rider_sheet(&p.mount));
+        let king = own.filter(|r| self.art.clip(r, anim).is_some()).unwrap_or(HORSE);
         let clip = self
             .art
-            .clip(KING, anim)
+            .clip(king, anim)
             .filter(|_| p.is_some_and(|p| p.vx.abs() < TROT));
         let i = clip.map(|g| g.once((peak - c.time.loose).max(0.0) + t));
-        let point = i.and_then(|i| self.art.point(KING, anim, "hand", i));
+        let point = i.and_then(|i| self.art.point(king, anim, "hand", i));
         let (side, up) = point.map_or(REIN, |[x, y]| (x, -y));
         self.at(x + dir * side, up as f32)
     }

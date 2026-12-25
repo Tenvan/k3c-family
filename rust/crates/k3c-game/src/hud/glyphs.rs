@@ -71,6 +71,7 @@ pub const KEY_ACTIONS: [&str; 11] = [
 fn pad_key(action: &str) -> Option<&'static str> {
     Some(match action {
         "confirm" => "A",
+        "back" => "B",
         "pause" => "MENU",
         "fullscreen" => "RS",
         "attack" => "X",
@@ -88,6 +89,7 @@ fn pad_key(action: &str) -> Option<&'static str> {
 fn left_key(action: &str) -> Option<&'static str> {
     Some(match action {
         "confirm" => "SPACE",
+        "back" => "ESC",
         "pause" => "ESC",
         "fullscreen" => "F11",
         "attack" => "E",

@@ -204,7 +204,7 @@ fn nur_der_boss_der_anzeige_verliert_den_kopfbalken() {
         (vec![rat], vec![1]),
     ];
     for (enemies, bars) in cases {
-        let on_top = boss_on_top(&cat, &enemies);
+        let on_top = boss_on_top(&cat, &enemies, 0.0);
         let worn = |fg: &Figure| -> Vec<i64> {
             let wears = |e: &&Enemy| wears_bar(fg, e, on_top);
             enemies.iter().filter(wears).map(|e| e.id).collect()

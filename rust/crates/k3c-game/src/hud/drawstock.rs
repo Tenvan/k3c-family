@@ -61,6 +61,8 @@ impl Hud {
         }
         // Beim Zeichnen hält `draw_cell` die Bibliothek (Schrift) geliehen: Tasten-Icons kommen dann aus dem Cache
         let Ok(lib) = self.lib.as_ref()?.try_borrow() else {
+            #[cfg(test)]
+            crate::art::asked::note(|| format!("{asset} › {ICON_ANIM}"));
             return self.icon_cache.iter().find(|(a, _)| *a == asset).map(|(_, ic)| *ic);
         };
         let s = lib.sheet(asset, ICON_ANIM)?;

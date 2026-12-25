@@ -8,10 +8,10 @@ Geschosse und Drops. Sie laufen vom Portal auf die Burg zu, eine intakte Mauer h
 ## Design
 
 - `mod.rs`: `spawn_enemy`, `spawn_scaled` (Grad-Faktoren der Insel), `spawn_with`, `step_spawns`, `step_enemies`,
-  `send_enemies_home` (Tagesanbruch), `leave_through_portal`, `stunned`, `is_barrier`, `is_building`, `BODY`. Zeiger sind Indizes (`ei`).
+  `send_enemies_home` (Tagesanbruch), `leave_through_portal` (B-1425, native Regeln: lenkt Fliehende mit fremder Heimat vorher zum nächsten Portal, ohne Portal fällt die Beute; Kronenraub nur am Portal), `stunned`, `is_barrier`, `is_building`, `BODY`. Zeiger sind Indizes (`ei`).
 - `target.rs`: `Target`/`TargetKind`/`Wall`, `blocking_wall`, `choose_target` (Taunt, Händler, Rang), `attack`;
   `for_each_candidate` läuft ohne Liste (kein Allokieren im Takt).
-- `traits.rs`: `attack_rate`, `strike` (Trait `aoe`), `invulnerable(_in)` (`phases`), `kite` (`kiting`).
+- `traits.rs`: `attack_rate`, `strike` (Trait `aoe`), `aoe_targets` (ohne Schiff und unzerstörbare Treppe), `invulnerable(_in)` (`phases`), `kite` (`kiting`).
 - `windup.rs` (B-1370, nur native Regeln): `begin`, `step_windup` (in `step_enemies` vor allem anderen; `true` =
   der Gegner steht), `strike_event`; Zustand `Enemy::windup`, Ereignis `windup`. Spiegel: `world/state_mirror.rs`.
 - `waves.rs`: `plan_wave`, `spawn_orders`, `SpawnOrder`, `start_wave`, `queue_wave`, `step_projectiles`, `target_x`,

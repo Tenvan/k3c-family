@@ -66,7 +66,8 @@ impl Pen<'_, '_> {
     }
 }
 
-fn metal(dst: &mut dyn Canvas, f: &mut Font, tones: Tones, s: &str, at: (f64, f64), px: f64, a: f64) {
+/// Schrift `f` mit metallischem Verlauf `tones` und weicher dunkler Kontur, linke obere Ecke bei `at`.
+pub(super) fn metal(dst: &mut dyn Canvas, f: &mut Font, tones: Tones, s: &str, at: (f64, f64), px: f64, a: f64) {
     if a <= 0.0 || s.is_empty() {
         return;
     }
@@ -142,6 +143,8 @@ impl Hud {
         if st.lean.quiet {
             return;
         }
+        #[cfg(test)]
+        crate::art::asked::show("Anzeige");
         let lang = std::mem::take(&mut self.lang);
         let mut rows = self.lean_rows(st, c.index == self.cells as i64 - 1, tr(&lang, "lean.saved"));
         // Skill-Menü und Seekarte liegen in der Mitte: Darunter bleibt es still, bei zwei Ansichten reichen sie bis zum Tag

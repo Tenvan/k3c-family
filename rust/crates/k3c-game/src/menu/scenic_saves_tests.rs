@@ -9,7 +9,12 @@ use super::*;
 use crate::view::cell::rect;
 
 fn journey() -> Preview {
-    let n = |done, ship| PreviewNode { done, ship, trophy: "" };
+    let n = |done, ship| PreviewNode {
+        done,
+        ship,
+        trophy: "",
+        painted: "",
+    };
     Preview {
         on: true,
         cols: vec![

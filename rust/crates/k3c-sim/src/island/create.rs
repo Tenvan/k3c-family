@@ -208,7 +208,7 @@ fn create_stage(
     if count != 0 {
         check_chunk_count(&data.island_sizes, count).map_err(|e| format!("insel: Stufe mit Tiefe {d}: {e}"))?;
     }
-    let (lair, boss) = lair_options(b.first, d, data);
+    let (lair, boss) = lair_options(b.first, d, data, vals.native_rules);
     let wo = WorldOptions {
         cycle_speed,
         time: start_time,
@@ -222,6 +222,7 @@ fn create_stage(
     };
     let mut w = create_world(biome, seed, &wo).map_err(|e| format!("insel: Stufe mit Tiefe {d}: {e}"))?;
     w.lair_boss = boss;
+    w.side_lair = w.lair_boss.is_some() && d != b.first.lair_depth();
     let island_sites = hub_of(&w).island_sites.clone();
     for s in &island_sites {
         let x = w.hub_x + s.offset_units;

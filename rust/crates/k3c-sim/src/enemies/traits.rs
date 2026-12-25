@@ -6,7 +6,7 @@
 use super::target::{Target, TargetKind, attack};
 use super::windup::{begin, strike_event};
 use super::{BODY, is_barrier};
-use crate::state::common::{apply_damage_by, approach, shielded, sign};
+use crate::state::common::{apply_damage_by, approach, indestructible, shielded, sign};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{crowned, frost_armor_hit, is_on_tower, values};
 use crate::state::{AreaStrike, Enemy, World, WorldValues};
@@ -59,8 +59,8 @@ pub(crate) fn land_blow(w: &mut World, v: &WorldValues, ei: usize, at: f64, radi
     w.enemies[ei].kind = kind;
 }
 
-/// Go: `aoeTargets`: Spieler, Truppen (ohne Landstreicher und Schützen auf Türmen), gebaute Plätze und die Burg im Radius
-/// um `x`.
+/// Go: `aoeTargets`: Spieler, Truppen (ohne Landstreicher und Schützen auf Türmen), gebaute Plätze (ohne Schiff und
+/// unzerstörbare Treppe) und die Burg im Radius um `x`.
 pub(crate) fn aoe_targets(w: &World, v: &WorldValues, x: f64, radius: f64) -> Vec<Target> {
     let within = |at: f64, extra: f64| (at - x).abs() <= radius + extra;
     let mut out = Vec::new();
@@ -85,7 +85,7 @@ pub(crate) fn aoe_targets(w: &World, v: &WorldValues, x: f64, radius: f64) -> Ve
         }
     }
     for s in &w.sites {
-        if s.state == "built" && s.kind != SHIP_KIND && within(s.x, 0.0) {
+        if s.state == "built" && s.kind != SHIP_KIND && !indestructible(v, s) && within(s.x, 0.0) {
             out.push(Target {
                 id: s.id,
                 x: s.x,

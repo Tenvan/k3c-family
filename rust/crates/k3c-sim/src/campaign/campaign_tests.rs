@@ -221,6 +221,10 @@ fn free_monarch_campaign() -> (Campaign, f64) {
         c.join_player();
     }
     let w = c.current_world_mut().expect("Stufe");
+    // Gemeinsamer Wechsel durch Stehen kennt nur Go (B-1385)
+    let mut v = (*crate::world::vals(w)).clone();
+    v.native_rules = false;
+    w.vals = Some(std::sync::Arc::new(v));
     let pts = travel_points(w);
     assert!(
         !pts.is_empty() && pts[0].via == "exit",

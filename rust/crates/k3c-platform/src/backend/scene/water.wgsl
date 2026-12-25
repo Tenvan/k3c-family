@@ -15,12 +15,23 @@ struct Out { @builtin(position) pos: vec4<f32> };
 @vertex
 fn vs(@builtin(vertex_index) v: u32) -> Out {
   var e = array<vec2<f32>, 6>(vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 1.0), vec2(1.0, 0.0), vec2(1.0, 1.0), vec2(0.0, 1.0));
-  let oben = z.lage.x + 40.0 * z.lage.z;
+  let oben = z.lage.x + (40.0 - z.wasserart.w) * z.lage.z;
   let px = vec2(z.rect.x + e[v].x * z.rect.z, mix(oben, z.rect.y + z.rect.w, e[v].y));
   let s = px * z.ziel.zw / z.ziel.xy;
   var o: Out;
   o.pos = vec4(s.x * 2.0 - 1.0, 1.0 - s.y * 2.0, 0.0, 1.0);
   return o;
+}
+
+fn hubstelle(i: i32) -> f32 { let k = clamp(i, 0, 39); return z.hub[k / 4][k % 4]; }
+
+/// Hochwasser: Um so viele Punkte steht die Wasserlinie bei x über dem Bett, weich durch die Stützstellen (Catmull-Rom).
+fn hub(x: f32) -> f32 {
+  let s = (x - z.wasserart.z) * z.lage.z / z.rect.z * 36.0;
+  let i = i32(floor(s));
+  let f = s - floor(s);
+  let a = hubstelle(i - 1); let b = hubstelle(i); let c = hubstelle(i + 1); let d = hubstelle(i + 2);
+  return max(b + 0.5 * f * (c - a + f * (2.0 * a - 5.0 * b + 4.0 * c - d + f * (3.0 * (b - c) + d - a))), 0.0);
 }
 
 /// Ein Strichmuster in der Größe `gr` (Punkte je Kachelpunkt), wandernd.
@@ -92,11 +103,52 @@ fn glanzstriche(farbe: vec3<f32>, g: vec2<f32>, tiefe: f32, t: f32) -> vec3<f32>
   return c;
 }
 
+/// Tropfen von der Decke: je Feld einer nach dem anderen, sein Ring läuft aus und verebbt. Drei Reihen, nach vorn größer.
+/// xy = Versatz des Spiegelbilds in Punkten, z = Höhe der Welle −1..1.
+fn tropfenringe(g: vec2<f32>, tiefe: f32) -> vec3<f32> {
+  let reihe = i32(step(105.0, tiefe)) + i32(step(225.0, tiefe));
+  let mitte = array<f32, 3>(55.0, 163.0, 302.0)[reihe];
+  let weit = array<f32, 3>(150.0, 200.0, 260.0)[reihe];
+  // Feld so breit, dass kein Ring über seinen Rand läuft
+  let feld = weit * 2.9;
+  let x = (g.x + z.welt.x) / feld + 0.37 * f32(reihe);
+  let spalte = floor(x);
+  let r = los(i32(spalte), reihe, 57);
+  let dauer = 6.0 + 7.0 * r.x;
+  let uhr = z.lage.w / dauer + r.y;
+  let n = los(i32(spalte), i32(floor(uhr)) & 1023, 61 + reihe);
+  let alter = fract(uhr) * dauer;
+  let tempo = weit / 4.2;
+  let e = vec2((x - spalte - 0.5) * feld - (n.x - 0.5) * 0.9 * weit, (tiefe - mitte) / 0.28);
+  let d = length(e);
+  let welle = weit * 0.11;
+  let kraft = pow(max(1.0 - alter / 4.2, 0.0), 1.4) * smoothstep(0.0, 0.25, alter) * step(n.y, 0.8);
+  let u = (d - tempo * alter) / welle;
+  let berg = sin(u * 6.283) * exp(-(u + 1.3) * (u + 1.3) * 0.45) * kraft;
+  // Einschlag: ein heller Punkt, der gleich vergeht
+  let punkt = exp(-d * d / 160.0) * exp(-alter * 5.0) * step(n.y, 0.8);
+  return vec3(e / (d + 6.0) * vec2(9.0, 15.0) * berg, berg + punkt * 1.6);
+}
+
 @fragment
 fn fs(o: Out) -> @location(0) vec4<f32> {
   let g = vorbild(logisch(o.pos.xy));
   let zeit = z.lage.w;
-  let tiefe = max(g.y - LINIE, 0.0);
+  var tiefe = max(g.y - LINIE, 0.0);
+  var glanztiefe = tiefe;
+  // Hochwasser: Der ganze Fluss steht höher und spiegelt an der neuen Linie. Über der Böschung fallen die Buchten weg, dort
+  // beginnt das Wasser genau auf ihr. Eigene Zweige, damit der Fluss im Bett auf den Punkt gleich bleibt
+  let flut = z.wasserart.w > 0.0;
+  var linie = LINIE;
+  var ueber = 0.0;
+  if (flut) {
+    let h = hub(g.x);
+    ueber = smoothstep(0.0, 26.0, h);
+    linie = LINIE - h;
+    tiefe = max(g.y - linie, 0.0);
+    // Glanz liegt waagerecht: Nur am Ufer folgen seine Zeilen der schrägen Linie
+    glanztiefe = tiefe + (0.6 * z.wasserart.w - h) * smoothstep(0.0, 220.0, tiefe);
+  }
   let t = clamp(tiefe / 380.0, 0.0, 1.0);
   // Feine Striche am Ufer, grobe vorn; beide Lagen wandern gegeneinander
   let fein = strich(g, 0.8, vec2(zeit * 3.0, zeit * 1.6));
@@ -118,6 +170,12 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
     quelle = still + (quelle - still) * zug;
     weit *= zug;
   }
+  var ringe = vec3(0.0);
+  if (ruhig && z.wasserart.x > 0.0) {
+    ringe = tropfenringe(g, tiefe) * z.wasserart.x;
+    quelle += ringe.xy;
+  }
+  if (flut) { quelle.y += linie - LINIE + 24.0 * ueber; }
   let roh = (szene(quelle) * 2.0 + szene(quelle + vec2(weit, 2.0 * t)) + szene(quelle - vec2(weit, 2.0 * t))) / 4.0;
   let l = hell(roh);
   let k = (z.wasser.w + 0.26 * t) * (1.0 - clamp((l - 0.72) * 2.2, 0.0, 1.0));
@@ -125,10 +183,20 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
   var muster = 1.0 + (mix(fein.b, grob.b, gross) - 0.5) * 1.0 + 0.04 * takt;
   if (ruhig) { muster = mix(1.0, muster, zug); }
   c *= muster;
-  c *= 1.0 - 0.4 * exp(-tiefe / 6.0);
+  if (ruhig) {
+    // Klares Wasser: Der Grund steht schon in der Kopie; wo sich Helles spiegelt, deckt es ihn zu
+    let sicht = z.wasserart.y * (1.0 - 0.45 * t) * (1.0 - 0.75 * smoothstep(0.3, 0.85, l)) * smoothstep(0.0, 6.0, tiefe);
+    if (sicht > 0.0) { c = mix(c, szene(g + ab * vec2(0.16, 0.1) * zug), sicht); }
+    c = mix(c * (1.0 + 0.4 * ringe.z), z.glanz.rgb, clamp(ringe.z, 0.0, 1.0) * clamp(ringe.z, 0.0, 1.0) * 0.3);
+  }
+  if (flut) { c *= 1.0 - (0.4 - 0.24 * ueber) * exp(-tiefe / 6.0); } else { c *= 1.0 - 0.4 * exp(-tiefe / 6.0); }
   // Feuer, Portale und Zauber färben das Wasser weich, darüber liegen die Glanzstriche
   c += licht_bei(vec2(g.x + ab.x * 1.2, 600.0)) * (1.0 - 0.55 * t) * 0.13 * step(1.0, tiefe);
-  if (tiefe > 2.0) { c = glanzstriche(c, g, tiefe, t); }
-  let a = smoothstep(-3.0, 1.0, g.y - LINIE + 24.0);
+  if (tiefe > 2.0) { c = glanzstriche(c, g, glanztiefe, t); }
+  var a = smoothstep(-3.0, 1.0, g.y - LINIE + 24.0);
+  if (flut) {
+    // Über dem Weg ist es seicht und klar: Beine, Münzen, Warnflächen und Gras scheinen durch, erst zum Bett hin deckt es
+    a = smoothstep(-3.0, 1.0, g.y - linie + 24.0 * (1.0 - ueber)) * (1.0 - 0.62 * ueber * (1.0 - smoothstep(4.0, 40.0, tiefe)));
+  }
   return vec4(c * a, a);
 }

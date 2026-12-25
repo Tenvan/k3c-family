@@ -20,12 +20,12 @@ pub const CROWN: &str = "+krone";
 pub const LOAD: &str = "+last";
 const SECOND: &str = "@spieler2";
 const BUILD: &str = "bauen";
-const SIT: &str = "sitzt";
+pub(super) const SIT: &str = "sitzt";
 /// Ab diesen Tempi (Units je Sekunde) trabt und galoppiert das gemalte Pferd; der Ritt (5) ist ein Trab, Shift ein Galopp.
 pub(super) const TROT_FROM: f64 = 2.3;
 const GALLOP_FROM: f64 = 6.5;
 /// Weiter springt eine Figur nur beim Stufenwechsel oder Laden: Das zählt nicht als Schritt.
-const JUMP: f64 = 2.0;
+pub(super) const JUMP: f64 = 2.0;
 
 /// Einstieg in den gemalten Schlag in Sekunden: Pfeil und Schaden entstehen zu seinem Beginn, darum steigt das Bild kurz vor
 /// dem Loslassen der Sehne (Bild 12) und vor dem Treffer von Klinge, Keule oder Biss ein. Wesen, deren Manifest den Treffer nennt,
@@ -98,13 +98,17 @@ fn base<'a>(art: &'a Painted, fg: &Figure) -> Option<&'a Clip> {
 }
 
 impl Figure {
-    /// Bild der Bewegung `c` zur Zeit `now`.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-    fn frame_of(&self, c: &Clip, now: f64) -> i64 {
+    /// Bild der Bewegung `c` zur Zeit `now` beim Welt-x `x`.
+    pub(super) fn frame_of(&self, c: &Clip, now: f64, x: f64) -> i64 {
         if c.stride > 0.0 {
-            return (self.phase * c.frames as f64) as i64;
+            return self.step_of(c, x);
         }
-        let t = anim_time(&self.pose, now, self.shift);
+        let shift = if self.walk.fresh && self.pose.anim == ANIM_IDLE {
+            0.0
+        } else {
+            self.shift
+        };
+        let t = anim_time(&self.pose, now, shift);
         if self.pose.dur > 0.0 {
             if let Some(w) = self.wind.filter(|w| (w.start - self.pose.start).abs() < 1e-9) {
                 return c.once(w.at(t));
@@ -113,6 +117,33 @@ impl Figure {
         } else {
             c.at(t)
         }
+    }
+}
+
+impl Brush<'_> {
+    /// Bild `i` der Bewegung samt Last; `slip` hält den stehenden Fuß auf seiner Stelle. Liefert die Lage des Bilds.
+    #[allow(clippy::cast_possible_truncation)]
+    fn figure(
+        &mut self,
+        art: &Painted,
+        fg: &Figure,
+        (clip, anim): (&Clip, &str),
+        (i, slip): (i64, f64),
+        at: Place,
+        body: &Paint,
+    ) -> Place {
+        let at = Place {
+            x: at.x + slip as f32 * UNIT,
+            shear: Figure::shear(clip, slip),
+            ..at
+        };
+        self.stamp(clip, i, at, body);
+        if !fg.extra.is_empty()
+            && let Some(over) = special(art, &fg.look.asset, anim, fg.extra)
+        {
+            self.stamp(over, i, at, body);
+        }
+        at
     }
 }
 
@@ -133,7 +164,7 @@ impl Actors {
 
     /// Schreibt die Gangart mit dem Weg bis `x` fort.
     pub(super) fn stride(&self, fg: &mut Figure, x: f64) {
-        let way = (fg.stand(x) - fg.stand(fg.x)).abs();
+        let way = (fg.trod(x) - fg.trod(fg.x)).abs();
         if !fg.painted || !fg.known || way > JUMP {
             return;
         }
@@ -191,7 +222,8 @@ impl Actors {
         let v = View::new(c);
         let y = WALK - fg.lift as f32 * UNIT;
         let at = Place::new(v.x(fg.place(x)), y).flipped(fg.left);
-        let i = fg.frame_of(clip, self.now);
+        let i = fg.frame_of(clip, self.now, x);
+        let slip = fg.slip(clip, x);
         let alpha = fg.alpha as f32;
         let sky = dst.sky();
         let b = &mut Brush { dst, v };
@@ -205,11 +237,16 @@ impl Actors {
             tint: [fg.tone(); 3],
             ..Paint::new(Art::Body)
         };
-        b.stamp(clip, i, at, &body);
-        if !fg.extra.is_empty()
-            && let Some(over) = special(art, &fg.look.asset, &fg.pose.anim, fg.extra)
+        let at = b.figure(art, fg, (clip, &fg.pose.anim), (i, slip), at, &body);
+        if let Some(old) = fg.walk.fade.filter(|o| o.rest > 0.0)
+            && let Some(clip) = art.clip(&fg.look.asset, old.anim)
         {
-            b.stamp(over, i, at, &body);
+            let at = Place::new(b.v.x(old.at), y).flipped(fg.left);
+            let pale = Paint {
+                alpha: alpha * old.rest as f32,
+                ..body
+            };
+            b.figure(art, fg, (clip, old.anim), (old.frame, old.slip), at, &pale);
         }
         if let Some(tex) = clip.glow {
             let light = Paint {

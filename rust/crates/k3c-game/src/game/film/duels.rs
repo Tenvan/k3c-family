@@ -143,10 +143,13 @@ pub(super) const THIEF: Shot = Shot {
     line: ["Der Dieb kommt aus dem Schatten.", "The thief comes from the shadows."],
     set: |s| {
         let x = glade(s, ["smokeBomb", "backstab", "", ""]);
-        s.foes("goblin", &[x + 19.0, x + 22.0]);
+        s.foes("goblin", &[x + 17.5, x + 20.5]); // so nah, dass der Stich deutlich vor der Abblende trifft
     },
     act: |s, t| {
-        s.weaken(10.0); // der Stich genügt
+        // Erst wenn sie vorbei sind: Geschwächte Goblins fliehen zum Portal (B-1425) und kämen nie am König vorbei.
+        if s.foe_passed() {
+            s.weaken(10.0); // der Stich genügt
+        }
         match t {
             22..=24 => cast(1),
             // Er wendet das Pferd zum Rücken des Goblins

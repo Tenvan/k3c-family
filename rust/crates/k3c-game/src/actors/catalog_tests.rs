@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::*;
+use crate::art::skins::skins_tests::PaintedDir;
 
 // Pfade relativ zum Crate (Go: relativ zum Paket).
 fn repo_grafik() -> PathBuf {
@@ -159,10 +160,8 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         alpha: 1.0,
         sheet: false,
     };
-    let probe = crate::art::skins::FileProbe {
-        grafik: repo_grafik(),
-        rig: repo_rigs(),
-    };
+    let dir = PaintedDir::new("katalog", &[("gegner/mumie", &["idle", "lauf", "angriff"])]);
+    let probe = dir.probe();
     let rules = crate::art::skins::Rules {
         probe: &probe,
         takes: crate::art::skins::takes_all,
@@ -171,16 +170,15 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         rigs: true,
     };
     let mut skins = crate::art::skins::Skins::default();
-    // Ersatz ohne Rig und ohne ladbares Sheet (`gibt-es-nicht`): Basis bleibt
-    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/gibt-es-nicht".to_string())]);
+    // Ersatz ohne gemaltes Blatt (der Zombie hat nur ein Rig): Basis bleibt
+    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/zombie".to_string())]);
     skins.prepare(&raw, &rules);
     assert_eq!(skinned(look.clone(), Some(&skins)).asset, "gegner/wolf");
     assert_eq!(skinned(look.clone(), None), look, "ohne aktive Skins unverändert");
-    // Ersatz mit Rig (Zombie hat eins): als Rig, nicht als Sheet
-    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/zombie".to_string())]);
+    let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/mumie".to_string())]);
     skins.prepare(&raw, &rules);
     let l = skinned(look.clone(), Some(&skins));
-    assert_eq!((l.asset.as_str(), l.sheet), ("gegner/zombie", false));
+    assert_eq!((l.asset.as_str(), l.sheet), ("gegner/mumie", true));
     assert_eq!(l.height, look.height, "Maße der Basisart");
 }
 

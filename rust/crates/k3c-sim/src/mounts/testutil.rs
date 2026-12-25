@@ -20,6 +20,7 @@ pub fn mounts_data() -> Data {
 pub fn mounts_island(data: &Data, n: usize) -> (WorldDef, Island, f64) {
     let (world, _) = test_islands(data);
     let mut isl = gate_island(data, &world, n);
+    crate::island::switch_testutil::set_native(&mut isl, true);
     isl.endboss_defeated = false;
     let (wi, si) = harbor(&isl).expect("Hafen");
     let steg = isl.stages[wi].sites[si].x;

@@ -13,7 +13,7 @@ Spielstand-Format Version 1 und die Zusatzfelder für die Anzeige (Protokoll). P
 - Spielstand: `save.rs` (`SaveGame`, `HubSave`, `PlayerSave`, `SAVE_VERSION` 1), `save_apply.rs` (`apply_hub`, `apply_site`), `save_economy.rs` (Version 7).
 - Sichten (nur lesend, sonst fehlt das Feld): `weather_view.rs`, `festival_view.rs`, `hermit_view.rs`, `cargo_view.rs`, `coop_view.rs`, `mount_view.rs`,
   `action_view.rs`, `site_view.rs`.
-- Helfer: `common.rs`, `purse.rs`, `torches.rs`, `node_mark.rs`, `data.rs`, `omit.rs` (`skip_serializing_if`), `fehler.rs` (`Fehler`), `links.rs`.
+- Helfer: `common.rs` (Schaden, `destroy_site`, `indestructible`: Treppe nach oben), `purse.rs`, `torches.rs`, `node_mark.rs`, `data.rs`, `omit.rs` (`skip_serializing_if`), `fehler.rs` (`Fehler`), `links.rs`.
 
 ## Flow
 

@@ -12,8 +12,8 @@ use super::base::base;
 use super::links::{merchant_dawn, night_events_end, night_events_start, tavern_dawn};
 use super::vals;
 use crate::economy::pay_dawn_income;
-use crate::enemies::send_enemies_home;
 use crate::enemies::waves::start_wave;
+use crate::enemies::{is_wave_enemy, send_enemies_home};
 use crate::state::common::event;
 use crate::state::{CycleInfo, IslandRef, World};
 use crate::unit::arrivals::arrive_at_dawn;
@@ -175,7 +175,7 @@ fn pool_frozen(w: &World) -> bool {
     if !w.spawn_queue.is_empty() {
         return true;
     }
-    w.enemies.iter().any(|e| e.hp > 0.0 && !e.guard)
+    w.enemies.iter().any(|e| e.hp > 0.0 && is_wave_enemy(e))
 }
 
 /// Go: `addPool`: erhöht den Aggressionspool um `amount` (höchstens auf 100), sofern es ihn gibt und er nicht eingefroren

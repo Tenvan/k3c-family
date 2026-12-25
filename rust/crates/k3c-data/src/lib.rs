@@ -45,6 +45,8 @@ pub mod painted_words;
 pub mod paper;
 pub mod render;
 pub mod ruins;
+pub mod scenes;
+pub mod scenes_sea;
 pub mod ship;
 pub mod sizes;
 pub mod sounds;

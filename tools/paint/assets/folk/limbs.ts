@@ -14,9 +14,11 @@ export interface Beinkleid {
 
 const farbe = (q: Paar | ((o: P2) => Farbe), s: number, seed: number, o: P2): Farbe => (typeof q === 'function' ? q(o) : stoff(q, s, seed, o));
 
+/** So weit hebt sich die Ferse, bevor die Zehen folgen: bis zum steilsten Abstoß im Lauf (`ab`), sonst stäche die Spitze in den Boden. */
+const ZEHEN_FLACH = 66;
 /** Fuß und Schaft: Beim Abstoßen bleiben die Zehen flach, die Sohle knickt am Ballen. */
 function stiefel(b: Blatt, l: Beinlage, k: Beinkleid, lk: number): void {
-  const A = kreuz(l.knoechel, l.sohle), ballen = A(BALLEN - 6, 40), Z = kreuz(ballen, l.sohle > 0 ? Math.max(0, l.sohle - 42) : l.sohle), f = k.stiefel ?? STIEFEL;
+  const A = kreuz(l.knoechel, l.sohle), ballen = A(BALLEN - 6, 40), Z = kreuz(ballen, l.sohle > 0 ? Math.max(0, l.sohle - ZEHEN_FLACH) : l.sohle), f = k.stiefel ?? STIEFEL;
   const s = k.schaft ?? 0.52, oben = zwischen(l.knie, l.knoechel, s), w = strecke(l.knie, l.knoechel), dick = k.dick ?? 1;
   b.form(kurve([...F([[-36, 45, 1], [-40, 16], [-34, -22], [0, -34], [30, -20], [44, 2]], A), ...F([[26, -26], [50, -14], [62, 2], [58, 7, 1], [-4, 7]], Z), ...F([[10, 46]], A)]), { f, rund: 20, lk, ao: 0.25, win: 0.3 });
   b.form(glied([[...oben, 40 * dick], [...zwischen(l.knie, l.knoechel, (s + 1) / 2), 37 * dick], [...A(-2, -4), 33]]), { f, rund: 24, lk, ao: 0.2, win: w });

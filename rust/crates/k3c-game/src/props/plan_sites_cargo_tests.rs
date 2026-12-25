@@ -4,7 +4,7 @@ use k3c_sim::state::cargo_view::{CargoBayState, CargoEntry, CargoState};
 use k3c_sim::state::{Site, World};
 
 use super::plan::{Item, Planner, Shape};
-use super::plan_sites_cargo::{bay_asset, deck_x, load_asset};
+use super::plan_sites_cargo::{bay_asset, deck_crew, deck_x, load_asset};
 use super::testutil::{StubSheets, camera};
 
 fn bay(kind: &str, x: f64, price: i64, state: &str) -> CargoBayState {
@@ -131,4 +131,15 @@ fn assets_der_ladeplaetze_und_fracht_sind_zugeordnet() {
     assert_eq!(load_asset("coins"), Some("fracht-beutel"));
     assert_eq!(load_asset("crate"), Some("fracht-kiste"));
     assert_eq!(load_asset("troop"), None);
+}
+
+#[test]
+fn jede_truppenart_hat_ihr_bild_an_deck() {
+    let of = |kind, id| deck_crew(kind, id).map(|l| (l.asset, l.anim));
+    assert_eq!(
+        of("troop", "eliteWarrior"),
+        Some(("objekte/fracht-truppe", "eliteWarrior"))
+    );
+    assert_eq!(of("troop", "archer"), Some(("objekte/fracht-truppe", "archer")));
+    assert_eq!([of("crate", "archer"), of("troop", "builder")], [None, None]);
 }

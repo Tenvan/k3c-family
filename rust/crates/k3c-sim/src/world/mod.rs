@@ -365,11 +365,17 @@ pub fn castle_fallen(w: &mut World, mut isl: Option<&mut IslandRef>) {
 }
 
 /// Go: `castleLosses`: Stufenverlust. Bauplätze der Stufe leer (Ruinen zurück in den Ausgangszustand, auch zerstörte),
-/// Vorrat und Gold ihrer Spieler −50 %, Truppen außer Landstreichern weg.
+/// Vorrat und Gold ihrer Spieler −50 %, Truppen außer Landstreichern weg. Mit nativen Regeln bleibt die gebaute Treppe
+/// nach oben samt HP stehen, ein Monarch kommt immer wieder hoch (B-1385).
 pub fn castle_losses(w: &mut World) {
     w.hub_site = Some(new_hub_site(w)); // ein laufender Hub-Ausbau ist verloren, die Hub-Stufe bleibt
+    let keep_up = vals(w).native_rules;
     for si in 0..w.sites.len() {
-        let (id, kind, x) = (w.sites[si].id, w.sites[si].kind.clone(), w.sites[si].x);
+        let s = &w.sites[si];
+        if keep_up && s.kind == "stairsUp" && s.state == "built" {
+            continue;
+        }
+        let (id, kind, x) = (s.id, s.kind.clone(), s.x);
         let mut fresh = if is_ruin(w, &kind, x) {
             ruin_site(w, &kind, x)
         } else {

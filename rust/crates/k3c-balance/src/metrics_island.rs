@@ -90,6 +90,8 @@ impl Collector {
         };
         let stage = isl.stages.iter().position(|s| std::ptr::eq(s, w));
         match ev.get("type").and_then(|v| v.as_str()).unwrap_or("") {
+            // Freiwillige Endbosse der oberen Ebenen (B-1419) sind nicht der Endboss der Insel
+            "bossSpawned" | "bossDefeated" if ev.get("side").is_some_and(|v| v == true) => {}
             "bossDefeated" => self.m.bosses.push(boss()),
             "bossSpawned" => self.m.boss_spawns.push(boss()),
             "crownFallen" => {

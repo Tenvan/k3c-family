@@ -1,7 +1,7 @@
 // Landstreicher: grauer Kapuzenmantel mit zerrissenem Saum, Bündel auf dem Rücken, gebückt und frierend. Farben wie der Wanderer am Feuer.
 import { type Blatt, glied, hex, kurve, mix3, zufall, type Pt, type Stueck } from '../../core';
 import { falten, HAAR, HAUT, LEDER, type Paar, stoff } from './cloth';
-import { bewegung, freiesBild, jeUnit, MENSCH, type Feld, type Zeichner } from './figure';
+import { bewegung, freiesBild, gangart, jeUnit, MENSCH, type Feld, type Zeichner } from './figure';
 import { gang, type Schrittmass, welle } from './gait';
 import { arm, bein, hand } from './limbs';
 import { F, G, griff, kreuz, mitHand, plus, STAND, strecke, type Gerippe, type Haltung, type P2 } from './pose';
@@ -84,11 +84,10 @@ function friert(t: number): Haltung {
   return mitHand(h, ziel);
 }
 
-/** Schlurfender Gang bei 1,5 Units je Sekunde; eine Hand hält den Mantel zu. */
-export const GANG_WEG = 1.4;
-export const GANG: Schrittmass = { weg: GANG_WEG * jeUnit(MENSCH), stand: 0.62, vorn: 158, hub: 40, ab: 40, auf: 12 };
+/** Schlurft: kleine Schritte, die Füße kaum vom Boden; eine Hand hält den Mantel zu. Er wandert mit 0,75 Units je Sekunde (halbes Tempo aus `data/troops.json`). */
+const GANG: Schrittmass = { weg: 1.1 * jeUnit(MENSCH), stand: 0.66, vorn: 138, hub: 20, ab: 38, auf: 10 };
 function geht(t: number): Haltung {
-  const h = { ...gang(t, GANG, { tief: 34, wippe: 7 }), neig: 11 + 1.5 * welle(t, 2, 0.05), rund: 24 + welle(t, 2, 0.1), kopf: 15 + 2.5 * welle(t, 2, 0.12), vor: 12, heb: 12, becken: 4, fo: 4 + 13 * welle(t, 1, 0.04), fu: 26 + 6 * welle(t, 1, 0.04), reibt: 0, reib: 0, weh: -5 + 6 * welle(t, 2, 0.26), schw: -2 + 3 * welle(t, 2, 0.22) } as Haltung;
+  const h = { ...gang(t, GANG, { tief: 24, wippe: 4 }), neig: 11 + 1.5 * welle(t, 2, 0.05), rund: 24 + welle(t, 2, 0.1), kopf: 15 + 2.5 * welle(t, 2, 0.12), vor: 12, heb: 12, becken: 4, fo: 4 + 13 * welle(t, 1, 0.04), fu: 26 + 6 * welle(t, 1, 0.04), reibt: 0, reib: 0, weh: -5 + 6 * welle(t, 2, 0.26), schw: -2 + 3 * welle(t, 2, 0.22) } as Haltung;
   return mitHand(h, (g) => g.rumpf(516 + 3 * welle(t, 1, 0.1), 408 + 4 * welle(t, 2, 0.12)));
 }
 
@@ -98,6 +97,6 @@ export const landstreicher: Stueck = {
   bewegungen: {
     idle: bewegung({ frames: 24, fps: 8, haltung: friert, zeichne, art: { faktor: MENSCH, feld: WEITE } }),
     sitzt: { frames: 20, fps: 7, male: (i, n) => freiesBild((b) => wanderer(b, i / n), { faktor: MENSCH, feld: [-52, -86, 52, 14] }), punkte: () => ({ hand: [0.86, -0.82] }) },
-    lauf: bewegung({ frames: 16, fps: 17.1, weg: GANG_WEG, haltung: geht, zeichne, art: { faktor: MENSCH, feld: WEITE } }),
+    lauf: gangart({ mass: GANG, tempo: 0.75, haltung: geht, zeichne, art: { faktor: MENSCH, feld: WEITE } }),
   },
 };

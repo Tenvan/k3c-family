@@ -96,7 +96,13 @@ impl Island {
     /// Go: `applyChoices` übernimmt die Wahlen des Takts: bei mehreren gewinnt der höchste Spieler-Index
     /// (deterministisch, die Map ist nach Index geordnet).
     pub fn apply_choices(&mut self) {
-        if let Some((_, id)) = self.pending_choice.last_key_value() {
+        if let Some((index, id)) = self.pending_choice.last_key_value() {
+            if self.values().native_rules {
+                self.chooser = Some(*index);
+                if self.chosen != *id {
+                    self.switch_progress = 0.0; // neues Ziel, neue Wartezeit (B-1381)
+                }
+            }
             self.chosen = id.clone();
             self.pending_choice.clear();
         }
@@ -113,6 +119,15 @@ pub fn choose_island(isl: &mut Island, stage: usize, pi: usize, island_id: &str)
     let Some(p) = isl.stages.get(stage).and_then(|w| w.players.get(pi)) else {
         return Err("insel: ohne Krone keine Wahl".to_string());
     };
+    // B-1381: Die leere ID nimmt die eigene Bestätigung zurück (Karte geschlossen); fremde bleibt stehen
+    if island_id.is_empty() && isl.values().native_rules {
+        let index = p.index;
+        isl.pending_choice.remove(&index);
+        if isl.chooser == Some(index) {
+            isl.withdraw_choice();
+        }
+        return Ok(());
+    }
     if !crowned(p) || p.free {
         return Err("insel: ohne Krone keine Wahl".to_string());
     }

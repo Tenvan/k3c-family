@@ -20,11 +20,13 @@ struct Scene {
   stimmung: vec4<f32>,     // Sättigung, Kontrast, Vignette, Abblenden 0..1
   ton: vec4<f32>,          // Tönung über alles (Blutmond, Wetter), Anteil
   fluss: vec4<f32>,        // Wasser: Ruhe 0..1, Deckkraft der Glanzstriche, Stärke der Glanzbahn (mal Stärke der Quelle); w: wie viel die Lage der Quelle zählt 0..1
+  wasserart: vec4<f32>,    // Wasser: Tropfenringe 0..1, Durchsicht auf den Grund 0..1 (beide nur bei Ruhe über 0); Hochwasser: x der ersten Stelle von hub (Vorbild), höchster Hub in Punkten (0 = keins)
   himmel: array<vec4<f32>, 8>,   // rgb, Lage 0..1
   wald: array<vec4<f32>, 8>,     // Walddichte an 32 Stellen, 1/30 der Zelle auseinander
   helle: array<vec4<f32>, 8>,    // Licht im Waldgrund an denselben Stellen
   vorhang: array<vec4<f32>, 8>,  // Lücken im Laub: x (Vorbild), Stärke, Tiefe, Muster
   reihen: array<vec4<f32>, 96>,  // 16 Farbreihen zu je 6 Farben, dunkel nach hell
+  hub: array<vec4<f32>, 10>,     // Hochwasser: Hub der Wasserlinie an 40 Stellen, 1/36 der Zelle auseinander
 };
 
 @group(0) @binding(0) var<uniform> z: Scene;

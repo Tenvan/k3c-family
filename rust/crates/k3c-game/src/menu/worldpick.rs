@@ -1,7 +1,7 @@
 //! Port von `native/k3c-game/menu/worldpick.go`: die Weltauswahl (B-938), erster Schritt von „Neues Spiel“. Links/Rechts
 //! blättert durch die Welten der Session (`Session::world_list`), A wählt sie und öffnet die Lobby mit dem bestätigenden
-//! Gerät als Spieler 1, B geht zurück ins Hauptmenü. Die Seite zeigt das große Weltbild mit dem Namen darüber (der Name
-//! ist Schrift, nicht Teil des Bildes).
+//! Gerät als Spieler 1, B geht zurück ins Hauptmenü. Mit gemalten Bildern zeigt die Seite die Karten der Welten
+//! nebeneinander (`scenic_cards.rs`), sonst das große Weltbild mit dem Namen darüber (der Name ist Schrift).
 
 use std::cell::RefCell;
 
@@ -54,7 +54,10 @@ impl WorldPickScreen {
         let mut p = self.pg.borrow_mut();
         p.reset(&tr(lang, TextKey::LobbyTitle));
         p.sub = tr(lang, TextKey::World);
-        if let Some(w) = self.list.get(self.sel as usize) {
+        if let Some(cards) = self.m.borrow().world_cards(&self.list) {
+            p.cards = cards; // gemalt: alle Welten nebeneinander (B-1383)
+            p.card_sel = usize::try_from(self.sel).unwrap_or(0);
+        } else if let Some(w) = self.list.get(self.sel as usize) {
             let name = if w.name.is_empty() { &w.id } else { &w.name };
             p.hero = Hero {
                 on: true,

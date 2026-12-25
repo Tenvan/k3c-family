@@ -55,16 +55,15 @@ fn radar_marker_reihenfolge() {
         [
             RadarKind::Castle,
             RadarKind::Portal,
-            RadarKind::Exit,
             RadarKind::Stairs,
             RadarKind::Enemy,
             RadarKind::Player
         ]
     );
-    assert!(out[5].own && !out[5].down && out[5].index == 1 && out[5].pos == 0.5);
+    assert!(out[4].own && !out[4].down && out[4].index == 1 && out[4].pos == 0.5);
     radar_markers(&mut out, &w, -1);
-    assert_eq!(out.len(), 6, "Puffer wird geleert");
-    assert!(!out[5].own);
+    assert_eq!(out.len(), 5, "Puffer wird geleert");
+    assert!(!out[4].own);
 }
 
 #[test]
@@ -132,7 +131,7 @@ fn radar_marker() {
     let checks = [
         (RadarKind::Castle, vec![0.5]),
         (RadarKind::Portal, vec![0.1, 0.9]),
-        (RadarKind::Exit, vec![1.0]),
+        (RadarKind::Exit, vec![]), // B-1385: kein Tiefen-Eingang
         (RadarKind::Stairs, vec![0.25, 0.75]),
         (RadarKind::Enemy, vec![0.0, 1.0, 0.0, 1.0, 0.5]),
         (RadarKind::Player, vec![0.5, 0.25]),
@@ -232,4 +231,18 @@ fn siegel_des_grads_sind_hud_assets() {
         );
     }
     assert!(super::icons::HUD_ASSETS.is_sorted(), "HUD_ASSETS bleibt sortiert");
+}
+
+/// B-1385 AC-04: Den Punkt für den Tiefen-Eingang gibt es nur ohne native Regeln.
+#[test]
+fn radar_ohne_tiefen_eingang() {
+    let mut w = radar_world();
+    let exits = |w: &World| {
+        let mut ms = Vec::new();
+        radar_markers(&mut ms, w, 0);
+        ms.iter().filter(|m| m.kind == RadarKind::Exit).count()
+    };
+    assert_eq!(exits(&w), 0);
+    w.vals = Some(Default::default()); // Go-Werte: native_rules false
+    assert_eq!(exits(&w), 1);
 }

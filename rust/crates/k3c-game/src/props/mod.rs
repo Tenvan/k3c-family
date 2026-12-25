@@ -12,12 +12,13 @@
 //! veränderlich). Die Sim-Sicht (`SimView`) bekommt der Drawer im Konstruktor; `new_pending` nimmt `LiveSimView`
 //! bis RU15 und RU18 die Sim liefern.
 
-use std::cell::RefCell;
+use std::cell::{Cell as Flag, RefCell};
 use std::rc::Rc;
 
 use k3c_platform::Canvas;
 use k3c_sim::state::World;
 
+use self::boss_ground::Pass;
 use self::listen::Infos;
 use self::paint::Painter;
 use self::painted::Works;
@@ -26,13 +27,14 @@ use self::plan::{Planner, Sheets};
 use self::simview::SimView;
 use crate::art::Library;
 use crate::art::brush::SIGNS;
-use crate::art::skins::{FileProbe, Probe, Rules, is_figure, world_skins};
+use crate::art::skins::{Probe, Rules, is_figure, world_skins};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer, Listener};
 use crate::view::roles::AssetSource;
 
 pub mod assets;
+pub mod boss_ground;
 pub mod buildings;
 pub mod coin_fountain;
 pub mod coin_heap;
@@ -134,6 +136,8 @@ pub struct Props {
     lib: Option<Rc<RefCell<Library>>>,
     view: Box<dyn SimView>,
     state: RefCell<State>,
+    /// Ein `Front`-Drawer ist angemeldet: Er zeichnet das Vordere des Boss-Gebiets über die Figuren.
+    fronted: Flag<bool>,
 }
 
 /// `new` liefert den Drawer der Bauten; `lib` (Grafik) darf `None` sein, dann zeichnen die Platzhalter-Formen.
@@ -147,6 +151,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, view: Box<dyn SimView>) -> Props {
             paint: Painter::default(),
             infos: Infos::default(),
         }),
+        fronted: Flag::new(false),
     }
 }
 
@@ -181,6 +186,10 @@ impl Drawer for Props {
         plan.boards.grow = board_scale(c, f.seats.len());
         plan.plan(Some(w), infos.info(stage.index), &c.camera, f.clock, self.view.as_ref());
         guard = self.lib.as_ref().map(|l| l.borrow_mut());
+        if let Some(art) = art.as_deref() {
+            let pass = if self.fronted.get() { Pass::Behind } else { Pass::All };
+            boss_ground::draw(dst, art, w, c, f.clock, pass); // hinter Bauten und Figuren
+        }
         let mut works = art.as_deref().map(|art| Works {
             art,
             clock: f.clock,
@@ -198,6 +207,37 @@ impl Drawer for Props {
         }
         paint.paint(dst, &plan.top, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
         dst.layer(0);
+    }
+}
+
+/// Zweiter Drawer der Bauten: Das Vordere des Boss-Gebiets liegt über den Figuren, Ufer und Wasser (`Layer::HUD`, nach
+/// der Welt und vor den Anzeigen angemeldet).
+pub struct Front(Rc<RefCell<Props>>);
+
+/// `front` meldet den vorderen Drawer zu `props` an; ohne ihn zeichnet `Props` alles hinter den Figuren.
+pub fn front(props: &Rc<RefCell<Props>>) -> Front {
+    props.borrow().fronted.set(true);
+    Front(Rc::clone(props))
+}
+
+impl Drawer for Front {
+    fn layer(&self) -> Layer {
+        Layer::HUD
+    }
+
+    fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
+        let Some(stage) = f.seat(c.player).and_then(|s| f.stage(s.stage)) else {
+            return;
+        };
+        let (Some(w), Some(lib)) = (stage.world.as_deref(), self.0.borrow().lib.clone()) else {
+            return;
+        };
+        let art = lib.borrow().painted_for(&stage.level, dst);
+        if let Some(art) = art {
+            dst.shade(true); // Nacht und Lampen wie die Bauten
+            boss_ground::draw(dst, &art, w, c, f.clock, Pass::Front);
+            dst.shade(false);
+        }
     }
 }
 
@@ -234,22 +274,25 @@ fn viewer_of(w: &World, monarch: i64) -> Option<usize> {
 }
 
 impl Listener for Props {
-    /// `listen` rechnet den abgeleiteten Zustand aller Stufen des Frames (einmal je Update).
+    /// `listen` rechnet den abgeleiteten Zustand aller Stufen des Frames (einmal je Update) und löst nach einem Weltwechsel
+    /// die Welt-Skins auf.
     fn listen(&mut self, f: &Frame) {
-        self.state.get_mut().infos.listen(f, self.view.as_ref());
+        let st = self.state.get_mut();
+        if let Some(lib) = &self.lib {
+            let worlds = f.stages.iter().filter_map(|s| s.world.as_deref());
+            st.plan.skins.follow(worlds, lib, skin_rules);
+        }
+        st.infos.listen(f, self.view.as_ref());
     }
 }
 
 impl AssetSource for Props {
     /// `assets` nennt alle Papier-Assets, die props im Level zeichnen kann, dazu die Ersatz-Assets der Welt-Skins (nur
-    /// der aktiven Welt). Hier, beim Laden der Level, löst es die Skins auf (nie im Frame, B-994).
+    /// der aktiven Welt). Beim Laden der Level löst es die Skins vor dem ersten Takt der Welt auf (B-994).
     fn assets(&self, level: &str, w: &World) -> Vec<String> {
         let mut st = self.state.borrow_mut();
-        if let Some(lib) = &self.lib
-            && w.vals.is_some()
-        {
-            let probe = FileProbe::of(lib.borrow().config());
-            st.plan.skins.prepare(world_skins(w), &skin_rules(&probe));
+        if let Some(lib) = &self.lib {
+            st.plan.skins.follow([w], lib, skin_rules);
         }
         let active = st.plan.skins.active(world_skins(w)).then_some(&st.plan.skins);
         assets::skinned_assets(level, active)

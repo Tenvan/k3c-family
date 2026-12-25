@@ -1,13 +1,13 @@
 // Handwerker: blaugraues Hemd mit gekrempelten Ärmeln, helle Lederschürze, Filzkappe, Vollbart und Eisenhammer. Baut mit derselben Bewegung wie der Bauer.
 import { type Blatt, glied, hex, kurve, mix3, type Stueck } from '../../core';
 import { EISEN, falten, HAAR, HAUT, HAUT_D, HOLZ, LEDER, type Paar, riemen, stoff } from './cloth';
-import { bewegung, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
-import { lauf, welle } from './gait';
+import { bewegung, gangart, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
+import { eilig, gang, lauf, type Schrittmass, welle } from './gait';
 import { gesicht, haar } from './head';
 import { arm, bein, hand } from './limbs';
 import { kraxe, kraxengurt } from './loads';
 import { F, G, griff, mitHand, plus, STAND, strecke, type Gerippe, type Haltung, type P2 } from './pose';
-import { LAUF, LAUF_WEG } from './peasant';
+import { EILIG, GANG, LAUF, TEMPO } from './peasant';
 import { haemmern, PFLOCK } from './work';
 import { hammer, pflock } from './workTools';
 
@@ -69,7 +69,7 @@ function koerper(b: Lagenblatt, g: Gerippe, last = false): void {
   kopf(b, g);
 }
 
-/** Läuft mit dem Hammer in der Faust. */
+/** Unterwegs mit dem Hammer in der Faust. */
 const traegt = (last: boolean): Zeichner => (b, g) => {
   bein(b, g.fernBein, KLEID, 0.5, 12);
   arm(b, g.fernArm, FERN, 0.62, 3);
@@ -102,21 +102,34 @@ const haemmert: Zeichner = (b, g) => {
 const BREIT = { nx: -66, fx: 62 };
 const HANDFLAECHE: P2 = [196, -500];
 /** Zwei Klopfer je Umlauf: hebt den Hammer langsam, lässt ihn in die Hand fallen. */
-function ruht(t: number): Haltung {
+export function ruht(t: number): Haltung {
   const a = welle(t, 1, 0.3), u = (t * 2) % 1, hoch = u < 0.62 ? Math.sin((u / 0.62) * Math.PI) ** 1.5 : 0, stoss = u > 0.62 && u < 0.8 ? Math.sin(((u - 0.62) / 0.18) * Math.PI) : 0;
   const h = { ...STAND, ...BREIT, hy: 5 - 2 * a, dehn: 1 + 0.008 * a, neig: 1 + 0.5 * a, kopf: 5 + 3 * welle(t, 1, 0.62), heb: 2 * a, hx: 4 * welle(t, 1, 0.8), wz: 100 + 44 * hoch, lx: HANDFLAECHE[0], ly: HANDFLAECHE[1] + 34 + 9 * stoss, schw: welle(t, 1, 0.45) } as Haltung;
   return mitHand(h, plus(HANDFLAECHE, [-206, 44 - 14 * hoch + 4 * stoss]));
 }
 
-function laeuft(t: number): Haltung {
-  const k = welle(t, 1, 0.02), h = lauf(t, LAUF);
-  return mitHand({ ...h, wz: 106 - 26 * k, dreh: -12 * k }, (g) => g.rumpf(452 - 78 * k, 516 - 26 * Math.abs(k)));
+/** Breiter, etwas schwerer Schritt; der Hammer liegt quer vor dem Bauch wie im Stand und wippt mit der Schulter. */
+export function bummelt(t: number): Haltung {
+  const k = welle(t, 1, 0.08);
+  return mitHand({ ...gang(t, GANG, { tief: 11, wippe: 6, arme: 15, beuge: 24 }), wz: 88 - 9 * k }, (g) => g.rumpf(436 - 30 * k, 548 - 5 * Math.abs(k)));
+}
+/** Zieht los: Die Hand mit dem Hammer schwingt knapp vor dem Gürtel. */
+function eilt(t: number): Haltung {
+  const k = welle(t, 1, 0.03);
+  return mitHand({ ...eilig(t, EILIG, { neig: 9 }), wz: 98 - 18 * k, dreh: -12 * k }, (g) => g.rumpf(446 - 62 * k, 530 - 14 * Math.abs(k)));
+}
+function rennt(t: number): Haltung {
+  const k = welle(t, 1, 0.02);
+  return mitHand({ ...lauf(t, LAUF, { neig: 16 }), wz: 110 - 28 * k, dreh: -14 * k }, (g) => g.rumpf(454 - 84 * k, 508 - 30 * Math.abs(k)));
 }
 
 const WEITE: Feld = [-76, -124, 80, 16];
 const art = (feld: Feld, nurZusatz = false) => ({ faktor: MENSCH, feld, nurZusatz });
 const steht = (last: boolean) => bewegung({ frames: 24, fps: 9, haltung: ruht, zeichne: wartet(last), art: art(WEITE, last) });
-const geht = (last: boolean) => bewegung({ frames: 16, fps: 24, weg: LAUF_WEG, haltung: laeuft, zeichne: traegt(last), art: art(WEITE, last) });
+const gangarten = (plus: string, last: boolean) => {
+  const je = (mass: Schrittmass, tempo: number, haltung: (t: number) => Haltung) => gangart({ mass, tempo, haltung, zeichne: traegt(last), art: art(WEITE, last) });
+  return { [`gang${plus}`]: je(GANG, TEMPO / 2, bummelt), [`eilig${plus}`]: je(EILIG, TEMPO, eilt), [`lauf${plus}`]: je(LAUF, TEMPO, rennt) };
+};
 const schlag = bewegung({ frames: 14, fps: 18, haltung: haemmern, zeichne: haemmert, art: art([-86, -140, 94, 16]), merk: () => ({ spitze: [PFLOCK[0], -PFLOCK[1]] }) });
 
 export const handwerker: Stueck = {
@@ -124,8 +137,8 @@ export const handwerker: Stueck = {
   bewegungen: {
     idle: steht(false),
     'idle+last': steht(true),
-    lauf: geht(false),
-    'lauf+last': geht(true),
+    ...gangarten('', false),
+    ...gangarten('+last', true),
     bauen: schlag,
     angriff: schlag,
   },

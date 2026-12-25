@@ -91,14 +91,15 @@ fn getragene_krone_faellt_vor_der_flucht() {
     for (data, peace) in [(festival_data(), true), (test_data(), false)] {
         let (_, mut isl) = festival_island(&data, 1);
         run(&mut isl, &data, 1.0);
-        let hub = isl.stages[0].hub_x;
         let w = &mut isl.stages[0];
-        let ei = put_enemy_in(w, hub + 6.0);
+        let at = w.portals[0] + 6.0; // B-1425: kurz vor dem Portal, dort erst ist die Krone geraubt
+        let ei = put_enemy_in(w, at);
+        w.enemies[ei].home_x = w.portals[0];
         let owner = w.players[0].index;
         let crown = Crown {
             owner,
             state: CROWN_ENEMY.to_string(),
-            x: hub + 6.0,
+            x: at,
             carrier: w.enemies[ei].id,
             ..Crown::default()
         };

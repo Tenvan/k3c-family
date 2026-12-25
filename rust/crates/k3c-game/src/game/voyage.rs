@@ -122,7 +122,7 @@ impl Game {
             done: y.done.clone(),
             open: y.open.clone(),
             elapsed: 0.0,
-            duration: voyage_seconds(),
+            duration: self.voyage_duration(),
         };
         if !vd.voyage_ready(&self.frame, &v) {
             return; // Assets fehlen (R5): Ladebildschirm wie bisher

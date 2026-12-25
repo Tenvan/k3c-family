@@ -10,6 +10,10 @@
 pub mod beside;
 #[path = "loading_exits.rs"]
 mod exits;
+#[path = "loading_riders.rs"]
+mod riders;
+#[path = "loading_view.rs"]
+mod view;
 
 use std::mem::take;
 
@@ -24,6 +28,8 @@ use crate::view::frame::Stage;
 
 /// Zahl der Sheets, die ein Bild beim schrittweisen Laden hochlädt (B-949): dazwischen zeichnet `draw` den Fortschritt.
 pub const LOAD_BATCH: usize = 4;
+/// Anteil des Papiers am Ladebalken, wenn danach noch gemalte Blätter laden; sie sind der größere Teil.
+const PAPER_PART: f64 = 0.3;
 
 /// Was die Schleife über das Laden der Grafik merkt (Go: `levels`, `menuArt`, `lload`, `stepWant`, `shown`, `loadScr`,
 /// `loadMsg`) und was der nächste `draw` noch hochladen soll.
@@ -39,6 +45,8 @@ pub struct LoadState {
     pub step_want: Levels,
     /// `draw` hat die Ladeanzeige gezeichnet
     pub shown: bool,
+    /// Anteil auf dem Ladebalken; er läuft über Papier und gemaltes Paket zusammen und nie zurück
+    pub progress: f64,
     pub screen: LoadScreen,
     pub msg: Option<Notice>,
     /// `draw` stellt die Menü-Illustrationen ein
@@ -147,6 +155,7 @@ impl Game {
         }
         self.loading = true;
         self.load.shown = false;
+        self.load.progress = 0.0;
         let names: Vec<String> = self.frame.stages.iter().map(|s| s.level.clone()).collect();
         let text = format!("Stufe: {}", names.join(", "));
         self.abort_load();
@@ -158,7 +167,10 @@ impl Game {
     /// Go: `drawLoading`: zeichnet die Ladeanzeige und merkt, dass sie zu sehen war (nur dieses Flag ändert `draw`:
     /// ohne gezeichnete Anzeige beginnt das Laden nicht).
     pub(super) fn draw_loading(&mut self, c: &mut dyn Canvas) {
-        let p = self.load.lload.as_ref().map_or(0.0, LevelLoad::progress);
+        self.load.progress = self.load_share().max(self.load.progress);
+        let p = self.load.progress;
+        let level = self.frame.stages.first().map_or("", |s| s.level.as_str());
+        self.load.screen.view = self.loading_view(level);
         let lib = self.parts.art.as_ref().and_then(|a| a.library());
         let drawn = match lib {
             Some(l) => self.load.screen.draw(c, &mut l.borrow_mut(), p),
@@ -168,6 +180,23 @@ impl Game {
             m.draw(c);
         }
         self.load.shown = true;
+    }
+
+    /// Wie weit beide Teile sind: zuerst das Papier der Stufen, dann ihr gemaltes Paket.
+    fn load_share(&self) -> f64 {
+        let has = |s: &Stage| self.load.levels.contains(&s.level);
+        let paper = match &self.load.lload {
+            Some(l) => l.progress(),
+            None => f64::from(u8::from(self.frame.stages.iter().all(has))),
+        };
+        let lib = self.parts.art.as_ref().and_then(|a| a.library());
+        let share = lib.and_then(|l| Some(l.borrow().packs.as_ref()?.share()));
+        match share {
+            Some(painted) if self.load.beside.waits => {
+                PAPER_PART * paper + (1.0 - PAPER_PART) * if paper < 1.0 { 0.0 } else { painted }
+            }
+            _ => paper,
+        }
     }
 
     /// Go: `abortLoad`: bricht ein laufendes schrittweises Laden ab; `draw` gibt dessen Sheets frei.
@@ -200,6 +229,7 @@ impl Game {
     /// Anfang von `draw`: lädt hoch, was der Takt geplant hat (Go lud in `Update`): freigeben, Menü-Illustrationen,
     /// Level in einem Zug, den nächsten Schritt des schrittweisen Ladens.
     pub(super) fn run_pending_load(&mut self, c: &mut dyn Canvas) {
+        self.turn_stills(c);
         self.run_screen_load(c);
         self.run_beside(c);
     }
@@ -215,7 +245,8 @@ impl Game {
         if take(&mut self.load.menu) {
             let names = {
                 let a = &**art;
-                crate::menu::art::art(Some(&|s: &str| a.usable(s)))
+                let painted = a.library().is_some_and(|l| view::painted_worlds(&l.borrow()));
+                crate::menu::art::art_for(painted, Some(&|s: &str| a.usable(s)))
             };
             let want = Levels::from([(MENU_LEVEL.to_string(), names)]);
             if let Err(e) = art.set_levels(&want, c) {
@@ -243,7 +274,7 @@ impl Game {
             self.fail(&e);
         } else if done {
             self.load.lload = None;
-            self.loading = false;
+            self.loading = self.load.beside.waits; // fehlt das gemalte Paket noch, bleibt der Ladebildschirm stehen
             let want = take(&mut self.load.step_want);
             self.set_levels(&want);
         }

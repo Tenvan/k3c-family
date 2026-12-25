@@ -5,6 +5,7 @@
 //! Jede Ebene hat ihren eigenen Zustand ([`Level`]): Ist ihre Datei oder ein Stück kaputt, bleibt nur sie beim Papierschnitt.
 
 mod cover;
+mod flood;
 mod heaven;
 mod lamps;
 mod lava;
@@ -13,6 +14,7 @@ mod places;
 mod ready;
 mod scatter;
 mod scenery;
+mod tide;
 mod trees;
 mod woods;
 
@@ -31,15 +33,18 @@ use super::lightdraw::world_of;
 use super::tint::{event_tint, weather_haze};
 use super::{Part, World};
 use crate::art::Painted;
+use crate::art::boss_ground;
 use crate::art::brush::{Brush, View};
+use crate::art::effect_sheets::covers;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use cover::Cover;
+use flood::Flood;
 use heaven::{Heaven, Seat, hour, hub_points};
 use lamps::Nearest;
 use pieces::Pieces;
 use places::Places;
-pub use ready::{painted_pieces, painted_ready};
+pub use ready::{painted_pieces, painted_ready, painted_river};
 use scenery::Scenery;
 use woods::Woods;
 
@@ -51,6 +56,10 @@ struct Env<'a> {
     /// Abblenden nach einem Stufenwechsel (1 = schwarz).
     fade: f64,
     light: &'a LightData,
+    /// Welt der Insel (leer = Standard).
+    wid: &'a str,
+    /// Hochwasser, solange es über das Bett des Flusses reicht.
+    flood: Option<Flood<'a>>,
 }
 
 /// Orte einer Welt, an denen keine Deko steht. Sie wachsen nur: Verschwindet ein Baum oder Portal, soll dort nicht plötzlich
@@ -59,16 +68,20 @@ struct Env<'a> {
 struct Keep {
     seed: String,
     seen: usize,
+    /// Ob die Welt das gemalte Gebiet ihres Endbosses zeigt; dort steht keine Deko (NW8.4).
+    ground: bool,
+    /// Ob `places` das Gebiet schon enthält.
+    with_ground: bool,
     places: Vec<f64>,
 }
 
 impl Keep {
     fn update(&mut self, wd: &SimWorld) {
         let seen = wd.sites.len() + wd.nodes.len() + wd.portals.len() + wd.level.entities.len();
-        if self.seed == wd.seed && self.seen == seen && !self.places.is_empty() {
+        if self.seed == wd.seed && self.seen == seen && self.with_ground == self.ground && !self.places.is_empty() {
             return;
         }
-        if self.seed != wd.seed {
+        if self.seed != wd.seed || self.with_ground != self.ground {
             self.places.clear();
             self.seed.clone_from(&wd.seed);
         }
@@ -77,6 +90,12 @@ impl Keep {
         let things = wd.nodes.iter().map(|n| n.x).chain(wd.portals.iter().copied());
         let ways = wd.level.entities.iter().map(|e| e.x).chain([wd.castle.x]);
         self.places.extend(sites.chain(things).chain(ways));
+        self.with_ground = self.ground;
+        if let Some((from, to)) = boss_ground::span(wd).filter(|_| self.ground) {
+            // Dicht genug für jede Zeile mit `clear`
+            let steps = (0..).map(|i| from + f64::from(i));
+            self.places.extend(steps.take_while(|x| *x <= to));
+        }
         self.places.sort_unstable_by(f64::total_cmp);
         self.places.dedup();
     }
@@ -91,18 +110,21 @@ struct LevelArt {
     keep: Keep,
     places: Places,
     epoch: u64,
+    /// Die Ebene hat die Blätter des Endboss-Gebiets; sie laden nur mit dem Bau.
+    ground: bool,
 }
 
 impl LevelArt {
     fn open(level: &str, art: &Painted) -> Result<LevelArt, String> {
-        let table = table(level)?;
+        let (table, pieces) = ready::flowing(level, table(level)?, art)?;
         Ok(LevelArt {
-            pieces: ready::pieces(level, &table, art)?,
+            pieces,
             table,
             woods: std::array::from_fn(|_| Woods::default()),
             keep: Keep::default(),
             places: Places::default(),
             epoch: epoch(art, level),
+            ground: boss_ground::covers(Some(art), level),
         })
     }
 
@@ -124,13 +146,14 @@ impl LevelArt {
         }
         let slot = usize::try_from(e.cell.player).unwrap_or(0).min(SLOTS - 1);
         if part == Part::Far {
+            self.keep.ground = self.ground;
             self.keep.update(e.wd);
             self.places.update(e.wd, &self.pieces.places, &self.keep.places);
             if table.trees {
                 self.woods[slot].update(e.wd, e.clock, &v, sky.source.x);
             }
         }
-        let scenery = Scenery {
+        let mut scenery = Scenery {
             cover: Cover {
                 woods: &self.woods[slot],
                 shade: &table.shade,
@@ -147,6 +170,7 @@ impl LevelArt {
             clock: e.clock as f32,
             ambient: [0, 1, 2].map(|i| sky.palette.above[i] * 0.9 + sky.palette.key[i] * 0.35 * sky.source.strength),
             storm: open && weather_haze(e.wd),
+            shown: 1.0,
         };
         if part == Part::Far {
             let w = table.water_look;
@@ -154,17 +178,20 @@ impl LevelArt {
                 calm: w.calm,
                 sparkle: w.sparkle,
                 path: w.path,
+                rings: w.rings,
+                clear: w.clear,
             };
             let tint = if open { tint } else { [1.0; 3] };
             dst.scene(&scene(&scenery, e, tint, flow));
-            lamps::draw(dst, &v, e.wd, e.light, e.clock, (sky.fire, sky.dark));
+            lamps::draw(dst, &v, e.wd, e.light, e.clock, (sky.fire, sky.dark), e.wid);
         }
-        rows(&self.pieces, &scenery, part, &mut Brush { dst, v });
+        let b = &mut Brush { dst, v };
+        rows(&self.pieces, &mut scenery, e.flood.as_ref(), part, b);
     }
 }
 
 /// Zeichnet die Zeilen eines Teils.
-fn rows(p: &Pieces, scenery: &Scenery, part: Part, b: &mut Brush) {
+fn rows(p: &Pieces, scenery: &mut Scenery, flood: Option<&Flood>, part: Part, b: &mut Brush) {
     match part {
         Part::Far => {
             lamp_rows(b, scenery, p);
@@ -182,15 +209,26 @@ fn rows(p: &Pieces, scenery: &Scenery, part: Part, b: &mut Brush) {
             places::draw(b, scenery, &p.places, Stage::Path);
             scenery.draw(b, &p.path);
             lava::path(b, scenery, &p.lava);
+            if let Some(f) = flood {
+                f.behind(b, scenery);
+            }
         }
-        // Nach den Figuren: Ufer, Wasser mit Spiegelbild, Ufer darüber, dunkler Vordergrund
+        // Nach den Figuren: Grund des klaren Wassers, Ufer, Wasser mit Spiegelbild, Ufer darüber, dunkler Vordergrund
         Part::Front => {
+            scenery.draw(b, &p.under);
             scenery.draw(b, &p.over);
             scenery.draw(b, &p.ground);
             lava::shore(b, scenery, &p.lava);
             b.dst.water(p.water.tex);
-            scenery.draw(b, &p.ground);
-            lava::shore(b, scenery, &p.lava);
+            scenery.shown = flood.map_or(1.0, Flood::bank);
+            if scenery.shown > 0.0 {
+                scenery.draw(b, &p.ground);
+                lava::shore(b, scenery, &p.lava);
+            }
+            scenery.shown = 1.0;
+            if let Some(f) = flood {
+                f.surface(b, scenery);
+            }
             scenery.draw(b, &p.front);
         }
         Part::River | Part::Light | Part::Torches => {}
@@ -224,6 +262,7 @@ fn scene(s: &Scenery, e: &Env, tint: [f32; 3], flow: Flow) -> Scene {
         fade: e.fade as f32,
         tint: (tint, 1.0),
         flow,
+        surge: e.flood.as_ref().map(|f| f.surge(v)).unwrap_or_default(),
         forest: fields.dense,
         field_x: fields.x,
         glow: fields.light,
@@ -306,19 +345,24 @@ impl World {
             let b = &mut Brush { dst, v: View::new(c) };
             return lamps::torches(b, &art, wd, &self.light, (f.clock, world_of(f)));
         }
+        // Fehlt ein Blatt, zeigt `draw_weather_front` seine Flächen
+        let weather = covers(lib, &st.level, dst);
+        let flood = Flood::of(&art, wd, f.clock).filter(|_| weather);
         let e = Env {
             wd,
             cell: c,
             clock: f.clock,
             fade: self.cams.fade(c.player, f.clock),
             light: &self.light,
+            wid: world_of(f),
+            flood,
         };
         level.draw(part, dst, &e);
         match part {
             Part::Far => self.draw_weather_sky(dst, f, c),
             // Über Ufer und Wasser, sonst verschwänden die Flutzonen
             Part::Front => {
-                self.draw_event_veil(dst, f, c);
+                self.draw_painted_veil(dst, f, c, weather);
                 self.draw_weather_front(dst, f, c);
             }
             _ => {}
@@ -326,6 +370,10 @@ impl World {
         true
     }
 }
+
+#[cfg(test)]
+#[path = "ground_tests.rs"]
+mod ground_tests;
 
 #[cfg(test)]
 #[path = "painted_world_tests.rs"]
@@ -342,3 +390,7 @@ mod level_tests;
 #[cfg(test)]
 #[path = "lamp_budget_tests.rs"]
 mod lamp_budget_tests;
+
+#[cfg(test)]
+#[path = "river_tests.rs"]
+mod river_tests;

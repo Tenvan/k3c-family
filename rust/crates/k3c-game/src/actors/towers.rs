@@ -8,9 +8,9 @@ use super::Actors;
 use super::figures::on_tower;
 use crate::art::Painted;
 use crate::art::brush::{Brush, Place, View, WALK};
+use crate::art::skins::tower_sheet;
 use crate::view::cell::Cell;
 
-const TOWER: &str = "gebaeude-paper/turm";
 /// Bild und Brüstung je Ausbaustufe (wie `props::buildings::site_look`: über Stufe 5 gilt die Grundform).
 const STAGES: [(&str, &str); 5] = [
     ("stand", "stand+brust"),
@@ -42,8 +42,9 @@ pub fn wear(hp: f64, max_hp: f64) -> f32 {
 }
 
 /// Höhe des Fußpunkts der Schützen in Units, wenn der Turm gemalt ist.
-fn deck(art: &Painted, level: i64) -> Option<f64> {
-    art.point(TOWER, stage(level).0, "platz", 0).map(|p| -p[1])
+fn deck(art: &Painted, w: &SimWorld, level: i64) -> Option<f64> {
+    art.point(tower_sheet(w, art), stage(level).0, "platz", 0)
+        .map(|p| -p[1])
 }
 
 impl Actors {
@@ -51,7 +52,7 @@ impl Actors {
     pub(super) fn tower_place(&self, w: &SimWorld, t: &Troop) -> Option<(f64, f64)> {
         let site = w.sites.iter().find(|s| Some(s.id) == t.tower_id)?;
         let lib = self.lib.as_ref().filter(|_| self.stage_painted)?.borrow();
-        let up = deck(lib.painted.as_deref()?, site.level)?;
+        let up = deck(lib.painted.as_deref()?, w, site.level)?;
         let before = w
             .troops
             .iter()
@@ -71,7 +72,7 @@ impl Actors {
         };
         let manned = |s: &Site| w.troops.iter().any(|t| t.tower_id == Some(s.id) && on_tower(w, t));
         for s in w.sites.iter().filter(|s| s.kind == "tower" && s.state == "built") {
-            let Some(clip) = art.clip(TOWER, stage(s.level).1).filter(|_| manned(s)) else {
+            let Some(clip) = art.clip(tower_sheet(w, art), stage(s.level).1).filter(|_| manned(s)) else {
                 continue;
             };
             let v = View::new(c);

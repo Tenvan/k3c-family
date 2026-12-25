@@ -51,6 +51,8 @@ pub(super) fn draw_placeholder(dst: &mut dyn Canvas, k: &Camera, fg: &Figure, x:
         return;
     }
     let (w, h) = (width * k.scale, fg.look.height * k.scale);
+    #[cfg(test)]
+    crate::art::asked::form("Platzhalter");
     let [r, g, b] = COLOR;
     dst.rect(
         Rect::new((k.screen_x(x) - w / 2.0) as f32, (y - h) as f32, w as f32, h as f32),

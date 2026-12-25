@@ -11,6 +11,7 @@
 |---|---|---|---|---|
 | `*.hp` | Zahl | HP | Lebenspunkte | 30 bis 150 |
 | `*.speed` | Zahl | Units/s | Lauftempo | 1,5 bis 3,5 |
+| `peasant.fleeSpeedFactor` | Zahl | Faktor | Lauftempo fliehender und schutzsuchender Bürger als Vielfaches von `speed` (B-1420, nur native Regeln) | 1,25 |
 | `*.damage` | Zahl | Schaden | Schaden je Treffer | 0 bis 30 |
 | `*.range` | Zahl | Units | Angriffsreichweite (Bogen 10 bis 12) | 0 bis 12 |
 | `*.attacksPerSecond` | Zahl | 1/s | Angriffe je Sekunde | 1 bis 1,2 |

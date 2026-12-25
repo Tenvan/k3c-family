@@ -234,12 +234,12 @@ fn bedienhinweis_menu() {
             "[◄ ► wählen ·]<pad:A>[bestätigen · B schließen]",
         ),
         (
-            super::seekarte::sea_line("en", ARROWS, true),
+            super::seekarte::sea_line("en", ARROWS, true, false),
             "Left arrow / Right arrow choose destination · Space confirm",
             "<key:LEFT>[/]<key:RIGHT>[choose destination ·]<key:SPACE>[confirm]",
         ),
         (
-            super::seekarte::sea_line("de", GP, false),
+            super::seekarte::sea_line("de", GP, false, false),
             "A bestätigen",
             "<pad:A>[bestätigen]",
         ),
@@ -259,7 +259,7 @@ fn bedienhinweis_menu() {
     }
 }
 
-fn font() -> Font {
+pub(super) fn font() -> Font {
     load_font(&root().join("public/schrift/k3c.ttf"), false).expect("Schrift")
 }
 

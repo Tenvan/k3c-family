@@ -86,6 +86,7 @@ fn gegner_steals_gold() {
         let mut w = quiet_world();
         let (p1, p2) = (add_player(&mut w), add_player(&mut w));
         let at = w.hub_x - 40.0;
+        w.portals = vec![at]; // B-1425: die Heimat ist ein Portal
         let e = spawn(&mut w, &kind, at);
         w.enemies[e].x = w.hub_x - 30.0;
         w.players[p1].x = w.enemies[e].x + 0.5;
@@ -111,6 +112,7 @@ fn gegner_flees_at_half_hp() {
     for kind in kinds_with(&bare_world(), "fleesAtHalfHp") {
         let mut w = quiet_world();
         let at = w.hub_x - 40.0;
+        w.portals = vec![at]; // B-1425: die Heimat ist ein Portal
         let e = spawn(&mut w, &kind, at);
         w.enemies[e].x = w.hub_x - 30.0;
         w.enemies[e].hp = w.enemies[e].max_hp / 2.0;

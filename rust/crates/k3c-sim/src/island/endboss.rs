@@ -9,7 +9,10 @@ use k3c_data::Data;
 use k3c_data::bosses::{BossData, BossesFile};
 use k3c_level::lair::check_lair_fit;
 
+use super::Island;
 use super::data::{IslandDef, biome_for_depth};
+use crate::boss::endboss::EndbossFight;
+use crate::world::vals;
 
 /// Go: `bossByID` (boss_data.go): der Boss mit der ID `id`, erst unter den Minibossen, dann unter den Endbossen.
 pub fn boss_by_id<'a>(bosses: &'a BossesFile, id: &str) -> Option<&'a BossData> {
@@ -83,11 +86,73 @@ pub fn check_end_boss(d: &IslandDef, data: &Data) -> Result<(), String> {
     check_lair_fit(biome, d.count_at(deepest)).map_err(|e| format!("bau in der tiefsten Stufe {deepest}: {e}"))
 }
 
-/// Go: `lairOptions`: Die Stufe der Tiefe `depth` trägt den Bau (nur die tiefste Stufe der Insel `def`), und ihr Endboss.
-pub fn lair_options(def: &IslandDef, depth: i64, data: &Data) -> (Option<bool>, Option<BossData>) {
-    let lair = depth == def.lair_depth();
-    if !lair {
-        return (Some(lair), None);
+/// Go: `lairOptions`: Trägt die Stufe der Tiefe `depth` der Insel `def` den Bau, und welchen Endboss. Die tiefste Stufe
+/// hat den Endboss der Insel. Mit `native` (B-1419, 🧑 2026-12-24) hat jede andere den Endboss ihrer Tiefe, sonst keinen.
+pub fn lair_options(def: &IslandDef, depth: i64, data: &Data, native: bool) -> (Option<bool>, Option<BossData>) {
+    if depth == def.lair_depth() {
+        return (Some(true), def.end_boss_of(&data.bosses).cloned());
     }
-    (Some(lair), def.end_boss_of(&data.bosses).cloned())
+    let side = if native {
+        end_boss(&data.bosses, depth).cloned()
+    } else {
+        None
+    };
+    (Some(side.is_some()), side)
 }
+
+impl Island {
+    /// Gelten die Regeln des Rust-Spiels (`native_rules`)? Ohne Stufen nein.
+    fn native_lairs(&self) -> bool {
+        self.stages.first().is_some_and(|w| vals(w).native_rules)
+    }
+
+    /// Nimmt den Kampf der Stufe `i` für ihren Schritt heraus. Ohne native Regeln teilen sich alle Stufen den einen Kampf
+    /// der Insel (Go: `island.endboss`).
+    pub(super) fn take_fight(&mut self, i: usize) -> Option<EndbossFight> {
+        let native = self.native_lairs();
+        let at = self.endboss.iter().position(|f| !native || f.home == i)?;
+        Some(self.endboss.remove(at))
+    }
+
+    /// Legt nach dem Schritt der Stufe `i` ihren Kampf zurück und merkt sich den Sieg über ihren freiwilligen Endboss.
+    pub(super) fn put_fight(&mut self, i: usize, fight: Option<EndbossFight>, beaten: bool) {
+        self.endboss.extend(fight);
+        let depth = self.stages.get(i).map(|w| w.biome.depth);
+        if let Some(d) = depth
+            && beaten
+            && !self.beaten_lairs.contains(&d)
+        {
+            self.beaten_lairs.push(d);
+        }
+    }
+
+    /// Der Bau der Stufe `i` löst nicht mehr aus (`IslandView::lair_closed`): Sein Endboss kämpft oder ist besiegt.
+    pub(super) fn lair_closed(&self, i: usize) -> bool {
+        let native = self.native_lairs();
+        let fighting = self.endboss.iter().any(|f| !native || f.home == i);
+        let Some(w) = self.stages.get(i) else {
+            return fighting;
+        };
+        if w.side_lair {
+            return fighting || self.beaten_lairs.contains(&w.biome.depth);
+        }
+        let defeated = |b: &BossData| self.defeated_bosses.contains(&b.id);
+        fighting || self.endboss_defeated || w.lair_boss.as_ref().is_some_and(defeated)
+    }
+}
+
+#[cfg(test)]
+#[path = "side_lair_tests.rs"]
+mod side_lair_tests;
+
+#[cfg(test)]
+#[path = "lair_place_tests.rs"]
+mod lair_place_tests;
+
+#[cfg(test)]
+#[path = "side_awake_tests.rs"]
+mod side_awake_tests;
+
+#[cfg(test)]
+#[path = "side_sleep_tests.rs"]
+mod side_sleep_tests;

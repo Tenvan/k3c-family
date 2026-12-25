@@ -20,7 +20,12 @@ const SHOT_LEAD: f64 = 0.05;
 /// Plätze zweier Gleicher am selben Ort neben ihrer Mitte (Units).
 const PAIR: [f64; 2] = [-0.25, 0.25];
 /// Schwebende werfen einen kleineren, blasseren Schatten auf den Boden; ihre Höhe steckt im Bild.
-const HOVER: [&str; 3] = ["gegner/fledermaus", "gegner/feuergeist", "gegner/grubengeist"];
+const HOVER: [&str; 4] = [
+    "gegner/fledermaus",
+    "gegner/feuergeist",
+    "gegner/grubengeist",
+    "gegner/moorgeist",
+];
 const HOVER_SHADOW: (f32, f32) = (0.6, 0.7);
 
 /// Platz des gemalten Gegners `e` neben seinem Welt-x, fest je Kennung: Beschworene entstehen alle am selben Ort und laufen gleich

@@ -33,6 +33,7 @@ pub mod placeholder;
 pub mod saves;
 pub mod saves_preview;
 pub mod scenic;
+pub mod scenic_cards;
 mod scenic_map;
 mod scenic_saves;
 mod scenic_table;
@@ -72,6 +73,8 @@ mod saves_preview_tests;
 #[cfg(test)]
 mod saves_tests;
 #[cfg(test)]
+mod scenic_cards_tests;
+#[cfg(test)]
 mod seal_tests;
 #[cfg(test)]
 mod table_tests;
@@ -91,7 +94,7 @@ use std::rc::Rc;
 use self::draw::Painter;
 use self::keys::Note;
 use self::padtest_read::{NoPads, PadSource};
-use crate::art::{Font, Library, WorldImages, load_font};
+use crate::art::{Font, Library, WorldImages, WorldViews, load_font};
 use crate::view::MAX_PLAYERS;
 use crate::view::frame::Seat;
 use crate::view::input::DeviceID;
@@ -118,6 +121,10 @@ pub struct Menus {
 
     /// Bilder je Welt (`data/paper.json › weltbilder`)
     pub worlds: WorldImages,
+    /// gemalte Karten und Trophäen je Welt
+    pub views: WorldViews,
+    /// meldet, ob es ein gemaltes Bild gibt (`Library::still_has`; `None`: keins)
+    pub painted: Option<Probe>,
     /// meldet, ob ein Weltbild ladbar ist (`Library::usable`; `None`: keins)
     pub usable: Option<Probe>,
     /// meldet, ob das Sheet eines Assets geladen ist (`None`: unbekannt, Bild gilt als da)
@@ -143,9 +150,10 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         Some(_) => None,
         None => load_font(Path::new(""), false).ok(),
     };
-    let (mut usable, mut has): (Option<Probe>, Option<Probe>) = (None, None);
+    let (mut usable, mut has, mut painted): (Option<Probe>, Option<Probe>, Option<Probe>) = (None, None, None);
     if let Some(l) = &lib {
-        let (l1, l2) = (Rc::clone(l), Rc::clone(l));
+        let (l1, l2, l3) = (Rc::clone(l), Rc::clone(l), Rc::clone(l));
+        painted = Some(Box::new(move |a| l3.borrow().still_has(a)));
         usable = Some(Box::new(move |a| l1.borrow().usable(a)));
         has = Some(Box::new(move |a| {
             let l = l2.borrow();
@@ -161,6 +169,8 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         notice: Note::default(),
         utc_offset_min: 0,
         worlds: WorldImages::from_data(),
+        views: WorldViews::shared().clone(),
+        painted,
         usable,
         has,
         pads: Box::new(NoPads),

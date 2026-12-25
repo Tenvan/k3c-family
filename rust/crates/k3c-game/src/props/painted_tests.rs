@@ -109,3 +109,10 @@ fn saum_nur_um_zeichen() {
         assert_eq!(dst.sprites > 0, some, "beleuchtet: {lit}");
     }
 }
+
+#[test]
+fn steinkreis_hat_seinen_wirbel_hinter_den_steinen() {
+    assert_eq!(whirl_of(HENGE), Some((HENGE_WHIRL, true)));
+    assert_eq!(whirl_of(PORTAL), Some((WHIRL, false)));
+    assert_eq!(whirl_of("objekte/obelisk"), None);
+}

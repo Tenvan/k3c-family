@@ -4,7 +4,8 @@ use k3c_platform::{Frame, NullCanvas};
 
 use super::*;
 use crate::art::ArtError;
-use crate::art::packs_testutil::{SHEET, SIDE, Shelfmark, grafik, need, piece_from, png};
+use crate::art::packs_testutil::{SHEET, SIDE, Shelfmark, grafik, need, piece, piece_from, png};
+use crate::art::painted_files::Files;
 use crate::art::testutil::temp_dir;
 
 fn open(root: &Path, first: &str, c: &mut Frame) -> Packs {
@@ -274,4 +275,121 @@ fn raster_und_fusspunkt_stimmen() {
         [Some(0.25), None]
     );
     assert_eq!(p.stills("truppen/").len(), 0, "Lauf ist kein ruhendes Bild");
+}
+
+/// Was nur eine Welt zeigt (das Tier am Gatter), wird mit dem Verlassen der Welt freigegeben.
+#[test]
+fn gattertier_geht_mit_der_welt() {
+    let c = &mut Frame::new();
+    let mut p = open(&grafik("packs-reiter"), "forest", c);
+    let without = sheets(c);
+    let ride = Need {
+        world: Some("nil".into()),
+        ..need("forest")
+    };
+    p.want(std::slice::from_ref(&ride), &[]);
+    p.run(c, None);
+    assert_eq!(sheets(c), without + 1);
+    ticks(&mut p, c, 1, &["forest"], &[]);
+    assert_eq!(sheets(c), without);
+}
+
+/// Stücke aus `data/painted-packs.json › worlds` sind nie gemeinsam: Sie kommen mit ihrer Welt und gehen mit ihr.
+#[test]
+fn welt_stuecke_laden_nur_in_ihrer_welt() {
+    let (root, c) = (grafik("packs-weltstuecke"), &mut Frame::new());
+    for id in [
+        "gebaeude-paper/pagode",
+        "objekte/riss-pagode-2",
+        "objekte/steinkreis",
+        "objekte/beutesack",
+    ] {
+        piece_from(&root, id, "things-worlds");
+    }
+    let mut p = open(&root, "forest", c);
+    let without = sheets(c);
+    let has = |p: &Packs, id: &str| p.art().clip(id, "ruhe").is_some();
+    assert!(has(&p, "objekte/beutesack") && !has(&p, "gebaeude-paper/pagode"));
+    let japan = Need {
+        world: Some("sengoku".into()),
+        ..need("forest")
+    };
+    p.want(std::slice::from_ref(&japan), &[]);
+    p.run(c, None);
+    assert!(has(&p, "gebaeude-paper/pagode") && has(&p, "objekte/riss-pagode-2"));
+    assert!(!has(&p, "objekte/steinkreis"), "gehört Britannien");
+    ticks(&mut p, c, 1, &["forest"], &[]);
+    assert!(!has(&p, "gebaeude-paper/pagode"));
+    assert_eq!(sheets(c), without, "frei");
+}
+
+#[test]
+fn spielerfarben_teilen_normalen_und_glut() {
+    let root = grafik("paket-farben");
+    let dir = root.join("gemalt/figuren/koenig");
+    for f in ["n.png", "g.png", "n2.png", "g2.png", "zwei.png"] {
+        png(&dir.join(f), SIDE, SIDE);
+    }
+    let row = |datei: &str, n: &str, g: &str| {
+        format!(
+            r#"{{"datei":"{datei}","normalen":"{n}","glut":"{g}","rahmen":[0,0,64,64],"frameW":{SIDE},"frameH":{SIDE}}}"#
+        )
+    };
+    let text = format!(
+        r#"{{"animationen":{{"ruhe":{},"ruhe@spieler2":{}}}}}"#,
+        row("ruhe.png", "n.png", "g.png"),
+        row("zwei.png", "n2.png", "g2.png")
+    );
+    std::fs::write(dir.join("manifest.json"), text).unwrap();
+    let files = Files::scan(&root).unwrap().unwrap();
+    let planned: u64 = files
+        .jobs("figuren/koenig")
+        .unwrap()
+        .iter()
+        .map(|j| j.planned_bytes())
+        .sum();
+    assert_eq!(planned, 4 * SHEET, "Farbe zweimal, Normalen und Glut einmal");
+    let mut c = Frame::new();
+    let p = open(&root, "mine", &mut c);
+    let one = {
+        let other = grafik("paket-farben-ohne");
+        let mut c = Frame::new();
+        open(&other, "mine", &mut c);
+        sheets(&c)
+    };
+    assert_eq!(sheets(&c), one + 3, "Figur: vier statt eines Blatts");
+    let art = p.art();
+    let (a, b) = (
+        *art.clip("figuren/koenig", "ruhe").unwrap(),
+        *art.clip("figuren/koenig", "ruhe@spieler2").unwrap(),
+    );
+    assert_ne!(a.tex, b.tex);
+    assert!(a.glow.is_some() && a.glow == b.glow);
+}
+
+#[test]
+fn kaputtes_gebiet_kostet_nur_das_gebiet() {
+    let root = grafik("paket-gebiet-kaputt");
+    piece(&root, "bossplatz/a");
+    piece(&root, "bossplatz/b");
+    std::fs::remove_file(root.join("gemalt/bossplatz/b/ruhe.png")).unwrap();
+    let mut c = Frame::new();
+    let mut p = open(&root, "forest", &mut c);
+    let without = sheets(&c);
+    let lair = Need {
+        lair: Lair::Boss("x".into()),
+        ..need("forest")
+    };
+    p.want(std::slice::from_ref(&lair), &[]);
+    p.run(&mut c, None);
+    assert_eq!(p.state("forest"), Pack::Ready, "die Ebene bleibt gemalt");
+    assert!(
+        p.art().clip("bossplatz/a", "ruhe").is_none(),
+        "das halbe Gebiet ist frei"
+    );
+    assert_eq!(sheets(&c), without + 1, "nur der Häuptling kam dazu");
+    for _ in 0..3 {
+        p.want(std::slice::from_ref(&lair), &[]);
+        assert!(!p.run(&mut c, None), "lädt nicht erneut");
+    }
 }

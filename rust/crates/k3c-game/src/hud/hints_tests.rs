@@ -331,3 +331,27 @@ fn anleitung_gesehen_gespeichert() {
         "zurückgesetzt (Anleitung wieder an): Hinweis kommt wieder"
     );
 }
+
+/// B-1385 AC-06: An der gebauten Treppe nennt der Hinweis die Richtung, mit beiden Sprachen.
+#[test]
+fn hinweis_an_der_treppe() {
+    let mut w = guide_world("day");
+    w.sites.push(Site {
+        kind: "stairsDown".to_string(),
+        state: "built".to_string(),
+        x: 10.0,
+        ..Default::default()
+    });
+    let p = k3c_sim::state::Player {
+        x: 11.0,
+        ..Default::default()
+    };
+    let hint = |lang, w: &World| action_hint(lang, w, &p, &crate::props::pending::LiveSimView);
+    let down = hint("de", &w);
+    assert_eq!((down.kind, hint_text(&down).as_str()), (HintKind::StairsDown, "Hinab"));
+    assert_eq!(hint_text(&hint("en", &w)), "Down");
+    w.sites[0].kind = "stairsUp".to_string();
+    w.biome.depth = 1;
+    assert_eq!(hint_text(&hint("de", &w)), "Hinauf");
+    assert_eq!(hint_text(&hint("en", &w)), "Up");
+}

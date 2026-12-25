@@ -10,7 +10,7 @@ Friedliche Insel und Fest (RU62.12, B-973): Nach dem Sieg über den Endboss ende
 - `mod.rs`: `Festival` (Zustand der Insel), `is_peace(w, isl)`, `Island::enable_festival`, `Island::prepare_festival`, `step_festival`; Ereignis
   `festivalStart` genau einmal je Sieg. Der Frieden ist abgeleitet (`Island::endboss_defeated`), nichts steht im Spielstand.
 - `flee.rs`: `step_flee` und `exit_x`: lebende Gegner brechen ab, lassen Krone, Ausrüstung und Gold fallen (`portal::drop_loot`), fliehen zum
-  nächsten Portal oder Inselrand und verschwinden.
+  nächsten Portal oder Inselrand und verschwinden. Einen Endboss, der noch kämpft, nimmt `boss::endboss::step_endboss` aus der Stufe.
 - Gilt nur in Welten aus `festival.json › worlds` und beim Ziel „Endboss“ (`options.goal`).
 
 ## Flow

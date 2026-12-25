@@ -87,3 +87,33 @@ fn spread_ist_stabil_bei_zweitem_lauf() {
     spread(&mut h, &w, 50.0).unwrap();
     assert_eq!(before, h);
 }
+
+/// B-1371: Die Plätze des Spiels stehen fest; eine Welt ohne Einsiedler darf sich nicht verschieben.
+#[test]
+fn plaetze_des_spiels_stehen_fest() {
+    let d = crate::load_game(&Source::Embedded).expect("Daten");
+    let got: Vec<(&str, f64)> = all_sites(&d.hub)
+        .map(|s| (s.kind.as_str(), (s.offset_units * 100.0).round() / 100.0))
+        .collect();
+    let want = [
+        ("workshop", -16.0),
+        ("bowyer", -31.5),
+        ("stairsUp", 16.0),
+        ("stairsDown", 8.0),
+        ("healer", -46.6),
+        ("tavern", -38.9),
+        ("barracks", 24.0),
+        ("smithy", 31.75),
+        ("armory", 40.0),
+        ("storage", -24.0),
+    ];
+    assert_eq!(got, want);
+    let p = &d.hub.site_placement;
+    assert_eq!(
+        (
+            (p.zone1_tower_units * 100.0).round(),
+            (p.zone1_wall_units * 100.0).round()
+        ),
+        (5305.0, 5705.0)
+    );
+}
