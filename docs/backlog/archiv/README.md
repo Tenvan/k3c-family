@@ -1318,3 +1318,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | erledigt | NW15 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
 | [B-1401](B-1401-dungeon-master-reste-entfernen.md) | SRV | Schuld | niedrig | erledigt | NW15 | Reste der Dungeon-Master-Seite sind entfernt |
 | [B-1328](B-1328-e2e-niederlage-pfad.md) | INF | Schuld | niedrig | erledigt | NW15 | Der e2e-Ablauf deckt Niederlage und Rückkehr ins Hauptmenü wieder ab |
+| [B-1155](B-1155-welt-schalter-nach-ru41-entfernen.md) | SIM | Schuld | niedrig | erledigt | NW6 | Welt-Dateien schalten Wetter, Reittiere, Einsiedler und Fest selbst |
+| [B-1276](B-1276-plan-set-sprint-ohne-pruefung.md) | DEV | Problem | niedrig | erledigt | NW6 | Ein Ticket nimmt nur einen vorhandenen Sprint an |
+| [B-1282](B-1282-balance-tune-abbruch-je-lauf.md) | SIM | Schuld | niedrig | erledigt | NW6 | k3c-balance: Rückruf je Lauf in TuneOptions und Targets, damit --tune wie Go nach jedem Lauf abbricht |
+| [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | erledigt | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |

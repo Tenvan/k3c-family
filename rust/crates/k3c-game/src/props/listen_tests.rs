@@ -1,20 +1,14 @@
-//! Tests zu `listen.go`. `TestListenJeStufeUndPreisschild` baut seine Welt mit `sim.CreateIsland` (RU10) und rechnet mit
-//! der echten Wirtschaft (RU18): `#[ignore = "wartet auf RU10"]`.
-#![allow(clippy::unimplemented)] // Platzhalter: wartet auf den genannten Sprint (RU10, RU15, RU18, RU23)
+//! Tests zu `listen.go`.
 
 use std::rc::Rc;
 
 use k3c_sim::state::{Pickup, World};
 
 use super::listen::{Infos, Opening, gone, open_alpha};
+use super::plan_tests::island;
 use super::sites::Candidate;
 use super::testutil::FixedSimView;
 use crate::view::frame::{Frame, Stage};
-
-/// Go: `island(t)`; die Insel kommt mit RU10.
-fn island() -> World {
-    unimplemented!("RU10: create_island")
-}
 
 fn cand(id: i64, x: f64) -> Candidate {
     Candidate { id, x }
@@ -62,7 +56,6 @@ fn truhe_oeffnet_sich_kurz() {
 }
 
 #[test]
-#[ignore = "wartet auf RU10"]
 fn listen_je_stufe_und_preisschild() {
     // Ablauf wie Go: Listen legt je Stufe `flags` an, `info(1)` kennt keine Stufe, ein Frame ohne Spieler löscht die Stufe.
     let w = island();

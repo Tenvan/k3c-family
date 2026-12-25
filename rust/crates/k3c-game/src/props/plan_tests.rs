@@ -1,9 +1,7 @@
-//! Tests zu `plan.go`. Die sieben Go-Tests bauen ihre Welt mit `sim.CreateIsland` (Rust: RU10); sie stehen hier mit
-//! `#[ignore = "wartet auf RU10"]` und `island()` als Platzhalter (`plan` samt `decor` läuft seit RU16.5). `sites`,
-//! `combat`, `plantation`, `pickups` und `coins` liefert RU16.4; deren Aussagen laufen als Literal-Welten in
+//! Tests zu `plan.go`, auf der ersten Insel der Standard-Welt (`island`). `sites`, `combat`, `plantation`, `pickups` und
+//! `coins` laufen als Literal-Welten in
 //! `plan_sites_tests.rs`, `plan_combat_tests.rs` und `felling_tests.rs`. Dazu laufen Tests auf Literal-Welten über
 //! `castle`, `entities` und `nodes`.
-#![allow(clippy::unimplemented)] // Platzhalter: wartet auf den genannten Sprint (RU10, RU15, RU18, RU23)
 
 use k3c_level::types::Entity;
 use k3c_sim::state::{ResourceNode, Site, World};
@@ -16,7 +14,7 @@ use super::plan_castle::bits_arr;
 use super::testutil::{FixedSimView, camera, fake_sheets};
 
 /// Go: `island(t)`: die erste Stufe einer neuen Insel der Standard-Welt (`create_island`, RU10).
-fn island() -> World {
+pub(super) fn island() -> World {
     let mut data = k3c_data::load_all(&k3c_data::Source::Embedded).expect("eingebettete Daten");
     // früheres Layout der Insel 1 (der Fünf-Inseln-Standard gibt ihr 16 Chunks): eine Insel, Hafen auf Platz -7
     let one = r#"{"id":"island1","name":"Insel 1","depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}"#;
@@ -116,7 +114,6 @@ fn plan_gebaute_stufen_schaden_und_ruine() {
 }
 
 #[test]
-#[ignore = "wartet auf RU10"]
 fn plan_ohne_grafik_platzhalter() {
     let w = island();
     let v = FixedSimView::default();
@@ -129,7 +126,6 @@ fn plan_ohne_grafik_platzhalter() {
 }
 
 #[test]
-#[ignore = "wartet auf RU10"]
 fn plan_nur_sichtbares() {
     let w = island();
     let v = FixedSimView::default();
@@ -171,7 +167,6 @@ fn plan_baustelle_mit_preis_und_geruest() {
 /// Go prüft null Allokationen je Bild (`testing.AllocsPerRun`); Rust hat keinen Allokationszähler: Nach dem zweiten
 /// Planen bleibt die Kapazität der Puffer unverändert.
 #[test]
-#[ignore = "wartet auf RU10"]
 fn plan_ohne_allokation_nach_dem_ersten_bild() {
     let w = island();
     let v = FixedSimView::default();
@@ -200,7 +195,6 @@ fn plan_ohne_allokation_nach_dem_ersten_bild() {
 }
 
 #[test]
-#[ignore = "wartet auf RU10"]
 fn plan_ausbau_schild_der_burg() {
     let w = island();
     let v = FixedSimView::default();
@@ -221,18 +215,17 @@ fn plan_ausbau_schild_der_burg() {
     };
     info.tags = vec![w.castle.id];
     p.plan(Some(&w), Some(&info), &camera(w.castle.x), 0.0, &v);
-    assert!(
-        has_text(&p.top, "Ausbau 2/3 · 100 Stein"),
-        "Angebot fehlt: {:?}",
-        labels_of(&p.top)
-    );
+    // Das Material steht als Symbol mit Zahl neben dem Titel.
+    for part in ["2/3", "100"] {
+        assert!(has_text(&p.top, part), "{part} fehlt: {:?}", labels_of(&p.top));
+    }
     let rings = p.top.iter().filter(|it| it.shape == Shape::Ring).count();
     assert_eq!(rings, 50, "50 Münz-Plätze erwartet");
     info.hub.state = "waitingNextIsland".to_string();
     info.hub.paid = 50;
     p.plan(Some(&w), Some(&info), &camera(w.castle.x), 0.0, &v);
     assert!(
-        has_text(&p.top, "Ausbau 2/3: Tor-Material fehlt (Stein)"),
+        has_text(&p.top, "2/3: Tor-Material fehlt (Stein)"),
         "Wartegrund fehlt: {:?}",
         labels_of(&p.top)
     );
