@@ -1,32 +1,15 @@
-//! Port von `native/k3c-game/hud/keyline.go`.
-//!
-//! Bedienhinweis mit Tasten-Icons (B-911): eine Zeile aus Text und Glyphen, gebaut aus der Vorlage eines Textes
-//! („{move} wählen · {ok} bestätigen“) und den Tasten des Eingabe-Profils. Skill-Menü und Seekarte zeichnen ihren
-//! Hinweis damit; sind die Icons der Zeile nicht geladen, steht derselbe Hinweis als reiner Text (plain) wie vor den
-//! Icons. Gebaut wird nur bei Änderung, gemessen einmal bei `LINE_REF`; je Bild rechnet die Zeile nur um.
-//!
-//! Öffentliche Schnittstelle (RU23): `new_key_line(tmpl, &[arg(name, glyphs)])` baut die Zeile, `Hud::draw_hint`
-//! zeichnet sie mit linker oberer Ecke des Textes bei `(x, y)` (mit Icons als Zeile, sonst den Text `plain`),
-//! `Hud::line_width` liefert die Breite (`false`: ohne Icons, es gilt `plain`).
+//! Bedienhinweis mit Tasten (B-911, Port von `native/k3c-game/hud/keyline.go`): eine Zeile aus Text und Glyphen, gebaut aus
+//! der Vorlage eines Textes („{move} wählen · {ok} bestätigen“) und den Tasten des Eingabe-Profils: `new_key_line(tmpl,
+//! &[arg(name, glyphs)])`. Skill-Seite und Seekarte zeichnen ihren Hinweis damit (`plaque.rs`, `drawskillpick.rs`).
+//! Gebaut wird nur bei Änderung, gemessen einmal bei `LINE_REF`; je Bild rechnet die Zeile nur um.
 
-use super::Hud;
-use super::draw::space_w;
-use super::drawglyph::{GLYPH_LABEL_K, cap_box, is_fixed, is_key_glyph};
-use super::fonts::{Rgba, WHITE};
-use super::glyphs::{CAP_WIDE, Glyph};
+use super::glyphs::Glyph;
 use crate::art::Font;
-use k3c_platform::Canvas;
 
 /// LINE_SEGS: Teile je Zeile höchstens (Text und Glyphen im Wechsel).
 pub const LINE_SEGS: usize = 10;
 /// LINE_REF: Schriftgröße, bei der die Teile gemessen sind.
 pub const LINE_REF: f64 = 64.0;
-
-/// line_glyph_px ist die Glyph-Höhe in einer Zeile der Schriftgröße size: höher als in den Menüzeilen (`glyph_px`), damit
-/// die Beschriftung der Kappen neben dem kleineren Hinweistext lesbar bleibt.
-pub fn line_glyph_px(size: f64) -> f64 {
-    (size * 1.5).ceil()
-}
 
 /// LineSeg ist ein Teil der Zeile: `g.key` "" = Text `g.label`, sonst die Glyph; tw und th sind Breite und Höhe von
 /// `g.label` bei `LINE_REF`.
@@ -140,101 +123,9 @@ impl KeyLine {
         self.measured = true;
     }
 
-    /// seg_width ist die Breite von Teil i bei Schriftgröße size und Glyph-Höhe gh; für eine Tastenkappe dazu Breite und
-    /// Höhe ihrer Beschriftung bei gh·`GLYPH_LABEL_K`. Die Debug-Schrift hat eine feste Größe, ihre Maße gelten
-    /// unverändert.
-    pub fn seg_width(&self, i: usize, f: &Font, size: f64, gh: f64) -> (f64, f64, f64) {
-        let s = &self.segs[i];
-        let mut r = size / LINE_REF;
-        if is_key_glyph(&s.g) {
-            r = gh * GLYPH_LABEL_K / LINE_REF;
-        }
-        if f.fallback {
-            r = 1.0;
-        }
-        let (tw, th) = (s.tw * r, s.th * r);
-        if s.g.key.is_empty() {
-            return (tw, tw, th);
-        }
-        if is_key_glyph(&s.g) {
-            let (w, _) = cap_box(gh, tw, s.g.icon == CAP_WIDE, is_fixed(Some(f)));
-            return (w, tw, th);
-        }
-        (gh, 0.0, 0.0)
-    }
-}
-
-impl Hud {
-    /// line_icons meldet, ob die Zeile mit Icons gezeichnet wird: Sie hat Teile und jede Glyph ein geladenes Icon.
-    pub fn line_icons(&self, l: &KeyLine) -> bool {
-        for s in l.segs.iter().take(l.n) {
-            if !s.g.key.is_empty() && self.glyph_icon(&s.g).is_none() {
-                return false;
-            }
-        }
-        l.n > 0
-    }
-
-    /// line_width ist die Breite der Zeile l bei Schriftgröße size; false = ohne Icons, es gilt der Text `l.plain`.
-    pub fn line_width(&self, f: Option<&Font>, l: &mut KeyLine, size: f64) -> (f64, bool) {
-        let Some(f) = f else { return (0.0, false) };
-        if !self.line_icons(l) {
-            return (0.0, false);
-        }
-        l.measure(f);
-        let (mut w, gh) = (0.0, line_glyph_px(size));
-        for i in 0..l.n {
-            w += l.seg_width(i, f, size, gh).0;
-        }
-        (w + (l.n as f64 - 1.0) * space_w(size), true)
-    }
-
-    /// draw_line zeichnet die Zeile l mit der linken oberen Ecke des Textes bei (x, y) in Schriftgröße size, Glyphen
-    /// mittig zur Textzeile; false = ohne Icons nichts gezeichnet (der Aufrufer zeichnet `l.plain`).
-    #[allow(clippy::too_many_arguments)] // Signatur wie Go
-    pub fn draw_line(
-        &mut self,
-        dst: &mut dyn Canvas,
-        f: Option<&mut Font>,
-        l: &mut KeyLine,
-        mut x: f64,
-        y: f64,
-        size: f64,
-        clr: Rgba,
-    ) -> bool {
-        let Some(f) = f else { return false };
-        if !self.line_icons(l) {
-            return false;
-        }
-        l.measure(f);
-        let gh = line_glyph_px(size);
-        for i in 0..l.n {
-            let g = &l.segs[i].g;
-            let (w, tw, th) = l.seg_width(i, f, size, gh);
-            if g.key.is_empty() {
-                self.paint.text(dst, Some(&mut *f), &g.label, x, y, size, clr);
-            } else if let Some(ic) = self.glyph_icon(g) {
-                self.icon_glyph(dst, Some(&mut *f), &ic, g, x, y + size * 0.6, gh, tw, th);
-            }
-            x += w + space_w(size);
-        }
-        true
-    }
-
-    /// draw_hint zeichnet den Bedienhinweis: die Zeile l mit Icons, sonst den Text plain.
-    #[allow(clippy::too_many_arguments)] // Signatur wie Go
-    pub fn draw_hint(
-        &mut self,
-        dst: &mut dyn Canvas,
-        mut f: Option<&mut Font>,
-        l: &mut KeyLine,
-        plain: &str,
-        x: f64,
-        y: f64,
-        size: f64,
-    ) {
-        if !self.draw_line(dst, f.as_deref_mut(), l, x, y, size, WHITE) {
-            self.paint.text(dst, f, plain, x, y, size, WHITE);
-        }
+    /// text_width ist die Breite des Text-Teils i bei Schriftgröße size. Die Debug-Schrift hat eine feste Größe, ihre
+    /// Maße gelten unverändert.
+    pub fn text_width(&self, i: usize, f: &Font, size: f64) -> f64 {
+        self.segs[i].tw * if f.fallback { 1.0 } else { size / LINE_REF }
     }
 }

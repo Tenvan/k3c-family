@@ -5,7 +5,6 @@ use super::seekarte::{SeaKind, SeaView};
 use super::testutil::{open_switch, sea_route};
 use crate::view::frame::RouteIsland;
 use crate::view::input::Action::{Confirm, Left, Right};
-use crate::view::trophy::{Part, parts};
 use k3c_sim::island::chronicle::ChronicleEntry;
 
 fn route_with_done() -> Vec<RouteIsland> {
@@ -131,20 +130,4 @@ fn zeiger_bleibt_nach_neubau_gueltig() {
         node(&v, "a").pointed,
         "der Neubau durch die Chronik nimmt den Zeiger nicht weg"
     );
-}
-
-#[test]
-fn trophaee_liegt_ueber_der_standlinie() {
-    let mut n = 0;
-    parts(100.0, 200.0, 40.0, true, &mut |p| {
-        n += 1;
-        match p {
-            Part::Rect(_, y, _, h, _) => assert!(y + h <= 200.0 + 1e-9 && y >= 160.0 - 1e-9, "{p:?}"),
-            Part::Disc(_, y, r, _) | Part::Ring(_, y, r, _) => assert!(y + r <= 200.0 && y - r >= 160.0, "{p:?}"),
-        }
-    });
-    assert_eq!(n, 6 + 1 + 3, "Trophäe samt Fahne");
-    let mut m = 0;
-    parts(0.0, 0.0, 1.0, false, &mut |_| m += 1);
-    assert_eq!(m, 6, "ohne Fahne");
 }

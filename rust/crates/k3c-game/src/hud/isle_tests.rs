@@ -141,7 +141,7 @@ fn ohne_platz_keine_zeilen_und_keine_marken() {
     assert!(!island_rows(&f, 0, "de").is_empty() && island_marks(&f, 0).len() >= 3);
 }
 
-/// Nacht mit allem, was die volle Anzeige nennt: Welle, zwei Ereignisse, Überfall, beide Monarchen, Gegner.
+/// Nacht mit allem, was die Pause nennt: Welle, zwei Ereignisse, Überfall, beide Monarchen, Gegner.
 fn night() -> (Frame, crate::hud::Hud) {
     let mut f = island();
     let mut w = (**f.stages[0].world.as_ref().expect("Welt")).clone();
@@ -172,34 +172,30 @@ fn of(rows: &[IslandRow], key: &str) -> Vec<String> {
 
 #[test]
 fn entfallen_uhr_und_ort() {
-    let (f, h) = night();
-    let rows = island_rows(&f, 0, "de");
-    assert_eq!(of(&rows, "time"), [h.seats[0].clock_s.as_str()]);
-    assert!(h.seats[0].place_s.contains(&of(&rows, "place")[0]));
+    let rows = island_rows(&night().0, 0, "de");
+    assert_eq!(of(&rows, "time"), ["Nacht 1  ·  Morgen in 1:40"]);
+    assert_eq!(of(&rows, "place"), ["Oberwelt (Wald)"]);
     assert_eq!(of(&rows, "grade"), ["Hart"], "das Siegel an der Biome-Zeile");
 }
 
 #[test]
 fn entfallen_welle_mit_restgegnern() {
-    let (f, h) = night();
-    assert_eq!(h.seats[0].fight_s, "Welle 3: 6 Gegner");
+    let (f, _) = night();
     assert_eq!(of(&island_rows(&f, 0, "de"), "wave"), ["3, noch 6 Gegner"]);
     assert_eq!(of(&island_rows(&f, 0, "en"), "wave"), ["3, 6 foes left"]);
 }
 
-/// Jede Zeile des Bandes der vollen Anzeige steht mit ihrer Restzeit auf der Seite.
+/// Jedes Ereignis steht mit seiner Restzeit auf der Seite.
 #[test]
 fn entfallen_ereignisse_mit_restzeit_und_ueberfall() {
-    let (f, h) = night();
-    let rows = island_rows(&f, 0, "de");
+    let rows = island_rows(&night().0, 0, "de");
     let mut have = of(&rows, "event");
     have.extend(of(&rows, "raid"));
-    assert_eq!(have, h.seats[0].ev_s.lines().collect::<Vec<_>>());
     assert_eq!(have.len(), 3);
     assert!(have[0].starts_with("Blutmond") && have[0].ends_with("1:20"), "{have:?}");
 }
 
-/// Umbenannte Gegner nennt die volle Anzeige in der Dämmerung; dieselben Namen stehen hier.
+/// Umbenannte Gegner nennt die Anzeige in der Dämmerung; dieselben Namen stehen hier.
 #[test]
 fn entfallen_gegner_der_nacht() {
     let (mut w, mut f) = crate::hud::foes_tests::dusk_forest();
@@ -213,7 +209,7 @@ fn entfallen_gold_vorrat_und_burg() {
     let (f, h) = night();
     let rows = island_rows(&f, 0, "de");
     assert_eq!(of(&rows, "gold"), [h.seats[0].gold_s.as_str()]);
-    assert!(of(&rows, "stock")[0].contains("100") && h.seats[0].shared_s.contains("100"));
+    assert!(of(&rows, "stock")[0].contains("100"));
     assert!(!of(&rows, "fighters").is_empty() && !of(&rows, "merchant").is_empty() && !of(&rows, "jobs").is_empty());
 }
 

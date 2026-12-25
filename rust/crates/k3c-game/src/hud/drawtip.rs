@@ -3,6 +3,7 @@
 
 use super::Hud;
 use super::drawlean::Pen;
+use super::fonts::rgb;
 use super::hints::GuideIcon;
 use super::layout::Rect;
 use super::leanart::{Lay, lay};
@@ -18,6 +19,12 @@ pub(super) const TIP_UP: f64 = RADAR_TOP + 6.0;
 /// Höhe der Taste (und damit der Zeile) und ihr Abstand zum Text.
 pub(super) const KEY_H: f64 = 46.0;
 const KEY_GAP: f64 = 12.0;
+
+/// Farben der Bilder ohne Blatt: Münze und Mond auf Nachtblau.
+const COIN_FILL: u32 = 0xffd23c;
+const COIN_RIM: u32 = 0xc48a1e;
+const MOON_LIGHT: u32 = 0xf3ead4;
+const MOON_NIGHT: u32 = 0x0b1026;
 
 /// Platz der Zeile; `lead` ist die Breite von Taste oder Bild samt Abstand davor.
 #[derive(Clone, Copy, Debug)]
@@ -75,9 +82,26 @@ impl Hud {
             (GuideIcon::Moon, _, Some(c)) => lay(pen.dst, c, 0, Lay::at(x, y, half / 28.0, a)),
             // Dieses Bild kennt keine Deckkraft: Es wächst mit der Blende
             _ => {
-                let s = half * a;
-                self.draw_icon(pen.dst, icon, Rect::new(x - s, y - s, 2.0 * s, 2.0 * s));
+                self.plain_icon(pen, icon, (x, y), half * a);
             }
+        }
+    }
+
+    /// Das Bild ohne Blatt: Münze mit Rand und Glanz, Mond als Sichel auf einer Nachtscheibe.
+    fn plain_icon(&self, pen: &mut Pen, icon: GuideIcon, (x, y): (f64, f64), r: f64) {
+        let (pt, dst) = (&self.paint, &mut *pen.dst);
+        match icon {
+            GuideIcon::Coin => {
+                pt.circle(dst, x, y, r, rgb(COIN_RIM, 1.0));
+                pt.circle(dst, x, y, r * 0.78, rgb(COIN_FILL, 1.0));
+                pt.circle(dst, x - r * 0.25, y - r * 0.25, r * 0.22, rgb(0xffffff, 0.6));
+            }
+            GuideIcon::Moon => {
+                pt.circle(dst, x, y, r, rgb(MOON_NIGHT, 0.9));
+                pt.circle(dst, x, y, r * 0.72, rgb(MOON_LIGHT, 1.0));
+                pt.circle(dst, x - r * 0.3, y - r * 0.18, r * 0.62, rgb(MOON_NIGHT, 1.0));
+            }
+            GuideIcon::None => {}
         }
     }
 }

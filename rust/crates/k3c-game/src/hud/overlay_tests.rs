@@ -2,10 +2,10 @@
 //! (`TestProfileSwitchChangesHints`) und `TestAnleitungGesehenGespeichert` (`guide_test.go`), soweit sie das Overlay
 //! brauchen. Dazu ein Test für die Schließ-Tasten (B am Pad, Esc, Home, K).
 use super::hints::{GuideId, GuideSeen};
-use super::testutil::{HudSession, KEYS1, PAD, has_cue, hud, input, set_world, two_players};
+use super::testutil::{HudSession, PAD, has_cue, hud, input, set_world, two_players};
 use crate::view::frame::CueKind;
 use crate::view::input::Action::{Back, Confirm, Down, Home, Menu, Right, SkillMenu};
-use crate::view::input::{DeviceID, DeviceInput, DeviceKind, Input};
+use crate::view::input::{DeviceInput, Input};
 use crate::view::profile::{PROFILE_ARROWS, PROFILE_WASD};
 use crate::view::roles::Overlay;
 use crate::view::settings::default_settings;
@@ -188,26 +188,20 @@ fn profile_switch_changes_hints() {
     h.update(&input(&[SkillMenu], &[SkillMenu]), &f, &mut s);
     h.listen(&f);
     assert!(
-        h.seats[0].menu_v.footer.starts_with("A / D"),
+        h.seats[0].menu_line.plain.starts_with("A / D"),
         "WASD: {:?}",
-        h.seats[0].menu_v.footer
+        h.seats[0].menu_line.plain
     );
     f.settings.controls[0] = PROFILE_ARROWS.to_string();
-    f.unseated = vec![DeviceID::new(DeviceKind::Gamepad, 9), KEYS1];
     h.listen(&f);
     assert!(
-        h.seats[0].menu_v.footer.starts_with("Pfeil links / Pfeil rechts"),
+        h.seats[0].menu_line.plain.starts_with("Pfeil links / Pfeil rechts"),
         "nach Wechsel auf Pfeile: {:?}",
-        h.seats[0].menu_v.footer
+        h.seats[0].menu_line.plain
     );
     assert_eq!(
-        h.seats[1].menu_v.footer, "◄ ► wählen · A bestätigen · B schließen",
+        h.seats[1].menu_line.plain, "◄ ► wählen · A bestätigen · B schließen",
         "Pad bleibt"
-    );
-    assert!(
-        h.join_s.is_empty(), // B-1212: keine Beitreten-Meldung mehr
-        "Beitritt im Profil pfeile: {:?}",
-        h.join_s
     );
 }
 

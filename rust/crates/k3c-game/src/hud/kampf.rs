@@ -2,10 +2,10 @@
 //! Boss-Leiste und laufende Nacht-Events aus dem Zustand der Stufe. Der Warnkreis vor dem Flächenschlag liegt in der
 //! Welt (Paket `fx`).
 
-use k3c_sim::state::{ActiveEvent, Enemy, Merchant};
+use k3c_sim::state::{ActiveEvent, Enemy};
 
 use super::data::{boss_names, boss_names_en, end_boss_phases};
-use super::texts::{name_of, tf, tr};
+use super::texts::{name_of, tf};
 use super::values::{SEP, format_time};
 use crate::view::lead_boss::lead_boss;
 
@@ -71,8 +71,8 @@ pub fn boss_title(b: &BossView) -> String {
 /// Zahl der Events, die der Schlüssel höchstens trägt.
 pub const EVENTS_MAX: usize = 3;
 
-/// EventsKey: laufende und angekündigte Events mit Restzeit in ganzen Sekunden (Zeitraffer eingerechnet) und
-/// Händler-Überfall.
+/// EventsKey: laufende und angekündigte Events mit Restzeit in ganzen Sekunden (Zeitraffer
+/// eingerechnet).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EventsKey {
     pub lang: String,
@@ -81,21 +81,12 @@ pub struct EventsKey {
     /// Dämmerungs-Ankündigung (B-995): `left` ist die Zeit bis zur Nacht
     pub soon: [bool; EVENTS_MAX],
     pub n: usize,
-    pub raid: bool,
-    /// Welt-Namen der Gegner der kommenden Nacht (`foes::night_foes`, B-1320), leer = keine Zeile
-    pub foes: String,
 }
 
 impl EventsKey {
     /// with_dusk hängt die Welt-Events der kommenden Nacht an (`World::dusk_events`, B-995).
     pub fn with_dusk(mut self, events: &[ActiveEvent], speed: f64) -> EventsKey {
         self.push(events, speed, true);
-        self
-    }
-
-    /// with_foes hängt die Zeile mit den Welt-Namen der Gegner an (B-1320).
-    pub fn with_foes(mut self, names: String) -> EventsKey {
-        self.foes = names;
         self
     }
 
@@ -112,20 +103,18 @@ impl EventsKey {
 }
 
 /// new_events_key liest höchstens drei laufende Events.
-pub fn new_events_key(lang: &str, events: &[ActiveEvent], speed: f64, m: Option<&Merchant>) -> EventsKey {
+pub fn new_events_key(lang: &str, events: &[ActiveEvent], speed: f64) -> EventsKey {
     let mut k = EventsKey {
         lang: lang.to_string(),
-        raid: m.is_some_and(|m| m.raid),
         ..EventsKey::default()
     };
     k.push(events, speed, false);
     k
 }
 
-/// event_banner ist eine Zeile je Event mit Restzeit (angekündigte mit „Heute Nacht“), der Händler-Überfall ohne
-/// Restzeit, darunter die Gegner-Namen der Welt; ohne Event und Namen "".
+/// event_banner ist eine Zeile je Event mit Restzeit (angekündigte mit „Heute Nacht“); ohne Event "".
 pub fn event_banner(k: &EventsKey) -> String {
-    let mut lines: Vec<String> = (0..k.n)
+    let lines: Vec<String> = (0..k.n)
         .map(|i| {
             tf(
                 &k.lang,
@@ -137,11 +126,5 @@ pub fn event_banner(k: &EventsKey) -> String {
             )
         })
         .collect();
-    if k.raid {
-        lines.push(tr(&k.lang, "event.merchantRaid").to_string());
-    }
-    if !k.foes.is_empty() {
-        lines.push(tf(&k.lang, "event.foes", &[("names", k.foes.as_str().into())]));
-    }
     lines.join("\n")
 }

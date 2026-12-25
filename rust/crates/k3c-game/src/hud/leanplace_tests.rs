@@ -1,4 +1,4 @@
-//! Lage des knappen Modus: nichts überlappt, auch wenn alles auf einmal steht, bei einer Ansicht, zwei Streifen und zwei
+//! Lage der Anzeige: nichts überlappt, auch wenn alles auf einmal steht, bei einer Ansicht, zwei Streifen und zwei
 //! schmalen Hälften; dazu das Bild selbst: ohne Kästen, mit wenigen Zeichenbefehlen.
 
 use std::cell::RefCell;
@@ -254,46 +254,34 @@ fn schrift_gross_und_klar() {
     assert!(contrast_ratio(crate::hud::drawlean::INK, BLACK) >= 4.5);
 }
 
-/// Ruhe: je Ansicht nur der Beutel, kein Kasten; ohne gemalte Blätter bleibt das volle HUD mit seinen Kästen.
+/// Ruhe: je Ansicht nur der Beutel, kein Kasten.
 #[test]
 fn ruhe_ohne_kasten() {
     let Some(lib) = library() else { return };
     let view = &views()[1];
-    let run = |d: &mut HudDrawer| {
-        let (_, mut f) = two_players(0);
-        for i in 0..240 {
-            f.clock = f64::from(i) / 30.0;
-            d.listen(&f);
-        }
-        let mut c = NullCanvas::default();
-        // Diese Fläche zählt nur; `draw` fragte sie, ob sie malen kann
-        for cell in view {
-            d.hud().borrow_mut().draw_cell(&mut c, cell);
-        }
-        (c.rects, c.texts)
-    };
-    let Some(bare) = library() else { return };
-    bare.borrow_mut().painted = None;
-    let (rects, _) = run(&mut new(Some(bare), Box::new(StubView)));
-    assert!(rects > 6, "volles HUD: {rects} Flächen");
-    with_profile("k2c", || {
-        let mut d = new(Some(lib), Box::new(StubView));
-        let (rects, texts) = run(&mut d);
-        assert_eq!(rects, 0, "kein Kasten");
-        // Je Hälfte eine Zahl: 24 für die weiche Kontur, 1 Schatten, 6 Stufen des Verlaufs
-        assert_eq!(texts, 2 * 31, "sonst kein Text");
-        for st in &mut d.hud().borrow_mut().seats {
-            st.lean.quiet = true;
-        }
-        let mut c = NullCanvas::default();
-        d.hud().borrow_mut().draw_cell(&mut c, &view[0]);
-        assert_eq!((c.rects, c.texts), (0, 0), "in der Pause gar nichts");
-    });
+    let mut d = new(Some(lib), Box::new(StubView));
+    let (_, mut f) = two_players(0);
+    for i in 0..240 {
+        f.clock = f64::from(i) / 30.0;
+        d.listen(&f);
+    }
+    let mut c = NullCanvas::default();
+    for cell in view {
+        d.hud().borrow_mut().draw_cell(&mut c, cell);
+    }
+    assert_eq!(c.rects, 0, "kein Kasten");
+    // Je Hälfte eine Zahl: 24 für die weiche Kontur, 1 Schatten, 6 Stufen des Verlaufs
+    assert_eq!(c.texts, 2 * 31, "sonst kein Text");
+    for st in &mut d.hud().borrow_mut().seats {
+        st.lean.quiet = true;
+    }
+    let mut c = NullCanvas::default();
+    d.hud().borrow_mut().draw_cell(&mut c, &view[0]);
+    assert_eq!((c.rects, c.texts), (0, 0), "in der Pause gar nichts");
 }
 
 #[test]
-fn zahl_vor_dem_schraegstrich() {
-    assert_eq!((amount("14/30"), amount("7")), ("14", "7"));
+fn zeile_ohne_kaestchen() {
     assert_eq!(title("Abstieg in Tiefe 1  ■■□□"), "Abstieg in Tiefe 1");
     assert_eq!(title("Aufstieg in Tiefe 2  □□□□"), "Aufstieg in Tiefe 2");
     assert_eq!(title("Goblinkönig  ·  Phase 2 von 3"), "Goblinkönig  ·  Phase 2 von 3");

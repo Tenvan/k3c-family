@@ -1,9 +1,7 @@
-//! Port von `native/k3c-game/hud/skillmenu_test.go` (Menü-Logik und Skill-Texte: `TestSkillTexte`, `TestMenuText`).
+//! Port von `native/k3c-game/hud/skillmenu_test.go` (Menü-Logik; Texte: `skillname_tests.rs`, `skillpage_tests.rs`).
 
-use super::skillmenu::{MenuEntry, MenuState, RESPEC_ID, SlotView, menu_entries, slot_views};
-use super::skilltext::{MENU_WINDOW, build_menu, entry_text, new_bar_key, new_menu_key, skill_name, slot_bar};
+use super::skillmenu::{MenuState, RESPEC_ID, SlotView, menu_entries, slot_views};
 use crate::view::input::Action::{self, Back, Confirm, Down, Left, Right, SkillMenu};
-use crate::view::profile::{PROFILE_GAMEPAD as GP, PROFILE_WASD as WASD};
 
 fn never(_: &str) -> bool {
     false
@@ -117,87 +115,10 @@ fn menu_respec_and_close() {
     assert!(r == Default::default() && !m.open, "geschlossen: nichts");
 }
 
+/// Das Skill-Menü führt die Linie „Geldsack“ mit beiden Skills.
 #[test]
-fn skill_texts() {
-    let e = MenuEntry {
-        id: "fireball".to_string(),
-        line: "mage".to_string(),
-        tier: 1,
-        learnable: true,
-        ..MenuEntry::default()
-    };
-    let thick = MenuEntry {
-        id: "thickSkin".to_string(),
-        line: "tank".to_string(),
-        tier: 2,
-        passive: true,
-        learned: true,
-        ..MenuEntry::default()
-    };
-    let respec = MenuEntry {
-        id: RESPEC_ID.to_string(),
-        ..MenuEntry::default()
-    };
-    assert_eq!(skill_name("de", "shieldBash"), "Schildstoß", "Name");
-    assert_eq!(
-        entry_text("de", &e, false, ""),
-        "   Zauberer I · Feuerball  ·  lernen",
-        "Zeile"
-    );
-    assert_eq!(
-        entry_text("de", &e, true, "Q"),
-        "► [Q] Zauberer I · Feuerball  ·  lernen",
-        "Zeile mit Taste"
-    );
-    assert_eq!(
-        entry_text("de", &thick, false, ""),
-        "   Tank II · Dicke Haut (passiv)  ·  gelernt",
-        "passiv gelernt"
-    );
-    assert_eq!(
-        entry_text("en", &respec, true, ""),
-        "► Reset all skills (respec)",
-        "Respec"
-    );
-    let bar = slot_bar(&new_bar_key(
-        "de",
-        &slot_views(&learned(&["fireball", "taunt"]), &[0.0, 4.2]),
-    ));
-    assert_eq!(bar, "Feuerball bereit  ·  Spott 5 s  ·  –  ·  –", "Leiste");
-}
-
-#[test]
-fn menu_text() {
-    let es = menu_entries(Vec::new(), &learned(&["taunt", "fireball"]), 1, &only(&["heal"]), false);
-    let slots = slot_views(&learned(&["fireball", "taunt", "", ""]), &[]);
-    let cursor = es.iter().position(|e| e.id == "fireball").unwrap() as i64;
-    let kb = build_menu(&new_menu_key("de", WASD, cursor, 1, &es, &slots), &es);
-    assert!(
-        kb.title == "Skills  ·  1 Punkt frei" && kb.n == MENU_WINDOW,
-        "Titel und Fenster: {:?} {}",
-        kb.title,
-        kb.n
-    );
-    let sel = kb.rows.iter().position(|r| r.selected).expect("ausgewählte Zeile");
-    assert!(
-        kb.rows[sel].glyph.key == "key:Q" && !kb.rows[sel].text.contains('['),
-        "Tastatur: Tastenkappe statt Text: {:?}",
-        kb.rows[sel]
-    );
-    assert_eq!(
-        kb.footer, "A / D wählen · Leertaste bestätigen · K schließen",
-        "Hinweis Tastatur"
-    );
-    let pv = build_menu(&new_menu_key("de", GP, cursor, 1, &es, &slots), &es);
-    let r = &pv.rows[sel];
-    assert!(
-        r.glyph.key == "pad:LB" && !r.text.contains('['),
-        "Pad: Xbox-Glyph statt Text: {r:?}"
-    );
-    assert_eq!(pv.footer, "◄ ► wählen · A bestätigen · B schließen", "Hinweis Pad");
-    let last = build_menu(&new_menu_key("de", GP, es.len() as i64 - 1, 1, &es, &slots), &es);
-    assert!(
-        last.rows[MENU_WINDOW - 1].selected,
-        "am Ende steht der Cursor in der letzten Zeile"
-    );
+fn skill_menu_geldsack_linie() {
+    let es = menu_entries(Vec::new(), &[], 1, &|_| true, false);
+    let ids: Vec<&str> = es.iter().filter(|e| e.line == "purse").map(|e| e.id.as_str()).collect();
+    assert_eq!(ids, ["purseMedium", "purseLarge"], "Skills der Linie purse");
 }

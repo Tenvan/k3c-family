@@ -38,7 +38,7 @@ fn first_banner(w: &World, f: &mut Frame) -> String {
     set_world(f, w);
     let mut h = hud();
     h.listen(f);
-    h.seats[0].ev_s.clone()
+    h.seats[0].lean.tonight.text.clone()
 }
 
 /// B-1320/AC-02: Der angezeigte Name kommt aus dem Wertesatz der Welt; ohne Umbenennung keine Zeile.
@@ -54,19 +54,27 @@ fn name_aus_dem_wertesatz_der_welt() {
     assert_eq!(first_banner(&w, &mut f), "Night foes: Räuber, Schatten");
 }
 
-/// Die Zeile steht unter den angekündigten Events.
+/// Die Zeile kommt nach den angekündigten Events.
 #[test]
-fn zeile_unter_den_events() {
+fn zeile_nach_den_events() {
     let (mut w, mut f) = dusk_forest();
     rename(&mut w, &[("wolf", "Ninja")]);
     w.dusk_events = vec![ActiveEvent {
         id: "fog".to_string(),
         seconds_left: 30.0,
     }];
-    assert_eq!(
-        first_banner(&w, &mut f),
-        "Heute Nacht: Nebel  ·  0:30\nGegner der Nacht: Ninja"
-    );
+    set_world(&mut f, &w);
+    let mut h = hud();
+    let mut lines: Vec<String> = Vec::new();
+    for _ in 0..120 {
+        h.listen(&f);
+        f.clock += 0.1;
+        let text = &h.seats[0].lean.tonight.text;
+        if !text.is_empty() && lines.last() != Some(text) {
+            lines.push(text.clone());
+        }
+    }
+    assert_eq!(lines, ["Heute Nacht: Nebel", "Gegner der Nacht: Ninja"]);
 }
 
 type Change = fn(&mut World);
@@ -140,6 +148,6 @@ fn sengoku_je_bildhaelfte_die_eigene_stufe() {
     f.seats[1].stage = 1;
     let mut h = hud();
     h.listen(&f);
-    assert_eq!(h.seats[0].ev_s, "Gegner der Nacht: Ninja");
-    assert_eq!(h.seats[1].ev_s, "Gegner der Nacht: Samurai");
+    assert_eq!(h.seats[0].lean.tonight.text, "Gegner der Nacht: Ninja");
+    assert_eq!(h.seats[1].lean.tonight.text, "Gegner der Nacht: Samurai");
 }

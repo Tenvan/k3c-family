@@ -1,5 +1,5 @@
-//! Zeichnen der gemalten Seekarte „Lebendes Meer“ (B-1382, NW8.3) in einer Zelle. In gemalten Welten ersetzt sie die
-//! Papierkarte (`drawsea.rs`); fehlen ihre Blätter, steht dieselbe Karte aus Flächen und bleibt bedienbar.
+//! Zeichnen der gemalten Seekarte „Lebendes Meer“ (B-1382, NW8.3) in einer Zelle. Fehlen
+//! ihre Blätter, steht dieselbe Karte aus Flächen und bleibt bedienbar.
 
 use k3c_platform::Canvas;
 
@@ -33,12 +33,6 @@ pub(super) fn notice_lines<'a>(waiting: &'a str, report: &'a str, memo: [&'a str
 }
 
 impl Hud {
-    /// Ob die Karten gemalt sind: Die Zeichenfläche kann es und die gemalte Grafik ist geladen.
-    pub(super) fn painted_maps(&self) -> bool {
-        let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
-        self.can_paint && lib.is_some_and(|l| l.painted.is_some())
-    }
-
     /// Fragt Kartenpaket und Trophäe der Welt an (vor dem Ausleihen der Bibliothek). `trophy`: Ein Andenken steht an.
     pub(super) fn chart_request(&mut self, dst: &mut dyn Canvas, trophy: bool) -> Option<Clip> {
         let mut lib = self.lib.as_ref()?.try_borrow_mut().ok()?;

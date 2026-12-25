@@ -2,9 +2,6 @@
 //! (`testdata/rust/bild/<name>.state.json.gz`), zeichnet ihn mit den Ebenen des Spiels in ein Bild im Speicher und
 //! schreibt ein PNG. Das Werkzeug öffnet kein Fenster und braucht kein GPU-Backend.
 //!
-//! `--hud --simview <hud-name.simview.json> --frame <hud-name.frame.json>` zeichnet nur die Anzeigen je Hälfte
-//! (`HUD_LAYERS`, RU20.7): Sitze, Geräte, Sprache und Meldungen kommen aus der Frame-Datei.
-//!
 //! Schnittstelle für spätere Sprints (RU16, RU20, RU9, RU23, RU30):
 //! - Ebenen sind `compose::Builder` in `compose::LAYERS` (Name, Funktion); ein Builder legt die Bibliothek seines
 //!   Moduls an, lädt dessen Assets (`AssetSource`) und liefert Drawer und Listener als `Part`.
@@ -18,7 +15,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::art::{Config, parse_scales};
-use crate::view::layer::{Drawer, Listener};
+use crate::view::layer::Drawer;
 
 pub mod compose;
 pub mod frame;
@@ -31,7 +28,7 @@ mod raster_tests;
 pub mod simview;
 pub mod state;
 
-pub use compose::{Builder, HUD_LAYERS, LAYERS, Part, Setup};
+pub use compose::{Builder, LAYERS, Part, Setup};
 pub use frame::{FrameExtras, FrameFile};
 pub use raster::Image;
 pub use simview::FixedSimView;
@@ -46,27 +43,17 @@ pub struct Options {
     pub state: PathBuf,
     pub out: PathBuf,
     pub grafik: Option<PathBuf>,
-    /// Sim-Antworten des HUD (`--simview`), nötig mit `--hud`
-    pub simview: Option<PathBuf>,
-    /// Nur die Anzeigen je Hälfte zeichnen (`--hud`, RU20.7), nötig mit `--simview` und `--frame`
-    pub hud: bool,
-    /// Sitze, Sprache, Eingabe-Profile und Meldungen des Frames (`--frame`, RU20.7)
-    pub frame: Option<PathBuf>,
 }
 
-/// Liest die Schalter: `<zustand> --out <png> [--grafik <ordner>] [--hud --simview <json> --frame <json>]`.
+/// Liest die Schalter: `<zustand> --out <png> [--grafik <ordner>]`.
 pub fn parse_args(args: &[String]) -> Result<Options, String> {
-    let (mut state, mut out, mut grafik, mut simview) = (None, None, None, None);
-    let (mut hud, mut frame) = (false, None);
+    let (mut state, mut out, mut grafik) = (None, None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut value = |name: &str| it.next().cloned().ok_or(format!("{name} braucht einen Wert"));
         match a.as_str() {
             "--out" => out = Some(PathBuf::from(value("--out")?)),
             "--grafik" => grafik = Some(PathBuf::from(value("--grafik")?)),
-            "--simview" => simview = Some(PathBuf::from(value("--simview")?)),
-            "--frame" => frame = Some(PathBuf::from(value("--frame")?)),
-            "--hud" => hud = true,
             s if !s.starts_with("--") && state.is_none() => state = Some(PathBuf::from(s)),
             s => return Err(format!("unbekannter Schalter {s}")),
         }
@@ -75,9 +62,6 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         state: state.ok_or("Aufruf: k3c-game still <zustand> --out <png> [--grafik <ordner>]")?,
         out: out.ok_or("--out <png> fehlt")?,
         grafik,
-        simview,
-        hud,
-        frame,
     })
 }
 
@@ -133,7 +117,6 @@ pub fn render_with(s: &StillState, cfg: &Config, layers: &[(&str, Builder)]) -> 
         cfg: cfg.clone(),
         level: &s.level,
         world: &s.world,
-        simview: s.simview.as_ref(),
     };
     let mut parts = Vec::new();
     for (name, build) in layers {
@@ -158,57 +141,12 @@ pub fn render_with(s: &StillState, cfg: &Config, layers: &[(&str, Builder)]) -> 
     Ok(canvas.finish())
 }
 
-/// Plätze einer Zelle: Index der Zelle, Rechtecke der gezeigten Elemente nach Element-Index.
-pub type HudCellLayout = (i64, Vec<(usize, crate::hud::layout::Rect)>);
-
-/// Plätze der Elemente des HUD je Zelle nach dem Zeichnen (`Hud::placed`): je Zelle (Index der Zelle, Rechtecke der
-/// gezeigten Elemente nach Element-Index). Für den Platz-Test gegen `hud-<name>.layout.json` (RU20.7).
-pub fn hud_layout(s: &StillState, cfg: &Config) -> Result<Vec<HudCellLayout>, String> {
-    use k3c_platform::Canvas;
-    let mut canvas = raster::SoftCanvas::new(s.size.0, s.size.1);
-    let setup = Setup {
-        cfg: cfg.clone(),
-        level: &s.level,
-        world: &s.world,
-        simview: s.simview.as_ref(),
-    };
-    let hud = compose::hud_drawer(&setup, &mut canvas)?;
-    let (frame, cells) = s.frame();
-    hud.borrow_mut().listen(&frame);
-    let mut out = Vec::new();
-    for c in &cells {
-        canvas.clip(Some(c.rect.to_rect()));
-        hud.borrow().draw(&mut canvas, &frame, c);
-        canvas.clip(None);
-        let p = usize::try_from(c.player).map_err(|e| e.to_string())?;
-        let placed = hud.borrow().hud().borrow().placed(p).ok_or("HUD ohne Plätze")?;
-        let items = (0..placed.ok.len())
-            .filter(|i| placed.ok[*i])
-            .map(|i| (i, placed.at[i]))
-            .collect();
-        out.push((c.index, items));
-    }
-    Ok(out)
-}
-
 /// Führt `k3c-game still` aus.
 pub fn run(o: &Options) -> Result<(), String> {
     let s = load_state(&o.state)?;
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let s = match &o.simview {
-        Some(p) => s.with_simview(FixedSimView::load(p)?),
-        None => s,
-    };
-    let s = match &o.frame {
-        Some(p) => s.with_frame(FrameFile::load(p)?)?,
-        None => s,
-    };
     let cfg = config(&root, o.grafik.as_deref());
-    let img = if o.hud {
-        render_with(&s, &cfg, HUD_LAYERS)?
-    } else {
-        render(&s, &cfg)?
-    };
+    let img = render(&s, &cfg)?;
     pngio::write_png(&o.out, &img)?;
     k3c_platform::log::info(
         "💾 Standbild geschrieben",
@@ -231,21 +169,6 @@ mod tests {
         assert_eq!(o.state, PathBuf::from("a.gz"));
         assert_eq!(o.out, PathBuf::from("b.png"));
         assert_eq!(o.grafik, Some(PathBuf::from("g")));
-        assert!(!o.hud && o.simview.is_none());
-        let o = parse_args(&args(&[
-            "a.gz",
-            "--out",
-            "b.png",
-            "--hud",
-            "--simview",
-            "s.json",
-            "--frame",
-            "f.json",
-        ]))
-        .unwrap();
-        assert!(o.hud);
-        assert_eq!(o.simview, Some(PathBuf::from("s.json")));
-        assert_eq!(o.frame, Some(PathBuf::from("f.json")));
         assert!(parse_args(&args(&["a.gz"])).is_err());
         assert!(parse_args(&args(&["--out", "b.png"])).is_err());
         assert!(parse_args(&args(&["a.gz", "--out"])).is_err());

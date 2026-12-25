@@ -69,7 +69,7 @@ pub fn new_keys(m: &Shared) -> TableScreen {
     TableScreen::new(m, TableKind::Keys)
 }
 
-/// Die Seite „Lage der Insel“ für den Spieler `player`: alles, was die knappe Anzeige aus dem Bild nimmt.
+/// Die Seite „Lage der Insel“ für den Spieler `player`: alles, was die Anzeige aus dem Bild nimmt.
 pub fn new_isle(m: &Shared, player: usize) -> TableScreen {
     TableScreen::new(m, TableKind::Isle(player))
 }

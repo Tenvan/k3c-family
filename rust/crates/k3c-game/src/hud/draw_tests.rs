@@ -49,7 +49,8 @@ fn draw_both(d: &mut HudDrawer, f: &Frame, c: &mut NullCanvas) {
     }
 }
 
-/// Ohne Grafik zeichnet das HUD nur Flächen: Karte (Geldsack-Platz und Gold) je Hälfte, ohne Text und ohne Absturz.
+/// Ohne Grafik und Schrift gibt es keinen Rückfall auf Kästen: kein Text, keine Fläche, kein Absturz; die Vorlagen der
+/// Formen lädt der Zeichner nur einmal.
 #[test]
 fn draw_zwei_spieler_ohne_grafik() {
     let (_, mut f) = two_players(0);
@@ -57,25 +58,29 @@ fn draw_zwei_spieler_ohne_grafik() {
     let mut d = new(None, Box::new(StubView));
     let mut c = NullCanvas::default();
     draw_both(&mut d, &f, &mut c);
-    assert!(c.rects >= 2, "je Hälfte mindestens die Karte: {}", c.rects);
-    assert_eq!(c.texts, 0, "ohne Schrift kein Text");
-    let (rects, textures) = (c.rects, c.textures);
+    assert_eq!((c.rects, c.texts), (0, 0), "kein Kasten, kein Text");
+    let (sprites, textures) = (c.sprites, c.textures);
     draw_both(&mut d, &f, &mut c);
     assert_eq!(c.textures, textures, "Vorlagen nur einmal hochgeladen");
-    assert_eq!(c.rects, rects * 2, "gleiches Bild, gleiche Zeichenbefehle");
+    assert_eq!(c.sprites, sprites * 2, "gleiches Bild, gleiche Zeichenbefehle");
 }
 
-/// Mit Schrift stehen Gold, Uhr und Ort als Text je Hälfte an den Plätzen des Layouts.
+/// Mit Schrift steht in jeder Hälfte gleich viel Text (Gold des Königs), ohne Kästen.
 #[test]
 fn draw_zwei_spieler_mit_schrift() {
     let Some(lib) = library() else { return };
     let (_, mut f) = two_players(0);
     f.settings = default_settings();
     let mut d = new(Some(lib), Box::new(StubView));
-    let mut c = NullCanvas::default();
-    draw_both(&mut d, &f, &mut c);
-    assert!(c.texts >= 2 * 2, "Gold und Uhr je Hälfte: {}", c.texts);
-    assert!(c.rects >= 2 * 3, "Flächen je Textzeile: {}", c.rects);
+    d.listen(&f);
+    let mut texts = [0; 2];
+    for (cell, n) in cells().iter().zip(&mut texts) {
+        let mut c = NullCanvas::default();
+        d.draw(&mut c, &f, cell);
+        assert_eq!(c.rects, 0, "kein Kasten");
+        *n = c.texts;
+    }
+    assert!(texts[0] > 0 && texts[0] == texts[1], "Gold je Hälfte: {texts:?}");
 }
 
 /// Ein Spieler ohne Zustand (nicht aktiv) zeichnet nichts.
@@ -102,7 +107,7 @@ fn listen_und_draw_auf_welten_der_aufzeichnung() {
         f.clock = i as f64 / 30.0;
         draw_both(&mut d, &f, &mut c);
     }
-    assert!(c.rects > 0);
+    assert!(c.sprites > 0);
 }
 
 /// Zwischen zwei Takten gilt der König aus der Welt des gezeichneten Bildes, nicht der beim Lauschen gemerkte Ort.

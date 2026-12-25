@@ -4,7 +4,6 @@
 //! `overlay_tests.rs` (`profile_switch_changes_hints`); hier läuft der Rest.
 
 use super::testutil::{hud, two_players};
-use crate::view::input::{DeviceID, DeviceKind};
 use crate::view::profile::{PROFILE_ARROWS, PROFILE_GAMEPAD, PROFILE_WASD};
 use crate::view::settings::default_settings;
 
@@ -20,13 +19,7 @@ fn profile_switch_changes_hints() {
     h.listen(&f);
     assert_eq!(h.seats[0].profile, PROFILE_WASD, "WASD");
     f.settings.controls[0] = PROFILE_ARROWS.to_string();
-    f.unseated = vec![DeviceID::new(DeviceKind::Gamepad, 9), super::testutil::KEYS1];
     h.listen(&f);
     assert_eq!(h.seats[0].profile, PROFILE_ARROWS, "nach Wechsel auf Pfeile");
     assert_eq!(h.seats[1].profile, PROFILE_GAMEPAD, "Pad bleibt");
-    assert!(
-        h.join_s.is_empty(), // B-1212: keine Beitreten-Meldung mehr
-        "Beitritt im Profil pfeile: {:?}",
-        h.join_s
-    );
 }

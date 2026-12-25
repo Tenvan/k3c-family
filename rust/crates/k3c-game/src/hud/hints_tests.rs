@@ -241,10 +241,6 @@ fn guide_erledigt_und_zwei_spieler() {
     let dusk = step_guide(GuideHint::default(), &guide_world("dusk"), 0.0, false, &mut seen);
     step_guide(dusk, &guide_world("night"), 0.0, false, &mut seen);
     assert!(seen.has(GuideId::Dusk), "Nacht da: erledigt");
-    assert!(
-        guide_height(&dusk) == GUIDE_PLAYER_UNITS && guide_height(&p1) == GUIDE_OBJECT_UNITS,
-        "Höhe: über dem Monarchen bzw. über dem Objekt"
-    );
 }
 
 /// guideImage-Teil von TestAnleitungMitBild: Münz-Hinweis mit Münze, Nacht mit Mond, Landstreicher ohne; fehlen die

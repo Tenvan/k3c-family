@@ -1,12 +1,11 @@
-//! Der Münzbeutel des knappen Modus: Beutel, der mit jeder Münze federt, fliegende Münzen (`coins.rs`), die Zahl in Gold
+//! Der Münzbeutel der Anzeige: Beutel, der mit jeder Münze federt, fliegende Münzen (`coins.rs`), die Zahl in Gold
 //! und ab und zu ein Glanz auf dem Leder.
 
 use std::f64::consts::{PI, TAU};
 
 use super::Hud;
 use super::coins::FLIGHT;
-use super::drawlean::{Pen, stamp};
-use super::drawstock::Icons;
+use super::drawlean::{Icons, Pen, stamp};
 use super::layout::Rect;
 use super::leanart::{Lay, lay};
 use super::leanplace::{PURSE_GAP, PURSE_PX};

@@ -1,5 +1,5 @@
 //! Fußzeile der gemalten Seekarte (B-1382, B-1383): Wählen, Segel setzen und Zurück mit goldenen Tasten (`plaque.rs`).
-//! Fehlen deren Blätter, steht die Zeile mit den bisherigen Tasten oder als Text.
+//! Fehlen deren Blätter, steht die Zeile als Text.
 
 use k3c_platform::Canvas;
 
@@ -96,11 +96,10 @@ impl Footer {
     }
 }
 
-/// Wie ein Hinweis gezeichnet wird: mit goldenen Tasten, mit den bisherigen oder als Text.
+/// Wie ein Hinweis gezeichnet wird: mit goldenen Tasten oder als Text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Look {
     Gold,
-    Icons,
     #[default]
     Plain,
 }
@@ -113,10 +112,7 @@ impl Hud {
         if let Some(w) = f.and_then(|f| self.gold_line_width(f, line, px, KEY_H * px)) {
             return (Look::Gold, w);
         }
-        match self.line_width(f, line, px) {
-            (w, true) => (Look::Icons, w),
-            _ => (Look::Plain, size_of(f, &line.plain, px).0),
-        }
+        (Look::Plain, size_of(f, &line.plain, px).0)
     }
 
     /// Fußzeile: Wählen, Segel setzen, Zurück.
@@ -155,9 +151,6 @@ impl Hud {
             let left = x - w * shrink / 2.0;
             match (look, font) {
                 (Look::Gold, Some(f)) => self.draw_gold_line(dst, f, line, (left, top), px, KEY_H * px, clr),
-                (Look::Icons, font) => {
-                    self.draw_line(dst, font, line, left, top, px, clr);
-                }
                 (_, font) if !line.plain.is_empty() => self.chart_text(dst, font, &line.plain, (x, cy), px, clr),
                 _ => {}
             }

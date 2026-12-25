@@ -1,18 +1,10 @@
-//! Port von `native/k3c-game/hud/voyage_test.go`: Schiffsfahrt beim Inselwechsel (B-977): Lage des Schiffs als reine
-//! Funktion der Zeit, Spur des Schiffs, Karte der Fahrt, Fahrt nicht zeichenbar. Nicht portiert:
-//! `TestVoyagePosAllocatesNothing` und der Allokations-Block von `TestVoyageViewBuildsMap` (`testing.AllocsPerRun` ist in
-//! Rust nicht portierbar, das Frame-Budget misst RU39); der Rest von `TestVoyagePosAllocatesNothing` (die vordere Welle
-//! bewegt sich) steht in `voyage_shift_moves`. Dazu: Die Fahrt verbraucht keine Eingabe, die vordere Welle wird auf die
-//! Tafel gestutzt, und mit geladener Grafik zeichnet sie in der Reihenfolge Papier, Tafel, Welle.
+//! Schiffsfahrt beim Inselwechsel (B-977, Port von `native/k3c-game/hud/voyage_test.go`): Karte der Fahrt, Fahrt nicht
+//! zeichenbar, keine Eingabe. Lage und Kurs des Schiffs prüfen `seachart_layout_tests.rs` und `seachart_tests.rs`.
 
-use k3c_platform::{NullCanvas, Rect as PRect};
+use k3c_platform::NullCanvas;
 
-use super::drawsea_paper::trim_tile;
-use super::layout::Rect;
 use super::seekarte::SeaKind;
-use super::seekarte_paper_tests::sea_lib;
-use super::testutil::{HudSession, hud, input, two_players};
-use super::texts::tr;
+use super::testutil::{HudSession, hud, input, painted_hud, two_players};
 use super::voyage::*;
 use crate::view::frame::{Frame, RouteIsland};
 use crate::view::input::Action::{Back, Menu};
@@ -21,7 +13,7 @@ use crate::view::roles::Overlay;
 use crate::view::voyage::{Voyage, VoyageDrawer};
 
 /// Karte der Aufnahme: jede Welt-Miniatur, alle Zustände, drei Reihen in der mittleren Etappe (Go: `shotRoute`).
-pub(super) fn shot_route() -> Vec<RouteIsland> {
+fn shot_route() -> Vec<RouteIsland> {
     let isl = |id: &str, name: &str, etappe, world: &str, stages, chunks| RouteIsland {
         id: id.to_string(),
         name: name.to_string(),
@@ -42,7 +34,7 @@ pub(super) fn shot_route() -> Vec<RouteIsland> {
 }
 
 /// voyage_of ist die Fahrt von Grünhain nach Theben über die Karte der Aufnahme.
-pub(super) fn voyage_of() -> Voyage {
+fn voyage_of() -> Voyage {
     Voyage {
         from: "gruenhain".to_string(),
         to: "theben".to_string(),
@@ -50,69 +42,6 @@ pub(super) fn voyage_of() -> Voyage {
         open: ["kyoto", "theben", "avalon"].map(String::from).to_vec(),
         duration: 3.0,
         ..Voyage::default()
-    }
-}
-
-/// B-977/AC-04: Die Lage des Schiffs ist eine reine Funktion der Zeit: gleiche Zeit, gleiche Lage; Start am Liegeplatz
-/// der verlassenen Insel, nach der Fahrzeit am Ziel (dort schaukelt es weiter), dazwischen über der geraden Strecke und
-/// nie rückwärts.
-#[test]
-fn voyage_pos_is_pure_function_of_time() {
-    const AX: f64 = 100.0;
-    const AY: f64 = 400.0;
-    const BX: f64 = 900.0;
-    const BY: f64 = 490.0;
-    const ARC: f64 = 28.0;
-    const BOB: f64 = 2.5;
-    const DUR: f64 = 3.0;
-    let pos = |t: f64| voyage_pos(AX, AY, BX, BY, ARC, BOB, 0.7, t, DUR);
-    for at in [0.0, 0.4, 1.5, 2.9, 3.0, 7.25] {
-        assert_eq!(pos(at), pos(at), "t={at}");
-    }
-    assert_eq!(pos(0.0), (AX, AY), "Start");
-    for at in [DUR, DUR + 1.3, DUR + 60.0] {
-        // wartet am Ziel: x fest, y schaukelt um den Liegeplatz
-        let (x, y) = pos(at);
-        assert!(x == BX && (y - BY).abs() <= BOB + 1e-9, "t={at} am Ziel: ({x}, {y})");
-    }
-    assert_ne!(
-        pos(DUR + 0.2).1,
-        pos(DUR + 0.5).1,
-        "am Ziel steht das Schiff still (kein Schaukeln)"
-    );
-    assert!(
-        pos(DUR / 2.0).1 <= (AY + BY) / 2.0 - ARC + BOB,
-        "Mitte der Strecke: nicht auf dem Bogen"
-    );
-    let mut prev = AX;
-    for i in 1..=90 {
-        let (x, _) = pos(f64::from(i) / 30.0);
-        assert!(x >= prev, "Takt {i}: x {x} nach {prev} (rückwärts)");
-        prev = x;
-    }
-}
-
-/// B-977/AC-04: Die vordere Welle bewegt sich mit der Zeit (Rest von `TestVoyagePosAllocatesNothing`).
-#[test]
-fn voyage_shift_moves() {
-    assert_ne!(
-        voyage_shift(14.0, 0.22, 0.5),
-        voyage_shift(14.0, 0.22, 1.5),
-        "vordere Welle bewegt sich nicht"
-    );
-    assert_eq!(voyage_ease(1.25, 3.0), voyage_ease(1.25, 3.0));
-    assert_eq!(
-        (voyage_ease(-1.0, 3.0), voyage_ease(3.0, 3.0), voyage_ease(1.0, 0.0)),
-        (0.0, 1.0, 1.0)
-    );
-}
-
-/// GS2.4: Das Schiff bleibt die ganze Fahrt in einer Zeichen-Reihe, der vorderen von Start und Ziel: Es springt
-/// unterwegs nicht vor oder hinter eine Insel, gleich in welche Richtung die Fahrt geht.
-#[test]
-fn voyage_lane_stays_in_front() {
-    for (from, to, want) in [(0, 0, 0), (0, 1, 1), (1, 0, 1), (2, 0, 2), (1, 2, 2)] {
-        assert_eq!(voyage_lane(from, to), want, "Reihe von {from} nach {to}");
     }
 }
 
@@ -130,31 +59,21 @@ fn hud_drawer_is_voyage_drawer() {
 fn voyage_view_builds_map() {
     let (mut y, route, v) = (VoyageView::default(), shot_route(), voyage_of());
     assert!(y.build("de", &route, &v), "Karte der Fahrt nicht gebaut");
-    assert_eq!(y.from, SeaSpot { col: 0, lane: 0, n: 1 }, "Start");
-    assert_eq!(y.to, SeaSpot { col: 1, lane: 1, n: 3 }, "Ziel");
+    assert_eq!(y.from, SeaSpot { col: 0, lane: 0 }, "Start");
+    assert_eq!(y.to, SeaSpot { col: 1, lane: 1 }, "Ziel");
     check_voyage_nodes(&y);
+    y.sea.rows.clear(); // ein Neubau füllte sie wieder
     assert!(
-        y.sea.hint == tr("de", "sea.voyage")
-            && !y.sea.title.is_empty()
-            && y.sea.line.n == 0
-            && y.sea.line.plain.is_empty(),
-        "Texte: {:?}, {:?}",
-        y.sea.title,
-        y.sea.hint
-    );
-    y.sea.title.push('!'); // eine Neubau würde den Titel zurücksetzen
-    assert!(
-        y.build("de", &route, &v) && y.sea.title.ends_with('!'),
+        y.build("de", &route, &v) && y.sea.rows.is_empty(),
         "unveränderte Fahrt baut neu"
     );
     assert!(
-        y.build("en", &route, &v) && y.sea.hint == tr("en", "sea.voyage"),
-        "Sprachwechsel baut nicht neu: {:?}",
-        y.sea.hint
+        y.build("en", &route, &v) && !y.sea.rows.is_empty(),
+        "Sprachwechsel baut nicht neu"
     );
 }
 
-/// B-977/R5: Ohne Route, mit unbekannter Insel, ohne abgeschlossenen Start oder ohne Grafik ist die Fahrt nicht zu
+/// B-977/R5: Ohne Route, mit unbekannter Insel, ohne abgeschlossenen Start oder ohne Schrift ist die Fahrt nicht zu
 /// zeichnen (game zeigt den Ladebildschirm).
 #[test]
 fn voyage_not_ready() {
@@ -184,7 +103,7 @@ fn voyage_not_ready() {
     let mut c = NullCanvas::default();
     assert!(
         !d.voyage_ready(&f, &voyage_of()) && !d.draw_voyage(&mut c, &f, &voyage_of()),
-        "ohne Grafik: Fahrt bereit oder gezeichnet"
+        "ohne Schrift: Fahrt bereit oder gezeichnet"
     );
     assert_eq!(
         (c.rects, c.sprites, c.texts),
@@ -195,7 +114,8 @@ fn voyage_not_ready() {
 
 /// checkVoyageNodes prüft die Inseln der Karte der Fahrt von Grünhain nach Theben.
 fn check_voyage_nodes(y: &VoyageView) {
-    let (from, to) = (y.node(y.from), y.node(y.to));
+    let at = |s: SeaSpot| &y.sea.rows[s.col].nodes[s.lane];
+    let (from, to) = (at(y.from), at(y.to));
     assert!(
         from.kind == SeaKind::Done && !from.current && to.chosen && to.kind == SeaKind::Target,
         "Start {from:?}, Ziel {to:?}"
@@ -229,50 +149,22 @@ fn voyage_consumes_no_input() {
     assert!(s.sent.is_empty() && s.picks.is_empty(), "nichts an die Session");
 }
 
-/// Die bewegte vordere Welle wird auf die Tafel gestutzt (Ersatz für den `SubImage`-Beschnitt von Go): Ziel und Quelle
-/// schrumpfen im gleichen Verhältnis, außerhalb bleibt nichts.
+/// Die Fahrt ist bereit und steht zu jeder Zeit im Bild, auch wenn die Blätter der Karte fehlen.
 #[test]
-fn wave_tile_trimmed_to_board() {
-    let src = PRect::new(10.0, 0.0, 100.0, 50.0);
-    let clip = Rect::new(0.0, 0.0, 200.0, 100.0);
-    let (r, s) = trim_tile(Rect::new(-50.0, 10.0, 100.0, 50.0), src, clip).expect("Teil innen");
-    assert_eq!((r.x, r.w, r.y, r.h), (0.0, 50.0, 10.0, 50.0), "Ziel gestutzt");
-    assert_eq!((s.x, s.w, s.y, s.h), (60.0, 50.0, 0.0, 50.0), "Quelle gleich gestutzt");
-    let (r, s) = trim_tile(Rect::new(150.0, 0.0, 100.0, 50.0), src, clip).expect("Teil innen");
-    assert_eq!((r.x, r.w, s.x, s.w), (150.0, 50.0, 10.0, 50.0), "rechts gestutzt");
-    assert!(
-        trim_tile(Rect::new(-120.0, 0.0, 100.0, 50.0), src, clip).is_none(),
-        "ganz außerhalb"
-    );
-    let (r, s) = trim_tile(Rect::new(20.0, 20.0, 100.0, 50.0), src, clip).expect("ganz innen");
-    assert_eq!(
-        (r, s),
-        (Rect::new(20.0, 20.0, 100.0, 50.0), src),
-        "ganz innen unverändert"
-    );
-}
-
-/// Mit geladener Grafik ist die Fahrt bereit und zeichnet Papier, Tafel, Wellen, Schiff und Texte, zu jeder Zeit der
-/// Fahrt. Ohne gerenderte Grafik läuft der Test nicht (wie `t.Skip`); das Bild vergleicht RU23.6.
-#[test]
-fn voyage_draws_with_assets() {
-    let Some(mut h) = sea_lib() else {
-        eprintln!("übersprungen: Grafik fehlt");
-        return;
-    };
+fn voyage_draws_at_any_time() {
+    let mut h = painted_hud();
     let f = Frame {
         route: shot_route(),
         ..Frame::default()
     };
-    let v = voyage_of();
-    assert!(h.voyage_ready(&f, &v), "Fahrt mit Grafik nicht bereit");
+    assert!(h.voyage_ready(&f, &voyage_of()), "Fahrt nicht bereit");
     for t in [0.0, 1.5, 3.0, 9.0] {
         let mut c = NullCanvas::default();
         let at = Voyage {
             elapsed: t,
-            ..v.clone()
+            ..voyage_of()
         };
         assert!(h.draw_voyage(&mut c, &f, &at), "t={t}: nicht gezeichnet");
-        assert!(c.rects > 0 && c.sprites > 0 && c.texts > 0, "t={t}: {c:?}");
+        assert!(c.rects > 0, "t={t}: leeres Bild");
     }
 }

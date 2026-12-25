@@ -91,7 +91,6 @@ pub mod settings;
 pub mod story;
 pub mod stress;
 pub mod stress_limits;
-pub mod trophy;
 pub mod voyage;
 pub mod weather;
 

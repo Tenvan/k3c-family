@@ -1,4 +1,4 @@
-//! Abklingzeiten des knappen Modus als runde Medaillons: Jeder benutzte Skill bekommt eins, der Zeiger läuft mit der
+//! Abklingzeiten der Anzeige als runde Medaillons: Jeder benutzte Skill bekommt eins, der Zeiger läuft mit der
 //! Restzeit, bei „bereit“ blitzt es auf. Sind alle wieder bereit, blendet die Reihe aus. Nur Rechnung, gezeichnet wird in
 //! `drawsign.rs`.
 

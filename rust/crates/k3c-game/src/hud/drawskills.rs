@@ -1,7 +1,7 @@
-//! Skill-Seite der gemalten Welten: dunkler Verlauf über der Welt, vier Klassen nebeneinander, ihre Fertigkeiten als Medaillons
-//! (gelernt im Goldkranz, lernbar in Silber mit sanftem Schein, gesperrt dunkel), unten die Auswahl mit Satz, Werten und
-//! Taste. Bedienung und Reihenfolge kommen aus `skillmenu.rs`, die Lage aus `skillplace.rs`, die Texte aus `skillpage.rs`.
-//! Fehlen die Kränze, gilt das Menü aus `drawmenu.rs`. Die Zeilen der Auswahl und den Fuß zeichnet `drawskillpick.rs`.
+//! Skill-Seite: dunkler Verlauf über der Welt, vier Klassen nebeneinander, ihre Fertigkeiten als Medaillons (gelernt im
+//! Goldkranz, lernbar in Silber mit sanftem Schein, gesperrt dunkel), unten die Auswahl mit Satz, Werten und Taste.
+//! Bedienung und Reihenfolge kommen aus `skillmenu.rs`, die Lage aus `skillplace.rs`, die Texte aus `skillpage.rs`. Fehlt ein
+//! Blatt, bleibt nur seine Stelle leer. Die Zeilen der Auswahl und den Fuß zeichnet `drawskillpick.rs`.
 
 use std::f64::consts::TAU;
 
@@ -38,21 +38,22 @@ const STRIP: f64 = 5.0;
 /// (`drawskillpick.rs`).
 pub(super) const HEADS: usize = 6;
 
-/// Die Blätter der Seite, je Eintrag des Menüs eins.
+/// Die Blätter der Seite, je Eintrag des Menüs ein Zeichen (`None`: nicht gemalt).
+#[derive(Default)]
 pub(super) struct SkillArt {
     medals: Vec<Option<Clip>>,
-    gold: Clip,
-    silver: Clip,
-    dark: Clip,
-    pick: Clip,
+    gold: Option<Clip>,
+    silver: Option<Clip>,
+    dark: Option<Clip>,
+    pick: Option<Clip>,
 }
 
 impl SkillArt {
-    fn rim(&self, b: Bloom) -> &Clip {
+    fn rim(&self, b: Bloom) -> Option<&Clip> {
         match b {
-            Bloom::Learned => &self.gold,
-            Bloom::Ready => &self.silver,
-            Bloom::Closed => &self.dark,
+            Bloom::Learned => self.gold.as_ref(),
+            Bloom::Ready => self.silver.as_ref(),
+            Bloom::Closed => self.dark.as_ref(),
         }
     }
 }
@@ -65,6 +66,16 @@ pub(super) fn look_of(line: &str) -> (Tones, u32) {
         "healer" => (BALM, 0xb8e08a),
         "thief" => (SILVER, 0xa8c4e0),
         _ => (GILT, 0xffc860),
+    }
+}
+
+/// Legt einen Kranz um das Medaillon; fehlt sein Blatt, bleibt das Medaillon ohne Kranz.
+fn lay_rim(dst: &mut dyn Canvas, rim: Option<&Clip>, at: Lay) {
+    if let Some(c) = rim {
+        lay(dst, c, 0, at);
+    } else {
+        #[cfg(test)]
+        crate::art::asked::lack("anzeige/medaillon", "Kranz");
     }
 }
 
@@ -90,18 +101,20 @@ fn dusk(dst: &mut dyn Canvas, c: &Cell, k: f64, a: f64) {
 }
 
 impl Hud {
-    /// Sucht die Blätter zu den Einträgen; vor dem Ausleihen der Bibliothek für die Schrift. `None` ohne Kränze.
-    pub(super) fn find_skill_art(&self, entries: &[MenuEntry]) -> Option<SkillArt> {
-        let lib = self.lib.as_ref()?.try_borrow().ok()?;
-        let p = lib.painted.as_ref()?;
+    /// Sucht die Blätter zu den Einträgen; vor dem Ausleihen der Bibliothek für die Schrift.
+    pub(super) fn find_skill_art(&self, entries: &[MenuEntry]) -> SkillArt {
+        let lib = self.lib.as_ref().and_then(|l| l.try_borrow().ok());
+        let Some(p) = lib.as_ref().and_then(|l| l.painted.as_ref()) else {
+            return SkillArt::default();
+        };
         let get = |anim: &str| p.clip("anzeige/medaillon", anim).copied();
-        Some(SkillArt {
+        SkillArt {
             medals: entries.iter().map(|e| get(&e.id)).collect(),
-            gold: get("kranz")?,
-            silver: get("kranz-silber")?,
-            dark: get("kranz-dunkel")?,
-            pick: get("wahl")?,
-        })
+            gold: get("kranz"),
+            silver: get("kranz-silber"),
+            dark: get("kranz-dunkel"),
+            pick: get("wahl"),
+        }
     }
 
     /// Zeichnet die Skill-Seite über die Zelle; in der Pause schweigt sie wie die übrige Anzeige.
@@ -151,7 +164,7 @@ impl Hud {
         let picked = usize::try_from(st.menu.cursor).ok().and_then(|i| st.entries.get(i));
         self.skill_detail(&mut pen, &plan, l, &st.page, (picked, st.menu.cursor), art, a);
         let reset = picked.is_some_and(|e| e.id == RESPEC_ID);
-        self.skill_foot(&mut pen, &plan, l, &mut st.menu_v.line, (&st.page.respec, reset), a);
+        self.skill_foot(&mut pen, &plan, l, &mut st.menu_line, (&st.page.respec, reset), a);
     }
 
     /// Namen der Klassen im Metall ihrer Linie, darunter Zierlinie und Raute, dahinter ein Hauch ihrer Farbe.
@@ -208,12 +221,8 @@ impl Hud {
             .glow(pen.dst, at, 58.0 * unit, 0xffc860, (0.55 + 0.15 * beat) * a);
         let bloom = entries.get(i).map(bloom_of).unwrap_or_default();
         self.skill_medal(pen, (art, i, bloom), at, 1.04 * unit, a);
-        lay(
-            pen.dst,
-            &art.pick,
-            0,
-            Lay::at(at.0, at.1, unit * (1.0 + 0.015 * beat), a),
-        );
+        let size = unit * (1.0 + 0.015 * beat);
+        lay_rim(pen.dst, art.pick.as_ref(), Lay::at(at.0, at.1, size, a));
     }
 
     /// Ein Medaillon: Email mit Zeichen und der Kranz seines Zustands.
@@ -242,7 +251,7 @@ impl Hud {
         if bloom == Bloom::Closed {
             self.paint.circle(pen.dst, x, y, ENAMEL * unit, rgb(0x080c12, 0.62 * a));
         }
-        lay(pen.dst, art.rim(bloom), 0, Lay::at(x, y, unit, a));
+        lay_rim(pen.dst, art.rim(bloom), Lay::at(x, y, unit, a));
     }
 }
 

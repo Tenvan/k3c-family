@@ -67,7 +67,7 @@ fn radar_marker_reihenfolge() {
 }
 
 #[test]
-fn radar_view_und_groesse() {
+fn radar_view_mitte() {
     let k = Camera {
         x: 50.0,
         scale: 10.0,
@@ -76,8 +76,6 @@ fn radar_view_und_groesse() {
     };
     let (from, to) = radar_view(&k, 100.0);
     assert_eq!((from, to), (0.4, 0.6));
-    assert_eq!(radar_size(800.0, 1.0), (400.0, 20.0));
-    assert_eq!(radar_size(4000.0, 2.0), (1280.0, 40.0));
 }
 
 fn radar_world() -> World {
@@ -170,7 +168,7 @@ fn radar_marker() {
 
 /// Go: `kampf_test.go › TestRadarAusschnittUndGroesse`.
 #[test]
-fn radar_ausschnitt_und_groesse() {
+fn radar_ausschnitt() {
     let k = Camera {
         x: 500.0,
         scale: 10.0,
@@ -185,16 +183,14 @@ fn radar_ausschnitt_und_groesse() {
         ..Default::default()
     };
     assert_eq!(radar_view(&k0, 1000.0), (0.0, 0.05), "am Rand begrenzt");
-    assert_eq!(radar_size(1920.0, 1.0), (640.0, 20.0), "1920");
-    assert_eq!(radar_size(1000.0, 1.0).0, 500.0, "schmal: halbe Breite");
 }
 
-/// LA1.3 (AC-03): Der Kompass nennt die Biome der Insel in Reihenfolge der Stufen, in jeder Stufe (HB1.3).
+/// LA1.3 (AC-03): Die Pause nennt die Biome der Insel in Reihenfolge der Stufen, in jeder Stufe (HB1.3).
 #[test]
-fn kompass_zeigt_die_biome_der_insel() {
+fn insel_nennt_die_biome_der_insel() {
     use super::testutil::two_players;
     use crate::view::frame::Stage;
-    let (w, mut f) = two_players(0);
+    let (_, mut f) = two_players(0);
     assert_eq!(
         island_biomes("de", &f.stages),
         "Oberwelt (Wald)",
@@ -208,47 +204,6 @@ fn kompass_zeigt_die_biome_der_insel() {
     });
     assert_eq!(island_biomes("de", &f.stages), "Oberwelt (Wald) · Tiefe 1 (Höhle)");
     assert_eq!(island_biomes("en", &f.stages), "Overworld (forest) · Depth 1 (cave)");
-    assert_ne!(biomes_key("de", &f.stages), biomes_key("en", &f.stages));
-    let mut h = super::testutil::hud();
-    h.listen(&f);
-    assert_eq!(
-        h.seats[0].biomes_s, "Oberwelt (Wald) · Tiefe 1 (Höhle)",
-        "Hub zeigt die Zeile"
-    );
-    let mut w2 = w.clone();
-    w2.biome.id = "cave".to_string();
-    f.stages[1].world = Some(std::rc::Rc::new(w2));
-    f.seats[0].stage = 1;
-    f.seats[0].monarch = 0;
-    h.listen(&f);
-    assert_eq!(
-        h.seats[0].biomes_s, "Oberwelt (Wald) · Tiefe 1 (Höhle)",
-        "HB1.3: auch unter der Oberfläche"
-    );
-}
-
-/// ECO1.2 (AC-02): Das HUD hält das Siegel des Grads der Partie; ohne Angabe (alter Stand) das des Standardgrads.
-#[test]
-fn hud_zeigt_das_siegel_des_grads() {
-    let (_, mut f) = super::testutil::two_players(0);
-    let mut h = super::testutil::hud();
-    h.listen(&f);
-    assert_eq!(h.seats[0].seal, "icons/siegel-normal", "ohne Grad: Standardgrad");
-    f.campaign.grade = "hard".to_string();
-    h.listen(&f);
-    assert_eq!(h.seats[0].seal, "icons/siegel-hard");
-}
-
-/// B-1326: Das Spiel lädt nur gemeldete Assets; die Siegel stehen darum in `HUD_ASSETS`.
-#[test]
-fn siegel_des_grads_sind_hud_assets() {
-    for (grade, asset) in crate::view::seal::SEAL_ART {
-        assert!(
-            super::icons::HUD_ASSETS.contains(&asset),
-            "Siegel {grade} ({asset}) fehlt in HUD_ASSETS"
-        );
-    }
-    assert!(super::icons::HUD_ASSETS.is_sorted(), "HUD_ASSETS bleibt sortiert");
 }
 
 /// B-1385 AC-04: Den Punkt für den Tiefen-Eingang gibt es nur ohne native Regeln.

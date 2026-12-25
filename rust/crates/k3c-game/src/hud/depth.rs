@@ -1,4 +1,4 @@
-//! Ebenen in der knappen Anzeige (B-1353): Name und Zeichen beim Betreten, wo der Tag zählt, und die Augen, die unter Tage
+//! Ebenen in der Anzeige (B-1353): Name und Zeichen beim Betreten, wo der Tag zählt, und die Augen, die unter Tage
 //! den nächsten Angriff ankündigen. Dort löst nicht die Nacht die Wellen aus, sondern die steigende Aggression. Nur was
 //! wann zu sehen ist; gezeichnet wird in `draweyes.rs` und `drawsign.rs`.
 

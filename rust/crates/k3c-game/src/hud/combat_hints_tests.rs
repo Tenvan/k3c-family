@@ -1,9 +1,7 @@
 //! Hinweise an Horn und Banner (NW10.6, B-1398): nur am eigenen Zahlziel, je Monarch getrennt.
 
-use crate::hud::banner::event_text;
 use crate::hud::hints::{HintKind, action_hint, hint_text};
 use crate::props::pending::LiveSimView;
-use crate::view::frame::Event;
 use k3c_sim::combat::{SpotKind, combat_spots};
 use k3c_sim::island::create::create_island;
 use k3c_sim::state::{Player, Site, Troop, World};
@@ -95,15 +93,4 @@ fn ohne_eigenes_zahlziel_kein_hinweis() {
     w.players[1].banner = 1;
     assert_eq!(hint("de", &w, 0).0, HintKind::None, "zu weit vom Horn");
     assert_eq!(hint("de", &w, 1).0, HintKind::None, "trägt das Banner schon");
-}
-
-#[test]
-fn rueckzug_hat_einen_meldungstext() {
-    let data = serde_json::json!({"type": "groupsRecalled", "side": 1});
-    let ev = Event {
-        data: data.as_object().expect("Objekt").clone(),
-        ..Event::default()
-    };
-    let e = |lang| event_text(lang, &ev, "");
-    assert_eq!((e("de").as_str(), e("en").as_str()), ("Rückzug!", "Retreat!"));
 }

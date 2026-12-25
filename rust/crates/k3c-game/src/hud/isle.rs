@@ -1,13 +1,11 @@
-//! Zeilen der Pause-Seite „Lage der Insel“: alles, was der knappe Modus (`lean.rs`) aus dem Bild nimmt. Muster wie
+//! Zeilen der Pause-Seite „Lage der Insel“: alles, was die Anzeige (`lean.rs`) aus dem Bild nimmt. Muster wie
 //! `game/keytable.rs`: `game` ruft `island_rows` und reicht fertige Zeilen an `menu`, das `hud` nicht kennt.
 
 use super::foes::night_foes;
 use super::kampf::{event_banner, new_events_key};
 use super::radar::{RadarMarker, island_biomes, radar_markers};
 use super::texts::{name_of, tf, tr};
-use super::values::{
-    ClockKey, HubKey, RESOURCE_ORDER, clock_text, hub_cost, new_clock_key, new_hub_key, res_name, stock_of,
-};
+use super::values::{HubKey, RESOURCE_ORDER, clock_text, hub_cost, new_clock_key, new_hub_key, res_name, stock_of};
 use super::values_texts::profession_text;
 use crate::props::pending::LiveSimView;
 use crate::props::simview::SimView;
@@ -102,21 +100,16 @@ impl Rows<'_> {
 
     /// Uhr mit Restzeit, unter Tage dazu die Aggression.
     fn times(&mut self, w: &World) {
-        let clock = new_clock_key(self.lang, &w.cycle, w.cycle_speed, w.aggression, false);
+        let clock = new_clock_key(self.lang, &w.cycle, w.cycle_speed, w.aggression);
         if clock.aggression >= 0 {
             let value = tf(self.lang, "isle.percent", &[("n", clock.aggression.into())]);
             self.add("aggression", "isle.aggression", value, "");
         }
-        let clock = clock_text(&ClockKey {
-            aggression: -1,
-            ..clock
-        });
-        self.add("time", "isle.time", clock, "");
+        self.add("time", "isle.time", clock_text(&clock), "");
         self.out.reverse(); // Zeit zuerst
     }
 
-    /// Welle mit Restgegnern, Ereignisse mit Restzeit, Überfall auf den Händler und die Gegner der kommenden Nacht: wie
-    /// `fight_s` und `ev_s` der vollen Anzeige.
+    /// Welle mit Restgegnern, Ereignisse mit Restzeit, Überfall auf den Händler und die Gegner der kommenden Nacht.
     fn danger(&mut self, w: &World) {
         let n = (w.enemies.len() + w.spawn_queue.len()) as i64;
         if w.wave > 0 || n > 0 {
@@ -124,8 +117,7 @@ impl Rows<'_> {
             let kv = [("wave", w.wave.into()), ("n", n.into())];
             self.add("wave", "isle.wave", tf(self.lang, text, &kv), "");
         }
-        let key =
-            new_events_key(self.lang, &w.night_events, w.cycle_speed, None).with_dusk(&w.dusk_events, w.cycle_speed);
+        let key = new_events_key(self.lang, &w.night_events, w.cycle_speed).with_dusk(&w.dusk_events, w.cycle_speed);
         for line in event_banner(&key).lines() {
             self.add("event", "isle.event", line.to_string(), "");
         }
@@ -177,7 +169,7 @@ impl Rows<'_> {
         for job in ["miner", "builder", "craftsman"] {
             let n = w.troops.iter().filter(|t| t.profession == job).count();
             if n > 0 {
-                parts.push(format!("{} {n}", profession_text(self.lang, job, false)));
+                parts.push(format!("{} {n}", profession_text(self.lang, job)));
             }
         }
         self.add("jobs", "isle.jobs", parts.join(", "), "");

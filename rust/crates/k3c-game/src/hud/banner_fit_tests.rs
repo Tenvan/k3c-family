@@ -7,12 +7,14 @@ use std::path::Path;
 use serde_json::json;
 
 use super::banner::{BANNER_MAX_CHARS, fall_text, fit_banner};
-use super::draw::{BOX_PAD_X, box_size, fit_px};
-use super::fonts::{REF_HEIGHT, ROLE_BANNER, font_px};
-use super::layout::*;
+use super::draw::{fit_px, rect_of};
+use super::fonts::scale_of;
+use super::layout::ITEM_BANNER;
+use super::state::SeatState;
 use super::testutil::{hud, two_players};
 use super::texts::{tf, tr};
 use crate::art::{Font, PLAIN_FONT_PATH, load_font};
+use crate::view::cell::{Cell, rect};
 use crate::view::frame::Event;
 use k3c_sim::state::Event as SimEvent;
 
@@ -41,7 +43,7 @@ fn burgfall_banner_verluste() {
         }
         let mut h = hud();
         h.listen(&f);
-        let got = &h.seats[0].banner.showing;
+        let got = &h.seats[0].lean.notes.text;
         assert!(
             got.contains(want) && !got.contains(miss) && !got.contains('…'),
             "gameOver {over}: {got:?}"
@@ -57,25 +59,31 @@ fn font() -> Option<Font> {
     load_font(&path, true).ok()
 }
 
-/// banner_in_zelle: Das Banner mit dem Text liegt bei 2 Spielern in einem Fenster win ganz in der Zelle (fitPx
+/// banner_in_zelle: Die Meldung mit dem Text liegt bei 2 Spielern in einem Fenster win ganz in der Zelle (fit_px
 /// verkleinert die Schrift, wenn nötig); false, wenn nicht.
-fn banner_in_zelle(font: &Font, text: &str, win: (f64, f64)) -> bool {
-    let area = Rect::new(0.0, 0.0, win.0, win.1 / 2.0);
-    let k = area.h * 2.0 / REF_HEIGHT;
-    let mut px = font_px(ROLE_BANNER, 2) * k;
-    let (w, _) = font.measure(text, px);
-    px = fit_px(px, w + 2.0 * BOX_PAD_X * k, area.w - 2.0 * GAP * k);
-    let (w, h) = font.measure(text, px);
-    let mut inp = Items::default();
-    (inp[ITEM_BANNER].w, inp[ITEM_BANNER].h) = box_size(w, h, k);
-    let pl = layout(&inp, area, &[], k);
-    pl.ok[ITEM_BANNER] && pl.at[ITEM_BANNER].inside(area)
+fn banner_in_zelle(font: &Font, text: &str, win: (i64, i64)) -> bool {
+    let c = Cell {
+        rect: rect(0, 0, win.0, win.1 / 2),
+        ..Cell::default()
+    };
+    let mut h = hud();
+    h.cells = 2;
+    let mut st = SeatState::default();
+    st.lean.notes.say(text.to_string(), 9.0);
+    for _ in 0..10 {
+        st.lean.notes.step(0.1);
+    }
+    let rows = h.lean_rows(&st, false, "");
+    let (pl, px) = h.lean_place(&st, &c, scale_of(&c, 2), (Some(font), None), &rows, &[]);
+    let (w, _) = font.measure(text, px[2]);
+    let r = pl.at[ITEM_BANNER];
+    pl.ok[ITEM_BANNER] && r.inside(rect_of(c.rect)) && px[2] > 0.0 && w <= r.w + 1.0
 }
 
-const WINDOWS: [(f64, f64); 3] = [(1280.0, 720.0), (1920.0, 1080.0), (640.0, 720.0)];
+const WINDOWS: [(i64, i64); 3] = [(1280, 720), (1920, 1080), (640, 720)];
 
-/// Das Banner liegt mit der echten Schrift ganz in der Zelle (B-813 AC-01): 2 Spieler bei 1280 × 720 und 1920 × 1080,
-/// dazu ein schmales Fenster, in dem fitPx die Schrift verkleinert.
+/// Die Meldung liegt mit der echten Schrift ganz in der Zelle (B-813 AC-01): 2 Spieler bei 1280 × 720 und 1920 × 1080,
+/// dazu ein schmales Fenster, in dem fit_px die Schrift verkleinert.
 #[test]
 fn burgfall_banner_im_bild() {
     let Some(font) = font() else { return };

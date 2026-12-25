@@ -1,4 +1,4 @@
-//! Gemalte Blätter des knappen Modus (`anzeige/…`, Maler in `tools/paint/assets/hud`) und wie sie aufgelegt werden: um den
+//! Gemalte Blätter der Anzeige (`anzeige/…`, Maler in `tools/paint/assets/hud`) und wie sie aufgelegt werden: um den
 //! Fußpunkt gedreht und gestreckt, als Streifen mit festen Enden oder als Füllung eines Balkens. Fehlt ein Blatt, bleibt
 //! die Stelle leer oder zeigt das alte Zeichen.
 

@@ -1,4 +1,4 @@
-//! Lage und Größen des knappen Modus (`lean.rs`, `drawlean.rs`): Beutel oben links, darunter der Vorrat; oben mittig Boss
+//! Lage und Größen der Anzeige (`lean.rs`, `drawlean.rs`): Beutel oben links, darunter der Vorrat; oben mittig Boss
 //! und Tageswechsel; unten über dem Radar Geschichte, Nacht-Events, Meldungen, Reise, Medaillons und „gesichert“. Die
 //! Anker liegen so, dass sich im Normalfall nichts verschiebt, wenn etwas dazukommt; sonst weicht `layout_by` aus.
 
@@ -63,11 +63,6 @@ pub(super) const BAR_W: f64 = 520.0;
 /// (B-1388); bei zwei Ansichten ist er kleiner.
 const SIDE: f64 = 216.0;
 const SIDE_SPLIT: f64 = 200.0;
-/// „gesichert“ nimmt den Platz der entfallenen Beitritts-Zeile.
-pub(super) const ITEM_SAVED: ItemId = ITEM_JOIN;
-/// Die Augen stehen oben rechts; das Radar hat hier keinen Eintrag, es liegt fest am unteren Rand (`radar_draw.rs`).
-pub(super) const ITEM_EYES: ItemId = ITEM_RADAR;
-
 /// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: Radar und Höhe der Taste); Meldungen stehen
 /// noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
 const OVER_TIP: f64 = TIP_UP + KEY_H + 10.0;
@@ -75,10 +70,10 @@ const NOTE_UP: f64 = 92.0;
 /// Medaillons und „gesichert“ stehen in den Ecken gleich über dem Radar; bei zwei Ansichten beide rechts.
 const CORNER: f64 = RADAR_TOP + 8.0;
 
-/// Anker des knappen Modus.
+/// Anker der Elemente.
 pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
     use Align::{Center, End, Start};
-    let mut a = ANCHORS;
+    let mut a = [anchor(Start, Start, 0.0, 0.0, RANK_MUST); ITEM_COUNT];
     a[ITEM_PLAYER] = anchor(Start, Start, MARGIN, PURSE_TOP, RANK_MUST);
     a[ITEM_SHARED] = anchor(Start, Start, MARGIN, PURSE_TOP + PURSE + 10.0, RANK_SHARED);
     a[ITEM_BOSS] = anchor(Center, Start, 0.0, 18.0, RANK_MUST);
@@ -88,7 +83,7 @@ pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
     a[ITEM_BANNER] = anchor(Center, End, 0.0, OVER_TIP + NOTE_UP, RANK_MUST);
     a[ITEM_TRAVEL] = anchor(Center, End, 0.0, OVER_TIP, RANK_TRAVEL);
     a[ITEM_SKILLS] = anchor(Start, End, MARGIN, CORNER, RANK_MUST);
-    a[ITEM_SAVED] = anchor(End, End, MARGIN, CORNER, RANK_JOIN);
+    a[ITEM_SAVED] = anchor(End, End, MARGIN, CORNER, RANK_SAVED);
     a[ITEM_EYES] = anchor(End, Start, MARGIN, 26.0, RANK_SHARED);
     a
 };
@@ -129,11 +124,6 @@ pub(super) fn boss_px(cells: usize) -> f64 {
 /// Kante des Zeichens der Zeile des Tages bei `cells` Ansichten: allein steht es über der Schrift, bei zwei davor.
 pub(super) fn sign_px(cells: usize) -> f64 {
     if cells > 1 { SIGN_SPLIT } else { SIGN }
-}
-
-/// Der Teil vor dem Schrägstrich von „14/30“.
-pub(super) fn amount(s: &str) -> &str {
-    s.split_once('/').map_or(s, |(n, _)| n)
 }
 
 /// Kleiner wird die Zeile des Tages neben dem Bossbalken nicht, dann entfällt sie.
@@ -199,7 +189,7 @@ impl Hud {
             line(ITEM_BANNER, TextSlot::BANNER, &l.notes, NOTE_PX, None),
             Row {
                 id: ITEM_SAVED,
-                slot: TextSlot::JOIN,
+                slot: TextSlot::SAVED,
                 text: saved,
                 px: SAVED_PX,
                 alpha: if last { l.saved.alpha() } else { 0.0 },
@@ -299,10 +289,10 @@ impl Hud {
 
     fn lean_stock_size(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64) -> Size {
         let (mut w, mut n) = (0.0_f64, 0.0);
-        for (i, part) in st.parts.iter().enumerate().filter(|(_, s)| !s.res.is_empty()) {
+        for (i, part) in st.parts.iter().enumerate() {
             let (tw, _) = self
                 .paint
-                .measure_text(f, p, TextSlot::stock(i), amount(&part.text), STOCK_PX * k);
+                .measure_text(f, p, TextSlot::stock(i), &part.text, STOCK_PX * k);
             w = w.max(tw);
             n += 1.0;
         }

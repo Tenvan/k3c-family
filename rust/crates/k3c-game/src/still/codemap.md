@@ -6,9 +6,9 @@ Standbild: `k3c-game still <zustand> --out <png>` lädt einen Go-Zustand (`.stat
 
 ## Design
 
-- `mod.rs`: `Options`, `parse_args`, `render`/`render_with`, `run`, `config`, `hud_layout`.
+- `mod.rs`: `Options`, `parse_args`, `render`/`render_with`, `run`, `config`.
 - Eingaben: `state.rs` (`StillState`, `load_state`, `frame`: Sim-Welt, Biom, Level), `frame.rs` (`FrameFile`, `FrameExtras` für das HUD), `simview.rs` (`FixedSimView`: Antworten der Sim-Funktionen aus Datei), `inflate.rs` (eigener gzip-/Inflate-Leser, keine neue Abhängigkeit).
-- Zusammenbau: `compose.rs` (`Setup`, `Part`, `build_world`, `build_actors`, `build_hud`).
+- Zusammenbau: `compose.rs` (`Setup`, `Part`, `build_world`, `build_actors`).
 - Bild: `raster.rs` (`SoftCanvas`, `Image`: Software-`Canvas`), `raster_mirror.rs` (Spiegel-Fluss über `mirror_fragment`), `pngio.rs` (`write_png`, `read_png`).
 
 ## Flow
@@ -17,5 +17,5 @@ Standbild: `k3c-game still <zustand> --out <png>` lädt einen Go-Zustand (`.stat
 
 ## Integration
 
-- Abhängigkeiten: `k3c_sim`, `k3c_data`, `k3c_level`, `k3c_platform`, `view`, `art`, `actors`, `hud`, `props`, `world`.
+- Abhängigkeiten: `k3c_sim`, `k3c_data`, `k3c_level`, `k3c_platform`, `view`, `art`, `actors`, `props`, `world`.
 - Konsumenten: Unterbefehl `still`; `game::shots*` (`Image`, `SoftCanvas`), `menu` (Bild-Tests).

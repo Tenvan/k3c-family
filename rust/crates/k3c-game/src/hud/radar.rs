@@ -1,6 +1,6 @@
 //! Radar (B-090, B-1387): was auf der Ebene liegt, als Marken über ihre ganze Breite, dazu der Ausschnitt der Kamera.
-//! Reine Rechnung in einen wiederverwendeten Puffer. Gezeichnet wird in der gemalten Welt über die volle Breite der Hälfte
-//! im Fluss (`radar_plan.rs`, `radar_draw.rs`), im Papierschnitt als schmale Leiste (`drawworld.rs › draw_radar`).
+//! Reine Rechnung in einen wiederverwendeten Puffer. Gezeichnet wird über die volle Breite der Hälfte im
+//! Fluss (`radar_plan.rs`, `radar_draw.rs`).
 
 use super::texts::name_of;
 use crate::view::cell::Camera;
@@ -50,10 +50,6 @@ pub struct RadarMarker {
     pub own: bool,
     pub down: bool,
 }
-
-/// Maße der Leiste in px bei 1080 (radar.ts).
-pub const RADAR_HEIGHT: f64 = 20.0;
-pub const RADAR_MAX_WIDTH: f64 = 640.0;
 
 /// unit_pos ist die Lage x in 0..1 bei Levelbreite width (Breite 0: 0).
 pub fn unit_pos(x: f64, width: f64) -> f64 {
@@ -120,20 +116,8 @@ pub fn radar_view(k: &Camera, width: f64) -> (f64, f64) {
 /// Trenner zwischen den Biomen der Inselzeile.
 const BIOME_SEP: &str = " · ";
 
-/// biomes_key ist ein Schlüssel der Stufenliste (Sprache, Tiefe und Biom je Stufe) ohne Allokation; die Zeile wird nur
-/// bei Änderung neu gebaut.
-pub fn biomes_key(lang: &str, stages: &[Stage]) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    lang.hash(&mut h);
-    for s in stages {
-        (s.depth, &s.level).hash(&mut h);
-    }
-    h.finish()
-}
-
-/// island_biomes ist die Kompass-Zeile im Hub (LA1.3, B-1167): die Biome aller Stufen der Insel in Reihenfolge der
-/// Stufen, z. B. „Oberwelt (Wald) · Tiefe 1 (Höhle)“; bei einer Stufe nur ihr Biom (HB1.3: immer am Radar).
+/// island_biomes ist die Zeile der Pause-Seite (LA1.3, B-1167): die Biome aller Stufen der Insel in Reihenfolge der
+/// Stufen, z. B. „Oberwelt (Wald) · Tiefe 1 (Höhle)“; bei einer Stufe nur ihr Biom.
 pub fn island_biomes(lang: &str, stages: &[Stage]) -> String {
     if stages.is_empty() {
         return String::new();
@@ -147,10 +131,4 @@ pub fn island_biomes(lang: &str, stages: &[Stage]) -> String {
         out.push_str(&name_of(lang, "biome", &s.level, fallback));
     }
     out
-}
-
-/// radar_size ist die Größe der Leiste in einer Zelle der Breite cell_w beim Maßstab k: halb so breit wie die Zelle,
-/// höchstens 640 px bei 1080.
-pub fn radar_size(cell_w: f64, k: f64) -> (f64, f64) {
-    ((cell_w / 2.0).min(RADAR_MAX_WIDTH * k), RADAR_HEIGHT * k)
 }

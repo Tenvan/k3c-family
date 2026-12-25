@@ -4,10 +4,13 @@
 #![allow(clippy::unimplemented)] // HudSession bedient nur learn, respec und Einstellungen
 
 use std::cell::RefCell;
+use std::path::Path;
 use std::rc::Rc;
 
+use k3c_platform::{Affine, Canvas, Filter, FontId, Rect as PRect, TexId, Vertex};
+
 use super::Hud;
-use crate::art::{Config, Library, Painted};
+use crate::art::{Config, Font, Library, Painted, load_font};
 use crate::props::pending::{CombatSpot, Economy, SpotState};
 use crate::props::simview::SimView;
 use crate::view::frame::{Cue, CueKind, Frame, RouteIsland, Seat, Stage};
@@ -91,11 +94,52 @@ pub fn hud() -> Hud {
     Hud::new(None, Box::new(StubView))
 }
 
-/// painted_hud: wie `hud`, mit (leerer) gemalter Grafik; im Profil `k2c` gilt damit in der Oberwelt der knappe Modus.
+/// painted_hud: wie `hud`, mit einer Bibliothek und (leerer) gemalter Grafik.
 pub fn painted_hud() -> Hud {
     let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Dateien");
     lib.painted = Some(Rc::new(Painted::default()));
     Hud::new(Some(Rc::new(RefCell::new(lib))), Box::new(StubView))
+}
+
+/// font ist die Schrift des Spiels; fehlt ihre Datei, die eingebaute.
+pub fn font() -> Font {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/schrift/k3c.ttf");
+    load_font(&path, false).expect("Schrift")
+}
+
+/// Zeichenfläche, die Textur und Quelle jedes Sprites merkt.
+#[derive(Default)]
+pub struct Sprites(pub Vec<(TexId, PRect)>);
+
+impl Canvas for Sprites {
+    fn size(&self) -> (f32, f32) {
+        (1920.0, 1080.0)
+    }
+    fn texture_with(&mut self, _: &[u8], _: u32, _: u32, _: Filter) -> TexId {
+        TexId(0)
+    }
+    fn free_texture(&mut self, _: TexId) {}
+    fn sprite(&mut self, t: TexId, src: PRect, _: PRect, _: [f32; 4]) {
+        self.0.push((t, src));
+    }
+    fn sprite_tf(&mut self, t: TexId, src: PRect, _: Affine, _: [f32; 4]) {
+        self.0.push((t, src));
+    }
+    fn mesh(&mut self, _: TexId, _: &[Vertex], _: &[u16]) {}
+    fn rect(&mut self, _: PRect, _: [f32; 4]) {}
+    fn stroke_rect(&mut self, _: PRect, _: f32, _: [f32; 4]) {}
+    fn fill_circle(&mut self, _: f32, _: f32, _: f32, _: [f32; 4]) {}
+    fn stroke_circle(&mut self, _: f32, _: f32, _: f32, _: f32, _: [f32; 4]) {}
+    fn stroke_line(&mut self, _: f32, _: f32, _: f32, _: f32, _: f32, _: [f32; 4]) {}
+    fn fill_path(&mut self, _: &[[f32; 2]], _: [f32; 4]) {}
+    fn text(&mut self, _: &str, _: f32, _: f32, _: f32, _: [f32; 4]) {}
+    fn font(&mut self, _: &[u8]) -> Result<FontId, String> {
+        Err("keine Schrift".to_string())
+    }
+    fn text_font(&mut self, _: FontId, _: &str, _: f32, _: f32, _: f32, _: [f32; 4]) {}
+    fn text_width(&self, _: FontId, _: &str, _: f32) -> f32 {
+        0.0
+    }
 }
 
 /// two_players baut eine Insel mit zwei Monarchen und freien Skill-Punkten; Spieler 1 an der Tastatur, 2 am Pad.

@@ -1,19 +1,17 @@
-//! Zeichnen des knappen Modus (`lean.rs`, Lage `leanplace.rs`): Schrift mit weicher dunkler Kontur statt Kästen, das
+//! Zeichnen des Anzeige (`lean.rs`, Lage `leanplace.rs`): Schrift mit weicher dunkler Kontur statt Kästen, das
 //! Feierliche in Gold, Glut und Silber. Beutel in `drawpurse.rs`, Tag, Medaillons und Balken in `drawsign.rs`, die
 //! goldene Taste in `plaque.rs`.
 
 use k3c_platform::{Affine, Canvas};
 
 use super::Hud;
+use super::draw::screen_at;
 use super::drawsign::BarLook;
-use super::drawstock::{Icon, Icons};
-use super::drawworld::screen_at;
 use super::fonts::{PAPER_C, Rgba};
-use super::icons::{ICON_ANIM, resource_icon};
+use super::icons::ICON_ANIM;
 use super::layout::*;
 use super::leanplace::*;
 use super::paint::{Painter, TextSlot, Z_CONTENT};
-use super::purse::PURSE_ASSET;
 use super::radar_draw::radar_rect;
 use super::softpaint::halo;
 use super::state::SeatState;
@@ -25,12 +23,29 @@ use crate::view::cell::Cell;
 
 /// Farbe längerer Texte: warmes Papierweiß; Zahlen und Titel tragen Metall.
 pub const INK: Rgba = PAPER_C;
+/// Der ganze Beutel als Bild, wenn das Blatt der Anzeige fehlt.
+const PURSE_ASSET: &str = "icons/geldsack";
 /// Gemalte Rohstoffe in der Reihenfolge von `RESOURCE_ORDER`.
 const GOODS: [&str; RESOURCE_ORDER.len()] = ["holz", "stein", "kupfer", "eisen", "kristall"];
 /// Höhe über dem Boden in Units, aus der die Münzen zum Beutel fliegen: der Sattel des Königs.
 const KING_UNITS: f64 = 2.2;
 /// Höhe der Krone über dem Boden in Units.
 const KING_TOP: f64 = 4.0;
+
+/// Bilder, die ein Durchlauf der Anzeige braucht (None: Blatt fehlt).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Icons {
+    pub purse: Option<SheetFrame>,
+    /// je Rohstoff in der Reihenfolge von `RESOURCE_ORDER`
+    pub res: [Option<SheetFrame>; RESOURCE_ORDER.len()],
+}
+
+impl Icons {
+    /// Das Bild des Rohstoffs `res` (None für unbekannte).
+    pub fn of(&self, res: &str) -> Option<SheetFrame> {
+        RESOURCE_ORDER.iter().position(|r| *r == res).and_then(|i| self.res[i])
+    }
+}
 
 /// Womit und für wen gezeichnet wird.
 pub(super) struct Pen<'a, 'b> {
@@ -79,8 +94,8 @@ pub(super) fn metal(dst: &mut dyn Canvas, f: &mut Font, tones: Tones, s: &str, a
 }
 
 /// Zeichnet ein Icon seitentreu in das Quadrat der Kante `s`, unten bündig.
-pub(super) fn stamp(dst: &mut dyn Canvas, ic: &Icon, x: f64, y: f64, s: f64, a: f64) {
-    let (w, h) = (f64::from(ic.frame.src.w), f64::from(ic.frame.src.h));
+pub(super) fn stamp(dst: &mut dyn Canvas, ic: &SheetFrame, x: f64, y: f64, s: f64, a: f64) {
+    let (w, h) = (f64::from(ic.src.w), f64::from(ic.src.h));
     if w <= 0.0 || h <= 0.0 || a <= 0.0 {
         return;
     }
@@ -89,7 +104,7 @@ pub(super) fn stamp(dst: &mut dyn Canvas, ic: &Icon, x: f64, y: f64, s: f64, a: 
     let mut g = Affine::IDENTITY;
     g.scale(q as f32, q as f32)
         .translate((x + (s - w * q) / 2.0) as f32, (y + s - h * q) as f32);
-    dst.sprite_tf(ic.frame.tex, ic.frame.src, g, [1.0, 1.0, 1.0, a as f32]);
+    dst.sprite_tf(ic.tex, ic.src, g, [1.0, 1.0, 1.0, a as f32]);
 }
 
 /// Platz des Königs bei `x`: Keine Zeile liegt auf seiner Krone.
@@ -101,37 +116,25 @@ fn king_rect(c: &Cell, x: f64, k: f64) -> Rect {
 }
 
 impl Hud {
-    /// Legt die Blätter des knappen Modus bereit und liefert seine Icons: das gemalte Blatt, sonst der Papierschnitt.
+    /// Legt die Blätter der Anzeige bereit und liefert ihre Icons.
     pub fn lean_icons(&mut self, st: &SeatState) -> Icons {
         self.lean_art = self.find_lean_art(st);
-        let mut res = [None; RESOURCE_ORDER.len()];
-        for ((ic, r), goods) in res.iter_mut().zip(RESOURCE_ORDER).zip(GOODS) {
-            *ic = self
-                .painted_icon("anzeige/vorrat", goods)
-                .or_else(|| self.icon(resource_icon(r)));
-        }
         Icons {
-            purse: self
-                .painted_icon(PURSE_ASSET, ICON_ANIM)
-                .or_else(|| self.icon(PURSE_ASSET)),
-            res,
+            purse: self.painted_icon(PURSE_ASSET, ICON_ANIM),
+            res: GOODS.map(|goods| self.painted_icon("anzeige/vorrat", goods)),
         }
     }
 
-    fn painted_icon(&self, asset: &str, anim: &str) -> Option<Icon> {
+    fn painted_icon(&self, asset: &str, anim: &str) -> Option<SheetFrame> {
         let lib = self.lib.as_ref()?.try_borrow().ok()?;
         let c = lib.painted.as_ref()?.clip(asset, anim)?;
-        Some(Icon {
-            frame: SheetFrame {
-                tex: c.tex,
-                src: c.src(0),
-            },
-            fw: c.w as i64,
-            fh: c.h as i64,
+        Some(SheetFrame {
+            tex: c.tex,
+            src: c.src(0),
         })
     }
 
-    /// Zeichnet die Zelle im knappen Modus mit Textschrift und Titelschrift.
+    /// Zeichnet die Zelle im Anzeige mit Textschrift und Titelschrift.
     pub fn draw_lean(
         &mut self,
         dst: &mut dyn Canvas,
@@ -246,7 +249,7 @@ impl Hud {
     /// Vorrat untereinander: Icon und Zahl in Gold, Volles in Glut; Zuwachs hüpft.
     fn lean_stock(&mut self, pen: &mut Pen, st: &SeatState, art: &Icons, r: Rect) {
         let (k, a, mut y) = (pen.k, pen.lean.stock.alpha(), r.y);
-        for (i, part) in st.parts.iter().enumerate().filter(|(_, s)| !s.res.is_empty()) {
+        for (i, part) in st.parts.iter().enumerate() {
             let res = RESOURCE_ORDER.iter().position(|r| *r == part.res);
             let up = res.map_or(0.0, |i| pen.lean.hop(i, pen.lag));
             let (icon, s) = (STOCK_ICON * k, STOCK_ICON * k * (1.0 + 0.1 * up));
@@ -254,11 +257,11 @@ impl Hud {
             let x = r.x - 18.0 * k * (1.0 - a);
             let mid = (x + icon / 2.0, y + icon / 2.0);
             self.paint.glow(pen.dst, mid, icon, 0xffd070, 0.45 * up * a);
-            if let Some(ic) = art.of(&part.res) {
+            if let Some(ic) = art.of(part.res) {
                 let at = (x - (s - icon) / 2.0, y + icon - s - 15.0 * k * up);
                 stamp(pen.dst, &ic, at.0, at.1, s, a);
             }
-            let (s, px) = (amount(&part.text), STOCK_PX * k);
+            let (s, px) = (part.text.as_str(), STOCK_PX * k);
             let slot = TextSlot::stock(i);
             let (_, h) = self.paint.measure_text(pen.title.as_deref(), pen.p, slot, s, px);
             let tones = if part.full { EMBER } else { GILT };
