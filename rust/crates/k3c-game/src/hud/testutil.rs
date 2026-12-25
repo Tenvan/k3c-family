@@ -23,6 +23,39 @@ pub const PAD: DeviceID = DeviceID::new(DeviceKind::Gamepad, 0);
 /// StubView liefert für jede Welt dieselbe, leere Wirtschaft (die Sim-Seite kommt mit RU15 und RU18).
 pub struct StubView;
 
+/// ShipView: wie `StubView`, aber das Schiff nimmt Münzen, bis sein Ausbau läuft (Laderaum, B-1434).
+pub struct ShipView;
+
+impl SimView for ShipView {
+    fn site_payable(&self, _w: &World, s: &Site) -> bool {
+        s.kind == "ship" && s.upgrade.is_empty()
+    }
+    fn economy_of(&self, w: &World) -> Economy {
+        StubView.economy_of(w)
+    }
+    fn site_gold_left(&self, w: &World, s: &Site) -> (i64, bool) {
+        StubView.site_gold_left(w, s)
+    }
+    fn site_needs_clearing(&self, w: &World, s: &Site) -> bool {
+        StubView.site_needs_clearing(w, s)
+    }
+    fn shield_rack(&self, w: &World) -> (f64, i64, bool) {
+        StubView.shield_rack(w)
+    }
+    fn combat_spots(&self, w: &World) -> Vec<CombatSpot> {
+        StubView.combat_spots(w)
+    }
+    fn at_lair(&self, w: &World, p: &Player) -> bool {
+        StubView.at_lair(w, p)
+    }
+    fn spot_near(&self, w: &World, s: &CombatSpot, p: &Player) -> bool {
+        StubView.spot_near(w, s, p)
+    }
+    fn spot_state(&self, w: &World, s: &CombatSpot, p: &Player) -> SpotState {
+        StubView.spot_state(w, s, p)
+    }
+}
+
 impl SimView for StubView {
     fn economy_of(&self, _w: &World) -> Economy {
         Economy::default()

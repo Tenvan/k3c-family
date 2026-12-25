@@ -5,17 +5,20 @@
 //! zählen nur am Steg (`harbor_reach`), der Monarch läuft beim Blättern mit, B bleibt unbelegt. A ist im Spiel auch
 //! Bezahlen: Ein Bestätigen am Steg verbraucht die Eingabe des Spielers (`Overlay::consumed`), damit nichts mitbezahlt
 //! wird, und zwar bis er A loslässt: Bezahlen ist ein gehaltener Befehl (B-1006).
+//! Nimmt das Schiff selbst Münzen (Laderaum), öffnet nur ein kurzer Druck die Karte, Halten zahlt (B-1434).
 
 use std::sync::OnceLock;
 
 use super::Hud;
 use super::seekarte::SeaView;
 use super::texts::tr;
+use crate::props::simview::SimView;
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
 use crate::view::input::{Action, DeviceInput, Input};
 use crate::view::session::Session;
 use k3c_data::Source;
 use k3c_sim::state::{Player, World};
+use k3c_sim::world::vals;
 
 /// SHIP_KIND ist die Art des Schiffs am Steg (sim ship.go); der Steg liegt am Schiff.
 pub const SHIP_KIND: &str = "ship";
@@ -66,6 +69,16 @@ pub fn at_harbor(w: &World, m: &Player) -> bool {
     w.sites.iter().any(|s| s.kind == SHIP_KIND && (m.x - s.x).abs() <= r)
 }
 
+/// So viele Takte (30 je Sekunde) misst das Schiff einen Druck; hält der Spieler länger, zahlt er (B-1434).
+pub const HOLD_TICKS: u32 = 8;
+
+/// hold_open meldet, ob Halten am Schiff bezahlt: Es nimmt Münzen (Laderaum), und der Monarch `m` steht in
+/// Zahl-Reichweite. Eingabe und Hinweis fragen dasselbe.
+pub fn hold_open(w: &World, m: &Player, sv: &dyn SimView) -> bool {
+    let ship = w.sites.iter().find(|s| s.kind == SHIP_KIND && sv.site_payable(w, s));
+    ship.is_some_and(|s| (m.x - s.x).abs() <= vals(w).economy.pay_range_units)
+}
+
 /// withdraw nimmt die Wahl des Spielers zurück (die Simulation ignoriert es, wenn er nicht gewählt hat). Eine
 /// Ablehnung heißt: Der Wechselpunkt ist zu oder das Schiff legt schon ab, dann gibt es nichts zurückzunehmen.
 fn withdraw(s: &mut dyn Session, player: i64) {
@@ -78,6 +91,8 @@ fn withdraw(s: &mut dyn Session, player: i64) {
 enum Lid {
     /// zu und nicht verlangt
     Idle,
+    /// zu, der Druck wird noch gemessen (B-1434)
+    Press,
     /// eben geöffnet
     Opened,
     /// eben mit B bzw. Esc geschlossen
@@ -88,10 +103,31 @@ enum Lid {
     Use,
 }
 
-fn lid(sea: &mut SeaView, di: &DeviceInput) -> Lid {
+/// press misst den Druck auf die geschlossene Karte: `Some`, solange sie zu bleibt; `None` öffnet sie.
+fn press(sea: &mut SeaView, di: &DeviceInput, hold: bool) -> Option<Lid> {
+    let hit = di.actions.contains(&Action::Confirm);
+    let held = std::mem::take(&mut sea.press);
+    if held == 0 && !hit {
+        return Some(Lid::Idle);
+    }
+    if held > 0 && di.actions.iter().any(|a| matches!(a, Action::Menu | Action::Home)) {
+        return Some(Lid::Pause);
+    }
+    // Losgelassen, noch einmal gedrückt oder nichts mehr zu bezahlen: Es war ein Tippen
+    if !di.command.pay || !hold || (held > 0 && hit) {
+        return None;
+    }
+    if held >= HOLD_TICKS {
+        return Some(Lid::Idle); // gehalten: ab jetzt zahlt die Simulation
+    }
+    sea.press = held + 1;
+    Some(Lid::Press)
+}
+
+fn lid(sea: &mut SeaView, di: &DeviceInput, hold: bool) -> Lid {
     if !sea.open {
-        if !di.actions.contains(&Action::Confirm) {
-            return Lid::Idle;
+        if let Some(shut) = press(sea, di, hold) {
+            return shut;
         }
         sea.ask(); // der Druck öffnet nur, er wählt noch nicht
         return Lid::Opened;
@@ -118,13 +154,12 @@ impl Hud {
         };
         let (di, ok) = input.of(seat.device);
         let world = f.stage(seat.stage).and_then(|g| g.world.as_deref());
+        let pier = f.monarch(seat.player).zip(world);
+        let pier = pier.filter(|(m, w)| m.crown.is_none() && at_harbor(w, m));
         let sea = &mut self.seats[p].sea;
-        let at = match (f.monarch(seat.player), world) {
-            (Some(m), Some(w)) => m.crown.is_none() && at_harbor(w, m),
-            _ => false,
-        };
-        if !sea.offered || !ok || seat.lost || !at {
-            sea.hold = false; // Steg verlassen, Krone verloren, Gerät getrennt, Karte zu: Sperre endet
+        let hold = sea.manual && !sea.open && pier.is_some_and(|(m, w)| hold_open(w, m, self.view.as_ref()));
+        if !sea.offered || !ok || seat.lost || pier.is_none() {
+            (sea.hold, sea.press) = (false, 0); // Steg verlassen, Krone verloren, Gerät getrennt, Karte zu: Sperre endet
             if sea.manual && sea.asked {
                 sea.shut();
                 withdraw(s, seat.player);
@@ -133,6 +168,7 @@ impl Hud {
         }
         sea.hold = sea.hold && di.command.pay; // losgelassen: Sperre endet, A zahlt wieder
         if busy {
+            sea.press = 0;
             return sea.hold;
         }
         let mut cue = |kind: CueKind, text: &str| {
@@ -144,8 +180,9 @@ impl Hud {
             });
         };
         if sea.manual {
-            match lid(sea, &di) {
+            match lid(sea, &di, hold) {
                 Lid::Idle => return sea.hold,
+                Lid::Press => return true,
                 Lid::Opened => {
                     cue(CueKind::ChartOpened, "");
                     return true;

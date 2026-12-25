@@ -115,6 +115,18 @@ pub fn next_level(w: &World, isl: Option<&IslandRef>, s: &Site) -> Option<LevelD
     Some(next)
 }
 
+/// Die Hub-Stufe, die dem nächsten Ausbau des gebauten Platzes `s` noch fehlt (B-1251, nur für die Anzeige); `None`, wenn
+/// nichts gesperrt ist, der Platz schon ausgebaut wird oder am Ende ist oder die Burg diese Stufe nie erreicht.
+pub fn locked_by_hub(w: &World, s: &Site) -> Option<i64> {
+    if is_hub_site(w, s) || s.kind == SHIP_KIND || s.state != "built" || !s.upgrade.is_empty() {
+        return None;
+    }
+    let n = level_of(w, s) + 1;
+    let has = |levels: &[LevelData]| n <= levels.len() as i64;
+    let known = vals(w).buildings.get(&s.kind).is_some_and(|b| has(&b.levels));
+    (known && w.hub_level < n && has(&hub_of(w).levels)).then_some(n)
+}
+
 /// Go: `hubStepOf`: Schritt `step` (ab 1) der Hub-Stufe `lv` mit dem Material-Tor in den Kosten; ohne Steps die Stufe selbst.
 pub fn hub_step_of(lv: &LevelData, step: i64) -> LevelData {
     if lv.steps.is_empty() {

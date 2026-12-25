@@ -78,11 +78,11 @@ impl Tip {
         }
     }
 
-    /// Taste oder Bild vor dem Text: eine Taste nur, wo man zahlt.
+    /// Taste oder Bild vor dem Text: eine Taste nur, wo sie wirkt.
     fn lead(&mut self, lang: &str, profile: &str) {
         self.icon = GuideIcon::None;
         let pays = match self.from {
-            Source::Action(k) => k != HintKind::Lair,
+            Source::Action(k) => k.acts(),
             Source::Guide(id, _) => {
                 self.icon = guide_image(id, true);
                 false

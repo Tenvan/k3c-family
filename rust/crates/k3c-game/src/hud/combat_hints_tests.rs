@@ -1,7 +1,7 @@
 //! Hinweise an Horn und Banner (NW10.6, B-1398): nur am eigenen Zahlziel, je Monarch getrennt.
 
-use super::{HintKind, action_hint, hint_text};
 use crate::hud::banner::event_text;
+use crate::hud::hints::{HintKind, action_hint, hint_text};
 use crate::props::pending::LiveSimView;
 use crate::view::frame::Event;
 use k3c_sim::combat::{SpotKind, combat_spots};
@@ -10,7 +10,7 @@ use k3c_sim::state::{Player, Site, Troop, World};
 
 /// Die erste Ebene einer neuen Insel am rechten Tor: ein Führer mit einem Soldaten und ein freier Krieger; Monarch 0 steht
 /// am Horn, Monarch 1 am Banner.
-fn stage() -> World {
+pub(super) fn stage() -> World {
     let data = k3c_data::load_all(&k3c_data::Source::Embedded).expect("Daten");
     let hub = k3c_data::Source::Embedded.read("hub.json").expect("hub.json");
     let rules = k3c_level::rules::Rules::from_data(&data, &hub).expect("Regeln");
@@ -64,7 +64,7 @@ fn stage() -> World {
     w
 }
 
-fn hint(lang: &str, w: &World, i: usize) -> (HintKind, String) {
+pub(super) fn hint(lang: &str, w: &World, i: usize) -> (HintKind, String) {
     let k = action_hint(lang, w, &w.players[i], &LiveSimView);
     (k.kind, hint_text(&k))
 }
@@ -72,13 +72,19 @@ fn hint(lang: &str, w: &World, i: usize) -> (HintKind, String) {
 #[test]
 fn zwei_monarchen_sehen_verschiedene_hinweise() {
     let mut w = stage();
-    assert_eq!(hint("de", &w, 0), (HintKind::Attack, "Zum Angriff blasen".into()));
+    assert_eq!(
+        hint("de", &w, 0),
+        (HintKind::Attack, "Zum Angriff blasen: 2 Gold".into())
+    );
     assert_eq!(hint("de", &w, 1), (HintKind::Follow, "Mir nach!".into()));
-    assert_eq!(hint("en", &w, 0).1, "Sound the attack");
+    assert_eq!(hint("en", &w, 0).1, "Sound the attack: 2 gold");
     assert_eq!(hint("en", &w, 1).1, "Follow me!");
     w.troops[0].sortie = 1.0;
-    assert_eq!(hint("de", &w, 0), (HintKind::Recall, "Zum Rückzug blasen".into()));
-    assert_eq!(hint("en", &w, 0).1, "Sound the retreat");
+    assert_eq!(
+        hint("de", &w, 0),
+        (HintKind::Recall, "Zum Rückzug blasen: 2 Gold".into())
+    );
+    assert_eq!(hint("en", &w, 0).1, "Sound the retreat: 2 gold");
     assert_eq!(hint("de", &w, 1).0, HintKind::Follow, "das Banner bleibt, wie es ist");
 }
 
