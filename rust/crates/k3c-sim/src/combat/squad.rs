@@ -5,6 +5,8 @@
 use serde_json::json;
 
 use super::data::group_size;
+use super::retinue::{both, lord};
+use super::spots::side_index;
 use super::{is_soldier, leave_squad, player_by_id, squad_target, troop_side};
 use crate::state::common::{event, outer_wall};
 use crate::state::links::{crowned, emit, unit_x};
@@ -64,9 +66,10 @@ pub fn guarded_leader(w: &World, ti: usize) -> bool {
 /// Go: `stepGroups`: pflegt die Gruppen: Schilde vergeben, Führer ernennen, Gruppen füllen, Einsatz beenden ohne Ziel.
 pub fn step_groups(w: &mut World, v: &WorldValues) {
     for ti in 0..w.troops.len() {
-        // Mitglieder ohne Führer (er ist gefallen) sind wieder frei
+        // Mitglieder ohne Führer (er ist gefallen) und Gefolge ohne Banner sind wieder frei
         let t = &w.troops[ti];
-        if t.group != 0 && !t.leader && !crate::state::common::troop_by_id(w, t.group).is_some_and(|l| l.leader) {
+        let led = || crate::state::common::troop_by_id(w, t.group).is_some_and(|l| l.leader);
+        if t.group != 0 && !t.leader && !led() && lord(w, v, t).is_none() {
             leave_squad(w, ti);
         }
     }
@@ -96,9 +99,9 @@ pub fn step_groups(w: &mut World, v: &WorldValues) {
 }
 
 /// Go: `fillGroup`: holt einen freien Soldaten der Seite in die Gruppe des Führers `li` (einen je Tick), bis `groupSize`
-/// erreicht ist.
+/// erreicht ist. Mit nativen Regeln nur am Tor: Wer neu ist, läuft keiner Gruppe hinterher, die unterwegs ist (NW10.1).
 fn fill_group(w: &mut World, v: &WorldValues, li: usize) {
-    if group_count(w, li) >= group_size(v) {
+    if group_count(w, li) >= group_size(v) || (both(v) && w.troops[li].sortie != 0.0) {
         return;
     }
     let side = troop_side(w, &w.troops[li]);
@@ -127,10 +130,28 @@ pub fn send_groups(w: &mut World, side: f64) {
     for &li in &leaders {
         w.troops[li].sortie = side;
     }
+    w.combat.horn_at[side_index(side)] = Some(w.time);
     emit(
         w,
         "attackOrdered",
         event(json!({"side": side as i64, "groups": leaders.len()})),
+    );
+}
+
+/// NW10.1: ruft alle Gruppen der Seite, die unterwegs sind, ans Tor zurück.
+pub fn recall_groups(w: &mut World, side: f64) {
+    let mut groups = 0;
+    for li in leaders_of(w, side) {
+        if w.troops[li].sortie != 0.0 {
+            w.troops[li].sortie = 0.0;
+            groups += 1;
+        }
+    }
+    w.combat.horn_at[side_index(side)] = Some(w.time);
+    emit(
+        w,
+        "groupsRecalled",
+        event(json!({"side": side as i64, "groups": groups})),
     );
 }
 

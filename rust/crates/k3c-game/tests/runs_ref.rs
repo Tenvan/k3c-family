@@ -92,6 +92,18 @@ fn without_marked_limit(line: &str) -> String {
     }
 }
 
+/// NW10: `economy.json` führt mit `folk` die Werte der eigenen Leute, Go kennt sie nicht. Nur dieses Objekt fällt weg; es
+/// ist flach und steht als Letztes in der Datei.
+fn without_folk(line: &str) -> String {
+    let Some((head, rest)) = line.split_once(",\"folk\":{") else {
+        return line.to_string();
+    };
+    match rest.split_once('}') {
+        Some((_, after)) => format!("{head}{after}"),
+        None => line.to_string(),
+    }
+}
+
 /// WN2.3: Die Welt-Daten sind seit dem Orakel geändert: Sengoku erbt nicht mehr von Nil, die Gegner-Namen in Nil stehen
 /// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. Aus `world values` der Welt Nil fallen genau diese
 /// Unterschiede.
@@ -253,7 +265,7 @@ fn without_side_lair(line: &str) -> String {
 
 /// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
 fn without_world_edits(name: &str, l: &str) -> String {
-    let l = without_top_hub_level(&without_marked_limit(&without_welt_events(l)));
+    let l = without_top_hub_level(&without_folk(&without_marked_limit(&without_welt_events(l))));
     let l = without_hub_notes(&l);
     without_ship_costs(&match name {
         "world-values-standard.json" => without_per_day(&l),

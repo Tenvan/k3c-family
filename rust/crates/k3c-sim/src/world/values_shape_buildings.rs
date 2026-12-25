@@ -86,6 +86,7 @@ const ECONOMY: &[Field] = &[
     ("RecruitCamp", recruit_camp),
     ("Merchant", merchant),
     ("Combat", combat),
+    ("Folk", || Shape::Struct(FOLK)), // NW10: liest nur die Sim (`state/folk.rs`)
 ];
 
 /// Go: `economyData`.
@@ -158,6 +159,26 @@ const COMBAT: &[Field] = &[
     ("StandRangeFactor", float),
     ("FollowUnits", float),
     ("ShieldArriveUnits", float),
+];
+
+const FOLK: &[Field] = &[
+    ("BannerOffsetUnits", float),
+    ("BannerOutUnits", float),
+    ("RecallSeconds", float),
+    ("StairsUnits", float),
+    ("HomeWarriors", int),
+    ("EscortEndSeconds", float),
+    ("SallyUnits", float),
+    ("SallyFrontUnits", float),
+    ("SallySafeUnits", float),
+    ("SallyHoldUnits", float),
+    ("CoverMarginUnits", float),
+    ("CoverSpeed", float),
+    ("RestBelow", float),
+    ("RestShare", float),
+    ("WatchWarriors", int),
+    ("WatchArchers", int),
+    ("WatchSurfaceMin", int),
 ];
 
 fn combat() -> Shape {

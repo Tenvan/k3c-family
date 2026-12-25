@@ -25,7 +25,7 @@ Wo diese Datei einer älteren Regel widerspricht, gilt diese Datei; die anderen 
 
 | Regel | Begründung | Daten | Zielkorridor |
 |---|---|---|---|
-| **Eine Variante je Welt:** `groups` (**Standard**) oder `general`. Fehlt das Feld, gilt `groups`. Zusätzlich `combat.groupSize` (Standard 5, nur `groups`). Das Feld ist ein optionales Feld der Welt-Datei (`welten.md` § 2). | Jede Welt kann anders spielen; der Standard bleibt einfach. | `data/worlds/<id>.json` › `combat` `{mode, groupSize}` | – |
+| **Variante je Welt:** `groups` (**Standard**) oder `general`. Fehlt das Feld, gilt `groups`. In `groups` stehen Horn **und** Banner nebeneinander (§ 3.5, NW10.1). Zusätzlich `combat.groupSize` (Standard 5, nur `groups`). Das Feld ist ein optionales Feld der Welt-Datei (`welten.md` § 2). | Jede Welt kann anders spielen; der Standard bleibt einfach. | `data/worlds/<id>.json` › `combat` `{mode, groupSize}` | – |
 
 ### 3.1 Variante `groups` (Standard)
 
@@ -34,7 +34,7 @@ Wo diese Datei einer älteren Regel widerspricht, gilt diese Datei; die anderen 
 | **Schild an der Burg:** Erst ab **Hub-Stufe 2** (`combat.shieldMinHubLevel`; darunter keine Zahlstelle und kein Gestell) verkauft ein Zahlziel an der Burg höchstens `combat.shieldStackMax` (5) gebaute, noch nicht abgeholte Schilde, die als Stapel auf einem Gestell neben der Burg liegen (KS7, B-942); es verkauft ein Schild für **10 Gold** (Startwert). Ein **Soldat** (Krieger, auch Elite), der sich das Schild holt, wird **Gruppenführer**. Bogenschützen und Bürger werden nie Führer. | Der Spieler baut Gruppen gezielt auf, mit Gold als Preis. | `data/economy.json` › `combat.shieldCost` | – |
 | **Gruppe** = Gruppenführer + **5 Soldaten** (`combat.groupSize` je Welt). Die Soldaten stammen aus den Kriegern des Hubs und zählen weiter zum Truppen-Limit (`buerger.md` § 3). | Kleine, überschaubare Trupps. | `data/worlds/<id>.json` › `combat.groupSize` | – |
 | **Angriffs-Auslöser:** Links und rechts steht je ein Auslöser als Horn auf einem Pfahl **außerhalb (vor) dem äußersten Tor** (`outerWall`, Abstand `combat.gateOutUnits`; Bauplätze näher als `combat.spotClearUnits` schieben ihn nach außen, KS7, B-941); ihn zu bezahlen kostet **2 Gold** (Startwert) und schickt **alle Gruppen** zum Angriff, zum nächsten Portal oder zu Gegnern auf dem Weg (Richtung = Seite des Auslösers, Annahme, ungeprüft). | Ein Knopf für den Angriff, wie im Vorbild. | `data/economy.json` › `combat.triggerCost` | – |
-| **Kampf:** Die Gruppe kämpft, bis das Portal zerstört oder die Gruppe aufgerieben ist. Danach oder ohne Ziel **kehrt sie ans Tor zurück**. **Nur Soldaten** rücken aus; Bogenschützen bleiben an Mauer und Turm. | Die Verteidigung bleibt stehen, während die Soldaten angreifen. | – | – |
+| **Kampf:** Die Gruppe kämpft, bis das Portal zerstört oder die Gruppe aufgerieben ist oder das Horn sie zurückruft (§ 3.5). Danach oder ohne Ziel **kehrt sie ans Tor zurück**. **Nur Soldaten** rücken aus; Bogenschützen bleiben an Mauer und Turm. | Die Verteidigung bleibt stehen, während die Soldaten angreifen. | – | – |
 | **Schilde lassen sich nicht aufsammeln.** Der Führer verliert sein Schild **erst als Letzter seiner Gruppe**; dann ist er Bürger wie jeder getroffene Kämpfer (§ 4). | Der Verlust des Führers beendet die Gruppe. | – | – |
 
 ### 3.2 Variante `general`
@@ -56,7 +56,7 @@ Ansage 🧑 vom 2026-12-24, nur native Regeln. Laufen darf jeder an jedem vorbei
 | **Reihe am Posten:** Die Krieger beginnen 1 Unit hinter der äußersten Mauer ihrer Seite, die Schützen 2 Units dahinter. Die Reihe wächst **nach innen**, nie vor die Mauer, notfalls über die Burg hinaus bis zur anderen Mauer. Bauplätze bleiben in der Reihe frei. Erst wenn der ganze Hof voll ist, stehen sie enger. | Wird die Truppe größer, wird die Reihe breiter statt dichter. | – | – |
 | **Kampfkraft bleibt:** Wer seinen Platz in der Reihe erreicht hat, kämpft, als stünde er an ihrer **Front**. Reichweite und Schaden sind dieselben wie zuvor, auch für den Letzten der Reihe. Getroffen wird jeder dort, wo er steht. | Eine breite Reihe darf die Truppe nicht schwächen. | – | – |
 | **Kein Zittern, kein Platztausch:** Ein Platz bleibt, solange sein Zweck bleibt. Fällt jemand, rückt niemand nach; die Lücke füllt der Nächste, der kommt. Wandert die Mauer, das Ziel oder der Monarch, zieht die Reihe geschlossen mit. | Wer steht, bleibt stehen. | – | – |
-| **Trupp und Gefolge:** Vor dem Portal stehen die Führer vorn, ihre Soldaten dahinter. Beim Monarchen mit Banner beginnt die Reihe neben dem Pferd, Soldaten vor ihm, Schützen hinter ihm. Nimmt er das Banner am vollen Tor auf, sammeln sie sich um ihn, wo Platz ist, und schließen auf, sobald er losreitet. | Der Trupp ist im Feld einzeln zu erkennen. | – | – |
+| **Trupp und Gefolge:** Vor dem Portal stehen die Führer vorn, ihre Soldaten dahinter. Beim Monarchen mit Banner (Trupp oder Gefolge) beginnt die Reihe neben dem Pferd, Soldaten vor ihm, Schützen hinter ihm. Nimmt er das Banner am vollen Tor auf, sammeln sie sich um ihn, wo Platz ist, und schließen auf, sobald er losreitet. | Der Trupp ist im Feld einzeln zu erkennen. | – | – |
 | **Arbeit am selben Ort** (Ader, Bauplatz, Reparatur, Regal, Treppe): Der Erste steht genau dort, die anderen daneben, höchstens 3 Units entfernt. Sie arbeiten so schnell wie zuvor. Auch Schutzplätze an der Burg, Bummeln und Warten haben eigene Plätze. | Auch Bürger stehen nie aufeinander. | – | – |
 | **Lava und Flut:** Dort bekommt niemand einen Platz; die Reihe überspringt den Streifen. | Niemand verbrennt, weil die Reihe breiter wird. | – | – |
 | **Laden:** Jeder steht nach dem Laden dort, wo er beim Speichern stand, auch hinter der Lücke eines Gefallenen; erst eine Lücke über 6 Units füllen die Hinteren auf. Der Spielstand hat dafür kein neues Feld. | – | – | – |
@@ -72,6 +72,19 @@ Ansage 🧑 vom 2026-12-24, nur native Regeln.
 | **Niemand läuft hinterher:** Verlässt der Gegner die Reichweite oder flieht er, geht es weiter zum Boss. Gegner außerhalb der Reichweite, auch Flieger und andere Bosse, halten niemanden auf. | Das Ziel bleibt der Boss. | – | – |
 | **Portal am Weg:** Kommt laufend Nachschub, hält der Trupp die Stellung und rückt in jeder Lücke vor. | – | – | – |
 | **Am Boss** kämpfen alle wie bisher: Ist er in Reichweite oder der Platz bei ihm erreicht, hält kein anderer Gegner sie mehr auf. In der Lava bleibt niemand stehen. | – | – | – |
+
+### 3.5 „Mir nach!“ und „Zum Rückzug blasen“ (B-1398)
+
+Auswahl 🧑 vom 2026-12-24, nur native Regeln und Variante `groups`. Alle Werte vorläufig, `data/economy.json` › `folk`.
+
+| Regel | Begründung | Daten | Zielkorridor |
+|---|---|---|---|
+| **Banner neben dem Horn:** An jedem äußersten Tor steht **4,5 Units** weiter außen als das Horn ein Banner; Bauplätzen weicht es aus. Es kostet **1 Gold** und lässt sich nehmen, wenn der Monarch noch keines trägt und die Seite einen freien Kämpfer hat. Ein näherer Bauplatz wird vor dem Banner bezahlt; das Horn geht Bauplätzen weiter vor. | Der Monarch führt selbst, ohne auf Gruppen zu verzichten. | `folk.bannerOffsetUnits`, `combat.bannerCost` | – |
+| **Gefolge:** Dem Monarchen folgen bis zu 5 Krieger und 5 Schützen, die gerade frei sind, je Monarch ein eigenes Gefolge. Gruppen und Schildholer bleiben, wo sie sind; Schützen am Boden kommen vor denen auf dem Turm. | Beide Monarchen können gleichzeitig führen. | `combat.troopSoldiers`, `combat.troopArchers` | – |
+| **Ausrücken:** Ausgerückt ist er erst **6 Units** jenseits des Banners; bis dahin füllt sich das Gefolge auf, und er darf mit ihm in den Hof. Danach rückt niemand nach. | Niemand läuft einzeln hinterher. | `folk.bannerOutUnits` | – |
+| **Entlassen:** Nach dem Ausrücken entlässt ihn erst der Weg zurück hinter das äußerste Tor, ebenso der Verlust der Krone. Eine zerstörte Mauer entlässt niemanden. Reitet er vor dem Ausrücken durch das andere Tor, wechselt die Seite mit ihm. | – | – | – |
+| **Rückruf:** Ist eine Gruppe der Seite unterwegs, ruft das Horn **alle** Gruppen dieser Seite zurück, sonst schickt es sie los. Der Preis ist derselbe. Nach jedem Signal bleibt das Horn dieser Seite **5 s** gesperrt, für Rückruf wie Angriff; auch wer die Taste weiter hält, zahlt danach neu. | Ein verlorener Angriff lässt sich abbrechen. | `folk.recallSeconds`, `combat.triggerCost` | – |
+| **Nachschub:** Eine Gruppe füllt sich nur am Tor auf, nicht unterwegs. | Neue sammeln sich am Tor. | – | – |
 
 ## 4. Kämpfer und Bürger
 
