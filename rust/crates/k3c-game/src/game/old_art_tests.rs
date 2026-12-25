@@ -1,5 +1,5 @@
-//! B-1383/AC-02: In der gemalten Welt fragt das Zeichnen kein Papierblatt und kein Rig an, malt keine Farbform an seiner Stelle
-//! und lässt nichts leer. Der Test stellt jede Stufe jeder Welt mit allem, was darin vorkommen kann, und zeichnet sie wie das
+//! B-1383/AC-02: In der gemalten Welt fehlt dem Zeichnen kein Blatt, es malt keine Farbform an seiner Stelle und lässt nichts
+//! leer. Der Test stellt jede Stufe jeder Welt mit allem, was darin vorkommen kann, und zeichnet sie wie das
 //! Spiel zu zweit; Spielende, Startfilm und Kulisse stehen in `old_art_late.rs`. Geladen ist genau das Paket der Stufe,
 //! `art::asked` merkt jeden Fund. Ohne gemalte Bilder übersprungen, mit `K3C_PAINTED_REQUIRE` (CI) ein Fehler.
 
@@ -221,28 +221,6 @@ fn gemalte_welt_fragt_kein_altes_bild_an() {
             "der Merker hört die fehlende Ebene nicht: {bare:#?}"
         );
     });
-}
-
-/// Solange es die Papierwege gibt, hört der Merker jede Anfrage an sie, auch die vergebliche.
-#[test]
-fn der_merker_hoert_papierblatt_und_rig() {
-    let mut lib = show::library();
-    asked::take();
-    let heard = |what: &str| {
-        let found = asked::take();
-        assert_eq!(found.keys().map(String::as_str).collect::<Vec<_>>(), [what]);
-        assert!(
-            std::panic::catch_unwind(|| verdict(&found)).is_err(),
-            "{what} geht durch"
-        );
-    };
-    assert!(lib.sheet("icons/muenze", "idle").is_none());
-    heard("icons/muenze › idle");
-    assert!(!lib.lacks("objekte/truhe", "auf"));
-    heard("objekte/truhe › auf");
-    let mut canvas = k3c_platform::NullCanvas::default();
-    assert!(lib.new_actor(&mut canvas, "figuren/monarch", "", "").is_err());
-    heard("Rig figuren/monarch");
 }
 
 /// Der Merker hält ein fehlendes Blatt und eine Form fest, und das Urteil lässt beide nicht durchgehen.

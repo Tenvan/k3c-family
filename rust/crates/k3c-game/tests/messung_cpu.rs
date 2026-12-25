@@ -37,7 +37,7 @@ struct Pass {
 
 fn run_pass(file: &Path, frames: usize) -> Pass {
     let t = load_stream(file).expect("Aufzeichnung laden");
-    let cfg = k3c_game::still::config(&root(), None);
+    let cfg = k3c_game::art::repo_config(&root());
     let mut app = ReplayApp::with_config(t, Some(cfg));
     let (input, mut canvas) = (InputState::default(), NullCanvas::painting());
     app.draw(&mut canvas, 0.0);
@@ -111,7 +111,7 @@ fn cpu_zeit_der_zeichner() {
     println!(
         "Datei: {} · Grafik: {:?}",
         file.display(),
-        k3c_game::still::config(&root(), None).grafik_dir
+        k3c_game::art::repo_config(&root()).grafik_dir
     );
     for n in 1..=passes {
         let p = run_pass(&file, frames);

@@ -2,6 +2,7 @@
 
 use std::mem::take;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
+use std::path::Path;
 
 use k3c_platform::{Canvas, Rect};
 
@@ -10,6 +11,7 @@ use crate::hud::paint::Z_CONTENT;
 use crate::view::cell::{rect, window_cell};
 use crate::view::frame::Scenery;
 use crate::view::layer::Layer;
+use crate::view::roles::REPORTS_DIR;
 use crate::view::screen::Z_ASK;
 
 /// Ebene der Fenster-Aufrufe (Overlay-Drawer, oberster Screen, Leistungsanzeige): über dem HUD (`Z_CONTENT`). Die
@@ -22,6 +24,7 @@ impl Game {
     /// Zeichnet den Fehler, die Schiffsfahrt bzw. die Ladeanzeige, sonst das Spiel (`draw_game`).
     pub(super) fn draw_frame(&mut self, c: &mut dyn Canvas, alpha: f64) {
         self.run_pending_load(c);
+        self.dev_shot(c, Path::new(REPORTS_DIR));
         if let Some(f) = self.fault.as_ref() {
             f.draw(c);
         } else if self.voy.on {
@@ -30,7 +33,6 @@ impl Game {
             self.draw_loading(c);
         } else {
             self.draw_game(c, alpha);
-            self.dev_shot(alpha);
             return;
         }
         if let Some(sh) = self.shots.as_mut() {

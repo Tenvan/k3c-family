@@ -24,7 +24,7 @@ fn file() -> PathBuf {
 /// Die gemalte Grafik des Repos (`K3C_GRAFIK_DIR` gilt vor); ohne sie `None` mit Hinweis, mit `K3C_PAINTED_REQUIRE` (CI) ein
 /// Fehler.
 pub(crate) fn grafik() -> Option<Config> {
-    let cfg = crate::still::config(&root(), None);
+    let cfg = crate::art::repo_config(&root());
     if complete::files(&cfg.grafik_dir).is_ok() {
         return Some(cfg);
     }
@@ -98,7 +98,7 @@ fn wiedergabe_ohne_panik_bis_zum_ende() {
     assert!(hl.report.app.playback().finished());
 }
 
-/// NW14 AC-02: Die Wiedergabe lädt und zeichnet nur Gemaltes, kein Papierblatt und kein Rig.
+/// NW14 AC-02: Die Wiedergabe lädt und zeichnet Gemaltes, kein Blatt fehlt.
 #[test]
 fn wiedergabe_zeichnet_gemalt() {
     let Some(cfg) = grafik() else { return };
@@ -122,7 +122,7 @@ fn wiedergabe_zeichnet_gemalt() {
     // Formen prüft `old_art_tests.rs`.
     // Die Aufzeichnung ist älter als die Verteilung der Gegner: Heute kommen Skelette nur in der Höhle vor
     old.retain(|what, _| !what.starts_with("Form ") && !what.starts_with("gegner/skelett "));
-    assert!(old.is_empty(), "alte Grafik angefragt: {old:#?}");
+    assert!(old.is_empty(), "es fehlt: {old:#?}");
 }
 
 /// Fehlt die Grafik, nennt es eine Meldung, und die Wiedergabe läuft weiter.
@@ -130,7 +130,7 @@ fn wiedergabe_zeichnet_gemalt() {
 fn ohne_grafik_eine_meldung_und_kein_abbruch() {
     let cfg = Config {
         grafik_dir: root().join("gibt-es-nicht"),
-        ..crate::still::config(&root(), None)
+        ..crate::art::repo_config(&root())
     };
     let mut app = ReplayApp::with_config(load(file()).unwrap(), Some(cfg));
     let mut c = NullCanvas::painting();

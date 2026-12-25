@@ -1,10 +1,10 @@
-//! Einstieg des nativen Spiels: Spiel (`game::run::play`, RU30.6), `replay` (RU38.3) und `still`.
+//! Einstieg des nativen Spiels: Spiel (`game::run::play`, RU30.6), `replay` (RU38.3) und `sim`.
 
 use std::process::ExitCode;
 
-use k3c_game::{game, menu, replay, runs, still};
+use k3c_game::{game, menu, replay, runs};
 
-const USAGE: &str = "Aufruf: k3c-game [play] [Schalter des Spiels, --saves ordner --grafik ordner] | k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad] | k3c-game still <zustand> --out <png> [--grafik ordner] | k3c-game sim <run|level> [--input datei|-] [--headless] [--data ordner] [--stop-stdin]";
+const USAGE: &str = "Aufruf: k3c-game [play] [Schalter des Spiels, --saves ordner --grafik ordner] | k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad] | k3c-game sim <run|level> [--input datei|-] [--headless] [--data ordner] [--stop-stdin]";
 const REPLAY_USAGE: &str =
     "Aufruf: k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad]";
 
@@ -15,7 +15,6 @@ fn main() -> ExitCode {
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.split_first() {
-        Some((cmd, rest)) if cmd == "still" => still::parse_args(rest).and_then(|o| still::run(&o)),
         Some((cmd, rest)) if cmd == "replay" => match replay::cli::parse_args(rest) {
             Ok(o) => replay::run::run(&o),
             Err(e) => {

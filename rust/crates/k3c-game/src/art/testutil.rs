@@ -3,11 +3,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-/// Testgrafik (`testdata/rust/art/grafik`, aus dem Go-Paket übernommen), direkt gelesen.
-pub fn test_grafik() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../testdata/rust/art/grafik")
-}
-
 /// Leerer, eigener Ordner je Aufruf wie `t.TempDir()` (wird vor dem Anlegen geleert).
 pub fn temp_dir(name: &str) -> PathBuf {
     static N: AtomicU32 = AtomicU32::new(0);

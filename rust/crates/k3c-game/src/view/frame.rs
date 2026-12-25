@@ -100,8 +100,7 @@ impl Scenery {
 }
 
 /// RouteIsland ist eine Insel der Welt mit ihrer Etappe (>= 1; local setzt für 0 den Listenplatz + 1 wie die
-/// Simulation). `world`, `stages` und `chunks` tragen das Aussehen der Insel auf der Seekarte (B-964): Welt-ID (leer =
-/// Standard-Welt), Zahl der Stufen und größte Chunk-Anzahl einer Stufe (0 = ohne Angabe, Länge des Bioms).
+/// Simulation). `world` ist die Welt-ID (leer = Standard-Welt), `stages` die Zahl der Stufen.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RouteIsland {
     pub id: String,
@@ -109,7 +108,6 @@ pub struct RouteIsland {
     pub etappe: i64,
     pub world: String,
     pub stages: i64,
-    pub chunks: i64,
     /// erste nicht leere Zeile `done` der Insel-Geschichte (GS3.8, Andenken auf der Seekarte); leer = keine
     pub done: String,
     /// eigener Endboss der Insel (Feld `endBoss` der Welt); leer = der übliche der tiefsten Stufe

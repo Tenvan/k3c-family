@@ -256,7 +256,6 @@ pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
         takes: |base| !is_figure(base),
         variants: nature::skin_variants,
         need: &[],
-        rigs: false,
     }
 }
 

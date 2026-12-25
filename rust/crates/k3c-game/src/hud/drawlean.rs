@@ -2,7 +2,7 @@
 //! Feierliche in Gold, Glut und Silber. Beutel in `drawpurse.rs`, Tag, Medaillons und Balken in `drawsign.rs`, die
 //! goldene Taste in `plaque.rs`.
 
-use k3c_platform::{Affine, Canvas};
+use k3c_platform::{Affine, Canvas, TexId};
 
 use super::Hud;
 use super::draw::screen_at;
@@ -18,7 +18,7 @@ use super::state::SeatState;
 use super::texts::tr;
 use super::values::RESOURCE_ORDER;
 use crate::art::gilt::{self, EMBER, GILT, Tones};
-use crate::art::{Font, LINE_SPACING, SheetFrame};
+use crate::art::{Font, LINE_SPACING};
 use crate::view::cell::Cell;
 
 /// Farbe längerer Texte: warmes Papierweiß; Zahlen und Titel tragen Metall.
@@ -32,17 +32,24 @@ const KING_UNITS: f64 = 2.2;
 /// Höhe der Krone über dem Boden in Units.
 const KING_TOP: f64 = 4.0;
 
+/// Ein Bild der Anzeige: der Teil `src` (Textur-Pixel) der Textur `tex`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Icon {
+    pub tex: TexId,
+    pub src: k3c_platform::Rect,
+}
+
 /// Bilder, die ein Durchlauf der Anzeige braucht (None: Blatt fehlt).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Icons {
-    pub purse: Option<SheetFrame>,
+    pub purse: Option<Icon>,
     /// je Rohstoff in der Reihenfolge von `RESOURCE_ORDER`
-    pub res: [Option<SheetFrame>; RESOURCE_ORDER.len()],
+    pub res: [Option<Icon>; RESOURCE_ORDER.len()],
 }
 
 impl Icons {
     /// Das Bild des Rohstoffs `res` (None für unbekannte).
-    pub fn of(&self, res: &str) -> Option<SheetFrame> {
+    pub fn of(&self, res: &str) -> Option<Icon> {
         RESOURCE_ORDER.iter().position(|r| *r == res).and_then(|i| self.res[i])
     }
 }
@@ -94,7 +101,7 @@ pub(super) fn metal(dst: &mut dyn Canvas, f: &mut Font, tones: Tones, s: &str, a
 }
 
 /// Zeichnet ein Icon seitentreu in das Quadrat der Kante `s`, unten bündig.
-pub(super) fn stamp(dst: &mut dyn Canvas, ic: &SheetFrame, x: f64, y: f64, s: f64, a: f64) {
+pub(super) fn stamp(dst: &mut dyn Canvas, ic: &Icon, x: f64, y: f64, s: f64, a: f64) {
     let (w, h) = (f64::from(ic.src.w), f64::from(ic.src.h));
     if w <= 0.0 || h <= 0.0 || a <= 0.0 {
         return;
@@ -125,10 +132,10 @@ impl Hud {
         }
     }
 
-    fn painted_icon(&self, asset: &str, anim: &str) -> Option<SheetFrame> {
+    fn painted_icon(&self, asset: &str, anim: &str) -> Option<Icon> {
         let lib = self.lib.as_ref()?.try_borrow().ok()?;
         let c = lib.painted.as_ref()?.clip(asset, anim)?;
-        Some(SheetFrame {
+        Some(Icon {
             tex: c.tex,
             src: c.src(0),
         })

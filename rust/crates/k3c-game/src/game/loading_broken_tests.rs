@@ -2,11 +2,11 @@
 //! bleiben. Baut auf den Hilfen von `loading_beside_tests.rs` auf.
 
 use super::*;
+use crate::art::pngio::Image;
 use crate::art::testutil::temp_dir;
 use crate::game::shots::Shooter;
 use crate::game::shots_run::{Surface, broken, record};
 use crate::game::voyage_testutil::{switched, voy_game_painted};
-use crate::still::Image;
 
 const TREE: &str = "gemalt/wald/baum-1/ruhe.png";
 const TEXT: &str = "Gemalte Ebene Oberwelt (Wald) ist kaputt: wald/baum-1 fehlt. \

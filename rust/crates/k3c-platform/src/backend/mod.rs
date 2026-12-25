@@ -2,7 +2,6 @@
 
 mod gpu;
 mod keys;
-mod mirror_setup;
 mod pads;
 mod scene;
 mod setup;
@@ -124,7 +123,7 @@ impl<'a> WinLoop<'a> {
         let (gfx, backend) = Gfx::new(win.clone(), self.cfg.novsync)?;
         log::info("🚀 Fenster offen", &[("backend", &backend)]);
         self.backend = backend;
-        self.frame.set_mirror_support(gfx.mirror_ok());
+        self.frame.set_shot_support(gfx.shot_ok());
         self.frame.set_scene_support(gfx.scene_ok());
         let size = win.inner_size();
         self.frame.set_window(size.width, size.height);

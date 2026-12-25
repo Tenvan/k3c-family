@@ -143,7 +143,7 @@ fn table_geometry() {
 /// nicht wieder von dem abweicht, was das Spiel linkt. Werke ohne Crate (Schrift, Klänge) sind ausgenommen.
 #[test]
 fn licenses_match_cargo_toml() {
-    let crates = ["k3c-game", "k3c-platform", "k3c-data", "k3c-rig", "k3c-room", "k3c-sim"];
+    let crates = ["k3c-game", "k3c-platform", "k3c-data", "k3c-rng", "k3c-room", "k3c-sim"];
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let tomls: String = crates
         .iter()

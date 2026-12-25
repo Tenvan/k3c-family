@@ -23,11 +23,10 @@
 //!     Spiel), Listener (Drawer mit Zustand). MenuPages (menu) fragt game nur im Aufnahme-Modus (--menu) direkt an
 //!     Menus ab.
 //!   - Grafik meldet kein Fachpaket an: Welche gemalten Stücke eine Ebene braucht, sagt `game::levels::planner::Planner`,
-//!     geladen werden sie als Paket (`art::packs::Packs`). AssetSource (Papier) liest nur noch `still/`, bis NW14.7.
+//!     geladen werden sie als Paket (`art::packs::Packs`).
 //!
 //! Importregel (geprüft in game/imports_test.go): Fachpakete importieren nur view, art, k3c/engine/sim (lesend) und
 //! k3c/data, dazu Standardbibliothek und Ebitengine; nie einander, nie game oder local. view selbst kennt nur sim.
-//! Rig-Figuren gehen nur über art (Actor, Painter, M, Point, ActorFrame, RigView), nie über k3c-rig direkt.
 //!
 //! Ablauf je Update (30 Hz, ein Simulationstakt):
 //!  1. game liest Source.Poll und vergleicht die Geräte mit dem vorigen Update (Cues CueDeviceConnected/Lost).
@@ -54,7 +53,7 @@
 //! Draw je Bild: für jede Zelle die Drawer der Zellen-Ebenen (LayerFar … LayerHUD) in Ebenen-Reihenfolge, danach einmal
 //! die Overlay-Drawer für das ganze Fenster, zuletzt der oberste Screen. Draw kann denselben Frame mehrmals zeichnen
 //! und ändert keinen Zustand (Kameras rechnet nur das Update). Zustand über Bilder hinweg (Animation, Umhang der
-//! Rig-Figuren in actors) schreibt ein Listener im Takt fort, nie Draw (einzige Ausnahme: game lädt am Anfang
+//! Figuren in actors) schreibt ein Listener im Takt fort, nie Draw (einzige Ausnahme: game lädt am Anfang
 //! von Draw Grafik hoch und führt den Ladebalken nach); das Bild hängt nicht davon ab, wie oft Draw
 //! läuft, in welcher Reihenfolge die Zellen kommen oder was vorher sichtbar war. Erlaubt sind in Draw nur Puffer und
 //! Zwischenspeicher, die das Bild nicht ändern (Messwerte von Texten, Zeichenlisten je Zelle, Konturtexte über

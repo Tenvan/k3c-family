@@ -46,7 +46,6 @@ pub mod scene;
 pub mod script;
 pub mod shared;
 pub mod shots;
-mod shots_canvas;
 mod shots_image;
 pub mod shots_run;
 pub mod sim;

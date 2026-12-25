@@ -1,4 +1,4 @@
-//! Start mit der gemalten Grafik: Er kommt ohne Papier und Rig aus, und fehlt etwas Gemaltes, gibt es eine Meldung mit Stück
+//! Start mit der gemalten Grafik: Er lädt je Ebene ihr Paket, und fehlt etwas Gemaltes, gibt es eine Meldung mit Stück
 //! und Abhilfe statt eines halben Bilds.
 
 use std::collections::BTreeSet;
@@ -65,10 +65,10 @@ fn enter(g: &mut Game, c: &mut NullCanvas, world: &str, depth: i64) -> String {
     panic!("{world}, Tiefe {depth} wird nie hell");
 }
 
-/// NW14 AC-02: Der Start und jede Ebene der ersten Insel jeder Welt laden gemalte Pakete, kein Papierblatt und kein Rig, und
-/// die Hälften sind danach hell.
+/// NW14 AC-02: Der Start und jede Ebene der ersten Insel jeder Welt laden gemalte Pakete, dabei fehlt
+/// kein Blatt, und die Hälften sind danach hell.
 #[test]
-fn start_und_alle_ebenen_ohne_papier_und_rig() {
+fn start_und_alle_ebenen_laden_ihr_paket() {
     let Some(grafik) = painted_grafik() else { return };
     let dir = TempDir::new();
     let a = args_in(&dir, &["--seed", "k3c", "--players", "2"]);
@@ -90,14 +90,9 @@ fn start_und_alle_ebenen_ohne_papier_und_rig() {
         }
     }
     assert_eq!(seen, PAINTED_LEVELS.map(String::from).into());
-    let shared = libs.shared.as_ref().unwrap().borrow();
-    for lib in [libs.world.as_deref().unwrap(), &*shared] {
-        assert_eq!((lib.sheet_count(), lib.levels()), (0, Vec::new()), "Papier");
-        assert!(lib.rig_assets().is_none(), "Rig");
-    }
     let mut old = asked::take();
     old.retain(|what, _| !what.starts_with("Form ")); // Formen prüft `old_art_tests.rs`
-    assert!(old.is_empty(), "alte Grafik angefragt: {old:#?}");
+    assert!(old.is_empty(), "es fehlt: {old:#?}");
 }
 
 /// Ohne Grafik zeigt das Programm eine Meldung mit dem Befehl `task gen:gemalt`, es stürzt nicht ab.

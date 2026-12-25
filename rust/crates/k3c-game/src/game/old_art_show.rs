@@ -44,7 +44,7 @@ pub struct Show {
     epoch: u64,
 }
 
-/// Bibliothek mit Schrift, ohne Papier und Rigs.
+/// Bibliothek mit Schrift, ohne geladene Bilder.
 pub fn library() -> Library {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
     Library::new(Config {
@@ -52,7 +52,6 @@ pub fn library() -> Library {
         font_path: root.join("schrift/k3c-feder.ttf"),
         title_path: root.join("schrift/k3c-feder-titel.ttf"),
         strict_font: true,
-        ..Config::default()
     })
     .unwrap()
 }

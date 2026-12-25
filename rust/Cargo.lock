@@ -937,7 +937,6 @@ dependencies = [
  "k3c-devwin",
  "k3c-level",
  "k3c-platform",
- "k3c-rig",
  "k3c-rng",
  "k3c-room",
  "k3c-sim",
@@ -969,16 +968,6 @@ dependencies = [
  "serde_json",
  "wgpu",
  "winit",
-]
-
-[[package]]
-name = "k3c-rig"
-version = "0.1.0"
-dependencies = [
- "k3c-platform",
- "png",
- "serde",
- "serde_json",
 ]
 
 [[package]]

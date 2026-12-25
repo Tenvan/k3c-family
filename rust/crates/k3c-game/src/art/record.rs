@@ -1,6 +1,6 @@
 //! Zeichenfläche für Tests: merkt je Bild Textur, Lage, Farbe, Ebene und Lichter, dazu Rechtecke und Texte, und zeichnet nichts.
 
-use k3c_platform::{Affine, Canvas, Filter, FontId, Lamp, NullCanvas, Paint, Rect, Scene, Sky, TexId, Vertex};
+use k3c_platform::{Affine, Canvas, Filter, FontId, Lamp, NullCanvas, Paint, Rect, Scene, Shot, Sky, TexId, Vertex};
 
 /// Ein gezeichnetes Bild: Fläche auf dem Schirm, Farbe samt Deckkraft, bei gemalten Stücken auch die Art des Lichts.
 #[derive(Clone, Copy, Debug)]
@@ -18,8 +18,14 @@ pub struct Record {
     pub stamps: Vec<Stamp>,
     pub lamps: Vec<Lamp>,
     pub rects: Vec<Rect>,
+    /// Farbe je Rechteck (gerade)
+    tints: Vec<[f32; 4]>,
     /// Texte mit ihrer linken oberen Ecke
     pub texts: Vec<(String, f32, f32)>,
+    /// Fertiges Bild für [`Canvas::take_shot`]
+    pub shot: Option<Shot>,
+    /// So oft wurde ein fertiges Bild gewünscht
+    pub wishes: u32,
     /// Nimmt gemalte Szenen und Schriften an wie eine Grafikkarte
     whole: Option<NullCanvas>,
     layer: u32,
@@ -44,6 +50,7 @@ impl Record {
             stamps: std::mem::take(&mut self.stamps),
             lamps: std::mem::take(&mut self.lamps),
             rects: std::mem::take(&mut self.rects),
+            tints: std::mem::take(&mut self.tints),
             texts: std::mem::take(&mut self.texts),
             ..Record::default()
         }
@@ -57,6 +64,15 @@ impl Record {
     /// Stelle des ersten Bilds der Textur in der Reihenfolge des Zeichnens.
     pub fn first(&self, tex: TexId) -> Option<usize> {
         self.stamps.iter().position(|s| s.tex == tex)
+    }
+
+    /// Der Bildpunkt (x, y), wenn nur die Rechtecke über einem weißen Bild liegen.
+    pub fn over_white(&self, x: f32, y: f32) -> [f32; 3] {
+        let hit = |r: &Rect| (r.x..r.x + r.w).contains(&x) && (r.y..r.y + r.h).contains(&y);
+        let over = self.rects.iter().zip(&self.tints).filter(|(r, _)| hit(r));
+        over.fold([1.0; 3], |back, (_, c)| {
+            [0, 1, 2].map(|i| c[i] * c[3] + back[i] * (1.0 - c[3]))
+        })
     }
 
     fn push(&mut self, tex: TexId, src: Rect, tf: Affine, tint: [f32; 4], paint: Option<Paint>) {
@@ -110,8 +126,9 @@ impl Canvas for Record {
         self.push(t, src, tf, tint, None);
     }
     fn mesh(&mut self, _: TexId, _: &[Vertex], _: &[u16]) {}
-    fn rect(&mut self, r: Rect, _: [f32; 4]) {
+    fn rect(&mut self, r: Rect, tint: [f32; 4]) {
         self.rects.push(r);
+        self.tints.push(tint);
     }
     fn stroke_rect(&mut self, _: Rect, _: f32, _: [f32; 4]) {}
     fn fill_circle(&mut self, _: f32, _: f32, _: f32, _: [f32; 4]) {}
@@ -131,6 +148,13 @@ impl Canvas for Record {
     }
     fn text_width(&self, f: FontId, s: &str, px: f32) -> f32 {
         self.whole.as_ref().map_or(0.0, |w| w.text_width(f, s, px))
+    }
+    fn want_shot(&mut self) -> bool {
+        self.wishes += 1;
+        true
+    }
+    fn take_shot(&mut self) -> Option<Shot> {
+        self.shot.take()
     }
     fn scene(&mut self, s: &Scene) -> bool {
         self.whole.as_mut().is_some_and(|w| w.scene(s))

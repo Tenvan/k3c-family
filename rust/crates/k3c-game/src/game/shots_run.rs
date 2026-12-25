@@ -10,27 +10,16 @@ use k3c_room::store::Stamp;
 
 use super::fault::level_fault;
 use super::launch::{build_game, load_libs};
-use super::shots_canvas::ShotCanvas;
 use super::{Args, Game};
+use crate::art::pngio::Image;
 use crate::local::config::Config as SessionConfig;
 use crate::local::session::Session;
-use crate::still::Image;
 
 /// Eine Zeichenfläche der Aufnahme: nimmt die Aufrufe eines Bilds und liefert es als Pixel.
 pub trait Surface {
     fn canvas(&mut self) -> &mut dyn Canvas;
     /// Rechnet das laufende Bild und beginnt das nächste.
     fn next_image(&mut self) -> Result<Image, String>;
-}
-
-impl Surface for ShotCanvas {
-    fn canvas(&mut self) -> &mut dyn Canvas {
-        self
-    }
-
-    fn next_image(&mut self) -> Result<Image, String> {
-        Ok(ShotCanvas::next_image(self))
-    }
 }
 
 /// Aufnahme auf der Grafikkarte: dieselbe Kette wie im Fenster, nur sie zeigt die gemalte Welt.

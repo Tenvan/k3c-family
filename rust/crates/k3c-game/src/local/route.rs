@@ -73,7 +73,6 @@ pub fn route_of_def(def: &WorldDef, world: &str) -> Vec<RouteIsland> {
             etappe: if d.etappe <= 0 { i as i64 + 1 } else { d.etappe },
             world: world.to_string(),
             stages: d.depths.len() as i64,
-            chunks: d.chunk_counts.values().copied().fold(0, i64::max), // Aussehen auf der Seekarte (B-964)
             done: first_line(d.story.done.as_deref()),
             end_boss: d.end_boss.clone(),
         })

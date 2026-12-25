@@ -1,47 +1,78 @@
-//! Tests zu `devshot.rs` (Go hat keinen Test für `saveShot`); die Dateien entstehen im Ordner `.work/devshot-test/` des
-//! Repos (ignoriert) und werden danach entfernt.
+//! Tests zu `devshot.rs`; die Dateien entstehen in eigenen Ordnern unter `.work/tmp` und werden danach entfernt.
 
-use std::path::Path;
+use k3c_platform::{NullCanvas, Shot};
 
 use super::*;
+use crate::art::pngio::read_png;
+use crate::art::record::Record;
+use crate::art::testutil::temp_dir;
+use crate::game::play_testutil::play_game;
+
+/// Die Bilder in `dir`; der Ordner ist danach weg.
+fn images(dir: &Path) -> Vec<Image> {
+    let files = std::fs::read_dir(dir).unwrap().flatten();
+    let all = files.map(|f| read_png(&f.path()).unwrap()).collect();
+    let _ = std::fs::remove_dir_all(dir);
+    all
+}
 
 #[test]
 fn save_shot_names_the_file_by_time() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.work/devshot-test");
-    let _ = std::fs::remove_dir_all(&dir);
+    let dir = temp_dir("devshot-name");
     let img = Image {
         width: 2,
         height: 2,
         pix: vec![255; 16],
     };
-    let now = Zeit::from_unix(1_700_000_000, 123_456_789);
-    let path = save_shot(&dir, &now, &img);
-    let name = path
-        .as_ref()
-        .ok()
-        .and_then(|p| p.file_name())
-        .map(|n| n.to_string_lossy().into_owned());
-    let exists = path.as_ref().is_ok_and(|p| p.is_file());
-    let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(name.as_deref(), Some("shot-20231114-221320.123.png"), "{path:?}");
-    assert!(exists, "Datei fehlt");
+    let path = save_shot(&dir, &Zeit::from_unix(1_700_000_000, 123_456_789), &img).unwrap();
+    assert_eq!(path.file_name().unwrap(), "shot-20231114-221320.123.png");
+    assert_eq!(images(&dir), [img]);
 }
 
+/// Ohne F12 fragt das Spiel nie nach dem Bild (B-1345 AC-02).
 #[test]
 fn dev_shot_without_request_does_nothing() {
-    let (mut g, _) = crate::game::play_testutil::play_game(Vec::new());
-    g.dev_shot(0.0);
-    assert!(!g.shot_next);
+    let (mut g, _) = play_game(Vec::new());
+    let (mut c, dir) = (Record::whole(), temp_dir("devshot-still"));
+    for _ in 0..3 {
+        g.dev_shot(&mut c, &dir);
+    }
+    assert_eq!(c.wishes, 0);
+    assert!(images(&dir).is_empty());
 }
 
-/// Eine Zeichenfläche ohne gemalte Szene gäbe ein Bild ohne Welt: F12 schreibt dann nichts, statt Erfolg zu melden.
+/// F12 wünscht genau ein Bild und schreibt es unverändert, sobald es da ist (B-1345 AC-01).
 #[test]
-fn dev_shot_writes_no_picture_without_the_world() {
-    let (mut g, _) = crate::game::play_testutil::play_game(Vec::new());
-    let shots = || std::fs::read_dir(REPORTS_DIR).map_or(0, |d| d.flatten().count());
-    let before = shots();
+fn dev_shot_writes_the_picture_of_the_window() {
+    let (mut g, _) = play_game(Vec::new());
+    let (mut c, dir) = (Record::whole(), temp_dir("devshot-bild"));
     g.shot_next = true;
-    g.dev_shot(0.0);
-    assert!(!g.shot_next, "der Wunsch ist verbraucht");
-    assert_eq!(shots(), before, "Bild ohne Welt geschrieben");
+    g.dev_shot(&mut c, &dir);
+    g.dev_shot(&mut c, &dir);
+    assert_eq!(c.wishes, 1);
+    let rgba: Vec<u8> = [[10, 20, 30, 255], [40, 50, 60, 255], [70, 80, 90, 255]].concat();
+    c.shot = Some(Shot {
+        width: 3,
+        height: 1,
+        rgba: rgba.clone(),
+    });
+    g.dev_shot(&mut c, &dir);
+    g.dev_shot(&mut c, &dir);
+    let want = Image {
+        width: 3,
+        height: 1,
+        pix: rgba,
+    };
+    assert_eq!(images(&dir), [want]);
+}
+
+/// Lässt sich die Fläche nicht lesen, schreibt F12 nichts, statt Erfolg zu melden; der Wunsch ist verbraucht.
+#[test]
+fn dev_shot_writes_nothing_where_the_window_is_unreadable() {
+    let (mut g, _) = play_game(Vec::new());
+    let (mut c, dir) = (NullCanvas::default(), temp_dir("devshot-ohne"));
+    g.shot_next = true;
+    g.dev_shot(&mut c, &dir);
+    assert!(!g.shot_next);
+    assert!(images(&dir).is_empty());
 }

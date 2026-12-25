@@ -15,7 +15,6 @@ pub(super) fn library() -> Library {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let mut c = default_config();
     c.grafik_dir = root.join("public/grafik");
-    c.rig_dir = root.join("public/rig");
     c.font_path = root.join(&c.font_path);
     c.title_path = root.join(&c.title_path);
     c.strict_font = false;

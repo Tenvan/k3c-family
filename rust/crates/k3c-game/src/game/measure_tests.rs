@@ -11,8 +11,8 @@ use super::*;
 use crate::game::play_testutil::play_game;
 use crate::view::frame::Stage;
 
-/// Die Felder des Go-`Report` (`measure.go`) in ihrer Reihenfolge; `bilder` kommt nur mit `--measure-frames`.
-const GO_FIELDS: [&str; 28] = [
+/// Die Felder des Go-`Report` (`measure.go`) in ihrer Reihenfolge, ohne den Speicher der Rigs; `bilder` kommt nur mit `--measure-frames`.
+const GO_FIELDS: [&str; 27] = [
     "szene",
     "spieler",
     "ebitengine",
@@ -21,7 +21,6 @@ const GO_FIELDS: [&str; 28] = [
     "vsync",
     "sheets",
     "textur_mib_rgba",
-    "rig_mib_rgba",
     "messdauer_s",
     "frames",
     "fps_mittel",

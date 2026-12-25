@@ -1,9 +1,9 @@
-//! Aufnahme je Station aus der Rust-EXE (RU32.3, AC-02), Gegenstück zu `native/k3c-game/e2e/images_test.go`: Die
+//! Aufnahme je Station aus der Rust-EXE (RU32.3, AC-02): Die
 //! gebaute EXE (`K3C_RUST_EXE`, fester Pfad, kein `cargo run`) nimmt den Ablauf im Aufnahme-Modus zweimal auf
 //! (`--flow --input --shots --at --size 1280x720`, Eingabe-Folge und Takte aus `testdata/rust/e2e/flow.json`); beide
 //! Läufe müssen pixelgleich sein. Bilder: `K3C_E2E_OUT/rust/{a,b}/shot-NN.png`, dazu `stationen.txt`.
 //!
-//! Ohne `K3C_RUST_EXE` oder ohne die gerenderte Grafik (`task gen:paper`) überspringt der Test. Die Aufnahme braucht eine
+//! Ohne `K3C_RUST_EXE` oder ohne die gemalte Grafik (`task gen:gemalt`) überspringt der Test. Die Aufnahme braucht eine
 //! Grafikkarte.
 //! Aufruf (nach `cargo build --release -p k3c-game`):
 //! `K3C_RUST_EXE=<repo>/rust/target/release/k3c-game.exe cargo test -p k3c-game --test e2e_images`
@@ -13,7 +13,7 @@
 mod common;
 
 use common::images::{exe_root, grafik_da, out_dir, reference, shoot, shot_name};
-use k3c_game::still::pngio::read_png;
+use k3c_game::art::pngio::read_png;
 use std::fmt::Write;
 use std::path::PathBuf;
 
@@ -25,7 +25,7 @@ fn aufnahme_je_station_zweimal_pixelgleich() {
     };
     if !grafik_da() {
         eprintln!(
-            "übersprungen: gerenderte Grafik fehlt unter {} (erst task gen:paper)",
+            "übersprungen: gemalte Grafik fehlt unter {} (erst task gen:gemalt)",
             exe_root().display()
         );
         return;

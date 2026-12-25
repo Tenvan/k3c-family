@@ -2,16 +2,16 @@
 
 use std::rc::Rc;
 
-use k3c_platform::{Canvas, InputState, Key, Rect};
+use k3c_platform::{InputState, Key};
 
 use super::set::Set;
 use super::shots::SHOTS;
 use super::wish::FilmWish;
 use super::{CUT, Film, Phase, RISE};
+use crate::art::record::Record;
 use crate::game::testutil::{FakeSim, Log, parts};
 use crate::game::{Args, Game, Mode, layout};
 use crate::menu::draw::{Page, Painter, Row};
-use crate::still::raster::SoftCanvas;
 use crate::view::cell::{rect, window_cell};
 use crate::view::frame::{Frame, Scenery};
 use crate::view::screen::{Ground, StepKind};
@@ -112,24 +112,21 @@ fn tageszeit_folgt_dem_drehbuch() {
 }
 
 /// Zeichnet die Seite über ein weißes Bild und liefert den Bildpunkt rechts in der Mitte.
-fn right_edge(ground: Ground) -> u8 {
-    let (w, h) = (640, 360);
-    let mut dst = SoftCanvas::new(w, h);
-    dst.rect(Rect::new(0.0, 0.0, w as f32, h as f32), [1.0; 4]);
+fn right_edge(ground: Ground) -> f32 {
+    let mut dst = Record::default();
     let mut paint = Painter::new(None, None);
     let mut pg = Page::default();
     pg.add(Row::default());
     paint.ground = ground;
     paint.page(&mut dst, &window_cell(rect(0, 0, 640, 360)), &pg);
-    let img = dst.finish();
-    img.pix[((h / 2 * w + w - 4) * 4) as usize]
+    dst.over_white(636.5, 180.5)[0]
 }
 
 /// Mit einer Welt hinter dem Menü bleibt sie rechts unverdeckt; ohne sie deckt der dunkle Grund alles.
 #[test]
 fn welt_bleibt_sichtbar() {
-    assert!(right_edge(Ground::Dark) < 60, "der dunkle Grund deckt");
-    assert_eq!(right_edge(Ground::World { rise: 1.0 }), 255, "die Welt bleibt sichtbar");
+    assert!(right_edge(Ground::Dark) < 0.2, "der dunkle Grund deckt");
+    assert_eq!(right_edge(Ground::World { rise: 1.0 }), 1.0, "die Welt bleibt sichtbar");
 }
 
 /// Der Schalter kennt drei Worte; ein anderes lehnt die Prüfung der Schalter ab.

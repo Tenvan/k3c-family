@@ -7,8 +7,8 @@
 //! Draw ändert keinen Zustand außer gemessenen Textbreiten. Ohne geladene gemalte Grafik zeichnet nichts.
 //!
 //! `Drawer::draw` hat nur `&self`; der `Painter` (gemessene Textbreiten) liegt in einer `RefCell`, die Bibliothek ebenso.
-//! `sim.AurasOf` kommt als `AuraSource` in `Fx::new` (Standard: `pending::aura_of`), damit Tests und `still` eine feste
-//! Quelle setzen können.
+//! `sim.AurasOf` kommt als `AuraSource` in `Fx::new` (Standard: `pending::aura_of`), damit Tests eine feste Quelle
+//! setzen können.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -22,7 +22,6 @@ use crate::art::spelltime::ShowClock;
 use crate::view::cell::Cell;
 use crate::view::frame::{Frame, Stage};
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::AssetSource;
 use looks::skills;
 use paint::Painter;
 pub use painted::Behind;
@@ -85,7 +84,7 @@ pub struct Learned {
     pub skills: Vec<String>,
 }
 
-/// `Fx` ist der Beitrag des Pakets: Drawer (`Layer::EFFECTS`), Listener und AssetSource (Go: `drawer`).
+/// `Fx` ist der Beitrag des Pakets: Drawer (`Layer::EFFECTS`) und Listener.
 pub struct Fx {
     /// `None` (Tests): Dann rechnet `fx` nur und zeichnet nichts
     pub lib: Option<Rc<RefCell<Library>>>,
@@ -119,13 +118,6 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, aura_source: AuraSource) -> Fx {
         flashes: Flashes::default(),
         paint: RefCell::new(Painter::default()),
         aura_source,
-    }
-}
-
-impl AssetSource for Fx {
-    /// Die gemalten Blätter lädt die Bibliothek mit dem Paket der Stufe, hier gibt es nichts zu melden.
-    fn assets(&self, _level: &str, _w: &World) -> Vec<String> {
-        Vec::new()
     }
 }
 

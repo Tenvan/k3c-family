@@ -74,8 +74,8 @@ keine
 | NW14.4 | `NW14.4-objekte.md` | Umsetzung | autonom | fertig |
 | NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | fertig |
 | NW14.6 | `NW14.6-anzeige.md` | Umsetzung | autonom | fertig |
-| NW14.7 | `NW14.7-paket-bibliothek-rig.md` | Umsetzung | autonom | in Arbeit |
-| NW14.8 | `NW14.8-daten-doku-messung.md` | Umsetzung | autonom | offen |
+| NW14.7 | `NW14.7-paket-bibliothek-rig.md` | Umsetzung | autonom | fertig |
+| NW14.8 | `NW14.8-daten-doku-messung.md` | Umsetzung | autonom | in Arbeit |
 | NW14.9 | `NW14.9-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren

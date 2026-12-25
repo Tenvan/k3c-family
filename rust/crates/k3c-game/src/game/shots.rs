@@ -6,9 +6,8 @@
 //! geschrieben hat; dieselben Schalter ergeben dieselben Bilder. Vorlauf und Takte laden auf der Zeichenfläche der
 //! Aufnahme, was sie zeigen (`Game::advance_on`): Schon das erste Bild ist vollständig (B-1439).
 //!
-//! Abweichung von Go: Die Plattform kann keine Pixel auslesen. `capture` (Ende von `Game::draw`) meldet darum nur, dass
-//! das Bild fertig gezeichnet ist; die Pixel liefert der Software-Rasterer (`shots_canvas`), das Schreiben macht
-//! `store` (aufgerufen von `shots_run::record`). Den Streifen schreibt `update` wie in Go.
+//! `capture` (Ende von `Game::draw`) meldet nur, dass das Bild fertig gezeichnet ist; die Pixel liefert die Fläche der Aufnahme
+//! (`shots_run::Surface`), das Schreiben macht `store` (aufgerufen von `shots_run::record`), den Streifen `update`.
 
 use std::path::{Path, PathBuf};
 
@@ -16,8 +15,8 @@ use k3c_platform::{Canvas, InputState, log};
 
 use super::shots_image::{shrink, strip};
 use super::{Args, Game, Mode};
-use crate::still::Image;
-use crate::still::pngio::write_png;
+use crate::art::pngio::Image;
+use crate::art::pngio::write_png;
 
 /// Höchste Breite eines Bilds im Streifen in px.
 const THUMB_WIDTH: usize = 320;

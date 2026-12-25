@@ -19,7 +19,7 @@ fn font_missing() {
     let path = temp_dir("font-missing").join("fehlt.ttf");
     let err = load_font(&path, true).unwrap_err();
     assert!(
-        err.is_missing() && err.to_string().contains(&path.display().to_string()),
+        matches!(err, ArtError::Missing(_)) && err.to_string().contains(&path.display().to_string()),
         "strenger Modus: {err}"
     );
     let f = load_font(&path, false).unwrap();
@@ -60,7 +60,7 @@ fn font_load() {
     let bad = temp_dir("font-bad").join("kaputt.ttf");
     std::fs::write(&bad, "kein Font").unwrap();
     let err = load_font(&bad, false).unwrap_err();
-    assert!(!err.is_missing(), "kaputte Schrift: {err}");
+    assert!(!matches!(err, ArtError::Missing(_)), "kaputte Schrift: {err}");
 }
 
 #[test]

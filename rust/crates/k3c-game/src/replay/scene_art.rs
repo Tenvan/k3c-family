@@ -60,14 +60,10 @@ impl SceneArt {
     /// Öffnet die Grafik unter `cfg` mit der Ebene `level`. Was fehlt, steht in `notes`: ohne Schrift gibt es keine
     /// Bibliothek, ohne gemalte Grafik eine ohne Bilder.
     pub fn open(cfg: &Config, level: &str, w: &World, c: &mut dyn Canvas, notes: &mut Vec<String>) -> Option<SceneArt> {
-        let cfg = Config {
-            rig_dir: std::path::PathBuf::new(), // die gemalte Welt kennt keine Rigs
-            ..cfg.clone()
-        };
         let mut open = || Library::new(cfg.clone()).map_err(|e| notes.push(format!("Bibliothek: {e}")));
         let (mut world, mut shared) = (open().ok()?, open().ok()?);
         let need = need_of(level, w);
-        match start(&cfg, need.clone(), c) {
+        match start(cfg, need.clone(), c) {
             Ok(p) => {
                 (world.shelf, shared.painted) = (Some(p.shelf()), Some(p.art()));
                 shared.packs = Some(p);

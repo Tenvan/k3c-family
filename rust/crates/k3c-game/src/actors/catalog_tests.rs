@@ -110,7 +110,6 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         takes: crate::art::skins::takes_all,
         variants: crate::art::skins::no_variants,
         need: &["idle", "lauf", "angriff"],
-        rigs: true,
     };
     let mut skins = crate::art::skins::Skins::default();
     // Ersatz ohne gemaltes Blatt: Basis bleibt

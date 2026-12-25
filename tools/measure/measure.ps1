@@ -4,11 +4,9 @@
 # Läuft mit Windows PowerShell 5.1 und pwsh 7. Der Rust-Vergleichs-Prototyp ist entfallen (Entscheidung 008, B-779).
 # Aufruf im Repo: `task native:measure:ebiten`; im Paket auf dem Mini-PC: `messen.cmd` (gleicher Ordner wie die EXE).
 # Ohne -Engine werden alle vorhandenen EXE gemessen.
-# Rig-Prototyp (B-778/AC-05, `task native:rig:measure`, -Engine rig): k3c-rig mit 2, 50 und 200 Reitern, je als Rig und
-# aus dem Sheet; Bericht nach reports/native-rig-<rechner>-<zeit>.json (Felder `art` und `figuren` je Lauf).
 # Natives Spiel (B-802/AC-03, `task native:game:measure`, -Engine game): k3c-game im Messmodus, Fenster 1920x1080, VSync
-# aus, 2 Spieler, je einmal die Szenen `tag` und `nacht` (Gegner an der Burg); Arbeitsordner ist -Root (public\grafik,
-# native\k3c-rig\assets); Bericht nach reports/native-game-<rechner>-<zeit>.json (Feld `szene` je Lauf).
+# aus, 2 Spieler, je einmal die Szenen `tag` und `nacht` (Gegner an der Burg); Arbeitsordner ist -Root (public\grafik);
+# Bericht nach reports/native-game-<rechner>-<zeit>.json (Feld `szene` je Lauf).
 # Rust-Wiedergabe (RU39.1, -Engine replay): dieselbe Rust-EXE wie -Engine rustgame (dist\k3c-game im Repo, ..\k3c-game im Paket) spielt die
 # Aufzeichnung -Trace (Szene `nacht` als `messung-nacht`) im Fenster; --measure in Takten (Sekunden x 30), 60 Takte
 # Aufwärmen; ohne -Vsync mit --novsync (wie Go), mit -Vsync ohne den Schalter. Nur auf ausdrücklichen Wunsch, ohne -Engine läuft sie nicht mit.
@@ -27,11 +25,9 @@ param(
     [int]$Seconds = 20,
     [int]$Warmup = 5,
     [string[]]$Modes = @('level', 'alle'),
-    [ValidateSet('', 'ebiten', 'rig', 'game', 'rustgame', 'replay')]
+    [ValidateSet('', 'ebiten', 'game', 'rustgame', 'replay')]
     [string]$Engine = '',
     [string[]]$EbitenArgs = @(),
-    [int[]]$Figuren = @(2, 50, 200),
-    [string[]]$Arten = @('rig', 'sheet'),
     [string[]]$Szenen = @('tag', 'nacht'),
     [string]$Size = '1920x1080',
     [int]$Runs = 1,
@@ -88,7 +84,6 @@ function Find-Exe($name, $repoPath) {
 $rustExe = if (Test-Path (Join-Path $here '..\k3c-game\k3c-game.exe')) { Join-Path $here '..\k3c-game\k3c-game.exe' } else { Join-Path $here "$up\dist\k3c-game\k3c-game.exe" }
 $exes = [ordered]@{
     ebiten = Find-Exe 'k3c-ebiten' 'k3c-ebiten\bin\k3c-ebiten.exe'
-    rig    = Find-Exe 'k3c-rig' 'k3c-rig\bin\k3c-rig.exe'
     game   = Find-Exe 'k3c-game' 'k3c-game\bin\k3c-game.exe'
     rustgame = $rustExe
     replay = $rustExe
@@ -98,12 +93,12 @@ if (-not (Test-Path $exes.game)) {
     $goPaket = Join-Path $here "$up\dist\k3c-game-go\k3c-game.exe"
     if (Test-Path $goPaket) { $exes.game = $goPaket }
 }
-$buildTask = @{ ebiten = 'entfernt'; rig = 'entfernt'; game = 'Tag go-referenz-final (docs/standards/go-referenz.md)'; rustgame = 'rust:game:build'; replay = 'rust:game:build' }
+$buildTask = @{ ebiten = 'entfernt'; game = 'Tag go-referenz-final (docs/standards/go-referenz.md)'; rustgame = 'rust:game:build'; replay = 'rust:game:build' }
 if ($Exe) {
     # Eigene EXE: gilt für die genannte Engine, sonst entscheidet der Dateiname
     if (-not $Engine) {
         $leaf = Split-Path $Exe -Leaf
-        $Engine = if ($leaf -like '*rig*') { 'rig' } elseif ($leaf -like '*game*') { 'game' } else { 'ebiten' }
+        $Engine = if ($leaf -like '*game*') { 'game' } else { 'ebiten' }
     }
     $exes[$Engine] = $Exe
 }
@@ -119,7 +114,6 @@ if ($Engine -eq 'game' -and -not (Test-Path $exes.game)) {
 }
 $engines = @(switch ($Engine) {
         'ebiten' { 'ebiten' }
-        'rig' { 'rig' }
         'game' { 'game' }
         'rustgame' { 'rustgame' }
         'replay' { 'replay' }
@@ -133,7 +127,7 @@ if (-not $Root) {
     $Root = $here
     if (-not (Test-Path (Join-Path $Root 'public\grafik'))) { $Root = (Resolve-Path (Join-Path $here $up)).Path }
 }
-if (-not (Test-Path (Join-Path $Root 'public\grafik'))) { throw "public\grafik fehlt unter $Root (erst task gen:paper)" }
+if (-not (Test-Path (Join-Path $Root 'public\grafik'))) { throw "public\grafik fehlt unter $Root (erst task gen:gemalt)" }
 if (-not $Trace) {
     $Trace = Join-Path $here '..\k3c-game\trace\messung-nacht.jsonl.gz'
     if (-not (Test-Path $Trace)) { $Trace = Join-Path $Root '.work\trace\messung-nacht.jsonl.gz' }
@@ -206,14 +200,11 @@ $gameScenes = @{
     nacht = @('--seed', 'k3c', '--players', '2', '--tick', '15600', '--input', '0@0=-,1@0=-')
 }
 
-# Läufe je Engine: Lastfälle `level` und `alle` (Ebitengine), Art × Figurenzahl (Rig-Prototyp) oder Szenen (Spiel)
+# Läufe je Engine: Lastfälle `level` und `alle` (Ebitengine) oder Szenen (Spiel)
 function Get-Jobs($eng) {
     if ($eng -in @('game', 'rustgame')) { return @($Szenen | ForEach-Object { @{ name = $_; args = $gameScenes[$_] } }) }
     if ($eng -eq 'replay') { return @(@{ name = ((Split-Path $Trace -Leaf) -replace '\.jsonl\.gz$', ''); args = @() }) }
-    if ($eng -ne 'rig') { return @($Modes | ForEach-Object { @{ name = $_; args = @('--mode', $_, '--auto') } }) }
-    $jobs = @()
-    foreach ($n in $Figuren) { foreach ($art in $Arten) { $jobs += @{ name = "$art-$n"; args = @('--art', $art, '--figuren', $n) } } }
-    $jobs
+    @($Modes | ForEach-Object { @{ name = $_; args = @('--mode', $_, '--auto') } })
 }
 
 $laeufe = @()
@@ -272,7 +263,7 @@ foreach ($eng in $engines) {
     }
 }
 
-$kind = if ($engines.Count -eq 1 -and $engines[0] -in @('rig', 'game', 'rustgame', 'replay')) { $engines[0] } else { 'proto' }
+$kind = if ($engines.Count -eq 1 -and $engines[0] -in @('game', 'rustgame', 'replay')) { $engines[0] } else { 'proto' }
 $out = Join-Path $reports "native-$kind-$($env:COMPUTERNAME)-$stamp.json"
 $json = [ordered]@{ zeit = (Get-Date -Format 'o'); rechner = (Get-Machine); laeufe = $laeufe } | ConvertTo-Json -Depth 6
 # UTF-8 ohne BOM (Set-Content -Encoding UTF8 schreibt in PowerShell 5.1 eine BOM, an der JSON-Leser scheitern)

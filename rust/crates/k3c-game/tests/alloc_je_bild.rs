@@ -29,7 +29,7 @@ fn root() -> PathBuf {
 }
 
 fn grafik_da() -> bool {
-    let dir = k3c_game::still::config(&root(), None).grafik_dir;
+    let dir = k3c_game::art::repo_config(&root()).grafik_dir;
     let probe = std::fs::read_dir(dir.join("gemalt/landschaft"))
         .is_ok_and(|d| d.flatten().any(|e| e.path().join("manifest.json").is_file()));
     if !probe {
@@ -47,7 +47,7 @@ fn allokationen_je_bild_unter_obergrenze() {
     }
     let file = root().join("testdata/rust/trace/nacht-300.jsonl.gz");
     let t = load_stream(&file).expect("Aufzeichnung laden");
-    let mut app = ReplayApp::with_config(t, Some(k3c_game::still::config(&root(), None)));
+    let mut app = ReplayApp::with_config(t, Some(k3c_game::art::repo_config(&root())));
     let (input, mut canvas) = (InputState::default(), NullCanvas::painting());
     app.draw(&mut canvas, 0.0);
     for _ in 0..WARMUP {

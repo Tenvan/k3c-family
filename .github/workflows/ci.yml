@@ -75,7 +75,7 @@ jobs:
 
   # Rust-Workspace (Projekt RSU, RU1.3): nur Windows (MSVC), wie das Spiel. `rustup show` installiert die Toolchain aus
   # rust/rust-toolchain.toml; es laufen nur Tests ohne Fenster und GPU. Danach baut `task rust:game:build` das Paket
-  # dist/k3c-game (RU35.3): Release-EXE, Grafik (gen:paper, gen:gemalt), data, LIZENZEN.txt; tools/sync und tools/rustpaket laufen unter bun.
+  # dist/k3c-game (RU35.3): Release-EXE, Grafik (gen:gemalt), data, LIZENZEN.txt; tools/sync und tools/rustpaket laufen unter bun.
   rust:
     if: github.event_name != 'pull_request'
     name: Rust · fmt · clippy · Tests · Paket (Windows)
@@ -99,11 +99,8 @@ jobs:
       - uses: go-task/setup-task@v2
       - run: bun install --frozen-lockfile
         working-directory: .
-      # Vor den Tests: Spiel-Tests lesen die gerenderte Grafik (nicht eingecheckt, B-737).
-      - run: task gen:paper
-        working-directory: .
       # Gemalte Grafik (Entscheidung 015, nicht eingecheckt): Der Cache hält die fertigen Bilder, der Maler malt nur Stücke mit
-      # geändertem Schlüssel. Auch sie steht vor den Tests: Obergrenzen je Blatt und der Nachweis, dass kein altes Bild mehr
+      # geändertem Schlüssel. Sie steht vor den Tests: Obergrenzen je Blatt und der Nachweis, dass kein altes Bild mehr
       # erscheint (B-1383), prüfen die echten Blätter; der Paketbau unten malt dann nichts mehr. Gespeichert wird gleich nach
       # dem Malen: Scheitert später ein Test, muss der nächste Lauf nicht von vorn malen.
       - uses: actions/cache/restore@v6

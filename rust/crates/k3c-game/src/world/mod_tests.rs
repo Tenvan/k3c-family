@@ -5,15 +5,12 @@ use k3c_platform::NullCanvas;
 use super::*;
 use crate::world::testutil::layer_cell;
 
-/// New meldet genau eine Kamera-Regel (game nimmt höchstens eine an), keine Papierblätter und sechs Ebenen: Fackeln über den
+/// New meldet genau eine Kamera-Regel (game nimmt höchstens eine an) und sechs Ebenen: Fackeln über den
 /// Gebäuden, der Vordergrund mit dem Wasser nach allen Figuren.
 #[test]
 fn new_roles() {
     let p = new(None);
-    assert!(
-        p.camera_rule.is_some() && p.asset_source.is_none(),
-        "Regel fehlt oder Papier verlangt"
-    );
+    assert!(p.camera_rule.is_some(), "Regel fehlt");
     for d in &p.drawers {
         assert!(d.layer().per_cell(), "Ebene {} nicht je Zelle", d.layer());
     }

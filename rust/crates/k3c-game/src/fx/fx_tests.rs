@@ -11,7 +11,6 @@ use super::testutil::{event_of, new_fx, stage_of};
 use crate::view::cell::{Cell, new_camera, rect};
 use crate::view::frame::{Frame, Seat};
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::AssetSource;
 
 fn cell() -> Cell {
     let r = rect(0, 0, 1920, 1080);
@@ -88,10 +87,8 @@ fn draw_ohne_spieler_oder_welt_zeichnet_nichts() {
 }
 
 #[test]
-fn ebene_und_assets() {
-    let d = new_fx();
-    assert_eq!(d.layer(), Layer::EFFECTS);
-    assert_eq!(d.assets("wald", &World::default()), Vec::<String>::new());
+fn ebene() {
+    assert_eq!(new_fx().layer(), Layer::EFFECTS);
 }
 
 #[test]

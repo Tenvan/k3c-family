@@ -20,9 +20,6 @@ Dockerfile text eol=lf
 # Gepackte Golden-Dateien (GD1, B-624): binär, lesbarer Diff über `task golden-setup` (textconv gzip -dc).
 *.json.gz binary diff=gzip
 
-# Rig-Export (task gen:rig) schreibt LF; im Arbeitsbaum auch LF, sonst erscheint jeder Export als Scheinänderung.
-public/rig/**/*.json text eol=lf
-
 # Papierschnitt-Generator (task gen:paper) schreibt Golden und Gruppen-Index mit LF; im Arbeitsbaum auch LF, sonst erscheint jeder Build als Scheinänderung.
 public/grafik/**/golden.json text eol=lf
 public/grafik/**/index.paper.json text eol=lf

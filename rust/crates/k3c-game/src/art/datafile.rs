@@ -7,12 +7,8 @@ use std::path::Path;
 
 /// Liest `name` aus der Datenquelle wie Go; der Fehlertext nennt den Pfad (`data/<name>: …`).
 pub fn read(name: &str) -> Result<Vec<u8>, String> {
-    read_from(&k3c_data::Source::from_env(), name)
-}
-
-/// Wie `read`, mit ausdrücklicher Quelle.
-pub fn read_from(src: &k3c_data::Source, name: &str) -> Result<Vec<u8>, String> {
-    src.read(name).map(String::into_bytes).map_err(|e| e.to_string())
+    let data = k3c_data::Source::from_env();
+    data.read(name).map(String::into_bytes).map_err(|e| e.to_string())
 }
 
 /// Wie `read`, mit ausdrücklichem Ordner (Tests).

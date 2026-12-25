@@ -9,8 +9,10 @@ use std::sync::OnceLock;
 use k3c_platform::{Affine, Canvas, Rect};
 use serde::Deserialize;
 
-use super::{Clip, Library, STANDARD_WORLD};
+use super::{Clip, Library};
 
+/// Die Welt, deren Bilder als Ersatz gelten.
+pub const STANDARD_WORLD: &str = "standard";
 /// Fläche, die ein großes Bild bei 1:1 füllt.
 pub const DESIGN: (f32, f32) = (1920.0, 1080.0);
 /// Lagen von hinten nach vorn mit ihrem größten Versatz in Bildpunkten.

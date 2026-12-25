@@ -24,8 +24,8 @@ const SCENES = ['data/painted-scenes/boss-grounds.json', 'data/painted-scenes/se
 function fullPackage(): Map<string, number> {
   const files = [
     'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'data/biomes.json',
-    'data/worlds/standard.json', 'public/grafik/figuren/index.paper.json', 'public/audio/README.md',
-    'public/schrift/LICENSE', 'public/rig/rig.json', 'data/painted-packs.json', ...SCENES,
+    'data/worlds/standard.json', 'public/audio/README.md',
+    'public/schrift/LICENSE', 'data/painted-packs.json', ...SCENES,
     ...LEVELS.map((l) => `data/painted/${l}.json`), ...PAINTED.map((g) => `public/grafik/gemalt/${g}/stueck/manifest.json`),
   ];
   return new Map(files.map((f) => [f, 3]));
@@ -49,7 +49,7 @@ const check = (files: Map<string, number>, maxExeBytes = 40 * MIB, lokal = false
 
 describe('pruefe', () => {
   it('nimmt ein vollständiges Paket an', () => {
-    expect(check(fullPackage())).toEqual({ mangel: [], n: 43 });
+    expect(check(fullPackage())).toEqual({ mangel: [], n: 41 });
   });
 
   it('meldet fehlende Pflichtdateien und -ordner', () => {
@@ -67,7 +67,7 @@ describe('pruefe', () => {
     expect(check(p).mangel).toContain(`Pflichtdatei fehlt: ${name}`);
   });
 
-  // Ohne gemalte Grafik zeigt das Spiel still den Papierschnitt: Das Paket wäre unbemerkt unvollständig.
+  // Ohne eine gemalte Gruppe startet das Spiel nicht.
   it.each(PAINTED)('verlangt die gemalte Gruppe %s mit Manifest', (group) => {
     const p = fullPackage();
     p.delete(`public/grafik/gemalt/${group}/stueck/manifest.json`);
@@ -90,7 +90,7 @@ describe('pruefe', () => {
 
   it('meldet verbotene Dateien und Ordner', () => {
     const p = fullPackage();
-    for (const name of ['data/x.go', 'assets.txt', 'saves/s1.json', 'data/README.md', 'LIZENZEN.txt.tmp', 'public/rig/go.mod']) {
+    for (const name of ['data/x.go', 'assets.txt', 'saves/s1.json', 'data/README.md', 'LIZENZEN.txt.tmp', 'public/schrift/go.mod']) {
       p.set(name, 1);
     }
     // Reihenfolge wie WalkDir; der Inhalt von saves/ wird nicht gezählt
@@ -100,11 +100,21 @@ describe('pruefe', () => {
         'verbotene Datei: assets.txt (Entwickler-Datei)',
         'verbotene Datei: data/README.md (Doku unter data/)',
         'verbotene Datei: data/x.go (Endung .go)',
-        'verbotene Datei: public/rig/go.mod (Entwickler-Datei)',
+        'verbotene Datei: public/schrift/go.mod (Entwickler-Datei)',
         'verbotener Ordner: saves',
       ],
-      n: 48,
+      n: 46,
     });
+  });
+
+  // tools/sync löscht im Ziel nichts: Ein altes Paket behielte Papierbilder und Rig-Teile.
+  it.each([false, true])('meldet alte Grafik (-lokal %s)', (lokal) => {
+    const p = fullPackage();
+    for (const name of ['figuren/index.paper.json', 'figuren/koenig/idle.png', 'golden.json']) p.set(`public/grafik/${name}`, 1);
+    p.set('public/rig/rig.json', 1);
+    expect(check(p, 40 * MIB, lokal).mangel).toEqual([
+      'alte Grafik: public/grafik/figuren', 'verbotene Datei: public/grafik/golden.json (alte Grafik)', 'alte Grafik: public/rig',
+    ]);
   });
 
   it('meldet zu große EXE und Lizenzdatei ohne Crate', () => {
@@ -154,7 +164,7 @@ describe('main pruefen', () => {
         mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
         writeFileSync(path.join(dir, file), file === 'LIZENZEN.txt' ? LIZENZEN : 'x');
       }
-      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (43 Dateien)\n`, err: '' });
+      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
       expect(run(['pruefen', dir]).out).toBe('❌ verbotener Ordner: reports\n');
       expect(run(['pruefen', '-lokal', dir]).code).toBe(0);

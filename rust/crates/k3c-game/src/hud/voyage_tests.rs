@@ -14,22 +14,21 @@ use crate::view::voyage::{Voyage, VoyageDrawer};
 
 /// Karte der Aufnahme: jede Welt-Miniatur, alle Zustände, drei Reihen in der mittleren Etappe (Go: `shotRoute`).
 fn shot_route() -> Vec<RouteIsland> {
-    let isl = |id: &str, name: &str, etappe, world: &str, stages, chunks| RouteIsland {
+    let isl = |id: &str, name: &str, etappe, world: &str, stages| RouteIsland {
         id: id.to_string(),
         name: name.to_string(),
         etappe,
         world: world.to_string(),
         stages,
-        chunks,
         ..RouteIsland::default()
     };
     vec![
-        isl("gruenhain", "Grünhain", 1, "standard", 2, 24),
-        isl("kyoto", "Kyoto", 2, "sengoku", 3, 40),
-        isl("theben", "Theben", 2, "nil", 5, 100),
-        isl("avalon", "Avalon", 2, "britannien", 1, 16),
-        isl("nebelkap", "Nebelkap", 3, "standard", 4, 64),
-        isl("edo", "Edo", 3, "sengoku", 2, 0),
+        isl("gruenhain", "Grünhain", 1, "standard", 2),
+        isl("kyoto", "Kyoto", 2, "sengoku", 3),
+        isl("theben", "Theben", 2, "nil", 5),
+        isl("avalon", "Avalon", 2, "britannien", 1),
+        isl("nebelkap", "Nebelkap", 3, "standard", 4),
+        isl("edo", "Edo", 3, "sengoku", 2),
     ]
 }
 

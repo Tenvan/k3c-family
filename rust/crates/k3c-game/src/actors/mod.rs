@@ -29,10 +29,8 @@ pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
         takes: is_figure,
         variants: no_variants,
         need: &FIGURE_ANIMS,
-        rigs: true,
     }
 }
-use crate::view::roles::AssetSource;
 
 pub mod anim;
 pub mod call;
@@ -66,8 +64,7 @@ mod loading_tests;
 use catalog::{Catalog, load_catalog};
 use figures::{Figure, Key, WarnKey};
 
-/// Actors ist Drawer (LayerActors), Listener und AssetSource der Figuren (Go: `drawer`). Die `DrawImageOptions` von
-/// Go entfallen.
+/// Actors ist Drawer (LayerActors), und Listener der Figuren.
 pub struct Actors {
     pub lib: Option<Rc<RefCell<Library>>>,
     pub cat: Option<Catalog>,
@@ -81,7 +78,7 @@ pub struct Actors {
     /// Welt-x der lebenden Gegner der gerade abgeglichenen Stufe, sortiert (walk.rs)
     pub foes: Vec<f64>,
     pub warned: BTreeMap<WarnKey, bool>,
-    /// Welt-Skins der aktiven Welt, aufgelöst beim Laden der Level (`assets`, B-994) und im Takt (`ActorsDrawer`)
+    /// Welt-Skins der aktiven Welt, aufgelöst im Takt (`ActorsDrawer`, B-994)
     pub skins: RefCell<Skins>,
     /// Gefallene Gegner, die noch zu Boden gehen, und die Welten, in denen sie liegen (fallen.rs)
     pub fallen: Vec<fallen::Fallen>,
@@ -125,13 +122,5 @@ impl Actors {
         if let Some(lib) = &self.lib {
             self.skins.borrow_mut().follow(worlds, lib, skin_rules);
         }
-    }
-}
-
-impl AssetSource for Actors {
-    /// Löst vor dem Laden eines Levels die Welt-Skins auf; eigene Blätter nennt das Paket der Ebene (`art::packs`).
-    fn assets(&self, _level: &str, w: &SimWorld) -> Vec<String> {
-        self.follow_skins([w]);
-        Vec::new()
     }
 }

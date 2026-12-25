@@ -145,29 +145,3 @@ fn gemalte_groessen_steigen_und_bosse_ueberragen_den_koenig() {
         }
     }
 }
-
-/// Gebäude und Objekte: `apply_sizes` bringt die sichtbare Höhe auf Stufe × M, ersetzt den Faktor aus paper.json und
-/// lässt Figuren-Sheets in Ruhe.
-#[test]
-fn sheets_bekommen_die_stufenhoehe() {
-    use crate::art::{Sheet, apply_sizes};
-    let t = table();
-    let mk = |asset: &str| {
-        let mut s = Sheet::default();
-        (s.asset, s.fh, s.units_per_px) = (asset.into(), 200, 1.0);
-        s
-    };
-    let mut sheets = std::collections::BTreeMap::new();
-    for a in ["gebaeude-paper/burg", "truppen/bauer"] {
-        sheets.insert((a.to_string(), "stand".to_string()), mk(a));
-    }
-    apply_sizes(&mut sheets, &t);
-    let burg = &sheets[&("gebaeude-paper/burg".to_string(), "stand".to_string())];
-    let vis = t.assets["gebaeude-paper/burg"].visible * burg.fh as f64 * burg.units_per_px;
-    let want = t.target_px("gebaeude-paper/burg").unwrap() / t.reference_px;
-    assert!((vis / t.reference_px - want).abs() < 1e-9, "Burg {want} M");
-    assert_eq!(
-        sheets[&("truppen/bauer".to_string(), "stand".to_string())].units_per_px,
-        1.0
-    );
-}

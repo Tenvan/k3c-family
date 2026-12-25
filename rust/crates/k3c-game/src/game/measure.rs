@@ -45,8 +45,6 @@ pub struct Report {
     pub sheets: i64,
     /// Speicher der gemalten Bilder
     pub textur_mib_rgba: f64,
-    /// immer 0, das Spiel lädt keine Rigs mehr; ältere Berichte füllen es
-    pub rig_mib_rgba: f64,
     pub messdauer_s: f64,
     pub frames: usize,
     pub fps_mittel: f64,

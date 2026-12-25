@@ -8,7 +8,7 @@ des Fests (Laternen, Fackeln, Blüten). Ohne geladene Blätter rechnet `fx` nur;
 
 ## Design
 
-- `mod.rs`: `Fx` (Drawer auf `Layer::EFFECTS`, Listener, `AssetSource` ohne eigene Assets), `Fx::new(lib, AuraSource)`, `Learned`
+- `mod.rs`: `Fx` (Drawer auf `Layer::EFFECTS`, Listener), `Fx::new(lib, AuraSource)`, `Learned`
   (Lern-Ring passiver Skills), `default_aura_source`.
 - Rechnen (rein, getestet): `effects.rs` (`Kind`, `Look`, `Motion`, `Effect`, `MAX_LIVE_PIECES`),
   `looks.rs` (Skill-Looks, `Piece`), `status.rs` (`StatusKind`, `Mark`, Farben und Höhen), `stage.rs` (`StageFx`: laufende

@@ -1,10 +1,10 @@
 //! Lesen des fertigen Bildes nach [`Frame::finish`]: Draw-Calls und Puffer für das Backend.
 
-use super::{Frame, INST_BYTES, Inst, MirrorCall, Pending, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
+use super::{Frame, INST_BYTES, Inst, Pending, Run, SceneCall, VERT_BYTES, Vertex};
 use crate::pixels::Space;
 use crate::scene::{Lamp, PaintInst};
 use crate::ttf::AtlasUpdate;
-use crate::{Strip, TexId};
+use crate::{Shot, Strip, TexId};
 
 impl Frame {
     pub fn runs(&self) -> &[Run] {
@@ -28,21 +28,6 @@ impl Frame {
     /// Indizes der Dreiecke in Zeichenreihenfolge (nach `finish`).
     pub fn indices(&self) -> &[u32] {
         &self.idx
-    }
-
-    /// Fluss-Aufrufe in Zeichenreihenfolge (nach `finish`); ein [`Kind::River`]-Run zeigt mit `first` auf einen.
-    pub fn river_calls(&self) -> &[RiverCall] {
-        &self.rivers
-    }
-
-    /// Spiegel-Aufrufe in Zeichenreihenfolge (nach `finish`); ein [`Kind::Mirror`]-Run zeigt mit `first` auf einen.
-    pub fn mirror_calls(&self) -> &[MirrorCall] {
-        &self.mirrors
-    }
-
-    /// Das Backend meldet, ob es den Spiegel kann (Standard ja); ohne ihn zeichnet das Spiel die Wellen.
-    pub fn set_mirror_support(&mut self, ok: bool) {
-        self.no_mirror = !ok;
     }
 
     /// Schreibt die Instanzen als Bytes (`INST_BYTES` je Stück) in `out`.
@@ -104,6 +89,21 @@ impl Frame {
     /// Das Backend meldet, ob es gemalte Szenen kann (Standard ja); ohne sie startet das Spiel nicht.
     pub fn set_scene_support(&mut self, ok: bool) {
         self.no_scene = !ok;
+    }
+
+    /// Das Backend meldet, ob es das fertige Bild lesen kann (Standard nein).
+    pub fn set_shot_support(&mut self, ok: bool) {
+        self.can_shoot = ok;
+    }
+
+    /// Nimmt den Wunsch nach dem fertigen Bild heraus.
+    pub(crate) fn take_wish(&mut self) -> bool {
+        std::mem::take(&mut self.wish)
+    }
+
+    /// Legt das gelesene Bild für `Canvas::take_shot` bereit.
+    pub(crate) fn put_shot(&mut self, shot: Shot) {
+        self.shot = Some(shot);
     }
 }
 

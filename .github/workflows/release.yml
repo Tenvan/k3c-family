@@ -31,10 +31,9 @@ jobs:
         with:
           bun-version: 1.4.2
       - uses: go-task/setup-task@v2
-      # Papierschnitt-Renderer (gen:paper), tools/sync und tools/rustpaket brauchen bun und die Werkzeuge der Wurzel.
+      # Der Maler (gen:gemalt), tools/sync und tools/rustpaket brauchen bun und die Werkzeuge der Wurzel.
       - run: bun install --frozen-lockfile
       # Grafik vor den Tests, wie im CI-Job rust (dort begründet); der Cache kommt aus den Läufen von main.
-      - run: task gen:paper
       - uses: actions/cache/restore@v6
         with:
           path: public/grafik/gemalt

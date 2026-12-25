@@ -37,7 +37,7 @@ pub struct Voyage {
 /// Go: `voyageSeconds`: die Fahrzeit aus `data/native.json` › `voyage.seconds` (B-977/R3: Startwert 3 s, vorläufig bis
 /// zur Abstimmung am TV).
 pub fn voyage_seconds() -> f64 {
-    art::voyage().seconds
+    art::voyage_seconds()
 }
 
 impl Voyage {

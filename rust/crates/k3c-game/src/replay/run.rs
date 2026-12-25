@@ -32,7 +32,7 @@ pub struct Headless {
 /// Grafik der Wiedergabe: aus dem Arbeitsordner (`public/grafik`, Schrift; `K3C_GRAFIK_DIR` gilt vor).
 pub fn art_config() -> crate::art::Config {
     let root = std::env::current_dir().unwrap_or_default();
-    crate::still::config(&root, None)
+    crate::art::repo_config(&root)
 }
 
 /// Zeichenbefehle des Canvas bis jetzt (alle Arten).

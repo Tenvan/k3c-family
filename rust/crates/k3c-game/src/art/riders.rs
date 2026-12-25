@@ -41,7 +41,7 @@ pub const HOME: [Rider; 2] = [
     },
 ];
 
-/// Gemaltes Reiterblatt zum Welt-Reittier `mount` (Katalog-ID aus data/mounts.json); `None`: keines, es bleibt beim Rig.
+/// Gemaltes Reiterblatt zum Welt-Reittier `mount` (Katalog-ID aus data/mounts.json); `None`: keines.
 pub fn rider_sheet(mount: &str) -> Option<&'static str> {
     match mount {
         "sengokuHorse" => Some(BLACK),

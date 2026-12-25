@@ -191,7 +191,7 @@ impl SceneGpu {
                     p.draw(0..6, range);
                 }
                 Kind::Quads | Kind::Tris => self.plain(&mut p, job, r, range),
-                Kind::River | Kind::Mirror | Kind::Scene | Kind::Water => continue,
+                Kind::Scene | Kind::Water => continue,
             }
             current = Some(r.kind);
         }

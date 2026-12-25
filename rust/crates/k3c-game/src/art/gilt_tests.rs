@@ -18,7 +18,8 @@ fn ausschnitt_steht_danach_wieder() {
         .join("../../..")
         .join(crate::art::TITLE_FONT_PATH);
     let mut font = crate::art::load_font(&path, true).expect("Titelschrift");
-    let mut c = k3c_platform::Frame::without_scene();
+    let mut c = k3c_platform::Frame::new();
+    c.set_scene_support(false);
     c.begin();
     let half = Some(Rect::new(0.0, 0.0, 1920.0, 540.0));
     c.clip(half);

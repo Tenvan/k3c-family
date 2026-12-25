@@ -11,7 +11,7 @@ use crate::art::Library;
 use crate::view::cell::{Camera, Cell};
 use crate::view::frame::{Frame, Stage};
 use crate::view::layer::{Drawer, Layer};
-use crate::view::roles::{AssetSource, CameraRule};
+use crate::view::roles::CameraRule;
 
 pub mod camera;
 pub mod event_veil;
@@ -37,12 +37,10 @@ pub struct World {
     pub painted: painted::Levels,
 }
 
-/// Parts sind die Beiträge der Welt für game: die Drawer in Anmeldereihenfolge und genau eine Kamera-Regel. Papierblätter
-/// braucht die Welt keine (`asset_source` ist `None`, das Feld fällt mit `still/`).
+/// Parts sind die Beiträge der Welt für game: die Drawer in Anmeldereihenfolge und genau eine Kamera-Regel.
 pub struct Parts {
     pub drawers: Vec<Box<dyn Drawer>>,
     pub camera_rule: Option<Box<dyn CameraRule>>,
-    pub asset_source: Option<Box<dyn AssetSource>>,
 }
 
 /// New liefert die Drawer der Welt: fern (mit Himmel), mitte, nah, Boden, Fackeln und Vordergrund. Ohne lib (Grafik) bleibt
@@ -68,7 +66,6 @@ pub fn new(lib: Option<Rc<Library>>) -> Parts {
             part(Layer::HUD, Part::Front),
         ],
         camera_rule: Some(Box::new(Far { w })),
-        asset_source: None,
     }
 }
 

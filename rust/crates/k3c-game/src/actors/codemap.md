@@ -7,7 +7,7 @@ Lebensbalken, Markierungen und Kampfzeichen, alles aus gemalten Blättern (Entsc
 
 ## Design
 
-- `mod.rs`: `Actors` (Drawer, Listener, `AssetSource`) mit `figs: BTreeMap<Key, Figure>` und `Catalog`; `new(lib)` lädt den
+- `mod.rs`: `Actors` (Drawer, Listener) mit `figs: BTreeMap<Key, Figure>` und `Catalog`; `new(lib)` lädt den
   Katalog (Fehler → Log, keine Figuren), `assets` löst nur die Welt-Skins auf. `lib` ist `Rc<RefCell<Library>>`.
 - `catalog.rs`: Zuordnung Rolle → Blatt aus den Daten (`Catalog`, `Look`, `BossEntry`, `load_catalog`; `player`, `enemy`,
   `world_mounts`, `depth_kinds`). `sizes.rs`: Größenstufen aus `data/sizes.json`.
@@ -40,5 +40,5 @@ nur, danach die Marken.
 
 ## Integration
 
-- Abhängigkeiten: `art` (Library, Painted, Brush), `view` (`Frame`, `Layer`, `Drawer`, `Listener`, `roles::AssetSource`), `k3c-sim` (`state::World`), `k3c-data` (`Source`), `k3c-platform` (`Canvas`, Log).
-- Konsumenten: `game` (Paketbildung), `props`, `replay`, `still`.
+- Abhängigkeiten: `art` (Library, Painted, Brush), `view` (`Frame`, `Layer`, `Drawer`, `Listener`), `k3c-sim` (`state::World`), `k3c-data` (`Source`), `k3c-platform` (`Canvas`, Log).
+- Konsumenten: `game` (Paketbildung), `props`, `replay`.

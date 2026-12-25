@@ -2,14 +2,12 @@
 
 use std::path::Path;
 
-use k3c_platform::{Canvas, Rect};
-
 use super::super::draw::{Page, Painter, Row};
 use super::super::scenic_cards::Card;
 use super::super::table::Table;
 use super::{DUSK, geom};
+use crate::art::record::Record;
 use crate::art::{DEFAULT_FONT_PATH, load_font};
-use crate::still::raster::SoftCanvas;
 use crate::view::cell::{rect, window_cell};
 use crate::view::screen::Ground;
 
@@ -72,7 +70,7 @@ fn wort_und_wert_beruehren_sich_nicht() {
 }
 
 /// Ohne Welt dahinter deckt jede Seite das ganze Fenster mit dem dunklen Grund: Zeilen, Hauptmenü, Karten, Rückfrage und
-/// Tafel. Die Fläche ist vorher weiß, ein Rest davon fiele an den Rändern auf.
+/// Tafel. Die Fläche gilt vorher als weiß, ein Rest davon fiele an den Rändern auf.
 #[test]
 fn jede_seite_liegt_ohne_welt_auf_dunklem_grund() {
     let (w, h) = (640_u32, 360_u32);
@@ -90,8 +88,7 @@ fn jede_seite_liegt_ohne_welt_auf_dunklem_grund() {
     ];
     let tables = [("Tafel", Page::default())];
     for (i, (name, pg)) in pages.iter().chain(&tables).enumerate() {
-        let mut dst = SoftCanvas::new(w, h);
-        dst.rect(Rect::new(0.0, 0.0, w as f32, h as f32), [1.0; 4]);
+        let mut dst = Record::default();
         let mut p = Painter::new(None, None);
         assert_eq!(p.ground, Ground::Dark, "ohne Ansage gilt der dunkle Grund");
         let c = window_cell(rect(0, 0, i64::from(w), i64::from(h)));
@@ -100,7 +97,6 @@ fn jede_seite_liegt_ohne_welt_auf_dunklem_grund() {
         } else {
             p.table(&mut dst, &c, &mut Table::default());
         }
-        let img = dst.finish();
         for (x, y) in [
             (0, 0),
             (w - 1, 0),
@@ -109,13 +105,9 @@ fn jede_seite_liegt_ohne_welt_auf_dunklem_grund() {
             (w - 1, h / 2),
             (w / 2, h - 1),
         ] {
-            let at = ((y * w + x) * 4) as usize;
-            for (got, want) in img.pix[at..at + 3].iter().zip(DUSK) {
-                assert!(
-                    got.abs_diff(want) <= 2,
-                    "{name} bei {x}/{y}: {:?}",
-                    &img.pix[at..at + 4]
-                );
+            let got = dst.over_white(x as f32 + 0.5, y as f32 + 0.5).map(|v| v * 255.0);
+            for (v, want) in got.iter().zip(DUSK) {
+                assert!((v - f32::from(want)).abs() <= 2.0, "{name} bei {x}/{y}: {got:?}");
             }
         }
     }

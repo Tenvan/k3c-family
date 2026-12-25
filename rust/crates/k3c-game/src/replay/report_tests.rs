@@ -1,6 +1,6 @@
 use super::*;
 
-/// Alle JSON-Namen des Go-`Report` (`native/k3c-game/game/measure.go`), ohne das optionale `bilder`.
+/// Alle JSON-Namen des Go-`Report` (`native/k3c-game/game/measure.go`), ohne das optionale `bilder` und den Speicher der Rigs.
 const GO_FIELDS: &[&str] = &[
     "szene",
     "spieler",
@@ -10,7 +10,6 @@ const GO_FIELDS: &[&str] = &[
     "vsync",
     "sheets",
     "textur_mib_rgba",
-    "rig_mib_rgba",
     "messdauer_s",
     "frames",
     "fps_mittel",

@@ -18,5 +18,5 @@ Die Menü-Bildschirme des nativen Spiels (Port von `native/k3c-game/menu/`): Hau
 
 ## Integration
 
-- Abhängigkeiten: `view` (Vertrag, dominant), `k3c_platform`, `k3c_data`, `art`, `still` (Bild-Tests).
+- Abhängigkeiten: `view` (Vertrag, dominant), `k3c_platform`, `k3c_data`, `art`.
 - Konsumenten: `game` (`menu.rs`, `stack`, `parts`, `stress`) über `view::screen::Menus`/`MenuPages`; die Sitzung kommt aus `local`.

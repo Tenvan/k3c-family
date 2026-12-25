@@ -245,10 +245,9 @@ fn panic_text(p: &(dyn Any + Send)) -> String {
         .unwrap_or_else(|| "unbekannt".to_string())
 }
 
-/// Grafik-Pfade: Standard im Repo, `--grafik` ersetzt den Grafik-Ordner. Rigs braucht das Spiel nicht.
+/// Grafik-Pfade: Standard im Repo, `--grafik` ersetzt den Grafik-Ordner.
 fn art_config(args: &Args) -> ArtConfig {
     let mut cfg = default_config();
-    cfg.rig_dir = std::path::PathBuf::new();
     if !args.grafik.is_empty() {
         cfg.grafik_dir = args.grafik.clone().into();
     }

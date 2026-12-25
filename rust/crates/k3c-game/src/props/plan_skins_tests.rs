@@ -38,9 +38,6 @@ impl Probe for OkProbe {
                 .collect(),
         )
     }
-    fn rig(&self, _asset: &str) -> bool {
-        false
-    }
 }
 
 fn table() -> BTreeMap<String, String> {
