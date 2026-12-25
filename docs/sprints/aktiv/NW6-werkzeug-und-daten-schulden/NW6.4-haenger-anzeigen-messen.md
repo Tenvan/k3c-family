@@ -1,6 +1,6 @@
 # NW6.4 · Hänger beim Anzeigen auf dem zweiten Rechner messen
 
-- **Status:** offen
+- **Status:** verworfen
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PLAT
@@ -73,5 +73,9 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Verworfen auf Entscheidung von 🧑 (2026-12-25, im Chat): Die Messung ist nicht mehr wichtig. Sie wurde nie gestartet; AC-07 ist damit nicht nachgewiesen. Kein Code geändert.
+
+### Für den Hauptrechner
+
+- B-1376 prüfen: Ist dort nur noch diese Messung offen, kann das Ticket mit derselben Begründung verworfen werden. AC-07 im Sprint entfällt.
+- `docs/uebergabe/README.md` nennt NW6.4 und NW6.5 noch als Schritte 1 und 3, beide sind verworfen.

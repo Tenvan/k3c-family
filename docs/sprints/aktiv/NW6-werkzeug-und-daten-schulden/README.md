@@ -75,7 +75,7 @@ keine
 | NW6.1 | `NW6.1-planung-sprint-pruefen.md` | Umsetzung | autonom | fertig |
 | NW6.2 | `NW6.2-stillgelegte-sim-tests.md` | Umsetzung | autonom | fertig |
 | NW6.3 | `NW6.3-regeltexte-heute.md` | Umsetzung | autonom | offen |
-| NW6.4 | `NW6.4-haenger-anzeigen-messen.md` | Umsetzung | autonom | offen |
+| NW6.4 | `NW6.4-haenger-anzeigen-messen.md` | Umsetzung | autonom | verworfen |
 | NW6.5 | `NW6.5-workbench-speicher-messen.md` | Umsetzung | autonom | verworfen |
 | NW6.6 | `NW6.6-abbruch-je-lauf.md` | Umsetzung | autonom | offen |
 | NW6.7 | `NW6.7-welt-schalter-simulation.md` | Umsetzung | autonom | offen |
