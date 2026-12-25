@@ -354,24 +354,21 @@ mit `main` und räumt auf. Abstimmung nur über `origin` (🧑 2026-11-18, Regel
 - **Zuteilung:** Sessions mit `Lane: zweit` gehören dem Second Worker, alle anderen dem Hauptrechner. Die Lane vergibt der
   Hauptrechner: `plan_waves` verteilt die Knoten auf die Lanes, der Hauptrechner setzt `Lane: zweit` per `plan_set`. Der
   Second Worker nimmt nie Sessions ohne `Lane: zweit`.
+- **Grafik und Klang nur am Hauptrechner (🧑 2026-12-25):** Entscheidungen zu Bild, Farbe, Animation, Symbol, Klang und Musik fallen
+  nur am Hauptrechner (First Worker), dort liegen Vorschau und Medien. Sessions mit `Lane: zweit` malen und vertonen nichts;
+  `tools/paint/assets/**`, `tools/soundpaint/**`, `public/grafik/**`, `public/audio/**`, `data/sounds.json` und `tools/preview/codes.json`
+  sind dort tabu. Bilder erzeugen (`task gen:gemalt`) ist erlaubt. Braucht eine Session doch neue Grafik oder Klang, lässt der Second
+  Worker den Teil weg und meldet ihn unter „Für den Hauptrechner“.
 - **Idle:** Ist keine Session mit `Lane: zweit` frei, startet er einen Cronjob, der alle 5 Minuten `origin` nach neuen Sprints
   prüft (`git fetch --prune`, dann `plan_next`/`plan_list`) und bei freier Session sofort weiterarbeitet.
 - **Start je Session:** `git fetch`, Branch `sprint/<präfix>` von `origin/sprint/<präfix>` oder `origin/main`, nächste offene Session
   mit `Lane: zweit` und erledigten Abhängigkeiten (`plan_next`). Vor dem Start `git merge origin/main`.
 - **Ausführen und committen:** Ein Commit je Session, danach sofort `git push origin HEAD:sprint/<präfix>`.
 - **Abschluss und Merge:** Die Review-Session des Sprints öffnet den PR gegen `main`, mergt ihn nach grüner Prüfung
-  (`gh pr merge --squash --auto`) und zieht `main` danach in den eigenen Checkout (`git merge origin/main`).
+  (voller Lauf mit `gh workflow run ci.yml --ref sprint/<präfix>`, danach `gh pr merge --squash`; Auto-Merge ist im Repo aus) und zieht `main` danach in den eigenen Checkout (`git merge origin/main`).
 - **Aufräumen:** Nach jedem Merge Temporärdateien in `.work/` löschen und nicht mehr gebrauchte Worktrees entfernen; keine Branches stehen lassen, die gemergt sind.
 - **Geeignet:** Oberflächen-Ports mit eigenem Ordner (`menu/`, `hud/`, `devtools/`) und rechenlastige Läufe (Sim, Balancing,
   Messung). Planung über mehrere Sprints, Tickets und Lanes bleiben beim Hauptrechner.
-- **Vorrang (Ralf 2026-11-26):** Die Sprints der Werkzeuge nach Rust **RU66, RU67, RU70, RU69, RU71** (Projekt RSU, in
-  dieser Reihenfolge, Entscheidung 014) gehen vor jeder anderen `zweit`-Session; die Sessions in Tabellen-Reihenfolge.
-  Grundlage ist der Leitfaden `docs/standards/rust-werkzeuge.md`: Er enthält alle Vorentscheidungen, Rückfragen gibt es
-  nicht, offene Punkte entscheidet der Worker danach und meldet sie unter „Für den Hauptrechner“. Technisch ordnet die
-  Sprint-Reihenfolge in `docs/projekte/RSU-rust-umstellung.md` (`plan_next` liest sie); die Regel entfällt nach RU71.
-- **Start je Session:** `git fetch`, Branch `sprint/<präfix>` von `origin/sprint/<präfix>` oder `origin/main`, nächste offene Session
-  mit `Lane: zweit` und erledigten Abhängigkeiten (`plan_list {projekt: "RSU", status: "aktiv"}`). Ein Commit je Session, Push nach jeder Session.
-- **Abschluss:** Review-Session des Sprints öffnet den PR gegen `main` und mergt ihn nach grüner Prüfung (`gh pr merge --squash --auto`).
 - **Sim, Balancing und Messläufe (🧑 2026-11-18):** Die Sperre gilt nur für den Hauptrechner. Der Second Worker hat die bessere Hardware
   (Grafikkarte, CPU, Speicher) und darf `sim_test`, `sim_run`, Balancing und `gen:paper` in Sessions mit `Lane: zweit` fahren; die
   langen Läufe gehören dorthin: Der Hauptrechner ist Ralfs Arbeitsplatz, Sim- und Messläufe stören dort; der Second Worker ist sonst idle

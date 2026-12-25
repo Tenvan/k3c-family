@@ -7,6 +7,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 
 | Nr. | Domäne | Typ | Prio | Status | Sprint | Titel |
 |---|---|---|---|---|---|---|
+| [B-1286](B-1286-abnahme-projekt-wzg.md) | DEV | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt WZG: Läufe und Sichtprüfungen sind nachgeholt |
 | [B-1286](B-1286-k3c-sim-tests-rot-welten-takt-geschichte.md) | SIM | Problem | hoch | verworfen | RU41 | Vier k3c-sim-Tests sind auf main rot (eingebettete Welten, Takt wie Go, Geschichte) |
 | [B-1158](B-1158-cheat-soldaten-schild.md) | CLI | Idee | mittel | erledigt | RU36 | Das Cheat-Fenster gibt Soldaten und Schilde (Soldaten plus, Schild plus, Burgstufe), damit Horn-Auslöser und Schild-Gestell prüfbar sind |
 | [B-1159](B-1159-truhen-gold-halbieren.md) | SIM | Problem | mittel | erledigt | RU36 | Truhen geben nur halb so viel Gold wie nach B-953 (statt zehnmal fünfmal) |
@@ -927,6 +928,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1261](B-1261-flaschenpost-zielpool-alle-stufen.md) | SIM | Problem | hoch | erledigt | GS4 | Flaschenpost: Zielpool und Markierung über alle Stufen |
 | [B-1284](B-1284-eslint-spieltest-welteneditor-task-check-rot.md) | DEV | Schuld | hoch | erledigt | WZ65 | ESLint-Befunde in Spieltest-Seite und Welten-Editor machen task check auf main rot |
 | [B-1293](B-1293-k3c-sim-tests-rot-welten-takt-geschichte.md) | SIM | Problem | hoch | erledigt | RU41 | Vier k3c-sim-Tests sind auf main rot (eingebettete Welten, Takt wie Go, Geschichte) |
+| [B-1287](B-1287-abnahme-projekt-pap.md) | PAP | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt PAP: Läufe und Sichtprüfungen sind nachgeholt |
 | [B-1287](B-1287-abnahme-ru41-sim-balance-gen.md) | INF | Frage | mittel | verworfen | RU41 | Abnahme RU41: Sim, Balance, Gen und Race ohne Go-Engine |
 | [B-1296](B-1296-katalog-ohne-spielstart-und-kopierknoepfe.md) | DEV | Schuld | mittel | erledigt | LM1 | Der Katalog im Studio verliert „Im Spiel ansehen“ und die Prompt-Kopierknöpfe |
 | [B-1307](B-1307-abnahme-laeufe-lm6.md) | DEV | Schuld | mittel | erledigt | LM6 | Abnahme-Läufe LM6 sind ausgeführt |
@@ -1189,8 +1191,6 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1320](B-1320-gegner-namen-der-welt-anzeigen.md) | CLI | Idee | niedrig | verworfen | AB1 | Das Spiel zeigt die Gegner-Namen der Welt nirgends an |
 | [B-1231](B-1231-abnahme-wl1-sim-balance-gen-race.md) | CLI | Frage | mittel | verworfen | BAL11 | Abnahme-Läufe WL1: Sim, Balance, Gen samt Golden, Race |
 | [B-1267](B-1267-abnahme-we6.md) | DEV | Problem | mittel | verworfen | BAL11 | Abnahme-Läufe WE6: Race, Gen und Sichtprüfungen Endboss, Bau, Skins, Welten-Editor |
-| [B-1286](B-1286-abnahme-projekt-wzg.md) | DEV | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt WZG: Läufe und Sichtprüfungen sind nachgeholt |
-| [B-1287](B-1287-abnahme-projekt-pap.md) | PAP | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt PAP: Läufe und Sichtprüfungen sind nachgeholt |
 | [B-1288](B-1288-abnahme-projekt-snd.md) | CLI | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt SND: Läufe und Hörprobe sind nachgeholt |
 | [B-1289](B-1289-abnahme-projekt-kmp.md) | SIM | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt KMP: Läufe und Sichtprüfungen sind nachgeholt |
 | [B-1290](B-1290-abnahme-projekt-wir.md) | SIM | Schuld | mittel | verworfen | BAL11 | Abnahme Projekt WIR: Läufe und Sichtprüfungen sind nachgeholt |
@@ -1312,3 +1312,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1424](B-1424-waffen-kommen-in-der-tiefe-an.md) | SIM | Idee | hoch | erledigt | NW9 | Schwerter und Bögen kommen auch in der Tiefe an |
 | [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | erledigt | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
 | [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | erledigt | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
+| [B-1440](B-1440-vorschau-als-dienst-in-der-workbench.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau läuft als Dienst in der Workbench |

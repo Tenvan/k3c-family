@@ -1,10 +1,10 @@
-# NW4 · CLI · Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen
+# NW4 · CLI · Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen
 
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1399, B-1400, B-1401
+- **Tickets:** B-1399, B-1400
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -26,7 +26,6 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 - B-1399 › Anforderungen
 - B-1400 › Anforderungen
-- B-1401 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -34,11 +33,11 @@ Neue Cheats in der Simulation.
 
 ## Regeln und Einschränkungen
 
-Entscheidung 015.
+Läuft nur auf dem Hauptrechner, Ralf entscheidet dort über Grafik und Klang. Entscheidung 015.
 
-- **Bereich:** `rust/crates/k3c-game/src/devtools/**`, `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/devwin/**`, `rust/crates/k3c-game/src/game/**`, `rust/crates/k3c-game/src/view/devkeys.rs`, `rust/crates/k3c-devwin/**`, `rust/crates/k3c-devproto/**`, `rust/crates/k3c-room/src/room/**`, `rust/Taskfile.yml`, `.github/workflows/ci.yml`, `tools/rustpaket/**`, `docs/protocol.md`
-- **Abhängig von:** NW3
-- **Braucht 🧑:** Freigabe, Abnahme
+- **Bereich:** `rust/crates/k3c-game/src/{devtools,hud,devwin,game}/**`, `rust/crates/k3c-game/src/view/devkeys.rs`, `rust/crates/k3c-devwin/**`, `rust/crates/k3c-devproto/**`, `rust/Taskfile.yml`, `.github/workflows/ci.yml`, `tools/rustpaket/**`
+- **Abhängig von:** NW3, NW5
+- **Braucht 🧑:** Abnahme
 - **Sperre:** deps
 
 ## Beispiele
@@ -51,10 +50,9 @@ Siehe Tickets.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Das Menü trägt den neuen Look, kleinere Schrift und die fehlenden Einträge (B-1399/AC-01, AC-02, AC-03).
+- **AC-01** Das Menü trägt den neuen Look, kleinere Schrift und die fehlenden Einträge (B-1399/AC-01 bis AC-03).
 - **AC-02** Das F4-Fenster ist entfernt (B-1400/AC-01, AC-02).
-- **AC-03** Kein Rest der Dungeon-Master-Seite (B-1401/AC-01, AC-02).
-- **AC-04** 🧑 Ralf nimmt das Menü am Fernseher ab (B-1399/AC-04).
+- **AC-03** 🧑 Ralf nimmt das Menü am Fernseher ab (B-1399/AC-04).
 
 ## Offene Fragen
 
@@ -69,8 +67,7 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 - Cheat-Menü im neuen Look mit fehlenden Einträgen (AC-01)
 - F4-Fenster entfernen (AC-02)
-- Dungeon-Master-Reste entfernen (AC-03)
-- Review (AC-01 bis AC-04)
+- Review (AC-01 bis AC-03)
 
 ## Abnahme
 

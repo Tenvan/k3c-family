@@ -1,14 +1,14 @@
-# NW5 · CLI · Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12
+# NW5 · CLI, PLAT, INF · Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12
 
 - **Status:** geplant
 - **Projekt:** NAC
-- **Domäne:** CLI
-- **Reife:** Entwurf
-- **Tickets:** B-1090, B-1091, B-1094, B-1102, B-1115, B-1118
+- **Domäne:** CLI, PLAT, INF
+- **Reife:** bereit
+- **Tickets:** B-1090, B-1091, B-1094, B-1102, B-1115, B-1141
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
+- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung; Tickets umverteilt 2026-12-25, Claude
 
 ## Ausgangslage
 
@@ -16,7 +16,7 @@ Beim Umzug nach Rust blieben Lücken. Am 2026-12-24 am Code geprüft: Skill-Abst
 
 ## Ziel
 
-Fenster und Geschichte arbeiten vollständig, die Platzhalter sind weg. Am Ende sichtbar: Fenstermodus wählbar, EXE mit Symbol.
+Fenster, Geschichte und Paket arbeiten vollständig, die Platzhalter sind weg. Am Ende sichtbar: Fenstermodus wählbar, Start per Doppelklick ohne Konsole.
 
 ## Beteiligte und Zielgruppen
 
@@ -29,7 +29,7 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 - B-1094 › Anforderungen
 - B-1102 › Anforderungen
 - B-1115 › Anforderungen
-- B-1118 › Anforderungen
+- B-1141 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -37,11 +37,11 @@ Neue Funktionen im Spiel.
 
 ## Regeln und Einschränkungen
 
-Entscheidung 015.
+Läuft auf dem Second Worker (`Lane: zweit`). Keine Entscheidung zu Grafik oder Klang (`docs/arbeitsweise.md` › Second Worker). `testdata/` bleibt eingefroren, Ausnahmen nennt das Ticket.
 
-- **Bereich:** `rust/crates/k3c-game/src/**`, `rust/crates/k3c-platform/**`, `rust/crates/k3c-game/build.rs`, `rust/crates/k3c-game/assets/**`, `rust/Cargo.lock`, `tools/rustpaket/**`
-- **Abhängig von:** NW4
-- **Braucht 🧑:** Freigabe, Abnahme
+- **Bereich:** `rust/crates/k3c-game/**`, `rust/crates/k3c-platform/**`, `rust/crates/k3c-winconsole/**`, `rust/crates/k3c-devwin/tests/**`, `rust/Cargo.toml`, `rust/Cargo.lock`, `rust/Taskfile.yml`, `rust/paket/**`, `tools/rustpaket/**`, `docs/standards/**`
+- **Abhängig von:** NW14, NW16
+- **Braucht 🧑:** Abnahme, Gerät
 - **Sperre:** deps
 
 ## Beispiele
@@ -58,8 +58,8 @@ Siehe Tickets.
 - **AC-02** Fenster, rahmenlos und Vollbild wechseln, Startgröße einstellbar (B-1094/AC-01, AC-02).
 - **AC-03** Die Geschichte kommt aus der Simulation (B-1102/AC-01, AC-02).
 - **AC-04** Mausklick wählt in der Werte-Seite (B-1115/AC-01, AC-02).
-- **AC-05** EXE mit Symbol und Manifest (B-1118/AC-01, AC-02).
-- **AC-06** 🧑 Ralf nimmt Fenstermodi und Symbol ab (B-1094/AC-03, B-1118/AC-03).
+- **AC-05** Das Paket hat volle Lizenztexte und startet ohne Konsolenfenster (B-1141/AC-01, AC-02).
+- **AC-06** 🧑 Ralf nimmt Fenstermodi und Paketstart ab (B-1094/AC-03, B-1141/AC-03).
 
 ## Offene Fragen
 
@@ -69,6 +69,14 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW5.1 | `NW5.1-ein-weg-fuer-zwischenbilder.md` | Umsetzung | autonom | offen |
+| NW5.2 | `NW5.2-importregel-ohne-ausnahmen.md` | Umsetzung | autonom | offen |
+| NW5.3 | `NW5.3-geschichte-aus-der-simulation.md` | Umsetzung | autonom | offen |
+| NW5.4 | `NW5.4-fenster-api.md` | Umsetzung | autonom | offen |
+| NW5.5 | `NW5.5-mausklick-werte-seite.md` | Umsetzung | autonom | offen |
+| NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | offen |
+| NW5.7 | `NW5.7-start-ohne-konsole.md` | Umsetzung | autonom | offen |
+| NW5.8 | `NW5.8-review.md` | Review | autonom | offen |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 

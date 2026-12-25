@@ -5,12 +5,12 @@
 - **Prio:** hoch
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** TI2
-- **Projekt:** TIE
+- **Sprint:** NW15
+- **Projekt:** NAC
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-25 autonom, Claude (Aufteilung First/Second Worker 🧑 2026-12-25)
 - **Duplikat von:** –
 - **Ersetzt:** –
 

@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** PLAT
 - **Reife:** Entwurf
-- **Tickets:** B-908, B-1141
+- **Tickets:** B-908, B-1118
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -12,11 +12,11 @@
 
 ## Ausgangslage
 
-Die öffentliche Seite beschreibt noch das Go-Spiel mit Papierschnitt-Grafik und Studio. Das Paket lief zuletzt am 2026-11-19 auf einem anderen Rechner, ohne Doppelklick- und Tonprobe.
+Die öffentliche Seite beschreibt noch das Go-Spiel mit Papierschnitt-Grafik und Studio. Die EXE hat kein Symbol.
 
 ## Ziel
 
-Ralf kann das Spiel zeigen und weitergeben. Am Ende sichtbar: neue Seite im Netz, Doppelklick-Start auf dem zweiten PC.
+Ralf kann das Spiel zeigen. Am Ende sichtbar: neue Seite im Netz, Symbol auf dem Desktop.
 
 ## Beteiligte und Zielgruppen
 
@@ -25,7 +25,7 @@ Besucher der Seite, Mitspieler ohne Entwicklungswerkzeuge; Umsetzung Claude, Fre
 ## Anforderungen
 
 - B-908 › Anforderungen
-- B-1141 › Anforderungen
+- B-1118 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -33,12 +33,12 @@ Installationsprogramm, Download-Angebot.
 
 ## Regeln und Einschränkungen
 
-Die Seite bleibt rein statisch. Veröffentlicht wird erst nach Ralfs Freigabe.
+Läuft nur auf dem Hauptrechner, Ralf entscheidet dort über Grafik und Klang. Entscheidung 015. Die Seite bleibt rein statisch und geht erst nach Ralfs Freigabe online.
 
-- **Bereich:** `site/**`, `tests/pagesSite.test.ts`, `tools/rustpaket/**`, `rust/crates/k3c-game/src/main.rs`, `rust/Taskfile.yml`
+- **Bereich:** `site/**`, `tests/pagesSite.test.ts`, `rust/crates/k3c-game/build.rs`, `rust/crates/k3c-game/assets/**`, `rust/crates/k3c-game/Cargo.toml`, `rust/Cargo.lock`, `tools/rustpaket/**`
 - **Abhängig von:** NW5, NW12
-- **Braucht 🧑:** Freigabe, Abnahme, Gerät
-- **Sperre:** taskfile
+- **Braucht 🧑:** Freigabe, Abnahme
+- **Sperre:** deps
 
 ## Beispiele
 
@@ -51,8 +51,8 @@ Siehe Tickets.
 ## Akzeptanzkriterien
 
 - **AC-01** Die Seite beschreibt den heutigen Stand (B-908/AC-01, AC-02).
-- **AC-02** Das Paket hat volle Lizenztexte und kein Konsolenfenster (B-1141/AC-01, AC-02).
-- **AC-03** 🧑 Ralf gibt die Seite frei und startet das Paket auf dem zweiten PC (B-908/AC-03, B-1141/AC-03).
+- **AC-02** EXE mit Symbol und Manifest (B-1118/AC-01, AC-02).
+- **AC-03** 🧑 Ralf gibt Seite und Symbol frei (B-908/AC-03, B-1118/AC-03).
 
 ## Offene Fragen
 
@@ -65,7 +65,7 @@ keine
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
-- Paket: Lizenztexte, kein Konsolenfenster (AC-02)
+- Symbol und Manifest, Vorschlag in der Vorschau (AC-02)
 - Seite: neue Bilder, Texte, Anleitung (AC-01)
 - Review (AC-01 bis AC-03)
 

@@ -1,10 +1,10 @@
-# NW10 · SIM · KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen
+# NW10 · SIM, CLI · KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
-- **Domäne:** SIM
+- **Domäne:** SIM, CLI
 - **Reife:** bereit
-- **Tickets:** B-1398, B-1437
+- **Tickets:** B-1398
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -25,7 +25,6 @@ Ralf und seine Mitspieler am PC und Fernseher.
 ## Anforderungen
 
 - B-1398 › Anforderungen
-- B-1437 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -33,10 +32,10 @@ Gegner-KI, Balancing.
 
 ## Regeln und Einschränkungen
 
-Auswahl getroffen am 2026-12-24. Neue Werte in `data/` sind vorläufig.
+Auswahl getroffen am 2026-12-24. Neue Werte in `data/` sind vorläufig. Läuft auf dem Second Worker (`Lane: zweit`). Keine Entscheidung zu Grafik oder Klang (`docs/arbeitsweise.md` › Second Worker). `testdata/` bleibt eingefroren, Ausnahmen nennt das Ticket.
 
-- **Bereich:** `rust/crates/k3c-sim/src/{unit,combat,island,boss,building,enemies,state}/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/{actors,props,hud}/**`, `tools/paint/assets/**`, `data/{economy,troops,bosses}.json`, `data/worlds/*.json`, `docs/rules/**`, `docs/glossar.md`
-- **Abhängig von:** NW9
+- **Bereich:** `rust/crates/k3c-sim/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/{actors,props,hud,replay}/**`, `rust/crates/k3c-game/tests/runs_ref.rs`, `data/{economy,troops,bosses}.json`, `data/worlds/*.json`, `docs/rules/**`, `docs/protocol.md`
+- **Abhängig von:** –
 - **Braucht 🧑:** Abnahme
 - **Sperre:** –
 
@@ -53,7 +52,6 @@ Siehe Ticket.
 - **AC-01** 🧑 Ralf hat aus den Vorschlägen ausgewählt (B-1398/AC-01, erfüllt 2026-12-24).
 - **AC-02** Alle ausgewählten Verbesserungen sind umgesetzt und getestet (B-1398/AC-02, AC-03).
 - **AC-03** 🧑 Ralf spielt Bosskampf und Nacht an (B-1398/AC-04).
-- **AC-04** Häuser im Hub überlappen sich in keiner Welt (B-1437/AC-01 bis AC-03).
 
 ## Offene Fragen
 
@@ -63,11 +61,13 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW10.1 | `NW10.1-banner-und-rueckzug.md` | Umsetzung | autonom | offen |
-| NW10.2 | `NW10.2-zielwahl-gegenfeuer-deckung.md` | Umsetzung | autonom | offen |
-| NW10.3 | `NW10.3-wachen-heilen-arbeiten.md` | Umsetzung | autonom | offen |
-| NW10.4 | `NW10.4-review.md` | Review | autonom | offen |
-| NW10.5 | `NW10.5-haeuser-im-hub.md` | Umsetzung | autonom | offen |
+| NW10.1 | `NW10.1-mir-nach-und-rueckzug.md` | Umsetzung | autonom | offen |
+| NW10.2 | `NW10.2-gefolge-treppen-und-geleit.md` | Umsetzung | autonom | offen |
+| NW10.3 | `NW10.3-zielwahl-und-gegenfeuer.md` | Umsetzung | autonom | offen |
+| NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | offen |
+| NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | offen |
+| NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | offen |
+| NW10.7 | `NW10.7-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

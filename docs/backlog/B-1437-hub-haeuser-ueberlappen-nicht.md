@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** NW10
+- **Sprint:** NW3
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-25
 - **Spec:** freigegeben
@@ -68,4 +68,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-25: Von NW10 nach NW3 verschoben. Der Abstand hängt an der Größe der Häuser, und die wählt Ralf am Hauptrechner (35 oder 60 Prozent).

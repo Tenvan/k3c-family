@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** live
 - **Status:** eingeplant
-- **Sprint:** NW13
+- **Sprint:** NW5
 - **Projekt:** NAC
 - **Erstellt:** 2026-11-19
 - **Spec:** freigegeben
@@ -41,7 +41,7 @@ Installationsprogramm.
 Keine neue Abhängigkeit.
 
 - **Bereich:** `tools/rustpaket/**`, `rust/crates/k3c-game/src/main.rs`, `rust/Taskfile.yml`
-- **Abhängig von:** NW5
+- **Abhängig von:** NW14
 - **Braucht 🧑:** Abnahme | Gerät
 - **Größe:** S
 - **Sperre:** –
