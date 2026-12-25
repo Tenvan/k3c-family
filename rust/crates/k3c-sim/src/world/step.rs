@@ -42,7 +42,7 @@ pub fn step(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&mut Isla
     step_sites(w, isl.as_deref_mut());
     step_plantations(w, dt);
     step_combat(w, &v);
-    step_troops(w, &v, isl.as_deref(), dt);
+    step_troops(w, &v, isl.as_deref_mut(), dt);
     step_portals(w, &v, isl.as_deref_mut(), dt);
     step_healing(w, dt);
     step_spell_towers(w, dt);

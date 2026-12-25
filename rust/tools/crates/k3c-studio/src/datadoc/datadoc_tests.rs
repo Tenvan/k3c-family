@@ -61,7 +61,6 @@ fn liste_wie_loader() {
         "welt-events.json",
         "festival.json",
         "cargo.json",
-        "bottle.json",
         "hermits.json",
         "weather.json",
     ];

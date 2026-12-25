@@ -40,7 +40,7 @@ pub fn one_island_standard(d: &mut Data) {
     )
     .expect("Insel");
     d.standard_world.islands = Some(vec![one]);
-    // Die Geschichte der Welt (Wörterbuch, Etappen, Flaschenpost) gehört zur Fünf-Inseln-Welt: mit einer Insel lehnte `check_story` sie ab. Die Tests der Insel- und Sieglogik brauchen sie nicht.
+    // Die Geschichte der Welt (Wörterbuch, Etappen) gehört zur Fünf-Inseln-Welt: mit einer Insel lehnte `check_story` sie ab. Die Tests der Insel- und Sieglogik brauchen sie nicht.
     d.standard_world.story = serde_json::Value::Null;
 }
 
@@ -52,6 +52,10 @@ pub fn data_vor_wl2() -> Data {
     let path = k3c_det::golden::testdata().join("rust/worlds/standard-vor-wl2.json");
     let raw = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     d.standard_world = k3c_data::world::parse(&raw, "standard").expect("Welt vor WL2");
+    // B-1389: Die eingefrorene Welt trägt noch die Texte der Flaschenpost, der Leser der Geschichte kennt sie nicht mehr.
+    if let Some(story) = d.standard_world.story.as_object_mut() {
+        story.remove("bottles");
+    }
     // Auch der Wald-Anteil gehört zum Stand der Fixture (RU10, 2026-11-18): `data/biomes/forest.json` hat seither mehr Wald-Chunks und
     // mehr Bäume je Wald-Chunk (chunkWeights forest 5/clearing 3, tree 22–30); die Fixture bleibt Orakel, nur der Wald wird zurückgesetzt.
     let forest = d.biomes.iter_mut().find(|b| b.id == "forest").expect("Biom forest");
@@ -80,6 +84,8 @@ pub fn standard_world_legacy(data: &Data) -> WorldDef {
     let mut world = standard_world(data);
     let mut v = (*values_of(&world).expect("Werte")).clone();
     v.native_rules = false;
+    // B-1388: Startgold und Beutel stehen seither auf 100, die Fixture rechnet mit 14 und 30.
+    (v.economy.purse.start_gold, v.economy.purse.max_gold) = (14, 30);
     world.values = Some(std::sync::Arc::new(v));
     world
 }
@@ -244,10 +250,10 @@ pub fn storage_site(w: &World) -> Option<usize> {
 
 /// Ruft `f` auf der Stufe `i` wie `step_island` (Entscheidung 4 und 5): der Vorrat der Insel liegt per `swap` in der Stufe,
 /// der `IslandRef` kommt aus der Insel; danach geht beides zurück.
-pub fn on_stage<R>(isl: &mut Island, data: &Data, i: usize, f: impl FnOnce(&mut World, &IslandRef) -> R) -> R {
-    let r = isl.stage_ref(i, &data.difficulty);
+pub fn on_stage<R>(isl: &mut Island, data: &Data, i: usize, f: impl FnOnce(&mut World, &mut IslandRef) -> R) -> R {
+    let mut r = isl.stage_ref(i, &data.difficulty);
     std::mem::swap(&mut isl.stock, &mut isl.stages[i].stock);
-    let out = f(&mut isl.stages[i], &r);
+    let out = f(&mut isl.stages[i], &mut r);
     std::mem::swap(&mut isl.stock, &mut isl.stages[i].stock);
     isl.put_stage_ref(r);
     out

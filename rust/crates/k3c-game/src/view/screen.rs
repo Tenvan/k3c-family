@@ -73,10 +73,6 @@ pub enum IsleSign {
         own: bool,
         down: bool,
     },
-    /// liegende Flaschenpost
-    Bottle,
-    /// Ziel der Flaschenpost
-    Goal,
 }
 
 /// Eine Marke der Inselkarte: Lage 0 bis 1 über die Breite der Stufe. Spätere liegen über früheren.

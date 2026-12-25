@@ -158,7 +158,7 @@ fn tune_schreibt_ergebnis() {
     assert_eq!(tn["mode"], "sweep");
     assert_eq!(tn["points"].as_array().map(Vec::len), Some(2));
     assert!(tn["reason"].as_str().is_some_and(|r| !r.is_empty()));
-    assert_eq!(tn["params"][0]["base"], 14.0);
+    assert_eq!(tn["params"][0]["base"], 100.0);
 }
 
 /// WZ28.6: Fehlbedienung von `--tune` und `--param` ist ein Fehler (kein Lauf, kein Bericht).

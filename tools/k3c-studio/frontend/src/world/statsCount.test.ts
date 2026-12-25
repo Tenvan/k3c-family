@@ -13,7 +13,7 @@ describe('Statistik der Welt', () => {
   it('zählt vorhandene und fehlende Teile', () => {
     const l = Object.fromEntries(worldStats(d()).map((x) => [x.key, x]));
     expect(l.stufen).toMatchObject({ have: 1, need: 2, missing: '1 ohne Biom' });
-    expect(l.geschichte).toMatchObject({ have: 2, need: 6, missing: '4 Einträge' });
+    expect(l.geschichte).toMatchObject({ have: 2, need: 5, missing: '3 Einträge' });
     expect(l.chunks).toMatchObject({ optional: true, missing: '' }); // reiner Zufall ist kein Mangel
     expect(worldProgress(worldStats(d()))).toBeLessThan(100);
   });

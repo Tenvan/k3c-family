@@ -1,6 +1,6 @@
 # NW9.3 · Fließender Waldrand
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -38,7 +38,7 @@ Neue Bäume.
 
 ## Fertig, wenn
 
-- [ ] AC-04: Test und Vergleichsbilder.
+- [x] AC-04: Test und Vergleichsbilder.
 
 ## Prüfen
 
@@ -54,5 +54,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-25, Stand vor dem Commit.
+
+- **Ursache:** Die Strahlen fielen am Rand auf 0,9 Unit von voll auf null, senkrecht statt entlang des Strahls; der Waldgrund war wolkig und gelbgrün vor blauer Landschaft.
+- **AC-04:** Ein weicher Schleier (`woods.rs › veil`, Umkreis 9 Units) steuert Waldgrund, Strahlen, Nebel und ferne Bäume. Tests für Stetigkeit an beiden Rändern, Lichtungen, jede Tageszeit und das Fällen; ein Grafiktest war mit dem alten Shader rot.
+- **Bilder:** 16 Fälle (Morgen, Mittag, Abend, Nacht), zu zweit, Blutmond, Sandsturm, Regen, Ritt über den Rand. Die Tiefen sind punktgleich geblieben. Vorschau S668.
+- **Messung:** Intel-Grafik, zwei Ansichten, Median 5,31 → 5,27 ms (1080p). Der schlechteste Frame war wegen paralleler Last nicht belastbar messbar.
+- **Ungeprüft:** Wälder der eigenen Welten und Flut mit dem neuen Rand. B-1390/AC-02 (Ralfs Urteil) steht aus.

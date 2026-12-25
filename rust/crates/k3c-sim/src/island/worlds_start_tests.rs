@@ -7,6 +7,7 @@ use k3c_level::rules::Rules;
 
 use super::super::testutil::DT;
 use super::super::{add_island_player, create_island_in, load_world, step_island};
+use crate::state::purse::purse_max_of;
 
 fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data")
@@ -52,4 +53,29 @@ fn jede_welt_startet_mit_einem_und_zwei_spielern() {
         }
     }
     assert!(broken.is_empty(), "{broken:#?}");
+}
+
+/// B-1388/AC-02: In jeder Welt startet jeder Monarch mit 100 Gold, und der Beutel fasst sie, auch zu zweit.
+#[test]
+fn jeder_monarch_startet_mit_hundert_gold() {
+    let src = Source::Dir(data_dir());
+    let data = load_game(&src).expect("Daten");
+    let rules = Rules::from_data(&data, &src.read("hub.json").expect("hub.json")).expect("Regeln");
+    for id in world_ids() {
+        let world = load_world(&src, &id, &data, &rules).expect(&id);
+        let first = world.islands.first().expect("Insel");
+        let opts = first.create_options(&data.biomes);
+        let mut isl = create_island_in(&data, &world, "startgold", &first.depths, 1.0, opts).expect(&id);
+        let last = isl.stages.len() - 1;
+        for stage in [0, 0, last] {
+            add_island_player(&mut isl, stage);
+        }
+        for (i, w) in isl.stages.iter().enumerate() {
+            for p in &w.players {
+                let max = purse_max_of(w, p, w.island_ref_view().as_ref());
+                assert_eq!((p.gold, max), (100, 100), "{id}, Stufe {i}, Monarch {}", p.index);
+            }
+        }
+        assert_eq!(isl.stages.iter().map(|w| w.players.len()).sum::<usize>(), 3);
+    }
 }

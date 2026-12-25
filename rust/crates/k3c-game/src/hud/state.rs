@@ -3,7 +3,7 @@
 //! `draw` liest nur.
 
 use super::Hud;
-use super::banner::{BannerQueue, event_text, str_of};
+use super::banner::{BannerQueue, event_text, fall_text, str_of};
 use super::foes::night_foes;
 use super::hints::{GuideHint, GuideId, GuideSeen, HintKey, HintKind, action_hint, guide_keys, hint_text, step_guide};
 use super::icons::{StockPart, stock_parts};
@@ -79,8 +79,6 @@ pub struct SeatState {
     pub saved_until: f64,
     pub gold: GoldFlash,
     pub radar: Vec<RadarMarker>,
-    /// Ziel des Flaschenpost-Pfeils dieser Zelle (GS4.7); `None` = keine Markierung
-    pub arrow: Option<super::bottle::ArrowAim>,
     /// Biome der Insel als Zeile am Kompass; nur im Hub (Tiefe 0) gefüllt (LA1.3, B-1167)
     pub biomes_s: String,
     pub biomes_k: u64,
@@ -212,7 +210,6 @@ impl SeatState {
             .zip(f.monarch(s.player));
         let Some(((stage, w), m)) = found else {
             self.active = false;
-            self.arrow = None;
             self.menu = MenuState::default();
             self.sea = SeaView::default();
             return;
@@ -230,8 +227,6 @@ impl SeatState {
         self.events(lang, f, stage);
         self.hints(lang, w, m, guide, seen, sv);
         radar_markers(&mut self.radar, w, m.index);
-        super::bottle::bottle_markers(&mut self.radar, w, crate::view::bottle::goal_in(f, s.stage));
-        self.arrow = super::bottle::arrow_aim(f, s.stage, w, m.x);
         self.island_line(lang, f, stage);
         self.width_units = w.width_units;
         self.citizen_labels(lang, w);
@@ -325,13 +320,13 @@ impl SeatState {
     }
 
     /// events: Meldungen aus den Ereignissen der Stufe des Spielers. Fällt die Burg im Niederlage-Modus „lost“, meldet
-    /// die Simulation im selben Takt gameOver (`sim.gameOver`); dann nennt die Meldung die Verluste dieses Modus (B-813).
+    /// die Simulation im selben Takt gameOver (`sim.gameOver`) oder den Kronenraub; dann nennt die Meldung die Verluste dieses Modus (B-813).
     fn events(&mut self, lang: &str, f: &Frame, stage: &Stage) {
         let Some(w) = stage.world.as_deref() else {
             return;
         };
         for e in f.events_of(stage.index) {
-            let t = note_text(lang, f, stage, w, e);
+            let t = note_text(lang, f, (stage, w), e, self.monarch);
             if !t.is_empty() {
                 self.banner.add(&t);
             }
@@ -362,11 +357,14 @@ impl SeatState {
     }
 }
 
-/// note_text ist die Meldung zum Ereignis `e` der Stufe ("" = keine).
-pub(super) fn note_text(lang: &str, f: &Frame, stage: &Stage, w: &World, e: &Event) -> String {
-    let over = || f.events_of(stage.index).any(|e| e.type_() == "gameOver");
+/// note_text ist die Meldung zum Ereignis `e` der Stufe für den König `monarch` ("" = keine).
+pub(super) fn note_text(lang: &str, f: &Frame, (stage, w): (&Stage, &World), e: &Event, monarch: i64) -> String {
+    // Der Kronenraub steht in jeder Ebene mit König, `gameOver` nur in der des Raubs
+    let ends = |e: &Event| matches!(e.type_(), "gameOver" | "crownStolen");
+    let over = || f.events_of(stage.index).any(ends);
     match e.type_() {
         "castleFallen" if over() => tr(lang, "ev.castleFallenLost").to_string(),
+        "castleFallen" if e.data.contains_key("biome") => fall_text(lang, &e.data, monarch),
         // B-995: die Zusatzgruppe des Überfalls, nur wo er in der Stufe wirkt
         "eventStarted" if str_of(&e.data, "event") == "raid" && w.night_events.iter().any(|n| n.id == "raid") => {
             tr(lang, "ev.raidArrived").to_string()

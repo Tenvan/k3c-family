@@ -54,7 +54,8 @@ pub fn site_hub_level(w: &World, s: &Site) -> i64 {
 /// Go: `hubLevelOf`.
 #[allow(clippy::float_cmp)] // Go vergleicht die Lage exakt (`w.HubX+h.OffsetUnits == s.X`)
 pub fn hub_level_of(w: &World, s: &Site) -> i64 {
-    if s.ruin {
+    // Ein Lager steht nicht am Platz aus data/hub.json, sondern hinter der äußersten Mauer (B-1391)
+    if s.ruin || (s.kind == "storage" && vals(w).native_rules) {
         return kind_hub_level(w, &s.kind);
     }
     let h = hub_of(w);

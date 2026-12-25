@@ -28,7 +28,7 @@ pub fn cargo_island(data: &Data, n: usize) -> (WorldDef, Island, f64) {
     isl.stages[wi].sites[si].level = 3; // Grundschiff: Kiel, Rumpf, Segel
     let x = isl.stages[wi].sites[si].x;
     for p in &mut isl.stages[wi].players {
-        p.gold = 30; // der Beutel fasst höchstens 30 (economy.json)
+        p.gold = 30; // fester Betrag, die Tests rechnen ihn nach
     }
     // keine Start-Kämpfer: die Tests stellen ihre Truppen selbst auf
     isl.stages[wi].troops.retain(|t| t.serving() || t.is_wild());

@@ -48,7 +48,7 @@ fn tune_sweep_vorschlag_mit_diff() {
         "punkte: {pts:?}"
     );
     assert!(
-        tn.best.values[0] == 20.0 && tn.best.pass && tn.params[0].base == 14.0 && tn.params[0].int,
+        tn.best.values[0] == 20.0 && tn.best.pass && tn.params[0].base == 100.0 && tn.params[0].int,
         "bester: {:?}, params {:?}",
         tn.best,
         tn.params
@@ -65,14 +65,14 @@ fn tune_sweep_vorschlag_mit_diff() {
 /// Diff mit altem und neuem Wert, Begründung mit Treffern und Werten.
 fn check_proposal(tn: &Tuning) {
     assert!(
-        tn.diff.contains(r#"+  "purse": { "startGold": 20, "maxGold": 30 },"#)
-            && tn.diff.contains(r#"-  "purse": { "startGold": 14,"#)
+        tn.diff.contains(r#"+  "purse": { "startGold": 20, "maxGold": 100 },"#)
+            && tn.diff.contains(r#"-  "purse": { "startGold": 100,"#)
             && tn.diff.contains("--- data/economy.json"),
         "diff:\n{}",
         tn.diff
     );
     assert!(
-        tn.reason.contains("Alle 1 Korridore getroffen") && tn.reason.contains("= 20 (bisher 14)"),
+        tn.reason.contains("Alle 1 Korridore getroffen") && tn.reason.contains("= 20 (bisher 100)"),
         "begründung: {}",
         tn.reason
     );

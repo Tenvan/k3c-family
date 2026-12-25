@@ -41,7 +41,7 @@ pub fn story_world_json(world_story: &str, island_story: &[&str]) -> String {
 /// Go: `storyExample`: die Welt aus B-965 › Beispiele mit eindeutig erkennbaren Zeilen je Wendepunkt.
 pub fn story_example() -> WorldDef {
     let ws = format!(
-        r#"{STORY_LEX},"start":["Oru kamae KRONE no sen. Shiro nu BRENNT."],"etappen":{{"1":["Sen no MEER, oru KRONE kamae."]}},"end":["Shiro no FRIEDE, kamae KRONE sen."],"bottles":[["Nu sen FLASCHE, oru MEER."]]"#
+        r#"{STORY_LEX},"start":["Oru kamae KRONE no sen. Shiro nu BRENNT."],"etappen":{{"1":["Sen no MEER, oru KRONE kamae."]}},"end":["Shiro no FRIEDE, kamae KRONE sen."]"#
     );
     let raw = story_world_json(
         &ws,
@@ -58,10 +58,7 @@ pub fn story_example() -> WorldDef {
 fn story_laedt_mit_und_ohne() {
     let w = story_example();
     assert!(
-        w.story.lexicon.len() == 6
-            && !w.story.etappen["1"][0].is_empty()
-            && w.story.bottles.len() == 1
-            && w.islands[0].story.boss.is_some(),
+        w.story.lexicon.len() == 6 && !w.story.etappen["1"][0].is_empty() && w.islands[0].story.boss.is_some(),
         "Geschichte nicht gelesen: {:?} / {:?}",
         w.story,
         w.islands[0].story
@@ -112,7 +109,6 @@ fn decode_liest_streng() {
     assert_eq!(s.lexicon, ["oru"]);
     assert_eq!(s.start.as_deref(), Some(&["x".to_string()][..]));
     assert_eq!(s.etappen["1"], ["y"]);
-    assert!(s.bottles.is_empty());
     let err = decode_world_story(&json!({"intro": ["x"]})).expect_err("unbekanntes Feld");
     assert_eq!(err, r#"story: unbekanntes Feld "intro""#);
     let err = decode_island_story(&json!({"ende": ["x"]})).expect_err("unbekanntes Feld");

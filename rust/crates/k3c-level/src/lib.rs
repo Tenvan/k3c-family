@@ -6,6 +6,7 @@ pub mod error;
 mod float_text;
 pub mod guards;
 pub mod lair;
+pub mod lair_gap;
 pub mod level;
 mod level_entities;
 #[cfg(test)]
@@ -36,6 +37,8 @@ mod forest_density_tests;
 mod golden_tests;
 #[cfg(test)]
 mod hub_sites_tests;
+#[cfg(test)]
+mod lair_gap_tests;
 #[cfg(test)]
 mod lava_tests;
 #[cfg(test)]

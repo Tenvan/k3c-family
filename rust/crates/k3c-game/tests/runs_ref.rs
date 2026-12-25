@@ -136,6 +136,60 @@ fn first_diff(got: &str, want: &str) -> String {
     format!("ab Zeichen {at}\n  Rust: {}\n  Go:   {}", cut(got), cut(want))
 }
 
+/// B-1388 (Ansage 🧑 2026-12-24): Startgold und Beutel stehen auf 100, das Orakel rechnet mit 14 und 30. Die Läufe lesen
+/// darum eine Kopie der Daten unter `tmp`, in der nur diese beiden Werte und ihre Erklärung zurückgesetzt sind. `sim run`
+/// nimmt seine Werte immer aus den eingebetteten Daten, siehe `with_new_gold`.
+fn oracle_data(tmp: &str) {
+    fn copy(from: &std::path::Path, to: &std::path::Path) {
+        std::fs::create_dir_all(to).expect("Ordner");
+        for e in std::fs::read_dir(from).expect("data/").map(|e| e.expect("Eintrag")) {
+            let to = to.join(e.file_name());
+            if e.path().is_dir() {
+                copy(&e.path(), &to);
+            } else {
+                std::fs::copy(e.path(), to).expect("Kopie");
+            }
+        }
+    }
+    let dir = std::path::Path::new(tmp).join("data");
+    copy(&std::path::Path::new(&root()).join("data"), &dir);
+    let file = dir.join("economy.json");
+    let mut text = std::fs::read_to_string(&file).expect("economy.json");
+    for (now, old) in [
+        (
+            "Startgold 100, Beutel 100 (B-1388, außerhalb der Skala)",
+            "Startgold 14, Beutel 30",
+        ),
+        (
+            "\"startGold\": 100, \"maxGold\": 100",
+            "\"startGold\": 14, \"maxGold\": 30",
+        ),
+    ] {
+        assert!(text.contains(now), "economy.json ohne {now}");
+        text = text.replacen(now, old, 1);
+    }
+    std::fs::write(&file, text).expect("economy.json");
+}
+
+/// B-1388: Das Gold am Ende von `sim run` mit Startgold 100 statt 14: Wer nichts zahlt, behält alles; wer im Fall
+/// `run-zwei-spieler` zahlt, wird nicht mehr leer. Jede andere Zeile bleibt, wie sie ist.
+fn with_new_gold(line: &str) -> String {
+    line.replacen("Gold je Monarch: 14\\n", "Gold je Monarch: 100\\n", 1)
+        .replacen("Gold je Monarch: 0, 14\\n", "Gold je Monarch: 56, 100\\n", 1)
+}
+
+/// B-1389: Die Entwürfe der Fälle `world-check` tragen noch die Texte der Flaschenpost, die Welt-Prüfung kennt sie nicht
+/// mehr. Nur dieses Feld fällt aus der Eingabe.
+fn without_bottles(stdin: &str) -> String {
+    let mut v: Value = serde_json::from_str(stdin).expect("Eingabe");
+    let story = v.pointer_mut("/draft/story").and_then(Value::as_object_mut);
+    assert!(
+        story.and_then(|s| s.remove("bottles")).is_some(),
+        "Entwurf ohne Flaschenpost"
+    );
+    v.to_string()
+}
+
 /// Die Argumente eines Falls unter `key` (`args` oder `pre`): `{tmp}` ersetzt, `--data` und bei `balance` `--legacy` dahinter.
 fn call_args(want: &Value, key: &str, tmp: &str) -> Vec<String> {
     let Some(list) = want[key].as_array() else {
@@ -147,7 +201,7 @@ fn call_args(want: &Value, key: &str, tmp: &str) -> Vec<String> {
         .collect();
     if !args.is_empty() {
         args.push("--data".into());
-        args.push(format!("{}/data", root()));
+        args.push(format!("{tmp}/data"));
         if args[0] == "balance" {
             // Go kennt die nativen Regeln des Rust-Spiels nicht (Hafenstart, Wächter-Bäume): Vergleich mit den Regeln des
             // Orakels
@@ -217,7 +271,10 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         assert_eq!(code, 0, "{name}: Vorlauf {}", String::from_utf8_lossy(&err));
     }
     let args = call_args(want, "args", tmp);
-    let stdin = want["stdin"].as_str().expect("stdin").to_string();
+    let mut stdin = want["stdin"].as_str().expect("stdin").to_string();
+    if name.starts_with("world-check") {
+        stdin = without_bottles(&stdin);
+    }
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let code = runs::exec(&args, &mut stdin.as_bytes(), &mut out, &mut err, &Stop::never());
     assert_eq!(
@@ -229,6 +286,7 @@ fn check_case(name: &str, want: &Value, tmp: &str) {
         n if n.starts_with("world-values") => without_world_edits(n, &without_new_fields(l)),
         "world-level-standard.json" => without_side_lair(l),
         "balance-play.json" => without_end_hash(l),
+        n if n.starts_with("run-") => with_new_gold(l),
         _ => l.clone(),
     };
     let got: Vec<String> = lines(&out).iter().map(|l| with_old_name(&normalize(l))).collect();
@@ -251,6 +309,7 @@ fn laeufe_gleich_go() {
     // Ordner für `{tmp}` in den Fällen, die Dateien schreiben (balance --play); im Repo, nie im Temp (CLAUDE.md)
     let tmp = format!("{}/.work/runs-ref-{}", root(), std::process::id());
     std::fs::create_dir_all(&tmp).expect("Ordner");
+    oracle_data(&tmp);
     let mut names: Vec<_> = std::fs::read_dir(&dir)
         .expect("Vergleichsdateien (Go-Test RustRef mit -write, siehe Kopf der Datei)")
         .filter_map(|e| e.ok()?.file_name().to_str().map(ToString::to_string))

@@ -9,8 +9,7 @@
     "lexicon": ["oru", "kamae", "no", "sen", "shiro", "nu", "kaze", "tora", "kumo", "海", "城", "剣", "空", "風", "mizu", "hana", "tsuki", "kokoro", "ryu", "yume", "光", "影", "道", "火"],
     "start": ["Oru kamae KRONE no 城. Sen BRENNT.", "Kokoro 火 nu, 影 SCHWERT WACHT."],
     "etappen": { "1": ["Oru 海 REIS, KRONE kamae.", "Mizu hana no, 光 SCHIFF, MEER sen."], "2": ["Sen 海 INSELN, SCHIFF no.", "Kaze mizu nu, 道 KRONE, SCHIFF kamae."], "3": ["Kumo 風 PIRATEN, KRONE nu.", "Tsuki 影 sen, 火 SCHIFF, BEUTE kamae."], "4": ["Shiro 剣 BURG, KRONE kamae.", "Ryu 道 no, MAUER nu BRICHT."], "5": ["Oru 城 KAISER, FRIEDE sen.", "Hana tsuki no, 光 KRONE, FRIEDE kamae."] },
-    "end": ["Shiro no FRIEDE, 海 KRONE sen.", "Hana yume kamae, 光 MEER nu RUHT."],
-    "bottles": [ ["Kaze 空 STERN, tora MOND no.", "Yume 光 sen, WELLE nu SINGT."], ["Sen 風 HILFE, SCHIFF nu.", "Mizu 影, NACHT kokoro, FEUER no."], ["Kumo shiro REGEN, 城 BLUME no.", "Hana 火 tsuki, KRONE SCHLÄFT."] ]
+    "end": ["Shiro no FRIEDE, 海 KRONE sen.", "Hana yume kamae, 光 MEER nu RUHT."]
   },
   "skins": { "gebaeude-paper/turm": "gebaeude-paper/pagode" },
   "islands": [

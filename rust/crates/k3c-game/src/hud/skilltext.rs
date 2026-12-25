@@ -114,6 +114,8 @@ pub struct MenuKey {
     pub learnable: u64,
     pub respec: bool,
     pub slots: [String; 4],
+    /// Obergrenze des gewählten Geldsack-Skills in dieser Welt (`learned_purse` der Sim); 0 bei jedem anderen Eintrag
+    pub gold: i64,
 }
 
 /// new_menu_key fasst Einträge, Punkte und Slots zusammen.

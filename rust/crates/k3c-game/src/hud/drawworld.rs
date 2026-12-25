@@ -263,19 +263,18 @@ impl Hud {
                     let clr = PLAYER_COLORS[m.index.rem_euclid(PLAYER_COLORS.len() as i64) as usize];
                     pt.circle(dst, x, y, rad, rgb(clr, a));
                 }
-                RadarKind::Bottle => pt.circle(dst, x, y, 4.0 * k, rgb(0x78c8e6, 1.0)),
-                RadarKind::Goal => {
-                    pt.ring_at(dst, x, y, 7.0 * k, rgb(0xffe27a, 1.0));
-                    pt.circle(dst, x, y, 3.0 * k, rgb(0xffe27a, 1.0));
-                }
-                RadarKind::Enemy => pt.circle(dst, x, y, 3.0 * k, rgb(RADAR_ENEMY_C, 1.0)),
+                RadarKind::Enemy | RadarKind::Boss => pt.circle(dst, x, y, 3.0 * k, rgb(RADAR_ENEMY_C, 1.0)),
                 RadarKind::Castle => pt.fill_top(
                     dst,
                     Rect::new(x - 5.0 * k, y - 5.0 * k, 10.0 * k, 10.0 * k),
                     rgb(RADAR_CASTLE_C, 1.0),
                 ),
                 RadarKind::Portal => pt.triangle(dst, tri, rgb(RADAR_PORTAL_C, 1.0)),
-                RadarKind::Exit | RadarKind::Stairs => pt.triangle(dst, tri, rgb(RADAR_EXIT_C, 1.0)),
+                RadarKind::Exit | RadarKind::StairsUp | RadarKind::StairsDown => {
+                    pt.triangle(dst, tri, rgb(RADAR_EXIT_C, 1.0));
+                }
+                // Die Leiste aus Papier kennt sie nicht
+                RadarKind::Harbor | RadarKind::Vein(_) => {}
             }
         }
         let (from, to) = radar_view(&c.camera, st.width_units);

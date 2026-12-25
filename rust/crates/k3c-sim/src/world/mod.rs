@@ -19,11 +19,11 @@ use k3c_rng::Rng;
 
 use crate::enemies::guard::keep_guards;
 use crate::island::create::CreateOptions;
-use crate::island::defeat::{defeat_losses, halve_stock};
+use crate::island::defeat::{defeat_losses, fall_event, halve_stock};
 use crate::island::sizes::check_chunk_count;
 use crate::state::island_ref::protected_night;
 use crate::state::links::{gather_of, is_ruin, to_hub};
-use crate::state::{Camp, Castle, Event, IslandRef, Pickup, Player, ResourceNode, Site, World, WorldValues};
+use crate::state::{Camp, Castle, IslandRef, Pickup, Player, ResourceNode, Site, World, WorldValues};
 use crate::unit::arrivals::{arrive_first, per_day};
 use crate::unit::hammer::{spawn_start_peasants, spawn_vagrant_with};
 use crate::unit::jobs::make_archer;
@@ -174,6 +174,7 @@ pub fn create_world(b: &Biome, seed: &str, opts: &Options) -> Result<World, Stri
         lair: opts.lair,
         hub_sites: Some(hub_sites),
         min_chunks: v.native_rules, // B-1380
+        lair_gap: v.native_rules,   // B-1428
     };
     let lv = generate_with(b, seed, &lo, &rules).map_err(|e| e.to_string())?;
     let speed = if opts.cycle_speed == 0.0 { 1.0 } else { opts.cycle_speed };
@@ -254,7 +255,8 @@ pub fn create_world_with(
     create_world(b, seed, &opts)
 }
 
-/// Go: `placeEntities`: legt Ressourcen, Truhen, Skill-Punkte, Camps und Portale aus dem Level an.
+/// Go: `placeEntities`: legt Ressourcen, Truhen, Skill-Punkte, Camps und Portale aus dem Level an. Mit nativen Regeln gibt es
+/// Camps nur an der Oberfläche (B-1392), das Level selbst bleibt gleich.
 pub fn place_entities(w: &mut World, v: &WorldValues, rules: &Rules) {
     let entities = std::mem::take(&mut w.level.entities);
     for e in &entities {
@@ -276,7 +278,7 @@ pub fn place_entities(w: &mut World, v: &WorldValues, rules: &Rules) {
                 kind: e.kind.clone(),
                 x: e.x,
             });
-        } else if e.kind == "recruitCamp" {
+        } else if e.kind == "recruitCamp" && (w.biome.depth == 0 || !v.native_rules) {
             let camp = &v.economy.recruit_camp;
             w.camps.push(Camp {
                 x: e.x,
@@ -344,8 +346,7 @@ pub fn add_player_at(w: &mut World, index: i64) -> usize {
 /// der Insel (`island/defeat.rs`). In einer geschützten Nacht (`protected_night`) bleiben Gebäude, Ressourcen, Gold und
 /// Truppen. Der Endboss einer Insel bleibt dem Kampf erhalten (`park_endboss`), alle anderen Gegner außer den Wachen gehen.
 pub fn castle_fallen(w: &mut World, mut isl: Option<&mut IslandRef>) {
-    let mut ev = Event::new();
-    ev.insert("type".to_string(), "castleFallen".into());
+    let ev = fall_event(w, isl.as_deref());
     w.events.push(ev);
     if w.cycle.phase == "night" {
         w.castle_fell_night = w.cycle.day; // keine Vollmond-Belohnung für diese Nacht (events_moon.go)

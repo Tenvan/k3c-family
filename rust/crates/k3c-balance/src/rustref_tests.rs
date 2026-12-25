@@ -12,6 +12,14 @@ use crate::report_html::report_html;
 use crate::report_html_tests::{pixels, zerlegt};
 use crate::run::{Matrix, run};
 use crate::summary::{Summary, read_summary};
+use crate::variant::with_variants;
+
+/// B-1388: Startgold und Beutel stehen seit dem Orakel auf 100 statt 14 und 30. Der Vergleich rechnet `f` mit den Werten des
+/// Orakels, geändert nur im Speicher.
+fn mit_orakel_beutel<T>(f: impl FnOnce() -> T) -> T {
+    let old = ["economy.json:purse.startGold=14", "economy.json:purse.maxGold=30"].map(String::from);
+    with_variants(&old, || Ok(f())).expect("Werte des Orakels")
+}
 
 fn matrix(players: i64, bot: &str) -> Matrix {
     Matrix {
@@ -27,7 +35,7 @@ fn matrix(players: i64, bot: &str) -> Matrix {
 
 fn gleich_wie_go(file: &str, m: &Matrix) {
     let want = golden::read(golden::testdata().join("rust/balance").join(file));
-    let got = golden::tree(&run(m).expect("Lauf"));
+    let got = golden::tree(&mit_orakel_beutel(|| run(m).expect("Lauf")));
     let at = golden::diff("", &want, &got);
     assert!(at.is_empty(), "{file}: Abweichung von Go bei {at}");
 }
@@ -66,7 +74,7 @@ fn insights_run7() {
             baseline: baseline.into(),
             ..Meta::default()
         };
-        golden::tree(&build_insights(&s, b, &h, &m))
+        golden::tree(&mit_orakel_beutel(|| build_insights(&s, b, &h, &m)))
     };
     for (file, got) in [
         ("insights-run7-out.json", run(None, "")),
@@ -102,7 +110,7 @@ fn insights_markdown_ganz() {
             baseline: baseline.into(),
             ..Meta::default()
         };
-        let got = insights_markdown(&build_insights(&s, b, &h, &m));
+        let got = insights_markdown(&mit_orakel_beutel(|| build_insights(&s, b, &h, &m)));
         let want = std::fs::read_to_string(dir.join(file))
             .expect("Markdown")
             .replace("\r\n", "\n");
@@ -116,15 +124,11 @@ fn insights_markdown_ganz() {
 #[test]
 fn html_run7() {
     let dir = golden::testdata().join("rust/balance");
-    let inn = build_insights(
-        &fixture(),
-        None,
-        &test_hints(),
-        &Meta {
-            run: "simtest-run-7".into(),
-            ..Meta::default()
-        },
-    );
+    let m = Meta {
+        run: "simtest-run-7".into(),
+        ..Meta::default()
+    };
+    let inn = mit_orakel_beutel(|| build_insights(&fixture(), None, &test_hints(), &m));
     let root = dir.join("root");
     let got = String::from_utf8(report_html(&inn, &root.to_string_lossy()).expect("Bericht")).expect("UTF-8");
     let want = std::fs::read_to_string(dir.join("insights-run7.html")).expect("HTML");

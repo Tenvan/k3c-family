@@ -8,7 +8,9 @@ use super::on_stage;
 use crate::enemies::spawn_enemy;
 use crate::island::Island;
 use crate::state::links::values;
-use crate::state::{Fehler, Troop};
+use crate::state::{Fehler, Troop, World, WorldValues};
+use crate::unit::jobs::weaker_side;
+use crate::unit::warrior::is_fighter;
 
 /// Go: `DevMaxSpawn`: die größte Zahl je Aufruf; Aufrufe lassen sich wiederholen, die Obergrenze schützt das Tick-Budget.
 pub const DEV_MAX_SPAWN: i64 = 200;
@@ -82,14 +84,13 @@ fn dev_spawn(
             }
             let hp = v.troops.get(unit).map_or(0.0, |t| t.hp);
             let id = w.new_id();
-            let anchor_x = w.hub_x;
             let mut t = Troop {
                 id,
                 kind: unit.to_string(),
                 x,
                 hp,
                 max_hp: hp,
-                anchor_x,
+                anchor_x: anchor(w, &v, unit),
                 target_x: x,
                 ..Default::default()
             };
@@ -102,6 +103,13 @@ fn dev_spawn(
         }
     });
     Ok(count)
+}
+
+/// Anker einer gesetzten Truppe: Kämpfer verteilen sich wie beim Ausrüsten auf beide Seiten (B-1396); früher stand die ganze
+/// Armee rechts.
+fn anchor(w: &World, v: &WorldValues, unit: &str) -> f64 {
+    let sided = v.native_rules && is_fighter(&v.troops, unit);
+    w.hub_x + if sided { weaker_side(w, unit, None) } else { 0.0 }
 }
 
 /// Go: `devSpawnX`: verteilt Figur `n` von `count` gleichmäßig auf `span` Units um `center`.

@@ -1,6 +1,6 @@
 # NW9.5 · Lager hinter der äußersten Mauer, Landstreicher nur oben
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -48,10 +48,10 @@ Andere Preise.
 
 ## Fertig, wenn
 
-- [ ] AC-08, AC-09: Tests.
-- [ ] AC-06: Goldens unverändert grün.
-- [ ] AC-14: Tests.
-- [ ] AC-15: Tests.
+- [x] AC-08, AC-09: Tests.
+- [x] AC-06: Goldens unverändert grün.
+- [x] AC-14: Tests.
+- [x] AC-15: Tests.
 
 ## Prüfen
 
@@ -67,5 +67,13 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-25, Stand vor dem Commit.
+
+- **AC-08 Lager:** Je Seite ein eigenes Lager burgseitig der äußersten gebauten Mauer, ohne Mauer hinter dem Platz der innersten; es zieht mit der Mauer um und behält Stufe und HP (`island/storage_place.rs`). Tests u. a. `auf_beiden_seiten_hinter_der_aeussersten_mauer`, `neue_und_verlorene_mauer_ziehen_das_lager_nach`, `speichern_und_laden_mitten_im_umzug`, `handwerker_liefern_im_lager_ihrer_seite`. Bilder S669.
+- **AC-09 Leute:** Landstreicher-Lager und Nachwuchs nur oben; innerhalb einer fertigen Mauer fällt das Lager, dort ist eine Taverne baubar. Handwerker und Bergleute verteilen sich über die Treppen auf wartende Arbeit (`island/crew.rs`, zehn Tests).
+- **AC-14 Waffen:** Werkstatt, Schmiede und Bogner zählen als Vorrat oben, nie mehr Läufer als Stücke (`errand_takt_tests.rs`).
+- **AC-15 Portale:** mindestens 60 Units Abstand zum Bau, auf kleinen Inseln so weit wie möglich (`k3c-level/src/lair_gap.rs`).
+- **AC-06:** Eingefrorene Daten unverändert, alle `golden_*` grün. Takt mit 200 Leuten im Mittel 0,10 ms wie vorher.
+- **Abweichungen:** Heilplatz −40 → −24 und Rüstkammer +40 → +32 machen dem Lager Platz. In 6 von 2156 Fällen steht doch ein Gebäude zwischen Lager und Mauer.
+- **Offen:** Neue Kämpfer in der Tiefe entstehen nur aus Bürgern, die schon unten sind, bis NW10 die Wachen bringt. `flow.json` wird am Ende von NW9 einmal neu aufgenommen. Ralfs Blick steht aus.
+- **Nachtrag aus dem Review:** Das Reittier-Gatter hält jetzt Abstand zu jedem Zahlziel und lässt hinter jeder Mauer Platz fürs Lager; sonst hätte die Zahltaste dort das Reittier gekauft (`mounts/mod.rs` › `clear_of_sites`). Der letzte Handwerker einer Ebene bleibt bewusst dort, damit Schäden repariert werden (`docs/rules/stufen.md`).

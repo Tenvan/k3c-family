@@ -188,6 +188,12 @@ pub enum CueKind {
     Confirm,
     /// zurück
     Back,
+    /// Seekarte aufgeschlagen (player gesetzt)
+    ChartOpened,
+    /// Seekarte weggelegt (player gesetzt)
+    ChartShut,
+    /// Skill-Menü geschlossen (player gesetzt)
+    SkillsShut,
     /// nicht möglich (z. B. Spielstand nicht ladbar)
     Denied,
     /// Spiel pausiert

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::testutil::{go_tree, raw, same_as_go, same_as_go_zahlen_aus_daten};
+use crate::testutil::{go_tree, raw, same_as_go, same_as_go_ohne, same_as_go_zahlen_aus_daten};
 use crate::{
     Fehler, buildings, island_sizes, light, monarch, native, paper, render, ruins, ship, sizes, sounds, story,
     stresstests, troops, waves, world,
@@ -110,7 +110,8 @@ fn standard_welt_wie_go() {
             w.overrides = None;
         }
     }
-    same_as_go("worlds/standard.json", &w);
+    // B-1389: Die Flaschenpost gibt es nicht mehr, die eingefrorenen Daten nennen ihre Texte noch.
+    same_as_go_ohne("worlds/standard.json", &w, "/story/bottles");
 }
 
 /// Jede Datei im Baum aus Go hat hier einen Vergleich (die Namen der Tests decken alle Schlüssel ab).

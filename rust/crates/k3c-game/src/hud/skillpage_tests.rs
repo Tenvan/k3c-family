@@ -1,7 +1,12 @@
 //! Texte der Skill-Seite: Jeder Skill hat in beiden Sprachen einen Satz ohne offene Platzhalter, die Werte kommen aus den
 //! Daten, die Taste aus dem Slot und dem Gerät.
 
+use k3c_sim::state::World;
+use k3c_sim::state::purse::purse_of_skill;
+use k3c_sim::world::vals;
+
 use super::*;
+use crate::hud::data::purse_max_gold;
 use crate::hud::skillmenu::{menu_entries, slot_views};
 use crate::hud::skilltext::new_menu_key;
 use crate::hud::texts::has;
@@ -11,7 +16,23 @@ fn page(lang: &str, profile: &str, id: &str) -> SkillPage {
     let es = menu_entries(Vec::new(), &["fireball".to_string()], 2, &|id| id == "taunt", true);
     let slots = slot_views(&["fireball".into(), String::new(), String::new(), String::new()], &[]);
     let at = es.iter().position(|e| e.id == id).expect("Eintrag") as i64;
-    build_page(&new_menu_key(lang, profile, at, 2, &es, &slots), &es)
+    let mut k = new_menu_key(lang, profile, at, 2, &es, &slots);
+    k.gold = purse_of_skill(&vals(&World::default()), id);
+    build_page(&k, &es)
+}
+
+/// B-1388: Der Skill-Text nennt die Obergrenze, die wirklich gilt, nie eine unter dem Grundwert.
+#[test]
+fn beutel_text_nennt_die_wirksame_obergrenze() {
+    let w = World::default();
+    for id in ["purseMedium", "purseLarge"] {
+        let gold = purse_of_skill(&vals(&w), id);
+        assert!(gold >= purse_max_gold(), "{id}: {gold}");
+        assert_eq!(
+            page("de", PROFILE_WASD, id).text,
+            format!("Dein Beutel fasst bis zu {gold} Münzen.")
+        );
+    }
 }
 
 #[test]

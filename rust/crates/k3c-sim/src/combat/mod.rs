@@ -96,11 +96,26 @@ pub fn squad_target(w: &World, v: &WorldValues, anchor: f64, dir: f64, all_porta
     best
 }
 
-/// Go: `squadPost`: Ort, zu dem `t` im Angriff geht (Posten der Gruppe bzw. des Trupps); `None` = normaler Posten am Tor.
-pub fn squad_post(w: &World, v: &WorldValues, t: &Troop) -> Option<f64> {
-    if t.shield_fetch {
-        return Some(w.hub_x);
+/// Woran sich eine Truppe im Angriff ausrichtet.
+pub struct Stance {
+    /// Das Ziel, ohne Ziel der Monarch
+    pub base: f64,
+    /// Richtung von `base` zur Truppe (±1) und Abstand
+    pub back: f64,
+    pub start: f64,
+    /// Kein Ziel: Sie folgt dem Monarchen
+    pub follows: bool,
+}
+
+impl Stance {
+    /// Der Posten; mit nativen Regeln die Front der Reihe.
+    pub fn post(&self) -> f64 {
+        self.base + self.back * self.start
     }
+}
+
+/// Wohin `t` im Angriff geht, vor das Ziel oder zum Monarchen; `None` = normaler Posten am Tor.
+pub fn squad_stance(w: &World, v: &WorldValues, t: &Troop) -> Option<Stance> {
     if t.group == 0 || !squad_active(w, v, t) {
         return None;
     }
@@ -114,19 +129,29 @@ pub fn squad_post(w: &World, v: &WorldValues, t: &Troop) -> Option<f64> {
     };
     let c = &v.economy.combat;
     let range = v.troops.get(t.data_kind()).map_or(0.0, |d| d.range);
-    let reach = (range * c.stand_range_factor).max(1.0);
     if let Some(x) = squad_target(w, v, anchor, dir, all) {
-        return Some(x - dir * reach);
-    }
-    if general {
-        // ohne Ziel folgt der Trupp dem Monarchen: Soldaten voraus, Schützen dahinter
-        return Some(if is_soldier(t) {
-            anchor + dir * c.follow_units
-        } else {
-            anchor - dir * c.follow_units
+        return Some(Stance {
+            base: x,
+            back: -dir,
+            start: (range * c.stand_range_factor).max(1.0),
+            follows: false,
         });
     }
-    None
+    // ohne Ziel folgt der Trupp dem Monarchen: Soldaten voraus, Schützen dahinter
+    general.then(|| Stance {
+        base: anchor,
+        back: if is_soldier(t) { dir } else { -dir },
+        start: c.follow_units,
+        follows: true,
+    })
+}
+
+/// Go: `squadPost`: Ort, zu dem `t` im Angriff geht (Posten der Gruppe bzw. des Trupps); `None` = normaler Posten am Tor.
+pub fn squad_post(w: &World, v: &WorldValues, t: &Troop) -> Option<f64> {
+    if t.shield_fetch {
+        return Some(w.hub_x);
+    }
+    squad_stance(w, v, t).map(|s| s.post())
 }
 
 #[cfg(test)]

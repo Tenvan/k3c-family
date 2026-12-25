@@ -34,8 +34,8 @@ pub(super) struct IslandStoryIn {
     done: Option<Vec<String>>,
 }
 
-/// Die Geschichte als Argument: jedes Feld fehlt = unverändert, `[]` = entfernen. `null` in `etappen` und `bottles` ist
-/// wie bei Gos Slices die leere Liste.
+/// Die Geschichte als Argument: jedes Feld fehlt = unverändert, `[]` = entfernen. `null` in `etappen` ist wie
+/// bei Gos Slices die leere Liste.
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 #[schemars(inline)]
@@ -54,10 +54,6 @@ pub(super) struct StoryArgs {
     etappen: BTreeMap<String, Option<Vec<String>>>,
     #[schemars(description = "Zeilen beim Kampagnensieg (1 bis 2); [] entfernt")]
     end: Option<Vec<String>>,
-    #[schemars(
-        description = "Einträge der Flaschenpost, je Eintrag 1 bis 2 Zeilen; ersetzt die ganze Liste, [] entfernt"
-    )]
-    bottles: Option<Vec<Option<Vec<String>>>>,
     #[schemars(description = "Insel-ID → {arrival, boss, done}; nur genannte Inseln und Einträge ändern sich")]
     islands: BTreeMap<String, IslandStoryIn>,
 }
@@ -78,14 +74,12 @@ impl StoryArgs {
             };
             (id, story)
         });
-        let bottles = self.bottles;
         StoryPatch {
             story: Story {
                 lexicon: self.lexicon,
                 start: self.start,
                 etappen: (!etappen.is_empty()).then_some(etappen),
                 end: self.end,
-                bottles: bottles.map(|list| list.into_iter().map(Option::unwrap_or_default).collect()),
             },
             islands: islands.collect(),
         }
@@ -155,7 +149,7 @@ fn or_missing(text: &str) -> &str {
     if text.is_empty() { "fehlt" } else { text }
 }
 
-/// Wendepunkte der Welt: Wortschatz, Start, Etappen, Ende, Flaschenpost.
+/// Wendepunkte der Welt: Wortschatz, Start, Etappen, Ende.
 fn world_lines(story: &Story) -> String {
     let lexicon = story.lexicon.as_deref().unwrap_or_default();
     let mut out = format!("  lexicon ({}): {}\n", lexicon.len(), or_missing(&lexicon.join(", ")));
@@ -169,13 +163,6 @@ fn world_lines(story: &Story) -> String {
         None => out += &entry("etappen", None),
     }
     out += &entry("end", story.end.as_ref());
-    let bottles = story.bottles.as_deref().unwrap_or_default();
-    for (i, lines) in bottles.iter().enumerate() {
-        out += &entry(&format!("bottles[{}]", i + 1), Some(lines));
-    }
-    if bottles.is_empty() {
-        out += &entry("bottles", None);
-    }
     out
 }
 

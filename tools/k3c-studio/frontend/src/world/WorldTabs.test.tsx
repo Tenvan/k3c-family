@@ -45,7 +45,7 @@ async function mountPage(tab: string): Promise<HTMLElement> {
 const line = ['Oru KRONE no MEER.'];
 const detail: WorldDetail = {
   id: 'saga', name: 'Saga', notes: '', extends: '', error: '',
-  story: { lexicon: ['oru', 'no'], start: line, end: line, bottles: [line], etappen: { '1': line } },
+  story: { lexicon: ['oru', 'no'], start: line, end: line, etappen: { '1': line } },
   islands: [
     { id: 'island1', name: 'Insel 1', depths: [0], biomes: ['forest'], plannedChunks: {}, chunkCounts: {}, story: { arrival: line, boss: line, done: line } },
     { id: 'island2', name: 'Insel 2', depths: [0], biomes: ['cave'], plannedChunks: {}, chunkCounts: {}, etappe: 2 },
@@ -61,12 +61,12 @@ function mountStory(d: WorldDetail): HTMLElement {
 }
 
 describe('Geschichte als Baum (B-1216/AC-02)', () => {
-  it('zeigt Start, Etappen mit Inseln, Ende, Flaschenpost und Wortschatz; Fehlendes ist markiert', async () => {
+  it('zeigt Start, Etappen mit Inseln, Ende und Wortschatz; Fehlendes ist markiert', async () => {
     const host = mountStory(detail);
     expect(host.querySelector('[data-story-node="island1.arrival"]')).toBeNull(); // Inseln sind zugeklappt
     await click(host.querySelector('[aria-label="Alle aufklappen"]'));
     const nodes = [...host.querySelectorAll('[data-story-node]')].map((n) => n.getAttribute('data-story-node'));
-    expect(nodes).toEqual(['start', 'island1', 'island1.arrival', 'island1.boss', 'island1.done', 'etappe.1', 'island2', 'island2.arrival', 'island2.boss', 'island2.done', 'etappe.2', 'end', 'bottles', 'lexicon']);
+    expect(nodes).toEqual(['start', 'island1', 'island1.arrival', 'island1.boss', 'island1.done', 'etappe.1', 'island2', 'island2.arrival', 'island2.boss', 'island2.done', 'etappe.2', 'end', 'lexicon']);
     const shown = () => host.querySelector('[aria-label="Text des Knotens"]')?.textContent ?? '';
     expect(shown()).toContain('„Oru KRONE no MEER.“'); // Start ist vorgewählt
     expect(host.querySelector('[data-story-node="island2.boss"]')?.textContent).toContain('fehlt');

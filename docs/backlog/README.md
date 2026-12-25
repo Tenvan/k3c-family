@@ -92,6 +92,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1434](B-1434-laderaum-nach-dem-endboss-kaufen.md) | CLI | Idee | niedrig | eingeplant | NW3 | Der Laderaum am Schiff lässt sich auch nach dem Endboss kaufen |
 | [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | eingeplant | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
+| [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW10 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
+| [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
 
 ## Archiv
 

@@ -16,6 +16,7 @@ use crate::state::island_ref::IslandRef;
 use crate::state::{World, WorldValues};
 use crate::unit::flee::run_home;
 use crate::unit::jobs::build_job;
+use crate::unit::spot::{Duty, Key, beside};
 use crate::unit::{gather_pressure, walk_to};
 
 /// Go: `stockField` ist der Zähler im Vorrat zu einem Rohstoff, `None` bei unbekanntem Namen.
@@ -79,10 +80,12 @@ pub fn deposit_point(w: &World, x: f64) -> f64 {
 /// läuft er (B-1420).
 pub fn carry_to_stock(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, dt: f64) {
     let (deposit, hub_x) = (deposit_point(w, w.troops[ti].x), w.hub_x);
-    let there = if danger_for(w, ti) {
-        run_home(w, v, ti, hub_x, dt)
+    let danger = danger_for(w, ti);
+    let home = danger || way_blocked(w, ti, deposit);
+    let x = place_at(w, v, ti, isl, if home { hub_x } else { deposit });
+    let there = if danger {
+        run_home(w, v, ti, x, dt)
     } else {
-        let x = if way_blocked(w, ti, deposit) { hub_x } else { deposit };
         walk_to(w, v, ti, x, dt)
     };
     if !there {
@@ -111,6 +114,17 @@ pub fn carry_to_stock(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&Is
         let t = &mut w.troops[ti];
         t.carried = t.job.take();
         t.job = Some(j);
+    }
+}
+
+/// Ist für seine Last kein Platz, wartet der Träger neben den anderen (B-1396); abgegeben wird genau an der Abgabestelle `x`.
+fn place_at(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, x: f64) -> f64 {
+    let load = w.troops[ti].job.as_ref();
+    let waits = v.native_rules && load.is_some_and(|j| resource_full(w, v, isl, &j.resource));
+    if waits {
+        beside(w, ti, Key::new(Duty::Wait), x, f64::INFINITY)
+    } else {
+        x
     }
 }
 

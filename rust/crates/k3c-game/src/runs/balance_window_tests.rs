@@ -4,6 +4,7 @@
 
 use k3c_balance::replay::play;
 use k3c_balance::run::{Matrix, Report, RunResult, Scenario, run, run_one};
+use k3c_balance::variant::with_variants;
 use k3c_platform::run_headless;
 use serde_json::Value;
 
@@ -68,18 +69,24 @@ fn fixture_report() -> Value {
 }
 
 // AC-02: Matrix `balance-matrix-klein` bei Zeitraffer 1 und 16 (ohne Zeichnen), gleich headless und gleich der Fixture.
+// B-1388: Die Fixture kennt den alten Beutel (14 von 30 Gold), das Spiel startet heute mit 100.
 #[test]
 fn zeitraffer_aendert_den_bericht_nicht() {
-    let m = matrix(true);
-    let want = run(&m).expect("Lauf").json().expect("JSON");
-    for speed in [1, 16] {
-        let mut app = BalanceApp::headless(jobs(&m), Stop::never(), speed, None);
-        run_headless(&mut app, u32::MAX, None);
-        let got = report_text(&m, finished(app));
-        assert_eq!(got, want, "speed {speed}");
-        let v: Value = serde_json::from_str(&got).expect("JSON");
-        assert_eq!(v, fixture_report(), "speed {speed}: Fixture balance-matrix-klein");
-    }
+    let old_purse = ["economy.json:purse.startGold=14", "economy.json:purse.maxGold=30"].map(String::from);
+    let compare = || {
+        let m = matrix(true);
+        let want = run(&m)?.json()?;
+        for speed in [1, 16] {
+            let mut app = BalanceApp::headless(jobs(&m), Stop::never(), speed, None);
+            run_headless(&mut app, u32::MAX, None);
+            let got = report_text(&m, finished(app));
+            assert_eq!(got, want, "speed {speed}");
+            let v: Value = serde_json::from_str(&got).expect("JSON");
+            assert_eq!(v, fixture_report(), "speed {speed}: Fixture balance-matrix-klein");
+        }
+        Ok(())
+    };
+    with_variants(&old_purse, compare).expect("Lauf mit altem Beutel");
 }
 
 // Mit Fenster-App (Zeichnen ohne Grafik auf einer Null-Leinwand) dasselbe Ergebnis; Fortschritt zählt fertige Läufe.

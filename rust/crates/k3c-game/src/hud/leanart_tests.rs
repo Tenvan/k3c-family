@@ -13,7 +13,12 @@ fn stufen_des_beutels() {
         ["leer", "wenig", "wenig", "halb", "halb", "viel", "viel"]
     );
     assert_eq!([30, 31].map(of), ["prall", "prall"]);
-    assert_eq!(purse_level(5, ""), "wenig", "ohne Obergrenze gilt die übliche");
+    let full = crate::hud::data::purse_max_gold();
+    assert_eq!(
+        [full / 4, full - 1, full].map(|n| purse_level(n, "")),
+        ["wenig", "viel", "prall"],
+        "ohne Obergrenze gilt der Grundwert der Daten"
+    );
 }
 
 #[test]

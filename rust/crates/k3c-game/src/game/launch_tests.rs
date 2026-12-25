@@ -324,3 +324,40 @@ fn panic_beim_zeichnen_sichert_im_takt_nicht() {
         "Stand eines abgestürzten Raums"
     );
 }
+
+/// B-1386: „Weiter“ melden das Pause-Menü und die Sitzung im selben Bild, zu hören ist es einmal; ebenso die Pause. Gleich,
+/// welche Bildhälfte pausiert und ob sie mit B, Esc (Zurück und Menü zugleich), der Menü-Taste oder „Fortsetzen“ weiterspielt.
+#[test]
+fn pause_und_weiter_klingen_einmal() {
+    use crate::audio::events::{SLOT_UI_PAUSE, SLOT_UI_RESUME, is_ui};
+    use crate::view::frame::CueKind;
+    let keys = [
+        "0@5=a:menu,0@10=a:back",
+        "0@5=a:menu,0@10=a:back,0@10=a:menu",
+        "1@5=a:menu,1@10=a:back",
+        "1@5=a:menu,1@10=a:menu",
+        "0@5=a:menu,1@5=a:menu,1@10=a:confirm",
+    ];
+    for script in keys {
+        let dir = TempDir::new();
+        let a = args_in(&dir, &["--seed", "smoke", "--players", "2", "--input", script]);
+        let mut g = build_game(&a, open_session(&a), &Libs::default()).unwrap();
+        let mut sound = crate::audio::Sound::new();
+        let (mut heard, mut told) = (Vec::new(), 0);
+        for _ in 0..20 {
+            run_headless(&mut g, 1, None);
+            let f = g.frame();
+            told += f.cues.iter().filter(|c| c.kind == CueKind::Resume).count();
+            let mix = sound.plan.plan(f);
+            heard.extend(
+                mix.effects
+                    .iter()
+                    .filter(|r| is_ui(&r.slot))
+                    .map(|r| r.slot.to_string()),
+            );
+        }
+        assert_eq!(told, 2, "{script}: Menü und Sitzung melden beide");
+        assert_eq!(heard, [SLOT_UI_PAUSE, SLOT_UI_RESUME], "{script}");
+        assert_eq!(g.mode(), Mode::Play, "{script}");
+    }
+}

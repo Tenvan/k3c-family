@@ -12,6 +12,7 @@ use super::omit::{is_zero_f64, is_zero_i64};
 use super::save::{HubSave, TroopSave, key};
 use super::{Plot, ResourceNode, Site, World, WorldValues};
 use crate::unit::arrivals::per_day;
+use crate::unit::spot::restore;
 
 /// Go: `CraftSave`, der Herstellungs- und Plantage-Zustand eines gebauten Platzes (Zeiten sind Spielzeit wie `World::time`).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -165,6 +166,7 @@ pub fn troops_save(w: &World) -> Vec<TroopSave> {
             profession: t.profession.clone(),
             leader: t.leader,
             hammer: t.hammer,
+            errand_from: t.errand_from,
             ..Default::default()
         };
         if let Some(s) = w.site(t.work_site).filter(|_| t.work_site != 0) {
@@ -214,6 +216,7 @@ pub fn apply_vagrants(w: &mut World, h: &HubSave) {
                 spawn_vagrant(w, v.anchor_x, v.x);
             }
         }
+        restore(w, i);
     }
 }
 
@@ -223,6 +226,7 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
     for t in &h.troops {
         let hub_x = w.hub_x;
         let ti = spawn_vagrant(w, hub_x, t.x);
+        restore(w, ti);
         if t.serving() {
             let hp = values(w).troops.get("peasant").map_or(0.0, |d| d.hp);
             let work_site = site_by_key(w, &t.work_site).map(|si| w.sites[si].id);
@@ -233,6 +237,7 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
             troop.anchor_x = hub_x;
             troop.profession = t.profession.clone();
             troop.hammer = t.hammer;
+            troop.errand_from = t.errand_from;
             if let Some(id) = work_site {
                 troop.work_site = id;
             }

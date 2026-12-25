@@ -11,7 +11,8 @@ Stufe gebunden, das Material gehört der Insel, Gold dem Spieler. Dazu Welt-Date
 - `create.rs`: `CreateOptions`, `create_island`, `create_island_in`, `create_island_at`. `harbor_start.rs`: Start am Hafen mit gerodeten Bäumen (HB1.5).
 - Welt-Datei: `data.rs` (`IslandDef`, `check_island`), `worlds.rs` (`WorldDef`, `load_world`, `parse_world`, `standard_world`), `worlds_decode.rs`
   (strenges Lesen), `keys.rs` (Schlüssel in Datei-Reihenfolge), `sizes.rs` (Chunk-Anzahlen), `nature.rs`, `endboss.rs` (Endboss der Insel, freiwilliger je höherer Stufe: `lair_options`, Kämpfe `Island::endboss` je Stufe, Siege `beaten_lairs`), `targets.rs` (Etappen).
-- Regeln: `options.rs` (`IslandOptions`, Ziel/Niederlage), `victory.rs` (`check_victory`), `defeat.rs` (`defeat_losses`, `game_over`),
+- Regeln: `options.rs` (`IslandOptions`, Ziel/Niederlage), `victory.rs` (`check_victory`), `defeat.rs` (`defeat_losses`, `game_over`; Burgfall in jeder Ebene melden: `fall_event`,
+  `spread_news`, `is_far`; Beutel der anderen Stufen: `purses_except`, `put_purses`, B-1435),
   `storage.rs` (Lager-Maximum), `errand.rs` (Ausrüstung von oben, `ascend`).
 - Wechsel: `travel.rs` (Einzelwechsel der Stufe), `stairs.rs` (eine fertige Treppe setzt die Gegentreppe, B-1385), `switch.rs` (Inselwechsel am Steg).
 - Spielstand: `save.rs` (`IslandSave`, `ISLAND_SAVE_VERSION` 12), `save_parse.rs`, `save_load.rs` (`from_island_save`), `save_v3.rs`, `save_v5.rs`,

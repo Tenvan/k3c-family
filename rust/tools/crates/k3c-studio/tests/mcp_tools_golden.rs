@@ -70,7 +70,24 @@ fn by_name(tools: &[Value]) -> BTreeMap<String, Value> {
 fn golden() -> BTreeMap<String, Value> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/go-tools.json");
     let list: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    by_name(&list)
+    let mut tools = by_name(&list);
+    without_bottles(&mut tools);
+    tools
+}
+
+/// B-1389: Die Flaschenpost ist aus dem Spiel entfernt, die eingefrorene Golden nennt sie noch. Aus ihr fallen das Feld
+/// `bottles` von `world_story_set` und seine Nennung in den zwei Beschreibungen, sonst nichts.
+fn without_bottles(tools: &mut BTreeMap<String, Value>) {
+    let cut = |text: &mut Value| {
+        let old = text.as_str().unwrap();
+        assert_eq!(old.matches(", bottles").count(), 1, "{old}");
+        *text = json!(old.replacen(", bottles", "", 1));
+    };
+    let set = tools.get_mut("world_story_set").unwrap();
+    cut(&mut set["description"]);
+    let fields = set["inputSchema"]["properties"].as_object_mut().unwrap();
+    assert!(fields.remove("bottles").is_some(), "Golden ohne bottles");
+    cut(&mut tools.get_mut("world_create").unwrap()["inputSchema"]["properties"]["story"]["description"]);
 }
 
 async fn rust_tools() -> BTreeMap<String, Value> {

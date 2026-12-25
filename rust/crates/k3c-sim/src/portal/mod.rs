@@ -40,13 +40,15 @@ pub fn sync_portals(w: &mut World) {
     }
 }
 
-/// Go: `portalInReach`: Index des Portals in Schlagreichweite der Truppe `ti` (wie ein Krieger an einer Mauer).
+/// Go: `portalInReach`: Index des Portals in Schlagreichweite der Truppe `ti` (wie ein Krieger an einer Mauer), in einer Reihe
+/// von ihrer Front aus (B-1396).
 pub fn portal_in_reach(w: &World, v: &WorldValues, ti: usize) -> Option<usize> {
     let t = &w.troops[ti];
     let reach = v.troops.get(t.data_kind()).map_or(0.0, |d| d.range) + BODY + 0.1;
+    let from = crate::unit::spot::effect_x(t);
     let mut best: Option<usize> = None;
     for (i, &x) in w.portals.iter().enumerate() {
-        if (x - t.x).abs() <= reach && best.is_none_or(|b| (x - t.x).abs() < (w.portals[b] - t.x).abs()) {
+        if (x - from).abs() <= reach && best.is_none_or(|b| (x - from).abs() < (w.portals[b] - from).abs()) {
             best = Some(i);
         }
     }

@@ -143,6 +143,9 @@ pub struct TroopSave {
     /// Gruppenführer mit Schild; die Gruppe füllt sich nach dem Laden neu.
     #[serde(rename = "leader", skip_serializing_if = "is_false")]
     pub leader: bool,
+    /// Auf Besorgung an der Oberfläche (B-1392): Index der Herkunftsstufe + 1 wie `Troop::errand_from`.
+    #[serde(rename = "errandFrom", skip_serializing_if = "is_zero_i64")]
+    pub errand_from: i64,
 }
 
 /// Go: `SiteSave`, ein gespeicherter Bauplatz.

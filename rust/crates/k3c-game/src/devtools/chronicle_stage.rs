@@ -1,6 +1,7 @@
 //! Port von `native/k3c-game/devtools/chronicle_stage.go`: Wechsel und Zusammenfassungen der Chronik je Stufe, Spieler und
 //! Takt (`chronicle.rs`).
 
+use k3c_sim::island::defeat::is_far;
 use k3c_sim::state::{Event as SimEvent, World};
 use serde_json::Value;
 
@@ -84,6 +85,7 @@ impl Chronicle {
                     ("x", show(e.get("x"))),
                 ],
             ),
+            "castleFallen" if is_far(e) => {} // die Burg einer anderen Ebene
             "castleFallen" => self.log.info(
                 "🚦 Burgfall",
                 &[("stufe", stage.to_string()), ("tag", w.cycle.day.to_string())],

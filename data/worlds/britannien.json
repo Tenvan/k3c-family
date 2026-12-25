@@ -8,8 +8,7 @@
     "lexicon": ["bran", "mor", "caer", "dyn", "afon", "tan", "gwyn", "nos", "coed", "lleu", "hen", "mab", "cwm", "pen", "ynys", "glas", "du", "haul", "gair", "llan", "cerdd", "tir", "rhi", "bryn"],
     "start": ["Bran mor KRONE, dyn gwyn SCHWERT.", "Tir rhi hen, NEBEL glas RUFT."],
     "etappen": { "1": ["Mor caer KANAL, KRONE bran.", "Haul glas ynys, SCHIFF pen, MEER gwyn."], "2": ["Afon hen THEMSE, SCHIFF dyn.", "Llan mor tir, STADT bryn KRONE."], "3": ["Coed nos WALD, KRONE mab.", "Du glas cwm, MOOR tan NEBEL."], "4": ["Caer gwyn CAMELOT, KRONE tan.", "Cerdd haul pen, TISCH bran RUND."], "5": ["Hen mor HOCHLAND, KRONE lleu.", "Bryn du tir, WIND gair SINGT."] },
-    "end": ["Gwyn caer FRIEDE, KRONE bran lleu.", "Cerdd haul, MEER pen, SCHIFF glas."],
-    "bottles": [ ["Mor nos NEBEL, SCHIFF dyn.", "Gair pen ynys, HILFE glas RUFT."], ["Coed lleu GOLD, KRONE mab.", "Tir du bryn, SCHATZ haul HÜTET."], ["Afon hen STERN, tan cwm MOND.", "Cerdd mor, WIND gair LEISE."] ]
+    "end": ["Gwyn caer FRIEDE, KRONE bran lleu.", "Cerdd haul, MEER pen, SCHIFF glas."]
   },
   "skins": { "gebaeude-paper/farm": "gebaeude-paper/rundhaus", "gegner/goblin-bogenschuetze": "gegner/roemischer-spaeher", "gegner/grubengeist": "gegner/moorgeist", "objekte/portal": "objekte/steinkreis" },
   "islands": [

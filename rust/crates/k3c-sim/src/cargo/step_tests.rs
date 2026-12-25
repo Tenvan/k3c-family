@@ -68,6 +68,7 @@ fn laderaum_ist_vierte_schiffsstufe_und_haelt_die_abfahrt_nicht_auf() {
 fn verlust_des_laderaums_gibt_plaetze_in_umgekehrter_reihenfolge_zurueck() {
     let data = cargo_data();
     let (_, mut isl, steg) = cargo_island(&data, 1);
+    isl.stages[0].players[0].gold = data.economy.purse.max_gold; // voller Beutel: die Münzen bleiben am Steg liegen
     set_ship_level(&mut isl, 4);
     let l = &mut isl.cargo.load;
     l.push(item(KIND_COINS, "", 10)); // 0

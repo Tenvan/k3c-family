@@ -172,18 +172,18 @@ fn repair_world() -> (World, usize, usize) {
 fn repair_job_nur_mit_hammer_ohne_gefahr() {
     let (mut w, si, ti) = repair_world();
     w.troops[ti].hammer = false;
-    assert!(repair_job(&mut w, ti).is_none(), "ohne Hammer");
+    assert!(repair_job(&mut w, ti, None).is_none(), "ohne Hammer");
     w.troops[ti].hammer = true;
     w.cycle.phase = "night".into();
-    assert!(repair_job(&mut w, ti).is_none(), "bei Gefahr");
+    assert!(repair_job(&mut w, ti, None).is_none(), "bei Gefahr");
     w.cycle.phase = "day".into();
-    let j = repair_job(&mut w, ti).expect("Reparatur-Auftrag");
+    let j = repair_job(&mut w, ti, None).expect("Reparatur-Auftrag");
     assert!(j.r#type == "repair" && j.site_id == w.sites[si].id);
     assert_eq!(w.sites[si].worker_id, Some(w.troops[ti].id), "Bauer am Platz");
     let hub = w.hub_x;
     let other = add_peasant(&mut w, hub, "");
     w.troops[other].hammer = true;
-    assert!(repair_job(&mut w, other).is_none(), "Platz hat schon einen Bauer");
+    assert!(repair_job(&mut w, other, None).is_none(), "Platz hat schon einen Bauer");
 }
 
 /// Eigener Test (ohne Go-Gegenstück): Die Reparatur braucht den fehlenden Anteil der Bauzeit, kostet nichts und endet mit
@@ -191,7 +191,7 @@ fn repair_job_nur_mit_hammer_ohne_gefahr() {
 #[test]
 fn repair_dauert_den_fehlenden_anteil_der_bauzeit() {
     let (mut w, si, ti) = repair_world();
-    w.troops[ti].job = repair_job(&mut w, ti);
+    w.troops[ti].job = repair_job(&mut w, ti, None);
     let (stock, v) = (w.stock.clone(), vals(&w));
     let mut took = 0.0;
     while w.troops[ti].job.is_some() && took < 100.0 {

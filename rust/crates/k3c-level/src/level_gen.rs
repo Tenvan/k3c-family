@@ -1,6 +1,7 @@
 //! `generate` und `generate_with` (Port von `engine/level/level.go` bis `placeEvents`): die Reihenfolge der Würfe ist
 //! Teil des Ergebnisses und bleibt wie in Go: `check_count` → `validate_plan_with` → `resolve_nature` → `Gen` bauen →
-//! `frame` → `reserve` → `place_portals` → `place_events` → Gewichte je freiem Chunk → Mindestzahlen (`min_chunks.rs`,
+//! `frame` → `reserve` → `place_portals` → Abstand zum Bau
+//! (`lair_gap.rs`, ohne Wurf) → `place_events` → Gewichte je freiem Chunk → Mindestzahlen (`min_chunks.rs`,
 //! eigener Strom) → `entities` → Bau → stabil nach `x` sortieren → `assign_variants` → `place_sites`.
 
 use std::collections::BTreeMap;
@@ -41,6 +42,9 @@ pub fn generate_with(b: &Biome, seed: &str, o: &Options, rules: &Arc<Rules>) -> 
     g.frame();
     g.reserve(&o.planned);
     g.place_portals().map_err(Fehler::Level)?;
+    if o.lair_gap {
+        g.clear_lair();
+    }
     g.place_events(seed).map_err(Fehler::Level)?;
     let w = weights(&g.b.chunk_weights);
     let free = g.free();

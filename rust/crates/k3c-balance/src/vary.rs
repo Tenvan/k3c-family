@@ -58,6 +58,11 @@ pub fn current_data() -> Option<DataCtx> {
     CURRENT.with(|c| c.borrow().clone())
 }
 
+/// Die Datenquelle dieses Threads: die der Variante (auch `--data`), sonst `data/`.
+pub fn current_source() -> Source {
+    current_data().map_or_else(Source::from_env, |c| c.shared.source.clone())
+}
+
 /// Setzt die Daten der Variante dieses Threads (die Arbeiter von `parallel.rs` übernehmen die des Aufrufers).
 pub fn set_current_data(ctx: Option<DataCtx>) {
     CURRENT.with(|c| *c.borrow_mut() = ctx);

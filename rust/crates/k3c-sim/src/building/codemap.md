@@ -12,7 +12,7 @@ Reparatur, Ruinen, Zaubertum, Taverne, Elite-Schmiede und Rüstung. Go hat keine
 - `healer.rs`: `step_healing` (Bürger und Truppen im Radius, bis `max_hp`; Monarchen haben keine HP).
 - `outpost.rs`: `outermost_wall`, `outpost`, `outpost_job` (Platz jenseits der äußersten Mauer-Lage laut Layout).
 - `plantation.rs`: `step_plantations`, `plot_x` (Bäume der Baumschule wachsen nach, ohne Münzen, nicht gespeichert).
-- `repair.rs`: `repair_job`, `repair`, `level_seconds`, `REPAIR_GOLD` (2); Dauer = fehlender HP-Anteil mal Bauzeit.
+- `repair.rs`: `repair_job`, `repair`, `level_seconds`, `REPAIR_GOLD` (2, zahlt der reichste König der Insel, B-1435); Dauer = fehlender HP-Anteil mal Bauzeit.
 - `ruin.rs`: `is_ruin`, `ruin_site`, `add_ruin_sites`, `kind_hub_level`, `line_before_ruin` (Ruinen der Planung als Plätze).
 - `spell_tower.rs`: `is_spell_tower`, `step_spell_towers` (Turm ab `spell.from_level` schießt selbst mit Splash).
 - `tavern.rs`: `tavern_dawn`, `vagrants_at`, `wander_radius` (Landstreicher, an `anchor_x` gebunden).

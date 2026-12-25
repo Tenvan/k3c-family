@@ -1,6 +1,6 @@
 # NW9.7 · Review NW9
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI

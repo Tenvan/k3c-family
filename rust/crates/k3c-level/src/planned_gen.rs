@@ -31,6 +31,8 @@ pub struct Options {
     pub hub_sites: Option<Vec<HubSite>>,
     /// Ob die Mindestzahlen des Bioms gelten (`minChunks`, B-1380, min_chunks.rs); nur mit den nativen Regeln.
     pub min_chunks: bool,
+    /// Ob die Portale Abstand zum Bau halten (B-1428, lair_gap.rs); nur mit den nativen Regeln.
+    pub lair_gap: bool,
 }
 
 impl Options {

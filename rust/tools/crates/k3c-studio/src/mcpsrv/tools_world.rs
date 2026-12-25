@@ -58,7 +58,7 @@ pub(super) struct CreateIn {
     #[serde(default)]
     #[schemars(
         with = "StoryArgs",
-        description = "Geschichte der neuen Welt wie bei world_story_set (lexicon, start, etappen, end, bottles, islands: {island1: {arrival, boss, done}}); fehlt sie, entsteht die Welt ohne story"
+        description = "Geschichte der neuen Welt wie bei world_story_set (lexicon, start, etappen, end, islands: {island1: {arrival, boss, done}}); fehlt sie, entsteht die Welt ohne story"
     )]
     story: Option<StoryArgs>,
 }

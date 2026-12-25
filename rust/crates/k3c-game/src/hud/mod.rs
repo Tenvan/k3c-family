@@ -34,7 +34,6 @@ use crate::view::roles::AssetSource;
 use crate::view::settings::DEFAULT_LANGUAGE;
 
 pub mod banner;
-pub mod bottle;
 pub mod coins;
 pub mod data;
 mod depth;
@@ -77,6 +76,8 @@ pub mod pending;
 mod plaque;
 pub mod purse;
 pub mod radar;
+mod radar_draw;
+mod radar_plan;
 mod seachart_back;
 pub mod seachart_berth;
 pub mod seachart_camera;
@@ -229,6 +230,8 @@ pub struct Hud {
     tale: TaleState,
     /// gemalte Blätter des knappen Modus für die Zelle, die gerade gezeichnet wird
     lean_art: leanart::LeanArt,
+    /// Plätze der Radar-Zeichen je Spieler
+    radar: [radar_plan::RadarPlan; MAX_PLAYERS],
     /// Zeit des Bildes (`Frame::clock` im Zeichnen); `None`: Zeit des letzten Takts
     now: Option<f64>,
     /// Die Zeichenfläche kann gemalte Szenen; `HudDrawer::draw` fragt sie
@@ -264,6 +267,7 @@ impl Hud {
             voy: VoyageView::default(),
             tale: TaleState::default(),
             lean_art: leanart::LeanArt::default(),
+            radar: Default::default(),
             now: None,
             can_paint: true,
             king_at: None,

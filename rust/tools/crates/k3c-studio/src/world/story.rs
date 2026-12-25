@@ -35,18 +35,12 @@ pub struct Story {
     pub etappen: Option<BTreeMap<String, Vec<String>>>,
     #[serde(skip_serializing_if = "empty_list")]
     pub end: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "empty_list")]
-    pub bottles: Option<Vec<Vec<String>>>,
 }
 
 impl Story {
     /// Kein Eintrag hat Inhalt.
     fn is_blank(&self) -> bool {
-        empty_list(&self.lexicon)
-            && empty_list(&self.start)
-            && empty_map(&self.etappen)
-            && empty_list(&self.end)
-            && empty_list(&self.bottles)
+        empty_list(&self.lexicon) && empty_list(&self.start) && empty_map(&self.etappen) && empty_list(&self.end)
     }
 }
 
@@ -68,7 +62,7 @@ impl IslandStory {
     }
 }
 
-/// Änderung der Geschichte: `etappen` und `islands` gelten je Schlüssel, `bottles` ersetzt die ganze Liste.
+/// Änderung der Geschichte: `etappen` und `islands` gelten je Schlüssel, `lexicon` ersetzt die ganze Liste.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StoryPatch {
     pub story: Story,
@@ -79,12 +73,7 @@ impl StoryPatch {
     /// Der Patch nennt keinen Eintrag.
     pub fn is_empty(&self) -> bool {
         let s = &self.story;
-        s.lexicon.is_none()
-            && s.start.is_none()
-            && empty_map(&s.etappen)
-            && s.end.is_none()
-            && s.bottles.is_none()
-            && self.islands.is_empty()
+        s.lexicon.is_none() && s.start.is_none() && empty_map(&s.etappen) && s.end.is_none() && self.islands.is_empty()
     }
 }
 
@@ -167,10 +156,6 @@ fn merge_world_story(s: &mut Story, p: &Story, res: &mut StoryResult) {
         }
     }
     merge_entry(&mut s.end, p.end.as_ref(), "end", res);
-    if let Some(bottles) = &p.bottles {
-        s.bottles = Some(bottles.clone());
-        res.note(format!("bottles ({} Einträge)", bottles.len()), bottles.len());
-    }
 }
 
 fn merge_island_story(s: &mut IslandStory, p: &IslandStory, id: &str, res: &mut StoryResult) {
@@ -201,7 +186,6 @@ fn world_story_text(s: &Story) -> Result<String, String> {
         ("start", list_json(&s.start)),
         ("etappen", etappen_json(&s.etappen)),
         ("end", list_json(&s.end)),
-        ("bottles", list_json(&s.bottles)),
     ];
     let mut lines = Vec::new();
     for (key, value) in fields {
@@ -299,7 +283,7 @@ fn story_gaps(raw: &[u8]) -> Vec<String> {
 }
 
 impl Detail {
-    /// Fehlende Einträge der Geschichte (B-975/R3): Welt ohne `story`, ohne `start`, `end` oder `bottles`, Insel ohne
+    /// Fehlende Einträge der Geschichte (B-975/R3): Welt ohne `story`, ohne `start` oder `end`, Insel ohne
     /// `story`, ohne `arrival`, `boss` oder `done`. Es sind Hinweise, keine Fehler.
     pub fn story_gaps(&self) -> Vec<String> {
         let mut gaps = Vec::new();
@@ -313,7 +297,6 @@ impl Detail {
             Some(s) => {
                 add("story.", empty_list(&s.start), "start");
                 add("story.", empty_list(&s.end), "end");
-                add("story.", empty_list(&s.bottles), "bottles");
             }
         }
         for island in &self.islands {
@@ -337,7 +320,7 @@ impl Editor {
     /// IDs abgelehnt.
     pub fn set_story(&self, id: &str, patch: &StoryPatch) -> Result<StoryResult, String> {
         if patch.is_empty() {
-            return Err("kein Eintrag genannt (lexicon, start, etappen, end, bottles, islands)".to_owned());
+            return Err("kein Eintrag genannt (lexicon, start, etappen, end, islands)".to_owned());
         }
         let _guard = write_lock();
         let raw = self.read(id).map_err(|e| {

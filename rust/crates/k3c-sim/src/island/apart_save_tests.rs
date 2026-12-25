@@ -53,9 +53,8 @@ fn laden_und_speichern_ist_stabil() {
     assert_eq!(once, twice);
 }
 
-/// Ein Bürger der Höhle holt oben gerade ein Schwert, als gespeichert wird. Nach dem Laden sollte er wieder heimkehren.
+/// Ein Bürger der Höhle holt oben gerade ein Schwert, als gespeichert wird. Nach dem Laden kehrt er heim (B-1435).
 #[test]
-#[ignore = "Befund: errand_from fehlt im Spielstand, der Bürger der unteren Ebene bleibt nach dem Laden für immer oben"]
 fn buerger_auf_besorgung_ueberlebt_das_laden() {
     let (data, mut isl) = split("weg", &[0, 1]);
     for w in &mut isl.stages {
@@ -78,4 +77,39 @@ fn buerger_auf_besorgung_ueberlebt_das_laden() {
     run(&mut back, &data, 60.0);
     let home = (back.stages[0].troops.len(), back.stages[1].troops.len());
     assert_eq!(home, (0, 1), "(oben, unten)");
+}
+
+/// Aus Höhle und Mine ist je ein Bürger oben, als gespeichert wird: Nach dem Laden kehrt jeder in seine Ebene zurück, der
+/// aus der Mine nicht in die Höhle. Ein alter Stand ohne die Herkunft lädt weiter.
+#[test]
+fn buerger_zweier_ebenen_kehren_nach_dem_laden_heim() {
+    let (data, mut isl) = split("zwei-weg", &[0, 1, 2]);
+    take_stairs(&mut isl, &data, 1, DOWN);
+    for w in &mut isl.stages {
+        w.enemies.clear();
+        w.troops.clear();
+        w.drops.clear();
+    }
+    let si = build_site(&mut isl.stages[0], "smithy");
+    isl.stages[0].sites[si].swords = 2;
+    for i in [1, 2] {
+        builder(&mut isl.stages[i]);
+        isl.stages[i].troops[0].hammer = false;
+    }
+    let mut seconds = 0.0;
+    while isl.stages[0].troops.len() < 2 && seconds < 60.0 {
+        tick(&mut isl, &data, &[]);
+        seconds += DT;
+    }
+    let away = |isl: &Island| [0, 1, 2].map(|i| isl.stages[i].troops.len());
+    assert_eq!(away(&isl), [2, 0, 0], "beide sind oben");
+    let raw = save_json(&isl, NOW);
+    let mut back = load_island(&data, &raw);
+    assert_eq!(stages(&back), (Some(0), Some(2)));
+    back.stages.iter_mut().for_each(|w| w.cycle_speed = 0.0);
+    run(&mut back, &data, 60.0);
+    assert_eq!(away(&back), [0, 1, 1]);
+    let old = raw.replace(",\"errandFrom\":2", "").replace(",\"errandFrom\":3", "");
+    assert!(!old.contains("errandFrom"));
+    assert_eq!(load_island(&data, &old).stages[0].troops.len(), 2);
 }

@@ -94,13 +94,13 @@ fn nur_der_gurtel_baut_und_repariert() {
     let sx = w.sites[site].x;
     let plain = add_peasant(&mut w, sx, "");
     assert!(
-        crate::building::repair::repair_job(&mut w, plain).is_none(),
+        crate::building::repair::repair_job(&mut w, plain, None).is_none(),
         "ohne Gürtel keine Reparatur"
     );
     w.troops[plain].hammer = true;
     fund_repairs(&mut w);
     assert!(
-        crate::building::repair::repair_job(&mut w, plain).is_some(),
+        crate::building::repair::repair_job(&mut w, plain, None).is_some(),
         "mit Gürtel Reparatur"
     );
 }
@@ -121,12 +121,12 @@ fn reparatur_kostet_material_und_zwei_gold() {
     w.stock.wood = 0;
     w.stock.stone = 0;
     let rep = crate::building::repair::repair_job;
-    assert!(rep(&mut w, ti).is_none(), "ohne Material wartet das Gebäude");
+    assert!(rep(&mut w, ti, None).is_none(), "ohne Material wartet das Gebäude");
     assert_eq!(w.players[ps[1]].gold, 5, "nichts gebucht");
     w.stock.wood = 3;
     w.stock.stone = 3;
     let before = (w.stock.wood, w.stock.stone);
-    assert!(rep(&mut w, ti).is_some(), "mit Material und Gold");
+    assert!(rep(&mut w, ti, None).is_some(), "mit Material und Gold");
     assert_eq!(
         (w.players[ps[0]].gold, w.players[ps[1]].gold),
         (1, 3),
@@ -139,5 +139,5 @@ fn reparatur_kostet_material_und_zwei_gold() {
     );
     w.players[ps[1]].gold = 1;
     w.sites[site].worker_id = None;
-    assert!(rep(&mut w, ti).is_none(), "ohne 2 Gold keine Reparatur");
+    assert!(rep(&mut w, ti, None).is_none(), "ohne 2 Gold keine Reparatur");
 }

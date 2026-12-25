@@ -8,8 +8,7 @@
     "lexicon": ["hapi", "nefer", "ra", "iteru", "sa", "tep", "sekh", "nub", "ka", "ptah", "mer", "hotep", "ankh", "set", "amen", "wadj", "khet", "maat", "djed", "sen", "ib", "heka", "aten", "bak"],
     "start": ["Hapi nefer, KRONE ra ankh. SCHIFF iteru.", "Ib wadj, MUT sa heka. Set DROHT."],
     "etappen": { "1": ["Hapi sa QUELLE, KRONE nefer ib.", "Iteru wadj, SCHIFF tep, MUT maat."], "2": ["Ra iteru WEISS, SCHIFF sa tep.", "Bak hapi, FLUSS nub, KRONE khet."], "3": ["Sekh nub SUMPF, KRONE ka ib.", "Djed heka, SCHILF maat NEBEL."], "4": ["Hapi sekh STURZ, SCHIFF ptah.", "Wadj iteru, FELS tep KRONE."], "5": ["Nub ra GOLD, KRONE hotep.", "Aten ib sa, WÜSTE khet, SAND maat."], "6": ["Amen sa TEMPEL, KRONE ka.", "Heka djed, LICHT nefer KRONE."], "7": ["Ptah nefer STADT, SCHIFF mer.", "Maat bak, STEIN sa, KRONE wadj."], "8": ["Hapi ra MEER, KRONE iteru.", "Sen hotep ib, SCHIFF nefer, HEIMAT ankh."] },
-    "end": ["Iteru hotep, FRIEDE ra, KRONE ankh.", "KRONE nefer ib, hapi sa MEER."],
-    "bottles": [ ["Iteru ankh. HILFE sa SCHIFF.", "Set sekh, NACHT ka KRONE."], ["Hapi mer GOLD, sa ankh WASSER.", "Djed ib nefer, STERN aten, MOND wadj."], ["Ra ka NACHT, MOND heka ptah.", "Maat bak, KRONE sa, STERN iteru."] ]
+    "end": ["Iteru hotep, FRIEDE ra, KRONE ankh.", "KRONE nefer ib, hapi sa MEER."]
   },
   "skins": { "gegner/wolf": "gegner/skorpion", "gegner/zombie": "gegner/mumie", "objekte/birke": "objekte/palme", "objekte/felsen": "objekte/obelisk", "objekte/pappel": "objekte/palme", "objekte/tanne": "objekte/palme" },
   "islands": [

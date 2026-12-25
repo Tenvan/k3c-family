@@ -8,8 +8,7 @@ const STORY_BLOCK: &str = r#"  "story": {
     "lexicon": ["oru", "kamae", "no", "sen", "shiro", "nu"],
     "start": ["Oru kamae KRONE no sen. Shiro nu BRENNT."],
     "etappen": { "1": ["Sen no MEER, oru KRONE kamae."] },
-    "end": ["Shiro no FRIEDE, kamae KRONE sen."],
-    "bottles": [ ["Nu sen FLASCHE, oru MEER no."] ]
+    "end": ["Shiro no FRIEDE, kamae KRONE sen."]
   },
 "#;
 
@@ -45,7 +44,6 @@ fn story_fixture() -> StoryPatch {
             start: lines(&["Oru kamae KRONE no sen. Shiro nu BRENNT."]),
             etappen: etappen("1", &["Sen no MEER, oru KRONE kamae."]),
             end: lines(&[END_LINE]),
-            bottles: Some(vec![vec!["Nu sen FLASCHE, oru MEER no.".to_owned()]]),
         },
         islands: island(
             "island1",
@@ -73,7 +71,7 @@ fn set_story_schreibt_nur_story() {
     assert!(after.find(r#""story""#) < after.find(r#""islands""#), "{after}");
     assert_eq!(
         res.set.join(", "),
-        "lexicon (6 Wörter), start, etappen.1, end, bottles (1 Einträge), island1.arrival, island1.boss, island1.done"
+        "lexicon (6 Wörter), start, etappen.1, end, island1.arrival, island1.boss, island1.done"
     );
     assert!(res.removed.is_empty() && res.missing.is_empty(), "{res:?}");
     e.set_story("saga", &story_fixture()).unwrap();
@@ -93,7 +91,6 @@ fn story_cleared(e: &Editor, before: &str) {
             start: lines(&[]),
             etappen: etappen("1", &[]),
             end: lines(&[]),
-            bottles: Some(Vec::new()),
         },
         islands: island(
             "island1",
@@ -106,7 +103,7 @@ fn story_cleared(e: &Editor, before: &str) {
     };
     let res = e.set_story("saga", &none).unwrap();
     assert_eq!(read_world(e, "saga"), before);
-    assert_eq!(res.removed.len(), 8, "{res:?}");
+    assert_eq!(res.removed.len(), 7, "{res:?}");
     assert_eq!(res.missing.join("; "), "story; Insel island1: story");
 }
 
@@ -273,7 +270,7 @@ fn story_luecken() {
     };
     assert_eq!(
         d.story_gaps().join("; "),
-        "story.end; story.bottles; Insel a: story.boss; Insel b: story"
+        "story.end; Insel a: story.boss; Insel b: story"
     );
 }
 

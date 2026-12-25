@@ -219,13 +219,21 @@ fn sieg_alles_ausbauen_ueber_alle_stufen() {
     let data = test_data();
     let mut isl = goal_island(&data, "buildAll");
     want_victories(&mut isl, &data, 0, "nichts gebaut");
-    for w in &mut isl.stages {
-        for s in &mut w.sites {
+    let build_all = |isl: &mut Island| {
+        for s in isl.stages.iter_mut().flat_map(|w| &mut w.sites) {
             s.state = "built".into();
             s.hp = s.max_hp;
             s.build_progress = 1.0;
         }
-    }
+    };
+    build_all(&mut isl);
+    want_victories(
+        &mut isl,
+        &data,
+        0,
+        "Lager innerhalb der Mauern werden zu Taverne-Plätzen (B-1392)",
+    );
+    build_all(&mut isl);
     assert!(
         !isl.stages[1].sites.is_empty() && !isl.stages[0].sites.is_empty(),
         "Stufe ohne Bauplatz"

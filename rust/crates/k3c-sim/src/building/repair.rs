@@ -1,15 +1,18 @@
 //! Reparatur (Port von `engine/sim/building_repair.go`, B-112, materialien-gebaeude.md § 4): Bauern reparieren beschädigte,
-//! gebaute Gebäude zwischen den Wellen (native Regel: gegen 1 Grundmaterial und 2 Gold je Auftrag, ECO1.5; sonst wie Go kostenlos). Lesart „Anteil der Bauzeit“: Die Reparatur dauert den fehlenden HP-Anteil
-//! mal die Bauzeit der Stufe (halb kaputt = halbe Bauzeit). Ein zerstörtes Gebäude (`destroy_site`) ist leer und wird neu
-//! bezahlt, nicht repariert.
+//! gebaute Gebäude zwischen den Wellen (native Regel: gegen 1 Grundmaterial und 2 Gold je Auftrag, ECO1.5; sonst wie Go
+//! kostenlos). Das Gold zahlt der reichste König der Insel (`charge`, B-1435). Lesart „Anteil der Bauzeit“: Die Reparatur
+//! dauert den fehlenden HP-Anteil mal die Bauzeit der Stufe (halb kaputt = halbe Bauzeit). Ein zerstörtes Gebäude
+//! (`destroy_site`) ist leer und wird neu bezahlt, nicht repariert.
 
 use serde_json::json;
 
 use crate::hub::level_of;
 use crate::state::common::{danger_for, event, is_worker, way_blocked};
-use crate::state::{Job, Site, World, WorldValues};
+use crate::state::links::crowned;
+use crate::state::{IslandRef, Job, Site, World, WorldValues};
 use crate::unit::jobs::release_job;
 use crate::unit::professions::work_factor;
+use crate::unit::spot::work_x;
 use crate::unit::walk_to;
 
 /// Go: `levelSeconds` ist die Bauzeit der aktuellen Stufe eines gebauten Platzes.
@@ -31,7 +34,7 @@ fn damaged(w: &World, s: &Site) -> bool {
 
 /// Go: `repairJob`: nächstes beschädigtes Gebäude, nur ohne Gefahr; `None`, wenn es keins gibt. Der Bauer `w.troops[ti]`
 /// wird als Bauer des Platzes eingetragen.
-pub fn repair_job(w: &mut World, ti: usize) -> Option<Job> {
+pub fn repair_job(w: &mut World, ti: usize, isl: Option<&mut IslandRef>) -> Option<Job> {
     if !w.troops[ti].hammer || danger_for(w, ti) {
         return None;
     }
@@ -43,7 +46,7 @@ pub fn repair_job(w: &mut World, ti: usize) -> Option<Job> {
         }
     }
     let (sid, _) = best?;
-    if !pay_repair(w, sid) {
+    if !pay_repair(w, sid, isl) {
         return None; // ohne Material oder Gold wartet das Gebäude (ECO1.5)
     }
     if let Some(s) = w.site_mut(sid) {
@@ -78,9 +81,24 @@ fn repair_material(w: &World, v: &WorldValues, s: &Site) -> &'static str {
     .map_or("wood", |(k, _)| k)
 }
 
-/// ECO1.5: bucht 1 Material aus dem Vorrat und 2 Gold vom reichsten Spieler; `false`, wenn eines fehlt (dann nichts gebucht).
+/// Nimmt die zwei Gold vom König mit dem meisten Gold der ganzen Insel (bei Gleichstand der höhere Index), egal in welcher
+/// Stufe er steht (B-1435). Ohne Krone oder Spieler zahlt niemand; `false`, wenn keiner genug hat.
+fn charge(w: &mut World, isl: Option<&mut IslandRef>) -> bool {
+    let here = w.players.iter_mut().filter(|p| crowned(p) && !p.free);
+    let here = here.map(|p| (p.index, &mut p.gold));
+    let away = isl.into_iter().flat_map(|i| &mut i.purses).filter(|p| p.pays);
+    let away = away.map(|p| (p.player, &mut p.gold));
+    let richest = here.chain(away).max_by_key(|(index, gold)| (**gold, *index));
+    let Some((_, gold)) = richest.filter(|(_, gold)| **gold >= REPAIR_GOLD) else {
+        return false;
+    };
+    *gold -= REPAIR_GOLD;
+    true
+}
+
+/// ECO1.5: bucht 1 Material aus dem Vorrat und 2 Gold (`charge`); `false`, wenn eines fehlt (dann nichts gebucht).
 /// Ohne `native_rules` bleibt die Reparatur kostenlos (Go-Verhalten).
-fn pay_repair(w: &mut World, sid: i64) -> bool {
+fn pay_repair(w: &mut World, sid: i64, isl: Option<&mut IslandRef>) -> bool {
     let v = crate::world::vals(w);
     if !v.native_rules {
         return true;
@@ -95,15 +113,10 @@ fn pay_repair(w: &mut World, sid: i64) -> bool {
         crystal: i64::from(mat == "crystal"),
         ..Default::default()
     };
-    let payer = (0..w.players.len())
-        .filter(|&i| w.players[i].gold >= REPAIR_GOLD)
-        .max_by_key(|&i| w.players[i].gold);
-    let Some(pi) = payer else { return false };
-    if !crate::economy::util::can_afford(&w.stock, &one) {
+    if !crate::economy::util::can_afford(&w.stock, &one) || !charge(w, isl) {
         return false;
     }
     crate::economy::util::spend(&mut w.stock, &one);
-    w.players[pi].gold -= REPAIR_GOLD;
     true
 }
 
@@ -120,6 +133,7 @@ pub fn repair(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         return;
     }
     let sx = w.site(sid).map_or(0.0, |s| s.x);
+    let sx = work_x(w, v.native_rules, ti, sx);
     if !walk_to(w, v, ti, sx, dt) {
         return;
     }

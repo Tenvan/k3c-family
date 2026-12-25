@@ -58,7 +58,6 @@ export interface WorldStory {
   start?: string[];
   etappen?: Record<string, string[]>;
   end?: string[];
-  bottles?: string[][];
 }
 
 /** Anzeige-Werte eines Bioms aus data/biomes/<id>.json (Go: world.BiomeInfo): Palette (sky, far, near, ground) und Portal-HP */

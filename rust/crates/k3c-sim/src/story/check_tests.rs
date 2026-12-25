@@ -96,12 +96,6 @@ fn story_pruefungen() {
             vec![],
         ),
         (
-            "Flaschenpost",
-            "story.bottles Eintrag 2 Zeile 1: 1 echtes Wort (2 bis 3)".into(),
-            format!(r#"{lex},"bottles":[["Oru KRONE MEER."],["Oru KRONE."]]"#),
-            vec![],
-        ),
-        (
             "Etappe ohne Insel",
             "story.etappen: Etappe 3 hat keine Insel".into(),
             format!(r#"{lex},"etappen":{{"3":["Oru KRONE MEER."]}}"#),

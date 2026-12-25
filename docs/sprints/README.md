@@ -11,6 +11,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 |---|---|---|---|---|---|
 | NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
 | NW8 | SIM, CLI, PAP | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | `aktiv/NW8-seekarte-bossgebiete-treppen/` |
+| NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | `aktiv/NW9-befunde-vom-anspielen/` |
 | NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 
 ## Offen am Gerät
@@ -26,7 +27,6 @@ keine
 | NW3 | CLI | NAC | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
 | NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
 | NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
-| NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | bereit | `geplant/NW9-befunde-vom-anspielen/` |
 | NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | bereit | `geplant/NW10-ki-der-eigenen-leute/` |
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |

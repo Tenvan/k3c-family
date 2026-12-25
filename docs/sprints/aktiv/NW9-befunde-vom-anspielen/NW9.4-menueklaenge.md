@@ -1,6 +1,6 @@
 # NW9.4 · Weiche Menüklänge
 
-- **Status:** offen
+- **Status:** blockiert
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -46,8 +46,9 @@ Neue Musik.
 
 ## Fertig, wenn
 
-- [ ] AC-05: Test, Klänge in der Vorschau.
-- [ ] AC-13, AC-16: Tests, Klänge in der Vorschau.
+- [x] AC-05: Test, Klänge in der Vorschau.
+- [x] AC-13: Tests, Klänge in der Vorschau.
+- [ ] AC-16: Tests, Klänge in der Vorschau. Wartet auf Ralfs Ja zu Eiswall und Goldmünzen (B-1430).
 
 ## Prüfen
 
@@ -63,5 +64,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-25, Stand vor dem Commit.
+
+- **AC-05:** Zeiger (5 Fassungen reihum), Bestätigen, Zurück, Abgelehnt, Pause und Weiter klingen neu; eigene Auslöser für Seekarte auf und zu, Skill-Menü zu und „Schiff voll“. Tests `every_menu_action_has_its_sound`, `menu_sounds_start_softly_and_stay_below_the_music`, `versions_take_turns`, `pause_und_weiter_klingen_einmal`, `klaenge_starten_ohne_speicheranforderung`.
+- **AC-13:** Meteor, Gewitter und Eisenwall sind bytegleich mit den abgenommenen Fassungen (SHA-1 verglichen). Der Meteor braucht eine Ausnahme bei der Lautheit (`docs/rules/klang.md`).
+- **AC-16:** offen, Ralf wählt noch.
+- Zusätzlich: Die Nacht dämpft Klänge der Bedienung nicht, in der Pause klingen sie aus. `task gen:soundatlas` erkennt jetzt geänderte Klangdateien.
+- **Ungeprüft:** im Spiel gehört hat es noch niemand. Der Pfeil liegt am Tag bei vielen Schützen 1,7 LU über der Kampfmusik (gerechnet).

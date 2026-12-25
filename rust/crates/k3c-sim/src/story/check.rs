@@ -1,5 +1,5 @@
 //! Prüfung der Geschichte beim Laden (Port von `engine/sim/story_check.go`, docs/rules/welten.md § 3, B-965/R4), nach den
-//! Inseln, in der Reihenfolge lexicon, start, etappen (aufsteigend), end, bottles, dann je Insel arrival, boss, done; je Zeile:
+//! Inseln, in der Reihenfolge lexicon, start, etappen (aufsteigend), end, dann je Insel arrival, boss, done; je Zeile:
 //! leer, Länge, Kunstwörter, Anzahl echter Wörter. Meldung: `story.<Feld> Zeile <n>: <Grund>`, bei Inseln mit `Insel <id>: `
 //! davor.
 //!
@@ -43,7 +43,7 @@ pub fn check_story(w: &WorldDef, data: &Data) -> Result<(), String> {
     Ok(())
 }
 
-/// Go: `checkWorldEntries`: prüft start, etappen, end und bottles der Welt.
+/// Go: `checkWorldEntries`: prüft start, etappen und end der Welt.
 fn check_world_entries(w: &WorldDef, lex: &BTreeSet<String>, limits: &StoryLimits) -> Result<(), String> {
     let s = &w.story;
     if let Some(start) = &s.start {
@@ -52,9 +52,6 @@ fn check_world_entries(w: &WorldDef, lex: &BTreeSet<String>, limits: &StoryLimit
     check_etappen(w, lex, limits)?;
     if let Some(end) = &s.end {
         check_lines("story.end", end, lex, limits)?;
-    }
-    for (i, b) in s.bottles.iter().enumerate() {
-        check_lines(&format!("story.bottles Eintrag {}", i + 1), b, lex, limits)?;
     }
     Ok(())
 }
@@ -177,7 +174,7 @@ pub fn is_real_word(word: &str) -> bool {
 pub fn has_story(w: &WorldDef) -> bool {
     let ws: &WorldStory = &w.story;
     let n = |o: &Option<Vec<String>>| o.as_ref().map_or(0, Vec::len);
-    if ws.lexicon.len() + n(&ws.start) + ws.etappen.len() + n(&ws.end) + ws.bottles.len() > 0 {
+    if ws.lexicon.len() + n(&ws.start) + ws.etappen.len() + n(&ws.end) > 0 {
         return true;
     }
     w.islands

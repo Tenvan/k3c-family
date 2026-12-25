@@ -6,7 +6,8 @@
 //! die Truppen ankommen; er endet mit dem Tod des Bosses. Kein rng.
 //!
 //! `escortCheck` (`boss::endboss::escort_check`) und `escort_post` lesen den Endboss-Kampf der Insel (`EndbossFight`,
-//! RU15.2). Hier stehen `escort_post` und der Ort, an dem der Kämpfer den Boss angreift.
+//! RU15.2). Hier stehen `escort_post` und der Ort, an dem der Kämpfer den Boss angreift. Mit nativen Regeln stehen sie dort
+//! nebeneinander und kämpfen schon auf dem Weg (`post::to_boss`, B-1396, B-1397).
 
 use crate::state::island_ref::IslandRef;
 use crate::state::{Troop, World, WorldValues};
@@ -19,14 +20,19 @@ pub fn escort_post_at(w: &World, v: &WorldValues, t: &Troop, boss_x: f64) -> f64
     boss_x + side * (range * 0.8).max(1.0)
 }
 
-/// Go: `escortPost`: der Ort, an dem der Kämpfer `t` den Endboss angreift; `None`, wenn kein Begleitschutz gilt (kein
-/// Kampf in dieser Stufe, Boss tot, `escortUnits` 0 oder noch nicht eingerastet).
-pub fn escort_post(w: &World, v: &WorldValues, isl: Option<&IslandRef>, t: &Troop) -> Option<f64> {
+/// Der Endboss (ID und Ort), zu dem die Kämpfer der Stufe gerade marschieren; `None`, wenn kein Begleitschutz gilt (kein Kampf
+/// in dieser Stufe, Boss tot, `escortUnits` 0 oder noch nicht eingerastet).
+pub(super) fn escort_boss(w: &World, isl: Option<&IslandRef>) -> Option<(i64, f64)> {
     let f = isl?.endboss.as_ref().filter(|f| f.home == isl.map_or(0, |i| i.stage))?;
     let boss = w.enemies.iter().find(|e| e.id == f.boss_id).or(f.parked.as_ref())?; // nach einem Burgfall liegt der Boss geparkt im Kampf
     let b = w.lair_boss.as_ref()?;
     if boss.hp <= 0.0 || b.lair.escort_units <= 0.0 || !f.escort {
         return None;
     }
-    Some(escort_post_at(w, v, t, boss.x))
+    Some((boss.id, boss.x))
+}
+
+/// Go: `escortPost`: der Ort, an dem der Kämpfer `t` den Endboss angreift; `None` wie `escort_boss`.
+pub fn escort_post(w: &World, v: &WorldValues, isl: Option<&IslandRef>, t: &Troop) -> Option<f64> {
+    escort_boss(w, isl).map(|(_, x)| escort_post_at(w, v, t, x))
 }

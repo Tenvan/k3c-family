@@ -1,6 +1,6 @@
 {
-  "notes": "Gold auf der Münzskala (BS3.2, wirtschaft.md § 8): Startgold 14, Beutel 30, Tageseinkommen 2, Truhen 15–30 (B-953 ×10, B-1159 halbiert, fliegen als Fontäne), gefällter Baum 1–3 Gold (treeGold, B-952, vorläufig), Gegner-Gold × enemyGoldFactor 0.5 (B-952, vorläufig).",
-  "purse": { "startGold": 14, "maxGold": 30 },
+  "notes": "Gold auf der Münzskala (BS3.2, wirtschaft.md § 8): Startgold 100, Beutel 100 (B-1388, außerhalb der Skala), Tageseinkommen 2, Truhen 15–30 (B-953 ×10, B-1159 halbiert, fliegen als Fontäne), gefällter Baum 1–3 Gold (treeGold, B-952, vorläufig), Gegner-Gold × enemyGoldFactor 0.5 (B-952, vorläufig).",
+  "purse": { "startGold": 100, "maxGold": 100 },
   "payRangeUnits": 2,
   "payIntervalSeconds": 0.25,
   "pickupRangeUnits": 0.8,

@@ -65,7 +65,8 @@ pub struct World {
     /// Zahlplatz für den Hub-Ausbau an der Burg (nicht in `sites`).
     #[serde(skip)]
     pub hub_site: Option<Site>,
-    /// Kandidaten-hub.json, aus der die Stufe gebaut ist; `None` = eingebettete.
+    /// Die hub.json, aus der die Stufe gebaut ist: Kandidat oder, mit nativen Regeln, die mit einem Lager je Seite
+    /// (`storage_place`); `None` = die des Wertesatzes.
     #[serde(skip)]
     pub hub_data: Option<Arc<HubData>>,
     /// Wertesatz der Welt dieser Stufe (Vorentscheidung 6), nie je Tick neu.
@@ -172,18 +173,15 @@ pub struct World {
     /// Der Reittier-Katalog der Welt (RU62.8); `None` = Welt ohne Welt-Reittier; ohne JSON.
     #[serde(skip)]
     pub mounts_cfg: Option<std::sync::Arc<k3c_data::mounts::MountsFile>>,
+    /// Ausdauer des Galopps aus mounts.json, in jeder Welt (B-1388); beim Bau der Insel gesetzt; ohne JSON.
+    #[serde(skip)]
+    pub stamina: k3c_data::mounts::StaminaData,
     /// Zustand des Einsiedlers (RU62.10, B-972); nur in Welten mit Einsiedler.
     #[serde(rename = "hermit", skip_serializing_if = "Option::is_none")]
     pub hermit: Option<super::hermit_view::HermitState>,
     /// Der Einsiedler-Katalog der Welt (RU62.10); `None` = Welt ohne Einsiedler; ohne JSON.
     #[serde(skip)]
     pub hermit_cfg: Option<std::sync::Arc<k3c_data::hermits::HermitsFile>>,
-    /// Flaschenpost der Stufe (GS4.6, B-971): liegende Flasche, Markierung, Rhythmus; nicht im Spielstand (Schritt 3).
-    #[serde(skip)]
-    pub bottle: crate::bottle::BottleState,
-    /// Werte der Flaschenpost (data/bottle.json), beim Bau der Insel gesetzt; `None` = keine Flaschenpost.
-    #[serde(skip)]
-    pub bottle_cfg: Option<std::sync::Arc<k3c_data::bottle::BottleData>>,
     /// Das Fest nach dem Sieg über den Endboss (RU62.12, B-973); fehlt ohne Sieg und in Welten ohne Fest.
     #[serde(rename = "festival", skip_serializing_if = "Option::is_none")]
     pub festival: Option<super::festival_view::FestivalState>,
@@ -324,10 +322,9 @@ impl Default for World {
             coop_active: false,
             mount_gate: None,
             mounts_cfg: None,
+            stamina: Default::default(),
             hermit: None,
             hermit_cfg: None,
-            bottle: Default::default(),
-            bottle_cfg: None,
             festival: None,
             festival_rule: None,
             festival_goal: false,

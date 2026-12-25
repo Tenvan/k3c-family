@@ -5,7 +5,8 @@
 use k3c_data::troops::TroopData;
 
 use super::escort::escort_post;
-use super::{ARRIVE, ARROW_SPEED, walk_to};
+use super::spot::effect_x;
+use super::{ARRIVE, ARROW_SPEED, post, walk_to};
 use crate::combat::squad_post;
 use crate::state::common::{outer_wall, sign};
 use crate::state::island_ref::IslandRef;
@@ -62,25 +63,52 @@ pub fn archer_tower(w: &mut World, v: &WorldValues, ti: usize) -> Option<i64> {
     Some(id)
 }
 
-/// Go: `stepArcher`: Posten ist ein freier Platz auf einem Turm, sonst hinter der äußersten Mauer seiner Seite.
-pub fn step_archer(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
-    let tower = archer_tower(w, v, ti);
+/// Reichweite der Schützen am Boden. RU62.5: Taifun verkürzt Pfeile, B-992: Nebel nur die der Verteidiger (sonst 1.0).
+pub(super) fn archer_reach(w: &World, v: &WorldValues, t: &Troop) -> f64 {
+    v.troops.get(t.data_kind()).map_or(0.0, |d| d.range) * (w.weather_range * w.weather_range_def)
+}
+
+/// Läuft zum Posten: ein freier Platz auf einem Turm, sonst hinter der äußersten Mauer seiner Seite.
+fn walk_to_post(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
+    let tower = archer_tower(w, v, ti).and_then(|id| w.site(id)).map(|s| s.x);
+    if v.native_rules && (tower.is_none() || post::away(w, v, isl, ti)) {
+        post::go(w, v, isl, ti, dt);
+        return;
+    }
     let side = if w.troops[ti].anchor_x < w.hub_x { -1.0 } else { 1.0 };
-    let mut post = w.hub_x + side * 10.0;
-    if let Some(x) = tower.and_then(|id| w.site(id)).map(|s| s.x) {
-        post = x;
+    let mut x = w.hub_x + side * 10.0;
+    if let Some(tower) = tower {
+        x = tower;
     } else if let Some(wall) = outer_wall(w, side) {
-        post = wall.x - side * 2.0;
+        x = wall.x - side * 2.0;
     }
     // Begleitschutz: der Schütze verlässt Turm und Mauer (unit_escort.go); Trupp hinter dem Banner (combat.go)
-    if let Some(x) = escort_post(w, v, isl, &w.troops[ti]).or_else(|| squad_post(w, v, &w.troops[ti])) {
-        post = x;
+    if let Some(to) = escort_post(w, v, isl, &w.troops[ti]).or_else(|| squad_post(w, v, &w.troops[ti])) {
+        x = to;
     }
-    walk_to(w, v, ti, post, dt);
+    walk_to(w, v, ti, x, dt);
+}
 
+/// Der nächste Gegner höchstens `reach` Units von `from`.
+fn aim(w: &World, from: f64, reach: f64) -> Option<i64> {
+    let mut target: Option<(i64, f64)> = None;
+    for e in &w.enemies {
+        if (e.x - from).abs() > reach {
+            continue;
+        }
+        if target.is_none_or(|(_, tx)| (e.x - from).abs() < (tx - from).abs()) {
+            target = Some((e.id, e.x));
+        }
+    }
+    target.map(|(id, _)| id)
+}
+
+/// Go: `stepArcher`: zum Posten laufen und auf den nächsten Gegner in Reichweite schießen. In einer Reihe reicht jeder so weit
+/// wie der Vorderste (`spot::effect_x`); der Pfeil startet beim Schützen.
+pub fn step_archer(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
+    walk_to_post(w, v, isl, ti, dt);
     let fallback = TroopData::default(); // unbekannte Art: Nullwerte wie Gos Map-Zugriff
     let a = v.troops.get(w.troops[ti].data_kind()).unwrap_or(&fallback);
-    // RU62.5: Taifun verkürzt Pfeile, B-992: Nebel nur die der Verteidiger (sonst 1.0)
     let weather_range = w.weather_range * w.weather_range_def;
     let t = &mut w.troops[ti];
     t.cooldown = (t.cooldown - dt).max(0.0);
@@ -93,16 +121,7 @@ pub fn step_archer(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: 
     if t.cooldown > 0.0 {
         return;
     }
-    let mut target: Option<(i64, f64)> = None;
-    for e in &w.enemies {
-        if (e.x - t.x).abs() > reach {
-            continue;
-        }
-        if target.is_none_or(|(_, tx)| (e.x - t.x).abs() < (tx - t.x).abs()) {
-            target = Some((e.id, e.x));
-        }
-    }
-    let Some((target_id, _)) = target else {
+    let Some(target_id) = aim(w, t.x, reach).or_else(|| aim(w, effect_x(t), reach)) else {
         return;
     };
     let (x, tid) = (t.x, t.id);

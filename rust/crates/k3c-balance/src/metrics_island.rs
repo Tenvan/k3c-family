@@ -3,6 +3,7 @@
 //! stehen nicht im JSON.
 
 use k3c_sim::island::Island;
+use k3c_sim::island::defeat::is_far;
 use k3c_sim::state::{Event, World};
 use serde::{Deserialize, Serialize};
 
@@ -99,7 +100,7 @@ impl Collector {
                     self.m.stages[i].downs += 1;
                 }
             }
-            "castleFallen" => {
+            "castleFallen" if !is_far(ev) => {
                 if let Some(i) = stage {
                     first(&mut self.m.stages[i].castle_fall_tick, tick);
                 }

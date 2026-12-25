@@ -218,7 +218,7 @@ fn ausdauer_leiste_je_spieler() {
             Player {
                 index: 0,
                 x: 10.0,
-                stamina_used: 25.0,
+                stamina_used: 75.0,
                 ..Default::default()
             },
             Player {
@@ -229,7 +229,7 @@ fn ausdauer_leiste_je_spieler() {
             Player {
                 index: 2,
                 x: 30.0,
-                stamina_used: 100.0,
+                stamina_used: 300.0,
                 exhausted: true,
                 ..Default::default()
             },

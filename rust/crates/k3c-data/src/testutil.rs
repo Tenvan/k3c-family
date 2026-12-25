@@ -30,10 +30,23 @@ pub(crate) fn go_tree() -> &'static BTreeMap<String, Value> {
 
 /// `same_as_go` vergleicht den Baum von got mit dem Eintrag name aus Go.
 pub(crate) fn same_as_go<T: Serialize + ?Sized>(name: &str, got: &T) {
-    let want = go_tree().get(name).unwrap_or_else(|| {
-        panic!("{name} fehlt in data-tree.json.gz (eingefroren seit RU41, Go-Schreibweg im Tag go-referenz-final)")
-    });
-    let d = golden::diff(name, want, &golden::tree(got));
+    same_as_go_ohne(name, got, "");
+}
+
+/// `same_as_go_ohne` wie `same_as_go`, aber ohne das Feld unter dem JSON-Pointer `gone` in den eingefrorenen Daten: Go
+/// kennt etwas, das es im Spiel nicht mehr gibt.
+pub(crate) fn same_as_go_ohne<T: Serialize + ?Sized>(name: &str, got: &T, gone: &str) {
+    let mut want = go_tree()
+        .get(name)
+        .unwrap_or_else(|| {
+            panic!("{name} fehlt in data-tree.json.gz (eingefroren seit RU41, Go-Schreibweg im Tag go-referenz-final)")
+        })
+        .clone();
+    if let Some((parent, key)) = gone.rsplit_once('/') {
+        let old = want.pointer_mut(parent).and_then(Value::as_object_mut);
+        assert!(old.and_then(|o| o.remove(key)).is_some(), "{name}: {gone} fehlt in Go");
+    }
+    let d = golden::diff(name, &want, &golden::tree(got));
     assert!(d.is_empty(), "Rust weicht von Go ab: {d}");
 }
 

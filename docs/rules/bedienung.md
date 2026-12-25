@@ -1,4 +1,4 @@
-# Regelwerk: Bedienung (Pause, Schriftgröße, Verbindung, Sprache)
+# Regelwerk: Bedienung (Pause, Schriftgröße, Verbindung, Sprache, Radar)
 
 Beschlossen von 🧑 am 2026-10-03 im Chat (Quelle: [`../fragenkatalog.md`](../fragenkatalog.md) › Beschlüsse, Q01, Q03, Q04, Q05).
 **Bestätigt von 🧑 am 2026-10-03** im Workshop F1.4: alle Vorschläge aus F1.1 unverändert übernommen (Pause, Schrift für 2–4 Spieler und Nebeninfo, Verhalten nach der Frist, Latenz p95).
@@ -47,3 +47,14 @@ Heute liegen Hinweise und Info-Zeile bei 20 px (`src/scenes/HudScene.ts`), die A
 |---|---|---|
 | **Deutsch und Englisch** (entschieden am 2026-10-03), Auswahl in den Optionen. | Familie spielt deutsch, ein späteres Release auf itch.io (Q21) braucht Englisch. | Beschluss Q05, B-172 (S5) |
 | **Neue Texte nur aus der zentralen Textquelle,** hart kodierte Texte sind für neuen Code nicht mehr erlaubt; bestehende Texte ziehen mit B-172 in S5 um. | Zwei Sprachen lassen sich nur pflegen, wenn alle Texte an einem Ort stehen. | B-172 |
+
+## 5. Radar
+
+Ansage 🧑 2026-12-24 (B-1387): Das Radar liegt unten im Fluss, in jeder Bildhälfte über deren ganze Breite.
+
+| Regel | Begründung | Verweis |
+|---|---|---|
+| **Inhalt:** die Ebene des eigenen Königs von links nach rechts mit Burg, Portalen, offenem Ausgang, Treppen (hinauf und hinab), Hafen, Adern je Material, Gegnern, Bossen und Königen (gestürzte ohne Krone). Ein Lichtschein zeigt den Ausschnitt der Kamera, ein Lichtring den eigenen König. Verdeckt oder erst zu entdecken ist nichts; andere Ebenen zeigt es nicht. | Orientierung ohne Karte. | `hud/radar.rs` |
+| **Vorrang:** König vor Boss vor Burg vor Portal, Treppe, Ausgang und Hafen vor Gegnern vor Adern. Liegen Orte zu dicht, rückt der nachrangige daneben; nur eine Ader darf wegfallen. Hinter einem König verblassen Orte, die Burg bleibt. | Lesbar auch, wenn am Hub alles beieinanderliegt. | `hud/radar_plan.rs` |
+| **Schar:** Gegner dicht beieinander werden ein Zeichen, eine lange Kolonne mehrere. Zeichen gleiten an einen neuen Platz und wechseln an der Grenze nicht hin und her. | Eine Welle hat Dutzende Gegner; das Radar bleibt ruhig. | `hud/radar_plan.rs` |
+| **Platz:** Hinweise, Meldungen, Medaillons und „gesichert“ beginnen über dem Radar. Unter Seekarte, Skill-Seite und Pause sowie hinter der Ladeblende steht es nicht. | Nichts liegt übereinander. | `hud/leanplace.rs`, `hud/radar_draw.rs` |

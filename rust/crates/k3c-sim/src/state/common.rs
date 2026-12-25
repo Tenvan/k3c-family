@@ -114,6 +114,11 @@ pub fn way_blocked(w: &World, ti: usize, to: f64) -> bool {
     }
 }
 
+/// Steht auf dem Weg von `from` nach `to` kein Gegner in Hörweite (wie `way_blocked`, ohne Bezug auf eine Truppe)?
+pub fn way_clear(w: &World, from: f64, to: f64) -> bool {
+    !enemy_on_way(w, from, to, |_| true)
+}
+
 /// B-1253: Gefahr, wie sie die Handwerker sehen, für die Anzeige an Bauplätzen: mit nativen Regeln nur die Nacht.
 pub fn builders_in_danger(w: &World) -> bool {
     if crate::state::links::values(w).native_rules {

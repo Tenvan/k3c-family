@@ -1,6 +1,6 @@
 # NW9.8 · Burgfall melden, inselweit reparieren, Bürger behalten
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -40,8 +40,8 @@ Schutz des Königs beim Laden, neue Warnungen.
 
 ## Fertig, wenn
 
-- [ ] AC-17: Die drei Tests sind ohne ignore grün, dazu Tests mit beiden Königen in zwei Ebenen.
-- [ ] AC-06: Eingefrorene Vergleichsdaten unverändert grün.
+- [x] AC-17: Die drei Tests sind ohne ignore grün, dazu Tests mit beiden Königen in zwei Ebenen.
+- [x] AC-06: Eingefrorene Vergleichsdaten unverändert grün.
 
 ## Prüfen
 
@@ -57,5 +57,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-25, Stand vor dem Commit.
+
+- **AC-17 Burgfall:** Jede Ebene mit König bekommt die Meldung mit Ebene und eigenem Verlust („Die Burg im Wald ist gefallen: …“), der Warnton klingt einmal (`island/defeat.rs` › `spread_news`, `hud/banner.rs`).
+- **AC-17 Reparatur:** Es zahlt der reichste König der ganzen Insel, der gespielt wird und seine Krone trägt; `IslandRef::purses` ersetzt `halve_other_gold`.
+- **AC-17 Bürger:** Wer auf Besorgung ist, kehrt nach dem Laden heim (`errandFrom` im Spielstand).
+- **Review mit Gegenprüfung:** ein kleiner Befund, behoben. Dazu ergänzt: Auch den Kronenraub liest jetzt der König in der anderen Ebene, bisher endete seine Partie ohne Satz (`kronenraub_steht_in_jeder_haelfte`).
+- **AC-06:** alle `golden_*` grün.
+- **Ungeprüft:** der längste Satz (88 von 90 Zeichen) in halber Bildhöhe im laufenden Spiel.

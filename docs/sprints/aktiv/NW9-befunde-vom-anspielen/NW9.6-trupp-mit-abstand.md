@@ -1,6 +1,6 @@
 # NW9.6 · Trupp mit Abstand
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -39,8 +39,8 @@ Kampfwerte.
 
 ## Fertig, wenn
 
-- [ ] AC-11, AC-12: Tests.
-- [ ] AC-06: Goldens unverändert grün.
+- [x] AC-11, AC-12: Tests.
+- [x] AC-06: Goldens unverändert grün.
 
 ## Prüfen
 
@@ -56,5 +56,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-25, Stand vor dem Commit. Bilder S670 und S671.
+
+- **AC-11 Trupp:** Wer steht, belegt vorher einen Platz mit mindestens 0,9 Units Abstand und bis zu 0,5 Units Streuung je Figur (`unit/spot.rs`). Die Reihe wächst von der Mauer nach innen; wer auf seinem Platz steht, kämpft wie von der Front. Tests u. a. `dreissig_krieger_stehen_mit_ungleichem_abstand_innen_an_der_mauer`, `wer_steht_bewegt_sich_nicht_mehr`, `gleicher_seed_gleiche_aufstellung`.
+- **AC-12 Weg zum Endboss:** Kämpfer halten vor jedem Gegner in Reichweite und gehen danach weiter (`unit/post.rs`), Tests `der_krieger_haelt_vor_dem_gegner_besiegt_ihn_und_geht_weiter`, `der_schuetze_haelt_in_seiner_reichweite`, `ohne_gegner_kommt_der_erste_so_schnell_an_wie_bisher`.
+- **Takt mit 200 Leuten:** im Mittel 0,10 bis 0,14 ms, 99 Prozent unter 0,4 ms bei 33 ms Budget.
+- **Review mit Gegenprüfung:** ein kleiner Befund, behoben: Nach dem Laden rückt niemand mehr in die Lücke eines Gefallenen auf.
+- **Folgen:** Heilplatz und Auren erreichen in einer breiten Reihe vermutlich weniger Leute, hintere Krieger schlagen sichtbar aus der Entfernung mit. Gemessen ist das nicht. Ralfs Blick auf den Trupp steht aus (B-1396/AC-05).

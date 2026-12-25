@@ -147,7 +147,7 @@ fn ruine_wird_repariert() {
     assert!(!is_dangerous(w), "Ausgangslage: Gefahr");
     w.troops[ti].x = w.sites[s].x;
     crate::enemies::testutil::fund_repairs(w);
-    w.troops[ti].job = repair_job(w, ti);
+    w.troops[ti].job = repair_job(w, ti, None);
     let sid = w.sites[s].id;
     assert!(
         w.troops[ti].job.as_ref().is_some_and(|j| j.site_id == sid),

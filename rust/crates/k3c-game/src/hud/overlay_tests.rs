@@ -43,7 +43,12 @@ fn overlay_two_players_menus_are_separate() {
         st.consumed[0] && st.consumed[1] && !h.seats[0].menu.open && !h.seats[1].menu.open,
         "B schließt beide; das Update gilt noch als verbraucht"
     );
-    assert!(has_cue(&st.cues, CueKind::Back, 1), "Schließen meldet Back");
+    let shut: Vec<_> = st.cues.iter().map(|c| (c.kind, c.player)).collect();
+    assert_eq!(
+        shut,
+        [(CueKind::SkillsShut, 0), (CueKind::SkillsShut, 1)],
+        "jede Hälfte meldet ihr Schließen einmal"
+    );
     let st = h.update(&input(&[Back], &[]), &f, &mut s);
     assert!(!st.consumed[0], "B im Spiel ist unbelegt");
     assert!(s.sent.is_empty(), "ohne Lernen nichts an die Session");
@@ -162,7 +167,12 @@ fn menu_close_keys() {
             "{name}: schließt und verbraucht"
         );
         assert!(!st.consumed[other], "{name}: die andere Hälfte spielt weiter");
-        assert!(has_cue(&st.cues, CueKind::Back, idx as i64), "{name}: Cue Back");
+        let shut: Vec<_> = st.cues.iter().map(|c| (c.kind, c.player)).collect();
+        assert_eq!(
+            shut,
+            [(CueKind::SkillsShut, idx as i64)],
+            "{name}: meldet das Schließen einmal"
+        );
     }
 }
 

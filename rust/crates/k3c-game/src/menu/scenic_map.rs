@@ -30,8 +30,6 @@ fn look(s: IsleSign) -> (&'static str, f64, f64) {
             if own { 1.2 } else { 1.0 },
             if down { 0.45 } else { 1.0 },
         ),
-        IsleSign::Bottle => ("flasche", 0.95, 1.0),
-        IsleSign::Goal => ("ziel", 0.95, 1.0),
     }
 }
 

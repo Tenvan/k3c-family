@@ -110,6 +110,9 @@ fn kronenraub_unten_beendet_die_partie_fuer_beide() {
     assert!(isl.over);
     assert_eq!(count(&gone[1], "gameOver"), 1);
     assert_eq!(count(&gone[0], "gameOver"), 0, "das Ereignis steht nur in der Höhle");
+    for told in &gone[..2] {
+        assert_eq!(count(told, "crownStolen"), 1, "beide lesen vom Kronenraub");
+    }
     let time = isl.stages[0].time;
     tick(&mut isl, &data, &[]);
     assert_eq!(isl.stages[0].time, time, "die ganze Insel steht");

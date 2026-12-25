@@ -8,7 +8,7 @@ Zeilen in der Welt-Datei. Alles optional; fehlt ein Eintrag, gibt es dort keine 
 ## Design
 
 - `mod.rs`: `WorldStory`, `IslandStory`, `decode_world_story`, `decode_island_story` (ein Eintrag = 1 bis 2 Zeilen).
-- `check.rs`: `check_story` (Reihenfolge lexicon, start, etappen, end, bottles, dann je Insel arrival, boss, done), `story_words`, `is_real_word`,
+- `check.rs`: `check_story` (Reihenfolge lexicon, start, etappen, end, dann je Insel arrival, boss, done), `story_words`, `is_real_word`,
   `has_story`; Meldung `story.<Feld> Zeile <n>: <Grund>`.
 - `points.rs`: reine Funktionen für Wendepunkte: `story_start`, `story_arrival`, `story_boss`, `story_defeated`, `story_victory`, dazu
   `island_story_*` für eine laufende `Island`. Ohne Zustand, Zufall und neue Ereignisse.

@@ -1,11 +1,11 @@
 # NW9 · SIM, CLI · Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
 - **Tickets:** B-1386, B-1387, B-1388, B-1389, B-1390, B-1391, B-1392, B-1395, B-1396, B-1397, B-1412, B-1424, B-1428, B-1430, B-1435
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Start-Commit:** b4c92f6dd
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 2026-12-24 🧑 Ansage beim Anspielen
@@ -89,14 +89,14 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW9.1 | `NW9.1-werte-und-flaschenpost.md` | Umsetzung | autonom | offen |
-| NW9.2 | `NW9.2-radar-im-fluss.md` | Umsetzung | autonom | offen |
-| NW9.3 | `NW9.3-waldrand.md` | Umsetzung | autonom | offen |
-| NW9.4 | `NW9.4-menueklaenge.md` | Umsetzung | autonom | offen |
-| NW9.5 | `NW9.5-lager-aussen-camps-oben.md` | Umsetzung | autonom | offen |
-| NW9.6 | `NW9.6-trupp-mit-abstand.md` | Umsetzung | autonom | offen |
-| NW9.7 | `NW9.7-review.md` | Review | autonom | offen |
-| NW9.8 | `NW9.8-getrennte-ebenen.md` | Umsetzung | autonom | offen |
+| NW9.1 | `NW9.1-werte-und-flaschenpost.md` | Umsetzung | autonom | fertig |
+| NW9.2 | `NW9.2-radar-im-fluss.md` | Umsetzung | autonom | fertig |
+| NW9.3 | `NW9.3-waldrand.md` | Umsetzung | autonom | fertig |
+| NW9.4 | `NW9.4-menueklaenge.md` | Umsetzung | autonom | blockiert |
+| NW9.5 | `NW9.5-lager-aussen-camps-oben.md` | Umsetzung | autonom | fertig |
+| NW9.6 | `NW9.6-trupp-mit-abstand.md` | Umsetzung | autonom | fertig |
+| NW9.7 | `NW9.7-review.md` | Review | autonom | in Arbeit |
+| NW9.8 | `NW9.8-getrennte-ebenen.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
