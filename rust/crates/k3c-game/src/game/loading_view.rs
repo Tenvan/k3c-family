@@ -3,15 +3,8 @@
 
 use k3c_platform::{Canvas, Rect};
 
-use crate::art::{LAYERS, Library, STANDARD_WORLD, WorldViews, draw_view};
+use crate::art::{LAYERS, STANDARD_WORLD, WorldViews, draw_view};
 use crate::game::Game;
-
-/// Ob es gemalte Weltbilder gibt; dann lädt das Menü die großen Papierblätter nicht.
-pub(super) fn painted_worlds(lib: &Library) -> bool {
-    WorldViews::shared()
-        .of(STANDARD_WORLD)
-        .is_some_and(|v| lib.still_has(&v.card))
-}
 
 impl Game {
     /// Das gemalte Ladebild der Ebene in der Welt der aktuellen Insel (`""` ohne Zuordnung).
@@ -24,20 +17,16 @@ impl Game {
 
     /// Gibt frei, was im letzten Bild niemand gezeichnet hat.
     pub(super) fn turn_stills(&mut self, c: &mut dyn Canvas) {
-        let at_once = !self.args.shots.is_empty();
-        let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
-            return;
-        };
-        let mut lib = lib.borrow_mut();
-        lib.stills.at_once = at_once;
-        lib.turn_stills(c);
+        if let Some(lib) = &self.parts.art {
+            lib.borrow_mut().turn_stills(c);
+        }
     }
 
     /// Ob das Ladebild der Ebene zuletzt ganz über einer dunklen Hälfte stand. Lädt es noch, bleibt die Blende schwarz: Sonst
     /// erschiene es mitten im Aufblenden.
     pub(super) fn view_stands(&self, level: &str) -> bool {
         let id = self.loading_view(level);
-        self.parts.art.as_ref().and_then(|a| a.library()).is_some_and(|lib| {
+        self.parts.art.as_ref().is_some_and(|lib| {
             let lib = lib.borrow();
             !lib.chart_held() && LAYERS.iter().all(|(anim, _)| lib.still_clip(id, anim).is_some())
         })
@@ -48,7 +37,7 @@ impl Game {
         let seat = self.frame.seats.iter().find(|s| s.player == player);
         let stage = seat.and_then(|s| self.frame.stage(s.stage));
         let id = stage.map_or("", |s| self.loading_view(&s.level));
-        let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
+        let Some(lib) = &self.parts.art else {
             return;
         };
         let mut lib = lib.borrow_mut();

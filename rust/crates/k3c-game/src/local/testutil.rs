@@ -66,6 +66,13 @@ pub fn test_session(dir: &TempDir) -> Session {
     })
 }
 
+/// Öffnet der Session alle Welten des Repos (`data/worlds`); die Auswahl zeigt sie nur im Dev-Mode.
+pub fn with_repo_worlds(mut s: Session) -> Session {
+    s.worlds_dir = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/worlds"));
+    s.settings.dev_mode = true;
+    s
+}
+
 /// Tastatur und erstes Gamepad.
 pub const TWO_DEVICES: [DeviceID; 2] = [
     DeviceID::new(DeviceKind::Keyboard, 0),

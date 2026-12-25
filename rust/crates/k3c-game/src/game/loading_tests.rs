@@ -1,190 +1,194 @@
-//! Port von `native/k3c-game/game/loading_test.go`. Das Hochladen läuft in Rust im Zeichen-Takt: wo Go nach dem
-//! Takt `calls` zählt, ruft der Test `run_pending_load` mit `NullCanvas` (Entscheidung im Takt, Laden in `draw`).
+//! Der Ladebildschirm (Port von `native/k3c-game/game/loading_test.go`): Er steht, bevor geladen wird, der Balken läuft nie
+//! zurück, Aufnahmen und Messungen zeigen ihn nicht. Entschieden wird im Takt, geladen am Anfang von `draw`.
 
-use std::cell::{Cell as Counter, RefCell};
-use std::rc::Rc;
-
-use k3c_platform::NullCanvas;
+use k3c_platform::Frame as Batch;
 
 use super::*;
-use crate::art::ArtError;
+use crate::art::packs::Pack;
+use crate::art::packs_testutil::{grafik, need};
 use crate::game::Args;
-use crate::game::levels::Loader;
-use crate::game::levels::levels_tests::{AssetsOf, FakeLoader, game_with, stages};
-use crate::view::roles::AssetSource;
+use crate::game::levels::levels_tests::{game_with, painted, stages};
+use crate::view::frame::Seat;
 
-fn sources() -> Vec<Box<dyn AssetSource>> {
-    vec![Box::new(AssetsOf::of(&[("wald", &["a/b"]), ("mine", &["c/d"])]))]
+/// Eine Schleife im Fenster, in der nur die Höhle liegt, mit einem frischen Spiel in `level`.
+fn fresh(name: &str, level: &str, c: &mut Batch) -> Game {
+    let mut g = game_with(Some(painted(grafik(name), need("cave"), c)), Args::default());
+    begin(&mut g, 1, &[level]);
+    g
 }
 
-/// Eine Schleife im Fenster mit einem Loader, der die Aufrufe zählt.
-fn load_game() -> (Game, FakeLoader) {
-    let ld = FakeLoader::default();
-    let g = game_with(Box::new(ld.clone()), sources(), Args::default());
-    ld.calls.borrow_mut().clear();
-    (g, ld)
+/// Beginnt das Spiel `run`, je Ebene ein Spieler.
+fn begin(g: &mut Game, run: u64, levels: &[&str]) {
+    g.frame.campaign.run = run;
+    g.frame.stages = stages(levels);
+    let seat = |i: usize| Seat {
+        player: i as i64,
+        monarch: i as i64,
+        stage: i as i64,
+        ..Seat::default()
+    };
+    g.frame.seats = (0..levels.len()).map(seat).collect();
 }
 
-fn draw_pending(g: &mut Game) {
-    g.run_pending_load(&mut NullCanvas::default());
+fn ready(g: &Game, level: &str) -> bool {
+    let lib = g.parts.art.as_ref().unwrap().borrow();
+    lib.packs.as_ref().unwrap().state(level) == Pack::Ready
 }
 
-/// AC-02 (B-810): Ein Stufenwechsel setzt zuerst „lädt“ und lädt nicht; erst nach einem gezeichneten Bild mit der
-/// Anzeige lädt das folgende Bild, danach ist „lädt“ vorbei.
+/// Läuft, bis der Ladebildschirm geht, und zeigt `each` jedes Bild mit ihm.
+fn until_done(g: &mut Game, c: &mut Batch, mut each: impl FnMut(&mut Game, &mut Batch)) {
+    for _ in 0..100_000 {
+        g.sync_levels();
+        if !g.loading() {
+            return;
+        }
+        g.run_pending_load(c);
+        g.draw_loading(c);
+        each(g, c);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    panic!("lädt ewig");
+}
+
+/// AC-02 (B-810): Ein frisches Spiel setzt zuerst „lädt“ und lädt nicht; erst das Zeichnen lädt, danach ist „lädt“ vorbei und
+/// bleibt es.
 #[test]
 fn loading_before_load() {
-    let (mut g, ld) = load_game();
-    g.frame.stages = stages(&["wald"]);
+    let c = &mut Batch::new();
+    let mut g = fresh("loading-zuerst", "forest", c);
+    let before = c.memory();
     g.sync_levels();
-    draw_pending(&mut g);
-    assert!(g.loading() && ld.calls.borrow().is_empty(), "1. Takt");
-    g.sync_levels(); // draw hat noch nichts gezeichnet: weiter warten
-    draw_pending(&mut g);
-    assert!(g.loading() && ld.calls.borrow().is_empty(), "ohne Bild geladen");
+    assert!(g.loading() && c.memory() == before, "der Takt lädt nicht");
     let msg = g.load.msg.as_ref().map(|m| m.lines.clone()).unwrap_or_default();
-    assert!(msg.contains(&"Stufe: wald".to_string()), "Text der Anzeige: {msg:?}");
-    g.load.shown = true; // draw hat die Anzeige gezeichnet (draw_loading)
-    g.sync_levels();
-    draw_pending(&mut g);
-    assert!(!g.loading() && ld.calls.borrow().len() == 1, "nach dem Bild");
-    assert_eq!(g.load.levels, vec!["wald".to_string()]);
-    g.sync_levels(); // nichts mehr zu tun
-    draw_pending(&mut g);
-    assert!(!g.loading() && ld.calls.borrow().len() == 1, "ohne Wechsel");
+    assert!(msg.contains(&"Stufe: forest".to_string()), "Text der Anzeige: {msg:?}");
+    until_done(&mut g, c, |g, _| {
+        assert!(g.held(0), "hinter der Anzeige bleibt es dunkel")
+    });
+    assert!(ready(&g, "forest") && !g.held(0) && c.memory() > before);
+    for _ in 0..3 {
+        g.sync_levels();
+        g.run_pending_load(c);
+        assert!(!g.loading(), "ohne Wechsel");
+    }
 }
 
-/// Ein weiterer Stufenwechsel (andere Level) durchläuft die Anzeige erneut.
+/// Das nächste Spiel zeigt die Anzeige erneut und beginnt den Balken neu; liegt seine Ebene schon, erscheint sie gar nicht.
 #[test]
 fn loading_again_on_next_change() {
-    let (mut g, ld) = load_game();
-    g.frame.stages = stages(&["wald"]);
+    let c = &mut Batch::new();
+    let mut g = fresh("loading-erneut", "forest", c);
+    until_done(&mut g, c, |_, _| ());
+    begin(&mut g, 2, &["mine"]);
     g.sync_levels();
-    g.load.shown = true;
-    g.sync_levels();
-    draw_pending(&mut g);
-    g.frame.stages = stages(&["mine"]);
-    g.sync_levels();
-    draw_pending(&mut g);
+    assert!(g.loading() && g.load.progress == 0.0, "zweites Spiel");
+    until_done(&mut g, c, |_, _| ());
     assert!(
-        g.loading() && !g.load.shown && ld.calls.borrow().len() == 1,
-        "zweiter Wechsel"
+        ready(&g, "mine") && !ready(&g, "forest"),
+        "nur die Ebene des neuen Spiels"
     );
+    begin(&mut g, 3, &["mine"]);
+    g.sync_levels();
+    assert!(!g.loading() && !g.held(0), "liegt schon");
 }
 
-/// Aufnahme- und Messmodus laden sofort (bildgleich wie vor B-810); `--stall` hält die Anzeige dauerhaft.
+/// Der Balken steigt nur, auch wenn das Paket der ersten Ebene fertig ist und das der zweiten bei 0 beginnt.
+#[test]
+fn balken_laeuft_nie_zurueck() {
+    let c = &mut Batch::new();
+    let mut g = fresh("loading-balken", "forest", c);
+    let mut last = 0.0;
+    let mut check = |g: &mut Game, _: &mut Batch| {
+        assert!(
+            (last..=1.0).contains(&g.load.progress),
+            "{} nach {last}",
+            g.load.progress
+        );
+        last = g.load.progress;
+    };
+    g.args.stall = true; // die Anzeige bleibt über beide Ebenen stehen
+    begin(&mut g, 1, &["forest", "mine"]);
+    for _ in 0..100_000 {
+        g.sync_levels();
+        g.run_pending_load(c);
+        g.draw_loading(c);
+        check(&mut g, c);
+        if ready(&g, "forest") && ready(&g, "mine") {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    g.draw_loading(c);
+    check(&mut g, c);
+    assert_eq!(last, 1.0, "am Ende voll");
+}
+
+/// Kommen die Plätze erst einen Takt nach den Stufen in den Frame, wartet das frische Spiel trotzdem: Sonst stünde seine
+/// Hälfte schwarz ohne Anzeige.
+#[test]
+fn erster_takt_ohne_plaetze_verliert_das_warten_nicht() {
+    let c = &mut Batch::new();
+    let mut g = fresh("loading-plaetze", "forest", c);
+    let seats = std::mem::take(&mut g.frame.seats);
+    g.sync_levels();
+    assert!(g.loading(), "ohne Plätze gibt es noch nichts zu zeigen");
+    g.frame.seats = seats;
+    g.sync_levels();
+    assert!(g.loading() && g.held(0));
+    until_done(&mut g, c, |_, _| ());
+    assert!(ready(&g, "forest"));
+}
+
+/// Aufnahme und Messung laden am Anfang in einem Zug, ohne Anzeige und ohne Blende: Im Bild steht nie ein Ladebildschirm.
+/// `--stall` hält die Anzeige dauerhaft.
 #[test]
 fn loading_recording_synchronous() {
-    // `shots` erst nach `new` setzen: `Game::new` baut mit ihm den Aufnahme-Modus (RU30.2)
-    let ld = FakeLoader::default();
-    let mut g = game_with(Box::new(ld.clone()), sources(), Args::default());
-    g.args.shots = "x".to_string();
-    ld.calls.borrow_mut().clear();
-    g.frame.stages = stages(&["wald"]);
+    let c = &mut Batch::new();
+    for (shots, seconds, stall) in [("x", 0.0, false), ("", 5.0, false), ("x", 0.0, true)] {
+        let mut g = fresh("loading-aufnahme", "forest", c);
+        // erst nach `new` gesetzt: `Game::new` baut mit `shots` den Aufnahme-Modus (RU30.2)
+        g.args.shots = shots.to_string();
+        (g.args.measure.seconds, g.args.stall) = (seconds, stall);
+        for i in 0..3 {
+            g.sync_levels();
+            assert_eq!(g.loading(), stall, "{shots:?}, {seconds} s, Takt {i}");
+            assert!(!g.held(0), "{shots:?}, {seconds} s, Takt {i}: keine Blende");
+            g.run_pending_load(c);
+            assert!(ready(&g, "forest"), "in einem Zug");
+        }
+    }
+}
+
+/// Wechselt mitten in der Messung die Ebene oder die Insel, lädt sie neben dem Spiel hinter der Blende, nie hinter dem
+/// Ladebildschirm: Er verfälschte die Messwerte.
+#[test]
+fn messung_zeigt_nie_den_ladebildschirm() {
+    let c = &mut Batch::new();
+    let mut g = fresh("loading-messung", "forest", c);
+    g.args.measure.seconds = 5.0;
     g.sync_levels();
-    draw_pending(&mut g);
-    assert!(!g.loading() && ld.calls.borrow().len() == 1, "Aufnahme");
-
-    let sl = FakeLoader::default();
-    let mut s = game_with(Box::new(sl.clone()), sources(), Args::default());
-    (s.args.shots, s.args.stall) = ("x".to_string(), true);
-    sl.calls.borrow_mut().clear();
-    s.frame.stages = stages(&["wald"]);
-    s.sync_levels();
-    s.sync_levels();
-    draw_pending(&mut s);
-    assert!(s.loading() && sl.calls.borrow().is_empty(), "--stall");
-
-    let ml = FakeLoader::default();
-    let mut m = game_with(Box::new(ml.clone()), sources(), Args::default());
-    m.args.measure.seconds = 5.0;
-    ml.calls.borrow_mut().clear();
-    m.frame.stages = stages(&["wald"]);
-    m.sync_levels();
-    draw_pending(&mut m);
-    assert!(!m.loading() && ml.calls.borrow().len() == 1, "Messmodus");
+    g.run_pending_load(c);
+    for (run, level) in [(1, "mine"), (2, "cave")] {
+        begin(&mut g, run, &[level]);
+        g.sync_levels();
+        assert!(!g.loading() && g.held(0), "{level}: Blende statt Ladebildschirm");
+        for _ in 0..100_000 {
+            g.run_pending_load(c);
+            g.sync_levels();
+            assert!(!g.loading());
+            if !g.held(0) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        assert!(ready(&g, level) && !g.held(0), "{level} ist hell");
+    }
 }
 
 /// Ohne Grafik-Bibliothek (Tests, Platzhalter) gibt es nichts zu laden und keine Anzeige.
 #[test]
 fn loading_without_art() {
-    let log = Rc::new(RefCell::new(Vec::new()));
-    let (sim, _) = crate::game::testutil::FakeSim::new(2);
-    let p = crate::game::testutil::parts(crate::view::screen::StepKind::Stay, &log, Vec::new());
-    let mut g = Game::new(p, Box::new(sim), Args::default()).unwrap_or_else(|e| unreachable!("{e}"));
-    g.frame.stages = stages(&["wald"]);
+    let mut g = game_with(None, Args::default());
+    begin(&mut g, 1, &["forest"]);
     g.sync_levels();
-    assert!(!g.loading(), "lädt ohne Bibliothek");
-}
-
-/// Schritt-Loader: lädt in Schritten zu `LOAD_BATCH` Sheets je Bild, erst nach dem gezeichneten Ladebild; bricht ab,
-/// wenn die Stufen währenddessen wechseln.
-struct StepLoader {
-    steps: Rc<Counter<usize>>,
-    sizes: Rc<RefCell<Vec<usize>>>,
-    begun: Rc<Counter<usize>>,
-}
-
-impl Loader for StepLoader {
-    fn set_levels(&mut self, _want: &Levels, _c: &mut dyn Canvas) -> Result<(), ArtError> {
-        Ok(())
-    }
-
-    fn begin_levels(&self, _want: &Levels) -> Option<Result<LevelLoad, ArtError>> {
-        self.begun.set(self.begun.get() + 1);
-        Some(Ok(LevelLoad::default()))
-    }
-
-    fn step(&mut self, _ld: &mut LevelLoad, n: usize, _c: &mut dyn Canvas) -> Result<bool, ArtError> {
-        self.steps.set(self.steps.get() + 1);
-        self.sizes.borrow_mut().push(n);
-        Ok(self.steps.get() >= 2)
-    }
-}
-
-#[test]
-fn loading_in_steps() {
-    let (steps, sizes, begun) = (
-        Rc::new(Counter::new(0)),
-        Rc::new(RefCell::new(Vec::new())),
-        Rc::new(Counter::new(0)),
-    );
-    let ld = StepLoader {
-        steps: Rc::clone(&steps),
-        sizes: Rc::clone(&sizes),
-        begun: Rc::clone(&begun),
-    };
-    let mut g = game_with(Box::new(ld), sources(), Args::default());
-    g.frame.stages = stages(&["wald"]);
-    g.sync_levels();
-    draw_pending(&mut g);
-    assert!(g.loading() && steps.get() == 0, "Anzeige zuerst");
-    g.load.shown = true;
-    g.sync_levels();
-    assert!(g.load.lload.is_some() && begun.get() == 1, "geplant");
-    draw_pending(&mut g);
-    assert!(g.loading() && steps.get() == 1, "erster Schritt");
-    g.frame.stages = stages(&["mine"]);
-    g.sync_levels(); // veraltet: von vorn mit den neuen Leveln
-    assert_eq!(begun.get(), 2);
-    assert_eq!(g.load.dropped.len(), 1);
-    draw_pending(&mut g);
-    draw_pending(&mut g);
-    assert!(!g.loading() && g.load.lload.is_none(), "fertig");
-    assert_eq!(g.load.levels, vec!["mine".to_string()]);
-    assert!(sizes.borrow().iter().all(|n| *n == LOAD_BATCH));
-}
-
-/// Review FB4: Wechseln die Stufen während des schrittweisen Ladens (drittes Level), gilt das laufende Laden als veraltet.
-#[test]
-fn stale_load_faelle() {
-    let want: Levels = Levels::from([("wald".to_string(), Vec::new())]);
-    let cases = [
-        ("gleich", stages(&["wald"]), false),
-        ("drittes Level", stages(&["mine"]), true),
-        ("zusätzliches Level", stages(&["wald", "mine"]), true),
-        ("keine Stufen", stages(&[]), true),
-    ];
-    for (name, st, expect) in cases {
-        assert_eq!(stale_load(&want, &st), expect, "{name}");
-    }
+    assert!(!g.loading() && !g.held(0), "lädt ohne Bibliothek");
 }

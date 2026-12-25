@@ -2,10 +2,13 @@
 //! von `sim balance` headless (Fixture `balance-matrix-klein`). Der echte Fensterlauf braucht einen Bildschirm und gehört in
 //! die Abnahme.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use k3c_balance::replay::play;
 use k3c_balance::run::{Matrix, Report, RunResult, Scenario, run, run_one};
 use k3c_balance::variant::with_variants;
-use k3c_platform::run_headless;
+use k3c_platform::{NullCanvas, run_headless, run_headless_on};
 use serde_json::Value;
 
 use super::EXIT_USAGE;
@@ -13,6 +16,7 @@ use super::balance_run::Done;
 use super::balance_window::{BalanceApp, Job, Outcome};
 use super::stop::Stop;
 use super::testutil::{call, root};
+use crate::replay::scene_tests::grafik;
 
 /// `legacy`: rechnet wie das Go-Orakel (Fixture); sonst mit den nativen Regeln.
 fn matrix(legacy: bool) -> Matrix {
@@ -101,6 +105,33 @@ fn fenster_app_gleich_headless() {
     assert!(app.frames > 0, "es wurde gezeichnet");
     assert_eq!(report_text(&m, finished(app)), want);
     assert_eq!(seen, vec![(1, 1)]);
+}
+
+// NW14: Die Grafik lebt über alle Läufe des Fensters: Nach dem zweiten Lauf liegt so viel im Speicher wie nach dem ersten, und
+// jeder Lauf zeigt seine Welt gemalt.
+#[test]
+fn zweiter_lauf_laedt_nicht_doppelt() {
+    let Some(cfg) = grafik() else { return };
+    let two = [jobs(&matrix(false)), jobs(&matrix(false))]
+        .into_iter()
+        .flatten()
+        .collect();
+    let ready = Rc::new(Cell::new(0));
+    let count = Rc::clone(&ready);
+    let progress = Box::new(move |done: usize, _: usize| count.set(done));
+    let mut app = BalanceApp::windowed(two, Stop::never(), 64, Some(progress), Some(cfg));
+    let mut c = NullCanvas::painting();
+    let mut after = Vec::new();
+    for run in 1..=2 {
+        let painted = c.painted;
+        while ready.get() < run {
+            run_headless_on(&mut app, &mut c, 1, None);
+        }
+        assert!(c.painted > painted, "Lauf {run}: nichts Gemaltes");
+        after.push((c.textures, c.freed));
+    }
+    assert!(after[0].0 > 500, "Grafik geladen: {after:?}");
+    assert_eq!(after[0], after[1], "der zweite Lauf lädt nichts");
 }
 
 // Ein Szenario, das nicht startet (unbekannter Bot), ergibt dasselbe ungültige Ergebnis wie `run_one`; der Rest läuft weiter.

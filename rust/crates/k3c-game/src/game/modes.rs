@@ -1,5 +1,5 @@
 //! Port von `native/k3c-game/game/modes.go`: Schalter der Abnahme-Modi (NG9): Ablauf ab dem Hauptmenü (--flow),
-//! Aufnahme zu festen Takten (--at), Messmodus (--measure) und die Liste der Grafik-Ordner (--assets).
+//! Aufnahme zu festen Takten (--at) und Messmodus (--measure).
 
 use super::film::wish::FilmWish;
 use super::flags::{Kind, Spec, spec};
@@ -41,7 +41,6 @@ pub const MODE_FLAGS: &[Spec] = &[
     spec("measure-frames", Kind::Str, ""),
     spec("measure-load", Kind::Str, ""),
     spec("pacing", Kind::Str, ""),
-    spec("assets", Kind::Bool, "false"),
     spec("grafik", Kind::Str, ""),
     spec("river", Kind::Str, ""),
     spec("stats", Kind::Bool, "false"),

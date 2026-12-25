@@ -1313,3 +1313,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | erledigt | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
 | [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | erledigt | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
 | [B-1440](B-1440-vorschau-als-dienst-in-der-workbench.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau läuft als Dienst in der Workbench |
+| [B-1439](B-1439-erstes-bild-einer-aufnahme.md) | CLI | Problem | mittel | erledigt | NW14 | Erstes Bild einer Aufnahme ist vollständig |

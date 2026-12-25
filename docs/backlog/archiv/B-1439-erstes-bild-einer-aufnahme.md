@@ -4,7 +4,7 @@
 - **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW14
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-25
@@ -47,7 +47,7 @@ Kein Einfluss auf die Simulation.
 
 ## Beispiele
 
-`--tick 300 --count 1` liefert ein Bild mit König, Goldzahl und Titel.
+`--tick 60 --count 1` liefert ein Bild mit König, Goldzahl und Titel. Bei `--tick 300` ist der Titel regulär schon vorbei.
 
 ## Ausnahme- und Fehlerfälle
 

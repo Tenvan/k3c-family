@@ -78,8 +78,6 @@ pub struct Args {
     pub at: Vec<i64>,
     /// Messmodus (--measure, `measure.go`)
     pub measure: Measure,
-    /// --assets: Grafik-Ordner aller Level ausgeben und beenden (`assets.go`)
-    pub assets: bool,
     /// --grafik: Grafik-Ordner statt public/grafik (leer = Standard)
     pub grafik: String,
     /// --river shader|tiles: Fluss-Fassung in die Einstellungen schreiben
@@ -128,7 +126,7 @@ pub const USAGE: &str = concat!(
     "k3c-game [--saves <ordner>] [--seed <s> | --load <name> | --flow] [--depth <n>] [--players 1|2] [--cam <x>[,<x>]] ",
     "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
     "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
-    "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] [--assets] ",
+    "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] ",
     "[--grafik <ordner>] [--river shader|tiles] [--stats] [--stall] [--devwin] [--film an|aus|kulisse]"
 );
 
@@ -201,7 +199,6 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
             load: fs.str("measure-load").to_string(),
             pacing: fs.str("pacing").to_string(),
         },
-        assets: fs.bool("assets"),
         grafik: fs.str("grafik").to_string(),
         river: fs.str("river").to_string(),
         stats: fs.bool("stats"),

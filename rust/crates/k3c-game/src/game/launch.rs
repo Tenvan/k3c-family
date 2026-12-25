@@ -1,39 +1,32 @@
 //! Port von `run` und `build` aus `native/k3c-game/main.go` (RU48.1): `k3c-game` ohne Unterbefehl und `k3c-game play` öffnen das
 //! Fenster mit dem Hauptmenü. Die Sitzung (`local::Session`) ist die Simulation der Schleife, die Grafik lädt das
-//! Programm beim ersten Bild (`LevelLoad` braucht die Zeichenfläche): die Welt (alle Biome) und die Rigs sofort, die
-//! übrige Grafik je Stufe mit Ladeanzeige (`LibLoader`, RU30.1).
+//! Programm beim ersten Bild (sie braucht die Zeichenfläche): Gemeinsames und die Ebene hinter dem Menü sofort, die
+//! übrigen Ebenen neben dem Spiel (`loading_beside.rs`).
 //!
-//! Abweichungen von Go: Die Grafik der Welt aller Biome liegt gemeinsam im Speicher, weil `world` seine Bibliothek nur
-//! liest (`Rc<Library>`); je Stufe lädt nur die geteilte Bibliothek (B-1109, Rest siehe Ticket). Ein Fehler vor dem Spiel und ein Panic im Takt stehen als Meldung im
-//! Fenster (Go: `showFault`, `fault.go`); Enter, Esc, Leertaste oder A/B am Pad schließt es nach zwei Sekunden, `run` gibt die Meldung danach zurück.
+//! Ein Fehler vor dem Spiel und ein Panic im Takt stehen als Meldung im Fenster (Go: `showFault`, `fault.go`); Enter, Esc,
+//! Leertaste oder A/B am Pad schließt es nach zwei Sekunden, `run` gibt die Meldung danach zurück.
 
 use std::any::Any;
 use std::cell::RefCell;
-use std::collections::BTreeSet;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
-use k3c_data::{Source, load_all};
 use k3c_platform::{App, Canvas, Config as WindowConfig, InputState, Rect, log, run_window};
-use k3c_sim::state::World;
 
 use super::fault::Fault;
 use super::keytable::key_rows;
 use super::levels::planner::Planner;
 use super::loading::beside::film_need;
 use super::sim::Sim;
-use super::{Args, Game, LibLoader, Libs, Loader, assemble, packages, parse_args};
+use super::{Args, Game, Libs, assemble, packages, parse_args};
 use crate::art::complete;
 use crate::art::packs::Packs;
-use crate::art::{Config as ArtConfig, Levels, Library, default_config};
+use crate::art::{Config as ArtConfig, Library, default_config};
 use crate::local::config::{Config as SessionConfig, PlatformLog, default_saves_dir};
 use crate::local::session::Session;
-use crate::world;
 
-/// Hinweis an jede Grafik-Meldung vor dem Spiel.
-const HINT: &str = "Erst `task gen:paper` ausführen (rendert die Grafik nach public/grafik), dann neu starten.";
-/// Schlüssel des einen Levels, unter dem alle Sheets liegen.
-const LEVEL: &str = "spiel";
+/// Hinweis an jede Grafik-Meldung vor dem Spiel, die nicht von den gemalten Bildern kommt (die nennen ihn selbst).
+const HINT: &str = "`task gen:gemalt` ausführen oder das Paket neu entpacken, dann neu starten.";
 
 /// Liest die Schalter des Spiels (`parse_args` mit dem Standard-Ordner der Spielstände). Seit RU30.4 sind alle Schalter
 /// des Go-Spiels freigegeben (Messmodus: `--measure`, `--warmup`, `--report`, `--measure-frames`, `--measure-load`,
@@ -45,9 +38,6 @@ pub fn parse(rest: &[String]) -> Result<Args, String> {
 /// Startet das Spiel im Fenster und läuft bis zum Ende; die Meldung eines Fehlers vor dem Spiel oder eines Panics im
 /// Takt kommt als `Err` zurück (nach dem Fenster).
 pub fn run(args: &Args) -> Result<(), String> {
-    if args.assets {
-        return print_assets(); // --assets: ohne Fenster und ohne Grafik
-    }
     if !args.shots.is_empty() {
         return super::shots_run::run(args); // --shots: Bilder von der Grafikkarte, ohne Fenster
     }
@@ -72,15 +62,6 @@ fn play(app: &mut Launch, show: impl FnOnce(&mut Launch) -> Result<(), String>) 
     app.fault().map(str::to_string).map_or(Ok(()), Err)
 }
 
-/// Gibt die Grafik-Ordner aller Level aus (`--assets`, je Zeile `gruppe/id` unter `public/grafik`), Go: `printAssets`.
-fn print_assets() -> Result<(), String> {
-    let parts = assemble(packages(&Libs::default(), None))?;
-    for d in super::assets::asset_dirs(&parts.assets)? {
-        println!("{d}");
-    }
-    Ok(())
-}
-
 /// Baut die Schleife aus Sitzung, Grafik und Schaltern; `libs` trägt die Grafik (`Libs::default()` ohne).
 pub fn build_game(args: &Args, session: Session, libs: &Libs) -> Result<Game, String> {
     build_game_with(args, Box::new(session), libs)
@@ -89,11 +70,7 @@ pub fn build_game(args: &Args, session: Session, libs: &Libs) -> Result<Game, St
 /// Wie `build_game` mit einer beliebigen Simulation (Tests umhüllen die echte Sitzung).
 pub fn build_game_with(args: &Args, sim: Box<dyn Sim>, libs: &Libs) -> Result<Game, String> {
     let mut parts = assemble(packages(libs, Some(Box::new(key_rows))))?;
-    // Die Grafik der übrigen Module lädt die Schleife je Stufe (`LibLoader`, RU30.1, B-1109)
-    parts.art = libs
-        .shared
-        .as_ref()
-        .map(|l| Box::new(LibLoader::new(Rc::clone(l), libs.skip.clone())) as Box<dyn Loader>);
+    parts.art.clone_from(&libs.shared); // die Pakete der Ebenen lädt die Schleife
     log::info(
         "🚀 K3C natives Spiel",
         &[
@@ -268,58 +245,32 @@ fn panic_text(p: &(dyn Any + Send)) -> String {
         .unwrap_or_else(|| "unbekannt".to_string())
 }
 
-/// Grafik-Pfade: Standard im Repo, `--grafik` ersetzt den Grafik-Ordner.
+/// Grafik-Pfade: Standard im Repo, `--grafik` ersetzt den Grafik-Ordner. Rigs braucht das Spiel nicht.
 fn art_config(args: &Args) -> ArtConfig {
     let mut cfg = default_config();
+    cfg.rig_dir = std::path::PathBuf::new();
     if !args.grafik.is_empty() {
         cfg.grafik_dir = args.grafik.clone().into();
     }
     cfg
 }
 
-/// Die Assets der Welt in allen Biomen (eigene Bibliothek, `Rc<Library>`, liegt wegen des Nur-Lesens von `world`
-/// gemeinsam im Speicher; die übrigen Module laden je Stufe, `LibLoader`).
-fn world_assets() -> Result<Vec<String>, String> {
-    let data = load_all(&Source::from_env()).map_err(|e| format!("Daten: {e}"))?;
-    let world_src = world::new(None).asset_source.ok_or("world ohne Asset-Quelle")?;
-    let mut out = BTreeSet::new();
-    for b in &data.biomes {
-        let w = World {
-            biome: b.clone(),
-            ..World::default()
-        };
-        out.extend(world_src.assets(&b.id, &w));
-    }
-    Ok(out.into_iter().collect())
-}
-
-fn levels(assets: Vec<String>) -> Levels {
-    Levels::from([(LEVEL.to_string(), assets)])
-}
-
-/// Lädt die Grafik auf `c`: Welt-Bibliothek ohne Rigs, geteilte Bibliothek mit Rigs und den Illustrationen des Menüs
-/// (fehlende Menü-Bilder lässt das Menü weg, `usable`). Die gemalte Grafik kommt zuerst: Fehlt sie, soll die Meldung sie
-/// nennen.
+/// Öffnet die Grafik auf `c`: die gemalten Pakete, dazu die Bibliothek der Welt (Schriften, liest nur) und die geteilte.
+/// Die gemalte Grafik kommt zuerst: Fehlt sie, soll die Meldung sie nennen.
 pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String> {
-    let cfg = art_config(args);
+    open_libs(art_config(args), c)
+}
+
+/// Wie `load_libs`, mit den Pfaden aus `cfg`.
+fn open_libs(cfg: ArtConfig, c: &mut dyn Canvas) -> Result<Libs, String> {
     let packs = load_painted(&cfg.grafik_dir, c)?;
-    let fail = |what: &str, e: &dyn std::fmt::Display| format!("{what}: {e}\n{HINT}");
-    let for_world = world_assets()?;
-    let skip: BTreeSet<String> = for_world.iter().cloned().collect();
-    let mut wlib = Library::new(ArtConfig {
-        rig_dir: std::path::PathBuf::new(),
-        ..cfg.clone()
-    })
-    .map_err(|e| fail("Grafik", &e))?;
-    wlib.set_levels(&levels(for_world), c).map_err(|e| fail("Grafik", &e))?;
-    let mut slib = Library::new(cfg).map_err(|e| fail("Grafik", &e))?;
-    slib.load_rigs(c).map_err(|e| fail("Rigs", &e))?;
+    let open = |cfg| Library::new(cfg).map_err(|e| format!("Grafik: {e}\n{HINT}"));
+    let (mut wlib, mut slib) = (open(cfg.clone())?, open(cfg)?);
     (wlib.shelf, slib.painted) = (Some(packs.shelf()), Some(packs.art()));
     slib.packs = Some(packs);
     Ok(Libs {
         world: Some(Rc::new(wlib)),
         shared: Some(Rc::new(RefCell::new(slib))),
-        skip,
     })
 }
 
@@ -342,4 +293,4 @@ fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Result<Packs, S
 
 #[cfg(test)]
 #[path = "launch_tests.rs"]
-mod launch_tests;
+pub(in crate::game) mod launch_tests;

@@ -5,6 +5,7 @@ use super::*;
 use crate::art::testutil::temp_dir;
 use crate::game::shots::Shooter;
 use crate::game::shots_run::{Surface, broken, record};
+use crate::game::voyage_testutil::{switched, voy_game_painted};
 use crate::still::Image;
 
 const TREE: &str = "gemalt/wald/baum-1/ruhe.png";
@@ -74,6 +75,19 @@ impl Surface for Reel<'_> {
     }
 }
 
+/// Nimmt mit `g` ein Bild auf; liefert das Ergebnis und die geschriebenen Dateien.
+fn shoot(g: &mut Game, c: &mut Batch, name: &str) -> (Result<(), String>, Vec<String>) {
+    let dir = temp_dir(name);
+    (g.args.shots, g.args.count) = (dir.display().to_string(), 1);
+    g.shots = Some(Shooter::new(&g.args).unwrap());
+    assert_eq!(g.fault(), None, "geladen ist noch nichts");
+    let res = record(g, &mut Reel(c));
+    let found = std::fs::read_dir(&dir).unwrap().flatten();
+    let mut names: Vec<_> = found.map(|e| e.file_name().into_string().unwrap()).collect();
+    names.sort();
+    (res, names)
+}
+
 /// `--shots` mit einer kaputten Ebene im Bild: Die Aufnahme endet mit dem Grund und schreibt kein Bild. Mit heiler Grafik
 /// schreibt derselbe Lauf Bild und Streifen.
 #[test]
@@ -85,15 +99,24 @@ fn aufnahme_mit_kaputter_ebene_schreibt_kein_bild() {
     ] {
         let c = &mut Batch::new();
         let mut g = game_from(root, "cave", c);
-        let dir = temp_dir("broken-aufnahme-bilder");
-        (g.args.shots, g.args.count) = (dir.display().to_string(), 1);
-        g.shots = Some(Shooter::new(&g.args).unwrap());
         split(&mut g, "cave", "forest");
-        assert_eq!(g.fault(), None, "geladen wird erst beim Zeichnen");
-        assert_eq!(record(&mut g, &mut Reel(c)), want);
-        let found = std::fs::read_dir(&dir).unwrap().flatten();
-        let mut names: Vec<_> = found.map(|e| e.file_name().into_string().unwrap()).collect();
-        names.sort();
+        let (res, names) = shoot(&mut g, c, "broken-aufnahme-bilder");
+        assert_eq!(res, want);
         assert_eq!(names, files);
     }
+}
+
+/// Dasselbe mit Vorlauf (`--tick`): Er lädt schon im ersten Takt, die kaputte Ebene beendet die Aufnahme ohne Bild (B-1439).
+#[test]
+fn kaputte_ebene_im_vorlauf_schreibt_kein_bild() {
+    let root = grafik("broken-vorlauf");
+    std::fs::write(root.join("gemalt/mine/stollen/ruhe.png"), "kein Bild").unwrap();
+    let c = &mut Batch::new();
+    let (mut g, probe, _) = voy_game_painted(None, vec![switched("b")], (root, c), |_| ());
+    g.args.scene.tick = 5;
+    let (res, names) = shoot(&mut g, c, "broken-vorlauf-bilder");
+    let why = res.unwrap_err();
+    assert!(why.contains("mine/stollen fehlt"), "{why}");
+    assert!(names.is_empty(), "{names:?}");
+    assert!(probe.steps.get() < 5, "nach der Meldung rechnet nichts weiter");
 }

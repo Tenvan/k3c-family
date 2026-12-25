@@ -13,8 +13,9 @@ pub mod player;
 pub mod report;
 pub mod run;
 pub mod scene;
+mod scene_art;
 #[cfg(test)]
-mod scene_tests;
+pub(crate) mod scene_tests;
 pub mod trace;
 
 pub use app::ReplayApp;

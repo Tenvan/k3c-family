@@ -85,7 +85,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
 | [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW3 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
 | [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
-| [B-1439](B-1439-erstes-bild-einer-aufnahme.md) | CLI | Problem | mittel | eingeplant | NW14 | Erstes Bild einer Aufnahme ist vollständig |
 
 ## Archiv
 

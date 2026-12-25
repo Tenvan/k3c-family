@@ -77,7 +77,6 @@ impl Show {
         let libs = packages::Libs {
             world: Some(Rc::clone(&shelf)),
             shared: Some(Rc::clone(&lib)),
-            ..packages::Libs::default()
         };
         let mut parts = packages::packages(&libs, None);
         parts.retain(|p| p.name != "audio");

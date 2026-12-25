@@ -3,15 +3,13 @@
 //! beenden, aber erst nach `GUARD_TICKS`. `Game::fault` reicht den Fehler danach an `main` (stderr, Exit 1). Das
 //! Fehlerfenster vor dem Spiel baut RU30.6 mit demselben `Fault`.
 //!
-//! Abweichungen von Go: Der Fehler ist ein Text (`errors.Is(err, art.ErrMissing)` heißt `Fault::missing`, Aufruf
-//! `Game::fail` mit `ArtError`); `Fault::update` bekommt die Eingabe des Takts, weil die Plattform keine globale
-//! Abfrage kennt (`inpututil`).
+//! Abweichungen von Go: Der Fehler ist ein Text (`errors.Is(err, art.ErrMissing)` heißt `Fault::missing`);
+//! `Fault::update` bekommt die Eingabe des Takts, weil die Plattform keine globale Abfrage kennt (`inpututil`).
 
 use k3c_platform::{Canvas, InputState, Key, PadButton, log};
 
 use super::notice::{Notice, cap_lines};
 use super::{Game, Mode, TPS};
-use crate::art::ArtError;
 use crate::art::complete::level_broken;
 use crate::local::worlds::game_data;
 
@@ -119,22 +117,16 @@ fn exit_pressed(raw: &InputState) -> bool {
 }
 
 /// Die Meldung zur kaputten gemalten Ebene `level`, mit ihrem Namen aus den Daten statt der Kennung.
-pub(super) fn level_fault(level: &str, why: &str) -> String {
+pub(crate) fn level_fault(level: &str, why: &str) -> String {
     let data = game_data().ok();
     let biome = data.as_ref().and_then(|d| d.biomes.iter().find(|b| b.id == level));
     level_broken(biome.map_or(level, |b| b.name.as_str()), why)
 }
 
 impl Game {
-    /// Meldet einen Fehler der Grafik (Go: `fail`).
-    pub(super) fn fail(&mut self, err: &ArtError) {
-        self.report_fault(err.to_string(), err.is_missing());
-    }
-
-    /// Meldet einen Fehler der Schleife: Im Messmodus beendet er das Programm (`err`), sonst zeigt die Schleife ihn im
-    /// Fenster (`fault`; auch im Aufnahme-Modus, damit das Bild die Meldung zeigt; den Exit-Code setzt `main` über
-    /// `fault()`). Ein erster Fehler bleibt stehen.
-    pub(super) fn report_fault(&mut self, msg: String, missing: bool) {
+    /// Meldet fehlende oder kaputte Grafik: Im Messmodus beendet sie das Programm (`err`), sonst zeigt die Schleife sie im
+    /// Fenster (`fault`; den Exit-Code setzt `main` über `fault()`), eine Aufnahme endet damit. Ein erster Fehler bleibt stehen.
+    pub(super) fn report_fault(&mut self, msg: String) {
         if self.err.is_some() || self.fault.is_some() {
             return;
         }
@@ -143,7 +135,7 @@ impl Game {
             return;
         }
         log::error("💥 Fehler im Fenster gemeldet", &[("err", &msg)]);
-        self.fault = Some(if missing { Fault::missing(msg) } else { Fault::new(msg) });
+        self.fault = Some(Fault::missing(msg));
     }
 
     /// Der Fehler, den die Schleife gemeldet hat (`None`: keiner); `main` macht daraus stderr und Exit 1.

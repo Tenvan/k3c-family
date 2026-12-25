@@ -1,4 +1,4 @@
-//! Gemalte Ladebilder (B-1383): welches gilt, dass kein Papierblatt mehr zu sehen ist und dass das Bild wieder geht.
+//! Gemalte Ladebilder (B-1383): welches gilt und dass das Bild wieder geht.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -9,10 +9,9 @@ use k3c_platform::Frame as Batch;
 use super::*;
 use crate::art::packs::Packs;
 use crate::art::packs_testutil::{Shelfmark, grafik, need, png};
-use crate::art::{Config, DEFAULT_FONT_PATH};
-use crate::game::levels::Loader;
-use crate::game::levels::levels_tests::{AssetsOf, game_with, stages};
-use crate::game::{Args, LibLoader};
+use crate::art::{Config, DEFAULT_FONT_PATH, Library};
+use crate::game::Args;
+use crate::game::levels::levels_tests::{game_with, stages};
 use crate::view::cell::{Cell, rect};
 use crate::view::frame::{RouteIsland, Seat};
 
@@ -45,8 +44,7 @@ fn game(name: &str, pictures: &[&str], c: &mut Batch) -> (Game, Rc<RefCell<Libra
     .unwrap();
     lib.packs = Packs::open(&root, Box::new(Shelfmark::default()), need("forest"), c).unwrap();
     let lib = Rc::new(RefCell::new(lib));
-    let loader: Box<dyn Loader> = Box::new(LibLoader::new(Rc::clone(&lib), Default::default()));
-    let mut g = game_with(loader, vec![Box::new(AssetsOf::of(&[]))], Args::default());
+    let mut g = game_with(Some(Rc::clone(&lib)), Args::default());
     g.frame.campaign.island = "insel".to_string();
     g.frame.route = vec![RouteIsland {
         id: "insel".to_string(),
@@ -89,14 +87,20 @@ fn ladebild_ist_gemalt_und_wird_freigegeben() {
     assert!(held(&lib).is_empty(), "nach dem Ladebildschirm freigegeben");
 }
 
+/// Ohne Weltbild stehen Balken, Zahl und Titel auf dunklem Grund.
 #[test]
-fn ohne_gemaltes_bild_gilt_der_bisherige_weg() {
+fn ladebild_ohne_weltbild_fragt_nichts_an() {
     let c = &mut Batch::new();
     let (mut g, lib) = game("ladebild-ohne", &[], c);
     g.frame.stages = stages(&["cave"]);
-    frames(&mut g, c, |g, c| g.draw_loading(c));
-    assert!(held(&lib).is_empty());
-    assert!(!painted_worlds(&lib.borrow()), "das Menü lädt die Papierbilder");
+    let n = frames(&mut g, c, |g, c| g.draw_loading(c));
+    assert!(held(&lib).is_empty() && n > 2, "Grund, Balken und Schrift: {n}");
+    let ground = c.instances().next().unwrap();
+    assert_eq!([ground.m[0], ground.m[3]], [1920.0, 1080.0]);
+    assert!(
+        ground.c[..3].iter().all(|v| *v < 0.1) && ground.c[3] == 1.0,
+        "dunkel und deckend"
+    );
 }
 
 #[test]
@@ -163,9 +167,11 @@ fn beim_aufblenden_erscheint_kein_neues_ladebild() {
             let (mut g, lib) = game("ladebild-aufblenden", &["weltbilder/cave"], c);
             let art = lib.borrow().packs.as_ref().map(Packs::art);
             lib.borrow_mut().painted = art;
-            g.film = None;
-            g.load.levels = vec!["papier".to_string()];
-            g.frame.stages = stages(&["papier", "cave"]);
+            // Der Wald samt Tier der Welt liegt, bevor der zweite Spieler absteigt
+            g.frame.stages = stages(&["forest"]);
+            g.sync_levels();
+            frames(&mut g, c, |_, _| ());
+            g.frame.stages = stages(&["forest", "cave"]);
             g.frame.seats = [0, 1]
                 .map(|n| Seat {
                     player: n,

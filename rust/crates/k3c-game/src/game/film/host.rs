@@ -114,7 +114,7 @@ impl Game {
 
     /// Ob das Spiel gemalt erscheint (alle sichtbaren Stufen); eine Ebene, die noch lädt, wird es gleich.
     pub(in crate::game) fn painted_stage(&self, c: &dyn Canvas) -> bool {
-        let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
+        let Some(lib) = &self.parts.art else {
             return false;
         };
         let shown = |s: &Stage| lib.borrow().painted_for(&s.level, c).is_some() || self.on_the_way(&s.level);
@@ -143,8 +143,7 @@ impl Game {
             return;
         }
         if let Some(film) = self.film.as_ref() {
-            let lib = self.parts.art.as_ref().and_then(|a| a.library());
-            let mut lib = lib.as_ref().map(|l| l.borrow_mut());
+            let mut lib = self.parts.art.as_ref().map(|l| l.borrow_mut());
             curtain::draw(film, c, lib.as_deref_mut(), &self.frame.settings.language);
         }
     }

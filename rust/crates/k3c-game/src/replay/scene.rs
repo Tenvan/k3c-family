@@ -2,10 +2,8 @@
 //! von `native/k3c-game/game/parts.go` (world, props, actors, fx, hud; Werkzeuge, Menü und Ton fehlen), je Zelle nach
 //! Ebene stabil sortiert wie `drawGame` in `game.go`. Gelesen, nicht portiert: die Spielschleife portiert RU26.
 //!
-//! Anpassung statt Umbau (wie `still::compose`): `world` hält die Bibliothek als `Rc<Library>`, die übrigen Module als
-//! `Rc<RefCell<Library>>`. Die Welt bekommt eine eigene Bibliothek, Bauten, Figuren, Effekte und HUD teilen sich eine
-//! (wie die eine Bibliothek in Go). Fehlt Grafik, zeichnen die Module ohne Sheets weiter (Meldung, kein Abbruch), damit
-//! die Wiedergabe auch ohne `task gen:paper` (Tests, CI) läuft.
+//! Die Grafik ist nur die gemalte (`scene_art.rs`), geteilt wie im Spiel (`game::packages`). Fehlt sie, laufen die Zeichner
+//! ohne Bilder weiter (Meldung, kein Abbruch), damit die Wiedergabe auch ohne `task gen:gemalt` läuft.
 //!
 //! Sim-Naht: Bauten und HUD bekommen `NeutralSimView` (neutrale Werte, kein Sim-Aufruf); die Effekte die Standard-Quelle
 //! der Auren (`fx::default_aura_source`, leer bis RU18). Ton bleibt aus.
@@ -17,12 +15,14 @@ use k3c_platform::Canvas;
 use k3c_sim::state::World as SimWorld;
 
 use super::neutral::NeutralSimView;
+use super::scene_art::SceneArt;
 use crate::actors::{self, draw::ActorsDrawer};
-use crate::art::{Config, Levels, Library};
+use crate::art::Config;
+use crate::art::flashes::Flashes;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::{AssetSource, CameraRule};
+use crate::view::roles::CameraRule;
 use crate::{fx, hud, props, world};
 
 /// Teilt den Zustand eines Moduls zwischen Drawer und Listener (Go: dieselbe Instanz in beiden Rollen).
@@ -51,77 +51,36 @@ pub struct Scene {
     pub camera_rule: Option<Box<dyn CameraRule>>,
     /// Meldungen beim Aufbau (fehlende Grafik)
     pub notes: Vec<String>,
-}
-
-fn levels(level: &str, assets: Vec<String>) -> Levels {
-    Levels::from([(level.to_string(), assets)])
-}
-
-/// Öffnet eine Bibliothek und lädt die Assets des Levels; ohne Grafik bleibt sie leer, ohne Schrift fehlt sie.
-fn library(
-    cfg: Option<&Config>,
-    level: &str,
-    assets: Vec<String>,
-    rigs: bool,
-    c: &mut dyn Canvas,
-    notes: &mut Vec<String>,
-) -> Option<Library> {
-    let cfg = cfg?;
-    let cfg = if rigs {
-        cfg.clone()
-    } else {
-        Config {
-            rig_dir: std::path::PathBuf::new(),
-            ..cfg.clone()
-        }
-    };
-    let mut lib = match Library::new(cfg) {
-        Ok(l) => l,
-        Err(e) => {
-            notes.push(format!("Bibliothek: {e}"));
-            return None;
-        }
-    };
-    if rigs && let Err(e) = lib.load_rigs(c) {
-        notes.push(format!("Rigs: {e}"));
-    }
-    if let Err(e) = lib.set_levels(&levels(level, assets), c) {
-        notes.push(format!("Grafik: {e}"));
-    }
-    Some(lib)
+    /// So viele davon sind gemeldet (`report`)
+    told: usize,
+    art: Option<SceneArt>,
 }
 
 impl Scene {
-    /// Baut die Zeichner für das Level `level` der Welt `w` und lädt ihre Grafik auf `c`; `cfg` `None`: ohne Grafik.
+    /// Baut die Zeichner und lädt die gemalte Grafik für die Ebene `level` der Welt `w` auf `c`; `cfg` `None`: ohne Grafik.
     pub fn build(cfg: Option<&Config>, level: &str, w: &SimWorld, c: &mut dyn Canvas) -> Scene {
         let mut notes = Vec::new();
-        let world_assets = world::new(None)
-            .asset_source
-            .map(|a| a.assets(level, w))
-            .unwrap_or_default();
-        let wlib = library(cfg, level, world_assets, false, c, &mut notes).map(Rc::new);
-        let parts = world::new(wlib);
-        let mut assets = props::new(None, Box::new(NeutralSimView)).assets(level, w);
-        assets.extend(actors::new(None).assets(level, w));
-        assets.extend(fx::new(None, fx::default_aura_source()).assets(level, w));
-        assets.extend(hud::new(None, Box::new(NeutralSimView)).assets(level, w));
-        assets.sort();
-        assets.dedup();
-        let lib = library(cfg, level, assets, true, c, &mut notes).map(|l| Rc::new(RefCell::new(l)));
-        let p = Rc::new(RefCell::new(props::new(lib.clone(), Box::new(NeutralSimView))));
-        let a = Rc::new(RefCell::new(actors::new(lib.clone())));
-        a.borrow_mut().check_rigs(c);
-        let x = Rc::new(RefCell::new(fx::new(lib.clone(), fx::default_aura_source())));
-        let h = Rc::new(RefCell::new(hud::new(lib, Box::new(NeutralSimView))));
+        let art = cfg.and_then(|cfg| SceneArt::open(cfg, level, w, c, &mut notes));
+        let lib = || art.as_ref().map(|a| Rc::clone(&a.shared));
+        let parts = world::new(art.as_ref().map(|a| Rc::clone(&a.world)));
+        let flashes = Flashes::default();
+        let p = Rc::new(RefCell::new(props::new(lib(), Box::new(NeutralSimView))));
+        let a = Rc::new(RefCell::new(actors::new(lib())));
+        a.borrow_mut().flashes = flashes.clone();
+        let x = Rc::new(RefCell::new(fx::new(lib(), fx::default_aura_source())));
+        x.borrow_mut().flashes = flashes;
+        let h = Rc::new(RefCell::new(hud::new(lib(), Box::new(NeutralSimView))));
         let mut drawers: Vec<(&'static str, Box<dyn Drawer>)> =
             parts.drawers.into_iter().map(|d| ("world", d)).collect();
         drawers.push(("props", Box::new(Shared(Rc::clone(&p)))));
+        drawers.push(("props", Box::new(props::front(&p))));
         drawers.push(("actors", Box::new(ActorsDrawer { a: Rc::clone(&a) })));
+        drawers.push(("fx", Box::new(fx::Behind::new(&x))));
         drawers.push(("fx", Box::new(Shared(Rc::clone(&x)))));
         drawers.push(("hud", Box::new(Shared(Rc::clone(&h)))));
         drawers.sort_by_key(|(_, d)| d.layer());
         drawers.retain(|(_, d)| d.layer().per_cell());
-        Scene {
+        let mut scene = Scene {
             drawers,
             listeners: vec![
                 Box::new(Shared(p)),
@@ -131,7 +90,30 @@ impl Scene {
             ],
             camera_rule: parts.camera_rule,
             notes,
+            told: 0,
+            art,
+        };
+        scene.follow(level, w, c);
+        scene
+    }
+
+    /// Vor jedem Bild: lädt nach, was die Ebene `level` und die Reiter von `w` neu brauchen.
+    pub fn follow(&mut self, level: &str, w: &SimWorld, c: &mut dyn Canvas) {
+        let note = self.art.as_mut().and_then(|a| a.follow(level, w, c));
+        self.notes.extend(note.filter(|n| !self.notes.contains(n)));
+    }
+
+    /// Schreibt neue Meldungen auf stderr; `who` ist der Unterbefehl.
+    pub fn report(&mut self, who: &str) {
+        for n in &self.notes[self.told..] {
+            eprintln!("⚠ {who}: {n}");
         }
+        self.told = self.notes.len();
+    }
+
+    /// Vergisst Figuren, Effekte und Anzeigen des vorigen Laufs, wie im Spiel das Menü zwischen zwei Spielen.
+    pub fn clear(&mut self) {
+        self.listen(&Frame::default());
     }
 
     /// Gibt den Frame einmal je Takt an alle Listener.

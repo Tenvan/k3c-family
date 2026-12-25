@@ -148,6 +148,9 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> Actors {
     let Some(lib) = lib else {
         return d;
     };
+    if lib.borrow().config().rig_dir.as_os_str().is_empty() {
+        return d; // das Spiel zeichnet gemalte Figuren, keine Rigs
+    }
     match lib.borrow().new_painter() {
         Ok(p) => d.painter = Some(p),
         Err(e) => {

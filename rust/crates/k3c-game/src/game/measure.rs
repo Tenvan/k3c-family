@@ -41,8 +41,11 @@ pub struct Report {
     pub backend: String,
     pub fenster: [i64; 2],
     pub vsync: bool,
+    /// Zahl der geladenen gemalten Bewegungen
     pub sheets: i64,
+    /// Speicher der gemalten Bilder
     pub textur_mib_rgba: f64,
+    /// immer 0, das Spiel lädt keine Rigs mehr; ältere Berichte füllen es
     pub rig_mib_rgba: f64,
     pub messdauer_s: f64,
     pub frames: usize,
@@ -259,10 +262,10 @@ impl Game {
             r.takt_ms = sum(&m.ticks) / m.ticks.len() as f64;
             r.takt_max_ms = m.ticks.iter().copied().fold(0.0, f64::max);
         }
-        if let Some(lib) = self.parts.art.as_ref().and_then(|l| l.library()) {
-            let lib = lib.borrow();
-            let b = lib.budget();
-            (r.sheets, r.textur_mib_rgba, r.rig_mib_rgba) = (b.images, round1(b.mib()), round1(lib.rig_mib()));
+        let lib = self.parts.art.as_ref().map(|l| l.borrow());
+        if let Some(art) = lib.and_then(|l| Some(l.packs.as_ref()?.art())) {
+            r.sheets = i64::try_from(art.len()).unwrap_or(i64::MAX);
+            r.textur_mib_rgba = round1(art.bytes() as f64 / f64::from(1 << 20));
         }
         (r.phase, r.gegner) = world_state(&self.frame);
         let mut gaps = m.gaps.clone();

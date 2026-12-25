@@ -2,7 +2,7 @@
 //!
 //! game prüft jeden Beitrag eines Pakets (Drawer, Listener, Source, Menus) auf jede Rolle und meldet ihn an; ein Paket
 //! braucht dafür keinen Eingriff in game (Go: Typ-Zusicherung, Rust: ein Trait-Objekt je Rolle bei der Anmeldung).
-//! CameraRule gibt es höchstens einmal (world), AssetSource und Overlay beliebig oft.
+//! CameraRule gibt es höchstens einmal (world), Overlay beliebig oft; AssetSource liest das Spiel nicht mehr.
 
 use k3c_sim::state::World;
 
@@ -23,9 +23,8 @@ pub trait CameraRule {
 }
 
 /// AssetSource meldet die Papier-Assets (`gruppe/id`, wie art.PlanLevel), die ein Fachpaket in einem Level braucht.
-/// game fragt alle Quellen, sobald ein Level in `Frame::stages` neu auftaucht (`w` ist dessen Welt, nur lesen), lädt die
-/// Vereinigung über art.Library.SetLevels und gibt frei, was kein Level mehr braucht. Die Antwort muss alles nennen,
-/// was das Paket im Level zeichnen kann; fehlt eine Datei, beendet sich das Spiel mit dem Pfad.
+/// Das Spiel fragt sie nicht mehr, es lädt gemalte Pakete (`art::packs::Packs`); nur das Standbild (`still/`) lädt noch
+/// danach, bis NW14.7. `w` ist die Welt des Levels, nur lesen. Die Antwort nennt alles, was das Paket im Level zeichnen kann.
 pub trait AssetSource {
     fn assets(&self, level: &str, w: &World) -> Vec<String>;
 }

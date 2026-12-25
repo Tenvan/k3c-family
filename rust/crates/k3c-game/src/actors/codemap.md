@@ -41,7 +41,8 @@ Port von `native/k3c-game/actors/*.go`.
 
 Je Frame: `listen` gleicht die Figuren über stabile IDs mit der Welt ab, wählt Pose und Animation und schreibt
 Animation und Umhang aller Rig-Figuren fort; `draw` zeichnet nur (Rig über `art::Actor`/`Painter`, sonst Sheet), danach
-die Marken. Die Rig-Bilder lädt der Aufrufer vorher (`Library::load_rigs`).
+die Marken. Rigs gibt es nur in Standbildern (`still/`), dort lädt der Aufrufer ihre Bilder vorher (`Library::load_rigs`);
+das Spiel lädt keine (`rig_dir` leer) und zeichnet gemalte Figuren.
 
 ## Integration
 

@@ -23,8 +23,7 @@ pub fn near_ship(f: &Frame, near: f64) -> bool {
 impl Game {
     /// Ob die Karten gemalt sind (gemalte Grafik geladen).
     fn painted_chart(&self) -> bool {
-        let lib = self.parts.art.as_ref().and_then(|a| a.library());
-        lib.is_some_and(|l| l.borrow().packs.is_some())
+        self.parts.art.as_ref().is_some_and(|l| l.borrow().packs.is_some())
     }
 
     /// Fragt das Paket der Karte an, wenn es gleich gebraucht wird; es lädt neben dem Spiel.
@@ -35,7 +34,7 @@ impl Game {
         if !self.voy.on && !near_ship(&self.frame, rule.load.near) {
             return;
         }
-        let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
+        let Some(lib) = &self.parts.art else {
             return;
         };
         let mut lib = lib.borrow_mut();

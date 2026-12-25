@@ -193,12 +193,11 @@ impl App for RunApp {
         self.frames += 1;
         if self.scene.is_none() {
             self.win = window(c.size());
-            let w = self.stepper.world().clone();
-            let scene = Scene::build(self.cfg.as_ref(), &self.level, &w, c);
-            for n in &scene.notes {
-                eprintln!("⚠ sim run: {n}");
-            }
-            self.scene = Some(scene);
+            self.scene = Some(Scene::build(self.cfg.as_ref(), &self.level, self.stepper.world(), c));
+        }
+        if let Some(s) = self.scene.as_mut() {
+            s.follow(&self.level, self.stepper.world(), c);
+            s.report("sim run");
         }
         if self.fresh {
             self.update();

@@ -1,16 +1,17 @@
 //! Port von `native/k3c-game/game/voyage_test.go`: Beginn, Ende, Laden, Eingabe und Rückfall der Schiffsfahrt.
 
-use k3c_platform::{InputState, NullCanvas};
+use k3c_platform::{Frame as Batch, InputState, NullCanvas};
 
 use super::*;
+use crate::art::packs_testutil::grafik;
 use crate::game::Mode;
-use crate::game::levels::levels_tests::{AssetsOf, FakeLoader, stages};
+use crate::game::levels::levels_tests::stages;
 use crate::game::play_testutil::press;
 use crate::game::testutil::{keys1, pad};
-use crate::game::voyage_testutil::{VoyDrawer, harbor, stuck, switched, voy_game, voy_game_with};
+use crate::game::voyage_testutil::{VoyDrawer, harbor, stuck, switched, voy_game, voy_game_painted};
 use crate::view::frame::Frame;
 use crate::view::input::{Action, Command, Input};
-use crate::view::roles::AssetSource;
+use crate::view::story::Campaign;
 
 fn raw() -> InputState {
     InputState::new()
@@ -30,11 +31,6 @@ fn strs(v: &[&str]) -> Vec<String> {
 
 fn travel_ticks() -> usize {
     (voyage_seconds() * TPS as f64) as usize
-}
-
-fn with_art(p: &mut crate::game::Parts) {
-    p.art = Some(Box::new(FakeLoader::default()));
-    p.assets = vec![Box::new(AssetsOf::of(&[("wald", &["a/b"]), ("mine", &["c/d"])])) as Box<dyn AssetSource>];
 }
 
 /// B-977/AC-01: Das Ereignis `islandSwitch` beginnt die Fahrt von der aktuellen Insel (letzte der Abgeschlossenen) zum
@@ -101,14 +97,17 @@ fn voyage_ends_after_travel_time() {
     );
 }
 
-/// B-977/AC-02, Laden langsamer: Nach der Fahrzeit wartet die Fahrt, bis die Grafik der Zielinsel geladen ist.
+/// B-977/AC-02, Laden langsamer: Nach der Fahrzeit wartet die Fahrt, bis die Ebene der Zielinsel liegt; danach ist die Hälfte
+/// hell.
 #[test]
-fn voyage_waits_for_loading() {
+fn fahrt_endet_erst_wenn_die_zielebene_liegt() {
+    let c = &mut Batch::new();
     let d = VoyDrawer::new(true);
-    let (mut g, p, _) = voy_game_with(Some(&d), vec![harbor("b"), harbor("b"), switched("b")], with_art);
-    advance(&mut g, 1); // Hafen: lädt „wald“ nach dem ersten Bild
-    g.load.shown = true;
-    advance(&mut g, 2); // Inselwechsel: Fahrt beginnt, „mine“ wartet auf ein Bild
+    let frames = vec![harbor("b"), harbor("b"), switched("b")];
+    let (mut g, p, _) = voy_game_painted(Some(&d), frames, (grafik("voyage-warten"), c), |_| ());
+    advance(&mut g, 1);
+    assert!(!g.loading() && !g.held(0), "der Hafen liegt schon");
+    advance(&mut g, 2); // Inselwechsel
     assert!(
         g.voy.on && g.loading(),
         "Wechsel: Fahrt {}, lädt {}",
@@ -116,24 +115,26 @@ fn voyage_waits_for_loading() {
         g.loading()
     );
     let steps = p.steps.get();
-    advance(&mut g, travel_ticks() + 30); // kein Bild gezeichnet: es lädt noch
+    let travel = (g.voy.v.duration * TPS as f64) as usize;
+    advance(&mut g, travel + 30); // kein Bild gezeichnet: es lädt noch
     assert!(
-        g.voy.on && g.loading() && p.steps.get() == steps,
+        g.voy.on && g.loading() && g.held(0) && p.steps.get() == steps,
         "lädt noch: Fahrt {}, lädt {}, Takte der Simulation {}",
         g.voy.on,
         g.loading(),
         p.steps.get() - steps
     );
-    g.draw_voyage(&mut NullCanvas::default(), 0.0); // das Bild der Fahrt gibt das Laden frei (wie die Ladeanzeige)
-    advance(&mut g, 1);
-    assert!(
-        !g.voy.on && !g.loading() && g.load.levels == strs(&["mine"]) && p.steps.get() == steps,
-        "geladen: Fahrt {}, lädt {}, Level {:?}, Takte {}",
-        g.voy.on,
-        g.loading(),
-        g.load.levels,
-        p.steps.get() - steps
-    );
+    for _ in 0..100_000 {
+        g.draw_frame(c, 0.0);
+        advance(&mut g, 1);
+        assert_eq!(g.voy.on, g.loading(), "die Fahrt endet mit dem Laden");
+        if !g.voy.on {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    assert!(!g.voy.on && !g.held(0) && p.steps.get() == steps, "geladen und hell");
+    assert!(!g.on_the_way("mine"));
 }
 
 /// B-977/AC-02 (R4): Während der Fahrt löst keine Spiel-Eingabe etwas aus: kein Befehl, keine Pause, kein Beitritt. Nur
@@ -190,18 +191,24 @@ fn voyage_ignores_input() {
 }
 
 /// Die Tabelle von `TestVoyageFallsBackToLoadScreen`: ohne Zeichner, ohne Assets, neues Spiel, nicht getauscht, ohne
-/// Wechselpunkt davor.
-fn fallback_cases() -> Vec<(&'static str, Option<VoyDrawer>, Vec<Frame>)> {
-    let wald = || Frame {
-        stages: stages(&["wald"]),
-        ..Frame::default()
+/// Wechselpunkt davor. Zuletzt, ob der Ladebildschirm erscheint.
+fn fallback_cases() -> Vec<(&'static str, Option<VoyDrawer>, Vec<Frame>, bool)> {
+    let at_home = || Frame {
+        stages: stages(&["forest"]),
+        ..harbor("b")
     };
     vec![
-        ("ohne Zeichner", None, vec![harbor("b"), harbor("b"), switched("b")]),
+        (
+            "ohne Zeichner",
+            None,
+            vec![harbor("b"), harbor("b"), switched("b")],
+            true,
+        ),
         (
             "ohne Assets",
             Some(VoyDrawer::new(false)),
             vec![harbor("b"), harbor("b"), switched("b")],
+            true,
         ),
         (
             "neues Spiel oder Spielstand",
@@ -211,19 +218,26 @@ fn fallback_cases() -> Vec<(&'static str, Option<VoyDrawer>, Vec<Frame>)> {
                 Frame::default(),
                 Frame {
                     stages: stages(&["mine"]),
+                    campaign: Campaign {
+                        run: 1,
+                        ..Campaign::default()
+                    },
                     ..Frame::default()
                 },
             ],
+            true,
         ),
         (
             "Insel nicht getauscht (Fehler im Raum)",
             Some(VoyDrawer::new(true)),
             vec![harbor("b"), harbor("b"), stuck("b")],
+            false,
         ),
         (
             "ohne Wechselpunkt davor",
             Some(VoyDrawer::new(true)),
-            vec![wald(), wald(), switched("b")],
+            vec![at_home(), at_home(), switched("b")],
+            true,
         ),
     ]
 }
@@ -233,18 +247,13 @@ fn fallback_cases() -> Vec<(&'static str, Option<VoyDrawer>, Vec<Frame>)> {
 /// ohnehin.
 #[test]
 fn voyage_falls_back_to_load_screen() {
-    for (name, d, frames) in fallback_cases() {
-        let stay = frames[2].stages[0].level == "wald";
-        let (mut g, _, _) = voy_game_with(d.as_ref(), frames, with_art);
-        advance(&mut g, 1);
-        g.load.shown = true;
+    let c = &mut Batch::new();
+    for (name, d, frames, waits) in fallback_cases() {
+        let (mut g, _, _) = voy_game_painted(d.as_ref(), frames, (grafik("voyage-ohne"), c), |_| ());
         advance(&mut g, 2);
-        assert!(
-            !g.voy.on && g.loading() != stay,
-            "{name}: Fahrt {}, Ladeanzeige {}",
-            g.voy.on,
-            g.loading()
-        );
+        assert!(!g.loading(), "{name}: davor");
+        advance(&mut g, 1);
+        assert_eq!((g.voy.on, g.loading()), (false, waits), "{name}: Fahrt, Ladeanzeige");
     }
     for mode in ["Aufnahme", "Messmodus"] {
         let d = VoyDrawer::new(true);
@@ -277,7 +286,6 @@ fn voyage_draws_with_alpha_of_draw() {
         assert_eq!(d.last().elapsed, want, "alpha {alpha}");
     }
     assert!(d.seen.borrow().drawn >= 4, "der Zeichner wurde gerufen");
-    assert!(g.load.shown, "ein Bild war zu sehen");
 }
 
 /// Zeichnet der Zeichner nichts, erscheint die leere Fläche bzw. der Ladebildschirm (kein Absturz ohne Zeichner).
@@ -288,7 +296,7 @@ fn voyage_without_drawer_clears() {
     g.voy.on = true;
     let c = &mut NullCanvas::default();
     g.draw_voyage(c, 0.0);
-    assert!(g.load.shown);
+    assert_eq!((c.rects, c.sprites), (1, 0), "nur die leere Fläche");
 }
 
 /// B-977/AC-04: Ein Takt der Fahrt legt nichts an. Die Zahl der Allokationen misst `tests/alloc_je_bild.rs` (eigener

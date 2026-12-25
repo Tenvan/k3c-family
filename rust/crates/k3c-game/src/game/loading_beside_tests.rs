@@ -3,22 +3,16 @@
 use std::cell::RefCell;
 
 use k3c_platform::Frame as Batch;
-use k3c_sim::state::Player;
+use k3c_sim::state::{Player, World};
 
 use super::*;
-use crate::art::packs::Packs;
-use crate::art::packs_testutil::{Shelfmark, grafik, need};
-use crate::art::{Config, Library};
-use crate::game::levels::Loader;
-use crate::game::levels::levels_tests::{AssetsOf, game_with, stages};
+use crate::art::packs_testutil::{grafik, need};
+use crate::game::Args;
+use crate::game::levels::levels_tests::{game_with, painted, stages};
 use crate::game::testutil::LogDrawer;
-use crate::game::{Args, LibLoader};
 use crate::view::cell::{Cell, rect};
-use crate::view::frame::Seat;
+use crate::view::frame::{Seat, Stage};
 use crate::view::layer::Layer;
-
-/// Eine Ebene ohne gemalten Look, egal was `data/look.json` einschaltet.
-const PAPER: &str = "papier";
 
 /// Ein Spiel mit Paketen, in denen nur `first` schon liegt.
 fn game(name: &str, first: &str, c: &mut Batch) -> Game {
@@ -26,19 +20,7 @@ fn game(name: &str, first: &str, c: &mut Batch) -> Game {
 }
 
 fn game_from(grafik_dir: std::path::PathBuf, first: &str, c: &mut Batch) -> Game {
-    let mut lib = Library::new(Config {
-        grafik_dir,
-        font_path: "gibt-es-nicht.ttf".into(),
-        ..Config::default()
-    })
-    .unwrap();
-    let packs = Packs::open(&lib.config().grafik_dir, Box::new(Shelfmark::default()), need(first), c).unwrap();
-    lib.painted = packs.as_ref().map(Packs::art);
-    lib.packs = packs;
-    let loader: Box<dyn Loader> = Box::new(LibLoader::new(Rc::new(RefCell::new(lib)), Default::default()));
-    let mut g = game_with(loader, vec![Box::new(AssetsOf::of(&[]))], Args::default());
-    g.film = None;
-    g
+    game_with(Some(painted(grafik_dir, need(first), c)), Args::default())
 }
 
 fn seats(on: &[i64]) -> Vec<Seat> {
@@ -52,22 +34,8 @@ fn seats(on: &[i64]) -> Vec<Seat> {
 }
 
 fn state(g: &Game, level: &str) -> Pack {
-    let lib = g.parts.art.as_ref().and_then(|a| a.library()).unwrap();
-    let lib = lib.borrow();
+    let lib = g.parts.art.as_ref().unwrap().borrow();
     lib.packs.as_ref().unwrap().state(level)
-}
-
-/// Lädt weiter, bis der Wald samt Papier liegt.
-fn finish(g: &mut Game, c: &mut Batch) {
-    for _ in 0..100_000 {
-        g.sync_levels();
-        g.run_pending_load(c);
-        if state(g, "forest") == Pack::Ready && g.load.levels.iter().any(|l| l == "forest") {
-            return g.sync_levels();
-        }
-        std::thread::sleep(std::time::Duration::from_millis(1));
-    }
-    panic!("Wald wird nie fertig");
 }
 
 fn paint(g: &mut Game, c: &mut Batch, menu: bool) -> Vec<(Rect, f32)> {
@@ -80,19 +48,18 @@ fn paint(g: &mut Game, c: &mut Batch, menu: bool) -> Vec<(Rect, f32)> {
 }
 
 /// AC-11: Zwei Spieler, einer kommt vor seinem Paket an: Nur seine Hälfte ist schwarz und dort zeichnet niemand (kein
-/// Papierbild, keine Anzeige), die andere läuft ohne Ladebildschirm weiter. Danach geht seine Hälfte auf.
+/// Bild, keine Anzeige), die andere läuft ohne Ladebildschirm weiter. Danach geht seine Hälfte auf.
 #[test]
 fn nur_die_haelfte_des_wartenden_bleibt_schwarz() {
     k3c_data::look::with_profile("k2c", || {
         let c = &mut Batch::new();
-        let mut g = game("beside-blende", "cave", c);
+        let mut g = cave_game("beside-blende", c, &[60.0, 60.0]);
         let log = Rc::new(RefCell::new(Vec::new()));
         g.parts.drawers = vec![
             Box::new(LogDrawer::new(Layer::ACTORS, "figuren", &log)),
             Box::new(LogDrawer::new(Layer::HUD, "anzeige", &log)),
         ];
-        g.load.levels = vec![PAPER.to_string()];
-        g.frame.stages = stages(&[PAPER, "forest"]);
+        g.frame.stages = stages(&["cave", "forest"]);
         g.frame.seats = seats(&[0, 1]);
         g.sync_levels();
         assert!(!g.loading(), "kein Ladebildschirm");
@@ -111,8 +78,9 @@ fn nur_die_haelfte_des_wartenden_bleibt_schwarz() {
         let half = Rect::new(0.0, 540.0, 1920.0, 540.0);
         assert_eq!(paint(&mut g, c, false), [(half, 1.0)]);
 
-        finish(&mut g, c);
-        assert!(!g.held(1) && g.load.levels.iter().any(|l| l == PAPER));
+        wait(&mut g, c, "forest");
+        g.sync_levels();
+        assert!(!g.held(0) && !g.held(1));
         g.frame.clock += 0.3;
         g.sync_levels();
         let k = paint(&mut g, c, false)[0].1;
@@ -129,8 +97,7 @@ fn blende_unter_dem_menue() {
     k3c_data::look::with_profile("k2c", || {
         let c = &mut Batch::new();
         let mut g = game("beside-menue", "cave", c);
-        g.load.levels = vec![PAPER.to_string()];
-        g.frame.stages = stages(&[PAPER, "forest"]);
+        g.frame.stages = stages(&["cave", "forest"]);
         g.frame.seats = seats(&[1]);
         g.sync_levels();
         g.frame.cells = vec![Cell {
@@ -180,17 +147,18 @@ fn vorladen_vor_dem_reisepunkt() {
             st[0].world = Some(Rc::new(w));
             st
         };
-        g.load.levels = vec!["cave".to_string()];
         g.frame.seats = seats(&[0]);
         g.frame.campaign.run = 1; // vergisst den Wald der Menükulisse
+        g.frame.stages = stage(0.0);
+        wait(&mut g, c, "cave");
         for (x, want) in [(69.0, Pack::Absent), (71.0, Pack::Loading)] {
             g.frame.stages = stage(x);
             (0..LOOK).for_each(|_| g.sync_levels());
             assert_eq!(state(&g, "forest"), want, "Spieler bei {x}");
         }
-        finish(&mut g, c);
-        assert_eq!(g.load.levels, ["cave", "forest"]);
-        assert!(!g.loading());
+        wait(&mut g, c, "forest");
+        assert_eq!(state(&g, "cave"), Pack::Ready);
+        assert!(!g.loading() && !g.held(0), "der Spieler merkt nichts");
     });
 }
 
@@ -219,14 +187,17 @@ fn stairs(at: &[f64]) -> Vec<Stage> {
     st
 }
 
-/// Ein Spiel in der Höhle mit fertigem Paket.
+/// Ein Spiel, das in der Höhle läuft.
 fn cave_game(name: &str, c: &mut Batch, at: &[f64]) -> Game {
-    cave_from(grafik(name), c, at)
+    let mut g = cave_from(grafik(name), c, at);
+    g.sync_levels();
+    assert!(!g.loading() && !g.held(0), "die Höhle liegt schon");
+    g
 }
 
+/// Ein Spiel in der Höhle mit fertigem Paket, vor seinem ersten Takt.
 pub(in crate::game) fn cave_from(dir: std::path::PathBuf, c: &mut Batch, at: &[f64]) -> Game {
     let mut g = game_from(dir, "cave", c);
-    (g.load.levels, g.load.menu_art) = (vec!["cave".to_string()], false);
     g.frame.campaign.run = 1; // vergisst die Menükulisse
     g.frame.seats = seats(&vec![0; at.len()]);
     g.frame.stages = stairs(at);
@@ -241,11 +212,11 @@ pub(in crate::game) fn run(g: &mut Game, c: &mut Batch, n: u32) {
     }
 }
 
-/// Läuft, bis das Paket der Ebene und ihr Papier liegen.
+/// Läuft, bis das Paket der Ebene liegt.
 fn wait(g: &mut Game, c: &mut Batch, level: &str) {
     for _ in 0..100_000 {
         run(g, c, 1);
-        if state(g, level) == Pack::Ready && g.load.beside.paper.is_none() {
+        if state(g, level) == Pack::Ready {
             return;
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
@@ -299,53 +270,6 @@ fn zwei_treppen_nehmen_sich_nichts_weg() {
     });
 }
 
-/// Kaputtes Papier einer nur vorgeladenen Ebene stört das Spiel nicht und lädt nicht je Takt neu; erst wer sie betritt, sieht
-/// den Fehler.
-#[test]
-fn kaputtes_papier_nebenan_beendet_nichts() {
-    k3c_data::look::with_profile("k2c", || {
-        let c = &mut Batch::new();
-        let mut g = cave_game("beside-papier", c, &[108.0]);
-        g.parts.assets = vec![Box::new(AssetsOf::of(&[("mine", &["natur/gibt-es-nicht"])]))];
-        wait(&mut g, c, "mine");
-        run(&mut g, c, 3);
-        assert_eq!(g.fault(), None);
-        assert!(g.load.beside.paper.is_none() && g.load.levels == ["cave"]);
-        g.frame.stages = stages(&["mine"]);
-        for _ in 0..100_000 {
-            run(&mut g, c, 1);
-            if g.fault().is_some() {
-                return;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(1));
-        }
-        panic!("der Fehler der betretenen Ebene bleibt stumm");
-    });
-}
-
-/// Ins Menü oder hinter den Ladebildschirm: Ein halbes Papier neben dem Spiel ist damit hinfällig.
-#[test]
-fn menue_bricht_das_papier_ab() {
-    k3c_data::look::with_profile("k2c", || {
-        let c = &mut Batch::new();
-        let mut g = cave_game("beside-abbruch", c, &[108.0]);
-        (0..LOOK).for_each(|_| g.sync_levels());
-        assert!(g.load.beside.paper.is_some(), "Papier der Mine unterwegs");
-        g.frame.stages.clear();
-        g.sync_levels();
-        assert!(g.load.beside.paper.is_none());
-        assert_eq!(g.load.dropped.len(), 1, "`draw` gibt es frei");
-        for _ in 0..50 {
-            run(&mut g, c, 1);
-            std::thread::sleep(std::time::Duration::from_millis(1));
-        }
-        assert!(
-            g.load.menu_art && g.load.levels.is_empty(),
-            "das Menü bleibt eingestellt"
-        );
-    });
-}
-
 /// Der Bau der tiefsten Stufe lädt schon beim Vorladen den Endboss, den die Insel wirklich hat.
 #[test]
 fn vorladen_kennt_den_endboss_der_insel() {
@@ -372,28 +296,39 @@ fn vorladen_kennt_den_endboss_der_insel() {
     });
 }
 
-/// Ein frisches Spiel wartet hinter dem Ladebildschirm, bis seine Ebene ganz da ist.
+/// Ein frisches Spiel direkt aus dem Menü wartet hinter dem Ladebildschirm, bis seine Ebene ganz da ist; danach ist die Hälfte
+/// hell und zeigt ihre Ebene, keinen Augenblick früher. Eine neue Insel im selben Spiel verhält sich gleich.
 #[test]
 fn frisches_spiel_wartet_hinter_dem_ladebildschirm() {
     k3c_data::look::with_profile("k2c", || {
         let c = &mut Batch::new();
         let mut g = game("beside-frisch", "cave", c);
-        g.frame.stages = stages(&["forest"]);
-        g.frame.seats = seats(&[0]);
-        g.sync_levels();
-        g.load.shown = true;
-        g.sync_levels();
-        g.run_screen_load(c);
-        g.sync_levels();
-        assert!(
-            g.loading() && g.load.levels == ["forest"],
-            "Papier da, gemaltes Paket noch nicht"
-        );
-        g.draw_loading(c);
-        assert!((0.1..0.9).contains(&g.load.progress), "der Balken springt nicht zurück");
-        finish(&mut g, c);
-        assert!(!g.loading() && !g.held(0));
+        run(&mut g, c, 3); // im Menü, ohne Stufen
+        assert!(!g.loading());
+        for (run, island, level) in [(1, "a", "mine"), (1, "b", "cave"), (2, "b", "forest")] {
+            (g.frame.campaign.run, g.frame.campaign.island) = (run, island.to_string());
+            g.frame.stages = stages(&[level]);
+            g.frame.seats = seats(&[0]);
+            g.sync_levels();
+            assert!(g.loading() && g.held(0), "{level}: noch nicht da");
+            fertige_ebene_wird_hell(&mut g, c, level);
+        }
     });
+}
+
+/// Lädt weiter: Die Hälfte bleibt dunkel und die Anzeige stehen, solange das Paket fehlt; ab dem Takt danach ist sie hell.
+fn fertige_ebene_wird_hell(g: &mut Game, c: &mut Batch, level: &str) {
+    for _ in 0..100_000 {
+        g.run_pending_load(c);
+        let there = state(g, level) == Pack::Ready;
+        g.sync_levels();
+        assert_eq!((g.loading(), g.held(0)), (!there, !there), "{level}");
+        if there {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    panic!("{level} wird nie fertig");
 }
 
 #[path = "loading_apart_tests.rs"]

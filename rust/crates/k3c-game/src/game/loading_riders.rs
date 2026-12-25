@@ -14,7 +14,7 @@ const MOST: usize = 4;
 
 /// Die gewünschten Reiter eines Takts, jeder einmal.
 #[derive(Default)]
-pub(super) struct Wanted {
+pub(crate) struct Wanted {
     list: Vec<Rider>,
 }
 
@@ -26,13 +26,13 @@ impl Wanted {
         }
     }
 
-    pub(super) fn list(&self) -> &[Rider] {
+    pub(crate) fn list(&self) -> &[Rider] {
         &self.list
     }
 
     /// Schreibt die Liste neu. Wer nicht mitspielt, behält das übliche Pferd: Dann steht er beim Beitreten sofort im Bild. Mit
     /// `tight` ist kein Platz zum Vorladen: Beim Umsteigen bleibt das alte Tier etwas länger im Bild.
-    fn fill<'a>(&mut self, worlds: impl Iterator<Item = &'a World> + Clone, tight: bool) {
+    pub(crate) fn fill<'a>(&mut self, worlds: impl Iterator<Item = &'a World> + Clone, tight: bool) {
         self.list.clear();
         for w in worlds.clone() {
             for p in &w.players {

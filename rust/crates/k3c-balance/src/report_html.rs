@@ -1,6 +1,6 @@
 //! HTML-Bericht (Port von `engine/balance/report_html.go`, B-632): eine Datei ohne externe Ressourcen. Vorlage, Stil und
-//! Skripte liegen als Kopie unter `report/` (`include_str!`), die Auswertung kommt als JSON hinein, Spielgrafiken aus
-//! `public/` als Daten-URIs (erster Frame, ohne transparenten Rand).
+//! Skripte liegen unter `report/` (`include_str!`), die Auswertung kommt als JSON hinein, gemalte Bilder aus
+//! `public/grafik/gemalt/` als Daten-URIs (erstes Bild des Blatts, ohne transparenten Rand).
 //!
 //! Abweichung von Go: Der PNG-Kodierer von Rust schreibt andere Bytes als `image/png`; gleich sind die Pixel, nicht die Datei.
 
@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use png::{BitDepth, ColorType, Decoder, Encoder, Transformations};
+use serde::Deserialize;
 
 use crate::base64;
 use crate::fehler::Fehler;
@@ -23,66 +24,35 @@ const SCRIPTS: [&str; 4] = [
     include_str!("../report/report-next.js"),
 ];
 
-/// Eine Grafik des Berichts: Schlüssel, Datei unter `public/` und Größe eines Frames (0 = ganzes Bild, sonst der erste
-/// Frame eines waagrechten Streifens bzw. das Feld oben links).
-struct Asset {
-    key: &'static str,
-    path: &'static str,
-    frame: (u32, u32),
+/// Die Bilder des Berichts: Schlüssel, Stück unter `public/grafik/gemalt/` und Animation.
+const ASSETS: [(&str, &str, &str); 10] = [
+    ("castle", "gebaeude-paper/burg", "stand"),
+    ("wall", "gebaeude-paper/mauer", "stand"),
+    ("tower", "gebaeude-paper/turm", "stand"),
+    ("fire", "gebaeude-paper/lagerfeuer", "stand"),
+    ("axe", "objekte/schild-axt", "idle"),
+    ("pick", "objekte/schild-spitzhacke", "idle"),
+    ("ore", "objekte/erzbrocken", "idle"),
+    ("coin", "icons/muenze", "idle"),
+    ("enemy", "gegner/skelett", "idle"),
+    ("enemy2", "gegner/goblin", "idle"),
+];
+
+/// Was der Bericht aus `manifest.json` eines gemalten Stücks braucht.
+#[derive(Deserialize)]
+struct Manifest {
+    animationen: BTreeMap<String, Sheet>,
 }
 
-const ASSETS: [Asset; 10] = [
-    Asset {
-        key: "castle",
-        path: "grafik/gebaeude-paper/burg/stand.png",
-        frame: (0, 0),
-    },
-    Asset {
-        key: "wall",
-        path: "grafik/gebaeude-paper/mauer/stand.png",
-        frame: (0, 0),
-    },
-    Asset {
-        key: "tower",
-        path: "grafik/gebaeude-paper/turm/stand.png",
-        frame: (0, 0),
-    },
-    Asset {
-        key: "fire",
-        path: "grafik/gebaeude-paper/lagerfeuer/stand.png",
-        frame: (0, 0),
-    },
-    Asset {
-        key: "axe",
-        path: "grafik/objekte/schild-axt/idle.png",
-        frame: (36, 51),
-    },
-    Asset {
-        key: "pick",
-        path: "grafik/objekte/schild-spitzhacke/idle.png",
-        frame: (36, 51),
-    },
-    Asset {
-        key: "ore",
-        path: "grafik/objekte/erzbrocken/idle.png",
-        frame: (43, 28),
-    },
-    Asset {
-        key: "coin",
-        path: "grafik/icons/muenze/idle.png",
-        frame: (26, 26),
-    },
-    Asset {
-        key: "enemy",
-        path: "grafik/gegner/skelett/idle.png",
-        frame: (159, 192),
-    },
-    Asset {
-        key: "enemy2",
-        path: "grafik/gegner/goblin/idle.png",
-        frame: (143, 192),
-    },
-];
+/// Ein Blatt: Datei neben dem Manifest und Größe eines Bildes in Pixeln.
+#[derive(Deserialize)]
+struct Sheet {
+    datei: String,
+    #[serde(rename = "frameW")]
+    frame_w: u32,
+    #[serde(rename = "frameH")]
+    frame_h: u32,
+}
 
 /// Ein Bild als RGBA-Zeilen (nicht vormultipliziert, 8 Bit).
 pub(crate) struct Rgba {
@@ -108,8 +78,8 @@ pub(crate) fn go_json(v: &impl serde::Serialize) -> Result<String, Fehler> {
     Ok(out)
 }
 
-/// Schreibt den Bericht; `root` ist der Checkout (Grafiken aus `root/public/`, fehlende zeigt der Bericht als Platzhalter;
-/// Go: `Insights.HTML`).
+/// Schreibt den Bericht; `root` ist der Checkout (Bilder aus `root/public/grafik/gemalt/`, fehlende zeigt der Bericht als
+/// Platzhalter; Go: `Insights.HTML`).
 pub fn report_html(inn: &Insights, root: &str) -> Result<Vec<u8>, Fehler> {
     let js: String = SCRIPTS.iter().map(|s| format!("{s}\n")).collect();
     let data = go_json(inn)?;
@@ -142,23 +112,28 @@ fn replace_all(page: &str, subs: &[(&str, &str)]) -> String {
     out
 }
 
-/// Liest die Grafiken; unlesbare fehlen in der Liste.
+/// Liest die Bilder; unlesbare fehlen in der Liste.
 fn load_assets(root: &Path) -> BTreeMap<&'static str, String> {
     ASSETS
         .iter()
-        .filter_map(|a| data_uri(root, a).map(|u| (a.key, u)))
+        .filter_map(|&(key, id, anim)| painted(root, id, anim).map(|u| (key, u)))
         .collect()
 }
 
-fn data_uri(root: &Path, a: &Asset) -> Option<String> {
-    let file = std::fs::read(root.join("public").join(a.path)).ok()?;
+/// Das erste Bild einer Animation; Datei und Bildgröße nennt das Manifest des Stücks.
+fn painted(root: &Path, id: &str, anim: &str) -> Option<String> {
+    let dir = format!("grafik/gemalt/{id}");
+    let text = std::fs::read(root.join("public").join(&dir).join("manifest.json")).ok()?;
+    let manifest: Manifest = serde_json::from_slice(&text).ok()?;
+    let sheet = manifest.animationen.get(anim)?;
+    data_uri(root, &format!("{dir}/{}", sheet.datei), (sheet.frame_w, sheet.frame_h))
+}
+
+/// Das Feld oben links (`frame`: Breite, Höhe) der Datei `path` unter `root/public/`, ohne transparenten Rand.
+pub(crate) fn data_uri(root: &Path, path: &str, frame: (u32, u32)) -> Option<String> {
+    let file = std::fs::read(root.join("public").join(path)).ok()?;
     let img = decode_png(&file)?;
-    let (mut w, mut h) = (img.w, img.h);
-    if a.frame.0 > 0 {
-        w = w.min(a.frame.0);
-        h = h.min(a.frame.1);
-    }
-    let out = trimmed(&img, (0, 0, w, h));
+    let out = trimmed(&img, (0, 0, img.w.min(frame.0), img.h.min(frame.1)));
     Some(format!("data:image/png;base64,{}", base64::encode(&encode_png(&out)?)))
 }
 

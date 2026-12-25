@@ -27,7 +27,7 @@ fn pct(sorted: &[f64], q: f64) -> f64 {
 }
 
 struct Pass {
-    /// Zeichenbefehle (alle Arten) und Sprites je Bild im Mittel
+    /// Zeichenbefehle (alle Arten) und Bilder (Sprites und gemalte Stücke) je Bild im Mittel
     befehle: f64,
     sprites: f64,
     frames: Vec<f64>,
@@ -39,13 +39,13 @@ fn run_pass(file: &Path, frames: usize) -> Pass {
     let t = load_stream(file).expect("Aufzeichnung laden");
     let cfg = k3c_game::still::config(&root(), None);
     let mut app = ReplayApp::with_config(t, Some(cfg));
-    let (input, mut canvas) = (InputState::default(), NullCanvas::default());
+    let (input, mut canvas) = (InputState::default(), NullCanvas::painting());
     app.draw(&mut canvas, 0.0);
     for _ in 0..WARMUP {
         app.step(&input, STEP);
         app.draw(&mut canvas, 0.5);
     }
-    let (c0, s0) = (calls(&canvas), canvas.sprites);
+    let (c0, s0) = (calls(&canvas), canvas.sprites + canvas.painted);
     let mut p = Pass {
         befehle: 0.0,
         sprites: 0.0,
@@ -68,12 +68,12 @@ fn run_pass(file: &Path, frames: usize) -> Pass {
     }
     let n = p.frames.len().max(1) as f64;
     p.befehle = (calls(&canvas) - c0) as f64 / n;
-    p.sprites = (canvas.sprites - s0) as f64 / n;
+    p.sprites = (canvas.sprites + canvas.painted - s0) as f64 / n;
     p
 }
 
 fn calls(c: &NullCanvas) -> u64 {
-    c.sprites + c.rects + c.texts + c.meshes + c.shapes
+    c.sprites + c.rects + c.texts + c.meshes + c.shapes + c.painted
 }
 
 fn line(name: &str, v: &[f64]) -> String {
@@ -95,7 +95,7 @@ fn line(name: &str, v: &[f64]) -> String {
 }
 
 #[test]
-#[ignore = "Messung: braucht K3C_TRACE und gerenderte Grafik (K3C_GRAFIK_DIR)"]
+#[ignore = "Messung: braucht K3C_TRACE und gemalte Grafik (task gen:gemalt)"]
 fn cpu_zeit_der_zeichner() {
     let file = std::env::var("K3C_TRACE")
         .map(PathBuf::from)
@@ -116,7 +116,7 @@ fn cpu_zeit_der_zeichner() {
     for n in 1..=passes {
         let p = run_pass(&file, frames);
         println!(
-            "Lauf {n}: je Bild {:.0} Zeichenbefehle, davon {:.0} Sprites",
+            "Lauf {n}: je Bild {:.0} Zeichenbefehle, davon {:.0} Bilder",
             p.befehle, p.sprites
         );
         println!("  {}", line("Bild (step+draw)", &p.frames));

@@ -122,7 +122,7 @@ fn dev_schalter_river_und_stats_werden_angenommen() {
     }
 }
 
-/// Seit RU30.2 sind Aufnahme, Eingabe-Folge, Ablauf, Ladeanzeige und `--assets` freigegeben.
+/// Seit RU30.2 sind Aufnahme, Eingabe-Folge, Ablauf und Ladeanzeige freigegeben.
 #[test]
 fn schalter_der_aufnahme_werden_angenommen() {
     for f in [
@@ -130,7 +130,6 @@ fn schalter_der_aufnahme_werden_angenommen() {
         &["--shots=x", "--input", "0@0=R"],
         &["--shots=x", "--flow"],
         &["--shots=x", "--stall"],
-        &["--assets"],
     ] {
         let v: Vec<String> = f.iter().map(|s| (*s).to_string()).collect();
         assert!(parse(&v).is_ok(), "{f:?}");
@@ -242,7 +241,7 @@ fn fehlermeldung_sichert_den_stand() {
     let a = args_in(&dir, &[]);
     let mut app = launched(&a, switched(&a));
     let err = "Gemalte Ebene Tiefe 1 (Höhle) ist kaputt: hoehle/fels fehlt.";
-    app.game.as_mut().unwrap().report_fault(err.to_string(), true);
+    app.game.as_mut().unwrap().report_fault(err.to_string());
     let press = |step, keys| ScriptEntry {
         step,
         keys,
@@ -362,4 +361,4 @@ fn pause_und_weiter_klingen_einmal() {
 }
 
 #[path = "launch_art_tests.rs"]
-mod art;
+pub(in crate::game) mod art;

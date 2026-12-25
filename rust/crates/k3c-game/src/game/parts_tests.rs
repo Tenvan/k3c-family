@@ -7,7 +7,6 @@ use std::path::Path;
 use std::rc::Rc;
 
 use k3c_platform::{Canvas, NullCanvas};
-use k3c_sim::state::World;
 
 use super::*;
 use crate::game::imports_tests::FACHMODULE;
@@ -16,7 +15,7 @@ use crate::view::cell::{Camera, Cell};
 use crate::view::frame::Frame;
 use crate::view::input::Input;
 use crate::view::layer::{Drawer, Layer, Listener, layers};
-use crate::view::roles::{AssetSource, CameraRule, Overlay, OverlayStep};
+use crate::view::roles::{CameraRule, Overlay, OverlayStep};
 use crate::view::session::Session;
 use crate::view::voyage::{Voyage, VoyageDrawer};
 
@@ -132,12 +131,6 @@ impl CameraRule for RolePlayer {
     }
 }
 
-impl AssetSource for RolePlayer {
-    fn assets(&self, _: &str, _: &World) -> Vec<String> {
-        Vec::new()
-    }
-}
-
 impl Overlay for RolePlayer {
     fn update(&mut self, _: &Input, _: &Frame, _: &mut dyn Session) -> OverlayStep {
         OverlayStep::default()
@@ -231,12 +224,11 @@ fn assemble_roles() {
         1,
         "Kamera-Regeln in den Modulen"
     );
-    let assets: usize = ps.iter().map(|p| p.assets.len()).sum();
     let overlays: usize = ps.iter().map(|p| p.overlays.len()).sum();
-    assert!(assets >= 5 && overlays == 2, "Assets {assets}, Overlays {overlays}");
+    assert_eq!(overlays, 2, "Overlays");
     let p = assemble(ps).unwrap_or_else(|e| panic!("{e}"));
     assert!(p.camera.is_some());
-    assert_eq!((p.assets.len(), p.overlays.len()), (assets, overlays));
+    assert_eq!(p.overlays.len(), overlays);
 
     ps = base();
     for part in &mut ps {
@@ -245,15 +237,10 @@ fn assemble_roles() {
     let extra = Part {
         listener: Some(Box::new(RolePlayer)),
         camera: Some(Box::new(RolePlayer)),
-        assets: vec![Box::new(RolePlayer)],
         overlays: vec![Box::new(RolePlayer)],
         ..Part::named("hud2")
     };
     let p = assemble(with(ps, extra)).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(
-        (p.assets.len(), p.overlays.len()),
-        (assets + 1, overlays + 1),
-        "Rollen mit RolePlayer"
-    );
+    assert_eq!(p.overlays.len(), overlays + 1, "Rollen mit RolePlayer");
     assert!(p.camera.is_some(), "Kamera-Regel des RolePlayer");
 }

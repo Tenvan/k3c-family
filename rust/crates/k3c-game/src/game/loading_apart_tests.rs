@@ -143,17 +143,16 @@ fn weiterziehen_waehrend_die_blende_aufgeht() {
     });
 }
 
-/// Ein geladener Spielstand mit zwei Spielern in zwei Ebenen: Zwischen Papier und gemaltem Paket verschwindet der
-/// Ladebildschirm auch für ein einziges Bild nicht.
+/// Ein geladener Spielstand mit zwei Spielern in zwei Ebenen: Der Ladebildschirm verschwindet auch für ein einziges Bild nicht,
+/// bevor eine Hälfte aufgeht.
 #[test]
 fn ladebildschirm_bleibt_stehen_bis_eine_haelfte_aufgeht() {
     k3c_data::look::with_profile("k2c", || {
         let c = &mut Batch::new();
         let mut g = game("apart-stand", "cave", c);
+        g.frame.campaign.run = 1;
         split(&mut g, "forest", "mine");
         assert!(g.loading(), "frisches Spiel");
-        g.load.shown = true;
-        g.sync_levels();
         for i in 0..100_000 {
             run(&mut g, c, 1);
             assert!(

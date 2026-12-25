@@ -22,8 +22,6 @@ use crate::{fx, hud, input, menu, props, world};
 pub struct Libs {
     pub world: Option<Rc<Library>>,
     pub shared: Option<Rc<RefCell<Library>>>,
-    /// Assets, die `world` in seiner eigenen Bibliothek hält; der `Loader` der geteilten lädt sie nicht noch einmal.
-    pub skip: std::collections::BTreeSet<String>,
 }
 
 /// Liefert die Beiträge aller Fachmodule in der Reihenfolge von Go: world, props, actors, fx, devtools, hud, input,
@@ -76,7 +74,6 @@ fn world_part(libs: &Libs) -> Part {
     Part {
         drawers: w.drawers,
         camera: w.camera_rule,
-        assets: w.asset_source.into_iter().collect(),
         ..Part::named("world")
     }
 }
@@ -88,20 +85,18 @@ fn props_part(lib: SharedLib) -> Part {
     Part {
         // Das Vordere der Boss-Gebiete über den Figuren (NW8.4)
         drawers: vec![Box::new(p.share()), Box::new(props::front(&p.0))],
-        drawer_listeners: vec![Box::new(p.share())],
-        assets: vec![Box::new(p)],
+        drawer_listeners: vec![Box::new(p)],
         ..Part::named("props")
     }
 }
 
 fn actors_part(lib: SharedLib, flashes: &Flashes) -> Part {
-    let a = Shared(Rc::new(RefCell::new(actors::new(lib))));
-    a.0.borrow_mut().flashes = flashes.clone();
-    let drawer = || ActorsDrawer { a: Rc::clone(&a.0) };
+    let a = Rc::new(RefCell::new(actors::new(lib)));
+    a.borrow_mut().flashes = flashes.clone();
+    let drawer = || ActorsDrawer { a: Rc::clone(&a) };
     Part {
         drawers: vec![Box::new(drawer())],
         drawer_listeners: vec![Box::new(drawer())],
-        assets: vec![Box::new(a.share())],
         ..Part::named("actors")
     }
 }
@@ -112,8 +107,7 @@ fn fx_part(lib: SharedLib, flashes: &Flashes) -> Part {
     Part {
         // Das Letzte Gefecht brennt hinter dem König, alles andere davor
         drawers: vec![Box::new(fx::Behind::new(&x.0)), Box::new(x.share())],
-        drawer_listeners: vec![Box::new(x.share())],
-        assets: vec![Box::new(x)],
+        drawer_listeners: vec![Box::new(x)],
         ..Part::named("fx")
     }
 }
@@ -141,7 +135,6 @@ fn hud_part(lib: SharedLib) -> Part {
     Part {
         drawers: vec![Box::new(h.share())],
         drawer_listeners: vec![Box::new(h.share())],
-        assets: vec![Box::new(h.share())],
         overlays: vec![Box::new(HudOverlay(h.share()))],
         end_holders: vec![Box::new(HudEnd(h.share()))],
         voyage: Some(Box::new(HudVoyage(h))),

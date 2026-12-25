@@ -1,5 +1,5 @@
-//! Arbeitsordner des Pakets (RU57.3, B-1140). Das Spiel lädt Grafik, Schrift und Rig-Teile relativ zum Arbeitsordner
-//! (`public/grafik`, `public/schrift`, `native/k3c-rig/assets`). Startet ein Empfänger die EXE aus einem anderen Ordner
+//! Arbeitsordner des Pakets (RU57.3, B-1140). Das Spiel lädt Grafik und Schrift relativ zum Arbeitsordner
+//! (`public/grafik`, `public/schrift`). Startet ein Empfänger die EXE aus einem anderen Ordner
 //! (Konsole, Verknüpfung ohne „Ausführen in“), fände sie nichts. Fehlt `public/grafik` im Arbeitsordner und liegt es neben
 //! der EXE, wechselt das Spiel dorthin. Nur beim Start ohne Schalter: relative Pfade in Schaltern (`--saves ordner`) gälten
 //! sonst plötzlich ab dem EXE-Ordner; Entwickler starten aus der Repo-Wurzel und sind nicht betroffen.

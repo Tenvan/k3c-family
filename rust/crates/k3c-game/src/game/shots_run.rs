@@ -1,5 +1,5 @@
 //! Der Lauf des Aufnahme-Modus (Go: `main.go` › `shotSaves`, `removeTemp`, `build` mit `Recording`, `run` mit Ebiten):
-//! Der Lauf treibt `Game` selbst, ohne Fenster: Takt (`Game::update` mit dem `Shooter`), Bild (`Game::draw` auf der
+//! Der Lauf treibt `Game` selbst, ohne Fenster: Vorlauf, Takt (`Game::shoot`), Bild (`Game::draw` auf der
 //! Grafikkarte, `alpha = 0`), Pixel nach `Shooter::store`. Alles hängt nur vom Takt ab (feste Uhr der Spielstände, kein
 //! Ton, kein Vollbild).
 
@@ -118,22 +118,22 @@ fn run_in(a: &Args) -> Result<(), String> {
     record(&mut g, &mut surface)
 }
 
-/// Die Meldung zu einer Stufe, deren gemalte Ebene kaputt ist. Eine Aufnahme lädt sie erst beim Zeichnen, der Takt merkte es
-/// ein Bild zu spät.
+/// Die Meldung zu einer Stufe, deren gemalte Ebene kaputt ist. Geladen wird sie erst, nachdem der Takt nach Fehlern gesehen
+/// hat; er merkte es ein Bild zu spät.
 pub(super) fn broken(g: &Game) -> Option<String> {
-    let lib = g.parts.art.as_ref()?.library()?;
-    let lib = lib.borrow();
+    let lib = g.parts.art.as_ref()?.borrow();
     let packs = lib.packs.as_ref()?;
     let mut levels = g.frame.stages.iter().map(|st| st.level.as_str());
     levels.find_map(|l| Some(level_fault(l, packs.fault(l)?)))
 }
 
-/// Nimmt auf, bis der `Shooter` den Streifen geschrieben hat: Takt, Bild, Datei. Endet das Spiel vorher (Fehler beim
-/// Laden, Ende über das Menü), ist das ein Fehler, ebenso eine kaputte Ebene im Bild (Go beendete dann ohne Streifen und ohne Fehler).
+/// Rechnet den Vorlauf und nimmt auf, bis der `Shooter` den Streifen geschrieben hat: Takt, Bild, Datei. Endet das Spiel vorher
+/// (Ende über das Menü), ist das ein Fehler, ebenso eine kaputte Ebene im Bild (Go beendete dann ohne Streifen und ohne Fehler).
 pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
+    g.prerun(Some(surface.canvas()))?;
     let raw = InputState::new();
     while !App::done(g) {
-        g.update(&raw);
+        g.shoot(&raw, surface.canvas());
         if let Some(e) = g.shots.as_ref().and_then(|s| s.error()) {
             return Err(e.to_string());
         }
@@ -141,7 +141,7 @@ pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
             break;
         }
         g.draw_frame(surface.canvas(), 0.0);
-        if let Some(e) = broken(g) {
+        if let Some(e) = broken(g).or_else(|| g.fault().map(String::from)) {
             return Err(e);
         }
         let img = surface.next_image()?;
@@ -162,3 +162,7 @@ pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
         _ => Ok(()),
     }
 }
+
+#[cfg(test)]
+#[path = "shots_art_tests.rs"]
+mod shots_art_tests;

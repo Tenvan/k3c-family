@@ -55,8 +55,8 @@ tasks:
 
   # game:*: das Spiel als EXE-Projekt (RU35.1): exe (Release-EXE), build (EXE, Grafik, Paket nach PAKET), run (Paket bauen
   # und starten), dev (Debug-Bau, Start aus der Repo-Wurzel). Kopiert wird mit tools/sync (nur Geändertes, Ordner
-  # zusammengeführt; der Umzug des Werkzeugs gehört zu RU37). Das Rust-Spiel lädt ganz public/grafik (kein --assets-Filter)
-  # und die Rig-Teile relativ (public/rig, DEFAULT_RIG_DIR).
+  # zusammengeführt; der Umzug des Werkzeugs gehört zu RU37). Das Paket trägt ganz public/grafik samt Rig-Teilen;
+  # das Rust-Spiel lädt daraus nur public/grafik/gemalt.
   game:exe:
     desc: "Nur die Release-EXE des Rust-Spiels bauen (cargo build --release -p k3c-game) nach rust/target/release/"
     dir: '{{.ROOT_DIR}}/rust'

@@ -138,7 +138,7 @@ pub struct Stage {
     pub index: i64,
     /// Tiefe der Stufe (0 = Oberfläche)
     pub depth: i64,
-    /// Level der Stufe = `World::biome.id`; Schlüssel für AssetSource und art
+    /// Level der Stufe = `World::biome.id`; Schlüssel der gemalten Pakete
     pub level: String,
     /// nur lesen; `None` = Stufe ohne Welt
     pub world: Option<Rc<World>>,

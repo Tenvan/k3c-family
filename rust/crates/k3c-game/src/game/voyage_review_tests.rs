@@ -1,14 +1,13 @@
 //! Port von `native/k3c-game/game/voyage_review_test.go`: Fahrt aus tieferer Stufe, Ladefehler und verlorenes Pad.
 
-use k3c_platform::{InputState, NullCanvas};
+use k3c_platform::{Frame as Batch, InputState};
 
 use super::*;
-use crate::game::levels::levels_tests::{AssetsOf, FakeLoader};
+use crate::art::packs_testutil::grafik;
 use crate::game::testutil::{keys1, pad};
-use crate::game::voyage_testutil::{VoyDrawer, deep_harbor, harbor, switched, voy_game, voy_game_with};
+use crate::game::voyage_testutil::{VoyDrawer, deep_harbor, harbor, switched, voy_game, voy_game_painted};
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
 use crate::view::input::{Action, DeviceID, DeviceInput, Input};
-use crate::view::roles::AssetSource;
 
 fn advance(g: &mut Game, n: usize) {
     let r = InputState::new();
@@ -49,48 +48,35 @@ fn voyage_starts_from_deeper_stage() {
     assert!(!g.voy.on, "Insel nicht getauscht (Spieler in Stufe 2): Fahrt beginnt");
 }
 
-/// Spiel in der Fahrt zur Insel `mine`, der Loader hat die Insel noch nicht geladen; liefert Spiel, Loader und Probe.
-fn loading_voyage() -> (Game, FakeLoader) {
-    let ld = FakeLoader::default();
-    let l2 = ld.clone();
-    let d = VoyDrawer::new(true);
-    let (mut g, _, _) = voy_game_with(Some(&d), vec![harbor("b"), harbor("b"), switched("b")], move |p| {
-        p.art = Some(Box::new(l2));
-        p.assets = vec![Box::new(AssetsOf::of(&[("wald", &["a/b"]), ("mine", &["c/d"])])) as Box<dyn AssetSource>];
-    });
-    advance(&mut g, 1);
-    g.load.shown = true;
-    advance(&mut g, 2);
-    assert!(
-        g.voy.on && g.loading(),
-        "Wechsel: Fahrt {}, lädt {}",
-        g.voy.on,
-        g.loading()
-    );
-    (g, ld)
-}
-
 /// GS2.4: Schlägt das Laden der Zielinsel während der Fahrt fehl, meldet die Schleife den Fehler im Fenster (Draw zeigt
 /// ihn vor der Fahrt); nichts rechnet weiter, die Fahrt hängt nicht in der Ladeanzeige.
 #[test]
 fn voyage_load_failure_is_fault() {
-    let (mut g, ld) = loading_voyage();
-    ld.fail.set(true);
-    g.draw_voyage(&mut NullCanvas::default(), 0.0); // ein Bild der Fahrt gibt das Laden frei
-    advance(&mut g, 1);
-    g.run_pending_load(&mut NullCanvas::default()); // das Hochladen scheitert im Zeichen-Takt
-    assert!(
-        g.fault.is_some() && g.fault().is_some() && !g.loading(),
-        "Ladefehler in der Fahrt: lädt {}",
-        g.loading()
-    );
-    let steps = ld.calls.borrow().len();
-    advance(&mut g, travel_ticks() + 5);
-    assert_eq!(
-        ld.calls.borrow().len(),
-        steps,
-        "nach dem Fehler wird nicht weiter geladen"
-    );
+    let c = &mut Batch::new();
+    let root = grafik("voyage-kaputt");
+    std::fs::write(root.join("gemalt/mine/stollen/ruhe.png"), "kein Bild").unwrap();
+    let d = VoyDrawer::new(true);
+    let frames = vec![harbor("b"), harbor("b"), switched("b")];
+    let (mut g, p, _) = voy_game_painted(Some(&d), frames, (root, c), |_| ());
+    advance(&mut g, 3);
+    assert!(g.voy.on && g.loading() && g.fault().is_none(), "die Fahrt beginnt");
+    for _ in 0..100_000 {
+        g.draw_frame(c, 0.0);
+        g.update(&InputState::new());
+        if g.fault().is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    let why = g.fault().unwrap_or_default().to_string();
+    assert!(why.contains("mine/stollen fehlt"), "Ladefehler in der Fahrt: {why:?}");
+    let (steps, ticks, drawn) = (p.steps.get(), g.voy.ticks, d.seen.borrow().drawn);
+    for _ in 0..travel_ticks() + 5 {
+        g.update(&InputState::new());
+        g.draw_frame(c, 0.0);
+    }
+    assert_eq!((p.steps.get(), g.voy.ticks), (steps, ticks), "nichts rechnet weiter");
+    assert_eq!(d.seen.borrow().drawn, drawn, "die Meldung steht vor der Fahrt");
 }
 
 /// Eingabe aller Geräte `ds`; die in `confirm` drücken Bestätigen.

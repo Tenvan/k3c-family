@@ -69,8 +69,8 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW14.1 | `NW14.1-pruefung-beim-start.md` | Umsetzung | autonom | fertig |
-| NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | in Arbeit |
-| NW14.3 | `NW14.3-welt-und-wasser.md` | Umsetzung | autonom | offen |
+| NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | fertig |
+| NW14.3 | `NW14.3-welt-und-wasser.md` | Umsetzung | autonom | in Arbeit |
 | NW14.4 | `NW14.4-objekte.md` | Umsetzung | autonom | offen |
 | NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | offen |
 | NW14.6 | `NW14.6-anzeige.md` | Umsetzung | autonom | offen |
