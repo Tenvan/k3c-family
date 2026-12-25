@@ -95,6 +95,8 @@ pub mod seekarte_input;
 pub mod seekarte_look;
 #[cfg(test)]
 mod seekarte_manual_tests;
+#[cfg(test)]
+mod seekarte_press_tests;
 pub mod sitehints;
 pub mod skillmenu;
 pub mod skillpage;

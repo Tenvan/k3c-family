@@ -182,8 +182,8 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
 #[test]
 fn lange_hinweise_passen_in_jede_ansicht() {
     let Some(lib) = library() else { return };
-    let keys = ["hornHub", "hornShield", "hornWarrior", "hornGold", "needsHub"];
-    for (lang, key) in ["de", "en"].iter().flat_map(|l| keys.map(|k| (*l, k))) {
+    let keys = "hornHub hornShield hornWarrior hornGold needsHub seaHold";
+    for (lang, key) in ["de", "en"].iter().flat_map(|l| keys.split(' ').map(|k| (*l, k))) {
         let text = crate::hud::texts::tf(lang, &format!("hint.{key}"), &[("n", 5.into())]);
         for view in views() {
             let d = new(Some(Rc::clone(&lib)), Box::new(StubView));

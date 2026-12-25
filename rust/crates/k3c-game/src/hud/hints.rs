@@ -9,7 +9,7 @@
 
 use super::data::building_info;
 use super::kampf::boss_display_name;
-use super::seekarte_input::at_harbor;
+use super::seekarte_input::{at_harbor, hold_open};
 use super::sitehints::{combat_hint, missing_step, need_text};
 use super::texts::{tf, tr};
 use super::values::res_name;
@@ -43,6 +43,8 @@ pub enum HintKind {
     StairsUp,
     /// B-1381: am fertigen Schiff, die Aktionstaste öffnet die Seekarte.
     SeaChart,
+    /// B-1434: wie `SeaChart`, Halten bezahlt den Laderaum.
+    SeaChartHold,
     /// NW10.6: am Horn bzw. Banner, wenn genau dort die Aktionstaste wirkt.
     Attack,
     Recall,
@@ -115,7 +117,11 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
     if w.island_switch.as_ref().is_some_and(|s| s.manual) && at_harbor(w, p) {
         return HintKey {
             lang: lang.to_string(),
-            kind: HintKind::SeaChart,
+            kind: if hold_open(w, p, sv) {
+                HintKind::SeaChartHold
+            } else {
+                HintKind::SeaChart
+            },
             ..Default::default()
         };
     }
@@ -183,6 +189,7 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::StairsDown => tr(lang, "hint.stairsDown").to_string(),
         HintKind::StairsUp => tr(lang, "hint.stairsUp").to_string(),
         HintKind::SeaChart => tr(lang, "hint.sea").to_string(),
+        HintKind::SeaChartHold => tr(lang, "hint.seaHold").to_string(),
         HintKind::Attack => tf(lang, "hint.attack", &[("n", k.n.into())]),
         HintKind::Recall => tf(lang, "hint.recall", &[("n", k.n.into())]),
         HintKind::Follow => tr(lang, "hint.follow").to_string(),

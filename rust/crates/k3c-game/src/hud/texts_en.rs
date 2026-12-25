@@ -80,6 +80,7 @@ pub static TEXTS_EN: &[(&str, &str)] = &[
     ("hint.recall", "Sound the retreat: {n} gold"),
     ("hint.right", "Right arrow"),
     ("hint.sea", "Sea chart"),
+    ("hint.seaHold", "Sea chart · hold: cargo hold"),
     ("hint.sell", "sell {name}"),
     ("hint.space", "Space"),
     ("hint.stairsDown", "Down"),

@@ -65,4 +65,5 @@ Ansage 🧑 2026-12-24 (B-1387): Das Radar liegt unten im Fluss, in jeder Bildh�
 |---|---|---|
 | **Taste nur, wo sie wirkt:** Vor dem Hinweis steht die Taste nur, wenn sie an dieser Stelle etwas bewirkt. Ein fehlender Schritt steht ohne Taste da. | Niemand drückt vergeblich. | `hud/hints.rs` › `HintKind::acts` |
 | **Turm und Mauer:** Sperrt die Hub-Stufe den nächsten Ausbau, steht dort „Nächster Ausbau ab Hub-Stufe n“. Auf der höchsten Stufe und während eines Ausbaus steht nichts. | Man weiß, dass zuerst die Burg dran ist. | `hub/level.rs` › `locked_by_hub` |
+| **Schiff:** Tippen öffnet die Seekarte, Halten (ab rund 0,27 s) bezahlt den Laderaum. Der Hinweis nennt beide Wege, solange der Laderaum zu bezahlen ist; sonst öffnet jeder Druck sofort. | Karte und Laderaum teilen sich eine Taste. | `hud/seekarte_input.rs` › `hold_open` |
 | **Fehlender Schritt:** Er erscheint nur im Stand und in Zahl-Reichweite. Gibt es mehrere Orte, gilt der nächste. Welche Schritte das Horn nennt, steht in `kampf.md` § 3.5. | Beim Vorbeireiten blitzt nichts auf. | `hud/sitehints.rs` |
