@@ -1,6 +1,6 @@
 # NW6.1 · Planung prüft den Sprint und legt Tickets eingeplant an
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -81,5 +81,12 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+- AC-01 geprüft: `sprint_ref_tests` zeigt, dass `plan_set` und `plan_create` einen unbekannten Sprint mit `unbekannter Sprint "ZZ9"` ablehnen und keine Datei ändern.
+- AC-01 geprüft: Vorhandener und erledigter Sprint sowie `–` gehen weiter.
+- AC-01 geprüft: Ein Ticket mit Projekt und Sprint steht in Datei und Index auf „eingeplant“, auch wenn der Aufruf „offen“ nennt.
+- AC-01 geprüft: `planung_golden` mit 174 Fällen grün, beide Ticket-Vorlagen gleich.
+
+### Abweichungen
+
+- Der Sprint muss als ID genannt sein (`X1`). Ein Ordnername wie `X1-thema` zählt nicht als vorhandener Sprint.
+- `plan_create` steht in `tests/tool_liste.rs` jetzt bei den Tools, deren Beschreibung von der Go-Fassung abweicht.

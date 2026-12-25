@@ -45,6 +45,8 @@ pub mod fresh;
 pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
+#[cfg(test)]
+mod interplay_tests;
 pub mod keys;
 #[cfg(test)]
 mod limit_tests;
@@ -83,6 +85,9 @@ mod save_v8_tests;
 pub mod sizes;
 #[cfg(test)]
 mod sizes_tests;
+mod squad_stairs;
+#[cfg(test)]
+mod squad_stairs_tests;
 mod stage_tag;
 pub mod stairs;
 #[cfg(test)]
@@ -117,6 +122,7 @@ pub mod victory;
 mod victory_tests;
 #[cfg(test)]
 mod view_tests;
+mod watch;
 pub mod worlds;
 pub mod worlds_decode;
 #[cfg(test)]
@@ -369,6 +375,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
     stairs::step_stairs(isl); // B-1385: eine fertige Treppe setzt die Gegentreppe
     errand::step_errands(isl, dt); // ECO1.7: Bürger gehen für Ausrüstung nach oben und zurück
     crew::step_crew(isl, dt); // B-1392: Handwerker gehen in die Stufe mit Arbeit
+    watch::step_watch(isl, dt); // NW10.5: Kämpfer bewachen sie dort
     storage_place::step_storage_place(isl, dt); // B-1391: Lager hinter der äußersten Mauer
     isl.sync_stock();
     crate::hermit::step::step_hermit(isl, dt); // RU62.10: Einwurf an der Hütte startet den Bau im Hub

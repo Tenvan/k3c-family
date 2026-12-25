@@ -3,8 +3,8 @@
 //! unverändert; verfehlte Ziele sind kein Fehler.
 //!
 //! `k3c-balance` meldet den Fortschritt je Punkt aus einem Rückruf (`Send`, `'static`); die Abstimmung läuft darum in einem
-//! eigenen Thread, die Zeilen `progress` schreibt der Hauptthread. Der Abbruch wird nach jedem Punkt geprüft (Go: nach jedem
-//! Lauf, `TuneOptions` hat in Rust keinen Rückruf je Lauf; Ticket in der Folge).
+//! eigenen Thread, die Zeilen `progress` schreibt der Hauptthread. Der Abbruch wird vor dem Start und nach jedem Lauf
+//! geprüft (`Env::tick`, B-1282).
 
 use std::panic::resume_unwind;
 use std::path::Path;
@@ -15,7 +15,7 @@ use k3c_balance::tune::{Tune, TuneOptions, Tuning};
 use k3c_balance::vary::{current_data, set_current_data};
 
 use super::RunError;
-use super::balance::{ABORT_TEXT, Env, fail, io};
+use super::balance::{Env, fail, io};
 use super::flags::Parsed;
 use super::targets::{TargetOpts, stamp};
 
@@ -43,9 +43,11 @@ impl TuneOpts {
 /// Stimmt die Parameter gegen die Ziele ab und schreibt `tuning-<Zeit>.json` nach `--report-dir`.
 pub fn run(o: &TargetOpts, t: &TuneOpts, v: &mut Env) -> Result<(), RunError> {
     let ts = o.targets(v)?;
+    if v.stop.is_set() {
+        return Err(RunError::Aborted);
+    }
     let start = Instant::now();
     let (tx, rx) = channel::<(usize, usize)>();
-    let stop = v.stop.clone();
     let opts = TuneOptions {
         mode: t.mode.clone(),
         params: t.params.clone(),
@@ -55,10 +57,8 @@ pub fn run(o: &TargetOpts, t: &TuneOpts, v: &mut Env) -> Result<(), RunError> {
         variants: o.variants.clone(),
         progress: Some(Box::new(move |done, total| {
             let _ = tx.send((done, total));
-            if stop.is_set() {
-                resume_unwind(Box::new(ABORT_TEXT));
-            }
         })),
+        tick: Some(v.tick()),
     };
     let data = current_data(); // die Daten von `--data` gelten auch im Thread der Abstimmung
     let joined = std::thread::scope(|s| {
@@ -76,7 +76,6 @@ pub fn run(o: &TargetOpts, t: &TuneOpts, v: &mut Env) -> Result<(), RunError> {
     });
     let res = match joined {
         Ok(r) => r.map_err(|e| fail(e, &v.stop))?,
-        Err(p) if p.downcast_ref::<&str>().is_some_and(|s| *s == ABORT_TEXT) => return Err(RunError::Aborted),
         Err(p) => resume_unwind(p),
     };
     write_result(&o.dir, &res, start, v)

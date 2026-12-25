@@ -37,9 +37,6 @@ pub struct CargoFile {
     /// Lage der Ladeplätze zum Schiff in Units.
     #[serde(rename = "bays")]
     pub bays: CargoBays,
-    /// Welten, die Fracht tragen (`standard` gehört nicht dazu).
-    #[serde(rename = "worlds")]
-    pub worlds: Vec<String>,
     /// Optionaler vierter Abschnitt des Schiffs.
     #[serde(rename = "hold")]
     pub hold: CargoHold,
@@ -130,7 +127,6 @@ mod tests {
         let f = load(RAW).expect("cargo.json");
         assert_eq!((f.purse_coins, f.crate_units, f.base_slots), (10, 20, 6));
         assert!(f.hold.optional && f.hold.extra_slots > 0);
-        assert!(f.worlds.iter().all(|w| w != "standard"));
     }
 
     #[test]

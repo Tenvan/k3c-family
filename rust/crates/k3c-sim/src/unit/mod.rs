@@ -6,10 +6,12 @@
 //! Zeiger auf Truppen sind Indizes (`ti`); die Werte (`v`) holt der Aufrufer einmal je Schritt (kein `values(w)` je
 //! Truppe). Die Aufträge (`find_job` …) stehen in `jobs.rs`.
 
+mod aim;
 pub mod archer;
 pub mod armor;
 pub mod arrivals;
 pub mod camp_guard;
+mod cover;
 pub mod escort;
 pub mod flee;
 pub mod hammer;
@@ -17,10 +19,14 @@ pub mod jobs;
 pub mod melee;
 mod post;
 pub mod professions;
+mod rest;
+mod sally;
 pub mod spot;
 pub mod walk;
 pub mod warrior;
 
+#[cfg(test)]
+mod aim_tests;
 #[cfg(test)]
 mod archer_tests;
 #[cfg(test)]
@@ -33,6 +39,8 @@ mod camp_guard_tests;
 mod combo_tests;
 #[cfg(test)]
 mod common_tests;
+#[cfg(test)]
+mod cover_tests;
 #[cfg(test)]
 mod danger_tests;
 #[cfg(test)]
@@ -50,9 +58,15 @@ mod flee_tests;
 #[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]
+mod job_choice_tests;
+#[cfg(test)]
 mod march_tests;
 #[cfg(test)]
 mod professions_tests;
+#[cfg(test)]
+mod rest_tests;
+#[cfg(test)]
+mod sally_tests;
 #[cfg(test)]
 mod shelter_tests;
 #[cfg(test)]
@@ -129,11 +143,21 @@ pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
 
 /// Go: `stepTroops`.
 pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRef>, dt: f64) {
+    rest::choose(w, v, isl.as_deref());
     for ti in 0..w.troops.len() {
         if matches!(w.troops[ti].kind.as_str(), "warrior" | "archer") && armor::step_errand(w, v, ti, dt) {
             continue; // EQ1.1: auf dem Weg zum Rüstungsschmied; sein Platz in der Reihe bleibt frei
         }
         w.troops[ti].spot.live = false;
+        let moves = w.troops[ti]
+            .job
+            .as_ref()
+            .is_some_and(|j| stairs_of(&j.r#type).is_some());
+        if moves && !w.troops[ti].serving() {
+            jobs::to_stairs(w, v, ti, dt); // NW10.5: als Wache in die Tiefe
+            spot::release(&mut w.troops[ti]);
+            continue;
+        }
         match w.troops[ti].kind.as_str() {
             crate::state::CITIZEN if w.troops[ti].wild => {
                 let anchor = w.troops[ti].anchor_x;
@@ -188,7 +212,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
     }
     let danger = danger_for(w, ti);
     // Bei Gefahr: Arbeit außerhalb der Mauern und Ausbauten liegen lassen und in die Burg.
-    if danger && leave_on_danger(w, w.troops[ti].job.as_ref()) {
+    if danger && (leave_on_danger(w, w.troops[ti].job.as_ref()) || jobs::leave_build(w, v, ti)) {
         release_job(w, ti);
     }
     if !danger {
@@ -197,6 +221,8 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
     let Some(kind) = w.troops[ti].job.as_ref().map(job_kind) else {
         if danger {
             flee::seek_shelter(w, v, ti, dt);
+        } else if let Some(x) = rest::place(w, v, ti) {
+            walk_to(w, v, ti, x, dt);
         } else {
             let hub_x = w.hub_x;
             wander(w, v, ti, hub_x, v.hub.home_radius_units, dt);

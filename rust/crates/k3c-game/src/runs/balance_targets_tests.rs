@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 use super::balance_tests::require_json_lines;
-use super::testutil::{WorkDir, call};
+use super::testutil::{WorkDir, call, data_dir};
 use super::*;
 
 /// Verletzte Ziele sind kein Fehler (Exit 0, BAL2.3): Der Bericht entsteht (.json, .md und .html).
@@ -197,4 +197,36 @@ fn tune_fehlbedienung() {
         let (code, _, _) = call("", &a);
         assert_ne!(code, EXIT_OK, "{a:?}: Fehler erwartet");
     }
+}
+
+/// B-1282/AC-01: Ist der Abbruch schon vor dem Start verlangt, läuft nichts und es entsteht kein Bericht.
+#[test]
+fn tune_mit_gesetztem_stopp_laeuft_nicht() {
+    let dir = WorkDir::new("tune-stopp");
+    let report_dir = dir.path();
+    let args = [
+        "balance",
+        "--targets",
+        "--seeds",
+        "1",
+        "--days",
+        "1",
+        "--progress",
+        "--tune",
+        "sweep",
+        "--param",
+        "economy.json:purse.startGold=8..20",
+        "--report-dir",
+        &report_dir,
+        "--data",
+        &data_dir(),
+    ]
+    .map(str::to_string);
+    let stop = Stop::never();
+    stop.trigger();
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = exec(&args, &mut "".as_bytes(), &mut out, &mut err, &stop);
+    assert_eq!(code, EXIT_ABORTED, "{}", String::from_utf8_lossy(&err));
+    assert!(!String::from_utf8_lossy(&out).contains("\"progress\""), "kein Lauf");
+    assert!(dir.files("tuning-", ".json").is_empty(), "kein Bericht");
 }

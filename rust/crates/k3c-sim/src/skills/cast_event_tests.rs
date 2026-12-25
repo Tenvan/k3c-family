@@ -1,7 +1,6 @@
-//! Ereignis `skillCast` (Go: `skills_cast_event_test.go`, B-674/AC-01): Aktive Skills melden Spieler, Skill, Wirkort und Radius;
-//! Flächenzauber am Ziel, ohne Ziel kein Ereignis (nur `castFailed`). Zwei Spieler melden getrennt. Alle Tests lesen
-//! Ereignisse und runden den Ort mit `unit_x` (events.go): sie warten auf RU19. Die Tests ab `own_` prüfen den Wirkort ohne
-//! Ereignisse.
+//! Ereignis `skillCast` (Go: `skills_cast_event_test.go`, B-674/AC-01): Aktive Skills melden Spieler, Skill, Wirkort und
+//! Radius; Flächenzauber am Ziel, ohne Ziel kein Ereignis (nur `castFailed`). Zwei Spieler melden getrennt. Die Tests ab
+//! `own_` prüfen den Wirkort ohne Ereignisse.
 
 use super::caster::cast_place;
 use super::testutil::*;

@@ -2,7 +2,7 @@
 //! Doppel-Truhe öffnet nur, wenn zwei gesteuerte Monarchen gleichzeitig davorstehen, und wirft mehr Gold. Daten:
 //! data/coop.json (`k3c-data/coop.rs`).
 //!
-//! Aktiv ist die Mechanik nur in Welten aus `coop.json › worlds` (nicht `standard`) und nur, solange auf der Insel
+//! Aktiv ist die Mechanik nur in Welten aus `features.coop` (nicht `standard`) und nur, solange auf der Insel
 //! mindestens zwei Monarchen gesteuert werden (`Player::free` false). Sonst ist jede Truhe eine normale Truhe (Solo
 //! verliert nichts). Das Kennzeichen wird aus Insel-Seed, Tiefe und Ort der Truhe berechnet (`k3c-rng`), nie gespeichert
 //! und ohne Eingriff in den Level-Generator.
@@ -25,11 +25,6 @@ mod mark_tests;
 #[cfg(test)]
 mod testutil;
 
-/// Kennt die Welt `world_id` Koop-Aktionen (`coop.json › worlds`)?
-pub fn world_has_coop(data: &Data, world_id: &str) -> bool {
-    data.coop.worlds.iter().any(|w| w == world_id)
-}
-
 /// Ist die Truhe an `x` der Insel mit dem Seed `seed` in der Tiefe `stage` eine Doppel-Truhe? Deterministisch, im Mittel
 /// jede `every_nth`-te Truhe; `every_nth` <= 1 kennzeichnet jede.
 pub fn is_double_chest(seed: &str, stage: i64, x: f64, every_nth: i64) -> bool {
@@ -42,7 +37,7 @@ pub fn is_double_chest(seed: &str, stage: i64, x: f64, every_nth: i64) -> bool {
 }
 
 impl Island {
-    /// Schaltet die Koop-Aktionen der Insel ein (nur Welten aus coop.json; Aufruf beim Bauen der Insel).
+    /// Schaltet die Koop-Aktionen der Insel ein (nur Welten mit `features.coop`; Aufruf beim Bauen der Insel).
     pub fn enable_coop(&mut self, data: &Data) {
         let cfg = Arc::new(data.coop.clone());
         for w in &mut self.stages {

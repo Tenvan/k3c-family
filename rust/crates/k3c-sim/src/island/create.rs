@@ -185,16 +185,16 @@ pub fn create_island_at(
         let w = create_stage(&b, d, seed, cycle_speed, start_time, opts, &vals)?;
         isl.stages.push(w);
     }
-    if crate::cargo::world_has_cargo(b.data, &b.world.id) {
-        isl.enable_cargo(b.data); // RU62.1: Fracht nur in Welten aus data/cargo.json
+    if b.world.features.cargo {
+        isl.enable_cargo(b.data); // RU62.1: Fracht nur in Welten mit `features.cargo`
     }
-    if crate::coop::world_has_coop(b.data, &b.world.id) {
-        isl.enable_coop(b.data); // RU62.3: Doppel-Truhe nur in Welten aus data/coop.json
+    if b.world.features.coop {
+        isl.enable_coop(b.data); // RU62.3: Doppel-Truhe nur in Welten mit `features.coop`
     }
-    isl.enable_mounts(b.data); // RU62.8: Welt-Reittier und Gatter nur in Welten aus data/mounts.json
-    isl.enable_weather(b.data); // RU62.5: Wetter nur in Welten aus data/weather.json
-    isl.enable_festival(b.data); // RU62.12: Frieden und Fest nur in Welten aus data/festival.json
-    isl.enable_hermit(b.data)?; // RU62.10: Einsiedler, Hütte und Hub-Platz nur in Welten aus data/hermits.json
+    isl.enable_mounts(b.data); // RU62.8: Welt-Reittier und Gatter nur in Welten mit `features.mount`
+    isl.enable_weather(b.data); // RU62.5: Wetter nur in Welten mit `features.weather`
+    isl.enable_festival(b.data); // RU62.12: Frieden und Fest nur in Welten mit `features.festival`
+    isl.enable_hermit(b.data)?; // RU62.10: Einsiedler, Hütte und Hub-Platz nur in Welten mit `features.hermit`
     isl.clear_mount_gate(b.data); // B-1391: Am Gatter kauft die Zahltaste das Reittier, dort steht kein Zahlziel
     isl.stages.iter_mut().for_each(super::storage_place::settle); // B-1391: erst, wenn alle Plätze stehen
 
@@ -234,14 +234,20 @@ fn create_stage(
     let mut w = create_world(biome, seed, &wo).map_err(|e| format!("insel: Stufe mit Tiefe {d}: {e}"))?;
     w.lair_boss = boss;
     w.side_lair = w.lair_boss.is_some() && d != b.first.lair_depth();
-    let island_sites = hub_of(&w).island_sites.clone();
-    for s in &island_sites {
-        let x = w.hub_x + s.offset_units;
-        let site = empty_site(&mut w, &s.kind, x);
-        w.sites.push(site);
-    }
-    super::harbor_start::plant_harbor_trees(&mut w, vals);
+    finish_stage(&mut w, vals);
     w.no_travel = true;
     // Go: `w.Stock = isl.Stock`: Der Vorrat liegt in `Island::stock`, die Stufe bekommt ihn nur im Schritt (Entscheidung 5).
     Ok(w)
+}
+
+/// Was die Insel nach `create_world` noch anhängt: ihre leeren Plätze und die Bäume am Hafen. Die Vergleichsstufe fürs
+/// Speichern (`fresh.rs`) braucht genau dasselbe.
+pub(super) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::WorldValues) {
+    let island_sites = hub_of(w).island_sites.clone();
+    for s in &island_sites {
+        let x = w.hub_x + s.offset_units;
+        let site = empty_site(w, &s.kind, x);
+        w.sites.push(site);
+    }
+    super::harbor_start::plant_harbor_trees(w, vals);
 }

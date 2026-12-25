@@ -136,6 +136,7 @@ fn zahlstelle_mit_preis_nur_fuer_den_monarchen() {
             paid: 1,
             payable: true,
             near: true,
+            recall: false,
         },
         ..Default::default()
     };

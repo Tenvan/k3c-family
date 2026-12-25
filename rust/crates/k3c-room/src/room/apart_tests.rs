@@ -3,6 +3,8 @@
 
 use std::collections::BTreeMap;
 
+use k3c_sim::crown::CROWN_GROUND;
+use k3c_sim::state::shared::Crown;
 use k3c_sim::state::{Player, PlayerCommand};
 
 use crate::room::save_testutil::{leave, logged, saved};
@@ -179,4 +181,35 @@ fn getrennt_beenden_und_weiterspielen() {
     let gold = (king(&mut m, &code, 0).gold, king(&mut m, &code, 1).gold);
     assert_eq!(gold, (6, 17));
     assert!(!logged(&m, "💥"), "kein Fehler im Log");
+}
+
+/// B-1008: Spieler 2 hat beim Beenden seine Krone verloren. Sie liegt nach dem Laden noch da, auch solange er fehlt, und er
+/// hebt sie nach dem Beitritt auf.
+#[test]
+fn verlorene_krone_wartet_auf_den_zweiten() {
+    let (mut m, code, _inbox) = split("krone");
+    let x = king(&mut m, &code, 1).x + 20.0;
+    king(&mut m, &code, 1).crown = Some(Crown {
+        owner: 1,
+        state: CROWN_GROUND.into(),
+        x,
+        ..Crown::default()
+    });
+    leave(&mut m, &code, PC, 1);
+    assert_eq!(saved(&m, "krone").players[1].crown_x, Some(x));
+    m.rooms.clear();
+    let (p, _again) = peer(2);
+    let code = m
+        .create(PC, p, "krone", false, 0, &[0], Options::default())
+        .expect("laden");
+    ticks(&mut m, &code, 5);
+    assert!(king(&mut m, &code, 1).free, "der zweite fehlt noch");
+    let lies = |m: &mut TestManager, code: &str| king(m, code, 1).crown.as_ref().map(|c| c.x);
+    assert_eq!(lies(&mut m, &code), Some(x));
+    assert_eq!(rm(&mut m, &code).add_slot(PC, 2, 1), Ok(()));
+    ticks(&mut m, &code, 5);
+    assert_eq!(lies(&mut m, &code), Some(x), "beim Beitritt nicht geschenkt");
+    king(&mut m, &code, 1).x = x;
+    ticks(&mut m, &code, 1);
+    assert_eq!(lies(&mut m, &code), None, "aufgehoben");
 }

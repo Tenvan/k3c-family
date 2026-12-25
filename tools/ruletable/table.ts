@@ -188,15 +188,18 @@ export function block(hubJson: string): string {
 
 const count = (text: string, part: string): number => text.split(part).length - 1;
 
+/** Start- und End-Marke eines Blocks. */
+export type Marks = readonly [start: string, end: string];
+
 // Anfang der Start-Marke und Ende der End-Marke.
-function span(doc: string): [from: number, to: number] {
-  if (count(doc, START) !== 1 || count(doc, END) !== 1) {
-    throw new Error(`marken ${JSON.stringify(START)} und ${JSON.stringify(END)} müssen je genau einmal vorkommen`);
+function span(doc: string, [start, end]: Marks = [START, END]): [from: number, to: number] {
+  if (count(doc, start) !== 1 || count(doc, end) !== 1) {
+    throw new Error(`marken ${JSON.stringify(start)} und ${JSON.stringify(end)} müssen je genau einmal vorkommen`);
   }
-  const from = doc.indexOf(START);
-  const to = doc.indexOf(END);
+  const from = doc.indexOf(start);
+  const to = doc.indexOf(end);
   if (to < from) throw new Error('ende-marke steht vor der Start-Marke');
-  return [from, to + END.length];
+  return [from, to + end.length];
 }
 
 /**
@@ -204,8 +207,8 @@ function span(doc: string): [from: number, to: number] {
  * byte-gleich, die Zeilenenden des Blocks folgen dem Dokument. Fehlt eine Marke, kommt sie doppelt vor oder steht das
  * Ende vor dem Start, ist das ein Fehler.
  */
-export function replaceBlock(doc: string, next: string): string {
-  const [from, to] = span(doc);
+export function replaceBlock(doc: string, next: string, marks: Marks = [START, END]): string {
+  const [from, to] = span(doc, marks);
   let text = next.replaceAll('\r\n', '\n');
   if (doc.includes('\r\n')) text = text.replaceAll('\n', '\r\n');
   return doc.slice(0, from) + text + doc.slice(to);

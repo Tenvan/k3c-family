@@ -19,7 +19,7 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
     (Siegvarianten), `island-sizes.json` (erlaubte Chunk-Anzahlen), `guards.json` (Gegnerlager), `ruins.json`
     (`hpShare`, `kinds`), `ship.json` (Ausbau-Abschnitte des Schiffs), `light.json` (Nachtlicht, Fackeln).
   - `biomes/` (eigene codemap) und `worlds/standard.json` (Standard-Welt mit Inseln, Tiefen, Planung).
-- Welt-Schalter (`worlds` ordnet einer Welt ihre Ausprägung zu, Welten ohne Eintrag wie `standard` haben die Regel nicht, alle Zahlen vorläufig):
+- Kataloge zu den Welt-Schaltern (welche Welt was hat, steht in `features` der Welt-Datei; alle Zahlen vorläufig):
   - `cargo.json` (Fracht auf dem Schiff: Börse, Kiste, Plätze, drei Ladeplätze `bays`, Abschnitt `hold`), `coop.json` (Koop-Aktion Doppel-Truhe: `everyNth`, `goldFactor`),
     `festival.json` (friedliche Insel und Fest nach dem Endboss, `fleeSpeedFactor`, `exitMarginUnits`), `hermits.json` (Einsiedler mit Hütte und Hub-Platz `hubSite`),
     `mounts.json` (Welt-Reittiere mit `sprite`-Schlüssel aus `paper.json`, `mountGate`), `weather.json` (Wetter je Welt, z. B. `taifun`, `flut`).

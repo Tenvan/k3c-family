@@ -68,7 +68,7 @@ impl Show {
         let files = files()?;
         let dry = Dry::read(&files);
         let mut lib = library();
-        lib.lay_dry(&dry, self::files()?, Box::new(Planner::open().unwrap()));
+        lib.lay_dry(&dry, self::files()?, Box::new(Planner::of_repo()));
         let first = dry.painted(&BTreeSet::new(), "", 0);
         lib.painted = Some(Rc::clone(&first));
         let mut world = library();
@@ -85,7 +85,7 @@ impl Show {
         }
         Some(Show {
             files,
-            planner: Planner::open().unwrap(),
+            planner: Planner::of_repo(),
             dry,
             lib,
             shelf,
@@ -109,7 +109,7 @@ impl Show {
     /// Lädt genau das Paket `need`.
     pub fn pack(&mut self, need: &Need) {
         let world = need.world.as_deref().unwrap_or_default();
-        let mount = self.planner.data.mounts.worlds.get(world);
+        let mount = self.planner.mount_of(world);
         let mount = mount.and_then(|m| rider_sheet(m));
         let own = mount.map(|sheet| [false, true].map(|second| Rider { sheet, second }));
         let mut ids = shared(&self.files);

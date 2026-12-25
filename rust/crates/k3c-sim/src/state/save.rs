@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use super::data::has_depth;
 use super::fehler::Fehler;
-use super::links::{count_fetching, guards_cleared_keys};
+use super::links::{count_fetching, guards_cleared_keys, values};
 use super::node_mark::marked_by_of;
 use super::omit::{is_false, is_zero_i64};
 use super::save_economy::{CraftSave, VagrantSave, craft_save, troops_save, vagrants_save, validate_economy};
@@ -202,6 +202,33 @@ pub fn without(all: &[String], now: &[String]) -> Vec<String> {
     all.iter().filter(|k| !have.contains(k)).cloned().collect()
 }
 
+/// Wie `without`, aber gezählt: je Schlüssel so viele Einträge, wie in `now` gegenüber `all` fehlen. Zwei Vorkommen am
+/// selben Ort haben denselben Schlüssel (B-1407).
+pub fn missing(all: &[String], now: &[String]) -> Vec<String> {
+    let mut left = counted(now);
+    all.iter().filter(|k| !take_one(&mut left, k)).cloned().collect()
+}
+
+/// Wie oft jeder Schlüssel vorkommt.
+pub fn counted(keys: &[String]) -> BTreeMap<String, usize> {
+    let mut out = BTreeMap::new();
+    for k in keys {
+        *out.entry(k.clone()).or_insert(0) += 1;
+    }
+    out
+}
+
+/// Nimmt ein Vorkommen von `k` heraus; `false`, wenn keines mehr da ist.
+pub fn take_one(counts: &mut BTreeMap<String, usize>, k: &str) -> bool {
+    match counts.get_mut(k) {
+        Some(n) if *n > 0 => {
+            *n -= 1;
+            true
+        }
+        _ => false,
+    }
+}
+
 /// Go: `nodeKey`.
 pub fn node_key(n: &ResourceNode) -> Option<String> {
     Some(key(&n.kind, n.x))
@@ -260,10 +287,11 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     h.armor_level = w.armor_level;
     h.troops = troops_save(w);
     h.vagrants = vagrants_save(w);
-    h.nodes_gone = without(&base.nodes, &keys(&w.nodes, node_key));
+    let gone = if values(w).native_rules { missing } else { without };
+    h.nodes_gone = gone(&base.nodes, &keys(&w.nodes, node_key));
     h.nodes_marked = keys(&w.nodes, |n| n.marked.then(|| key(&n.kind, n.x)));
     h.nodes_marked_by = marked_by_of(w);
-    h.pickups_taken = without(&base.pickups, &keys(&w.pickups, pickup_key));
+    h.pickups_taken = gone(&base.pickups, &keys(&w.pickups, pickup_key));
     h.guards_cleared = guards_cleared_keys(w);
     h.portals_down = w.portals_down.clone();
     h.shields = w.combat.shields + count_fetching(w);

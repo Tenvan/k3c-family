@@ -26,7 +26,7 @@ function worldPlace(paths: Paths, key: string, slot: string | undefined): Omit<F
   const file = `data/worlds/${world}.json`;
   if (!second) return { title, file };
   if (second === 'overrides') return { title: `${title}: ${rest.join('/')}`, file };
-  if (second === 'reittier') return { title: `${title}: Reittier`, file: 'data/mounts.json' };
+  if (second === 'reittier') return { title: `${title}: Reittier`, file };
   if (second === 'licht') return { title: `${title}: anderes Licht, ${label(rest[0])}`, file: `public/grafik/gemalt/objekte/licht-${rest[0]}-${world}/` };
   if (second === 'skins') return { title: `${title}: anderes Aussehen für ${rest.join('/')}`, file };
   const islands = list(data.islands);

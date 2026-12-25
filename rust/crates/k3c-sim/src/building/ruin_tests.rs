@@ -1,13 +1,11 @@
 //! Tests zu `ruin.rs` (Go: `building_ruin_test.go`, `building_ruin_preview_test.go`, `building_ruin_save_test.go`, WZ14.3, WZ14.8,
-//! B-468/AC-03, docs/rules/geplante-chunks.md § 8), mit 2 Spielern über `fixture_island`. Die Tests über `fixture_island`
-//! (`create_world`) warten auf RU18 (Zahlplatz `new_hub_site`); Entwickler-Aktionen (`DevBuildAll`, `DevCastleFall`) und
-//! die Vorschau-Funktionen kommen mit RU19, Insel-Spielstand und Zahlziel (`find_pay_target`, `pay_one_coin`) mit RU18.2.
-
-#![allow(clippy::unimplemented)] // Rümpfe der zwei ignorierten Tests (Port offen, B-1103)
+//! B-468/AC-03, docs/rules/geplante-chunks.md § 8), mit 2 Spielern über `fixture_island`.
 
 use super::repair::{repair, repair_job};
 use super::ruin::{add_ruin_sites, is_ruin, kind_hub_level, line_before_ruin, ruin_site};
 use super::testutil::*;
+use crate::economy::pay::pay_site;
+use crate::island::{Island, step_island};
 use crate::state::common::{apply_damage, destroy_site, is_dangerous};
 use crate::world::vals;
 use k3c_level::types::Ruin;
@@ -201,9 +199,35 @@ fn ruine_zerstoert_und_wiederaufbau_ab_hub_stufe_der_art() {
 
 /// Wiederaufbau wie jeder Bau (bezahlen, Bauer baut): volle HP der Art, die Kennung bleibt.
 #[test]
-#[ignore = "Port offen (B-1103): `unit::build` und `pay_site` sind für Tests nicht sichtbar (Produktionscode, nicht pub(crate))"]
 fn ruine_wiederaufbau_behaelt_kennung() {
-    unimplemented!("B-1103: fixture_island, unit::build (pub(crate) machen), pay_site")
+    let (mut isl, data) = fixture_island();
+    let w = &mut isl.stages[0];
+    let v = vals(w);
+    (w.hub_level, w.cycle_speed) = (2, 0.0);
+    let si = ruin_of(w, "barracks");
+    let (id, x, mut coins) = (w.sites[si].id, w.sites[si].x, 0);
+    destroy_site(w, id);
+    w.players[1].gold = 1000;
+    while w.sites[si].state == "unpaid" {
+        pay_site(w, &v, None, 1, id);
+        coins += 1;
+        assert!(coins <= 1000, "nie bezahlt");
+    }
+    assert_eq!(coins, v.buildings["barracks"].cost.gold, "voller Preis");
+    w.sites[si].state = "waitingWorker".into(); // das Material ist da
+    w.troops.clear(); // sonst nimmt der Handwerker der Burg den Auftrag und läuft erst hin
+    let ti = add_peasant(w, x, "");
+    w.troops[ti].hammer = true;
+    let built = |isl: &Island| isl.stages[0].site(id).is_some_and(|s| s.state == "built");
+    let limit = (3.0 * v.buildings["barracks"].build_seconds / DT) as usize;
+    for _ in 0..limit {
+        if !built(&isl) {
+            step_island(&mut isl, &[], &data.difficulty, DT);
+        }
+    }
+    let s = isl.stages[0].site(id).expect("Kaserne");
+    let hp = v.buildings["barracks"].hp;
+    assert_eq!((s.state.as_str(), s.ruin, s.hp), ("built", true, hp));
 }
 
 /// Burgfall (castleLosses): Ruinen kehren in den Ausgangszustand zurück, auch nach Zerstörung oder voller Reparatur;
@@ -283,14 +307,6 @@ fn ruine_bleibt_nach_ausbau_beschaedigt() {
         r.is_ok() && w.sites[si].ruin && w.sites[si].state == "unpaid",
         "nicht gebaut in der Vorschau"
     );
-}
-
-/// Vorrang beim Bezahlen: Liegt eine Ruine in Zahl-Reichweite eines unbezahlten Bauplatzes der Mauerlinien, gehen die Münzen
-/// an den Linien-Platz, nicht an Produkt oder Ausbau der Ruine; genau auf wall.x und knapp daneben.
-#[test]
-#[ignore = "Port offen (B-1103): `find_pay_target` und `pay_one_coin` sind für Tests nicht sichtbar (Produktionscode, nicht pub(crate))"]
-fn linien_platz_vor_ruine_beim_bezahlen() {
-    unimplemented!("B-1103: fixture_island, find_pay_target, pay_one_coin")
 }
 
 /// Eigener Test (ohne Go-Gegenstück, läuft ohne `create_world`): `is_ruin` kennt nur Ruinen der Planung, `ruin_site` baut

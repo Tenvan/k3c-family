@@ -1,12 +1,11 @@
 //! Tests zu `hub_level_test.go` (W1.1, B-112/AC-01, AC-03, Sprint W1 AC-01; GEB17.4, B-592/AC-02): Hub-Ausbau an der Burg
-//! und Sperre nach Hub-Stufe. Werte aus data/. Die Tests, die `step` rechnen, warten auf RU18.4 und RU18.5
-//! (`merchant_dawn`, `step_passives`, `speed_of`). Dazu eigene Tests der Funktionen ohne Schritt.
+//! und Sperre nach Hub-Stufe. Werte aus data/. Dazu eigene Tests der Funktionen ohne Schritt.
 
 use k3c_data::hub::Stock;
 
 use super::level::{
-    add_cost, finish_upgrade, hub_gate, hub_step_of, hub_steps, level_of, new_hub_site, next_level, pay_upgrade,
-    site_hub_level, step_upgrade, upgrade_payable,
+    add_cost, finish_upgrade, hub_gate, hub_step_of, hub_steps, level_of, locked_by_hub, new_hub_site, next_level,
+    pay_upgrade, site_hub_level, step_upgrade, upgrade_payable,
 };
 use super::testutil::{hub, make_island};
 use crate::economy::site_payable;
@@ -226,6 +225,41 @@ fn hub_platz_erst_ab_hub_stufe() {
 }
 
 // Eigene Tests der Funktionen ohne `step` (Go prüft sie nur über die Schritte oben).
+
+/// B-1251: Die Anzeige nennt genau die Hub-Stufe, an der `next_level` scheitert.
+#[test]
+fn gesperrter_ausbau_nennt_die_hub_stufe() {
+    let mut w = quiet_world();
+    w.vals = Some(vals(&w));
+    let at = |w: &mut World, kind: &str, level: i64, hub_level: i64| {
+        w.hub_level = hub_level;
+        let s = crate::state::Site {
+            id: 9000,
+            kind: kind.into(),
+            state: "built".into(),
+            level,
+            ..Default::default()
+        };
+        (locked_by_hub(w, &s), next_level(w, None, &s).is_some(), s)
+    };
+    for kind in ["tower", "wall"] {
+        assert_eq!(at(&mut w, kind, 0, 1).0, Some(2), "{kind}: Stufe 0 zählt als 1");
+        assert_eq!(at(&mut w, kind, 2, 2).0, Some(3), "{kind}");
+        let (locked, open, mut s) = at(&mut w, kind, 2, 5);
+        assert_eq!((locked, open), (None, true), "{kind}: frei");
+        let (locked, open, _) = at(&mut w, kind, 5, 5);
+        assert_eq!((locked, open), (None, false), "{kind}: höchste Stufe");
+        w.hub_level = 1;
+        s.upgrade = "building".into();
+        assert_eq!(locked_by_hub(&w, &s), None, "{kind}: Ausbau läuft");
+        s.upgrade.clear();
+        s.state = "unpaid".into();
+        assert_eq!(locked_by_hub(&w, &s), None, "{kind}: noch nicht gebaut");
+    }
+    assert_eq!(at(&mut w, "ship", 1, 1).0, None, "Schiff");
+    let hub = w.hub_site.clone().expect("Hub-Platz");
+    assert_eq!(locked_by_hub(&w, &hub), None, "Hub-Platz");
+}
 
 #[test]
 fn new_hub_site_ist_die_gebaute_burg() {

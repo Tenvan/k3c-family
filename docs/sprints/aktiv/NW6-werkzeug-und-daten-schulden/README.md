@@ -72,15 +72,15 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW6.1 | `NW6.1-planung-sprint-pruefen.md` | Umsetzung | autonom | offen |
-| NW6.2 | `NW6.2-stillgelegte-sim-tests.md` | Umsetzung | autonom | offen |
-| NW6.3 | `NW6.3-regeltexte-heute.md` | Umsetzung | autonom | offen |
-| NW6.4 | `NW6.4-haenger-anzeigen-messen.md` | Umsetzung | autonom | offen |
-| NW6.5 | `NW6.5-workbench-speicher-messen.md` | Umsetzung | autonom | offen |
-| NW6.6 | `NW6.6-abbruch-je-lauf.md` | Umsetzung | autonom | offen |
-| NW6.7 | `NW6.7-welt-schalter-simulation.md` | Umsetzung | autonom | offen |
-| NW6.8 | `NW6.8-welt-schalter-werkzeuge.md` | Umsetzung | autonom | offen |
-| NW6.9 | `NW6.9-review.md` | Review | autonom | offen |
+| NW6.1 | `NW6.1-planung-sprint-pruefen.md` | Umsetzung | autonom | fertig |
+| NW6.2 | `NW6.2-stillgelegte-sim-tests.md` | Umsetzung | autonom | fertig |
+| NW6.3 | `NW6.3-regeltexte-heute.md` | Umsetzung | autonom | fertig |
+| NW6.4 | `NW6.4-haenger-anzeigen-messen.md` | Umsetzung | autonom | verworfen |
+| NW6.5 | `NW6.5-workbench-speicher-messen.md` | Umsetzung | autonom | verworfen |
+| NW6.6 | `NW6.6-abbruch-je-lauf.md` | Umsetzung | autonom | fertig |
+| NW6.7 | `NW6.7-welt-schalter-simulation.md` | Umsetzung | autonom | fertig |
+| NW6.8 | `NW6.8-welt-schalter-werkzeuge.md` | Umsetzung | autonom | fertig |
+| NW6.9 | `NW6.9-review.md` | Review | autonom | fertig |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
@@ -93,6 +93,7 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-25, Claude (Second Worker): AC-01, AC-02, AC-03 und AC-06 durch Tests belegt (Ergebnisse NW6.1 bis NW6.9). AC-04 bis auf drei Tests in `hud/story_tests.rs`, die auf B-1102 warten.
+Behoben: fünf ruhende Tests in `k3c-game/src/props` laufen wieder, alte Goldpreise des Hub-Ausbaus in `stufen.md`.
+AC-05 und AC-07 entfallen, 🧑 hat die Messungen (NW6.4, NW6.5) und die Tickets B-895 und B-1376 verworfen.
+Der Sprint bleibt aktiv: Abnahme von B-1429 durch Ralf. Kein Lauf für Sim, Balance oder Gen nötig.

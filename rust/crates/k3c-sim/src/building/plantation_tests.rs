@@ -1,5 +1,5 @@
 //! Tests zu `plantation.rs` (Go: `building_plantation_test.go`, W2.1, B-114/AC-03, AC-04, Sprint W2 AC-02): Plantage an
-//! beiden Baumschule-Plätzen, Werte aus data/buildings.json. Die Tests über `step` und `create_world` warten auf RU18.
+//! beiden Baumschule-Plätzen, Werte aus data/buildings.json.
 
 use super::plantation::{plot_x, step_plantations};
 use super::testutil::*;

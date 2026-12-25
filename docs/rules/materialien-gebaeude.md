@@ -36,10 +36,10 @@ Jeder Hub (jede Stufe einer Insel) hat eine **Ausbaustufe 1 bis 5**. Stufe n sch
 
 | Ausbau auf Stufe | Kosten | Bauzeit (Startwert, Q44) | Zielkorridor |
 |---|---|---|---|
-| 2 | 100 Stein + 50 Gold | 20 s | erreicht vor Tag 5: 60–85 % |
-| 3 | 150 Kupfer + 100 Gold | 30 s | erreicht vor Tag 10: 40–70 % |
-| 4 | 200 Eisen + 200 Gold | 40 s | Korridor mit B-099 (Insel 1 Stufe 4 noch nicht gebaut) |
-| 5 | 250 Kristall + 400 Gold | 50 s | Korridor mit B-099 |
+| 2 | 100 Stein + 14 Gold | 20 s | erreicht vor Tag 5: 60–85 % |
+| 3 | 150 Kupfer + 22 Gold | 30 s | erreicht vor Tag 10: 40–70 % |
+| 4 | 200 Eisen + 35 Gold | 40 s | Korridor mit B-099 (Insel 1 Stufe 4 noch nicht gebaut) |
+| 5 | 250 Kristall + 55 Gold | 50 s | Korridor mit B-099 |
 
 Begründung: Fortschritt über Tiefe und Material, kein reines Goldsparen. Daten: neu `data/hub.json` › `levels` (SIM legt an). Die Kosten je Stufe verteilen sich seit GEB17 auf 3 Ausbauschritte mit Material-Tor im letzten Schritt ([`stufen.md`](stufen.md) § 8, B-592); die Tabelle nennt die Summe ohne Tor.
 
@@ -64,7 +64,7 @@ des Snapshots (`docs/protocol.md` › Wirtschaft). Wie in Kingdom Two Crowns beg
 
 ## 3. Gebäude je Hub-Stufe
 
-**Goldbeträge:** Viele Preise in diesem Abschnitt stehen noch in den Werten vor der Münzskala (`wirtschaft.md` § 8). Gültig ist, was in `data/buildings.json` und `data/hub.json` steht.
+**Kosten, HP und Bauzeit** aller Gebäude stehen in der erzeugten Tabelle vor § 3.1. Preise, die nur im Code stehen, nennt der Text mit Fundstelle.
 
 **Alles wird an festen Bauplätzen gebaut**, wie im Vorbild Kingdom Two Crowns (Q43, 2026-10-04). Kein Platz bewegt sich, nur die beiden Lager ziehen mit der äußersten Mauer um (§ 3.2, B-1391); jeder Platz trägt ein Gebäude und wird am selben Ort auf die nächste Stufe ausgebaut. Es gibt **kein Bau-Menü**, die Taste Y bleibt frei (Q34/Q06, 2026-10-04). Umsetzung: B-206 (Sprint W0).
 
@@ -74,13 +74,13 @@ des Snapshots (`docs/protocol.md` › Wirtschaft). Wie in Kingdom Two Crowns beg
 | **Lager-Platz** (native Regel, B-1391) | je Seite einer, direkt hinter der äußersten gebauten Mauer; ohne Mauer ±40, hinter dem Platz der innersten. Dafür rückt der Heilplatz auf −24 (alter Platz des Lagers) und die Rüstkammer auf +32 | Hub-Stufe 2, jedes Lager einzeln | § 3.2 |
 | **Mauer- und Turm-Platz** (Zone) | je Seite und Zone 1 bis 3 Mauern und 1 bis 3 Türme, verteilt per Seed; Zone 1 hat festen Baugrund bei Mauer ±44 und Turm ±36 | Zone n ab Hub-Stufe n sichtbar; bezahlbar, sobald im Freiraum (6 Units) keine Bäume und Felsen stehen, innere Mauern müssen nicht gebaut sein (B-652) | B-652, Q48 (ersetzt Linien) |
 | **Baumschul-Platz** | je Seite ein Platz in einem Wald-Chunk hinter Linie 2, vom Generator deterministisch gewürfelt (nur Tiefe 0, Biom Wald); auf ihm stehen Bäume | Hub-Stufe 1, **erst nach dem Roden** (§ 3.3) | B-636 (ersetzt Q51) |
-| **Angebots-Anhang** | Zahlziel mit festem `dx` am Gebäude (`data/buildings.json`), z. B. Schwert an der Werkstatt `dx +4` | entsteht mit dem Bau des Gebäudes | Q52, Q53 |
+| **Angebots-Anhang** | Zahlziel mit festem `dx` am Gebäude (`data/buildings.json`), z. B. Schwert an der Schmiede `dx +4` | entsteht mit dem Bau des Gebäudes | Q52, Q53 |
 
 **Seit B-652 (BS12) gibt es keine festen Mauerlinien und keinen Tor-Platz mehr.** Die frühere Linie 1 lebt als **Baugrund der Zone 1** weiter (Mauer ±44, Turm ±36, `data/hub.json › sitePlacement`); Hub-Plätze liegen zwischen Baugrund und den übrigen Plätzen der Zone, sie sind ungeschützt, bis dort Mauern stehen. **Zerstörung:** Wird die äußerste gebaute Mauer zerstört, ist die nächste innere das Tor. **Camps** und Truhen dürfen innerhalb der Zonen liegen, die Plätze halten ≥ 4 Units Abstand zu ihnen (Zahlziel-Regel); validiert werden nur Portale (außerhalb von `sitePlacement.outsideUnits`), Ressourcen und Truhen zwischen den Plätzen sind erlaubt. Krieger-Posten sind keine Bauplätze, sie leiten sich von der äußersten gebauten Mauer ab (Q46, `buerger.md` § 1).
 
 **Verteilte Mauer- und Turm-Plätze (B-652, BS12, 🧑 2026-10-28):** Der Generator legt je Seite und **Zone** (ein Chunk breit, ab `sitePlacement.zoneStartUnits`, 5 Zonen, Zone n ab Hub-Stufe n sichtbar) **1 bis 3 Mauer-Plätze und 1 bis 3 Turm-Plätze** per Seed an (eigener RNG-Strom `…:wallsites`, die übrigen Ströme und Golden-Level bleiben). Ein Teil der Türme (`towerNearShare` 60 %) steht **4 bis 10 Units** neben einer Mauer der Zone (Beschluss 2 bis 10; unter 4 Units unterschreitet den Mindestabstand zweier Zahlziele, Glossar › Zahlziel); Plätze liegen nie näher als 4 Units zu Hub-Plätzen, Burg, Portal, Camp, Truhe, Ausgang und Bau und nicht in Lava-Chunks. Ein Platz wird bezahlbar, sobald im `clearRadiusUnits` (6) keine Bäume und Felsen mehr stehen; innere Mauern müssen nicht gebaut sein. **Das Tor ist die äußerste gebaute Mauer je Seite** und wird wie eine Mauer ausgebaut; ein eigenes Tor-Gebäude gibt es nicht mehr.
 
-**Auswahl am Platz** (Q34, Q52, 2026-10-04): Bietet ein Gebäude mehrere Angebote (Werkstatt, Schmiede, Rüstkammer), hat jedes Angebot ein **eigenes Zahlziel** als Anhang mit festem `dx` am Gebäude, keine neue Taste; alle `dx` liegen frei (Test). Ausgebildet bzw. aufgewertet wird der nächste freie Bauer bzw. Bogenschütze/Krieger.
+**Auswahl am Platz** (Q34, Q52, 2026-10-04): Bietet ein Gebäude mehrere Angebote (heute die Werkstatt), hat jedes Angebot ein **eigenes Zahlziel** als Anhang mit festem `dx` am Gebäude, keine neue Taste; alle `dx` liegen frei (Test). Ausgebildet wird der nächste freie Bauer.
 
 <!-- rules:hub-levels:start -->
 | Hub-Stufe | Material | Hub-Plätze | Mauer- und Turm-Zone | Händler |
@@ -98,41 +98,56 @@ Zusatzgebäude: **Lager** (Stufe 2), Taverne (Stufe 2), Heilplatz (Stufe 3).
 
 Der Block zeigt die Rohdaten. Das Spiel (native Regeln) stellt ein Lager auf jede Seite, den Heilplatz auf −24 und die Rüstkammer auf +32 (`k3c-sim/src/island/storage_place.rs › with_storages`); Preise, Hub-Stufen und die Plätze der Mauern und Türme bleiben.
 
+**Kosten der Gebäude** (aus `data/buildings.json`, `task gen:rules`; nicht von Hand ändern). „/“ trennt die Werte der Stufen bzw. Tiefen, ein einzelner Wert gilt für alle. Stufe n ist die Ausbau-Stufe am selben Platz (ab Hub-Stufe n), Tiefe die Stufe der Insel, auf der die Treppe steht (`costByDepth`, B-631).
+
+<!-- rules:building-costs:start -->
+| Gebäude | Werte je | Material | Gold | HP | Bauzeit |
+|---|---|---|---|---|---|
+| Burg/Thron | – | – | – | 1000 | 0 s |
+| Mauer | Stufe 1 bis 5 | 20 Holz / 30 Stein / 40 Kupfer / 50 Eisen / 60 Kristall | 2 / 3 / 4 / 8 / 12 | 300 / 600 / 1000 / 1600 / 2500 | 6 s / 9 s / 12 s / 16 s / 20 s |
+| Turm | Stufe 1 bis 5 | 50 Holz / 75 Stein / 100 Kupfer / 125 Eisen / 150 Kristall | 4 / 6 / 10 / 15 / 25 | 200 / 400 / 700 / 1100 / 1700 | 10 s / 15 s / 20 s / 27 s / 33 s |
+| Werkstatt | – | 40 Holz | 4 | 150 | 8 s |
+| Bogner | – | 40 Holz | 4 | 150 | 8 s |
+| Lager | Stufe 1 bis 5 | 50 Stein / 75 Stein / 100 Kupfer / 125 Eisen / 150 Kristall | 4 / 6 / 10 / 15 / 25 | 200 / 400 / 700 / 1100 / 1700 | 8 s / 12 s / 16 s / 22 s / 26 s |
+| Baumschule | Stufe 1 bis 5 | 30 Holz / 45 Stein / 60 Kupfer / 75 Eisen / 90 Kristall | 3 / 3 / 6 / 10 / 15 | 100 / 200 / 350 / 550 / 850 | 8 s / 12 s / 16 s / 22 s / 26 s |
+| Kaserne | Stufe 1 bis 5 | 60 Stein / 90 Stein / 120 Kupfer / 150 Eisen / 180 Kristall | 6 / 8 / 12 / 20 / 30 | 200 / 400 / 700 / 1100 / 1700 | 12 s / 18 s / 24 s / 32 s / 40 s |
+| Treppe hoch | Tiefe 1 bis 4 | 100 Holz / 100 Stein / 100 Kupfer / 100 Eisen | 10 | 500 | 20 s |
+| Treppe runter | Tiefe 0 bis 3 | 100 Holz / 100 Stein / 100 Kupfer / 100 Eisen | 10 | 500 | 20 s |
+| Taverne | Stufe 1 bis 5 | 60 Stein / 90 Stein / 120 Kupfer / 150 Eisen / 180 Kristall | 6 / 8 / 12 / 20 / 30 | 150 / 300 / 525 / 825 / 1275 | 12 s / 18 s / 24 s / 32 s / 40 s |
+| Heilplatz | Stufe 1 bis 5 | 50 Kupfer / 75 Stein / 100 Kupfer / 125 Eisen / 150 Kristall | 6 / 8 / 12 / 20 / 30 | 150 / 300 / 525 / 825 / 1275 | 12 s / 18 s / 24 s / 32 s / 40 s |
+| Schmiede | – | 80 Kupfer | 10 | 250 | 16 s |
+| Rüstkammer | – | 100 Eisen | 15 | 350 | 16 s |
+<!-- rules:building-costs:end -->
+
 ### 3.1 Mauern und Türme (Stufen 1 bis 5)
 
-| Stufe | Material | Mauer: Kosten | Mauer: HP | Mauer: Bauzeit | Turm: Kosten | Turm: HP | Turm: Bauzeit |
-|---|---|---|---|---|---|---|---|
-| 1 | Holz | 20 Holz + 5 Gold | 300 | 6 s | 50 Holz + 20 Gold (wie heute) | 200 | wie heute |
-| 2 | Stein | 30 Stein + 10 Gold | 600 | 9 s | 75 Stein + 25 Gold | 400 | 15 s |
-| 3 | Kupfer | 40 Kupfer + 20 Gold | 1000 | 12 s | 100 Kupfer + 50 Gold | 700 | 20 s |
-| 4 | Eisen | 50 Eisen + 40 Gold | 1600 | 16 s | 125 Eisen + 100 Gold | 1100 | 27 s |
-| 5 | Kristall | 60 Kristall + 80 Gold | 2500 | 20 s | 150 Kristall + 200 Gold | 1700 | 33 s |
+Baustoff der Stufen 1 bis 5: Holz, Stein, Kupfer, Eisen, Kristall. Kosten, HP und Bauzeit je Stufe: Tabelle der Kosten in § 3.
 
-Turm: Kosten und Bauzeiten der Stufen 2–5 sind Startwerte (Q45, 2026-10-04), Ausbau am selben Platz; 2 Bogenplätze, +3 Reichweite. Stufe 5 ist der **Zaubertum**: Flächenschaden statt Bogen, als eigener Schuss mit den Startwerten 40 Schaden, Radius 3, Reichweite 13, alle 1,5 s; die Schützen steigen beim Ausbau ab und zählen weiter als Kämpfer (Q31, 2026-10-04). Daten: `data/buildings.json` (SIM legt Stufen an).
+Turm: Die Stufen 2–5 sind Startwerte (Q45, 2026-10-04), Ausbau am selben Platz; 2 Bogenplätze, +3 Reichweite. Stufe 5 ist der **Zaubertum**: Flächenschaden statt Bogen, als eigener Schuss mit den Startwerten 40 Schaden, Radius 3, Reichweite 13, alle 1,5 s; die Schützen steigen beim Ausbau ab und zählen weiter als Kämpfer (Q31, 2026-10-04). Daten: `data/buildings.json`.
 Zielkorridor: Erste Mauer vor Ende Tag 1 in ≥ 90 %; erster Turm vor Ende Tag 2 in ≥ 70 %.
 
-**Eigene Stufen weiterer Gebäude (GEB13, B-569, Annahme bis 🧑 widerspricht):** Lager, Baumschule, Kaserne, Taverne und Heilplatz haben wie Mauer und Turm `levels` 1–5 in `data/buildings.json` (Ausbau am selben Platz, Stufe n ab Hub-Stufe n, Material je Stufe wie in § 2, Kosten, HP und Bauzeit wie beim Turm skaliert: Material ×1/1,5/2/2,5/3, Gold ×1/1,25/2,5/5/10, HP ×1/2/3,5/5,5/8,5, Bauzeit ×1/1,5/2/2,7/3,3; Startwerte, Stufe 1 = Grundwerte). Die Grafik folgt der Stufe des Platzes. Werkstatt, Schmiede und Rüstkammer haben keine `levels`: ihr Zahlziel nimmt schon Produkte an (Bogen, Elite, Rüstung), und die Grafik folgt weiter der Hub-Stufe.
+**Eigene Stufen weiterer Gebäude (GEB13, B-569, Annahme bis 🧑 widerspricht):** Lager, Baumschule, Kaserne, Taverne und Heilplatz haben wie Mauer und Turm `levels` 1–5 in `data/buildings.json` (Ausbau am selben Platz, Stufe n ab Hub-Stufe n, Material je Stufe wie in § 2, Kosten, HP und Bauzeit wie beim Turm skaliert: Material ×1/1,5/2/2,5/3, Gold nach der Münzskala (`wirtschaft.md` § 8), HP ×1/2/3,5/5,5/8,5, Bauzeit ×1/1,5/2/2,7/3,3; Startwerte, Stufe 1 = Grundwerte). Die Grafik folgt der Stufe des Platzes. Werkstatt, Schmiede und Rüstkammer haben keine `levels`: ihr Zahlziel nimmt schon Produkte an (Werkzeuggürtel, Schwert, Rüstung), und die Grafik folgt weiter der Hub-Stufe.
 
 ### 3.2 Wirkungen der übrigen Gebäude
 
-| Gebäude | Wirkung | Kosten und HP |
-|---|---|---|
-| **Burg** | Hub-Kern; fällt sie, wirkt der Niederlage-Modus (`stufen.md` § 4) | HP 1000 |
-| **Mauer** | blockiert Gegner (außer `ignoresWalls`) | siehe 3.1 |
-| **Tor** | Kein eigenes Gebäude (B-652, BS12): Die äußerste gebaute Mauer einer Seite ist das Tor; eigene Bürger und Spieler passieren, Gegner nicht (für Gegner wie jede Mauer: Hindernis und Angriffsziel); wandert nach innen, wenn die äußerste Mauer zerstört wird, und nach außen, wenn weiter außen gebaut wird | Ausbau wie die Mauer (Stufen 1–5, Stufe n ab Hub-Stufe n) |
-| **Werkstatt** (Handwerkerbedarf) | stellt **Werkzeuggürtel** her (Hammer, Spitzhacke, Axt; bis 3 im Regal, Preis 30 Holz + 10 Stein + 3 Gold als native Regel, ECO1.3/B-1193; ohne native Regeln der Hammer zu `hammerCost`, B-951) und (ohne native Regeln) Schwerter (bis 3 im Regal; Schwert-Zahlziel als Anhang `dx +4`, Q53; mit nativen Regeln stellt sie der Waffenschmied her, FG1.2); bildet Bergmann und Baumeister aus | wie heute (40 Holz + 15 Gold, 150 HP) |
-| **Bogner** (Code `bowyer`, B-951) | stellt **Bögen** her (bis 3 im Waffenregal, Herstellungszeit 10 s, Preis des Bogens aus `troops.json`); Hub-Platz −28, ab Hub-Stufe 1; Grafik: Platzhalter Werkstatt, Asset `bogner` offen | Kosten, HP und Bauzeit wie die frühere Bogen-Werkstatt (40 Holz + Gold, 150 HP, 8 s) |
-| **Baumschule** (Code `nursery`) | Baumplantage: 6 Plätze, je Platz alle 30 s ein Baum (10 Holz), siehe § 1; steht auf einem Baumschul-Platz im Wald, kaufbar erst nach dem Roden (§ 3.3, B-636) | 30 Holz + Gold nach Münzskala (`wirtschaft.md` § 8), 100 HP |
-| **Kaserne** | Truppen-Limit +10 (Basis 10, einfach gebaut); Regel und Prüfung beim Waffe-Holen: `buerger.md` § 3 | wie heute (60 Stein + 30 Gold, 200 HP) |
-| **Lager** | +300 Kapazität je Rohstoff für die Insel; Arbeiter bringen Material hierher oder zur Burg. **Native Regel (🧑 2026-12-24, B-1391):** je Seite der Burg ein eigenes Lager mit eigener Stufe, beide zählen einzeln. Es steht als letztes Gebäude burgseitig der **äußersten gebauten Mauer** seiner Seite. Wird weiter außen eine Mauer fertig oder fällt die äußerste, zieht es innerhalb einer Sekunde in einem Zug um; Stufe, HP und Zahlstand bleiben. Baut oder repariert gerade jemand daran, zieht es erst danach um. Abstand: 4 Units zu jedem Zahlziel, mit freier Lücke von 1,5 Units zwischen den Bildern, wenn das höchstens 10 Units hinter der Mauer geht. Stehen dort Mauer- und Turm-Plätze zu dicht, rückt es bis zur nächsten Lücke nach innen. Nur wo zwischen Mauer und dem nächsten Gebäude (Baumschule, Schiff, Taverne) keine Lücke ist, steht es vor diesem Gebäude. Der Ort steht nicht im Spielstand, er folgt aus den Mauern | Startwert: 50 Stein + 20 Gold, HP 200, Bauzeit 8 s |
-| **Taverne** | bei jedem `dawn` ein Landstreicher an der Taverne, solange dort weniger als 2 stehen; Wanderradius 6; eigene Werte in `data/` (Q30, 2026-10-04). **Native Regel:** Wo ein Camp fällt (seine 2 bis 3 Bäume sind gefällt oder es liegt innerhalb einer fertigen Mauer, `buerger.md` § 1), entsteht ein weiterer Taverne-Platz (B-1187, B-1392) | Startwert: 60 Stein + 30 Gold, HP 150, Bauzeit 12 s (Q26, gilt nach Q43) |
-| **Heilplatz** | heilt Truppen (Kämpfer) und Spieler in Reichweite, **immer** (auch im Kampf); Startwerte 5 HP/s, Radius 6 um den Platz (Q32, 2026-10-04) | Startwert: 50 Kupfer + 30 Gold, HP 150, Bauzeit 12 s (Q26, gilt nach Q43) |
-| **Schmiede** (Waffenschmied, FG1.2/B-1200) | **Native Regel:** stellt **Schwerter** her (bis 3 im Regal, 10 s; Zahlziel als Anhang `dx +4`); ein Bürger holt sich das Schwert selbst und wird Soldat (Krieger). Das Elite-Angebot entfällt. Ohne native Regeln (Go-Parität): Elite-Upgrades wie bisher (Werte in `buerger.md`) | Startwert: 80 Kupfer + 50 Gold, HP 250, Bauzeit 16 s (Q26, gilt nach Q43) |
-| **Rüstkammer** (Rüstungsschmied, FG1.2/B-1200) | **Native Regel:** stellt **Rüstungen** her (bis 3 im Regal, 30 s, Preis 30 Eisen + 8 Gold); Soldat oder Bogenschütze nimmt sie und wird Elite-Soldat bzw. Elite-Bogenschütze (nächste Figur zum Gebäude, ohne Kandidat bleibt sie im Regal). **Der Hub-HP-Bonus der Rüstungsstufen entfällt.** Ohne native Regeln (Go-Parität): Rüstungsstufen wie bisher | Startwert: 100 Eisen + 100 Gold, HP 350, Bauzeit 16 s (Q26, gilt nach Q43) |
-| **Bauwerk der Welt** (B-972, Code je Figur `building`; vorläufig) | Gebäude der besonderen Figur (`buerger.md` § 1), **einmalig je Insel**, ohne Ausbau (keine `levels`). Fester Hub-Platz `hermitHall` an der Oberfläche (Tiefe 0; `data/hermits.json` › `hubSite`, ab Hub-Stufe 2, Versatz 48 Units, rechts neben der Rüstkammer, weil links neben dem Heilplatz kein Platz ist, B-1371; er steht nicht in `data/hub.json` und besteht dessen Prüfung, `k3c-sim/src/hermit/validate.rs`). Gebaut wird nach der Zahlung an der Hütte, ohne Bauer und Material: nur die Bauzeit zählt (Zustand `hermitBuilding`). **Dauerbonus für die ganze Insel (alle Stufen), solange es steht:** **Dojo** (Sengoku, `swordsmith`): Schaden der Krieger und Schützen × `damageFactor` (vorläufig 1,15); **Schrein** (Nil, `priestess`): heilt bei Tagesanbruch jede stehende Mauer um `wallHealFraction` ihrer vollen HP (vorläufig 0,25), höchstens bis zur vollen HP; **Tranhütte** (Polar, `whaler`): Fackeln und Sicht reichen weiter, **geplant** mit der Polar-Welt samt Sichtregel. Ist es zerstört, **ruht der Bonus** bis zur Reparatur | Preis (Münzen an der Hütte) 20, Bauzeit 20 s, HP je Figur in `data/hermits.json` (vorläufig) |
-| **Treppen** | Verbindung zur Stufe darüber/darunter, je 1 je Hub, ab Hub-Stufe 2 (runter auf Tiefe 0: ab Hub-Stufe 1); eine fertige Treppe setzt die Gegentreppe ohne Kosten (B-1385) | Treppe runter auf Stufe d: 100 Material der Stufe d + 10 Gold (Wald Holz, Höhle Stein, Mine Kupfer, Eisenstollen Eisen); Treppe hoch auf Stufe d: 100 Material der Stufe d−1 + 10 Gold (Höhle Holz, Mine Stein, Eisenstollen Kupfer, Kristallhöhle Eisen); HP 500, 20 s (B-631, `costByDepth`) |
+| Gebäude | Wirkung |
+|---|---|
+| **Burg** | Hub-Kern; fällt sie, wirkt der Niederlage-Modus (`stufen.md` § 4) |
+| **Mauer** | blockiert Gegner (außer `ignoresWalls`) |
+| **Tor** | Kein eigenes Gebäude (B-652, BS12): Die äußerste gebaute Mauer einer Seite ist das Tor; eigene Bürger und Spieler passieren, Gegner nicht (für Gegner wie jede Mauer: Hindernis und Angriffsziel); wandert nach innen, wenn die äußerste Mauer zerstört wird, und nach außen, wenn weiter außen gebaut wird. Ausbau wie die Mauer (Stufen 1–5, Stufe n ab Hub-Stufe n) |
+| **Werkstatt** (Handwerkerbedarf) | stellt **Werkzeuggürtel** her (Hammer, Spitzhacke, Axt; bis 3 im Regal, Preis 30 Holz + 10 Stein + 3 Gold als native Regel, ECO1.3/B-1193; ohne native Regeln der Hammer zu `hammerCost`, B-951) und (ohne native Regeln) Schwerter (bis 3 im Regal; Schwert-Zahlziel als Anhang `dx +4`, Q53; mit nativen Regeln stellt sie der Waffenschmied her, FG1.2); bildet Bergmann und Baumeister aus |
+| **Bogner** (Code `bowyer`, B-951) | stellt **Bögen** her (bis 3 im Waffenregal, Herstellungszeit 10 s, Preis des Bogens aus `troops.json`); Hub-Platz −28, ab Hub-Stufe 1; Grafik: Platzhalter Werkstatt, Asset `bogner` offen |
+| **Baumschule** (Code `nursery`) | Baumplantage: 6 Plätze, je Platz alle 30 s ein Baum (10 Holz), siehe § 1; steht auf einem Baumschul-Platz im Wald, kaufbar erst nach dem Roden (§ 3.3, B-636) |
+| **Kaserne** | Truppen-Limit +10 (Basis 10, einfach gebaut); Regel und Prüfung beim Waffe-Holen: `buerger.md` § 3 |
+| **Lager** | +300 Kapazität je Rohstoff für die Insel; Arbeiter bringen Material hierher oder zur Burg. **Native Regel (🧑 2026-12-24, B-1391):** je Seite der Burg ein eigenes Lager mit eigener Stufe, beide zählen einzeln. Es steht als letztes Gebäude burgseitig der **äußersten gebauten Mauer** seiner Seite. Wird weiter außen eine Mauer fertig oder fällt die äußerste, zieht es innerhalb einer Sekunde in einem Zug um; Stufe, HP und Zahlstand bleiben. Baut oder repariert gerade jemand daran, zieht es erst danach um. Abstand: 4 Units zu jedem Zahlziel, mit freier Lücke von 1,5 Units zwischen den Bildern, wenn das höchstens 10 Units hinter der Mauer geht. Stehen dort Mauer- und Turm-Plätze zu dicht, rückt es bis zur nächsten Lücke nach innen. Nur wo zwischen Mauer und dem nächsten Gebäude (Baumschule, Schiff, Taverne) keine Lücke ist, steht es vor diesem Gebäude. Der Ort steht nicht im Spielstand, er folgt aus den Mauern |
+| **Taverne** | bei jedem `dawn` ein Landstreicher an der Taverne, solange dort weniger als 2 stehen; Wanderradius 6; eigene Werte in `data/` (Q30, 2026-10-04). **Native Regel:** Wo ein Camp fällt (seine 2 bis 3 Bäume sind gefällt oder es liegt innerhalb einer fertigen Mauer, `buerger.md` § 1), entsteht ein weiterer Taverne-Platz (B-1187, B-1392) |
+| **Heilplatz** | heilt Truppen (Kämpfer) und Spieler in Reichweite, **immer** (auch im Kampf); Startwerte 5 HP/s, Radius 6 um den Platz (Q32, 2026-10-04) |
+| **Schmiede** (Waffenschmied, FG1.2/B-1200) | **Native Regel:** stellt **Schwerter** her (bis 3 im Regal, 10 s; Zahlziel als Anhang `dx +4`); ein Bürger holt sich das Schwert selbst und wird Soldat (Krieger). Das Elite-Angebot entfällt. Ohne native Regeln (Go-Parität): Elite-Upgrades wie bisher (Werte in `buerger.md`) |
+| **Rüstkammer** (Rüstungsschmied, FG1.2/B-1200) | **Native Regel:** stellt **Rüstungen** her (bis 3 im Regal, 30 s, Preis 30 Eisen + 8 Gold); Soldat oder Bogenschütze nimmt sie und wird Elite-Soldat bzw. Elite-Bogenschütze (nächste Figur zum Gebäude, ohne Kandidat bleibt sie im Regal). **Der Hub-HP-Bonus der Rüstungsstufen entfällt.** Ohne native Regeln (Go-Parität): Rüstungsstufen wie bisher |
+| **Bauwerk der Welt** (B-972, Code je Figur `building`; vorläufig) | Gebäude der besonderen Figur (`buerger.md` § 1), **einmalig je Insel**, ohne Ausbau (keine `levels`). Fester Hub-Platz `hermitHall` an der Oberfläche (Tiefe 0; `data/hermits.json` › `hubSite`, ab Hub-Stufe 2, Versatz 48 Units, rechts neben der Rüstkammer, weil links neben dem Heilplatz kein Platz ist, B-1371; er steht nicht in `data/hub.json` und besteht dessen Prüfung, `k3c-sim/src/hermit/validate.rs`). Gebaut wird nach der Zahlung an der Hütte, ohne Bauer und Material: nur die Bauzeit zählt (Zustand `hermitBuilding`). **Dauerbonus für die ganze Insel (alle Stufen), solange es steht:** **Dojo** (Sengoku, `swordsmith`): Schaden der Krieger und Schützen × `damageFactor` (vorläufig 1,15); **Schrein** (Nil, `priestess`): heilt bei Tagesanbruch jede stehende Mauer um `wallHealFraction` ihrer vollen HP (vorläufig 0,25), höchstens bis zur vollen HP; **Tranhütte** (Polar, `whaler`): Fackeln und Sicht reichen weiter, **geplant** mit der Polar-Welt samt Sichtregel. Ist es zerstört, **ruht der Bonus** bis zur Reparatur. Preis (Münzen an der Hütte) 20, Bauzeit 20 s, HP je Figur in `data/hermits.json` (vorläufig) |
+| **Treppen** | Verbindung zur Stufe darüber/darunter, je 1 je Hub, ab Hub-Stufe 2 (runter auf Tiefe 0: ab Hub-Stufe 1); eine fertige Treppe setzt die Gegentreppe ohne Kosten (B-1385) |
 
-Die Startwerte für Taverne, Heilplatz, Schmiede und Rüstkammer sind **Vorschläge des Agenten** (🧑 hat die Wirkung beschlossen, nicht die Zahlen) und werden mit B-099 geprüft.
+Kosten, HP und Bauzeit: Tabelle der Kosten in § 3. Die Startwerte für Taverne, Heilplatz, Schmiede und Rüstkammer sind **Vorschläge des Agenten** (🧑 hat die Wirkung beschlossen, nicht die Zahlen) und werden mit B-099 geprüft.
 
 
 ### 3.3 Baumschule und Roden (BAS, B-636)
@@ -177,7 +192,7 @@ Protokoll und Spielstand ändern sich nicht.
 
 - Die Zahlen für **Stufen 4 und 5** (Eisen, Kristall) und die Stufen selbst werden erst messbar, wenn Insel 1 sie enthält; ihre Zielkorridore folgen mit B-099.
 - Startwerte für Taverne, Heilplatz, Schmiede, Rüstkammer (§ 3.2) sind Vorschläge ohne gesonderte Bestätigung; Turm-Kosten und -Bauzeiten (§ 3.1) und die Bauzeiten des Hub-Ausbaus (§ 2) hat 🧑 als Startwerte beschlossen (Q44, Q45, 2026-10-04).
-- Elite-Upgrades (Schmiede) und Rüstung/Waffen (Rüstkammer): Werte und Wirkung stehen in `buerger.md` (R3.3). Bürger-Fortschritt gehört zu B-110.
+- Waffen (Schmiede, Bogner) und Rüstung mit Elite (Rüstkammer): Werte und Wirkung stehen in `buerger.md` (R3.3). Bürger-Fortschritt gehört zu B-110.
 - Die Wirkung „Baumschule: Plantage mit 6 Plätzen, je Platz alle 30 s ein Baum (10 Holz)“ (§ 1) und „Taverne: 1 Landstreicher je `dawn`, höchstens 2“ sind Startwerte (Wirtschaftsbalance, B-099).
 - Beschlüsse vom 2026-10-04 (Fragenkatalog Q25–Q42): Bauzeiten von Taverne, Heilplatz (12 s), Schmiede und Rüstkammer (16 s) sind beschlossen; Zaubertum- und Heilplatz-Werte sind Startwerte. Das Modell „Hub wächst“ aus Q26 ist durch feste Bauplätze ersetzt (Q43–Q55, 2026-10-04, zweite Runde); Linien-Lagen und Streuung (§ 3) sind Startwerte, die Offsets der neuen Hub-Plätze legt W0 an (B-206).
 - Das Rate-Modell (Plantage, Adern, Raten) und die Breiten der Eisenstollen und Kristallhöhle sind **Startwerte** (🧑 hat Plantage + Adern beschlossen; Adernzahl 2, Raten und 6 Plätze/30 s hat er mit „Vorschlag“ übernommen). Die Kosten aus R2.2 bleiben, **jeder Hub baut die ganze Liste**.

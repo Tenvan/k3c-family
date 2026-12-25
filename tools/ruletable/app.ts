@@ -1,10 +1,11 @@
-// Schreibt den Block „Hub-Stufe → Gebäude“ aus data/hub.json in docs/rules/materialien-gebaeude.md (§ 3, zwischen
-// den Marken). Aufruf nur über den Task `gen:rules`; gleiche Daten ergeben byte-gleichen Text (WZ15.2, B-462).
+// Schreibt die Blöcke „Hub-Stufe → Gebäude“ aus data/hub.json und „Kosten der Gebäude“ aus data/buildings.json in
+// docs/rules/materialien-gebaeude.md (§ 3, zwischen den Marken). Aufruf nur über den Task `gen:rules`; gleiche Daten ergeben byte-gleichen Text (WZ15.2, B-462).
 
 import { randomBytes } from 'node:crypto';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { FlagError, parseFlags, type Flags } from '../checkdiff/flags';
+import { COST_END, COST_START, costBlock } from './costs';
 import { block, replaceBlock } from './table';
 
 const USAGE = `Usage: bun tools/ruletable/main.ts [-root <ordner>]
@@ -14,15 +15,16 @@ const USAGE = `Usage: bun tools/ruletable/main.ts [-root <ordner>]
 
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** run ersetzt den Block und schreibt die Datei nur bei einer Änderung (atomar über eine temporäre Datei). */
+/** run ersetzt beide Blöcke und schreibt die Datei nur bei einer Änderung (atomar über eine temporäre Datei). */
 export function run(root: string): boolean {
   const hub = readFileSync(path.join(root, 'data', 'hub.json'), 'utf8');
+  const buildings = readFileSync(path.join(root, 'data', 'buildings.json'), 'utf8');
   const file = path.join(root, 'docs', 'rules', 'materialien-gebaeude.md');
   const doc = readFileSync(file, 'utf8');
-  const wanted = block(hub);
+  const [wanted, costs] = [block(hub), costBlock(buildings)];
   let next: string;
   try {
-    next = replaceBlock(doc, wanted);
+    next = replaceBlock(replaceBlock(doc, wanted), costs, [COST_START, COST_END]);
   } catch (e) {
     throw new Error(`${file}: ${message(e)}`);
   }

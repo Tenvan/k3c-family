@@ -243,6 +243,9 @@ pub struct Troop {
     /// (`island::crew`, B-1392); ohne JSON.
     #[serde(skip)]
     pub errand_wait: f64,
+    /// Ruht am Heilplatz oder ist auf dem Weg dorthin (NW10.4, `unit::rest`, nur native Regeln); ohne JSON.
+    #[serde(skip)]
+    pub resting: bool,
     /// Platz, an dem die Figur steht oder stehen wird (B-1396, `unit::spot`, nur native Regeln); ohne JSON.
     #[serde(skip)]
     pub spot: crate::unit::spot::Spot,

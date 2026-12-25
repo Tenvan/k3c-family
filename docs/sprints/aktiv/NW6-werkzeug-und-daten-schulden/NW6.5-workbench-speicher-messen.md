@@ -1,6 +1,6 @@
 # NW6.5 · Speicher der Workbench über eine Stunde messen
 
-- **Status:** offen
+- **Status:** verworfen
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** DEV
@@ -68,5 +68,8 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Verworfen auf Entscheidung von 🧑 (2026-12-25, im Chat): Die Messung ist nicht mehr wichtig. Sie wurde vorzeitig abgebrochen und zählt nicht; AC-05 ist damit nicht nachgewiesen. Kein Code geändert.
+
+### Für den Hauptrechner
+
+- B-895 enthält nur noch diese Messung (AC-02). Das Ticket kann mit derselben Begründung verworfen werden, AC-05 im Sprint entfällt.

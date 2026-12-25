@@ -3,6 +3,7 @@
   "name": "Sengoku",
   "gewaesser": "Meer",
   "combat": { "mode": "groups", "groupSize": 5 },
+  "features": { "cargo": true, "coop": true, "festival": "lanterns", "hermit": "swordsmith", "mount": "sengokuHorse", "weather": "taifun" },
   "kind": "new",
   "notes": "Gewässer: das Seto-Binnenmeer, ein Inselmeer zwischen Kyushu, Shikoku und Honshu; die Inseln liegen als Archipel im Meer.",
   "story": {

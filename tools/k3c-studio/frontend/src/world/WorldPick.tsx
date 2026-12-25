@@ -1,8 +1,8 @@
 import { SelectField } from '@webkit/atoms';
 import type { PickKey, PicksView } from '../api';
 
-// Wetter, Reittier und Einsiedler je Welt (SI7.1, B-1003): drei Auswahlfelder mit „keins“. Die Zuordnung steht in den
-// Katalog-Dateien; ein Bestandswert, den der Katalog nicht kennt, bleibt sichtbar und ist markiert.
+// Wetter, Reittier und Einsiedler je Welt (SI7.1, B-1003): drei Auswahlfelder mit „keins“. Die Wahl steht in der
+// Welt-Datei (`features`); ein Bestandswert, den der Katalog nicht kennt, bleibt sichtbar und ist markiert.
 
 const LABEL: Record<PickKey, string> = { weather: 'Wetter', mount: 'Reittier', hermit: 'Einsiedler' };
 const ORDER: PickKey[] = ['weather', 'mount', 'hermit'];

@@ -191,7 +191,7 @@ pub(super) fn get(editor: &Editor, id: &str) -> Result<String, String> {
     let picks = editor.picks(id)?;
     let pick = |key: &str| or_dash(picks.get(key).map_or("", String::as_str)).to_owned();
     out += &format!(
-        "Arten: weather {} · mount {} · hermit {} (Katalog-Dateien, „–“ = keins)\n",
+        "Arten: weather {} · mount {} · hermit {} (Feld features, „–“ = keins)\n",
         pick("weather"),
         pick("mount"),
         pick("hermit")

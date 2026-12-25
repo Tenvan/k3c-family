@@ -211,13 +211,3 @@ fn fester_lauf_ist_deterministisch() {
     assert_eq!(ra.inputs, rb.inputs, "Entscheidungen je Takt verschieden");
     assert_eq!(ra.end_hash, rb.end_hash, "Endzustand verschieden");
 }
-
-/// AC-01 (Vergleich mit Go): Die Entscheidungen je Takt eines festen Laufs sind dieselben wie in Go. Der Vergleichsdatensatz
-/// ist ein Go-Replay (`Replay.record`) desselben Szenarios; `testdata/` enthält keinen, und eine Aufnahme braucht einen
-/// Go-Lauf (RU25.5 schreibt sie nicht neu). Lesen und Schreiben des Formats liefert `replay.rs`.
-#[test]
-#[ignore = "wartet auf RU28"]
-fn fester_lauf_wie_go() {
-    // Go-Replay unter `testdata/rust/balance/replay-saver-1d.json` (Szenario aus `fester_lauf_ist_deterministisch`);
-    // verglichen werden die Lauflängen `inputs` je Spieler mit `read_replay`.
-}

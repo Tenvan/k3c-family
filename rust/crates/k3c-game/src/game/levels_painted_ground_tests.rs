@@ -35,7 +35,7 @@ fn ground(planner: &Planner, n: &Need) -> BTreeSet<String> {
 
 #[test]
 fn nur_die_stufe_mit_bau_nennt_ihr_gebiet() {
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     for level in ["forest", "cave", "mine", "ironhold", "crystal"] {
         assert!(ground(&planner, &need(level)).is_empty(), "{level}: ohne Bau");
         let own: BTreeSet<String> = boss_ground::sheets(level).collect();
@@ -53,7 +53,7 @@ fn gebiet_laedt_mit_dem_bau_und_wird_frei() {
         }
     }
     let c = &mut Frame::new();
-    let book = Box::new(OnlyPieces(Planner::open().unwrap()));
+    let book = Box::new(OnlyPieces(Planner::of_repo()));
     let mut p = Packs::open(&root, book, need("forest"), c).unwrap().expect("Ordner da");
     let shared = c.memory();
     assert_eq!(shared, SHEET, "ohne Bau lädt nichts vom Gebiet");
@@ -77,7 +77,7 @@ fn gebiet_laedt_mit_dem_bau_und_wird_frei() {
 /// es nicht.
 #[test]
 fn startfilm_laedt_den_haeuptling_ohne_sein_gebiet() {
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let need = crate::game::loading::beside::film_need();
     let ids = planner.pieces(&need).unwrap();
     assert!(ids.iter().any(|id| id == "bosse/wald-haeuptling"), "{ids:?}");

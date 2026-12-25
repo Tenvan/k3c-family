@@ -98,12 +98,17 @@ function catalogOf(paths: Paths, entries: Json[]): Map<string, Json[]> {
   return catalog;
 }
 
+/** Kennung des Reittiers im Katalog, das eine Welt-Datei nennt. */
+export const mountIn = (world: Json): string | undefined => {
+  const mount = record(world.features).mount;
+  return mount === undefined ? undefined : String(mount);
+};
+
 function stallOf(paths: Paths, world: string): Stall {
   const data = readData(paths, 'mounts');
   const monarch = readData(paths, 'monarch');
   const standard = record(monarch.mount);
   const stamina = record(data.stamina);
-  const known = new Set(worldIds(paths));
   const { codes, state } = read(paths);
   return {
     paths,
@@ -113,7 +118,10 @@ function stallOf(paths: Paths, world: string): Stall {
     sprint: Number(monarch.sprintMultiplier ?? 1),
     drain: Number(stamina.drainPerSec ?? 0),
     catalog: catalogOf(paths, list(data.mounts)),
-    worlds: Object.entries(record(data.worlds)).filter(([id]) => known.has(id)).map(([id, mount]) => [id, String(mount)]),
+    worlds: worldIds(paths).flatMap((id): [string, string][] => {
+      const mount = mountIn(worldTitle(paths, id).data);
+      return mount === undefined ? [] : [[id, mount]];
+    }),
     pieces: new Map(codes.pieces.filter((p) => !p.shelved && state.versions[p.code]?.length).map((p) => [p.name, p.code])),
   };
 }
@@ -137,7 +145,7 @@ function factsOf(s: Stall, id: string, homes: string[]): Fact[] {
   if (id === s.first) return usualFacts(s);
   const entry = entryOf(s, id, homes);
   if (!entry) return [];
-  const where = [{ label: 'Welt', value: homes.map((home) => worldTitle(s.paths, home).title).join(' und '), path: 'worlds' }, { label: 'Steht', value: PLACE, path: 'mountGate' }];
+  const where = [{ label: 'Welt', value: homes.map((home) => worldTitle(s.paths, home).title).join(' und '), path: 'features.mount' }, { label: 'Steht', value: PLACE, path: 'mountGate' }];
   return [
     ...(homes.length > 0 ? where : []),
     ...(entry.price === undefined ? [] : [{ label: 'Preis', value: `${text('', entry.price)} Gold, jeder Spieler kauft seines`, path: 'price' }]),

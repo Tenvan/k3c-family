@@ -9,10 +9,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 
 | Nr. | Domäne | Typ | Prio | Status | Sprint | Titel |
 |---|---|---|---|---|---|---|
-| [B-895](B-895-workbench-webview-speicherleck.md) | DEV | Problem | hoch | eingeplant | NW6 | Die Workbench bleibt nach einer Stunde mit parallelen Prüfläufen unter 500 MiB |
 | [B-908](B-908-pages-bausatz.md) | PLAT | Idee | mittel | eingeplant | NW13 | Die Präsentationsseite zeigt das gemalte Spiel und den heutigen Weg zum Bauen |
 | [B-936](B-936-musik-ruhiger.md) | CLI | Problem | mittel | eingeplant | NW3 | Sieg und Fest klingen ruhig und warm wie der Rest der Musik |
-| [B-1008](B-1008-kronenraub-ueberlebt-laden-nicht.md) | SIM | Problem | hoch | eingeplant | NW15 | Die Krone liegt nach dem Laden dort am Boden, wo der Gegner sie trug |
 | [B-1090](B-1090-replay-blend-auf-game-blend.md) | CLI | Schuld | niedrig | eingeplant | NW5 | replay/blend.rs auf game/blend.rs umstellen |
 | [B-1091](B-1091-importregel-ausnahmen-fachmodule.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Importregel der Fachmodule hat fünf bekannte Ausnahmen |
 | [B-1094](B-1094-plattform-fenster-api.md) | PLAT | Schuld | niedrig | eingeplant | NW5 | Die Plattform bekommt eine Fenster-API für Größe, Lage und Rahmen |
@@ -20,15 +18,10 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1115](B-1115-rust-f12-pixel-und-maus.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt |
 | [B-1118](B-1118-rust-spiel-icon-manifest-ressource.md) | CLI | Schuld | mittel | eingeplant | NW13 | Die Spiel-EXE trägt Symbol und Manifest |
 | [B-1141](B-1141-rust-paket-auf-anderem-pc-abnehmen.md) | INF | Schuld | mittel | eingeplant | NW5 | Das Spielpaket startet auf einem anderen PC |
-| [B-1155](B-1155-welt-schalter-nach-ru41-entfernen.md) | SIM | Schuld | niedrig | eingeplant | NW6 | Welt-Dateien schalten Wetter, Reittiere, Einsiedler und Fest selbst |
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | niedrig | eingeplant | BAL11 | Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit |
 | [B-1243](B-1243-das-rufhorn-laesst-sich-nicht-ausloesen.md) | CLI | Problem | mittel | eingeplant | NW16 | Am Rufhorn steht, was zum Auslösen fehlt |
 | [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | CLI | Idee | mittel | eingeplant | NW16 | Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau |
-| [B-1276](B-1276-plan-set-sprint-ohne-pruefung.md) | DEV | Problem | niedrig | eingeplant | NW6 | Ein Ticket nimmt nur einen vorhandenen Sprint an |
-| [B-1282](B-1282-balance-tune-abbruch-je-lauf.md) | SIM | Schuld | niedrig | eingeplant | NW6 | k3c-balance: Rückruf je Lauf in TuneOptions und Targets, damit --tune wie Go nach jedem Lauf abbricht |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
-| [B-1328](B-1328-e2e-niederlage-pfad.md) | INF | Schuld | niedrig | eingeplant | NW15 | Der e2e-Ablauf deckt Niederlage und Rückkehr ins Hauptmenü wieder ab |
-| [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | eingeplant | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
 | [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | eingeplant | NW14 | F12 speichert das Bild so, wie es im Fenster steht |
 | [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
@@ -37,7 +30,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
 | [B-1375](B-1375-zaubergeste-auch-in-trab-und-galopp.md) | CLI | Problem | niedrig | eingeplant | TI2 | Der König zeigt die Zaubergeste auch in Trab und Galopp |
-| [B-1376](B-1376-seltene-haenger-beim-anzeigen-klaeren.md) | PLAT | Problem | niedrig | eingeplant | NW6 | Seltene Hänger beim Anzeigen des Bilds sind geklärt |
 | [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | eingeplant | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1378](B-1378-abnahme-laeufe-gml.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe GML |
 | [B-1379](B-1379-abnahme-laeufe-tie.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe TIE |
@@ -54,14 +46,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | eingeplant | NW10 | KI der eigenen Leute prüfen und verbessern |
 | [B-1399](B-1399-cheat-menue-im-neuen-look.md) | CLI | Idee | mittel | eingeplant | NW4 | Das Cheat-Menü im Spiel passt zur gemalten Oberfläche und hat kleinere Schrift |
 | [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | eingeplant | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
-| [B-1401](B-1401-dungeon-master-reste-entfernen.md) | SRV | Schuld | niedrig | eingeplant | NW15 | Reste der Dungeon-Master-Seite sind entfernt |
 | [B-1402](B-1402-vorschau-zeigt-welten.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Welten mit Inseln, Ebenen und Codes |
 | [B-1403](B-1403-vorschau-zeigt-gebaeude.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Gebäude je Hub-Stufe mit Werten und Codes |
 | [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |
 | [B-1405](B-1405-studio-samt-mcp-server-entfernen.md) | DEV | Schuld | mittel | eingeplant | NW12 | Das Studio ist samt MCP-Server entfernt |
 | [B-1406](B-1406-entscheidung-016-ohne-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Entscheidung 016 und alle Regeln beschreiben die Arbeit ohne Studio |
-| [B-1407](B-1407-abgebautes-bleibt-nach-dem-laden-weg.md) | SIM | Idee | hoch | eingeplant | NW15 | Gefällte Bäume und geöffnete Truhen bleiben nach dem Laden weg |
-| [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | eingeplant | NW15 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
 | [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | eingeplant | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
 | [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
 | [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |

@@ -5,7 +5,7 @@
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
 - **Tickets:** B-1398
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Start-Commit:** 9ab53c80e
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 2026-12-24 🧑 „NW10 auch freigeben“ in der Sitzung
@@ -61,13 +61,13 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW10.1 | `NW10.1-mir-nach-und-rueckzug.md` | Umsetzung | autonom | offen |
-| NW10.2 | `NW10.2-gefolge-treppen-und-geleit.md` | Umsetzung | autonom | offen |
-| NW10.3 | `NW10.3-zielwahl-und-gegenfeuer.md` | Umsetzung | autonom | offen |
-| NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | offen |
-| NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | offen |
-| NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | offen |
-| NW10.7 | `NW10.7-review.md` | Review | autonom | offen |
+| NW10.1 | `NW10.1-mir-nach-und-rueckzug.md` | Umsetzung | autonom | fertig |
+| NW10.2 | `NW10.2-gefolge-treppen-und-geleit.md` | Umsetzung | autonom | fertig |
+| NW10.3 | `NW10.3-zielwahl-und-gegenfeuer.md` | Umsetzung | autonom | fertig |
+| NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | fertig |
+| NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | fertig |
+| NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | fertig |
+| NW10.7 | `NW10.7-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -75,6 +75,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-25: AC-01 erfüllt, AC-02 laut NW10.1–NW10.7 geprüft, AC-03 (🧑 Anspielen) offen, darum bleibt der Sprint aktiv.
+Behoben: Gefolge zog in Ebenen ohne Tor die Wachen ab. Neue Tickets und Abnahme-Ticket legt der Hauptrechner an (NW10.7 › Für den Hauptrechner).

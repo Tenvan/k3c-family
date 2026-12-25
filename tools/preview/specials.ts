@@ -3,7 +3,7 @@
 
 import { at, facts, isObject, text, type Fact } from './facts';
 import { list, readData, record, type Json } from './gamedata';
-import { animalOf, mountName } from './mounts';
+import { animalOf, mountIn, mountName } from './mounts';
 import { picture, type Picture } from './pictures';
 import type { Paths } from './store';
 
@@ -76,18 +76,16 @@ function skins(paths: Paths, id: string, file: Json): Keyed[] {
   }));
 }
 
-/** Welches Tier eine Welt hat, steht nicht in ihrer eigenen Datei. */
-const MOUNTS_FILE = 'data/mounts.json';
 const lightFile = (light: string, world: string): string => `public/grafik/gemalt/objekte/licht-${light}-${world}/`;
 
-function mount(paths: Paths, id: string): Keyed[] {
-  const data = readData(paths, 'mounts');
-  const entry = list(data.mounts).find((m) => m.id === record(data.worlds)[id]);
+function mount(paths: Paths, id: string, file: Json): Keyed[] {
+  const wanted = mountIn(file);
+  const entry = wanted === undefined ? undefined : list(readData(paths, 'mounts').mounts).find((m) => m.id === wanted);
   if (!entry) return [];
   const animal = animalOf(paths, entry);
   const price = entry.price === undefined ? '' : ` für ${text('', entry.price)} Gold`;
   return [{
-    key: `${id}/reittier`, title: 'Reittier', value: `${mountName(animal)}${price}`, usual: mountName('pferd'), page: 'reittiere', file: MOUNTS_FILE,
+    key: `${id}/reittier`, title: 'Reittier', value: `${mountName(animal)}${price}`, usual: mountName('pferd'), page: 'reittiere',
     pictures: [undefined, picture(paths, `reittiere/${animal}`)],
   }];
 }
@@ -105,4 +103,4 @@ function lights(paths: Paths, id: string): Keyed[] {
 
 /** Alle Besonderheiten einer Welt; neue stehen hinten, damit die Codes in lesbarer Folge bleiben. */
 export const specialsOf = (paths: Paths, id: string, file: Json): Keyed[] =>
-  [...values(paths, id, file), ...skins(paths, id, file), ...mount(paths, id), ...lights(paths, id)];
+  [...values(paths, id, file), ...skins(paths, id, file), ...mount(paths, id, file), ...lights(paths, id)];

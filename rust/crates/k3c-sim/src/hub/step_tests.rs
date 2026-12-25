@@ -1,6 +1,5 @@
 //! Tests zu `hub_step_test.go` (GEB17.4, B-592/AC-02): Ausbauschritte je Hub-Stufe, Material-Tor im letzten Schritt mit dem
-//! Wartegrund „Material der nächsten Insel“, Schritt im Spielstand. Werte aus data/hub.json. Die Tests, die `step` rechnen,
-//! warten auf RU18.4 und RU18.5 (`merchant_dawn`, `step_passives`, `speed_of`).
+//! Wartegrund „Material der nächsten Insel“, Schritt im Spielstand. Werte aus data/hub.json.
 
 use k3c_data::buildings::Cost;
 use k3c_data::hub::Stock;

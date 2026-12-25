@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use k3c_data::world::{self, WorldFile};
-use k3c_data::{Data, Source};
+use k3c_data::world::{self, WorldFeatures, WorldFile};
+use k3c_data::{Data, Source, festival, weather};
 use k3c_level::rules::Rules;
 use serde::Deserialize;
 use serde_json::Value;
@@ -41,6 +41,8 @@ pub struct WorldDef {
     pub story: WorldStory,
     /// Basis-Asset → Ersatz-Asset (world_skins.go, B-984).
     pub skins: BTreeMap<String, String>,
+    /// Welche Funktionen die Welt hat (Fracht, Koop, Fest …); `extends` vererbt sie nicht.
+    pub features: WorldFeatures,
     /// Der aufgelöste Wertesatz aus `ResolveWorld`; `None` = beim Anlegen auflösen (`values_of`).
     pub values: Option<Arc<WorldValues>>,
 }
@@ -107,6 +109,11 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
             mode: c.mode.clone().unwrap_or_default(),
             group_size: c.group_size.unwrap_or(0),
         });
+    let f = &file.features;
+    if id == STANDARD_WORLD_ID && (f.festival.is_some() || f.hermit.is_some() || f.mount.is_some()) {
+        return Err("features: die Welt standard hat weder Fest noch Einsiedler noch Reittier".to_string());
+    }
+    check_features(&file.features, data)?;
     let mut w = WorldDef {
         id: id.clone(),
         name: name.clone(),
@@ -114,6 +121,7 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
         combat,
         extends: file.extends.clone().unwrap_or_default(),
         overrides: file.overrides.clone().unwrap_or_default(),
+        features: file.features.clone(),
         ..WorldDef::default()
     };
     if !file.story.is_null() {
@@ -129,6 +137,29 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
     Ok(w)
 }
 
+/// Prüft die Werte in `features` gegen die Kataloge der Daten; die Meldung nennt Feld und Wert.
+fn check_features(f: &WorldFeatures, data: &Data) -> Result<(), String> {
+    let hermits = data.hermits.hermits.iter().map(|h| h.id.as_str()).collect();
+    let mounts = data.mounts.mounts.iter().map(|m| m.id.as_str()).collect();
+    let checks: [(&str, &Option<String>, Vec<&str>); 4] = [
+        ("festival", &f.festival, festival::EFFECTS.to_vec()),
+        ("hermit", &f.hermit, hermits),
+        ("mount", &f.mount, mounts),
+        ("weather", &f.weather, weather::KINDS.to_vec()),
+    ];
+    for (field, value, known) in checks {
+        if let Some(v) = value
+            && !known.contains(&v.as_str())
+        {
+            return Err(format!(
+                "features.{field}: {v:?} unbekannt (erlaubt: {})",
+                known.join(", ")
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Hat die Welt oder eine ihrer Inseln ein Feld `story`? Ohne Geschichte ist `checkStory` ohne Wirkung (story_check.go).
 fn has_story(file: &WorldFile, islands: &[Value]) -> bool {
     !file.story.is_null() || islands.iter().any(|d| d.get("story").is_some_and(|s| !s.is_null()))
@@ -137,3 +168,7 @@ fn has_story(file: &WorldFile, islands: &[Value]) -> bool {
 #[cfg(test)]
 #[path = "worlds_start_tests.rs"]
 mod start_tests;
+
+#[cfg(test)]
+#[path = "world_features_tests.rs"]
+mod features_tests;

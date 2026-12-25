@@ -127,9 +127,9 @@ maßgeblich; ein Test hält jede gemeldete Grenze mit ihr gleich. Wo die Engine 
 
 ## 2. Format
 
-**Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht vorerst nicht in der Welt-Datei, sondern in `data/mounts.json` › `worlds` (Welt-ID auf Katalog-ID; `sengoku`, `nil`; `standard` und `britannien` ohne). Die Welt-Dateien bleiben unverändert (Go und `k3c-data/src/world.rs` lehnen unbekannte Felder ab); das optionale Feld `mount` der Welt-Datei folgt nach RU41. Regeln: [`monarch.md`](monarch.md) § 7.
+**Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht in ihrer Welt-Datei (`features.mount`, Katalog-ID aus `data/mounts.json`; heute `sengoku` und `nil`). Regeln: [`monarch.md`](monarch.md) § 7.
 
-**Einsiedler (B-972, RU62.10):** Der Einsiedler einer Welt steht vorerst nicht in der Welt-Datei, sondern in `data/hermits.json` › `worlds` (Welt-ID auf Katalog-ID; `sengoku` auf `swordsmith`, `nil` auf `priestess`; `standard` und `britannien` ohne). Die Welt-Dateien bleiben unverändert (Go und `k3c-data/src/world.rs` lehnen unbekannte Felder ab); das optionale Feld `hermit` der Welt-Datei folgt nach RU41. Regeln: [`buerger.md`](buerger.md) § 1, [`materialien-gebaeude.md`](materialien-gebaeude.md) § 3.2.
+**Einsiedler (B-972, RU62.10):** Der Einsiedler einer Welt steht in ihrer Welt-Datei (`features.hermit`, Katalog-ID aus `data/hermits.json`; heute `sengoku` mit `swordsmith`, `nil` mit `priestess`). Regeln: [`buerger.md`](buerger.md) § 1, [`materialien-gebaeude.md`](materialien-gebaeude.md) § 3.2.
 
 Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderungen und Empfehlung 1 der Session WZ18.1.
 
@@ -146,6 +146,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderung
 | `overrides` | nein | Objekt | Übersteuerte Basis-Werte je Basis-Datei (§ 1.1); fehlt es oder `{}`, gilt die Basis (bzw. die Eltern-Welt). |
 | `combat` | nein | Objekt | Kampfvariante der Welt (`kampf.md` § 3): `mode` (`groups` Standard oder `general`) und `groupSize` (ganze Zahl ≥ 1, Standard 5, nur bei `groups`); fehlt es, gilt `groups`/5. |
 | `story` | nein | Objekt | Geschichte der Welt (§ 2.2): `lexicon`, `start`, `etappen`, `end`; fehlt es, gibt es keine Zeilen der Welt. `extends` vererbt es nicht. |
+| `features` | nein | Objekt | Welt-Schalter, welche Funktionen die Welt hat: `cargo` und `coop` (ja/nein), `festival` (`lanterns`, `torches`), `hermit`, `mount` und `weather` (Katalog-ID). Ein fehlendes Feld heißt: Die Welt hat die Funktion nicht. `extends` vererbt sie nicht. |
 | `skins` | nein | Objekt | Aussehen (§ 2.3): Basis-Asset → Ersatz-Asset, je `<gruppe>/<asset>`; fehlt es, gilt überall das Basis-Asset. `extends` mischt je Schlüssel (Kind gewinnt). |
 | `islands` | ja | Liste | Inseln in Spielreihenfolge (Insel 1 zuerst), mindestens eine. |
 
@@ -279,13 +280,13 @@ Eine **Gegner-Variante** hat keine eigene ID: Basisart (alle Werte), optional We
 
 ### 2.4 Wetter (B-969, RU62.5)
 
-Das Feld `weather` der Welt-Datei ist **geplant nach RU41**: Die Welt-Dateien lehnen unbekannte Felder ab (Rust `deny_unknown_fields`, Go bis RU41). Bis dahin steht die Zuordnung in `data/weather.json` › `worlds` (Welt-ID → Art, genau eine): `sengoku` auf `taifun`, `nil` auf `flut`; `standard` und `britannien` fehlen und haben damit kein Wetter. Eine unbekannte Art in `worlds` lässt das Laden mit klarer Meldung scheitern (Prüfung in § 3 sinngemäß, `k3c-data/src/weather.rs`). Regeln: [`wetter.md`](wetter.md).
+Das Wetter einer Welt steht in ihrer Welt-Datei (`features.weather`, genau eine Art aus `data/weather.json`; heute `sengoku` mit `taifun`, `nil` mit `flut`). Ohne Angabe gibt es kein Wetter. Regeln: [`wetter.md`](wetter.md).
 
 ## 3. Prüfung beim Laden
 
-**Welt-Reittier (RU62.8):** Eine unbekannte Reittier-ID in `data/mounts.json` › `worlds` lässt das Laden der Daten mit klarer Meldung fehlschlagen (`k3c-data/src/mounts.rs`); bis RU41 prüft das nicht die Welt-Datei.
+**Welt-Schalter (`features`, NW6.7):** Ein unbekanntes Feld oder ein Wert, der nicht im Katalog steht, lehnt die Welt ab; die Meldung nennt Welt-Datei, Feld und Wert (`k3c-sim/src/island/worlds.rs`). `standard` darf weder Fest noch Einsiedler noch Reittier haben.
 
-**Einsiedler (RU62.10):** Eine unbekannte Einsiedler-ID in `data/hermits.json` › `worlds` lässt das Laden der Daten mit klarer Meldung fehlschlagen (`k3c-data/src/hermits.rs`); bis RU41 prüft das nicht die Welt-Datei. Der Hub-Platz `hermitHall` besteht die Hub-Prüfung (`k3c-sim/src/hermit/validate.rs`), sonst scheitert das Bauen der Insel.
+**Einsiedler (RU62.10):** Der Hub-Platz `hermitHall` besteht die Hub-Prüfung (`k3c-sim/src/hermit/validate.rs`), sonst scheitert das Bauen der Insel.
 
 Die Prüfung gilt für **jede** Welt-Datei, gleich ob eingebettet, im Dev-Mode von der Platte gelesen oder im Welten Editor als
 Entwurf (B-488 › Anforderungen). Sie ist die heutige Prüfung von `engine/sim/island_data.go` (`loadIslands`, `checkIsland`,
@@ -388,7 +389,7 @@ Inseln einer **Etappe** sind in beliebiger Reihenfolge anfahrbar; die nächste E
 
 - **Abgeschlossen** ist eine Insel mit besiegtem Endboss beim Ablegen. Der Spielstand trägt die abgeschlossenen Insel-IDs (`completed`) und das gewählte Ziel (`chosen`) mit (Version 9, beide optional; ältere Stände: leer).
 - **Ziele** (`Island.Targets`): die nicht abgeschlossenen Inseln der Etappe der aktuellen Insel in Listenreihenfolge; sind alle abgeschlossen, die Inseln der nächsten Etappe. Keine Ziele = letzte Insel der Welt (Kampagnensieg wie bisher). Der Wechselpunkt öffnet nur, wenn es Ziele gibt.
-- **Wahl (B-1381, native Regeln):** Die Seekarte öffnet nur mit einem neuen Druck der Aktionstaste am Schiff; offen steht der Monarch, der andere Spieler spielt weiter; Esc bzw. B schließt sie, ohne die Pause zu öffnen. Links und Rechts führen den Zeiger über die Ziele, dann über die gesperrten Inseln (nur zum Ansehen) und die abgeschlossenen (mit Andenken); bestätigen lässt sich nur ein Ziel. Ein gekrönter Spieler bestätigt am **offenen** Wechselpunkt ein Ziel (`Room.ChooseIsland`, `sim.ChooseIsland`; ein Ziel außerhalb der Liste wird abgelehnt). **Ohne bestätigtes Ziel legt das Schiff nie ab**, auch bei nur einem Ziel; mit Ziel nach `travel.seconds`, sobald alle lebenden Monarchen am Steg stehen (sonst sagt die Karte das). Die letzte Bestätigung gilt, im selben Takt die des höchsten Spieler-Index; ein neues Ziel beginnt die Wartezeit neu. Schließen, Verlassen des Stegs, Verlust der Krone oder des Geräts des Wählenden nimmt die Wahl zurück; nach dem Laden wird neu gewählt. Ohne native Regeln (Go-Läufe) gilt wie bisher ohne Wahl das erste Ziel.
+- **Wahl (B-1381, native Regeln):** Die Seekarte öffnet nur mit einem neuen Druck der Aktionstaste am Schiff. Ist dort noch der Laderaum zu bezahlen, öffnet nur ein kurzer Druck, Halten (ab 8 Takten) zahlt und lässt die Karte zu (B-1434). Offen steht der Monarch, der andere Spieler spielt weiter; Esc bzw. B schließt sie, ohne die Pause zu öffnen. Links und Rechts führen den Zeiger über die Ziele, dann über die gesperrten Inseln (nur zum Ansehen) und die abgeschlossenen (mit Andenken); bestätigen lässt sich nur ein Ziel. Ein gekrönter Spieler bestätigt am **offenen** Wechselpunkt ein Ziel (`Room.ChooseIsland`, `sim.ChooseIsland`; ein Ziel außerhalb der Liste wird abgelehnt). **Ohne bestätigtes Ziel legt das Schiff nie ab**, auch bei nur einem Ziel; mit Ziel nach `travel.seconds`, sobald alle lebenden Monarchen am Steg stehen (sonst sagt die Karte das). Die letzte Bestätigung gilt, im selben Takt die des höchsten Spieler-Index; ein neues Ziel beginnt die Wartezeit neu. Schließen, Verlassen des Stegs, Verlust der Krone oder des Geräts des Wählenden nimmt die Wahl zurück; nach dem Laden wird neu gewählt. Ohne native Regeln (Go-Läufe) gilt wie bisher ohne Wahl das erste Ziel.
 - **Bau der Zielinsel:** `NextIsland` baut das Ziel; der Seed ergibt sich aus Spiel-ID und **Listenplatz** des Ziels (`<id>:<Listenplatz>`), `Number` ist der Listenplatz. Die abgeschlossenen Inseln ziehen mit.
 - **Beispiel:** Etappen 1, 2, 2 (Inseln a, b, c): Nach a bietet der Hafen b und c; Wahl c, danach bietet er nur b; nach b gibt es keine Ziele, b ist die letzte (Sieg möglich).
 

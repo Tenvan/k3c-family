@@ -1,6 +1,5 @@
 //! Hilfen der Tests der Gruppe `building` (Go: `fixtureIsland`, `ruinOf`, `siteAt`, `hubSiteOf`, `fighterAt`, `hasEvent`
-//! aus den `building_*_test.go`, `sites_test.go`). Tests, die `create_world` oder `step` brauchen, warten auf RU18 (der
-//! Zahlplatz `new_hub_site`, die Schritte der Wirtschaft) und tragen `ignore`.
+//! aus den `building_*_test.go`, `sites_test.go`).
 
 pub use crate::enemies::testutil::{
     DT, add_peasant, add_player, bare_world, build_site, built_site, day_world, line_site, quiet_world, run, run_until,

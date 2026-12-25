@@ -1,6 +1,6 @@
 # NW6.3 · Regeltexte nennen heutige Preise, Werkstätten und Wege
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
@@ -84,5 +84,35 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt (autonom, Second Worker, 2026-12-25), mit getrenntem Review.
+
+- AC-06 geprüft: `tests/rulesDocs.test.ts` belegt, dass beide erzeugten Tabellen aktuell sind und kein Regeltext Tiefen-Eingänge als heutigen Weg nennt.
+- AC-06 geprüft: In `data/buildings.json` sind nur die `notes` von `workshop`, `smithy` und `armory` geändert (beim Schreiben Feld für Feld verglichen), `cargo test -p k3c-data` grün.
+- AC-06 geprüft: `cargo test -p k3c-game --test runs_ref` grün; `testdata/` unverändert.
+
+### Geprüfte Stellen
+
+| Datei | Alter Text | Heute, Quelle |
+|---|---|---|
+| `buerger.md` § 1 Krieger | Schwert aus der Werkstatt | Schmiede (`unit/warrior.rs` › `sword_spot`) |
+| `buerger.md` § 1 Elite | Upgrade in der Schmiede | Rüstung aus der Rüstkammer (`materialien-gebaeude.md` § 3.2, FG1.2) |
+| `buerger.md` § 1 Bergmann, Baumeister, Geselle | 20, 20, 30 Gold | 4, 4, 6 Gold (`data/troops.json` › `peasant.professions`) |
+| `buerger.md` § 1 Geselle | stellt Schwerter und Hämmer her | beschleunigt den Werkzeuggürtel der Werkstatt (`unit/professions.rs` › `craft_seconds`) |
+| `buerger.md` § 1 Händler | Hub-Mitte +8, 10 Material = 5 Gold | +16 und +20 (`data/hub.json`), 2 Gold (`data/economy.json` › `merchant`) |
+| `buerger.md` § 2 Bogen, Schwert | 20 Gold | 4 Gold (`data/troops.json`) |
+| `buerger.md` § 2 Elite, Rüstungsstufen | eigene Preise | Rüstung 30 Eisen + 8 Gold (`data/buildings.json` › `armorCost`); alte Regel nur noch als „ohne native Regeln“ |
+| `buerger.md` § 2 Herstellungszeiten, § 3 Entwicklung | Elite-Upgrade in der Schmiede | Rüstung 30 s (`craftSeconds`) |
+| `materialien-gebaeude.md` § 2 | Hub-Ausbau 50, 100, 200, 400 Gold | 14, 22, 35, 55 Gold (Summe der `steps` in `data/hub.json`) |
+| `materialien-gebaeude.md` § 3 bis § 3.2 | Handpreise der alten Skala | erzeugte Tabelle aus `data/buildings.json` |
+| `zielkorridore.md` | alte Beträge ohne Hinweis | als Stand vor B-1388 bzw. alte Skala markiert, Zahlen unverändert |
+| `itch-io.md` | Tiefen-Eingänge am Levelende | gebaute Treppen |
+
+Abweichungen vom Plan:
+
+- Die Kostentabelle zeigt alle Stufen und Tiefen statt nur der ersten. `unlockDepth` steht nicht darin, weil kein Spielcode das Feld liest.
+- Zusätzlich berichtigt: die Goldpreise in § 2 (Hub-Ausbau). Sie waren nicht als Fundstelle genannt.
+
+### Für den Hauptrechner
+
+- `data/buildings.json` › `healer.levels`: Stufe 1 kostet Kupfer, Stufe 2 Stein. Das wirkt vertauscht, Werte waren hier nicht zu ändern.
+- `unlockDepth` in `data/buildings.json` hat keinen Leser im Spiel.

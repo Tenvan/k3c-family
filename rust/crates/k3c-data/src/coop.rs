@@ -11,9 +11,6 @@ pub const FILE: &str = "coop.json";
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CoopFile {
-    /// Welten mit Koop-Aktionen (`standard` gehört nicht dazu).
-    #[serde(rename = "worlds")]
-    pub worlds: Vec<String>,
     /// Die Doppel-Truhe.
     #[serde(rename = "doubleChest")]
     pub double_chest: DoubleChest,
@@ -54,13 +51,12 @@ mod tests {
 
     const RAW: &str = include_str!("../../../../data/coop.json");
 
-    /// AC-02 `coop_load`: die Datei lädt, die Werte sind > 0, `standard` ist unwirksam.
+    /// AC-02 `coop_load`: die Datei lädt, die Werte sind > 0.
     #[test]
     fn coop_load() {
         let f = load(RAW).expect("coop.json");
         assert_eq!(f.double_chest.every_nth, 4);
         assert!(f.double_chest.gold_factor > 1.0);
-        assert!(f.worlds.iter().all(|w| w != "standard"));
     }
 
     #[test]

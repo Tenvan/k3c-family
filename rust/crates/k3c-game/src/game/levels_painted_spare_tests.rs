@@ -12,7 +12,7 @@ use crate::art::{HORSE, Rider, WorldViews, rider_sheet};
 #[test]
 fn seekarte_oder_ladebild_passen_neben_zwei_ebenen() {
     let Some(files) = files() else { return };
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let whole = |ids: &[&str]| {
         mib(
             &files,
@@ -27,7 +27,7 @@ fn seekarte_oder_ladebild_passen_neben_zwei_ebenen() {
     let chart = mib(&files, &chart);
     let mut wrong = Vec::new();
     for (world, skins) in worlds() {
-        let own = planner.data.mounts.worlds.get(&world).and_then(|m| rider_sheet(m));
+        let own = planner.mount_of(&world).and_then(|m| rider_sheet(m));
         let mixed = [(HORSE, false), (own.unwrap_or(HORSE), true)].map(|(sheet, second)| Rider { sheet, second });
         let common = &shared(&files) | &riders(&files, &mixed);
         let levels = world_levels(&files, &planner, (world.as_str(), &skins));
@@ -54,7 +54,7 @@ fn seekarte_oder_ladebild_passen_neben_zwei_ebenen() {
 /// Das Gattertier lädt nur die Oberfläche der Welt, die es laut `data/mounts.json` hat; Reiter kommen nie mit einer Ebene.
 #[test]
 fn gattertier_nur_an_der_oberflaeche_seiner_welt() {
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let mounts = |world: &str, level: &str| {
         let mut n = need(level, Lair::None);
         n.world = Some(world.into());

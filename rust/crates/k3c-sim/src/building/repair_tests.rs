@@ -1,7 +1,5 @@
 //! Tests zu `repair.rs` (Go: `building_repair_test.go`, W1.3, B-112/AC-04, AC-05, AC-06, Sprint W1 AC-03, AC-04): Zerstörung
-//! setzt die Stufe zurück, Reparatur ohne Gold und Material zwischen den Wellen, Spielstand mit Hub- und Platz-Stufen. Die
-//! Tests über `step`, `create_world` und `level_of` warten auf RU18.
-#![allow(clippy::unimplemented)] // Rumpf des Spielstand-Tests: wartet auf RU18 (Insel-Spielstand mit Zahlplatz)
+//! setzt die Stufe zurück, Reparatur ohne Gold und Material zwischen den Wellen, Spielstand mit Hub- und Platz-Stufen.
 
 use super::repair::{repair, repair_job};
 use super::testutil::*;

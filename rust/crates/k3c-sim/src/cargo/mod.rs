@@ -3,7 +3,7 @@
 //! Truppen, Material); die Fracht fährt mit und kommt auf der neuen Insel an. Daten: data/cargo.json (`k3c-data/cargo.rs`).
 //!
 //! Die Mechanik gehört der Insel (`Island::cargo`), nicht der Stufe: Der Vorrat gehört der Insel, und die Fracht überlebt
-//! den Inselwechsel. Aktiv ist sie nur in Welten aus `cargo.json › worlds` (nicht `standard`), nutzbar erst mit fertigem
+//! den Inselwechsel. Aktiv ist sie nur in Welten aus mit `features.cargo`, nutzbar erst mit fertigem
 //! Segel und nicht auf der letzten Insel der Welt. Ohne `cfg` rechnet nichts und nichts wird gespeichert.
 //!
 //! - `step.rs`: der Takt (Aufträge, Einwürfe, Überlauf, Zustand für die Anzeige).
@@ -145,11 +145,6 @@ impl Cargo {
     }
 }
 
-/// Trägt die Welt `world_id` Fracht (`cargo.json › worlds`)?
-pub fn world_has_cargo(data: &Data, world_id: &str) -> bool {
-    data.cargo.worlds.iter().any(|w| w == world_id)
-}
-
 /// Der Wertesatz mit dem Laderaum als 4. Stufe des Schiffs (RU62.1): `data/ship.json` bleibt unberührt, die Stufe aus
 /// cargo.json kommt dazu. Schon ergänzte Wertesätze bleiben unverändert (der Inselwechsel reicht den Satz der Welt weiter).
 pub fn with_hold(v: &Arc<WorldValues>, data: &Data) -> Arc<WorldValues> {
@@ -173,7 +168,7 @@ pub fn with_hold(v: &Arc<WorldValues>, data: &Data) -> Arc<WorldValues> {
 }
 
 impl Island {
-    /// Schaltet die Fracht der Insel ein (nur Welten aus cargo.json; Aufruf beim Bauen der Insel): Regeln übernehmen und den
+    /// Schaltet die Fracht der Insel ein (nur Welten mit `features.cargo`; Aufruf beim Bauen der Insel): Regeln übernehmen und den
     /// Laderaum als 4. Schiffsstufe in den Wertesatz aller Stufen eintragen.
     pub fn enable_cargo(&mut self, data: &Data) {
         self.cargo.cfg = Some(Arc::new(data.cargo.clone()));

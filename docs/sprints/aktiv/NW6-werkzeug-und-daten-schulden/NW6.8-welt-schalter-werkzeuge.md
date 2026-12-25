@@ -1,6 +1,6 @@
 # NW6.8 · Studio und Vorschau lesen die Welt-Schalter, alte Felder fallen weg
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
@@ -53,10 +53,10 @@ Neue Felder im Studio, Umbau der Vorschau, geänderte Bilder oder Codes, Werte d
 
 ## Fertig, wenn
 
-- [ ] AC-03: Test: Die sechs Dateien haben kein Feld worlds mehr.
-- [ ] AC-03: Der Test mit der Tabelle aller vier Welten aus Session 7 ist unverändert grün.
-- [ ] AC-03: Test: Das Studio setzt, ändert und leert Einsiedler, Reittier und Wetter in der Welt-Datei, Fracht, Koop und Fest bleiben dabei erhalten.
-- [ ] AC-03: Test: Die Vorschau zeigt je Welt dasselbe Reittier wie vorher, testdata/golden und testdata/rust sind unverändert.
+- [x] AC-03: Test: Die sechs Dateien haben kein Feld worlds mehr.
+- [x] AC-03: Der Test mit der Tabelle aller vier Welten aus Session 7 ist unverändert grün.
+- [x] AC-03: Test: Das Studio setzt, ändert und leert Einsiedler, Reittier und Wetter in der Welt-Datei, Fracht, Koop und Fest bleiben dabei erhalten.
+- [x] AC-03: Test: Die Vorschau zeigt je Welt dasselbe Reittier wie vorher, testdata/golden und testdata/rust sind unverändert.
 
 ## Prüfen
 
@@ -72,5 +72,25 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt (autonom, Second Worker, 2026-12-25). Welche Funktionen eine Welt hat, steht nur noch in `features` ihrer Welt-Datei. Das Feld `worlds` ist aus den sechs Dateien und aus `k3c-data` entfernt.
+
+- AC-03 geprüft: `kataloge_nennen_keine_welten` (k3c-data) – keine der sechs Dateien hat ein Feld `worlds`.
+- AC-03 geprüft: `jede_welt_hat_ihre_funktionen` aus NW6.7 ist unverändert grün; der Übergangstest ist wie geplant entfernt.
+- AC-03 geprüft: `andere_funktionen_bleiben_beim_schreiben` – das Studio setzt, ändert und leert Einsiedler, Reittier und Wetter, Fracht, Koop, Fest und der Rest der Datei bleiben byte-gleich (auch CRLF). `features_entsteht_und_verschwindet` und `kaputtes_features_wird_nicht_ersetzt` decken die Randfälle ab.
+- AC-03 geprüft: Vorschau-Test „die echten Welten haben ihr Reittier“ (Sengoku und Nil, Standard und Britannien ohne); `testdata/` unverändert.
+
+Prüfungen: Tests von k3c-data, k3c-sim und k3c-studio grün, Vorschau 83 Tests grün, `task check:diff` grün.
+
+Review (k3c-reviewer): im Code kein Befund, vier veraltete Textstellen (Notiz in `hermits.json`, `buerger.md`, `wirtschaft.md`, `zielkorridore.md`, `wetter.md`) sind nachgezogen.
+
+Regel für `standard`: verboten sind wie vor NW6.7 nur Fest, Einsiedler und Reittier. NW6.7 hatte zusätzlich Wetter, Fracht und Koop gesperrt; das Studio bietet Wetter für `standard` aber an.
+
+### Abweichungen
+
+- `rust/crates/k3c-game/src/props/plan_sites_gate.rs`: Das Gatter las noch die alte Liste (in NW6.7 übersehen). Es lädt jetzt die Tiere aller Reittiere im Katalog; das sind heute dieselben zwei.
+- Außerhalb der Liste nur Text: `docs/glossar.md` (Schritt 5), `k3c-game/src/fx/festival.rs`, `k3c-sim/src/state/festival_view.rs`, Kommentare in `tools/k3c-studio/frontend`.
+
+### Für den Hauptrechner
+
+- `plan_sites_gate.rs` ist auf `sprint/nw14` stark umgebaut. Beim Mergen darauf achten, dass dort niemand mehr `worlds` aus `mounts.json` liest.
+- Schon gebaute EXEs kennen `features` nicht; Studio und Spiel neu bauen.

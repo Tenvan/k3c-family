@@ -9,11 +9,13 @@
 
 use super::data::building_info;
 use super::kampf::boss_display_name;
-use super::seekarte_input::at_harbor;
+use super::seekarte_input::{at_harbor, hold_open};
+use super::sitehints::{combat_hint, missing_step, need_text};
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
 use crate::props::simview::SimView;
+use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};
 use k3c_sim::world::travel::stairs_at;
@@ -41,14 +43,36 @@ pub enum HintKind {
     StairsUp,
     /// B-1381: am fertigen Schiff, die Aktionstaste öffnet die Seekarte.
     SeaChart,
+    /// B-1434: wie `SeaChart`, Halten bezahlt den Laderaum.
+    SeaChartHold,
+    /// NW10.6: am Horn bzw. Banner, wenn genau dort die Aktionstaste wirkt.
+    Attack,
+    Recall,
+    Follow,
+    /// NW16.1: Das Horn wirkt noch nicht, der erste fehlende Schritt; bzw. das Gold reicht nicht.
+    HornNeeds(TriggerNeed),
+    HornGold,
+    /// NW16.2: Turm oder Mauer, der nächste Ausbau braucht die Hub-Stufe `n`.
+    NeedsHub,
 }
 
-/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff).
+impl HintKind {
+    /// Bewirkt die Aktionstaste hier etwas? Nur dann steht sie vor dem Hinweis.
+    pub fn acts(self) -> bool {
+        !matches!(
+            self,
+            Self::None | Self::Lair | Self::HornNeeds(_) | Self::HornGold | Self::NeedsHub
+        )
+    }
+}
+
+/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff) und seiner Zahl (voller Preis bzw. Hub-Stufe).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HintKey {
     pub lang: String,
     pub kind: HintKind,
     pub name: String,
+    pub n: i64,
 }
 
 /// choose_hint wählt den Hinweis (playerHint): gefallen keiner; Ausbilden und Tauschen (Gewicht wie Bezahlen) auch am
@@ -93,8 +117,12 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
     if w.island_switch.as_ref().is_some_and(|s| s.manual) && at_harbor(w, p) {
         return HintKey {
             lang: lang.to_string(),
-            kind: HintKind::SeaChart,
-            name: String::new(),
+            kind: if hold_open(w, p, sv) {
+                HintKind::SeaChartHold
+            } else {
+                HintKind::SeaChart
+            },
+            ..Default::default()
         };
     }
     if let Some(stairs) = stairs_at(w, isl.as_ref(), p) {
@@ -102,8 +130,17 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         return HintKey {
             lang: lang.to_string(),
             kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
-            name: String::new(),
+            ..Default::default()
         };
+    }
+    let site_hint = |(kind, n)| HintKey {
+        lang: lang.to_string(),
+        kind,
+        n,
+        ..Default::default()
+    };
+    if let Some(h) = combat_hint(w, p, isl.as_ref()) {
+        return site_hint(h);
     }
     let (side, res) = trade_at(w, p, isl.as_ref());
     let (kind, name) = choose_hint(
@@ -114,6 +151,11 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         at_price_tag(w, p.x, sv),
         sv.at_lair(w, p),
     );
+    if matches!(kind, HintKind::None | HintKind::Lair)
+        && let Some(h) = missing_step(w, p, isl.as_ref())
+    {
+        return site_hint(h);
+    }
     // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
     let name = match (kind, &w.lair_boss) {
         (HintKind::Lair, Some(b)) => b.id.clone(),
@@ -123,6 +165,7 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         lang: lang.to_string(),
         kind,
         name,
+        n: 0,
     }
 }
 
@@ -146,6 +189,13 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::StairsDown => tr(lang, "hint.stairsDown").to_string(),
         HintKind::StairsUp => tr(lang, "hint.stairsUp").to_string(),
         HintKind::SeaChart => tr(lang, "hint.sea").to_string(),
+        HintKind::SeaChartHold => tr(lang, "hint.seaHold").to_string(),
+        HintKind::Attack => tf(lang, "hint.attack", &[("n", k.n.into())]),
+        HintKind::Recall => tf(lang, "hint.recall", &[("n", k.n.into())]),
+        HintKind::Follow => tr(lang, "hint.follow").to_string(),
+        HintKind::HornNeeds(need) => need_text(lang, need),
+        HintKind::HornGold => tf(lang, "hint.hornGold", &[("n", k.n.into())]),
+        HintKind::NeedsHub => tf(lang, "hint.needsHub", &[("n", k.n.into())]),
         HintKind::None => String::new(),
     }
 }

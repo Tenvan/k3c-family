@@ -1,8 +1,6 @@
-//! Tests zu `upgrades.rs` (Go: `building_upgrades_test.go`, W4.3b, B-122, B-014; Sprint W4 AC-04, AC-06): Elite-Upgrade in der
-//! Schmiede und Rüstung in der Rüstkammer, Kosten und Werte aus data/troops.json und data/buildings.json. Die Tests über
-//! `step` und `create_world` warten auf RU18 (Zahlplatz `new_hub_site`, Schritte der Wirtschaft); die Tests von
+//! Tests zu `upgrades.rs` (Go: `building_upgrades_test.go`, W4.3b, B-122, B-014; Sprint W4 AC-04, AC-06): Elite-Upgrade in
+//! der Schmiede und Rüstung in der Rüstkammer, Kosten und Werte aus data/troops.json und data/buildings.json. Die Tests von
 //! `levels_data`, `site_level` und `sites` stehen in `upgrades_sites_tests.rs`.
-#![allow(clippy::unimplemented)] // Rumpf des Tests, der Hilfen anderer Tests (RU11) braucht
 
 use k3c_data::hub::Stock;
 
@@ -101,10 +99,31 @@ fn upgrade_elite_bogenschuetze() {
 }
 
 #[test]
-#[ignore = "Port offen (B-1103): Go-Hilfen `warriorPostOf` und `firstHit` (unit_warrior_test.go) fehlen in Rust"]
 fn upgrade_elite_krieger() {
-    let (_w, _) = want_elite("eliteWarrior", |w, s| elite_spot(w, s).0);
-    unimplemented!("B-1103: Testhilfen warriorPostOf und firstHit (unit_warrior_test.go)")
+    let (mut w, ti) = want_elite("eliteWarrior", |w, s| elite_spot(w, s).0);
+    let wall = line_site(&mut w, "wall", 1, 1);
+    crate::world::testutil::sturdy(&mut w.sites[wall]);
+    let wall_x = w.sites[wall].x;
+    run(&mut w, 55.0); // die Mauer liegt weiter draußen, der Krieger muss hinlaufen
+    let v = vals(&w);
+    let (x, post) = (w.troops[ti].x, wall_x - v.troops["warrior"].post_units);
+    assert!(
+        (x - post).abs() <= crate::unit::ARRIVE,
+        "Elite-Krieger bei {x}, Posten {post}"
+    );
+    // Der erste Treffer an der Mauer hat den Schaden aus den Daten.
+    let ei = spawn(&mut w, "skeleton", wall_x + 8.0);
+    let (id, full) = (w.enemies[ei].id, w.enemies[ei].max_hp);
+    let mut hit = 0.0;
+    for _ in 0..(20.0 / DT) as usize {
+        crate::enemies::testutil::step(&mut w, None, DT);
+        let hp = w.enemies.iter().find(|e| e.id == id).map_or(0.0, |e| e.hp);
+        if hp < full {
+            hit = full - hp;
+            break;
+        }
+    }
+    assert_eq!(hit, v.troops["eliteWarrior"].damage);
 }
 
 /// (d) Zwei Spieler zahlen gleichzeitig am Schmiede-Platz (Elite-Bogenschütze) und am Elite-Krieger-Angebot; wer vor dem

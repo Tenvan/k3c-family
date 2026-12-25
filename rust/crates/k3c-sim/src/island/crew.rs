@@ -46,7 +46,7 @@ struct Crew {
 }
 
 /// Kann bauen (Handwerker) oder wenigstens abbauen (Bergmann) und ist an kein Gebäude gebunden.
-fn skilled(t: &Troop) -> bool {
+pub(super) fn skilled(t: &Troop) -> bool {
     t.serving() && (t.hammer || t.profession == "miner") && t.work_site == 0 && t.errand_from == 0
 }
 
@@ -123,7 +123,7 @@ impl Crew {
 }
 
 /// Führt eine lückenlose Kette gebauter Treppen von der Stufe `from` zur Stufe `to`?
-fn reachable(isl: &Island, from: usize, to: usize) -> bool {
+pub(super) fn reachable(isl: &Island, from: usize, to: usize) -> bool {
     let (lo, hi) = (from.min(to), from.max(to));
     let joined = |k: usize| isl.stages[k + 1].biome.depth == isl.stages[k].biome.depth + 1;
     (lo..hi).all(|k| {
@@ -156,7 +156,7 @@ fn assign(isl: &mut Island, v: &WorldValues) {
         return;
     }
     let mut crews: Vec<Crew> = isl.stages.iter().map(|w| Crew::of(w, v, cap)).collect();
-    for t in isl.stages.iter().flat_map(|w| &w.troops) {
+    for t in isl.stages.iter().flat_map(|w| &w.troops).filter(|t| t.serving()) {
         if let Some(c) = target(t).and_then(|to| crews.get_mut(to)) {
             c.fill(t.hammer); // schon unterwegs dorthin
         }
@@ -185,7 +185,7 @@ fn assign(isl: &mut Island, v: &WorldValues) {
 }
 
 /// Die Zielstufe dessen, der gerade die Stufe wechselt.
-fn target(t: &Troop) -> Option<usize> {
+pub(super) fn target(t: &Troop) -> Option<usize> {
     let job = t
         .job
         .as_ref()
@@ -213,9 +213,10 @@ fn cross(isl: &mut Island, v: &WorldValues) {
                 continue;
             };
             let exit = built_stairs(w, if i < to { "stairsUp" } else { "stairsDown" }).unwrap_or(w.hub_x);
-            if enemy_within(w, exit, near) {
+            let guard = !t.serving(); // NW10.5: Die Wache geht auch ohne offene Arbeit und zu Gegnern am Ausgang
+            if !guard && enemy_within(w, exit, near) {
                 ti += 1;
-            } else if open(w) {
+            } else if guard || open(w) {
                 moved.push((to, exit, take(&mut isl.stages[i], ti)));
             } else {
                 isl.stages[i].troops[ti].job = None;
@@ -224,7 +225,7 @@ fn cross(isl: &mut Island, v: &WorldValues) {
     }
     for (to, exit, t) in moved {
         place(&mut isl.stages[to], t, exit, 0);
-        if let Some(t) = isl.stages[to].troops.last_mut() {
+        if let Some(t) = isl.stages[to].troops.last_mut().filter(|t| t.serving()) {
             t.errand_wait = REST_SECONDS;
         }
     }

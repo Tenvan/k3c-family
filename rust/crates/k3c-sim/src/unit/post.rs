@@ -3,9 +3,11 @@
 //! ist eine Reihe (`spot::Row`); ihre Front ist der Posten, den vor B-1396 alle teilten.
 
 use super::archer::archer_reach;
-use super::escort::{escort_boss, escort_post_at};
+use super::escort::{escort_post_at, escorts};
+use super::sally::sally;
 use super::spot::{Duty, GAP, Key, LOOSE, Row, in_row};
-use super::{ARRIVE, walk_to};
+use super::walk::pace_to;
+use super::{ARRIVE, cover, rest, walk_to};
 use crate::combat::{is_soldier, squad_stance};
 use crate::enemies::BODY;
 use crate::state::common::outer_wall;
@@ -15,34 +17,44 @@ use crate::world::lava::off_lava;
 
 /// So weit hinter der Mauer beginnen Krieger und Schützen. An der Mauer selbst bleibt Platz für den, der sie repariert.
 const SOLDIERS: f64 = 1.0;
-const ARCHERS: f64 = 2.0;
+pub(super) const ARCHERS: f64 = 2.0;
 /// Posten ohne Mauer: Abstand zum Hub.
 const OPEN: f64 = 10.0;
 
-/// Läuft auf den Platz der Truppe `ti`. Wer ein Schild holt, geht geradewegs zur Burg und belegt keinen.
+/// Läuft auf den Platz der Truppe `ti`, bei einem angekündigten Flächenschlag erst aus der Fläche (`cover`). Wer ein Schild holt, geht geradewegs zur Burg und belegt keinen.
 pub(super) fn go(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
-    let x = match row(w, v, isl, ti) {
-        Some(r) => in_row(w, ti, r),
-        None => w.hub_x,
+    if let Some((x, factor)) = cover::escape(w, v, ti) {
+        w.troops[ti].spot.live = true; // sein Platz bleibt ihm
+        pace_to(w, v, ti, x, factor, dt);
+        return;
+    }
+    let x = if let Some(x) = rest::place(w, v, ti) {
+        x
+    } else {
+        match row(w, v, isl, ti) {
+            Some(r) => in_row(w, ti, r),
+            None => w.hub_x,
+        }
     };
+    let x = cover::stop_short(w, v, ti, x);
     walk_to(w, v, ti, x, dt);
 }
 
 /// Steht die Truppe `ti` gerade im Angriff oder beim Endboss? Dann verlässt der Schütze seinen Turm.
 pub(super) fn away(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> bool {
     let t = &w.troops[ti];
-    escort_boss(w, isl).is_some() || t.shield_fetch || squad_stance(w, v, t).is_some()
+    escorts(w, v, isl, t).is_some() || t.shield_fetch || squad_stance(w, v, t).is_some()
 }
 
 fn row(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> Option<Row> {
     let t = &w.troops[ti];
-    if let Some((id, x)) = escort_boss(w, isl) {
+    if let Some((id, x)) = escorts(w, v, isl, t) {
         return Some(to_boss(w, v, t, id, x));
     }
     if t.shield_fetch {
         return None;
     }
-    Some(squad(w, v, t).unwrap_or_else(|| gate(w, t)))
+    Some(squad(w, v, t).or_else(|| sally(w, v, t)).unwrap_or_else(|| gate(w, t)))
 }
 
 /// Die Reihe hinter der äußersten Mauer der eigenen Seite; sie wächst nach innen, über die Burg hinaus.

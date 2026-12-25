@@ -80,9 +80,8 @@ pub fn event_text(lang: &str, e: &Event, biome_id: &str) -> String {
     let key = format!("ev.{ty}");
     let p = || -> Arg { (int_of(d, "player") + 1).into() };
     match ty {
-        "dusk" | "skillPoint" | "armed" | "castleFallen" | "stageSafe" | "shield" | "attackOrdered" => {
-            tr(lang, &key).to_string()
-        }
+        "dusk" | "skillPoint" | "armed" | "castleFallen" | "stageSafe" | "shield" | "attackOrdered"
+        | "groupsRecalled" => tr(lang, &key).to_string(),
         "crownStolen" | "crownTaken" | "crownRestored" | "crownPickedUp" | "bannerTaken" | "crownFallen" => {
             tf(lang, &key, &[("p", p())])
         }

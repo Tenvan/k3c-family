@@ -1,6 +1,6 @@
 # NW6.6 · Abbruch nach jedem Lauf und letzter Port-Vermerk im Ton
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -77,5 +77,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt (autonom, Second Worker, 2026-12-25).
+
+- AC-02 geprüft: `tune_abbruch_nach_jedem_lauf` – nach dem Abbruch beim ersten bzw. zweiten Lauf startet kein weiterer, der abgebrochene Punkt zählt nicht.
+- AC-02 geprüft: `tune_mit_gesetztem_stopp_laeuft_nicht` – kein Lauf, kein Bericht, Exit „abgebrochen“.
+- AC-04 geprüft: `load_bank_atlas_clips_match_sprites` ist samt Verweisen weg.
+- AC-04 teilweise: Die Suche nach „wartet auf RU“ findet neben den drei Tests aus B-1102 noch sieben stillgelegte in `k3c-game/src/props/`. Sie sind auf `sprint/nw14` schon weg; diese Session durfte die Dateien nicht ändern.
+
+Abweichung: NW14 liegt noch nicht auf `main`; auf Ralfs Wunsch nach autonomer Abarbeitung trotzdem umgesetzt. NW14 ändert die hier berührten Dateien nicht.

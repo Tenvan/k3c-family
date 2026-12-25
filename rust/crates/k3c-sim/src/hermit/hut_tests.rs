@@ -34,7 +34,7 @@ fn genau_eine_huette_in_tiefe_1_am_fernen_rand() {
 #[test]
 fn huette_liegt_bei_gleichem_seed_an_derselben_stelle() {
     let data = hermit_data("swordsmith");
-    let (world, _) = test_islands(&data);
+    let world = data.world();
     let build = |seed: &str| {
         let isl =
             create_island_in(&data, &world, seed, &[0, 1], ISLAND_SPEED, CreateOptions::default()).expect("Insel");
@@ -51,7 +51,7 @@ fn huette_liegt_bei_gleichem_seed_an_derselben_stelle() {
 #[test]
 fn insel_mit_einer_stufe_hat_keine_huette_und_keinen_platz() {
     let data = hermit_data("swordsmith");
-    let (world, _) = test_islands(&data);
+    let world = data.world();
     let isl = create_island_in(&data, &world, "eins", &[0], ISLAND_SPEED, CreateOptions::default()).expect("Insel");
     assert!(isl.hermit.cfg.is_none());
     assert!(
@@ -64,14 +64,11 @@ fn insel_mit_einer_stufe_hat_keine_huette_und_keinen_platz() {
 
 #[test]
 fn welten_ohne_einsiedler_haben_weder_huette_noch_platz() {
-    let data = test_data(); // `test` steht nicht in hermits.json
+    let data = test_data(); // `test` nennt keinen Einsiedler
     let (world, _) = test_islands(&data);
     let isl = create_island_in(&data, &world, "ohne", &[0, 1], ISLAND_SPEED, CreateOptions::default()).expect("Insel");
     assert!(isl.hermit.cfg.is_none() && isl.hall_site().is_none());
     assert!(isl.stages.iter().all(|w| w.hermit.is_none()));
-    for id in ["standard", "britannien"] {
-        assert!(!data.hermits.worlds.contains_key(id), "{id} ohne Einsiedler");
-    }
 }
 
 #[test]
@@ -115,7 +112,7 @@ fn platz_besteht_die_hub_pruefung() {
 fn zerbrochene_pruefung_laesst_das_bauen_der_insel_scheitern() {
     let mut data = hermit_data("swordsmith");
     data.hermits.hub_site.offset_units = 16.0;
-    let (world, _) = test_islands(&data);
+    let world = data.world();
     let e = create_island_in(&data, &world, "x", &[0, 1], ISLAND_SPEED, CreateOptions::default()).expect_err("Fehler");
     assert!(e.contains("Einsiedler") && e.contains("hermitHall"), "{e}");
 }

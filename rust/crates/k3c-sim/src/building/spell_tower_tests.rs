@@ -1,7 +1,6 @@
 //! Tests zu `spell_tower.rs` (Go: `building_spell_tower_test.go`, W3.2, B-116/AC-01, Sprint W3 AC-01): Der Zaubertum
 //! (Turm-Stufe `spell.from_level`) schießt selbst und trifft alle Gegner im Radius um das Ziel (Q31); die Schützen steigen
-//! ab und bleiben Kämpfer. Werte aus tower.spell. Tests über `day_world`, `level_of` und `step` warten auf RU18.
-#![allow(clippy::unimplemented)] // Rumpf des Tests, der `upgrade_at` (RU18.3) braucht
+//! ab und bleiben Kämpfer. Werte aus tower.spell.
 
 use super::barracks::fighters;
 use super::spell_tower::{is_spell_tower, step_spell_towers};

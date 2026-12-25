@@ -40,8 +40,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | aktiv |
 | NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
 | NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | aktiv |
-| NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | geplant |
-| NW16 | Hinweise an Horn, Turm, Mauer und Schiff | geplant |
+| NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | erledigt |
+| NW16 | Hinweise an Horn, Turm, Mauer und Schiff | aktiv |
 
 ## Nicht-Ziele
 

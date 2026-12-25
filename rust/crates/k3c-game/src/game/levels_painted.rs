@@ -1,6 +1,8 @@
 //! Was zum Paket einer gemalten Ebene gehört: ihre Landschaft, die Gegner und Bosse ihrer Tiefe und, wenn die Insel dort ihren
 //! Bau hat, der Endboss. Ein neues Blatt unter `gegner/` oder `bosse/` fällt über seine Art von selbst in sein Paket.
 
+use std::collections::BTreeMap;
+use std::path::Path;
 use std::sync::Arc;
 
 use k3c_data::{Data, Source};
@@ -8,7 +10,7 @@ use k3c_data::{Data, Source};
 use crate::actors::catalog::{Catalog, load_catalog};
 use crate::art::Painted;
 use crate::art::packs::{Book, Lair, Need, River};
-use crate::local::worlds::game_data;
+use crate::local::worlds::{game_data, worlds_fs, worlds_source};
 use crate::props::boss_ground;
 use crate::world::{painted_pieces, painted_ready, painted_river};
 
@@ -16,14 +18,35 @@ use crate::world::{painted_pieces, painted_ready, painted_river};
 pub struct Planner {
     cat: Catalog,
     data: Arc<Data>,
+    /// Reittier je Welt (`features.mount` der Welt-Dateien).
+    mounts: BTreeMap<String, String>,
 }
 
 impl Planner {
+    /// Mit den Welten, die das Spiel anbietet.
     pub fn open() -> Result<Planner, String> {
+        Planner::open_in(worlds_fs().dir.as_deref())
+    }
+
+    /// Mit den Welten des Ordners `worlds`.
+    pub fn open_in(worlds: Option<&Path>) -> Result<Planner, String> {
         Ok(Planner {
             cat: load_catalog(&Source::from_env()).map_err(|e| e.to_string())?,
             data: game_data().map_err(|e| e.to_string())?,
+            mounts: worlds.map(mounts_in).unwrap_or_default(),
         })
+    }
+
+    /// Für Tests: mit den Welten unter `data/worlds`.
+    #[cfg(test)]
+    pub fn of_repo() -> Planner {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/worlds");
+        Planner::open_in(Some(&dir)).unwrap()
+    }
+
+    /// Das eigene Reittier der Welt `world`.
+    pub fn mount_of(&self, world: &str) -> Option<&String> {
+        self.mounts.get(world)
     }
 
     /// Gegner der Ebene samt denen, die ihre Bosse rufen.
@@ -86,7 +109,7 @@ impl Book for Planner {
         // Das Gatter mit dem Tier der Welt steht nur an der Oberfläche; ihre Reiter laden mit den Spielern
         let surface = self.data.biomes.iter().any(|b| b.id == need.level && b.depth == 0);
         let world = need.world.as_deref().filter(|_| surface);
-        let mount = world.and_then(|w| self.data.mounts.worlds.get(w));
+        let mount = world.and_then(|w| self.mount_of(w));
         out.extend(mount.and_then(|id| self.cat.world_mounts.get(id)).cloned());
         Ok(out)
     }
@@ -98,6 +121,21 @@ impl Book for Planner {
     fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
         painted_ready(level, art)
     }
+}
+
+/// Reittier je Welt aus den Dateien in `dir`. Eine unlesbare Welt fehlt hier; spielbar ist sie ohnehin nicht.
+fn mounts_in(dir: &Path) -> BTreeMap<String, String> {
+    let (Some(src), Ok(files)) = (worlds_source(Some(dir)), std::fs::read_dir(dir)) else {
+        return BTreeMap::new();
+    };
+    files
+        .filter_map(|e| {
+            let id = e.ok()?.file_name().to_str()?.strip_suffix(".json")?.to_string();
+            let raw = src.read(&format!("worlds/{id}.json")).ok()?;
+            let mount = k3c_data::world::parse(&raw, &id).ok()?.features.mount?;
+            Some((id, mount))
+        })
+        .collect()
 }
 
 /// Eigenes gemaltes Blatt eines Bosses: Der Ordner heißt wie er („Höhlen-Koloss“ → `bosse/hoehlen-koloss`).

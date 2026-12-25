@@ -1,7 +1,5 @@
 //! data/hermits.json: Einsiedler mit Hütte und Bauwerk (RU62.10, B-972). Neue Datei neben `hub.json` und `buildings.json`,
 //! die Go-Ladepfade kennen sie nicht; die Sim liest sie in `k3c-sim/src/hermit/`.
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{Fehler, check, decode};
@@ -22,9 +20,6 @@ pub struct HermitsFile {
     /// Der Hub-Platz des Bauwerks.
     #[serde(rename = "hubSite")]
     pub hub_site: HubSiteData,
-    /// Welt-ID auf Einsiedler-ID; `standard` gehört nicht dazu, Welten ohne Eintrag haben keinen Einsiedler.
-    #[serde(rename = "worlds")]
-    pub worlds: BTreeMap<String, String>,
 }
 
 /// Ein Einsiedler: Preis, Bauwerk und genau ein Bonus.
@@ -91,7 +86,7 @@ impl HermitsFile {
 }
 
 /// Liest und prüft hermits.json: IDs eindeutig, Preis, Bauzeit und HP größer 0, je Einsiedler genau ein Bonus (Schadensfaktor
-/// über 1 oder Heilanteil in (0, 1]), jede ID in `worlds` im Katalog, kein Eintrag für `standard`, Hütte und Platz gültig.
+/// über 1 oder Heilanteil in (0, 1]), Hütte und Platz gültig.
 pub fn load(raw: &str) -> Result<HermitsFile, Fehler> {
     let f: HermitsFile = decode("data/hermits.json", raw)?;
     check("data/hermits.json", validate(&f))?;
@@ -143,16 +138,6 @@ fn validate(f: &HermitsFile) -> Result<(), String> {
         }
         validate_entry(h)?;
     }
-    for (world, id) in &f.worlds {
-        if world == "standard" {
-            return Err("worlds: die Welt standard hat keinen Einsiedler".to_string());
-        }
-        if f.entry(id).is_none() {
-            return Err(format!(
-                "worlds: Welt {world:?} nennt den unbekannten Einsiedler {id:?}"
-            ));
-        }
-    }
     let hut = &f.hut;
     if !positive(hut.range_units) || !positive(hut.edge_margin_min_units) {
         return Err("hut: rangeUnits und edgeMarginMinUnits müssen größer 0 sein".to_string());
@@ -174,14 +159,11 @@ mod tests {
 
     const RAW: &str = include_str!("../../../../data/hermits.json");
 
-    /// AC-05 `hermits_load`: die Datei lädt, beide Einsiedler stimmen, `standard` und `britannien` haben keinen.
+    /// AC-05 `hermits_load`: die Datei lädt, beide Einsiedler stimmen.
     #[test]
     fn hermits_load() {
         let f = load(RAW).expect("hermits.json");
         assert_eq!(f.hermits.len(), 2);
-        assert_eq!(f.worlds.get("sengoku").map(String::as_str), Some("swordsmith"));
-        assert_eq!(f.worlds.get("nil").map(String::as_str), Some("priestess"));
-        assert!(!f.worlds.contains_key("standard") && !f.worlds.contains_key("britannien"));
         let smith = f.entry("swordsmith").expect("Schwertschmied");
         assert_eq!(
             (smith.building.as_str(), smith.price, smith.damage_factor),
@@ -193,15 +175,6 @@ mod tests {
             ("shrine", 0.25)
         );
         assert_eq!((f.hub_site.id.as_str(), f.hub_site.hub_level), ("hermitHall", 2));
-    }
-
-    /// AC-05: eine unbekannte ID in `worlds` lässt das Laden mit klarer Meldung scheitern.
-    #[test]
-    fn hermits_unbekannte_id_scheitert() {
-        let raw = RAW.replace("\r\n", "\n"); // Windows-Checkout mit CRLF (autocrlf)
-        let bad = raw.replace("\"nil\": \"priestess\"", "\"nil\": \"walfaenger\"");
-        let e = load(&bad).expect_err("unbekannte ID").to_string();
-        assert!(e.contains("walfaenger") && e.contains("nil"), "{e}");
     }
 
     #[test]
@@ -223,7 +196,6 @@ mod tests {
             ("\"rangeUnits\": 2.5", "\"rangeUnits\": 0"),
             ("\"edgeMarginMaxUnits\": 16", "\"edgeMarginMaxUnits\": 5"),
             ("\"hubLevel\": 2", "\"hubLevel\": 0"),
-            ("\"nil\": \"priestess\"", "\"standard\": \"priestess\""),
         ] {
             assert!(raw.contains(from), "Vorlage fehlt: {from}");
             assert!(load(&raw.replace(from, to)).is_err(), "{to}");

@@ -1,10 +1,14 @@
 //! Tests zu `tune.rs`, `tune_diff.rs` und `tuneparam.rs` (Port von `engine/balance/tune_test.go`, WZ28.6). Die Läufe sind
 //! die kleinen des Go-Tests (ein Spieler, passive, ein Tag, Seed 1); die Zahlen kommen aus data/.
 
+use std::panic::resume_unwind;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use k3c_data::balance_targets::Targets;
 
+use crate::fehler::Fehler;
+use crate::run::Tick;
 use crate::sensitivity_tests::gold_targets;
 use crate::tune::{TUNE_SEARCH, TUNE_SWEEP, Tune, TuneOptions, Tuning};
 use crate::tune_diff::{locate_number, proposal_diff};
@@ -168,4 +172,32 @@ fn tune_diff_verschachtelt() {
     let p = parse_tune_param("economy.json:dawnGoldPerPlayer=1..9").expect("Parameter");
     let d = proposal_diff(std::slice::from_ref(&p), &[p.base]).expect("Diff");
     assert!(d.is_empty(), "diff ohne Änderung: {d:?}");
+}
+
+/// B-1282/AC-01: Bricht der Rückruf nach dem n-ten Lauf ab, beginnt kein weiterer; der Punkt gilt nicht als ausgewertet.
+#[test]
+fn tune_abbruch_nach_jedem_lauf() {
+    for n in [1, 2] {
+        let (runs, points) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+        let (seen, done) = (runs.clone(), points.clone());
+        let err = wide_gold()
+            .tune(TuneOptions {
+                mode: TUNE_SWEEP.into(),
+                params: specs(&["economy.json:purse.startGold=40..80"]), // kein Treffer, sonst endet der Sweep früher
+                steps: 4,
+                tick: Some(Tick(Arc::new(move || {
+                    if seen.fetch_add(1, Ordering::SeqCst) + 1 == n {
+                        resume_unwind(Box::new("abgebrochen"));
+                    }
+                }))),
+                progress: Some(Box::new(move |_, _| {
+                    done.fetch_add(1, Ordering::SeqCst);
+                })),
+                ..TuneOptions::default()
+            })
+            .expect_err("Abbruch");
+        assert!(matches!(&err, Fehler::Abbruch(c) if c.value == "abgebrochen"), "{err}");
+        assert_eq!(runs.load(Ordering::SeqCst), n, "nach dem Abbruch startet kein Lauf");
+        assert_eq!(points.load(Ordering::SeqCst), n - 1, "nur fertige Punkte zählen");
+    }
 }

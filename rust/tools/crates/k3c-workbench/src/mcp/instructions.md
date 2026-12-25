@@ -43,7 +43,7 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
   `aktiv/` → `erledigt/`) gleich. **Läuft die Workbench, lehnt der Hook `tools/hooks/planGuard.ts` jede andere Änderung
   ab** (Edit, Write, schreibende Shell-Befehle wie `sed -i`, `rm`, Umleitung, Skripte); Lesen per Shell bleibt erlaubt,
   ist aber zweite Wahl: Überblick und Zählung immer über `plan_list` (wie die Planungsseite der Workbench).
-- Begriffe wie auf der Planungsseite: **offen** = Status offen, **eingeplant** = Status eingeplant, **ungeplant** = ohne
+- Begriffe wie auf der Planungsseite: **offen** = Status offen (nur noch Altbestand), **eingeplant** = Status eingeplant, **ungeplant** = ohne
   Sprint (`plan_list {kind: "ticket", sprint: "ungeplant"}`).
 - `plan_list {kind?, status?, domain?, sprint?, archive?}` für den Überblick, `plan_get {id}` für ein Dokument
   (`B-210`, `M8`, `M8.1`).
@@ -69,12 +69,14 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
 - `plan_queue {device?}` legt 🧑 gesammelt vor (Ralf-Queue): Freigaben (Specs im Entwurf mit `Braucht 🧑: Freigabe`),
   Entscheidungen, Abnahmen je Gerät (PC, `unbekannt`). Das Gerät einer
   Mensch-Session steht in einer Zeile `Gerät: …` im Abschnitt Kontext, sonst gilt `unbekannt`.
-- `plan_create {kind, slug, title, id?, fields}`: Ticket (Felder `Domäne`, `Typ`, `Prio`), Sprint (`id`, `Domäne`) oder
+- `plan_create {kind, slug, title, id?, fields}`: Ticket (Felder `Domäne`, `Typ`, `Prio`, `Projekt`, `Sprint`; es steht
+  sofort auf `eingeplant`, der Sprint muss vorhanden sein), Sprint (`id`, `Domäne`) oder
   Session (`id` wie `M8.5`) als Kopie der Vorlage; danach die Abschnitte mit `plan_sections {id, sections}` füllen
   (`sections`: Abschnitt → Text). Mehrere Abschnitte immer mit `plan_sections`; ein unbekannter Abschnitt bricht ab,
   ohne etwas zu schreiben. Einen einzelnen Abschnitt ersetzt auch `plan_section {id, section, text}`. Beim Ticket nennt
   die Antwort bis zu fünf Tickets mit ähnlichem Titel (offen und Archiv, nur Hinweis, B-696).
-- `plan_set {id, fields}` setzt Kopf-Felder, z. B. `{"Status": "fertig"}`; Ticket `erledigt`/`verworfen` wandert ins
+- `plan_set {id, fields}` setzt Kopf-Felder, z. B. `{"Status": "fertig"}`; einen unbekannten Sprint oder ein unbekanntes
+  Projekt lehnt es ab. Ticket `erledigt`/`verworfen` wandert ins
   Archiv, Sprint-`Status` verschiebt den Ordner. `Spec: freigegeben` nur mit `Freigabe` (Datum, Quelle) und nur nach
   Zustimmung von 🧑.
 - Relationen (B-696): `plan_set B-741 {"Duplikat von": "B-823"}` verwirft und archiviert B-741; `{"Ersetzt": "B-210, B-211"}`

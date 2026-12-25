@@ -9,6 +9,7 @@ pub mod coop_view;
 pub mod data;
 pub mod fehler;
 pub mod festival_view;
+pub mod folk;
 pub mod hermit_view;
 pub mod island_ref;
 pub mod links;

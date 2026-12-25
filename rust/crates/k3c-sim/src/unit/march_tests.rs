@@ -63,9 +63,13 @@ impl March {
         (0..(seconds / DT).round() as usize).for_each(|_| self.tick());
     }
 
-    /// `n` Kämpfer der Art `kind`, `d` Units vor dem Boss.
+    /// `n` Kämpfer der Art `kind`, `d` Units vor dem Boss. Zu mehreren Kriegern kommen vorher zwei, die als Wache an der Burg
+    /// bleiben (NW10.2); einer allein geht mit.
     fn troops(&mut self, kind: &str, n: usize, d: f64) -> Vec<i64> {
         let x = self.boss_x() - self.dir * d;
+        if kind == "warrior" && n > 1 {
+            crowd(&mut self.isl.stages[0], kind, 2, 1.0);
+        }
         let ids = crowd(&mut self.isl.stages[0], kind, n, 1.0);
         for t in self.isl.stages[0].troops.iter_mut().filter(|t| ids.contains(&t.id)) {
             t.x = x;

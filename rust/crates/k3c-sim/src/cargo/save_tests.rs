@@ -2,7 +2,8 @@
 
 use super::testutil::{add_troop, cargo_data, cargo_island, run};
 use super::{CargoItem, CrateOrder, KIND_COINS, KIND_TROOP};
-use crate::island::testutil::{ISLAND_SPEED, test_data};
+use crate::island::switch_testutil::TestGame;
+use crate::island::testutil::ISLAND_SPEED;
 use crate::island::{ISLAND_SAVE_VERSION, Island, SaveTables, WorldDef, from_island_save_in, parse_island_save};
 use crate::state::links::values_of;
 use k3c_data::Data;
@@ -87,15 +88,15 @@ fn fracht_in_einer_welt_ohne_fracht_wird_abgelehnt() {
         ..CargoItem::default()
     });
     let json = serde_json::to_string(&isl.to_save("x").expect("Spielstand")).expect("json");
-    let plain = test_data(); // „test“ steht nicht unter den Fracht-Welten
+    let plain = TestGame::plain().world(); // dieselbe Welt ohne Fracht
     let defaults = values_of(&world).expect("Wertesatz");
     let t = SaveTables {
-        data: &plain,
+        data: &data,
         defaults: &defaults,
-        standard_world: &world,
+        standard_world: &plain,
     };
     let s = parse_island_save(&json, &t).expect("lesen");
-    assert!(from_island_save_in(&t, &s, ISLAND_SPEED, &world).is_err());
+    assert!(from_island_save_in(&t, &s, ISLAND_SPEED, &plain).is_err());
 }
 
 #[test]

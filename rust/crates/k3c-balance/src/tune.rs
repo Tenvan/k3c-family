@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::evaluate::STATUS_INVALID;
 use crate::fehler::Fehler;
+use crate::run::Tick;
 use crate::summary::{Entry, Summarize, Summary};
 use crate::summary_text::num;
 use crate::targets::KIND_SHARE;
@@ -28,7 +29,8 @@ pub const DEFAULT_TUNE_BUDGET: i64 = 40;
 pub type TuneProgress = Box<dyn FnMut(usize, usize) + Send>;
 
 /// Beschreibt einen Lauf. `seeds`: die ersten n Seeds der Ziele (0 = alle). `variants` gelten für jeden Punkt, die Parameter
-/// (`datei.json:a.b.c=min..max`) darüber; `steps` und `budget` 0 = Vorgabe.
+/// (`datei.json:a.b.c=min..max`) darüber; `steps` und `budget` 0 = Vorgabe. `tick` läuft nach
+/// jedem fertigen Lauf, eine Panik darin beendet die Abstimmung mit `Fehler::Abbruch`.
 #[derive(Default)]
 pub struct TuneOptions {
     pub mode: String,
@@ -38,6 +40,7 @@ pub struct TuneOptions {
     pub seeds: i64,
     pub variants: Vec<String>,
     pub progress: Option<TuneProgress>,
+    pub tick: Option<Tick>,
 }
 
 /// Ein ausgewerteter Punkt. `score`: Summe der normierten Abstände außerhalb der Korridore (0 = alle getroffen); `failed`
@@ -106,6 +109,7 @@ struct Tuner<'a> {
     seeds: i64,
     variants: Vec<String>,
     progress: Option<TuneProgress>,
+    tick: Option<Tick>,
     params: Vec<TuneParam>,
     points: Vec<TunePoint>,
     sums: Vec<Summary>,
@@ -157,6 +161,7 @@ impl<'a> Tuner<'a> {
             seeds: o.seeds,
             variants: o.variants,
             progress: o.progress,
+            tick: o.tick,
             params,
             points: Vec::new(),
             sums: Vec::new(),
@@ -185,7 +190,9 @@ impl<'a> Tuner<'a> {
         }
         let mut specs = self.variants.clone();
         specs.extend(self.params.iter().zip(&vals).map(|(p, &v)| p.variant(v)));
-        let rep = with_variants(&specs, || self.t.run_targets(self.seeds))?;
+        let rep = with_variants(&specs, || {
+            self.t.run_targets_progress(self.seeds, self.tick.clone(), None)
+        })?;
         let sum = self.t.summarize(&rep);
         let failed = sum
             .targets

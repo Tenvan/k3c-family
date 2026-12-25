@@ -81,7 +81,7 @@ pub(super) fn riders(files: &Files, riders: &[Rider]) -> BTreeSet<String> {
 /// Was zu zweit im schlimmsten Fall an Reitern liegt: Beide stehen auf dem üblichen Pferd am Gatter, das Tier der Welt ist für
 /// beide vorgeladen. Ohne Gatter bleibt es beim Pferd.
 fn most_riders(files: &Files, planner: &Planner, world: &str) -> BTreeSet<String> {
-    let own = planner.data.mounts.worlds.get(world).and_then(|m| rider_sheet(m));
+    let own = planner.mount_of(world).and_then(|m| rider_sheet(m));
     let own = own.map(|sheet| [false, true].map(|second| Rider { sheet, second }));
     riders(files, &[&HOME[..], own.as_ref().map_or(&[], |o| &o[..])].concat())
 }
@@ -128,7 +128,7 @@ fn package(planner: &Planner, files: &Files, need: &Need, common: &BTreeSet<Stri
 #[test]
 fn eigener_fluss_ersetzt_das_alte_ufer_im_paket() {
     let Some(files) = files() else { return };
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     assert!(planner.river("forest").is_none(), "der Wald hat keinen eigenen");
     for (level, old) in [
         ("cave", "hoehle/ufer"),
@@ -227,7 +227,7 @@ fn weigh_creatures(s: &mut Scale, files: &Files, planner: &Planner, level: &str,
 #[test]
 fn pakete_halten_ihre_obergrenzen() {
     let Some(files) = files() else { return };
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let mut s = Scale::default();
     // Zum Gemeinsamen zählt das übliche Pferd in beiden Farben: Es liegt, solange niemand ein anderes Tier reitet
     let common: BTreeSet<String> = &shared(&files) | &riders(&files, &HOME);
@@ -288,7 +288,7 @@ fn gemeinsam_ist_nur_was_so_gewollt_ist() {
 /// Neue Gegner und Bosse fallen von selbst in das Paket ihrer Tiefe; keines bleibt liegen, keines ist doppelt.
 #[test]
 fn jeder_gegner_hat_sein_paket() {
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let ids = |level: &str, lair| planner.pieces(&need(level, lair)).unwrap();
     let wald = ids("forest", Lair::None);
     for id in [
@@ -361,7 +361,7 @@ pub(super) fn world_levels(
 #[test]
 fn eigene_welten_halten_die_obergrenzen() {
     let Some(files) = files() else { return };
-    let planner = Planner::open().unwrap();
+    let planner = Planner::of_repo();
     let mut s = Scale::default();
     for (world, skins) in worlds() {
         let most_riders = most_riders(&files, &planner, &world);

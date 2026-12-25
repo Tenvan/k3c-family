@@ -34,6 +34,7 @@ pub use view::{Economy, HubUpgrade, WAITING_NEXT_ISLAND, economy_of, site_gold_l
 
 use crate::building::ruin::line_before_ruin;
 use crate::building::upgrades::{offer_at, place_payable};
+use crate::combat::retinue::both;
 use crate::combat::spots::{CombatSpot, SpotKind, combat_target};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::site_hub_level;
@@ -76,10 +77,24 @@ pub fn offer_target<'a>(w: &World, v: &'a WorldValues, site: usize, idx: usize) 
 pub fn find_pay_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &Player) -> Option<PayTarget> {
     let r = v.economy.pay_range_units;
     let combat = combat_target(w, v, p);
-    if let Some(c) = combat.filter(|c| c.kind != SpotKind::Shield) {
+    let first = combat.filter(|c| c.kind != SpotKind::Shield);
+    if let Some(c) = first.filter(|c| c.kind != SpotKind::Banner || !both(v)) {
         // Auslöser und Banner gehen Bauplätzen in Reichweite vor
         return Some(PayTarget::Combat { key: c.key(p), spot: c });
     }
+    let site = find_site(w, v, isl, p, r);
+    if let Some(c) = first.filter(|c| site.is_none_or(|s| (c.x - p.x).abs() <= (s.x - p.x).abs())) {
+        // NW10.1: Neben dem Horn ist das Banner fast immer zahlbar; ein näherer Bauplatz geht ihm darum vor
+        return Some(PayTarget::Combat { key: c.key(p), spot: c });
+    }
+    if let Some(s) = site {
+        return Some(PayTarget::Site(s.id));
+    }
+    find_other_target(w, v, isl, p, combat, r)
+}
+
+/// Der zahlbare Bauplatz oder Hub-Platz in Reichweite von `p`.
+fn find_site<'a>(w: &'a World, v: &WorldValues, isl: Option<&IslandRef>, p: &Player, r: f64) -> Option<&'a Site> {
     let near = nearest(&w.sites, |s| s.x, p.x, r, |s| site_payable(w, v, isl, s));
     let near = line_before_ruin(w, v, isl, near, p.x); // Linien-Platz vor Ruine (building/ruin.rs)
     let hub = w.hub_site.as_ref().filter(|h| {
@@ -87,13 +102,7 @@ pub fn find_pay_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &
             && site_payable(w, v, isl, h)
             && near.is_none_or(|si| (h.x - p.x).abs() < (w.sites[si].x - p.x).abs())
     });
-    if let Some(h) = hub {
-        return Some(PayTarget::Site(h.id));
-    }
-    if let Some(si) = near {
-        return Some(PayTarget::Site(w.sites[si].id));
-    }
-    find_other_target(w, v, isl, p, combat, r)
+    hub.or_else(|| near.map(|si| &w.sites[si]))
 }
 
 /// Der Rest von `find_pay_target`, wenn kein Bauplatz in Reichweite zahlt: Angebot, Schwert, Kampf-Schild, Händler,

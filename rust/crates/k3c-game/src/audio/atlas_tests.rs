@@ -1,7 +1,4 @@
 //! Port von `native/k3c-game/audio/atlas_test.go`.
-//!
-//! `TestLoadBankDecodesAtlasAndSingles` ist geteilt: Einzeldateien laufen, der Atlas-Zweig wartet auf Ausschnitte in
-//! k3c-platform (Haltepunkt RU17.5, `load_bank_atlas_clips_match_sprites`).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -95,8 +92,7 @@ fn sprite_range_whole_frames_and_clamped() {
 
 // AC-01 ohne Gerät: Der Ton lädt aus public/ über die Plattform; jeder Effekt-Slot hat einen Klang. Die langen Klänge fehlen
 // in der Bank mit Absicht, sie lädt der Vorrat (`voices_tests`).
-// Abweichung (Haltepunkt RU17.5): Ausschnitte aus dem Atlas kann die Plattform nicht,
-// darum laufen alle Effekte als Einzeldateien; den Atlas-Zweig prüft `load_bank_atlas_clips_match_sprites`.
+// Alle Effekte liegen als Einzeldateien vor, einen Atlas-Zweig gibt es nicht mehr.
 #[test]
 fn load_bank_decodes_atlas_and_singles() {
     let reg = real_register();
@@ -106,15 +102,6 @@ fn load_bank_decodes_atlas_and_singles() {
         assert_eq!(b.clip(slot).is_none(), in_background(slot), "{slot}");
     }
     assert!(b.clip("sfx:gibtsnicht").is_none(), "unbekannter Slot muss stumm sein");
-}
-
-// Atlas-Zweig von Go: jeder Atlas-Slot hat die Länge seines Sprites. Braucht Ausschnitte in k3c-platform.
-#[test]
-#[ignore = "wartet auf RU17"]
-fn load_bank_atlas_clips_match_sprites() {
-    let mut out = NullAudio::default();
-    let b = load_bank(&public_dir(), &real_register(), &mut out);
-    assert!(b.pcm.is_some(), "Atlas nicht geladen");
 }
 
 // Fehlende Ton-Dateien: stumm mit Meldung, kein Absturz; jede fehlende Datei genau einmal im Log.

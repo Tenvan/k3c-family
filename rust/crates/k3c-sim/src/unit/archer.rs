@@ -4,6 +4,7 @@
 
 use k3c_data::troops::TroopData;
 
+use super::aim::shoot;
 use super::escort::escort_post;
 use super::spot::effect_x;
 use super::{ARRIVE, ARROW_SPEED, post, walk_to};
@@ -89,7 +90,7 @@ fn walk_to_post(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usi
     walk_to(w, v, ti, x, dt);
 }
 
-/// Der nächste Gegner höchstens `reach` Units von `from`.
+/// Der nächste Gegner höchstens `reach` Units von `from` (ohne native Regeln, sonst `aim::shoot`).
 fn aim(w: &World, from: f64, reach: f64) -> Option<i64> {
     let mut target: Option<(i64, f64)> = None;
     for e in &w.enemies {
@@ -103,7 +104,7 @@ fn aim(w: &World, from: f64, reach: f64) -> Option<i64> {
     target.map(|(id, _)| id)
 }
 
-/// Go: `stepArcher`: zum Posten laufen und auf den nächsten Gegner in Reichweite schießen. In einer Reihe reicht jeder so weit
+/// Go: `stepArcher`: zum Posten laufen und auf den nächsten Gegner in Reichweite schießen (Zielwahl nativ: `aim`). In einer Reihe reicht jeder so weit
 /// wie der Vorderste (`spot::effect_x`); der Pfeil startet beim Schützen.
 pub fn step_archer(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
     walk_to_post(w, v, isl, ti, dt);
@@ -121,7 +122,13 @@ pub fn step_archer(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: 
     if t.cooldown > 0.0 {
         return;
     }
-    let Some(target_id) = aim(w, t.x, reach).or_else(|| aim(w, effect_x(t), reach)) else {
+    let from = [t.x, effect_x(t)];
+    let target = if v.native_rules {
+        shoot(w, v, from, reach)
+    } else {
+        aim(w, from[0], reach).or_else(|| aim(w, from[1], reach))
+    };
+    let Some(target_id) = target else {
         return;
     };
     let (x, tid) = (t.x, t.id);

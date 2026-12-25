@@ -1,6 +1,6 @@
-//! Welt-Zuordnung in den Katalogen (Port von `catalog.go`, SI7.1): Wetter, Reittier und Einsiedler stehen nicht in der
-//! Welt-Datei, sondern im Feld `worlds` der drei Katalog-Dateien (docs/rules/welten.md § 2 und 3). Ein Eintrag fehlt,
-//! wenn die Welt die Art nicht hat; die Auswahl „keins“ entfernt ihn.
+//! Arten je Welt (Port von `catalog.go`, SI7.1): Wetter, Reittier und Einsiedler stehen in der Welt-Datei im Objekt
+//! `features` (docs/rules/welten.md § 2 und 3), die gültigen IDs in den drei Katalog-Dateien. Ein Feld fehlt, wenn die
+//! Welt die Art nicht hat; die Auswahl „keins“ entfernt es. Fracht, Koop und Fest bleiben unangetastet.
 
 use std::collections::BTreeMap;
 
@@ -9,7 +9,7 @@ use serde_json::value::RawValue;
 
 use super::edit::{CreateView, ERR_STORY_TOOL, HEADER_KEYS};
 use super::overrides::{given, write_atomic, write_lock};
-use super::patch::{Span, value_span};
+use super::patch::{Span, remove_key, set_key, value_span};
 use super::values::{object_items, parse_entries};
 use super::{Editor, STANDARD_ID, check_id};
 use crate::kitx::go_quote;
@@ -20,7 +20,7 @@ struct CatalogPick {
     key: &'static str,
     file: &'static str,
     list: Option<&'static str>,
-    /// Meldung der Ladeprüfung (k3c-data), wenn die Welt `standard` die Art nicht haben darf.
+    /// Meldung, wenn die Welt `standard` die Art nicht haben darf.
     standard_error: Option<&'static str>,
 }
 
@@ -51,7 +51,10 @@ fn pick(key: &str) -> Option<&'static CatalogPick> {
 }
 
 /// Felder der Katalog-Dateien, die keine Art sind.
-const RESERVED: [&str; 3] = ["version", "notes", "worlds"];
+const RESERVED: [&str; 2] = ["version", "notes"];
+
+/// Das Objekt der Welt-Datei mit den Funktionen der Welt.
+const FEATURES: &str = "features";
 
 /// Antwort für die Auswahl je Welt: Werte je Art (leer = keins) und die gültigen IDs je Art.
 #[derive(Clone, Debug, Default, Serialize)]
@@ -61,36 +64,44 @@ pub struct PicksView {
     pub error: String,
 }
 
-/// Schlüssel und Werte des Blocks `worlds` in der Reihenfolge der Datei. Ein nicht lesbarer Block ist ein Fehler und
-/// nie eine leere Liste, weil [`Editor::set_pick`] den Block sonst ersetzen würde (anders als Go).
-fn worlds_of(raw: &[u8]) -> Result<Vec<(String, String)>, String> {
-    let top = parse_entries(raw).map_err(|e| e.to_string())?;
-    let Some((_, block)) = top.into_iter().rfind(|(k, _)| k == "worlds") else {
-        return Ok(Vec::new());
+/// Der Text eines Felds in `features`; "" ohne Feld. Ein nicht lesbares Objekt ist ein Fehler und nie „keins“.
+fn feature_of(raw: &[u8], key: &str) -> Result<String, String> {
+    let fail = |e: String| format!("{FEATURES}: {e}");
+    let Some(block) = value_span(raw, Span::whole(raw), FEATURES)? else {
+        return Ok(String::new());
     };
-    if !given(block.get()) {
-        return Ok(Vec::new());
-    }
-    let entries = parse_entries(block.get().as_bytes()).map_err(|e| format!("worlds: {e}"))?;
-    entries
-        .into_iter()
-        .map(|(world, value)| {
-            let text = serde_json::from_str::<Option<String>>(value.get()).map_err(|e| format!("worlds: {e}"))?;
-            Ok((world, text.unwrap_or_default()))
-        })
-        .collect()
+    let Some(at) = value_span(raw, block, key).map_err(fail)? else {
+        return Ok(String::new());
+    };
+    let text = serde_json::from_slice::<Option<String>>(&raw[at.from..at.to]).map_err(|e| fail(e.to_string()))?;
+    Ok(text.unwrap_or_default())
 }
 
-/// Der Block `worlds` im Stil der Katalog-Dateien: je Welt eine Zeile.
-fn render_worlds(worlds: &[(String, String)]) -> String {
-    if worlds.is_empty() {
-        return "{}".to_owned();
+/// Die Welt-Datei `raw` mit der Art `key` auf `value`; "" entfernt das Feld, ein dann leeres `features` ebenso. Alles
+/// andere bleibt byte-gleich.
+fn with_feature(raw: &[u8], key: &str, value: &str) -> Result<Vec<u8>, String> {
+    if feature_of(raw, key)? == value {
+        return Ok(raw.to_vec());
     }
-    let lines: Vec<String> = worlds
-        .iter()
-        .map(|(k, v)| format!("    {}: {}", go_quote(k), go_quote(v)))
-        .collect();
-    format!("{{\n{}\n  }}", lines.join(",\n"))
+    let whole = Span::whole(raw);
+    let block = value_span(raw, whole, FEATURES)?;
+    let others = match block {
+        Some(b) => parse_entries(&raw[b.from..b.to]).map_err(|e| format!("{FEATURES}: {e}"))?,
+        None => Vec::new(),
+    };
+    let others = others.iter().filter(|(k, _)| k != key).count();
+    match (block, others) {
+        (Some(b), 0) if value.is_empty() => Ok(remove_key(raw, b, FEATURES)),
+        (Some(b), _) if value.is_empty() => match value_span(raw, b, key)? {
+            Some(at) => Ok(remove_key(raw, at, key)),
+            None => Ok(raw.to_vec()),
+        },
+        (Some(b), 1..) => set_key(raw, b, key, go_quote(value).as_bytes()),
+        _ => {
+            let text = format!("{{ {}: {} }}", go_quote(key), go_quote(value));
+            set_key(raw, whole, FEATURES, text.as_bytes())
+        }
+    }
 }
 
 /// Wert einer Art aus dem Patch: Text oder `null` (= keins, entfernt den Eintrag).
@@ -144,48 +155,31 @@ impl Editor {
         Ok(items.unwrap_or_default().into_iter().map(|i| i.id).collect())
     }
 
-    /// Die Zuordnung der Welt `id` je Art (weather, mount, hermit); fehlt ein Eintrag, steht dort "".
+    /// Die Arten der Welt `id` (weather, mount, hermit); fehlt eine, steht dort "".
     pub fn picks(&self, id: &str) -> Result<BTreeMap<String, String>, String> {
         check_id(id)?;
-        let mut out = BTreeMap::new();
-        for p in &PICKS {
-            let raw = self.catalog_text(p.file)?;
-            let worlds = worlds_of(raw.as_bytes()).map_err(|e| format!("{}: {e}", p.file))?;
-            let value = worlds.into_iter().find(|(world, _)| world == id);
-            out.insert(p.key.to_owned(), value.map(|(_, v)| v).unwrap_or_default());
-        }
-        Ok(out)
+        let raw = self.read(id)?;
+        PICKS
+            .iter()
+            .map(|p| Ok((p.key.to_owned(), feature_of(&raw, p.key)?)))
+            .collect()
     }
 
-    /// Setzt die Art `key` der Welt `id` auf die Katalog-ID `value`; "" entfernt den Eintrag. Die ID muss im Katalog
-    /// stehen, die Welt muss es geben. Geschrieben wird nur der Block `worlds`, die Reihenfolge der Datei bleibt.
+    /// Setzt die Art `key` der Welt `id` auf die Katalog-ID `value`; "" entfernt das Feld. Die ID muss im Katalog
+    /// stehen, die Welt muss es geben. Geschrieben wird nur `features` der Welt-Datei.
     pub fn set_pick(&self, id: &str, key: &str, value: &str) -> Result<(), String> {
-        let p = self.check_pick(id, key, value)?;
+        self.check_pick(id, key, value)?;
         let _guard = write_lock();
-        let path = self.root.join(p.file);
-        let raw = self.catalog_text(p.file)?.into_bytes();
-        let Some(block) = value_span(&raw, Span::whole(&raw), "worlds")? else {
-            return Err(format!("{}: Feld worlds fehlt", p.file));
-        };
-        let mut worlds = worlds_of(&raw).map_err(|e| format!("{}: {e}", p.file))?;
-        match worlds.iter().position(|(world, _)| world == id) {
-            Some(i) if value.is_empty() => {
-                worlds.remove(i);
-            }
-            Some(i) => value.clone_into(&mut worlds[i].1),
-            None if !value.is_empty() => worlds.push((id.to_owned(), value.to_owned())),
-            None => {}
-        }
-        let text = render_worlds(&worlds);
-        let out = [&raw[..block.from], text.as_bytes(), &raw[block.to..]].concat();
+        let raw = self.read(id)?;
+        let out = with_feature(&raw, key, value)?;
         if out == raw {
             return Ok(());
         }
-        write_atomic(&path, &out, &self.log)
+        write_atomic(&self.file(id), &out, &self.log)
     }
 
     /// Prüft Art, Welt und ID, ohne etwas zu schreiben.
-    fn check_pick(&self, id: &str, key: &str, value: &str) -> Result<&'static CatalogPick, String> {
+    fn check_pick(&self, id: &str, key: &str, value: &str) -> Result<(), String> {
         let Some(p) = pick(key) else {
             let known: Vec<&str> = PICKS.iter().map(|p| p.key).collect();
             return Err(format!("unbekannte Art {key:?} (erlaubt: {})", known.join(", ")));
@@ -195,7 +189,7 @@ impl Editor {
             return Err(format!("welt {id:?} gibt es nicht"));
         }
         if value.is_empty() {
-            return Ok(p);
+            return Ok(());
         }
         if let Some(error) = p.standard_error.filter(|_| id == STANDARD_ID) {
             return Err(error.to_owned());
@@ -207,21 +201,23 @@ impl Editor {
                 ids.join(", ")
             ));
         }
-        Ok(p)
+        Ok(())
     }
 
-    /// Schreibt die Arten des Patches in die Katalog-Dateien, vor den Welt-Dateien. Erst alle Werte prüfen, dann
-    /// schreiben: ein Patch mit einer ungültigen ID lässt keine der anderen Arten stehen.
-    pub(super) fn apply_picks(&self, id: &str, patch: &BTreeMap<String, Box<RawValue>>) -> Result<(), String> {
-        let mut picks = Vec::new();
+    /// Setzt die Arten des Patches in der Welt-Datei `raw`; eine ungültige ID lehnt den ganzen Patch ab.
+    pub(super) fn apply_picks(
+        &self,
+        id: &str,
+        raw: &[u8],
+        patch: &BTreeMap<String, Box<RawValue>>,
+    ) -> Result<Vec<u8>, String> {
+        let mut out = raw.to_vec();
         for (key, raw) in patch.iter().filter(|(k, _)| pick(k).is_some()) {
             let value = pick_value(raw.get()).map_err(|e| format!("{key}: {e}"))?;
             self.check_pick(id, key, &value)?;
-            picks.push((key, value));
+            out = with_feature(&out, key, &value)?;
         }
-        picks
-            .into_iter()
-            .try_for_each(|(key, value)| self.set_pick(id, key, &value))
+        Ok(out)
     }
 
     /// Werte und Optionen der Arten für die Oberfläche (Binding `WorldPicks`).
