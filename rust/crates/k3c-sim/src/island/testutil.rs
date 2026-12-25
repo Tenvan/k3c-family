@@ -1,8 +1,6 @@
 //! Hilfen der Tests der Gruppe `island`. Die Hilfen aus den Go-Testdateien dieser Session (`mustIsland`, `newIsland`,
-//! `runIsland`, `count`, `islandJSON`, `neutralNature`, `defeatIsland`, `builtSites` …) stehen hier. Go-Hilfen aus anderen
-//! Dateien (`CreateWorld`, `Step`, `ParseWorld`, `SetOptions`, `buildSite` …) kommen mit RU14 und RU10.2/RU10.5: Ihre Rümpfe
-//! melden den liefernden Sprint, Tests, die sie rufen, tragen `ignore`.
-#![allow(clippy::unimplemented, clippy::panic)] // Rümpfe der Test-Hilfen: warten auf den genannten Sprint
+//! `runIsland`, `count`, `islandJSON`, `neutralNature`, `defeatIsland`, `builtSites` …) stehen hier.
+#![allow(clippy::panic)] // Testhilfen: Fehlschlag ist der Befund
 
 use std::collections::BTreeMap;
 
@@ -107,8 +105,7 @@ pub fn test_rules(data: &Data) -> Rules {
     Rules::from_data(data, &hub).expect("Regeln")
 }
 
-/// Go: `standardWorld` (island_worlds.go): die Standard-Welt als `WorldDef`. Sie hat eine Geschichte (`story`), deren
-/// Lesen und Prüfen mit RU19 kommt (`decode_world_story`, `check_story`): bis dahin melden die Platzhalter dort.
+/// Go: `standardWorld` (island_worlds.go): die Standard-Welt als `WorldDef`.
 pub fn standard_world(data: &Data) -> WorldDef {
     super::worlds::standard_world(data, &test_rules(data)).expect("Standard-Welt")
 }

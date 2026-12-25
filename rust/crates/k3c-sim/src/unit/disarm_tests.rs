@@ -1,5 +1,4 @@
-//! Verlust-Kaskade statt Tod (Q67) und Ereignis `disarmed` (Q69) (Go: `disarm_test.go`, W4.3a, B-122). Alle Tests laufen
-//! über `Step` und warten auf RU14.
+//! Verlust-Kaskade statt Tod (Q67) und Ereignis `disarmed` (Q69) (Go: `disarm_test.go`, W4.3a, B-122).
 
 use crate::enemies::testutil::*;
 use crate::state::{Event, Job, Troop, World};

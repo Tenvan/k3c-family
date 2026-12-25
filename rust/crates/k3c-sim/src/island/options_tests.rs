@@ -1,6 +1,5 @@
-//! Raum-Optionen, Grade und Wellenfaktor der Insel (Go: `island_options_test.go`, SP13.1, B-101). Die sieben Go-Tests bauen
-//! eine Insel (`must_island`) und rechnen Wellen: Sie warten auf RU14 (`create_world_with`, `step`). Die Tests `own_*`
-//! (ohne Go-Gegenstück) prüfen, was ohne Stufenaufbau läuft: Standards, Prüfung, `set_options`, `set_grade`, Wellenfaktor.
+//! Raum-Optionen, Grade und Wellenfaktor der Insel (Go: `island_options_test.go`, SP13.1, B-101). Die Tests `own_*` (ohne
+//! Go-Gegenstück) prüfen, was ohne Stufenaufbau läuft: Standards, Prüfung, `set_options`, `set_grade`, Wellenfaktor.
 
 use std::sync::Arc;
 

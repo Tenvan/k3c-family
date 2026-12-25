@@ -1,9 +1,6 @@
 //! Träger in Inseln (Go: `island_carry_test.go`, SP13.3, prüft `carry` aus `unit_common.go` und `carryToStock`): Material geht
-//! zum nächsten Lager oder zur Burg; bei vollem Maximum wartet der Bauer. Die Go-Tests bauen eine Insel (`create_world_with`,
-//! RU14); wo ein Ende des Auftrags `add_pool` (RU14) oder ein Bauplatz `each_site` (RU18) braucht, tragen sie `ignore`.
+//! zum nächsten Lager oder zur Burg; bei vollem Maximum wartet der Bauer.
 //! `own_*` läuft an einer von Hand gebauten Stufe, solange der Träger kein Hammer-Handwerker ist und nichts abschließt.
-
-#![allow(clippy::unimplemented)] // Rümpfe der ignorierten Tests: warten auf den genannten Sprint
 
 use super::storage::carry_to_stock;
 use super::testutil::*;

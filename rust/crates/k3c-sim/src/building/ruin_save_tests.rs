@@ -1,8 +1,14 @@
 //! Ruinen im Spielstand (Go: `building_ruin_save_test.go`, WZ14.3, B-468/AC-03, B-489): Kennung aus dem Level, Planung im
-//! Stand, Welt ohne Planung beim Laden.
+//! Stand, Welt ohne Planung beim Laden, Vorrang der Mauerlinie beim Bezahlen.
 
 use super::testutil::*;
+use crate::economy::pay::pay_one_coin;
+use crate::economy::{PayTarget, find_pay_target};
+use crate::state::World;
 use crate::state::common::destroy_site;
+use crate::world::testutil::clear_nodes;
+use crate::world::{empty_site, vals};
+use k3c_level::types::{PlannedChunk, WallSite};
 
 /// Go: `ruinWorld`: Test-Welt (Insel „a“, Planung in Tiefe 0) mit der Planung der Fixture; ohne Planung, wenn `planned` falsch ist.
 fn ruin_world(planned: bool) -> crate::island::WorldDef {
@@ -103,4 +109,72 @@ fn ruine_im_spielstand_bleibt_bei_geaenderter_welt_planung() {
         isl.stages[0].sites.len(),
         "Plätze nach Laden"
     );
+}
+
+/// Vorrang beim Bezahlen: Liegt eine Ruine in Zahl-Reichweite eines unbezahlten Bauplatzes der Mauerlinien, gehen die Münzen
+/// an den Linien-Platz, nicht an Produkt oder Ausbau der Ruine; genau auf wall.x und knapp daneben.
+#[test]
+fn linien_platz_vor_ruine_beim_bezahlen() {
+    let (isl, _) = ruin_island(Vec::new());
+    for offset in [0.0, 1.5] {
+        line_precedence(&isl.stages[0], offset);
+    }
+}
+
+/// Go: `plannedRuinAt`: eine Planung, deren Ruine `kind` in der Welt `w` bei `x` steht (rechts der Burg).
+fn planned_ruin_at(w: &World, kind: &str, x: f64) -> PlannedChunk {
+    let chunks = &w.level.chunks;
+    let width = chunks[1].start_units - chunks[0].start_units;
+    let hub = chunks.iter().find(|c| c.kind == "hub").expect("Burg-Chunk");
+    let past = x - w.hub_x - (w.hub_x - hub.start_units);
+    let before = (past / width).trunc();
+    let plan = serde_json::json!({"slot": 1 + before as i64, "kind": "forest",
+        "buildings": [{"kind": kind, "at": past - before * width}]});
+    serde_json::from_value(plan).expect("Planung")
+}
+
+/// Go: `linePrecedence`: Eine Werkstatt-Ruine steht `offset` Units rechts eines Mauer-Platzes der Zone 2. Bei Hub-Stufe 1 ist
+/// die Zone gesperrt und die Ruine das Ziel, ab Stufe 2 die Mauer. Beide Spieler stehen dort.
+fn line_precedence(w0: &World, offset: f64) {
+    let right = |l: &&WallSite| l.side == 1 && l.zone == 2 && l.kind == "wall";
+    let line_x = w0.level.sites.iter().find(right).expect("Mauer der Zone 2").x;
+    let (mut isl, _) = ruin_island(vec![planned_ruin_at(w0, "workshop", line_x + offset)]);
+    let w = &mut isl.stages[0];
+    let ruin = ruin_of(w, "workshop");
+    assert!((w.sites[ruin].x - line_x - offset).abs() < 1e-9, "Versatz {offset}");
+    // Die Planung verschiebt die verteilten Plätze; fehlt die Mauer dort, legt der Test sie an.
+    let wall = site_at(w, "wall", line_x).unwrap_or_else(|| {
+        let s = empty_site(w, "wall", line_x);
+        w.sites.push(s);
+        w.level.sites.push(WallSite {
+            side: 1,
+            kind: "wall".into(),
+            x: line_x,
+            zone: 2,
+        });
+        w.sites.len() - 1
+    });
+    clear_nodes(w);
+    let v = vals(w);
+    let (ruin_id, wall_id, x) = (w.sites[ruin].id, w.sites[wall].id, w.sites[ruin].x);
+    for (level, want) in [(1, ruin_id), (2, wall_id)] {
+        w.hub_level = level;
+        for pi in 0..2 {
+            (w.players[pi].x, w.players[pi].gold) = (x, 10);
+            let got = find_pay_target(w, &v, None, &w.players[pi]);
+            assert!(
+                matches!(got, Some(PayTarget::Site(id)) if id == want),
+                "Versatz {offset}, Hub-Stufe {level}: {got:?}"
+            );
+        }
+    }
+    pay_one_coin(w, &v, None, 0);
+    pay_one_coin(w, &v, None, 1);
+    let (wall, ruin) = (&w.sites[wall], &w.sites[ruin]);
+    assert_eq!(
+        (wall.paid_gold, ruin.bow_paid_gold, ruin.upgrade_paid),
+        (2, 0, 0),
+        "Versatz {offset}"
+    );
+    assert_eq!((w.players[0].gold, w.players[1].gold), (9, 9));
 }

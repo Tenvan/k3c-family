@@ -1,7 +1,6 @@
 //! Tests zu `building_levels_data_test.go`, `site_level_test.go` und `sites_test.go` (Go, gehören zu `upgrades.rs`: Ausbau,
 //! Stufen und Kosten der Plätze): B-569 AC-01, W1.2 (B-112/AC-02, Sprint W1 AC-02), W3 (B-116/AC-02, AC-03). Werte aus
-//! data/buildings.json › levels. Die Tests über `day_world`, `step` und die Ausbau-Funktionen warten auf RU18 (`new_hub_site`,
-//! `site_cost`, `site_payable`, `next_level`, `level_of`, `upgrade_payable`).
+//! data/buildings.json › levels.
 
 use k3c_data::buildings::Cost;
 use k3c_data::hub::Stock;

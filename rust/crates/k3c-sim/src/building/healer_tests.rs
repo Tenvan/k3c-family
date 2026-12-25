@@ -1,6 +1,6 @@
-//! Tests zu `healer.rs` (Go: `building_healer_test.go` und `building_healer_w4_test.go`, W3.2, W4.3b, B-116/AC-01, B-122/AC-03):
-//! Der Heilplatz heilt Bürger, Kämpfer und lebende Spieler im Radius, auch im Kampf, bis `max_hp` (Q32); Werte aus
-//! data/buildings.json › healer.heal. Die Tests über `step` und `create_world` warten auf RU18.
+//! Tests zu `healer.rs` (Go: `building_healer_test.go` und `building_healer_w4_test.go`, W3.2, W4.3b, B-116/AC-01,
+//! B-122/AC-03): Der Heilplatz heilt Bürger, Kämpfer und lebende Spieler im Radius, auch im Kampf, bis `max_hp` (Q32);
+//! Werte aus data/buildings.json › healer.heal.
 
 use super::healer::step_healing;
 use super::testutil::*;

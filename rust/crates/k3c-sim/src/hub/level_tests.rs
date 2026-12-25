@@ -1,6 +1,5 @@
 //! Tests zu `hub_level_test.go` (W1.1, B-112/AC-01, AC-03, Sprint W1 AC-01; GEB17.4, B-592/AC-02): Hub-Ausbau an der Burg
-//! und Sperre nach Hub-Stufe. Werte aus data/. Die Tests, die `step` rechnen, warten auf RU18.4 und RU18.5
-//! (`merchant_dawn`, `step_passives`, `speed_of`). Dazu eigene Tests der Funktionen ohne Schritt.
+//! und Sperre nach Hub-Stufe. Werte aus data/. Dazu eigene Tests der Funktionen ohne Schritt.
 
 use k3c_data::hub::Stock;
 

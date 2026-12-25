@@ -1,5 +1,5 @@
-//! Tests H1 (Go: `island_start_test.go`, B-177): Startvorrat Holz einer neuen Insel. Drei der vier Go-Tests bauen eine Insel
-//! und warten auf RU14; der Test des Lager-Maximums rechnet nur mit den Daten und läuft.
+//! Tests H1 (Go: `island_start_test.go`, B-177): Startvorrat Holz einer neuen Insel. Der Test des Lager-Maximums rechnet
+//! nur mit den Daten und läuft.
 
 use k3c_data::hub::Stock;
 
