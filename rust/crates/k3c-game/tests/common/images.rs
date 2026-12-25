@@ -51,7 +51,11 @@ pub fn shot_name(i: usize) -> String {
     format!("shot-{:02}.png", i + 1)
 }
 
-/// Eingabe-Folge und Takte der Stationen aus `flow.json`: `(script, [(name, tick)])`.
+/// Stationen, die nur der Test selbst erreicht: Den Überfall davor löst eine Dev-Aktion aus, die die EXE im
+/// Aufnahme-Modus nicht kennt (B-1328). Von ihnen gibt es darum keine Bilder.
+const WITHOUT_IMAGE: [&str; 2] = ["niederlage", "ende"];
+
+/// Eingabe-Folge und Takte der Stationen mit Bild aus `flow.json`: `(script, [(name, tick)])`.
 pub fn reference() -> (String, Vec<(String, u64)>) {
     let v: Value = golden::read(golden::testdata().join("rust/e2e/flow.json"));
     let stations = v["stations"]
@@ -64,6 +68,7 @@ pub fn reference() -> (String, Vec<(String, u64)>) {
                 s["tick"].as_u64().expect("tick"),
             )
         })
+        .filter(|(name, _): &(String, u64)| !WITHOUT_IMAGE.contains(&name.as_str()))
         .collect();
     (v["script"].as_str().expect("script").to_string(), stations)
 }

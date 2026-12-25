@@ -234,14 +234,20 @@ fn create_stage(
     let mut w = create_world(biome, seed, &wo).map_err(|e| format!("insel: Stufe mit Tiefe {d}: {e}"))?;
     w.lair_boss = boss;
     w.side_lair = w.lair_boss.is_some() && d != b.first.lair_depth();
-    let island_sites = hub_of(&w).island_sites.clone();
-    for s in &island_sites {
-        let x = w.hub_x + s.offset_units;
-        let site = empty_site(&mut w, &s.kind, x);
-        w.sites.push(site);
-    }
-    super::harbor_start::plant_harbor_trees(&mut w, vals);
+    finish_stage(&mut w, vals);
     w.no_travel = true;
     // Go: `w.Stock = isl.Stock`: Der Vorrat liegt in `Island::stock`, die Stufe bekommt ihn nur im Schritt (Entscheidung 5).
     Ok(w)
+}
+
+/// Was die Insel nach `create_world` noch anhängt: ihre leeren Plätze und die Bäume am Hafen. Die Vergleichsstufe fürs
+/// Speichern (`fresh.rs`) braucht genau dasselbe.
+pub(super) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::WorldValues) {
+    let island_sites = hub_of(w).island_sites.clone();
+    for s in &island_sites {
+        let x = w.hub_x + s.offset_units;
+        let site = empty_site(w, &s.kind, x);
+        w.sites.push(site);
+    }
+    super::harbor_start::plant_harbor_trees(w, vals);
 }

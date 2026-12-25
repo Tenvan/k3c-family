@@ -1,11 +1,11 @@
 //! Spielstand anwenden (Port von `engine/sim/save.go`, `applyHub` und Hilfen): legt einen gespeicherten Hub auf eine frisch
 //! erzeugte Stufe.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 use super::links::{apply_guards, apply_portals, hub_steps, values};
 use super::node_mark::apply_marked_by;
-use super::save::{HubSave, SiteSave, key};
+use super::save::{HubSave, SiteSave, counted, key, take_one};
 use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants, site_by_key};
 use super::{Site, World};
 use crate::island::storage_place::moved_site;
@@ -28,22 +28,35 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
     w.troops.retain(|t| t.is_wild());
     apply_vagrants(w, h);
     apply_troops(w, h);
-    let gone = set(&h.nodes_gone);
-    let marked = set(&h.nodes_marked);
-    let taken = set(&h.pickups_taken);
-    w.nodes.retain_mut(|n| {
-        let k = key(&n.kind, n.x);
-        if gone.contains(&k) {
-            return false;
-        }
-        n.marked = n.marked || marked.contains(&k);
-        apply_marked_by(n, &h.nodes_marked_by);
-        true
-    });
-    w.pickups.retain(|p| !taken.contains(&key(&p.kind, p.x)));
+    apply_removed(w, h);
     apply_guards(w, h);
     apply_portals(w, h);
     apply_plots(w, h); // nach den Knoten: die Bäume der Plantage kommen dazu
+}
+
+/// Nimmt Abgebautes und Aufgehobenes weg und setzt die Markierungen. Mit nativen Regeln zählt jeder Eintrag genau ein
+/// Vorkommen (B-1407), sonst wie in Go alle mit diesem Schlüssel.
+fn apply_removed(w: &mut World, h: &HubSave) {
+    let native = values(w).native_rules;
+    let hit = |counts: &mut BTreeMap<String, usize>, k: &str| {
+        if native {
+            take_one(counts, k)
+        } else {
+            counts.contains_key(k)
+        }
+    };
+    let (mut gone, mut marked) = (counted(&h.nodes_gone), counted(&h.nodes_marked));
+    w.nodes.retain_mut(|n| {
+        let k = key(&n.kind, n.x);
+        if hit(&mut gone, &k) {
+            return false;
+        }
+        n.marked = hit(&mut marked, &k) || n.marked;
+        apply_marked_by(n, &h.nodes_marked_by);
+        true
+    });
+    let mut taken = counted(&h.pickups_taken);
+    w.pickups.retain(|p| !hit(&mut taken, &key(&p.kind, p.x)));
 }
 
 /// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage, sonst der umgezogene seiner Seite (B-1391).
@@ -104,9 +117,4 @@ pub fn apply_upgrade(s: &mut Site, saved: &SiteSave) {
         s.build_progress = saved.build_progress;
     }
     s.upgrade_paid = saved.upgrade_paid;
-}
-
-/// Go: `set`: die Schlüssel als Menge.
-pub fn set(items: &[String]) -> BTreeSet<String> {
-    items.iter().cloned().collect()
 }

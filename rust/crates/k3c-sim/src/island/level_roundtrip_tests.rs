@@ -32,17 +32,34 @@ fn lava(w: &World) -> usize {
     w.level.chunks.iter().filter(|c| c.kind == "lava").count()
 }
 
-/// Entfernt jeden dritten Knoten, speichert, lädt und vergleicht Chunks und Knoten jeder Stufe. Entfernt wird je
-/// Schlüssel: Zwei Bäume an derselben Stelle unterscheidet der Spielstand nicht (wie in Go).
+fn sorted(mut keys: Vec<String>) -> Vec<String> {
+    keys.sort();
+    keys
+}
+
+fn pickups(w: &World) -> Vec<String> {
+    w.pickups.iter().map(|p| key(&p.kind, p.x)).collect()
+}
+
+/// Entfernt jeden dritten Knoten, speichert, lädt und vergleicht Chunks und Knoten jeder Stufe. Welcher von zwei Knoten am
+/// selben Ort fehlt, ist gleich, darum sortiert.
 fn roundtrip(data: &Data, mut isl: Island, seed: &str) {
     for w in &mut isl.stages {
-        let gone: Vec<String> = nodes(w).into_iter().step_by(3).collect();
-        w.nodes.retain(|n| !gone.contains(&key(&n.kind, n.x)));
+        let mut i = 0;
+        w.nodes.retain(|_| {
+            i += 1;
+            i % 3 != 1
+        });
     }
     let loaded = load_island(data, &save_json(&isl, AT));
     for (a, b) in isl.stages.iter().zip(&loaded.stages) {
         assert_eq!(chunks(a), chunks(b), "Seed {seed}, Tiefe {}: Chunks", a.biome.depth);
-        assert_eq!(nodes(a), nodes(b), "Seed {seed}, Tiefe {}: Knoten", a.biome.depth);
+        assert_eq!(
+            sorted(nodes(a)),
+            sorted(nodes(b)),
+            "Seed {seed}, Tiefe {}: Knoten",
+            a.biome.depth
+        );
     }
 }
 
@@ -92,14 +109,75 @@ fn anteil_null_aus_der_welt_datei_bleibt_ohne_lava() {
     }
 }
 
-/// Offen: Biome ohne `minChunks` vergleichen wie Go mit einer anderen Welt. Die Behebung ändert die Welt nach dem
-/// Laden und damit die eingefrorene Referenz e2e/flow.json.
+/// B-1407: auch Biome ohne `minChunks` vergleichen mit der gespielten Stufe.
 #[test]
-#[ignore = "bekannter Fehler, B-1407 (neue Referenz e2e/flow.json)"]
 fn alle_stufen_verlieren_abgebautes_nach_dem_laden_nicht() {
     let data = test_data();
     for seed in ["familie", "hafen", "wald7"] {
         let isl = island(&data, seed, &[0, 1, 2, 3, 4], CreateOptions::default());
         roundtrip(&data, isl, seed);
     }
+}
+
+/// Truhen und Skill-Punkte: Zwei Spieler nehmen in jeder Tiefe je eines, der Rest bleibt; danach ändert Speichern und Laden
+/// nichts mehr.
+#[test]
+fn genommene_truhen_und_skill_punkte_bleiben_weg() {
+    let data = test_data();
+    let mut kinds = std::collections::BTreeSet::new();
+    for seed in ["familie", "hafen", "wald7"] {
+        let mut isl = island(&data, seed, &[0, 1, 2, 3, 4], CreateOptions::default());
+        assert_eq!(isl.stages[0].players.len(), 2);
+        for w in &mut isl.stages {
+            for kind in ["chest", "skillPoint"] {
+                for _ in 0..2 {
+                    if let Some(i) = w.pickups.iter().position(|p| p.kind == kind) {
+                        kinds.insert(kind);
+                        w.pickups.remove(i);
+                    }
+                }
+            }
+        }
+        let first = save_json(&isl, AT);
+        let loaded = load_island(&data, &first);
+        for (a, b) in isl.stages.iter().zip(&loaded.stages) {
+            let depth = a.biome.depth;
+            assert_eq!(sorted(pickups(a)), sorted(pickups(b)), "Seed {seed}, Tiefe {depth}");
+        }
+        assert_eq!(first, save_json(&loaded, AT), "Seed {seed}: zweites Speichern");
+    }
+    assert_eq!(kinds.len(), 2, "Truhen und Skill-Punkte sind dabei: {kinds:?}");
+}
+
+/// Von zwei Knoten am selben Ort fehlt nach dem Laden genau der eine abgebaute; ebenso zählt die Markierung nur einmal.
+#[test]
+fn von_zwillingen_fehlt_nur_der_abgebaute() {
+    let data = test_data();
+    let mut found = 0;
+    for n in 0..20 {
+        let mut isl = island(
+            &data,
+            &format!("zwilling{n}"),
+            &[0, 1, 2, 3, 4],
+            CreateOptions::default(),
+        );
+        for w in &mut isl.stages {
+            let all = nodes(w);
+            let twins: Vec<usize> = (0..all.len()).filter(|&i| all[..i].contains(&all[i])).collect();
+            found += twins.len();
+            if let Some(&i) = twins.first() {
+                w.nodes.remove(i);
+            }
+            if let Some(&i) = twins.get(1) {
+                w.nodes[i - 1].marked = true;
+            }
+        }
+        let loaded = load_island(&data, &save_json(&isl, AT));
+        for (a, b) in isl.stages.iter().zip(&loaded.stages) {
+            assert_eq!(sorted(nodes(a)), sorted(nodes(b)), "Seed {n}, Tiefe {}", a.biome.depth);
+            let marked = |w: &World| w.nodes.iter().filter(|n| n.marked).count();
+            assert_eq!(marked(a), marked(b), "Seed {n}: Markierungen");
+        }
+    }
+    assert!(found > 0, "kein Seed mit zwei Knoten am selben Ort");
 }

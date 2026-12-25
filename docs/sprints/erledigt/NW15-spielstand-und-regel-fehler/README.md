@@ -1,6 +1,6 @@
 # NW15 · SIM, SRV, INF · Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, SRV, INF
 - **Reife:** bereit
@@ -67,12 +67,12 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW15.1 | `NW15.1-abgebautes-bleibt-weg.md` | Umsetzung | autonom | offen |
-| NW15.2 | `NW15.2-krone-am-boden-ueberlebt-laden.md` | Umsetzung | autonom | offen |
-| NW15.3 | `NW15.3-blutmond-elite-schlag.md` | Umsetzung | autonom | offen |
-| NW15.4 | `NW15.4-dungeon-master-reste.md` | Umsetzung | autonom | offen |
-| NW15.5 | `NW15.5-ablauf-test-niederlage.md` | Umsetzung | autonom | offen |
-| NW15.6 | `NW15.6-review.md` | Review | autonom | offen |
+| NW15.1 | `NW15.1-abgebautes-bleibt-weg.md` | Umsetzung | autonom | fertig |
+| NW15.2 | `NW15.2-krone-am-boden-ueberlebt-laden.md` | Umsetzung | autonom | fertig |
+| NW15.3 | `NW15.3-blutmond-elite-schlag.md` | Umsetzung | autonom | fertig |
+| NW15.4 | `NW15.4-dungeon-master-reste.md` | Umsetzung | autonom | fertig |
+| NW15.5 | `NW15.5-ablauf-test-niederlage.md` | Umsetzung | autonom | fertig |
+| NW15.6 | `NW15.6-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -80,6 +80,6 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-25, Claude (Second Worker): AC-01 bis AC-05 durch Tests belegt, Nachweise in den Ergebnissen von NW15.1 bis NW15.6.
+Review ohne Befund. Keine neuen Tickets; Vorschläge stehen in NW15.6 › Für den Hauptrechner.
+Das Abnahme-Ticket für Sim, Balance und Gen legt der Hauptrechner an.

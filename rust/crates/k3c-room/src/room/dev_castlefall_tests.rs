@@ -1,5 +1,5 @@
 //! Test aus `dev_castlefall_test.go` (WZ14.5, B-468/AC-05): Die Dev-Aktion `castleFall` löst den Stufenverlust in der Stufe
-//! des Monarchen aus, über Gerät und `/dm`.
+//! des Monarchen aus.
 use super::dev_tests::{act, act_slot, dev, dev_room};
 use super::einzel_testutil::{create_room_in, einzel_manager};
 use super::testutil::rm;
@@ -26,12 +26,6 @@ fn dev_burgfall() {
         dev(&mut m, &code, &act("castleFall")),
         Err(Fehler::BadRequest),
         "ohne slot"
-    );
-    let page = act_slot("castleFall", idx, 0);
-    assert_eq!(
-        m.with_room(&code, |r, env| r.dev_page(env, &page)).expect("Raum"),
-        Ok(()),
-        "über /dm"
     );
     assert!(
         m.log.lines.iter().any(|l| l.contains("aktion=castleFall")),

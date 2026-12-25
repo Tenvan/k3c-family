@@ -50,19 +50,12 @@ pub const MAX_TIMESCALE: i64 = 8;
 /// Erlaubte Faktoren von `timescale`.
 const DEV_TIMESCALES: [i64; 4] = [1, 2, 4, MAX_TIMESCALE];
 
-/// Bildet den `slot` der Aktion auf den Spielerindex der Insel ab: beim Gerät über seine Slots, auf der Seite `/dm`
-/// (`Page`) ist `slot` der Index des Monarchen.
-pub enum SlotMap {
-    Device(BTreeMap<i64, usize>),
-    Page,
-}
+/// Bildet den `slot` der Aktion über die Slots des Geräts auf den Spielerindex der Insel ab.
+pub struct SlotMap(BTreeMap<i64, usize>);
 
 impl SlotMap {
     fn player(&self, slot: i64) -> Option<i64> {
-        match self {
-            SlotMap::Device(m) => m.get(&slot).map(|&i| i as i64),
-            SlotMap::Page => Some(slot),
-        }
+        self.0.get(&slot).map(|&i| i as i64)
     }
 
     /// Spielerindex zum `slot` der Aktion (Go `devIndex`).
@@ -103,15 +96,7 @@ impl Room {
             Some(d) if !d.observer => d.slots.clone(),
             _ => return Err(Fehler::BadRequest),
         };
-        self.dev_apply(env, &short(id), a, &SlotMap::Device(slots))
-    }
-
-    /// Führt eine Dev-Aktion der Seite `/dm` aus (B-232): ohne Gerät, `slot` ist der Index des Monarchen.
-    pub fn dev_page(&mut self, env: &mut Env, a: &DevAction) -> Result<(), Fehler> {
-        if !self.dev_allowed(env, "dm", a) {
-            return Err(Fehler::Forbidden);
-        }
-        self.dev_apply(env, "dm", a, &SlotMap::Page)
+        self.dev_apply(env, &short(id), a, &SlotMap(slots))
     }
 
     /// Der Faktor des Zeitraffers (mindestens 1).

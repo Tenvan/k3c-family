@@ -60,6 +60,9 @@ pub struct Crown {
     /// ID des Trägers (Gegner oder Monarch), sonst 0.
     #[serde(rename = "carrier", skip_serializing_if = "is_zero_i64")]
     pub carrier: i64,
+    /// Nach dem Laden, bis der Besitzer da ist: Die Krone bleibt liegen, obwohl er noch `free` ist (B-1008).
+    #[serde(skip)]
+    pub waiting: bool,
 }
 
 /// Go: `sim.Merchant` (merchant.go), der anwesende Händler.
