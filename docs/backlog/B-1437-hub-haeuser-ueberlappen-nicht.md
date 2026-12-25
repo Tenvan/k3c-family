@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Im Spiel überdecken sich gebaute Häuser im Hub, am deutlichsten Kaserne und Schmiede (Bilder vom 2026-12-25). Das Spreizen der Plätze nach Gebäudebreite (B-1182, `k3c-data/src/hub_layout.rs`) wirkt nur in `load_game`. Welten mit `overrides`, also alle vier, bauen ihre Werte in `k3c-sim/src/world/values_from.rs` aus der rohen `data/hub.json`: Der Heilplatz stand dort bei −40 statt −46,6. Die Breiten in `data/sizes.json` stammen außerdem aus der alten Papierschnitt-Grafik.
+Im Spiel überdecken sich gebaute Häuser im Hub, am deutlichsten Kaserne und Schmiede (Bilder vom 2026-12-25). Das Spreizen der Plätze nach Gebäudebreite (B-1182, `k3c-data/src/hub_layout.rs`) wirkt nur in `load_game`. Welten mit `overrides`, also alle vier, bauen ihre Werte in `k3c-sim/src/world/values_from.rs` aus der rohen `data/hub.json`: Der Heilplatz stand dort bei −40 statt −46,6. Die Breiten in `data/sizes.json` stammen außerdem aus der alten Papierschnitt-Grafik. Auch die gemalte Burg ragt rechnerisch etwa 1 Unit über die Treppe bei Abstand 8 (`props/sizes_sites_tests.rs` nimmt Treppen bis dahin aus).
 
 ## Ziel
 

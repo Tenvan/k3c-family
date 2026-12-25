@@ -1,12 +1,11 @@
-//! Tests zu `felling_test.go`. Go baut die Welt mit `sim.CreateIsland` (RU10) und ruft `plan` ganz (mit `decor`, RU16.5);
-//! hier steht eine Literal-Welt mit gebauter Baumschule und einem Baum auf Platz 2, gezeichnet über `plantation`
-//! (die Bäume der Plantage zeichnet `nodes` nicht). Die Grafik kommt aus `StubSheets` statt aus `public/grafik`.
+//! Fällen in der Plantage: eine Literal-Welt mit gebauter Baumschule und einem Baum auf Platz 2, gezeichnet über `plantation`
+//! (die Bäume der Plantage zeichnet `nodes` nicht).
 
 use k3c_sim::state::{ResourceNode, Site, World};
 
 use super::data::values;
-use super::nature::{plant_tree_look, plot_x};
-use super::plan::{GOLD, Planner, Shape, px};
+use super::nature::{painted_tree_look, plot_x};
+use super::plan::{Planner, Shape};
 use super::plan_objects::fell_shrink;
 use super::testutil::{StubSheets, camera};
 
@@ -54,18 +53,11 @@ fn plantage_baum_schrumpft_mit_balken() {
     let tree = p
         .body
         .iter()
-        .rfind(|it| it.shape == Shape::Sprite && it.look == plant_tree_look() && it.x == x)
-        .expect("niedrige Pappel erwartet");
+        .rfind(|it| it.shape == Shape::Sprite && it.look == painted_tree_look(true) && it.x == x)
+        .expect("Baum erwartet");
     assert!((tree.sy - 0.85).abs() <= 1e-9, "Maßstab 0,85 erwartet: {tree:?}");
-    let fill = p
-        .top
-        .iter()
-        .rfind(|it| it.shape == Shape::Rect && it.clr == GOLD && it.x < x)
-        .expect("Balken erwartet");
-    assert!(
-        (fill.w - px(25.0)).abs() <= 1e-9,
-        "Balken zur Hälfte gefüllt (50 px · 0,5) erwartet: {fill:?}"
-    );
+    let bars: Vec<_> = p.top.iter().map(|it| (it.shape, it.x, it.size)).collect();
+    assert_eq!(bars, [(Shape::Gauge, x, 0.5)], "Balken zur Hälfte gefüllt");
 }
 
 #[test]
@@ -73,15 +65,10 @@ fn plantage_baum_ungefaellt_ohne_balken() {
     let (w, x) = plantation_world(0.0);
     let mut p = Planner::new(Some(StubSheets::rc()));
     p.plantation(&w, &camera(x));
-    for it in &p.top {
-        assert!(
-            !(it.shape == Shape::Rect && it.clr == GOLD),
-            "Balken ohne Fortschritt: {it:?}"
-        );
-    }
+    assert!(p.top.is_empty(), "Balken ohne Fortschritt: {:?}", p.top);
     for it in &p.body {
         assert!(
-            it.look != plant_tree_look() || it.sy == 1.0,
+            it.look != painted_tree_look(true) || it.sy == 1.0,
             "ungefällter Baum mit Maßstab {}",
             it.sy
         );

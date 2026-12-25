@@ -58,8 +58,6 @@ struct FileRow {
     shade: Shade,
     #[serde(default)]
     trees: bool,
-    #[serde(default)]
-    ceiling: bool,
     #[serde(default = "strokes")]
     water: String,
     #[serde(default, rename = "waterLook")]
@@ -111,8 +109,6 @@ pub struct Painted {
     pub shade: Shade,
     /// Die Bäume der Simulation zeichnet die Welt; sonst bleiben sie Objekte (Wurzeln der Höhle).
     pub trees: bool,
-    /// Die Ebene malt ihre Decke selbst.
-    pub ceiling: bool,
     pub water: String,
     pub water_look: WaterLook,
     /// Eigener Fluss der Ebene; er gilt erst mit [`Painted::flowing`].
@@ -239,7 +235,6 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
         light: f.light,
         shade: f.shade,
         trees: f.trees,
-        ceiling: f.ceiling,
         water: f.water,
         water_look: f.water_look,
         river,

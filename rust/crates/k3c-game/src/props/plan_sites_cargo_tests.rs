@@ -1,7 +1,7 @@
 //! Tests zu `plan_sites_cargo.rs` (RU62.2, B-997): Ladeplätze am Steg und Fracht an Deck als Zeichen-Einträge.
 
 use k3c_sim::state::cargo_view::{CargoBayState, CargoEntry, CargoState};
-use k3c_sim::state::{Site, World};
+use k3c_sim::state::{Player, Site, World};
 
 use super::plan::{Item, Planner, Shape};
 use super::plan_sites_cargo::{bay_asset, deck_crew, deck_x, load_asset};
@@ -57,8 +57,12 @@ fn sprites(items: &[Item]) -> Vec<String> {
 
 #[test]
 fn ladeplaetze_und_fracht_ergeben_die_erwarteten_eintraege() {
-    let w = world(
-        vec![entry("coins", 0), entry("crate", 1), entry("troop", 2)],
+    let archer = CargoEntry {
+        id: "archer".to_string(),
+        ..entry("troop", 2)
+    };
+    let mut w = world(
+        vec![entry("coins", 0), entry("crate", 1), archer],
         vec![
             bay("coins", 8.0, 5, "ready"),
             bay("troops", 10.0, 3, "empty"),
@@ -81,27 +85,39 @@ fn ladeplaetze_und_fracht_ergeben_die_erwarteten_eintraege() {
         1,
         "eine Kiste an Deck"
     );
-    // die Truppe hat kein Asset: Platzhalter mit Rahmen, drei Preise am Steg
-    assert_eq!(
-        p.body.iter().filter(|it| it.shape == Shape::Frame).count(),
-        1,
-        "Truppe an Deck"
-    );
-    let preise: Vec<&str> = p
-        .top
-        .iter()
-        .filter(|it| it.shape == Shape::Text)
-        .map(|it| it.text.as_str())
-        .collect();
-    assert_eq!(preise, ["5", "3", "2"]);
+    assert!(p.body.iter().any(|it| Some(it.look) == deck_crew("troop", "archer")));
+    // Der König vor einem Ladeplatz sieht dessen Preis, nie zwei
+    for (x, n, name) in [
+        (8.0, 5, "Münzen laden"),
+        (10.0, 3, "Truppe laden"),
+        (12.0, 2, "Material laden"),
+    ] {
+        w.players = vec![Player {
+            x,
+            ..Default::default()
+        }];
+        let p = hung(&w);
+        assert_eq!(sprites(&p.top), vec!["icons/muenze-platz"; n], "{name}");
+        assert_eq!(p.top.last().map(|it| it.text.as_str()), Some(name));
+    }
+}
+
+/// Plan der Fracht samt aufgehängtem Preis für den ersten König.
+fn hung(w: &World) -> Planner {
+    let mut p = Planner::new(Some(StubSheets::rc()));
+    p.viewer = Some(0);
+    p.clear_boards(w, None);
+    p.cargo(w, &camera(10.0));
+    p.hang_boards();
+    p
 }
 
 #[test]
 fn volles_schiff_zeigt_den_preis_rot() {
     let w = world(Vec::new(), vec![bay("coins", 10.0, 5, "full")]);
-    let mut p = Planner::new(Some(StubSheets::rc()));
-    p.cargo(&w, &camera(10.0));
+    let p = hung(&w);
     let t = p.top.iter().find(|it| it.shape == Shape::Text).expect("Preis");
+    assert_eq!(t.text, "Schiff voll");
     assert_eq!(t.clr, [230, 57, 70, 255]);
 }
 

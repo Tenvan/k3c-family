@@ -8,7 +8,7 @@ Standbild: `k3c-game still <zustand> --out <png>` lädt einen Go-Zustand (`.stat
 
 - `mod.rs`: `Options`, `parse_args`, `render`/`render_with`, `run`, `config`, `hud_layout`.
 - Eingaben: `state.rs` (`StillState`, `load_state`, `frame`: Sim-Welt, Biom, Level), `frame.rs` (`FrameFile`, `FrameExtras` für das HUD), `simview.rs` (`FixedSimView`: Antworten der Sim-Funktionen aus Datei), `inflate.rs` (eigener gzip-/Inflate-Leser, keine neue Abhängigkeit).
-- Zusammenbau: `compose.rs` (`Setup`, `Part`, `build_world`, `build_actors`, `build_ground`, `build_props`, `build_hud`).
+- Zusammenbau: `compose.rs` (`Setup`, `Part`, `build_world`, `build_actors`, `build_hud`).
 - Bild: `raster.rs` (`SoftCanvas`, `Image`: Software-`Canvas`), `raster_mirror.rs` (Spiegel-Fluss über `mirror_fragment`), `pngio.rs` (`write_png`, `read_png`).
 
 ## Flow

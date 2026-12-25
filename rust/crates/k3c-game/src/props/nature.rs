@@ -39,8 +39,6 @@ pub fn nature_look(biome: &str) -> i64 {
     }
 }
 
-/// `TREE_KINDS`: Baumarten des Walds (Asset-IDs).
-pub const TREE_KINDS: [&str; 3] = ["tanne", "pappel", "birke"];
 /// `ROCK_KINDS`: Fels-Formen (Asset-IDs).
 pub const ROCK_KINDS: [&str; 3] = ["felsen", "felsen-b", "felsen-c"];
 
@@ -73,42 +71,12 @@ pub fn object(id: &str) -> Look {
 }
 
 /// Höhen-Varianten je Baumart (BB1.3, B-1146): drei Höhen in aufsteigender Reihenfolge und die dunkle Variante für
-/// die Nähe der Waldwand. Gilt im Look-Profil k2c (`look.sizes`); im Profil `go` bleibt es bei der Art selbst.
+/// die Nähe der Waldwand. Die gemalte Welt zeichnet ihre Bäume selbst, die Namen erben den Welt-Skin der Art ([`skin_variants`]).
 pub const TREE_VARIANTS: [(&str, [&str; 3], &str); 3] = [
     ("tanne", ["tanne", "tanne-mittel", "tanne-hoch"], "tanne-dunkel"),
     ("pappel", ["pappel-niedrig", "pappel", "pappel-hoch"], "pappel-dunkel"),
     ("birke", ["birke", "birke-mittel", "birke-hoch"], "birke-dunkel"),
 ];
-
-/// Jeder fünfte Baum steht als dunkle Variante (vermutet: ersetzt die Nähe zur Waldwand, die das Spiel
-/// nicht kennt; die Waldwand liegt hinter allen Bäumen).
-const DARK_EVERY: u32 = 5;
-
-/// `tree_asset`: Asset-ID eines Baums der Art `family` an der Position `x`: deterministisch aus der Position, in drei
-/// Höhen, gelegentlich dunkel. Außerhalb des Profils k2c und für unbekannte Arten die Art selbst.
-pub fn tree_asset(family: &'static str, x: f64) -> &'static str {
-    let Some((_, heights, dark)) = TREE_VARIANTS.iter().find(|(f, _, _)| *f == family) else {
-        return family;
-    };
-    if !k3c_data::look::current().sizes {
-        return family;
-    }
-    let r = mix(x * 5.0);
-    if r.is_multiple_of(DARK_EVERY) {
-        return dark;
-    }
-    heights[(r / DARK_EVERY % 3) as usize]
-}
-
-/// `tree_look`: im Wald Art aus der Position (Tanne, Pappel, Birke), außerhalb des Walds Wurzeln statt Bäumen (GEB10;
-/// die fünf Wurzel-Formen zeigen als Papier dasselbe Asset, B-701 D-US2-01).
-pub fn tree_look(x: f64, biome: &str) -> Look {
-    if nature_look(biome) != 1 {
-        return object("wurzel");
-    }
-    let n = TREE_KINDS.len() as u32;
-    object(tree_asset(TREE_KINDS[(mix(x) % (n * 3) % n) as usize], x))
-}
 
 /// Große und kleine Form des gemalten Findlings.
 const PAINTED_ROCKS: [&str; 2] = ["felsen-gross", "felsen-klein"];
@@ -152,36 +120,26 @@ pub fn crystal_tone(variant: &str) -> &'static str {
     }
 }
 
-/// `variant_look`: Bild der Variante aus dem Level (B-891): im Wald die Baumart (tanne, pappel, birke = Asset-ID), an
-/// der Kristall-Ader die Farbe. `None` heißt: unbekannte Variante, Bild wie ohne Variante.
-pub fn variant_look(kind: &str, variant: &str, biome: &str, x: f64) -> Option<Look> {
-    if kind == "crystalVein" {
-        return crystal_kind(variant).map(object);
+/// `variant_look`: Bild der Variante aus dem Level (B-891): an der Kristall-Ader die Farbe. `None` heißt: unbekannte Variante,
+/// Bild wie ohne Variante.
+pub fn variant_look(kind: &str, variant: &str) -> Option<Look> {
+    if kind != "crystalVein" {
+        return None;
     }
-    if kind == "tree" && nature_look(biome) == 1 {
-        return TREE_KINDS
-            .iter()
-            .find(|id| **id == variant)
-            .map(|id| object(tree_asset(id, x)));
-    }
-    None
+    crystal_kind(variant).map(object)
 }
 
-/// `painted_rock_look`: abbaubarer Findling der gemalten Welt, groß oder klein aus der Position.
+/// `painted_rock_look`: abbaubarer Findling, groß oder klein aus der Position.
 pub fn painted_rock_look(x: f64) -> Look {
     object(PAINTED_ROCKS[(mix(x) % 2) as usize])
 }
 
-/// `rock_look`: Fels-Form aus der Position (GEB15.2).
-pub fn rock_look(x: f64) -> Look {
-    object(ROCK_KINDS[(mix(x) % ROCK_KINDS.len() as u32) as usize])
-}
-
-/// `node_look` ist das Bild eines Ressourcen-Knotens; unbekannte Art = keins (leerer `Look`, Platzhalter).
+/// `node_look` ist das Bild eines Ressourcen-Knotens; unbekannte Art = keins (leerer `Look`). Ein Baum ist unter Tage eine
+/// Wurzel (GEB10), im Wald zeichnet ihn die Welt.
 pub fn node_look(kind: &str, x: f64, biome: &str) -> Look {
     match kind {
-        "tree" => tree_look(x, biome),
-        "rock" => rock_look(x),
+        "tree" => object("wurzel"),
+        "rock" => painted_rock_look(x),
         "copperOre" => object("erzbrocken"),
         "bush" => bush_look(biome),
         _ => vein_kind(kind).map_or_else(Look::default, object),
@@ -289,17 +247,7 @@ pub fn seedling_look() -> Look {
     object("setzling")
 }
 
-/// `plant_tree_look`: gewachsener Baum der Plantage (Altbaum); im Profil k2c die mittlere Pappel (2,9 M), sonst die
-/// niedrige (B-1149).
-pub fn plant_tree_look() -> Look {
-    object(if k3c_data::look::current().sizes {
-        "pappel"
-    } else {
-        "pappel-niedrig"
-    })
-}
-
-/// Baum der Plantage in der gemalten Welt, gewachsen oder jung; Farbe und Licht rechnet die Szene (`props::painted`).
+/// Baum der Plantage, gewachsen oder jung; Farbe und Licht rechnet die Szene (`props::painted`).
 pub fn painted_tree_look(grown: bool) -> Look {
     Look::new(
         if grown {
@@ -309,10 +257,4 @@ pub fn painted_tree_look(grown: bool) -> Look {
         },
         "ruhe",
     )
-}
-
-/// `young_tree_look`: Jungbaum der Plantage in der zweiten Hälfte der Wachszeit (nur Profil k2c, sonst `None`): die
-/// kleine Pappel (etwa 1 M) zwischen Setzling (0,25 M) und Altbaum (2,9 M).
-pub fn young_tree_look() -> Option<Look> {
-    k3c_data::look::current().sizes.then(|| object("pappel-2"))
 }

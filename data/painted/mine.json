@@ -4,7 +4,6 @@
   "light": {"kind": "fern", "x": 1130, "y": 252, "from": "top", "scroll": 1, "every": 4700, "strength": 1, "pulse": [0.06, 3.4], "daylight": true, "fire": 1.5},
   "shade": {"from": "openings", "base": 0.28, "dx": 0, "radius": [700, 1500], "glow": [1, 0.55]},
   "trees": false,
-  "ceiling": true,
   "river": {
     "look": {"calm": 0.76, "sparkle": 0.35, "path": 0.9},
     "tones": {

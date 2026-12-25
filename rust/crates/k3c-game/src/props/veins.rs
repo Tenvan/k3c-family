@@ -1,5 +1,5 @@
 //! Adern als Blickfang (B-1395): Jede steht als eigenes gemaltes Blatt da. Ein Auftrag stellt Pflock und Laterne dazu, die
-//! Kristall-Ader leuchtet in der Farbe ihrer Variante. Ohne gemaltes Blatt bleibt es bei Papierbild und Abbau-Schild.
+//! Kristall-Ader leuchtet in der Farbe ihrer Variante.
 
 use k3c_platform::Rgb;
 use k3c_sim::state::ResourceNode;
@@ -32,7 +32,9 @@ impl Planner {
         }
         for asset in LIGHTS {
             let look = Look::new(asset, crystal_tone(&n.variant));
-            if self.size(look).is_some() {
+            if self.size(look).is_none() {
+                self.lack(look);
+            } else {
                 self.body.push(Item {
                     shape: Shape::Glow,
                     look,
@@ -50,7 +52,7 @@ impl Planner {
         if !is_vein(&n.kind) || !self.sprite(sign, n.x, 0.0, 0) {
             return false;
         }
-        let at = self.art.as_ref().and_then(|a| a.point(l.asset, MARKED, "laterne", 0));
+        let at = self.art.as_ref().and_then(|a| a.point_of(l.asset, MARKED, "laterne"));
         if let Some([x, y]) = at {
             let (color, r, k) = LANTERN;
             self.shine.push(Shine {

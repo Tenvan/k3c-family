@@ -1,5 +1,4 @@
-//! Tests zu `plan_combat.go`. `TestCombatPlan` ruft in Go `plan` ganz; `plan` braucht `decor` (RU16.5), darum ruft der
-//! Test hier `combat` (das den Balken und die Krone legt) direkt, mit derselben Welt und `Camera::default()`.
+//! Kampfregeln in der Zeichenliste: Portal-Balken, verlorene Kronen, Schild-Gestell und Zahlstellen.
 
 use std::rc::Rc;
 
@@ -8,7 +7,7 @@ use k3c_sim::state::{Crown, Player, World};
 
 use super::painted::Works;
 use super::pending::{CombatSpot, SpotState};
-use super::plan::Planner;
+use super::plan::{Planner, Shape};
 use super::plan_combat::{CROWN_LOOK, portal_down};
 use super::testutil::{FixedSimView, StubSheets};
 use crate::art::brush::UNIT;
@@ -33,16 +32,18 @@ fn combat_plan() {
         }],
         ..Default::default()
     };
-    let mut p = Planner::new(None);
+    let mut p = Planner::new(Some(StubSheets::rc()));
     p.combat(&w, None, &Camera::default(), &FixedSimView::default());
-    assert!(!p.top.is_empty(), "keine Balken und keine Krone gezeichnet");
+    let bar = p.top.iter().find(|it| it.shape == Shape::Gauge).expect("Balken");
+    assert_eq!((bar.x, bar.size), (10.0, 0.5), "nur das beschädigte Portal");
+    assert_eq!(p.top.last().map(|it| (it.look, it.x)), Some((CROWN_LOOK, 12.0)));
     assert!(
         portal_down(&w, 50.0) && !portal_down(&w, 10.0),
         "portal_down erkennt zerstörte Portale falsch"
     );
 }
 
-/// B-1383: Die verlorene Krone im Flug und am Boden kommt aus dem gemalten Paket, ein Papierblatt braucht sie nicht.
+/// B-1383: Die verlorene Krone im Flug und am Boden kommt aus dem gemalten Paket.
 #[test]
 fn verlorene_krone_ist_gemalt() {
     let clip = Clip {
@@ -77,8 +78,7 @@ fn verlorene_krone_ist_gemalt() {
             }],
             ..World::default()
         };
-        let mut p = Planner::new(None);
-        p.art = Some(Rc::clone(&art));
+        let mut p = Planner::new(Some(art.clone()));
         p.combat(&w, None, &c.camera, &FixedSimView::default());
         let crown = p.top.iter().find(|it| it.look == CROWN_LOOK).expect("Krone");
         let works = Works {
@@ -87,7 +87,8 @@ fn verlorene_krone_ist_gemalt() {
             lit: false,
         };
         let mut dst = k3c_platform::NullCanvas::default();
-        assert!(works.sprite(&mut dst, &c, crown) && dst.sprites > 0, "{state}");
+        works.sprite(&mut dst, &c, crown);
+        assert!(dst.sprites > 0, "{state}");
     }
 }
 
@@ -145,10 +146,12 @@ fn zahlstelle_mit_preis_nur_fuer_den_monarchen() {
     };
     let mut p = Planner::new(Some(StubSheets::rc()));
     p.spot(&w, &s, &v);
+    p.hang_boards();
     assert_eq!(p.body.len(), 1, "Horn-Icon");
     assert!(p.top.is_empty(), "ohne Monarch kein Preis");
     p.viewer = Some(0);
     p.spot(&w, &s, &v);
+    p.hang_boards();
     let coins = |anim| {
         p.top
             .iter()

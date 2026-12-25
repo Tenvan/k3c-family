@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::listen::SiteFlags;
 use super::plan::{Item, Planner, Shape};
-use super::plan_hermit::{HERMIT_ASSETS, HUT_ASSET, building_asset, figure_asset};
+use super::plan_hermit::{HUT_ASSET, building_asset, figure_asset};
 use super::testutil::{StubSheets, camera};
 
 fn hermit(phase: HermitPhase, hut: bool) -> HermitState {
@@ -101,7 +101,10 @@ fn im_bau_stehen_geruest_balken_und_figur() {
     assert!(a.contains(&"gebaeude-paper/geruest-6"), "Gerüst: {a:?}");
     assert!(a.contains(&"figuren/schwertschmied"), "Figur: {a:?}");
     assert!(!a.contains(&"gebaeude-paper/dojo"));
-    assert!(p.top.iter().any(|it| it.shape == Shape::Rect), "Baubalken");
+    assert!(
+        p.top.iter().any(|it| it.shape == Shape::Gauge && it.size == 0.5),
+        "Baubalken"
+    );
 }
 
 #[test]
@@ -132,12 +135,6 @@ fn zuordnung_in_paper_json_passt_zum_code() {
             get(&format!("/einsiedler/bauwerke/{name}")).as_deref(),
             building_asset(name),
             "Bauwerk {name}"
-        );
-    }
-    for a in HERMIT_ASSETS {
-        assert!(
-            super::assets::level_assets("forest").iter().any(|x| x == a),
-            "{a} in der Ladeliste"
         );
     }
 }

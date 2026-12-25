@@ -1,16 +1,13 @@
-//! Port von `native/k3c-game/props/plan_objects.go`. Zeichenliste der Plantage, Truhen, Sterne und Münzen
-//! (worldRenderer.ts). Die Fackeln (Halter und Flamme) zeichnet world über der Lichtkarte (lightView.ts › drawTorches,
+//! Zeichenliste der Plantage, Truhen und Sterne (Münzen: `coin_heap`). Die Fackeln (Halter und Flamme) zeichnet world über der Lichtkarte (lightView.ts › drawTorches,
 //! NG2.3).
 
 use k3c_sim::state::{ResourceNode, World};
 
 use super::buildings::Look;
-use super::coin_fountain::coin_pose;
 use super::data::values;
 use super::listen::{StageInfo, open_alpha};
 use super::nature::{
-    COIN_LOOK, PLOT_TOLERANCE, anim_phase, chest_open_look, object, painted_tree_look, pickup_look, plant_tree_look,
-    plot_x, seedling_look, young_tree_look,
+    PLOT_TOLERANCE, anim_phase, chest_open_look, object, painted_tree_look, pickup_look, plot_x, seedling_look,
 };
 use super::plan::{GOLD, Item, Planner, Shape, px, visible};
 use super::plan_entities::pennant_max;
@@ -36,7 +33,7 @@ pub fn tree_at(nodes: &[ResourceNode], x: f64) -> Option<&ResourceNode> {
 }
 
 impl Planner {
-    /// `plantation`: Setzling auf leeren Plätzen, niedrige Pappel auf gewachsenen (GEB5, vor der Baumschule).
+    /// `plantation`: Setzling oder Jungbaum auf leeren Plätzen, der Baum auf gewachsenen (GEB5, vor der Baumschule).
     pub fn plantation(&mut self, w: &World, k: &Camera) {
         let (slots, strip, grow_seconds) = values().buildings.get("nursery").map_or((0, 0.0, 0.0), |b| {
             (b.plantation.slots, b.plantation.strip_units, b.plantation.grow_seconds)
@@ -52,32 +49,22 @@ impl Planner {
                     continue;
                 }
                 let grow_in = s.plots.get(i as usize).map_or(0.0, |p| p.grow_in);
-                let young = self.tree_look(false).filter(|_| young_stage(grow_in, grow_seconds));
-                let look = young.unwrap_or_else(seedling_look);
-                self.sprite(look, x, 0.0, anim_phase(x, 8));
+                let look = if young_stage(grow_in, grow_seconds) {
+                    painted_tree_look(false)
+                } else {
+                    seedling_look()
+                };
+                self.piece(look, x, 0.0, anim_phase(x, 8));
             }
         }
     }
 
-    /// Gewachsener oder junger Baum der Plantage: gemalt, wenn das Blatt da ist, sonst die Pappel.
-    fn tree_look(&self, grown: bool) -> Option<Look> {
-        let own = painted_tree_look(grown);
-        if self.art.as_ref().is_some_and(|a| a.clip(own.asset, own.anim).is_some()) {
-            return Some(own);
-        }
-        if grown {
-            Some(plant_tree_look())
-        } else {
-            young_tree_look()
-        }
-    }
-
-    /// `felled_tree`: niedrige Pappel auf dem Platz; beim Fällen schrumpft sie und der Balken läuft (worldRenderer.ts ›
+    /// `felled_tree`: der Baum auf dem Platz; beim Fällen schrumpft er und der Balken läuft (worldRenderer.ts ›
     /// updateNode, wie bei den Waldbäumen in `nodes`).
     pub fn felled_tree(&mut self, n: &ResourceNode, x: f64) {
-        let look = self.tree_look(true).unwrap_or_default();
+        let look = painted_tree_look(true);
         let Some((_, h)) = self.size(look) else {
-            return;
+            return self.lack(look);
         };
         self.body.push(Item {
             shape: Shape::Sprite,
@@ -111,9 +98,7 @@ impl Planner {
             if double.is_some() {
                 self.remember_double(pk.x);
             }
-            if !self.sprite(l, pk.x, lift, anim_phase(pk.x, 8)) {
-                Planner::rect(&mut self.body, pk.x, lift, px(44.0), px(36.0), [156, 102, 68, 255]);
-            }
+            self.piece(l, pk.x, lift, anim_phase(pk.x, 8));
         }
         let Some(info) = info else {
             return;
@@ -125,10 +110,12 @@ impl Planner {
             } else {
                 chest_open_look()
             };
-            if a > 0.0
-                && self.sprite(open, o.x, 0.0, 0)
-                && let Some(last) = self.body.last_mut()
-            {
+            if a <= 0.0 {
+                continue;
+            }
+            if !self.sprite(open, o.x, 0.0, 0) {
+                self.lack(open);
+            } else if let Some(last) = self.body.last_mut() {
                 last.alpha = a;
             }
         }
@@ -148,29 +135,8 @@ impl Planner {
     /// `hide_loot`: welche Beute zur Zeit `clock` noch auf den Einschlag ihres Zaubers wartet.
     pub fn hide_loot(&mut self, info: Option<&StageInfo>, clock: f64) {
         self.late.clear();
-        if let Some(info) = info.filter(|_| self.gilded()) {
+        if let Some(info) = info {
             self.late.extend(info.loot.hidden(info.time.at(clock)));
-        }
-    }
-
-    /// `coins`: Münzen am Boden (Papier-Münze, ohne Grafik ein goldener Kreis).
-    pub fn coins(&mut self, w: &World, k: &Camera) {
-        if self.gilded() && self.size(super::coin_heap::HEAPS[0].1).is_some() {
-            return self.heaped_coins(w, k);
-        }
-        for c in &w.coins {
-            let (x, lift, shown) = coin_pose(c, w.time); // Truhen-Fontäne im Bogen (B-953)
-            let shown = shown && visible(k, x, 0.5) && !self.late.contains(&c.id);
-            if shown && !self.sprite(COIN_LOOK, x, px(lift), anim_phase(c.x, 8)) {
-                self.body.push(Item {
-                    shape: Shape::Circle,
-                    x,
-                    y: px(8.0) + px(lift),
-                    w: px(8.0),
-                    clr: GOLD,
-                    ..Default::default()
-                });
-            }
         }
     }
 }

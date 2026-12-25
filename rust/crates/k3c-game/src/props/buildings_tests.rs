@@ -260,7 +260,7 @@ fn geruest_und_bauschild() {
     ];
     for (kind, c) in want {
         let l = scaffold_look(kind);
-        assert_eq!(l.asset, format!("{BUILDING_GROUP}geruest-{c}"), "{kind}: {l:?}");
+        assert_eq!(l.asset, format!("gebaeude-paper/geruest-{c}"), "{kind}: {l:?}");
     }
     assert_eq!(scaffold_look("unbekannt").asset, "gebaeude-paper/geruest-6");
     for state in ["waitingMaterial", "waitingWorker"] {

@@ -1,24 +1,15 @@
 //! B-993/AC-02: Der Bau wird für jede Tiefe 0 bis 4 gezeichnet, wenn der Zustand ihn meldet.
 
 use std::collections::BTreeSet;
-use std::rc::Rc;
 
 use k3c_data::{Source, biome};
 use k3c_level::types::Entity;
 use k3c_sim::state::World;
 
-use super::plan::{Item, Planner, Shape, Sheets};
-use super::testutil::{FixedSimView, camera};
+use super::plan::{Item, Planner, Shape};
+use super::testutil::{FixedSimView, StubSheets, camera};
 
 const LAIR_X: f64 = 200.0;
-
-struct AllSheets;
-
-impl Sheets for AllSheets {
-    fn size_of(&self, _asset: &str, _anim: &str) -> Option<(f64, f64)> {
-        Some((2.0, 4.0))
-    }
-}
 
 fn world(id: &str, lair: bool) -> World {
     let raw = Source::Embedded.read(&format!("biomes/{id}.json")).unwrap();
@@ -36,8 +27,8 @@ fn world(id: &str, lair: bool) -> World {
     w
 }
 
-fn planned(w: &World, sheets: Option<Rc<dyn Sheets>>, cam_x: f64) -> Vec<Item> {
-    let mut p = Planner::new(sheets);
+fn planned(w: &World, cam_x: f64) -> Vec<Item> {
+    let mut p = Planner::new(Some(StubSheets::rc()));
     p.plan(Some(w), None, &camera(cam_x), 0.0, &FixedSimView::default());
     p.body.clone()
 }
@@ -55,13 +46,8 @@ fn bau_in_jeder_tiefe_fuer_beide_ansichten() {
         depths.insert(w.biome.depth);
         // zwei Ansichten: je ein Monarch links und rechts vom Bau
         for cam_x in [LAIR_X - 15.0, LAIR_X + 15.0] {
-            let items = planned(&w, Some(Rc::new(AllSheets)), cam_x);
+            let items = planned(&w, cam_x);
             let lair = at_lair(&items);
-            assert_eq!(
-                lair.iter().filter(|it| it.shape == Shape::Tri).count(),
-                0,
-                "{id}: keine Form"
-            );
             let sprites: Vec<&str> = lair
                 .iter()
                 .filter(|it| it.shape == Shape::Sprite)
@@ -81,18 +67,11 @@ fn bau_in_jeder_tiefe_fuer_beide_ansichten() {
 #[test]
 fn bau_nur_wenn_der_zustand_ihn_meldet_und_er_sichtbar_ist() {
     assert!(
-        at_lair(&planned(&world("forest", false), None, LAIR_X)).is_empty(),
+        at_lair(&planned(&world("forest", false), LAIR_X)).is_empty(),
         "ohne Bau"
     );
     assert!(
-        at_lair(&planned(&world("forest", true), None, LAIR_X - 100.0)).is_empty(),
+        at_lair(&planned(&world("forest", true), LAIR_X - 100.0)).is_empty(),
         "außerhalb der Ansicht"
     );
-}
-
-#[test]
-fn bau_bleibt_ohne_grafik_als_form() {
-    let items = planned(&world("cave", true), None, LAIR_X);
-    let shapes: Vec<Shape> = at_lair(&items).iter().map(|it| it.shape).collect();
-    assert_eq!(shapes, [Shape::Tri, Shape::Rect, Shape::Tri]);
 }

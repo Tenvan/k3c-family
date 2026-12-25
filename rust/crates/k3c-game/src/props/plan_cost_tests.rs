@@ -1,18 +1,8 @@
-use std::rc::Rc;
-
 use k3c_data::buildings::Cost;
 
-use super::plan::{Item, Planner, Shape, Sheets};
-use super::plan_cost::SMALL;
-
-/// Alle Sheets sind da (1 × 1 Unit).
-struct AllSheets;
-
-impl Sheets for AllSheets {
-    fn size_of(&self, _: &str, _: &str) -> Option<(f64, f64)> {
-        Some((1.0, 1.0))
-    }
-}
+use super::plan::{GOLD, Item, Planner, Shape};
+use super::plan_cost::{NAME, Offer, TEXT};
+use super::testutil::StubSheets;
 
 fn cost() -> Cost {
     Cost {
@@ -30,11 +20,19 @@ fn texts(items: &[Item]) -> Vec<&str> {
         .collect()
 }
 
-/// HB1.1: Kosten stehen als Icon mit Zahl, der Name klein darüber.
+/// HB1.1: Kosten stehen als Icon mit Zahl neben dem Namen, darunter die Münzen, vorn die Ware.
 #[test]
-fn kosten_als_icons_mit_zahl_und_kleinem_namen() {
-    let mut p = Planner::new(Some(Rc::new(AllSheets)));
-    p.price_cost(0.0, 1.0, (3, 1), "Mauer", &cost(), true);
+fn kosten_als_icons_mit_zahl_und_namen() {
+    let mut p = Planner::new(Some(StubSheets::rc()));
+    let offer = Offer {
+        coins: (3, 1),
+        name: "Hammer",
+        cost: &cost(),
+        clr: GOLD,
+        ware: "workshop",
+    };
+    p.offer(0.0, &offer);
+    p.hang_boards();
     let sprites = |k: &'static str| {
         p.top
             .iter()
@@ -43,33 +41,23 @@ fn kosten_als_icons_mit_zahl_und_kleinem_namen() {
     let coins: Vec<&str> = sprites("icons/muenze").map(|i| i.look.anim).collect();
     assert_eq!(coins, ["voll", "idle", "idle"], "drei Münz-Plätze, einer bezahlt");
     let icons: Vec<&Item> = sprites("icons/icon-").collect();
-    assert_eq!(icons.len(), 2, "Holz und Stein");
-    assert_eq!(icons[0].look.asset, "icons/icon-holz");
-    assert_eq!(icons[1].look.asset, "icons/icon-stein");
+    let names: Vec<&str> = icons.iter().map(|i| i.look.asset).collect();
+    assert_eq!(names, ["icons/icon-guertel", "icons/icon-holz", "icons/icon-stein"]);
     assert!(icons.iter().all(|i| i.w > 0.0 && i.w < 1.0), "verkleinert");
-    assert_eq!(texts(&p.top), ["20", "5", "Mauer"]);
-    assert!(p.top.iter().filter(|i| i.shape == Shape::Text).all(|i| i.size == SMALL));
+    assert_eq!(texts(&p.top), ["Hammer", "20", "5"]);
+    let sizes = p.top.iter().filter(|i| i.shape == Shape::Text).map(|i| i.size);
+    assert_eq!(sizes.collect::<Vec<_>>(), [NAME, TEXT, TEXT]);
 }
 
-/// Ohne Icon-Sheets steht der Kurztext, ohne Wort „Holz“ zu verlieren.
+/// Bis zwölf Münzen im Bogen, mehr stehen als eine Münze mit Zahl und Goldstrich.
 #[test]
-fn ohne_icons_kurztext() {
-    let mut p = Planner::new(None);
-    p.price_cost(0.0, 1.0, (0, 0), "Mauer", &cost(), false);
-    assert!(p.top.iter().all(|i| i.shape != Shape::Sprite));
-    assert_eq!(texts(&p.top), ["20 Holz, 5 Stein", "Mauer"]);
-}
-
-/// Gemalte Welt: bis zwölf Münzen im Bogen, mehr stehen als eine Münze mit Zahl und Goldstrich.
-#[test]
-fn gemalter_preis_ist_kurz() {
-    let mut p = Planner::new(Some(Rc::new(AllSheets)));
-    p.art = Some(Rc::new(crate::art::Painted::default()));
+fn preis_ist_kurz() {
+    let mut p = Planner::new(Some(StubSheets::rc()));
     let coins = |p: &Planner| {
         let all = p.top.iter().filter(|i| i.look.asset == "icons/muenze-platz");
         all.map(|i| (i.look.anim, i.y)).collect::<Vec<_>>()
     };
-    p.coin_rows(0.0, 2.0, 5, 2);
+    p.coin_bow(0.0, 2.0, 5, 2);
     let row = coins(&p);
     assert_eq!(row.iter().filter(|c| c.0 == "voll").count(), 2);
     assert_eq!(row.len(), 5);
@@ -78,7 +66,7 @@ fn gemalter_preis_ist_kurz() {
         "flacher Bogen: {row:?}"
     );
     p.top.clear();
-    p.coin_rows(0.0, 2.0, 25, 5);
+    p.coin_bow(0.0, 2.0, 25, 5);
     assert_eq!(coins(&p).len(), 1);
     assert_eq!(texts(&p.top), ["5 / 25"]);
     let bars: Vec<f64> = p.top.iter().filter(|i| i.shape == Shape::Rect).map(|i| i.w).collect();

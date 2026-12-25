@@ -12,8 +12,7 @@ use k3c_platform::{Frame, Scene as SkyScene, TexId};
 
 use super::*;
 use crate::art::{Config, Library};
-use crate::props::plan::Planner;
-use crate::props::testutil::{FixedSimView, camera};
+use crate::props::testutil::FixedSimView;
 use crate::view::cell::{new_camera, rect};
 use crate::view::frame as view;
 use crate::view::layer::{Drawer, Layer};
@@ -61,10 +60,13 @@ fn clip(tex: TexId) -> Clip {
     }
 }
 
-/// Ersatzblätter für alle Stücke der Ebene, ohne die ersten `missing`.
+/// Der bisherige Bau mit seinen Findlingen (`plan_lair.rs`).
+const OLD_LAIR: [&str; 3] = ["objekte/bau", "objekte/felsen-b", "objekte/felsen-c"];
+
+/// Ersatzblätter für den bisherigen Bau und alle Stücke der Ebene, ohne deren erste `missing`.
 fn sheets(level: &str, tex: TexId, missing: usize) -> Painted {
     let ids: BTreeSet<&str> = grounds().levels[level].iter().map(|p| p.asset.as_str()).collect();
-    let ids: Vec<&str> = ids.into_iter().skip(missing).collect();
+    let ids: Vec<&str> = ids.into_iter().skip(missing).chain(OLD_LAIR).collect();
     Painted::of::<32>(std::array::from_fn(|i| (ids[i % ids.len()], IDLE, clip(tex))))
 }
 
@@ -165,19 +167,6 @@ fn ohne_alle_blaetter_bleibt_der_bau() {
     assert!(!covers(Some(&sheets("forest", tex, 0)), "gibt-es-nicht"));
 }
 
-/// Der Planer lässt Bau und Findlinge nur weg, wenn das Gebiet gezeichnet wird.
-#[test]
-fn der_bau_entfaellt_nur_mit_gebiet() {
-    let w = world("cave", WIDTH - EDGE);
-    for (missing, old) in [(0, 0), (1, 3)] {
-        let mut p = Planner::new(None);
-        p.art = Some(Rc::new(sheets("cave", TexId(1), missing)));
-        p.plan(Some(&w), None, &camera(WIDTH - EDGE), 0.0, &FixedSimView::default());
-        let near = p.body.iter().filter(|it| (it.x - (WIDTH - EDGE)).abs() < 6.0);
-        assert_eq!(near.count(), old, "{missing} Blätter fehlen");
-    }
-}
-
 /// Der vordere Drawer liegt über den Figuren; erst mit ihm lassen die Bauten das Vordere weg.
 #[test]
 fn vorderer_drawer_uebernimmt_das_vordere() {
@@ -188,8 +177,9 @@ fn vorderer_drawer_uebernimmt_das_vordere() {
     assert!(props.borrow().fronted.get());
 }
 
-/// Zahl der gemalten Stücke der Höhle, die der Drawer der Bauten und (`over`) der vordere zeichnen.
-fn through_drawers(fronted: bool, over: bool) -> usize {
+/// Zahl der Bilder und Lichter, die der Drawer der Bauten und (`over`) der vordere am Boss der Höhle zeichnen; ihrem Gebiet
+/// fehlen `missing` Blätter.
+fn through_drawers(fronted: bool, over: bool, missing: usize) -> (usize, usize) {
     let lair = WIDTH - EDGE;
     let mut f = Frame::new();
     f.set_scene_support(true);
@@ -197,7 +187,7 @@ fn through_drawers(fronted: bool, over: bool) -> usize {
     let tex = f.texture_pair(&[255; 64 * 64 * 4], None, 64, 64);
     f.scene(&SkyScene::default());
     let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Grafik");
-    lib.painted = Some(Rc::new(sheets("cave", tex, 0)));
+    lib.painted = Some(Rc::new(sheets("cave", tex, missing)));
     let props = crate::props::new(Some(Rc::new(RefCell::new(lib))), Box::new(FixedSimView::default()));
     let props = Rc::new(RefCell::new(props));
     let r = rect(0, 0, 4000, 1080);
@@ -223,18 +213,29 @@ fn through_drawers(fronted: bool, over: bool) -> usize {
         }
     });
     f.finish();
-    assert!(!f.lamps().is_empty(), "Licht");
-    f.paint_calls().len()
+    (f.paint_calls().len(), f.lamps().len())
 }
 
-/// Im Spiel zeichnen nur die Drawer: hinten samt Licht aus `Props`, vorn aus `Front`, jedes Stück genau einmal.
+/// Im Spiel zeichnen nur die Drawer: hinten samt Licht aus `Props`, vorn aus `Front`, jedes Stück genau einmal und der
+/// bisherige Bau nicht dazu, obwohl seine Blätter da sind.
 #[test]
 fn die_drawer_zeichnen_jedes_stueck_einmal() {
     let list = &grounds().levels["cave"];
     let front = list.iter().filter(|p| p.layer == Depth::Front).count();
-    assert_eq!(through_drawers(true, false), list.len() - front, "hinten");
-    assert_eq!(through_drawers(true, true), list.len(), "zusammen");
-    assert_eq!(through_drawers(false, false), list.len(), "ohne vorderen Drawer");
+    let lit = list.iter().filter(|p| p.light.is_some()).count();
+    assert_eq!(through_drawers(true, false, 0), (list.len() - front, lit), "hinten");
+    assert_eq!(through_drawers(true, true, 0), (list.len(), lit), "zusammen");
+    assert_eq!(
+        through_drawers(false, false, 0),
+        (list.len(), lit),
+        "ohne vorderen Drawer"
+    );
+}
+
+/// Fehlt dem Gebiet ein Blatt, zeichnen die Drawer statt seiner Bau und Findlinge.
+#[test]
+fn ohne_gebiet_zeichnen_die_drawer_den_bau() {
+    assert_eq!(through_drawers(true, true, 1), (OLD_LAIR.len(), 0));
 }
 
 fn painted_dir() -> PathBuf {

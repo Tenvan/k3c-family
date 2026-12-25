@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use k3c_game::{game, menu, replay, runs, still};
 
-const USAGE: &str = "Aufruf: k3c-game [play] [Schalter des Spiels, --saves ordner --grafik ordner] | k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad] | k3c-game still <zustand> --out <png> [--grafik ordner] [--props --simview <json>] | k3c-game sim <run|level> [--input datei|-] [--headless] [--data ordner] [--stop-stdin]";
+const USAGE: &str = "Aufruf: k3c-game [play] [Schalter des Spiels, --saves ordner --grafik ordner] | k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad] | k3c-game still <zustand> --out <png> [--grafik ordner] [--hud --simview <json> --frame <json>] | k3c-game sim <run|level> [--input datei|-] [--headless] [--data ordner] [--stop-stdin]";
 const REPLAY_USAGE: &str =
     "Aufruf: k3c-game replay <datei.jsonl.gz> [--headless | --window] [--measure N] [--out pfad]";
 

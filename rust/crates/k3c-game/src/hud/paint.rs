@@ -4,7 +4,7 @@
 //! und werden je Element gemerkt (nur neu gemessen, wenn sich Text oder Größe ändern).
 //!
 //! Abweichung von Go: Statt `*ebiten.Image` zeichnet `Painter` über `&mut dyn Canvas`. Die Vorlagen entstehen beim ersten
-//! Zeichen als vormultiplizierte RGBA-Pixel (geglättet, wie `props::paint`) und werden hochgeladen. `fill` zeichnet mit
+//! Zeichen als vormultiplizierte RGBA-Pixel (geglättet) und werden hochgeladen. `fill` zeichnet mit
 //! `Canvas::rect` (ein einfarbiges Rechteck sieht wie der gestreckte Bildpunkt aus), `frame` wie Go aus vier Rechtecken
 //! innen am Rand (`Canvas::stroke_rect` läge mittig auf dem Rand), `circle`, `ring_at` und das Dreieck mit den Vorlagen.
 

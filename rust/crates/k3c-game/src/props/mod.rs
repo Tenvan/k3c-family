@@ -7,7 +7,7 @@
 //! Aufbau: `listen` rechnet je Update den abgeleiteten Zustand (`Infos`), `plan*` baut je Zelle die Zeichenliste (rein,
 //! getestet), `paint` zeichnet sie; `buildings`, `sites` und `nature` sind die Auswahl-Regeln.
 //!
-//! Abweichungen von Go: Der Drawer hat nur `&self` (Trait `view::Drawer`); Planer, Zeichner und Zustand liegen in einer
+//! Abweichungen von Go: Der Drawer hat nur `&self` (Trait `view::Drawer`); Planer und Zustand liegen in einer
 //! `RefCell`. Die Bibliothek ist `Rc<RefCell<Library>>` wie bei `actors` (Schrift und Zeichnen brauchen sie
 //! veränderlich). Die Sim-Sicht (`SimView`) bekommt der Drawer im Konstruktor; `new_pending` nimmt `LiveSimView`
 //! bis RU15 und RU18 die Sim liefern.
@@ -20,26 +20,22 @@ use k3c_sim::state::World;
 
 use self::boss_ground::Pass;
 use self::listen::Infos;
-use self::paint::Painter;
 use self::painted::Works;
 use self::pending::LiveSimView;
-use self::plan::{Planner, Sheets};
+use self::plan::Planner;
 use self::simview::SimView;
 use crate::art::Library;
 use crate::art::brush::SIGNS;
-use crate::art::skins::{Probe, Rules, is_figure, world_skins};
+use crate::art::skins::{Probe, Rules, is_figure};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::AssetSource;
 
-pub mod assets;
 pub mod boss_ground;
 pub mod buildings;
 pub mod coin_fountain;
 pub mod coin_heap;
 pub mod data;
-pub mod decor;
 pub mod decor_glow;
 pub mod late_loot;
 pub mod listen;
@@ -67,21 +63,21 @@ pub mod sites;
 pub mod veins;
 
 #[cfg(test)]
-mod assets_tests;
-#[cfg(test)]
 mod buildings_tests;
 #[cfg(test)]
 mod coin_fountain_tests;
 #[cfg(test)]
 mod coin_heap_tests;
 #[cfg(test)]
-mod decor_tests;
+mod decor_glow_tests;
 #[cfg(test)]
 mod felling_tests;
 #[cfg(test)]
 mod late_loot_tests;
 #[cfg(test)]
 mod listen_tests;
+#[cfg(test)]
+mod looks_tests;
 #[cfg(test)]
 mod mod_tests;
 #[cfg(test)]
@@ -126,14 +122,13 @@ mod veins_tests;
 #[cfg(test)]
 mod walls_tests;
 
-/// `State` ist der Zustand des Drawers über die Bilder: Planer (Puffer bleiben erhalten), Zeichner und Stufen-Zustand.
+/// `State` ist der Zustand des Drawers über die Bilder: Planer (Puffer bleiben erhalten) und Stufen-Zustand.
 struct State {
     plan: Planner,
-    paint: Painter,
     infos: Infos,
 }
 
-/// `Props` ist der Beitrag des Pakets: Drawer (`Layer::BUILDINGS`), Listener und AssetSource (Go: `drawer`).
+/// `Props` ist der Beitrag des Pakets: Drawer (`Layer::BUILDINGS`) und Listener.
 pub struct Props {
     lib: Option<Rc<RefCell<Library>>>,
     view: Box<dyn SimView>,
@@ -142,15 +137,13 @@ pub struct Props {
     fronted: Flag<bool>,
 }
 
-/// `new` liefert den Drawer der Bauten; `lib` (Grafik) darf `None` sein, dann zeichnen die Platzhalter-Formen.
+/// `new` liefert den Drawer der Bauten; ohne `lib` (Grafik) zeichnet er nichts.
 pub fn new(lib: Option<Rc<RefCell<Library>>>, view: Box<dyn SimView>) -> Props {
-    let sheets = lib.clone().map(|l| l as Rc<dyn Sheets>);
     Props {
         lib,
         view,
         state: RefCell::new(State {
-            plan: Planner::new(sheets),
-            paint: Painter::default(),
+            plan: Planner::new(None),
             infos: Infos::default(),
         }),
         fronted: Flag::new(false),
@@ -167,7 +160,7 @@ impl Drawer for Props {
         Layer::BUILDINGS
     }
 
-    /// `draw` zeichnet die Bauten der Welt, in der der Spieler der Zelle steht.
+    /// `draw` zeichnet die Bauten der Welt, in der der Spieler der Zelle steht; erst wenn die Ebene geladen ist.
     fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
         let Some(seat) = f.seat(c.player) else {
             return;
@@ -175,39 +168,36 @@ impl Drawer for Props {
         let Some(stage) = f.stage(seat.stage) else {
             return;
         };
-        let Some(w) = stage.world.as_deref() else {
+        let (Some(w), Some(lib)) = (stage.world.as_deref(), &self.lib) else {
+            return;
+        };
+        let lib = &mut *lib.borrow_mut();
+        let Some(art) = lib.painted_for(&stage.level, dst) else {
             return;
         };
         let mut st = self.state.borrow_mut();
-        let State { plan, paint, infos } = &mut *st;
-        let mut guard = self.lib.as_ref().map(|l| l.borrow_mut());
-        let art = guard.as_ref().and_then(|l| l.painted_for(&stage.level, dst));
-        plan.art.clone_from(&art);
-        drop(guard.take()); // der Planer fragt die Bibliothek selbst nach Maßen
+        let State { plan, infos } = &mut *st;
+        plan.ground = boss_ground::covers(Some(&art), &w.biome.id);
+        plan.art = Some(art.clone());
         plan.viewer = viewer_of(w, seat.monarch);
         plan.boards.grow = board_scale(c, f.seats.len());
         plan.plan(Some(w), infos.info(stage.index), &c.camera, f.clock, self.view.as_ref());
-        guard = self.lib.as_ref().map(|l| l.borrow_mut());
-        if let Some(art) = art.as_deref() {
-            let pass = if self.fronted.get() { Pass::Behind } else { Pass::All };
-            boss_ground::draw(dst, art, w, c, f.clock, pass); // hinter Bauten und Figuren
-        }
-        let mut works = art.as_deref().map(|art| Works {
-            art,
+        let pass = if self.fronted.get() { Pass::Behind } else { Pass::All };
+        boss_ground::draw(dst, &art, w, c, f.clock, pass); // hinter Bauten und Figuren
+        let mut works = Works {
+            art: &art,
             clock: f.clock,
             lit: true,
-        });
-        paint.paint(dst, &plan.body, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
+        };
+        paint::paint(dst, &plan.body, (lib, &works), c, f.clock);
         plan.shine.iter().for_each(|l| l.light(dst, c));
         dst.shade(false); // Preise und Balken bleiben hell
         if f.scenery.on() {
             return; // Startfilm und Kulisse: keine Preise und Balken
         }
-        if let Some(w) = &mut works {
-            w.lit = false;
-            dst.layer(SIGNS);
-        }
-        paint.paint(dst, &plan.top, (guard.as_deref_mut(), works.as_ref()), c, f.clock);
+        works.lit = false;
+        dst.layer(SIGNS);
+        paint::paint(dst, &plan.top, (lib, &works), c, f.clock);
         dst.layer(0);
     }
 }
@@ -285,18 +275,5 @@ impl Listener for Props {
             st.plan.skins.follow(worlds, lib, skin_rules);
         }
         st.infos.listen(f, self.view.as_ref());
-    }
-}
-
-impl AssetSource for Props {
-    /// `assets` nennt alle Papier-Assets, die props im Level zeichnen kann, dazu die Ersatz-Assets der Welt-Skins (nur
-    /// der aktiven Welt). Beim Laden der Level löst es die Skins vor dem ersten Takt der Welt auf (B-994).
-    fn assets(&self, level: &str, w: &World) -> Vec<String> {
-        let mut st = self.state.borrow_mut();
-        if let Some(lib) = &self.lib {
-            st.plan.skins.follow([w], lib, skin_rules);
-        }
-        let active = st.plan.skins.active(world_skins(w)).then_some(&st.plan.skins);
-        assets::skinned_assets(level, active)
     }
 }

@@ -48,8 +48,3 @@ pub fn with_table<R>(level: &str, table: Loaded, f: impl FnOnce() -> R) -> R {
 pub fn paints_trees(level: &str) -> bool {
     ask(level, |l| l.as_ref().is_ok_and(|t| t.trees))
 }
-
-/// Ob die gemalte Ebene ihre Decke selbst zeichnet, samt Tropfsteinen und Stützbalken.
-pub fn paints_ceiling(level: &str) -> bool {
-    ask(level, |l| l.as_ref().is_ok_and(|t| t.ceiling))
-}

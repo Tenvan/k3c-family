@@ -1,6 +1,4 @@
-//! Tests zu `listen.go`. `TestListenJeStufeUndPreisschild` baut seine Welt mit `sim.CreateIsland` (RU10) und rechnet mit
-//! der echten Wirtschaft (RU18): `#[ignore = "wartet auf RU10"]`.
-#![allow(clippy::unimplemented)] // Platzhalter: wartet auf den genannten Sprint (RU10, RU15, RU18, RU23)
+//! Abgeleiteter Zustand je Stufe: offene Truhen, Plätze und Ziele mit Preis.
 
 use std::rc::Rc;
 
@@ -11,9 +9,27 @@ use super::sites::Candidate;
 use super::testutil::FixedSimView;
 use crate::view::frame::{Frame, Stage};
 
-/// Go: `island(t)`; die Insel kommt mit RU10.
-fn island() -> World {
-    unimplemented!("RU10: create_island")
+/// Die erste Stufe einer neuen Insel der Standard-Welt.
+pub fn island() -> World {
+    let mut data = k3c_data::load_all(&k3c_data::Source::Embedded).expect("eingebettete Daten");
+    // früheres Layout der Insel 1 (der Fünf-Inseln-Standard gibt ihr 16 Chunks): eine Insel, Hafen auf Platz -7
+    let one = r#"{"id":"island1","name":"Insel 1","depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}"#;
+    data.standard_world.islands = Some(vec![serde_json::from_str(one).expect("Insel")]);
+    // Die Geschichte der Standard-Welt kennt mehr Etappen als diese eine Insel: nur Etappe 1 bleibt (sonst „Etappe 2 hat keine Insel“).
+    if let Some(etappen) = data
+        .standard_world
+        .story
+        .get_mut("etappen")
+        .and_then(|v| v.as_object_mut())
+    {
+        etappen.retain(|k, _| k == "1");
+    }
+    let hub = k3c_data::Source::Embedded.read("hub.json").expect("hub.json");
+    let rules = k3c_level::rules::Rules::from_data(&data, &hub).expect("Regeln");
+    let world = k3c_sim::island::worlds::standard_world(&data, &rules).expect("Standard-Welt");
+    let isl =
+        k3c_sim::island::create::create_island(&data, &world, "plan", &[0], 1.0, Default::default()).expect("Insel");
+    isl.stages[0].clone()
 }
 
 fn cand(id: i64, x: f64) -> Candidate {
@@ -62,9 +78,8 @@ fn truhe_oeffnet_sich_kurz() {
 }
 
 #[test]
-#[ignore = "wartet auf RU10"]
 fn listen_je_stufe_und_preisschild() {
-    // Ablauf wie Go: Listen legt je Stufe `flags` an, `info(1)` kennt keine Stufe, ein Frame ohne Spieler löscht die Stufe.
+    // Listen legt je Stufe `flags` an, `info(1)` kennt keine Stufe, ein Frame ohne Spieler löscht die Stufe.
     let w = island();
     let v = FixedSimView::default();
     let mut d = Infos::default();
@@ -106,8 +121,8 @@ fn wiedereintritt_ohne_offene_truhe() {
 }
 
 #[test]
-fn preisschild_am_naechsten_platz_und_flag_ohne_welt() {
-    use super::listen::{info_flag, info_tagged};
+fn preisziel_am_sichtbaren_platz_und_flag_ohne_welt() {
+    use super::listen::info_flag;
     use super::testutil::wall_at;
     let v = FixedSimView {
         payable: true,
@@ -131,10 +146,6 @@ fn preisschild_am_naechsten_platz_und_flag_ohne_welt() {
     let info = d.info(0).expect("Stufe 0");
     assert_eq!(info.flags.len(), 1);
     assert!(info.flags[0].payable && info.flags[0].gold_left == 5);
-    assert!(
-        info_tagged(Some(info), 7),
-        "Preisschild am sichtbaren, bezahlbaren Platz"
-    );
+    assert_eq!(info.cands, vec![cand(7, 10.0)], "sichtbarer, bezahlbarer Platz");
     assert!(info_flag(None, 3).visible, "ohne Zustand sichtbar");
-    assert!(!info_tagged(None, 7));
 }

@@ -1,6 +1,4 @@
-//! Schilder der gemalten Welt: eine Höhe, nur der eigene König, nie zwei übereinander.
-
-use std::rc::Rc;
+//! Schilder: eine Höhe, nur der eigene König, nie zwei übereinander.
 
 use k3c_sim::state::{Player, Site, World};
 
@@ -13,12 +11,11 @@ use super::plan_board::{Kind, OVER_KING};
 use super::plan_sites_cargo::FULL_CLR;
 use super::sites::Candidate;
 use super::testutil::{FixedSimView, StubSheets};
-use crate::art::{Painted, gilt};
+use crate::art::gilt;
 use crate::view::cell::{Camera, Cell, new_camera, rect};
 
 fn planner(viewer: usize) -> Planner {
     let mut p = Planner::new(Some(StubSheets::rc()));
-    p.art = Some(Rc::new(Painted::default()));
     p.viewer = Some(viewer);
     p
 }
@@ -44,7 +41,6 @@ fn world(kings: &[f64], sites: Vec<Site>) -> (World, StageInfo) {
     let info = StageInfo {
         flags: vec![flags; sites.len()],
         cands: sites.iter().map(|s| Candidate { id: s.id, x: s.x }).collect(),
-        players: kings.to_vec(),
         ..StageInfo::default()
     };
     let king = |(i, x): (usize, &f64)| Player {
@@ -145,7 +141,7 @@ fn schilder_verdecken_sich_nie() {
     assert_eq!(texts(&p), ["wartet auf Material", "fern"]);
 }
 
-/// Der Balken der Burg steht zwischen Schild und Krone und bleibt stehen, wenn ein Schild hängt; auf Papier bleibt er, wo er war.
+/// Der Balken der Burg steht zwischen Schild und Krone und bleibt stehen, wenn ein Schild hängt.
 #[test]
 fn burgbalken_unter_dem_schild() {
     let (mut w, info) = world(&[10.0], vec![site(1, "wall", 10.0, "unpaid")]);
@@ -164,9 +160,6 @@ fn burgbalken_unter_dem_schild() {
         let top = bar.y + crate::actors::gauge::HIGH;
         assert!(top < OVER_KING, "Balken bis {top} ragt ins Schild");
     }
-    let mut paper = Planner::new(Some(StubSheets::rc()));
-    paper.castle(&w, None, &cam);
-    assert!(paper.top.iter().any(|i| (i.y - 306.0 / 32.0).abs() < 1e-9));
 }
 
 /// Befund 12: Im geteilten Bild schrumpfen Schilder höchstens um 15 %.
@@ -198,7 +191,7 @@ fn farbe_der_schrift_sagt_ob_man_kaufen_kann() {
     assert_eq!(tones_of(super::plan::GOLD), gilt::GILT);
 }
 
-/// Befund 43 und 44: volle Balken fehlen, Risse liegen als gemaltes Stück auf der Wand statt als Linien im Himmel.
+/// Befund 43 und 44: volle Balken fehlen, Risse liegen als gemaltes Stück auf der Wand.
 #[test]
 fn schaden_liegt_auf_der_wand() {
     let mut s = site(1, "smithy", 10.0, "built");
@@ -206,7 +199,6 @@ fn schaden_liegt_auf_der_wand() {
     let (w, info) = world(&[60.0], vec![s]);
     let mut p = planner(0);
     hung(&mut p, &w, &info);
-    assert!(p.top.iter().all(|i| i.shape != Shape::Line));
     assert_eq!(p.top.iter().filter(|i| i.shape == Shape::Gauge).count(), 1);
     assert!(p.body.iter().any(|i| i.look.asset == "objekte/riss-3"));
     p.top.clear();

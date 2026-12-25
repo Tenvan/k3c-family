@@ -1,4 +1,4 @@
-//! Fensterlicht nach Tageszeit, Rückfall ohne Blatt, bündige Mauerkacheln.
+//! Fensterlicht nach Tageszeit, fehlende Blätter, bündige Mauerkacheln.
 
 use k3c_platform::{Frame, Scene};
 
@@ -61,8 +61,14 @@ fn mauer_endet_buendig() {
         lit: true,
     };
     f.scene(&Scene::default());
-    assert!(works.tiles(&mut f, &c, &it));
-    assert!(!works.sprite(&mut f, &c, &Item::default()), "nicht gemalt");
+    works.tiles(&mut f, &c, &it);
+    crate::art::asked::take();
+    let missing = Item {
+        look: Look::new("objekte/gibt-es-nicht", "idle"),
+        ..Item::default()
+    };
+    works.sprite(&mut f, &c, &missing);
+    assert!(crate::art::asked::take().contains_key("objekte/gibt-es-nicht › idle fehlt"));
     f.finish();
     let v = View::new(&c);
     let parts: Vec<(f32, f32)> = f.paint_calls().iter().map(|p| (p.rows[1][0], p.rows[0][0])).collect();

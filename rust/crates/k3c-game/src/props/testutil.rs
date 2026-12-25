@@ -1,17 +1,13 @@
-//! Hilfen der props-Tests: Welten und Plätze als Literal (die Go-Tests bauen `&sim.World{…}` ebenso) und eine
-//! `FixedSimView` mit festen Werten für die Tests der Zeichner (RU16.2 bis RU16.5, hud).
+//! Hilfen der props-Tests: Plätze als Literal, Blätter mit fester Größe und eine `FixedSimView` mit festen
+//! Werten.
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
 use std::rc::Rc;
 
 use k3c_sim::state::{Player, Site, World};
 
 use super::pending::{CombatSpot, Economy, SpotState};
-use super::plan::{Sheets, sheet_size};
+use super::plan::Sheets;
 use super::simview::SimView;
-use crate::actors::catalog::UNIT_PX;
-use crate::art::{Sheet, read_manifest};
 use crate::view::cell::{Camera, new_camera, rect};
 
 /// `wall_at` ist eine Mauer an x (Go: `wallAt` in buildings_test.go).
@@ -70,78 +66,19 @@ impl SimView for FixedSimView {
     }
 }
 
-/// `grafik_dir`: gerenderte Papier-Grafik (`task gen:paper`; PNG und Manifeste sind nicht eingecheckt, B-737).
-pub fn grafik_dir() -> PathBuf {
-    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../public/grafik"))
-}
-
-/// `MapSheets` liefert für jedes Asset ein Sheet mit den Maßen aus dem Manifest unter `public/grafik` (ohne GPU;
-/// Go: `fakeSheets` in plan_test.go).
-#[derive(Debug, Default)]
-pub struct MapSheets(BTreeMap<(String, String), Sheet>);
-
-impl Sheets for MapSheets {
-    fn size_of(&self, asset: &str, anim: &str) -> Option<(f64, f64)> {
-        self.0.get(&(asset.to_string(), anim.to_string())).map(sheet_size)
-    }
-}
-
-/// `fake_sheets` liest alle Manifeste; `None` (Test überspringen), wenn die gerenderte Grafik fehlt (Go: `needGrafik`).
-pub fn fake_sheets() -> Option<Rc<dyn Sheets>> {
-    let dir = grafik_dir();
-    if !dir.join("objekte").join("tanne").join("manifest.json").exists() {
-        return None;
-    }
-    let mut out = MapSheets::default();
-    for group in std::fs::read_dir(&dir).ok()?.flatten() {
-        let Ok(assets) = std::fs::read_dir(group.path()) else {
-            continue; // Datei statt Gruppe (z. B. stil.paper.json)
-        };
-        for asset in assets.flatten() {
-            let name = format!(
-                "{}/{}",
-                group.file_name().to_string_lossy(),
-                asset.file_name().to_string_lossy()
-            );
-            let Ok(m) = read_manifest(&dir, &name) else {
-                continue;
-            };
-            let r = m.frame;
-            for (anim, a) in &m.anims {
-                let mut s = Sheet::default();
-                s.asset.clone_from(&name);
-                s.anim.clone_from(anim);
-                s.fw = m.frame_w;
-                s.fh = m.frame_h;
-                s.fps = a.fps;
-                s.origin_x = -r[0] / r[2];
-                s.origin_y = -r[1] / r[3];
-                s.units_per_px = r[3] / m.frame_h as f64;
-                out.0.insert((name.clone(), anim.clone()), s);
-            }
-        }
-    }
-    Some(Rc::new(out))
-}
-
-/// `StubSheets` liefert für jedes Bild ein 32x32-Sheet ohne Pixel (nur die Größe zählt; Go: `stubSheets`).
+/// `StubSheets`: Jedes Blatt ist geladen und eine Unit groß.
 #[derive(Debug)]
-pub struct StubSheets(Sheet);
+pub struct StubSheets;
 
 impl StubSheets {
     pub fn rc() -> Rc<dyn Sheets> {
-        let mut s = Sheet::default();
-        s.fw = 32;
-        s.fh = 32;
-        s.origin_y = 1.0;
-        s.units_per_px = UNIT_PX;
-        Rc::new(StubSheets(s))
+        Rc::new(StubSheets)
     }
 }
 
 impl Sheets for StubSheets {
     fn size_of(&self, _asset: &str, _anim: &str) -> Option<(f64, f64)> {
-        Some(sheet_size(&self.0))
+        Some((1.0, 1.0))
     }
 }
 

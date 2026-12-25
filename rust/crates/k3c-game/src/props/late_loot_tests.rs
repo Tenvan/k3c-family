@@ -8,7 +8,6 @@ use serde_json::json;
 use super::listen::Infos;
 use super::plan::Planner;
 use super::testutil::{FixedSimView, StubSheets, camera};
-use crate::art::Painted;
 use crate::art::spelltime::spell_time;
 use crate::view::frame::{Event, Frame, Stage};
 
@@ -39,11 +38,10 @@ fn coin(id: i64, x: f64) -> Coin {
 /// Orte der gezeichneten Münzen und Funde in einer Bildhälfte um `at`.
 fn seen(d: &Infos, w: &World, clock: f64, at: f64) -> Vec<f64> {
     let mut p = Planner::new(Some(StubSheets::rc()));
-    p.art = Some(Rc::new(Painted::default()));
     let info = d.info(0);
     p.hide_loot(info, clock);
     p.pickups(w, info, &camera(at), clock);
-    p.coins(w, &camera(at));
+    p.heaped_coins(w, &camera(at));
     p.body.iter().map(|i| i.x).collect()
 }
 

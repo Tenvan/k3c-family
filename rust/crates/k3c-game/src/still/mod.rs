@@ -2,9 +2,6 @@
 //! (`testdata/rust/bild/<name>.state.json.gz`), zeichnet ihn mit den Ebenen des Spiels in ein Bild im Speicher und
 //! schreibt ein PNG. Das Werkzeug öffnet kein Fenster und braucht kein GPU-Backend.
 //!
-//! `--props --simview <props-name.simview.json>` zeichnet nur Boden und Bauten (`PROPS_LAYERS`, RU16.6); die Sim-Antworten
-//! kommen als `FixedSimView` aus der Datei, bis RU15 und RU18 die Sim-Funktionen liefern.
-//!
 //! `--hud --simview <hud-name.simview.json> --frame <hud-name.frame.json>` zeichnet nur die Anzeigen je Hälfte
 //! (`HUD_LAYERS`, RU20.7): Sitze, Geräte, Sprache und Meldungen kommen aus der Frame-Datei.
 //!
@@ -34,7 +31,7 @@ mod raster_tests;
 pub mod simview;
 pub mod state;
 
-pub use compose::{Builder, HUD_LAYERS, LAYERS, PROPS_LAYERS, Part, Setup};
+pub use compose::{Builder, HUD_LAYERS, LAYERS, Part, Setup};
 pub use frame::{FrameExtras, FrameFile};
 pub use raster::Image;
 pub use simview::FixedSimView;
@@ -49,20 +46,17 @@ pub struct Options {
     pub state: PathBuf,
     pub out: PathBuf,
     pub grafik: Option<PathBuf>,
-    /// Sim-Antworten der Bauten (`--simview`), nötig mit `--props`
+    /// Sim-Antworten des HUD (`--simview`), nötig mit `--hud`
     pub simview: Option<PathBuf>,
-    /// Nur Boden und Bauten zeichnen (`--props`, RU16.6)
-    pub props: bool,
     /// Nur die Anzeigen je Hälfte zeichnen (`--hud`, RU20.7), nötig mit `--simview` und `--frame`
     pub hud: bool,
     /// Sitze, Sprache, Eingabe-Profile und Meldungen des Frames (`--frame`, RU20.7)
     pub frame: Option<PathBuf>,
 }
 
-/// Liest die Schalter: `<zustand> --out <png> [--grafik <ordner>] [--props --simview <json>]` oder
-/// `[--hud --simview <json> --frame <json>]`.
+/// Liest die Schalter: `<zustand> --out <png> [--grafik <ordner>] [--hud --simview <json> --frame <json>]`.
 pub fn parse_args(args: &[String]) -> Result<Options, String> {
-    let (mut state, mut out, mut grafik, mut simview, mut props) = (None, None, None, None, false);
+    let (mut state, mut out, mut grafik, mut simview) = (None, None, None, None);
     let (mut hud, mut frame) = (false, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -72,7 +66,6 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--grafik" => grafik = Some(PathBuf::from(value("--grafik")?)),
             "--simview" => simview = Some(PathBuf::from(value("--simview")?)),
             "--frame" => frame = Some(PathBuf::from(value("--frame")?)),
-            "--props" => props = true,
             "--hud" => hud = true,
             s if !s.starts_with("--") && state.is_none() => state = Some(PathBuf::from(s)),
             s => return Err(format!("unbekannter Schalter {s}")),
@@ -83,7 +76,6 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         out: out.ok_or("--out <png> fehlt")?,
         grafik,
         simview,
-        props,
         hud,
         frame,
     })
@@ -166,35 +158,6 @@ pub fn render_with(s: &StillState, cfg: &Config, layers: &[(&str, Builder)]) -> 
     Ok(canvas.finish())
 }
 
-/// Zeichenliste der Bauten je Zelle (Planer mit geladener Grafik wie in `PROPS_LAYERS`, Körper und Oberes nacheinander).
-/// Für Tests: Wo Rust etwas zeichnen will, ohne ein Bild zu vergleichen (Positionen, Textfelder).
-pub fn props_items(s: &StillState, cfg: &Config) -> Result<Vec<Vec<crate::props::plan::Item>>, String> {
-    use crate::props::listen::Infos;
-    use crate::props::plan::{Planner, Sheets};
-    use std::rc::Rc;
-    let view = s.simview.as_ref().ok_or("props braucht die Sim-Antworten")?;
-    let mut canvas = raster::SoftCanvas::new(s.size.0, s.size.1);
-    let setup = Setup {
-        cfg: cfg.clone(),
-        level: &s.level,
-        world: &s.world,
-        simview: s.simview.as_ref(),
-    };
-    let lib = compose::props_library(&setup, &mut canvas)?;
-    let (frame, cells) = s.frame();
-    let mut infos = Infos::default();
-    infos.listen(&frame, view);
-    let w = &s.world;
-    let mut out = Vec::new();
-    for (i, c) in cells.iter().enumerate() {
-        let mut p = Planner::new(Some(lib.clone() as Rc<dyn Sheets>));
-        p.viewer = w.players.iter().position(|m| m.index == s.seats[i].monarch);
-        p.plan(Some(w), infos.info(0), &c.camera, s.clock, view);
-        out.push(p.body.iter().chain(&p.top).cloned().collect());
-    }
-    Ok(out)
-}
-
 /// Plätze einer Zelle: Index der Zelle, Rechtecke der gezeigten Elemente nach Element-Index.
 pub type HudCellLayout = (i64, Vec<(usize, crate::hud::layout::Rect)>);
 
@@ -241,9 +204,7 @@ pub fn run(o: &Options) -> Result<(), String> {
         None => s,
     };
     let cfg = config(&root, o.grafik.as_deref());
-    let img = if o.props {
-        render_with(&s, &cfg, PROPS_LAYERS)?
-    } else if o.hud {
+    let img = if o.hud {
         render_with(&s, &cfg, HUD_LAYERS)?
     } else {
         render(&s, &cfg)?
@@ -270,10 +231,7 @@ mod tests {
         assert_eq!(o.state, PathBuf::from("a.gz"));
         assert_eq!(o.out, PathBuf::from("b.png"));
         assert_eq!(o.grafik, Some(PathBuf::from("g")));
-        assert!(!o.props && o.simview.is_none());
-        let o = parse_args(&args(&["a.gz", "--out", "b.png", "--props", "--simview", "s.json"])).unwrap();
-        assert!(o.props);
-        assert_eq!(o.simview, Some(PathBuf::from("s.json")));
+        assert!(!o.hud && o.simview.is_none());
         let o = parse_args(&args(&[
             "a.gz",
             "--out",
@@ -285,7 +243,8 @@ mod tests {
             "f.json",
         ]))
         .unwrap();
-        assert!(o.hud && !o.props);
+        assert!(o.hud);
+        assert_eq!(o.simview, Some(PathBuf::from("s.json")));
         assert_eq!(o.frame, Some(PathBuf::from("f.json")));
         assert!(parse_args(&args(&["a.gz"])).is_err());
         assert!(parse_args(&args(&["--out", "b.png"])).is_err());
