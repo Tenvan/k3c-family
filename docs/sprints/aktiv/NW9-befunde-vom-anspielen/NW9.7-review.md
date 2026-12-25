@@ -1,6 +1,6 @@
 # NW9.7 · Review NW9
 
-- **Status:** in Arbeit
+- **Status:** blockiert
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -37,7 +37,9 @@ Neue Funktionen.
 
 ## Fertig, wenn
 
-- [ ] Alle Kriterien außer AC-07 belegt, AC-07 bei Ralf.
+- [x] AC-01 bis AC-06, AC-08 bis AC-15 und AC-17 belegt (Ergebnisse der Sessions).
+- [ ] AC-07 durch 🧑 im Spiel.
+- [ ] AC-16: Eiswall und Goldmünzen, 🧑 wählt die Fassung (B-1430).
 
 ## Prüfen
 
@@ -53,5 +55,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Stand 2026-12-25.
+
+- **Reviews der Simulation (NW9.5, NW9.6, NW9.8) mit Gegenprüfung:** vier Befunde. Drei behoben, jeder mit einem Test, der vorher rot war: Reittier-Gatter neben Mauer oder Lager, Aufrücken nach dem Laden, Kronenraub ohne Satz für den König in der anderen Ebene. Der vierte bleibt bewusst so: Der letzte Handwerker einer Ebene bleibt dort und repariert.
+- **Prüfung:** `check:diff` gegen `2d8757f37` über alle Crates des Spiels, das Studio, Vitest und Lint. Rot war nur eine Zahl im Studio-Test `statsCount.test.ts` (ein Text weniger ohne Flaschenpost). Danach liefen alle 345 Tests des Studio-Frontends grün; `check:diff` lief nicht ein zweites Mal, das übernimmt die CI.
+- **AC-06:** `testdata/golden/` und `testdata/rust/` unverändert bis auf `e2e/flow.json`. Der Ablauf-Test ist mit Ticket B-1391 einmal neu aufgenommen, eigener Commit mit Begründung.
+- **Abweichung bei AC-08:** In 6 von 2156 geprüften Fällen steht ein Gebäude zwischen Lager und Mauer, weil der Platz fehlt (Zählung vor der Änderung am Gatter).
+- **Offen bei Ralf:** AC-07, AC-16, die Werte von mittlerem und großem Beutel, der Goldverlust je Treffer. Ungeprüft im laufenden Spiel: der lange Satz zum Burgfall in halber Bildhöhe.
+- **Abnahme-Ticket:** B-1438 in TI2.

@@ -95,7 +95,7 @@ keine
 | NW9.4 | `NW9.4-menueklaenge.md` | Umsetzung | autonom | blockiert |
 | NW9.5 | `NW9.5-lager-aussen-camps-oben.md` | Umsetzung | autonom | fertig |
 | NW9.6 | `NW9.6-trupp-mit-abstand.md` | Umsetzung | autonom | fertig |
-| NW9.7 | `NW9.7-review.md` | Review | autonom | in Arbeit |
+| NW9.7 | `NW9.7-review.md` | Review | autonom | blockiert |
 | NW9.8 | `NW9.8-getrennte-ebenen.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren

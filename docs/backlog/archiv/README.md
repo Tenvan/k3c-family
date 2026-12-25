@@ -1303,3 +1303,12 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1419](B-1419-endboss-in-jeder-ebene.md) | SIM | Idee | hoch | erledigt | NW8 | Die Gebiete der Endbosse sind in jeder Ebene zu erleben |
 | [B-1425](B-1425-krone-erst-am-portal-geraubt.md) | SIM | Idee | hoch | erledigt | NW8 | Die Krone ist erst am Portal geraubt, nicht am Bau des Endbosses |
 | [B-1426](B-1426-ablauf-referenz-neu-aufnehmen.md) | CLI | Idee | mittel | erledigt | NW8 | Die Referenz des Ablauf-Tests passt zum Wald mit Boss-Gebiet |
+| [B-1388](B-1388-ausdauer-und-startgold.md) | SIM | Idee | hoch | erledigt | NW9 | Dreifache Ausdauer und 100 Gold zum Start |
+| [B-1389](B-1389-flaschenpost-entfaellt.md) | SIM | Idee | mittel | erledigt | NW9 | Die Flaschenpost ist komplett entfernt |
+| [B-1391](B-1391-ablageplatz-am-aeussersten-tor.md) | SIM | Idee | hoch | erledigt | NW9 | Das Lager steht auf beiden Seiten hinter der äußersten Mauer |
+| [B-1392](B-1392-landstreicher-lager-nur-an-der-oberflaeche.md) | SIM | Idee | hoch | erledigt | NW9 | Leute gibt es nur oben, in die Tiefe gehen sie von selbst |
+| [B-1397](B-1397-truppen-kaempfen-auf-dem-weg-zum-endboss.md) | SIM | Idee | hoch | erledigt | NW9 | Truppen bekämpfen Gegner auf dem Weg zum Endboss |
+| [B-1412](B-1412-meteor-gewitter-eisenwall-klingen.md) | CLI | Idee | mittel | erledigt | NW9 | Meteor, Gewitter und Eisenwall klingen nach dem, was man sieht |
+| [B-1424](B-1424-waffen-kommen-in-der-tiefe-an.md) | SIM | Idee | hoch | erledigt | NW9 | Schwerter und Bögen kommen auch in der Tiefe an |
+| [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | erledigt | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
+| [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | erledigt | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
