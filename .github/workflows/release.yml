@@ -14,7 +14,7 @@ jobs:
   release:
     # Windows (MSVC) wie der CI-Job rust.
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 120 # ohne Cache malt der Lauf alles neu (rund 40 Minuten)
     defaults:
       run:
         shell: bash
@@ -33,9 +33,21 @@ jobs:
       - uses: go-task/setup-task@v2
       # Papierschnitt-Renderer (gen:paper), tools/sync und tools/rustpaket brauchen bun und die Werkzeuge der Wurzel.
       - run: bun install --frozen-lockfile
+      # Grafik vor den Tests, wie im CI-Job rust (dort begründet); der Cache kommt aus den Läufen von main.
+      - run: task gen:paper
+      - uses: actions/cache/restore@v6
+        with:
+          path: public/grafik/gemalt
+          key: gemalt-${{ runner.os }}-${{ hashFiles('tools/paint/**') }}
+          restore-keys: gemalt-${{ runner.os }}-
+      - run: task gen:gemalt
+        env:
+          K3C_PAINT_JOBS: 4
       # Vor dem Paket: Tests ohne Fenster und GPU (wie CI-Job rust).
       - run: cargo test --workspace
         working-directory: rust
+        env:
+          K3C_PAINTED_REQUIRE: 1
       - run: task rust:game:build
       # streng (ohne -lokal): keine saves/, reports/, trace/, keine Go-Reste
       - run: task rust:game:dist:check
