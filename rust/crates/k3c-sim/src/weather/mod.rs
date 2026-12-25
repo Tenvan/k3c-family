@@ -1,5 +1,5 @@
 //! Wetter je Welt (RU62.5, B-969, docs/rules/wetter.md; Entscheidung 013: neue Mechanik nur in Rust, ohne Go-Orakel). Eine
-//! Welt hat genau eine Art oder keine (`data/weather.json › worlds`, `standard` hat keine). Der Kern berechnet je Insel
+//! Welt hat genau eine Art oder keine (`features.weather` der Welt-Datei, `standard` hat keine). Der Kern berechnet je Insel
 //! die Wetternächte aus Insel-Seed und Tag (`schedule.rs`, `k3c-rng`, nichts im Spielstand), meldet Vorboten am Vortag und
 //! die Wirkung von Nachtbeginn bis Tagesanbruch (`World::weather`); der Taifun (`taifun.rs`) bremst alle und verkürzt die
 //! Fernkampf-Reichweite, nur an der Oberfläche. Die Flut (`flood.rs`, RU62.6) sperrt die Inselränder für Bodeneinheiten.

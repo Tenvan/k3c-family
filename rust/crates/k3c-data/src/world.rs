@@ -238,3 +238,22 @@ impl RawCombat {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// AC-03 (NW6.8): Welche Funktionen eine Welt hat, steht nur in ihrer Welt-Datei, nicht mehr in den sechs Katalogen.
+    #[test]
+    fn kataloge_nennen_keine_welten() {
+        for (name, raw) in [
+            ("cargo", include_str!("../../../../data/cargo.json")),
+            ("coop", include_str!("../../../../data/coop.json")),
+            ("festival", include_str!("../../../../data/festival.json")),
+            ("hermits", include_str!("../../../../data/hermits.json")),
+            ("mounts", include_str!("../../../../data/mounts.json")),
+            ("weather", include_str!("../../../../data/weather.json")),
+        ] {
+            let file: serde_json::Value = serde_json::from_str(raw).expect(name);
+            assert!(file.get("worlds").is_none(), "{name}.json");
+        }
+    }
+}

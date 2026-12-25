@@ -1,5 +1,5 @@
 //! Einsiedler (RU62.10, B-972, docs/rules/buerger.md § 1, materialien-gebaeude.md § 3; Entscheidung 013: neue Mechanik nur in
-//! Rust, ohne Go-Orakel): Eine Welt aus `hermits.json › worlds` hat einen besonderen Bürger. Auf jeder Insel mit mindestens
+//! Rust, ohne Go-Orakel): Eine Welt mit `features.hermit` hat einen besonderen Bürger. Auf jeder Insel mit mindestens
 //! zwei Stufen steht in Tiefe 1 am fernen Rand seine Hütte; wer dort `price` Münzen einwirft, löst sofort den Bau seines
 //! Bauwerks auf dem Hub-Platz `hubSite.id` (Tiefe 0) aus. Solange es steht, wirkt sein Bonus auf der ganzen Insel (Dojo:
 //! Schaden der Krieger und Schützen, Schrein: Mauerheilung bei Tagesanbruch). Daten: data/hermits.json (`k3c-data/hermits.rs`).

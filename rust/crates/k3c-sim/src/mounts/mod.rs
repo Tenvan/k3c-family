@@ -1,5 +1,5 @@
 //! Welt-Reittiere (RU62.8, B-970, docs/rules/monarch.md § 7; Entscheidung 013: neue Mechanik nur in Rust, ohne Go-Orakel):
-//! Eine Welt aus `mounts.json › worlds` hat ein eigenes Reittier mit einer Stärke. Auf der Oberfläche jeder Insel steht
+//! Eine Welt mit `features.mount` hat ein eigenes Reittier mit einer Stärke. Auf der Oberfläche jeder Insel steht
 //! ein Gatter; wer dort `price` Münzen einwirft, reitet das Reittier bis zum Ende der Welt. Daten: data/mounts.json
 //! (`k3c-data/mounts.rs`).
 //!

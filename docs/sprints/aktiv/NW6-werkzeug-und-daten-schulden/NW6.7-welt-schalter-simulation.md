@@ -84,15 +84,13 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Umgesetzt (autonom, Second Worker, 2026-12-25). `sengoku.json` und `nil.json` nennen Fracht, Koop, Fest, Einsiedler, Reittier und Wetter im Kopf-Feld `features`; Sim und Spiel lesen nur noch dieses Feld. Die alten Listen `worlds` bleiben bis NW6.8.
+Umgesetzt (autonom, Second Worker, 2026-12-25). `sengoku.json` und `nil.json` nennen Fracht, Koop, Fest, Einsiedler, Reittier und Wetter im Kopf-Feld `features`; die Sim liest nur noch dieses Feld. Die alten Listen `worlds` bleiben bis NW6.8.
 
 - AC-03 geprüft: `jede_welt_hat_ihre_funktionen` (alle vier Welten, ein und zwei Spieler) lief vor dem Umbau gegen den alten Stand grün und danach ebenso.
 - AC-03 geprüft: `unbekannte_funktion_wird_abgelehnt` – die Meldung nennt Welt-Datei, Feld und Wert; `standard_welt_lehnt_funktionen_ab` hält die alte Regel für `standard`.
-- AC-03 geprüft: Leser der sechs alten Listen gibt es in k3c-sim und k3c-game nur noch im Übergangstest `alte_listen_und_features_sind_gleich`.
+- AC-03 mit NW6.8 erfüllt: In k3c-game las `props/plan_sites_gate.rs` noch die Liste aus `mounts.json` (mehrzeiliger Aufruf, von der Suche nicht gefunden); behoben in NW6.8.
 - AC-03 geprüft: `testdata/` unverändert, Tests von k3c-data, k3c-sim und k3c-room grün, in k3c-game `levels_painted` und `old_art`.
 
 Review (k3c-reviewer): keine schweren Befunde; die fehlende Regel für `standard` ist nachgetragen.
-
-Zu beachten: Bis NW6.8 schreibt `world_set` im Studio Reittier, Einsiedler und Wetter noch in die alten Dateien, das Spiel sieht das nicht. Schon gebaute EXEs kennen `features` nicht und lehnen `sengoku` und `nil` vermutlich ab, bis neu gebaut ist.
 
 Abweichung: `k3c-sim/src/island/switch_testutil.rs` hat jetzt `TestGame` (Daten und Funktionen der Test-Welt).

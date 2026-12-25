@@ -2,7 +2,7 @@
 //! Doppel-Truhe öffnet nur, wenn zwei gesteuerte Monarchen gleichzeitig davorstehen, und wirft mehr Gold. Daten:
 //! data/coop.json (`k3c-data/coop.rs`).
 //!
-//! Aktiv ist die Mechanik nur in Welten aus `coop.json › worlds` (nicht `standard`) und nur, solange auf der Insel
+//! Aktiv ist die Mechanik nur in Welten aus `features.coop` (nicht `standard`) und nur, solange auf der Insel
 //! mindestens zwei Monarchen gesteuert werden (`Player::free` false). Sonst ist jede Truhe eine normale Truhe (Solo
 //! verliert nichts). Das Kennzeichen wird aus Insel-Seed, Tiefe und Ort der Truhe berechnet (`k3c-rng`), nie gespeichert
 //! und ohne Eingriff in den Level-Generator.

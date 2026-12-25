@@ -8,7 +8,7 @@ Umsetzung: Regeltext SI3.1, Engine SI3.2 (`engine/sim`), Darstellung B-999, Ausw
 
 | Regel | Begründung | Daten | Zielkorridor |
 |---|---|---|---|
-| Es gibt einen kleinen **Katalog fester Wetterarten**, jede mit Regel und Grafik. Eine Welt wählt **genau eine Art oder keine**; das Wetter trifft **Spieler und Gegner gleich**. | Welten unterscheiden sich bisher nur über Biome und Grafik; je Welt ein eigenes Ereignis gibt Abwechslung, ohne die Spielregeln je Welt frei einstellbar zu machen. | `data/weather.json` (Katalog); Welt-Datei: optionales Feld `weather` (`welten.md` § 2) | – |
+| Es gibt einen kleinen **Katalog fester Wetterarten**, jede mit Regel und Grafik. Eine Welt wählt **genau eine Art oder keine**; das Wetter trifft **Spieler und Gegner gleich**. | Welten unterscheiden sich bisher nur über Biome und Grafik; je Welt ein eigenes Ereignis gibt Abwechslung, ohne die Spielregeln je Welt frei einstellbar zu machen. | `data/weather.json` (Katalog); Welt-Datei: optionales Feld `features.weather` (`welten.md` § 2) | – |
 | Das Wetter ist ein **eigenes kleines System** neben den Nacht-Events. `data/events.json` bleibt unverändert (Vollmond, Blutmond, Händler-Überfall gelten für alle Welten). | Nacht-Events beschreiben Gegner und Belohnungen; Wetter verändert Sicht, Tempo oder Wege. | `data/weather.json`, `data/events.json` | – |
 | Fehlt `weather` in der Welt-Datei, hat die Welt **kein Wetter** (Verhalten wie heute). Eine **unbekannte Art** lässt das Laden mit klarer Meldung scheitern (`welten.md` § 3). | Kein stilles Ignorieren von Tippfehlern. | Welt-Datei | – |
 | Das Wetter hat keine Belohnung (keine angeschwemmten Truhen, keine umgeworfenen Bäume) und gilt nicht je Biom. | Schlank halten; Nicht-Ziele von B-969. | – | – |

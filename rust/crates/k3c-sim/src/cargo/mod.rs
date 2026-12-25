@@ -3,7 +3,7 @@
 //! Truppen, Material); die Fracht fährt mit und kommt auf der neuen Insel an. Daten: data/cargo.json (`k3c-data/cargo.rs`).
 //!
 //! Die Mechanik gehört der Insel (`Island::cargo`), nicht der Stufe: Der Vorrat gehört der Insel, und die Fracht überlebt
-//! den Inselwechsel. Aktiv ist sie nur in Welten aus `cargo.json › worlds` (nicht `standard`), nutzbar erst mit fertigem
+//! den Inselwechsel. Aktiv ist sie nur in Welten aus mit `features.cargo`, nutzbar erst mit fertigem
 //! Segel und nicht auf der letzten Insel der Welt. Ohne `cfg` rechnet nichts und nichts wird gespeichert.
 //!
 //! - `step.rs`: der Takt (Aufträge, Einwürfe, Überlauf, Zustand für die Anzeige).

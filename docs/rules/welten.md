@@ -127,9 +127,9 @@ maßgeblich; ein Test hält jede gemeldete Grenze mit ihr gleich. Wo die Engine 
 
 ## 2. Format
 
-**Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht vorerst nicht in der Welt-Datei, sondern in `data/mounts.json` › `worlds` (Welt-ID auf Katalog-ID; `sengoku`, `nil`; `standard` und `britannien` ohne). Die Welt-Dateien bleiben unverändert (Go und `k3c-data/src/world.rs` lehnen unbekannte Felder ab); das optionale Feld `mount` der Welt-Datei folgt nach RU41. Regeln: [`monarch.md`](monarch.md) § 7.
+**Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht in ihrer Welt-Datei (`features.mount`, Katalog-ID aus `data/mounts.json`; heute `sengoku` und `nil`). Regeln: [`monarch.md`](monarch.md) § 7.
 
-**Einsiedler (B-972, RU62.10):** Der Einsiedler einer Welt steht vorerst nicht in der Welt-Datei, sondern in `data/hermits.json` › `worlds` (Welt-ID auf Katalog-ID; `sengoku` auf `swordsmith`, `nil` auf `priestess`; `standard` und `britannien` ohne). Die Welt-Dateien bleiben unverändert (Go und `k3c-data/src/world.rs` lehnen unbekannte Felder ab); das optionale Feld `hermit` der Welt-Datei folgt nach RU41. Regeln: [`buerger.md`](buerger.md) § 1, [`materialien-gebaeude.md`](materialien-gebaeude.md) § 3.2.
+**Einsiedler (B-972, RU62.10):** Der Einsiedler einer Welt steht in ihrer Welt-Datei (`features.hermit`, Katalog-ID aus `data/hermits.json`; heute `sengoku` mit `swordsmith`, `nil` mit `priestess`). Regeln: [`buerger.md`](buerger.md) § 1, [`materialien-gebaeude.md`](materialien-gebaeude.md) § 3.2.
 
 Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderungen und Empfehlung 1 der Session WZ18.1.
 
@@ -146,6 +146,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderung
 | `overrides` | nein | Objekt | Übersteuerte Basis-Werte je Basis-Datei (§ 1.1); fehlt es oder `{}`, gilt die Basis (bzw. die Eltern-Welt). |
 | `combat` | nein | Objekt | Kampfvariante der Welt (`kampf.md` § 3): `mode` (`groups` Standard oder `general`) und `groupSize` (ganze Zahl ≥ 1, Standard 5, nur bei `groups`); fehlt es, gilt `groups`/5. |
 | `story` | nein | Objekt | Geschichte der Welt (§ 2.2): `lexicon`, `start`, `etappen`, `end`; fehlt es, gibt es keine Zeilen der Welt. `extends` vererbt es nicht. |
+| `features` | nein | Objekt | Welt-Schalter, welche Funktionen die Welt hat: `cargo` und `coop` (ja/nein), `festival` (`lanterns`, `torches`), `hermit`, `mount` und `weather` (Katalog-ID). Ein fehlendes Feld heißt: Die Welt hat die Funktion nicht. `extends` vererbt sie nicht. |
 | `skins` | nein | Objekt | Aussehen (§ 2.3): Basis-Asset → Ersatz-Asset, je `<gruppe>/<asset>`; fehlt es, gilt überall das Basis-Asset. `extends` mischt je Schlüssel (Kind gewinnt). |
 | `islands` | ja | Liste | Inseln in Spielreihenfolge (Insel 1 zuerst), mindestens eine. |
 
@@ -279,13 +280,13 @@ Eine **Gegner-Variante** hat keine eigene ID: Basisart (alle Werte), optional We
 
 ### 2.4 Wetter (B-969, RU62.5)
 
-Das Feld `weather` der Welt-Datei ist **geplant nach RU41**: Die Welt-Dateien lehnen unbekannte Felder ab (Rust `deny_unknown_fields`, Go bis RU41). Bis dahin steht die Zuordnung in `data/weather.json` › `worlds` (Welt-ID → Art, genau eine): `sengoku` auf `taifun`, `nil` auf `flut`; `standard` und `britannien` fehlen und haben damit kein Wetter. Eine unbekannte Art in `worlds` lässt das Laden mit klarer Meldung scheitern (Prüfung in § 3 sinngemäß, `k3c-data/src/weather.rs`). Regeln: [`wetter.md`](wetter.md).
+Das Wetter einer Welt steht in ihrer Welt-Datei (`features.weather`, genau eine Art aus `data/weather.json`; heute `sengoku` mit `taifun`, `nil` mit `flut`). Ohne Angabe gibt es kein Wetter. Regeln: [`wetter.md`](wetter.md).
 
 ## 3. Prüfung beim Laden
 
-**Welt-Reittier (RU62.8):** Eine unbekannte Reittier-ID in `data/mounts.json` › `worlds` lässt das Laden der Daten mit klarer Meldung fehlschlagen (`k3c-data/src/mounts.rs`); bis RU41 prüft das nicht die Welt-Datei.
+**Welt-Schalter (`features`, NW6.7):** Ein unbekanntes Feld oder ein Wert, der nicht im Katalog steht, lehnt die Welt ab; die Meldung nennt Welt-Datei, Feld und Wert (`k3c-sim/src/island/worlds.rs`). `standard` darf weder Fest noch Einsiedler noch Reittier haben.
 
-**Einsiedler (RU62.10):** Eine unbekannte Einsiedler-ID in `data/hermits.json` › `worlds` lässt das Laden der Daten mit klarer Meldung fehlschlagen (`k3c-data/src/hermits.rs`); bis RU41 prüft das nicht die Welt-Datei. Der Hub-Platz `hermitHall` besteht die Hub-Prüfung (`k3c-sim/src/hermit/validate.rs`), sonst scheitert das Bauen der Insel.
+**Einsiedler (RU62.10):** Der Hub-Platz `hermitHall` besteht die Hub-Prüfung (`k3c-sim/src/hermit/validate.rs`), sonst scheitert das Bauen der Insel.
 
 Die Prüfung gilt für **jede** Welt-Datei, gleich ob eingebettet, im Dev-Mode von der Platte gelesen oder im Welten Editor als
 Entwurf (B-488 › Anforderungen). Sie ist die heutige Prüfung von `engine/sim/island_data.go` (`loadIslands`, `checkIsland`,

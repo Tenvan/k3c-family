@@ -111,7 +111,7 @@ fn unbekannte_funktion_wird_abgelehnt() {
     }
 }
 
-/// Die Standard-Welt bleibt ohne besondere Funktionen.
+/// Die Standard-Welt hat weder Fest noch Einsiedler noch Reittier.
 #[test]
 fn standard_welt_lehnt_funktionen_ab() {
     let (src, data, rules) = game();
@@ -119,19 +119,4 @@ fn standard_welt_lehnt_funktionen_ab() {
     let bad = raw.replacen('{', "{ \"features\": { \"mount\": \"camel\" },", 1);
     let e = parse_world(&bad, "standard", &data, &rules).expect_err("standard");
     assert!(e.contains("data/worlds/standard.json: features"), "{e}");
-}
-
-/// Übergang bis NW6.8: Die alten Listen `worlds` der sechs Dateien sagen dasselbe wie `features`.
-#[test]
-fn alte_listen_und_features_sind_gleich() {
-    let (src, data, rules) = game();
-    for (id, _) in WORLDS {
-        let f = load_world(&src, id, &data, &rules).expect(id).features;
-        assert_eq!(data.cargo.worlds.iter().any(|w| w == id), f.cargo, "{id}: Fracht");
-        assert_eq!(data.coop.worlds.iter().any(|w| w == id), f.coop, "{id}: Koop");
-        assert_eq!(data.festival.worlds.get(id), f.festival.as_ref(), "{id}: Fest");
-        assert_eq!(data.hermits.worlds.get(id), f.hermit.as_ref(), "{id}: Einsiedler");
-        assert_eq!(data.mounts.worlds.get(id), f.mount.as_ref(), "{id}: Reittier");
-        assert_eq!(data.weather.worlds.get(id), f.weather.as_ref(), "{id}: Wetter");
-    }
 }

@@ -5,7 +5,7 @@
 //! (`k3c-data/festival.rs`), die Anzeige RU62.13 liest dieselbe Datei.
 //!
 //! Der Frieden ist abgeleitet, nicht gespeichert (kein neues Feld im Spielstand, `ISLAND_SAVE_VERSION` bleibt): Nach dem
-//! Laden gilt `endboss_defeated` wieder, die Regel kommt aus der Welt-ID. Er gilt nur in Welten aus `festival.json › worlds`
+//! Laden gilt `endboss_defeated` wieder, die Regel kommt aus der Welt. Er gilt nur in Welten mit `features.festival`
 //! (Schalter, damit die Golden-Läufe unverändert bleiben) und nur beim Ziel „Endboss“ (`options.goal`); sonst Verhalten wie
 //! heute.
 //!

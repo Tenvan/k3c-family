@@ -30,7 +30,7 @@ Je Regel: **Regel · Begründung · Verweis auf `data/` · Zielkorridor**. Alle 
 
 ## 3. Offen und Annahmen
 
-- **Vorläufige Defaults (🧑 2026-11-15 bestätigt):** `doubleChest.goldFactor` 3, `doubleChest.everyNth` 4 (RU62.3); Balancing später. Die Felder stehen in `data/coop.json` (mit `worlds`: nur dort wirkt die Doppel-Truhe, `standard` nicht), weil `data/economy.json` für die Go-Engine unverändert bleibt.
+- **Vorläufige Defaults (🧑 2026-11-15 bestätigt):** `doubleChest.goldFactor` 3, `doubleChest.everyNth` 4 (RU62.3); Balancing später. Die Felder stehen in `data/coop.json` ; die Doppel-Truhe gibt es nur in Welten mit `features.coop` in der Welt-Datei (heute `sengoku` und `nil`).
 - Zwei Monarchen genügen bei mehr als zwei Spielern; Monarch ohne Krone zählt mit; Kennzeichen bleibt bei Spielerwechsel, wirkt nur bei zwei gesteuerten Monarchen.
 - Anzeige (Asset, leuchtendes Schloss) steht in B-998, nicht hier.
 - **Spätere Kandidaten, nicht beschlossen:** gemeinsam bezahlen und bauen, gemeinsamer Angriff, besondere Beute (Ausrüstung, Material), Truppe als zweiter Schlüssel.

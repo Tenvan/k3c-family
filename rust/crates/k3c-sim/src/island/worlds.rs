@@ -109,8 +109,9 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
             mode: c.mode.clone().unwrap_or_default(),
             group_size: c.group_size.unwrap_or(0),
         });
-    if id == STANDARD_WORLD_ID && !file.features.is_empty() {
-        return Err("features: die Welt standard hat keine besonderen Funktionen".to_string());
+    let f = &file.features;
+    if id == STANDARD_WORLD_ID && (f.festival.is_some() || f.hermit.is_some() || f.mount.is_some()) {
+        return Err("features: die Welt standard hat weder Fest noch Einsiedler noch Reittier".to_string());
     }
     check_features(&file.features, data)?;
     let mut w = WorldDef {

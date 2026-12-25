@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readData, record } from './gamedata';
-import { MOUNT_NAMES, stable, type Mount } from './mounts';
+import { MOUNT_NAMES, mountIn, stable, type Mount } from './mounts';
 import { shelve, show } from './show';
 import { pathsIn } from './store';
 import { box, type Box } from './testbox';
@@ -26,12 +26,17 @@ beforeEach(() => {
   put(b, 'data/paper.json', { reittiere: { horse: 'pferd', horseWalk: 'pferd', camel: 'kamel', stag: 'hirsch', whiteWolf: 'weisser-wolf' } });
   put(b, 'data/monarch.json', { sprintMultiplier: 1.8, mount: { id: 'horse', sprite: 'horse', speedFactor: 1, sprintFactor: 1 } });
   put(b, 'data/mounts.json', {
-    mounts: [{ id: 'camel', sprite: 'camel', speedFactor: 1.1, sprintFactor: 1.5, price: 30, staminaMax: 130 }], worlds: { nil: 'camel' }, stamina: { max: 100, drainPerSec: 25 },
+    mounts: [{ id: 'camel', sprite: 'camel', speedFactor: 1.1, sprintFactor: 1.5, price: 30, staminaMax: 130 }], stamina: { max: 100, drainPerSec: 25 },
   });
+  ride('nil', 'camel');
   paint('figuren/monarch', 'stand');
   paint('figuren/monarch-kamel', 'stand');
 });
 afterEach(() => b.remove());
+
+/** Die Welt nennt ihr Reittier selbst (`features.mount`). */
+const ride = (world: string, mount: string): void =>
+  put(b, `data/worlds/${world}.json`, { ...readData(b.paths, `worlds/${world}`), features: { mount } });
 
 const animal = (id: string, world?: string): Mount => stable(b.paths, world).mounts.find((m) => m.id === id) as Mount;
 const words = (id: string): Record<string, string> => Object.fromEntries(animal(id).facts.map((fact) => [fact.label, fact.value]));
@@ -68,7 +73,8 @@ describe('Stall', () => {
   });
 
   it('ohne gemaltes Bild steht auch ein Tier des Spiels als ungemalt da, nie mit dem alten Bild', () => {
-    put(b, 'data/mounts.json', { mounts: [{ id: 'deer', sprite: 'stag', price: 20 }], worlds: { nil: 'deer' } });
+    put(b, 'data/mounts.json', { mounts: [{ id: 'deer', sprite: 'stag', price: 20 }] });
+    ride('nil', 'deer');
     b.image('public/grafik/reittiere/hirsch/stand.png');
     expect(animal('hirsch', 'nil')).toMatchObject({ kind: 'here', state: 'wird noch gemalt', pictures: [] });
     expect(words('hirsch')).toMatchObject({ Welt: 'Nil', Preis: '20 Gold, jeder Spieler kauft seines', Galopp: 'so schnell wie das Pferd' });
@@ -76,12 +82,20 @@ describe('Stall', () => {
 
   it('zwei Einträge für dasselbe Tier bleiben beide: für die gewählte Welt zählt ihrer', () => {
     put(b, 'data/mounts.json', {
-      mounts: [{ id: 'camel', sprite: 'camel', price: 30 }, { id: 'racer', sprite: 'camel', price: 90, sprintFactor: 2 }], worlds: { nil: 'camel', standard: 'racer' },
+      mounts: [{ id: 'camel', sprite: 'camel', price: 30 }, { id: 'racer', sprite: 'camel', price: 90, sprintFactor: 2 }],
     });
+    ride('standard', 'racer');
     const at = (world: string) => ({ ...animal('kamel', world), price: animal('kamel', world).facts.find((fact) => fact.label === 'Preis')?.value });
-    expect(at('nil')).toMatchObject({ kind: 'here', homes: ['nil', 'standard'], price: '30 Gold, jeder Spieler kauft seines' });
-    expect(at('standard')).toMatchObject({ kind: 'here', homes: ['nil', 'standard'], price: '90 Gold, jeder Spieler kauft seines' });
+    expect(at('nil')).toMatchObject({ kind: 'here', homes: ['standard', 'nil'], price: '30 Gold, jeder Spieler kauft seines' });
+    expect(at('standard')).toMatchObject({ kind: 'here', homes: ['standard', 'nil'], price: '90 Gold, jeder Spieler kauft seines' });
     expect(stable(b.paths).mounts.filter((m) => m.id === 'kamel')).toHaveLength(1);
+  });
+
+  it('AC-03: die echten Welten haben ihr Reittier', () => {
+    const homes = Object.fromEntries(stable(REPO).mounts.filter((m) => m.homes.length > 0).map((m) => [m.id, m.homes]));
+    const own = Object.fromEntries(['standard', 'britannien', 'sengoku', 'nil'].map((world) => [world, mountIn(readData(REPO, `worlds/${world}`))]));
+    expect(own).toEqual({ standard: undefined, britannien: undefined, sengoku: 'sengokuHorse', nil: 'camel' });
+    expect(Object.values(homes).flat().sort()).toEqual(['nil', 'sengoku']);
   });
 
   it('jedes echte Tier hat einen deutschen Namen, jedes Tier einer Welt seine Werte', () => {
@@ -95,7 +109,8 @@ describe('Stall', () => {
   it('die Besonderheit der Welt nennt das Tier beim selben Namen und steht auf der Seite „Reittiere“', () => {
     paint('reittiere/kamel', 'schritt');
     const own = worlds(b.paths).worlds.find((w) => w.id === 'nil')?.specials.find((s) => s.title === 'Reittier');
-    expect(own).toMatchObject({ value: 'Kamel für 30 Gold', page: 'reittiere', file: 'data/mounts.json' });
+    expect(own).toMatchObject({ value: 'Kamel für 30 Gold', page: 'reittiere' });
+    expect(own?.file).toBeUndefined();
     expect(own?.pictures?.[1]?.url).toContain('/bild/reittiere/kamel/');
   });
 });
