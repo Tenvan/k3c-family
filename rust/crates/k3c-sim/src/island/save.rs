@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use super::options::IslandOptions;
 use super::save_v5::saved_merchant;
 use super::{Island, WorldDef};
+use crate::crown::resting_x;
 use crate::state::omit::{is_false, is_zero_f64, is_zero_i64};
 use crate::state::save::{HubSave, SaveGame, hub_save};
 use crate::state::{Fehler, WorldValues};
@@ -150,6 +151,10 @@ pub struct IslandPlayerSave {
     /// AU1: Galopp gesperrt, bis `resumeAt` erreicht ist.
     #[serde(default, rename = "exhausted", skip_serializing_if = "is_false")]
     pub exhausted: bool,
+    /// B-1008: Hier liegt die verlorene Krone; fehlt, solange der Monarch sie trägt. Gegner stehen nicht im Stand, darum
+    /// liegt sie nach dem Laden immer am Boden.
+    #[serde(default, rename = "crownX", skip_serializing_if = "Option::is_none")]
+    pub crown_x: Option<f64>,
 }
 
 impl Island {
@@ -202,6 +207,7 @@ impl Island {
                 mount: p.mount.clone(),
                 stamina_used: p.stamina_used,
                 exhausted: p.exhausted,
+                crown_x: p.crown.as_ref().map(resting_x),
             });
         }
         Ok(s)

@@ -2,7 +2,7 @@
 //! Inseln (RU10) tragen `ignore`.
 
 use super::testutil::{crown_world, fell};
-use super::{CROWN_GROUND, step_crowns, take_crown_or_loot};
+use super::{CROWN_GROUND, CROWN_PLAYER, place_saved_crown, step_crowns, take_crown_or_loot};
 use crate::enemies::testutil::spawn;
 
 #[test]
@@ -108,4 +108,36 @@ fn last_stand_nur_mit_letzter_muenze() {
         w.players[pi].crown.is_some(),
         "ohne Gold fällt die Krone auch mit Last Stand"
     );
+}
+
+/// B-1008: Nach dem Laden wartet die Krone auf den noch abwesenden Besitzer. Gegner rauben sie nicht, ein Mitspieler darf sie
+/// holen; ist der Besitzer da, gilt wieder B-931.
+#[test]
+fn geladene_krone_wartet_auf_ihren_besitzer() {
+    let (mut w, v) = crown_world();
+    let x = w.hub_x + 60.0;
+    w.players[1].free = true;
+    place_saved_crown(&mut w, 1, x);
+    let ei = spawn(&mut w, "goblin", x);
+    let state = |w: &crate::state::World| w.players[1].crown.as_ref().map(|c| c.state.clone());
+    for _ in 0..10 {
+        take_crown_or_loot(&mut w, &v, ei, None);
+        step_crowns(&mut w, &v, 0.05);
+    }
+    assert_eq!(state(&w).as_deref(), Some(CROWN_GROUND), "liegt noch, nicht geraubt");
+
+    let mut mate = w.clone();
+    mate.players[0].x = x;
+    step_crowns(&mut mate, &v, 0.05);
+    assert_eq!(state(&mate).as_deref(), Some(CROWN_PLAYER), "der Mitspieler trägt sie");
+    mate.players[0].x = mate.players[1].x;
+    step_crowns(&mut mate, &v, 0.05);
+    assert_eq!(state(&mate), None, "zurückgebracht");
+
+    w.players[1].free = false;
+    step_crowns(&mut w, &v, 0.05);
+    assert_eq!(state(&w).as_deref(), Some(CROWN_GROUND), "er muss sie holen");
+    w.players[1].free = true;
+    step_crowns(&mut w, &v, 0.05);
+    assert_eq!(state(&w), None, "geht er wieder, sitzt sie auf (B-931)");
 }
