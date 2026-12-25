@@ -72,8 +72,8 @@ keine
 | NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | fertig |
 | NW14.3 | `NW14.3-welt-und-wasser.md` | Umsetzung | autonom | fertig |
 | NW14.4 | `NW14.4-objekte.md` | Umsetzung | autonom | fertig |
-| NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | in Arbeit |
-| NW14.6 | `NW14.6-anzeige.md` | Umsetzung | autonom | offen |
+| NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | fertig |
+| NW14.6 | `NW14.6-anzeige.md` | Umsetzung | autonom | in Arbeit |
 | NW14.7 | `NW14.7-paket-bibliothek-rig.md` | Umsetzung | autonom | offen |
 | NW14.8 | `NW14.8-daten-doku-messung.md` | Umsetzung | autonom | offen |
 | NW14.9 | `NW14.9-review.md` | Review | autonom | offen |
