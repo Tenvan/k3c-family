@@ -15,37 +15,37 @@
     {
       "name": "spielstart",
       "tick": 21,
-      "hash": "bb5455e04fabe126"
+      "hash": "cfce5d0c5ee23bbe"
     },
     {
       "name": "muenzen",
       "tick": 299,
-      "hash": "fccb136df574faf3"
+      "hash": "6fe2f74457b45cb2"
     },
     {
       "name": "skillpunkt",
       "tick": 1148,
-      "hash": "0b3717df01a08d0b"
+      "hash": "1847a752a00e6c94"
     },
     {
       "name": "skillmenue",
       "tick": 1172,
-      "hash": "f5b8d119080aabbc"
+      "hash": "ac7ebe3802c18825"
     },
     {
       "name": "gesammelt",
       "tick": 1944,
-      "hash": "0890e602c153592b"
+      "hash": "8e352dbce7f556ad"
     },
     {
       "name": "nacht",
       "tick": 15919,
-      "hash": "1a0ebc80e40fdf67"
+      "hash": "65bdf033e7fd0ab9"
     },
     {
       "name": "pause",
       "tick": 16001,
-      "hash": "e8578b6341fb7d7f"
+      "hash": "b15863e8fd858082"
     },
     {
       "name": "verlassen",
@@ -55,12 +55,12 @@
     {
       "name": "weiter",
       "tick": 16017,
-      "hash": "4d0ed1fdc707f013"
+      "hash": "5e37feaf6a0573d1"
     },
     {
       "name": "zu-zweit",
       "tick": 16021,
-      "hash": "e7e9aa12d595584a"
+      "hash": "157b9f44c5f503b0"
     }
   ],
   "probe": {

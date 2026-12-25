@@ -533,7 +533,7 @@ Zuordnung: `sim` → `rust/crates/k3c-sim`, `level` → `k3c-level`, `room` → 
 
 ## Golden
 
-`testdata/golden/` und `testdata/rust/` sind eingefroren: Die Go-Aufgaben `go:golden`, `go:cover` und der Namensraum `k3c-sim` sind mit RU41.1 entfallen. Eine Regeländerung, die Golden-Daten ändern würde, braucht vorher ein Ticket für einen Rust-Schreibweg; bis dahin ändert niemand diese Dateien. Die Regeln des früheren Verfahrens (gewollte Änderung, eigener Commit mit Begründung, nur ein aktiver Sprint, `rng.json` nie per Task) gelten für diesen Schreibweg weiter.
+`testdata/golden/` und `testdata/rust/` sind eingefroren: Die Go-Aufgaben `go:golden`, `go:cover` und der Namensraum `k3c-sim` sind mit RU41.1 entfallen. Eine Regeländerung, die Golden-Daten ändern würde, braucht vorher ein Ticket für einen Rust-Schreibweg; bis dahin ändert niemand diese Dateien. Für den Ablauf-Test gibt es ihn seit B-1426: `referenz_neu_aufnehmen` in `rust/crates/k3c-game/tests/e2e_flow.rs` (nur `testdata/rust/e2e/flow.json`, nur mit Ticketnummer). Die Regeln des früheren Verfahrens (gewollte Änderung, eigener Commit mit Begründung, nur ein aktiver Sprint, `rng.json` nie per Task) gelten für diesen Schreibweg weiter.
 
 ## Spielstand-Format ändern
 
