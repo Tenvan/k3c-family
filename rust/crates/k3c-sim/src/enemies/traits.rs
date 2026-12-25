@@ -8,7 +8,7 @@ use super::windup::{begin, strike_event};
 use super::{BODY, is_barrier};
 use crate::state::common::{apply_damage_by, approach, indestructible, shielded, sign};
 use crate::state::island_ref::IslandRef;
-use crate::state::links::{crowned, frost_armor_hit, is_on_tower, values};
+use crate::state::links::{crowned, frost_armor_hit, is_on_tower, moon_damage, values};
 use crate::state::{AreaStrike, Enemy, World, WorldValues};
 
 /// Go: `shipKind` (ship.go).
@@ -44,7 +44,10 @@ pub fn strike(w: &mut World, v: &WorldValues, ei: usize, t: &Target, isl: Option
 
 /// Der Flächenschlag der Elite um `at`: alle Ziele, die jetzt im Radius stehen, je einmal.
 pub(crate) fn land_blow(w: &mut World, v: &WorldValues, ei: usize, at: f64, radius: f64, isl: Option<&IslandRef>) {
-    let damage = w.enemies[ei].damage;
+    let mut damage = w.enemies[ei].damage;
+    if v.native_rules {
+        damage = moon_damage(w, damage); // Blutmond beim Einschlag, wie bei jedem anderen Angriff (B-1408)
+    }
     strike_event(w, v, ei, at, radius);
     let targets = aoe_targets(w, v, at, radius); // alle paar Sekunden je Gegner, nie je Takt
     let mut kind = std::mem::take(&mut w.enemies[ei].kind); // ohne Kopie als Ursache; danach zurück

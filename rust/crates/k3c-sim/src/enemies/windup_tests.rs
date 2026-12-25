@@ -191,3 +191,36 @@ fn ohne_native_regeln_trifft_der_schlag_sofort() {
     let json = serde_json::to_string(&w.enemies[0]).expect("JSON");
     assert!(!json.contains("windup"), "{json}");
 }
+
+/// Ein Schlag der Elite `kind` in Phase `phase` am Tag `day`; liefert den Schaden an der Truppe und das Gold beider Monarchen.
+fn blow(v: &Arc<WorldValues>, kind: &str, phase: &str, day: i64) -> (f64, [i64; 2]) {
+    let mut v = (**v).clone();
+    v.events = crate::world::values_room::default_values().events.clone();
+    let mut w = stage(&Arc::new(v));
+    w.island_events = crate::events::testutil::island_world().island_events;
+    crate::events::testutil::night_of(&mut w, day);
+    w.cycle.phase = phase.into();
+    let e = spawn(&mut w, kind, 300.0);
+    w.enemies[e].range = 2.0;
+    (w.players[0].x, w.players[1].x) = (301.0, 301.0);
+    let t = warrior_at(&mut w, 301.0);
+    ticks_until(&mut w, "strike", 200);
+    (1000.0 - w.troops[t].hp, [w.players[0].gold, w.players[1].gold])
+}
+
+/// B-1408: Im Blutmond (Nacht 13) trifft auch der Flächenschlag der Elite mit dem Faktor 1,3; jeder Monarch zahlt trotzdem
+/// genau eine Münze.
+#[test]
+fn blutmond_verstaerkt_den_flaechenschlag() {
+    for (kind, base, moon) in [("caveTroll", 30.0, 39.0), ("crystalGuardian", 45.0, 58.5)] {
+        for (phase, day, want) in [("night", 13, moon), ("night", 14, base), ("day", 13, base)] {
+            let (damage, gold) = blow(&native(), kind, phase, day);
+            assert!(
+                (damage - want).abs() < 1e-9,
+                "{kind}, {phase} {day}: {damage} statt {want}"
+            );
+            assert_eq!(gold, [99, 99], "{kind}, {phase} {day}: je eine Münze");
+        }
+        assert_eq!(blow(&boss_values(), kind, "night", 13).0, base, "{kind}: alte Regeln");
+    }
+}
