@@ -216,14 +216,11 @@ fn welt_reittier_nimmt_den_gemalten_reiter() {
             ..Player::default()
         });
         a.listen(&frame(1.0, &w, &[]));
-        let look = |a: &Actors, id| {
-            let fg = &a.figs[&Key { id, ..KING }];
-            (fg.painted, fg.look.asset.clone())
-        };
-        assert_eq!(look(&a, 1), (true, "figuren/monarch-rappe".to_string()));
+        let look = |a: &Actors, id| a.figs[&Key { id, ..KING }].look.asset.clone();
+        assert_eq!(look(&a, 1), "figuren/monarch-rappe");
         assert_eq!(
             look(&a, 2),
-            (true, "figuren/monarch".to_string()),
+            "figuren/monarch",
             "Kamel noch nicht geladen: Das Pferd bleibt"
         );
     });

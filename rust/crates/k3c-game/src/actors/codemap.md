@@ -3,24 +3,20 @@
 ## Responsibility
 
 Zeichnet die Figuren aus dem Spielzustand: Monarchen auf dem Reittier, Truppen je Beruf, Gegner und Bosse, dazu
-Lebensbalken, Markierungen und Kampfzeichen. Figuren mit Teile-Baum laufen als Rig, `requisite`-Figuren als Sheet.
-Port von `native/k3c-game/actors/*.go`.
+Lebensbalken, Markierungen und Kampfzeichen, alles aus gemalten Blättern (Entscheidung 015). Fehlt ein Blatt, bleibt die Stelle leer.
 
 ## Design
 
-- `mod.rs`: `Actors` (Drawer, Listener, `AssetSource`) mit `figs: BTreeMap<Key, Figure>`, `Catalog`, `Painter`, `Ink`;
-  `new(lib)` lädt den Katalog (Fehler → Log, keine Figuren), `check_rigs` prüft die Rigs mit der Zeichenfläche.
-  `lib` ist `Rc<RefCell<Library>>` (Abweichung von Go).
-- `catalog.rs`: Zuordnung Rolle → Asset aus den Daten (`Catalog`, `Look`, `BossEntry`, `load_catalog`; `player`,
-  `mount_of`, `enemy`, `sheet_assets`). `sizes.rs`: Größenstufen aus `data/sizes.json`. `levels.rs`: Sheets je Tiefe. `placeholder.rs`: nicht ladbares Boss-Sheet wird Platzhalter (B-1322).
-- `anim.rs`: reine Funktionen Zustand → Animation und Gangart (`Want`, `Motion`, `figure_want`, `monarch_want`,
-  `anim_time`, `sheet_frame`, `mount_gait`).
-- `figures.rs` / `figures_pose.rs`: `Figure`, `Key`, Anlegen (`figure`, `ensure_actors`), `apply`, Warnungen;
-  `riders.rs`: Reiterblatt des Monarchen, bis zum Laden das bisherige;
-  `pose.rs`: Pose im Takt fortschreiben (`advance_all`, `MAX_POSE_STEP`).
-- `painted.rs`: gemalte Figuren (Entscheidung 015): Blatt mit dem Namen des Papier-Assets statt Rig oder Sheet, Gangart nach
-  Strecke (`stride`), Krone, Last, zweiter Spieler, Glut; fehlt es, bleibt die alte Figur.
-- `jobmarks.rs`: Tätigkeits-Blase im Papierschnitt; gemalt nur Goldpunkte für Wartende und das Icon, das einer holt.
+- `mod.rs`: `Actors` (Drawer, Listener, `AssetSource`) mit `figs: BTreeMap<Key, Figure>` und `Catalog`; `new(lib)` lädt den
+  Katalog (Fehler → Log, keine Figuren), `assets` löst nur die Welt-Skins auf. `lib` ist `Rc<RefCell<Library>>`.
+- `catalog.rs`: Zuordnung Rolle → Blatt aus den Daten (`Catalog`, `Look`, `BossEntry`, `load_catalog`; `player`, `enemy`,
+  `world_mounts`, `depth_kinds`). `sizes.rs`: Größenstufen aus `data/sizes.json`.
+- `anim.rs`: reine Funktionen Zustand → Animation (`Want`, `Motion`, `figure_want`, `anim_time`).
+- `figures.rs` / `figures_pose.rs`: `Figure`, `Key`, Anlegen (`figure`), `apply`, Warnungen;
+  `riders.rs`: Reiterblatt des Monarchen, bis zum Laden das bisherige, ohne eigenes Blatt das Pferd.
+- `painted.rs`: das Blatt der Figur zeichnen (`draw_painted`), Gangart nach Tempo (`painted_gait`) und Strecke (`stride`),
+  Krone, Last, zweiter Spieler, Glut.
+- `jobmarks.rs`: Zeichen der Handwerker: Goldpunkte für Wartende und das Icon, das einer holt.
 - `gestures.rs`: Schwerthieb des Königs aus `strike`, Gesten der Zauber und Schilde aus `skillCast` (Höhepunkt nach
   `art/spelltime.rs`), eigene Blätter und Blick der Bosse. `fallen.rs`: Sturz gefallener Gegner und Bosse aus `kill` und
   `bossDefeated`, nach einem Zauber erst beim Einschlag, volle Todesblitze nur aus dem Kontingent `art::flashes`, das `fx` mitbenutzt; leer bei neuer Welt.
@@ -33,18 +29,16 @@ Port von `native/k3c-game/actors/*.go`.
   der Lebensphase; der Boss steht dabei im Bild still und holt danach auf (`Figure::place`).
 - `towers.rs`: Schützen auf gemalten Türmen (Merkpunkt `platz`, Brüstung `+brust` über den Figuren). `gauge.rs`: Lebens- und
   Baubalken in Goldfassung, auch für `props`.
-- `draw.rs`: `ActorsDrawer`, `draw_figure`, Tönung. `marks.rs`, `markdraw.rs`, `combatmarks.rs`, `painted_signs.rs` (`Badge`, `ground_sign`: alle Zeichen einer gemalten Figur, nie Papier): Balken, Beute- und
+- `draw.rs`: `ActorsDrawer`, `draw_figure`. `marks.rs`, `markdraw.rs`, `combatmarks.rs`, `painted_signs.rs` (`Badge`, `ground_sign`: alle Zeichen einer Figur): Balken, Beute- und
   Last-Anzeigen, Spielermarker, Krone, Banner, Schild; Ringe der Spieler und Kränze der Gruppen liegen am Boden unter den Figuren, nichts davon im Startfilm und in der Kulisse. `festival.rs`: tanzende Bürger und jubelnde Truppen im Hub
   (`festival_want`).
 
 ## Flow
 
-Je Frame: `listen` gleicht die Figuren über stabile IDs mit der Welt ab, wählt Pose und Animation und schreibt
-Animation und Umhang aller Rig-Figuren fort; `draw` zeichnet nur (Rig über `art::Actor`/`Painter`, sonst Sheet), danach
-die Marken. Rigs gibt es nur in Standbildern (`still/`), dort lädt der Aufrufer ihre Bilder vorher (`Library::load_rigs`);
-das Spiel lädt keine (`rig_dir` leer) und zeichnet gemalte Figuren.
+Je Frame: `listen` gleicht die Figuren über stabile IDs mit der Welt ab, wählt Pose und Animation; `draw` zeichnet
+nur, danach die Marken.
 
 ## Integration
 
-- Abhängigkeiten: `art` (Library, Painter, Actor), `view` (`Frame`, `Layer`, `Drawer`, `Listener`, `roles::AssetSource`), `k3c-sim` (`state::World`), `k3c-data` (`Source`), `k3c-platform` (`Canvas`, Log).
+- Abhängigkeiten: `art` (Library, Painted, Brush), `view` (`Frame`, `Layer`, `Drawer`, `Listener`, `roles::AssetSource`), `k3c-sim` (`state::World`), `k3c-data` (`Source`), `k3c-platform` (`Canvas`, Log).
 - Konsumenten: `game` (Paketbildung), `props`, `replay`, `still`.

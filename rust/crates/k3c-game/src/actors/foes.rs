@@ -1,4 +1,4 @@
-//! Gegner und Bosse je Takt: Bewegung und Richtung aus der Simulation, dazu, was nur gemalte Wesen brauchen: der Einstieg in den
+//! Gegner und Bosse je Takt: Bewegung und Richtung aus der Simulation, dazu der Einstieg in den
 //! Schlag nach dem Treffermoment im Manifest und der Schatten der Schwebenden. Rufe stehen in `call.rs`, das Ausholen zum
 //! Flächenangriff in `windup.rs`, Schwärme in `swarm.rs`.
 
@@ -121,7 +121,7 @@ impl Actors {
             class: Class::Enemy,
             id: e.id,
         };
-        let mut fg = self.figure(k, look.clone(), false);
+        let mut fg = self.figure(k, look.clone());
         let (mut want, dir) = figure_want(&Motion {
             known: fg.known,
             prev_x: fg.x,
@@ -130,22 +130,19 @@ impl Actors {
             cd: e.cooldown,
             attack_cooldown: true,
         });
-        (fg.lift, fg.side) = (look.lift, 0.0);
-        if fg.painted {
-            if !fg.known {
-                fg.phase = shift(e.id).fract();
-                self.join_swarm(&mut fg, stage, e, w.hub_x);
-            }
-            let side = fg.swarm.map_or_else(|| spread(e), Place::side);
-            (fg.lift, fg.side) = (0.0, side); // die Flughöhe steckt im Bild
-            want = self.foe_want(&mut fg, e, want);
+        if !fg.known {
+            fg.phase = shift(e.id).fract();
+            self.join_swarm(&mut fg, stage, e, w.hub_x);
         }
+        let side = fg.swarm.map_or_else(|| spread(e), Place::side);
+        (fg.lift, fg.side) = (0.0, side); // die Flughöhe steckt im Bild
+        want = self.foe_want(&mut fg, e, want);
         self.apply(&mut fg, &want);
         self.move_on(&mut fg, e.x);
         self.stride(&mut fg, e.x);
         if dir != 0 {
             fg.left = dir < 0;
-        } else if e.boss && fg.painted {
+        } else if e.boss {
             self.boss_gaze(&mut fg, e, &w.players);
         }
         fg.known = true;

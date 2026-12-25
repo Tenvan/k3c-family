@@ -7,7 +7,7 @@ use super::super::figures::TOWER_LIFT;
 use super::super::gestures::gestures_tests::{actors, frame};
 use super::*;
 
-/// Ohne Merkpunkt (Blatt fehlt oder ist älter) bleibt die Höhe des Papierturms.
+/// Ohne Merkpunkt (Blatt fehlt oder ist älter) gilt die feste Höhe `TOWER_LIFT`.
 #[test]
 fn ohne_gemalten_turm_die_alte_hoehe() {
     with_profile("k2c", || {

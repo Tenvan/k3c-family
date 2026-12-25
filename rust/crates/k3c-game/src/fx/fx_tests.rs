@@ -1,12 +1,11 @@
-//! Tests des Zeichners und des Drawers (Go prüft sie nur über die Beispiele im Spiel): `Drawer::draw` läuft gegen
-//! `NullCanvas`.
+//! Tests des Drawers ohne gemalte Grafik: Er rechnet, zeichnet aber nichts. Was er malt, prüft `painted_tests.rs`.
 
 use serde_json::json;
 
 use k3c_platform::NullCanvas;
 use k3c_sim::state::{Enemy, Projectile, Storm, WarnZone, World};
 
-use super::paint::{rgba, tint};
+use super::paint::rgba;
 use super::scale_of;
 use super::testutil::{event_of, new_fx, stage_of};
 use crate::view::cell::{Cell, new_camera, rect};
@@ -55,7 +54,7 @@ fn world() -> World {
 }
 
 #[test]
-fn draw_zeichnet_mit_nullcanvas() {
+fn ohne_gemalte_grafik_zeichnet_fx_nichts() {
     let mut d = new_fx();
     let w = world();
     let mut f = Frame {
@@ -75,18 +74,9 @@ fn draw_zeichnet_mit_nullcanvas() {
     d.listen(&f);
     assert!(!d.stage(0).expect("Stufe 0").effects.is_empty(), "Effekte angelegt");
     f.clock = 1.05;
-    let mut canvas = NullCanvas::default();
+    let mut canvas = NullCanvas::painting();
     d.draw(&mut canvas, &f, &cell());
-    assert!(canvas.textures >= 4, "Vorlagen angelegt: {}", canvas.textures);
-    assert!(
-        canvas.sprites > 5,
-        "Effekte, Warnkreis und Geschoss gezeichnet: {}",
-        canvas.sprites
-    );
-    let (t, s) = (canvas.textures, canvas.sprites);
-    d.draw(&mut canvas, &f, &cell());
-    assert_eq!(canvas.textures, t, "Vorlagen nur einmal");
-    assert!(canvas.sprites > s, "zweiter Aufruf zeichnet wieder");
+    assert_eq!((canvas.textures, canvas.sprites), (0, 0));
 }
 
 #[test]
@@ -101,7 +91,7 @@ fn draw_ohne_spieler_oder_welt_zeichnet_nichts() {
 fn ebene_und_assets() {
     let d = new_fx();
     assert_eq!(d.layer(), Layer::EFFECTS);
-    assert_eq!(d.assets("wald", &World::default()), vec!["icons/muenze".to_string()]);
+    assert_eq!(d.assets("wald", &World::default()), Vec::<String>::new());
 }
 
 #[test]
@@ -135,9 +125,6 @@ fn abgelaufene_fallen_und_stufen_kehren_leer_zurueck() {
 fn farben_und_masstab() {
     assert_eq!(rgba(0xff0000, 0.5), [127, 0, 0, 127]);
     assert_eq!(rgba(0xffffff, 2.0), [255, 255, 255, 255], "Deckkraft begrenzt");
-    assert_eq!(tint(rgba(0, 0.0)), [0.0; 4]);
-    let t = tint([127, 0, 0, 127]);
-    assert!(t[0] == 1.0 && t[3] == 127.0 / 255.0, "gerade Farbe: {t:?}");
     assert_eq!(scale_of(&cell(), 1), 1.0);
     assert_eq!(scale_of(&cell(), 2), 2.0);
 }

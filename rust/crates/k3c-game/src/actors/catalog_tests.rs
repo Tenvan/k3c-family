@@ -7,12 +7,8 @@ use super::*;
 use crate::art::skins::skins_tests::PaintedDir;
 
 // Pfade relativ zum Crate (Go: relativ zum Paket).
-fn repo_grafik() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/grafik")
-}
-
-fn repo_rigs() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/rig")
+fn painted_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/grafik/gemalt")
 }
 
 fn load() -> Catalog {
@@ -26,47 +22,10 @@ fn data_kinds(name: &str) -> Vec<String> {
     m.into_keys().collect()
 }
 
-/// specRig liest den Rig-Typ der Papier-Spec eines Assets (figur, vierbeiner, requisite).
-fn spec_rig(asset: &str) -> String {
-    let path = repo_grafik().join(format!("{asset}.paper.json"));
-    let raw = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("Spec fehlt: {e}"));
-    let v: serde_json::Value = serde_json::from_str(&raw).unwrap();
-    v["rig"].as_str().unwrap_or("").to_string()
-}
-
-/// checkLook: Rig-Typ der Spec passt zu Sheet, Rig-Datei genau ohne Sheet, Höhe gesetzt (das Reittier trägt den
-/// Maßstab des Reiters und hat keine eigene).
-fn check_look(name: &str, l: &Look, height: bool) {
-    let requisite = spec_rig(&l.asset) == "requisite";
-    assert_eq!(
-        requisite, l.sheet,
-        "{name} ({}): Sheet {}, Spec requisite {requisite}",
-        l.asset, l.sheet
-    );
-    let has_rig = repo_rigs().join(&l.asset).join("rig.json").exists();
-    assert_ne!(
-        has_rig, l.sheet,
-        "{name} ({}): Rig-Datei vorhanden = {has_rig}, Sheet = {}",
-        l.asset, l.sheet
-    );
-    if height {
-        assert!(l.height > 0.0, "{name}: ohne Höhe");
-    }
-}
-
-/// AC-03 (B-796/AC-02): Jeder Figurentyp aus data/ hat eine Zuordnung, Figuren mit Teile-Baum ein Rig, `requisite`
-/// ein Sheet; die Liste sheetAssets stimmt mit den Specs überein.
+/// AC-03 (B-796/AC-02): Jeder Figurentyp aus data/ hat eine Zuordnung, eine Höhe und sein gemaltes Blatt.
 #[test]
-fn every_figure_has_rig_or_sheet() {
+fn jede_figur_hat_ein_gemaltes_blatt() {
     let c = load();
-    check_look(
-        "reittier",
-        &Look {
-            asset: c.mount.clone(),
-            ..Look::default()
-        },
-        false,
-    );
     let mut looks: BTreeMap<String, Look> = BTreeMap::new();
     looks.insert("monarch".to_string(), c.player(0));
     for k in data_kinds("troops.json") {
@@ -81,7 +40,9 @@ fn every_figure_has_rig_or_sheet() {
         looks.insert(format!("boss {k}"), l.clone());
     }
     for (name, l) in &looks {
-        check_look(name, l, true);
+        assert!(l.height > 0.0, "{name}: ohne Höhe");
+        let sheet = painted_dir().join(&l.asset).join("manifest.json");
+        assert!(sheet.is_file(), "{name}: {} fehlt", sheet.display());
     }
     // Endbosse ohne eigenes Asset zeigen die Basisart (B-993): jeder Eintrag in bossAssets ist ein Boss der Daten.
     for (id, _) in BOSS_ASSETS {
@@ -92,12 +53,7 @@ fn every_figure_has_rig_or_sheet() {
 #[test]
 fn catalog_values() {
     let c = load();
-    assert!(
-        c.mount == "reittiere/pferd" && c.mount_ref == 5.0,
-        "Reittier {:?}, Tempo {}",
-        c.mount,
-        c.mount_ref
-    );
+    assert_eq!(c.world_mounts["camel"], "reittiere/kamel");
     let p = c.player(1);
     assert!(
         p.asset == "figuren/monarch" && p.variant == "spieler2" && p.height == 121.5 / UNIT_PX,
@@ -105,16 +61,13 @@ fn catalog_values() {
     );
     let b = c.enemy("bat", false);
     assert!(
-        b.as_ref().is_some_and(|b| b.lift == 130.0 / UNIT_PX && b.sheet),
+        b.as_ref().is_some_and(|b| b.lift == 130.0 / UNIT_PX),
         "Fledermaus: {b:?}"
     );
     let g = c.enemy("mineGhost", false);
     assert!(g.as_ref().is_some_and(|g| g.alpha == 0.85), "Grubengeist: {g:?}");
     assert!(c.enemy("goblinLeader", true).is_some(), "Boss goblinLeader fehlt");
     assert!(c.enemy("gibtsnicht", false).is_none(), "unbekannter Gegner gefunden");
-    let mut want: Vec<String> = SHEET_ASSETS.iter().map(|s| (*s).to_string()).collect();
-    want.sort_unstable();
-    assert_eq!(c.sheet_assets(), want, "Sheets");
 }
 
 #[test]
@@ -124,10 +77,6 @@ fn catalog_reports_gaps() {
             "paper.json",
             r#"{"spieler": ["figuren/monarch"], "reittiere": {}, "truppen": {"vagrant": "truppen/landstreicher"},
 				"figuren": {"spieler": [], "truppen": {}}}"#,
-        ),
-        (
-            "monarch.json",
-            r#"{"base": {"speed": 5}, "mount": {"sprite": "horse", "speedFactor": 1}}"#,
         ),
         ("bosses.json", r#"{"bosses": [{"id": "neu"}], "endBosses": []}"#),
         ("enemies.json", r#"{"notes": "", "wolf": {"depth": 0}}"#),
@@ -139,12 +88,7 @@ fn catalog_reports_gaps() {
             .ok_or_else(|| Fehler::Lesen(format!("data/{name}: open {name}: file does not exist")))
     };
     let err = load_catalog_from(&read).expect_err("Lücken nicht gemeldet").to_string();
-    for want in [
-        "reittiere",
-        "figuren.spieler",
-        "figuren.truppen.vagrant",
-        "Boss \"neu\"",
-    ] {
+    for want in ["figuren.spieler", "figuren.truppen.vagrant", "Boss \"neu\""] {
         assert!(err.contains(want), "Meldung ohne {want:?}: {err}");
     }
 }
@@ -158,7 +102,6 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         height: 1.0,
         lift: 0.0,
         alpha: 1.0,
-        sheet: false,
     };
     let dir = PaintedDir::new("katalog", &[("gegner/mumie", &["idle", "lauf", "angriff"])]);
     let probe = dir.probe();
@@ -170,7 +113,7 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
         rigs: true,
     };
     let mut skins = crate::art::skins::Skins::default();
-    // Ersatz ohne gemaltes Blatt (der Zombie hat nur ein Rig): Basis bleibt
+    // Ersatz ohne gemaltes Blatt: Basis bleibt
     let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/zombie".to_string())]);
     skins.prepare(&raw, &rules);
     assert_eq!(skinned(look.clone(), Some(&skins)).asset, "gegner/wolf");
@@ -178,7 +121,7 @@ fn skinned_ersetzt_nur_zugeordnete_assets() {
     let raw = BTreeMap::from([("gegner/wolf".to_string(), "gegner/mumie".to_string())]);
     skins.prepare(&raw, &rules);
     let l = skinned(look.clone(), Some(&skins));
-    assert_eq!((l.asset.as_str(), l.sheet), ("gegner/mumie", true));
+    assert_eq!(l.asset, "gegner/mumie");
     assert_eq!(l.height, look.height, "Maße der Basisart");
 }
 

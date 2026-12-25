@@ -102,6 +102,11 @@ impl Recipe {
     }
 
     pub fn ready(&self, art: &Painted) -> bool {
-        self.anims().iter().all(|a| art.clip(self.sheet, a).is_some())
+        let lost = self.anims().into_iter().find(|a| art.clip(self.sheet, a).is_none());
+        #[cfg(test)]
+        if let Some(a) = lost {
+            crate::art::asked::lack(self.sheet, a);
+        }
+        lost.is_none()
     }
 }

@@ -1,11 +1,17 @@
-//! Tests der Menüseiten über der lebenden Welt.
+//! Tests der Menüseiten über der lebenden Welt und auf dunklem Grund.
 
 use std::path::Path;
 
+use k3c_platform::{Canvas, Rect};
+
 use super::super::draw::{Page, Painter, Row};
-use super::geom;
+use super::super::scenic_cards::Card;
+use super::super::table::Table;
+use super::{DUSK, geom};
 use crate::art::{DEFAULT_FONT_PATH, load_font};
-use crate::view::cell::rect;
+use crate::still::raster::SoftCanvas;
+use crate::view::cell::{rect, window_cell};
+use crate::view::screen::Ground;
 
 fn page(n: usize) -> Page {
     let mut p = Page::default();
@@ -63,4 +69,54 @@ fn wort_und_wert_beruehren_sich_nicht() {
         p.fit_row(&g, &short, g.row_px),
         (short.label.clone(), short.value.clone())
     );
+}
+
+/// Ohne Welt dahinter deckt jede Seite das ganze Fenster mit dem dunklen Grund: Zeilen, Hauptmenü, Karten, Rückfrage und
+/// Tafel. Die Fläche ist vorher weiß, ein Rest davon fiele an den Rändern auf.
+#[test]
+fn jede_seite_liegt_ohne_welt_auf_dunklem_grund() {
+    let (w, h) = (640_u32, 360_u32);
+    let mut home = page(5);
+    home.home = true;
+    let mut cards = page(0);
+    cards.cards = vec![Card::default(); 2];
+    let mut ask = page(3);
+    ask.ask = "Wirklich löschen?".to_string();
+    let pages = [
+        ("Zeilen", page(7)),
+        ("Hauptmenü", home),
+        ("Karten", cards),
+        ("Rückfrage", ask),
+    ];
+    let tables = [("Tafel", Page::default())];
+    for (i, (name, pg)) in pages.iter().chain(&tables).enumerate() {
+        let mut dst = SoftCanvas::new(w, h);
+        dst.rect(Rect::new(0.0, 0.0, w as f32, h as f32), [1.0; 4]);
+        let mut p = Painter::new(None, None);
+        assert_eq!(p.ground, Ground::Dark, "ohne Ansage gilt der dunkle Grund");
+        let c = window_cell(rect(0, 0, i64::from(w), i64::from(h)));
+        if i < pages.len() {
+            p.page(&mut dst, &c, pg);
+        } else {
+            p.table(&mut dst, &c, &mut Table::default());
+        }
+        let img = dst.finish();
+        for (x, y) in [
+            (0, 0),
+            (w - 1, 0),
+            (0, h - 1),
+            (w - 1, h - 1),
+            (w - 1, h / 2),
+            (w / 2, h - 1),
+        ] {
+            let at = ((y * w + x) * 4) as usize;
+            for (got, want) in img.pix[at..at + 3].iter().zip(DUSK) {
+                assert!(
+                    got.abs_diff(want) <= 2,
+                    "{name} bei {x}/{y}: {:?}",
+                    &img.pix[at..at + 4]
+                );
+            }
+        }
+    }
 }

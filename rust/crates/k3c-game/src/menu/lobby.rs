@@ -15,7 +15,6 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, cycle, device_name, move_sel, run};
-use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GREEN};
 use super::texts::{TextKey, tr, tr1};
 use crate::view::MAX_PLAYERS;
 use crate::view::cell::Cell;
@@ -256,13 +255,10 @@ impl LobbyScreen {
         for (r, label) in LOBBY_LABELS.iter().enumerate() {
             let mut rw = Row {
                 label: tr(lang, *label),
-                mat: MAT_BLUE,
                 ..Row::default()
             };
-            match r {
-                LOBBY_START => rw.mat = MAT_GREEN,
-                LOBBY_CANCEL => rw.mat = MAT_CORAL,
-                _ => rw.value = format!("< {} >", self.value_text(lang, r)),
+            if r != LOBBY_START && r != LOBBY_CANCEL {
+                rw.value = format!("< {} >", self.value_text(lang, r));
             }
             if r == LOBBY_GRADE {
                 rw.badge = grade_seal(GRADES[self.pick[r] as usize]); // Siegel des gewählten Grads (ECO1.2)

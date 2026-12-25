@@ -77,7 +77,7 @@ impl Show<'_> {
 
     /// Deckendes Band am Boden zwischen zwei Punkten: der Schein der Länge nach gezogen, mit Farbe statt Licht.
     fn band(&mut self, (x0, x1): (f32, f32), y: f32, high: f32, tint: Rgb, alpha: f32) {
-        let Some(c) = self.art.clip(GLOW, IDLE) else {
+        let Some(c) = self.leaf_of(GLOW, IDLE) else {
             return;
         };
         let s = self.b.v.s;
@@ -211,7 +211,7 @@ impl Show<'_> {
             let dx = ((n as f32 + luck.between(0.1, 0.9)) / count * 2.0 - 1.0) * room;
             let anim = if luck.chance(0.5) { "a" } else { "b" };
             let (flip, wait, sink) = (luck.chance(0.5), luck.between(0.0, 1.0), luck.between(-4.0, 4.0));
-            let Some(c) = self.art.clip(FLAMES, anim).copied() else {
+            let Some(c) = self.leaf_of(FLAMES, anim).copied() else {
                 return;
             };
             let i = c.at(self.clock + f64::from(wait));

@@ -119,9 +119,9 @@ fn wiedergabe_zeichnet_gemalt() {
         c.textures
     );
     let mut old = asked::take();
-    old.retain(|what, _| !what.starts_with("Form ")); // Formen prüft `old_art_tests.rs`
+    // Formen prüft `old_art_tests.rs`.
     // Die Aufzeichnung ist älter als die Verteilung der Gegner: Heute kommen Skelette nur in der Höhle vor
-    old.remove("Rig gegner/skelett");
+    old.retain(|what, _| !what.starts_with("Form ") && !what.starts_with("gegner/skelett "));
     assert!(old.is_empty(), "alte Grafik angefragt: {old:#?}");
 }
 

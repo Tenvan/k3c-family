@@ -24,12 +24,11 @@ impl Show<'_> {
             _ => (STAMINA_UP, "ausdauer"),
         };
         let at = Place::new(self.b.v.x(m.x), WALK - up * UNIT).sized(SIZE);
-        let art = self.art;
         self.b.dst.layer(SIGNS);
-        if let Some(c) = art.clip(BAR, "rahmen") {
+        if let Some(c) = self.leaf_of(BAR, "rahmen") {
             self.b.sign(c, 0, at, 0.95);
         }
-        if let Some(c) = art.clip(BAR, fill) {
+        if let Some(c) = self.leaf_of(BAR, fill) {
             let (k, s) = (SIZE * UNIT / c.density, self.b.v.s);
             let share = m.share.clamp(0.0, 1.0) as f32;
             let (x, y) = self.b.v.at(at.x - c.foot.0 * k, at.y - c.foot.1 * k);

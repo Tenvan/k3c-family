@@ -75,10 +75,8 @@ pub fn build_world(s: &Setup, canvas: &mut dyn Canvas) -> Result<Part, String> {
 pub fn build_actors(s: &Setup, canvas: &mut dyn Canvas) -> Result<Part, String> {
     let assets = actors::new(None).assets(s.level, s.world);
     let mut lib = Library::new(s.cfg.clone()).map_err(|e| e.to_string())?;
-    lib.load_rigs(canvas).map_err(|e| e.to_string())?;
     lib.set_levels(&levels(s, assets), canvas).map_err(|e| e.to_string())?;
     let a = Rc::new(RefCell::new(actors::new(Some(Rc::new(RefCell::new(lib))))));
-    a.borrow_mut().check_rigs(canvas);
     Ok(Part {
         name: "actors",
         drawers: vec![Box::new(ActorsDrawer { a: Rc::clone(&a) })],

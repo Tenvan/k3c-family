@@ -12,7 +12,7 @@ use crate::view::screen::{Screen, StepKind};
 /// nicht, solange Spieler 1 sie hat, wohl aber, nachdem Spieler 1 auf Gamepad gewechselt hat.
 #[test]
 fn controls_switch_profiles() {
-    let mut sc = new_controls(&new_menus(), false);
+    let mut sc = new_controls(&new_menus());
     let mut s = FakeSession::default();
     let mut press_pad = |sc: &mut super::controls::ControlsScreen, a: Action| {
         sc.update(&press(PAD1, &[a]), &mut s);
@@ -48,13 +48,13 @@ fn controls_switch_profiles() {
 /// Zurück mit A auf der letzten Zeile, mit B überall; die Zeilen zeigen die Profile.
 #[test]
 fn controls_back_and_texts() {
-    let mut sc = new_controls(&new_menus(), false);
+    let mut sc = new_controls(&new_menus());
     let mut s = FakeSession::default();
     sc.update(&press(PAD1, &[Action::Up]), &mut s);
     assert_eq!(sc.sel, CTL_BACK, "hoch springt ans Ende");
     let step = sc.update(&press(PAD1, &[Action::Confirm]), &mut s);
     assert_eq!(step.kind, StepKind::Pop, "A auf Zurück");
-    let mut sc = new_controls(&new_menus(), false);
+    let mut sc = new_controls(&new_menus());
     assert_eq!(
         sc.update(&press(PAD1, &[Action::Back]), &mut s).kind,
         StepKind::Pop,
@@ -74,14 +74,12 @@ fn controls_back_and_esc_close_also_from_pause() {
             ..Default::default()
         }],
     };
-    for dim in [false, true] {
-        for input in [press(PAD1, &[Action::Back]), esc.clone(), press(PAD1, &[Action::Home])] {
-            let step = new_controls(&new_menus(), dim).update(&input, &mut FakeSession::default());
-            assert!(
-                step.kind == StepKind::Pop && has_cue(&step, CueKind::Back),
-                "dim {dim}: {:?}",
-                step.kind
-            );
-        }
+    for input in [press(PAD1, &[Action::Back]), esc, press(PAD1, &[Action::Home])] {
+        let step = new_controls(&new_menus()).update(&input, &mut FakeSession::default());
+        assert!(
+            step.kind == StepKind::Pop && has_cue(&step, CueKind::Back),
+            "zurück: {:?}",
+            step.kind
+        );
     }
 }

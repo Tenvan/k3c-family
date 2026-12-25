@@ -11,7 +11,6 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, move_sel, run};
-use super::layout::{MAT_CORAL, MAT_PURPLE};
 use super::main_screen::by_hint;
 use super::texts::{TextKey, tr, tr1};
 use crate::view::MAX_PLAYERS;
@@ -33,18 +32,16 @@ pub struct ControlsScreen {
     pub cur: Settings,
     loaded: bool,
     pub sel: usize,
-    dim: bool,
     pub pg: RefCell<Page>,
 }
 
-pub fn new_controls(m: &Shared, dim: bool) -> ControlsScreen {
+pub fn new_controls(m: &Shared) -> ControlsScreen {
     ControlsScreen {
         base: Base::default(),
         m: m.clone(),
         cur: Settings::default(),
         loaded: false,
         sel: 0,
-        dim,
         pg: RefCell::new(Page::default()),
     }
 }
@@ -83,17 +80,14 @@ impl ControlsScreen {
             p.add(Row {
                 label: tr1(lang, TextKey::Player, &(i + 1).to_string()),
                 value: format!("< {} >", profile_text(lang, &self.cur.controls[i])),
-                mat: MAT_PURPLE,
                 ..Row::default()
             });
         }
         p.add(Row {
             label: tr(lang, TextKey::Back),
-            mat: MAT_CORAL,
             ..Row::default()
         });
         p.sel = self.sel as i64;
-        p.dim = self.dim;
         p.note = self.base.note.text(lang);
         p.bad = self.base.note.bad;
         p.hint = by_hint(lang, TextKey::ControlsHint, &self.base);

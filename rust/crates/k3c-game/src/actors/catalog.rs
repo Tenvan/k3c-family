@@ -1,14 +1,13 @@
 //! Port von `native/k3c-game/actors/catalog.go`.
 //!
-//! Katalog der Figuren: welche Spielrolle welches Papier-Asset zeigt, wie hoch, wie weit über dem Boden und ob als Rig
-//! oder Sheet (data/paper.json, data/monarch.json, data/bosses.json). Reine Datei-Logik ohne Grafik.
+//! Katalog der Figuren: welche Spielrolle welches gemalte Blatt zeigt, wie hoch und wie weit über dem Boden (data/paper.json,
+//! data/bosses.json), dazu die Gegner-Arten je Tiefe. Reine Datei-Logik ohne Grafik.
 
 use std::collections::BTreeMap;
 
 use k3c_data::{Fehler, Source};
 use serde::Deserialize;
 
-use super::levels::by_depth;
 use crate::art::skins::Skins;
 
 /// unitPx sind Spiel-Pixel je Unit (UNIT_PX des Browser-Clients); Höhen in data/paper.json stehen in Spiel-Pixeln.
@@ -32,24 +31,10 @@ pub const BOSS_ASSETS: [(&str, &str); 6] = [
     ("crystalHeartWarden", "bosse/kristallherz-waechter"),
 ];
 
-/// sheetAssets sind die Figuren mit Rig-Typ `requisite` (ohne Teile-Baum, native/k3c-rig/RIG.md): Sie bleiben Sheets.
-/// catalog_tests.rs gleicht die Liste mit den Specs unter public/grafik ab.
-pub const SHEET_ASSETS: [&str; 9] = [
-    "gegner/fledermaus",
-    "gegner/rattenschwarm",
-    "gegner/grubengeist",
-    "gegner/lavaschleim",
-    "gegner/eisenkaefer",
-    "gegner/feuergeist",
-    "gegner/kristallspinne",
-    "gegner/splitterling",
-    "bosse/kristallherz-waechter",
-];
-
 /// Look sagt, wie eine Figurenart aussieht.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Look {
-    /// Papier-Asset `gruppe/id` (Rig-Ordner bzw. Sheet)
+    /// Blatt `gruppe/id` unter `gemalt/`
     pub asset: String,
     /// Farbvariante, z. B. "spieler2" ("" = Standard)
     pub variant: String,
@@ -59,8 +44,6 @@ pub struct Look {
     pub lift: f64,
     /// Deckkraft 0..1
     pub alpha: f64,
-    /// aus Sheets statt als Rig
-    pub sheet: bool,
 }
 
 /// Catalog sind die Looks aller Figurenarten.
@@ -68,12 +51,8 @@ pub struct Look {
 pub struct Catalog {
     /// je Spieler-Index (zyklisch)
     pub players: Vec<Look>,
-    /// Reittier des Monarchen `reittiere/<id>`
-    pub mount: String,
     /// Welt-Reittiere nach Katalog-ID (`mounts` in data/paper.json): `reittiere/<id>` (RU62.9)
     pub world_mounts: BTreeMap<String, String>,
-    /// Referenz-Tempo des Reittiers (Units/s) für die Gangart
-    pub mount_ref: f64,
     /// nach Troop.Kind
     pub troops: BTreeMap<String, Look>,
     /// nach Enemy.Kind
@@ -87,8 +66,6 @@ pub struct Catalog {
     pub trails: BTreeMap<String, f64>,
     /// Boss-IDs der Endbosse (bosses.json › endBosses)
     pub end_bosses: Vec<String>,
-    /// Boss-IDs je Tiefe (bosses.json › depth)
-    pub depth_bosses: BTreeMap<i64, Vec<String>>,
 }
 
 #[derive(Default, Deserialize)]
@@ -126,28 +103,6 @@ struct PaperFile {
     figures: PaperFigures,
     #[serde(rename = "skalierung")]
     scales: BTreeMap<String, f64>,
-}
-
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct MonarchBase {
-    #[serde(alias = "Speed")]
-    speed: f64,
-}
-
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct MonarchMount {
-    sprite: String,
-    #[serde(rename = "speedFactor")]
-    speed_factor: f64,
-}
-
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct MonarchFile {
-    base: MonarchBase,
-    mount: MonarchMount,
 }
 
 /// bossAbility ist der Teil einer Boss-Fähigkeit, den die Figuren brauchen: Art, beschworener Gegner (summon) und Ausholzeit.
@@ -195,32 +150,16 @@ pub fn load_catalog(src: &Source) -> Result<Catalog, Fehler> {
 pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Result<Catalog, Fehler> {
     let mut errs: Vec<String> = Vec::new();
     let p: PaperFile = read_json(read, "paper.json", &mut errs);
-    let m: MonarchFile = read_json(read, "monarch.json", &mut errs);
     let b: BossesFile = read_json(read, "bosses.json", &mut errs);
     let e: BTreeMap<String, serde_json::Value> = read_json(read, "enemies.json", &mut errs);
     if !errs.is_empty() {
         return Err(Fehler::Pruefung(errs.join("\n")));
     }
+    let mounts = p.mounts.iter();
     let mut c = Catalog {
-        mount_ref: m.base.speed * m.mount.speed_factor,
+        world_mounts: mounts.map(|(k, v)| (k.clone(), format!("reittiere/{v}"))).collect(),
         ..Catalog::default()
     };
-    let mount = match p.mounts.get(&m.mount.sprite) {
-        Some(v) => v.clone(),
-        None => {
-            errs.push(format!(
-                "paper.json › reittiere: kein Eintrag für monarch.json › mount.sprite {:?}",
-                m.mount.sprite
-            ));
-            String::new()
-        }
-    };
-    c.mount = format!("reittiere/{mount}");
-    c.world_mounts = p
-        .mounts
-        .iter()
-        .map(|(k, v)| (k.clone(), format!("reittiere/{v}")))
-        .collect();
     for (i, r) in p.players.iter().enumerate() {
         match p.figures.players.get(i) {
             Some(s) => c.players.push(look(r, s)),
@@ -238,7 +177,7 @@ pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Resul
     if c.players.is_empty() {
         errs.push("paper.json › spieler ist leer".to_string());
     }
-    (c.depth_kinds, c.depth_bosses) = by_depth(&e, &all);
+    c.depth_kinds = by_depth(&e, &all);
     c.powers = super::call::powers(&all);
     c.trails = super::call::trail_windups(&all);
     let stand_in = stand_in_factor(&p.scales, &mut errs);
@@ -247,6 +186,24 @@ pub fn load_catalog_from(read: &dyn Fn(&str) -> Result<String, Fehler>) -> Resul
     }
     super::sizes::finish(&mut c, read, &all, stand_in);
     Ok(c)
+}
+
+/// Ordnet die Gegner-Arten (Rohdaten aus enemies.json, Schlüssel ohne depth wie "notes" fallen weg) und die Beschwörungen der
+/// Bosse ihrer Tiefe zu.
+fn by_depth(enemies: &BTreeMap<String, serde_json::Value>, bosses: &[BossEntry]) -> BTreeMap<i64, Vec<String>> {
+    let mut kinds: BTreeMap<i64, Vec<String>> = BTreeMap::new();
+    for (kind, raw) in enemies {
+        if let Some(d) = raw.get("depth").and_then(serde_json::Value::as_i64) {
+            kinds.entry(d).or_default().push(kind.clone());
+        }
+    }
+    for b in bosses {
+        let abilities = std::iter::once(&b.ability).chain(b.phases.iter().map(|p| &p.ability));
+        for a in abilities.flatten().filter(|a| !a.enemy.is_empty()) {
+            kinds.entry(b.depth).or_default().push(a.enemy.clone());
+        }
+    }
+    kinds
 }
 
 /// Faktor des Ersatz-Bosses aus paper.json; fehlt er (oder ist er nicht positiv), kommt die Lücke in `errs`.
@@ -314,7 +271,6 @@ fn look(r: &str, s: &FigureSpec) -> Look {
         height: s.height / UNIT_PX,
         lift: s.y / UNIT_PX,
         alpha: s.alpha.unwrap_or(1.0),
-        sheet: SHEET_ASSETS.contains(&asset),
     }
 }
 
@@ -339,14 +295,12 @@ fn read_json<T: Default + serde::de::DeserializeOwned>(
     }
 }
 
-/// skinned ersetzt das Papier-Asset des Looks durch das angenommene Ersatz-Asset der Welt (WE6.6, B-994, WN2.5);
-/// ohne Ersatz oder ohne aktive Skins (`None`) bleibt der Look (Rückfall auf das Basis-Asset). Ein Ersatz ohne Rig
-/// zeichnet als Sheet. Höhe, Fußpunkt und Deckkraft bleiben die der Basisart.
+/// skinned ersetzt das Blatt des Looks durch das angenommene Ersatz-Asset der Welt (WE6.6, B-994, WN2.5);
+/// ohne Ersatz oder ohne aktive Skins (`None`) bleibt der Look (Rückfall auf das Basis-Asset). Höhe, Fußpunkt und Deckkraft bleiben die der Basisart.
 pub fn skinned(mut look: Look, skins: Option<&Skins>) -> Look {
     if let Some(t) = skins.and_then(|s| s.get(&look.asset)) {
         look.asset.clear();
         look.asset.push_str(t.asset);
-        look.sheet = t.sheet;
     }
     look
 }
@@ -359,35 +313,12 @@ impl Catalog {
         self.players[(((i % n) + n) % n) as usize].clone()
     }
 
-    /// `mount_of`: Rig-Pfad des Reittiers eines Monarchen mit Welt-Reittier `id` (leer oder unbekannt: das Standard-Pferd).
-    pub fn mount_of(&self, id: &str) -> &str {
-        self.world_mounts
-            .get(id)
-            .filter(|_| !id.is_empty())
-            .unwrap_or(&self.mount)
-    }
-
     /// Enemy liefert den Look eines Gegners bzw. Bosses (`None`: unbekannte Art).
     pub fn enemy(&self, kind: &str, boss: bool) -> Option<Look> {
         if boss {
             return self.bosses.get(kind).cloned();
         }
         self.enemies.get(kind).cloned()
-    }
-
-    /// SheetAssets nennt die Assets, die als Sheet gezeichnet werden, sortiert und je einmal.
-    pub fn sheet_assets(&self) -> Vec<String> {
-        let mut out: Vec<String> = Vec::new();
-        for m in [&self.troops, &self.enemies, &self.bosses] {
-            for l in m.values() {
-                if l.sheet {
-                    out.push(l.asset.clone());
-                }
-            }
-        }
-        out.sort_unstable();
-        out.dedup();
-        out
     }
 }
 

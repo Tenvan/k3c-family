@@ -10,7 +10,6 @@ use k3c_sim::state::{Player, World};
 
 use super::effects::*;
 use super::looks::*;
-use super::paint::{ENEMY_PROJECTILE, OWN_PROJECTILE, projectile_color};
 use super::stage::{StageFx, cast_for};
 use super::testutil::{event_of, new_fx, stage_of};
 use crate::view::frame::{Frame, Seat};
@@ -116,34 +115,11 @@ fn coin_loss_for_faelle() {
 }
 
 #[test]
-fn schadenszahl() {
+fn splitter_je_schaden() {
     let (e, ok) = damage_for(&ev(json!({"type": "hit", "x": 3.0, "target": "enemy", "damage": 2.4})));
-    assert!(
-        ok && e.text == "3" && !e.target && e.kind == Kind::Damage,
-        "Gegner: aufgerundete Zahl: {e:?}"
-    );
-    let (e, _) = damage_for(&ev(json!({"x": 1.0, "target": "player", "damage": 5.0})));
-    assert!(e.text == "5" && e.target, "Monarch getroffen: rot, {e:?}");
+    assert!(ok && e.kind == Kind::Damage && e.x == 3.0, "{e:?}");
     let (_, ok) = damage_for(&ev(json!({"x": 1.0, "damage": 0.0})));
-    assert!(!ok, "ohne Schaden keine Zahl");
-}
-
-/// Blitzgrenze (effectRules.test.ts, GR5.2 AC-05): höchstens 3 Blitze je Sekunde.
-#[test]
-fn blitzgrenze() {
-    let (mut last, mut ran) = (-1.0, 0);
-    let mut t0 = 0.0;
-    while t0 < 1.0 {
-        if flash_allowed(t0, last) {
-            (last, ran) = (t0, ran + 1);
-        }
-        t0 += 1.0 / 60.0;
-    }
-    assert!(ran <= MAX_FLASHES_PER_SECOND, "{ran} Blitze in einer Sekunde");
-    assert!(
-        !flash_allowed(FLASH_MIN_GAP - 0.01, 0.0) && flash_allowed(FLASH_MIN_GAP, 0.0),
-        "Sperrfenster"
-    );
+    assert!(!ok, "ohne Schaden keine Splitter");
 }
 
 #[test]
@@ -247,17 +223,6 @@ fn listen_deterministisch() {
     for (i, (x, y)) in a.iter().zip(&b).enumerate() {
         assert_eq!(x, y, "Effekt {i} verschieden");
     }
-}
-
-/// Geschossfarbe nach Seite (worldRenderer.ts: team === 'player' ? weiß : 0xff4d6d).
-#[test]
-fn geschoss_farbe_nach_seite() {
-    assert_eq!(projectile_color("enemy"), 0xff4d6d, "Gegner");
-    let own = projectile_color("player");
-    assert!(
-        own == OWN_PROJECTILE && own != ENEMY_PROJECTILE,
-        "eigene Geschosse unverändert: {own:#x}"
-    );
 }
 
 /// Optionen › Blitze aus (Settings.FlashesOff, B-809): Treffer-Blitze entfallen, andere Effekte bleiben.

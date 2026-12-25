@@ -1,13 +1,9 @@
 //! WK2.3: leere Hände ohne Werkzeug (AC-04, B-1245) und Symbol je Tätigkeit (AC-05, B-1254).
 
 use k3c_sim::state::{Job, ResourceNode, Troop, World as SimWorld};
-use serde_json::Value;
 
 use super::*;
 use crate::actors::new;
-
-const CITIZEN_SPEC: &str = include_str!("../../../../../public/grafik/truppen/bauer.paper.json");
-const CITIZEN_RIG: &str = include_str!("../../../../../public/rig/truppen/bauer/rig.json");
 
 fn citizen(hammer: bool, job: Option<Job>) -> Troop {
     Troop {
@@ -25,34 +21,16 @@ fn job(kind: &str) -> Option<Job> {
     })
 }
 
-/// AC-04: Der Bürger ohne Werkzeug nutzt die Figur `bauer`; an deren Armen hängt weder in der Spec noch im Rig-Export,
-/// den das Spiel zeichnet, etwas außer den Unterarmen.
+/// AC-04: Der Bürger ohne Werkzeug und der Handwerker haben je eine eigene gemalte Figur: Dem einen fehlt, was der andere in
+/// der Hand hält.
 #[test]
-fn buerger_ohne_werkzeug_hat_leere_haende() {
+fn buerger_und_handwerker_haben_ihr_blatt() {
     let d = new(None);
     let cat = d.cat.as_ref().expect("Katalog");
-    assert_eq!(cat.troops["peasant"].asset, "truppen/bauer");
-    for (name, raw) in [("Spec", CITIZEN_SPEC), ("Rig", CITIZEN_RIG)] {
-        let doc: Value = serde_json::from_str(raw).expect("JSON");
-        let parts = doc["teile"].as_array().expect("teile");
-        let held: Vec<&str> = parts
-            .iter()
-            .filter(|p| p["eltern"].as_str().is_some_and(|e| e.starts_with("unterarm")))
-            .filter_map(|p| p["id"].as_str())
-            .collect();
-        assert!(held.is_empty(), "{name}: in der Hand: {held:?}");
-    }
-}
-
-/// Ohne Rig-Export bleibt eine Figur samt ihrer Anzeigen unsichtbar: Bürger und Handwerker haben ihren.
-#[test]
-fn buerger_und_handwerker_haben_ein_rig() {
-    let d = new(None);
-    let cat = d.cat.as_ref().expect("Katalog");
-    let rigs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/rig");
-    for kind in ["peasant", "craftsman"] {
-        let rig = rigs.join(&cat.troops[kind].asset).join("rig.json");
-        assert!(rig.is_file(), "{}", rig.display());
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/grafik/gemalt");
+    for (kind, asset) in [("peasant", "truppen/bauer"), ("craftsman", "truppen/handwerker")] {
+        assert_eq!(cat.troops[kind].asset, asset);
+        assert!(root.join(asset).join("manifest.json").is_file(), "{asset}");
     }
 }
 
@@ -96,7 +74,6 @@ fn sammeln_zeigt_den_rohstoff() {
         };
         let got = job_sign(&w, &citizen(true, Some(j)));
         assert_eq!(got, Some(Sign::Icon(icon)));
-        assert!(SIGN_ASSETS.contains(&icon), "{icon} wird nicht geladen");
     }
 }
 
@@ -126,17 +103,4 @@ fn nur_handwerker_und_werkzeug_holer_haben_ein_symbol() {
         ..citizen(true, None)
     };
     assert_eq!(job_sign(&w, &archer), None);
-}
-
-/// Gezeichnete Zeichen passen in die Blase, Icons brauchen keine.
-#[test]
-fn zeichen_passen_in_die_blase() {
-    for sign in [Sign::Wait, Sign::Build, Sign::Repair, Sign::Pickup] {
-        assert!(!glyph(sign).is_empty(), "{sign:?}");
-        for b in glyph(sign) {
-            assert!(b.cx.abs() + b.w / 2.0 <= SIGN_SIZE / 2.0, "{sign:?}");
-            assert!(b.cy.abs() + b.h / 2.0 <= SIGN_SIZE / 2.0, "{sign:?}");
-        }
-    }
-    assert!(glyph(Sign::Icon(BOW_ICON)).is_empty());
 }

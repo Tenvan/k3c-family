@@ -23,16 +23,14 @@ const NOT_FACH: [&str; 7] = ["game", "replay", "still", "art", "local", "devwin"
 const ALLOWED_CRATES: [&str; 4] = ["k3c_sim", "k3c_data", "k3c_platform", "k3c_det"];
 const TEST_CRATES: [&str; 2] = ["k3c_room", "k3c_level"];
 
-/// Bekannte Verstöße (Dateipfad oder Ordner-Präfix, Ziel), die ein Ticket führt: Der Test von `actors` baut Rigs
-/// direkt mit `k3c_rig` (Go: über `art`); `hud` liest `props::simview` und `props::pending` (der gemeinsame `SimView`
+/// Bekannte Verstöße (Dateipfad oder Ordner-Präfix, Ziel), die ein Ticket führt: `hud` liest `props::simview` und `props::pending` (der gemeinsame `SimView`
 /// liegt in `props`, Go: in `view`); `props` nutzt `actors` (Figuren-Maße für Plan und Malen); ein Test von `hud` lädt Spuren aus `replay::trace`, einer von `menu` zeichnet über `still`. Neue Ausnahmen gibt es nicht;
 /// ein Eintrag fällt weg, sobald der Verstoß behoben ist.
-const KNOWN: [(&str, &str); 5] = [
-    ("actors/draw_tests.rs", "k3c_rig"),
+const KNOWN: [(&str, &str); 4] = [
     ("props/", "actors"),
     ("hud/", "props"),
     ("hud/draw_tests.rs", "replay"),
-    ("menu/image_tests.rs", "still"),
+    ("menu/scenic_tests.rs", "still"),
 ];
 
 fn known(path: &str, target: &str) -> bool {

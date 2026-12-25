@@ -1,16 +1,14 @@
-//! Port von `native/k3c-game/fx/fx.go` (Paket fx): Effekte der Welt (Sprint NG6, B-799).
-//!
-//! Zeichnet die Effekte der Welt wie der Browser (src/scenes/effects/): Ring und Partikel zu den Ereignissen der
-//! Simulation (Treffer, Tod, Münzen, Bau, gefallen, Schlag, „kein Ziel“), Skill-Wirkungen am Wirkort und beim Lernen
-//! passiver Skills, Status-Effekte an Figuren, Warnkreise vor Flächenschlägen, Geschosse und Schadenszahlen.
+//! Effekte der Welt (Sprint NG6, B-799), gemalt (Entscheidung 015): Funken, Staub und Licht zu den Ereignissen der Simulation
+//! (Treffer, Tod, Münzen, Bau, gefallen, Schlag, „kein Ziel“), Zauber am Wirkort und beim Lernen passiver Skills,
+//! Status-Zeichen an Figuren, angekündigte Flächen vor Schlägen, Geschosse und das Fest.
 //!
 //! Aufbau: Listen (Listener) legt je Frame die Effekte der Ereignisse an und lässt abgelaufene fallen (Zeit nur aus
-//! `ShowClock`, kein Zufall); effects, looks und status rechnen rein und getestet, paint und paintmarks zeichnen.
-//! Draw ändert keinen Zustand außer gemessenen Textbreiten.
+//! `ShowClock`, kein Zufall); effects, looks und status rechnen rein und getestet, die `painted_*` zeichnen.
+//! Draw ändert keinen Zustand außer gemessenen Textbreiten. Ohne geladene gemalte Grafik zeichnet nichts.
 //!
-//! Abweichung von Go: `Drawer::draw` hat nur `&self`; der `Painter` (Vorlagen, gemessene Textbreiten) liegt in einer
-//! `RefCell`, die Bibliothek (Schrift, Münz-Sheet) ebenso. `sim.AurasOf` kommt als `AuraSource` in `Fx::new`
-//! (Standard: `pending::aura_of`, bis RU18 liefert), damit Tests und `still` eine feste Quelle setzen können.
+//! `Drawer::draw` hat nur `&self`; der `Painter` (gemessene Textbreiten) liegt in einer `RefCell`, die Bibliothek ebenso.
+//! `sim.AurasOf` kommt als `AuraSource` in `Fx::new` (Standard: `pending::aura_of`), damit Tests und `still` eine feste
+//! Quelle setzen können.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -45,7 +43,6 @@ mod painted_marks;
 pub mod painted_shots;
 mod painted_slams;
 pub mod painted_weather;
-pub mod paintmarks;
 pub mod pending;
 pub mod slams;
 pub mod spells;
@@ -72,10 +69,6 @@ mod textrule_tests;
 #[cfg(test)]
 mod world_tests;
 
-/// Das Münz-Sheet des Münzschauers (data/paper.json › muenze); props meldet es ebenfalls an, die Library lädt es einmal.
-pub const COIN_ASSET: &str = "icons/muenze";
-pub const COIN_ANIM: &str = "idle";
-
 /// `AuraSource` ist `sim.AurasOf`: die sichtbaren Passive eines Monarchen.
 pub type AuraSource = Rc<dyn Fn(&World, &Player) -> Vec<Aura>>;
 
@@ -94,7 +87,7 @@ pub struct Learned {
 
 /// `Fx` ist der Beitrag des Pakets: Drawer (`Layer::EFFECTS`), Listener und AssetSource (Go: `drawer`).
 pub struct Fx {
-    /// `None` (Tests): es fehlen nur die Texte und die Münzen
+    /// `None` (Tests): Dann rechnet `fx` nur und zeichnet nichts
     pub lib: Option<Rc<RefCell<Library>>>,
     /// Stufen des laufenden Frames
     pub stages: Vec<StageFx>,
@@ -103,8 +96,6 @@ pub struct Fx {
     /// je Monarch-Index
     pub learned: Vec<Learned>,
     pub cells: usize,
-    /// Fehlendes Blatt der gemalten Effekte ist gemeldet
-    warned: bool,
     /// `Behind` zeichnet, was hinter die Figuren gehört
     behind: bool,
     /// Uhr aller Effekte, steht in der Pause
@@ -115,7 +106,7 @@ pub struct Fx {
     aura_source: AuraSource,
 }
 
-/// `new` liefert den Drawer der Effekte; lib (Grafik) darf `None` sein, dann fehlen nur die Texte.
+/// `new` liefert den Drawer der Effekte; lib (Grafik) darf `None` sein, dann zeichnet er nichts.
 pub fn new(lib: Option<Rc<RefCell<Library>>>, aura_source: AuraSource) -> Fx {
     Fx {
         lib,
@@ -123,7 +114,6 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, aura_source: AuraSource) -> Fx {
         spare: Vec::new(),
         learned: Vec::new(),
         cells: 0,
-        warned: false,
         behind: false,
         time: ShowClock::default(),
         flashes: Flashes::default(),
@@ -133,9 +123,9 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, aura_source: AuraSource) -> Fx {
 }
 
 impl AssetSource for Fx {
-    /// Assets meldet die Münze für jedes Level.
+    /// Die gemalten Blätter lädt die Bibliothek mit dem Paket der Stufe, hier gibt es nichts zu melden.
     fn assets(&self, _level: &str, _w: &World) -> Vec<String> {
-        vec![COIN_ASSET.to_string()]
+        Vec::new()
     }
 }
 
@@ -166,10 +156,7 @@ impl Listener for Fx {
                     .for_each(|l| l.set = false);
             }
             s.painted = self.lib.as_ref().and_then(|l| painted::art_for(&l.borrow(), &st.level));
-            self.report_gap();
-            if s.painted.is_some() {
-                s.flights.update(w, &f.events, st.index);
-            }
+            s.flights.update(w, &f.events, st.index);
             s.expire(now);
             s.no_flash = f.settings.flashes_off;
             s.prepare(f.events_of(st.index), now);
@@ -197,18 +184,6 @@ impl Listener for Fx {
 }
 
 impl Fx {
-    /// Meldet einmal, wenn der gemalten Grafik ein Effektblatt fehlt und die Effekte darum im Papierschnitt bleiben.
-    fn report_gap(&mut self) {
-        let art = self.lib.as_ref().and_then(|l| l.borrow().painted.clone());
-        if self.warned {
-            return;
-        }
-        if let Some(id) = art.and_then(|a| painted::missing(&a)) {
-            self.warned = true;
-            k3c_platform::log::warn(texts::SHEET_MISSING, &[("blatt", &id)]);
-        }
-    }
-
     /// `stage_for` liefert die Effekte der Stufe i aus dem letzten Frame oder neue (nach einer Lücke leer); die Stufe
     /// verlässt die Listen und kommt am Ende des Frames zurück (Go teilt einen Zeiger).
     fn stage_for(&mut self, i: i64) -> StageFx {
@@ -269,39 +244,9 @@ impl Drawer for Fx {
         Layer::EFFECTS
     }
 
-    /// Draw zeichnet Status, Warnkreise, Geschosse und Effekte der Stufe, in der der Spieler der Zelle steht.
+    /// Draw zeichnet Status, Warnflächen, Geschosse und Effekte der Stufe, in der der Spieler der Zelle steht.
     fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
-        let Some(seat) = f.seat(c.player) else {
-            return;
-        };
-        let Some(w) = f.world(c) else {
-            return;
-        };
-        if self.draw_painted(dst, f, c) {
-            return;
-        }
-        #[cfg(test)]
-        crate::art::asked::form("Papier-Effekt");
-        let now = self.time.at(f.clock);
-        let mut paint = self.paint.borrow_mut();
-        let st = paint.stencils(dst);
-        let s = self.stage(seat.stage);
-        let k = scale_of(c, self.cells);
-        if let Some(s) = s {
-            st.marks(dst, (&s.marks, w), c, now, true);
-        }
-        paint.warn(dst, (w, self.lag(f)), c);
-        st.hazards(dst, w, c, now);
-        {
-            let lib = self.lib.as_ref().map(|l| l.borrow());
-            festival::draw(&paint.stencils(dst), dst, w, c, now, lib.as_deref());
-        }
-        paint.projectiles(dst, w, c);
-        if let Some(s) = s {
-            let mut lib = self.lib.as_ref().map(|l| l.borrow_mut());
-            paint.effects(dst, &s.effects, lib.as_deref_mut(), c, now, k);
-            st.marks(dst, (&s.marks, w), c, now, false);
-        }
+        self.draw_painted(dst, f, c);
     }
 }
 

@@ -1,22 +1,17 @@
 //! Port von `native/k3c-game/actors/figures.go`.
 //!
-//! Figuren mit Zustand: je Figur der Simulation (Stufe, Art, ID) ein Eintrag mit Rig-Actor bzw. Sheet, Pose, Richtung
-//! und dem Vor-Zustand. Listen gleicht die Einträge einmal je Frame mit der Welt ab; Draw liest sie nur (bis auf den
-//! Pose-Puffer des Actors, siehe draw.rs). Ab `figure` steht der Rest in `figures_pose.rs`.
-//!
-//! Abweichung von Go: Ein Rig-Actor braucht in Rust eine Zeichenfläche (Textur-Upload), die Listen nicht hat. Listen
-//! legt die Figur deshalb ohne Actor an (`pending`) und stellt die Pose vorläufig nur als Wert ein; `ensure_actors`
-//! legt die Actors beim ersten Zeichnen (oder beim Start) an und stellt die Pose dann am Actor ein.
+//! Figuren mit Zustand: je Figur der Simulation (Stufe, Art, ID) ein Eintrag mit Blatt, Pose, Richtung und dem
+//! Vor-Zustand. Listen gleicht die Einträge einmal je Frame mit der Welt ab; Draw liest sie nur. Ab `figure` steht der Rest
+//! in `figures_pose.rs`.
 
 use k3c_sim::state::{Troop, World as SimWorld};
 
 use super::Actors;
-use super::anim::{ANIM_ATTACK, ANIM_IDLE, MonarchFrame, Motion, Pose, Want, figure_want, monarch_want};
+use super::anim::{ANIM_ATTACK, ANIM_IDLE, Motion, Pose, Want, figure_want};
 use super::call::Caller;
 use super::catalog::{Look, UNIT_PX};
 use super::marks::carrying;
 use super::painted::{CROWN, LOAD, painted_want};
-use crate::art::Actor;
 use crate::art::skins::world_skins;
 use crate::view::frame::{Event, Frame};
 
@@ -37,7 +32,7 @@ pub struct Key {
     pub id: i64,
 }
 
-// Höhe des Turm-Platzes (Browser-Client: 270 Spiel-Pixel) und Abstand, ab dem eine Truppe auf ihrem Turm steht.
+// Höhe des Turm-Platzes ohne Fußpunkt im Blatt (270 Spiel-Pixel) und Abstand, ab dem eine Truppe auf ihrem Turm steht.
 pub const TOWER_LIFT: f64 = 270.0 / UNIT_PX;
 pub const ON_TOWER_MAX: f64 = 0.3;
 /// Bauer arbeitet, wenn er so nah am Ziel steht (Units)
@@ -50,16 +45,6 @@ pub const STEALTH_MAX: f64 = 0.35;
 /// figure ist eine Figur mit Zustand.
 pub struct Figure {
     pub look: Look,
-    /// `None`: Sheet (look.sheet), kaputt oder noch nicht angelegt (`pending`)
-    pub actor: Option<Actor>,
-    /// Rig fehlt: zeichnet nichts (gemeldet beim Anlegen)
-    pub broken: bool,
-    /// Der Rig-Actor wird beim nächsten `ensure_actors` angelegt (Abweichung von Go, siehe Kopf)
-    pub pending: bool,
-    /// Monarch auf dem Reittier des Katalogs (für das Anlegen des Actors)
-    pub mounted: bool,
-    /// Rig-Pfad des Reittiers des Monarchen (leer = Katalog-Standard, RU62.9)
-    pub mount: String,
     pub pose: Pose,
     pub left: bool,
     pub shift: f64,
@@ -73,14 +58,6 @@ pub struct Figure {
     pub known: bool,
     pub x: f64,
     pub cd: f64,
-    /// der Actor hat eine Pose (Umhang hängt)
-    pub posed: bool,
-    /// Pose seit der letzten Rechnung gewechselt
-    pub dirty: bool,
-    /// Darstellungszeit der Pose
-    pub posed_at: f64,
-    /// Gemaltes Blatt statt Rig und Papierbild (painted.rs)
-    pub painted: bool,
     /// Lage im Umlauf der Gangart 0 … 1, folgt dem zurückgelegten Weg
     pub phase: f64,
     /// Farben des zweiten Monarchen
@@ -114,19 +91,11 @@ impl Figure {
     pub fn tone(&self) -> f32 {
         self.swarm.map_or(1.0, super::swarm::Place::tone)
     }
-
-    /// hasGait meldet, ob das Reittier der Figur die Gangart hat (ohne Rig: alle).
-    pub fn has_gait(&self, g: &str) -> bool {
-        let Some(m) = self.actor.as_ref().and_then(|a| a.mount.as_ref()) else {
-            return true;
-        };
-        m.animations.get(g).is_some_and(|a| !a.gait.is_empty())
-    }
 }
 
 impl Actors {
     /// Listen gleicht die Figuren mit den Welten des Frames ab: neue anlegen, Zustand → Pose, verschwundene
-    /// entfernen, dann die Pose aller Rig-Figuren im Takt fortschreiben (pose.rs).
+    /// entfernen.
     pub fn listen(&mut self, f: &Frame) {
         if self.cat.is_none() {
             return;
@@ -141,13 +110,8 @@ impl Actors {
             let Some(w) = &st.world else {
                 continue;
             };
-            self.stage_painted = false;
-            if let Some(l) = &self.lib {
-                let l = l.borrow();
-                if l.loads(&st.level) {
-                    continue; // dort zeichnet niemand; Rig-Bilder zu laden, hielte die andere Hälfte auf
-                }
-                self.stage_painted = l.painted_level(&st.level).is_some();
+            if self.lib.as_ref().is_some_and(|l| l.borrow().loads(&st.level)) {
+                continue; // dort zeichnet niemand
             }
             self.listen_players(w, st.index, &f.events);
             self.scout(w);
@@ -163,11 +127,9 @@ impl Actors {
         self.bury(f);
         let generation = self.generation;
         self.figs.retain(|_, fg| fg.generation == generation); // Reihenfolge egal: entfernt nur
-        self.advance_all();
     }
 
     fn listen_players(&mut self, w: &SimWorld, stage: i64, events: &[Event]) {
-        let mount_ref = self.cat.as_ref().map_or(0.0, |c| c.mount_ref);
         for p in &w.players {
             let Some(mut look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
                 return;
@@ -177,33 +139,10 @@ impl Actors {
                 class: Class::Player,
                 id: p.id,
             };
-            let rider = self.rider_of(&k, p);
-            if let Some(r) = rider {
-                look.asset.clear();
-                look.asset.push_str(r);
-            }
-            let horse = rider.is_some() || self.cat.as_ref().is_some_and(|c| c.mount_of(&p.mount) == c.mount);
-            let stage_painted = self.stage_painted;
-            self.stage_painted = stage_painted && horse;
-            let mut fg = self.figure(k, look, true);
-            self.stage_painted = stage_painted;
-            let mount = self.cat.as_ref().map_or("", |c| c.mount_of(&p.mount));
-            if fg.mount != mount {
-                fg.mount = mount.to_string();
-                fg.actor = None;
-                fg.broken = false;
-                fg.pending = !fg.look.sheet && !fg.painted && self.lib.is_some();
-            }
-            let prev = MonarchFrame {
-                known: fg.known,
-                ..MonarchFrame::default()
-            };
-            let cur = MonarchFrame { known: true, vx: p.vx };
-            let want = if fg.painted {
-                self.king_want(&mut fg, p, stage, events)
-            } else {
-                monarch_want(prev, cur, mount_ref, |g| fg.has_gait(g))
-            };
+            look.asset.clear();
+            look.asset.push_str(self.rider_of(&k, p));
+            let mut fg = self.figure(k, look);
+            let want = self.king_want(&mut fg, p, stage, events);
             self.apply(&mut fg, &want);
             self.stride(&mut fg, p.x);
             fg.second = p.index % 2 == 1;
@@ -242,7 +181,7 @@ impl Actors {
             class: Class::Troop,
             id: t.id,
         };
-        let mut fg = self.figure(k, look.clone(), false);
+        let mut fg = self.figure(k, look.clone());
         let m = Motion {
             known: fg.known,
             prev_x: fg.x,
@@ -253,14 +192,7 @@ impl Actors {
         };
         let (want, dir) = troop_want(t.data_kind(), m, working(t), nearest_enemy_dir(w, t.x));
         let (want, dir) = self.at_festival(w, t, (want, dir));
-        if fg.painted {
-            self.walk(w, t, &mut fg, painted_want(want, t), dir);
-        } else {
-            self.apply(&mut fg, &want);
-            if dir != 0 {
-                fg.left = dir < 0;
-            }
-        }
+        self.walk(w, t, &mut fg, painted_want(want, t), dir);
         fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
         fg.known = true;
         fg.x = t.x;
@@ -269,8 +201,7 @@ impl Actors {
         fg.lift = look.lift;
         fg.side = 0.0;
         if on_tower(w, t) {
-            let place = if fg.painted { self.tower_place(w, t) } else { None };
-            let (up, side) = place.unwrap_or((TOWER_LIFT, 0.0));
+            let (up, side) = self.tower_place(w, t).unwrap_or((TOWER_LIFT, 0.0));
             fg.lift += up;
             fg.side = side;
         }

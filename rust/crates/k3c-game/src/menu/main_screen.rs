@@ -10,10 +10,8 @@ use std::cell::{Cell as StdCell, RefCell};
 use k3c_platform::Canvas;
 
 use super::Shared;
-use super::art::MAIN_ART;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, device_name, first, move_sel, run};
-use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GOLD, MAT_GREEN, MAT_PURPLE, Material};
 use super::options::new_options;
 use super::saves::new_saves;
 use super::texts::{TextKey, tr, tr1};
@@ -48,7 +46,6 @@ const MAIN_SUBS: [TextKey; MAIN_COUNT as usize] = [
     TextKey::OptionsSub,
     TextKey::QuitSub,
 ];
-const MAIN_MATS: [Material; MAIN_COUNT as usize] = [MAT_GOLD, MAT_GREEN, MAT_BLUE, MAT_PURPLE, MAT_CORAL];
 
 /// MainScreen ist das Hauptmenü.
 pub struct MainScreen {
@@ -153,9 +150,7 @@ impl MainScreen {
             let mut r = Row {
                 label: tr(lang, MAIN_LABELS[u]),
                 value: tr(lang, MAIN_SUBS[u]),
-                mat: MAIN_MATS[u],
                 off: self.off(i),
-                art: MAIN_ART[u].to_string(),
                 ..Row::default()
             };
             if i == MAIN_CONTINUE {

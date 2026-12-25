@@ -9,66 +9,6 @@ fn want(anim: &str) -> Want {
     }
 }
 
-fn gait_want(g: &str) -> Want {
-    Want {
-        anim: g.into(),
-        gait: g.into(),
-        ..Want::default()
-    }
-}
-
-/// Fälle aus src/scenes/render/mountGait.test.ts; im Stand steht das Rig in der Gangart stand (statt Schritt-Bild 0).
-#[test]
-fn mount_gait_faelle() {
-    let cases = [
-        (0.0, 5.0, GAIT_STAND, false),
-        (1.0, 5.0, GAIT_WALK, true),
-        (-3.0, 5.0, GAIT_TROT, true),
-        (5.0, 5.0, GAIT_GALLOP, true),
-        (2.0, 0.0, GAIT_GALLOP, true), // ohne Referenz Galopp
-        (0.05, 5.0, GAIT_STAND, false),
-    ];
-    for (vx, r, gait, moving) in cases {
-        assert_eq!(mount_gait(vx, r), (gait, moving), "mount_gait({vx}, {r})");
-    }
-}
-
-/// Fehlt dem Reittier eine Gangart (Elefant ohne Galopp), gilt die nächst langsamere (mountedAnim.ts: Rückfall).
-#[test]
-fn fallback_gait_faelle() {
-    let elefant = |g: &str| [GAIT_STAND, GAIT_WALK, GAIT_TROT].contains(&g);
-    assert_eq!(fallback_gait(GAIT_GALLOP, elefant), GAIT_TROT, "Elefant Galopp");
-    assert_eq!(fallback_gait(GAIT_WALK, elefant), GAIT_WALK, "Elefant Schritt");
-    assert_eq!(fallback_gait("flug", elefant), "flug", "unbekannte Gangart");
-}
-
-/// Fälle aus src/scenes/render/monarchAnim.test.ts, beritten wie mountView.ts: Tod und Respawn zu Fuß (das Rig hat
-/// ohne death und respawn, B-930), Treffer und Münze-Geben zeigt der Reiter nicht.
-#[test]
-fn monarch_want_faelle() {
-    let all = |_: &str| true;
-    let alive = MonarchFrame { known: true, vx: 0.0 };
-    let cases = [
-        ("steht", alive, alive, gait_want(GAIT_STAND)),
-        ("erstes Bild", MonarchFrame::default(), alive, gait_want(GAIT_STAND)),
-        (
-            "läuft",
-            alive,
-            MonarchFrame { known: true, vx: 3.0 },
-            gait_want(GAIT_TROT),
-        ),
-        (
-            "rennt nach links",
-            alive,
-            MonarchFrame { known: true, vx: -5.0 },
-            gait_want(GAIT_GALLOP),
-        ),
-    ];
-    for (name, prev, cur, w) in cases {
-        assert_eq!(monarch_want(prev, cur, 5.0, all), w, "{name}");
-    }
-}
-
 /// Next: dieselbe Animation läuft weiter, ein neuer Schlag beginnt neu, eine laufende Einmal-Animation geht einer
 /// Schleife vor, der Tod geht allem vor und hält.
 #[test]
@@ -120,7 +60,7 @@ fn next_death_holds() {
 }
 
 #[test]
-fn anim_time_and_sheet_frame() {
+fn anim_time_faelle() {
     let pose = |start: f64, dur: f64, hold: bool| Pose {
         start,
         dur,
@@ -132,16 +72,6 @@ fn anim_time_and_sheet_frame() {
     assert!((0.99..1.0).contains(&got), "Halten: {got}");
     assert_eq!(anim_time(&pose(2.0, 1.0, false), 2.25, 0.5), 0.25, "Einmal");
     assert_eq!(anim_time(&pose(2.0, 0.0, false), 1.0, 0.0), 0.0, "vor dem Beginn");
-    assert!(
-        sheet_frame(1.1, 8.0, 8, false) == 0
-            && sheet_frame(0.5, 8.0, 8, false) == 4
-            && sheet_frame(3.0, 8.0, 8, true) == 7,
-        "sheet_frame"
-    );
-    assert!(
-        sheet_frame(1.0, 0.0, 8, false) == 0 && sheet_frame(1.0, 8.0, 0, false) == 0,
-        "sheet_frame ohne Bilder oder Bildrate"
-    );
 }
 
 /// Fälle aus animate in worldRenderer.ts: Bewegung über MOVING_PX läuft und dreht, ein steigender Cooldown schlägt.

@@ -1,14 +1,14 @@
 //! Port von `native/k3c-game/menu/worldpick.go`: die Weltauswahl (B-938), erster Schritt von „Neues Spiel“. Links/Rechts
 //! blättert durch die Welten der Session (`Session::world_list`), A wählt sie und öffnet die Lobby mit dem bestätigenden
-//! Gerät als Spieler 1, B geht zurück ins Hauptmenü. Mit gemalten Bildern zeigt die Seite die Karten der Welten
-//! nebeneinander (`scenic_cards.rs`), sonst das große Weltbild mit dem Namen darüber (der Name ist Schrift).
+//! Gerät als Spieler 1, B geht zurück ins Hauptmenü. Die Seite zeigt die gemalten Karten der Welten nebeneinander
+//! (`scenic_cards.rs`).
 
 use std::cell::RefCell;
 
 use k3c_platform::Canvas;
 
 use super::Shared;
-use super::draw::{Hero, Page};
+use super::draw::Page;
 use super::keys::{Base, Handler, Key, Note, cycle, run};
 use super::lobby::{LobbyScreen, new_lobby};
 use super::main_screen::by_hint;
@@ -49,25 +49,13 @@ impl WorldPickScreen {
         lb
     }
 
-    /// Baut die Seite: Titel, Weltbild mit Name, Hinweis.
+    /// Baut die Seite: Titel, Karten der Welten (B-1383), Hinweis.
     pub fn fill(&self, lang: &str) {
         let mut p = self.pg.borrow_mut();
         p.reset(&tr(lang, TextKey::LobbyTitle));
         p.sub = tr(lang, TextKey::World);
-        if let Some(cards) = self.m.borrow().world_cards(&self.list) {
-            p.cards = cards; // gemalt: alle Welten nebeneinander (B-1383)
-            p.card_sel = usize::try_from(self.sel).unwrap_or(0);
-        } else if let Some(w) = self.list.get(self.sel as usize) {
-            let name = if w.name.is_empty() { &w.id } else { &w.name };
-            p.hero = Hero {
-                on: true,
-                name: name.clone(),
-                art: self.m.borrow().world_asset(&w.id, true),
-                left: self.list.len() > 1,
-                right: self.list.len() > 1,
-                dev: w.repo,
-            };
-        }
+        p.cards = self.m.borrow().world_cards(&self.list);
+        p.card_sel = usize::try_from(self.sel).unwrap_or(0);
         p.note = self.base.note.text(lang);
         p.bad = self.base.note.bad;
         p.hint = by_hint(lang, TextKey::WorldHint, &self.base);

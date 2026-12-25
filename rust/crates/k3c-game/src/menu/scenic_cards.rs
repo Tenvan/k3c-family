@@ -12,9 +12,10 @@ use super::scenic::{DUSK, GOLD, PALE};
 use crate::art::gilt::{self, GILT};
 use crate::art::{STAND, STANDARD_WORLD, stamp_on};
 use crate::view::cell::Cell;
-use crate::view::screen::Ground;
 use crate::view::session::WorldInfo;
 
+/// Das Dev-Symbol einer Repo-Welt (B-1210); Schrift statt Grafik, damit es ohne eigenes Bild auskommt.
+const DEV_MARK: &str = "DEV";
 /// Höchstens so viele Karten stehen nebeneinander.
 pub const SHOWN: usize = 4;
 /// Maße bei 1920×1080: übrige und gewählte Karte, Abstand und Höhe der gemeinsamen Mitte.
@@ -26,7 +27,7 @@ const MIDDLE: f64 = 496.0;
 /// Eine Karte der Weltauswahl.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Card {
-    /// gemalte Karte und Trophäe als `gruppe/id` (Trophäe leer: keine)
+    /// gemalte Karte und Trophäe als `gruppe/id` (leer: keine, die Karte bleibt dunkel und trägt nur den Namen)
     pub art: String,
     pub trophy: String,
     pub name: String,
@@ -53,21 +54,19 @@ pub fn card_places(n: usize, sel: usize) -> (usize, Vec<(f64, f64, f64, f64)>) {
 }
 
 impl Menus {
-    /// Die Karten der Welten; `None`, wenn die gemalten Bilder fehlen (dann das große Weltbild wie bisher). Fehlt einer
-    /// Welt die Karte, gilt die der Standard-Welt.
-    pub fn world_cards(&self, list: &[WorldInfo]) -> Option<Vec<Card>> {
-        let has = self.painted.as_deref()?;
+    /// Die Karten der Welten. Fehlt einer Welt die Karte, gilt die der Standard-Welt, fehlt auch die, bleibt sie dunkel.
+    pub fn world_cards(&self, list: &[WorldInfo]) -> Vec<Card> {
+        let has = |id: &str| self.painted.as_ref().is_some_and(|p| p(id));
+        let view = |world: &str| self.views.of(world).filter(|v| has(&v.card));
         list.iter()
             .map(|w| {
-                let own = self.views.of(&w.id).filter(|v| has(&v.card));
-                let view = own.or_else(|| self.views.of(STANDARD_WORLD).filter(|v| has(&v.card)))?;
-                let trophy = Some(view.trophy.clone()).filter(|t| has(t));
-                Some(Card {
-                    art: view.card.clone(),
-                    trophy: trophy.unwrap_or_default(),
+                let view = view(&w.id).or_else(|| view(STANDARD_WORLD));
+                Card {
+                    art: view.map(|v| v.card.clone()).unwrap_or_default(),
+                    trophy: view.map(|v| v.trophy.clone()).filter(|t| has(t)).unwrap_or_default(),
                     name: if w.name.is_empty() { &w.id } else { &w.name }.clone(),
                     dev: w.repo,
-                })
+                }
             })
             .collect()
     }
@@ -103,19 +102,14 @@ impl Painter {
     pub(super) fn cards_page(&mut self, dst: &mut dyn Canvas, c: &Cell, pg: &Page, a: f64) {
         let f = Frame::of(c);
         let win = c.rect;
-        // über der lebenden Welt abgedunkelt, ohne sie ein ruhiger dunkler Grund
-        let dark = if matches!(self.ground, Ground::World { .. }) {
-            fade(DUSK, 0.72 * a)
-        } else {
-            DUSK
-        };
+        // über der lebenden Welt abgedunkelt; ohne sie liegt der dunkle Grund schon
         self.rect(
             dst,
             win.min.x as f64,
             win.min.y as f64,
             win.dx() as f64,
             win.dy() as f64,
-            dark,
+            fade(DUSK, 0.72 * a),
         );
         let px = 84.0 * f.k;
         let (w, _) = self.measure(&pg.title, px);
@@ -162,7 +156,12 @@ impl Painter {
         self.rect(dst, x, y, w, h, rgb(0x0c171d));
         if let Some(lib) = &self.lib {
             let mut lib = lib.borrow_mut();
-            if lib.still(&card.art, dst)
+            #[cfg(test)]
+            if card.art.is_empty() {
+                crate::art::asked::lack("weltbilder/standard-karte", STAND);
+            }
+            if !card.art.is_empty()
+                && lib.still(&card.art, dst)
                 && let Some(clip) = lib.still_clip(&card.art, STAND)
             {
                 let to = Rect::new(x as f32, y as f32, w as f32, h as f32);
@@ -178,13 +177,7 @@ impl Painter {
         }
         if card.dev {
             let px = 30.0 * f.k;
-            self.shadowed(
-                dst,
-                super::hero::DEV_MARK,
-                (x + 14.0 * f.k, y + 12.0 * f.k),
-                px,
-                (GOLD, a),
-            );
+            self.shadowed(dst, DEV_MARK, (x + 14.0 * f.k, y + 12.0 * f.k), px, (GOLD, a));
         }
         let px = if sel { 52.0 } else { 38.0 } * f.k;
         let (tw, _) = self.measure(&card.name, px);

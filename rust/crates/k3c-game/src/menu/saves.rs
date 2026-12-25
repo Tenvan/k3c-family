@@ -13,7 +13,7 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, move_sel, run, window};
-use super::layout::{MAT_BLUE, MAX_ROWS};
+use super::layout::MAX_ROWS;
 use super::main_screen::by_hint;
 use super::saves_preview::preview_of;
 use super::texts::{TextKey, tr, tr1};
@@ -149,11 +149,7 @@ impl SavesScreen {
         let from = window(self.sel, n as i64, MAX_ROWS as i64) as usize;
         let offset = self.m.borrow().utc_offset_min;
         for e in &self.list[from.min(n)..n.min(from + MAX_ROWS)] {
-            let mut r = save_row(lang, e, offset);
-            if e.loadable {
-                r.art = self.m.borrow().world_asset(&e.world, false); // kleines Bild der Welt (B-938)
-            }
-            p.add(r);
+            p.add(save_row(lang, e, offset));
         }
         p.sel = self.sel - from as i64;
         if let Some(e) = self.list.get(self.sel as usize) {
@@ -229,12 +225,11 @@ impl Screen for SavesScreen {
     }
 }
 
-/// Die Karte eines Spielstands: Name links; rechts Tag, Stufen und Zeit bzw. der Grund, warum er nicht ladbar ist.
+/// Die Zeile eines Spielstands: Name links; rechts Tag, Stufen und Zeit bzw. der Grund, warum er nicht ladbar ist.
 /// `utc_offset_min` ist der Versatz der Ortszeit zu UTC in Minuten.
 pub fn save_row(lang: &str, e: &SaveInfo, utc_offset_min: i64) -> Row {
     let mut r = Row {
         label: e.name.clone(),
-        mat: MAT_BLUE,
         ..Row::default()
     };
     if !e.loadable {

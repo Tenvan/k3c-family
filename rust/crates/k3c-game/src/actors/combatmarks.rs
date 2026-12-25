@@ -2,22 +2,18 @@
 //!
 //! Anzeigen der Kampfregeln an den Figuren (KS5, B-934, docs/rules/kampf.md): Krone am Kopf des Monarchen und auf dem
 //! Kopf ihres Trägers (Gegner oder Mitspieler), Monarch ohne Krone, Banner am Monarchen, Schild des Gruppenführers und
-//! die dezente Gruppenmarke der Truppe. Krone, Banner und Schild (B-940: icons/icon-krone, objekte/banner-angriff und
-//! objekte/schild-gruppenfuehrer, Varianten je Spieler) sind an einer gemalten Figur gemalt, sonst Papierschnitt; die
-//! Gruppenmarke ist auf Papier eine Scheibe. Fliegende und liegende Kronen, Portal-HP und Zahlstellen zeichnet props.
+//! die dezente Gruppenmarke der Truppe am Boden, alle aus gemalten Blättern (painted_signs.rs). Fliegende und liegende
+//! Kronen, Portal-HP und Zahlstellen zeichnet props.
 
-use k3c_platform::{Affine, Canvas};
+use k3c_platform::Canvas;
 use k3c_sim::state::shared::CROWN_PLAYER;
 use k3c_sim::state::{Player, Troop, World as SimWorld};
 
 use super::Actors;
-use super::anim::sheet_frame;
-use super::draw::straight_tint;
 use super::figures::{Class, Figure, Key};
-use super::markdraw::{Anchor, Ink, marks_anchor, tint};
-use super::marks::{BoxPx, LOAD_HEIGHT, LOAD_SIDE, load_offset, player_color};
+use super::markdraw::MARKS_HALF;
+use super::marks::{LOAD_HEIGHT, LOAD_SIDE, load_offset};
 use super::painted_signs::{Badge, GROUP_SIGN};
-use crate::art::Sheet;
 use crate::view::cell::Cell;
 
 // Assets der Anzeigen (data/paper.json › objekte) und die Animationen ihrer Varianten (Spieler 1 bis 4, 0 = ohne).
@@ -48,7 +44,7 @@ pub const CROWN_SCALE: f64 = 0.75;
 /// Fuß der Krone über der Oberkante der Figur
 pub const CROWN_ABOVE: f64 = 10.0;
 
-/// Deckkraft des Spieler-Punkts ohne Krone, relativ zu markerAlpha
+/// Deckkraft der Spieler-Marke ohne Krone
 pub const BARE_ALPHA: f64 = 0.3;
 
 /// Abstand des Stocks in Vielfachen des Last-Versatzes (hinter dem Rücken)
@@ -58,52 +54,6 @@ pub const BANNER_OFFSET: f64 = 1.6;
 pub const SHIELD_SIDE: f64 = 16.0;
 /// Mitte des 28-px-Bilds über seinem Fuß
 pub const SHIELD_CENTER: f64 = 12.0;
-
-pub const GROUP_DOT: f64 = 6.0;
-pub const GROUP_DOT_ALPHA: f64 = 0.7;
-
-/// markAssets nennt die Papier-Bilder der Anzeigen, die actors für jedes Level anmeldet.
-pub const MARK_ASSETS: [&str; 3] = [BANNER_ASSET, CROWN_ASSET, SHIELD_ASSET];
-
-impl Ink {
-    /// sprite zeichnet Bild i des Sheets mit dem Fuß bei (ox, oy) px vom Bezugspunkt (oy nach oben), um scale
-    /// vergrößert, bei flip gespiegelt, mit Deckkraft alpha. Die Matrix und die Farbskala von Go (`op`) liegen hier
-    /// auf dem Stack.
-    #[allow(
-        clippy::too_many_arguments,
-        clippy::cast_possible_truncation,
-        clippy::cast_precision_loss
-    )]
-    pub fn sprite(
-        &self,
-        dst: &mut dyn Canvas,
-        a: Anchor,
-        s: &Sheet,
-        i: i64,
-        (ox, oy): (f64, f64),
-        scale: f64,
-        flip: bool,
-        alpha: f64,
-    ) {
-        let Some(f) = s.frame(i) else {
-            return;
-        };
-        if s.fw <= 0 || s.fh <= 0 {
-            return;
-        }
-        let (fw, fh, px) = (s.fw as f64, s.fh as f64, s.units_per_px * a.s * scale);
-        let mut g = Affine::IDENTITY;
-        if flip {
-            g.scale(-1.0, 1.0);
-            g.translate(fw as f32, 0.0);
-        }
-        g.translate((-s.origin_x * fw) as f32, (-s.origin_y * fh) as f32);
-        g.scale(px as f32, px as f32);
-        g.translate((a.sx + ox * a.s) as f32, (a.sy - oy * a.s) as f32);
-        let al = alpha as f32;
-        dst.sprite_tf(f.tex, f.src, g, straight_tint(al)); // gerade Tönung (B-1061)
-    }
-}
 
 /// crownCarrier: Der Monarch p trägt die Krone eines Mitspielers (CrownPlayer, Träger ist er).
 pub fn crown_carrier(w: &SimWorld, p: &Player) -> bool {
@@ -120,41 +70,22 @@ pub fn banner_flip(left: bool) -> bool {
 }
 
 impl Actors {
-    /// badge zeichnet das Zeichen b mit der Deckkraft der Figur: an einer gemalten Figur nur das gemalte Blatt (B-1383), sonst
-    /// das Papierblatt am Bezugspunkt a.
-    fn badge(&self, dst: &mut dyn Canvas, a: Anchor, at: (&Cell, &Figure, f64), b: Badge) {
-        let fg = at.1;
-        if self.ground_sign(dst, at, b, fg.ui) {
-            return;
-        }
-        let (Some(lib), Some(ink)) = (&self.lib, &self.ink) else {
-            return;
-        };
-        if let Some(s) = lib.borrow().sheet(b.id, b.anim) {
-            #[allow(clippy::cast_possible_wrap)]
-            let i = sheet_frame(self.now, s.fps, s.frames.len() as i64, false);
-            ink.sprite(dst, a, s, i, b.at, b.size, b.flip, fg.ui);
-        }
-    }
-
     /// crown zeichnet die Krone mit dem Fuß cy Spiel-Pixel über dem Fußpunkt der Figur.
-    pub fn crown(&self, dst: &mut dyn Canvas, a: Anchor, at: (&Cell, &Figure, f64), cy: f64) {
+    pub fn crown(&self, dst: &mut dyn Canvas, at: (&Cell, &Figure, f64), cy: f64) {
         let b = Badge {
             size: CROWN_SCALE,
             ..Badge::new(CROWN_ASSET, (0.0, cy))
         };
-        self.badge(dst, a, at, b);
+        self.ground_sign(dst, at, b, at.1.ui);
     }
 
-    /// playerMarks zeichnet Krone (am Kopf bzw. getragen) und Banner des Monarchen.
+    /// playerMarks zeichnet die getragene Krone eines Mitspielers (die eigene steckt im Bild des Königs) und das Banner.
     pub fn player_marks(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, p: &Player, w: &SimWorld) {
-        let Some(a) = marks_anchor(c, fg, p.x) else {
+        if !c.camera.visible(p.x, MARKS_HALF) {
             return;
-        };
-        let top = self.top_px(fg);
-        // Der gemalte König trägt seine Krone auf dem Kopf
-        if (p.crown.is_none() && !fg.painted) || crown_carrier(w, p) {
-            self.crown(dst, a, (c, fg, p.x), top + CROWN_ABOVE);
+        }
+        if crown_carrier(w, p) {
+            self.crown(dst, (c, fg, p.x), self.top_px(fg) + CROWN_ABOVE);
         }
         if p.banner != 0 {
             let b = Badge {
@@ -162,7 +93,7 @@ impl Actors {
                 flip: banner_flip(fg.left),
                 ..Badge::new(BANNER_ASSET, (load_offset(fg.left) * BANNER_OFFSET, 0.0))
             };
-            self.badge(dst, a, (c, fg, p.x), b);
+            self.ground_sign(dst, (c, fg, p.x), b, fg.ui);
         }
     }
 
@@ -174,30 +105,19 @@ impl Actors {
                 class: Class::Troop,
                 id: t.id,
             };
-            if let Some(fg) = self.figs.get(&k).filter(|fg| !fg.broken) {
+            if let Some(fg) = self.figs.get(&k) {
                 self.ground_sign(dst, (c, fg, t.x), Badge::new(GROUP_SIGN, (0.0, 0.0)), fg.ui);
             }
         }
     }
 
-    /// leaderMarks zeichnet das Schild des Gruppenführers, sonst bei zugeordneter Papier-Truppe die dezente Gruppenmarke über
-    /// dem Kopf. Gruppen gehören keinem Spieler (t.Group ist eine Truppen-ID): das Schild nutzt die Grundvariante.
-    pub fn leader_marks(&self, dst: &mut dyn Canvas, a: Anchor, (c, fg): (&Cell, &Figure), t: &Troop, top: f64) {
-        let Some(ink) = &self.ink else {
-            return;
-        };
+    /// Das Schild des Gruppenführers. Gruppen gehören keinem Spieler (t.group ist eine Truppen-ID): das Schild nutzt die
+    /// Grundvariante.
+    pub fn leader_shield(&self, dst: &mut dyn Canvas, (c, fg): (&Cell, &Figure), t: &Troop, top: f64) {
         if t.leader {
             let ox = -load_offset(fg.left) * SHIELD_SIDE / LOAD_SIDE;
             let b = Badge::new(SHIELD_ASSET, (ox, top * LOAD_HEIGHT - SHIELD_CENTER));
-            self.badge(dst, a, (c, fg, t.x), b);
-        } else if t.group != 0 && !fg.painted {
-            let b = BoxPx {
-                cx: 0.0,
-                cy: top + GROUP_DOT,
-                w: GROUP_DOT,
-                h: GROUP_DOT,
-            };
-            ink.oval(dst, a, b, tint(player_color(t.group), GROUP_DOT_ALPHA * fg.ui));
+            self.ground_sign(dst, (c, fg, t.x), b, fg.ui);
         }
     }
 }

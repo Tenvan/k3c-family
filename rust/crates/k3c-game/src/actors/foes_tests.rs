@@ -189,7 +189,7 @@ fn endbosse_mit_eigenem_blatt_oder_ersatz() {
             let w = world(0.0, &[(9, kind, true, 5.0)]);
             let mut a = actors();
             a.listen(&frame(1.0, &w, &[]));
-            assert!(foe(&a).painted && foe(&a).look.asset == sheet, "{kind}");
+            assert!(foe(&a).look.asset == sheet, "{kind}");
             let mut a = forest();
             a.listen(&frame(1.0, &w, &[]));
             let base = a.cat.as_ref().and_then(|c| c.enemy(kind, true)).expect("Ersatz");
@@ -221,8 +221,5 @@ fn fliegende_schweben_und_fallen() {
         let (rat, rat_k) = shadow_of(art, "gegner/rattenschwarm", &Clip { w: 99.0, ..c });
         assert!(bat < rat && bat_k < rat_k);
         assert!((rat - c.w / c.density).abs() < 1e-6, "Schatten nach dem ruhenden Bild");
-        let mut a = forest();
-        a.listen(&frame(1.0, &w, &[]));
-        assert!(foe(&a).lift > 3.0, "Papier fliegt über den Fußpunkt");
     });
 }

@@ -136,7 +136,7 @@ impl Show<'_> {
     /// Belegt das Band `(from, to)` der Zelle mit der Kachel, um `(dx, dy)` Punkte verschoben; nur der Quellausschnitt wird
     /// gekürzt.
     fn tiles_in(&mut self, id: &str, anim: &str, (dx, dy): (f64, f64), (from, to): (f32, f32), alpha: f32) {
-        let Some(c) = self.art.clip(id, anim).copied() else {
+        let Some(c) = self.leaf_of(id, anim).copied() else {
             return;
         };
         let k = UNIT / c.density;

@@ -1,4 +1,4 @@
-//! Gemalte Zeichen: je Spieler eine eigene Marke; Krone, Banner, Schild, Beute und Last einer gemalten Figur sind nie Papier und
+//! Gemalte Zeichen: je Spieler eine eigene Marke; Krone, Banner, Schild, Beute und Last einer Figur sind gemalte Blätter,
 //! nie eine Farbform.
 
 use std::rc::Rc;
@@ -8,15 +8,14 @@ use k3c_platform::{Affine, Canvas, Filter, FontId, Frame as Sheet, Paint, Rect, 
 use k3c_sim::state::shared::{CROWN_ENEMY, CROWN_PLAYER};
 use k3c_sim::state::{Crown, Enemy, Job, Player, Troop, World};
 
-use super::super::combatmarks::{BANNER_ASSET, CROWN_ASSET, MARK_ASSETS, SHIELD_ASSET, VARIANT_ANIMS};
+use super::super::combatmarks::{BANNER_ASSET, CROWN_ASSET, SHIELD_ASSET};
 use super::super::gestures::gestures_tests::{actors, frame};
 use super::*;
-use crate::art::packs_testutil::{grafik, png};
-use crate::art::{Clip, Config, Levels, Library, Painted};
+use crate::art::{Clip, Painted, asked};
 use crate::view::cell::{new_camera, rect};
 use crate::view::frame::{Scenery, Seat};
 
-/// Texturen der gemalten Zeichen im Test; Papierblätter und Formen zählen ab [`PAPER`].
+/// Texturen der gemalten Zeichen im Test; im Lauf hochgeladene Texturen zählen ab [`OWN`].
 const CROWN: TexId = TexId(1);
 const BANNER: TexId = TexId(2);
 const SHIELD: TexId = TexId(3);
@@ -25,7 +24,7 @@ const LOOT: TexId = TexId(5);
 const LOAD: TexId = TexId(6);
 const RINGS: [TexId; 2] = [TexId(7), TexId(8)];
 const BODY: TexId = TexId(9);
-const PAPER: u32 = 1000;
+const OWN: u32 = 1000;
 
 fn clip() -> Clip {
     Clip {
@@ -71,7 +70,7 @@ impl Canvas for Seen {
     }
     fn texture_with(&mut self, _: &[u8], _: u32, _: u32, _: Filter) -> TexId {
         self.made += 1;
-        TexId(PAPER + self.made)
+        TexId(OWN + self.made)
     }
     fn free_texture(&mut self, _: TexId) {}
     fn layer(&mut self, z: u32) {
@@ -104,32 +103,6 @@ impl Canvas for Seen {
     fn text_width(&self, _: FontId, _: &str, _: f32) -> f32 {
         0.0
     }
-}
-
-/// Bibliothek, in der Krone, Banner und Schild als Papierblätter geladen sind.
-fn paper_library(dst: &mut dyn Canvas) -> Library {
-    let root = grafik("zeichen");
-    let anims = VARIANT_ANIMS.map(|a| format!(r#""{a}":{{"frames":1,"fps":1,"datei":"idle.png"}}"#));
-    for id in MARK_ASSETS {
-        let dir = root.join(id);
-        std::fs::create_dir_all(&dir).expect("Ordner");
-        png(&dir.join("idle.png"), 8, 8);
-        let text = format!(
-            r#"{{"id":"{id}","rahmen":[-4,-8,8,8],"frameW":8,"frameH":8,"animationen":{{{}}}}}"#,
-            anims.join(",")
-        );
-        std::fs::write(dir.join("manifest.json"), text).expect("Manifest");
-    }
-    let config = Config {
-        grafik_dir: root,
-        font_path: "gibt-es-nicht.ttf".into(),
-        ..Config::default()
-    };
-    let mut lib = Library::new(config).expect("Bibliothek");
-    let level = Levels::from([("forest".to_string(), MARK_ASSETS.map(String::from).to_vec())]);
-    lib.set_levels(&level, dst).expect("Papierblätter");
-    let _ = std::fs::remove_dir_all(&lib.config().grafik_dir);
-    lib
 }
 
 /// Gemalte Figuren und, mit `signs`, die gemalten Blätter ihrer Zeichen.
@@ -209,19 +182,17 @@ fn marked_world(facing: i64) -> World {
     }
 }
 
-/// Zeichnet die Welt einmal ganz; `art` ist die gemalte Grafik, `None` lässt alles auf Papier.
-fn draw_all(art: Option<Painted>, facing: i64) -> Seen {
+/// Zeichnet die Welt einmal ganz.
+fn draw_all(art: Painted, facing: i64) -> Seen {
     draw_in(art, facing, Scenery::None)
 }
 
 /// Wie [`draw_all`], auch als Startfilm oder Kulisse des Menüs.
-fn draw_in(art: Option<Painted>, facing: i64, scenery: Scenery) -> Seen {
+fn draw_in(art: Painted, facing: i64, scenery: Scenery) -> Seen {
     with_profile("k2c", || {
         let mut dst = Seen::default();
-        let mut lib = paper_library(&mut dst);
-        lib.painted = art.map(Rc::new);
         let mut a = actors();
-        a.lib = Some(Rc::new(std::cell::RefCell::new(lib)));
+        a.lib.as_ref().expect("Bibliothek").borrow_mut().painted = Some(Rc::new(art));
         let mut f = frame(1.0, &marked_world(facing), &[]);
         f.seats = [0, 1]
             .map(|n| Seat {
@@ -232,7 +203,6 @@ fn draw_in(art: Option<Painted>, facing: i64, scenery: Scenery) -> Seen {
             .to_vec();
         f.scenery = scenery;
         a.listen(&f);
-        a.figs.values_mut().for_each(|fg| fg.pending = false); // Papier ohne Rig: nur die Zeichen zählen
         a.draw(&mut dst, &f, &cell());
         dst
     })
@@ -240,8 +210,8 @@ fn draw_in(art: Option<Painted>, facing: i64, scenery: Scenery) -> Seen {
 
 /// B-1383: Krone beim Dieb und beim Träger, Angriffsbanner, Schild, Marke, Beute und Last kommen aus dem gemalten Paket.
 #[test]
-fn gemalte_figur_fragt_kein_papierblatt_an() {
-    let seen = draw_all(Some(painted(true)), 1);
+fn jedes_zeichen_nimmt_sein_gemaltes_blatt() {
+    let seen = draw_all(painted(true), 1);
     let mut got: Vec<TexId> = seen.signs.iter().map(|s| s.0).collect();
     got.sort_unstable();
     assert_eq!(got, [CROWN, CROWN, BANNER, SHIELD, GROUP, LOOT, LOAD]);
@@ -254,7 +224,7 @@ fn ringed(scenery: Scenery) -> Vec<(TexId, u32)> {
     for (id, tex) in PLAYER_SIGNS.into_iter().zip(RINGS) {
         art.add(id, "idle", Clip { tex, ..clip() });
     }
-    draw_in(Some(art), 1, scenery).order
+    draw_in(art, 1, scenery).order
 }
 
 /// Kränze liegen am Boden, in der Szene und hinter jeder Truppe: Der Trupp steht dicht, und keiner hat den Kranz des
@@ -288,18 +258,30 @@ fn film_und_kulisse_haben_keine_marken() {
     }
 }
 
-/// Fehlt das gemalte Blatt, bleibt die Stelle leer: weder Papier noch Farbform an einer gemalten Figur.
+/// Fehlt das gemalte Blatt, bleibt die Stelle leer, ohne Farbform, und die Lücke meldet sich.
 #[test]
-fn ohne_gemaltes_blatt_erscheint_kein_papier() {
-    let seen = draw_all(Some(painted(false)), 1);
+fn ohne_gemaltes_blatt_bleibt_die_stelle_leer() {
+    asked::take();
+    let seen = draw_all(painted(false), 1);
     assert_eq!((seen.signs, seen.forms), (Vec::new(), 0));
+    let missing = format!("{:?}", asked::take());
+    for id in [
+        CROWN_ASSET,
+        BANNER_ASSET,
+        SHIELD_ASSET,
+        GROUP_SIGN,
+        LOOT_SIGN,
+        LOAD_SIGN,
+    ] {
+        assert!(missing.contains(id), "{id}: {missing}");
+    }
 }
 
 /// Der Wimpel weht vom König weg, auch gemalt.
 #[test]
 fn gemaltes_banner_spiegelt_mit_der_blickrichtung() {
     let banner = |facing| {
-        let all = draw_all(Some(painted(true)), facing).signs;
+        let all = draw_all(painted(true), facing).signs;
         all.into_iter().find(|s| s.0 == BANNER).expect("Banner").1
     };
     let (right, left) = (banner(1), banner(-1));
@@ -308,16 +290,8 @@ fn gemaltes_banner_spiegelt_mit_der_blickrichtung() {
     assert!(pole(right) < pole(left), "der Stock steht hinter dem Rücken");
 }
 
-/// Der Papier-Rückfall zeichnet seine Blätter und Formen weiter.
-#[test]
-fn papierfigur_behaelt_ihre_zeichen() {
-    let seen = draw_all(None, 1);
-    assert!(seen.signs.iter().all(|s| s.0.0 >= PAPER), "{:?}", seen.signs);
-    assert!(seen.signs.len() >= 7 && seen.forms > 0);
-}
-
-/// Ob `ground_sign` das Zeichen einer gemalten oder papiernen Figur übernimmt und wie viele Stücke es dafür zeichnet.
-fn drawn(art: Painted, painted: bool) -> (bool, usize) {
+/// Wie viele Stücke `ground_sign` auf einer echten Zeichenfläche zeichnet.
+fn drawn(art: Painted) -> usize {
     let mut a = actors();
     let mut w = World::default();
     w.troops.push(Troop {
@@ -335,23 +309,17 @@ fn drawn(art: Painted, painted: bool) -> (bool, usize) {
     dst.texture_pair(&[255; 40 * 50 * 4], None, 40, 50);
     dst.scene(&Scene::default());
     let fg = a.figs.values_mut().next().expect("Figur");
-    (fg.painted, fg.ui) = (painted, 1.0);
+    fg.ui = 1.0;
     let fg = a.figs.values().next().expect("Figur");
-    let done = a.ground_sign(&mut dst, (&c, fg, 5.0), Badge::new(PLAYER_SIGNS[1], (0.0, 0.0)), 1.0);
+    a.ground_sign(&mut dst, (&c, fg, 5.0), Badge::new(PLAYER_SIGNS[1], (0.0, 0.0)), 1.0);
     dst.finish();
-    (done, dst.instances().count())
+    dst.instances().count()
 }
 
 #[test]
-fn marke_nur_gemalt_und_nur_mit_blatt() {
-    let art = || Painted::of([(PLAYER_SIGNS[1], "idle", clip())]);
-    assert_eq!(drawn(art(), true), (true, 1));
-    assert_eq!(drawn(art(), false), (false, 0), "Papierfigur behält den Punkt");
-    assert_eq!(
-        drawn(Painted::default(), true),
-        (true, 0),
-        "ohne Blatt bleibt die Stelle leer"
-    );
+fn marke_nur_mit_blatt() {
+    assert_eq!(drawn(Painted::of([(PLAYER_SIGNS[1], "idle", clip())])), 1);
+    assert_eq!(drawn(Painted::default()), 0, "ohne Blatt bleibt die Stelle leer");
 }
 
 #[test]

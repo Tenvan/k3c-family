@@ -80,7 +80,7 @@ impl Actors {
                 continue;
             };
             let gone = |k: &Key, fg: &Figure| {
-                k.class == Class::Enemy && k.stage == e.stage && fg.generation != self.generation && fg.painted
+                k.class == Class::Enemy && k.stage == e.stage && fg.generation != self.generation
             };
             let near = self
                 .figs

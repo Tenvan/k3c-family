@@ -125,10 +125,10 @@ fn right_edge(ground: Ground) -> u8 {
     img.pix[((h / 2 * w + w - 4) * 4) as usize]
 }
 
-/// Mit einer Welt hinter dem Menü bleibt sie rechts unverdeckt; auf Papier deckt der Grund alles.
+/// Mit einer Welt hinter dem Menü bleibt sie rechts unverdeckt; ohne sie deckt der dunkle Grund alles.
 #[test]
 fn welt_bleibt_sichtbar() {
-    assert!(right_edge(Ground::Paper) < 200, "Papier deckt");
+    assert!(right_edge(Ground::Dark) < 60, "der dunkle Grund deckt");
     assert_eq!(right_edge(Ground::World { rise: 1.0 }), 255, "die Welt bleibt sichtbar");
 }
 

@@ -137,7 +137,13 @@ fn missiles(w: &mut World) {
         });
     }
     let mid = w.hub_x;
-    for (dx, warn_in) in [(20.0, 0.0), (32.0, 0.5)] {
+    // Brennenden Boden legen nur Bosse der Tiefen
+    let burns: &[(f64, f64)] = if w.biome.depth > 0 {
+        &[(20.0, 0.0), (32.0, 0.5)]
+    } else {
+        &[]
+    };
+    for &(dx, warn_in) in burns {
         w.hazards.push(Hazard {
             x: mid + dx,
             radius: 4.0,

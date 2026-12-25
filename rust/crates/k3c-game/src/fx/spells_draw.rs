@@ -64,7 +64,7 @@ impl Show<'_> {
 
     /// Bild `i` eines Zauberblatts: Farbe deckt, Glut wird mit der Stärke `k` addiert.
     fn leaf(&mut self, c: &Cast, anim: &str, i: i64, at: Place, (alpha, k): (f32, f32)) {
-        let Some(clip) = self.art.clip(c.recipe.sheet, anim) else {
+        let Some(clip) = self.leaf_of(c.recipe.sheet, anim) else {
             return;
         };
         let body = match c.recipe.skill {
@@ -208,7 +208,7 @@ impl Show<'_> {
     /// Einmaliger Ablauf am Wirkort mit den Lichtern seiner Tafel.
     fn once(&mut self, c: &Cast, w: &World, anim: &str) {
         let (at, t) = (self.at(c.at(w), 0.0), c.sheet_time(self.clock));
-        let Some(clip) = self.art.clip(c.recipe.sheet, anim).filter(|_| t >= 0.0) else {
+        let Some(clip) = self.leaf_of(c.recipe.sheet, anim).filter(|_| t >= 0.0) else {
             return;
         };
         let (i, frames) = (clip.at(t), clip.frames);

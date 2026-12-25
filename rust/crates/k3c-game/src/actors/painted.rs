@@ -1,5 +1,4 @@
-//! Gemalte Figuren (Entscheidung 015): Ist ein Look unter `gemalt/` ausgemalt und zeigt das Level die gemalte Welt, tritt sein
-//! Blatt an die Stelle von Rig oder Papierbild. Licht, Lichtkante und Farbe der Tageszeit rechnet die Szene. Gangarten laufen
+//! Gemalte Figuren (Entscheidung 015): Jeder Look hat sein Blatt unter `gemalt/`; fehlt es, bleibt die Stelle leer. Licht, Lichtkante und Farbe der Tageszeit rechnet die Szene. Gangarten laufen
 //! nach der zurückgelegten Strecke, darum rutschen Hufe und Füße nicht; alles andere läuft nach der Zeit der Pose.
 
 use k3c_platform::{Art, Canvas, Paint};
@@ -148,12 +147,12 @@ impl Brush<'_> {
 }
 
 impl Actors {
-    /// Ob der Look `asset` in der gerade abgeglichenen Stufe gemalt erscheint.
+    /// Ob das Blatt `asset` geladen ist.
     pub(super) fn has_painting(&self, asset: &str) -> bool {
         let art = |l: &std::cell::RefCell<crate::art::Library>| {
             l.borrow().painted.as_ref().is_some_and(|p| p.clips(asset).is_some())
         };
-        self.stage_painted && self.lib.as_deref().is_some_and(art)
+        self.lib.as_deref().is_some_and(art)
     }
 
     /// Ob das gemalte Stück `asset` die Bewegung `anim` hat.
@@ -165,7 +164,7 @@ impl Actors {
     /// Schreibt die Gangart mit dem Weg bis `x` fort.
     pub(super) fn stride(&self, fg: &mut Figure, x: f64) {
         let way = (fg.trod(x) - fg.trod(fg.x)).abs();
-        if !fg.painted || !fg.known || way > JUMP {
+        if !fg.known || way > JUMP {
             return;
         }
         let Some(lib) = &self.lib else {
@@ -184,7 +183,7 @@ impl Actors {
         let find = |l: &crate::art::Library| {
             special(l.painted.as_deref()?, &fg.look.asset, &fg.pose.anim, fg.extra).map(|_| ())
         };
-        fg.painted && !fg.extra.is_empty() && self.lib.as_ref().is_some_and(|l| find(&l.borrow()).is_some())
+        !fg.extra.is_empty() && self.lib.as_ref().is_some_and(|l| find(&l.borrow()).is_some())
     }
 
     /// Dauer der gemalten Bewegung in Sekunden, Angriffe ab ihrem Einstieg.
@@ -217,6 +216,8 @@ impl Actors {
         };
         let l = lib.borrow();
         let Some((art, clip)) = l.painted.as_deref().and_then(|a| Some((a, base(a, fg)?))) else {
+            #[cfg(test)]
+            crate::art::asked::lack(&fg.look.asset, &fg.pose.anim);
             return false;
         };
         let v = View::new(c);

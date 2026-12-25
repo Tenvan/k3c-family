@@ -1,5 +1,4 @@
-//! Reise des markierten Spielstands über der lebenden Welt: eine Goldlinie von Insel zu Insel statt des Kastens auf
-//! Papier (`saves_preview.rs`). Besuchte Inseln sind gefüllte Rauten, offene nur gerandet, eine Krone zeigt den Ort.
+//! Reise des markierten Spielstands (`saves_preview.rs`): eine Goldlinie von Insel zu Insel. Besuchte Inseln sind gefüllte Rauten, offene nur gerandet, eine Krone zeigt den Ort.
 
 use k3c_platform::Canvas;
 

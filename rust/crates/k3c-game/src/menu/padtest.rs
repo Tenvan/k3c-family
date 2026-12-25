@@ -11,7 +11,6 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, run};
-use super::layout::{MAT_BLUE, MAT_CORAL};
 use super::padtest_read::{PadRaw, clip};
 use super::texts::{TextKey, tr};
 use crate::view::cell::Cell;
@@ -135,13 +134,11 @@ impl PadTestScreen {
             p.add(Row {
                 label,
                 value,
-                mat: MAT_BLUE,
                 ..Row::default()
             });
         }
         p.add(Row {
             label: tr(lang, TextKey::Back),
-            mat: MAT_CORAL,
             ..Row::default()
         });
         p.sel = p.n as i64 - 1;

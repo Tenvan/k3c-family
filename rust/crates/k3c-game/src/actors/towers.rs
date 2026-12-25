@@ -41,17 +41,17 @@ pub fn wear(hp: f64, max_hp: f64) -> f32 {
     }
 }
 
-/// Höhe des Fußpunkts der Schützen in Units, wenn der Turm gemalt ist.
+/// Höhe des Fußpunkts der Schützen in Units, wenn sein Blatt den Platz nennt.
 fn deck(art: &Painted, w: &SimWorld, level: i64) -> Option<f64> {
     art.point(tower_sheet(w, art), stage(level).0, "platz", 0)
         .map(|p| -p[1])
 }
 
 impl Actors {
-    /// Höhe und seitlicher Platz der Truppe `t` auf ihrem gemalten Turm; `None` für den Papierturm.
+    /// Höhe und seitlicher Platz der Truppe `t` auf ihrem gemalten Turm; `None` ohne sein Blatt.
     pub(super) fn tower_place(&self, w: &SimWorld, t: &Troop) -> Option<(f64, f64)> {
         let site = w.sites.iter().find(|s| Some(s.id) == t.tower_id)?;
-        let lib = self.lib.as_ref().filter(|_| self.stage_painted)?.borrow();
+        let lib = self.lib.as_ref()?.borrow();
         let up = deck(lib.painted.as_deref()?, w, site.level)?;
         let before = w
             .troops

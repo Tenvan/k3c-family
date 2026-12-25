@@ -1,4 +1,4 @@
-//! Siegel der Schwierigkeitsgrade (ECO1.1, ECO1.2): Zuordnung Grad → Papierschnitt-Asset, gemeinsam für Menü (Lobby,
+//! Siegel der Schwierigkeitsgrade (ECO1.1, ECO1.2): Zuordnung Grad → Name des Siegels, gemeinsam für Menü (Lobby,
 //! Spielstand-Liste) und HUD, die einander nicht importieren dürfen.
 
 /// Siegel der Grade in der Reihenfolge von `data/difficulty.json`: dev, easy, normal, hard, ultra.

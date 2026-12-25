@@ -26,6 +26,3 @@ pub fn cargo_full_text(lang: &str) -> &'static str {
     }
     "voll"
 }
-
-/// Log-Meldung, wenn der gemalten Grafik ein Effektblatt fehlt.
-pub const SHEET_MISSING: &str = "🩹 Effekte im Papierschnitt, gemaltes Blatt fehlt";
