@@ -14,6 +14,7 @@ dazu Flucht, Begleitschutz, Rüstung und Lager.
 - Kämpfer: `warrior.rs` (Schwert, Verlust, `pay_sword`, `is_fighter`), `melee.rs` (`warrior_post`, `step_warrior`), `archer.rs` (`step_archer`, Turm), `armor.rs` (`fetchArmor`, `assign`,
   `step_errand`), `escort.rs` (Begleitschutz im Endboss-Kampf).
 - `hammer.rs`: `Product`, `PlaceProduct`, `belt_cost` (Hammer als Werkzeuggürtel, nur Bauer mit Hammer baut). `flee.rs`: Flucht getroffener Bürger, `Troop::near_foe` (Feind in Hörweite, mit Nachlauf; auch `danger_for` und Waffen-Holen richten sich danach) und Fluchttempo (`run_home`, auch für Träger, B-1420).
+- `aim.rs`: Zielwahl nach Krone und Beute. `sally.rs`: Gegenfeuer vor der Mauer. `cover.rs`: Deckung vor Flächenschlägen. `rest.rs`: Rast am Heilplatz. Alles nur nativ.
 - `camp_guard.rs`: Landstreicher-Lager zwischen Bäumen, Taverne an der Stelle (`step_native_rules`).
 - Truppen sind Indizes (`ti`), Türme ihre Platz-ID.
 

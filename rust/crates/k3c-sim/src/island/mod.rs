@@ -45,6 +45,8 @@ pub mod fresh;
 pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
+#[cfg(test)]
+mod interplay_tests;
 pub mod keys;
 #[cfg(test)]
 mod limit_tests;

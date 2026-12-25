@@ -14,6 +14,8 @@ Monarch an jedem Tor, ihm folgt ein Trupp). Kein rng.
   (Kind-Welt gewinnt), `DEFAULT_GROUP_SIZE` 5.
 - `spots.rs`: Zahlziele `CombatSpot`/`SpotKind` (`shield`, `trigger`, `banner`), `combat_spots`, `combat_target`,
   `combat_payable`, `pay_combat`, `refund_combat`, `shield_rack`, `gate_spot_x`, `combat_cost`.
+- `retinue.rs`: Gefolge des Monarchen neben dem Horn (nur nativ, `groups`): `both`, `lord`, `banner_spot`, `any_free`,
+  `step_retinues`. Es füllt sich nur an einem Tor und nur bis zum Ausrücken.
 - `squad.rs`: Zuordnung der Soldaten: `step_groups`, `send_groups`, `free_warriors`, `leaders_of`, `guarded_leader`,
   `take_banner`, `step_banners`, `return_banner`. Zeiger sind Indizes, bei Gleichstand gewinnt die frühere Truppe.
 

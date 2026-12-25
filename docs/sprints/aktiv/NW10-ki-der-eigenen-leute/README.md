@@ -67,7 +67,7 @@ keine
 | NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | fertig |
 | NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | fertig |
 | NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | fertig |
-| NW10.7 | `NW10.7-review.md` | Review | autonom | offen |
+| NW10.7 | `NW10.7-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -75,6 +75,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-25: AC-01 erfüllt, AC-02 laut NW10.1–NW10.7 geprüft, AC-03 (🧑 Anspielen) offen, darum bleibt der Sprint aktiv.
+Behoben: Gefolge zog in Ebenen ohne Tor die Wachen ab. Neue Tickets und Abnahme-Ticket legt der Hauptrechner an (NW10.7 › Für den Hauptrechner).

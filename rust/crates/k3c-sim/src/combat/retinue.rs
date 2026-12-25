@@ -58,8 +58,9 @@ pub fn step_retinues(w: &mut World, v: &WorldValues) {
         if !w.players[pi].banner_out {
             w.players[pi].banner_out = is_out(w, v, &w.players[pi]);
         }
-        if !w.players[pi].banner_out {
-            fill(w, v, pi); // unterwegs läuft niemand einzeln hinterher
+        let side = w.players[pi].banner as f64;
+        if !w.players[pi].banner_out && outer_wall(w, side).is_some() {
+            fill(w, v, pi); // unterwegs und ohne Tor (unter Tage) läuft niemand einzeln hinterher
         }
     }
 }
