@@ -130,6 +130,35 @@ fn zahlstelle_hat_einen_namen() {
     assert_eq!(texts(&p), ["Schild"]);
 }
 
+/// NW10.6: Am Horn steht „Rückzug“, solange dort eine Gruppe unterwegs ist, sonst „Angriff“; für beide Monarchen.
+#[test]
+fn horn_nennt_angriff_oder_rueckzug() {
+    let (w, info) = world(&[10.0, 10.0], Vec::new());
+    let spot = CombatSpot {
+        kind: "trigger".into(),
+        side: 1,
+        x: 10.5,
+    };
+    for (recall, name) in [(false, "Angriff"), (true, "Rückzug")] {
+        let view = FixedSimView {
+            spot_near: true,
+            spot_state: SpotState {
+                payable: true,
+                recall,
+                ..SpotState::default()
+            },
+            ..FixedSimView::default()
+        };
+        for viewer in 0..2 {
+            let mut p = planner(viewer);
+            p.clear_boards(&w, Some(&info));
+            p.spot(&w, &spot, &view);
+            p.hang_boards();
+            assert_eq!(texts(&p), [name], "Monarch {viewer}");
+        }
+    }
+}
+
 /// Das nähere Schild gewinnt, was es verdeckt, entfällt; es steht höchstens ein Preis.
 #[test]
 fn schilder_verdecken_sich_nie() {

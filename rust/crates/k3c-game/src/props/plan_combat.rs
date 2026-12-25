@@ -147,6 +147,7 @@ impl Planner {
             }
             let name = match s.kind.as_str() {
                 "shield" => "Schild",
+                "trigger" if st.recall => "Rückzug",
                 "trigger" => "Angriff",
                 _ => "Banner",
             };

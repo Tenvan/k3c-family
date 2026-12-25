@@ -66,7 +66,7 @@ keine
 | NW10.3 | `NW10.3-zielwahl-und-gegenfeuer.md` | Umsetzung | autonom | fertig |
 | NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | fertig |
 | NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | fertig |
-| NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | offen |
+| NW10.6 | `NW10.6-anzeige-banner-und-rueckzug.md` | Umsetzung | autonom | fertig |
 | NW10.7 | `NW10.7-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
