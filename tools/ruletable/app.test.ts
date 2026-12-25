@@ -18,7 +18,7 @@ afterEach(() => {
 function copy(change: (doc: string) => string = (doc) => doc): string {
   const box = sandbox('ruletable');
   boxes.push(box);
-  for (const rel of ['data/hub.json', DOC]) {
+  for (const rel of ['data/hub.json', 'data/buildings.json', DOC]) {
     const text = readFileSync(path.join(REPO, rel), 'utf8');
     mkdirSync(path.dirname(path.join(box.root, rel)), { recursive: true });
     writeFileSync(path.join(box.root, rel), rel === DOC ? change(text) : text);
@@ -33,8 +33,11 @@ describe('run', () => {
   });
 
   // WZ15.2: Weicht der Block ab, schreibt der Lauf ihn atomar zurück und lässt keine temporäre Datei liegen.
-  it('schreibt einen abweichenden Block zurück', () => {
-    const dir = copy((doc) => doc.replace('Werkstatt −16', 'Werkstatt −17'));
+  it.each([
+    ['Werkstatt −16', 'Werkstatt −17'],
+    ['| Werkstatt | – | 40 Holz', '| Werkstatt | – | 41 Holz'],
+  ])('schreibt einen abweichenden Block zurück: %s', (now, wrong) => {
+    const dir = copy((doc) => doc.replace(now, wrong));
     expect(run(dir)).toBe(true);
     expect(run(dir)).toBe(false);
     expect(readdirSync(path.join(dir, 'docs', 'rules')).filter((f) => f.endsWith('.tmp'))).toEqual([]);

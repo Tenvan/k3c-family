@@ -24,7 +24,7 @@ Spielserver läuft auf dem eigenen Windows-PC im Heimnetz und ist im Download en
 - Koop für bis zu zwei Spieler pro Gerät (Split-Screen), weitere Geräte im selben Heimnetz, gemischt Couch und Online
 - Hub ausbauen: Münzen geben, Bauplätze, Werkstatt, Bürger rekrutieren
 - Nachts greifen Gegner an, Mauern halten sie auf, Bogenschützen schießen automatisch
-- Tiefen-Eingänge am Levelende führen eine Stufe tiefer, Rückweg über eine gebaute Treppe
+- Gebaute Treppen führen eine Stufe tiefer und wieder hinauf
 - Mehrere Räume laufen parallel auf dem Server
 - Pixel-Art mit Figuren, Reittieren und Sound
 

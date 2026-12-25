@@ -14,7 +14,7 @@ Alle Kennzahlen mit Zielkorridor aus den Regelwerken in einer Tabelle (Beschluss
 | Kennzahl | Szenario | Untergrenze | Obergrenze | Quelle | Messbar mit |
 |---|---|---|---|---|---|
 | Burg hält Nacht 1–5 (kein `castleFallen` bis Tagesanbruch nach Nacht 5) | Standard | 75 % | 90 % | `wirtschaft.md` § 4 | B-099 (`castleFallen`, Tag aus `World.Cycle`) |
-| Gold am Morgen je Spieler, Median | Standard | 5 Gold | 20 Gold | `wirtschaft.md` § 1 | sim_run (`Player.Gold` bei `dawn`); Median über Seeds B-099 |
+| Gold am Morgen je Spieler, Median (Stand vor B-1388, siehe unten) | Standard | 5 Gold | 20 Gold | `wirtschaft.md` § 1 | sim_run (`Player.Gold` bei `dawn`); Median über Seeds B-099 |
 | Erste Mauer gebaut vor Ende der hellen Phase von Tag 1 (≤ 10 min Spielzeit, `data/biomes/forest.json` › `cycle.dayMinutes`) | Standard | 90 % | 100 % | `wirtschaft.md` § 3, `materialien-gebaeude.md` § 3.1 | sim_run (Ereignis `built`, Zeit aus dem Tick); Anteil B-099 |
 | Höhle erreicht vor Beginn von Tag 6 | Standard | 80 % | 100 % | `stufen.md` § 3 | B-099 (Ereignis `arrived`, Tag) |
 | Abstand der Wellen unter Tage | Mine, Normal, 2 Spieler, Ressourcen gesammelt, 100 Seeds | 4 min | 12 min | `stufen.md` § 2, `gegner.md` § 3 | sim_run (Ereignis `wave`, Zeit); Verteilung B-099 |
@@ -96,7 +96,7 @@ von Gelb ist die Ampel rot.
 | Erste Werkstatt (Median) | ≤ 6000 Ticks (200 s) | ≤ 12000 Ticks | Bögen vor Nacht 2, damit Türme besetzt werden können (§ 3: erster Turm vor Ende von Tag 2) |
 | Leerlauf der Bauern | ≤ 25 % | ≤ 35 % | Mehr als ein Viertel Wartezeit heißt: zu wenig Aufträge oder zu viele Bauern |
 | Überlebensabfall je Nacht | ≤ 5 Pkt. | ≤ 15 Pkt. | Größter Abfall von Nacht zu Nacht (vor Nacht 1: 100 %); ein Sprung zeigt eine zu harte Welle. Nur für normal, bei hard und ultra ist der Abfall gewollt |
-| Gold-Bilanz je Tag ab Tag 2 | −4 bis 10 | −10 bis 16 | Münzskala (`wirtschaft.md` § 8, Kurve auf die alten Grenzen −20 bis 60 bzw. −60 bis 120). Tag 1 ist Bauphase; danach soll das Gold weder wegschmelzen noch sich stauen (Börse begrenzt, `economy.json:purse.maxGold`) |
+| Gold-Bilanz je Tag ab Tag 2 (Stand vor B-1388, siehe § 1) | −4 bis 10 | −10 bis 16 | Münzskala (`wirtschaft.md` § 8, Kurve auf die alten Grenzen −20 bis 60 bzw. −60 bis 120). Tag 1 ist Bauphase; danach soll das Gold weder wegschmelzen noch sich stauen (Börse begrenzt, `economy.json:purse.maxGold`) |
 | Holz-Bilanz je Tag | 0 bis 150 | −30 bis 300 | Leichter Überschuss trägt die Bauten von Tag 3 (§ 3: Holz am Tagesbeginn ≥ 100) |
 | Stein-Bilanz je Tag | 0 bis 80 | −20 bis 160 | Stein trägt die Hub-Stufen (`hub.json`) |
 
@@ -161,6 +161,8 @@ Befehle (Standardszenario Wald, Normal, 2 Spieler, Bot `saver`, Seeds 1–100):
 Ob ein Wert kippt, entscheidet erst die Messung mit dem verbesserten Bot (B-347). Die Vorschläge gehen an 🧑 im Spieleabend 2 (BR1.2).
 
 ### Vorbereitung B-015: Begründung von HP und Kosten
+
+> **Alte Skala:** Die Gold-Beträge dieser Tabelle stammen aus der Zeit vor der Münzskala, ebenso das Tor als eigenes Gebäude. Gültige Kosten: `materialien-gebaeude.md` § 3.
 
 | Gebäude | Kosten / HP (`buildings.json`) | Begründung (Vorschlag) |
 |---|---|---|

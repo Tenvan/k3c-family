@@ -263,10 +263,27 @@ fn without_side_lair(line: &str) -> String {
     }
 }
 
+/// B-1429: Die Notizen von Werkstatt, Schmiede und Rüstkammer in buildings.json sind Freitext und beschreiben heute die
+/// nativen Regeln; sie fallen aus beiden Seiten, alle anderen Felder bleiben im Vergleich.
+fn without_craft_notes(line: &str) -> String {
+    let mut out = line.to_string();
+    for kind in ["workshop", "smithy", "armory"] {
+        let (site, key) = (format!("\"{kind}\":{{\"name\":"), "\"notes\":\"");
+        let Some(at) = out.find(&site) else { continue };
+        let Some(from) = out[at..].find(key).map(|n| at + n + key.len()) else {
+            continue;
+        };
+        if let Some(len) = out[from..].find('"') {
+            out.replace_range(from..from + len, "");
+        }
+    }
+    out
+}
+
 /// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
 fn without_world_edits(name: &str, l: &str) -> String {
     let l = without_top_hub_level(&without_folk(&without_marked_limit(&without_welt_events(l))));
-    let l = without_hub_notes(&l);
+    let l = without_craft_notes(&without_hub_notes(&l));
     without_ship_costs(&match name {
         "world-values-standard.json" => without_per_day(&l),
         "world-values-nil.json" => without_nil_edits(&l),
