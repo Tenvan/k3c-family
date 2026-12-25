@@ -1,7 +1,7 @@
 // Löst einen Code von Ralf auf (B-1402/AC-03): was gemeint ist und in welcher Datei es steht.
 
 import { label } from './facts';
-import { DEPTH_NAMES, list, name, readData, type Json } from './gamedata';
+import { DEPTH_NAMES, list, name, readData, record, worldIds, type Json } from './gamedata';
 import { PLACE_CODE, keyOf } from './places';
 import { read, type Paths } from './store';
 
@@ -11,7 +11,7 @@ export interface Found {
   file: string;
 }
 
-function worldTitle(paths: Paths, id: string): { data: Json; title: string } {
+export function worldTitle(paths: Paths, id: string): { data: Json; title: string } {
   try {
     const data = readData(paths, `worlds/${id}`);
     return { data, title: name(data.name, id) };
@@ -36,22 +36,29 @@ function worldPlace(paths: Paths, key: string, slot: string | undefined): Omit<F
   return { title: `${title}, ${island}${depth}${slot ? `, Platz ${Number(slot)}` : ''}`, file };
 }
 
-/** Eine gerade halb gespeicherte Datei kostet nur den schönen Namen. */
-function buildingOf(paths: Paths, id: string): Json | undefined {
-  try {
-    return readData(paths, 'buildings')[id] as Json | undefined;
-  } catch {
-    return undefined;
+/** Gebäude und seine Datei; eines, das es nur in einer Welt gibt, steht dort. Eine halb gespeicherte Datei kostet nur den Namen. */
+function buildingOf(paths: Paths, id: string): { data?: Json; file: string } {
+  const sources = [{ file: 'buildings', from: (json: Json) => json }, ...worldIds(paths).map((world) => ({
+    file: `worlds/${world}`, from: (json: Json) => record(record(json.overrides).buildings),
+  }))];
+  for (const { file, from } of sources) {
+    try {
+      const data = from(readData(paths, file))[id];
+      if (data) return { data: record(data), file: `data/${file}.json` };
+    } catch {
+      // nächste Datei
+    }
   }
+  return { file: 'data/buildings.json' };
 }
 
 function buildingPlace(paths: Paths, key: string): Omit<Found, 'code'> {
   const [kind, id, step] = key.split('/');
   if (kind === 'hubstufe') return { title: `Hub-Stufe ${id}`, file: 'data/hub.json' };
   const own = buildingOf(paths, id);
-  const title = name(own?.name, label(id));
+  const title = name(own.data?.name, label(id));
   if (kind === 'platz') return { title: `Bauplatz ${title}`, file: 'data/hub.json' };
-  return { title: step ? `${title}, Ausbaustufe ${step}` : title, file: 'data/buildings.json' };
+  return { title: step ? `${title}, Ausbaustufe ${step}` : title, file: own.file };
 }
 
 export function lookup(paths: Paths, code: string): Found | undefined {

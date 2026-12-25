@@ -76,14 +76,46 @@
 .building-head p { flex-basis: 100%; color: var(--moss); }
 .building-head .facts { flex-basis: 100%; }
 .building-head .differs { color: var(--fog); }
+.looks { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px; }
+.look { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .steps { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px 6px; }
 .step { display: flex; flex-direction: column; align-items: center; border: 0; background: none; padding: 8px; border-radius: 4px; font-size: 13px; color: var(--moss); }
 .step:hover { background: var(--river); }
 .step em { font-style: normal; padding: 24px 8px; }
 main > .facts { max-width: 760px; }
 
+/* Stall */
+.mount { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 27vw, 380px); align-items: center; gap: 12px 32px; }
+.mount:not(.near) { grid-template-columns: minmax(0, 420px) minmax(260px, 1fr); }
+.mount .facts, .paddock .facts { grid-template-columns: 92px minmax(0, 1fr); max-width: 440px; }
+.mount .facts dd, .paddock .facts dd { text-align: left; max-width: none; }
+.mount-picture { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: none; cursor: zoom-in; }
+.mount-picture:hover { box-shadow: 0 0 0 2px var(--lantern); }
+.mount-picture > img, .mount-picture > video { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 838; object-fit: cover; object-position: 50% 100%; }
+.meadow { position: relative; overflow: hidden; border-radius: 4px; background: #091012; }
+.meadow > .layers { filter: brightness(.75); }
+.meadow::after { content: ""; position: absolute; inset: auto 0 0; height: 44px; background: linear-gradient(transparent, #0c1512d9 9px, #0c1512); }
+.meadow-stand { position: absolute; z-index: 1; left: 50%; width: 0; height: 0; }
+.mount-words { display: flex; flex-direction: column; gap: 10px; }
+.mount-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.mount-head h3 { font: 27px/1.1 var(--title); }
+.near .mount-head h3 { font-size: 38px; }
+.mount-head .draft { color: var(--lantern); }
+.paddock { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px 0; }
+.paddock article { display: flex; flex-direction: column; gap: 8px; }
+.paddock:not(.drafted) article { flex: 1 1 200px; }
+.paddock:not(.drafted) .mount-head { justify-content: center; }
+.paddock.drafted { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 26px 22px; }
+.paddock.drafted + .paddock { margin-top: 14px; }
+/* Zaun aus zwei Latten und einem Pfosten; Nachbarn ergeben eine durchgehende Koppel */
+.pen { position: relative; height: 96px; display: grid; place-items: start center; color: var(--moss); font-size: 14px; background: linear-gradient(var(--bank), var(--bank)) 0 38px / 100% 7px no-repeat, linear-gradient(var(--bank), var(--bank)) 0 66px / 100% 7px no-repeat, linear-gradient(#2b4851, #2b4851) 50% 26px / 11px 70px no-repeat; }
+
+/* neben schmalem Text wäre das Tier der gewählten Welt kleiner als die der anderen */
+@media (max-width: 1150px) {
+  .mount.near { grid-template-columns: 1fr; }
+}
 @media (max-width: 1000px) {
   .hero-name h2 { font-size: 38px; }
   .stage-row { grid-template-columns: 1fr; }
-  .building { grid-template-columns: 1fr; }
+  .building, .mount, .mount:not(.near) { grid-template-columns: 1fr; }
 }

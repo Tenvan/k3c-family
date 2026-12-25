@@ -32,6 +32,15 @@ function preview(version) {
   return node;
 }
 
+const loose = new Map();
+
+/** Bild oder Film eines Stücks ohne Karte; bleibt beim Nachladen stehen. */
+export function moving(piece) {
+  const version = last(piece);
+  if (loose.get(piece.code)?.url !== version.url) loose.set(piece.code, { url: version.url, node: preview(version) });
+  return loose.get(piece.code).node;
+}
+
 function createCard(piece, open) {
   const card = { box: el('figure'), medium: el('div', 'medium'), title: el('i'), wishes: el('em'), info: el('span'), url: '' };
   const caption = el('button', 'caption');
@@ -74,10 +83,13 @@ export function refreshAges() {
   for (const { box, info, piece } of cards.values()) if (box.isConnected) showAge(box, info, piece);
 }
 
-/** Tauscht Kinder nur aus, wenn sich die Reihe wirklich geändert hat. */
+/** Tauscht Kinder nur aus, wenn sich die Reihe wirklich geändert hat; ein Feld, in dem jemand schreibt, behält die Tastatur. */
 export function arrange(parent, wanted) {
   const same = parent.children.length === wanted.length && wanted.every((node, i) => parent.children[i] === node);
-  if (!same) parent.replaceChildren(...wanted);
+  if (same) return;
+  const active = document.activeElement;
+  parent.replaceChildren(...wanted);
+  if (active !== document.activeElement && parent.contains(active)) active.focus({ preventScroll: true });
 }
 
 const grids = new Map();

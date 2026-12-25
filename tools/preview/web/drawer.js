@@ -1,10 +1,11 @@
 // Einzelheiten zu einem Ort oder Gebäude: Code, alle Werte, Fundstelle und ein Feld für Wünsche. Werte sind nur zu sehen.
 
 import { $, el, sendWish } from './data.js';
-import { wishRows } from './wishes.js';
+import { arrange } from './gallery.js';
+import { wishRows } from './wishrow.js';
 
 /** `code` des gezeigten Ortes oder ''. */
-export const drawer = { code: '', refresh: () => {}, onClose: () => {} };
+export const drawer = { code: '', refresh: () => {}, onClose: () => {}, showWishes: () => {} };
 
 /** Werte als Tabelle; ohne Werte nichts. */
 export function table(facts) {
@@ -24,7 +25,7 @@ function wishForm(code) {
   text.setAttribute('aria-label', `Wunsch zu ${code}`);
   const note = el('p');
   const rows = el('div', 'wish-rows');
-  const show = () => rows.replaceChildren(...wishRows(code, async () => { await drawer.refresh(); show(); }));
+  const show = () => arrange(rows, wishRows(code, 'drawer', async () => { await drawer.refresh(); show(); }));
   box.append(el('h3', '', 'Was soll anders werden?'), text, el('button', '', 'Wunsch merken'), note, rows);
   box.onsubmit = async (event) => {
     event.preventDefault();
@@ -40,6 +41,7 @@ function wishForm(code) {
     }
   };
   show();
+  drawer.showWishes = show;
   return box;
 }
 
@@ -62,6 +64,7 @@ export function showDrawer({ code, title, lead, file, parts = [], picture }) {
 export function closeDrawer() {
   if (!drawer.code) return;
   drawer.code = '';
+  drawer.showWishes = () => {};
   $('#drawer').hidden = true;
   document.body.classList.remove('with-drawer');
   drawer.onClose();

@@ -3,6 +3,7 @@
 
 import { at, facts, isObject, text, type Fact } from './facts';
 import { list, readData, record, type Json } from './gamedata';
+import { animalOf, mountName } from './mounts';
 import { picture, type Picture } from './pictures';
 import type { Paths } from './store';
 
@@ -11,8 +12,10 @@ export interface Special {
   value: string;
   usual?: string;
   page: string;
-  /** Wesen, um das es geht; daraus wird auf „Gegner“ ein eigener Reiter */
+  /** Wesen oder Gebäude, um das es geht; daraus wird ein eigener Reiter */
   subject?: string;
+  /** Fundstelle, wenn der Wert nicht in der Datei der Welt steht */
+  file?: string;
   /** üblich und hier; ohne Bild undefined */
   pictures?: (Picture | undefined)[];
 }
@@ -31,7 +34,7 @@ const PIECE_NAMES: Record<string, string> = {
   'goblin-bogenschuetze': 'Goblin-Bogenschütze', grubengeist: 'Grubengeist', skorpion: 'Skorpion', mumie: 'Mumie', palme: 'Palme', obelisk: 'Obelisk',
   pagode: 'Pagode', rundhaus: 'Rundhaus', steinkreis: 'Steinkreis', 'roemischer-spaeher': 'Römischer Späher', moorgeist: 'Moorgeist',
 };
-const pieceName = (piece: string): string => {
+export const pieceName = (piece: string): string => {
   const id = piece.split('/').at(-1) ?? piece;
   return PIECE_NAMES[id] ?? id;
 };
@@ -39,7 +42,7 @@ const pieceName = (piece: string): string => {
 /** Menüpunkt je Ordner der gemalten Bilder und je Datendatei; alles andere steht nur unter „Welten“. */
 const PAGE_OF: Record<string, string> = {
   objekte: 'landschaft', landschaft: 'landschaft', 'gebaeude-paper': 'gebaeude', gegner: 'gegner', bosse: 'gegner', truppen: 'volk', figuren: 'volk',
-  'welt-events': 'landschaft', weather: 'landschaft', buildings: 'gebaeude', hub: 'gebaeude', enemies: 'gegner', waves: 'gegner', troops: 'volk', mounts: 'volk',
+  'welt-events': 'landschaft', weather: 'landschaft', buildings: 'gebaeude', hub: 'gebaeude', enemies: 'gegner', waves: 'gegner', troops: 'volk', mounts: 'reittiere',
 };
 const pageOf = (source: string): string => PAGE_OF[source] ?? 'welten';
 
@@ -69,24 +72,23 @@ function values(paths: Paths, id: string, file: Json): Keyed[] {
 function skins(paths: Paths, id: string, file: Json): Keyed[] {
   return Object.entries(record(file.skins)).map(([from, to]) => ({
     key: `${id}/skins/${from}`, title: 'Anderes Aussehen', value: pieceName(String(to)), usual: pieceName(from), page: pageOf(from.split('/')[0]),
-    pictures: [picture(paths, from), picture(paths, String(to))], ...(from.startsWith('gegner/') && { subject: pieceName(String(to)) }),
+    pictures: [picture(paths, from), picture(paths, String(to))], ...(/^(gegner|gebaeude-paper)\//.test(from) && { subject: pieceName(String(to)) }),
   }));
 }
 
-const MOUNTS: Record<string, { title: string; piece: string }> = {
-  sengokuHorse: { title: 'Rappe', piece: 'reittiere/rappe' }, camel: { title: 'Kamel', piece: 'reittiere/kamel' },
-};
+/** Welches Tier eine Welt hat, steht nicht in ihrer eigenen Datei. */
+const MOUNTS_FILE = 'data/mounts.json';
+const lightFile = (light: string, world: string): string => `public/grafik/gemalt/objekte/licht-${light}-${world}/`;
 
 function mount(paths: Paths, id: string): Keyed[] {
   const data = readData(paths, 'mounts');
-  const own = String(record(data.worlds)[id] ?? '');
-  const entry = list(data.mounts).find((m) => m.id === own);
+  const entry = list(data.mounts).find((m) => m.id === record(data.worlds)[id]);
   if (!entry) return [];
-  const known = MOUNTS[own];
+  const animal = animalOf(paths, entry);
   const price = entry.price === undefined ? '' : ` für ${text('', entry.price)} Gold`;
   return [{
-    key: `${id}/reittier`, title: 'Reittier', value: `${known?.title ?? own}${price}`, usual: 'Pferd', page: 'volk',
-    pictures: [undefined, known && picture(paths, known.piece)],
+    key: `${id}/reittier`, title: 'Reittier', value: `${mountName(animal)}${price}`, usual: mountName('pferd'), page: 'reittiere', file: MOUNTS_FILE,
+    pictures: [undefined, picture(paths, `reittiere/${animal}`)],
   }];
 }
 
@@ -97,7 +99,7 @@ function lights(paths: Paths, id: string): Keyed[] {
   if (id === 'standard') return [];
   return Object.entries(LIGHTS).flatMap(([light, title]) => {
     const own = picture(paths, `objekte/licht-${light}-${id}`);
-    return own ? [{ key: `${id}/licht/${light}`, title: 'Anderes Licht', value: title, usual: 'wie links', page: 'landschaft', pictures: [picture(paths, `objekte/licht-${light}-standard`), own] }] : [];
+    return own ? [{ key: `${id}/licht/${light}`, title: 'Anderes Licht', value: title, usual: 'wie links', page: 'landschaft', file: lightFile(light, id), pictures: [picture(paths, `objekte/licht-${light}-standard`), own] }] : [];
   });
 }
 

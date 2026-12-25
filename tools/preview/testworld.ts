@@ -19,7 +19,7 @@ export function fillData(b: Box): void {
     overrides: { economy: { recruitCamp: { perDay: 2 } }, buildings: { wall: { hp: 400 } } },
   });
   put(b, 'data/economy.json', { recruitCamp: { perDay: 3 } });
-  put(b, 'data/bosses.json', { bosses: [{ id: 'x', name: 'Troll', depth: 0 }], endBosses: [{ id: 'y', name: 'Koloss', depth: 1 }] });
+  put(b, 'data/bosses.json', { bosses: [{ id: 'x', name: 'Troll', depth: 0 }], endBosses: [{ id: 'z', name: 'Häuptling', depth: 0 }, { id: 'y', name: 'Koloss', depth: 1 }] });
   put(b, 'data/island-sizes.json', { sizes: [{ chunkCount: 16, name: 'klein' }] });
   put(b, 'data/hub.json', {
     levels: [{ steps: [] }, { steps: [{ cost: { wood: 20, gold: 4 }, buildSeconds: 5 }] }],
@@ -37,7 +37,7 @@ export function fillData(b: Box): void {
 export const LEVEL = {
   widthUnits: 250,
   chunks: ['portal', 'hub', 'hub', 'forest', 'exit'].map((kind, i) => ({ index: i, kind, startUnits: i * 50 })),
-  entities: [{ kind: 'portal', x: 20 }, { kind: 'castle', x: 100 }, { kind: 'tree', x: 160 }, { kind: 'tree', x: 170 }, { kind: 'exit', x: 230 }],
+  entities: [{ kind: 'portal', x: 20 }, { kind: 'castle', x: 100 }, { kind: 'tree', x: 160 }, { kind: 'tree', x: 170 }, { kind: 'lair', x: 205 }, { kind: 'exit', x: 230 }],
   planned: [{ slot: 1, kind: 'forest' }],
   warnings: [],
 };

@@ -29,11 +29,9 @@ const codeOf = (key: string): string => Object.entries(readPlaces(b.paths)).find
 
 describe('Welten (B-1402)', () => {
   it('AC-01: jede Welt mit Inseln, Ebenen und Endgegnern; eine neue Datei genügt', () => {
-    const shape = () => worlds(b.paths).worlds.map((w) => [w.title, w.islands.map((i) => i.stages.map((s) => `${s.title} ${s.size} ${s.endBoss ?? s.boss ?? ''}`.trim()))]);
-    expect(shape()).toEqual([
-      ['Standard', [['Wald klein Troll', 'Höhle nach Biom Koloss'], ['Wald klein Troll', 'Höhle nach Biom Koloss']]],
-      ['Nil', [['Wald klein Troll']]],
-    ]);
+    const shape = () => worlds(b.paths).worlds.map((w) => [w.title, w.islands.map((i) => i.stages.map((s) => [s.title, s.size, s.boss, s.endBoss, s.goal && 'zählt'].filter(Boolean).join(' ')))]);
+    const both = ['Wald klein Troll Häuptling', 'Höhle nach Biom Koloss zählt'];
+    expect(shape()).toEqual([['Standard', [both, both]], ['Nil', [['Wald klein Troll Häuptling zählt']]]]);
     put(b, 'data/worlds/atlantis.json', { id: 'atlantis', name: 'Atlantis', islands: [island('x', [0])] });
     expect(shape().map(([title]) => title)).toEqual(['Standard', 'Atlantis', 'Nil']);
   });
@@ -139,8 +137,22 @@ describe('Aufbau einer Ebene', () => {
       [-1, 0, 50, 'Portal', false], [0, 50, 150, 'Siedlung', false], [1, 150, 200, 'Wald', true], [2, 200, 250, 'Gebiet des Endbosses', false],
     ]);
     expect(built.sections[2].things).toEqual([{ title: 'Bäume', count: 2 }]);
-    expect(built.things.map((t) => t.title)).toEqual(['Portal', 'Burg', 'Endboss']);
+    expect(built.things.map((t) => [t.title, t.x])).toEqual([['Portal', 20], ['Burg', 100], ['Endboss', 205]]);
     expect(slotsOf(['forest', 'forest'])).toEqual([1, 2]);
+  });
+
+  it('B-1385, B-1419: jede Ebene endet am Gebiet ihres Endbosses, den alten Eingang nennt keine', async () => {
+    for (const [depth, boss] of [[0, 'wald-haeuptling'], [1, 'hoehlen-koloss']] as const) {
+      put(b, `public/grafik/gemalt/bosse/${boss}/manifest.json`, { animationen: { idle: { datei: 'a.png', rahmen: [0, 0, 32, 32], frames: 1, spalten: 1 } } });
+      b.image(`public/grafik/gemalt/bosse/${boss}/a.png`);
+      const built = await level(b.paths, () => Promise.resolve(LEVEL), { world: 'standard', island: 'a', depth, seed: 'probe' });
+      expect(built.sections.at(-1)).toMatchObject({ title: 'Gebiet des Endbosses', things: [{ title: 'Endboss', count: 1 }] });
+      expect(built.things.at(-1)?.picture?.url).toContain(`/bosse/${boss}/`);
+    }
+    // links am Ende liegt der Bau genau auf der Grenze zum Nachbarn und gehört trotzdem zum Gebiet
+    const left = { ...LEVEL, chunks: ['exit', 'forest', 'hub'].map((kind, i) => ({ index: i, kind, startUnits: i * 50 })), entities: [{ kind: 'exit', x: 25 }, { kind: 'lair', x: 50 }] };
+    const built = await level(b.paths, () => Promise.resolve(left), { world: 'standard', island: 'a', depth: 1, seed: 'probe' });
+    expect(built.sections.map((s) => s.things)).toEqual([[{ title: 'Endboss', count: 1 }], [], []]);
   });
 
   it('Bilder kommen mit Maß und Raster aus dem Manifest', () => {
@@ -181,6 +193,14 @@ describe('Gebäude (B-1403)', () => {
     expect(lookup(b.paths, codeOf('hubstufe/2'))).toMatchObject({ title: 'Hub-Stufe 2', file: 'data/hub.json' });
   });
 
+  it('B-1385: ein Platz mit eigener Hub-Stufe an der Oberfläche nennt sie je Ebene', () => {
+    const hub = readData(b.paths, 'hub');
+    put(b, 'data/hub.json', { ...hub, sites: [...list(hub.sites), { kind: 'stairsDown', offsetUnits: 8, needsDeeper: true, hubLevel: 2, topHubLevel: 1 }] });
+    const levels = (building: string) => settlement(b.paths).sites.find((s) => s.building === building)?.hubLevels;
+    expect(levels('stairsDown')).toEqual([1, 2, 2, 2, 2]);
+    expect(levels('workshop')).toEqual([1, 1, 1, 1, 1]);
+  });
+
   it('AC-03: mit einer Welt gelten ihre Werte und Bilder, der übliche Wert steht daneben', () => {
     for (const piece of ['mauer', 'pagode']) {
       put(b, `public/grafik/gemalt/gebaeude-paper/${piece}/manifest.json`, { animationen: { stand: { datei: 'a.png', rahmen: [0, 0, 32, 32], frames: 1, spalten: 1 } } });
@@ -193,6 +213,35 @@ describe('Gebäude (B-1403)', () => {
     expect(wall('nil').facts.find((f) => f.path === 'hp')).toMatchObject({ value: '400 HP', usual: '300 HP' });
     expect(wall('nil').code).toBe(wall().code);
     expect(wall('../../geheim').steps).toHaveLength(2);
+  });
+
+  it('B-1414/AC-01, AC-02: anders gemalt, nur in einer Welt und gemeinsam sind getrennt', () => {
+    const file = readData(b.paths, 'worlds/nil');
+    put(b, 'data/worlds/nil.json', {
+      ...file, skins: { 'gebaeude-paper/mauer': 'gebaeude-paper/pagode' }, overrides: { buildings: { wall: { hp: 400 }, temple: { name: 'Tempel', cost: { stone: 50 } } } },
+    });
+    const kinds = (world?: string) => settlement(b.paths, world).buildings.map((x) => [x.id, x.kind, x.world, x.looks.map((l) => `${l.world}: ${l.title}`)]);
+    expect(kinds('nil')).toEqual([['wall', 'look', undefined, ['Nil: Pagode']], ['workshop', 'same', undefined, []], ['temple', 'only', 'Nil', []]]);
+    expect(kinds()).toEqual([['wall', 'same', undefined, ['Nil: Pagode']], ['workshop', 'same', undefined, []], ['temple', 'only', 'Nil', []]]);
+    const temple = settlement(b.paths).buildings[2];
+    expect(temple).toMatchObject({ file: 'data/worlds/nil.json', code: settlement(b.paths, 'nil').buildings[2].code });
+    expect(lookup(b.paths, temple.code)).toMatchObject({ title: 'Tempel', file: 'data/worlds/nil.json' });
+  });
+
+  it('B-1414/AC-01: haben zwei Welten dasselbe eigene Gebäude, nennt es beide und zeigt die Werte der gewählten', () => {
+    for (const [id, hp] of [['nil', 100], ['rom', 200]] as const) {
+      put(b, `data/worlds/${id}.json`, { id, name: id === 'nil' ? 'Nil' : 'Rom', islands: [], overrides: { buildings: { temple: { name: 'Tempel', hp } } } });
+    }
+    const temple = (world?: string) => settlement(b.paths, world).buildings.find((x) => x.id === 'temple');
+    expect(temple()).toMatchObject({ kind: 'only', homes: ['nil', 'rom'], world: 'Nil und Rom', file: 'data/worlds/nil.json' });
+    expect(temple('rom')).toMatchObject({ code: temple()?.code, file: 'data/worlds/rom.json' });
+    expect(temple('rom')?.steps[0].facts).toMatchObject([{ value: '200 HP' }]);
+    expect(lookup(b.paths, temple()?.code ?? '')).toMatchObject({ file: 'data/worlds/nil.json' });
+  });
+
+  it('die Standard-Welt nennt bei keinem echten Gebäude einen „sonst“-Wert', () => {
+    const view = settlement({ ...REPO, codes: b.paths.codes, state: b.paths.state, lock: b.paths.lock });
+    expect(view.buildings.flatMap((x) => x.facts).filter((f) => f.usual)).toEqual([]);
   });
 
   it('AC-03: weicht eine Welt ab, stehen beide Werte da', () => {

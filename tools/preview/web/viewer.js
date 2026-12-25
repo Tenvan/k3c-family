@@ -104,9 +104,21 @@ function render() {
   view.onChange();
 }
 
+/** Knopf, von dem aus die Großansicht aufging; dorthin kehrt die Tastatur beim Schließen zurück. */
+let opener = null;
+
+/** Nach einem Neuzeichnen steht der Knopf vielleicht nicht mehr da: dann zählt der erste zum selben Stück. */
+function giveBackFocus(code) {
+  const target = opener?.isConnected ? opener : $(`main [data-code="${code}"]`);
+  const button = target?.matches('button, a, input') ? target : target?.querySelector('button');
+  if (opener) button?.focus({ preventScroll: true });
+  opener = null;
+}
+
 export function open(code) {
   const piece = pieces().find((p) => p.code === code);
   if (!piece) return false;
+  if (!view.current) opener = document.activeElement === document.body ? null : document.activeElement;
   Object.assign(view, { current: { code, version: last(piece).nr }, mark: null });
   document.body.classList.add('open');
   render();
@@ -121,6 +133,8 @@ export function close() {
   delete $('#sheet').dataset.url;
   $('#sheet').replaceChildren();
   history.replaceState(null, '', hashOf(route));
+  view.onClose();
+  giveBackFocus(code);
   if (code) scrollToCard(code);
 }
 

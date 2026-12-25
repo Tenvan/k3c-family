@@ -1,9 +1,16 @@
 // Menü als Querschnitt durchs Spiel: übereinander liegende gemalte Streifen, der gewählte ist groß und hell.
 
-import { $, el, openWishes, state } from './data.js';
+import { $, el, openChanges, state } from './data.js';
 import { hashOf, route } from './route.js';
 
 const strips = new Map();
+/** Orte und Gebäude stehen nicht als Stück auf ihrer Seite, nur ihr Buchstabe sagt, wohin sie gehören. */
+const PLACE_LETTER = { welten: 'W', gebaeude: 'G' };
+
+function countOn(page) {
+  const codes = new Set(page.groups.flatMap((group) => group.pieces.map((piece) => piece.code)));
+  return openChanges().filter(({ code }) => codes.has(code) || code[0] === PLACE_LETTER[page.id]).length;
+}
 
 function createStrip(page) {
   const strip = { link: el('a', 'strip'), image: el('img'), wishes: el('i') };
@@ -19,7 +26,7 @@ export function showRail() {
   const links = state.pages.map((page) => {
     const strip = strips.get(page.id) ?? createStrip(page);
     if (page.cover && strip.image.getAttribute('src') !== page.cover) strip.image.src = page.cover;
-    const count = page.groups.flatMap((g) => g.pieces).reduce((sum, piece) => sum + openWishes(piece.code).length, 0);
+    const count = countOn(page);
     strip.wishes.hidden = count === 0;
     strip.wishes.textContent = count;
     strip.wishes.title = count === 1 ? '1 offener Wunsch' : `${count} offene Wünsche`;

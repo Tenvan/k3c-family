@@ -16,6 +16,8 @@ export interface Stage {
   size: string;
   boss?: string;
   endBoss?: string;
+  /** tiefste Ebene: nur der Sieg über ihren Endboss zählt für die Insel (B-1419) */
+  goal: boolean;
   facts: Fact[];
 }
 
@@ -90,7 +92,6 @@ const bossName = (bosses: unknown, depth: number): string | undefined => {
 
 function stageOf(s: Shared, world: string, island: Json, depth: number): Stage {
   const own = Number(at(island.chunkCounts, String(depth)) ?? 0);
-  const deepest = depth === Math.max(...depthsOf(island));
   const scaling = record(island.depthScaling);
   const power = (key: string): string => text('', Math.round(Number(scaling[key] ?? 1) ** depth * 100) / 100) ?? '';
   const strength = { label: 'Stärke der Gegner', value: `Leben × ${power('hp')}, Schaden × ${power('damage')}, Tempo × ${power('speed')}`, path: 'depthScaling' };
@@ -101,7 +102,8 @@ function stageOf(s: Shared, world: string, island: Json, depth: number): Stage {
     chunks: own,
     size: name(s.sizes.find((size) => size.chunkCount === own)?.name, 'nach Biom'),
     boss: bossName(s.bosses.bosses, depth),
-    endBoss: deepest ? bossName(s.bosses.endBosses, depth) : undefined,
+    endBoss: bossName(s.bosses.endBosses, depth),
+    goal: depth === Math.max(...depthsOf(island)),
     facts: [strength, ...facts(record(at(island.nature, String(depth))), [], `nature.${depth}`)],
   };
 }

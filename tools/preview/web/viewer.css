@@ -20,14 +20,21 @@ body.open #viewer { display: grid; }
 /* Wünsche */
 #side { border-left: 1px solid var(--bank); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 #side h4 { font-size: 16px; }
-#side p { color: var(--moss); font-size: 13px; }
+#side > p { color: var(--moss); font-size: 13px; }
 #side textarea, .wish-form textarea { width: 100%; min-height: 92px; resize: vertical; }
 #wishes, .wish-rows { display: flex; flex-direction: column; gap: 8px; }
 .wish { border-left: 3px solid var(--wine); background: var(--river); padding: 8px 10px; overflow-wrap: anywhere; }
 .wish.done { opacity: .65; border-color: var(--moss); }
-.wish div { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--moss); }
-.wish div b { color: var(--fog); white-space: nowrap; }
-.wish div button { margin-left: auto; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+.wish-head, .wish .buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-size: 13px; color: var(--moss); }
+.wish-head b { color: var(--fog); white-space: nowrap; }
+.wish .buttons { margin-top: 6px; }
+.wish .buttons button { padding: 1px 10px; color: var(--fog); }
+.wish .buttons button.on { color: var(--night); }
+#drawer .wish .buttons button.on { background: var(--lantern); }
+.wish .words { color: var(--fog); font-size: 15px; white-space: pre-wrap; }
+.wish .answer, .wish .note { color: var(--moss); font-size: 13px; }
+.wish .note:empty { display: none; }
+.wish textarea { display: block; width: 100%; min-height: 76px; margin-top: 6px; resize: vertical; }
 
 /* Einzelheiten zu Orten und Gebäuden */
 #drawer { position: fixed; inset: 0 0 0 auto; width: var(--drawer); z-index: 6; overflow: auto; padding: 18px 22px 40px; background: var(--river); border-left: 1px solid var(--bank); display: flex; flex-direction: column; gap: 12px; }

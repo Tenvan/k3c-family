@@ -30,18 +30,50 @@ function parse(json: string): Record<string, unknown> | undefined {
   }
 }
 
-/** Nimmt einen Wunsch der Seite auf (`{code, version, text, field, x, y, second}`) oder zieht einen zurück (`{withdraw}`). */
+const textOf = (input: Record<string, unknown>): string => (typeof input.text === 'string' ? input.text.trim() : '');
+const tooLong = (text: string): Reply | undefined => (text.length > MAX_TEXT ? refuse(`Text länger als ${MAX_TEXT} Zeichen`) : undefined);
+
+/** Nimmt einen Wunsch der Seite auf (`{code, version, text, …}`), ändert seinen Text (`{edit, text}`) oder zieht ihn zurück (`{withdraw}`). */
 export function receive(paths: Paths, json: string, now = Date.now()): Reply {
   const input = parse(json);
   if (!input) return refuse('kein JSON');
-  if (typeof input.withdraw === 'number') {
-    const nr = input.withdraw;
-    return answer(paths, nr, 'zurückgezogen') ? { status: 200, body: { nr } } : refuse(`Wunsch ${nr} gibt es nicht`);
+  if ('withdraw' in input) {
+    return changeOpen(paths, input.withdraw, (wish) => {
+      wish.status = 'zurückgezogen';
+    });
   }
-  const text = typeof input.text === 'string' ? input.text.trim() : '';
+  if ('edit' in input) return edit(paths, input.edit, textOf(input));
+  return remember(paths, input, now);
+}
+
+/** Ändert einen Wunsch, solange er offen ist: Was Claude schon angefasst hat, bleibt stehen. */
+function changeOpen(paths: Paths, nr: unknown, act: (wish: Wish) => void): Reply {
+  if (typeof nr !== 'number') return refuse('Nummer fehlt');
+  return change(paths, ({ state }) => {
+    const wish = state.wishes.find((w) => w.nr === nr);
+    if (!wish) return refuse(`Wunsch ${nr} gibt es nicht`);
+    if (wish.status !== 'offen') return refuse(`Wunsch ${nr} ist schon ${wish.status}`);
+    act(wish);
+    return { status: 200, body: { nr } };
+  });
+}
+
+/** Neuer Text für einen offenen Wunsch; Nummer, Code und Stelle bleiben. */
+function edit(paths: Paths, nr: unknown, text: string): Reply {
+  if (!text) return refuse('Text fehlt');
+  const long = tooLong(text);
+  if (long) return long;
+  return changeOpen(paths, nr, (wish) => {
+    wish.text = text;
+  });
+}
+
+function remember(paths: Paths, input: Record<string, unknown>, now: number): Reply {
+  const text = textOf(input);
   const code = typeof input.code === 'string' && CODE.test(input.code) ? input.code : '';
   if (!text || !code) return refuse('Text oder Code fehlt');
-  if (text.length > MAX_TEXT) return refuse(`Text länger als ${MAX_TEXT} Zeichen`);
+  const long = tooLong(text);
+  if (long) return long;
   const wish = {
     code,
     version: within(input.version, 1, 9999) ?? 1,

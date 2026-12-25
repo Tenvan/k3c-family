@@ -1,7 +1,9 @@
 // Änderungswünsche in der Großansicht: Stelle anklicken, Satz schreiben, Antworten lesen.
 
-import { $, el, sendWish, state } from './data.js';
+import { $, sendWish } from './data.js';
+import { arrange } from './gallery.js';
 import { fieldAt } from './grid.js';
+import { wishRows } from './wishrow.js';
 import { film, isPicture, ratio, showPins, view } from './viewer.js';
 
 const HINT = 'Klick die Stelle im Bild an oder schreib direkt los.';
@@ -23,27 +25,8 @@ export function markSpot(event) {
   $('#text').focus({ preventScroll: true });
 }
 
-function wishRow(wish, refresh) {
-  const row = el('div', wish.status === 'erledigt' ? 'wish done' : 'wish');
-  const head = el('div');
-  const field = wish.field === undefined ? '' : `, Feld ${wish.field}`;
-  head.append(el('b', '', `Wunsch ${wish.nr}`), el('span', '', `${wish.status}, Fassung ${wish.version}${field}`));
-  if (wish.status === 'offen') {
-    const back = el('button', '', 'Zurückziehen');
-    back.onclick = () => sendWish({ withdraw: wish.nr }).then(refresh, (e) => ($('#spot').textContent = e.message));
-    head.append(back);
-  }
-  row.append(head, el('span', '', wish.text));
-  if (wish.answer) row.append(el('p', '', wish.answer));
-  return row;
-}
-
-/** Wünsche zu einem Code, der neueste oben. */
-export const wishRows = (code, refresh) =>
-  state.wishes.filter((w) => w.code === code).sort((a, b) => b.nr - a.nr).map((wish) => wishRow(wish, refresh));
-
 export function showWishes(refresh) {
-  $('#wishes').replaceChildren(...wishRows(view.current?.code, refresh));
+  arrange($('#wishes'), wishRows(view.current?.code, 'viewer', refresh));
 }
 
 export async function saveWish(refresh) {

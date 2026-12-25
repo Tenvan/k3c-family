@@ -13,10 +13,21 @@ export function el(tag, className, text) {
 export const state = { pages: [], wishes: [] };
 
 export const pageById = (id) => state.pages.find((page) => page.id === id);
+
+/** Ziel einer Adresse: Ein Reiter, der auf eine andere Seite umgezogen ist, führt dorthin; Unbekanntes zum Start. */
+export function homeOf(target) {
+  const page = pageById(target.page);
+  if (!page) return { page: 'start', tab: '', rest: [] };
+  const holds = (own) => own.groups.some((group) => group.title === target.tab);
+  const moved = holds(page) ? undefined : state.pages.find(holds);
+  return moved ? { ...target, page: moved.id } : target;
+}
+
 /** Alle Stücke mit ihrem Platz: Seite und Reiter. */
 export const pieces = () => state.pages.flatMap((page) => page.groups.flatMap((group) =>
   group.pieces.map((piece) => ({ ...piece, page: page.id, group: group.title }))));
 export const last = (piece) => piece.versions.at(-1);
+export const openChanges = () => state.wishes.filter((w) => w.status !== 'erledigt');
 export const openWishes = (code) => state.wishes.filter((w) => w.code === code && w.status !== 'erledigt');
 
 /** 'video', 'audio' oder 'img' nach der Endung der Adresse. */
