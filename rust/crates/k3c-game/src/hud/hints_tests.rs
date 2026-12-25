@@ -86,6 +86,7 @@ fn key(lang: &str, kind: HintKind, name: &str) -> HintKey {
         lang: lang.to_string(),
         kind,
         name: name.to_string(),
+        n: 0,
     }
 }
 

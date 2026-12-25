@@ -21,8 +21,8 @@ use crate::state::common::troop_by_id;
 use crate::state::{Player, Troop, World, WorldValues};
 
 pub use spots::{
-    CombatSpot, CombatSpotState, SpotKind, combat_cost, combat_payable, combat_spot_near, combat_spots, combat_target,
-    gate_spot_x, pay_combat, refund_combat, shield_rack, shields_unlocked, trigger_useful,
+    CombatSpot, CombatSpotState, SpotKind, TriggerNeed, combat_cost, combat_payable, combat_spot_near, combat_spots,
+    combat_target, gate_spot_x, pay_combat, refund_combat, shield_rack, shields_unlocked, trigger_need, trigger_useful,
 };
 
 /// Go: `stepCombat` (läuft je Tick vor `stepTroops`): Zuordnungen pflegen, Gruppen bzw. Banner und Trupps führen,
@@ -166,6 +166,8 @@ mod both_tests;
 mod data_tests;
 #[cfg(test)]
 mod gate_tests;
+#[cfg(test)]
+mod need_tests;
 #[cfg(test)]
 mod real_tests;
 #[cfg(test)]

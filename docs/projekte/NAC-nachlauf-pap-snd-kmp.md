@@ -41,7 +41,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
 | NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | aktiv |
 | NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | erledigt |
-| NW16 | Hinweise an Horn, Turm, Mauer und Schiff | geplant |
+| NW16 | Hinweise an Horn, Turm, Mauer und Schiff | aktiv |
 
 ## Nicht-Ziele
 

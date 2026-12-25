@@ -24,8 +24,8 @@ mod testutil;
 mod validate_tests;
 
 pub use level::{
-    add_cost, each_site, finish_upgrade, hub_gate, hub_level_of, hub_step_of, hub_steps, level_of, new_hub_site,
-    next_level, pay_upgrade, site_cost, site_hub_level, step_upgrade, upgrade_job, upgrade_payable,
+    add_cost, each_site, finish_upgrade, hub_gate, hub_level_of, hub_step_of, hub_steps, level_of, locked_by_hub,
+    new_hub_site, next_level, pay_upgrade, site_cost, site_hub_level, step_upgrade, upgrade_job, upgrade_payable,
 };
 pub use validate::{
     HubFinding, HubReport, all_sites, parse_hub, required_site_kinds, validate_hub, validate_hub_data,

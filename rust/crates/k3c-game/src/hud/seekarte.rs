@@ -87,6 +87,8 @@ pub struct SeaView {
     pub manual: bool,
     pub asked: bool,
     pub hold: bool,
+    /// B-1434: Takte, die der laufende Druck am Schiff schon dauert (0 = keiner); trennt Tippen und Halten
+    pub press: u32,
     pub ids: Vec<String>,
     /// Zeiger-Reihe (GS3.8): zuerst die Ziele (`ids`), mit `manual` dann die gesperrten Inseln (nur zum Ansehen: Die Kamera
     /// folgt dem Zeiger, B-1382/AC-01), zuletzt die abgeschlossenen, je von links nach rechts. `cursor` zeigt in diese Reihe,
