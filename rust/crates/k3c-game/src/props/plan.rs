@@ -48,6 +48,8 @@ pub enum Shape {
     Tri,
     /// Text Mitte x, Unterkante y, Höhe `size`
     Text,
+    /// Gemalt: Bild `look` als reines Licht, wird addiert
+    Glow,
     /// Gemalt: Goldpunkt bei (x, y) mit Radius w, der im Takt `phase` aufleuchtet
     Gem,
     /// Gemalt: schmaler Balken in Goldfassung, Mitte x, Unterkante y, Breite w, gefüllter Anteil `size`
@@ -136,7 +138,7 @@ pub struct Planner {
     pub boards: Boards,
     /// Nummern der Münzen und Funde, deren Zauber noch fliegt (nur gemalt)
     pub late: Vec<i64>,
-    /// Lichter der gemalten Kristall-Adern im Bild
+    /// Lichter der gemalten Adern im Bild
     pub shine: Vec<Shine>,
 }
 
@@ -285,10 +287,6 @@ impl Planner {
         self.castle(w, info, k);
         self.entities(w, k, biome);
         self.nodes(w, k, biome);
-        self.bottle(w, k, clock); // GS4.4: Flasche am Strand, nur wenn die Sim sie liegen hat
-        if let Some(x) = info.and_then(|i| i.bottle_goal) {
-            self.bottle_glow(x, k, clock); // GS4.7: Leuchten am markierten Ziel
-        }
         self.sites_pass(w, info, k, false);
         self.cargo(w, k);
         self.mount_gate(w, k);
@@ -298,6 +296,7 @@ impl Planner {
         self.pickups(w, info, k, clock);
         self.coins(w, k);
         self.combat(w, info, k, view);
+        self.dim(k);
         self.hang_boards();
         self.apply_skins();
     }

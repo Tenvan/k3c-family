@@ -46,16 +46,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1384](B-1384-gebiete-der-endbosse.md) | CLI | Idee | mittel | eingeplant | NW8 | Jeder Endboss hat sein eigenes Gebiet |
 | [B-1386](B-1386-menueklaenge-weich-und-warm.md) | CLI | Idee | mittel | eingeplant | NW9 | Die Menüklänge sind weich und warm |
 | [B-1387](B-1387-radar-im-fluss.md) | CLI | Idee | hoch | eingeplant | NW9 | Das Radar ist wieder da, unten im Fluss über die ganze Breite |
-| [B-1388](B-1388-ausdauer-und-startgold.md) | SIM | Idee | hoch | eingeplant | NW9 | Dreifache Ausdauer und 100 Gold zum Start |
-| [B-1389](B-1389-flaschenpost-entfaellt.md) | SIM | Idee | mittel | eingeplant | NW9 | Die Flaschenpost ist komplett entfernt |
 | [B-1390](B-1390-waldrand-fliessend.md) | CLI | Problem | mittel | eingeplant | NW9 | Waldrand und Sonnenstrahlen gehen fließend in die Landschaft über |
-| [B-1391](B-1391-ablageplatz-am-aeussersten-tor.md) | SIM | Idee | hoch | eingeplant | NW9 | Das Lager steht auf beiden Seiten hinter der äußersten Mauer |
-| [B-1392](B-1392-landstreicher-lager-nur-an-der-oberflaeche.md) | SIM | Idee | hoch | eingeplant | NW9 | Leute gibt es nur oben, in die Tiefe gehen sie von selbst |
 | [B-1393](B-1393-hintergruende-deutlich-verschieden.md) | CLI | Idee | mittel | eingeplant | TI3 | Jede Landschaft hat mehrere deutlich verschiedene Hintergründe |
 | [B-1394](B-1394-mehr-wahrzeichen-in-allen-ebenen.md) | CLI | Idee | mittel | eingeplant | TI3 | Mehr Wahrzeichen auf der Spielebene, in allen Ebenen und Welten |
 | [B-1395](B-1395-kristall-adern-erkennbar.md) | CLI | Idee | hoch | eingeplant | NW9 | Man sieht auf den ersten Blick, wo man abbauen kann |
 | [B-1396](B-1396-trupp-mit-abstand.md) | SIM | Idee | hoch | eingeplant | NW9 | Eigene Leute stehen nie übereinander, sondern als lockerer Trupp |
-| [B-1397](B-1397-truppen-kaempfen-auf-dem-weg-zum-endboss.md) | SIM | Idee | hoch | eingeplant | NW9 | Truppen bekämpfen Gegner auf dem Weg zum Endboss |
 | [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | eingeplant | NW10 | KI der eigenen Leute prüfen und verbessern |
 | [B-1399](B-1399-cheat-menue-im-neuen-look.md) | CLI | Idee | mittel | eingeplant | NW4 | Das Cheat-Menü im Spiel passt zur gemalten Oberfläche und hat kleinere Schrift |
 | [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | eingeplant | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
@@ -70,7 +65,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | eingeplant | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
 | [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
 | [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
-| [B-1412](B-1412-meteor-gewitter-eisenwall-klingen.md) | CLI | Idee | mittel | eingeplant | NW9 | Meteor, Gewitter und Eisenwall klingen nach dem, was man sieht |
 | [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
 | [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
 | [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | eingeplant | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
@@ -81,17 +75,16 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1421](B-1421-vorschau-seite-reittiere.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau hat eine Seite Reittiere |
 | [B-1422](B-1422-neun-reittiere-gemalt.md) | PAP | Idee | mittel | eingeplant | TI5 | Die neun fehlenden Reittiere sind gemalt |
 | [B-1423](B-1423-reittiere-in-den-welten-verteilt.md) | SIM | Idee | mittel | eingeplant | TI5 | Alle Reittiere sind in den Welten zu finden |
-| [B-1424](B-1424-waffen-kommen-in-der-tiefe-an.md) | SIM | Idee | hoch | eingeplant | NW9 | Schwerter und Bögen kommen auch in der Tiefe an |
 | [B-1427](B-1427-alte-grafik-komplett-abbauen.md) | CLI | Idee | hoch | eingeplant | NW14 | Das Spiel lädt nur noch gemalte Bilder, Papier und Rig sind entfernt |
-| [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | eingeplant | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
 | [B-1429](B-1429-texte-mit-alten-preisen-und-wegen.md) | INF | Idee | niedrig | eingeplant | NW6 | Regeltexte nennen heutige Preise, Werkstätten und Wege |
 | [B-1430](B-1430-eiswall-knistert-muenzen-klimpern.md) | CLI | Idee | mittel | eingeplant | NW9 | Der Eiswall knistert vor Kälte, Münzen klimpern wie echtes Gold |
 | [B-1431](B-1431-ninja-dojo-in-sengoku.md) | SIM | Idee | mittel | eingeplant | TI6 | Das Ninja-Dojo macht aus Kriegern Ninjas im Hinterhalt |
 | [B-1432](B-1432-info-schild-neben-jedem-gebaeude.md) | CLI | Idee | mittel | eingeplant | NW3 | Ein kleines Schild neben jedem Gebäude öffnet eine Tafel mit allem Wichtigen |
 | [B-1433](B-1433-schild-am-reittier-gatter.md) | CLI | Idee | mittel | eingeplant | TI5 | Vor jedem Reittier-Gatter zeigt ein Schild Preis und Stärken des Tieres |
 | [B-1434](B-1434-laderaum-nach-dem-endboss-kaufen.md) | CLI | Idee | niedrig | eingeplant | NW3 | Der Laderaum am Schiff lässt sich auch nach dem Endboss kaufen |
-| [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | eingeplant | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
+| [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW10 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
+| [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
 
 ## Archiv
 

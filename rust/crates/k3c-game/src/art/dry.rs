@@ -50,6 +50,31 @@ impl Dry {
     }
 }
 
+/// Nur die Stücke `ids` aus den Blättern des Repos, alles geladen; `None` ohne gerenderte Grafik (die CI verlangt sie).
+pub fn sheets(ids: &[&str]) -> Option<Rc<Painted>> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/grafik");
+    let files = Files::scan(&dir).unwrap();
+    let Some(files) = files.filter(|f| f.ids().next().is_some()) else {
+        let must = std::env::var_os("K3C_PAINTED_REQUIRE").is_some();
+        assert!(!must, "gemalte Grafik fehlt (task gen:gemalt)");
+        eprintln!("übersprungen: gemalte Grafik fehlt (task gen:gemalt)");
+        return None;
+    };
+    let mut next = 0;
+    let mut fresh = || {
+        next += 1;
+        TexId(next + 2_000_000)
+    };
+    let mut pieces = BTreeMap::new();
+    for id in ids {
+        let mut piece = Piece::default();
+        let jobs = files.jobs(id).unwrap_or_else(|e| panic!("{id}: {e}"));
+        jobs.iter().for_each(|job| lay(&mut piece, job, &mut fresh));
+        pieces.insert((*id).to_string(), Rc::new(piece));
+    }
+    Some(Rc::new(Painted { pieces, levels: None }))
+}
+
 fn lay(out: &mut Piece, job: &Job, fresh: &mut dyn FnMut() -> TexId) {
     let glow = job.glows().then(&mut *fresh);
     if job.part != Part::Light {

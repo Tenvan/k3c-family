@@ -4,7 +4,9 @@
 //! wer bei Gefahr zum Schutzplatz geht oder seine Last in die Burg trägt, solange ein Feind in Hörweite ist.
 
 use super::jobs::release_job;
-use super::{pace_to, shelter_x};
+use super::shelter_x;
+use super::spot::{Duty, Key, beside};
+use super::walk::pace_to;
 use crate::state::{World, WorldValues};
 
 /// Go: `enemyWithin`: Steht ein lebender Gegner höchstens `dist` Units von `x` entfernt (Wachen eines Lagers zählen mit)?
@@ -44,9 +46,19 @@ pub(crate) fn run_home(w: &mut World, v: &WorldValues, ti: usize, x: f64, dt: f6
     pace_to(w, v, ti, x, factor, dt)
 }
 
+/// Der Schutzplatz (`shelter_x`), mit nativen Regeln der nächste freie daneben (B-1396).
+fn refuge(w: &mut World, v: &WorldValues, ti: usize) -> f64 {
+    let x = shelter_x(w, ti);
+    if v.native_rules {
+        beside(w, ti, Key::new(Duty::Shelter), x, f64::INFINITY)
+    } else {
+        x
+    }
+}
+
 /// Bei Gefahr ohne Auftrag zum Schutzplatz.
 pub(super) fn seek_shelter(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
-    let x = shelter_x(w, ti);
+    let x = refuge(w, v, ti);
     run_home(w, v, ti, x, dt);
 }
 
@@ -56,7 +68,7 @@ pub fn flee(w: &mut World, v: &WorldValues, ti: usize, dt: f64) -> bool {
     if w.troops[ti].job.as_ref().is_none_or(|j| j.r#type != "carry") {
         release_job(w, ti);
     }
-    let x = shelter_x(w, ti);
+    let x = refuge(w, v, ti);
     let near = v.troops.get("peasant").map_or(0.0, |t| t.fetch_enemy_distance);
     if pace_to(w, v, ti, x, haste(v), dt) && !enemy_within(w, w.troops[ti].x, near) {
         let t = &mut w.troops[ti];

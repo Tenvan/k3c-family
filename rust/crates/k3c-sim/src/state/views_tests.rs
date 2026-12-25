@@ -183,9 +183,11 @@ fn key_rundet_wie_to_fixed() {
 
 /// Go: `TestPurseSizes` (purse_test.go, B-922/AC-01): Geldsack in drei Größen als Skill-Stufen: ohne Skill Größe 1 (Grundwert),
 /// purseMedium Größe 2, purseLarge Größe 3 und erst nach purseMedium; jede Größe ist die Münz-Obergrenze des Spielers.
+/// B-1388: Keine gelernte Größe fasst weniger als der Grundwert, die große fasst mehr (für die mittlere:
+/// `mittlerer_beutel_fasst_mehr_als_der_grundwert`).
 #[test]
 fn purse_sizes() {
-    use super::purse::{purse_max_of, purse_size};
+    use super::purse::{purse_max_of, purse_of_skill, purse_size};
     use crate::economy::give_gold;
     use crate::island::add_island_player;
     use crate::island::testutil::{add_island_pool, must_island, on_stage, test_data};
@@ -205,15 +207,10 @@ fn purse_sizes() {
         );
         for (i, id) in ["purseMedium", "purseLarge"].into_iter().enumerate() {
             learn_skill(w, &v, p, id).expect("lernen");
-            let want = v
-                .skills
-                .list
-                .iter()
-                .find(|s| s.id == id)
-                .map_or(0, |s| s.effect.max_gold);
+            let want = purse_of_skill(&v, id);
             let (size, max) = (purse_size(w, &w.players[p]), purse_max_of(w, &w.players[p], Some(r)));
             assert!(
-                size == i as i64 + 2 && max == want && want > base,
+                size == i as i64 + 2 && max == want && want >= base && (id == "purseMedium" || want > base),
                 "{id}: Größe {size}, Grenze {max}, erwartet {want}"
             );
         }
@@ -234,6 +231,33 @@ fn purse_sizes() {
             w.players[q].gold
         );
     });
+}
+
+/// B-1388: Der mittlere Beutel lohnt sich erst, wenn sein `maxGold` über dem Grundwert liegt. Mit 60 gegen 100 greift nur
+/// die Untergrenze; Ralf entscheidet den Wert in data/monarch.json, dann entfällt das `ignore`.
+#[test]
+#[ignore = "B-1388: wartet auf Ralfs Wert"]
+fn mittlerer_beutel_fasst_mehr_als_der_grundwert() {
+    let data = crate::island::testutil::test_data();
+    let gold = data.monarch.skills["purseMedium"].effect.max_gold;
+    let base = data.economy.purse.max_gold;
+    assert!(gold > base, "purseMedium fasst {gold}, der Grundwert {base}");
+}
+
+/// B-1388: Die Untergrenze gilt nur mit den nativen Regeln; die eingefrorenen Go-Läufe rechnen mit dem Wert des Skills.
+#[test]
+fn untergrenze_des_beutels_nur_nativ() {
+    use super::purse::purse_of_skill;
+    let data = crate::island::testutil::test_data();
+    let isl = crate::island::testutil::must_island(&data, "geldsack", &[0]);
+    let mut v = (*crate::world::vals(&isl.stages[0])).clone();
+    v.economy.purse.max_gold = 100;
+    let skill = data.monarch.skills["purseMedium"].effect.max_gold;
+    v.native_rules = true;
+    assert_eq!(purse_of_skill(&v, "purseMedium"), skill.max(100));
+    v.native_rules = false;
+    assert_eq!(purse_of_skill(&v, "purseMedium"), skill);
+    assert_eq!(purse_of_skill(&v, "fireball"), 0, "kein Geldsack");
 }
 
 /// Go: `TestPurseRespecDropsNewGold` (purse_test.go, Review FB2): nach Respec liegt der Beutel über der Grenze; neues Gold

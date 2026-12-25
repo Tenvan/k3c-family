@@ -5,9 +5,11 @@
 use k3c_platform::{Canvas, Lamp, Rgb};
 use k3c_sim::state::{ResourceNode, World};
 
+use super::buildings::Look;
 use super::decor::{cell_hash, span, trait_of};
-use super::nature::{mix, node_look, variant_look};
+use super::nature::{mix, node_look};
 use super::plan::{Item, Planner, Shape, visible};
+use super::veins::REACH;
 use crate::art::brush::{UNIT, View, WALK};
 use crate::view::cell::{Camera, Cell};
 
@@ -34,15 +36,18 @@ pub const RUBBLE_STONE: [u8; 4] = [96, 80, 66, 255];
 pub const EMBER_COLOR: [u8; 4] = [255, 122, 40, 255];
 pub const HAZE_COLOR: [u8; 4] = [200, 52, 20, 255];
 
-/// Eine gemalte Ader leuchtet selbst; ihr Licht auf Boden und Figuren: Höhe in Units, Stärke, und so viele je Zelle.
+/// Eine gemalte Ader leuchtet selbst; ihr Licht auf Boden und Figuren: Höhe ohne Merkpunkt und Reichweite in Units, Stärke,
+/// und so viele Lichter je Zelle.
 const SHINE_UP: f32 = 0.9;
-const SHINE: f32 = 0.25;
+const SHINE_REACH: [f64; 2] = [5.5, 1.2];
+const SHINE: f32 = 0.62;
 pub const SHINES: usize = 4;
 
-/// Weiches Licht einer gemalten Kristall-Ader: Welt-x, Reichweite in Units, Farbe und Stärke.
+/// Weiches Licht einer gemalten Ader: Welt-x, Höhe und Reichweite in Units, Farbe und Stärke.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shine {
     pub x: f64,
+    pub y: f32,
     pub r: f32,
     pub color: Rgb,
     pub k: f32,
@@ -52,7 +57,7 @@ impl Shine {
     /// Meldet das Licht der laufenden Szene.
     pub fn light(&self, dst: &mut dyn Canvas, c: &Cell) {
         let v = View::new(c);
-        let (x, y) = v.at(v.x(self.x), WALK - SHINE_UP * UNIT);
+        let (x, y) = v.at(v.x(self.x), WALK - self.y * UNIT);
         dst.lamp(&Lamp {
             x,
             y,
@@ -63,12 +68,13 @@ impl Shine {
     }
 }
 
-/// `vein_glow` ist die Farbe des Scheins je Kristallfarbe (Basis-Ton der Materialien kristall, purpur, smaragd).
+/// `vein_glow` ist die Farbe des Scheins je Variante: Bernstein, Rubin und Smaragd, wie die Adern gemalt sind. Die Zierkristalle
+/// der Höhle sind blau, keine Ader sieht so aus wie sie (B-1395).
 pub fn vein_glow(variant: &str) -> Option<[u8; 4]> {
     match variant {
-        "blau" => Some([95, 205, 228, 255]),
-        "violett" => Some([168, 101, 184, 255]),
-        "gruen" => Some([95, 209, 138, 255]),
+        "blau" => Some([255, 97, 13, 255]),
+        "violett" => Some([214, 9, 18, 255]),
+        "gruen" => Some([33, 143, 18, 255]),
         _ => None,
     }
 }
@@ -170,16 +176,20 @@ impl Planner {
             return;
         };
         let r = 0.8 + 0.6 * v as f64;
-        for n in &w.nodes {
-            if n.kind != "crystalVein" || !visible(k, n.x, r) {
+        for n in w.nodes.iter().filter(|n| n.kind == "crystalVein") {
+            let look = self.painted_vein(n);
+            if !visible(k, n.x, if look.is_some() { REACH } else { r }) {
                 continue;
             }
             let clr = vein_glow(&n.variant).or_else(|| vein_glow("blau")).unwrap_or_default();
             let pulse = 1.0 + 0.1 * (clock * 1.5 + f64::from(mix(n.x) % 628) / 100.0).sin();
-            if self.painted_vein(n) {
+            if let Some(l) = look {
+                let at = self.art.as_ref().and_then(|a| a.point(l.asset, l.anim, "licht", 0));
+                let [dx, y] = at.unwrap_or([0.0, -f64::from(SHINE_UP)]);
                 self.shine.push(Shine {
-                    x: n.x,
-                    r: r as f32,
+                    x: n.x + dx,
+                    y: -y as f32,
+                    r: (SHINE_REACH[0] + SHINE_REACH[1] * v as f64) as f32,
                     color: [clr[0], clr[1], clr[2]].map(|c| f32::from(c) / 255.0),
                     k: if v > 0 { SHINE * pulse as f32 } else { 0.0 },
                 });
@@ -198,15 +208,12 @@ impl Planner {
                 });
             }
         }
-        // Die nächsten zur Bildmitte: Am Rand fällt ein Licht mehr nicht auf
-        self.shine
-            .sort_by(|a, b| (a.x - k.x).abs().total_cmp(&(b.x - k.x).abs()));
-        self.shine.truncate(SHINES);
+        self.dim(k);
     }
 
-    /// Ob die Ader `n` ein gemaltes Blatt hat.
-    fn painted_vein(&self, n: &ResourceNode) -> bool {
-        let l = variant_look(&n.kind, &n.variant, "", n.x).unwrap_or_else(|| node_look(&n.kind, n.x, ""));
-        self.art.as_ref().is_some_and(|a| a.clip(l.asset, l.anim).is_some())
+    /// Das gemalte Blatt der Ader `n`, wenn es eines gibt.
+    fn painted_vein(&self, n: &ResourceNode) -> Option<Look> {
+        let l = node_look(&n.kind, n.x, "");
+        self.art.as_ref()?.clip(l.asset, l.anim).map(|_| l)
     }
 }

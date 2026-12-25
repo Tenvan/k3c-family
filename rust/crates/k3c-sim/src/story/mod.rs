@@ -30,7 +30,7 @@ pub use points::{
 
 use crate::island::keys::Keys;
 
-/// Go: `WorldStory`, `story` der Welt: Wortschatz der Kunstsprache und die Zeilen für Start, Etappen, Ende und Flaschenpost.
+/// Go: `WorldStory`, `story` der Welt: Wortschatz der Kunstsprache und die Zeilen für Start, Etappen und Ende.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 #[serde(default)]
 pub struct WorldStory {
@@ -39,8 +39,6 @@ pub struct WorldStory {
     /// Etappen-Nummer (Dezimalzahl) → Zeilen beim Abschluss der Etappe.
     pub etappen: BTreeMap<String, Vec<String>>,
     pub end: Option<Vec<String>>,
-    /// Nur Format und Prüfung, genutzt erst von der Flaschenpost (B-971).
-    pub bottles: Vec<Vec<String>>,
 }
 
 /// Go: `IslandStory`, `story` der Insel: Ankunft, vor dem Endboss und Abschlusszeile nach dem Sieg über ihn.
@@ -66,7 +64,7 @@ fn strict_decode<T: for<'de> Deserialize<'de> + Default>(raw: &Value, fields: &[
 
 /// Go: `decodeWorldStory`: liest `story` der Welt streng; fehlt das Feld, ist die Geschichte leer.
 pub fn decode_world_story(raw: &Value) -> Result<WorldStory, String> {
-    strict_decode(raw, &["lexicon", "start", "etappen", "end", "bottles"])
+    strict_decode(raw, &["lexicon", "start", "etappen", "end"])
 }
 
 /// Go: `decodeIslandStory`: liest `story` der Insel streng; fehlt das Feld, ist die Geschichte leer.

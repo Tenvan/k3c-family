@@ -353,3 +353,34 @@ fn tiefen_eingang_wird_nicht_gezeichnet() {
     p.entities(&w, &camera(20.0), "forest");
     assert!(p.body.is_empty() && p.top.is_empty(), "{:?}", p.body);
 }
+
+/// B-1392, B-1391: Ein gefallenes Landstreicher-Lager verschwindet, ein stehendes bleibt; die Lager beider Seiten
+/// erscheinen dort, wo die Simulation sie hinstellt, auch nach einem Umzug.
+#[test]
+fn plan_zeigt_lager_nur_wo_die_simulation_sie_hat() {
+    let mut w = island();
+    let v = FixedSimView::default();
+    let tents = |w: &World, x: f64| {
+        let mut p = Planner::new(None);
+        p.entities(w, &camera(x), "forest");
+        p.body.iter().filter(|it| it.shape == Shape::Tri && it.x == x).count()
+    };
+    let x = w.camps.first().expect("Landstreicher-Lager").x;
+    assert_eq!(tents(&w, x), 1, "es steht");
+    w.camps.retain(|c| c.x != x);
+    assert_eq!(tents(&w, x), 0, "gefallen");
+    let mut storages: Vec<usize> = (0..w.sites.len()).filter(|&i| w.sites[i].kind == "storage").collect();
+    storages.retain(|&i| !w.sites[i].ruin);
+    assert_eq!(storages.len(), 2, "eins je Seite");
+    for (i, to) in storages.into_iter().zip([-3.0, 3.0]) {
+        (w.sites[i].state, w.sites[i].hp, w.sites[i].max_hp) = ("built".into(), 200.0, 200.0);
+        w.sites[i].x += to;
+        let x = w.sites[i].x;
+        let mut p = Planner::new(None);
+        p.plan(Some(&w), None, &camera(x), 0.0, &v);
+        assert!(
+            p.body.iter().any(|it| it.x == x && it.shape == Shape::Rect),
+            "Lager bei {x}"
+        );
+    }
+}

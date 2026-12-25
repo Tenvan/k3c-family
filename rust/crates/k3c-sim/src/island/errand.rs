@@ -11,6 +11,7 @@ use super::Island;
 use crate::state::common::event;
 use crate::state::links::{barracks_bonus, fighters, troop_limit, weapons_in_flight};
 use crate::state::{Troop, World};
+use crate::unit::warrior::has_shelf;
 
 /// Der Auftrag, der den Bürger zur Treppe nach oben führt; `amount` 1 heißt: an der Treppe angekommen.
 pub const ASCEND: &str = "ascend";
@@ -25,19 +26,19 @@ fn fetching(w: &World, typ: &str) -> i64 {
     n as i64
 }
 
-/// Liegt im Regal einer gebauten Werkstatt etwas, das noch kein Bürger oben holt und ein Bürger von unten holen darf
-/// (Hammer immer, Schwert nur unter dem Truppen-Limit wie in `weapon_to_fetch`)?
+/// Liegt in den Regalen der Oberfläche (Werkstatt, Schmiede, Bogner) mehr, als Bürger schon danach unterwegs sind, oben
+/// wie auf dem Weg zur Treppe? Hämmer zählen immer, Schwerter und Bögen nur bis zum Truppen-Limit (`weapon_to_fetch`).
 fn surface_gear(isl: &Island) -> bool {
     let w = &isl.stages[0];
-    // EQ1.4: das Truppen-Limit gilt für die ganze Insel
-    let (all, limit) = island_totals(isl);
-    let room = all < limit;
-    let (swords, hammers) = w
-        .sites
-        .iter()
-        .filter(|s| s.kind == "workshop" && s.state == "built")
-        .fold((0, 0), |(a, b), s| (a + s.swords, b + s.hammers));
-    hammers > fetching(w, "fetchHammer") || (room && swords > fetching(w, "fetchSword"))
+    let (all, limit) = island_totals(isl); // EQ1.4: das Truppen-Limit gilt für die ganze Insel
+    let shelves = w.sites.iter().filter(|s| has_shelf(s));
+    let (arms, hammers) = shelves.fold((0, 0), |(a, h), s| (a + s.swords + s.bows, h + s.hammers));
+    let arms = arms - fetching(w, "fetchSword") - fetching(w, "fetchBow");
+    let free = arms.min(limit - all).max(0) + (hammers - fetching(w, "fetchHammer")).max(0);
+    let climbing: i64 = isl.stages[1..].iter().map(|w| fetching(w, ASCEND)).sum();
+    // gerade angekommen: Den Auftrag am Regal bekommt er erst im nächsten Takt
+    let arrived = |t: &&Troop| t.errand_from > 0 && t.serving() && !t.hammer && t.job.is_none();
+    free > climbing + w.troops.iter().filter(arrived).count() as i64
 }
 
 /// Die gebaute Treppe der Art `kind` in `w` (Ort), `None` ohne.
@@ -71,8 +72,8 @@ pub fn share_limit(isl: &mut Island, i: usize) {
     w.limit_elsewhere = if native { bonus - own_b } else { 0 };
 }
 
-/// `IslandRef::gear_above` der Stufe `i`: oben gibt es etwas zu holen, die Stufe hat keine eigene Werkstatt und eine
-/// gebaute Treppe nach oben; nur mit nativen Regeln.
+/// `IslandRef::gear_above` der Stufe `i`: Oben liegt mehr, als schon Bürger holen, die Stufe hat keine eigene Werkstatt und
+/// eine gebaute Treppe nach oben; nur mit nativen Regeln.
 pub fn gear_above(isl: &Island, i: usize) -> bool {
     if i == 0 || !isl.values().native_rules {
         return false;
@@ -104,18 +105,29 @@ pub fn step_errands(isl: &mut Island, dt: f64) {
             t.errand_wait = (t.errand_wait - dt).max(0.0);
         }
     }
+    let stages = isl.stages.len();
+    // Ein Index außerhalb kommt nur aus einem beschädigten Spielstand: Der Bürger bleibt oben
+    let home = |t: &Troop| {
+        usize::try_from(t.errand_from - 1)
+            .ok()
+            .filter(|i| *i > 0 && *i < stages)
+    };
+    for t in isl.stages[0].troops.iter_mut().filter(|t| t.errand_from != 0) {
+        if home(t).is_none() {
+            t.errand_from = 0; // sonst zählte er in `surface_gear` für immer als angekommen
+        }
+    }
     let mut down: Vec<(usize, Troop)> = Vec::new();
     let mut ti = 0;
     while ti < isl.stages[0].troops.len() {
         let t = &isl.stages[0].troops[ti];
-        if t.errand_from > 0 && !t.fleeing && done_upstairs(t) {
-            down.push(take(&mut isl.stages[0], ti));
-        } else {
-            ti += 1;
+        match home(t).filter(|_| !t.fleeing && done_upstairs(t)) {
+            Some(i) => down.push((i, take(&mut isl.stages[0], ti))),
+            None => ti += 1,
         }
     }
     let mut up: Vec<Troop> = Vec::new();
-    for i in 1..isl.stages.len() {
+    for i in 1..stages {
         let mut ti = 0;
         while ti < isl.stages[i].troops.len() {
             let arrived = isl.stages[i].troops[ti]
@@ -123,7 +135,7 @@ pub fn step_errands(isl: &mut Island, dt: f64) {
                 .as_ref()
                 .is_some_and(|j| j.r#type == ASCEND && j.amount == 1);
             if arrived {
-                let (_, mut t) = take(&mut isl.stages[i], ti);
+                let mut t = take(&mut isl.stages[i], ti);
                 t.errand_from = i as i64 + 1;
                 up.push(t);
             } else {
@@ -146,9 +158,8 @@ pub fn step_errands(isl: &mut Island, dt: f64) {
     }
 }
 
-/// Nimmt die Truppe `ti` aus der Stufe; gibt ihre Aufträge frei und löst sie aus Gruppe und Schlange. Liefert mit ihr die
-/// Herkunft (`errand_from - 1`, bei der Rückkehr das Ziel).
-fn take(w: &mut World, ti: usize) -> (usize, Troop) {
+/// Nimmt die Truppe `ti` aus der Stufe; gibt ihre Aufträge frei und löst sie aus Gruppe und Schlange.
+pub(super) fn take(w: &mut World, ti: usize) -> Troop {
     crate::unit::jobs::release_job(w, ti);
     crate::combat::leave_squad(w, ti);
     let t = w.troops.remove(ti);
@@ -156,11 +167,11 @@ fn take(w: &mut World, ti: usize) -> (usize, Troop) {
     w.events.push(event(
         serde_json::json!({"type": "stairsLeave", "x": t.x, "kind": t.kind}),
     ));
-    (usize::try_from(t.errand_from - 1).unwrap_or(0), t)
+    t
 }
 
 /// Stellt die Truppe als neue Truppe der Stufe an die Treppe `x`: neue ID, ohne Auftrag; Art, Leben und Beruf bleiben.
-fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
+pub(super) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
     let id = w.new_id();
     // Kämpfer: Seite (`anchor_x` links oder rechts der Burg) der schwächer besetzten Seite der Stufe, nicht der Treppe
     let anchor_x = if old.serving() {
@@ -196,3 +207,11 @@ fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
         ..Troop::default()
     });
 }
+
+#[cfg(test)]
+#[path = "errand_tests.rs"]
+mod errand_tests;
+
+#[cfg(test)]
+#[path = "errand_takt_tests.rs"]
+mod errand_takt_tests;

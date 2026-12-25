@@ -25,7 +25,7 @@ struct Scene {
   wald: array<vec4<f32>, 8>,     // Walddichte an 32 Stellen, 1/30 der Zelle auseinander
   helle: array<vec4<f32>, 8>,    // Licht im Waldgrund an denselben Stellen
   vorhang: array<vec4<f32>, 8>,  // Lücken im Laub: x (Vorbild), Stärke, Tiefe, Muster
-  reihen: array<vec4<f32>, 96>,  // 16 Farbreihen zu je 6 Farben, dunkel nach hell
+  reihen: array<vec4<f32>, 96>,  // 16 Farbreihen zu je 6 Farben, dunkel nach hell; w der ersten 32: Schleier an den Stellen von wald
   hub: array<vec4<f32>, 10>,     // Hochwasser: Hub der Wasserlinie an 40 Stellen, 1/36 der Zelle auseinander
 };
 
@@ -71,6 +71,13 @@ fn spalte(x: f32) -> f32 { return (x - z.dunst_licht.w) * z.lage.z / z.rect.z * 
 fn wald(x: f32) -> f32 { let s = spalte(x); let i = i32(floor(s)); return mix(feld(i), feld(i + 1), fract(s)); }
 fn waldhelle(x: f32) -> f32 { let s = spalte(x); let i = i32(floor(s)); return mix(feld2(i), feld2(i + 1), fract(s)); }
 
+/// Schleier 0..1: wie viel Waldgrund und Strahlen hier wirken; läuft am Waldrand über mehrere Units aus.
+fn saum(x: f32) -> f32 {
+  let s = spalte(x);
+  let i = i32(floor(s));
+  return mix(z.reihen[clamp(i, 0, 31)].w, z.reihen[clamp(i + 1, 0, 31)].w, fract(s));
+}
+
 fn himmelfarbe(g: vec2<f32>) -> vec3<f32> {
   let v = clamp(g.y / 640.0, 0.0, 1.0);
   var c = z.himmel[0].rgb;
@@ -97,6 +104,9 @@ fn waldlicht(g: vec2<f32>) -> vec3<f32> {
   let glut = 0.3 * exp(-pow(distance(g, z.quelle.xy) / 260.0, 1.3)) * z.welt.w * smoothstep(0.2, 0.75, wald(z.quelle.x));
   return reihe(TIEF, t * 0.86 + glut);
 }
+
+/// Farbe des Waldgrunds beim Schleier `v`: Zum Freien hin geht sie in den Dunst der Landschaft über.
+fn waldfarbe(g: vec2<f32>, v: f32) -> vec3<f32> { return mix(dunstfarbe(g), waldlicht(g), mix(0.15, 1.0, v)); }
 
 /// Richtung von einer Stelle zur Quelle.
 fn zur_quelle(g: vec2<f32>) -> vec2<f32> { return normalize(z.quelle.xy - g + vec2(0.0, 0.001)); }

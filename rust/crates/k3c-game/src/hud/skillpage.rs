@@ -68,8 +68,8 @@ fn percent(v: f64) -> Arg {
     Arg::Int((v.abs() * 100.0).round() as i64)
 }
 
-/// Satz zum Skill `id` mit seinen Werten.
-fn sentence(lang: &str, id: &str, e: &SkillEffect) -> String {
+/// Satz zum Skill `id` mit seinen Werten; `gold` = Obergrenze des Beutels, wie sie in dieser Welt gilt.
+fn sentence(lang: &str, id: &str, e: &SkillEffect, gold: i64) -> String {
     let every = if e.per_second > 0.0 { 1.0 / e.per_second } else { 0.0 };
     tf(
         lang,
@@ -83,7 +83,7 @@ fn sentence(lang: &str, id: &str, e: &SkillEffect) -> String {
             ("def", number(e.defense)),
             ("dmg", number(e.damage)),
             ("every", number(every)),
-            ("gold", e.max_gold.into()),
+            ("gold", gold.into()),
             ("heal", number(e.amount)),
             ("hp", number(e.hp)),
             ("nth", e.free_hit_every.into()),
@@ -126,7 +126,7 @@ pub fn build_page(k: &MenuKey, entries: &[MenuEntry]) -> SkillPage {
     };
     if e.id == RESPEC_ID {
         p.name.clone_from(&p.respec);
-        p.text = sentence(lang, RESPEC_ID, &SkillEffect::default());
+        p.text = sentence(lang, RESPEC_ID, &SkillEffect::default(), 0);
         return p;
     }
     let found = skill_catalog().iter().find(|s| s.id == e.id);
@@ -137,7 +137,7 @@ pub fn build_page(k: &MenuKey, entries: &[MenuEntry]) -> SkillPage {
     };
     p.name = skill_name(lang, &e.id);
     p.tag = tag(lang, e);
-    p.text = sentence(lang, &e.id, &info.effect);
+    p.text = sentence(lang, &e.id, &info.effect, k.gold);
     p.cooldown = (info.cooldown > 0.0).then(|| fact("skill.cooldown", format!("{} s", info.cooldown)));
     let far = reach(&info.effect);
     p.range = (far > 0.0).then(|| fact("skill.range", far.to_string()));

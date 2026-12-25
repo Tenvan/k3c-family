@@ -6,8 +6,10 @@ use std::collections::BTreeSet;
 use super::links::{apply_guards, apply_portals, hub_steps, values};
 use super::node_mark::apply_marked_by;
 use super::save::{HubSave, SiteSave, key};
-use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants};
+use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants, site_by_key};
 use super::{Site, World};
+use crate::island::storage_place::moved_site;
+use crate::unit::camp_guard::restore_tavern;
 
 /// Go: `applyHub`: legt einen gespeicherten Hub auf eine frisch erzeugte Stufe.
 pub fn apply_hub(w: &mut World, h: &HubSave) {
@@ -44,11 +46,18 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
     apply_plots(w, h); // nach den Knoten: die Bäume der Plantage kommen dazu
 }
 
-/// Go: `applySite`: legt einen gespeicherten Bauplatz auf den Platz gleicher Art und Lage; gibt es ihn in dieser Version
-/// nicht mehr, passiert nichts.
+/// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage, sonst der umgezogene seiner Seite (B-1391).
+fn place_of(w: &World, saved: &SiteSave) -> Option<usize> {
+    site_by_key(w, &key(&saved.kind, saved.x)).or_else(|| moved_site(w, &saved.kind, saved.x))
+}
+
+/// Go: `applySite`: legt einen gespeicherten Bauplatz auf seinen Platz (`place_of`); gibt es ihn in dieser Version nicht
+/// mehr, passiert nichts.
 pub fn apply_site(w: &mut World, saved: &SiteSave) {
-    let saved_key = key(&saved.kind, saved.x);
-    let Some(si) = w.sites.iter().position(|s| key(&s.kind, s.x) == saved_key) else {
+    if place_of(w, saved).is_none() {
+        restore_tavern(w, &saved.kind, saved.x);
+    }
+    let Some(si) = place_of(w, saved) else {
         return;
     };
     let state = match saved.state.as_str() {

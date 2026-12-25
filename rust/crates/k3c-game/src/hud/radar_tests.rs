@@ -3,7 +3,7 @@
 use super::radar::*;
 use crate::view::cell::Camera;
 use k3c_level::types::Entity;
-use k3c_sim::state::{Enemy, Player, Site, World};
+use k3c_sim::state::{Enemy, Player, ResourceNode, Site, World};
 
 #[test]
 fn unit_pos_klemmt_und_nullbreite() {
@@ -55,7 +55,7 @@ fn radar_marker_reihenfolge() {
         [
             RadarKind::Castle,
             RadarKind::Portal,
-            RadarKind::Stairs,
+            RadarKind::StairsUp,
             RadarKind::Enemy,
             RadarKind::Player
         ]
@@ -118,7 +118,20 @@ fn radar_world() -> World {
         ..Default::default()
     };
     w.castle.x = 500.0;
-    w.level.entities = vec![entity("tree", 40.0), entity("exit", 1000.0)];
+    w.level.entities = vec![entity("tree", 40.0), entity("exit", 1000.0), entity("harbor", 600.0)];
+    w.nodes = [("copperVein", 700.0), ("crystalVein", 800.0), ("tree", 810.0)]
+        .iter()
+        .map(|&(kind, x)| ResourceNode {
+            kind: kind.to_string(),
+            x,
+            ..Default::default()
+        })
+        .collect();
+    w.enemies.push(Enemy {
+        x: 900.0,
+        boss: true,
+        ..Default::default()
+    });
     w
 }
 
@@ -132,7 +145,12 @@ fn radar_marker() {
         (RadarKind::Castle, vec![0.5]),
         (RadarKind::Portal, vec![0.1, 0.9]),
         (RadarKind::Exit, vec![]), // B-1385: kein Tiefen-Eingang
-        (RadarKind::Stairs, vec![0.25, 0.75]),
+        (RadarKind::StairsUp, vec![0.25]),
+        (RadarKind::StairsDown, vec![0.75]),
+        (RadarKind::Harbor, vec![0.6]),
+        (RadarKind::Vein(Ore::Copper), vec![0.7]),
+        (RadarKind::Vein(Ore::Crystal), vec![0.8]),
+        (RadarKind::Boss, vec![0.9]),
         (RadarKind::Enemy, vec![0.0, 1.0, 0.0, 1.0, 0.5]),
         (RadarKind::Player, vec![0.5, 0.25]),
     ];

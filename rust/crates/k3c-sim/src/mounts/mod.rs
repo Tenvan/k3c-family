@@ -55,13 +55,13 @@ pub fn mount_factors(w: &World, v: &WorldValues, pi: usize) -> (f64, f64) {
 }
 
 /// Ausdauer des Galopps von Monarch `pi` (AU1, B-1228): Höchstwert (Reittier oder Vorgabe), Verbrauch, Aufladung,
-/// Wiedereinstieg. Ohne Katalog der Insel gilt die Vorgabe aus `StaminaData::default()`.
+/// Wiedereinstieg. Die Vorgabe gilt in jeder Welt, auch ohne eigenes Reittier (`World::stamina`).
 pub fn stamina_of(w: &World, pi: usize) -> (f64, f64, f64, f64) {
-    let cfg = w.mounts_cfg.as_ref();
-    let s = cfg.map(|c| c.stamina.clone()).unwrap_or_default();
-    let own = &w.players[pi].mount;
-    let max = cfg
-        .and_then(|c| c.entry(own))
+    let s = &w.stamina;
+    let max = w
+        .mounts_cfg
+        .as_ref()
+        .and_then(|c| c.entry(&w.players[pi].mount))
         .map(|e| e.stamina_max)
         .filter(|m| *m > 0.0)
         .unwrap_or(s.max);
@@ -121,10 +121,52 @@ pub fn gate_x(seed: &str, depth: i64, width: f64, hub_x: f64, min_dist: f64) -> 
     hi
 }
 
+/// So weit hinter einer Mauer kann einmal das Lager stehen (`island::storage_place`).
+const STORAGE_ROOM: f64 = 14.0;
+
+/// Der Platz des Gatters nahe `x`, an dem seine Reichweite `range` kein Zahlziel berührt (nur native Regeln, B-1391): Am
+/// Gatter kauft die Zahltaste das Reittier, dort ließe sich sonst nichts bauen. Hinter jeder Mauer bleibt Platz fürs Lager.
+fn clear_of_sites(w: &World, x: f64, range: f64, min_dist: f64) -> f64 {
+    let reach = range + crate::world::vals(w).economy.pay_range_units;
+    let taken: Vec<(f64, f64)> = (w.sites.iter())
+        .map(|s| {
+            let inside = if s.kind == "wall" { STORAGE_ROOM } else { reach };
+            let (left, right) = if s.x < w.hub_x {
+                (reach, inside)
+            } else {
+                (inside, reach)
+            };
+            (s.x - left, s.x + right)
+        })
+        .collect();
+    let fits = |c: &f64| {
+        let stage = EDGE_MARGIN_UNITS..=(w.width_units - EDGE_MARGIN_UNITS).max(EDGE_MARGIN_UNITS);
+        let free = taken.iter().all(|(a, b)| *c <= *a || *c >= *b);
+        free && stage.contains(c) && (c - w.hub_x).abs() >= min_dist
+    };
+    let ends = taken.iter().flat_map(|(a, b)| [*a, *b]);
+    let near = std::iter::once(x).chain(ends).filter(fits);
+    near.min_by(|a, b| (a - x).abs().total_cmp(&(b - x).abs())).unwrap_or(x)
+}
+
 impl Island {
+    /// Rückt das Gatter von den Zahlzielen ab; Aufruf, wenn alle Plätze der Stufe stehen.
+    pub fn clear_mount_gate(&mut self, data: &Data) {
+        let min = data.mounts.mount_gate.min_hub_distance_units;
+        for w in self.stages.iter_mut().filter(|w| crate::world::vals(w).native_rules) {
+            if let Some(mut g) = w.mount_gate.take() {
+                g.x = clear_of_sites(w, g.x, g.range, min);
+                w.mount_gate = Some(g);
+            }
+        }
+    }
+
     /// Schaltet die Welt-Reittiere der Insel ein (nur Welten aus mounts.json; Aufruf beim Bauen der Insel): Katalog in alle
-    /// Stufen, das Gatter in die Oberflächen-Stufe (Tiefe 0). Ohne Eintrag der Welt geschieht nichts.
+    /// Stufen, das Gatter in die Oberflächen-Stufe (Tiefe 0). Ohne Eintrag der Welt gilt nur die Ausdauer aus den Daten.
     pub fn enable_mounts(&mut self, data: &Data) {
+        for w in &mut self.stages {
+            w.stamina.clone_from(&data.mounts.stamina); // B-1388: in jeder Welt aus mounts.json, nicht aus dem Code
+        }
         let Some(id) = world_mount(data, self.world_id()) else {
             return;
         };

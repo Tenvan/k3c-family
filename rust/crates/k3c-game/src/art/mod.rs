@@ -42,6 +42,8 @@ mod plan;
 #[cfg(test)]
 mod plan_tests;
 mod png;
+#[cfg(test)]
+pub mod record;
 mod riders;
 mod rigs;
 #[cfg(test)]

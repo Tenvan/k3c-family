@@ -1,6 +1,6 @@
 //! Siegel des Walds: Prüfsumme aller Zeichenbefehle (Art, Stück, Reihe, Lage, Deckkraft, Szene, Lampen) zu vier Stunden an
 //! zwei Orten, ein und zwei Spieler, mit fallenden Bäumen. Entstanden auf dem Stand vor der Teilung in Ebenen (B-1346);
-//! Zahlen nur ändern, wenn sich der Wald sichtbar ändern soll.
+//! Zahlen nur ändern, wenn sich der Wald sichtbar ändern soll (zuletzt B-1390: Schleier am Waldrand).
 
 use std::fmt::Write as _;
 use std::rc::Rc;
@@ -16,10 +16,10 @@ use crate::world::testutil::cycle;
 
 /// Prüfsummen je Stunde (Morgen, Mittag, Abend, Nacht mit Blutmond): Wald allein, Hub allein, Wald und Hub zu zweit.
 const SEALS: [[u64; 3]; 4] = [
-    [0x0ee7_9aaa_44a8_0da8, 0xe3a6_894a_8f8a_e999, 0x7b7b_7454_acd5_ce21],
-    [0x6648_358c_ce1a_ca13, 0x4d95_af3e_ec1a_9eb9, 0xbd0c_ea7d_719e_13cc],
-    [0x6353_f596_3f38_a0a8, 0x5fee_cab2_782c_86a5, 0xea26_8522_62c2_568c],
-    [0x9180_6abc_047a_5ca1, 0xc8f0_886f_7da6_ee02, 0x57cc_f458_0a70_7100],
+    [0x5429_9a75_15e5_3f5e, 0xa73d_361d_aa9d_eb30, 0x3521_ec11_fd7b_48b2],
+    [0xf2b2_499a_4526_b10d, 0xd511_0b1f_8e4f_a4da, 0xe921_8cb1_2b0b_847b],
+    [0x5855_93fa_9613_09a8, 0xe966_9164_f922_aa10, 0x9567_2905_3a28_e423],
+    [0x9b2f_ff48_485b_9c7f, 0xe11f_e7ea_c3d4_36bb, 0x22d9_26b1_b270_58c1],
 ];
 
 /// Stücke des Walds mit der Zahl ihrer Spielarten (0 = ein Stück ohne Nummer).
@@ -184,7 +184,7 @@ fn protocol(batch: &Batch, names: &[String], out: &mut String) {
         ];
         let tones = [t.fog, t.key_k, t.rim_k, t.ray_k, t.valley_k, t.water_k];
         let row = single.into_iter().chain(source).chain(tones).chain(z.tint.0);
-        let fields = z.forest.into_iter().chain(z.glow);
+        let fields = z.forest.into_iter().chain(z.glow).chain(z.veil);
         let hang = z.curtains.iter().flat_map(|c| [c.x, c.strength, c.depth, c.pattern]);
         let ramps = t.ramps.iter().flatten().flatten().copied();
         let lights = lamps

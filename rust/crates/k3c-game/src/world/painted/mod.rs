@@ -266,6 +266,7 @@ fn scene(s: &Scenery, e: &Env, tint: [f32; 3], flow: Flow) -> Scene {
         forest: fields.dense,
         field_x: fields.x,
         glow: fields.light,
+        veil: fields.veil,
         curtains: s.cover.woods.curtains,
     }
 }

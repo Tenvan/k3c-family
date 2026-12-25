@@ -68,10 +68,10 @@ Werte aller Nachfolger); bei Fehler bleibt die Datei. Keine Simulation. Das Biom
   in Tiefe 0 einen Hafen-Chunk (im selben Aufruf als `plannedChunks` mitgeben oder vorher `world_chunks_set`).
 - `world_override_set {id, file, path, value}`: Override eines Basis-Felds (z. B. `economy` › `purse.startGold`); null setzt zurück.
 - `world_chunks_set {id, island, depth, chunks?, count?}`: `plannedChunks` und `chunkCounts` einer Tiefe; `[]` bzw. 0 entfernt.
-- `world_story_set {id, lexicon?, start?, etappen?, end?, bottles?, islands?}`: Geschichte der Welt (docs/rules/welten.md
+- `world_story_set {id, lexicon?, start?, etappen?, end?, islands?}`: Geschichte der Welt (docs/rules/welten.md
   § 2.2) in einem Aufruf oder je Teil: `lexicon` Liste Kunstwörter, `start`/`end` je 1 bis 2 Zeilen, `etappen {"1": [Zeilen]}`,
-  `bottles` Liste von Einträgen, `islands {<insel-id>: {arrival?, boss?, done?}}`. Fehlt ein Feld, bleibt es; `[]` entfernt
-  den Eintrag; `lexicon` und `bottles` ersetzen die ganze Liste. Geschrieben wird nur, wenn die Prüfung der Engine besteht
+  `islands {<insel-id>: {arrival?, boss?, done?}}`. Fehlt ein Feld, bleibt es; `[]` entfernt
+  den Eintrag; `lexicon` ersetzt die ganze Liste. Geschrieben wird nur, wenn die Prüfung der Engine besteht
   (sonst nennt der Fehler Feld und Zeile); die Antwort nennt gesetzte, entfernte und noch fehlende Einträge. `world_set`
   nimmt `story` nicht an.
 - `world_check {id}`: prüft die Datei wie das Laden im Spiel, ändert nichts; fehlende Einträge der Geschichte kommen als

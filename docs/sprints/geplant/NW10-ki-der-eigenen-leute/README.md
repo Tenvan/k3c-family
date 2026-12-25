@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** SIM
 - **Reife:** bereit
-- **Tickets:** B-1398
+- **Tickets:** B-1398, B-1437
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -25,6 +25,7 @@ Ralf und seine Mitspieler am PC und Fernseher.
 ## Anforderungen
 
 - B-1398 › Anforderungen
+- B-1437 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -52,6 +53,7 @@ Siehe Ticket.
 - **AC-01** 🧑 Ralf hat aus den Vorschlägen ausgewählt (B-1398/AC-01, erfüllt 2026-12-24).
 - **AC-02** Alle ausgewählten Verbesserungen sind umgesetzt und getestet (B-1398/AC-02, AC-03).
 - **AC-03** 🧑 Ralf spielt Bosskampf und Nacht an (B-1398/AC-04).
+- **AC-04** Häuser im Hub überlappen sich in keiner Welt (B-1437/AC-01 bis AC-03).
 
 ## Offene Fragen
 
@@ -65,6 +67,7 @@ keine
 | NW10.2 | `NW10.2-zielwahl-gegenfeuer-deckung.md` | Umsetzung | autonom | offen |
 | NW10.3 | `NW10.3-wachen-heilen-arbeiten.md` | Umsetzung | autonom | offen |
 | NW10.4 | `NW10.4-review.md` | Review | autonom | offen |
+| NW10.5 | `NW10.5-haeuser-im-hub.md` | Umsetzung | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

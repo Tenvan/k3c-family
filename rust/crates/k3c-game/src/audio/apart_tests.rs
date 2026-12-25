@@ -4,10 +4,11 @@
 use std::rc::Rc;
 
 use k3c_sim::state::Enemy;
+use serde_json::json;
 
 use super::music::MusicState;
 use super::testutil::{game_frame, planner, stage_world};
-use crate::view::frame::{Frame, Stage};
+use crate::view::frame::{Event, Frame, Stage};
 
 /// Spieler 1 oben, Spieler 2 in der Ebene `below`; dort steht bei `boss` ein Boss neben ihm.
 fn apart(below: i64, boss: bool) -> Frame {
@@ -60,4 +61,34 @@ fn bosskampf_unten_spielt_fuer_beide() {
     let after = hold(&mut p, &apart(2, false), 900);
     assert!(!after.contains(&MusicState::Clear), "kein Sieg: {after:?}");
     assert_eq!(after.last(), Some(&MusicState::Day));
+}
+
+/// Die Burg fällt: Jede Ebene mit Spieler bekommt die Meldung, der Warnton klingt trotzdem nur einmal und so laut wie sonst
+/// (B-1435). Danach spielt die Musik der Niederlage.
+#[test]
+fn burgfall_warnt_einmal_fuer_beide() {
+    let fallen = |stage: i64, far: bool| Event {
+        stage,
+        tick: 0,
+        data: json!({"type": "castleFallen", "depth": 0, "far": far})
+            .as_object()
+            .cloned()
+            .unwrap(),
+    };
+    let warns = |events: Vec<Event>| {
+        let (mut p, mut f) = (planner(), apart(1, false));
+        p.plan(&f);
+        f.events = events;
+        p.plan(&f);
+        let all = p.mix.effects.iter().filter(|r| r.slot == "sfx:warn");
+        (all.map(|r| r.gain).collect::<Vec<_>>(), p.score.state)
+    };
+    let one = warns(vec![fallen(0, false)]);
+    assert_eq!((one.0.len(), one.1), (1, MusicState::Defeat));
+    assert_eq!(
+        warns(vec![fallen(0, false), fallen(1, true)]),
+        one,
+        "oben und unten je ein König"
+    );
+    assert_eq!(warns(vec![fallen(1, true)]), one, "beide unten");
 }

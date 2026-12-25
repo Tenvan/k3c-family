@@ -20,6 +20,8 @@ Alle Kennzahlen mit Zielkorridor aus den Regelwerken in einer Tabelle (Beschluss
 | Abstand der Wellen unter Tage | Mine, Normal, 2 Spieler, Ressourcen gesammelt, 100 Seeds | 4 min | 12 min | `stufen.md` § 2, `gegner.md` § 3 | sim_run (Ereignis `wave`, Zeit); Verteilung B-099 |
 | Tick-Dauer p99 | 2 Räume × 3 Spieler, 3 Stufen aktiv, 30 Hz | – | 10 ms | `stufen.md` § 1 (Ziel aus B-042) | Bench (`BenchmarkIslandStep3Stages4Players` in `engine/sim/island_bench_test.go`; Messlauf am Pi mit LT1, B-175) |
 
+**Offen seit B-1388 (🧑 2026-12-24):** Startgold und Beutel stehen auf 100 statt 14 und 30. „Gold am Morgen je Spieler“ (5–20) und die Gold-Bilanz je Tag (Kostenziele) stammen aus der Zeit davor. Die Zahlen bleiben stehen, bis das nächste Balancing sie neu setzt; bis dahin sagt „nicht erfüllt“ bei diesen beiden Kennzahlen nichts über das Spiel.
+
 ## 2. Schwierigkeitsgrade: Burg hält Nacht 1–5
 
 | Kennzahl | Szenario | Untergrenze | Obergrenze | Quelle | Messbar mit |

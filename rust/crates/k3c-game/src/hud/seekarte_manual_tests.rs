@@ -40,6 +40,8 @@ fn opens_only_with_a_press_at_the_ship() {
     );
     let st = h.update(&pay_input(true, false, &[Confirm], &[]), &f, &mut s);
     assert!(h.seats[0].sea.open && !h.seats[1].sea.open, "nur die eigene Hälfte");
+    let said: Vec<_> = st.cues.iter().map(|c| (c.kind, c.player)).collect();
+    assert_eq!(said, [(CueKind::ChartOpened, 0)], "Aufschlagen meldet sich einmal");
     assert!(
         st.consumed[0] && !st.consumed[1] && s.picks.is_empty(),
         "Öffnen wählt nicht"
@@ -61,7 +63,8 @@ fn back_closes_and_withdraws() {
         h.update(&pay_input(true, false, &[Confirm], &[]), &f, &mut s);
         let st = h.update(&pay_input(false, false, &acts, &[]), &f, &mut s);
         assert!(st.consumed[0] && !h.seats[0].sea.open, "{name}");
-        assert!(has_cue(&st.cues, CueKind::Back, 0), "{name}");
+        let said: Vec<_> = st.cues.iter().map(|c| (c.kind, c.player)).collect();
+        assert_eq!(said, [(CueKind::ChartShut, 0)], "{name}");
         assert_eq!(s.picks, ["0:b", "0:"], "{name}");
         let st = h.update(&pay_input(false, false, &[], &[]), &f, &mut s);
         assert!(!st.consumed[0], "{name}: Monarch wieder frei");

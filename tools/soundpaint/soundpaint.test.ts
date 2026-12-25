@@ -10,7 +10,7 @@ import { momentan } from './dsp/loudness';
 import { farbe } from './dsp/spectrum';
 import { einschlag, naht } from './encode';
 import { klaenge } from './registry';
-import { EREIGNISSE, ZAUBER } from './spells/recipes';
+import { EREIGNISSE, ZAUBER, baueZauber } from './spells/recipes';
 
 const wurzel = path.resolve(import.meta.dirname, '../..');
 const lies = (p: string): string => readFileSync(path.join(wurzel, p), 'utf8');
@@ -106,6 +106,21 @@ describe('Zauber', () => {
       expect(z.dauer, id).toBeLessThanOrEqual(3);
     }
   });
+
+  // B-1412/AC-01, Regel docs/rules/klang.md › 4. Zauber: gemessen gegen die übrigen Zauber, nicht gegen das eigene Rezept
+  it('halten Meteor, Gewitter und Eisenwall im Rahmen der übrigen: gleiche Spitzen, lauter nur mit Ausnahme', () => {
+    const messe = (id: string) => { const s = baueZauber(id); let m = 0; for (const x of [s.l, s.r]) for (const v of x) m = Math.max(m, Math.abs(v)); return { laut: momentan(s), spitze: 20 * Math.log10(m) }; };
+    /** So viel lauter (LU) als der lauteste übrige Zauber darf ein Klang sein; Spitzen bekommen keine Ausnahme. */
+    const mehr: Record<string, number> = { ironWall: 0, lightningStorm: 2.5, meteor: 5 }, UNGENAU = 0.5;
+    const uebrige = Object.keys(ZAUBER).filter((id) => !(id in mehr)).map(messe), laut = uebrige.map((w) => w.laut), spitze = Math.max(...uebrige.map((w) => w.spitze));
+    expect(uebrige).toHaveLength(11);
+    for (const [id, lu] of Object.entries(mehr)) {
+      const w = messe(id);
+      expect(w.spitze, id).toBeLessThanOrEqual(spitze + UNGENAU);
+      expect(w.laut, id).toBeLessThanOrEqual(Math.max(...laut) + lu + UNGENAU);
+      expect(w.laut, id).toBeGreaterThanOrEqual(Math.min(...laut) - UNGENAU);
+    }
+  }, 60_000);
 
   it('lassen die Ankunft leise und kurz: 1 bis 1,5 Sekunden, unter jedem Zauber', () => {
     const an = Object.entries(EREIGNISSE).filter(([id]) => id.startsWith('ankunft-')).map(([, e]) => e);

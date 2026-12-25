@@ -98,6 +98,8 @@ fn sammler_insel_ereignisse() {
         let side = ev(json!({"type": kind, "boss": "trollKing", "side": true}));
         c.island_event(&isl, &isl.stages[1], &side, 125);
     }
+    let far = ev(json!({"type": "castleFallen", "depth": 2, "far": true})); // Stufe 0 erfährt es nur (B-1435)
+    c.island_event(&isl, &isl.stages[0], &far, 130);
     c.island_event(&isl, &isl.stages[2], &ev(json!({"type": "castleFallen"})), 130);
     isl.endboss_defeated = true;
     c.observe_island(&isl, 200);
@@ -107,6 +109,7 @@ fn sammler_insel_ereignisse() {
         s.arrival_tick == Some(100) && s.castle_fall_tick == Some(130),
         "Stufe 2: {s:?}"
     );
+    assert_eq!(m.stages[0].castle_fall_tick, None, "die Burg der Stufe 0 steht");
     assert!(
         m.bosses.len() == 1 && m.bosses[0].boss == "mini2" && m.bosses[0].tick == 120,
         "Bosse {:?}",

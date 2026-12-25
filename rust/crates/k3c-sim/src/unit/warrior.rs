@@ -11,19 +11,18 @@ use std::collections::BTreeMap;
 
 use serde_json::json;
 
-use super::escort::escort_post;
 use super::flee::{enemy_within, hears_foe};
 use super::hammer::{HAMMER_KIND, drop_hammer};
 use super::jobs::{make_fighter, release_job};
+pub use super::melee::{step_warrior, warrior_post};
 use super::professions::{craft_seconds, near_offer};
 use super::walk_to;
-use crate::combat::{combat_spot_near, leave_squad, squad_post};
+use crate::combat::{combat_spot_near, leave_squad};
 use crate::economy::{can_afford, clear_pending, nearest, spend};
-use crate::enemies::BODY;
-use crate::state::common::{apply_damage, cause_or_other, event, is_dangerous, outer_wall};
+use crate::state::common::{cause_or_other, event, is_dangerous};
 use crate::state::island_ref::{IslandRef, cheap};
 use crate::state::links::{emit, island_fighters, island_limit, outpost, unit_x, weapons_in_flight};
-use crate::state::{ItemDrop, Job, World, WorldValues};
+use crate::state::{ItemDrop, Job, Site, World, WorldValues};
 use k3c_data::troops::TroopData;
 
 /// Go: `isFighter`: Ist `kind` eine Kämpfer-Figur aus `troops` (nicht Landstreicher, Bauer oder Beruf)?
@@ -163,10 +162,7 @@ pub fn weapon_to_fetch(w: &World, v: &WorldValues, ti: usize) -> Option<Job> {
 fn shelf_jobs(w: &World, ti: usize, consider: &mut dyn FnMut(&'static str, i64, i64, f64), full: bool) {
     let danger = is_dangerous(w);
     for s in &w.sites {
-        if (s.kind != "workshop" && s.kind != "bowyer" && s.kind != "smithy")
-            || s.state != "built"
-            || (danger && outpost(w, s.x))
-        {
+        if !has_shelf(s) || (danger && outpost(w, s.x)) {
             continue;
         }
         if !full && fetching(w, ti, "fetchBow", s.id) < s.bows {
@@ -184,11 +180,13 @@ fn shelf_jobs(w: &World, ti: usize, consider: &mut dyn FnMut(&'static str, i64, 
 /// Go: `shelfStocked`: Liegt in irgendeiner gebauten Werkstatt ein Bogen oder Schwert im Regal? Sonst holt niemand
 /// etwas.
 pub fn shelf_stocked(w: &World) -> bool {
-    w.sites.iter().any(|s| {
-        (s.kind == "workshop" || s.kind == "bowyer" || s.kind == "smithy")
-            && s.state == "built"
-            && (s.bows > 0 || s.swords > 0 || s.hammers > 0)
-    })
+    let stocked = |s: &Site| s.bows > 0 || s.swords > 0 || s.hammers > 0;
+    w.sites.iter().any(|s| has_shelf(s) && stocked(s))
+}
+
+/// Ein gebautes Haus mit einem Regal, aus dem sich Bürger Hammer, Schwert oder Bogen holen.
+pub(crate) fn has_shelf(s: &Site) -> bool {
+    s.state == "built" && matches!(s.kind.as_str(), "workshop" | "bowyer" | "smithy")
 }
 
 /// Go: `fetching` zählt die Bauern außer `ti` mit Auftrag `typ` an `id` (Platz bzw. Drop).
@@ -304,54 +302,6 @@ pub fn equip(w: &mut World, v: &WorldValues, ti: usize, kind: &str, work_site: i
     }
     make_fighter(w, ti, kind);
     w.events.push(event(json!({"type": "armed"})));
-}
-
-/// Go: `warriorPost`: innen vor der äußersten gebauten Mauer der Seite (das Tor, B-652); ohne Mauer wie ein
-/// Bogenschütze ohne Mauer. `front` ist der Ort, von dem aus der Krieger am Posten zuschlägt: die Sperre selbst, damit
-/// er Gegner trifft, die an ihr stehen (ohne Mauer der Posten).
-pub fn warrior_post(w: &World, v: &WorldValues, side: f64) -> (f64, f64) {
-    match outer_wall(w, side) {
-        None => {
-            let post = w.hub_x + side * 10.0;
-            (post, post)
-        }
-        Some(wall) => {
-            let units = v.troops.get("warrior").map_or(0.0, |t| t.post_units);
-            (wall.x - side * units, wall.x)
-        }
-    }
-}
-
-/// Go: `stepWarrior`: zum Posten, dann den nächsten Gegner in Reichweite schlagen. Gemessen wird wie bei Gegnern an
-/// einer Mauer (Reichweite + Körper + 0.1, `buildingTargets`), am Posten von der Sperre aus, sonst von der eigenen
-/// Position.
-pub fn step_warrior(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
-    let side = if w.troops[ti].anchor_x < w.hub_x { -1.0 } else { 1.0 };
-    let (mut post, mut front) = warrior_post(w, v, side);
-    if let Some(ex) = escort_post(w, v, isl, &w.troops[ti]) {
-        (post, front) = (ex, ex); // Begleitschutz: der Krieger geht zum Endboss (unit_escort.go)
-    } else if let Some(sx) = squad_post(w, v, &w.troops[ti]) {
-        (post, front) = (sx, sx); // Angriff der Kampfvariante (combat.go)
-    }
-    let mut from = w.troops[ti].x;
-    if walk_to(w, v, ti, post, dt) {
-        from = front;
-    }
-    let t = &mut w.troops[ti];
-    t.cooldown = (t.cooldown - dt).max(0.0);
-    if t.cooldown > 0.0 {
-        return;
-    }
-    let fallback = TroopData::default();
-    let d = v.troops.get(t.data_kind()).unwrap_or(&fallback);
-    let (range, damage, rate) = (d.range, d.damage, d.attacks_per_second);
-    let damage = damage * crate::hermit::bonus::damage_factor(w); // RU62.10: Dojo
-    let Some(ei) = nearest(&w.enemies, |e| e.x, from, range + BODY + 0.1, |_| true) else {
-        return;
-    };
-    let id = w.enemies[ei].id;
-    apply_damage(w, id, damage);
-    w.troops[ti].cooldown = 1.0 / rate;
 }
 
 /// Go: `loseLayer`: Verlust für eine Truppe mit HP ≤ 0 (Q67, kampf.md § 4): Mit Ausrüstung (Kämpfer, Beruf) fällt sie

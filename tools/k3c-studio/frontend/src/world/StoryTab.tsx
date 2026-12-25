@@ -11,7 +11,7 @@ import { storyGaps, storyPrompt } from './StoryState';
 import { ENTRY_NAMES, linesOf, partPrompt, type StoryPart } from './storyPrompts';
 
 // Reiter „Geschichte“ des Welten-Editors (B-1216): links ein kompakter Baum (Start → Inseln mit Ankunft, Endboss und
-// Sieg, je Etappe → Ende → Flaschenpost → Wortschatz) mit Symbol und Name, rechts der Text des gewählten Knotens mit
+// Sieg, je Etappe → Ende → Wortschatz) mit Symbol und Name, rechts der Text des gewählten Knotens mit
 // seinem Prompt. Anzeigen ist hier, Ändern geht per Prompt an Claude (world_story_set).
 
 const nodeKey = (part: StoryPart) =>
@@ -56,7 +56,7 @@ function itemsOf(detail: WorldDetail): Item[] {
     });
     items.push({ part: { kind: 'etappe', n }, icon: '🏁', name: `Etappe ${n} abgeschlossen` });
   }
-  items.push({ part: { kind: 'end' }, icon: '🎉', name: 'Ende' }, { part: { kind: 'bottles' }, icon: '🍾', name: 'Flaschenpost' }, { part: { kind: 'lexicon' }, icon: '📖', name: 'Wortschatz' });
+  items.push({ part: { kind: 'end' }, icon: '🎉', name: 'Ende' }, { part: { kind: 'lexicon' }, icon: '📖', name: 'Wortschatz' });
   return items;
 }
 
@@ -133,7 +133,7 @@ export function StoryTab({ detail }: { detail: WorldDetail }) {
               {leaf(items.find((it) => it.part.kind === 'etappe' && it.part.n === n)!)}
             </div>
           ))}
-          {items.filter((it) => ['end', 'bottles', 'lexicon'].includes(it.part.kind)).map(leaf)}
+          {items.filter((it) => ['end', 'lexicon'].includes(it.part.kind)).map(leaf)}
         </div>
         <Splitter className="st-split" label="Breite des Baums" value={split} onChange={setSplit} onReset={resetSplit} />
         <Detail detail={detail} item={current} />

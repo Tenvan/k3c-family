@@ -12,6 +12,7 @@ use k3c_data::hub::HubData;
 use k3c_level::types::{NatureValues, PlannedChunk};
 
 use crate::state::links::{validate_hub_data_in, values_of};
+use crate::world::base::base;
 use crate::world::{Options as WorldOptions, create_world, empty_site, hub_of};
 
 use super::Island;
@@ -19,6 +20,7 @@ use super::data::{IslandDef, biome_for_depth};
 use super::endboss::lair_options;
 use super::options::default_options;
 use super::sizes::check_chunk_count;
+use super::storage_place::with_storages;
 use super::worlds::WorldDef;
 
 /// Go: `CreateOptions`, die Parameter der Erzeugung einer Insel (B-461, B-462). Sie gelten nur für die Erzeugung und werden
@@ -92,7 +94,8 @@ pub struct IslandBuild<'a> {
     pub world: &'a WorldDef,
     /// Die Insel, die zuerst gebaut wird (Go: `world.Islands[0]`; Laden und Inselwechsel nehmen eine andere).
     pub first: &'a IslandDef,
-    /// Die geprüfte Kopie der Kandidaten-hub.json; `None` = die hub.json des Wertesatzes.
+    /// Die geprüfte Kopie der Kandidaten-hub.json; `None` = die hub.json des Wertesatzes. Mit nativen Regeln stellt
+    /// `with_storages` darin die Lager an ihre Plätze.
     pub hub: Option<Arc<HubData>>,
 }
 
@@ -171,8 +174,15 @@ pub fn create_island_at(
         world,
         ..Island::default()
     };
+    let mut b = b.clone();
+    if vals.native_rules {
+        b.hub = Some(Arc::new(with_storages(
+            b.hub.as_deref().unwrap_or(&vals.hub),
+            &base()?.rules,
+        ))); // B-1391
+    }
     for &d in depths {
-        let w = create_stage(b, d, seed, cycle_speed, start_time, opts, &vals)?;
+        let w = create_stage(&b, d, seed, cycle_speed, start_time, opts, &vals)?;
         isl.stages.push(w);
     }
     if crate::cargo::world_has_cargo(b.data, &b.world.id) {
@@ -184,8 +194,9 @@ pub fn create_island_at(
     isl.enable_mounts(b.data); // RU62.8: Welt-Reittier und Gatter nur in Welten aus data/mounts.json
     isl.enable_weather(b.data); // RU62.5: Wetter nur in Welten aus data/weather.json
     isl.enable_festival(b.data); // RU62.12: Frieden und Fest nur in Welten aus data/festival.json
-    isl.enable_bottle(b.data);
     isl.enable_hermit(b.data)?; // RU62.10: Einsiedler, Hütte und Hub-Platz nur in Welten aus data/hermits.json
+    isl.clear_mount_gate(b.data); // B-1391: Am Gatter kauft die Zahltaste das Reittier, dort steht kein Zahlziel
+    isl.stages.iter_mut().for_each(super::storage_place::settle); // B-1391: erst, wenn alle Plätze stehen
 
     Ok(isl)
 }

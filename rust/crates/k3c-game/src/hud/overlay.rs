@@ -93,7 +93,7 @@ pub(super) fn apply(cues: &mut Vec<Cue>, r: &MenuResult, player: i64, s: &mut dy
     if r.opened {
         cue(CueKind::Confirm, "");
     } else if r.closed {
-        cue(CueKind::Back, "");
+        cue(CueKind::SkillsShut, "");
     } else if r.moved {
         cue(CueKind::Move, "");
     }

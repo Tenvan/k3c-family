@@ -3,10 +3,10 @@
 use super::step_stamina;
 use super::testutil::{mounts_data, mounts_island};
 use crate::island::testutil::DT;
-use crate::island::testutil::ISLAND_SPEED;
-use crate::island::{Island, SaveTables, from_island_save_in, parse_island_save, step_island};
-use crate::state::PlayerCommand;
+use crate::island::testutil::{ISLAND_SPEED, new_island, test_data};
+use crate::island::{Island, SaveTables, add_island_player, from_island_save_in, parse_island_save, step_island};
 use crate::state::links::values_of;
+use crate::state::{PlayerCommand, World};
 
 fn gallop() -> PlayerCommand {
     PlayerCommand {
@@ -23,20 +23,45 @@ fn run(isl: &mut crate::island::Island, data: &k3c_data::Data, cmds: &[PlayerCom
     }
 }
 
+/// So viele Sekunden hält der volle Galopp von Monarch `pi`; danach ist er gesperrt.
+fn full_gallop(w: &mut World, pi: usize) -> f64 {
+    let mut ticks = 0;
+    while step_stamina(w, pi, true, DT) {
+        ticks += 1;
+        assert!(ticks < 10_000, "der Galopp endet nie");
+    }
+    assert!(w.players[pi].exhausted);
+    f64::from(ticks) * DT
+}
+
+/// B-1388/AC-01: Voller Galopp hält 12 s, dreimal so lange wie vorher (4 s); das Sengoku-Pferd behält seine 30 % Vorsprung.
 #[test]
-fn galopp_leert_die_ausdauer_in_vier_sekunden_und_sperrt() {
+fn voller_galopp_haelt_zwoelf_sekunden_und_sperrt() {
     let data = mounts_data();
     let (_, mut isl, _) = mounts_island(&data, 2);
     let w = &mut isl.stages[0];
-    let mut gallop_ticks = 0;
-    for _ in 0..(5.0 / DT) as usize {
-        if step_stamina(w, 0, true, DT) {
-            gallop_ticks += 1;
-        }
+    w.players[1].mount = "sengokuHorse".into();
+    for (pi, want) in [(0, 12.0), (1, 15.6)] {
+        let secs = full_gallop(w, pi);
+        assert!(
+            (secs - want).abs() < 0.1,
+            "Monarch {pi}: Galopp dauert {secs} s statt {want}"
+        );
     }
-    let secs = gallop_ticks as f64 * DT;
-    assert!((3.9..=4.1).contains(&secs), "Galopp dauert {secs} s");
-    assert!(w.players[0].exhausted);
+}
+
+/// B-1388: Auch eine Welt ohne eigenes Reittier (Standard, Britannien) nimmt die Ausdauer aus mounts.json, in jeder Stufe.
+#[test]
+fn ausdauer_aus_daten_auch_ohne_welt_reittier() {
+    let mut data = test_data();
+    let mut isl = new_island(&data, "ausdauer", &[0, 1]);
+    add_island_player(&mut isl, 0);
+    assert!(isl.stages.iter().all(|w| w.mounts_cfg.is_none()), "ohne Welt-Reittier");
+    let secs = full_gallop(&mut isl.stages[0], 0);
+    assert!((secs - 12.0).abs() < 0.1, "Galopp dauert {secs} s");
+    data.mounts.stamina.max = 50.0;
+    let isl = new_island(&data, "ausdauer", &[0, 1]);
+    assert!(isl.stages.iter().all(|w| w.stamina == data.mounts.stamina));
 }
 
 #[test]
@@ -44,9 +69,7 @@ fn sperre_endet_erst_ab_dem_mindestwert() {
     let data = mounts_data();
     let (_, mut isl, _) = mounts_island(&data, 2);
     let w = &mut isl.stages[0];
-    for _ in 0..(4.05 / DT) as usize {
-        step_stamina(w, 0, true, DT);
-    }
+    full_gallop(w, 0);
     // 30 aufgeladen nach 2 s Pause (15 je Sekunde); vorher gesperrt, auch bei gehaltener Taste
     for _ in 0..(1.5 / DT) as usize {
         assert!(!step_stamina(w, 0, true, DT), "gesperrt, kein Flackern");
@@ -72,14 +95,9 @@ fn zwei_spieler_getrennt_und_pferd_hat_mehr() {
     assert!(w.players[0].stamina_used > 40.0);
     assert_eq!(w.players[1].stamina_used, 0.0, "Spieler 2 bleibt voll");
     let (max, ..) = super::stamina_of(w, 0);
-    assert_eq!(max, 100.0, "Kamel nutzt die Vorgabe");
-    let mut horse = data.clone();
-    horse.mounts.mounts.push(k3c_data::mounts::MountEntry {
-        id: "pferd".into(),
-        stamina_max: 130.0,
-        ..Default::default()
-    });
-    assert_eq!(horse.mounts.entry("pferd").map(|m| m.stamina_max), Some(130.0));
+    assert_eq!(max, 300.0, "Kamel nutzt die Vorgabe");
+    w.players[0].mount = "sengokuHorse".into();
+    assert_eq!(super::stamina_of(w, 0).0, 390.0, "das Sengoku-Pferd hat mehr");
 }
 
 #[test]

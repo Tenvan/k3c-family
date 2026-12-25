@@ -235,13 +235,17 @@ pub struct Troop {
     /// Holt gerade sein Schild an der Burg; ohne JSON.
     #[serde(skip)]
     pub shield_fetch: bool,
-    /// Bürger auf Besorgung von Ausrüstung in Stufe 0 (ECO1.7): Index der Herkunftsstufe + 1, 0 = keine. Ohne JSON: Ein
-    /// Spielstand mitten in der Besorgung lässt den Bürger oben.
+    /// Bürger auf Besorgung von Ausrüstung in Stufe 0 (ECO1.7): Index der Herkunftsstufe + 1, 0 = keine. Ohne JSON; der
+    /// Spielstand führt sie (`TroopSave::errand_from`), damit er auch nach dem Laden zurückkehrt.
     #[serde(skip)]
     pub errand_from: i64,
-    /// Sekunden, bis dieser Bürger wieder nach oben geht, nachdem er dort umsonst war (ECO1.7); ohne JSON.
+    /// Sekunden, bis dieser Bürger wieder die Stufe wechselt: nach einem Weg ohne Fund (ECO1.7) und nach Arbeit unter Tage
+    /// (`island::crew`, B-1392); ohne JSON.
     #[serde(skip)]
     pub errand_wait: f64,
+    /// Platz, an dem die Figur steht oder stehen wird (B-1396, `unit::spot`, nur native Regeln); ohne JSON.
+    #[serde(skip)]
+    pub spot: crate::unit::spot::Spot,
 }
 
 /// Die Grundfigur (FG1.1/B-1199): Landstreicher und Bauer sind beide `citizen`; `Troop::wild` trennt sie.

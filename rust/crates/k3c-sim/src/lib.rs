@@ -1,7 +1,6 @@
 //! Simulation: Port von engine/sim (deterministisch, bitgleich zu Go).
 
 pub mod boss;
-pub mod bottle;
 pub mod building;
 pub mod campaign;
 pub mod cargo;

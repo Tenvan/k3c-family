@@ -119,98 +119,98 @@
     },
     "sfx:skill:ironWall": {
       "start": 38.732,
-      "duration": 1.9
+      "duration": 1.7
     },
     "sfx:skill:lastStand": {
-      "start": 40.782,
+      "start": 40.582,
       "duration": 2.7
     },
     "sfx:skill:lightningStorm": {
-      "start": 43.632,
+      "start": 43.432,
       "duration": 3
     },
     "sfx:skill:mage": {
-      "start": 46.782,
+      "start": 46.582,
       "duration": 0.981
     },
     "sfx:skill:meteor": {
-      "start": 47.914,
+      "start": 47.714,
       "duration": 3
     },
     "sfx:skill:resurrection": {
-      "start": 51.064,
+      "start": 50.864,
       "duration": 3
     },
     "sfx:skill:shieldBash": {
-      "start": 54.214,
+      "start": 54.014,
       "duration": 0.897
     },
     "sfx:skill:smokeBomb": {
-      "start": 55.261,
+      "start": 55.061,
       "duration": 1.6
     },
     "sfx:skill:tank": {
-      "start": 57.011,
+      "start": 56.811,
       "duration": 0.373
     },
     "sfx:skill:taunt": {
-      "start": 57.534,
+      "start": 57.334,
       "duration": 1.6
     },
     "sfx:skill:thief": {
-      "start": 59.284,
+      "start": 59.084,
       "duration": 0.4
     },
     "sfx:strike": {
-      "start": 59.834,
+      "start": 59.634,
       "duration": 0.24
     },
     "sfx:uiBack": {
-      "start": 60.224,
+      "start": 60.024,
       "duration": 1.1
     },
     "sfx:uiConfirm": {
-      "start": 61.474,
+      "start": 61.274,
       "duration": 1.5
     },
     "sfx:uiDenied": {
-      "start": 63.124,
+      "start": 62.924,
       "duration": 0.497
     },
     "sfx:uiPause": {
-      "start": 63.771,
+      "start": 63.571,
       "duration": 1.6
     },
     "sfx:uiResume": {
-      "start": 65.521,
+      "start": 65.321,
       "duration": 1.3
     },
     "sfx:uiSelect": {
-      "start": 66.971,
+      "start": 66.771,
       "duration": 0.38
     },
     "sfx:uiSelect:2": {
-      "start": 67.501,
+      "start": 67.301,
       "duration": 0.357
     },
     "sfx:uiSelect:3": {
-      "start": 68.009,
+      "start": 67.809,
       "duration": 0.357
     },
     "sfx:uiSelect:4": {
-      "start": 68.516,
+      "start": 68.316,
       "duration": 0.38
     },
     "sfx:uiSelect:5": {
-      "start": 69.046,
+      "start": 68.846,
       "duration": 0.38
     },
     "sfx:warn": {
-      "start": 69.576,
+      "start": 69.376,
       "duration": 1.48
     },
     "sfx:windup": {
-      "start": 71.206,
+      "start": 71.006,
       "duration": 1.3
     }
   }

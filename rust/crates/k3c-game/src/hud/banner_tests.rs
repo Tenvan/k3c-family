@@ -182,3 +182,61 @@ fn ereignis_texte() {
         assert_eq!(event_text(lang, &ev(d), biome), want, "{name}");
     }
 }
+
+/// B-1435: Der Satz nennt die Ebene und nur, was dieser König verliert.
+#[test]
+fn burgfall_nennt_ebene_und_verlust() {
+    let text = |lang: &str, biome: &str, lost: Value, monarch: i64| {
+        let mut e = ev(json!({"type": "castleFallen", "depth": 1, "biome": biome, "name": "Tal"}));
+        e.data.extend(lost.as_object().expect("Objekt").clone());
+        fall_text(lang, &e.data, monarch)
+    };
+    let half = || json!({"gold": [0], "stock": true, "hub": false});
+    let cases = [
+        (
+            "de",
+            "forest",
+            half(),
+            0,
+            "Die Burg im Wald ist gefallen: halbes Gold, halber Vorrat",
+        ),
+        (
+            "de",
+            "cave",
+            half(),
+            1,
+            "Die Burg in der Höhle ist gefallen: halber Vorrat",
+        ),
+        (
+            "en",
+            "mine",
+            half(),
+            0,
+            "The mine castle has fallen: half the gold, half the supplies",
+        ),
+        (
+            "de",
+            "ironhold",
+            json!({"gold": [1], "stock": false, "hub": true}),
+            1,
+            "Die Burg im Eisenstollen ist gefallen: Gebäude, Truppen, halbes Gold",
+        ),
+        (
+            "de",
+            "mine",
+            json!({"gold": [], "stock": false, "hub": false}),
+            0,
+            "Die Burg in der Mine ist gefallen: nichts verloren",
+        ),
+        (
+            "de",
+            "unbekannt",
+            half(),
+            1,
+            "Tal: Die Burg ist gefallen: halber Vorrat",
+        ),
+    ];
+    for (lang, biome, lost, monarch, want) in cases {
+        assert_eq!(text(lang, biome, lost, monarch), want);
+    }
+}

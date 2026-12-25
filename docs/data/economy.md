@@ -53,7 +53,7 @@ Mehr Startgold oder Tagesgold bringt die erste Mauer früher (Korridor `firstWal
 
 ## Beispiele für Varianten
 
-- `economy.json:purse.startGold=120` – mehr Startgold, erste Mauer früher.
+- `economy.json:purse.startGold=60` – weniger Startgold, erste Mauer später.
 - `economy.json:dawnGoldPerPlayer=8` – mehr Tagesgold, schnellerer Aufbau.
 - `economy.json:veins.copperVein.workSeconds=30` – Kupferadern schneller abbaubar.
 - `economy.json:storage.basePerHub=200` – knapperes Lager, Vorrat muss früher ausgegeben werden.

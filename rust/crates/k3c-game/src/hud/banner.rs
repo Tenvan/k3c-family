@@ -15,7 +15,7 @@ use k3c_sim::state::Event as SimEvent;
 pub const BANNER_SECONDS: f64 = 2.8;
 
 /// BANNER_MAX_CHARS: längste Meldung in Zeichen; längerer Text wird mit „…“ gekürzt. Die längste Meldung der Texte
-/// (Burgfall, 81 Zeichen) passt ganz (B-813); was nicht in die Zelle passt, zeichnet draw kleiner (fitPx).
+/// (Burgfall, 88 Zeichen) passt ganz (B-813); was nicht in die Zelle passt, zeichnet draw kleiner (fitPx).
 pub const BANNER_MAX_CHARS: usize = 90;
 
 /// fit_banner macht eine Meldung einzeilig (Umbrüche und Leerraum zu einem Leerzeichen) und kürzt sie auf max Zeichen.
@@ -103,6 +103,30 @@ pub fn event_text(lang: &str, e: &Event, biome_id: &str) -> String {
         "arrived" => name_of(lang, "biome", biome_id, &str_of(d, "name")),
         _ => String::new(),
     }
+}
+
+/// Der Burgfall in einem Satz (B-1435): welche Ebene, dann nur, was der König `monarch` wirklich verliert. Die Angaben
+/// stehen im Ereignis (`k3c_sim::island::defeat::fall_event`).
+pub fn fall_text(lang: &str, d: &SimEvent, monarch: i64) -> String {
+    let unnamed = tf(lang, "ev.fallen", &[("name", str_of(d, "name").into())]);
+    let fell = name_of(lang, "ev.fallen", &str_of(d, "biome"), &unnamed);
+    let is = |key: &str| d.get(key).is_some_and(|v| v == true);
+    let gold = d.get("gold").and_then(serde_json::Value::as_array);
+    let mine = gold.is_some_and(|all| all.iter().any(|v| *v == monarch));
+    let lost = [
+        (is("hub"), "ev.lost.hub"),
+        (mine, "ev.lost.gold"),
+        (is("stock"), "ev.lost.stock"),
+    ];
+    let mut lost: Vec<&str> = lost
+        .iter()
+        .filter(|(on, _)| *on)
+        .map(|(_, key)| tr(lang, key))
+        .collect();
+    if lost.is_empty() {
+        lost.push(tr(lang, "ev.lost.none"));
+    }
+    format!("{fell}: {}", lost.join(", "))
 }
 
 /// site_name ist der Name einer Bauart aus den Texten, sonst aus den Daten, sonst die ID.

@@ -110,7 +110,7 @@ fn boss_und_radar_nur_in_der_eigenen_haelfte() {
         assert_eq!(boss, [true, false], "Balken");
         let foes = [0, 1].map(|p| {
             let all = a.h.seats[p].radar.iter();
-            all.filter(|m| m.kind == RadarKind::Enemy).count()
+            all.filter(|m| m.kind == RadarKind::Boss).count()
         });
         assert_eq!(foes, [1, 0], "Radar");
         let players = [0, 1].map(|p| a.h.seats[p].stage);
@@ -225,5 +225,76 @@ fn geschichte_wartet_in_der_dunklen_haelfte() {
         a.finish();
         a.run(1, 1.0);
         assert!(age(&a)[1] > 0.8, "nach dem Aufgehen läuft sie");
+    });
+}
+
+/// Die Burg im Wald fällt (B-1435): Jeder liest es in seiner Hälfte, auch in der Höhle, und jeder nur seinen Verlust.
+#[test]
+fn burgfall_steht_in_jeder_haelfte() {
+    with_profile("k2c", || {
+        let mut a = Apart::new("hud-apart-burg", |_| {});
+        a.finish();
+        a.run(0, 0.5);
+        let fallen = |stage: i64| {
+            let v = json!({"type": "castleFallen", "depth": 0, "biome": "forest", "name": "Wald", "gold": [0],
+                "stock": true, "hub": true, "far": stage == 1});
+            Event {
+                stage,
+                tick: 0,
+                data: v.as_object().cloned().unwrap(),
+            }
+        };
+        a.f.events = vec![fallen(0), fallen(1)];
+        a.run(0, 0.5);
+        let lines = [0, 1].map(|p| a.h.seats[p].lean.notes.text.clone());
+        let fell = "Die Burg im Wald ist gefallen: Gebäude, Truppen,";
+        assert_eq!(
+            lines,
+            [
+                format!("{fell} halbes Gold, halber Vorrat"),
+                format!("{fell} halber Vorrat")
+            ]
+        );
+    });
+}
+
+/// Der Kronenraub beendet die Partie für beide (B-1435): Auch der König in der anderen Ebene liest ihn, und ein Burgfall im
+/// selben Takt nennt dort kein Weiterspielen mehr.
+#[test]
+fn kronenraub_steht_in_jeder_haelfte() {
+    with_profile("k2c", || {
+        let mut a = Apart::new("hud-apart-raub", |_| {});
+        a.finish();
+        a.run(0, 0.5);
+        let event = |stage: i64, v: serde_json::Value| Event {
+            stage,
+            tick: 0,
+            data: v.as_object().cloned().unwrap(),
+        };
+        let stolen = |stage: i64| event(stage, json!({"type": "crownStolen", "player": 0, "far": stage == 1}));
+        let fallen = |stage: i64| {
+            let v = json!({"type": "castleFallen", "depth": 0, "biome": "forest", "name": "Wald", "gold": [0],
+                "stock": true, "hub": true, "far": stage == 1});
+            event(stage, v)
+        };
+        let over = event(0, json!({"type": "gameOver", "cause": "crown"}));
+        let lost = super::texts::tr("de", "ev.castleFallenLost");
+        a.f.events = vec![stolen(0), over, fallen(0), stolen(1), fallen(1)];
+        for (stage, monarch) in [(0, 0), (1, 1)] {
+            let st = &a.f.stages[stage];
+            let w = st.world.as_deref().unwrap();
+            let texts: Vec<String> =
+                a.f.events_of(st.index)
+                    .filter(|e| e.type_() != "gameOver")
+                    .map(|e| super::state::note_text("de", &a.f, (st, w), e, monarch))
+                    .collect();
+            assert!(texts[0].starts_with("Kronenraub! Die Krone von P1"), "{texts:?}");
+            assert_eq!(texts[1], lost, "Hälfte {stage}");
+        }
+        a.run(0, 0.5);
+        for p in [0, 1] {
+            let line = &a.h.seats[p].lean.notes.text;
+            assert!(line.starts_with("Kronenraub!"), "Hälfte {p}: {line}");
+        }
     });
 }

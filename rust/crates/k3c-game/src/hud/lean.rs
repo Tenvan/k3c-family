@@ -112,9 +112,9 @@ impl Lean {
     }
 
     /// Reiht ein, was in der Ebene des Spielers eine Meldung wert ist.
-    fn report(&mut self, lang: &str, f: &Frame, (stage, w): (&Stage, &World)) {
-        for e in f.events_of(stage.index).filter(|e| worth_a_note(e)) {
-            let text = note_text(lang, f, stage, w, e);
+    fn report(&mut self, lang: &str, f: &Frame, at: (&Stage, &World), monarch: i64) {
+        for e in f.events_of(at.0.index).filter(|e| worth_a_note(e)) {
+            let text = note_text(lang, f, at, e, monarch);
             self.notes.say(fit_banner(&text, BANNER_MAX_CHARS), BANNER_SECONDS);
         }
     }
@@ -332,7 +332,7 @@ impl SeatState {
         l.make_room(split && (self.boss.ok || !l.boss.fade.gone()));
         l.times(lang, f, (stage, w), dt);
         l.night(lang, w, dt);
-        l.report(lang, f, (stage, w));
+        l.report(lang, f, (stage, w), self.monarch);
         l.notes.step(dt);
         l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv), dt);
         l.coins.step(m.gold, dt);
@@ -369,7 +369,7 @@ impl SeatState {
             };
         }
         self.lean.clock = f.clock;
-        self.lean.report(lang, f, at);
+        self.lean.report(lang, f, at, self.monarch);
     }
 
     /// Meldung an den Spieler (Ablehnung, Fehler) im knappen Modus.

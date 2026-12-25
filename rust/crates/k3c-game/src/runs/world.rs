@@ -178,6 +178,7 @@ fn level(env: &Env, input: &WorldInput) -> Result<String, RunError> {
         hub_sites: Some(level_sites(&vals.hub)),
         lair,
         min_chunks: vals.native_rules,
+        lair_gap: vals.native_rules,
     };
     let layout = generate_with(b, &input.seed, &opts, &env.rules)
         .map_err(|e| failed(format!("das Level ist nicht erzeugbar: {e}")))?;

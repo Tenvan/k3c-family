@@ -8,6 +8,7 @@ use super::state::{Label, SeatState};
 use super::values::PlaceKey;
 use super::values_texts::{merchant_text, profession_text};
 use k3c_sim::monarch::{available_points, can_learn, can_respec};
+use k3c_sim::state::purse::purse_of_skill;
 use k3c_sim::state::{Player, World};
 use k3c_sim::world::vals;
 
@@ -73,7 +74,7 @@ impl SeatState {
             return;
         }
         let points = self.refresh_entries(w, m);
-        let k = new_menu_key(
+        let mut k = new_menu_key(
             lang,
             &self.profile,
             self.menu.cursor,
@@ -81,6 +82,8 @@ impl SeatState {
             &self.entries,
             &self.slots,
         );
+        let at = usize::try_from(self.menu.cursor).ok().and_then(|i| self.entries.get(i));
+        k.gold = at.map_or(0, |e| purse_of_skill(&vals(w), &e.id));
         if self.m_menu.as_ref() != Some(&k) {
             self.menu_v = build_menu(&k, &self.entries);
             self.page = build_page(&k, &self.entries);

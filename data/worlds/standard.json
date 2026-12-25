@@ -9,8 +9,7 @@
     "lexicon": ["thar", "gund", "ulf", "hrim", "eik", "skol", "gar", "vard", "hald", "rak", "mund", "frey", "ald", "bor", "dag", "sig", "ran", "tyr", "ing", "gald", "brun", "hel", "vin", "eir"],
     "start": ["Thar gund KRONE, ulf eik HELD.", "Hrim skol, FEUER gar NEBEL."],
     "etappen": { "1": ["Eik vard QUELLE, KRONE thar.", "Hald rak, SCHIFF ulf, STROM bor."], "2": ["Skol eik WALD, KRONE gund.", "Frey ald, TANNEN hrim, NEBEL gar."], "3": ["Hel mund FELS, KRONE vard.", "Rak sig, SCHIFF dag, LIED ing."], "4": ["Ran tyr STADT, SCHIFF gald.", "Brun hald, HAFEN vin, KRONE eir."], "5": ["Thar ulf MEER, FRIEDE sig.", "Dag gund, KRONE brun, WATT hel."] },
-    "end": ["Thar gund FRIEDE, KRONE eik ulf.", "Sig hald, MEER vin, SCHIFF dag."],
-    "bottles": [ ["Ulf rak STERN, eik MOND gar.", "Hrim vard, WIND tyr SINGT."], ["Frey sig GOLD, KRONE hel.", "Bor eik, SCHATZ gund HÜTET."], ["Ran mund HEIMAT, ing ZAUBER.", "Dag brun, RUNE vin LEUCHTET."] ]
+    "end": ["Thar gund FRIEDE, KRONE eik ulf.", "Sig hald, MEER vin, SCHIFF dag."]
   },
   "islands": [
     { "id": "island1", "name": "Alpenquelle", "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -6 } ] }, "story": { "arrival": ["Eik thar QUELLE, KRONE vard.", "Hrim ulf, GLETSCHER skol SCHMILZT."], "boss": ["Gar hrim WÄCHTER, KRONE tyr.", "Skol ulf, EIS gund KNACKT."], "done": ["WÄCHTER hald, KRONE eik.", "Thar sig, FRIEDE dag, QUELLE vin."] }, "chunkCounts": { "0": 16, "1": 16, "2": 16, "3": 16, "4": 16 } },

@@ -88,11 +88,9 @@ fn grafik_da() -> bool {
 fn state(name: &str) -> StillState {
     let v = FixedSimView::load(&bild(name, "simview.json")).unwrap();
     let f = FrameFile::load(&bild(name, "frame.json")).unwrap();
-    still::load_state(&bild(name, "state.json.gz"))
-        .unwrap()
-        .with_simview(v)
-        .with_frame(f)
-        .unwrap()
+    let mut s = still::load_state(&bild(name, "state.json.gz")).unwrap();
+    common::old_purse::set(&mut s.world);
+    s.with_simview(v).with_frame(f).unwrap()
 }
 
 fn draw(s: &StillState) -> Image {

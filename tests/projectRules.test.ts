@@ -122,3 +122,35 @@ describe('Altes Asset-Studio entfernt (005/AC-10, WB1)', () => {
     expect(code.filter((f) => read(f).includes('K3C_STUDIO_LAN'))).toEqual([]);
   });
 });
+
+// Die Flaschenpost ist entfernt (B-1389, 🧑 2026-12-24); Truhen und Geschichten der Inseln bleiben.
+describe('Flaschenpost entfernt (B-1389)', () => {
+  const MAY_NAME_IT = [
+    'docs/sprints/', 'docs/backlog/', 'docs/projekte/', // Planung und Archiv
+    'testdata/', 'rust/tools/crates/k3c-studio/tests/golden/', // eingefroren
+    'public/grafik/objekte/', // alte Papierschnitt-Grafik, fällt mit NW14
+    // Test-Gerüste, die das alte Feld aus den eingefrorenen Daten nehmen oder alte Spielstände laden
+    'rust/tools/crates/k3c-studio/tests/mcp_tools_golden.rs',
+    'rust/crates/k3c-data/src/tree_rest_tests.rs',
+    'rust/crates/k3c-game/tests/runs_ref.rs',
+    'rust/crates/k3c-sim/src/island/testutil.rs',
+    'rust/crates/k3c-sim/src/island/bottle_gone_tests.rs',
+    'rust/crates/k3c-sim/src/island/mod.rs', // bindet den Test darüber ein
+    'tests/projectRules.test.ts',
+  ];
+
+  it('Code, Daten und Regeltexte nennen sie nicht mehr', () => {
+    // --untracked: auch neue Dateien, die noch nicht im Index stehen; gelöschte zählen nicht („bottleneck“ ist erlaubt)
+    const named = execFileSync('git', ['grep', '--untracked', '-ilE', 'bottle([^n]|$)|flaschenpost'], { cwd: ROOT, encoding: 'utf8' })
+      .split('\n').filter(Boolean);
+    expect(named).toContain('tests/projectRules.test.ts'); // die Suche greift
+    expect(named.filter((file) => !MAY_NAME_IT.some((ok) => file.startsWith(ok)))).toEqual([]);
+  });
+
+  it('auch ihre Dateinamen sind weg', () => {
+    for (const gone of ['data/bottle.json', 'rust/crates/k3c-sim/src/bottle', 'rust/crates/k3c-data/src/bottle.rs',
+      'rust/crates/k3c-game/src/hud/bottle.rs', 'rust/crates/k3c-game/src/view/bottle.rs', 'rust/crates/k3c-game/src/props/plan_bottle.rs']) {
+      expect(existsSync(join(ROOT, gone)), gone).toBe(false);
+    }
+  });
+});

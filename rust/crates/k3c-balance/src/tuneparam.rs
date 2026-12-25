@@ -2,11 +2,11 @@
 //! braucht (RU31.2): `datei.json:a.b.c=min..max` zeigt auf eine Zahl in data/; gelesen werden Ausgangswert und Ganzzahligkeit.
 //! Wert-Variante und Rundung stehen hier, Diff-Vorschlag in `tune_diff.rs`, das Tuning in `tune.rs` (RU31.5).
 
-use k3c_data::Source;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::fehler::Fehler;
+use crate::vary::current_source;
 
 /// Suchmodus des Abstimmens (Go: `TuneSearch`).
 pub const TUNE_SEARCH: &str = "search";
@@ -62,7 +62,7 @@ pub fn parse_tune_param(spec: &str) -> Result<TuneParam, Fehler> {
     if min >= max || (max - min).is_infinite() {
         return Err(fail("min..max: zwei Zahlen mit min < max"));
     }
-    let raw = Source::from_env().read(file).map_err(|e| fail(&e.to_string()))?;
+    let raw = current_source().read(file).map_err(|e| fail(&e.to_string()))?;
     let root: Value = serde_json::from_str(&raw).map_err(|e| fail(&e.to_string()))?;
     let mut at = &root;
     for k in keys.split('.') {

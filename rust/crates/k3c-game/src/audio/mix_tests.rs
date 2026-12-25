@@ -5,7 +5,7 @@ use serde_json::json;
 use super::*;
 use crate::audio::deck::ticks;
 use crate::audio::ears::span_per_seat;
-use crate::audio::events::{EDGE_GAIN, NIGHT_GAIN_VAL, SLOT_UI_CONFIRM, SLOT_UI_SELECT};
+use crate::audio::events::{EDGE_GAIN, NIGHT_GAIN_VAL, SLOT_UI_CONFIRM, SLOT_UI_DENIED, SLOT_UI_PAUSE, SLOT_UI_SELECT};
 use crate::audio::testutil::{effect, game_frame, menu_frame, planner, stage_world};
 use crate::view::cell::{Camera, Cell};
 use crate::view::frame::{Cue, CueKind};
@@ -130,7 +130,43 @@ fn plan_hub_and_menu_cues() {
     f.cues = vec![cue(CueKind::Move), cue(CueKind::Confirm), cue(CueKind::Pause)];
     let m = p.plan(&f);
     let slots: Vec<&str> = m.effects.iter().map(|r| r.slot.as_ref()).collect();
-    assert_eq!(slots, [SLOT_UI_SELECT, SLOT_UI_CONFIRM], "Menü-Klänge");
+    assert_eq!(slots, [SLOT_UI_SELECT, SLOT_UI_CONFIRM, SLOT_UI_PAUSE], "Menü-Klänge");
+}
+
+// Zwei Bildhälften: Das Menü eines Spielers klingt einmal und voll, auch wenn beide im selben Takt blättern oder zwei
+// Stellen dieselbe Aktion melden.
+#[test]
+fn a_menu_sounds_once_for_both_halves() {
+    let w = stage_world("night", &[0.0, 500.0]);
+    let cue = |player| Cue {
+        kind: CueKind::Move,
+        player,
+        ..Cue::default()
+    };
+    for players in [vec![0], vec![1], vec![0, 1], vec![-1, -1]] {
+        let mut f = game_frame(&w, 2, &[]);
+        f.cues = players.iter().map(|p| cue(*p)).collect();
+        assert_eq!(
+            effect(planner().plan(&f), SLOT_UI_SELECT),
+            (1.0, 1),
+            "Spieler {players:?}"
+        );
+    }
+}
+
+// „Schiff voll“ ist eine Antwort auf die eigene Taste: nachts so laut wie am Tag, in der Ferne still, für zwei einmal.
+#[test]
+fn a_full_ship_is_heard_at_night() {
+    let full = |player: i64| json!({"type": "cargoFull", "player": player, "bay": "crates", "reason": "full"});
+    let far = 4.0 * span_per_seat();
+    for phase in ["day", "night"] {
+        let w = stage_world(phase, &[0.0, 1.0]);
+        let m = game_frame(&w, 2, &[full(0), full(1)]);
+        assert_eq!(effect(planner().plan(&m), SLOT_UI_DENIED), (1.0, 1), "{phase}");
+        let w = stage_world(phase, &[0.0, far]);
+        let m = game_frame(&w, 1, &[full(1)]);
+        assert_eq!(effect(planner().plan(&m), SLOT_UI_DENIED).1, 0, "{phase}: fern");
+    }
 }
 
 // AC-01: Jede Tageszeit hat ihr Stück; beim Wechsel klingt das alte 4,5 s aus, das neue setzt 1 s vor dessen Ende ein.

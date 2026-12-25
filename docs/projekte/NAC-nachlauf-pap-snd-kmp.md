@@ -30,7 +30,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | erledigt |
 | NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | aktiv |
 | NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | aktiv |
-| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | geplant |
+| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | aktiv |
 | NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | geplant |
 | NW3 | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | geplant |
 | NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | geplant |

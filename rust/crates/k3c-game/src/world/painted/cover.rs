@@ -21,6 +21,7 @@ pub struct Fields {
     pub x: f32,
     pub dense: [f32; FIELD],
     pub light: [f32; FIELD],
+    pub veil: [f32; FIELD],
 }
 
 impl Cover<'_> {
@@ -51,7 +52,15 @@ impl Cover<'_> {
         }
     }
 
-    /// Beide Felder für den Ausschnitt `v`; die Stellen stehen fest in der Welt, sonst flimmert der Rand bei jeder Fahrt.
+    /// Schleier 0 … 1 am Welt-x `u`: läuft am Waldrand weich aus. Unter Tage gibt es keinen Rand.
+    fn veil(&self, u: f64) -> f32 {
+        match self.shade.from {
+            ShadeFrom::Trees => self.woods.veil(u),
+            ShadeFrom::Openings | ShadeFrom::Even => 1.0,
+        }
+    }
+
+    /// Alle Felder für den Ausschnitt `v`; die Stellen stehen fest in der Welt, sonst flimmert der Rand bei jeder Fahrt.
     #[allow(clippy::cast_precision_loss)]
     pub fn fields(&self, v: &View) -> Fields {
         let step = f64::from((v.right - v.left) / (FIELD - 2) as f32 / UNIT);
@@ -61,6 +70,7 @@ impl Cover<'_> {
             x: v.x(first),
             dense: std::array::from_fn(|i| self.at(at(i))),
             light: std::array::from_fn(|i| self.light(at(i))),
+            veil: std::array::from_fn(|i| self.veil(at(i))),
         }
     }
 }

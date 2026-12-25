@@ -3,10 +3,9 @@
 
 use std::fmt::Write;
 
-use k3c_data::Source;
-
 use crate::fehler::Fehler;
 use crate::tuneparam::TuneParam;
+use crate::vary::current_source;
 
 /// Liest den JSON-Text und sucht den Wert unter dem Pfad (Objektschlüssel, Listenindex).
 struct Scanner<'a> {
@@ -127,7 +126,7 @@ pub(crate) fn proposal_diff(params: &[TuneParam], values: &[f64]) -> Result<Stri
             files.push(&p.file);
         }
     }
-    let source = Source::from_env();
+    let source = current_source();
     let mut out = String::new();
     for file in files {
         let raw = source.read(file).map_err(|e| Fehler::Daten(e.to_string()))?;

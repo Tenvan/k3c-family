@@ -17,9 +17,9 @@ use crate::variant::{variant_source, with_variants};
 use crate::variant_tests::start_gold;
 use crate::vary::{RELOADED, STEPS, varied_source};
 
-/// Ein Testziel „Median Gold zur Dämmerung von Tag 1“ (1 Spieler, passive, 1 Tag, Seed 1) mit Obergrenze 15 ohne Randbreite.
-/// Der passive Bot gibt nichts aus (saver räumt seit B-652 erst Bäume): der Wert ist das Startgold 14; Startgold +25 % hebt ihn
-/// über 15 (→ verletzt).
+/// Ein Testziel „Median Gold zur Dämmerung von Tag 1“ (1 Spieler, passive, 1 Tag, Seed 1) mit Obergrenze 110 ohne Randbreite.
+/// Der passive Bot gibt nichts aus (saver räumt seit B-652 erst Bäume): der Wert ist das Startgold 100; Startgold +25 % hebt ihn
+/// über 110 (→ verletzt).
 pub(crate) fn gold_targets() -> Targets {
     Targets {
         version: 1,
@@ -31,7 +31,7 @@ pub(crate) fn gold_targets() -> Targets {
             players: 1,
             bot: "passive".into(),
             days: 1,
-            upper: Some(15.0),
+            upper: Some(110.0),
             margin: Some(0.0),
             rule: "Test".into(),
             ..Target::default()
@@ -55,14 +55,14 @@ fn sensitivity_nennt_gekippte_ziele() {
     assert_eq!(rep.variations.len(), STEPS.len(), "Variationen");
     let v = &rep.variations[3];
     assert!(
-        v.percent == 25 && v.before == 14.0 && v.after == 18.0,
+        v.percent == 25 && v.before == 100.0 && v.after == 125.0,
         "Variation {v:?}"
     );
     assert!(
         v.flips.len() == 1
             && v.flips[0].before == "ok"
             && v.flips[0].after == "verletzt"
-            && v.flips[0].value_after > 15.0,
+            && v.flips[0].value_after > 110.0,
         "gekippt: {:?}",
         v.flips
     );

@@ -1,4 +1,4 @@
-//! Zeichnen der Hinweiszeile (`tip.rs`): unten mittig über dem Fluss, davor die Taste als goldene Plakette oder das Bild
+//! Zeichnen der Hinweiszeile (`tip.rs`): unten mittig über dem Radar, davor die Taste als goldene Plakette oder das Bild
 //! der Anleitung. Dort steht nie ein Preisschild, eine Zeile des Tages oder der Name eines Bosses.
 
 use super::Hud;
@@ -7,13 +7,14 @@ use super::hints::GuideIcon;
 use super::layout::Rect;
 use super::leanart::{Lay, lay};
 use super::paint::TextSlot;
+use super::radar_draw::RADAR_TOP;
 use super::state::SeatState;
 use crate::art::Font;
 use crate::view::cell::Cell;
 
 pub(super) const HINT_PX: f64 = 28.0;
-/// Abstand zum unteren Rand als Anteil der Zellenhöhe.
-pub(super) const TIP_UP: f64 = 0.09;
+/// Abstand zum unteren Rand in Pixeln bei 1080 Zeilen: gleich über dem Radar.
+pub(super) const TIP_UP: f64 = RADAR_TOP + 6.0;
 /// Höhe der Taste (und damit der Zeile) und ihr Abstand zum Text.
 pub(super) const KEY_H: f64 = 46.0;
 const KEY_GAP: f64 = 12.0;
@@ -42,9 +43,9 @@ impl Hud {
         } else {
             0.0
         };
-        let (cw, ch, high) = (c.rect.dx() as f64, c.rect.dy() as f64, KEY_H * k);
+        let (cw, high) = (c.rect.dx() as f64, KEY_H * k);
         let x = c.rect.min.x as f64 + (cw - lead - w) / 2.0;
-        let y = c.rect.max.y as f64 - TIP_UP * ch - high;
+        let y = c.rect.max.y as f64 - TIP_UP * k - high;
         Some(Spot {
             at: Rect::new(x, y, lead + w, high),
             lead,

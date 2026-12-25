@@ -77,7 +77,11 @@ fn difficulty_wie_go() {
 
 #[test]
 fn economy_wie_go() {
-    same_as_go(economy::FILE, &economy::load(&raw(economy::FILE)).expect("laden"));
+    // B-1388 (Ansage 🧑 2026-12-24): Startgold und Beutel 100 statt 14 und 30; alle übrigen Werte bleiben wie Go.
+    let mut e = economy::load(&raw(economy::FILE)).expect("laden");
+    assert_eq!((e.purse.start_gold, e.purse.max_gold), (100, 100));
+    (e.purse.start_gold, e.purse.max_gold) = (14, 30);
+    same_as_go(economy::FILE, &e);
 }
 
 #[test]

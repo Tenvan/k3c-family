@@ -177,20 +177,18 @@ fn variant_look_baumart() {
     }
 }
 
-/// B-901/AC-01, AC-02: Kristall-Adern zeigen das Bild ihrer Farbe, unbekannte Farben das Bild ohne Variante.
+/// B-901, B-1395: Alle Kristall-Adern teilen ein Bild, die Farbe wählt nur die Bewegung ihres Lichts.
 #[test]
 fn variant_look_kristallfarbe() {
-    for (variant, id) in [
-        ("blau", "ader-kristall"),
-        ("violett", "ader-kristall-violett"),
-        ("gruen", "ader-kristall-gruen"),
-    ] {
+    for variant in ["blau", "violett", "gruen"] {
         assert_eq!(
             variant_look("crystalVein", variant, "crystal", 0.0),
-            Some(object(id)),
+            Some(object("ader-kristall")),
             "Farbe {variant}"
         );
+        assert_eq!(crystal_tone(variant), variant);
     }
+    assert_eq!(crystal_tone("rot"), "blau", "unbekannte Farbe");
     assert_eq!(
         node_look("crystalVein", 3.0, "crystal"),
         object("ader-kristall"),

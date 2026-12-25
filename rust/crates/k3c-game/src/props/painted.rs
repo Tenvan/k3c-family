@@ -4,6 +4,7 @@
 use k3c_platform::{Art, Canvas, Paint, Sky};
 
 use super::plan::Item;
+use super::veins::MARKED;
 use crate::art::brush::{Brush, LEAF, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
@@ -11,7 +12,22 @@ use crate::view::cell::Cell;
 /// Lebendige Flammen, die an den Merkpunkten der Bauten brennen.
 const FIRE: (&str, &str) = ("gebaeude-paper/feuer", "idle");
 const FLAME: (&str, &str) = ("gebaeude-paper/feuer", "klein");
-const FLAMES: [(&str, (&str, &str)); 3] = [("feuer", FIRE), ("flamme", FLAME), ("flamme2", FLAME)];
+/// Funkeln an den Spitzen der Kristall-Ader
+const SPARK: (&str, &str) = ("objekte/ader-kristall-funkeln", "idle");
+/// Merkpunkte und was dort brennt.
+const FLAMES: [(&str, (&str, &str)); 11] = [
+    ("feuer", FIRE),
+    ("flamme", FLAME),
+    ("flamme2", FLAME),
+    ("funkeln-1", SPARK),
+    ("funkeln-2", SPARK),
+    ("funkeln-3", SPARK),
+    ("funkeln-4", SPARK),
+    ("funkeln-5", SPARK),
+    ("funkeln-6", SPARK),
+    ("funkeln-7", SPARK),
+    ("funkeln-8", SPARK),
+];
 const PORTAL: &str = "objekte/portal";
 const WHIRL: (&str, &str) = ("objekte/portal-wirbel", "idle");
 /// Der Steinkreis (Portal in Britannien) hat seinen eigenen Wirbel, gezeichnet hinter den Steinen.
@@ -113,7 +129,7 @@ impl Works<'_> {
             b.sign(&clip, i, at, paint.alpha);
             return true;
         }
-        if it.y == 0.0 {
+        if it.y == 0.0 && it.look.anim != MARKED {
             b.shadow(self.art, clip.w * UNIT / clip.density, at, sky, paint.alpha);
         }
         if let Some((whirl, true)) = whirl_of(it.look.asset) {
@@ -130,6 +146,15 @@ impl Works<'_> {
         }
         self.alive(b, it, at);
         true
+    }
+
+    /// Reines Licht über den Bauten, in voller Farbe addiert (Kristalle der Adern).
+    pub fn glow(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
+        if let Some(clip) = self.clip(it) {
+            let v = View::new(c);
+            let at = Place::new(v.x(it.x), WALK - it.y as f32 * UNIT);
+            Brush { dst, v }.stamp(&clip, clip.at(self.clock), at, &light(1.0));
+        }
     }
 
     /// Feuer an den Merkpunkten, Wirbel im Portal.

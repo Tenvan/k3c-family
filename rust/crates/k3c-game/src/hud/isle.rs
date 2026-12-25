@@ -33,12 +33,11 @@ pub fn island_rows(f: &Frame, player: usize, lang: &str) -> Vec<IslandRow> {
     rows_with(f, player, lang, &LiveSimView)
 }
 
-/// Marken der Inselkarte (Burg, Portale, Treppen, Gegner, Monarchen, Ziel), Lage 0 bis 1 über die Breite der Stufe.
+/// Marken der Inselkarte (Burg, Portale, Treppen, Gegner, Monarchen), Lage 0 bis 1 über die Breite der Stufe.
 pub fn island_marks(f: &Frame, player: usize) -> Vec<RadarMarker> {
     let mut out = Vec::new();
-    if let Some((stage, w, m)) = seat_of(f, player) {
+    if let Some((_, w, m)) = seat_of(f, player) {
         radar_markers(&mut out, w, m.index);
-        super::bottle::bottle_markers(&mut out, w, crate::view::bottle::goal_in(f, stage.index));
     }
     out
 }

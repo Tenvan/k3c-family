@@ -23,11 +23,14 @@ use stage_tag::tag_stage;
 use storage::built_storages;
 
 #[cfg(test)]
+mod bottle_gone_tests;
+#[cfg(test)]
 mod carry_tests;
 pub mod chronicle;
 #[cfg(test)]
 mod chronicle_tests;
 pub mod create;
+pub mod crew;
 pub mod data;
 pub mod defeat;
 #[cfg(test)]
@@ -38,8 +41,6 @@ pub mod endboss;
 #[cfg(test)]
 mod endboss_tests;
 pub mod errand;
-#[cfg(test)]
-mod errand_tests;
 pub mod fresh;
 pub mod harbor_start;
 #[cfg(test)]
@@ -87,6 +88,7 @@ pub mod stairs;
 #[cfg(test)]
 mod start_tests;
 pub mod storage;
+pub mod storage_place;
 #[cfg(test)]
 mod storage_tests;
 pub mod switch;
@@ -266,7 +268,7 @@ impl Island {
             endboss_defeated: self.endboss_defeated,
             lair_beaten: self.beaten_lairs.contains(&self.stages[i].biome.depth),
             over: false,
-            halve_other_gold: false,
+            purses: self.purses_except(i),
             stages: self.stages.len() as i64,
             storages_elsewhere: self.storages_except(i),
             stock_bonus: self.dev.stock_bonus,
@@ -325,14 +327,7 @@ impl Island {
         if r.over {
             self.over = true;
         }
-        if r.halve_other_gold {
-            let stage = r.stage;
-            for (j, w) in self.stages.iter_mut().enumerate() {
-                if j != stage {
-                    w.players.iter_mut().for_each(|p| p.gold /= 2);
-                }
-            }
-        }
+        self.put_purses(r.stage, &r.purses);
     }
 }
 
@@ -364,7 +359,6 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
     isl.prepare_weather(); // RU62.5: Wetter-Zustand und Taifun-Faktoren je Stufe
     isl.prepare_hermit(); // RU62.10: Hütte offen? Bonus des Bauwerks je Stufe
     isl.prepare_festival(); // RU62.12: Ziel Endboss? (Frieden und Fest)
-    crate::bottle::prepare(isl); // B-1261: Zielpool über alle Stufen, bevor der Morgen prüft
     for i in 0..isl.stages.len() {
         let mut r = isl.stage_ref(i, difficulty);
         std::mem::swap(&mut isl.stock, &mut isl.stages[i].stock); // Entscheidung 5: der Vorrat gehört der Stufe, solange sie rechnet
@@ -372,9 +366,10 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
         std::mem::swap(&mut isl.stock, &mut isl.stages[i].stock);
         isl.put_stage_ref(r);
     }
-    crate::bottle::step_bottle(isl); // B-1261: Flasche aufheben, Ziel setzen, erreichen oder verlieren
     stairs::step_stairs(isl); // B-1385: eine fertige Treppe setzt die Gegentreppe
     errand::step_errands(isl, dt); // ECO1.7: Bürger gehen für Ausrüstung nach oben und zurück
+    crew::step_crew(isl, dt); // B-1392: Handwerker gehen in die Stufe mit Arbeit
+    storage_place::step_storage_place(isl, dt); // B-1391: Lager hinter der äußersten Mauer
     isl.sync_stock();
     crate::hermit::step::step_hermit(isl, dt); // RU62.10: Einwurf an der Hütte startet den Bau im Hub
     crate::festival::step_festival(isl); // RU62.12: Sieg über den Endboss: Fest-Zustand und festivalStart
@@ -385,6 +380,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
         mirror_switch(isl);
         check_victory(isl);
     }
+    defeat::spread_news(isl); // B-1435: nach den Wechseln, damit jeder König es in seiner Ebene liest
     for (i, w) in isl.stages.iter_mut().enumerate() {
         mirror_state(w, i, isl.endboss.iter().find(|f| f.home == i));
     }

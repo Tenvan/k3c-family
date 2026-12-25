@@ -88,6 +88,9 @@ tasks:
       - tools/soundatlas/*.ts
       - exclude: tools/soundatlas/*.test.ts
       - data/sounds.json
+      # die Klangdateien selbst: ein neu gerechneter Klang braucht einen neuen Atlas
+      - public/audio/**/*.{ogg,mp3,wav}
+      - exclude: public/audio/atlas.*
     generates:
       - public/audio/atlas.json
     cmds:

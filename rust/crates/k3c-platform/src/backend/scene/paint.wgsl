@@ -101,6 +101,13 @@ fn male_wolke(o: Out, t: vec4<f32>, g: vec2<f32>) -> vec4<f32> {
   return vec4(reihe(WOLKE, ton), 1.0);
 }
 
+/// Stamm oder Laub versinkt zum Anteil `k` im Waldgrund, am Rand weniger und in dessen Farbe.
+fn im_waldgrund(c: vec3<f32>, g: vec2<f32>, k: f32) -> vec3<f32> {
+  if (k <= 0.0) { return c; }
+  let v = saum(g.x);
+  return mix(c, waldfarbe(g, v), k * mix(0.5, 1.0, v));
+}
+
 fn male_stamm(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let l = zur_quelle(g);
   let st = textureSampleLevel(strahlen, klemme, s, 0.0).rg;
@@ -111,7 +118,7 @@ fn male_stamm(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let rand = smoothstep(0.5, 0.96, n);
   let ton = t.r + 0.13 * n + rand * (0.2 + 0.24 * st.g + 0.42 * st.r) * staerke + st.r * (0.3 + 0.2 * n) * staerke * 0.9;
   var c = mix(reihe(RINDE, ton), reihe(MOOS, ton * 0.95), t.b) * o.p.z;
-  c = mix(c, waldlicht(g), o.p.y);
+  c = im_waldgrund(c, g, o.p.y);
   return vec4(punktlicht(c, vec2((t.g * 2.0 - 1.0) * sign(o.dreh.x), 0.0), s, 0.08), 1.0);
 }
 
@@ -121,7 +128,7 @@ fn male_blatt(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let st = textureSampleLevel(strahlen, klemme, s, 0.0).r;
   let ton = t.r + 0.55 * dot(n, vec2(l.x * 0.9, clamp(l.y, -0.6, 0.25))) * z.fluss.w + st * 0.16 * o.q.y;
   var c = reihe(u32(o.p.x), ton) * o.p.z;
-  c = mix(c, waldlicht(g), o.p.y);
+  c = im_waldgrund(c, g, o.p.y);
   return vec4(punktlicht(c, n, s, 0.1), 1.0);
 }
 
@@ -168,7 +175,9 @@ fn male_figur(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
 /// Strahlen der Tiefe `p.y`: hell in den Lücken, dunkler dazwischen, im Bodennebel auslaufend; dazu flache Bahnen über das Tal.
 fn male_strahlen(o: Out, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let st = textureSampleLevel(strahlen, klemme, s, 0.0).rg;
-  let dichte = smoothstep(0.06, 0.55, wald(g.x + (rauschen(g, vec2(60.0)) - 0.5) * 130.0 + max(0.0, g.y - 380.0) * 0.2));
+  // Am Waldrand verlieren sie ihre Kraft: Es zählt der Schleier hier und dort, woher das Licht kommt; oben enden sie früher
+  let v = saum(g.x);
+  let dichte = 0.5 * (v + saum(g.x + zur_quelle(g).x * 220.0)) * mix(1.0, v, 1.0 - smoothstep(60.0, 300.0, g.y));
   let d = distance(g, z.quelle.xy);
   let unten = smoothstep(500.0, 640.0, g.y);
   let aus = 1.0 - smoothstep(612.0, 690.0, g.y);
@@ -187,12 +196,10 @@ fn male_strahlen(o: Out, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
 }
 
 fn male_waldgrund(o: Out, g: vec2<f32>) -> vec4<f32> {
-  // Zum Freien hin löst sich der Waldgrund weit und weich in den Dunst auf, unter den Kronen reicht er weiter hinaus
-  let n = rauschen(vec2(g.x + z.welt.x * 0.5, g.y), vec2(90.0)) - 0.5;
-  let breit = (wald(g.x - 150.0) + wald(g.x - 60.0) + wald(g.x + 60.0) + wald(g.x + 150.0)) * 0.25;
-  let oben = 0.16 * (1.0 - smoothstep(120.0, 420.0, g.y));
-  let a = smoothstep(0.08, 0.92, breit + oben * breit * 2.0 + n * 0.5 * breit) * (1.0 - smoothstep(622.0, 640.0, g.y)) * o.p.w;
-  return vec4(waldlicht(g) * a, a);
+  // Zum Freien hin löst er sich weit und weich in den Dunst der Landschaft auf, über den Kronen früher als am Boden
+  let v = saum(g.x);
+  let a = v * mix(1.0, v, 1.0 - smoothstep(140.0, 460.0, g.y)) * (1.0 - smoothstep(622.0, 640.0, g.y)) * o.p.w;
+  return vec4(waldfarbe(g, v) * a, a);
 }
 
 @fragment
@@ -208,8 +215,9 @@ fn fs(o: Out) -> @location(0) vec4<f32> {
   if (ART == FARBE) { return vec4(roh.rgb * o.c.rgb * o.p.z * o.p.w * o.c.a, a * (1.0 - o.p.y)); }
   if (ART == NEBEL) {
     // Im Wald (p.y) trägt er das Licht des Waldgrunds und bleibt unter den Bäumen
-    let d = a * z.dunst.w * mix(1.0, smoothstep(0.1, 0.5, wald(g.x)), o.p.y);
-    return vec4(mix(dunstfarbe(g), waldlicht(g + vec2(90.0, 0.0)), o.p.y) * d, d);
+    let v = saum(g.x);
+    let d = a * z.dunst.w * mix(1.0, v, o.p.y);
+    return vec4(mix(dunstfarbe(g), waldfarbe(g + vec2(90.0, 0.0), v), o.p.y) * d, d);
   }
   if (ART == SCHATTEN) { return vec4(reihe(ERDE, 0.0) * a, a); }
   var c = vec4(0.0);

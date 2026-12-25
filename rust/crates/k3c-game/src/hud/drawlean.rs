@@ -14,6 +14,7 @@ use super::layout::*;
 use super::leanplace::*;
 use super::paint::{Painter, TextSlot, Z_CONTENT};
 use super::purse::PURSE_ASSET;
+use super::radar_draw::radar_rect;
 use super::softpaint::halo;
 use super::state::SeatState;
 use super::texts::tr;
@@ -154,9 +155,16 @@ impl Hud {
         }
         let king = self.king_at.unwrap_or(st.x);
         let tip = self.tip_spot(st, c, k, f.as_deref()).filter(|_| free);
-        let taken = [tip.map_or(Rect::default(), |s| s.at), king_rect(c, king, k)];
+        let taken = [
+            tip.map_or(Rect::default(), |s| s.at),
+            king_rect(c, king, k),
+            radar_rect(c, k),
+        ];
         let (pl, px) = self.lean_place(st, c, k, (f.as_deref(), title.as_deref()), &rows, &taken);
         let lag = st.lean.lag(self.now);
+        if free {
+            self.lean_radar(dst, st, c, k, st.lean.clock() + lag);
+        }
         let mut pen = Pen {
             dst: &mut *dst,
             f,
@@ -189,7 +197,6 @@ impl Hud {
         if let Some(at) = tip {
             self.lean_tip(&mut pen, at);
         }
-        self.draw_bottle_arrow(dst, st, c, k);
     }
 
     /// Einzeilige Elemente: der Tag feierlich, die übrigen als Zeile zwischen zwei Rauten.

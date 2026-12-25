@@ -130,17 +130,17 @@ fn carrier(foe: f64, phase: &str) -> (World, usize, usize) {
 /// Mit Last vor einem nahen Feind in die Burg: ebenso schnell wie ohne (B-1420, Beispiel), mit und ohne Insel.
 #[test]
 fn traeger_rennt_vor_dem_feind_in_die_burg() {
-    let isl = crate::state::IslandRef {
+    let mut isl = crate::state::IslandRef {
         stages: 1,
         ..Default::default()
     };
-    for isl in [None, Some(&isl)] {
+    for with_island in [false, true] {
         let (mut w, ti, ei) = carrier(5.0, "night");
         let v = w.vals.clone().expect("Wertesatz");
         let s = speed(&w, "peasant");
-        let go = |w: &mut World| {
+        let mut go = |w: &mut World| {
             let x = w.troops[ti].x;
-            step_troops(w, &v, isl, DT);
+            step_troops(w, &v, with_island.then_some(&mut isl), DT);
             assert!(w.troops[ti].job.is_some(), "behält seine Last");
             w.troops[ti].x - x
         };

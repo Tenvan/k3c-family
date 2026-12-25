@@ -48,7 +48,7 @@ async fn check_set(w: &mut World, before: &str) {
     let wants = [
         "Geschichte der Welt saga gespeichert",
         "Gesetzt: lexicon (6 Wörter), start, etappen.1, end, island1.arrival, island1.done",
-        "Fehlt noch: story.bottles, Insel island1: story.boss",
+        "Fehlt noch: Insel island1: story.boss",
         "Checkout:",
     ];
     w.ok("world_story_set", with_id("saga", story_args()), &wants).await;
@@ -68,7 +68,7 @@ async fn check_set(w: &mut World, before: &str) {
     let got = after.replacen(&world, "", 1).replacen(island, "", 1);
     assert_eq!(got, before, "übrige Felder nicht byte-gleich:\n{after}");
     // Je Teil: ein Eintrag dazu, einer weg ([] entfernt), der Rest bleibt.
-    let part = json!({"id": "saga", "bottles": [["Nu sen FLASCHE, oru MEER no."]],
+    let part = json!({"id": "saga", "end": ["Shiro no FRIEDE, kamae KRONE sen.", "Nu sen INSEL, oru MEER no."],
         "islands": {"island1": {"boss": ["Nu kamae MASKE, shiro TIEF."], "arrival": []}}});
     let wants = ["Entfernt: island1.arrival", "Fehlt noch: Insel island1: story.arrival"];
     w.ok("world_story_set", part, &wants).await;
@@ -87,7 +87,7 @@ async fn check_get_and_check(w: &mut World) {
         "Geschichte:\n  lexicon (6): oru, kamae, no, sen, shiro, nu\n",
         "  start: Oru kamae KRONE no sen. Shiro nu BRENNT.\n",
         "  etappen.1: Sen no MEER, oru KRONE kamae.\n",
-        "  bottles[1]: Nu sen FLASCHE, oru MEER no.\n",
+        "  end: Shiro no FRIEDE, kamae KRONE sen. | Nu sen INSEL, oru MEER no.\n",
         "  island1.arrival: fehlt\n",
         "  island1.boss: Nu kamae MASKE, shiro TIEF.\n",
     ];
@@ -171,13 +171,12 @@ async fn world_story_tools() {
     w.stop().await;
 }
 
-/// `null` in `etappen` und `bottles` ist wie bei Go die leere Liste; unbekannte Unterfelder werden abgelehnt.
+/// `null` in `etappen` ist wie bei Go die leere Liste; unbekannte Unterfelder werden abgelehnt.
 #[test]
 fn story_argumente_wie_go() {
-    let input: StoryIn = serde_json::from_value(json!({"id": "a", "etappen": {"1": null}, "bottles": [null]})).unwrap();
+    let input: StoryIn = serde_json::from_value(json!({"id": "a", "etappen": {"1": null}})).unwrap();
     let patch = input.story.patch();
     assert_eq!(patch.story.etappen.unwrap()["1"], Vec::<String>::new());
-    assert_eq!(patch.story.bottles, Some(vec![Vec::new()]));
     assert!(patch.story.lexicon.is_none() && patch.islands.is_empty());
     let unknown = json!({"id": "a", "islands": {"island1": {"ankunft": []}}});
     assert!(serde_json::from_value::<StoryIn>(unknown).is_err());

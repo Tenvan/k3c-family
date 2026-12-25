@@ -14,7 +14,11 @@ pub mod escort;
 pub mod flee;
 pub mod hammer;
 pub mod jobs;
+pub mod melee;
+mod post;
 pub mod professions;
+pub mod spot;
+pub mod walk;
 pub mod warrior;
 
 #[cfg(test)]
@@ -46,17 +50,34 @@ mod flee_tests;
 #[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]
+mod march_tests;
+#[cfg(test)]
 mod professions_tests;
 #[cfg(test)]
 mod shelter_tests;
+#[cfg(test)]
+mod spot_ground_tests;
+#[cfg(test)]
+mod spot_long_tests;
+#[cfg(test)]
+mod spot_squad_tests;
+#[cfg(test)]
+mod spot_takt_tests;
+#[cfg(test)]
+mod spot_tests;
+#[cfg(test)]
+pub(crate) mod spot_testutil;
+#[cfg(test)]
+mod spot_work_tests;
 #[cfg(test)]
 mod warrior_tests;
 
 use serde_json::json;
 
 use crate::economy::add_stock;
+use crate::island::crew::stairs_of;
 use crate::island::storage::carry_to_stock;
-use crate::state::common::{approach, danger_for, event};
+use crate::state::common::{danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
     add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, next_level, outpost_job, pure,
@@ -68,6 +89,8 @@ use flee::flee;
 use hammer::spawn_vagrant_with;
 use jobs::{find_job, release_job};
 use professions::{mine_factor, work_factor};
+use spot::work_x;
+pub use walk::{shelter_x, walk_to, wander};
 use warrior::{fetch_weapon, step_warrior};
 
 /// Go: `arrive`: so nah gilt ein Ziel als erreicht.
@@ -105,11 +128,12 @@ pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
 }
 
 /// Go: `stepTroops`.
-pub fn step_troops(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, dt: f64) {
+pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRef>, dt: f64) {
     for ti in 0..w.troops.len() {
         if matches!(w.troops[ti].kind.as_str(), "warrior" | "archer") && armor::step_errand(w, v, ti, dt) {
-            continue; // EQ1.1: auf dem Weg zum Rüstungsschmied
+            continue; // EQ1.1: auf dem Weg zum Rüstungsschmied; sein Platz in der Reihe bleibt frei
         }
+        w.troops[ti].spot.live = false;
         match w.troops[ti].kind.as_str() {
             crate::state::CITIZEN if w.troops[ti].wild => {
                 let anchor = w.troops[ti].anchor_x;
@@ -119,50 +143,14 @@ pub fn step_troops(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, dt: 
             crate::state::CITIZEN => {
                 flee::listen(w, v, ti);
                 if !w.troops[ti].fleeing || !flee(w, v, ti, dt) {
-                    step_peasant(w, v, ti, isl, dt);
+                    step_peasant(w, v, ti, isl.as_deref_mut(), dt);
                 }
             }
-            "warrior" | "eliteWarrior" => step_warrior(w, v, isl, ti, dt),
-            _ => step_archer(w, v, isl, ti, dt),
+            "warrior" | "eliteWarrior" => step_warrior(w, v, isl.as_deref(), ti, dt),
+            _ => step_archer(w, v, isl.as_deref(), ti, dt),
         }
+        spot::release(&mut w.troops[ti]);
     }
-}
-
-/// Go: `wander`: um `center` herumlaufen; die zwei Würfe (Ziel, dann Wartezeit) stehen in dieser Reihenfolge.
-pub fn wander(w: &mut World, v: &WorldValues, ti: usize, center: f64, radius: f64, dt: f64) {
-    let weather = w.weather_speed; // RU62.5: Taifun bremst (sonst 1.0)
-    let t = &mut w.troops[ti];
-    let speed = v.troops.get(t.data_kind()).map_or(0.0, |d| d.speed) * 0.5 * weather;
-    if (t.target_x - center).abs() > radius {
-        t.target_x = center;
-    }
-    if (t.x - t.target_x).abs() < ARRIVE {
-        t.cooldown -= dt;
-        if t.cooldown <= 0.0 {
-            t.target_x = center + (w.rng.next() * 2.0 - 1.0) * radius;
-            t.cooldown = 1.0 + w.rng.next() * 3.0;
-        }
-        return;
-    }
-    t.x = approach(t.x, t.target_x, speed, dt);
-}
-
-/// Go: `walkTo`: `true`, sobald die Truppe `x` erreicht hat.
-pub fn walk_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, dt: f64) -> bool {
-    pace_to(w, v, ti, x, 1.0, dt)
-}
-
-/// `walk_to` mit dem Tempo mal `factor` (Flucht, `flee.rs`).
-fn pace_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, factor: f64, dt: f64) -> bool {
-    let weather = w.weather_speed; // RU62.5: Taifun bremst (sonst 1.0)
-    let t = &mut w.troops[ti];
-    t.x = approach(
-        t.x,
-        x,
-        v.troops.get(t.data_kind()).map_or(0.0, |d| d.speed) * weather * factor,
-        dt,
-    );
-    (t.x - x).abs() < ARRIVE
 }
 
 /// Die Art des Auftrags, aus dem Text von Go einmal gelesen (kein Text-Vergleich je Zweig).
@@ -173,7 +161,7 @@ enum JobKind {
     Repair,
     Gather,
     Carry,
-    Ascend,
+    Stairs,
     Other,
 }
 
@@ -184,19 +172,19 @@ fn job_kind(j: &Job) -> JobKind {
         "repair" => JobKind::Repair,
         "gather" => JobKind::Gather,
         "carry" => JobKind::Carry,
-        "ascend" => JobKind::Ascend,
+        t if stairs_of(t).is_some() => JobKind::Stairs,
         _ => JobKind::Other,
     }
 }
 
 /// Go: `stepPeasant`.
-pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>, dt: f64) {
+pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&mut IslandRef>, dt: f64) {
     let t = &mut w.troops[ti];
     if t.job.is_none() && t.carried.is_some() {
         t.job = t.carried.take(); // nach dem Bauauftrag das behaltene Material weitertragen
     }
     if w.troops[ti].job.is_none() {
-        w.troops[ti].job = find_job(w, v, ti, isl);
+        w.troops[ti].job = find_job(w, v, ti, isl.as_deref_mut());
     }
     let danger = danger_for(w, ti);
     // Bei Gefahr: Arbeit außerhalb der Mauern und Ausbauten liegen lassen und in die Burg.
@@ -220,29 +208,18 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&Isla
         JobKind::Build => build(w, v, ti, dt),
         JobKind::Repair => repair(w, v, ti, dt),
         JobKind::Gather => gather(w, v, ti, dt),
-        JobKind::Carry => carry(w, v, ti, isl, dt),
-        JobKind::Ascend => jobs::ascend(w, v, ti, dt),
+        JobKind::Carry => carry(w, v, ti, isl.as_deref(), dt),
+        JobKind::Stairs => jobs::to_stairs(w, v, ti, dt),
         JobKind::Other => {}
     }
 }
 
-/// Go: `shelterX`: Schutzplatz bei Gefahr, über 5 Plätze um den Hub gestreut. Maßgeblich ist der Index der Truppe in
-/// `w.troops`, nicht ihre Entity-ID: Neue Bauplätze oder andere Entities verschieben so keine Schutzplätze (B-260). Der
-/// Platz wird beim ersten Aufruf je Gefahr gemerkt (`Troop::shelter`): Sterben andere Truppen oder kommen welche hinzu,
-/// bleibt er bis zum Ende der Gefahr (B-605).
-pub fn shelter_x(w: &mut World, ti: usize) -> f64 {
-    let t = &mut w.troops[ti];
-    if t.shelter == 0 {
-        t.shelter = ti as i64 % 5 + 1;
-    }
-    w.hub_x + (t.shelter - 3) as f64
-}
-
-/// Go: `leaveOnDanger`: Sammeln, Reparatur, Ausbau und jeder Auftrag an einem Vorposten (building_outpost.go) bleiben bei
+/// Go: `leaveOnDanger`: Sammeln, Reparatur, Ausbau, der Weg zur Treppe und jeder Auftrag an einem Vorposten (building_outpost.go) bleiben bei
 /// Gefahr liegen.
 pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
     j.is_some_and(|j| {
-        j.r#type == "gather" || j.r#type == "repair" || j.r#type == "ascend" || upgrade_job(w, j) || outpost_job(w, j)
+        let typ = j.r#type.as_str();
+        typ == "gather" || typ == "repair" || stairs_of(typ).is_some() || upgrade_job(w, j) || outpost_job(w, j)
     })
 }
 
@@ -260,7 +237,7 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         w.troops[ti].job = None;
         return;
     }
-    let sx = site.x;
+    let sx = work_x(w, v.native_rules, ti, site.x);
     if !walk_to(w, v, ti, sx, dt) {
         return;
     }
@@ -309,7 +286,7 @@ fn gather(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         w.troops[ti].job = None;
         return;
     };
-    let nx = node.x;
+    let nx = work_x(w, v.native_rules, ti, node.x);
     if !walk_to(w, v, ti, nx, dt) {
         return;
     }

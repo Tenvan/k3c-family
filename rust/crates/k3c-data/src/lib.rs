@@ -10,7 +10,6 @@ pub mod balance_hints;
 pub mod balance_targets;
 pub mod biome;
 pub mod bosses;
-pub mod bottle;
 pub mod buildings;
 pub mod cargo;
 pub mod coop;

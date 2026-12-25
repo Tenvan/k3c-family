@@ -13,25 +13,25 @@ const GOODS: [&str; 3] = ["gold", "stock", "points"];
 pub fn isle_rows(f: &Frame, player: usize, lang: &str) -> IslePage {
     IslePage {
         rows: rows(f, player, lang),
-        marks: island_marks(f, player).iter().map(mark).collect(),
+        marks: island_marks(f, player).iter().filter_map(mark).collect(),
     }
 }
 
-fn mark(m: &RadarMarker) -> IsleMark {
+/// Hafen und Adern zeigt die Inselkarte nicht.
+fn mark(m: &RadarMarker) -> Option<IsleMark> {
     let sign = match m.kind {
         RadarKind::Castle => IsleSign::Castle,
         RadarKind::Portal => IsleSign::Portal,
-        RadarKind::Exit | RadarKind::Stairs => IsleSign::Stairs,
-        RadarKind::Enemy => IsleSign::Enemy,
+        RadarKind::Exit | RadarKind::StairsUp | RadarKind::StairsDown => IsleSign::Stairs,
+        RadarKind::Enemy | RadarKind::Boss => IsleSign::Enemy,
         RadarKind::Player => IsleSign::King {
             index: m.index,
             own: m.own,
             down: m.down,
         },
-        RadarKind::Bottle => IsleSign::Bottle,
-        RadarKind::Goal => IsleSign::Goal,
+        RadarKind::Harbor | RadarKind::Vein(_) => return None,
     };
-    IsleMark { sign, pos: m.pos }
+    Some(IsleMark { sign, pos: m.pos })
 }
 
 fn rows(f: &Frame, player: usize, lang: &str) -> Vec<IsleRow> {

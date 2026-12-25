@@ -202,11 +202,11 @@ describe('Welt anlegen (B-954/AC-02)', () => {
     const entry = ['Oru KRONE no MEER.'];
     const base = { id: 'saga', name: 'Saga', notes: '', extends: '', error: '' };
     const island = { id: 'island1', name: 'Insel 1', depths: [0], biomes: ['forest'], plannedChunks: {}, chunkCounts: {} };
-    const full = { ...base, story: { lexicon: ['oru', 'no'], start: entry, end: entry, bottles: [entry] },
+    const full = { ...base, story: { lexicon: ['oru', 'no'], start: entry, end: entry },
       islands: [{ ...island, story: { arrival: entry, boss: entry, done: entry } }] };
     expect(storyGaps(full)).toEqual([]);
     expect(storyGaps({ ...full, story: { lexicon: ['oru'], start: entry }, islands: [{ ...island, story: { done: entry } }, { ...island, id: 'island2' }] }))
-      .toEqual(['story.end', 'story.bottles', 'Insel island1: story.arrival', 'Insel island1: story.boss', 'Insel island2: story']);
+      .toEqual(['story.end', 'Insel island1: story.arrival', 'Insel island1: story.boss', 'Insel island2: story']);
     expect(storyPrompt(full)).toContain('Alle Einträge sind vorhanden');
   });
 

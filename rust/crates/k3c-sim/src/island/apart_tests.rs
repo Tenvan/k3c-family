@@ -14,6 +14,8 @@ mod castle;
 mod crown;
 #[path = "apart_fight_tests.rs"]
 mod fight;
+#[path = "apart_repair_tests.rs"]
+mod repair;
 #[path = "apart_save_tests.rs"]
 mod save;
 #[path = "apart_ship_tests.rs"]

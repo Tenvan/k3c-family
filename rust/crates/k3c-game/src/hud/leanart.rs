@@ -5,8 +5,10 @@
 use k3c_platform::{Affine, Canvas, Rect as PRect};
 
 use super::Hud;
+use super::data::purse_max_gold;
 use super::fade::Sign;
 use super::paint::Z_CONTENT;
+use super::radar_draw::RadarArt;
 use super::state::SeatState;
 use crate::art::{Clip, STILL};
 
@@ -50,6 +52,7 @@ pub(super) struct LeanArt {
     /// runde Tasten in der Reihenfolge von `ROUND_KEYS`
     pub keys: [Option<Clip>; ROUND_KEYS.len()],
     pub key_cap: Option<Clip>,
+    pub radar: RadarArt,
 }
 
 /// Lage eines Blatts: Fußpunkt, Pixel je Einheit, Streckung, Drehung und Deckkraft.
@@ -76,10 +79,10 @@ impl Lay {
     }
 }
 
-/// Füllung des Beutels für `shown` Münzen; „14/30“ nennt, wie viel hineinpasst.
+/// Füllung des Beutels für `shown` Münzen; „14/100“ nennt, wie viel hineinpasst, sonst gilt der Grundwert der Daten.
 pub(super) fn purse_level(shown: i64, gold_s: &str) -> &'static str {
     let most = gold_s.split_once('/').and_then(|(_, m)| m.parse::<i64>().ok());
-    let share = shown as f64 / most.unwrap_or(30).max(1) as f64;
+    let share = shown as f64 / most.unwrap_or_else(purse_max_gold).max(1) as f64;
     match share {
         s if s <= 0.0 => "leer",
         s if s < 0.34 => "wenig",
@@ -135,6 +138,7 @@ impl Hud {
             travel: get("anzeige/balken", "reise"),
             keys: ROUND_KEYS.map(|(_, id, anim)| get(id, anim)),
             key_cap: get("anzeige/taste", "kappe"),
+            radar: RadarArt::find(p),
         }
     }
 }

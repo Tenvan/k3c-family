@@ -46,6 +46,33 @@ Wo diese Datei einer älteren Regel widerspricht, gilt diese Datei; die anderen 
 | **Nachbesetzung:** Fällt ein Kämpfer des Trupps, ersetzt ihn ein neuer, der **vom letzten Tor** losgeht (vermutet: äußerstes Tor der Seite), solange Truppen da sind. | Der Trupp hält seine Stärke ohne Zutun. | – | – |
 | **Mit Banner darf der Monarch bauen und zahlen** (Default, nicht gesondert bestätigt). | Kein Sperrzustand. | – | – |
 
+### 3.3 Standplätze: Wer steht, steht allein (B-1396)
+
+Ansage 🧑 vom 2026-12-24, nur native Regeln. Laufen darf jeder an jedem vorbei; niemand hält einen Laufenden auf.
+
+| Regel | Begründung | Daten | Zielkorridor |
+|---|---|---|---|
+| **Eigener Platz:** Zwei eigene Leute, die stehen, haben mindestens **0,9 Units** Abstand, dazu bis zu **0,5 Units** Streuung, die je Figur feststeht (aus Seed und Figur). Das gilt für Kämpfer, Handwerker, Bürger und Landstreicher, in jeder Ebene und für jeden Monarchen. Auf Türmen gelten die festen Plätze. | Viele Leute sehen aus wie ein Trupp, nicht wie eine Figur. | `rust/crates/k3c-sim/src/unit/spot.rs` › `GAP`, `LOOSE` | – |
+| **Reihe am Posten:** Die Krieger beginnen 1 Unit hinter der äußersten Mauer ihrer Seite, die Schützen 2 Units dahinter. Die Reihe wächst **nach innen**, nie vor die Mauer, notfalls über die Burg hinaus bis zur anderen Mauer. Bauplätze bleiben in der Reihe frei. Erst wenn der ganze Hof voll ist, stehen sie enger. | Wird die Truppe größer, wird die Reihe breiter statt dichter. | – | – |
+| **Kampfkraft bleibt:** Wer seinen Platz in der Reihe erreicht hat, kämpft, als stünde er an ihrer **Front**. Reichweite und Schaden sind dieselben wie zuvor, auch für den Letzten der Reihe. Getroffen wird jeder dort, wo er steht. | Eine breite Reihe darf die Truppe nicht schwächen. | – | – |
+| **Kein Zittern, kein Platztausch:** Ein Platz bleibt, solange sein Zweck bleibt. Fällt jemand, rückt niemand nach; die Lücke füllt der Nächste, der kommt. Wandert die Mauer, das Ziel oder der Monarch, zieht die Reihe geschlossen mit. | Wer steht, bleibt stehen. | – | – |
+| **Trupp und Gefolge:** Vor dem Portal stehen die Führer vorn, ihre Soldaten dahinter. Beim Monarchen mit Banner beginnt die Reihe neben dem Pferd, Soldaten vor ihm, Schützen hinter ihm. Nimmt er das Banner am vollen Tor auf, sammeln sie sich um ihn, wo Platz ist, und schließen auf, sobald er losreitet. | Der Trupp ist im Feld einzeln zu erkennen. | – | – |
+| **Arbeit am selben Ort** (Ader, Bauplatz, Reparatur, Regal, Treppe): Der Erste steht genau dort, die anderen daneben, höchstens 3 Units entfernt. Sie arbeiten so schnell wie zuvor. Auch Schutzplätze an der Burg, Bummeln und Warten haben eigene Plätze. | Auch Bürger stehen nie aufeinander. | – | – |
+| **Lava und Flut:** Dort bekommt niemand einen Platz; die Reihe überspringt den Streifen. | Niemand verbrennt, weil die Reihe breiter wird. | – | – |
+| **Laden:** Jeder steht nach dem Laden dort, wo er beim Speichern stand, auch hinter der Lücke eines Gefallenen; erst eine Lücke über 6 Units füllen die Hinteren auf. Der Spielstand hat dafür kein neues Feld. | – | – | – |
+| **Cheat „Armee“:** Gesetzte Kämpfer verteilen sich auf beide Seiten, je Art auf die schwächere, wie frisch Ausgebildete. | Sonst stünde die ganze Armee an einer Mauer. | – | – |
+
+### 3.4 Weg zum Endboss (B-1397)
+
+Ansage 🧑 vom 2026-12-24, nur native Regeln.
+
+| Regel | Begründung | Daten | Zielkorridor |
+|---|---|---|---|
+| **Kämpfen auf dem Weg:** Kommt auf dem Weg zum Endboss ein Gegner in die eigene Reichweite, bleibt der Kämpfer stehen und kämpft, bis dort keiner mehr steht; dann geht er weiter. Schützen halten in ihrer Reichweite, Krieger in der ihren. Wer dahinter kommt, schließt zur Reihe auf und kämpft mit. | Der Trupp kämpft sich durch, statt vorbeizulaufen. | – | – |
+| **Niemand läuft hinterher:** Verlässt der Gegner die Reichweite oder flieht er, geht es weiter zum Boss. Gegner außerhalb der Reichweite, auch Flieger und andere Bosse, halten niemanden auf. | Das Ziel bleibt der Boss. | – | – |
+| **Portal am Weg:** Kommt laufend Nachschub, hält der Trupp die Stellung und rückt in jeder Lücke vor. | – | – | – |
+| **Am Boss** kämpfen alle wie bisher: Ist er in Reichweite oder der Platz bei ihm erreicht, hält kein anderer Gegner sie mehr auf. In der Lava bleibt niemand stehen. | – | – | – |
+
 ## 4. Kämpfer und Bürger
 
 | Regel | Begründung | Daten | Zielkorridor |
@@ -72,7 +99,7 @@ Wo diese Datei einer älteren Regel widerspricht, gilt diese Datei; die anderen 
 
 | Regel | Begründung | Daten | Zielkorridor |
 |---|---|---|---|
-| **Kronenraub ist die Niederlage:** Trägt ein Gegner **eine** Krone ins Portal, ist das Spiel **verloren** (Game Over: der Raum endet, der Spielstand bleibt wie zuletzt gespeichert), **in jedem Schwierigkeitsgrad**. Bei 2+ Spielern genügt eine geraubte Krone. | Klares, sichtbares Spielende. | – | Kronenraub je Seed und Grad (Kennzahl fehlt, B-099) |
+| **Kronenraub ist die Niederlage:** Trägt ein Gegner **eine** Krone ins Portal, ist das Spiel **verloren** (Game Over: der Raum endet, der Spielstand bleibt wie zuletzt gespeichert), **in jedem Schwierigkeitsgrad**. Bei 2+ Spielern genügt eine geraubte Krone; jeder König liest es in seiner Ebene (B-1435). | Klares, sichtbares Spielende. | – | Kronenraub je Seed und Grad (Kennzahl fehlt, B-099) |
 | **Burgfall bleibt Schaden ohne Spielende:** Fällt die Burg, wirken nur noch **Gold/Material-Verlust** oder **Stufenverlust** (`stufen.md` § 4); der Modus „Komplett verloren“ gilt für den Burgfall nicht mehr. **Ultra: Burgfall = Stufenverlust**, Leicht/Normal: nur Schaden (Gold/Material-Verlust); Kronenraub ist überall Game Over. | Der Hub hat Gewicht, ohne das Spiel zu beenden. | `data/difficulty.json` › `defeat`, `engine/sim/island_defeat.go` | – |
 
 ## 7. Entfallene Regeln

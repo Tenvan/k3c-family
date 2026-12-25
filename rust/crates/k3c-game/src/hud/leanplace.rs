@@ -1,14 +1,16 @@
 //! Lage und Größen des knappen Modus (`lean.rs`, `drawlean.rs`): Beutel oben links, darunter der Vorrat; oben mittig Boss
-//! und Tageswechsel; unten über dem Wasser Geschichte, Nacht-Events, Meldungen, Reise, Medaillons und „gesichert“. Die
+//! und Tageswechsel; unten über dem Radar Geschichte, Nacht-Events, Meldungen, Reise, Medaillons und „gesichert“. Die
 //! Anker liegen so, dass sich im Normalfall nichts verschiebt, wenn etwas dazukommt; sonst weicht `layout_by` aus.
 
 use super::Hud;
 use super::draw::{fit_px, rect_of};
 use super::draweyes::eyes_size;
 use super::drawsign::look_of;
+use super::drawtip::{KEY_H, TIP_UP};
 use super::fade::Line;
 use super::layout::*;
 use super::paint::TextSlot;
+use super::radar_draw::RADAR_TOP;
 use super::state::SeatState;
 use crate::art::Font;
 use crate::art::gilt::{EMBER, GILT, Tones};
@@ -57,18 +59,21 @@ pub(super) fn bar_gap(cells: usize) -> f64 {
     if cells > 1 { 0.0 } else { 4.0 }
 }
 pub(super) const BAR_W: f64 = 520.0;
-/// Rand links und rechts, den mittige Zeilen für Beutel und Vorrat frei lassen.
-pub(super) const SIDE: f64 = 200.0;
+/// Rand links und rechts, den mittige Zeilen für Beutel und Vorrat frei lassen: Der Beutel mit drei Ziffern passt hinein
+/// (B-1388); bei zwei Ansichten ist er kleiner.
+const SIDE: f64 = 216.0;
+const SIDE_SPLIT: f64 = 200.0;
 /// „gesichert“ nimmt den Platz der entfallenen Beitritts-Zeile.
 pub(super) const ITEM_SAVED: ItemId = ITEM_JOIN;
-/// Die Augen stehen oben rechts, das Radar gibt es hier nicht.
+/// Die Augen stehen oben rechts; das Radar hat hier keinen Eintrag, es liegt fest am unteren Rand (`radar_draw.rs`).
 pub(super) const ITEM_EYES: ItemId = ITEM_RADAR;
 
-/// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: 9 % der Zelle und die Höhe der Taste), bei
-/// zwei Ansichten weniger; Meldungen stehen noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
-const OVER_TIP: f64 = 158.0;
-const OVER_TIP_SPLIT: f64 = 108.0;
+/// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: Radar und Höhe der Taste); Meldungen stehen
+/// noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
+const OVER_TIP: f64 = TIP_UP + KEY_H + 10.0;
 const NOTE_UP: f64 = 92.0;
+/// Medaillons und „gesichert“ stehen in den Ecken gleich über dem Radar; bei zwei Ansichten beide rechts.
+const CORNER: f64 = RADAR_TOP + 8.0;
 
 /// Anker des knappen Modus.
 pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
@@ -82,8 +87,8 @@ pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
     a[ITEM_EVENTS] = anchor(Center, End, 0.0, OVER_TIP, RANK_SHARED);
     a[ITEM_BANNER] = anchor(Center, End, 0.0, OVER_TIP + NOTE_UP, RANK_MUST);
     a[ITEM_TRAVEL] = anchor(Center, End, 0.0, OVER_TIP, RANK_TRAVEL);
-    a[ITEM_SKILLS] = anchor(Start, End, MARGIN, 22.0, RANK_MUST);
-    a[ITEM_SAVED] = anchor(End, End, MARGIN, 22.0, RANK_JOIN);
+    a[ITEM_SKILLS] = anchor(Start, End, MARGIN, CORNER, RANK_MUST);
+    a[ITEM_SAVED] = anchor(End, End, MARGIN, CORNER, RANK_JOIN);
     a[ITEM_EYES] = anchor(End, Start, MARGIN, 26.0, RANK_SHARED);
     a
 };
@@ -97,10 +102,8 @@ pub const SPLIT_ANCHORS: [Anchor; ITEM_COUNT] = {
     a[ITEM_BOSS].dy = 8.0;
     a[ITEM_CLOCK].dy = 6.0;
     a[ITEM_EYES].dy = 12.0;
-    a[ITEM_STORY].dy = OVER_TIP_SPLIT;
-    a[ITEM_EVENTS].dy = OVER_TIP_SPLIT;
-    a[ITEM_TRAVEL].dy = OVER_TIP_SPLIT;
-    a[ITEM_BANNER].dy = OVER_TIP_SPLIT + NOTE_UP;
+    // Links reicht der Vorrat bis hierher
+    a[ITEM_SKILLS].h = Align::End;
     a
 };
 
@@ -154,9 +157,14 @@ fn day_size(text: Size, cells: usize, room: f64, k: f64) -> Size {
     }
 }
 
-/// Breite der Balken in einer Zelle.
-fn bar_width(cell_w: f64, k: f64) -> f64 {
-    (BAR_W * k).min(cell_w - 2.0 * SIDE * k)
+/// Freier Rand neben den mittigen Zeilen bei `cells` Ansichten.
+pub(super) fn side(cells: usize) -> f64 {
+    if cells > 1 { SIDE_SPLIT } else { SIDE }
+}
+
+/// Breite der Balken in einer Zelle bei `cells` Ansichten.
+fn bar_width(cells: usize, cell_w: f64, k: f64) -> f64 {
+    (BAR_W * k).min(cell_w - 2.0 * side(cells) * k)
 }
 
 /// Größe der Medaillons; ohne benutzten Skill leer.
@@ -234,7 +242,7 @@ impl Hud {
             inp[ITEM_EYES] = eyes_size(self.cells, k);
         }
         inp[ITEM_SKILLS] = medals_size(l, k);
-        let bar_w = bar_width(cell_w, k);
+        let bar_w = bar_width(self.cells, cell_w, k);
         for (id, slot, held, size) in [
             (ITEM_BOSS, TextSlot::BOSS, &l.boss, boss_px(self.cells)),
             (ITEM_TRAVEL, TextSlot::TRAVEL, &l.travel, TRAVEL_PX),
@@ -254,7 +262,7 @@ impl Hud {
         if let Some(gap) = aside {
             // mittig zwischen Beutel und Balken
             anchors[ITEM_CLOCK].h = Align::Start;
-            anchors[ITEM_CLOCK].dx = SIDE + (gap - inp[ITEM_CLOCK].w) / (2.0 * k);
+            anchors[ITEM_CLOCK].dx = SIDE_SPLIT + (gap - inp[ITEM_CLOCK].w) / (2.0 * k);
         }
         (layout_by(&anchors, &inp, rect_of(c.rect), taken, k), px)
     }
@@ -264,7 +272,7 @@ impl Hud {
     fn row_size(&mut self, r: &Row, f: Option<&Font>, p: i64, k: f64, cell_w: f64, aside: Option<f64>) -> (Size, f64) {
         let base = r.px * k;
         let (w, h) = self.paint.measure_text(f, p, r.slot, r.text, base);
-        let room = cell_w - 2.0 * if r.gems { SIDE } else { MARGIN } * k;
+        let room = cell_w - 2.0 * if r.gems { side(self.cells) } else { MARGIN } * k;
         let gap = aside.filter(|_| r.id == ITEM_CLOCK);
         let most = gap.map_or(room, |g| g - DAY_FRAME * k);
         let px = fit_px(base, w, most);
@@ -286,7 +294,7 @@ impl Hud {
         }
         let (s, px) = (title(&st.lean.boss.text), boss_px(self.cells) * k);
         let (w, _) = self.paint.measure_text(f, p, TextSlot::BOSS, s, px);
-        Some((cell_w - w.max(bar_width(cell_w, k))) / 2.0 - (SIDE + GAP) * k)
+        Some((cell_w - w.max(bar_width(self.cells, cell_w, k))) / 2.0 - (SIDE_SPLIT + GAP) * k)
     }
 
     fn lean_stock_size(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64) -> Size {

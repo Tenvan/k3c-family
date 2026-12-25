@@ -187,6 +187,7 @@ fn chronicle_night_and_economy() {
         ev(json!({"type": "hit", "target": "enemy", "damage": 4.0})),
         ev(json!({"type": "hit", "target": "troop", "damage": 2.5})),
         ev(json!({"type": "castleFallen"})),
+        ev(json!({"type": "castleFallen", "depth": 1, "far": true})), // die Burg einer anderen Ebene (B-1435)
     ];
     send(&mut c, &mut f, fight);
     {
@@ -217,6 +218,7 @@ fn chronicle_night_and_economy() {
         text.matches('🏹').count() == 1 && text.matches('🪙').count() == 1,
         "Zusammenfassungen mehrfach:\n{text}"
     );
+    assert_eq!(text.matches("🚦 Burgfall").count(), 1, "nur die eigene Burg:\n{text}");
 }
 
 /// AC-06: Ein Takt über Budget loggt mit Objektanzahl, weitere langsame Takte im Fenster nicht.

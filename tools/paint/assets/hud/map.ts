@@ -1,4 +1,4 @@
-// Zeichen der Karte auf der Seite „Lage der Insel“ (Burg, Portal, Treppe, Gegner, Könige, Flaschenpost, Ziel) und die Wachssiegel der Grade.
+// Zeichen der Karte auf der Seite „Lage der Insel“ (Burg, Portal, Treppe, Gegner, Könige) und die Wachssiegel der Grade.
 // Fußpunkt unten in der Mitte: Alles steht auf der Goldlinie. Siegel liegen um ihre Mitte.
 import { Blatt, fbm, glied, hash2, hex, klemme, kurve, mix3, type Ebenen, type Pt, type RGB, type Stueck } from '../../core';
 import { klinge } from './celestial';
@@ -85,22 +85,6 @@ function koenig(hell: RGB, mitte: RGB, tief: RGB): Ebenen {
   return fertig(b, DICHTE, [0, 0], 3);
 }
 
-function flasche(): Ebenen {
-  const b = blatt(), l = lage(0, -10, -0.5);
-  b.form(kurve(l.pt([[-7, 11], [-8, -2], [-3, -9], [-2.6, -16, 1], [2.6, -16, 1], [3, -9], [8, -2], [7, 11]])), { f: (x, y) => mix3(hex('#bfeef0'), hex('#2f8c92'), klemme((x + y + 22) / 24)), rund: 4, ao: 0.5, aoR: 2, glanz: 1 });
-  b.form(l.li([[-3.6, 8], [-4, -3], [4, -4], [4.2, 7]]), { f: hex('#f3e3bd'), rund: 1.2, ao: 0.4, aoR: 1.2 });
-  b.form(l.li([[-2.8, -15], [-2.6, -20], [2.6, -20], [2.8, -15]]), { f: hex('#a8713e'), rund: 1.2, ao: 0.5, aoR: 1 });
-  return fertig(b, DICHTE, [0, 0], 3);
-}
-
-/** Rotes Kreuz auf goldenem Grund. */
-function ziel(): Ebenen {
-  const b = blatt(), kreuz = (w: number) => lage(0, -14, w).li([[-3, -14], [3, -14], [2.4, 0], [3, 14], [-3, 14], [-2.4, 0]]);
-  for (const w of [0.78, -0.78]) b.form(kreuz(w).map(([x, y]): P2 => [x * 1.24, (y + 14) * 1.24 - 14]), { f: goldlauf(-32, 2), rund: 2, ao: 0.6, aoR: 2, glanz: 1 });
-  for (const w of [0.78, -0.78]) b.form(kreuz(w), { f: (x, y) => mix3(hex('#ff5a48'), hex('#8c1424'), klemme((x + y + 28) / 26)), rund: 2, ao: 0.4, aoR: 1.2, glanz: 0.8 });
-  return fertig(b, DICHTE, [0, 0], 3);
-}
-
 const siegelblatt = () => new Blatt(60, 60, 9, -30, -30);
 type Wachs = [RGB, RGB, RGB];
 
@@ -130,7 +114,7 @@ const stern = (b: Blatt, r: number, n: number, innen: number): void => {
 const wachs = (a: string, m: string, t: string): Wachs => [hex(a), hex(m), hex(t)];
 export const karte: Stueck[] = [
   stueck('karte', DICHTE, {
-    burg: still(burg), portal: still(portal), treppe: still(treppe), gegner: still(gegner), flasche: still(flasche), ziel: still(ziel),
+    burg: still(burg), portal: still(portal), treppe: still(treppe), gegner: still(gegner),
     'koenig-blau': still(() => koenig(hex('#7fb0f0'), hex('#2c5fb4'), hex('#122a5c'))),
     'koenig-rot': still(() => koenig(hex('#e0607a'), hex('#9a1f3c'), hex('#430a1c'))),
   }),

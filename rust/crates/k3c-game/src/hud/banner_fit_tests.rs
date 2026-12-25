@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::banner::{BANNER_MAX_CHARS, fit_banner};
+use super::banner::{BANNER_MAX_CHARS, fall_text, fit_banner};
 use super::draw::{BOX_PAD_X, box_size, fit_px};
 use super::fonts::{REF_HEIGHT, ROLE_BANNER, font_px};
 use super::layout::*;
@@ -102,6 +102,24 @@ fn kampf_banner_im_bild() {
                     banner_in_zelle(&font, &text, win),
                     "{lang} {key} {win:?}: Banner nicht in der Zelle"
                 );
+            }
+        }
+    }
+}
+
+/// B-1435: Der längste Burgfall jeder Ebene (alles verloren) bleibt in beiden Sprachen ungekürzt und in der Zelle.
+#[test]
+fn burgfall_jeder_ebene_im_bild() {
+    let Some(font) = font() else { return };
+    for lang in ["de", "en"] {
+        for biome in ["forest", "cave", "mine", "ironhold", "crystal"] {
+            let e = event(json!({"biome": biome, "gold": [0], "stock": true, "hub": true}));
+            let full = fall_text(lang, &e.data, 0);
+            let text = fit_banner(&full, BANNER_MAX_CHARS);
+            assert_eq!(text, full, "{lang} {biome} gekürzt");
+            assert_eq!(text.matches(',').count(), 3, "{text}: alle vier Verluste");
+            for win in WINDOWS {
+                assert!(banner_in_zelle(&font, &text, win), "{text} {win:?}");
             }
         }
     }

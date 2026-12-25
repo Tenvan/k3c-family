@@ -14,8 +14,8 @@ const lies = (datei: string): string => readFileSync(resolve(WURZEL, datei), 'ut
 /** Hier wählt das Spiel Rohstoffe, Felsen, Büsche und den Bau aus. */
 const AUSWAHL = ['nature.rs', 'plan_lair.rs'].map((datei) => `rust/crates/k3c-game/src/props/${datei}`);
 /** Grenze des Auftrags in MiB. */
-const GRENZE = 25;
-const ROHSTOFFE = ['ader-stein', 'ader-kupfer', 'ader-eisen', 'ader-kristall', 'ader-kristall-violett', 'ader-kristall-gruen', 'erzbrocken'];
+const GRENZE = 12;
+const ROHSTOFFE = ['erzbrocken'];
 const ORTE = ['hoehlenbusch', 'felsen-b', 'felsen-c', 'bau'];
 const EFFEKTE = [...flammenspur, ...flaechenschlag].map((s) => s.id);
 const objekte = [...tiefe, ...bau].filter((s) => !EFFEKTE.includes(s.id));

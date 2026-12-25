@@ -39,8 +39,8 @@ export function worldStats(d: WorldDetail, own: OwnAssets | null = null): StatLi
   const withBiome = d.islands.reduce((s, i) => s + i.depths.filter((_, k) => !!i.biomes[k]).length, 0);
   const s = d.story;
   const islandEntries = d.islands.flatMap((i) => [i.story?.arrival, i.story?.boss, i.story?.done]);
-  const storyHave = [s?.start, s?.end, s?.bottles, ...islandEntries].filter(filled).length;
-  const storyNeed = 3 + 3 * n;
+  const storyHave = [s?.start, s?.end, ...islandEntries].filter(filled).length;
+  const storyNeed = 2 + 3 * n;
   const etappen = new Set(d.islands.map((i, k) => i.etappe ?? k + 1)).size;
   const planned = d.islands.filter((i) => Object.values(i.plannedChunks ?? {}).some((p) => p.length > 0)).length;
   const lines: StatLine[] = [

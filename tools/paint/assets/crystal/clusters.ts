@@ -2,7 +2,8 @@
 // Koordinaten zählen ab dem Fußpunkt der Gruppe in x und in Bildzeilen des Vorbilds in y.
 import { zufall, type Ebenen } from '../../core';
 import { Tonbild } from '../landscape/toneImage';
-import { familie, GEH, Grund, OBEN } from './common';
+import { halbiert } from '../mine/common';
+import { familie, GEH, Grund, HALB, OBEN } from './common';
 import { bueschel, p, prismen, type Malweise, type Prisma } from './prism';
 import { alsStamm, brocken } from './rock';
 
@@ -96,7 +97,7 @@ const quer: Prisma[][] = [
 
 const HANG: Malweise = { ...MITTE, dritte: 0.6 };
 export const saeulen = [
-  ...familie('prisma-tief', tief, (q) => gruppe(q, TIEF)),
+  ...familie('prisma-tief', tief, (q) => halbiert(gruppe(q, TIEF)), { masstab: HALB }), // steht fern im Dunst
   ...familie('prisma-mitte', mitte, (q) => gruppe(q, MITTE)),
   ...familie('tor', tore, (q) => gruppe(q, NAH, GEH, OBEN, true)),
   ...familie('prisma-vorn', nah, (q) => gruppe(q, NAH, GEH, OBEN, true)),

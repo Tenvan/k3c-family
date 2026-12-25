@@ -132,8 +132,17 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
                 let rows = h.lean_rows(&st, c.index == view.len() as i64 - 1, "gesichert");
                 let lib = lib.borrow();
                 let hint = h.tip_spot(&st, c, k, Some(&lib.font)).expect("Hinweis").at;
-                let (p, px) = h.lean_place(&st, c, k, (Some(&lib.font), Some(&lib.title)), &rows, &[hint]);
+                let radar = crate::hud::radar_draw::radar_rect(c, k);
+                let fonts = (Some(&lib.font), Some(&lib.title));
+                let (p, px) = h.lean_place(&st, c, k, fonts, &rows, &[hint, radar]);
                 check(&p, rect_of(c.rect), &name);
+                for (id, r) in p.at.iter().enumerate().filter(|(id, _)| p.ok[*id]) {
+                    assert!(!r.overlaps(radar), "{name}: {id} {r:?} liegt auf dem Radar {radar:?}");
+                }
+                assert!(
+                    !hint.overlaps(radar),
+                    "{name}: Hinweis {hint:?} auf dem Radar {radar:?}"
+                );
                 assert!(
                     hint.inside(rect_of(c.rect)) && !p.at.iter().any(|r| r.w > 0.0 && r.overlaps(hint)),
                     "{name}"
@@ -167,6 +176,36 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
             }
         }
     });
+}
+
+/// B-1388: Auch dreistellige Beträge (Grundwert 100, großer Beutel 120, breiteste Ziffern) bleiben im Rand links, den die
+/// Zeile des Tages und der Bossbalken frei lassen.
+#[test]
+fn dreistelliger_beutel_bleibt_am_rand() {
+    let Some(lib) = library() else { return };
+    let lib = lib.borrow();
+    for view in views() {
+        let mut d = new(None, Box::new(StubView));
+        let (_, mut f) = two_players(0);
+        f.seats.truncate(view.len());
+        d.listen(&f);
+        let c = &view[0];
+        let k = scale_of(c, view.len() as i64);
+        let mut h = d.hud().borrow_mut();
+        let mut st = std::mem::take(&mut h.seats[0]);
+        for s in ["14", "100", "120", "888"] {
+            st.lean.coins.text = s.to_string();
+            let rows = h.lean_rows(&st, false, "");
+            let (p, _) = h.lean_place(&st, c, k, (Some(&lib.font), Some(&lib.title)), &rows, &[]);
+            let end = (p.at[ITEM_PLAYER].x + p.at[ITEM_PLAYER].w - c.rect.min.x as f64) / k;
+            let room = side(view.len());
+            assert!(
+                end <= room,
+                "{} Zellen, {s}: Beutel endet bei {end:.1} von {room}",
+                view.len()
+            );
+        }
+    }
 }
 
 /// Lesbar aus drei Metern: keine Schrift unter 24 Pixeln bei 1080 Zeilen, Kontrast zur dunklen Kontur.

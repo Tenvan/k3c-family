@@ -76,3 +76,47 @@ und gehört in die Daten, nicht in den Code.
 
 **Verweis:** `rust/crates/k3c-game/src/audio/{music,danger,ambient,depths,ears,deck,store}.rs`, Hall
 `rust/crates/k3c-platform/src/audio/hall.rs`, Werte `data/sounds.json` › `mischung` (`landschaft.tiefe`, `raeume`, `uebergaenge.ebene`).
+
+## 4. Zauber
+
+**Regel (B-1338, B-1412):** Alle Zauber sind gleich laut: Ihr lautester Moment (400 ms) liegt bei -18 LUFS. Keiner hat höhere
+Spitzen als die übrigen. Lauter dürfen nur sein:
+
+| Klang | Lautester Moment | Warum |
+|---|---|---|
+| Gewitter, Fall des Bosses | etwa -15,5 LUFS | naher Blitz und Ende eines Bosskampfs |
+| Meteor | -13,2 LUFS | der stärkste und seltenste Zauber (120 s Abklingzeit); 🧑 hat diese Fassung am 2026-12-24 nach Gehör abgenommen |
+
+Die Wucht kommt aus Druck, Haltezeit und der Stille davor, nicht aus höheren Spitzen. Schwere Schläge sind Rauschen und tiefer
+Druck; klingende Teiltöne machen aus dem Schildwall ein Glockenspiel, einzelne Klopfer aus dem Blitz einen umfallenden Stuhl.
+
+**Prüfung:** `tools/soundpaint/soundpaint.test.ts` misst Meteor, Gewitter und Eisenwall gegen die übrigen Zauber;
+`task gen:soundpaint -- --pruefen` misst jede fertige Datei (Lautheit ±0,5 LU, Spitze unter -1 dBTP, Einschlag auf 20 ms).
+
+**Verweis:** `tools/soundpaint/spells/recipes.ts` (Zeiten, Dauer, Lautheit, Decke je Zauber).
+
+## 5. Bedienung
+
+**Regel (B-1386):** Jede Menü-Aktion hat ihren Klang aus Holz und Harfe, passend zum Menüstück. Er setzt weich ein (in der
+ersten Millisekunde höchstens ein Zehntel der Spitze), und sein lautester Moment liegt mindestens 4 LU unter dem Menüstück.
+
+| Aktion | Klang |
+|---|---|
+| Auswahl bewegen, Wert ändern | `sfx:uiSelect`, fünf Fassungen |
+| Bestätigen, Skill-Menü auf, Seekarte auf | `sfx:uiConfirm` |
+| Zurück mit B oder Esc, Skill-Menü zu, Seekarte zu | `sfx:uiBack` |
+| Abgelehnt, Schiff voll | `sfx:uiDenied` |
+| Pause | `sfx:uiPause` |
+| Weiter nach der Pause | `sfx:uiResume` |
+
+- **Fassungen:** Slots `<slot>:2` bis `<slot>:5` klingen mit dem Grund-Klang reihum, nie zufällig; fehlt eine, spielt der
+  Grund-Klang. Höchstens vier Stimmen je Grund-Klang, alle Fassungen zusammen. Auch die Münze nutzt das (drei Fassungen).
+- **Zwei Spieler:** Blättern beide im selben Takt oder melden zwei Stellen dieselbe Aktion, klingt sie einmal.
+- Die Nacht dämpft diese Klänge nicht, und in der Pause klingen sie aus, statt mit dem Spiel stehen zu bleiben.
+- **Pfeile:** Auch bei einem Schuss je Takt bleiben sie nachts mindestens 2 LU unter der Kampfmusik (gemessen -33,4 zu
+  -30,7 LUFS); am Tag liegen sie höchstens 2 LU darüber (-29,0).
+
+**Prüfung:** `rust/crates/k3c-game/src/audio/{events,takes,level}_tests.rs`; `level_tests.rs` misst die fertigen Dateien mit den
+Mischpegeln und der Stimmen-Grenze des Spiels, der alte 8-Bit-Klick fällt dort durch.
+
+**Verweis:** `rust/crates/k3c-game/src/audio/events.rs` › `cue_slot`, `takes.rs`; Rezepte `tools/soundpaint/cues/`.

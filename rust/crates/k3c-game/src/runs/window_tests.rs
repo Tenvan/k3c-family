@@ -38,12 +38,16 @@ fn stepper(ticks: i64) -> Stepper {
     Stepper::new(&source(), "forest", "k3c-dev", ticks, &inputs()).expect("Lauf")
 }
 
-/// Der Text der Zeile `result` des Falls `run-zwei-spieler` (von Go geschrieben).
+/// Der Text der Zeile `result` des Falls `run-zwei-spieler` (von Go geschrieben). B-1388: Go startet mit 14 Gold, das Spiel
+/// mit 100. Monarch 1 wird darum beim Zahlen nicht mehr leer (56 bleiben), Monarch 2 behält alles; sonst ist der Text gleich.
 fn fixture_text() -> String {
     let raw = std::fs::read_to_string(root().join("testdata/rust/runs/run-zwei-spieler.json")).expect("Fixture");
     let v: serde_json::Value = serde_json::from_str(&raw).expect("JSON");
     let line: serde_json::Value = serde_json::from_str(v["out"][0].as_str().expect("Zeile")).expect("JSON");
-    line["text"].as_str().expect("text").to_string()
+    let (old, now) = ("Gold je Monarch: 0, 14\n", "Gold je Monarch: 56, 100\n");
+    let text = line["text"].as_str().expect("text");
+    assert!(text.contains(old), "Fixture ohne {old}");
+    text.replacen(old, now, 1)
 }
 
 #[test]

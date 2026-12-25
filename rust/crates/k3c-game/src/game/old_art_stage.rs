@@ -169,7 +169,7 @@ pub fn grown(isl: &Island, at: usize) -> World {
     isl.stages.swap_remove(at)
 }
 
-/// Vorkommen, Truhen, Münzen, Waren, Fracht, Händler und Flaschenpost.
+/// Vorkommen, Truhen, Münzen, Waren, Fracht und Händler.
 pub fn goods(w: &World, data: &Data) -> Vec<Take> {
     let mut all = w.clone();
     veins(&mut all, data);
@@ -204,11 +204,6 @@ pub fn goods(w: &World, data: &Data) -> Vec<Take> {
             work_site: 0,
         });
     }
-    all.bottle.ashore = Some(w.width_units * 0.1);
-    all.bottle.target = Some(k3c_sim::bottle::BottleTarget {
-        stage: 0,
-        x: w.width_units * 0.4,
-    });
     let mut out = vec![Take::new("Dinge", all)];
     for raid in [false, true] {
         let mut w = w.clone();

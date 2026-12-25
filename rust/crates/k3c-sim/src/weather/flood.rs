@@ -42,6 +42,12 @@ pub fn in_zone(zones: &[FloodZone], x: f64) -> bool {
     zones.iter().any(|z| x >= z.from && x <= z.to)
 }
 
+/// Der trockene Ort zu `x`: in einer Zone ihre innere Kante, sonst `x` selbst.
+pub fn dry(zones: &[FloodZone], x: f64) -> f64 {
+    let inner = |z: &FloodZone| if z.from <= 0.0 { z.to } else { z.from }; // die Zone am linken Rand beginnt bei 0
+    zones.iter().find(|z| x >= z.from && x <= z.to).map_or(x, inner)
+}
+
 /// Schiebt `x` aus der Zone zur inneren Kante, höchstens `step` Units; wahr, wenn sich `x` bewegt hat.
 fn push_out(x: &mut f64, zones: &[Option<FloodZone>; 2], step: f64) -> bool {
     for z in zones.iter().flatten() {

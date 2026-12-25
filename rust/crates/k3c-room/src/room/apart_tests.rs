@@ -120,6 +120,27 @@ fn das_geraet_bekommt_beide_ebenen() {
     assert_eq!((of(&got, "state 0"), of(&got, "state 1")), (0, 30));
 }
 
+/// Fällt die Burg im Wald, liest es das Gerät für jede Ebene, in der einer seiner Könige steht (B-1435), auch wenn im Wald
+/// keiner mehr ist.
+#[test]
+fn burgfall_kommt_in_jeder_ebene_am_geraet_an() {
+    let (mut m, code, mut inbox) = split("burgfall");
+    let mut fall = |m: &mut TestManager| {
+        let from = inbox.events().len();
+        rm(m, &code).isl.stages[0].castle.hp = 0.0;
+        ticks(m, &code, 1);
+        let new = inbox.events().split_off(from).into_iter();
+        let told = new.flat_map(|(_, stage, all)| all.into_iter().map(move |e| (stage, e)));
+        let fallen = told.filter(|(_, e)| e["type"] == "castleFallen");
+        fallen
+            .map(|(stage, e)| (stage, e["depth"].as_i64()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(fall(&mut m), [(0, Some(0)), (1, Some(0))]);
+    go_down(&mut m, &code, 0);
+    assert_eq!(fall(&mut m), [(1, Some(0))], "beide in der Höhle");
+}
+
 /// Eingaben gehen an den richtigen Monarchen, egal in welcher Ebene er steht und in welcher Reihenfolge sie liegen.
 #[test]
 fn eingaben_treffen_den_richtigen_monarchen() {

@@ -1,8 +1,10 @@
 //! Aufträge der Bauern (Port von `engine/sim/unit_common.go`, ab `findJob`): Auftrag suchen, Bauplatz wählen, Auftrag
 //! abgeben, zum Kämpfer befördern.
 
+use super::spot::{Duty, Key, beside};
 use super::walk_to;
 use super::warrior::weapon_to_fetch;
+use crate::island::crew::stairs_of;
 use crate::island::errand::{ASCEND, built_stairs};
 use crate::island::storage::resource_full;
 use crate::state::common::{danger_for, is_worker, way_blocked};
@@ -13,13 +15,14 @@ use crate::world::vein::vein_blocked;
 
 /// Go: `findJob`: Bogen holen, sonst nächsten wartenden Bauplatz, sonst (ohne Gefahr) die markierte Ressource nächst am
 /// Hub. Bei gleichem Abstand gewinnt das frühere Element, wie das stabile `sort(...)[0]` in TS.
-pub fn find_job(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&IslandRef>) -> Option<Job> {
-    if let Some(j) = site_job(w, v, ti) {
+pub fn find_job(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&mut IslandRef>) -> Option<Job> {
+    if let Some(j) = site_job(w, v, ti, isl.as_deref_mut()) {
         return Some(j);
     }
     if danger_for(w, ti) {
         return None;
     }
+    let isl = isl.as_deref();
     if let Some(j) = ascend_job(w, ti, isl) {
         return Some(j); // ECO1.7: auch ein Bürger ohne Gürtel, der nicht roden darf, holt Ausrüstung von oben
     }
@@ -60,11 +63,12 @@ fn may_gather(w: &World, v: &WorldValues, ti: usize) -> bool {
     !v.native_rules || t.hammer || t.profession == "miner"
 }
 
-/// ECO1.7: Ein freier Bürger ohne Hammer geht zur Treppe nach oben, wenn dort Ausrüstung im Regal liegt und seine Stufe
-/// keine Werkstatt hat (`IslandRef::gear_above`); je Stufe höchstens einer zugleich, ein Bürger auf Besorgung nie.
+/// ECO1.7: Ein freier Bürger ohne Hammer und Beruf geht zur Treppe nach oben, wenn dort Ausrüstung im Regal liegt und seine
+/// Stufe keine Werkstatt hat (`IslandRef::gear_above`); je Stufe höchstens einer zugleich, ein Bürger auf Besorgung nie.
 pub fn ascend_job(w: &World, ti: usize, isl: Option<&IslandRef>) -> Option<Job> {
     let t = &w.troops[ti];
-    if !isl.is_some_and(|i| i.gear_above) || !t.serving() || t.hammer || t.errand_from != 0 || t.errand_wait > 0.0 {
+    let taken = t.hammer || !t.profession.is_empty(); // wie in `weapon_to_fetch`
+    if !isl.is_some_and(|i| i.gear_above) || !t.serving() || taken || t.errand_from != 0 || t.errand_wait > 0.0 {
         return None;
     }
     let busy = w
@@ -77,11 +81,19 @@ pub fn ascend_job(w: &World, ti: usize, isl: Option<&IslandRef>) -> Option<Job> 
     })
 }
 
-/// ECO1.7: zur gebauten Treppe nach oben laufen; angekommen steht `amount` auf 1, den Rest tut `island::errand`.
-pub fn ascend(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
-    let Some(x) = built_stairs(w, "stairsUp") else {
+/// ECO1.7, B-1392: zur gebauten Treppe des Auftrags laufen; angekommen steht `amount` auf 1, den Rest tun `island::errand`
+/// und `island::crew`. Wer dort warten muss (Gegner am Ausgang), steht neben den anderen (B-1396).
+pub fn to_stairs(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
+    let stairs = w.troops[ti].job.as_ref().and_then(|j| stairs_of(&j.r#type));
+    let Some(x) = stairs.and_then(|kind| built_stairs(w, kind)) else {
         w.troops[ti].job = None; // die Treppe gibt es nicht mehr
         return;
+    };
+    let waits = v.native_rules && w.troops[ti].job.as_ref().is_some_and(|j| j.amount == 1);
+    let x = if waits {
+        beside(w, ti, Key::new(Duty::Wait), x, f64::INFINITY)
+    } else {
+        x
     };
     if walk_to(w, v, ti, x, dt)
         && let Some(j) = w.troops[ti].job.as_mut()
@@ -92,14 +104,14 @@ pub fn ascend(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
 
 /// Go: `siteJob`: Bogen holen, den nächsten wartenden Bauplatz bauen oder (ohne Gefahr) reparieren; `None`, wenn es
 /// nichts zu tun gibt.
-pub fn site_job(w: &mut World, v: &WorldValues, ti: usize) -> Option<Job> {
+pub fn site_job(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&mut IslandRef>) -> Option<Job> {
     if let Some(j) = weapon_to_fetch(w, v, ti) {
         return Some(j);
     }
     if let Some(j) = build_job(w, ti) {
         return Some(j);
     }
-    repair_job(w, ti)
+    repair_job(w, ti, isl)
 }
 
 /// Go: `buildJob`: nächster wartender Bauplatz ohne Bauer, Ausbauten und Vorposten nur ohne Gefahr; `None`, wenn es
@@ -156,12 +168,11 @@ pub fn make_archer(w: &mut World, ti: usize) {
     make_fighter(w, ti, "archer");
 }
 
-/// Go: `makeFighter` befördert zur Figur `kind` (Werte aus troops.json). Die Seite wird so gewählt, dass beide Seiten mit
-/// dieser Figur gleich stark besetzt sind (Krieger zählen für sich, Q38).
-pub fn make_fighter(w: &mut World, ti: usize, kind: &str) {
+/// Die Seite (-1 links, 1 rechts), auf der weniger Kämpfer der Art `kind` stehen, `except` nicht mitgezählt.
+pub(crate) fn weaker_side(w: &World, kind: &str, except: Option<usize>) -> f64 {
     let (mut left, mut right) = (0, 0);
     for (oi, o) in w.troops.iter().enumerate() {
-        if oi == ti || o.kind != kind {
+        if Some(oi) == except || o.kind != kind {
             continue;
         }
         if o.anchor_x < w.hub_x {
@@ -170,7 +181,13 @@ pub fn make_fighter(w: &mut World, ti: usize, kind: &str) {
             right += 1;
         }
     }
-    let side = if left <= right { -1.0 } else { 1.0 };
+    if left <= right { -1.0 } else { 1.0 }
+}
+
+/// Go: `makeFighter` befördert zur Figur `kind` (Werte aus troops.json). Die Seite wird so gewählt, dass beide Seiten mit
+/// dieser Figur gleich stark besetzt sind (Krieger zählen für sich, Q38).
+pub fn make_fighter(w: &mut World, ti: usize, kind: &str) {
+    let side = weaker_side(w, kind, Some(ti));
     let hp = armored_hp(w, kind); // mit der Rüstung des Hubs (building_upgrades.go)
     let anchor = w.hub_x + side;
     let t = &mut w.troops[ti];

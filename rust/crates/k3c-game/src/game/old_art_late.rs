@@ -15,7 +15,7 @@ use crate::view::frame::Outcome;
 use crate::view::settings::LANGUAGE_ENGLISH;
 
 /// Meldungen, die ein Spiel selten oder nur einmal bringt.
-const NEWS: [&str; 21] = [
+const NEWS: [&str; 20] = [
     "dusk",
     "night",
     "dawn",
@@ -32,7 +32,6 @@ const NEWS: [&str; 21] = [
     "eventStarted",
     "arrived",
     "islandSwitch",
-    "bottleFound",
     "bossSpawned",
     "castleFallen",
     "victory",
@@ -47,7 +46,7 @@ pub fn endings(show: &mut Show, id: &str, data: &Data) {
     let boss = &data.bosses.end_bosses[0].id;
     let news = NEWS.map(|typ| {
         event(json!({
-            "type": typ, "event": "raid", "target": last, "boss": boss, "line": 0, "x": 100.0, "player": 0, "kind": "wall",
+            "type": typ, "event": "raid", "target": last, "boss": boss, "x": 100.0, "player": 0, "kind": "wall",
         }))
     });
     for (at, grade) in (0..isl.stages.len()).zip(data.difficulty.grades.keys().cycle()) {

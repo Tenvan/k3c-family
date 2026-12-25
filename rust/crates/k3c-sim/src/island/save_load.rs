@@ -65,6 +65,7 @@ pub fn from_island_save_in(
     isl.scaling = current.depth_scaling.clone();
     for (w, h) in isl.stages.iter_mut().zip(&s.stages) {
         apply_hub(w, h);
+        super::storage_place::settle(w); // B-1391: der Ort folgt aus den gespeicherten Mauern
         w.stock = Stock::default(); // der Vorrat gehört der Insel (Entscheidung 5), nicht der Stufe
     }
     isl.stock = s.stock.clone(); // `apply_hub` setzt den Vorrat je Hub; maßgeblich ist der der Insel
@@ -72,7 +73,6 @@ pub fn from_island_save_in(
     restore_pool(&mut isl, s);
     restore_progress(&mut isl, s, t.data);
     (isl.completed, isl.chronicle) = (s.completed.clone(), s.chronicle.clone());
-    restore_bottle(&mut isl, s);
     isl.chosen = s.chosen.clone();
     if !s.chosen.is_empty() && !isl.targets().iter().any(|x| x.id == s.chosen) {
         return Err(fail(format!(
@@ -150,14 +150,5 @@ pub fn saved_create_options(s: &IslandSave) -> CreateOptions {
         chunk_counts: Some(counts),
         nature: Some(nature),
         candidate: None,
-    }
-}
-/// GS4.6 R8: Flasche, Markierung und Zähler in jede Stufe (wie nach dem Takt, AC-05); die Zeilenzahl kommt aus der Welt,
-/// nicht aus dem Spielstand.
-fn restore_bottle(isl: &mut Island, s: &IslandSave) {
-    for w in &mut isl.stages {
-        let lines = w.bottle.lines;
-        w.bottle = crate::bottle::BottleState::from_save(&s.bottle);
-        w.bottle.lines = lines;
     }
 }

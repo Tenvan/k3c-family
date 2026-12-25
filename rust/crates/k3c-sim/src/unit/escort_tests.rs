@@ -2,6 +2,7 @@
 //! Kämpfer der Stufe zu ihm und treffen ihn; ohne Monarch in der Nähe bleiben sie auf ihrem Posten.
 
 use super::escort::{escort_post, escort_post_at};
+use super::spot::{GAP, LOOSE};
 use crate::enemies::testutil::*;
 use crate::island::testutil::DT;
 use crate::state::Troop;
@@ -38,21 +39,10 @@ fn escort_post_at_liegt_auf_der_seite_des_hubs_in_reichweite() {
 
 #[test]
 fn truppen_begleiten_den_monarchen_zum_endboss() {
-    use crate::island::step_island;
-    use crate::island::testutil::test_data;
-    let data = test_data();
+    let data = crate::island::testutil::test_data();
     let (mut isl, lair) = end_island(1);
     let v0 = isl.stages[0].vals.clone().expect("Wertesatz");
     let (archers, warriors) = unverwundbare_truppen(&mut isl.stages[0]);
-    // Go: `endSteps(w, seconds, true)`: Stufe 0 samt Insel ticken, die Spieler am Leben halten.
-    let steps = |isl: &mut crate::island::Island, seconds: f64| {
-        for _ in 0..(seconds / DT).round() as usize {
-            for p in &mut isl.stages[0].players {
-                (p.crown, p.gold, p.last_stand_for) = (None, 1000, 1.0);
-            }
-            step_island(isl, &[], &data.difficulty, DT);
-        }
-    };
     // Begleitschutz-Posten des ersten Schützen (Go: `escortPost(w, t)`, liest die Insel über `w.island`).
     let post = |isl: &mut crate::island::Island, t: usize| {
         let r = isl.stage_ref(0, &data.difficulty);
@@ -63,7 +53,7 @@ fn truppen_begleiten_den_monarchen_zum_endboss() {
     // Ohne Monarch am Boss: kein Begleitschutz (der Boss ist gar nicht erschienen).
     assert!(post(&mut isl, archers[0]).is_none(), "Begleitschutz ohne Endboss");
     isl.stages[0].players[0].x = lair - 10.0; // näher als triggerUnits: der Boss erscheint und der Begleitschutz rastet ein
-    steps(&mut isl, 2.0);
+    steps(&mut isl, &data, 2.0);
     let boss = isl.stages[0]
         .enemies
         .iter()
@@ -71,22 +61,29 @@ fn truppen_begleiten_den_monarchen_zum_endboss() {
         .expect("Endboss nicht erschienen");
     isl.stages[0].enemies[boss].hp = 1e9;
     isl.stages[0].enemies[boss].max_hp = 1e9; // der Test prüft den Marsch, nicht den Sieg
-    steps(&mut isl, 120.0);
+    steps(&mut isl, &data, 120.0);
     let w = &isl.stages[0];
     let v = w.vals.clone().expect("Wertesatz");
-    for &a in &archers {
-        let d = (w.troops[a].x - w.enemies[boss].x).abs();
-        assert!(d <= v.troops["archer"].range + 1.0, "Schütze steht {d:.1} vom Boss");
-    }
-    for &k in &warriors {
-        let d = (w.troops[k].x - w.enemies[boss].x).abs();
-        assert!(d <= v.troops["warrior"].range + 2.0, "Krieger steht {d:.1} vom Boss");
-    }
+    let row = 2.0 * (GAP + LOOSE); // zu dritt nebeneinander (B-1396)
+    let far = |ids: &[usize]| {
+        ids.iter()
+            .map(|t| (w.troops[*t].x - w.enemies[boss].x).abs())
+            .fold(0.0, f64::max)
+    };
+    let (a, k) = (far(&archers), far(&warriors));
+    assert!(
+        a <= v.troops["archer"].range * 0.8 + row + 0.3,
+        "Schütze steht {a:.1} vom Boss"
+    );
+    assert!(
+        k <= v.troops["warrior"].range + row + 0.3,
+        "Krieger steht {k:.1} vom Boss"
+    );
     assert!(w.enemies[boss].hp < 1e9, "kein Truppenschaden am Boss");
     // Der Begleitschutz bleibt, auch wenn der Monarch weggeht, und endet mit dem Tod des Bosses.
     let hub = w.hub_x;
     isl.stages[0].players[0].x = hub;
-    steps(&mut isl, 1.0);
+    steps(&mut isl, &data, 1.0);
     assert!(
         post(&mut isl, archers[0]).is_some(),
         "Begleitschutz hörte mit dem Monarchen auf"
@@ -94,6 +91,18 @@ fn truppen_begleiten_den_monarchen_zum_endboss() {
     let boss = isl.stages[0].enemies.iter().position(|e| e.boss).expect("Endboss");
     isl.stages[0].enemies[boss].hp = 0.0;
     assert!(post(&mut isl, archers[0]).is_none(), "Begleitschutz trotz totem Boss");
+}
+
+/// Go: `endSteps(w, seconds, true)`: Stufe 0 samt Insel ticken, die Spieler am Leben halten. Ohne die Beschwörungen des Bosses,
+/// vor ihnen hielten die Truppen an (B-1397, `march_tests`).
+fn steps(isl: &mut crate::island::Island, data: &k3c_data::Data, seconds: f64) {
+    for _ in 0..(seconds / DT).round() as usize {
+        for p in &mut isl.stages[0].players {
+            (p.crown, p.gold, p.last_stand_for) = (None, 1000, 1.0);
+        }
+        isl.stages[0].enemies.retain(|e| e.boss);
+        crate::island::step_island(isl, &[], &data.difficulty, DT);
+    }
 }
 
 /// Go: `troopsAt`: drei Schützen rechts und drei Krieger links vom Hub, unverwundbar: Der Test prüft den Marsch; ein

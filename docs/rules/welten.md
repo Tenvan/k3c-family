@@ -106,6 +106,9 @@ Lage innerhalb der halben Hub-Breite, Abstand zweier Zahlziele ≥ 2 × `payRang
 Meldung z. B. `data/worlds/nordmeer.json: overrides: data/hub.json: hub-breite: smithy@+55: offsetUnits 55 liegt nicht innerhalb
 der Hub-Breite (±50)`. Passt eine geplante Chunk-Planung einer Insel nach der Änderung nicht mehr, meldet die Auflösung der Welt
 Insel, Tiefe und Platz. `hub.sitePlacement` bleibt gesperrt.
+**Lager (B-1391, native Regeln):** Enthält `hub.islandSites` ein Lager, baut die Stufe daraus eines je Seite, direkt hinter der äußersten
+Mauer; `offsetUnits` des Lagers wirkt dann nicht. Wer auf dem Platz vor der innersten Mauer steht (im Standard Heilplatz und
+Rüstkammer), rückt auf den nächsten freien Platz zur Burg (`materialien-gebaeude.md` § 3).
 
 ### 1.4 Einheit und Bereich in der Werte-Tabelle
 
@@ -142,7 +145,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderung
 | `kind` | nein | Text | Art der Welt (B-1217): `spinoff` (Ableger oder Episode: erwartet die Assets und Werte der Eltern-Welt) oder `new` (komplett neu: erwartet eigenen Look, Einheiten und Werte). Fehlt es, gilt `spinoff` mit `extends`, sonst `new`; `spinoff` braucht `extends`. Die Statistik des Welten-Editors prüft danach die eigenen Assets. |
 | `overrides` | nein | Objekt | Übersteuerte Basis-Werte je Basis-Datei (§ 1.1); fehlt es oder `{}`, gilt die Basis (bzw. die Eltern-Welt). |
 | `combat` | nein | Objekt | Kampfvariante der Welt (`kampf.md` § 3): `mode` (`groups` Standard oder `general`) und `groupSize` (ganze Zahl ≥ 1, Standard 5, nur bei `groups`); fehlt es, gilt `groups`/5. |
-| `story` | nein | Objekt | Geschichte der Welt (§ 2.2): `lexicon`, `start`, `etappen`, `end`, `bottles`; fehlt es, gibt es keine Zeilen der Welt. `extends` vererbt es nicht. |
+| `story` | nein | Objekt | Geschichte der Welt (§ 2.2): `lexicon`, `start`, `etappen`, `end`; fehlt es, gibt es keine Zeilen der Welt. `extends` vererbt es nicht. |
 | `skins` | nein | Objekt | Aussehen (§ 2.3): Basis-Asset → Ersatz-Asset, je `<gruppe>/<asset>`; fehlt es, gilt überall das Basis-Asset. `extends` mischt je Schlüssel (Kind gewinnt). |
 | `islands` | ja | Liste | Inseln in Spielreihenfolge (Insel 1 zuerst), mindestens eine. |
 
@@ -233,7 +236,6 @@ keine Zeilen, sonst ändert sich nichts.
 | `start` | Eintrag | Zeilen beim Start einer neuen Kampagne. |
 | `etappen` | Objekt | Etappen-Nummer (Dezimalzahl ohne führende Null, § 6.1) → Eintrag: Zeilen beim Abschluss dieser Etappe. |
 | `end` | Eintrag | Zeilen beim Kampagnensieg. |
-| `bottles` | Liste Einträge | Zeilen für die Flaschenpost; hier nur Format und Prüfung, genutzt erst von B-971. |
 
 **`story` der Insel:**
 
@@ -302,7 +304,7 @@ geladen, nichts wird repariert.
 | `chunkCounts`: Schlüssel ist eine Tiefe der Insel (Dezimalzahl ohne führende Null), Wert eine Inselgröße aus der Tabelle. | `geplante-chunks.md` § 7. | `data/island-sizes.json` |
 | `plannedChunks`: Schlüssel ist eine Tiefe der Insel; die Planung besteht die Prüfung gegen die Mauerlinien und die Chunk-Anzahl der Tiefe, unabhängig vom Seed (`level.ValidatePlanFor`). | `geplante-chunks.md` § 5. | `data/biomes/*.json` |
 | `skins` (§ 2.3, B-984): ein Objekt aus Text-Paaren; Schlüssel und Wert je `<gruppe>/<asset>` (a-z, 0-9, -, _); Gruppe links und rechts gleich; kein Verweis auf sich selbst. Geprüft in Schlüssel-Reihenfolge, die erste Verletzung wird gemeldet; ob das Asset existiert, prüft die Engine nicht. | Ein Tippfehler fällt beim Laden auf; die Engine bleibt frei von Grafik. | – |
-| `story` der Welt und jeder Insel (§ 2.2, B-965/R4): keine unbekannten Felder; `lexicon` höchstens so groß wie die Obergrenze; je Eintrag 1 bis 2 Zeilen, keine leer, keine länger als die Obergrenze (in Zeichen, nicht Bytes); jedes Kunstwort steht im `lexicon`; je Zeile 2 bis 3 echte Wörter; jede Etappen-Nummer in `etappen` hat mindestens eine Insel. Geprüft wird nach den Inseln, in der Reihenfolge `lexicon`, `start`, `etappen` (aufsteigend), `end`, `bottles`, dann je Insel `arrival`, `boss`, `done`; je Zeile: leer, Länge, Kunstwörter, Anzahl echter Wörter. | Die Zeilen bleiben kurz und am TV lesbar; ein Tippfehler im Kunstwort fällt beim Laden auf, nicht erst im Spiel. | `data/story.json` (Obergrenzen, vorläufig: Zeile 64 Zeichen, Wortschatz 24 Wörter; angelegt in GS1.2) |
+| `story` der Welt und jeder Insel (§ 2.2, B-965/R4): keine unbekannten Felder; `lexicon` höchstens so groß wie die Obergrenze; je Eintrag 1 bis 2 Zeilen, keine leer, keine länger als die Obergrenze (in Zeichen, nicht Bytes); jedes Kunstwort steht im `lexicon`; je Zeile 2 bis 3 echte Wörter; jede Etappen-Nummer in `etappen` hat mindestens eine Insel. Geprüft wird nach den Inseln, in der Reihenfolge `lexicon`, `start`, `etappen` (aufsteigend), `end`, dann je Insel `arrival`, `boss`, `done`; je Zeile: leer, Länge, Kunstwörter, Anzahl echter Wörter. | Die Zeilen bleiben kurz und am TV lesbar; ein Tippfehler im Kunstwort fällt beim Laden auf, nicht erst im Spiel. | `data/story.json` (Obergrenzen, vorläufig: Zeile 64 Zeichen, Wortschatz 24 Wörter; angelegt in GS1.2) |
 
 **Fehlermeldungen** nennen Datei (und damit Welt), Insel, Tiefe und Platz, soweit vorhanden, im Muster
 `<Datei>: Insel <insel-id>: <Grund>` (Grund wie heute aus `checkIsland`). Verbindlich sind die Teile, nicht jedes Wort:
@@ -332,7 +334,7 @@ geladen, nichts wird repariert.
 | Geschichte: leere Zeile | `data/worlds/sengoku.json: story.end Zeile 2: leer` |
 | Geschichte: Zeile zu lang | `data/worlds/sengoku.json: Insel island1: story.arrival Zeile 1: 71 Zeichen (höchstens 64)` |
 | Geschichte: Kunstwort unbekannt | `data/worlds/sengoku.json: story.start Zeile 1: Wort "kame" fehlt im lexicon` |
-| Geschichte: echte Wörter | `data/worlds/sengoku.json: Insel island1: story.boss Zeile 1: 1 echtes Wort (2 bis 3)`, `… story.etappen.1 Zeile 1: 4 echte Wörter (2 bis 3)`, `… story.bottles Eintrag 2 Zeile 1: …` |
+| Geschichte: echte Wörter | `data/worlds/sengoku.json: Insel island1: story.boss Zeile 1: 1 echtes Wort (2 bis 3)`, `… story.etappen.1 Zeile 1: 4 echte Wörter (2 bis 3)` |
 | Geschichte: Etappe ohne Insel | `data/worlds/sengoku.json: story.etappen: Etappe 3 hat keine Insel` |
 
 Entschieden von Claude (Delegation 🧑, 2026-10-19): Muster und neue Fälle; die Gründe aus `checkIsland` bleiben wörtlich.
@@ -450,4 +452,4 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), Empfehlung 6 der Session W
 - Geschichte, Obergrenzen **vorläufig**: Zeile höchstens 64 Zeichen, Wortschatz höchstens 24 Wörter je Welt
   (`data/story.json`).
 - Welt „Polar“ gibt es nicht; ihr nordischer Klang gilt, sobald sie entsteht. Eine Geschichte bekommen heute `standard`,
-  `sengoku`, `nil`, `britannien` (B-976). Mechanik der Flaschenpost zu `story.bottles`: B-971.
+  `sengoku`, `nil`, `britannien` (B-976).

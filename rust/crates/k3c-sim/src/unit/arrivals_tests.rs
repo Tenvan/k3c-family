@@ -63,7 +63,7 @@ fn next_dawn(isl: &mut Island, data: &Data) {
     );
 }
 
-/// Hängt der Stufe weitere Lager an (ohne Wächter-Bäume im Wald würden sie zerstört, darum nur unter Tage).
+/// Hängt der Stufe Lager an (ohne Wächter-Bäume im Wald würden sie zerstört, darum nur unter Tage).
 fn add_camps(w: &mut World, n: usize) {
     for i in 0..n {
         let x = w.hub_x + 40.0 + 10.0 * i as f64;
@@ -72,10 +72,14 @@ fn add_camps(w: &mut World, n: usize) {
 }
 
 #[test]
-fn erster_tag_zwei_buerger_je_stufe() {
+fn erster_tag_zwei_buerger_nur_oben() {
     let data = data();
     let isl = island(&data);
-    assert_eq!(waiting_per_stage(&isl), vec![2, 2]);
+    assert_eq!(
+        waiting_per_stage(&isl),
+        vec![2, 0],
+        "unter Tage gibt es kein Lager (B-1392)"
+    );
 }
 
 #[test]
@@ -94,8 +98,7 @@ fn am_tag_waechst_nichts_nach_zeit_nach() {
 fn je_morgen_zwei_je_stufe_egal_wie_viele_lager() {
     let data = data();
     let mut isl = island(&data);
-    add_camps(&mut isl.stages[1], 3);
-    assert!(isl.stages[1].camps.len() >= 4);
+    add_camps(&mut isl.stages[1], 4);
     for _ in 0..3 {
         recruit_all(&mut isl);
         next_dawn(&mut isl, &data);
@@ -119,6 +122,8 @@ fn volle_lager_nehmen_niemanden_mehr_auf() {
 fn zwei_spieler_werben_an_und_am_morgen_kommen_zwei_neue() {
     let data = data();
     let mut isl = island(&data);
+    let second = isl.stages[1].players.remove(0); // beide Könige stehen oben, nur dort wartet jemand
+    isl.stages[0].players.push(second);
     let cmds = vec![
         PlayerCommand {
             pay: true,
@@ -130,17 +135,16 @@ fn zwei_spieler_werben_an_und_am_morgen_kommen_zwei_neue() {
         if waiting_per_stage(&isl) == vec![0, 0] {
             break;
         }
-        for pi in 0..2 {
-            let w = &mut isl.stages[pi];
-            if let Some(x) = w.troops.iter().find(|t| t.is_wild()).map(|t| t.x) {
-                w.players[0].x = x;
-            }
+        let w = &mut isl.stages[0];
+        let places: Vec<f64> = w.troops.iter().filter(|t| t.is_wild()).map(|t| t.x).collect();
+        for (p, x) in w.players.iter_mut().zip(places) {
+            p.x = x;
         }
         step_island(&mut isl, &cmds, &data.difficulty, DT);
     }
     assert_eq!(waiting_per_stage(&isl), vec![0, 0], "beide Spieler haben angeworben");
     next_dawn(&mut isl, &data);
-    assert_eq!(waiting_per_stage(&isl), vec![2, 2]);
+    assert_eq!(waiting_per_stage(&isl), vec![2, 0]);
 }
 
 #[test]
@@ -188,7 +192,7 @@ fn stand_ohne_feld_startet_mit_dem_ersten_bestand() {
 
     let loaded = load_island(&data, &raw.to_string());
 
-    assert_eq!(waiting_per_stage(&loaded), vec![2, 2]);
+    assert_eq!(waiting_per_stage(&loaded), vec![2, 0]);
 }
 
 fn wild_places(w: &World) -> Vec<(f64, f64)> {

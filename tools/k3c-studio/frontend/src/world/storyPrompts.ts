@@ -3,11 +3,10 @@ import type { WorldDetail } from '../api';
 // Prompts zu einzelnen Teilen der Geschichte einer Welt (B-1216, docs/rules/welten.md § 2.2). Geschrieben wird nur über
 // das MCP-Tool world_story_set; die Welt-Datei ändert niemand von Hand.
 
-/** Ein Teil der Geschichte: Start, Ende, Flaschenpost, Wortschatz, Etappe oder ein Eintrag einer Insel. */
+/** Ein Teil der Geschichte: Start, Ende, Wortschatz, Etappe oder ein Eintrag einer Insel. */
 export type StoryPart =
   | { kind: 'start' }
   | { kind: 'end' }
-  | { kind: 'bottles' }
   | { kind: 'lexicon' }
   | { kind: 'etappe'; n: string }
   | { kind: 'islandAll'; island: string }
@@ -26,7 +25,6 @@ function islandLines(detail: WorldDetail, island: string, entry?: (typeof ENTRIE
 /** Zeilen der Welt-Teile (ohne Insel): Schlüssel der Geschichte → Zeilen. */
 function worldLines(s: WorldDetail['story'], part: StoryPart): string[] {
   if (part.kind === 'etappe') return s?.etappen?.[part.n] ?? [];
-  if (part.kind === 'bottles') return (s?.bottles ?? []).flat();
   const key = part.kind === 'start' || part.kind === 'end' || part.kind === 'lexicon' ? part.kind : null;
   return (key && s?.[key]) || [];
 }
@@ -42,7 +40,6 @@ function label(detail: WorldDetail, part: StoryPart): string {
   switch (part.kind) {
     case 'start': return 'Start der Kampagne (story.start)';
     case 'end': return 'Ende der Kampagne (story.end)';
-    case 'bottles': return 'Flaschenpost (story.bottles)';
     case 'lexicon': return 'Wortschatz der Kunstsprache (story.lexicon)';
     case 'etappe': return `Abschluss der Etappe ${part.n} (story.etappen["${part.n}"])`;
     case 'islandAll': {

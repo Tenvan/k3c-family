@@ -16,7 +16,6 @@ export function storyGaps(detail: WorldDetail): string[] {
   else {
     if (!filled(s.start)) gaps.push('story.start');
     if (!filled(s.end)) gaps.push('story.end');
-    if ((s.bottles?.length ?? 0) === 0) gaps.push('story.bottles');
   }
   for (const isl of detail.islands) {
     const prefix = `Insel ${isl.id}: story`;
@@ -38,7 +37,7 @@ export function storyPrompt(detail: WorldDetail): string {
     `Klang: eine eigene Kunstsprache, deren Klang zur Welt „${detail.name}“ passt${detail.notes ? ` (${detail.notes})` : ''}; kurze echte Wörter in GROSSBUCHSTABEN deuten die Handlung an.`,
     `Inseln: ${islands || 'keine'}.`,
     gaps.length > 0 ? `Es fehlt: ${gaps.join(', ')}.` : 'Alle Einträge sind vorhanden; überarbeite nur, was ich nenne.',
-    `Lies zuerst world_get {id: "${detail.id}"}. Schreibe mit dem MCP-Tool world_story_set {id: "${detail.id}", lexicon, start, etappen, end, bottles, islands: {<insel-id>: {arrival, boss, done}}} und prüfe danach mit world_check {id: "${detail.id}"}.`,
+    `Lies zuerst world_get {id: "${detail.id}"}. Schreibe mit dem MCP-Tool world_story_set {id: "${detail.id}", lexicon, start, etappen, end, islands: {<insel-id>: {arrival, boss, done}}} und prüfe danach mit world_check {id: "${detail.id}"}.`,
     'Ändere die Welt-Datei nicht von Hand. Lege mir die Zeilen danach zur Abnahme vor.',
   ].join('\n');
 }

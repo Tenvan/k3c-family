@@ -260,8 +260,8 @@ fn dev_lager_kosten_ausbau() {
     let r = rm(&mut m, &code);
     assert_eq!(
         isl_player(r, 0).gold,
-        30 + 200,
-        "Gold nach fillStock, erwartet Maximum 230"
+        100 + 200,
+        "Gold nach fillStock, erwartet Maximum 300"
     );
     let s = r.summary();
     assert!(

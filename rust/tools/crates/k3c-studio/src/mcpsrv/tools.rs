@@ -292,7 +292,7 @@ impl Studio {
     }
 
     #[tool(
-        description = "Setzt die Geschichte einer Welt (story: lexicon, start, etappen, end, bottles) und ihrer Inseln (islands: arrival, boss, done) in einem Aufruf oder je Teil; fehlt ein Feld, bleibt es, [] entfernt den Eintrag. Geschrieben wird nur, wenn die Prüfung wie beim Laden im Spiel besteht (docs/rules/welten.md § 2.2), sonst nennt der Fehler Feld und Zeile; alle übrigen Felder der Datei bleiben byte-gleich. Die Antwort nennt gesetzte, entfernte und noch fehlende Einträge. Nutze es bei: Wortschatz und Zeilen der Geschichte einer Welt schreiben oder ändern. Statt: story in der Welt-Datei von Hand bearbeiten.",
+        description = "Setzt die Geschichte einer Welt (story: lexicon, start, etappen, end) und ihrer Inseln (islands: arrival, boss, done) in einem Aufruf oder je Teil; fehlt ein Feld, bleibt es, [] entfernt den Eintrag. Geschrieben wird nur, wenn die Prüfung wie beim Laden im Spiel besteht (docs/rules/welten.md § 2.2), sonst nennt der Fehler Feld und Zeile; alle übrigen Felder der Datei bleiben byte-gleich. Die Antwort nennt gesetzte, entfernte und noch fehlende Einträge. Nutze es bei: Wortschatz und Zeilen der Geschichte einer Welt schreiben oder ändern. Statt: story in der Welt-Datei von Hand bearbeiten.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,

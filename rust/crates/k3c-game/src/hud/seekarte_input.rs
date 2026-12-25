@@ -147,12 +147,12 @@ impl Hud {
             match lid(sea, &di) {
                 Lid::Idle => return sea.hold,
                 Lid::Opened => {
-                    cue(CueKind::Confirm, "");
+                    cue(CueKind::ChartOpened, "");
                     return true;
                 }
                 Lid::Shut => {
                     withdraw(s, seat.player);
-                    cue(CueKind::Back, "");
+                    cue(CueKind::ChartShut, "");
                     return true;
                 }
                 Lid::Pause => return false,

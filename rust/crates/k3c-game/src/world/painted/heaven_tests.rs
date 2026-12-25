@@ -62,6 +62,21 @@ fn stunde_folgt_der_phase() {
     assert!(parse_hour("abends").is_none());
 }
 
+/// Die Strahlen fragen den Schleier bis 220 Punkte zur Quelle hin (`male_strahlen`). Stünde sie am Bildrand oder daneben,
+/// läge die Probe außerhalb der Stellen, und der Rand flackerte beim Reiten.
+#[test]
+fn quelle_des_waldes_bleibt_weit_im_bild() {
+    let (t, s) = (forest(), seat(50.0, 0.0));
+    for i in 0..400 {
+        let x = Heaven::at(&t, f64::from(i) / 100.0, &s).source.x;
+        assert!(
+            (220.0..=1700.0).contains(&x),
+            "Stunde {}: x = {x}",
+            f64::from(i) / 100.0
+        );
+    }
+}
+
 #[test]
 fn sonne_und_mond_wechseln_nur_im_dunkeln() {
     let (t, s) = (forest(), seat(50.0, 0.0));

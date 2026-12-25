@@ -9,10 +9,25 @@ use crate::state::common::apply_damage;
 /// Go: `onLava`: Liegt `x` auf einem Lava-Streifen der Stufe?
 pub fn on_lava(w: &World, x: f64) -> bool {
     let half = w.biome.lava.width_units / 2.0;
-    w.level
-        .chunks
-        .iter()
-        .any(|c| c.kind == "lava" && (x - (c.start_units + w.level.chunk_width_units / 2.0)).abs() <= half)
+    lava_mids(w).any(|mid| (x - mid).abs() <= half)
+}
+
+/// Mitten der Lava-Streifen der Stufe.
+fn lava_mids(w: &World) -> impl Iterator<Item = f64> + '_ {
+    let lava = w.level.chunks.iter().filter(|c| c.kind == "lava");
+    lava.map(|c| c.start_units + w.level.chunk_width_units / 2.0)
+}
+
+/// Die Lava-Streifen der Stufe (von, bis), je mit etwas Rand, damit niemand genau auf der Kante steht.
+pub fn lava_strips(w: &World) -> impl Iterator<Item = (f64, f64)> + '_ {
+    const RIM: f64 = 0.1;
+    let half = w.biome.lava.width_units / 2.0 + RIM;
+    lava_mids(w).map(move |mid| (mid - half, mid + half))
+}
+
+/// Ist `x` weit genug von jeder Lava, um dort zu stehen?
+pub fn off_lava(w: &World, x: f64) -> bool {
+    !lava_strips(w).any(|(from, to)| from < x && x < to)
 }
 
 /// Go: `stepLava`: zieht allen Figuren auf Lava einmal je Sekunde den Schaden einer Sekunde ab (über `apply_damage`: Tod,
