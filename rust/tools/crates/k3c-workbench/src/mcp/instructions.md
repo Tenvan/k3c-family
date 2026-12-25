@@ -94,7 +94,7 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
 
 ## 2. Dienste & Logs
 
-- Dienste aus `services.json` (seit dem Rückbau des Spielservers, B-887, leer) nie per Shell starten: `svc_status` zuerst, dann `svc_start {service, waitSeconds?}`,
+- Dienste aus `services.json` (Studio, Vorschau, Spiel) nie per Shell starten: `svc_status` zuerst, dann `svc_start {service, waitSeconds?}`,
   `svc_stop {service, force?}`, `svc_restart {service, confirm: true}`; alle auf einmal mit `svc_start_all` und
   `svc_stop_all`.
 - Läuft ein Dienst, antwortet aber nicht: `svc_health {service}`. Scheitert ein Start am Port: `ports_status`.

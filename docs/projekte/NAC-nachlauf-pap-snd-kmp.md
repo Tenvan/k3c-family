@@ -6,7 +6,7 @@
 
 ## Ziel
 
-Befunde vom Anspielen der gemalten Welt beheben, die Werkzeuge auf Vorschau und Gespräch mit Claude verkleinern und den gültigen Rest aus PAP, SND, KMP, WIR und der Rust-Portierung abschließen. Erledigt, wenn NW3 bis NW13 erledigt sind.
+Befunde vom Anspielen der gemalten Welt beheben, die Werkzeuge auf Vorschau und Gespräch mit Claude verkleinern und den gültigen Rest aus PAP, SND, KMP, WIR und der Rust-Portierung abschließen. Erledigt, wenn NW3 bis NW16 erledigt sind.
 
 ## Sprints
 
@@ -31,21 +31,25 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | aktiv |
 | NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | aktiv |
 | NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | aktiv |
-| NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | geplant |
-| NW3 | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | geplant |
-| NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | geplant |
+| NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | aktiv |
+| NW3 | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | geplant |
+| NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | geplant |
 | NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | aktiv |
 | NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | geplant |
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | geplant |
-| NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | geplant |
+| NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | aktiv |
 | NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
-| NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | geplant |
+| NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | aktiv |
+| NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | geplant |
+| NW16 | Hinweise an Horn, Turm, Mauer und Schiff | geplant |
 
 ## Nicht-Ziele
 
 Neue Welten und Ebenen (TIE), Balancing und Simulationsläufe, Nachholen von Abnahmen der Papierschnitt-Zeit.
 
 ## Notizen
+
+2026-12-25: Aufteilung 🧑: Entscheidungen zu Grafik und Klang nur am Hauptrechner (First Worker). Der Second Worker arbeitet NW10, NW6, NW15, NW16 und NW5 ab (`Lane: zweit`), Reihenfolge in `docs/uebergabe/README.md`. Neu sind NW15 (Spielstand) und NW16 (Hinweise).
 
 2026-12-24: Aufgeräumt nach dem Umstieg auf den gemalten Look (Entscheidung 015). Alle alten Tickets am Code geprüft; Überholtes ist verworfen, jeweils mit Grund in den Notizen des Tickets. Entscheidungen 🧑 (Sitzung und Dialog): Auf die alten Abnahmen verzichtet Ralf, keine gilt als bestanden. Das Studio entfällt ganz, die Vorschau zeigt Welten und Gebäude nur zum Ansehen mit Codes. Anpassungen am Spiel nur im Gespräch mit Claude, Läufe über task. Cheats nur im Spielbild, das F4-Fenster und Reste der Dungeon-Master-Seite entfallen. `winresource` ist als Bau-Abhängigkeit freigegeben.
 

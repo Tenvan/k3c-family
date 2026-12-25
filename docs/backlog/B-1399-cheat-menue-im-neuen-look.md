@@ -43,7 +43,7 @@ Neue Cheats in der Simulation, freie Zahleneingabe, Welt- und Inselwechsel.
 Controller-Taste B schließt das Menü. Zeichnen ohne neue Allokation je Bild im Ruhezustand.
 
 - **Bereich:** `rust/crates/k3c-game/src/devtools/**`, `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/view/devkeys.rs`
-- **Abhängig von:** NW10
+- **Abhängig von:** NW14
 - **Braucht 🧑:** Abnahme
 - **Größe:** M
 - **Sperre:** –

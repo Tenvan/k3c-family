@@ -40,7 +40,7 @@ Begrenzte Puffer und Warnung im Log, beides ist gebaut (WZ60).
 Klasse A. Oberflächen nach Atomic Design über `@webkit`.
 
 - **Bereich:** `tools/k3c-workbench/frontend/src/**`, `rust/tools/crates/k3c-workbench/src/resmon/**`
-- **Abhängig von:** NW12
+- **Abhängig von:** –
 - **Braucht 🧑:** –
 - **Größe:** S
 - **Sperre:** –

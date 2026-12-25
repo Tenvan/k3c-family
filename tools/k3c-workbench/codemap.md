@@ -7,7 +7,7 @@ Entwicklerwerkzeug für K3C (Tauri 2): MCP-Server `k3c-workbench` (Prüfläufe, 
 ## Design
 
 - `frontend/`: React-Oberfläche ([codemap](frontend/codemap.md)); Adapter `src/api/tauri.ts` (Fenster) und `src/api/http.ts` (Browser-Dev).
-- `services.json`: Dienste der Seite Dienste (Studio ohne Fenster, Spiel Debug und Release).
+- `services.json`: Dienste der Seite Dienste (Studio ohne Fenster, Vorschau auf 5198, Spiel Debug und Release).
 - `Taskfile.yml` (Namensraum `k3c-workbench`): `dev`, `dev:server`, `dev:ui`, `dev:worktree` (eigene Instanz im Worktree mit Ports aus dem Pfad, `K3C_DATA_DIR` auf die `data/` des Worktrees), `window`, `frontend`, `test`, `vitest`, `lint`, `build` (EXE `bin/k3c-workbench.exe`), `run`.
 - `icon/`: App-Icon.
 - Ports: MCP 5180 (Dev 5190), Oberflächen-API 8191, Vite 5191.

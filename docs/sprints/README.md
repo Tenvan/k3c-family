@@ -12,7 +12,10 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
 | NW8 | SIM, CLI, PAP | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | `aktiv/NW8-seekarte-bossgebiete-treppen/` |
 | NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | `aktiv/NW9-befunde-vom-anspielen/` |
+| NW10 | SIM, CLI | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | `aktiv/NW10-ki-der-eigenen-leute/` |
 | NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
+| NW6 | DEV, SIM, INF, PLAT | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | `aktiv/NW6-werkzeug-und-daten-schulden/` |
+| NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | `aktiv/NW14-alte-grafik-abbauen/` |
 
 ## Offen am Gerät
 
@@ -24,14 +27,13 @@ keine
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
-| NW3 | CLI | NAC | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
-| NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
-| NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
-| NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | bereit | `geplant/NW10-ki-der-eigenen-leute/` |
+| NW3 | CLI | NAC | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
+| NW5 | CLI, PLAT, INF | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | bereit | `geplant/NW5-spiel-schulden-portierung/` |
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
-| NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
+| NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | Entwurf | `geplant/NW14-alte-grafik-abbauen/` |
+| NW15 | SIM, SRV, INF | NAC | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | – | bereit | `geplant/NW15-spielstand-und-regel-fehler/` |
+| NW16 | CLI | NAC | Hinweise an Horn, Turm, Mauer und Schiff | – | bereit | `geplant/NW16-hinweise-an-horn-turm-schiff/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
 | TI4 | CLI | TIE | Ägypten, Sengoku und Britannien gemalt im Spiel | – | Entwurf | `geplant/TI4-eigene-welten-gemalt-im-spiel/` |

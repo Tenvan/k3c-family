@@ -5,7 +5,7 @@
 - **Prio:** niedrig
 - **Umgebung:** offline
 - **Status:** eingeplant
-- **Sprint:** NW5
+- **Sprint:** NW14
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-23
 - **Spec:** freigegeben
@@ -65,3 +65,5 @@ keine
 ## Notizen
 
 2026-12-24, NAC aufgeräumt: Geprüft, gilt weiter; übernimmt den F12-Teil von B-1115.
+
+2026-12-25: Aus NW5 nach NW14 vorgezogen. NW14 entfernt die Software-Zeichenwege, auf denen das heutige F12-Bild beruht, und baut dieselben Dateien der Plattform um. Für das Auslesen braucht die Fensterfläche `COPY_SRC` (`backend/surface.rs`), das bisher nur der alte Spiegel anfordert.

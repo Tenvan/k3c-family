@@ -13,6 +13,9 @@ Regelquelle: `docs/arbeitsweise.md` › Second Worker. Für den Ablauf je Sessio
 ## Zuständigkeit
 
 - Nur Sessions mit `Lane: zweit` in aktiven Sprints, Abhängigkeiten erledigt und auf `origin/main`.
+- **Keine Grafik, kein Klang (Ralf 2026-12-25):** Entscheidungen dazu fallen nur am Hauptrechner (First Worker). Nichts malen, vertonen
+  oder aussuchen; Tabu-Pfade und Umgang mit Funden stehen in `docs/arbeitsweise.md` › Second Worker. `task gen:gemalt` ist erlaubt.
+- Aktuelle Reihenfolge und Voraussetzungen der Sprints: `docs/uebergabe/README.md` (vor der ersten Session lesen).
 - Alles andere gehört dem Hauptrechner: andere Lanes, Planung, Tickets, Sprints, Lanes vergeben.
 - Reihenfolge: Projekt-Rang, im Sprint die Tabellen-Reihenfolge. Sprints mit freien `zweit`-Sessions parallel nur, wenn sich ihre Bereiche nicht berühren.
 
@@ -26,7 +29,8 @@ Regelquelle: `docs/arbeitsweise.md` › Second Worker. Für den Ablauf je Sessio
 4. Ergebnis eintragen und Status `fertig` setzen (MCP `plan_section`/`plan_set`). Ein Commit je Session, danach sofort
    `git push origin HEAD:sprint/<präfix>`.
 5. Review-Session des Sprints: Review nach `docs/arbeitsweise.md` › Review-Session, Sprint auf erledigt, PR gegen `main`
-   öffnen, `gh pr merge --squash --auto`, warten bis gemergt.
+   öffnen, vollen Lauf von Hand starten (`gh workflow run ci.yml --ref sprint/<präfix>`), erst bei Grün
+   `gh pr merge --squash` (Auto-Merge ist im Repo aus).
 6. Nach dem Merge den eigenen Checkout auf `origin/main` ziehen (`git merge origin/main`) und aufräumen: Worktrees und
    Temporärdateien in `.work/` löschen, gemergte Branches entfernen.
 7. Zurück zu Schritt 1, bis keine Session mit `Lane: zweit` mehr frei ist.

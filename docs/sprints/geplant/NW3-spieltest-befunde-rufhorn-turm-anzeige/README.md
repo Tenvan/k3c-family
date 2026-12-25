@@ -1,10 +1,10 @@
-# NW3 · CLI · Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke
+# NW3 · CLI · Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke
 
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1243, B-1251, B-1008, B-936, B-1432, B-1434
+- **Tickets:** B-936, B-1432, B-1437
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -12,11 +12,11 @@
 
 ## Ausgangslage
 
-Von den Befunden des Spieltests vom 2026-11-22 sind Turmschützen, Pfeilflug, Tageszeile und Bildrate mit der gemalten Welt gelöst. Übrig sind die Erklärungen am Horn und am Ausbau; aus dem Klang-Nachlauf fehlen vier Stücke.
+Aus dem Klang-Nachlauf fehlen vier Stücke. Gebäude erklären sich nicht, und Häuser im Hub überdecken sich.
 
 ## Ziel
 
-Das Spiel erklärt sich an Horn, Turm und Mauer selbst, und kein Stück klingt mehr nach 8 Bit. Am Ende sichtbar: Hinweise in der Zeile über dem Fluss.
+Kein Stück klingt mehr nach 8 Bit, jedes Haus ist ganz zu sehen und erklärt sich. Am Ende sichtbar: Info-Schilder im Hub.
 
 ## Beteiligte und Zielgruppen
 
@@ -24,12 +24,9 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 ## Anforderungen
 
-- B-1243 › Anforderungen
-- B-1251 › Anforderungen
-- B-1008 › Anforderungen
 - B-936 › Anforderungen
 - B-1432 › Anforderungen
-- B-1434 › Anforderungen
+- B-1437 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -37,14 +34,12 @@ Regeln und Preise ändern.
 
 ## Regeln und Einschränkungen
 
-Entscheidung 015.
+Läuft nur auf dem Hauptrechner, Ralf entscheidet dort über Grafik und Klang. Entscheidung 015.
 
-- **Bereich:** `rust/crates/k3c-game/src/hud/**`, `rust/crates/k3c-game/src/audio/**`, `rust/crates/k3c-sim/src/combat/spots.rs`, `rust/crates/k3c-sim/src/island/**`, `rust/crates/k3c-room/**`, `tools/soundpaint/**`, `data/sounds.json`, `public/audio/**`, `docs/rules/klang.md`
-- **Abhängig von:** NW10
-- **Braucht 🧑:** Freigabe, Abnahme
-- **Sperre:** spielstand
-
-B-1407 (TI2) ändert denselben Speicher-Code, darum nicht gleichzeitig umsetzen.
+- **Bereich:** `rust/crates/k3c-game/src/{hud,props,audio}/**`, `rust/crates/{k3c-data,k3c-level}/src/**`, `rust/crates/k3c-sim/src/{world,hub,island}/**`, `tools/soundpaint/**`, `tools/paint/**`, `data/**`, `public/audio/**`, `docs/rules/**`
+- **Abhängig von:** NW14
+- **Braucht 🧑:** Entscheidung, Abnahme
+- **Sperre:** –
 
 ## Beispiele
 
@@ -56,13 +51,10 @@ Siehe Tickets.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Am Horn, am Turm und an der Mauer steht, was fehlt (B-1243/AC-01, AC-02, B-1251/AC-01, AC-02).
-- **AC-02** Alle Musik ist selbst erzeugt (B-936/AC-01).
-- **AC-03** 🧑 Ralf nimmt Hinweise und Musik ab (B-1243/AC-03, B-936/AC-02).
-- **AC-04** Die Krone liegt nach dem Laden am Boden (B-1008/AC-01, AC-02, AC-03).
-- **AC-05** Jedes Gebäude hat ein Info-Schild mit Tafel (B-1432/AC-01, AC-02, AC-03).
-- **AC-06** 🧑 Ralf gefallen Schild und Tafel (B-1432/AC-04).
-- **AC-07** Am Schiff öffnet ein kurzer Druck die Seekarte, Halten bezahlt den Laderaum (B-1434/AC-01, AC-02, AC-03).
+- **AC-01** Alle Musik ist selbst erzeugt (B-936/AC-01).
+- **AC-02** Jedes Gebäude hat ein Info-Schild mit Tafel (B-1432/AC-01 bis AC-03).
+- **AC-03** Häuser im Hub überlappen sich in keiner Welt (B-1437/AC-01 bis AC-03).
+- **AC-04** 🧑 Ralf nimmt Musik, Schild und Häuser ab (B-936/AC-02, B-1432/AC-04, B-1437/AC-04).
 
 ## Offene Fragen
 
@@ -75,11 +67,10 @@ keine
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
-- Hinweise zu Horn, Turm und Mauer, Laderaum am Schiff (AC-01, AC-07)
-- Krone im Spielstand (AC-04)
-- Vier Musikstücke, Hörprobe in der Vorschau (AC-02)
-- Info-Schilder und Tafel an Gebäuden (AC-05), Skizzen in der Vorschau vorab
-- Review (AC-01 bis AC-07)
+- Vier Musikstücke, Hörprobe in der Vorschau (AC-01)
+- Info-Schilder und Tafel an Gebäuden (AC-02)
+- Häuser im Hub mit Abstand (AC-03), nach Ralfs Wahl der Größe
+- Review (AC-01 bis AC-04)
 
 ## Abnahme
 
