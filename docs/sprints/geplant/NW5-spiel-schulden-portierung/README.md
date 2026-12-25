@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1090, B-1091, B-1094, B-1102, B-1115, B-1118, B-1345
+- **Tickets:** B-1090, B-1091, B-1094, B-1102, B-1115, B-1118
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -16,7 +16,7 @@ Beim Umzug nach Rust blieben Lücken. Am 2026-12-24 am Code geprüft: Skill-Abst
 
 ## Ziel
 
-Fenster, Bildschirmfoto und Geschichte arbeiten vollständig, die Platzhalter sind weg. Am Ende sichtbar: Fenstermodus wählbar, EXE mit Symbol, F12 speichert das echte Bild.
+Fenster und Geschichte arbeiten vollständig, die Platzhalter sind weg. Am Ende sichtbar: Fenstermodus wählbar, EXE mit Symbol.
 
 ## Beteiligte und Zielgruppen
 
@@ -30,7 +30,6 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 - B-1102 › Anforderungen
 - B-1115 › Anforderungen
 - B-1118 › Anforderungen
-- B-1345 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -60,8 +59,7 @@ Siehe Tickets.
 - **AC-03** Die Geschichte kommt aus der Simulation (B-1102/AC-01, AC-02).
 - **AC-04** Mausklick wählt in der Werte-Seite (B-1115/AC-01, AC-02).
 - **AC-05** EXE mit Symbol und Manifest (B-1118/AC-01, AC-02).
-- **AC-06** F12 speichert das Fensterbild (B-1345/AC-01, AC-02).
-- **AC-07** 🧑 Ralf nimmt Fenstermodi und Symbol ab (B-1094/AC-03, B-1118/AC-03).
+- **AC-06** 🧑 Ralf nimmt Fenstermodi und Symbol ab (B-1094/AC-03, B-1118/AC-03).
 
 ## Offene Fragen
 
@@ -78,8 +76,7 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 - Fenster-API und Maus (AC-02, AC-04)
 - Geschichte aus der Simulation (AC-03)
 - Symbol und Manifest (AC-05)
-- F12 (AC-06)
-- Review (AC-01 bis AC-07)
+- Review (AC-01 bis AC-06)
 
 ## Abnahme
 

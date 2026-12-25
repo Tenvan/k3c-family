@@ -1,11 +1,11 @@
 # NW14 · CLI · Alte Grafik komplett abbauen: schneller laden, kleineres Paket
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** CLI
-- **Reife:** Entwurf
-- **Tickets:** B-1427
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Reife:** bereit
+- **Tickets:** B-1427, B-1345
+- **Start-Commit:** 8a3cda6d4
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 2026-12-24 autonom, Claude
@@ -25,6 +25,7 @@ Ralf und seine Mitspieler am PC und Fernseher.
 ## Anforderungen
 
 - B-1427 › Anforderungen
+- B-1345 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -32,9 +33,11 @@ Studio (NW12).
 
 ## Regeln und Einschränkungen
 
-Reihenfolge: Prüfung beim Start, dann kein Papier mehr laden, dann Zeichenwege löschen, dann Bibliotheken und Rig, dann Daten, dann Doku, zuletzt messen. Nach jedem Schritt baut alles.
+Entscheidung 015. Die Reihenfolge ist fest: Prüfung beim Start, dann kein Papier mehr laden, dann Zeichenwege löschen, dann Bibliothek und Rig, dann Daten, Doku und Messung. Nach jeder Session baut alles, und kein Spieler sieht ein leeres oder schwarzes Bild.
 
-- **Bereich:** `rust/crates/**`, `data/*.json`, `tools/{rigexport,rustpaket,sync}/**`, `public/rig/**`
+`testdata/` bleibt unverändert. Die Bildvergleiche gegen das alte Go-Spiel entfallen, weil es diese Bilder nicht mehr gibt.
+
+- **Bereich:** `rust/crates/**`, `rust/Cargo.lock`, `rust/Taskfile.yml`, `rust/paket/**`, `rust/demo/**`, `data/**`, `public/rig/**`, `tools/**`, `tests/**`, `Taskfile.yml`, `.github/workflows/**`, `.gitattributes`, `docs/**`, `README.md`, `requirements.md`
 - **Abhängig von:** NW9
 - **Braucht 🧑:** Abnahme
 - **Sperre:** taskfile
@@ -53,6 +56,7 @@ Siehe Ticket.
 - **AC-02** Papier und Rig werden nicht mehr geladen und sind entfernt (B-1427/AC-02, AC-04).
 - **AC-03** Gewinn gemessen (B-1427/AC-03).
 - **AC-04** 🧑 Ralf spielt das neue Paket an (B-1427/AC-05).
+- **AC-05** F12 speichert das Fensterbild (B-1345/AC-01, AC-02).
 
 ## Offene Fragen
 
@@ -62,6 +66,15 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW14.1 | `NW14.1-pruefung-beim-start.md` | Umsetzung | autonom | in Arbeit |
+| NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | offen |
+| NW14.3 | `NW14.3-welt-und-wasser.md` | Umsetzung | autonom | offen |
+| NW14.4 | `NW14.4-objekte.md` | Umsetzung | autonom | offen |
+| NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | offen |
+| NW14.6 | `NW14.6-anzeige.md` | Umsetzung | autonom | offen |
+| NW14.7 | `NW14.7-paket-bibliothek-rig.md` | Umsetzung | autonom | offen |
+| NW14.8 | `NW14.8-daten-doku-messung.md` | Umsetzung | autonom | offen |
+| NW14.9 | `NW14.9-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
