@@ -32,7 +32,6 @@ keine
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW15 | SIM, SRV, INF | NAC | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | – | bereit | `geplant/NW15-spielstand-und-regel-fehler/` |
 | NW16 | CLI | NAC | Hinweise an Horn, Turm, Mauer und Schiff | – | bereit | `geplant/NW16-hinweise-an-horn-turm-schiff/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
@@ -538,3 +537,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | GM4 | Startfilm, Menü auf lebender Welt und lebendige Anzeige | `erledigt/GM4-startfilm-menue-anzeige/` |
 | TI1 | Fundament der Ebenen und Höhlenlandschaft | `erledigt/TI1-fundament-und-hoehlenlandschaft/` |
 | AB1 | Abnahmen am Gerät: Sammlung der offenen Abnahmen | `erledigt/AB1-abnahmen-am-geraet-sammlung/` |
+| NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | `erledigt/NW15-spielstand-und-regel-fehler/` |

@@ -52,6 +52,16 @@ pub fn combat_stage(mode: &str) -> (World, f64, f64) {
     (w, left, right)
 }
 
+/// NW10.1: `combat_stage` in `groups` mit nativen Regeln: Horn und Banner nebeneinander.
+pub fn both_stage() -> (World, f64, f64) {
+    let (mut w, left, right) = combat_stage("groups");
+    let mut v = (*vals(&w)).clone();
+    v.native_rules = true;
+    v.folk = crate::world::values_room::default_values().folk.clone();
+    w.vals = Some(Arc::new(v));
+    (w, left, right)
+}
+
 /// Der Wertesatz der Welt (kurz für Tests).
 pub fn vals(w: &World) -> Arc<WorldValues> {
     w.vals.clone().expect("Wertesatz")

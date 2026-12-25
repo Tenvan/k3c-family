@@ -94,6 +94,7 @@ impl SimView for LiveSimView {
             paid: st.paid,
             payable: st.payable,
             near: st.near,
+            recall: st.recall,
         }
     }
 }

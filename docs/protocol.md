@@ -103,7 +103,7 @@ sie aus dem eigenen Strom `<biom>:<seed>:backdrop` (gleicher Seed, gleiche Folge
 nächsten Insel (`islandSwitch`); siehe *Kampf: Bosse, Events, Inselwechsel*. Wechselt der Raum die Insel, beginnt jeder
 Strom des Geräts neu mit `level` und `snap` (kein `delta` über den Wechsel). Keine neuen Nachrichten, keine
 Wechsel-Bestätigung: Der Wechsel entsteht durch Anwesenheit am Wechselpunkt. `hello.v` muss 6 sein; ein v5-Client
-erhält `version`. Dev-Seite: Aktion `grade` (siehe *HTTP: Dungeon-Master-Seite*).
+erhält `version`. Dev-Mode: Aktion `grade` (siehe *Dev-Aktionen des Raums*).
 
 **Änderungen gegenüber v4 (W5, Version 5, B-153, B-283):** `snap`/`delta` nennen den Wirtschaftsstand (`stockMax`, `hubLevel`, `hubUpgrade`, `danger`, `merchant`, `drops`, Berufe der Bürger; siehe *Wirtschaft: Hub, Lager, Wartegrund, Händler*) und die Ereignisse `revived`, `disarmed`, `equipmentTaken`. Keine neuen Nachrichten: Hub-Ausbau, Tausch beim Händler und Berufswahl bleiben Bezahlen am Ort über `input.pay` (B-330). `hello.v` muss 5 sein; ein v4-Client erhält `version`. Nachgetragen ohne neue Version (W10.2, B-332): `fighters` und `troopLimit` im Zustand, Zusatzfelder wie `crownFallen.cause`. Ebenso additiv (GEB17.4, B-592): `hubStep`, `hubUpgrade.steps` und der Wartegrund `hubUpgrade.state` = `waitingNextIsland` (Beispiel `testdata/protocol/s2c-snapshot-wirtschaft.json`).
 
@@ -570,8 +570,8 @@ Aktion, Werte, Raum).
 - `pause`: `paused` (true/false, Pflicht) hält den ganzen Raum an (B-231, Cheat-Dialog): Ticks laufen weiter und
   schicken den Zustand, rechnen aber keinen Schritt; Eingaben wirken erst nach dem Lösen. Im Dev-Mode steht
   `devPaused` (true/false) wie `devTimescale` in `s`, ohne Dev-Mode fehlt das Feld. Verlässt das letzte Gerät den Raum, ist die Pause aufgehoben.
-- `grade`: `grade` (Name aus `data/difficulty.json`, sonst `bad_request`) setzt den Schwierigkeitsgrad des Raums wie
-  über `/api/dev`; er gilt ab der nächsten Welle (B-080, `c2s-dev-grade.json`). Nachgetragen ohne neue Version (KB2.6):
+- `grade`: `grade` (Name aus `data/difficulty.json`, sonst `bad_request`) setzt den Schwierigkeitsgrad des Raums;
+  er gilt ab der nächsten Welle (B-080, `c2s-dev-grade.json`). Nachgetragen ohne neue Version (KB2.6):
   `s` von `snap` und `delta` nennt immer den aktuellen Grad des Raums als `grade` (auch ohne Dev-Mode; im Delta nur bei
   Änderung); ein älterer Server sendet das Feld nicht.
 - Kampf (B-603, additiv ohne neue Version; ein älterer Server antwortet `bad_request`):
@@ -674,8 +674,9 @@ anderer Stufen kommen nie an. Auf einer Insel trägt jedes Ereignis `stage` (Ind
 | `shield` | `troop`, `x` | Ein Soldat hat sein Schild an der Burg geholt und führt nun eine Gruppe (Variante `groups`, `kampf.md` § 3.1, B-932) |
 | `attackOrdered` | `side` (-1, 1), `groups` | Der Auslöser am Tor schickt alle Gruppen der Seite zum Angriff |
 | `groupReturned` | `troop` (Führer), `x` | Die Gruppe hat kein Ziel mehr und kehrt ans Tor zurück |
-| `bannerTaken` | `player`, `side` | Der Monarch hat das Banner am Tor der Seite aufgenommen, ihm folgt ein Trupp (Variante `general`, B-933) |
-| `bannerReturned` | `player` | Das Banner steht wieder am Tor (Monarch hinter dem äußersten Tor, ohne Krone oder Tor weg); der Trupp kehrt zurück |
+| `groupsRecalled` | `side` (-1, 1), `groups` | Das Horn am Tor ruft alle Gruppen der Seite zurück, die unterwegs sind (nur native Regeln, NW10.1) |
+| `bannerTaken` | `player`, `side` | Der Monarch hat das Banner am Tor der Seite aufgenommen, ihm folgt ein Trupp (Variante `general`, B-933) oder ein Gefolge (Variante `groups` mit nativen Regeln, NW10.1) |
+| `bannerReturned` | `player` | Das Banner steht wieder am Tor (Monarch hinter dem äußersten Tor, ohne Krone oder Tor weg); der Trupp kehrt zurück. Mit nativen Regeln in `groups` entlässt ein fehlendes Tor nicht, und der Monarch muss vorher ausgerückt sein (NW10.1) |
 | `bossSpawned` | `boss`, `x`, beim freiwilligen Endboss `side: true` (B-1419) | Boss erscheint |
 | `bossPhase` | `boss`, `phase` (ab 2) | Endboss wechselt die Phase |
 | `bossDefeated` | `boss`, `x`, beim freiwilligen Endboss `side: true` | Boss besiegt |
@@ -842,25 +843,15 @@ Seite sendet immer den eigenen Host, also auch über IP oder Namen im Heimnetz (
 (5183, reicht `Host` unverändert weiter). Ein Proxy vor dem Server, der `Host` umschreibt, muss das lassen. Lesende
 Anfragen prüfen keinen `Origin`; der WebSocket `/ws` prüft die Herkunft beim Handshake selbst.
 
-## HTTP: Dungeon-Master-Seite (B-232)
+## Dev-Aktionen des Raums
 
-`/api/dev` dient der Seite `/dm` (der Server liefert `/dm` als `dm.html`). Kein Token, kein Gerät; Lesen geht immer,
-Aktionen nur im Dev-Mode (`K3C_DEV`), sonst `403`.
-
-| Aufruf | Antwort |
-|---|---|
-| `GET /api/dev` | `{"dev": true, "rooms": [Raumliste wie rooms]}` |
-| `GET /api/dev?room=CODE` | `{"dev": true, "room": Diagnose}` (wie `/api/status?room=` plus `timescale`, `paused`), `404` ohne Raum |
-| `POST /api/dev?room=CODE` | Body wie die Nachricht `dev` ohne `t`, `slot` ist der Index des Monarchen; `{"ok": true, "room": Diagnose}`, `400` bei ungültiger Aktion |
-
-Zusätzlich zu den Aktionen der Nachricht `dev`: `{"action":"wave","slot":0}` startet sofort eine Welle in der Stufe des
-Monarchen, `{"action":"phase","phase":"night"}` springt alle Stufen zum Beginn der nächsten Phase `day`, `dusk`,
-`night` oder `dawn`; der Wechsel und seine Ereignisse (Nachtwelle, Morgen-Einkommen) folgen im nächsten Schritt.
+Zusätzlich zu den Aktionen unter *Dev-Aktionen* (nur Dev-Mode): `{"action":"wave","slot":0}` startet sofort eine Welle in
+der Stufe des Monarchen, `{"action":"phase","phase":"night"}` springt alle Stufen zum Beginn der nächsten Phase `day`,
+`dusk`, `night` oder `dawn`; der Wechsel und seine Ereignisse (Nachtwelle, Morgen-Einkommen) folgen im nächsten Schritt.
 `{"action":"grade","grade":"hard"}` setzt den Schwierigkeitsgrad des Raums (Name aus `data/difficulty.json`, sonst
-`400`); er gilt ab der nächsten Welle, die laufende bleibt (B-080).
+`bad_request`); er gilt ab der nächsten Welle, die laufende bleibt (B-080).
 
-Weitere Dev-Aktionen (nur Dev-Mode, wirken auf die Insel des Raums, nichts davon steht im Spielstand; über WebSocket und
-`/api/dev` gleich, Felder `on` und `level` stehen auch in der Nachricht `dev`):
+Weitere Dev-Aktionen (nur Dev-Mode, wirken auf die Insel des Raums, nichts davon steht im Spielstand):
 
 | `action` | Felder | Wirkung |
 |---|---|---|
@@ -872,8 +863,7 @@ Weitere Dev-Aktionen (nur Dev-Mode, wirken auf die Insel des Raums, nichts davon
 | `nextPhase` | | springt zum Beginn der nächsten Tageszeit (day → dusk → night → dawn → day) |
 | `castleFall` | `slot` | Stufenverlust in der Stufe des Monarchen wie beim Burgfall mit Niederlage-Modus `stage` (Plätze leer, Ruinen in den Ausgangszustand, Vorrat und Gold −50 %, Truppen außer Landstreichern weg), unabhängig vom Niederlage-Modus des Raums; Beispiel `c2s-dev-castlefall.json` |
 
-Die Diagnose (`GET /api/dev?room=`, Summary) trägt dazu `devCheapBuild`, `devStockBonus`, `devPurseBonus` (gleicher Wert) und `devTimescaleAuto`; das
-Lager-Maximum steht im Zustand wie sonst in `economy.stockMax`.
+Das Lager-Maximum steht im Zustand wie sonst in `economy.stockMax`.
 
 ## Diagnose: CPU im Status (B-175)
 

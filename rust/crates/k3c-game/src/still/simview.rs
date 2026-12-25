@@ -140,6 +140,7 @@ impl SimView for FixedSimView {
             paid: a.paid,
             payable: a.payable,
             near: a.near,
+            recall: false,
         }
     }
 }

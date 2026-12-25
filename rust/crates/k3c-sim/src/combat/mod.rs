@@ -4,13 +4,17 @@
 //! Angreifende Truppen setzen `Troop::attacking` und beschädigen so Portale (portal.go). Zahlziele laufen über `input.pay`
 //! (economy.go › findPayTarget). Kein rng; Reihenfolge der Truppen und Spieler bestimmt jede Auswahl.
 //!
+//! Mit nativen Regeln gelten in groups Horn und Banner nebeneinander (NW10.1, `retinue.rs`).
+//!
 //! `spots.rs` hält die Zahlziele (erster Teil von `combat.go`), hier stehen der Takt und die Posten der Trupps.
 
 pub mod data;
+pub mod retinue;
 pub mod spots;
 pub mod squad;
 
 use data::{CombatMode, combat_mode};
+use retinue::{both, lord, step_retinues};
 use squad::{step_banners, step_groups};
 
 use crate::state::common::troop_by_id;
@@ -27,6 +31,9 @@ pub fn step_combat(w: &mut World, v: &WorldValues) {
     if combat_mode(v) == CombatMode::General {
         step_banners(w, v);
     } else {
+        if both(v) {
+            step_retinues(w, v);
+        }
         step_groups(w, v);
     }
     for ti in 0..w.troops.len() {
@@ -66,10 +73,10 @@ pub fn leave_squad(w: &mut World, ti: usize) {
 
 /// Go: `squadActive`: Ist die Gruppe bzw. der Trupp von `t` gerade im Angriff (Führer mit Auftrag, Monarch mit Banner)?
 pub fn squad_active(w: &World, v: &WorldValues, t: &Troop) -> bool {
-    if combat_mode(v) == CombatMode::General {
-        return player_by_id(w, t.group).is_some_and(|p| p.banner != 0);
+    if lord(w, v, t).is_some() {
+        return true;
     }
-    troop_by_id(w, t.group).is_some_and(|l| l.leader && l.sortie != 0.0)
+    combat_mode(v) == CombatMode::Groups && troop_by_id(w, t.group).is_some_and(|l| l.leader && l.sortie != 0.0)
 }
 
 /// Go: `squadTarget`: Ort des nächsten Ziels vor `anchor` in Richtung `dir`: der nächste Gegner innerhalb der
@@ -119,9 +126,8 @@ pub fn squad_stance(w: &World, v: &WorldValues, t: &Troop) -> Option<Stance> {
     if t.group == 0 || !squad_active(w, v, t) {
         return None;
     }
-    let general = combat_mode(v) == CombatMode::General;
-    let (anchor, dir, all) = if general {
-        let p = player_by_id(w, t.group)?;
+    let lord = lord(w, v, t);
+    let (anchor, dir, all) = if let Some(p) = lord {
         (p.x, p.banner as f64, false)
     } else {
         let l = troop_by_id(w, t.group)?;
@@ -138,7 +144,7 @@ pub fn squad_stance(w: &World, v: &WorldValues, t: &Troop) -> Option<Stance> {
         });
     }
     // ohne Ziel folgt der Trupp dem Monarchen: Soldaten voraus, Schützen dahinter
-    general.then(|| Stance {
+    lord.is_some().then(|| Stance {
         base: anchor,
         back: if is_soldier(t) { dir } else { -dir },
         start: c.follow_units,
@@ -154,6 +160,8 @@ pub fn squad_post(w: &World, v: &WorldValues, t: &Troop) -> Option<f64> {
     squad_stance(w, v, t).map(|s| s.post())
 }
 
+#[cfg(test)]
+mod both_tests;
 #[cfg(test)]
 mod data_tests;
 #[cfg(test)]

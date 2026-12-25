@@ -111,7 +111,13 @@ pub fn step_crowns(w: &mut World, v: &WorldValues, dt: f64) {
         let Some(phase) = w.players[oi].crown.as_ref().map(phase_of) else {
             continue;
         };
-        if w.players[oi].free && phase != Phase::Enemy {
+        if !w.players[oi].free
+            && let Some(c) = w.players[oi].crown.as_mut()
+        {
+            c.waiting = false;
+        }
+        let waiting = w.players[oi].crown.as_ref().is_some_and(|c| c.waiting);
+        if w.players[oi].free && phase != Phase::Enemy && !waiting {
             // abwesender Spieler: die Krone sitzt wieder auf, kein Raub (B-931)
             restore_crown(w, oi, oi);
             continue;
@@ -185,6 +191,24 @@ fn pick_up_crown(w: &mut World, d: &CrownData, oi: usize) {
         }
         return;
     }
+}
+
+/// Wo die Krone zur Ruhe kommt: im Flug ihr Ziel, sonst ihr Ort (sie folgt ihrem Träger).
+pub fn resting_x(c: &Crown) -> f64 {
+    if c.state == CROWN_FLYING { c.to_x } else { c.x }
+}
+
+/// Legt die Krone von `pi` nach dem Laden bei `x` an den Boden (B-1008). Sie wartet dort auf ihren Besitzer.
+pub fn place_saved_crown(w: &mut World, pi: usize, x: f64) {
+    let x = x.max(0.0).min(w.width_units);
+    let p = &mut w.players[pi];
+    p.crown = Some(Crown {
+        owner: p.index,
+        state: CROWN_GROUND.into(),
+        x,
+        waiting: true,
+        ..Crown::default()
+    });
 }
 
 /// Go: `restoreCrown`: setzt dem Besitzer `oi` seine Krone wieder auf; `bi` ist, wer sie zurückgebracht hat.

@@ -14,8 +14,10 @@ use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
 use crate::props::simview::SimView;
+use k3c_sim::combat::{SpotKind, combat_target};
+use k3c_sim::economy::{PayTarget, find_pay_target};
 use k3c_sim::state::action_view::{trade_at, train_at};
-use k3c_sim::state::{Player, Site, World};
+use k3c_sim::state::{IslandRef, Player, Site, World};
 use k3c_sim::world::travel::stairs_at;
 
 /// Höhen über dem Boden in Units (Browser: Welt-Pixel / 32): Aktions-Hinweis über dem Monarchen, Hinweis über einem
@@ -41,6 +43,10 @@ pub enum HintKind {
     StairsUp,
     /// B-1381: am fertigen Schiff, die Aktionstaste öffnet die Seekarte.
     SeaChart,
+    /// NW10.6: am Horn bzw. Banner, wenn genau dort die Aktionstaste wirkt.
+    Attack,
+    Recall,
+    Follow,
 }
 
 /// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff).
@@ -105,6 +111,13 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
             name: String::new(),
         };
     }
+    if let Some(kind) = combat_hint(w, p, isl.as_ref()) {
+        return HintKey {
+            lang: lang.to_string(),
+            kind,
+            name: String::new(),
+        };
+    }
     let (side, res) = trade_at(w, p, isl.as_ref());
     let (kind, name) = choose_hint(
         false,
@@ -123,6 +136,22 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         lang: lang.to_string(),
         kind,
         name,
+    }
+}
+
+/// Horn oder Banner, wenn genau diese Zahlstelle das Zahlziel des Monarchen `p` ist. Erst die billige Frage nach einer
+/// Zahlstelle in Reichweite, dann das volle Zahlziel.
+fn combat_hint(w: &World, p: &Player, isl: Option<&IslandRef>) -> Option<HintKind> {
+    let v = w.vals.as_ref()?;
+    combat_target(w, v, p).filter(|s| s.kind != SpotKind::Shield)?;
+    match find_pay_target(w, v, isl, p)? {
+        PayTarget::Combat { spot, .. } => match spot.kind {
+            SpotKind::Trigger if spot.state_for(w, v, p).recall => Some(HintKind::Recall),
+            SpotKind::Trigger => Some(HintKind::Attack),
+            SpotKind::Banner => Some(HintKind::Follow),
+            SpotKind::Shield => None,
+        },
+        _ => None,
     }
 }
 
@@ -146,6 +175,9 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::StairsDown => tr(lang, "hint.stairsDown").to_string(),
         HintKind::StairsUp => tr(lang, "hint.stairsUp").to_string(),
         HintKind::SeaChart => tr(lang, "hint.sea").to_string(),
+        HintKind::Attack => tr(lang, "hint.attack").to_string(),
+        HintKind::Recall => tr(lang, "hint.recall").to_string(),
+        HintKind::Follow => tr(lang, "hint.follow").to_string(),
         HintKind::None => String::new(),
     }
 }
@@ -332,3 +364,7 @@ pub fn guide_height(h: &GuideHint) -> f64 {
     }
     GUIDE_OBJECT_UNITS
 }
+
+#[cfg(test)]
+#[path = "combat_hints_tests.rs"]
+mod combat_hints_tests;

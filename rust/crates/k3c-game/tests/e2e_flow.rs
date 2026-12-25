@@ -1,5 +1,6 @@
 //! Ende-zu-Ende-Ablauf ohne Fenster gegen das Rust-Spiel (RU32.2, AC-01): Hauptmenü, Lobby mit zwei Geräten, Spiel
-//! (laufen, Münzen, Skill, sammeln, Nacht), Pause, Spiel verlassen, Weiter, Spieler 2 tritt wieder bei. Die
+//! (laufen, Münzen, Skill, sammeln, Nacht), Pause, Spiel verlassen, Weiter, Spieler 2 tritt wieder bei, Kronenraub mit
+//! Niederlage und Hauptmenü (B-1328, über Dev-Aktionen ausgelöst). Die
 //! Eingabe-Folge kommt aus der Referenz `testdata/rust/e2e/flow.json`; je Station stimmen Name, Takt und kanonischer
 //! Welt-Hash mit dem heutigen Rust-Stand überein (Schreibweg seit B-1426, kein Go-Orakel mehr, Entscheidung 012).
 //! Ändert sich das Spiel absichtlich, nimmt `referenz_neu_aufnehmen` Takte und Welt-Hashes der Stationen neu auf, nur
@@ -17,7 +18,10 @@ mod common;
 
 use common::flow::{Run, Station, enemy_near, has_cue, has_event};
 use k3c_det::golden;
-use k3c_game::view::frame::CueKind;
+use k3c_game::devwin::Host;
+use k3c_game::game::stack::Mode;
+use k3c_game::view::devkeys::DevAction;
+use k3c_game::view::frame::{CueKind, END_DELAY, Frame, Outcome};
 use k3c_game::view::input::DeviceKind;
 use serde_json::Value;
 
@@ -28,6 +32,17 @@ const LEAVE_AT: u32 = 16512;
 const CONTINUE_AT: u32 = 16516;
 const REJOIN_AT: u32 = 16520;
 const MENU_AFTER: u32 = 20;
+/// Erster Überfall: Die Eingabe-Folge endet bei Takt 17039, Spieler 2 ist dann von der Burg weggelaufen.
+const RAID_AT: u32 = 17040;
+/// Takte zwischen zwei Überfällen und Zahl der Gierlinge: Sie nehmen Spieler 2 die knapp 100 Münzen ab, ohne wie Goblins
+/// erst die Burg anzugreifen.
+const RAID_EVERY: u32 = 90;
+const RAID_SIZE: i64 = 24;
+/// Ausbaustufe der Burg (`buildAll`): Sie hält, bis der Dieb nach rund 1150 Takten am Portal ist. Ohne Ausbau fällt sie
+/// vorher, auf Stufe 5 treffen die Türme den Dieb.
+const CASTLE_LEVEL: i64 = 4;
+/// Spätestens so viele Takte nach dem ersten Überfall steht die Niederlage fest.
+const RAID_LIMIT: u32 = 9000;
 const SAVE_NAME: &str = "spiel-1";
 
 /// Die Referenz (`flow.json`).
@@ -65,6 +80,7 @@ fn flow(tag: &str, r: &Reference) -> Run {
     night(&mut run);
     let at = pause_and_leave(&mut run);
     continue_game(&mut run, at);
+    defeat(&mut run);
     run
 }
 
@@ -167,6 +183,62 @@ fn continue_game(r: &mut Run, at: f64) {
     r.mark("zu-zweit");
 }
 
+/// Trägt ein Gegner in einer der Stufen eine Krone?
+fn crown_stolen(f: &Frame) -> bool {
+    f.stages
+        .iter()
+        .filter_map(|s| s.world.as_deref())
+        .any(|w| w.enemies.iter().any(|e| e.crown.is_some()))
+}
+
+/// Führt eine Dev-Aktion bei Spieler 2 aus.
+fn dev(r: &mut Run, a: &DevAction) {
+    let session = r.g.dev_session().expect("die Sitzung hat die Entwickler-Rolle");
+    session.dev(1, a).expect("Dev-Aktion bei Spieler 2");
+}
+
+/// Ein Dieb trägt die Krone von Spieler 2 ins Portal (Niederlage), danach liegt das Hauptmenü oben. Alle `RAID_EVERY`
+/// Takte kommen Gierlinge um Spieler 2, aber keine, solange einer die Krone trägt: Der Dieb muss bis zum Portal laufen.
+/// Räumt ihn ein Burgfall unterwegs ab (B-1425), geht es weiter, wie in `run_flow.rs`.
+fn defeat(r: &mut Run) {
+    r.to(RAID_AT);
+    let castle = DevAction {
+        action: "buildAll".to_string(),
+        level: CASTLE_LEVEL,
+        ..DevAction::default()
+    };
+    dev(r, &castle);
+    let thieves = DevAction {
+        action: "spawn".to_string(),
+        kind: "enemy".to_string(),
+        unit: "greed".to_string(),
+        amount: RAID_SIZE,
+        ..DevAction::default()
+    };
+    let mut stolen = false;
+    while r.frame().outcome != Outcome::Lost {
+        assert!(
+            r.tick < RAID_AT + RAID_LIMIT,
+            "keine Niederlage {RAID_LIMIT} Takte nach dem ersten Überfall (Krone geraubt: {stolen})"
+        );
+        let thief = crown_stolen(r.frame());
+        stolen |= thief;
+        if !thief && (r.tick - RAID_AT).is_multiple_of(RAID_EVERY) {
+            dev(r, &thieves);
+        }
+        r.step();
+    }
+    assert!(stolen, "Niederlage ohne Kronenraub");
+    r.mark("niederlage");
+    let end = r.tick + u32::try_from(END_DELAY).expect("u32") + 3;
+    r.until("Hauptmenü nach Spielende", end, |f| f.stages.is_empty());
+    assert_eq!(r.g.mode(), Mode::Menu);
+    assert_eq!(r.frame().outcome, Outcome::Lost, "Ausgang im Hauptmenü");
+    r.to(r.tick + 2);
+    assert!(r.in_main_menu(), "Hauptmenü nach Spielende");
+    r.mark("ende");
+}
+
 fn describe(ss: &[Station]) -> String {
     ss.iter()
         .map(|s| format!("{} @{} {}", s.name, s.tick, s.hash))
@@ -180,7 +252,7 @@ fn names(ss: &[Station]) -> Vec<&str> {
 
 /// Fährt den Ablauf zweimal; beide Läufe müssen gleich sein und die Stationen der Referenz treffen.
 fn two_equal_runs(tag: &str, r: &Reference) -> Run {
-    assert_eq!(r.stations.len(), 12);
+    assert_eq!(r.stations.len(), 14);
     let a = flow(&format!("{tag}-a"), r);
     let b = flow(&format!("{tag}-b"), r);
     let _ = std::fs::remove_dir_all(&a.dir);

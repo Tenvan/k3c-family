@@ -1313,3 +1313,8 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | erledigt | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
 | [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | erledigt | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
 | [B-1440](B-1440-vorschau-als-dienst-in-der-workbench.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau läuft als Dienst in der Workbench |
+| [B-1407](B-1407-abgebautes-bleibt-nach-dem-laden-weg.md) | SIM | Idee | hoch | erledigt | NW15 | Gefällte Bäume und geöffnete Truhen bleiben nach dem Laden weg |
+| [B-1008](B-1008-kronenraub-ueberlebt-laden-nicht.md) | SIM | Problem | hoch | erledigt | NW15 | Die Krone liegt nach dem Laden dort am Boden, wo der Gegner sie trug |
+| [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | erledigt | NW15 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
+| [B-1401](B-1401-dungeon-master-reste-entfernen.md) | SRV | Schuld | niedrig | erledigt | NW15 | Reste der Dungeon-Master-Seite sind entfernt |
+| [B-1328](B-1328-e2e-niederlage-pfad.md) | INF | Schuld | niedrig | erledigt | NW15 | Der e2e-Ablauf deckt Niederlage und Rückkehr ins Hauptmenü wieder ab |

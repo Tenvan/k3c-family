@@ -14,6 +14,7 @@ use super::ship::with_ship;
 use super::values_room::new_skill_table;
 use crate::state::WorldValues;
 use crate::state::data::check_waves;
+use crate::state::folk::read_folk;
 use crate::state::node_mark::read_max_marked_stones;
 use crate::unit::arrivals::read_per_day;
 
@@ -63,6 +64,10 @@ pub fn values_from(read: ReadFn) -> Result<WorldValues, String> {
         }
         match read_max_marked_stones(&raw) {
             Ok(n) => v.max_marked_stones = n,
+            Err(e) => errs.push(e),
+        }
+        match read_folk(&raw) {
+            Ok(f) => v.folk = f,
             Err(e) => errs.push(e),
         }
     }

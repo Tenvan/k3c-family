@@ -16,6 +16,7 @@ use super::save_v3::restore_pool;
 use super::save_v5::restore_progress;
 use super::save_v8::island_in;
 use super::{Island, WorldDef};
+use crate::crown::place_saved_crown;
 use crate::state::Fehler;
 use crate::state::links::values_of;
 use crate::state::save_apply::apply_hub;
@@ -121,6 +122,9 @@ fn place_players(isl: &mut Island, s: &IslandSave) -> Result<(), Fehler> {
         q.stamina_used = p.stamina_used;
         q.exhausted = p.exhausted;
         q.mount.clone_from(&p.mount); // RU62.8: schon gegen den Katalog geprüft (validate_mounts)
+        if let Some(x) = p.crown_x {
+            place_saved_crown(&mut isl.stages[si], pi, x);
+        }
         isl.next_player = isl.next_player.max(p.index + 1);
     }
     for w in &mut isl.stages {

@@ -7,7 +7,7 @@ use super::warrior::weapon_to_fetch;
 use crate::island::crew::stairs_of;
 use crate::island::errand::{ASCEND, built_stairs};
 use crate::island::storage::resource_full;
-use crate::state::common::{danger_for, is_worker, way_blocked};
+use crate::state::common::{danger_for, is_worker, outer_wall, sign, way_blocked, way_clear};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{armored_hp, each_site, gather_of, is_vein, node_free, outpost, repair_job};
 use crate::state::{Job, World, WorldValues};
@@ -29,16 +29,18 @@ pub fn find_job(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&mut 
     if !may_gather(w, v, ti) {
         return None;
     }
-    let mut best: Option<(i64, f64)> = None;
+    // NW10.5: der nächste Knoten, bei gleichem Abstand der näher am Hub; in Go zählt allein der Abstand zum Hub
+    let tx = w.troops[ti].x;
+    let way = |x: f64| if v.native_rules { (x - tx).abs() } else { 0.0 };
+    let mut best: Option<(i64, (f64, f64))> = None;
     for n in &w.nodes {
         if !n.marked || !node_free(w, n) || vein_blocked(w, v, n) || way_blocked(w, ti, n.x) {
             continue;
         }
         let resource = gather_of(v, &n.kind).map_or("", |g| g.resource.as_str());
-        if !resource_full(w, v, isl, resource)
-            && best.is_none_or(|(_, bx)| (n.x - w.hub_x).abs() < (bx - w.hub_x).abs())
-        {
-            best = Some((n.id, n.x));
+        let key = (way(n.x), (n.x - w.hub_x).abs());
+        if !resource_full(w, v, isl, resource) && best.is_none_or(|(_, b)| key < b) {
+            best = Some((n.id, key));
         }
     }
     let (nid, _) = best?;
@@ -114,6 +116,25 @@ pub fn site_job(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&mut Isla
     repair_job(w, ti, isl)
 }
 
+/// NW10.5, nur native Regeln: Ist es für die Truppe `ti` gefährlich und liegt `x` jenseits der äußersten fertigen Mauer?
+fn out_in_danger(w: &World, ti: usize, x: f64) -> bool {
+    let side = sign(x - w.hub_x);
+    danger_for(w, ti) && outer_wall(w, side).is_some_and(|m| (x - m.x) * side > 0.0)
+}
+
+/// Lässt die Truppe `ti` bei Gefahr ihren Bauauftrag liegen (NW10.5)? Vor der Mauer immer, im Hof nur, wenn vor ihr ein
+/// Gegner in Hörweite des Weges ist; einer hinter ihr hält sie nicht auf. Der Platz bleibt bezahlt und wartet.
+pub(super) fn leave_build(w: &World, v: &WorldValues, ti: usize) -> bool {
+    let t = &w.troops[ti];
+    let build = t.job.as_ref().filter(|j| v.native_rules && j.r#type == "build");
+    let Some(x) = build.and_then(|j| w.site(j.site_id)).map(|s| s.x) else {
+        return false;
+    };
+    let hearing = v.troops.get("peasant").map_or(0.0, |d| d.fetch_enemy_distance);
+    let ahead = t.x + (x - t.x).clamp(-hearing, hearing);
+    out_in_danger(w, ti, x) || !way_clear(w, ahead, x)
+}
+
 /// Go: `buildJob`: nächster wartender Bauplatz ohne Bauer, Ausbauten und Vorposten nur ohne Gefahr; `None`, wenn es
 /// keinen gibt.
 pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
@@ -121,6 +142,7 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
         return None; // nur Handwerker bauen (B-950)
     }
     let (tid, tx) = (w.troops[ti].id, w.troops[ti].x);
+    let native = crate::state::links::values(w).native_rules;
     let danger = danger_for(w, ti);
     let mut best: Option<(i64, f64)> = None;
     each_site(w, &mut |s| {
@@ -128,6 +150,7 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
         let stop = danger || way_blocked(w, ti, s.x);
         let waiting =
             (s.state == "waitingWorker" || (s.upgrade == "waitingWorker" && !stop)) && !(stop && outpost(w, s.x));
+        let waiting = waiting && !(native && (way_blocked(w, ti, s.x) || out_in_danger(w, ti, s.x)));
         if waiting && !is_worker(w, s.worker_id) && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
             best = Some((s.id, s.x));
         }

@@ -87,6 +87,8 @@ pub struct SpotState {
     pub paid: i64,
     pub payable: bool,
     pub near: bool,
+    /// Das Horn bläst zum Rückzug statt zum Angriff (NW10.6).
+    pub recall: bool,
 }
 
 /// `LiveSimView` meldet bei jedem Aufruf, dass die Sim-Funktion noch fehlt (siehe `SimView`).

@@ -60,6 +60,9 @@ pub struct Crown {
     /// ID des Trägers (Gegner oder Monarch), sonst 0.
     #[serde(rename = "carrier", skip_serializing_if = "is_zero_i64")]
     pub carrier: i64,
+    /// Nach dem Laden, bis der Besitzer da ist: Die Krone bleibt liegen, obwohl er noch `free` ist (B-1008).
+    #[serde(skip)]
+    pub waiting: bool,
 }
 
 /// Go: `sim.Merchant` (merchant.go), der anwesende Händler.
@@ -159,6 +162,9 @@ pub struct CycleInfo {
 pub struct CombatRuntime {
     pub paid: BTreeMap<String, i64>,
     pub shields: i64,
+    /// NW10.1: Zeitpunkt des letzten Horn-Signals (los oder zurück) je Seite (links, rechts); so lange danach bleibt das
+    /// Horn gesperrt, sonst kehrte eine gehaltene Taste das Signal sofort um.
+    pub horn_at: [Option<f64>; 2],
 }
 
 /// Go: `sim.CombatSettings` (combat_data.go), `combat` einer Welt; leer = Standard.
@@ -207,4 +213,6 @@ pub struct WorldValues {
     /// B-1252: höchstens so viele Stein-Knoten je Stufe gleichzeitig markiert (`state/node_mark.rs`), aus economy.json ›
     /// maxMarkedStones; 0 = keine Grenze. Wie `citizens_per_day` nur in der Sim gelesen.
     pub max_marked_stones: i64,
+    /// NW10: Werte der eigenen Leute, aus economy.json › folk; nur mit nativen Regeln gelesen.
+    pub folk: super::folk::FolkValues,
 }

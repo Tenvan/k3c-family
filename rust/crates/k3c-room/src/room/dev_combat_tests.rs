@@ -1,7 +1,7 @@
-//! Tests aus `dev_combat_test.go` (B-603/AC-01): Die Kampf-Aktionen wirken im Dev-Mode (Gerät und `/dm`), sonst
+//! Tests aus `dev_combat_test.go` (B-603/AC-01): Die Kampf-Aktionen wirken im Dev-Mode, sonst
 //! forbidden; falsche Felder sind bad_request.
 use super::DevAction;
-use super::dev_tests::{act, dev, dev_room, isl_player};
+use super::dev_tests::{act, dev, dev_room};
 use super::testutil::{TestManager, rm, ticks};
 use crate::fehler::Fehler;
 
@@ -55,7 +55,7 @@ fn dev_boss() {
     }
 }
 
-// bossPhase schaltet den Endboss (über /dm gerufen) weiter; ohne Endboss und nach der letzten Phase bad_request.
+// bossPhase schaltet den Endboss weiter; ohne Endboss und nach der letzten Phase bad_request.
 #[test]
 fn dev_boss_phase() {
     let (mut m, code, _i) = dev_room();
@@ -64,10 +64,7 @@ fn dev_boss_phase() {
         Err(Fehler::BadRequest),
         "ohne Endboss"
     );
-    let r = rm(&mut m, &code);
-    let m0 = isl_player(r, r.devices["a"].slots[&0] as i64).index;
-    let page = boss(Some(m0), "crystalHeartWarden");
-    assert_eq!(m.with_room(&code, |r, env| r.dev_page(env, &page)), Some(Ok(())));
+    assert_eq!(dev(&mut m, &code, &boss(Some(0), "crystalHeartWarden")), Ok(()));
     for _ in 0..2 {
         assert_eq!(dev(&mut m, &code, &act("bossPhase")), Ok(()));
     }
