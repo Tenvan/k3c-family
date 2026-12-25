@@ -102,11 +102,18 @@ fn wacher_boss_haelt_den_miniboss_im_wald_nicht_auf() {
     isl.put_stage_ref(r);
 }
 
+/// Die Test-Insel in einer Welt mit Fest.
+fn festive_island(data: &Data) -> Island {
+    let mut isl = island_of(data, "", true);
+    isl.world.features.festival = Some("lanterns".into());
+    isl.enable_festival(data);
+    isl
+}
+
 /// Sieg unten, während oben ein freiwilliger Boss wach ist (`parked`: nach einem Burgfall noch nicht zurück am Bau).
 fn peace_with_awake_boss(parked: bool) {
-    let mut data = test_data();
-    data.festival.worlds.insert("test".into(), "lanterns".into());
-    let mut isl = island_of(&data, "", true);
+    let data = test_data();
+    let mut isl = festive_island(&data);
     wake_and_leave(&mut isl, &data, 0);
     run(&mut isl, &data, 12.0);
     let id = boss_id_of(&isl.stages[0]);
@@ -143,9 +150,8 @@ fn frieden_beendet_auch_den_geparkten_kampf() {
 
 #[test]
 fn im_takt_des_friedens_besiegt_zaehlt_als_sieg() {
-    let mut data = test_data();
-    data.festival.worlds.insert("test".into(), "lanterns".into());
-    let mut isl = island_of(&data, "", true);
+    let data = test_data();
+    let mut isl = festive_island(&data);
     wake(&mut isl, &data, 0);
     wake(&mut isl, &data, DEEP);
     kill(&mut isl, &data, DEEP);

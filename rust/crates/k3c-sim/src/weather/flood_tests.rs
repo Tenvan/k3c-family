@@ -192,7 +192,7 @@ fn welt_ohne_flut_unveraendert() {
     let n = first_weather_night(&isl);
     at(&mut isl, n, "night");
     assert!(isl.stages[0].flood_zones.is_empty());
-    let none = crate::island::testutil::test_data();
+    let none = crate::island::switch_testutil::TestGame::plain();
     let mut isl = weather_island(&none, 1);
     at(&mut isl, 5, "night");
     let w = &mut isl.stages[0];

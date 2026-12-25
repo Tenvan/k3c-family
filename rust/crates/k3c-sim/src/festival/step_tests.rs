@@ -1,7 +1,7 @@
 //! Zustand `festival` und Ereignis `festivalStart` (RU62.12, AC-06): genau einmal je Sieg, in allen Stufen, bis zur Abfahrt;
 //! Welten ohne Eintrag und Ziele ohne Endboss bleiben wie heute.
 use super::testutil::{count, festival_data, festival_island, run, tick};
-use crate::island::testutil::test_data;
+use crate::island::switch_testutil::TestGame;
 use crate::island::{add_island_player, next_island};
 
 /// AC-06: Vor dem Sieg gibt es weder Zustand noch Ereignis; mit dem Sieg nennt jede Stufe das Fest mit dem Effekt der Welt,
@@ -73,7 +73,7 @@ fn neue_insel_ist_nicht_friedlich() {
 /// AC-06: Eine Welt außerhalb von festival.json und ein Ziel ohne Endboss haben weder Frieden noch Fest.
 #[test]
 fn ohne_eintrag_oder_ziel_kein_fest() {
-    let data = test_data();
+    let data = TestGame::plain();
     let (_, mut isl) = festival_island(&data, 1);
     isl.endboss_defeated = true;
     let ev = run(&mut isl, &data, 2.0);

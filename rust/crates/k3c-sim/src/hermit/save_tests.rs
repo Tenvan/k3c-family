@@ -119,11 +119,11 @@ fn feld_in_einer_welt_ohne_einsiedler_scheitert() {
     let (world, isl) = hermit_island(&data, 1);
     let mut json = serde_json::to_value(isl.to_save("x").expect("Spielstand")).expect("json");
     json["hermitPaid"] = serde_json::json!(true);
-    let plain = crate::island::testutil::test_data(); // `test` ohne Einsiedler
+    let plain = crate::island::switch_testutil::TestGame::plain().world(); // dieselbe Welt ohne Einsiedler
     let defaults = values_of(&world).expect("Wertesatz");
-    let t = tables(&plain, &world, &defaults);
+    let t = tables(&data, &plain, &defaults);
     let s = parse_island_save(&json.to_string(), &t).expect("lesen");
-    let e = from_island_save_in(&t, &s, ISLAND_SPEED, &world)
+    let e = from_island_save_in(&t, &s, ISLAND_SPEED, &plain)
         .expect_err("Fehler")
         .to_string();
     assert!(e.starts_with("spielstand:") && e.contains("Einsiedler"), "{e}");

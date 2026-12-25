@@ -1,15 +1,18 @@
 //! Hilfen der Koop-Tests (RU62.3): eine Test-Welt mit Koop-Regeln, eine Insel mit `n` Spielern und einer Truhe am Steg.
 use k3c_data::Data;
+use k3c_data::world::WorldFeatures;
 
-use crate::island::switch_testutil::{gate_island, test_islands};
-use crate::island::testutil::{DT, test_data};
+use crate::island::switch_testutil::{TestGame, gate_island};
+use crate::island::testutil::DT;
 use crate::island::{Island, step_island};
 use crate::state::{Event, Pickup};
 
 /// Die Daten mit der Test-Welt `test` unter den Koop-Welten; jede Truhe ist doppelt (`everyNth` 1), Faktor 3.
-pub fn coop_data() -> Data {
-    let mut data = test_data();
-    data.coop.worlds.push("test".to_string());
+pub fn coop_data() -> TestGame {
+    let mut data = TestGame::new(WorldFeatures {
+        coop: true,
+        ..WorldFeatures::default()
+    });
     data.coop.double_chest.every_nth = 1;
     data.coop.double_chest.gold_factor = 3.0;
     data
@@ -17,8 +20,8 @@ pub fn coop_data() -> Data {
 
 /// Eine Insel der Welt `test` mit `n` gesteuerten Spielern am Steg (Stufe 0), ohne Truhen am Boden und mit lebendem
 /// Endboss (kein Inselwechsel). Liefert Insel und Steg-X; eine Truhe legt `add_chest` an.
-pub fn coop_island(data: &Data, n: usize) -> (Island, f64) {
-    let (world, _) = test_islands(data);
+pub fn coop_island(data: &TestGame, n: usize) -> (Island, f64) {
+    let world = data.world();
     let mut isl = gate_island(data, &world, n);
     isl.endboss_defeated = false;
     for w in &mut isl.stages {

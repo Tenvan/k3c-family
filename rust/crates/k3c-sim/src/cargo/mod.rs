@@ -145,11 +145,6 @@ impl Cargo {
     }
 }
 
-/// Trägt die Welt `world_id` Fracht (`cargo.json › worlds`)?
-pub fn world_has_cargo(data: &Data, world_id: &str) -> bool {
-    data.cargo.worlds.iter().any(|w| w == world_id)
-}
-
 /// Der Wertesatz mit dem Laderaum als 4. Stufe des Schiffs (RU62.1): `data/ship.json` bleibt unberührt, die Stufe aus
 /// cargo.json kommt dazu. Schon ergänzte Wertesätze bleiben unverändert (der Inselwechsel reicht den Satz der Welt weiter).
 pub fn with_hold(v: &Arc<WorldValues>, data: &Data) -> Arc<WorldValues> {
@@ -173,7 +168,7 @@ pub fn with_hold(v: &Arc<WorldValues>, data: &Data) -> Arc<WorldValues> {
 }
 
 impl Island {
-    /// Schaltet die Fracht der Insel ein (nur Welten aus cargo.json; Aufruf beim Bauen der Insel): Regeln übernehmen und den
+    /// Schaltet die Fracht der Insel ein (nur Welten mit `features.cargo`; Aufruf beim Bauen der Insel): Regeln übernehmen und den
     /// Laderaum als 4. Schiffsstufe in den Wertesatz aller Stufen eintragen.
     pub fn enable_cargo(&mut self, data: &Data) {
         self.cargo.cfg = Some(Arc::new(data.cargo.clone()));

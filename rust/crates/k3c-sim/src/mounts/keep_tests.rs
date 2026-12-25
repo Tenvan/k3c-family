@@ -19,7 +19,7 @@ fn depart(isl: &mut crate::island::Island, data: &k3c_data::Data) {
 #[test]
 fn reittier_bleibt_nach_inselwechsel_und_belegt_keinen_frachtplatz() {
     let mut data = mounts_data();
-    data.cargo.worlds.push("test".to_string());
+    data.features.cargo = true;
     let (_, mut isl, steg) = mounts_island(&data, 2);
     stand_at_gate(&mut isl, 0);
     tick(&mut isl, &data, &[0]);

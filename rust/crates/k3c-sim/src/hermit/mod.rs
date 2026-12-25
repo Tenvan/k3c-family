@@ -76,11 +76,11 @@ impl Island {
         self.stages.iter().position(|w| w.biome.depth == depth)
     }
 
-    /// Schaltet den Einsiedler der Insel ein (nur Welten aus hermits.json mit Stufen der Tiefe 0 und 1; Aufruf beim Bauen der
+    /// Schaltet den Einsiedler der Insel ein (nur Welten mit `features.hermit` mit Stufen der Tiefe 0 und 1; Aufruf beim Bauen der
     /// Insel): Zustand in alle Stufen, die Hütte in die Stufe der Tiefe 1, der Platz des Bauwerks in die der Tiefe 0. Der
     /// Platz muss die Hub-Prüfung bestehen (sonst Fehler). Ohne Eintrag oder mit einer Stufe geschieht nichts.
     pub fn enable_hermit(&mut self, data: &Data) -> Result<(), String> {
-        let Some(id) = data.hermits.worlds.get(self.world_id()) else {
+        let Some(id) = self.world.features.hermit.as_deref() else {
             return Ok(());
         };
         let Some(entry) = data.hermits.entry(id) else {
@@ -142,9 +142,9 @@ impl Island {
 
     /// Übernimmt `paid` aus dem Spielstand (Laden): ein gespeicherter Platz im Bau oder gebaut zählt auch ohne das Feld als
     /// bezahlt. Gibt es das Feld in einer Welt ohne Einsiedler, ist der Stand ungültig.
-    pub fn restore_hermit(&mut self, data: &Data, paid: bool) -> Result<(), String> {
+    pub fn restore_hermit(&mut self, paid: bool) -> Result<(), String> {
         if self.hermit.cfg.is_none() {
-            let known = data.hermits.worlds.contains_key(self.world_id());
+            let known = self.world.features.hermit.is_some();
             return if paid && !known {
                 Err("spielstand: Einsiedler in einer Welt ohne Einsiedler".to_string())
             } else {

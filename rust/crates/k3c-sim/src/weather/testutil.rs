@@ -1,27 +1,28 @@
 //! Hilfen der Wetter-Tests (RU62.5): Daten mit Taifun in der Test-Welt `test`, eine Insel mit zwei Stufen (Tiefe 0 und 1).
-use k3c_data::Data;
+use k3c_data::world::WorldFeatures;
 
 use crate::island::Island;
-use crate::island::switch_testutil::{gate_island, test_islands};
-use crate::island::testutil::test_data;
+use crate::island::switch_testutil::{TestGame, gate_island};
 
 /// Die Daten mit dem Taifun in der Welt `test` (Rhythmus und Faktoren aus `data/weather.json`).
-pub fn taifun_data() -> Data {
-    let mut data = test_data();
-    data.weather.worlds.insert("test".to_string(), "taifun".to_string());
-    data
+pub fn taifun_data() -> TestGame {
+    TestGame::new(WorldFeatures {
+        weather: Some("taifun".into()),
+        ..WorldFeatures::default()
+    })
 }
 
 /// Die Daten mit der Flut in der Welt `test` (Rhythmus, Zonenbreite und Lauftempo aus `data/weather.json`).
-pub fn flood_data() -> Data {
-    let mut data = test_data();
-    data.weather.worlds.insert("test".to_string(), "flut".to_string());
-    data
+pub fn flood_data() -> TestGame {
+    TestGame::new(WorldFeatures {
+        weather: Some("flut".into()),
+        ..WorldFeatures::default()
+    })
 }
 
 /// Eine Insel der Welt `test` (Stufe 0 Tiefe 0, Stufe 1 Tiefe 1) mit `n` Spielern.
-pub fn weather_island(data: &Data, n: usize) -> Island {
-    let (world, _) = test_islands(data);
+pub fn weather_island(data: &TestGame, n: usize) -> Island {
+    let world = data.world();
     gate_island(data, &world, n)
 }
 

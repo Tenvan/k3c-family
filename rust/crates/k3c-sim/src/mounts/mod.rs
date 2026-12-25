@@ -36,11 +36,6 @@ mod testutil;
 /// Abstand des Gatters zum Rand der Welt in Units.
 pub const EDGE_MARGIN_UNITS: f64 = 10.0;
 
-/// Das Welt-Reittier (Katalog-ID) der Welt `world_id`; `None` = Welt ohne eigenes Reittier.
-pub fn world_mount<'a>(data: &'a Data, world_id: &str) -> Option<&'a str> {
-    data.mounts.worlds.get(world_id).map(String::as_str)
-}
-
 /// Tempofaktor und Sprintfaktor des Monarchen `pi`: die Werte seines gekauften Welt-Reittiers, sonst die des
 /// Standard-Reittiers aus den Daten der Welt. Ein unbekanntes oder in dieser Stufe nicht geführtes Reittier zählt nicht.
 pub fn mount_factors(w: &World, v: &WorldValues, pi: usize) -> (f64, f64) {
@@ -161,13 +156,13 @@ impl Island {
         }
     }
 
-    /// Schaltet die Welt-Reittiere der Insel ein (nur Welten aus mounts.json; Aufruf beim Bauen der Insel): Katalog in alle
+    /// Schaltet die Welt-Reittiere der Insel ein (nur Welten mit `features.mount`; Aufruf beim Bauen der Insel): Katalog in alle
     /// Stufen, das Gatter in die Oberflächen-Stufe (Tiefe 0). Ohne Eintrag der Welt gilt nur die Ausdauer aus den Daten.
     pub fn enable_mounts(&mut self, data: &Data) {
         for w in &mut self.stages {
             w.stamina.clone_from(&data.mounts.stamina); // B-1388: in jeder Welt aus mounts.json, nicht aus dem Code
         }
-        let Some(id) = world_mount(data, self.world_id()) else {
+        let Some(id) = self.world.features.mount.as_deref() else {
             return;
         };
         let Some(entry) = data.mounts.entry(id) else {

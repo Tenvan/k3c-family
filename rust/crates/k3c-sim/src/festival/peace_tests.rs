@@ -4,7 +4,8 @@ use super::testutil::{count, day_seconds, festival_data, festival_island, pendin
 use std::sync::Arc;
 
 use crate::island::Island;
-use crate::island::testutil::{DT, test_data};
+use crate::island::switch_testutil::TestGame;
+use crate::island::testutil::DT;
 use crate::state::festival_view::FestivalRule;
 use crate::state::{IslandRef, Troop, World};
 use k3c_data::Data;
@@ -28,7 +29,7 @@ fn run_days(isl: &mut Island, data: &Data, days: f64) -> (usize, usize, usize, u
 }
 
 /// Eine Insel nach dem Sieg mit erzwungenem Vollmond in Nacht 2 und Blutmond in Nacht 3.
-fn won_island(data: &Data) -> Island {
+fn won_island(data: &TestGame) -> Island {
     let (_, mut isl) = festival_island(data, 1);
     isl.endboss_defeated = true;
     isl.dev.nights.insert("fullMoon".to_string(), 2);
@@ -51,7 +52,7 @@ fn nach_dem_sieg_entstehen_keine_neuen_gegner() {
     assert!(isl.stages[0].cycle.day >= 3, "Tag {}", isl.stages[0].cycle.day);
     assert!(isl.stages.iter().all(|w| w.wave == 0));
 
-    let data = test_data();
+    let data = TestGame::plain();
     let mut control = won_island(&data);
     let (waves, peak, events, _) = run_days(&mut control, &data, 3.5);
     assert!(
@@ -76,7 +77,7 @@ fn haendler_kommt_ohne_ueberfall() {
     assert!(isl.merchant_visits > 3);
     assert!(isl.stages.iter().all(|w| w.merchant.as_ref().is_none_or(|m| !m.raid)));
 
-    let data = test_data();
+    let data = TestGame::plain();
     let mut control = won_island(&data);
     control.merchant_visits = 3;
     let (_, _, _, raids) = run_days(&mut control, &data, 4.0);

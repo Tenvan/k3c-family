@@ -8,7 +8,7 @@ am Steg (Münzen, Truppen, Material), Fracht fährt mit zur nächsten Insel. Neu
 ## Design
 
 - `mod.rs`: `Bay` (Coins, Troops, Crates), `CargoItem`, `CrateOrder`, `PayState`, `Cargo` (gehört der Insel, `Island::cargo`),
-  `KIND_*`-Konstanten, `world_has_cargo`, `with_hold` (Laderaum als 4. Schiffsstufe im Wertesatz, `data/ship.json` bleibt
+  `KIND_*`-Konstanten, `with_hold` (Laderaum als 4. Schiffsstufe im Wertesatz, `data/ship.json` bleibt
   unberührt), `enable_cargo`.
 - `load.rs`: `check` (ohne Abzug: Laderaum voll, Vorrat unter einer Kiste, keine Truppe), `perform`, `Refusal`,
   `largest_stock`, `nearest_fighter`.

@@ -62,14 +62,14 @@ pub fn is_peace(w: &World, isl: Option<&IslandRef>) -> bool {
 }
 
 impl Island {
-    /// Schaltet das Fest der Insel ein (Aufruf beim Bauen der Insel): Die Regel kommt in alle Stufen, wenn die Welt in
-    /// festival.json steht. Ohne Eintrag geschieht nichts.
+    /// Schaltet das Fest der Insel ein (Aufruf beim Bauen der Insel): Die Regel kommt in alle Stufen, wenn die Welt
+    /// `features.festival` nennt. Ohne Eintrag geschieht nichts.
     pub fn enable_festival(&mut self, data: &Data) {
-        let Some(effect) = data.festival.effect_of(self.world_id()) else {
+        let Some(effect) = self.world.features.festival.clone() else {
             return;
         };
         let rule = Arc::new(FestivalRule {
-            effect: effect.to_string(),
+            effect,
             flee_speed_factor: data.festival.flee_speed_factor,
             exit_margin_units: data.festival.exit_margin_units,
         });

@@ -56,19 +56,18 @@ impl WeatherPlan {
     }
 }
 
-/// Die Wetterart der Welt `world_id` (`weather.json › worlds`); `None` = kein Wetter.
-pub fn world_kind(data: &Data, world_id: &str) -> Option<WeatherKind> {
-    match data.weather.kind_of(world_id) {
+/// Die Wetterart zu `features.weather` der Welt; `None` = kein Wetter.
+pub fn world_kind(name: Option<&str>) -> Option<WeatherKind> {
+    match name {
         Some("taifun") => Some(WeatherKind::Taifun),
         Some("flut") => Some(WeatherKind::Flut),
-        _ => None, // `k3c-data` lässt nur Arten des Katalogs zu
+        _ => None, // `parse_world` lässt nur Arten des Katalogs zu
     }
 }
 
-/// Baut den Plan der Insel mit dem Seed `seed`; `None`, wenn die Welt kein Wetter hat. Event-Nächte (Vollmond, Blutmond)
+/// Baut den Plan der Wetterart `kind` für die Insel mit dem Seed `seed`. Event-Nächte (Vollmond, Blutmond)
 /// kommen aus `events.json`.
-pub fn plan_of(data: &Data, world_id: &str, seed: &str) -> Option<WeatherPlan> {
-    let kind = world_kind(data, world_id)?;
+pub fn plan_of(data: &Data, kind: WeatherKind, seed: &str) -> Option<WeatherPlan> {
     let moons: Vec<i64> = data
         .events
         .events
@@ -104,10 +103,11 @@ pub fn plan_of(data: &Data, world_id: &str, seed: &str) -> Option<WeatherPlan> {
 }
 
 impl Island {
-    /// Schaltet das Wetter der Insel ein (nur Welten aus `weather.json`; Aufruf beim Bauen der Insel). Jede Insel rechnet
+    /// Schaltet das Wetter der Insel ein (nur Welten mit `features.weather`; Aufruf beim Bauen der Insel). Jede Insel rechnet
     /// ihren Plan aus ihrem Seed, alle Stufen teilen ihn.
     pub fn enable_weather(&mut self, data: &Data) {
-        let Some(plan) = plan_of(data, self.world_id(), self.island_id()) else {
+        let kind = world_kind(self.world.features.weather.as_deref());
+        let Some(plan) = kind.and_then(|k| plan_of(data, k, self.island_id())) else {
             return;
         };
         let plan = Arc::new(plan);

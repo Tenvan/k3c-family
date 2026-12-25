@@ -1,23 +1,25 @@
 //! Hilfen der Einsiedler-Tests (RU62.10): eine Test-Welt `test` mit Einsiedler, eine Insel mit zwei Stufen (Tiefe 0 und 1).
 use k3c_data::Data;
+use k3c_data::world::WorldFeatures;
 
-use crate::island::switch_testutil::{gate_island, test_islands};
-use crate::island::testutil::{DT, test_data};
+use crate::island::switch_testutil::{TestGame, gate_island};
+use crate::island::testutil::DT;
 use crate::island::{Island, WorldDef, add_island_player, step_island};
 use crate::state::hermit_view::HermitHut;
 use crate::state::{Event, PlayerCommand, Site};
 
 /// Die Daten mit der Test-Welt `test` unter den Welten mit Einsiedler `id` (`swordsmith`, `priestess`).
-pub fn hermit_data(id: &str) -> Data {
-    let mut data = test_data();
-    data.hermits.worlds.insert("test".to_string(), id.to_string());
-    data
+pub fn hermit_data(id: &str) -> TestGame {
+    TestGame::new(WorldFeatures {
+        hermit: Some(id.into()),
+        ..WorldFeatures::default()
+    })
 }
 
 /// Eine Insel der Welt `test` (Stufe 0 Tiefe 0, Stufe 1 Tiefe 1) mit `n` Spielern in Stufe 0 (je 100 Gold), Hub-Stufe 2, Endboss
 /// lebt (kein Inselwechsel). Liefert die Welt und die Insel.
-pub fn hermit_island(data: &Data, n: usize) -> (WorldDef, Island) {
-    let (world, _) = test_islands(data);
+pub fn hermit_island(data: &TestGame, n: usize) -> (WorldDef, Island) {
+    let world = data.world();
     let mut isl = gate_island(data, &world, n);
     isl.endboss_defeated = false;
     for w in &mut isl.stages {

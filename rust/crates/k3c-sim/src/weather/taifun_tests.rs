@@ -2,7 +2,7 @@
 use super::testutil::{at, first_weather_night, taifun_data, weather_island};
 use crate::enemies::step_enemies;
 use crate::enemies::testutil::{DT, add_player, bare_world, quiet_world, spawn, step_for, warrior_at};
-use crate::island::testutil::test_data;
+use crate::island::switch_testutil::TestGame;
 use crate::state::Troop;
 use crate::state::weather_view::{WeatherKind, WeatherPhase};
 use crate::world::vals;
@@ -76,7 +76,7 @@ fn plan_aus_dem_seed_ohne_spielstand_feld() {
 
 #[test]
 fn welt_ohne_wetter_wie_bisher() {
-    let data = test_data(); // `test` steht nicht in weather.json › worlds
+    let data = TestGame::plain(); // ohne Wetter
     let mut isl = weather_island(&data, 1);
     assert!(isl.stages.iter().all(|w| w.weather_cfg.is_none()));
     for night in 1..30 {
