@@ -101,7 +101,7 @@ impl Frame {
         &self.paints
     }
 
-    /// Das Backend meldet, ob es gemalte Szenen kann (Standard ja); ohne sie zeichnet das Spiel den Papierschnitt.
+    /// Das Backend meldet, ob es gemalte Szenen kann (Standard ja); ohne sie startet das Spiel nicht.
     pub fn set_scene_support(&mut self, ok: bool) {
         self.no_scene = !ok;
     }

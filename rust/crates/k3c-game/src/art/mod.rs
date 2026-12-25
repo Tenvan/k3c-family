@@ -11,6 +11,7 @@ pub mod boss_ground;
 pub mod brush;
 mod budget;
 pub mod chartpack;
+pub(crate) mod complete;
 mod datafile;
 #[cfg(test)]
 pub mod dry;

@@ -1,6 +1,6 @@
 //! Rig-Bibliothek: Figuren aus Teilen (`k3c-rig`, Vorlage `native/k3c-game/art/rigs.go`). Fachmodule dürfen
 //! `k3c_rig` nicht importieren, deshalb reicht art die nötigen Typen durch und baut Actor und Painter über die
-//! Library. Nur dieses Modul und `png.rs` nennen `k3c_rig`.
+//! Library. Nur dieses Modul und `library.rs` nennen `k3c_rig`.
 //!
 //! Abweichung von Go: Das Hochladen der Teil-Bilder braucht die Zeichenfläche. `Library::new` prüft den Rig-Ordner
 //! (Elemente-Datei) ohne Canvas, `Library::load_rigs` lädt die Bilder hoch; Actor, Painter und `rig_assets` setzen

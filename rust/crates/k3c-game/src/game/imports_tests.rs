@@ -2,7 +2,7 @@
 //!
 //! Fachmodule (`world`, `props`, `actors`, `fx`, `devtools`, `hud`, `input`, `menu`, `audio`) nutzen nur `view`, `art`,
 //! das eigene Modul, `k3c_sim` (lesend), `k3c_data`, `k3c_platform` und fremde Crates; nie einander, nie `game`,
-//! `replay`, `still` oder `demo`. `view` kennt nur sich, `k3c_sim` und `k3c_platform` (Canvas ist das Gegenstück zu
+//! `replay` oder `still`. `view` kennt nur sich, `k3c_sim` und `k3c_platform` (Canvas ist das Gegenstück zu
 //! `ebiten.Image`; Go-Spezifikation „nur sim“ meinte Ebitengine mit). `*_tests.rs` dürfen zusätzlich `k3c_room` und
 //! `k3c_level` nutzen (Welten für Testfälle). Statt `go/parser` prüft ein Text-Scan alle Pfade `crate::<modul>`,
 //! `crate::{…}`, `super::super` und `k3c_<crate>` im Quelltext ohne Kommentare und Zeichenketten.
@@ -17,7 +17,7 @@ pub const FACHMODULE: [&str; 9] = [
 
 /// Ordner von `src/` mit eigener Regel: Zusammenbau und Werkzeuge (dürfen alles), `art` (eigene Grafik-Schicht);
 /// `runs` (Läufe im Client, RU33) ist ein Werkzeug wie `replay`; `devwin` (Cheat-Fenster, RU56) ist ein Werkzeug und nutzt `k3c_devproto` und die Dev-Typen aus `view`.
-const NOT_FACH: [&str; 8] = ["game", "replay", "still", "demo", "art", "local", "devwin", "runs"];
+const NOT_FACH: [&str; 7] = ["game", "replay", "still", "art", "local", "devwin", "runs"];
 
 /// `k3c_det` ist die Mathematik (Gegenstück zu Gos `math`), keine Fachschicht, und gilt wie die Standardbibliothek.
 const ALLOWED_CRATES: [&str; 4] = ["k3c_sim", "k3c_data", "k3c_platform", "k3c_det"];

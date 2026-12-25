@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** bereit
-- **Tickets:** B-1427, B-1345
+- **Tickets:** B-1427, B-1345, B-1439
 - **Start-Commit:** 8a3cda6d4
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -26,6 +26,7 @@ Ralf und seine Mitspieler am PC und Fernseher.
 
 - B-1427 › Anforderungen
 - B-1345 › Anforderungen
+- B-1439 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -57,6 +58,7 @@ Siehe Ticket.
 - **AC-03** Gewinn gemessen (B-1427/AC-03).
 - **AC-04** 🧑 Ralf spielt das neue Paket an (B-1427/AC-05).
 - **AC-05** F12 speichert das Fensterbild (B-1345/AC-01, AC-02).
+- **AC-06** Das erste Bild einer Aufnahme ist vollständig (B-1439/AC-01).
 
 ## Offene Fragen
 
@@ -66,8 +68,8 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW14.1 | `NW14.1-pruefung-beim-start.md` | Umsetzung | autonom | in Arbeit |
-| NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | offen |
+| NW14.1 | `NW14.1-pruefung-beim-start.md` | Umsetzung | autonom | fertig |
+| NW14.2 | `NW14.2-kein-papier-laden.md` | Umsetzung | autonom | in Arbeit |
 | NW14.3 | `NW14.3-welt-und-wasser.md` | Umsetzung | autonom | offen |
 | NW14.4 | `NW14.4-objekte.md` | Umsetzung | autonom | offen |
 | NW14.5 | `NW14.5-figuren-effekte-menue.md` | Umsetzung | autonom | offen |

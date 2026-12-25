@@ -24,6 +24,14 @@ use painted_river::RiverRow;
 /// `FOREST` ist die Ebene der Oberwelt; ihre Farben gelten auch dort, wo keine Ebene gefragt ist.
 pub const FOREST: &str = "forest";
 
+/// Die gemalten Ebenen des Spiels, die Oberwelt zuerst; zu jeder gibt es genau eine Datei `data/painted/<ebene>.json`.
+pub const PAINTED_LEVELS: [&str; 5] = [FOREST, "cave", "mine", "ironhold", "crystal"];
+
+/// Ob `level` eine gemalte Ebene ist.
+pub fn is_level(level: &str) -> bool {
+    PAINTED_LEVELS.contains(&level)
+}
+
 /// Name der Datei einer Ebene unter data/.
 pub fn file(level: &str) -> String {
     format!("painted/{level}.json")

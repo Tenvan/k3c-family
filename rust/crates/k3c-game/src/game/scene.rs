@@ -90,7 +90,7 @@ pub struct Args {
     pub stall: bool,
     /// --devwin (oder K3C_DEVWIN=1): das Cheat-Fenster beim Start öffnen (RU56)
     pub devwin: bool,
-    /// --gpu: Aufnahme auf der Grafikkarte statt mit dem Software-Rasterer (gemalte Welt, Entscheidung 015)
+    /// --gpu: nur noch angenommen, wirkt nicht (jede Aufnahme läuft auf der Grafikkarte)
     pub gpu: bool,
     /// --film: Startfilm und Kulisse des Menüs (`film_wish.rs`)
     pub film: FilmWish,

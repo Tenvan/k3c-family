@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { sandbox } from '../checkdiff/testrepo';
-import { gruppen, lade } from '../paint/registry';
+import { gruppen, lade, UNWIRED } from '../paint/registry';
 import { main } from './app';
 import { PAINTED_DIRS, pruefe, type Entry } from './pruefen';
 
@@ -17,8 +17,6 @@ const PAINTED = [
   'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall',
   'anzeige', 'effekte', 'figuren', 'gebaeude-paper', 'icons', 'reittiere', 'seekarte', 'truppen', 'zauber',
 ];
-// Landschaft, Häuser und Skizzen der eigenen Welten: gemalt, aber noch in keiner Ebene des Spiels verwendet (B-1417).
-const UNWIRED = /^(landschaft|gebaeude|skizzen)-(britannien|nil|sengoku)$/;
 const LEVELS = ['forest', 'cave', 'mine', 'ironhold', 'crystal'];
 const SCENES = ['data/painted-scenes/boss-grounds.json', 'data/painted-scenes/sea-chart.json'];
 

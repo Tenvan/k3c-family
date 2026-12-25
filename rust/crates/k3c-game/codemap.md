@@ -19,13 +19,12 @@ Darstellung. Das Crate zeichnet nur über `k3c-platform` und rechnet keine Regel
 | `actors/` | Figuren (Monarch, Truppen, Gegner, Bosse) als Rig oder Sheet zeichnen, Pose und Animation |
 | `art/` | Grafik-Bibliothek: Papier-Sheets je Level, Rigs, Schrift, Texturbudget, Daten aus `data/paper.json` |
 | `audio/` | Ton: Planer (Mix, Musik, Ducking) und Ausgabe über `k3c_platform::AudioOut` |
-| `demo/` | Demo-Client (`k3c-game demo`): Papierschnitt-Welt nach Skript, ohne Sim |
 | `devtools/` | Entwickler-Anzeigen: Tastenübersicht F1, Cheat-Menü F9, Debug-Overlay F10, Chronik, Bericht |
 | `devwin/` | Spielseite des Cheat-Fensters `k3c-devwin` (Pipe-Client, Befehle) |
 | `fx/` | Effekte der Welt: Treffer, Münzen, Status, Warnkreise, Geschosse, Fest-Himmel |
 | `game/`, `hud/`, `input/`, `local/`, `menu/`, `props/`, `replay/`, `still/`, `view/`, `world/` | eigene `codemap.md` je Ordner |
 
-- Einstieg `main.rs`: Unterbefehle `demo`, `still`, `replay`, `licenses`, `play` (Standard, auch ohne Argument oder mit
+- Einstieg `main.rs`: Unterbefehle `still`, `replay`, `licenses`, `play` (Standard, auch ohne Argument oder mit
   Schaltern); `K3C_VERSION` (Build-Zeit) geht an `menu::version::set_version`.
 
 ## Flow

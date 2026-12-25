@@ -7,8 +7,8 @@ use k3c_platform::Canvas;
 
 use super::{Library, Painted};
 
-/// Blätter, ohne die ein Effekt unsichtbar bliebe. Fehlt eines, zeigt die Stufe alle Effekte im Papierschnitt; Zauber
-/// (`spells`) prüfen ihre Blätter selbst.
+/// Blätter, ohne die ein Effekt unsichtbar bliebe. Dass sie da sind, prüft der Start (`complete.rs`); Zauber (`spells`)
+/// prüfen ihre Blätter selbst.
 pub const NEEDED: [(&str, &str); 16] = [
     ("effekte/schein", "idle"),
     ("effekte/lichtfunke", "idle"),

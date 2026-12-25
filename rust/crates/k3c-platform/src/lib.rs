@@ -30,7 +30,7 @@ pub use audio::{AudioOut, Echo, Hall, Limiter, NullAudio, Pcm, Room, SoundId, Vo
 pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
 pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
-pub use headless::{NullCanvas, run_headless};
+pub use headless::{NullCanvas, run_headless, run_headless_on};
 pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
 pub use measure::{Measure, Summary};
 pub use mirror::{MirrorUniforms, mirror_fragment};
@@ -186,7 +186,8 @@ pub trait Canvas {
         }
         t
     }
-    /// Ob gemalte Szenen gehen; sonst zeichnet das Spiel den Papierschnitt.
+    /// Ob gemalte Szenen gehen. Das Spiel fragt einmal beim Start und meldet sonst einen Fehler; danach fragen nur die Teile,
+    /// die ohne Szene weniger zeichnen.
     fn can_paint(&self) -> bool {
         false
     }

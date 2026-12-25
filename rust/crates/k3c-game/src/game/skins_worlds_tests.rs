@@ -43,6 +43,8 @@ fn painted() -> Option<FileProbe> {
     if probe.painted.is_dir() {
         return Some(probe);
     }
+    let must = std::env::var_os("K3C_PAINTED_REQUIRE").is_some();
+    assert!(!must, "gemalte Grafik fehlt (task gen:gemalt)");
     eprintln!("übersprungen: gemalte Grafik fehlt (task gen:gemalt)");
     None
 }

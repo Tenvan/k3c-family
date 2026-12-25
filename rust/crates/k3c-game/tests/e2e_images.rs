@@ -3,7 +3,8 @@
 //! (`--flow --input --shots --at --size 1280x720`, Eingabe-Folge und Takte aus `testdata/rust/e2e/flow.json`); beide
 //! Läufe müssen pixelgleich sein. Bilder: `K3C_E2E_OUT/rust/{a,b}/shot-NN.png`, dazu `stationen.txt`.
 //!
-//! Ohne `K3C_RUST_EXE` oder ohne die gerenderte Grafik (`task gen:paper`) überspringt der Test.
+//! Ohne `K3C_RUST_EXE` oder ohne die gerenderte Grafik (`task gen:paper`) überspringt der Test. Die Aufnahme braucht eine
+//! Grafikkarte.
 //! Aufruf (nach `cargo build --release -p k3c-game`):
 //! `K3C_RUST_EXE=<repo>/rust/target/release/k3c-game.exe cargo test -p k3c-game --test e2e_images`
 

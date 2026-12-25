@@ -42,7 +42,7 @@ fn game(name: &str, sheets: &[(&str, u32)], c: &mut Batch) -> (Game, Rc<RefCell<
     let packs = Packs::open(
         &lib.config().grafik_dir,
         Box::new(Shelfmark::default()),
-        need("forest"),
+        film_need(), // was das Menü ohnehin verlangt, sonst lüde es nach
         c,
     )
     .unwrap();
@@ -107,7 +107,7 @@ fn nach_einem_grossen_blatt_wartet_das_gemalte() {
         .packs
         .as_mut()
         .unwrap()
-        .want(&[need("forest"), need("cave")], &[]);
+        .want(&[film_need(), need("cave")], &[]);
     c.take_strips().for_each(drop); // der Wald vom Öffnen
     // Ohne Platz lesen, bis das Blatt und die Streifen der Höhle bereitliegen; unter Last dauert das
     let before = c.memory();

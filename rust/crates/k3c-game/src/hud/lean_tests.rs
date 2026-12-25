@@ -88,10 +88,7 @@ fn painted(f: impl FnOnce(&mut Play)) {
 }
 
 #[test]
-fn profil_go_und_andere_level_behalten_das_volle_hud() {
-    let mut p = Play::new();
-    p.run(1.0);
-    assert!(!p.lean().on, "Profil go: aus");
+fn andere_level_behalten_das_volle_hud() {
     painted(|p| {
         p.f.stages[0].level = "mond".to_string();
         p.run(1.0);

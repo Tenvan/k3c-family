@@ -226,6 +226,19 @@ impl Scene {
     }
 }
 
+impl Scene {
+    /// Der Himmel dieser Szene.
+    pub(crate) fn sky(&self) -> Sky {
+        Sky {
+            x: self.source.x,
+            strength: self.source.strength,
+            height: self.source.height,
+            side: self.source.side,
+            night: self.night,
+        }
+    }
+}
+
 /// Was Figuren und Bauten vom Himmel ihrer Szene wissen müssen.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Sky {

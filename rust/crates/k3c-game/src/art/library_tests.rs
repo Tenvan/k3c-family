@@ -210,7 +210,7 @@ fn doppeltes_laden_verliert_keine_textur() {
     assert_eq!((c.textures, c.freed, l.sheet_count()), (4, 2, 2));
 }
 
-/// Die Fixture der Demo lädt über die Library (RU2-Lader ersetzt).
+/// Die kleine Fixture lädt über die Library (RU2-Lader ersetzt).
 #[test]
 fn fixture_laedt_ueber_library() {
     let g = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/art/grafik");

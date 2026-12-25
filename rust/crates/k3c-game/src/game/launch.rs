@@ -5,7 +5,7 @@
 //!
 //! Abweichungen von Go: Die Grafik der Welt aller Biome liegt gemeinsam im Speicher, weil `world` seine Bibliothek nur
 //! liest (`Rc<Library>`); je Stufe lädt nur die geteilte Bibliothek (B-1109, Rest siehe Ticket). Ein Fehler vor dem Spiel und ein Panic im Takt stehen als Meldung im
-//! Fenster (Go: `showFault`, `fault.go`); Enter, Esc, Leertaste oder A/B am Pad schließt es, `run` gibt die Meldung danach zurück.
+//! Fenster (Go: `showFault`, `fault.go`); Enter, Esc, Leertaste oder A/B am Pad schließt es nach zwei Sekunden, `run` gibt die Meldung danach zurück.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -23,6 +23,7 @@ use super::levels::planner::Planner;
 use super::loading::beside::film_need;
 use super::sim::Sim;
 use super::{Args, Game, LibLoader, Libs, Loader, assemble, packages, parse_args};
+use crate::art::complete;
 use crate::art::packs::Packs;
 use crate::art::{Config as ArtConfig, Levels, Library, default_config};
 use crate::local::config::{Config as SessionConfig, PlatformLog, default_saves_dir};
@@ -48,7 +49,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         return print_assets(); // --assets: ohne Fenster und ohne Grafik
     }
     if !args.shots.is_empty() {
-        return super::shots_run::run(args); // --shots: Bilder gegen den Software-Rasterer, ohne Fenster
+        return super::shots_run::run(args); // --shots: Bilder von der Grafikkarte, ohne Fenster
     }
     let mut app = Launch::with_session(args, play_session(args));
     let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
@@ -103,8 +104,12 @@ pub fn build_game_with(args: &Args, sim: Box<dyn Sim>, libs: &Libs) -> Result<Ga
     );
     let mut game = Game::new(parts, sim, args.clone())?;
     game.wire_stress_starter();
-    let set = film_need().zip(libs.shared.as_ref());
-    if set.is_some_and(|(n, l)| l.borrow().painted_level(&n.level).is_some()) {
+    let set = film_need().level;
+    if libs
+        .shared
+        .as_ref()
+        .is_some_and(|l| l.borrow().painted_level(&set).is_some())
+    {
         game.hire_film();
     }
     Ok(game)
@@ -210,7 +215,7 @@ impl Launch {
 
 impl App for Launch {
     fn step(&mut self, input: &InputState, dt: f64) {
-        if let Some(f) = &self.fault {
+        if let Some(f) = &mut self.fault {
             self.quit |= f.update(input); // Enter, Esc, Leertaste oder A/B am Pad (Go: `Fault.Update`)
             return;
         }
@@ -293,9 +298,11 @@ fn levels(assets: Vec<String>) -> Levels {
 }
 
 /// Lädt die Grafik auf `c`: Welt-Bibliothek ohne Rigs, geteilte Bibliothek mit Rigs und den Illustrationen des Menüs
-/// (fehlende Menü-Bilder lässt das Menü weg, `usable`).
+/// (fehlende Menü-Bilder lässt das Menü weg, `usable`). Die gemalte Grafik kommt zuerst: Fehlt sie, soll die Meldung sie
+/// nennen.
 pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String> {
     let cfg = art_config(args);
+    let packs = load_painted(&cfg.grafik_dir, c)?;
     let fail = |what: &str, e: &dyn std::fmt::Display| format!("{what}: {e}\n{HINT}");
     let for_world = world_assets()?;
     let skip: BTreeSet<String> = for_world.iter().cloned().collect();
@@ -307,10 +314,8 @@ pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String>
     wlib.set_levels(&levels(for_world), c).map_err(|e| fail("Grafik", &e))?;
     let mut slib = Library::new(cfg).map_err(|e| fail("Grafik", &e))?;
     slib.load_rigs(c).map_err(|e| fail("Rigs", &e))?;
-    if let Some(p) = load_painted(&slib.config().grafik_dir, c) {
-        (wlib.shelf, slib.painted) = (Some(p.shelf()), Some(p.art()));
-        slib.packs = Some(p);
-    }
+    (wlib.shelf, slib.painted) = (Some(packs.shelf()), Some(packs.art()));
+    slib.packs = Some(packs);
     Ok(Libs {
         world: Some(Rc::new(wlib)),
         shared: Some(Rc::new(RefCell::new(slib))),
@@ -318,31 +323,21 @@ pub(super) fn load_libs(args: &Args, c: &mut dyn Canvas) -> Result<Libs, String>
     })
 }
 
-/// Lädt die gemalte Grafik, falls das Profil sie will und die Zeichenfläche sie kann: Gemeinsames und die Ebene von Film und
-/// Kulisse, die übrigen später neben dem Spiel. Fehlt Gemeinsames, bleibt alles beim Papierschnitt; fehlt nur etwas einer
-/// Ebene, bleibt es diese. Nie halb gemalt, nie ein Startfehler.
-fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Option<Packs> {
-    let first = film_need()?;
+/// Prüft die gemalte Grafik und lädt Gemeinsames samt der Ebene von Film und Kulisse, die übrigen kommen später neben dem
+/// Spiel. Fehlt etwas oder kann die Zeichenfläche nicht malen, startet kein Spiel; der Fehler ist die Meldung im Fenster.
+fn load_painted(grafik: &std::path::Path, c: &mut dyn Canvas) -> Result<Packs, String> {
+    let files = complete::files(grafik)?;
     if !c.can_paint() {
-        return None;
+        return Err("Diese Grafikkarte kann die gemalte Welt nicht zeichnen.".to_string());
     }
-    let packs = Planner::open()
-        .and_then(|book| Packs::open(grafik, Box::new(book), first, c))
-        .and_then(|p| p.ok_or_else(|| "Ordner fehlt (`task gen:gemalt`)".to_string()));
-    match packs {
-        Ok(p) => {
-            let art = p.art();
-            log::info(
-                "📂 Gemalte Grafik geladen",
-                &[("bewegungen", &art.len()), ("mib", &(art.bytes() >> 20))],
-            );
-            Some(p)
-        }
-        Err(e) => {
-            log::warn("🤒 Gemalte Grafik fehlt, Papierschnitt statt dessen", &[("err", &e)]);
-            None
-        }
-    }
+    let book = Box::new(Planner::open()?);
+    let packs = Packs::start(files, book, film_need(), c).map_err(|e| complete::broken(&e))?;
+    let art = packs.art();
+    log::info(
+        "📂 Gemalte Grafik geladen",
+        &[("bewegungen", &art.len()), ("mib", &(art.bytes() >> 20))],
+    );
+    Ok(packs)
 }
 
 #[cfg(test)]

@@ -1,12 +1,13 @@
 //! Gemalte Grafik (Entscheidung 015): Blätter aus `<grafik>/gemalt/<gruppe>/<id>/`, erzeugt von `task gen:gemalt`
 //! (`tools/paint`). Je Bewegung ein Raster aus Bildern, dazu optional Normalen (Licht auf Figuren) und Glut (Augen, Fenster,
-//! wird addiert). Dieses Modul zeigt, was gerade geladen ist; `packs.rs` lädt und gibt frei. Fehlt der Ordner, bleibt das Spiel
-//! beim Papierschnitt.
+//! wird addiert). Dieses Modul zeigt, was gerade geladen ist; `packs.rs` lädt und gibt frei. Fehlt etwas, meldet es schon der
+//! Start (`complete.rs`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use k3c_data::painted::is_level;
 use k3c_platform::{Canvas, Rect, TexId};
 
 use super::packs::Pack;
@@ -207,8 +208,7 @@ impl Painted {
 pub type Shelf = Rc<RefCell<Rc<Painted>>>;
 
 impl Library {
-    /// Die gemalte Grafik, wenn das Level sie zeigt, sein Paket geladen ist und die Zeichenfläche sie kann; sonst gilt der
-    /// Papierschnitt.
+    /// Die gemalte Grafik, wenn das Level eine gemalte Ebene ist, sein Paket geladen ist und die Zeichenfläche sie kann.
     pub fn painted_for(&self, level: &str, dst: &dyn Canvas) -> Option<Rc<Painted>> {
         if !dst.can_paint() {
             return None;
@@ -218,7 +218,7 @@ impl Library {
 
     /// Wie [`Library::painted_for`] ohne Zeichenfläche (Takt).
     pub fn painted_level(&self, level: &str) -> Option<Rc<Painted>> {
-        if !k3c_data::look::current().painted(level) {
+        if !is_level(level) {
             return None;
         }
         let art = match &self.shelf {
@@ -228,17 +228,16 @@ impl Library {
         art.covers(level).then_some(art)
     }
 
-    /// Stand des gemalten Pakets; `None`, wenn die Ebene Papier ist oder Papier bleibt.
+    /// Stand des gemalten Pakets; `None`, wenn das Level keine gemalte Ebene ist.
     pub fn pack_of(&self, level: &str) -> Option<Pack> {
-        if !k3c_data::look::current().painted(level) {
+        if !is_level(level) {
             return None;
         }
-        let state = self.packs.as_ref()?.state(level);
-        (state != Pack::Broken).then_some(state)
+        Some(self.packs.as_ref()?.state(level))
     }
 
-    /// Ob das gemalte Paket der Ebene gerade lädt: Ihre Hälfte ist dunkel, dort zeichnet niemand.
+    /// Ob das gemalte Paket der Ebene lädt oder kaputt ist: Ihre Hälfte ist dunkel, dort zeichnet niemand.
     pub fn loads(&self, level: &str) -> bool {
-        self.pack_of(level) == Some(Pack::Loading)
+        matches!(self.pack_of(level), Some(Pack::Loading | Pack::Broken))
     }
 }

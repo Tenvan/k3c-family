@@ -12,13 +12,17 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
   `plan_levels`, `diff_sheets`, `budget`.
 - `manifest.rs` (Papier-Manifest, `Manifest`, `Anim`, `read_manifest`, `resolve`, `group_assets`), `plan.rs` (`Plan`,
   `SheetSpec`: Pfade, Maße, Budget, nur Manifeste und PNG-Köpfe), `sheet.rs` (`Sheet` als Streifen auf der GPU,
-  `frame_at`, `draw`, `upload`), `png.rs` (Hülle um `k3c_rig::paint::read_png`), `budget.rs` (`Budget`, Texturbytes).
+  `frame_at`, `draw`, `upload`), `png.rs` (`read_png` vormultipliziert, `read_png_raw` für Datenbilder), `budget.rs` (`Budget`, Texturbytes).
 - Gemalte Blätter aus `gemalt/`: `painted_files.rs` (`Files`: Kennungen, Manifeste, Blätter lesen; nur Dateien), `painted.rs`
   (`Painted`: was gerade auf der GPU liegt, je Kennung ein Stück mit `Clip`, Merkpunkten und Bytes; `epoch(ebene)` steigt mit
   jedem neuen Laden), `packs.rs` (`Packs`: „gemeinsam“ immer, dazu höchstens zwei Ebenen; Vorladen, Frist, Freigeben,
-  kaputte Ebenen; was dazugehört, sagt `Book`, im Spiel `game/levels_painted.rs`), `effect_sheets.rs` (Blätter, die Effekte und Wetter brauchen, `covers` für `world`), `pack_faults.rs` (`Broken`: ein kaputtes Blatt sperrt die Ebene nur in der Welt, die es braucht), `pack_need.rs` (`Need` mit Ebene und Welt, `Book`, was gemeinsam ist), `pack_homes.rs` (`Homes`: `data/painted-packs.json`, auch welche Bewegungen niemand zeigt), `riders.rs` (ein Reiterblatt zerfällt in Licht und zwei Spielerfarben), `pack_riders.rs` (`Packs::ride`: lädt je Takt nur die gerittenen Farben, das alte Bild bleibt die Frist liegen; ein kaputtes Blatt macht jeden Reiter lahm, der es braucht), `pack_load.rs` (`Load`: ein Paket in Streifen
+  `lost`: einzelne kaputte Stücke, ohne die jede Ebene lädt; was dazugehört, sagt `Book`, im Spiel `game/levels_painted.rs`), `effect_sheets.rs` (Blätter, die Effekte und Wetter brauchen, `covers` für `world`), `pack_faults.rs` (`cut`: ein kaputtes Blatt fehlt nur im Bild, Boss-Gebiet und eigener Fluss weichen dem bisherigen; `Broken`: Ebene mit kaputter Tabelle oder Landschaft, den Grund liefert `Packs::fault`), `pack_need.rs` (`Need` mit Ebene und Welt, `Book`, was gemeinsam ist), `pack_homes.rs` (`Homes`: `data/painted-packs.json`, auch welche Bewegungen niemand zeigt und welche Stücke der Start verlangt), `riders.rs` (ein Reiterblatt zerfällt in Licht und zwei Spielerfarben), `pack_riders.rs` (`Packs::ride`: lädt je Takt nur die gerittenen Farben, das alte Bild bleibt die Frist liegen; ein kaputtes Blatt macht jeden Reiter lahm, der es braucht), `pack_load.rs` (`Load`: ein Paket in Streifen
   hochladen), `pack_river.rs` (`River`: lädt den eigenen Fluss einer Ebene oder den bisherigen, nie beide; ein kaputtes
   Flussblatt kostet nur den Fluss), `background.rs` (`Background`: Lesefäden mit begrenztem Kanal).
+- `complete.rs`: Prüfung beim Start (`files`): jedes Stück der Liste `pieces`, die Bewegungen der Effekte und die Tabellen der
+  gemalten Welt; der Fehler ist die einzeilige Meldung für den Spieler. `painted_files_check.rs` (`Files::flaw`) prüft ein
+  Stück: Manifest, Dateien da und nicht leer, bei Reitern beide Farben. Welche Ebenen gemalt sind, sagt
+  `k3c_data::painted::PAINTED_LEVELS`.
 - Bilder außerhalb der Pakete: `stills.rs` (`Stills`: große Einzelbilder wie Lade- und Weltbilder, frei nach dem ersten Bild
   ohne Anfrage), `worldview.rs` (`WorldViews`: welches Bild zu Welt und Tiefe gehört, `draw_view` mit drei Lagen, `STAND`: Bewegung von Trophäe und Weltkarte),
   `chartpack.rs` (`ChartPack`: alle Blätter der Seekarte). Karte und Ladebild liegen nie zugleich, das Hochladen teilen sie sich
@@ -48,9 +52,9 @@ Rig-Actor und zeichnen. Fehlt die Schrift, wird das mit Pfad gemeldet statt stil
 Gemalte Ebenen: `game/loading_beside.rs` meldet je Takt, wer wo steht und wohin er gleich geht (`Packs::want`) → Fäden lesen PNG
 und rechnen die Verkleinerungen → am Anfang von `draw` lädt `Packs::run` Streifen bis zum Budget des Bilds (`ROOM`, 4 MiB) hoch →
 mit dem letzten Streifen gilt die Ebene als bereit (`Library::painted_for`, `painted_level`). Bis dahin bleibt die Hälfte des
-Wartenden schwarz.
+Wartenden schwarz. Ist eine betretene Ebene kaputt, meldet `sync_packs` den Grund (`Game::report_fault`), sonst bliebe sie es für immer.
 
 ## Integration
 
 - Abhängigkeiten: `k3c-rig`, `k3c-data`, `k3c-platform`, `png`; Daten `data/paper.json`, `data/native.json`, `public/grafik/`, `public/rig/`.
-- Konsumenten: `actors`, `demo`, `devtools`, `fx`, `game`, `hud`, `menu`, `props`, `replay`, `still`, `world`.
+- Konsumenten: `actors`, `devtools`, `fx`, `game`, `hud`, `menu`, `props`, `replay`, `still`, `world`.

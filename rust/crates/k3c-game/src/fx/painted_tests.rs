@@ -345,7 +345,7 @@ fn film_ohne_status_zeichen() {
     }
 }
 
-/// Fehlt auch nur ein Blatt, bleibt alles beim Papierschnitt statt halb unsichtbar.
+/// Fehlt auch nur ein Blatt, zeigt `fx` kein halbes Bild.
 #[test]
 fn ein_fehlendes_blatt_schaltet_auf_papier() {
     assert_eq!(missing(&art()), None);
@@ -361,24 +361,22 @@ fn ein_fehlendes_blatt_schaltet_auf_papier() {
 }
 
 #[test]
-fn papier_bleibt_ohne_gemalte_grafik_und_im_profil_go() {
-    for (profile, painted) in [("k2c", false), ("go", true)] {
-        with_profile(profile, || {
-            let w = World::default();
-            let mut f = frame(&w);
-            f.events = vec![event_of(0, json!({"type": "kill", "x": 5.0}))];
-            let mut d = fx(painted);
-            d.listen(&f);
-            let own: Look = d.stage(0).expect("Stufe").effects[0].look;
-            assert_eq!(own, look(0xff5533, 34.0, 0.38, 6, Motion::Burst), "{profile}");
-            f.clock = 1.1;
-            let mut dst = sheet();
-            d.draw(&mut dst, &f, &cell());
-            dst.finish();
-            assert!(dst.paint_calls().is_empty(), "{profile}: nichts Gemaltes");
-            assert!(dst.instance_count() >= 7, "{profile}: Ring und Partikel");
-        });
-    }
+fn papier_bleibt_ohne_gemalte_grafik() {
+    with_profile("k2c", || {
+        let w = World::default();
+        let mut f = frame(&w);
+        f.events = vec![event_of(0, json!({"type": "kill", "x": 5.0}))];
+        let mut d = fx(false);
+        d.listen(&f);
+        let own: Look = d.stage(0).expect("Stufe").effects[0].look;
+        assert_eq!(own, look(0xff5533, 34.0, 0.38, 6, Motion::Burst));
+        f.clock = 1.1;
+        let mut dst = sheet();
+        d.draw(&mut dst, &f, &cell());
+        dst.finish();
+        assert!(dst.paint_calls().is_empty(), "nichts Gemaltes");
+        assert!(dst.instance_count() >= 7, "Ring und Partikel");
+    });
 }
 
 /// Die Blattliste liegt in `art` mit eigenen Namen; sie muss zu denen der Effekte passen.

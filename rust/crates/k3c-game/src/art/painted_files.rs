@@ -14,6 +14,8 @@ use super::painted::{Clip, Points};
 use super::png::{Rgba, read_png, read_png_raw};
 use super::riders::{RIDERS, split};
 
+#[path = "painted_files_check.rs"]
+mod check;
 #[cfg(test)]
 #[path = "painted_files_plan.rs"]
 mod plan;

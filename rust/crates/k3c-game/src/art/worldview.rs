@@ -57,16 +57,19 @@ impl WorldViews {
         Ok(p.views)
     }
 
+    /// Liest die Zuordnung aus data/paper.json.
+    pub fn read() -> Result<WorldViews, String> {
+        Self::parse(&super::datafile::read("paper.json")?)
+    }
+
     /// Die Zuordnung aus data/paper.json, einmal gelesen; ein Fehler steht im Log und liefert eine leere (alter Weg).
     pub fn shared() -> &'static WorldViews {
         static VIEWS: OnceLock<WorldViews> = OnceLock::new();
         VIEWS.get_or_init(|| {
-            super::datafile::read("paper.json")
-                .and_then(|raw| Self::parse(&raw))
-                .unwrap_or_else(|e| {
-                    k3c_platform::log::error("❌ Gemalte Weltbilder nicht lesbar", &[("err", &e)]);
-                    WorldViews::default()
-                })
+            Self::read().unwrap_or_else(|e| {
+                k3c_platform::log::error("❌ Gemalte Weltbilder nicht lesbar", &[("err", &e)]);
+                WorldViews::default()
+            })
         })
     }
 

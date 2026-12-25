@@ -12,7 +12,7 @@ Lader und Datenstrukturen aller JSON-Dateien aus `data/` samt den Prüfungen bei
 - Sim und Wirtschaft: `economy`, `troops`, `enemies`, `bosses`, `buildings`, `hub`, `monarch`, `waves`, `events`, `goals`, `story`, `difficulty`, `island_sizes`, `ship`, `guards`, `ruins`; neu für Rust (Go kennt sie nicht): `cargo`, `coop`, `festival`, `hermits`, `mounts`, `weather`.
 - Welt und Level: `biome`, `world` (Kopf der Welt-Dateien, `path`, `valid_id`), `ordered` (`Ordered<V>`: JSON-Objekt in Datei-Reihenfolge).
 - Balancing: `balance_hints`, `balance_targets` (`load_targets`).
-- Darstellung und Spiel: `look` mit `look_glow`, `look_sky`, `look_world`; `sizes`, `paper`, `light`, `painted` (Ebene des gemalten Looks aus `painted/<ebene>.json`; `painted_tones` Farbtafeln, `painted_light` Licht, Verschattung und Wasser, `painted_river` eigener Fluss einer Ebene, `painted_rows` Zeilen, `painted_words` ihre Wörter, `painted_tables` Zugriff je Faden), `scenes` (gemalte Szenen aus `painted-scenes/`, `load` und die Gebiete der Endbosse), `scenes_sea` (gemalte Seekarte), `native`, `render`, `sounds`, `stresstests`.
+- Darstellung und Spiel: `look` mit `look_glow`, `look_sky`, `look_world`; `sizes`, `paper`, `light`, `painted` (Ebene des gemalten Looks aus `painted/<ebene>.json`, `PAINTED_LEVELS`: welche es gibt; `painted_tones` Farbtafeln, `painted_light` Licht, Verschattung und Wasser, `painted_river` eigener Fluss einer Ebene, `painted_rows` Zeilen, `painted_words` ihre Wörter, `painted_tables` Zugriff je Faden), `scenes` (gemalte Szenen aus `painted-scenes/`, `load` und die Gebiete der Endbosse), `scenes_sea` (gemalte Seekarte), `native`, `render`, `sounds`, `stresstests`.
 - `omit.rs`: Hilfen für Go-`omitempty`. `*_tests.rs`, `testutil.rs`: Tests.
 
 ## Flow

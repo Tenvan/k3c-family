@@ -6,7 +6,7 @@ Cargo-Workspace des nativen Rust-Spiels (Projekt RSU, Port aus Go; Leitfaden `do
 ## Design
 - `Cargo.toml`: `members = ["crates/*"]`, Resolver 2, Edition 2024, `publish = false`; fremde Crates nur mit festen Versionen unter `[workspace.dependencies]` (`winit`, `wgpu`, `pollster`, `png`, `serde`, `serde_json`, `fontdue`, `gilrs`, `rodio`, `windows` mit Win32-Features nur für das Cheat-Fenster). Lints: `unsafe_code = "forbid"`, Clippy verbietet `unwrap`, `expect`, `panic`, `todo`, `unimplemented` und zu lange Funktionen (`too_many_lines`). Dazu `rust-toolchain.toml` (feste Toolchain mit rustfmt und clippy), `clippy.toml`, `rustfmt.toml`.
 - `crates/` (nach den Namen): `k3c-game` (Spiel), `k3c-platform` (Fenster, Zeichnen, Schleife über winit/wgpu), `k3c-rig` (Rig aus Teilen), `k3c-sim` (Simulation), `k3c-room` (Raum mit Stufen und Spielstand), `k3c-level` (Level-Generator), `k3c-balance` (Balancing und Testläufe), `k3c-data` (typisierte `data/*.json`), `k3c-rng` und `k3c-det` (deterministischer Zufall und bitgleiche Gleitkomma-Hilfen), `k3c-devwin` (Cheat-Fenster, F4 im Spiel) mit `k3c-devproto` (Protokoll Spiel ↔ Fenster, Named Pipe), `k3c-alloc-probe` (Allokationszähler für Tests).
-- Weitere Ordner: `paket/README.txt` (Beilage des Spielpakets), `demo/reiten.json`, `target/` (Build-Ausgabe).
+- Weitere Ordner: `paket/README.txt` (Beilage des Spielpakets), `target/` (Build-Ausgabe).
 - `Taskfile.yml` (Namensraum `rust`, Variablen `PAKET` = `dist/k3c-game`, `VERSION` aus `git describe` über `v*`-Tags):
   - Workspace: `build`, `test` (Filter über `CLI_ARGS`), `lint` (clippy `-D warnings`), `fmt`, `fmt:check`.
   - `run`: Spiel im Release aus der Repo-Wurzel starten, vorher `gen:paper` und `gen:gemalt`.

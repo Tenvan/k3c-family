@@ -6,12 +6,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
+use k3c_data::painted::{FOREST, is_level};
 use k3c_platform::{Canvas, Rect, log};
 use k3c_sim::state::World;
 
 use crate::art::packs::{LEVELS, Lair, Need, Pack, ROOM};
 use crate::art::{ArtError, LevelLoad, Levels};
 use crate::game::Game;
+use crate::game::fault::level_fault;
 use crate::game::levels::{stage_skins, wanted_assets};
 use crate::game::loading::exits::Exits;
 use crate::game::loading::riders::Wanted;
@@ -66,12 +68,12 @@ impl Game {
         !self.args.shots.is_empty() || (self.args.measure.seconds > 0.0 && !self.load.beside.settled)
     }
 
-    /// Stand des gemalten Pakets; `None`, wenn die Ebene Papier ist.
+    /// Stand des gemalten Pakets; `None`, wenn das Level keine gemalte Ebene ist.
     fn pack(&self, level: &str) -> Option<Pack> {
         self.parts.art.as_ref()?.library()?.borrow().pack_of(level)
     }
 
-    /// Ob die Ebene gemalt erscheinen soll, aber noch unterwegs ist.
+    /// Ob die Ebene gemalt ist, aber noch nicht bereit (unterwegs oder kaputt).
     pub(in crate::game) fn on_the_way(&self, level: &str) -> bool {
         self.pack(level).is_some_and(|p| p != Pack::Ready)
     }
@@ -85,13 +87,11 @@ impl Game {
 
     /// Ob der Film auf seine Landschaft wartet.
     pub(in crate::game) fn film_set_missing(&self) -> bool {
-        k3c_data::look::current()
-            .painted
-            .first()
-            .is_some_and(|l| self.on_the_way(l))
+        self.on_the_way(FOREST)
     }
 
-    /// Meldet den Paketen, wer wo steht und wohin es gleich gehen kann.
+    /// Meldet den Paketen, wer wo steht und wohin es gleich gehen kann. Ist eine betretene Ebene kaputt, zeigt das Spiel den
+    /// Grund; eine nur vorgeladene steht erst im Log.
     pub(super) fn sync_packs(&mut self) {
         let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
             return;
@@ -108,6 +108,7 @@ impl Game {
         }
         let tight = lib.borrow().stills_busy();
         self.look_at_riders(&mut b, tight);
+        let mut fault = None;
         if let Some(p) = lib.borrow_mut().packs.as_mut() {
             if moved {
                 p.forget(&b.here);
@@ -118,13 +119,17 @@ impl Game {
             }
             b.saddling = (moved || b.saddling) && !p.seated(b.riders.list());
             p.want(&b.here, &b.near);
+            let why = |n: &Need| p.fault(&n.level).map(|e| level_fault(&n.level, e));
+            fault = b.here.iter().find_map(why);
         }
         self.load.beside = b;
+        if let Some(msg) = fault {
+            self.report_fault(msg, true);
+        }
     }
 
     /// Schreibt `here` und `near` neu.
     fn look_around(&self, b: &mut Beside) {
-        let look = k3c_data::look::current();
         let skins = stage_skins(&self.frame.stages);
         if *b.skins != *skins {
             b.skins = Rc::new(skins.clone());
@@ -132,7 +137,7 @@ impl Game {
         self.island_world(&mut b.world);
         let film = self.film.is_some() && !self.sim.active();
         b.here.clear();
-        for st in self.frame.stages.iter().filter(|st| look.painted(&st.level)) {
+        for st in self.frame.stages.iter().filter(|st| is_level(&st.level)) {
             if b.here.iter().all(|n| n.level != st.level) {
                 let boss = st.world.as_deref().and_then(|w| w.lair_boss.as_ref());
                 b.here.push(Need {
@@ -150,7 +155,7 @@ impl Game {
         }
         if self.frame.stages.is_empty() {
             b.near.clear();
-            b.here.extend(film_need()); // die Kulisse hinter dem Menü
+            b.here.push(film_need()); // die Kulisse hinter dem Menü
             return;
         }
         self.watch(&mut b.exits);
@@ -165,7 +170,7 @@ impl Game {
                 let depth = e.depth;
                 let data = game_data().ok()?;
                 let level = data.biomes.iter().find(|x| x.depth == depth)?.id.clone();
-                look.painted(&level).then(|| Need {
+                is_level(&level).then(|| Need {
                     level,
                     lair: self.lair(depth),
                     skins: Rc::clone(&b.skins),
@@ -375,14 +380,13 @@ impl Game {
     }
 }
 
-/// Was Startfilm und Kulisse brauchen: die erste gemalte Ebene samt Endboss.
-pub fn film_need() -> Option<Need> {
-    Some(Need {
-        level: k3c_data::look::current().painted.first()?.clone(),
+/// Was Startfilm und Kulisse brauchen: die Oberwelt samt Endboss.
+pub fn film_need() -> Need {
+    Need {
+        level: FOREST.to_string(),
         lair: Lair::Guest,
-        skins: Rc::default(),
-        world: None,
-    })
+        ..Need::default()
+    }
 }
 
 const _: () = assert!(LEVELS >= 2, "zwei Spieler in zwei Ebenen");

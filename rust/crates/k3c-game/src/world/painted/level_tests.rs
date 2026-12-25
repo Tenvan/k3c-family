@@ -189,7 +189,7 @@ fn einzelne_quelle_bleibt_auf_jeder_insel_im_bild() {
     assert!(single > 0, "die Kristallhöhle hat eine einzelne Quelle");
 }
 
-/// Eine kaputte Datei der Höhle lässt den Wald gemalt, und die Höhle bleibt beim Papierschnitt.
+/// Eine kaputte Datei der Höhle lässt den Wald gemalt, und die Höhle zeichnet nichts Gemaltes.
 #[test]
 fn kaputte_datei_trifft_nur_ihre_ebene() {
     let mut batch = Batch::new();

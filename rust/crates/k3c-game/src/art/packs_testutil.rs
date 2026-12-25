@@ -76,10 +76,18 @@ impl Book for Shelfmark {
             .collect())
     }
 
-    fn check(&self, level: &str, _art: &Painted) -> Result<(), String> {
-        (!self.bad.contains(&level))
-            .then_some(())
-            .ok_or_else(|| "gewollt".to_string())
+    /// Jede Ebene braucht ihre Landschaft, wie im Spiel.
+    fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
+        if self.bad.contains(&level) {
+            return Err("gewollt".to_string());
+        }
+        let land = match level {
+            "forest" => "wald/baum-1",
+            "cave" => "hoehle/fels",
+            _ => "mine/stollen",
+        };
+        let there = art.clip(land, "ruhe").is_some();
+        there.then_some(()).ok_or_else(|| format!("{land} fehlt"))
     }
 }
 

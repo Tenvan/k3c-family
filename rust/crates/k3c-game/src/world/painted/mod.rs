@@ -2,7 +2,7 @@
 //! Stücken unter `gemalt/` zusammen und gibt der Grafikkarte Licht und Farben der Stunde. Aufbau und Maße folgen den
 //! Vorbildern, gerechnet wird in deren Punkten (`brush.rs`). Nur Darstellung, die Simulation bleibt unberührt.
 //!
-//! Jede Ebene hat ihren eigenen Zustand ([`Level`]): Ist ihre Datei oder ein Stück kaputt, bleibt nur sie beim Papierschnitt.
+//! Jede Ebene hat ihren eigenen Zustand ([`Level`]): Ist ihre Datei oder ein Stück kaputt, fehlt nur sie.
 
 mod cover;
 mod flood;
@@ -312,7 +312,7 @@ impl Levels {
                 }
                 Err(e) => {
                     log::error(
-                        "❌ Gemalte Ebene fehlt, Papierschnitt statt dessen",
+                        "❌ Gemalte Ebene lässt sich nicht zeichnen",
                         &[("ebene", &level), ("err", &e)],
                     );
                     Level::Broken(now)
@@ -328,7 +328,7 @@ impl Levels {
 }
 
 impl World {
-    /// Zeichnet den Teil als gemalte Welt; `false` = diese Zelle bleibt beim Papierschnitt.
+    /// Zeichnet den Teil als gemalte Welt; `false` = hier geht es nicht (keine gemalte Ebene oder Zeichenfläche).
     pub(super) fn draw_painted(&mut self, part: Part, dst: &mut dyn Canvas, f: &Frame, c: &Cell) -> bool {
         let Some(st) = stage_of(f, c) else {
             return false;

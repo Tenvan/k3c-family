@@ -27,13 +27,7 @@ impl Frame {
     /// Himmel der Szene, solange eine läuft.
     pub(crate) fn running_sky(&self) -> Option<Sky> {
         self.scene_at?;
-        self.scenes.last().map(|s| Sky {
-            x: s.scene.source.x,
-            strength: s.scene.source.strength,
-            height: s.scene.source.height,
-            side: s.scene.source.side,
-            night: s.scene.night,
-        })
+        self.scenes.last().map(|s| s.scene.sky())
     }
 
     pub(crate) fn push_lamp(&mut self, l: &Lamp) {

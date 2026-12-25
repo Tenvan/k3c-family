@@ -116,7 +116,8 @@ pub struct SceneGpu {
 }
 
 impl SceneGpu {
-    /// Baut Pipelines und feste Bilder; `None` (mit Meldung), wenn ein Shader nicht übersetzt: Dann bleibt der Papierschnitt.
+    /// Baut Pipelines und feste Bilder; `None` (mit Meldung), wenn ein Shader nicht übersetzt: Dann kann die Fläche nicht
+    /// malen, und das Spiel meldet es beim Start.
     pub fn new(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -124,18 +125,13 @@ impl SceneGpu {
         window: wgpu::TextureFormat,
     ) -> Option<Self> {
         let layouts = Layouts::new(device);
-        // Auch was erst der Treiber ablehnt (Format, Grenze), führt zum Papierschnitt statt zum Abbruch
+        // Auch was erst der Treiber ablehnt (Format, Grenze), führt zur Meldung statt zum Abbruch
         let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
         let built = pipes::build(device, &layouts, plain, window);
         let refused = pollster::block_on(scope.pop());
         let pipes = built
             .and_then(|p| refused.map_or(Ok(p), |e| Err(e.to_string())))
-            .map_err(|e| {
-                log::error(
-                    "❌ Gemalte Szene übersetzt nicht, Papierschnitt statt dessen",
-                    &[("err", &e)],
-                )
-            })
+            .map_err(|e| log::error("❌ Gemalte Szene übersetzt nicht", &[("err", &e)]))
             .ok()?;
         let image =
             |size: (u32, u32), px: &[u8]| super::gpu::filled(device, queue, size, px).create_view(&Default::default());

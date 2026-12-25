@@ -78,7 +78,7 @@ fn gebiet_laedt_mit_dem_bau_und_wird_frei() {
 #[test]
 fn startfilm_laedt_den_haeuptling_ohne_sein_gebiet() {
     let planner = Planner::open().unwrap();
-    let need = k3c_data::look::with_profile("k2c", crate::game::loading::beside::film_need).expect("Film");
+    let need = crate::game::loading::beside::film_need();
     let ids = planner.pieces(&need).unwrap();
     assert!(ids.iter().any(|id| id == "bosse/wald-haeuptling"), "{ids:?}");
     assert!(ground(&planner, &need).is_empty());

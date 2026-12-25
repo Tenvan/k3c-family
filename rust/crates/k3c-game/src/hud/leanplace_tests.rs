@@ -229,7 +229,7 @@ fn schrift_gross_und_klar() {
     assert!(contrast_ratio(crate::hud::drawlean::INK, BLACK) >= 4.5);
 }
 
-/// Ruhe: je Ansicht nur der Beutel, kein Kasten; im Profil `go` bleibt das volle HUD mit seinen Kästen.
+/// Ruhe: je Ansicht nur der Beutel, kein Kasten; ohne gemalte Blätter bleibt das volle HUD mit seinen Kästen.
 #[test]
 fn ruhe_ohne_kasten() {
     let Some(lib) = library() else { return };
@@ -247,7 +247,9 @@ fn ruhe_ohne_kasten() {
         }
         (c.rects, c.texts)
     };
-    let (rects, _) = run(&mut new(Some(Rc::clone(&lib)), Box::new(StubView)));
+    let Some(bare) = library() else { return };
+    bare.borrow_mut().painted = None;
+    let (rects, _) = run(&mut new(Some(bare), Box::new(StubView)));
     assert!(rects > 6, "volles HUD: {rects} Flächen");
     with_profile("k2c", || {
         let mut d = new(Some(lib), Box::new(StubView));

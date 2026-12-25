@@ -16,6 +16,9 @@ pub struct Homes {
     pub worlds: BTreeMap<String, Vec<String>>,
     /// Stück → Bewegungen, die gemalt sind, die das Spiel aber nirgends zeigt; sie laden nicht
     pub unseen: BTreeMap<String, Vec<String>>,
+    /// Zielgruppe → Stücke, die das Spiel beim Start verlangt (`complete.rs`)
+    #[serde(default)]
+    pub pieces: BTreeMap<String, Vec<String>>,
     /// Quellgruppen, die mit Absicht gemeinsam sind (nur zur Prüfung)
     #[cfg(test)]
     pub shared: std::collections::BTreeSet<String>,

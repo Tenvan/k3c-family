@@ -209,19 +209,24 @@ fn stuecke_stehen_mit_vollem_namen_in_der_liste() {
     assert!(l.is_sorted());
 }
 
-/// Jede Ebene, die es als Datei gibt, lädt und ist eingebettet.
+/// Jede Ebene, die es als Datei gibt, lädt, ist eingebettet und steht in der Liste der Ebenen; die Oberwelt ist die erste.
 #[test]
 fn alle_ebenen_laden() {
-    let mut n = 0;
+    let mut found = Vec::new();
     for e in std::fs::read_dir(crate::testutil::data_dir().join("painted")).expect("data/painted") {
         let name = e.expect("Eintrag").file_name().into_string().expect("Name");
         let level = name.strip_suffix(".json").expect("nur JSON");
         load(level, &raw(&super::file(level))).unwrap_or_else(|e| panic!("{e}"));
         let inside = crate::Source::Embedded.read(&super::file(level));
         assert_eq!(inside.expect("eingebettet"), raw(&super::file(level)));
-        n += 1;
+        found.push(level.to_string());
     }
-    assert_eq!(n, 5, "Wald und vier Tiefen");
+    let mut listed = PAINTED_LEVELS.map(String::from).to_vec();
+    found.sort();
+    listed.sort();
+    assert_eq!(found, listed, "Dateien unter data/painted und PAINTED_LEVELS");
+    assert_eq!(PAINTED_LEVELS[0], FOREST);
+    assert!(is_level("cave") && !is_level("mond"));
 }
 
 /// Die Farbtafeln und Bahnen des Walds sind seit der Teilung in Ebenen unverändert (B-1346): Prüfsumme vom Stand davor.

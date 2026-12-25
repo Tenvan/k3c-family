@@ -57,6 +57,11 @@ impl Rider {
     }
 }
 
+/// Kennungen der beiden Farben eines Reiterblatts.
+pub(super) fn colors(sheet: &str) -> [String; 2] {
+    [false, true].map(|second| format!("{sheet}{}", color(second)))
+}
+
 fn color(second: bool) -> &'static str {
     if second { SECOND } else { FIRST }
 }

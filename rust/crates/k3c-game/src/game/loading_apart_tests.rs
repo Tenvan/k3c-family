@@ -169,3 +169,6 @@ fn ladebildschirm_bleibt_stehen_bis_eine_haelfte_aufgeht() {
         assert!(!g.loading() && !g.all_dark(), "eine Hälfte ist offen");
     });
 }
+
+#[path = "loading_broken_tests.rs"]
+mod broken;
