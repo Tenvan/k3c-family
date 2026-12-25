@@ -137,15 +137,19 @@ pub fn skin_variants(base: &str) -> Vec<String> {
         .collect()
 }
 
-/// `crystal_kind`: Bild der Kristall-Ader je Farbe der Gewichts-Gruppe (B-900, B-901); blau ist das ursprüngliche
-/// `ader-kristall`.
+/// `crystal_kind`: Bild der Kristall-Ader je Farbe der Gewichts-Gruppe (B-900, B-901). Alle Farben teilen ein Blatt, ihr Licht
+/// kommt darüber ([`crystal_tone`], B-1395).
 fn crystal_kind(variant: &str) -> Option<&'static str> {
-    Some(match variant {
-        "blau" => "ader-kristall",
-        "violett" => "ader-kristall-violett",
-        "gruen" => "ader-kristall-gruen",
-        _ => return None,
-    })
+    matches!(variant, "blau" | "violett" | "gruen").then_some("ader-kristall")
+}
+
+/// `crystal_tone`: Bewegung von Licht und Schein der Kristall-Ader je Farbe; unbekannte leuchten wie `blau` (gemalt: Bernstein).
+pub fn crystal_tone(variant: &str) -> &'static str {
+    match variant {
+        "violett" => "violett",
+        "gruen" => "gruen",
+        _ => "blau",
+    }
 }
 
 /// `variant_look`: Bild der Variante aus dem Level (B-891): im Wald die Baumart (tanne, pappel, birke = Asset-ID), an

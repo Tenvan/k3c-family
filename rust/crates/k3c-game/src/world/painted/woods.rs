@@ -16,6 +16,9 @@ const OPEN_SECONDS: f64 = 1.2;
 const AWAY_SECONDS: f64 = 5.0;
 /// Halbe Breite, über die sich das Licht vom Waldrand nach innen verliert, in Units.
 const EDGE: usize = 13;
+/// Halbe Breite, über die der Schleier die Dichte mittelt, in Units; Anteile, bei denen er beginnt und schließt.
+const RIM: f64 = 9.0;
+const VEIL: (f32, f32) = (0.1, 0.9);
 /// Abstand der Laubvorhänge in Units.
 const CURTAIN_STEP: f64 = 11.0;
 /// Sekunden, die ein gefällter Baum fällt.
@@ -144,6 +147,21 @@ impl Woods {
         };
         let t = (p - i) as f32;
         get(i) * (1.0 - t) + get(i + 1.0) * t
+    }
+
+    /// Schleier 0 … 1 am Welt-x `u`: wie viel Waldgrund und Strahlen dort wirken. Am Rand läuft er über mehrere Units aus,
+    /// ohne Sprung und ohne Knick, schmale Lichtungen lässt er offen.
+    pub fn veil(&self, u: f64) -> f32 {
+        let (mut sum, mut all) = (0.0, 0.0);
+        for i in (u - RIM).floor() as i64..=(u + RIM).floor() as i64 {
+            let c = i as f64 + 0.5;
+            if (c - u).abs() < RIM {
+                let w = 1.0 + (std::f64::consts::PI * (c - u) / RIM).cos();
+                sum += w * f64::from(self.at(c));
+                all += w;
+            }
+        }
+        smooth(VEIL.0, VEIL.1, (sum / all) as f32)
     }
 
     /// Licht im Waldgrund: hell zum Rand hin, innen dunkel mit helleren Stellen.

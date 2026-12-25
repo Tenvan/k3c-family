@@ -1,5 +1,5 @@
 {
-  "next": 663,
+  "next": 672,
   "pieces": [
     {"code":"S1","name":"szene-abend","title":"Abend","part":"szenen"},
     {"code":"S2","name":"szene-nacht","title":"Nacht","part":"szenen"},
@@ -315,9 +315,9 @@
     {"code":"F312","name":"film-feuergeist","title":"Feuergeist: alle Bewegungen","part":"gegner","group":"Eisenstollen"},
     {"code":"F313","name":"film-lava-golem","title":"Lava-Golem (Miniboss): alle Bewegungen","part":"gegner","group":"Eisenstollen"},
     {"code":"F314","name":"film-schmelz-titan","title":"Schmelz-Titan (Endboss): alle Bewegungen","part":"gegner","group":"Eisenstollen"},
-    {"code":"S315","name":"rohstoff-tafel","title":"Alle Rohstoffe: Stein, Kupfer, Eisen, Brocken, Kristalle, Höhlenbusch","part":"spiel","group":"Rohstoffe der Tiefe"},
-    {"code":"S316","name":"rohstoff-kristall","title":"Kristalladern mit weichem Licht","part":"spiel","group":"Rohstoffe der Tiefe"},
-    {"code":"S317","name":"rohstoff-stein","title":"Steinader unter dem Deckenloch","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S315","name":"rohstoff-tafel","title":"Alle Adern: Stein, Kupfer, Eisen, Kristall in Bernstein, Rubin und Smaragd","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S316","name":"rohstoff-kristall","title":"Kristall-Ader als Abbauort: links ohne, rechts mit Zeichen","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S317","name":"rohstoff-stein","title":"Stein-Ader als Steinbruch: links ohne, rechts mit Zeichen","part":"spiel","group":"Rohstoffe der Tiefe"},
     {"code":"S318","name":"rohstoff-bau","title":"Bau des Endbosses als Kristallnest","part":"spiel","group":"Rohstoffe der Tiefe"},
     {"code":"S319","name":"rohstoff-grotte","title":"Grotten in der Kristallhöhle","part":"spiel","group":"Rohstoffe der Tiefe"},
     {"code":"S320","name":"rohstoff-geode","title":"Geode in der Kristallhöhle","part":"spiel","group":"Rohstoffe der Tiefe"},
@@ -334,7 +334,7 @@
     {"code":"S331","name":"spiel-eisen-schmiede","title":"Eisenstollen: Schmiede und Lava voraus","part":"spiel","group":"Eisenstollen im Spiel"},
     {"code":"S332","name":"spiel-eisen-zwei","title":"Eisenstollen mit zwei Spielern","part":"spiel","group":"Eisenstollen im Spiel"},
     {"code":"S333","name":"film-eisen-ritt","title":"Film: Ritt durch den Eisenstollen (27 s)","part":"spiel","group":"Eisenstollen im Spiel"},
-    {"code":"S334","name":"rohstoff-eisen","title":"Eisenadern im Eisenstollen","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S334","name":"rohstoff-eisen","title":"Eisen-Ader mit Erzwürfeln: links ohne, rechts mit Zeichen","part":"spiel","group":"Rohstoffe der Tiefe"},
     {"code":"S335","name":"mine-tag","title":"Mine am Tag: Bühne mit Hängelaterne und Förderrad","part":"spiel","group":"Mine im Spiel"},
     {"code":"S336","name":"mine-foerderrad","title":"Mine: Erzwand mit Kupferadern","part":"spiel","group":"Mine im Spiel"},
     {"code":"S337","name":"mine-abend","title":"Mine am Abend","part":"spiel","group":"Mine im Spiel"},
@@ -662,6 +662,15 @@
     {"code":"B659","name":"skizze-infoschild-turm","title":"Skizze: Info-Schild am Turm. Links steht, was er heute kann, rechts Stufe 2 mit Bild, Preis und dem, was fehlt.","part":"bauten","group":"Info-Schilder"},
     {"code":"B660","name":"skizze-infoschild-hoellenhund","title":"Skizze: Info-Schild am Höllenhund im Eisenstollen. Die Glutspur steht groß. Tempo und Ausdauer sind noch nicht festgelegt und stehen auf dem Wert deines Pferds.","part":"bauten","group":"Info-Schilder"},
     {"code":"B661","name":"skizze-infoschild-geteilt","title":"Skizze: Info-Schilder im geteilten Bildschirm. Oben der Turm, unten der Schimmel. Die Zeile des Tages rückt zur Seite, solange das Banner offen ist.","part":"bauten","group":"Info-Schilder"},
-    {"code":"B662","name":"skizze-infoschild-film","title":"Skizze: Film, das Banner geht auf, wenn der König steht, und zu, wenn er weiterreitet","part":"bauten","group":"Info-Schilder"}
+    {"code":"B662","name":"skizze-infoschild-film","title":"Skizze: Film, das Banner geht auf, wenn der König steht, und zu, wenn er weiterreitet","part":"bauten","group":"Info-Schilder"},
+    {"code":"S663","name":"rohstoff-kristall-film","title":"Film: Funkeln der Kristall-Ader","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S664","name":"rohstoff-kupfer","title":"Kupfer-Ader als Stollen: links ohne, rechts mit Zeichen","part":"spiel","group":"Rohstoffe der Tiefe"},
+    {"code":"S665","name":"radar-fluss","title":"Radar unten im Fluss über die ganze Breite","part":"spiel","group":"Anzeige"},
+    {"code":"S666","name":"radar-fluss-hoehle","title":"Radar im hellen Wasser der Höhle","part":"spiel","group":"Anzeige"},
+    {"code":"S667","name":"radar-zeichen","title":"Radar: alle Zeichen groß","part":"spiel","group":"Anzeige"},
+    {"code":"S668","name":"befund-waldrand","title":"Wald: Übergang von Waldgrund und Sonnenstrahlen zur Landschaft (links vorher, rechts nachher)","part":"spiel","group":"Befunde gemalte Welt"},
+    {"code":"S669","name":"befund-lager","title":"Lager hinter der äußersten Mauer, links und rechts (oben erste Mauer, unten weiter außen)","part":"spiel","group":"Befunde gemalte Welt"},
+    {"code":"S670","name":"nw9-trupp-mauer","title":"Trupp an der Mauer: jeder einzeln, ungleicher Abstand","part":"spiel","group":"Befunde gemalte Welt"},
+    {"code":"S671","name":"nw9-trupp-banner","title":"Trupp mit dem König unterwegs","part":"spiel","group":"Befunde gemalte Welt"}
   ]
 }

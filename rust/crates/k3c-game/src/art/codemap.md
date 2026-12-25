@@ -24,7 +24,7 @@ Rig-Bibliothek (`k3c-rig`) und die Schrift. Fachmodule holen ihre Bilder hier, d
   `chartpack.rs` (`ChartPack`: alle Blätter der Seekarte). Karte und Ladebild liegen nie zugleich, das Hochladen teilen sie sich
   mit den Paketen (`ROOM`).
 - Nur für Tests: `asked.rs` (merkt sich angefragte Papierblätter und Papier-Rigs, Farbformen mit ihrer Quelldatei, fehlende gemalte Blätter und welche Anzeige im Bild ist), `dry.rs` (`Dry`: alle gemalten Stücke
-  aus den Manifesten ohne Bilder), `painted_files_plan.rs` (geplanter Speicher eines Pakets).
+  aus den Manifesten ohne Bilder; `sheets`: nur die genannten), `record.rs` (`Record`: Zeichenfläche, die Bilder, Lage und Lichter mitschreibt), `painted_files_plan.rs` (geplanter Speicher eines Pakets).
 - `boss_ground.rs`: Geometrie und Blätter der Gebiete der Endbosse (NW8.4); `props` zeichnet, `world` spart die Deko aus.
 - `library_ahead.rs`: Papier-Sheets neben dem laufenden Spiel laden (`LevelLoad::step_ahead`). `brush.rs`
   (`Brush`, `View`, `Place`: Zeichnen in den Punkten der Vorbilder, 45,3 je Unit).

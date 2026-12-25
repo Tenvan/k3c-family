@@ -18,8 +18,8 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 | `core/body.ts`, `core/bake.ts` | Formenblatt und sein Backen zu Farbe und Normalen mit Pinselstrichen |
 | `core/brush.ts`, `core/image.ts`, `core/color.ts`, `core/noise.ts` | Striche, Bild mit vier float-Kanälen (vormultipliziert), Farben, Rauschen |
 | `core/pack.ts`, `core/png.ts` | Raster um den gemeinsamen Fußpunkt, PNG schreiben |
-| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `foes` (Gegner und Bosse), `stronghold`, `houses`, `things`, `effects` (Treffer, Staub, Geschosse), `spells` (Zauber der Klassen), `hud` und `hud-extra` (Anzeige), `seachart` (Seekarte), `worldviews` (Lade- und Weltbilder, Weltkarten, Trophäen nach `weltbilder/`; gehören in kein Paket, das Spiel lädt sie einzeln, `art/stills.rs`); `river-<tiefe>` (eigener Fluss je Tiefe nach `fluss-*/`, mit den Helfern aus `river/`) |
-| `assets/<gruppe>/` je Ebene | `cave`, `mine`, `ironhold`, `crystal` (Landschaft unter Tage), `foes-<tiefe>` (Gegner und Bosse), `forest-things` (nur Oberwelt), `depths` (Rohstoffe und Orte unter Tage), `lair` (Bau des Endbosses), `bossground-<tiefe>` samt `bossground-forest` (Gebiet des Endbosses) |
+| `assets/<gruppe>/` | die Stücke: `landscape`, `king`, `folk`, `foes` (Gegner und Bosse), `stronghold`, `houses`, `things`, `effects` (Treffer, Staub, Geschosse), `spells` (Zauber der Klassen), `hud` und `hud-extra` (Anzeige; Radar im Fluss: `anzeige/radar` und `anzeige/radar-band`), `seachart` (Seekarte), `worldviews` (Lade- und Weltbilder, Weltkarten, Trophäen nach `weltbilder/`; gehören in kein Paket, das Spiel lädt sie einzeln, `art/stills.rs`); `river-<tiefe>` (eigener Fluss je Tiefe nach `fluss-*/`, mit den Helfern aus `river/`) |
+| `assets/<gruppe>/` je Ebene | `cave`, `mine`, `ironhold`, `crystal` (Landschaft unter Tage), `foes-<tiefe>` (Gegner und Bosse), `forest-things` (nur Oberwelt), `depths` (was mehrere Tiefen teilen: Erzbrocken, Höhlenbusch, Bodenfeuer, Flächenschlag), `veins-<tiefe>` (Abbauorte: je Ader `idle` und das Zeichen des Auftrags als `idle+markiert`; `veins-crystal` malt Fels und erloschene Kristalle einmal, dazu als reine Farblagen zum Addieren `ader-kristall-licht` und `-schein` je Variante und den Stern `-funkeln` für die Merkpunkte `funkeln-1` …; Bausteine in `veins/`, das ist keine Gruppe), `lair` (Bau des Endbosses), `bossground-<tiefe>` samt `bossground-forest` (Gebiet des Endbosses) |
 | `assets/<gruppe>/` je Welt | `landscape-<welt>`, `houses-<welt>` (gleiche Kennungen und Maße wie `landscape` und `houses`), `things-worlds`, `foes-worlds`, `mounts-worlds` (Rappe und Kamel) |
 | Ordner ohne `index.ts` | gemeinsame Bauteile: `shared/build`, `river`, `bossground` (Risse, Schwärme, Schädel); Entwürfe weiterer Reittiere, noch nicht im Spiel: `mounts-beasts`, `mounts-forest`, `mounts-noble` |
 
@@ -50,7 +50,7 @@ Figuren und Bauten haben dazu je Bewegung:
 - `<name>.n.png` (Normalen): Rot und Grün = Normale x und y (0,5 = flach), Blau = Lichtanteil × (1 + Glanz) / 2, Deckkraft wie die Farbe.
 - `<name>.g.png` (Glut): leuchtet selbst, liegt deckend auf Schwarz, das Spiel addiert sie.
 
-`WALDGRUND` und `STRAHLEN` rechnet der Shader ohne Bild.
+`WALDGRUND` und `STRAHLEN` rechnet der Shader ohne Bild. Am Waldrand laufen beide über den Schleier aus (`saum` in `scene.wgsl`; Werte aus `Woods::veil` in `rust/crates/k3c-game/src/world/painted/woods.rs`, Mittel der Walddichte über 9 Units zu jeder Seite). Was im Waldgrund versinkt (Stämme und Laub mit `haze`, Nebel im Wald), folgt ihm und nimmt am Rand die Dunstfarbe an.
 
 ## Ablage
 - `<name>.png` (dazu `.n.png`, `.g.png`): Raster mit `spalten` Bildern je Zeile, 4096 Punkte breit höchstens, 4 Punkte Rand; Panoramen (`ring`) unbeschnitten.

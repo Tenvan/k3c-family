@@ -158,6 +158,8 @@ pub struct Scene {
     pub field_x: f32,
     pub forest: [f32; FIELD],
     pub glow: [f32; FIELD],
+    /// Schleier an denselben Stellen: wie viel Waldgrund und Strahlen wirken, am Waldrand weich auslaufend, unter Tage 1.
+    pub veil: [f32; FIELD],
     pub curtains: [Curtain; CURTAINS],
 }
 
@@ -216,7 +218,9 @@ impl Scene {
         self.curtains
             .iter()
             .for_each(|c| put([c.x, c.strength, c.depth, c.pattern]));
-        t.ramps.iter().flatten().for_each(|c| put(row(*c, 0.0)));
+        // Der Schleier steht im vierten Wert der ersten Farben, der sonst frei ist
+        let veil = self.veil.iter().copied().chain(std::iter::repeat(0.0));
+        t.ramps.iter().flatten().zip(veil).for_each(|(c, v)| put(row(*c, v)));
         self.surge.lift.as_chunks::<4>().0.iter().for_each(|c| put(*c));
         out
     }

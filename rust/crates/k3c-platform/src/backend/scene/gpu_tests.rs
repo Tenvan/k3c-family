@@ -60,6 +60,7 @@ fn scene(ray_k: f32) -> Scene {
         tones,
         // Strahlen stehen zwischen Stämmen, darum überall Wald
         forest: [1.0; 32],
+        veil: [1.0; 32],
         ..Scene::default()
     }
 }
@@ -306,4 +307,42 @@ fn hochwasser_hebt_nur_seine_stellen() {
     // Weiter vorn verschieben sich nur Glanzstriche, sie liegen über das ganze Bild waagerecht
     let dry = (0..176).map(|i| gap(1500, i * 4)).max().unwrap_or(0);
     assert!(dry <= 9, "neben dem Hochwasser (höchstens Schein): {dry}");
+}
+
+/// B-1390: Am Waldrand verlieren Waldgrund und Strahlen über den Schleier ihre Kraft, nicht an der Kante der Dichte.
+#[test]
+fn waldgrund_und_strahlen_laufen_am_rand_aus() {
+    let Ok(mut off) = Offscreen::open(W, H) else {
+        return;
+    };
+    // Links Wald, ab x = 960 frei; der Schleier fällt zwischen 640 und 1280
+    let mut edge = |art: Art| {
+        let c = off.canvas();
+        let mut s = scene(1.0);
+        s.source.disc = 0.0;
+        s.tones.haze_light = s.tones.haze;
+        s.forest = std::array::from_fn(|i| if i < 15 { 1.0 } else { 0.0 });
+        s.veil = std::array::from_fn(|i| (2.0 - i as f32 / 10.0).clamp(0.0, 1.0));
+        assert!(c.scene(&s));
+        let full = Affine {
+            a: 1920.0,
+            d: 1080.0,
+            ..Affine::IDENTITY
+        };
+        c.paint(None, Rect::new(0.0, 0.0, 1.0, 1.0), full, &Paint::new(art));
+        off.shoot().expect("Bild lesen")
+    };
+    for art in [Art::Depths, Art::Rays] {
+        let px = edge(art);
+        // Mittel über die Höhe: Streifen und Pinsel zählen nicht
+        let rows = 300..560;
+        let mean = |x: u32| rows.clone().step_by(4).map(|y| at(&px, x, y)).sum::<u32>() / 65;
+        let line: Vec<u32> = (400..1500).step_by(20).map(mean).collect();
+        let top = line.iter().copied().max().unwrap_or(0);
+        let worst = line.windows(2).map(|p| p[0].abs_diff(p[1])).max().unwrap_or(0);
+        assert!(top > 40, "{art:?} kommt an: {top}");
+        assert!(worst * 4 <= top, "{art:?} reißt ab: {worst} von {top}, {line:?}");
+        assert!(mean(1060) * 12 > top, "{art:?} reicht über die Kante hinaus: {line:?}");
+        assert!(mean(1480) <= 3, "{art:?} ist im Freien weg: {line:?}");
+    }
 }

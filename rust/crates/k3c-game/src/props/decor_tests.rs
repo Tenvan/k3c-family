@@ -306,15 +306,17 @@ fn gemalte_adern_leuchten_ohne_scheiben() {
         density: 45.3,
         stride: 0.0,
     };
-    let ids = ["objekte/ader-kristall", "objekte/ader-kristall-violett"];
+    let discs = |p: &Planner| p.body.iter().filter(|it| it.shape == Shape::Circle).count();
     let mut p = Planner::new(None);
-    p.art = Some(std::rc::Rc::new(Painted::of(ids.map(|id| (id, "idle", clip)))));
+    p.decor(&crystal_world(2), &Camera::default(), 0.0);
+    assert!(discs(&p) == 8 && p.shine.is_empty(), "ohne Blatt je Ader zwei Scheiben");
+    p = Planner::new(None);
+    p.art = Some(std::rc::Rc::new(Painted::of([("objekte/ader-kristall", "idle", clip)])));
     let mut w = crystal_world(2);
     p.decor(&w, &Camera::default(), 0.0);
     let xs: Vec<f64> = p.shine.iter().map(|s| s.x).collect();
-    assert_eq!(xs, [20.0, 30.0, 50.0], "blau, violett und unbekannt sind gemalt");
-    let discs = |p: &Planner| p.body.iter().filter(|it| it.shape == Shape::Circle).count();
-    assert_eq!(discs(&p), 2, "nur die grüne Ader ohne Blatt behält ihren Schein");
+    assert_eq!(xs, [20.0, 30.0, 40.0, 50.0], "alle Farben teilen das Blatt");
+    assert_eq!(discs(&p), 0);
     for x in 0..6 {
         w.nodes.push(ResourceNode {
             kind: "crystalVein".to_string(),

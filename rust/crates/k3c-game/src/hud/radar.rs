@@ -1,8 +1,6 @@
-//! Port von `native/k3c-game/hud/radar.go`.
-//!
-//! Radar (B-090): eine schmale Leiste über das ganze Level mit Burg, Portalen, Ausgang, Treppen, Gegnern und Monarchen
-//! sowie dem Kamera-Ausschnitt der Zelle. Sie sitzt an der Unterkante der Zelle im Fluss (layout.go, B-915). Reine
-//! Rechnung in einen wiederverwendeten Puffer; gezeichnet wird in drawworld.go (drawRadar).
+//! Radar (B-090, B-1387): was auf der Ebene liegt, als Marken über ihre ganze Breite, dazu der Ausschnitt der Kamera.
+//! Reine Rechnung in einen wiederverwendeten Puffer. Gezeichnet wird in der gemalten Welt über die volle Breite der Hälfte
+//! im Fluss (`radar_plan.rs`, `radar_draw.rs`), im Papierschnitt als schmale Leiste (`drawworld.rs › draw_radar`).
 
 use super::texts::name_of;
 use crate::view::cell::Camera;
@@ -10,21 +8,38 @@ use crate::view::frame::Stage;
 use k3c_sim::state::World;
 use k3c_sim::world::travel::exit_open;
 
-/// RadarKind ist die Art eines Markers (Zeichenreihenfolge: Burg, Portale, Ausgang, Treppen, Gegner, Monarchen).
+/// RadarKind ist die Art eines Markers.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RadarKind {
     #[default]
     Castle,
     Portal,
     Exit,
-    Stairs,
+    Harbor,
+    StairsUp,
+    StairsDown,
+    Vein(Ore),
     Enemy,
+    Boss,
     Player,
-    /// liegende Flaschenpost (GS4.7)
-    Bottle,
-    /// markiertes Ziel der Flaschenpost (GS4.7)
-    Goal,
 }
+
+/// Was eine Ader führt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ore {
+    Stone,
+    Copper,
+    Iron,
+    Crystal,
+}
+
+/// Knoten der Sim, die eine Ader sind.
+pub const VEINS: [(&str, Ore); 4] = [
+    ("stoneVein", Ore::Stone),
+    ("copperVein", Ore::Copper),
+    ("ironVein", Ore::Iron),
+    ("crystalVein", Ore::Crystal),
+];
 
 /// RadarMarker ist ein Marker: Lage 0..1 entlang der Levelbreite; nur bei Monarchen Index, eigen und gefallen.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -63,17 +78,27 @@ pub fn radar_markers(out: &mut Vec<RadarMarker>, w: &World, self_index: i64) {
         out.push(marker(RadarKind::Portal, x));
     }
     for e in &w.level.entities {
-        if e.kind == "exit" && exit_open(w) {
-            out.push(marker(RadarKind::Exit, e.x));
+        match e.kind.as_str() {
+            "exit" if exit_open(w) => out.push(marker(RadarKind::Exit, e.x)),
+            "harbor" => out.push(marker(RadarKind::Harbor, e.x)),
+            _ => {}
         }
     }
     for s in &w.sites {
-        if s.kind == "stairsUp" || s.kind == "stairsDown" {
-            out.push(marker(RadarKind::Stairs, s.x));
+        match s.kind.as_str() {
+            "stairsUp" => out.push(marker(RadarKind::StairsUp, s.x)),
+            "stairsDown" => out.push(marker(RadarKind::StairsDown, s.x)),
+            _ => {}
+        }
+    }
+    for n in &w.nodes {
+        if let Some((_, ore)) = VEINS.iter().find(|(kind, _)| *kind == n.kind) {
+            out.push(marker(RadarKind::Vein(*ore), n.x));
         }
     }
     for e in &w.enemies {
-        out.push(marker(RadarKind::Enemy, e.x));
+        let kind = if e.boss { RadarKind::Boss } else { RadarKind::Enemy };
+        out.push(marker(kind, e.x));
     }
     for p in &w.players {
         out.push(RadarMarker {

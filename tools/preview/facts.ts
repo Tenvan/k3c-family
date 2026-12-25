@@ -38,7 +38,7 @@ const LABELS: Record<string, string> = {
   greed: 'Gierling', goblin: 'Goblin', goblinArcher: 'Goblin-Bogenschütze', wolf: 'Wolf', bat: 'Fledermaus', caveTroll: 'Höhlentroll', skeleton: 'Skelett',
   zombie: 'Zombie', ratSwarm: 'Rattenschwarm', mineGhost: 'Minengeist', lavaSlime: 'Lavaschleim', ironBeetle: 'Eisenkäfer', fireSpirit: 'Feuergeist',
   crystalSpider: 'Kristallspinne', shardling: 'Splitterwicht', crystalGuardian: 'Kristallwächter', widthUnits: 'Breite', new: 'neu',
-  bottles: 'Flaschenpost', brightness: 'Helligkeit', buyOffsetUnits: 'Stand für Käufe', sellOffsetUnits: 'Stand für Verkäufe', castleRadiusUnits: 'Platz der Burg',
+  brightness: 'Helligkeit', buyOffsetUnits: 'Stand für Käufe', sellOffsetUnits: 'Stand für Verkäufe', castleRadiusUnits: 'Platz der Burg',
   castleSpareHammer: 'Ersatzhammer an der Burg', ceilingHeight: 'Deckenhöhe', clearRadiusUnits: 'freier Raum um Bauplätze', copperDensity: 'Kupferdichte',
   crystalColors: 'Kristallfarben', crystalDensity: 'Kristalldichte', edgeMarginUnits: 'Abstand zum Rand', galleryWidth: 'Gangbreite', glow: 'Leuchten',
   grottoShare: 'Anteil Grotten', homeRadiusUnits: 'Umkreis der Bürger', ironDensity: 'Eisendichte', islandStartStock: 'Vorrat am Anfang', lavaShare: 'Anteil Lava',

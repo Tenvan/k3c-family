@@ -58,7 +58,7 @@ export type Kristall = readonly [x: number, y: number, l: number, b: number, w: 
 export interface Edelstein { toene: Toene; licht: RGB }
 
 /** Lage eines Kristalls: u quer (−1 … 1), v längs (0 Fuß … 1 Spitze). */
-function form([x, y, l, br, w, seed]: Kristall) {
+export function kristallform([x, y, l, br, w, seed]: Kristall) {
   const q = lage(x, y, w), e = -0.15 + 0.4 * hash2(seed, 3), zu = 0.86, s1 = 0.72 + 0.1 * hash2(seed, 5), s2 = 0.64 + 0.12 * hash2(seed, 7), sp = (hash2(seed, 9) - 0.5) * 0.5;
   const p = (u: number, v: number): P2 => q.p((u * br) / 2, -v * l);
   return { p, e, zu, s1, s2, sm: Math.min(s1, s2) - 0.05, sp };
@@ -66,7 +66,7 @@ function form([x, y, l, br, w, seed]: Kristall) {
 
 /** Malt einen Kristall aus zwei Längsflächen und zwei Spitzenflächen, danach das Licht auf seinen Kanten. */
 export function kristall(b: Blatt, k: Kristall, { toene: [g, d, h] }: Edelstein): void {
-  const { p, e, zu, s1, s2, sm, sp } = form(k), [x, y, l, br, w, seed] = k, spitze = p(sp * zu, 1);
+  const { p, e, zu, s1, s2, sm, sp } = kristallform(k), [x, y, l, br, w, seed] = k, spitze = p(sp * zu, 1);
   const c = Math.cos(w), s = Math.sin(w), hoch = (X: number, Y: number) => klemme(((X - x) * s - (Y - y) * c) / l);
   const ton = (a: number): Farbe => (X, Y) => {
     const v = hoch(X, Y), n = fbm(((X - x) * c + (Y - y) * s) / (br * 0.14) + seed, v * 3, 3, seed) - 0.5, wolke = fbm(X / (br * 0.5) + seed, Y / (br * 0.6), 2, seed + 2) - 0.5, t = a + n * 0.4 + wolke * 0.5 + (v - 0.45) * 0.5;
@@ -88,7 +88,7 @@ export function kristall(b: Blatt, k: Kristall, { toene: [g, d, h] }: Edelstein)
 
 /** Licht im Innern, am hellsten in der Höhe `hoch` (0 Fuß … 1 Spitze). */
 export function innenlicht(g: Glut, k: Kristall, { licht }: Edelstein, staerke: number, hoch = 0.34): void {
-  const { p, sp } = form(k), br = k[3], a = p(0.05, 0.02), m = p(0.1, 0.42), z = p(sp * 0.6, 0.9);
+  const { p, sp } = kristallform(k), br = k[3], a = p(0.05, 0.02), m = p(0.1, 0.42), z = p(sp * 0.6, 0.9);
   g.zug([[...a, br * 0.4], [...m, br * 0.36], [...z, br * 0.1]], (t, rand) => [licht, staerke * (1 - rand) ** 1.2 * Math.exp(-(((t - hoch) / 0.34) ** 2))]);
 }
 

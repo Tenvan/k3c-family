@@ -111,6 +111,7 @@ impl Painter {
             match it.shape {
                 Shape::Sprite if works.is_some_and(|w| w.sprite(dst, c, it)) => {}
                 Shape::Tiles if works.is_some_and(|w| w.tiles(dst, c, it)) => {}
+                Shape::Glow => works.iter().for_each(|w| w.glow(dst, c, it)),
                 Shape::Sprite => sprite(dst, it, lib.as_deref(), c, clock),
                 Shape::Tiles => tiles(dst, it, lib.as_deref(), c),
                 Shape::Text => {

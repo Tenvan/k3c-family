@@ -70,7 +70,7 @@ function keysOf(id: string, file: Json, special: string[]): string[] {
 
 const depthsOf = (island: Json): number[] => (Array.isArray(island.depths) ? island.depths.map(Number) : []);
 
-/** Geschichte in lesbaren Zeilen; die Wörterliste und die Flaschenpost gehören nicht dazu. */
+/** Geschichte in lesbaren Zeilen; die Wörterliste gehört nicht dazu. */
 function storyOf(value: unknown): Fact[] {
   const names: Record<string, string> = { start: 'Beginn', arrival: 'Ankunft', boss: 'Vor dem Endboss', done: 'Nach dem Sieg', end: 'Ende' };
   return Object.entries(record(value)).filter(([key]) => key in names)

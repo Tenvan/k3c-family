@@ -1,11 +1,14 @@
 //! Port von `native/k3c-game/props/plan.go` (Teil 3: feste Objekte und Natur): `entities`, `exit_sign`,
 //! `entity_shape`, `nodes`, `node_shape`, `plantation_tree`.
 
+use std::rc::Rc;
+
 use k3c_data::painted_tables::paints_trees;
 use k3c_sim::state::{ResourceNode, World};
 use k3c_sim::world::travel::exit_open;
 
 use super::boss_ground;
+use super::buildings::Look;
 use super::data::values;
 use super::nature::{
     anim_phase, deco_roots, entity_look, mine_sign_look, node_look, object, on_plot, painted_rock_look, variant_look,
@@ -16,6 +19,8 @@ use super::plan_combat::portal_down;
 use super::plan_lair::LAIR_HALF;
 use super::plan_objects::fell_shrink;
 use super::sites::{TextKey, TextWhat};
+use super::veins::{REACH, is_vein};
+use crate::art::Painted;
 use crate::view::cell::Camera;
 
 /// `PENNANT_MAX`: höchste Lage von Balken über Knoten (Baumhöhe, pennant.ts › PENNANT_MAX_HEIGHT).
@@ -61,6 +66,9 @@ impl Planner {
                 continue;
             };
             let x = e.x + dx;
+            if e.kind == "recruitCamp" && !w.camps.iter().any(|c| c.x == e.x) {
+                continue; // B-1392: unter Tage und nach seinem Fall gibt es das Lager nicht mehr
+            }
             if e.kind == "exit" && !exit_open(w) {
                 continue; // B-1385: kein Tiefen-Eingang, weder Bild noch Schild
             }
@@ -77,7 +85,7 @@ impl Planner {
     }
 
     /// `exit_sign`: „Tiefe n / alle hierher“ über dem Ausgang, ohne tiefere Stufe „verschüttet“.
-    pub fn exit_sign(&mut self, w: &World, l: super::buildings::Look, x: f64) {
+    pub fn exit_sign(&mut self, w: &World, l: Look, x: f64) {
         let h = self.size(l).map_or_else(|| px(180.0), |(_, h)| h);
         let mut n = w.biome.depth + 1;
         if !values().depths.contains(&n) {
@@ -123,61 +131,70 @@ impl Planner {
     }
 
     /// `nodes`: Bäume, Felsen, Erz, Büsche und Adern mit Deko-Wurzeln, Abbau-Schild und Fortschritt; Plantage-Bäume später.
+    /// Die Adern kommen zuletzt, sonst verdecken Findlinge ihren Karren, ihre Hacke und das Zeichen des Auftrags.
     pub fn nodes(&mut self, w: &World, k: &Camera, biome: &str) {
-        for n in &w.nodes {
-            if !visible(k, n.x, 3.0) || self.plantation_tree(w, n) {
-                continue;
-            }
-            let drawn = self.art.is_some() && n.kind == "tree" && paints_trees(biome);
-            if n.kind == "tree" && !drawn {
-                self.roots.clear();
-                let per = values().roots_by_biom.get(biome).copied().unwrap_or(0);
-                deco_roots(&mut self.roots, n.x, biome, per);
-                for i in 0..self.roots.len() {
-                    self.sprite(object("wurzel"), n.x + self.roots[i], 0.0, 0);
+        for (veins, half) in [(false, 3.0), (true, REACH)] {
+            for n in w.nodes.iter().filter(|n| is_vein(&n.kind) == veins) {
+                if visible(k, n.x, half) && !self.plantation_tree(w, n) {
+                    self.node(n, biome);
                 }
             }
-            // Welt-Skins (B-994) tauscht `apply_skins` am Ende von `plan`; `size` misst schon das Ersatz-Asset
-            let painted = painted_rock_look(n.x);
-            let l = if n.kind == "rock"
-                && self
-                    .art
-                    .as_ref()
-                    .is_some_and(|a| a.clip(painted.asset, painted.anim).is_some())
-            {
-                painted
-            } else {
-                variant_look(&n.kind, &n.variant, biome, n.x).unwrap_or_else(|| node_look(&n.kind, n.x, biome))
-            };
-            let h = if drawn {
-                px(158.0)
-            } else if let Some((_, h)) = self.size(l) {
-                self.body.push(Item {
-                    shape: Shape::Sprite,
-                    look: l,
-                    x: n.x,
-                    phase: anim_phase(n.x, 8),
-                    sy: fell_shrink(n.progress),
-                    ..Default::default()
-                });
-                h
-            } else {
-                self.node_shape(&n.kind, n.x);
-                px(158.0)
-            };
-            if n.marked && !self.sprite(mine_sign_look(&n.kind), n.x - px(24.0), 0.0, anim_phase(n.x, 4)) {
-                Planner::rect(
-                    &mut self.body,
-                    n.x - px(24.0),
-                    px(14.0),
-                    px(40.0),
-                    px(40.0),
-                    [176, 137, 104, 255],
-                );
+        }
+    }
+
+    /// `node`: ein Knoten mit Zeichen und Fortschritt.
+    fn node(&mut self, n: &ResourceNode, biome: &str) {
+        let drawn = self.art.is_some() && n.kind == "tree" && paints_trees(biome);
+        if n.kind == "tree" && !drawn {
+            self.roots.clear();
+            let per = values().roots_by_biom.get(biome).copied().unwrap_or(0);
+            deco_roots(&mut self.roots, n.x, biome, per);
+            for i in 0..self.roots.len() {
+                self.sprite(object("wurzel"), n.x + self.roots[i], 0.0, 0);
             }
-            if n.progress > 0.0 {
-                self.bar(n.x, h.min(pennant_max()) + px(28.0), px(50.0), n.progress, GOLD);
-            }
+        }
+        let l = self.look_of(n, biome);
+        let h = if drawn {
+            px(158.0)
+        } else if let Some((_, h)) = self.size(l) {
+            self.body.push(Item {
+                shape: Shape::Sprite,
+                look: l,
+                x: n.x,
+                phase: anim_phase(n.x, 8),
+                sy: fell_shrink(n.progress),
+                ..Default::default()
+            });
+            self.vein_lights(n);
+            h
+        } else {
+            self.node_shape(&n.kind, n.x);
+            px(158.0)
+        };
+        if n.marked && !self.vein_mark(n, l) {
+            self.mine_sign(n);
+        }
+        if n.progress > 0.0 {
+            self.bar(n.x, h.min(pennant_max()) + px(28.0), px(50.0), n.progress, GOLD);
+        }
+    }
+
+    /// Bild des Knotens; Welt-Skins (B-994) tauscht `apply_skins` am Ende von `plan`, `size` misst schon das Ersatz-Asset.
+    fn look_of(&self, n: &ResourceNode, biome: &str) -> Look {
+        let painted = painted_rock_look(n.x);
+        let there = |a: &Rc<Painted>| a.clip(painted.asset, painted.anim).is_some();
+        if n.kind == "rock" && self.art.as_ref().is_some_and(there) {
+            return painted;
+        }
+        variant_look(&n.kind, &n.variant, biome, n.x).unwrap_or_else(|| node_look(&n.kind, n.x, biome))
+    }
+
+    /// Abbau-Schild links am Knoten.
+    fn mine_sign(&mut self, n: &ResourceNode) {
+        let x = n.x - px(24.0);
+        if !self.sprite(mine_sign_look(&n.kind), x, 0.0, anim_phase(n.x, 4)) {
+            let brown = [176, 137, 104, 255];
+            Planner::rect(&mut self.body, x, px(14.0), px(40.0), px(40.0), brown);
         }
     }
 

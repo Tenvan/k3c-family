@@ -1,6 +1,7 @@
 // Das Kristallherz, die Sonne der Halle: eine Druse auf fernen Türmen, dazu Hof, Lichtbahnen, ferner See und Glanzbahn auf dem Fluss.
 // Alle Teile haben die Mitte des Herzens als Fußpunkt; das Spiel lässt Hof, Bahnen und Glanz mit dem Herzschlag atmen.
 import { Bild, fbm, glatt, hex, klemme, mix, mix3, reihe, strich, zufall, type Ebenen, type RGB, type Stueck } from '../../core';
+import { halbiert } from '../mine/common';
 import { Grund, HALB, ruhend } from './common';
 import { LICHT, schein } from './glow';
 import { p, prisma, prismen, type Malweise } from './prism';
@@ -57,7 +58,7 @@ function hof(): Ebenen {
   return { farbe: b, fx: m, fy: m };
 }
 
-/** Bahnen vom Herzen in die Halle, halber Maßstab. Sie sind an wenigen Winkeln breit und hell und lösen sich im Dunst auf. */
+/** Bahnen vom Herzen in die Halle: ganz weich, darum im Viertel des Maßstabs. Sie sind an wenigen Winkeln breit und hell und lösen sich im Dunst auf. */
 const BAHNEN = [[2.62, 0.13, 1], [2.36, 0.05, 0.4], [2.05, 0.035, 0.42], [1.78, 0.05, 0.3], [1.42, 0.03, 0.34], [1.12, 0.06, 0.4], [0.86, 0.03, 0.3], [0.5, 0.1, 0.78], [0.2, 0.03, 0.26], [3.02, 0.05, 0.4], [-0.5, 0.07, 0.22], [-1.0, 0.05, 0.16], [-2.1, 0.06, 0.16], [-2.66, 0.07, 0.24], [3.6, 0.03, 0.18]] as const;
 
 function bahnen(): Ebenen {
@@ -111,6 +112,6 @@ function bruchbahn([dx, breit, stark, seed]: Bruch): Ebenen {
 
 const halb = { masstab: HALB };
 export const herzteile: Stueck[] = [
-  ruhend('herz', herz), ruhend('herz-sockel', sockel, halb), ruhend('herz-hof', hof, { masstab: HALB / 2 }), ruhend('herz-bahnen', bahnen, halb), ruhend('fernsee', fernsee), ruhend('glanzbahn', glanzbahn),
+  ruhend('herz', herz), ruhend('herz-sockel', sockel, halb), ruhend('herz-hof', hof, { masstab: HALB / 2 }), ruhend('herz-bahnen', () => halbiert(bahnen()), { masstab: HALB / 2 }), ruhend('fernsee', fernsee), ruhend('glanzbahn', glanzbahn),
   ...BRUCH.map((q, i) => ruhend(`bruchbahn-${i + 1}`, () => bruchbahn(q), halb)),
 ];

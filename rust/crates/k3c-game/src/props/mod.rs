@@ -49,7 +49,6 @@ pub mod painted;
 pub mod pending;
 pub mod plan;
 pub mod plan_board;
-pub mod plan_bottle;
 pub mod plan_castle;
 pub mod plan_combat;
 pub mod plan_cost;
@@ -65,6 +64,7 @@ pub mod plan_sites_marks;
 mod rim;
 pub mod simview;
 pub mod sites;
+pub mod veins;
 
 #[cfg(test)]
 mod assets_tests;
@@ -121,6 +121,8 @@ mod sites_tests;
 mod sizes_sites_tests;
 #[cfg(test)]
 mod testutil;
+#[cfg(test)]
+mod veins_tests;
 #[cfg(test)]
 mod walls_tests;
 

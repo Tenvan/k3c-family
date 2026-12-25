@@ -1,5 +1,5 @@
-// Pfähle mit Zeichen: Axt, Spitzhacke, Signalhorn; dazu das Gestell für die Schilde und die Flaschenpost.
-import { Blatt, glatt, glied, hex, klemme, kurve, mix3, type Ebenen, type Gl, type Pt, type Stueck } from '../../core';
+// Pfähle mit Zeichen: Axt, Spitzhacke, Signalhorn; dazu das Gestell für die Schilde.
+import { Blatt, glatt, glied, hex, klemme, kurve, mix3, type Ebenen, type Gl, type Stueck } from '../../core';
 import { fertig, GOLD, GOLD_H, holz, kippe, lage, LEDER, metall, SEIL, STAHL, STAHL_D, STAHL_H, stein, still, stueck, type Farbe, type P2 } from './common';
 import { axt } from './gearIcons';
 import { Glut } from './glow';
@@ -70,26 +70,9 @@ function gestell(): Ebenen {
   return fertig(b);
 }
 
-/** Flaschenpost: grünes Glas mit Korken und Schriftrolle, halb im Sand. */
-function flaschenpost(): Ebenen {
-  const b = new Blatt(84, 60, 6, -42, -48), l = lage(-2, -12, -0.42), koerper: Pt[] = [[-23, -7.6], [-24.6, 0], [-23, 7.6], [-14, 9], [4, 8.6], [12, 5.6], [16, 3.4, 1], [26, 3.2, 1], [26, -3.2, 1], [16, -3.4, 1], [12, -5.6], [4, -8.6], [-14, -9]];
-  b.form(kurve(l.pt(koerper)), { f: hex('#1f4b45'), rund: 6, glanz: 0.6, lk: 0.7 });
-  b.form(kurve(l.pt([[-17, -5.6, 1], [6, -5, 1], [6.6, 4.4, 1], [-17, 5, 1]])), { f: (x, y) => mix3(hex('#f0dfb4'), hex('#b28e58'), klemme(Math.abs(y + 12 + x * 0.4) / 9)), rund: 3.4, ao: 0.5, aoR: 2, win: -0.42 });
-  b.strich(l.gl([[-5.4, -5.6, 1.3], [-5, 0, 1.5], [-5.4, 5, 1.3]]), hex('#b8263a'), { ao: 0.4, aoR: 1 });
-  b.form(kurve(l.pt(koerper)), { f: (x, y) => mix3(hex('#4fa58c'), hex('#a9ecd0'), klemme(-(y + 12 + x * 0.42) / 10)), rund: 6, ao: 0, a: 0.27, glanz: 1, win: -0.42 });
-  b.strich(l.gl([[-19, -6, 0.5], [-8, -7, 0.95], [3, -6.4, 0.4]]), [1.2, 1.3, 1.25], { glanz: 1, a: 0.9 }).strich(l.gl([[-19, 6.4, 0.4], [-6, 7.2, 0.6], [4, 6.6, 0.3]]), hex('#8fe0c4'), { a: 0.6 });
-  b.form(glied(l.gl([[17, 0, 4], [19, 0, 4]])), { f: hex('#5fb89c'), rund: 1.4, glanz: 1, ao: 0.4, aoR: 1 });
-  b.form(glied(l.gl([[25.4, 0, 2.7], [31, 0, 3.1]])), { f: hex('#b58a58'), rund: 1.8, ao: 0.5, aoR: 1 });
-  b.form(kurve([[-34, 4, 1], [-28, -3.4], [-19, -6], [-10, -2.4], [2, -0.6], [16, -2.2], [27, 0.6], [35, 4, 1]]), { f: stein(21, 0, hex('#c8ab78'), hex('#94784e'), hex('#e6cf9e')), rund: 3, ao: 0.6, aoR: 3, win: 0 });
-  const e = fertig(b), [x, y] = l.p(-9, -6.6);
-  new Glut(e).eigen((_u, v) => (v < -5 ? 0.16 : 0), [0.8, 1.1, 1]).stern(x, y, 8, 0.75, [0.85, 1, 0.95]);
-  return e;
-}
-
 export const pfaehle: Stueck[] = [
   stueck('objekte/schild-axt', { idle: still(() => zeichentafel((b) => axt(b, 1.4, -58, 0.42, 1.42))) }),
   stueck('objekte/schild-spitzhacke', { idle: still(() => zeichentafel((b) => spitzhacke(b, 3.4, -59, 0.36, 1.16))) }),
   stueck('objekte/horn-pfahl', { idle: still(hornpfahl) }),
   stueck('objekte/schild-gestell', { idle: still(gestell) }),
-  stueck('objekte/flaschenpost', { stand: still(flaschenpost) }),
 ];

@@ -37,9 +37,9 @@ pub const BUILDING_ASSETS: [&str; 25] = [
     "geruest-6",
 ];
 
-/// `OBJECT_ASSETS`: Objekte in jedem Biom (Felsen, Erz, Adern mit den Kristallfarben, Abbau-Schilder, Plantage,
+/// `OBJECT_ASSETS`: Objekte in jedem Biom (Felsen, Erz, Adern, Abbau-Schilder, Plantage,
 /// Portal, Ausgang, Truhen, Stern, Ladeplätze, Fracht, Doppel-Truhe, Reittier-Gatter).
-pub const OBJECT_ASSETS: [&str; 43] = [
+pub const OBJECT_ASSETS: [&str; 41] = [
     "bau",
     "felsen",
     "felsen-b",
@@ -49,8 +49,6 @@ pub const OBJECT_ASSETS: [&str; 43] = [
     "ader-kupfer",
     "ader-eisen",
     "ader-kristall",
-    "ader-kristall-violett",
-    "ader-kristall-gruen",
     "schild-axt",
     "schild-spitzhacke",
     "setzling",

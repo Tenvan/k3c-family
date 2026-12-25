@@ -12,6 +12,7 @@ fn zeilen_liegen_wie_im_shader() {
     };
     s.source.side = 0.25;
     s.forest[31] = 0.5;
+    s.veil[31] = 0.75;
     s.curtains[7].pattern = 9.0;
     s.tones.ramps[15][5] = [0.1, 0.2, 0.3];
     s.surge.x = -7.0;
@@ -23,6 +24,11 @@ fn zeilen_liegen_wie_im_shader() {
     assert_eq!(r[17][3], 0.25, "fluss.w: wie viel die Lage der Quelle zählt");
     assert_eq!(r[19 + 8 + 7][3], 0.5, "Walddichte rechts außen");
     assert_eq!(r[19 + 24 + 7][3], 9.0, "letzter Vorhang");
+    assert_eq!(
+        r[19 + 32 + 31][3],
+        0.75,
+        "Schleier rechts außen im freien Platz der Farben"
+    );
     assert_eq!(
         r[SCENE_ROWS - 11],
         [0.1, 0.2, 0.3, 0.0],

@@ -55,3 +55,8 @@ expect_used = "deny"
 panic = "deny"
 todo = "deny"
 unimplemented = "deny"
+
+# Entwickler-Bau (Start aus der Workbench): Die Plattform-Schicht rechnet jedes Bild Punkt für Punkt. Optimiert dauert ein
+# Ebenenwechsel rund 1,6 statt 3,8 Sekunden; der übrige eigene Code baut weiter schnell.
+[profile.dev.package.k3c-platform]
+opt-level = 2
