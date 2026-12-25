@@ -1,8 +1,8 @@
 //! Ende-zu-Ende-Ablauf ohne Fenster gegen das Rust-Spiel (RU32.2, AC-01): Hauptmenü, Lobby mit zwei Geräten, Spiel
 //! (laufen, Münzen, Skill, sammeln, Nacht), Pause, Spiel verlassen, Weiter, Spieler 2 tritt wieder bei. Die
 //! Eingabe-Folge kommt aus der Referenz `testdata/rust/e2e/flow.json`; je Station stimmen Name, Takt und kanonischer
-//! Welt-Hash mit dem heutigen Rust-Stand überein (B-1426: neu aufgenommen am Stand von 2026-12-24, kein Go-Orakel mehr,
-//! Entscheidung 012). Ändert sich das Spiel absichtlich, nimmt `referenz_neu_aufnehmen` die Welt-Hashes neu auf, nur
+//! Welt-Hash mit dem heutigen Rust-Stand überein (Schreibweg seit B-1426, kein Go-Orakel mehr, Entscheidung 012).
+//! Ändert sich das Spiel absichtlich, nimmt `referenz_neu_aufnehmen` Takte und Welt-Hashes der Stationen neu auf, nur
 //! mit Ticket (`K3C_REFERENZ_TICKET=B-… cargo test -p k3c-game --test e2e_flow -- --ignored`). Zwei Läufe
 //! müssen dieselben Stationen liefern. Spielstände liegen unter `.work/` (nie `%TEMP%`).
 //!
@@ -23,10 +23,10 @@ use serde_json::Value;
 
 // Takte der Eingabe-Folge (`script` der Referenz).
 const START_AT: u32 = 20;
-const PAUSE_AT: u32 = 16000;
-const LEAVE_AT: u32 = 16012;
-const CONTINUE_AT: u32 = 16016;
-const REJOIN_AT: u32 = 16020;
+const PAUSE_AT: u32 = 16500;
+const LEAVE_AT: u32 = 16512;
+const CONTINUE_AT: u32 = 16516;
+const REJOIN_AT: u32 = 16520;
 const MENU_AFTER: u32 = 20;
 const SAVE_NAME: &str = "spiel-1";
 
@@ -57,18 +57,9 @@ fn reference() -> Reference {
     }
 }
 
-/// In der Pause steht seit B-1341 die Zeile „Lage der Insel“: ein Schritt mehr bis „Spiel verlassen“. Die eingefrorene
-/// Referenz bleibt, wie sie ist.
-fn with_isle_row(script: &str) -> String {
-    let last = "0@16008=a:down";
-    assert!(script.contains(last), "Weg durch die Pause geändert");
-    script.replace(last, "0@16008=a:down,0@16010=a:down")
-}
-
 /// Fährt den ganzen Ablauf mit der Eingabe-Folge der Referenz und prüft die Bedingungen jeder Station.
 fn flow(tag: &str, r: &Reference) -> Run {
-    let script = with_isle_row(&r.script);
-    let mut run = Run::new(tag, &["--flow", "--input", &script]);
+    let mut run = Run::new(tag, &["--flow", "--input", &r.script]);
     menus(&mut run);
     day(&mut run, r.found);
     night(&mut run);
@@ -183,7 +174,11 @@ fn describe(ss: &[Station]) -> String {
         .join("\n")
 }
 
-/// Fährt den Ablauf zweimal; beide Läufe müssen gleich sein und die Stationen und Takte der Referenz treffen.
+fn names(ss: &[Station]) -> Vec<&str> {
+    ss.iter().map(|s| s.name.as_str()).collect()
+}
+
+/// Fährt den Ablauf zweimal; beide Läufe müssen gleich sein und die Stationen der Referenz treffen.
 fn two_equal_runs(tag: &str, r: &Reference) -> Run {
     assert_eq!(r.stations.len(), 12);
     let a = flow(&format!("{tag}-a"), r);
@@ -197,27 +192,32 @@ fn two_equal_runs(tag: &str, r: &Reference) -> Run {
         describe(&a.stations),
         describe(&b.stations)
     );
-    let names = |ss: &[Station]| ss.iter().map(|s| (s.name.clone(), s.tick)).collect::<Vec<_>>();
     assert_eq!(
         names(&a.stations),
         names(&r.stations),
-        "Stationen und Takte weichen von der Referenz ab"
+        "Stationen weichen von der Referenz ab"
     );
     a
 }
 
-/// Tauscht im Text der Referenz nur die Welt-Hashes aus; alles andere bleibt Byte für Byte stehen.
-fn with_new_hashes(text: &str, old: &[Station], new: &[Station]) -> String {
+/// Tauscht im Text der Referenz nur Takt und Welt-Hash der Stationen aus; alles andere bleibt Byte für Byte stehen.
+fn with_new_stations(text: &str, old: &[Station], new: &[Station]) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     for (o, n) in old.iter().zip(new) {
         let name = format!("\"name\": \"{}\"", o.name);
-        let hash = format!("\"hash\": \"{}\"", o.hash);
         let at = rest.find(&name).expect("Station steht in der Referenz");
-        let at = at + rest[at..].find(&hash).expect("Hash steht bei seiner Station");
         out.push_str(&rest[..at]);
-        out.push_str(&format!("\"hash\": \"{}\"", n.hash));
-        rest = &rest[at + hash.len()..];
+        rest = &rest[at..];
+        for (was, now) in [
+            (format!("\"tick\": {}", o.tick), format!("\"tick\": {}", n.tick)),
+            (format!("\"hash\": \"{}\"", o.hash), format!("\"hash\": \"{}\"", n.hash)),
+        ] {
+            let at = rest.find(&was).expect("Takt und Hash stehen bei ihrer Station");
+            out.push_str(&rest[..at]);
+            out.push_str(&now);
+            rest = &rest[at + was.len()..];
+        }
     }
     out + rest
 }
@@ -228,7 +228,7 @@ fn is_ticket(s: &str) -> bool {
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// Schreibweg der Referenz (B-1426): nur mit Ticket, nur nach zwei gleichen Läufen, nur die Welt-Hashes.
+/// Schreibweg der Referenz (B-1426): nur mit Ticket, nur nach zwei gleichen Läufen, nur Takte und Welt-Hashes.
 #[test]
 #[ignore = "Schreibweg: ändert testdata/rust/e2e/flow.json, braucht K3C_REFERENZ_TICKET=B-…"]
 fn referenz_neu_aufnehmen() {
@@ -239,13 +239,13 @@ fn referenz_neu_aufnehmen() {
     assert!(a.deviations.is_empty(), "weiche Bedingungen: {:?}", a.deviations);
     let path = golden::testdata().join("rust/e2e/flow.json");
     let text = std::fs::read_to_string(&path).expect("Referenz lesen");
-    std::fs::write(&path, with_new_hashes(&text, &r.stations, &a.stations)).expect("Referenz schreiben");
+    std::fs::write(&path, with_new_stations(&text, &r.stations, &a.stations)).expect("Referenz schreiben");
     println!("💾 Referenz neu aufgenommen für {ticket}:\n{}", describe(&a.stations));
 }
 
-/// Der Schreibweg nimmt nur echte Ticketnummern an und ändert nur Hashes.
+/// Der Schreibweg nimmt nur echte Ticketnummern an und ändert nur Takte und Hashes.
 #[test]
-fn schreibweg_nur_mit_ticket_und_nur_hashes() {
+fn schreibweg_nur_mit_ticket_und_nur_stationen() {
     for bad in ["", "ja", "B-", "B-12x", "1426"] {
         assert!(!is_ticket(bad), "{bad:?} gilt als Ticket");
     }
@@ -254,18 +254,16 @@ fn schreibweg_nur_mit_ticket_und_nur_hashes() {
     let path = golden::testdata().join("rust/e2e/flow.json");
     let text = std::fs::read_to_string(path).expect("Referenz lesen");
     assert_eq!(
-        with_new_hashes(&text, &r.stations, &r.stations),
+        with_new_stations(&text, &r.stations, &r.stations),
         text,
-        "gleiche Hashes, gleicher Text"
+        "gleiche Stationen, gleicher Text"
     );
     let mut new = r.stations.clone();
-    new[2].hash = "0123456789abcdef".to_string();
-    let changed = with_new_hashes(&text, &r.stations, &new);
-    assert_eq!(
-        changed.replace(&new[2].hash, &r.stations[2].hash),
-        text,
-        "nur der Hash ist neu"
-    );
+    (new[2].tick, new[2].hash) = (987_654, "0123456789abcdef".to_string());
+    let changed = with_new_stations(&text, &r.stations, &new);
+    let back = changed.replace(&new[2].hash, &r.stations[2].hash);
+    let back = back.replace("987654", &r.stations[2].tick.to_string());
+    assert_eq!(back, text, "nur Takt und Hash sind neu");
     assert_ne!(changed, text);
 }
 
@@ -278,12 +276,12 @@ fn ablauf_wie_go_zwei_laeufe_gleich() {
         .stations
         .iter()
         .zip(&r.stations)
-        .filter(|(x, y)| x.hash != y.hash)
+        .filter(|(x, y)| x != y)
         .map(|(x, _)| x.name.as_str())
         .collect();
     assert!(
         diverged.is_empty(),
-        "Welt-Hash gegen die Referenz: abweichende Stationen {diverged:?}; Hashes:
+        "Takt und Welt-Hash gegen die Referenz: abweichende Stationen {diverged:?}; heute:
 {}
 Referenz:
 {}",
