@@ -178,6 +178,31 @@ fn nichts_ueberlappt_auch_bei_zwei_spielern() {
     });
 }
 
+/// NW16: Die längsten Hinweise stehen in jeder Ansicht ganz im Bild, auch in der schmalen Hälfte.
+#[test]
+fn lange_hinweise_passen_in_jede_ansicht() {
+    let Some(lib) = library() else { return };
+    let keys = ["hint.hornHub", "hint.hornShield", "hint.hornWarrior", "hint.hornGold"];
+    for (lang, key) in ["de", "en"].iter().flat_map(|l| keys.map(|k| (*l, k))) {
+        let text = crate::hud::texts::tf(lang, key, &[("n", 5.into())]);
+        for view in views() {
+            let d = new(Some(Rc::clone(&lib)), Box::new(StubView));
+            let mut h = d.hud().borrow_mut();
+            for c in &view {
+                let mut st = SeatState::default();
+                let wish = Wish {
+                    action: (HintKind::HornGold, &text),
+                    ..Wish::default()
+                };
+                st.lean.tip.step(lang, &wish, 1.0);
+                let k = scale_of(c, view.len() as i64);
+                let at = h.tip_spot(&st, c, k, Some(&lib.borrow().font)).expect("Hinweis").at;
+                assert!(at.inside(rect_of(c.rect)), "{key} {lang}: {at:?} in {:?}", c.rect);
+            }
+        }
+    }
+}
+
 /// B-1388: Auch dreistellige Beträge (Grundwert 100, großer Beutel 120, breiteste Ziffern) bleiben im Rand links, den die
 /// Zeile des Tages und der Bossbalken frei lassen.
 #[test]

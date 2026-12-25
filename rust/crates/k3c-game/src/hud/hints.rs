@@ -10,14 +10,14 @@
 use super::data::building_info;
 use super::kampf::boss_display_name;
 use super::seekarte_input::at_harbor;
+use super::sitehints::{combat_hint, horn_missing, need_text};
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
 use crate::props::simview::SimView;
-use k3c_sim::combat::{SpotKind, combat_target};
-use k3c_sim::economy::{PayTarget, find_pay_target};
+use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::action_view::{trade_at, train_at};
-use k3c_sim::state::{IslandRef, Player, Site, World};
+use k3c_sim::state::{Player, Site, World};
 use k3c_sim::world::travel::stairs_at;
 
 /// Höhen über dem Boden in Units (Browser: Welt-Pixel / 32): Aktions-Hinweis über dem Monarchen, Hinweis über einem
@@ -47,14 +47,25 @@ pub enum HintKind {
     Attack,
     Recall,
     Follow,
+    /// NW16.1: Das Horn wirkt noch nicht, der erste fehlende Schritt; bzw. das Gold reicht nicht.
+    HornNeeds(TriggerNeed),
+    HornGold,
 }
 
-/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff).
+impl HintKind {
+    /// Bewirkt die Aktionstaste hier etwas? Nur dann steht sie vor dem Hinweis.
+    pub fn acts(self) -> bool {
+        !matches!(self, Self::None | Self::Lair | Self::HornNeeds(_) | Self::HornGold)
+    }
+}
+
+/// HintKey ist der gewählte Aktions-Hinweis mit seinem Namen (Beruf bzw. Rohstoff) und seiner Zahl (voller Preis).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HintKey {
     pub lang: String,
     pub kind: HintKind,
     pub name: String,
+    pub n: i64,
 }
 
 /// choose_hint wählt den Hinweis (playerHint): gefallen keiner; Ausbilden und Tauschen (Gewicht wie Bezahlen) auch am
@@ -100,7 +111,7 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         return HintKey {
             lang: lang.to_string(),
             kind: HintKind::SeaChart,
-            name: String::new(),
+            ..Default::default()
         };
     }
     if let Some(stairs) = stairs_at(w, isl.as_ref(), p) {
@@ -108,15 +119,17 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         return HintKey {
             lang: lang.to_string(),
             kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
-            name: String::new(),
+            ..Default::default()
         };
     }
-    if let Some(kind) = combat_hint(w, p, isl.as_ref()) {
-        return HintKey {
-            lang: lang.to_string(),
-            kind,
-            name: String::new(),
-        };
+    let site_hint = |(kind, n)| HintKey {
+        lang: lang.to_string(),
+        kind,
+        n,
+        ..Default::default()
+    };
+    if let Some(h) = combat_hint(w, p, isl.as_ref()) {
+        return site_hint(h);
     }
     let (side, res) = trade_at(w, p, isl.as_ref());
     let (kind, name) = choose_hint(
@@ -127,6 +140,11 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         at_price_tag(w, p.x, sv),
         sv.at_lair(w, p),
     );
+    if matches!(kind, HintKind::None | HintKind::Lair)
+        && let Some(h) = horn_missing(w, p, isl.as_ref())
+    {
+        return site_hint(h);
+    }
     // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
     let name = match (kind, &w.lair_boss) {
         (HintKind::Lair, Some(b)) => b.id.clone(),
@@ -136,22 +154,7 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         lang: lang.to_string(),
         kind,
         name,
-    }
-}
-
-/// Horn oder Banner, wenn genau diese Zahlstelle das Zahlziel des Monarchen `p` ist. Erst die billige Frage nach einer
-/// Zahlstelle in Reichweite, dann das volle Zahlziel.
-fn combat_hint(w: &World, p: &Player, isl: Option<&IslandRef>) -> Option<HintKind> {
-    let v = w.vals.as_ref()?;
-    combat_target(w, v, p).filter(|s| s.kind != SpotKind::Shield)?;
-    match find_pay_target(w, v, isl, p)? {
-        PayTarget::Combat { spot, .. } => match spot.kind {
-            SpotKind::Trigger if spot.state_for(w, v, p).recall => Some(HintKind::Recall),
-            SpotKind::Trigger => Some(HintKind::Attack),
-            SpotKind::Banner => Some(HintKind::Follow),
-            SpotKind::Shield => None,
-        },
-        _ => None,
+        n: 0,
     }
 }
 
@@ -175,9 +178,11 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::StairsDown => tr(lang, "hint.stairsDown").to_string(),
         HintKind::StairsUp => tr(lang, "hint.stairsUp").to_string(),
         HintKind::SeaChart => tr(lang, "hint.sea").to_string(),
-        HintKind::Attack => tr(lang, "hint.attack").to_string(),
-        HintKind::Recall => tr(lang, "hint.recall").to_string(),
+        HintKind::Attack => tf(lang, "hint.attack", &[("n", k.n.into())]),
+        HintKind::Recall => tf(lang, "hint.recall", &[("n", k.n.into())]),
         HintKind::Follow => tr(lang, "hint.follow").to_string(),
+        HintKind::HornNeeds(need) => need_text(lang, need),
+        HintKind::HornGold => tf(lang, "hint.hornGold", &[("n", k.n.into())]),
         HintKind::None => String::new(),
     }
 }
@@ -364,7 +369,3 @@ pub fn guide_height(h: &GuideHint) -> f64 {
     }
     GUIDE_OBJECT_UNITS
 }
-
-#[cfg(test)]
-#[path = "combat_hints_tests.rs"]
-mod combat_hints_tests;

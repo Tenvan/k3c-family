@@ -7,11 +7,11 @@ use serde::{Deserialize, Serialize};
 use super::data::{CombatMode, combat_mode};
 use super::retinue::{any_free, banner_spot, both};
 use super::squad::{free_warriors, leaders_of, recall_groups, send_groups, take_banner};
-use super::squad_target;
+use super::{squad_target, troop_side};
 use crate::economy::clear_pending;
 use crate::state::common::outer_wall;
 use crate::state::links::{count_fetching, crowned};
-use crate::state::{Player, Site, World, WorldValues};
+use crate::state::{Player, Site, Troop, World, WorldValues};
 
 /// Die Art eines Zahlziels der Kampfvariante (Go: `CombatSpot.Kind` als Text).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -207,6 +207,54 @@ pub fn trigger_useful(w: &World, v: &WorldValues, s: &CombatSpot) -> bool {
     leaders_of(w, s.side as f64)
         .into_iter()
         .any(|li| w.troops[li].sortie == 0.0 && squad_target(w, v, s.x, s.side as f64, true).is_some())
+}
+
+/// Was am Horn zum Signal fehlt (B-1243, nur für die Anzeige).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TriggerNeed {
+    /// Kein Führer, Schilde gibt es erst ab dieser Hub-Stufe.
+    HubLevel(i64),
+    /// Kein Führer, aber ein Krieger holt sein Schild.
+    Fetching,
+    /// Kein Führer und kein freier Krieger auf dieser Seite.
+    Warrior,
+    /// Kein Führer, aber ein freier Krieger.
+    Shield,
+    /// Alle Gruppen der Seite sind gerade ausgerückt.
+    Away,
+    /// Eine Gruppe steht bereit, hat aber kein Ziel.
+    Target,
+}
+
+/// Der erste fehlende Schritt am Horn `s`; `None`, wenn es Münzen nimmt oder nach dem Rückruf nur kurz gesperrt ist.
+/// Rein lesend.
+pub fn trigger_need(w: &World, v: &WorldValues, s: &CombatSpot) -> Option<TriggerNeed> {
+    let side = s.side as f64;
+    let locked = both(v) && horn_locked(w, v, side);
+    if s.kind != SpotKind::Trigger || (!locked && (recalls(w, v, side) || trigger_useful(w, v, s))) {
+        return None;
+    }
+    let leaders = leaders_of(w, side);
+    if leaders.is_empty() {
+        // Führer wird, wer hier wacht: Krieger der anderen Seite helfen diesem Horn nicht
+        let here = |t: &Troop| troop_side(w, t) == side;
+        let free = free_warriors(w).into_iter().any(|ti| here(&w.troops[ti]));
+        return Some(if !shields_unlocked(w, v) {
+            TriggerNeed::HubLevel(v.economy.combat.shield_min_hub_level)
+        } else if w.troops.iter().any(|t| t.shield_fetch && here(t)) || (free && w.combat.shields > 0) {
+            TriggerNeed::Fetching
+        } else if free {
+            TriggerNeed::Shield
+        } else {
+            TriggerNeed::Warrior
+        });
+    }
+    if leaders.iter().all(|&li| w.troops[li].sortie != 0.0) {
+        return Some(TriggerNeed::Away);
+    }
+    squad_target(w, v, s.x, side, true)
+        .is_none()
+        .then_some(TriggerNeed::Target)
 }
 
 /// NW10.1: Ruft das Horn der Seite zurück? Ja, solange dort eine Gruppe unterwegs ist (nur native Regeln).

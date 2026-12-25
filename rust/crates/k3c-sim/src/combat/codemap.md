@@ -12,7 +12,7 @@ Monarch an jedem Tor, ihm folgt ein Trupp). Kein rng.
   `squad_post` (Posten der Truppe im Angriff).
 - `data.rs`: `CombatMode`, `combat_mode`, `group_size`, `settings` (prüft `combat` einer Welt-Datei), `chain_combat`
   (Kind-Welt gewinnt), `DEFAULT_GROUP_SIZE` 5.
-- `spots.rs`: Zahlziele `CombatSpot`/`SpotKind` (`shield`, `trigger`, `banner`), `combat_spots`, `combat_target`,
+- `spots.rs`: Zahlziele `CombatSpot`/`SpotKind` (`shield`, `trigger`, `banner`), `combat_spots`, `combat_target`, `trigger_need` (was am Horn fehlt),
   `combat_payable`, `pay_combat`, `refund_combat`, `shield_rack`, `gate_spot_x`, `combat_cost`.
 - `retinue.rs`: Gefolge des Monarchen neben dem Horn (nur nativ, `groups`): `both`, `lord`, `banner_spot`, `any_free`,
   `step_retinues`. Es füllt sich nur an einem Tor und nur bis zum Ausrücken.
