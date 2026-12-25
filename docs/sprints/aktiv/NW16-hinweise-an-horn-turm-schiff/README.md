@@ -67,7 +67,7 @@ keine
 | NW16.1 | `NW16.1-horn-hinweis.md` | Umsetzung | autonom | fertig |
 | NW16.2 | `NW16.2-ausbau-hinweis.md` | Umsetzung | autonom | fertig |
 | NW16.3 | `NW16.3-schiff-tippen-halten.md` | Umsetzung | autonom | fertig |
-| NW16.4 | `NW16.4-review.md` | Review | autonom | offen |
+| NW16.4 | `NW16.4-review.md` | Review | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder
@@ -75,6 +75,7 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-25, Claude (Second Worker): AC-01 bis AC-03 belegt (Ergebnisse NW16.1 bis NW16.4).
+Behoben: Das Horn zählte Krieger der anderen Seite mit.
+AC-04 offen, Abnahme durch Ralf; Prüfpunkte und Ticket-Text stehen im Ergebnis von NW16.4.
+Keine Sim-, Balance- oder Gen-Läufe nötig, die Simulation ist im Verhalten unverändert.
