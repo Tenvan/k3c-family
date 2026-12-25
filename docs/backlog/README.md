@@ -9,7 +9,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 
 | Nr. | Domäne | Typ | Prio | Status | Sprint | Titel |
 |---|---|---|---|---|---|---|
-| [B-895](B-895-workbench-webview-speicherleck.md) | DEV | Problem | hoch | eingeplant | NW6 | Die Workbench bleibt nach einer Stunde mit parallelen Prüfläufen unter 500 MiB |
 | [B-908](B-908-pages-bausatz.md) | PLAT | Idee | mittel | eingeplant | NW13 | Die Präsentationsseite zeigt das gemalte Spiel und den heutigen Weg zum Bauen |
 | [B-936](B-936-musik-ruhiger.md) | CLI | Problem | mittel | eingeplant | NW3 | Sieg und Fest klingen ruhig und warm wie der Rest der Musik |
 | [B-1090](B-1090-replay-blend-auf-game-blend.md) | CLI | Schuld | niedrig | eingeplant | NW5 | replay/blend.rs auf game/blend.rs umstellen |
@@ -31,7 +30,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
 | [B-1375](B-1375-zaubergeste-auch-in-trab-und-galopp.md) | CLI | Problem | niedrig | eingeplant | TI2 | Der König zeigt die Zaubergeste auch in Trab und Galopp |
-| [B-1376](B-1376-seltene-haenger-beim-anzeigen-klaeren.md) | PLAT | Problem | niedrig | eingeplant | NW6 | Seltene Hänger beim Anzeigen des Bilds sind geklärt |
 | [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | eingeplant | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1378](B-1378-abnahme-laeufe-gml.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe GML |
 | [B-1379](B-1379-abnahme-laeufe-tie.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe TIE |
