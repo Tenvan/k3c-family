@@ -17,7 +17,8 @@ use crate::view::stress::StressTest;
 /// Spielstand-Liste (`Saves::list` nimmt nur Namen aus a–z, 0–9 und -).
 pub const SETTINGS_FILE: &str = "_settings.json";
 
-/// Das Dateiformat der Einstellungen (Go `settingsJSON`); fehlende Felder behalten den Standard.
+/// Das Dateiformat der Einstellungen (Go `settingsJSON`); fehlende Felder behalten den Standard, unbekannte (`river` aus
+/// alten Dateien) zählen nicht.
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct SettingsJson {
     pub music: Option<f64>,
@@ -25,9 +26,6 @@ pub struct SettingsJson {
     /// Anzeige-Modus (B-826): "", "rahmenlos" oder "vollbild"
     pub window: Option<String>,
     pub language: Option<String>,
-    /// fehlt: Startwert (K3C_RIVER), B-816
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub river: Option<String>,
     pub stats: Option<bool>,
     /// Blitze an (B-809); fehlt: an
     pub flashes: Option<bool>,
@@ -74,9 +72,6 @@ pub fn load_settings(path: &Path) -> (Settings, Option<String>) {
     if let Some(v) = j.language.clone() {
         s.language = v;
     }
-    if let Some(v) = j.river.clone() {
-        s.river = v;
-    }
     if let Some(v) = j.stats {
         s.stats = v;
     }
@@ -110,7 +105,7 @@ pub fn apply_guide(s: &mut Settings, j: SettingsJson) {
     }
 }
 
-/// Der Inhalt der Datei für `s`: Go schreibt `river` und `devMode` nur, wenn gesetzt, alles andere immer.
+/// Der Inhalt der Datei für `s`: `devMode` steht wie in Go nur da, wenn gesetzt, alles andere immer.
 pub fn settings_json(s: &Settings) -> SettingsJson {
     let controls: &Controls = &s.controls;
     SettingsJson {
@@ -118,7 +113,6 @@ pub fn settings_json(s: &Settings) -> SettingsJson {
         effects: Some(s.effects),
         window: Some(s.window.clone()),
         language: Some(s.language.clone()),
-        river: (!s.river.is_empty()).then(|| s.river.clone()),
         stats: Some(s.stats),
         flashes: Some(!s.flashes_off),
         guide: Some(!s.guide_off),

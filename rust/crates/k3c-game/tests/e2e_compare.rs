@@ -1,8 +1,7 @@
 //! Bildvergleich Go gegen Rust je Station (RU32.4, AC-02). Eingabe: die gesicherten Go-Bilder
 //! `testdata/rust/e2e/go/a/shot-NN.png` (Referenz aus dem Tag `go-referenz-final`, RU58.2; keine Go-EXE nötig) und die
 //! Rust-Bilder `K3C_E2E_OUT/rust/a/shot-NN.png` (Standard `.work/e2e`, `e2e_images`; fehlen sie, überspringt der Test). Je Station: mittlere absolute Abweichung je Kanal (RGB, 0 … 255) und Anteil der Pixel, bei denen ein Kanal um mehr
-//! als `PIXEL_TOL` abweicht, auf voller Auflösung. Formel und Schwellen wie der Standbild-Vergleich `tests/still.rs`
-//! (RU13.6), damit beide gleich bewertet werden; die Schwellen werden nie angehoben, um einen Stand grün zu machen.
+//! als `PIXEL_TOL` abweicht, auf voller Auflösung. Formel und Schwellen wie der Standbild-Vergleich aus RU13.6, damit beide gleich bewertet werden; die Schwellen werden nie angehoben, um einen Stand grün zu machen.
 //!
 //! Der Test schlägt bei einer Station über der Schwelle **nicht** fehl (Ticket je Station); er schreibt
 //! `K3C_E2E_OUT/vergleich.json` und je Station das Bildpaar `paare/NN-<station>.png` (links Go, Mitte Rust, rechts
@@ -17,7 +16,7 @@ use k3c_game::still::Image;
 use k3c_game::still::pngio::{read_png, write_png};
 use serde_json::json;
 
-/// Schwellen je Station wie in `tests/still.rs`.
+/// Schwellen je Station wie in RU13.6.
 const MAX_MEAN: f64 = 0.5;
 const MAX_SHARE: f64 = 0.005;
 const PIXEL_TOL: i32 = 24;

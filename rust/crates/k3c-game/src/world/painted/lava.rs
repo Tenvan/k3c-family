@@ -12,7 +12,6 @@ use super::lamps::Nearest;
 use super::pieces::Drawn;
 use super::scenery::Scenery;
 use crate::art::brush::{Brush, MID, Place, UNIT, View, WALK};
-use crate::world::ground::lava_span;
 use crate::world::light::torch_flicker;
 
 /// Breite der glühenden Fläche in den Bildern (Units), siehe `tools/paint/assets/ironhold/hazard.ts`.
@@ -35,6 +34,17 @@ impl Strip {
     fn k(self) -> f32 {
         self.half * 2.0 / (MADE * UNIT)
     }
+}
+
+/// Linke und rechte Kante (Units) der Schadenszone im Chunk i der Welt; `None` ohne Lava.
+fn lava_span(w: &SimWorld, i: usize) -> Option<(f64, f64)> {
+    let ch = &w.level.chunks[i];
+    let half = w.biome.lava.width_units / 2.0;
+    if ch.kind != "lava" || half <= 0.0 {
+        return None;
+    }
+    let mid = ch.start_units + w.level.chunk_width_units / 2.0;
+    Some((mid - half, mid + half))
 }
 
 /// Streifen des Chunks i, wenn er samt `margin` Punkten Rand in die Zelle reicht; seine Kanten sind die der Schadenszone.

@@ -98,11 +98,6 @@ impl Camera {
         (wx - self.x) * self.scale + self.center
     }
 
-    /// ParallaxX liefert das Fenster-x des Welt-x wx auf einer Ebene mit Scroll-Faktor factor (0 = steht, 1 = Boden).
-    pub fn parallax_x(&self, wx: f64, factor: f64) -> f64 {
-        (wx - self.x * factor) * self.scale + self.center
-    }
-
     /// WorldX ist die Umkehrung von ScreenX.
     pub fn world_x(&self, sx: f64) -> f64 {
         if self.scale == 0.0 {

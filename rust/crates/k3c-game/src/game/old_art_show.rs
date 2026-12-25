@@ -45,7 +45,7 @@ pub struct Show {
 }
 
 /// Bibliothek mit Schrift, ohne Papier und Rigs.
-fn library() -> Library {
+pub fn library() -> Library {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
     Library::new(Config {
         grafik_dir: root.join("grafik"),

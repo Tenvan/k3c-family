@@ -5,8 +5,7 @@ use k3c_sim::state::World as SimWorld;
 
 use crate::art::brush::{Brush, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
-use crate::world::light::{LightData, has_campfire, torch_flicker};
-use crate::world::lightdraw::{TORCH_LIFT, light_asset};
+use crate::world::light::{LightData, TORCH_LIFT, has_campfire, light_asset, torch_flicker};
 
 const FIRE: Rgb = [1.0, 0.54, 0.22];
 const VIOLET: Rgb = [0.63, 0.23, 0.63];
@@ -99,17 +98,12 @@ pub fn draw(
     }
 }
 
-/// Zeichnet Fackeln, Laternen und Schalen mit lebendiger Flamme; `false`, wenn der Welt `wid` ein gemaltes Blatt fehlt.
-pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, (clock, wid): (f64, &str)) -> bool {
-    let mut painted = true;
-    light.for_each_torch_at(wd, |_, _, kind| {
-        painted &= art.clip(light_asset(wid, kind).0, "idle").is_some();
-    });
-    if !painted {
-        return false;
-    }
+/// Zeichnet Fackeln, Laternen und Schalen der Welt `wid` mit lebendiger Flamme.
+pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, (clock, wid): (f64, &str)) {
     light.for_each_torch_at(wd, |n, x, kind| {
-        let Some(clip) = art.clip(light_asset(wid, kind).0, "idle") else {
+        let Some(clip) = art.clip(light_asset(wid, kind), "idle") else {
+            #[cfg(test)]
+            crate::art::asked::lack(light_asset(wid, kind), "idle");
             return;
         };
         let i = clip.at(clock + n as f64 * 0.3);
@@ -127,7 +121,6 @@ pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, (
             b.stamp(&Clip { tex, ..*clip }, i, at, &glow);
         }
     });
-    true
 }
 
 #[cfg(test)]

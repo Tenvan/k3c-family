@@ -1,4 +1,4 @@
-//! Hilfen der world-Tests (Leitfaden § 6): `layerCell` (layers_test.go) und `near` (camera_test.go).
+//! Hilfen der world-Tests (Leitfaden § 6): `layerCell` (layers_test.go) und die Tageszeit.
 
 use k3c_sim::state::CycleInfo;
 
@@ -12,10 +12,6 @@ pub fn layer_cell(x: f64) -> Cell {
         camera: new_camera(r, x, 32.0),
         ..Cell::default()
     }
-}
-
-pub fn near(a: f64, b: f64) -> bool {
-    (a - b).abs() < 1e-9
 }
 
 pub fn cycle(phase: &str, p: f64) -> CycleInfo {

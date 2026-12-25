@@ -12,6 +12,7 @@ use crate::art::packs_testutil::{Shelfmark, grafik, need, png};
 use crate::art::{Config, DEFAULT_FONT_PATH, Library};
 use crate::game::Args;
 use crate::game::levels::levels_tests::{game_with, stages};
+use crate::game::loading::beside::loading_beside_tests::wait;
 use crate::view::cell::{Cell, rect};
 use crate::view::frame::{RouteIsland, Seat};
 
@@ -61,7 +62,11 @@ fn held(lib: &Rc<RefCell<Library>>) -> Vec<String> {
 /// Zeichnet Bilder, bis alles Angefragte liegt, und zählt die Sprites des letzten.
 fn frames(g: &mut Game, c: &mut Batch, draw: impl Fn(&mut Game, &mut Batch)) -> usize {
     let mut n = 0;
-    for _ in 0..200 {
+    let loads = |g: &Game| g.parts.art.as_ref().is_some_and(|a| a.borrow().stills_share() > 0);
+    for i in 0..100_000 {
+        if i >= 200 && !loads(g) {
+            break;
+        }
         c.begin();
         g.run_pending_load(c);
         draw(g, c);
@@ -169,8 +174,7 @@ fn beim_aufblenden_erscheint_kein_neues_ladebild() {
             lib.borrow_mut().painted = art;
             // Der Wald samt Tier der Welt liegt, bevor der zweite Spieler absteigt
             g.frame.stages = stages(&["forest"]);
-            g.sync_levels();
-            frames(&mut g, c, |_, _| ());
+            wait(&mut g, c, "forest");
             g.frame.stages = stages(&["forest", "cave"]);
             g.frame.seats = [0, 1]
                 .map(|n| Seat {
@@ -196,6 +200,7 @@ fn beim_aufblenden_erscheint_kein_neues_ladebild() {
                 }
             });
             assert_eq!(dark, if stood { 4 } else { 0 }, "schwarze Hälfte und drei Lagen");
+            wait(&mut g, c, "cave");
             g.sync_levels();
             assert!(!g.held(1), "die Höhle liegt");
             let n = frames(&mut g, c, |g, c| g.draw_veils(c, false));

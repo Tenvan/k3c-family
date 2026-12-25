@@ -6,10 +6,13 @@
 //! Bild auslesen. F12 zeichnet das Bild darum noch einmal gegen den Software-Rasterer (`ShotCanvas`) in 1920 × 1080 und
 //! schreibt es. Das Bild kann sich vom Fensterbild unterscheiden: Der Rasterer kennt die Texturen der Fensterfläche
 //! nicht, Sprites fehlen, Flächen, Linien und Text stehen darin.
+//!
+//! Die gemalte Welt kann der Rasterer nicht zeichnen (`can_paint`), das Bild wäre leer bis auf Anzeigen. F12 schreibt darum
+//! nichts und sagt es im Log, bis es das Fensterbild liest (B-1345).
 
 use std::path::{Path, PathBuf};
 
-use k3c_platform::log;
+use k3c_platform::{Canvas as _, log};
 
 use super::shots_canvas::ShotCanvas;
 use super::{Game, layout};
@@ -29,8 +32,12 @@ impl Game {
             return;
         }
         self.shot_next = false;
-        let win = self.win;
         let mut canvas = ShotCanvas::new(SHOT_W, SHOT_H);
+        if !canvas.can_paint() {
+            log::warn("🚫 Screenshot (F12) geht zurzeit nicht: Die Welt fehlte im Bild", &[]);
+            return;
+        }
+        let win = self.win;
         self.draw_game(&mut canvas, alpha);
         let img = canvas.next_image();
         self.win = win; // das Fenster zeichnet das nächste Bild wieder mit seiner Größe

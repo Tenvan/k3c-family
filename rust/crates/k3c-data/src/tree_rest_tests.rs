@@ -16,7 +16,10 @@ fn rest_wie_go() {
         &island_sizes::load(&raw(island_sizes::FILE)).expect("laden"),
     );
     // light.json: Fackeln der Hub-Gebäude (LA1.8) sind neue Schlüssel unter torches; Go ist eingefroren.
-    same_as_go_zahlen_aus_daten(light::FILE, &light::load(&raw(light::FILE)).expect("laden"));
+    // Der Hinweis beschreibt nur noch, was das Spiel liest (NW14.3).
+    let mut licht = light::load(&raw(light::FILE)).expect("laden");
+    licht.notes = go_tree()[light::FILE]["notes"].as_str().expect("Hinweis").into();
+    same_as_go_zahlen_aus_daten(light::FILE, &licht);
     same_as_go(monarch::FILE, &monarch::load(&raw(monarch::FILE)).expect("laden"));
     same_as_go(native::FILE, &native::load(&raw(native::FILE)).expect("laden"));
     // paper.json: Maße ändern die Asset-Sprints weiter (BB1, #772); Schlüssel aus Go und Texte bleiben wie Go, neue Einträge sind erlaubt.

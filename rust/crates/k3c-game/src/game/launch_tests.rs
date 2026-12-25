@@ -113,13 +113,12 @@ fn schalter_des_messmodus_werden_angenommen() {
     );
 }
 
-/// Seit RU30.3 sind die Dev-Schalter `--river` und `--stats` freigegeben.
+/// Seit RU30.3 ist der Dev-Schalter `--stats` freigegeben; `--river` gibt es nicht mehr.
 #[test]
-fn dev_schalter_river_und_stats_werden_angenommen() {
-    for f in ["--stats", "--river=tiles"] {
-        let a = parse(&[f.to_string()]);
-        assert!(a.is_ok(), "{f}: {:?}", a.err());
-    }
+fn dev_schalter_stats_wird_angenommen() {
+    let a = parse(&["--stats".to_string()]);
+    assert!(a.is_ok_and(|a| a.stats));
+    assert!(parse(&["--river=tiles".to_string()]).is_err());
 }
 
 /// Seit RU30.2 sind Aufnahme, Eingabe-Folge, Ablauf und Ladeanzeige freigegeben.

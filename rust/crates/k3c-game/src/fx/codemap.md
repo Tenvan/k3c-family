@@ -32,7 +32,7 @@ Effekt des Fests (Laternen, Fackeln, Blüten).
   `effekte/glutriss` deckt genau den Schadensbereich, `effekte/bodenfeuer` brennt vor und hinter den Figuren.
   Blätter aus `tools/paint/assets/depths` (Paket der Tiefen), ohne sie ein Glutring.
 - Flächenschlag: `slams.rs` nimmt Ort und Halbmesser aus den Ereignissen `strike` (`ability: aoe`) und `splash` (`slam_of`), Stoff je Boss.
-  `painted_weather.rs` malt Taifun und Sandsturm (die Flut gehört zum Fluss: `world/painted/flood.rs`, Wasserstand `tide.rs`, Linie im Shader `water.wgsl`); `world::water::weather` lässt dann seine Linien weg.
+  `painted_weather.rs` malt Taifun und Sandsturm (die Flut gehört zum Fluss: `world/painted/flood.rs`, Wasserstand `tide.rs`, Linie im Shader `water.wgsl`); den Himmel dahinter verdunkelt `world::water_weather`.
   `painted_slams.rs` malt Riss (genau bis zum Halbmesser), Staubwelle und Brocken als Funktion der Zeit, nur in gemalten Stufen.
   Dasselbe `slam_of` nutzt `game/quake.rs` für das Beben der Kamera (alle Stufen, „Blitze aus“ schaltet es ab).
   `paintmarks.rs` (Marken: Betäubung, Sturm, Letztes Gefecht), `festival.rs` (`Sky`, `sky_of`, `draw`).

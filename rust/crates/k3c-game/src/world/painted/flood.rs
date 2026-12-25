@@ -185,7 +185,17 @@ impl<'a> Flood<'a> {
     }
 
     fn sheet(&self, anim: &str) -> Option<&'a Clip> {
-        self.art.clip(SHEET, anim)
+        self.clip(SHEET, anim)
+    }
+
+    /// Ein Blatt der Flut; fehlt es, bleibt nur seine Stelle leer.
+    fn clip(&self, id: &str, anim: &str) -> Option<&'a Clip> {
+        let clip = self.art.clip(id, anim);
+        #[cfg(test)]
+        if clip.is_none() {
+            crate::art::asked::lack(id, anim);
+        }
+        clip
     }
 
     /// Farbe des Schaums: Glanz der Stunde, im Dunst gebrochen.
@@ -197,7 +207,7 @@ impl<'a> Flood<'a> {
     /// Die Kante der Sperre: Das Wasser bricht über das Gefälle in die Tiefe, der Schaum läuft als Band von der Wiese bis ins
     /// Bett. So sieht man, wo der Weg endet.
     fn brink(&self, b: &mut Brush, s: &Scenery) {
-        let (Some(rim), Some(spray)) = (self.sheet("hinten"), self.art.clip(SPLASH, "lauf")) else {
+        let (Some(rim), Some(spray)) = (self.sheet("hinten"), self.clip(SPLASH, "lauf")) else {
             return;
         };
         // Heller als der übrige Schaum: Auch nachts muss die Grenze auffallen
@@ -243,7 +253,7 @@ impl<'a> Flood<'a> {
 
     /// Büschel, deren Spitzen aus dem seichten Wasser ragen; der versunkene Fuß wird nicht gezeichnet.
     fn tufts(&self, b: &mut Brush, s: &Scenery) {
-        let Some(ring) = self.art.clip(SPLASH, "idle") else {
+        let Some(ring) = self.clip(SPLASH, "idle") else {
             return;
         };
         let foam = self.foam(s);
@@ -281,7 +291,7 @@ impl<'a> Flood<'a> {
 
     /// Kräuseln und Spritzer an den Beinen aller, die im Wasser stehen.
     fn legs(&self, b: &mut Brush, s: &Scenery) {
-        let (Some(ring), Some(spray)) = (self.art.clip(SPLASH, "idle"), self.art.clip(SPLASH, "lauf")) else {
+        let (Some(ring), Some(spray)) = (self.clip(SPLASH, "idle"), self.clip(SPLASH, "lauf")) else {
             return;
         };
         let foam = self.foam(s);

@@ -199,7 +199,6 @@ impl Host for Game {
             players,
             debug_page: self.dev.debug,
             perf: f.settings.stats,
-            river: f.settings.river.clone(),
             ticks_per_s: (self.dev.tps * 10.0).round() / 10.0,
         }
     }

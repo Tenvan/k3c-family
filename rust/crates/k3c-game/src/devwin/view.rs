@@ -1,4 +1,4 @@
-//! Befehle des Bereichs Anzeige (RU56.10, B-1134): Debug-Overlay, Leistungsanzeige, Fluss-Fassung, Tastenübersicht,
+//! Befehle des Bereichs Anzeige (RU56.10, B-1134): Debug-Overlay, Leistungsanzeige, Tastenübersicht,
 //! Vollbild und Screenshot laufen über dieselben Befehle wie die F-Tasten (`DevCmd`). Mit Wert wählt `debug` die Seite
 //! (0 aus, 1 Geometrie, 2 Werte) und `stats` den Zustand; die Tasten schalten nur weiter, darum schaltet der Host so
 //! oft, bis der Zustand stimmt.
@@ -23,7 +23,6 @@ pub fn ui(host: &mut dyn Host, key: &str, value: Option<i64>) -> Outcome {
         "debug" => debug(host, value),
         "stats" => stats(host, value),
         "stands" => stands(value),
-        "river" => host.dev_cmd(DevCmd::River),
         "help" => host.dev_cmd(DevCmd::Help),
         "fullscreen" => host.dev_cmd(DevCmd::Fullscreen),
         "shot" => host.dev_cmd(DevCmd::Shot),

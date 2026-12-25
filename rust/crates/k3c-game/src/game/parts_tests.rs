@@ -54,8 +54,8 @@ fn assemble_base() {
             w[1].layer()
         );
     }
-    // Die Module decken alle Zellen-Ebenen ab (Overlay gehört der Schleife: FPS)
-    for l in layers() {
+    // Die Module decken alle Zellen-Ebenen ab (Overlay gehört der Schleife: FPS); den Fluss malt der Vordergrund der Welt auf HUD
+    for l in layers().into_iter().filter(|l| *l != Layer::RIVER) {
         assert!(
             !l.per_cell() || p.drawers.iter().any(|d| d.layer() == l),
             "keine Zeichner auf Ebene {l}"

@@ -4,7 +4,4 @@
 
 pub mod canon;
 pub mod flow;
-pub mod hud_radar;
 pub mod images;
-pub mod new_keys;
-pub mod old_purse;

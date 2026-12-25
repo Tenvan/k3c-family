@@ -3,8 +3,8 @@
 //! NG2–NG8.
 //! Additiv ergänzt bei der Zusammenführung der Welle 2b: Session.Settings und Session.Seats, Frame.Outcome mit
 //! EndDelay, Frame.Cells, Frame.Recording, StatsRect und die Rolle MenuPages.
-//! Additiv ergänzt in NG14 (B-810, B-816): Settings.River und Settings.Stats (F3 und F2, ohne Optionen-Menü),
-//! RiverShader und RiverTiles, Settings.NextRiver, StatsRectLines und StatsTextSizeLines (zweite Zeile der
+//! Additiv ergänzt in NG14 (B-810, B-816): Settings.Stats (F2, ohne Optionen-Menü), StatsRectLines und
+//! StatsTextSizeLines (zweite Zeile der
 //! Leistungsanzeige: Update und Draw in ms, nach unten über StatsRect hinaus; Drawer halten weiter nur StatsRect frei).
 //! Additiv ergänzt in NG13 (B-807, B-809): KeyRow, KeyTable und KeyActions (Tastenbelegung: game baut sie aus input und
 //! hud, menu zeigt sie; menu.New bekommt die KeyTable), Settings.FlashesOff, Settings.GuideOff und Settings.GuideSeen

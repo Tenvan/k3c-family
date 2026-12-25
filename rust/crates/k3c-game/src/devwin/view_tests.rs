@@ -20,7 +20,6 @@ fn ui(host: &mut MockHost, key: &str, value: Option<i64>) -> bool {
 fn tasten_wie_die_f_tasten() {
     let mut h = MockHost::new(1);
     for (key, cmd) in [
-        ("river", DevCmd::River),
         ("help", DevCmd::Help),
         ("fullscreen", DevCmd::Fullscreen),
         ("shot", DevCmd::Shot),

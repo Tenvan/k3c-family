@@ -4,8 +4,8 @@
 //! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
 //! Links/Rechts ändert, A legt Schalter, Anzeige und Sprache um, Hoch/Runter springt am Ende zum Anfang. Jede Änderung
 //! geht sofort über `Session::set_settings` (local speichert sie); ein Fehler betrifft nur das Speichern und erscheint
-//! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2/F3 (`stats`,
-//! `river`) gehen nicht verloren. Anleitung wieder an setzt „Anleitung gesehen“ zurück.
+//! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2 (`stats`)
+//! geht nicht verloren. Anleitung wieder an setzt „Anleitung gesehen“ zurück.
 
 use std::cell::RefCell;
 

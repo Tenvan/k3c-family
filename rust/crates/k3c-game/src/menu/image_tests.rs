@@ -23,7 +23,7 @@ use crate::view::settings::default_settings;
 
 const W: u32 = 1280;
 const H: u32 = 720;
-/// Schwellen je Seite (wie `tests/still.rs`): mittlere Abweichung je Kanal, Anteil abweichender Pixel. Gemessen:
+/// Schwellen je Seite (wie RU13.6): mittlere Abweichung je Kanal, Anteil abweichender Pixel. Gemessen:
 /// mittel 2,6 … 3,0, abweichend 2,6 … 2,9 %; die Ursache ist Text, der in Rust durchgehend etwa 2 % schmaler läuft
 /// als in Go (Hauptmenü-Hinweis 459 statt 468 px, Version 350 statt 358 px): Befund für den Hauptrechner.
 const MAX_MEAN: f64 = 3.5;

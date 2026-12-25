@@ -80,8 +80,6 @@ pub struct Args {
     pub measure: Measure,
     /// --grafik: Grafik-Ordner statt public/grafik (leer = Standard)
     pub grafik: String,
-    /// --river shader|tiles: Fluss-Fassung in die Einstellungen schreiben
-    pub river: String,
     /// --stats: Leistungsanzeige in die Einstellungen schreiben
     pub stats: bool,
     /// --stall: dauerhaft die Ladeanzeige (nur Aufnahme-Modus)
@@ -127,7 +125,7 @@ pub const USAGE: &str = concat!(
     "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
     "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
     "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] ",
-    "[--grafik <ordner>] [--river shader|tiles] [--stats] [--stall] [--devwin] [--film an|aus|kulisse]"
+    "[--grafik <ordner>] [--stats] [--stall] [--devwin] [--film an|aus|kulisse]"
 );
 
 /// Die Schalter der Szene (Go: `newFlagSet`; `saves` bekommt `def_saves` als Standard).
@@ -200,7 +198,6 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
             pacing: fs.str("pacing").to_string(),
         },
         grafik: fs.str("grafik").to_string(),
-        river: fs.str("river").to_string(),
         stats: fs.bool("stats"),
         stall: fs.bool("stall"),
         devwin: fs.bool("devwin"),

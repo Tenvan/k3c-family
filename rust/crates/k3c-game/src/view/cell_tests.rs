@@ -38,10 +38,6 @@ fn camera_maps_world_to_screen() {
     assert!(near(x, 1460.0), "eine Unit rechts: {x}");
     let wx = k.world_x(k.screen_x(87.5));
     assert!(near(wx, 87.5), "WorldX(ScreenX) = {wx}");
-    let x = k.parallax_x(5.0, 0.0);
-    assert!(near(x, 5.0 * 20.0 + 1440.0), "Faktor 0 steht: {x}");
-    let x = k.parallax_x(100.0, 1.0);
-    assert!(near(x, k.screen_x(100.0)), "Faktor 1 wie Boden: {x}");
     let (l, r) = k.span();
     assert!(near(l, 76.0) && near(r, 124.0), "Span = {l} … {r}");
     assert!(

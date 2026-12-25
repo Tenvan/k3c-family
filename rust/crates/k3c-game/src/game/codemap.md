@@ -12,7 +12,7 @@ Die Spielschleife des nativen Spiels (Port von `native/k3c-game/game/`): `Game` 
 - Startfilm und Kulisse: `film/` (`Film`: eigene Insel im Speicher; `shots.rs` Drehbuch, `set.rs` Aufbau einer Einstellung, `curtain.rs` Balken, Zeile, Titel, `host.rs` Anschluss an die Schleife, `wish.rs` Schalter `--film`). HUD und Chronik hören den leeren Frame, die Zeichner der Welt den des Films (`Parts::scenic`).
 - Start: `start.rs` (Vorlauf, Szene ohne Menü), `launch.rs` (`Launch`, `build_game`, `open_session`; `load_painted` prüft zuerst die gemalte Grafik und startet ohne sie nicht; Papier und Rigs lädt es nicht, `launch_art_tests.rs` prüft das über alle Welten und Ebenen), `run.rs`, `flags.rs` (Ersatz für Go-`flag`), `scene.rs` (`Args`, `Scene`).
 - Abnahme und Messung: `shots*.rs` (Aufnahme-Modus `--shots`; Vorlauf und Takte laden auf der Zeichenfläche der Aufnahme, bevor die Listener hören, darum ist schon das erste Bild vollständig, ohne Vorlauf zeigt es den ersten Takt; `shots_art_tests.rs` prüft es am ganzen Spiel), `script.rs` (feste Eingabe `--input`), `menu.rs`, `measure*.rs` (`--measure`, je Bild, Last-Szene), `stress.rs`/`stressreport.rs` (Stresstest aus dem Testing-Menü), `modes.rs`.
-- Entwickler: `devkeys.rs` (F-Tasten), `devshot.rs` (F12), `devvalues.rs`, `devwinhost.rs` (Cheat-Fenster, `Game` als Host der Befehle), `clock.rs`.
+- Entwickler: `devkeys.rs` (F-Tasten), `devshot.rs` (F12; schreibt nichts, solange seine Zeichenfläche keine gemalte Welt kann, B-1345), `devvalues.rs`, `devwinhost.rs` (Cheat-Fenster, `Game` als Host der Befehle), `clock.rs`.
 
 ## Flow
 

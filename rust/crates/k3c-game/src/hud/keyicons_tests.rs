@@ -104,6 +104,22 @@ fn jeder_glyph_schluessel_hat_ein_icon() {
     );
 }
 
+/// Am Pad erscheinen nur Xbox-Zeichen, an der Tastatur nur Tastenkappen; ohne Zeichen ist am Pad allein das Laufen (Stick).
+#[test]
+fn hinweise_zeigen_nur_xbox_symbole_und_tastenkappen() {
+    for (lang, p, a, g) in all_glyphs() {
+        let (key, icon) = match (p, a) {
+            (GP, "left" | "right") => ("", ""),
+            (GP, _) => ("pad:", "icons/xbox-"),
+            _ => ("key:", "icons/taste-kappe"),
+        };
+        assert!(
+            g.key.starts_with(key) && g.icon.starts_with(icon) && g.key.is_empty() == key.is_empty(),
+            "{lang}/{p}/{a}: {g:?}"
+        );
+    }
+}
+
 /// Die Kappe folgt der Länge der Beschriftung, nicht dem Tastennamen: ein Zeichen schmal, sonst breit, je Sprache.
 #[test]
 fn kappe_nach_beschriftung() {

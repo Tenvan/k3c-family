@@ -213,7 +213,7 @@ pub(in crate::game) fn run(g: &mut Game, c: &mut Batch, n: u32) {
 }
 
 /// Läuft, bis das Paket der Ebene liegt.
-fn wait(g: &mut Game, c: &mut Batch, level: &str) {
+pub(in crate::game) fn wait(g: &mut Game, c: &mut Batch, level: &str) {
     for _ in 0..100_000 {
         run(g, c, 1);
         if state(g, level) == Pack::Ready {

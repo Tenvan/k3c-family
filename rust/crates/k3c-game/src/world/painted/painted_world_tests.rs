@@ -1,4 +1,4 @@
-//! Die gemalte Welt gegen den Sammler der Plattform: Reihenfolge der Züge und Rückfall auf den Papierschnitt.
+//! Die gemalte Welt gegen den Sammler der Plattform: Reihenfolge der Züge, und ohne Bilder bleibt die Zelle leer.
 
 use std::rc::Rc;
 
@@ -21,6 +21,15 @@ pub(super) fn library() -> Library {
     c.strict_font = false;
     Library::new(c).expect("Bibliothek")
 }
+
+const PARTS: [Part; 6] = [
+    Part::Far,
+    Part::Mid,
+    Part::Near,
+    Part::Ground,
+    Part::Torches,
+    Part::Front,
+];
 
 fn frame() -> (Frame, Cell) {
     let mut wd = SimWorld {
@@ -48,20 +57,24 @@ fn frame() -> (Frame, Cell) {
     (f, c)
 }
 
+/// Ohne Bilder und auf einer Fläche ohne Szene bleibt die Zelle leer, und der Merker hört es.
 #[test]
-fn ohne_gemalte_grafik_bleibt_papier() {
+fn ohne_gemalte_grafik_bleibt_die_zelle_leer() {
+    use crate::art::asked;
     let (f, c) = frame();
-    let lib = library();
-    let mut w = World::new(Some(Rc::new(lib)));
+    let mut w = World::new(Some(Rc::new(library())));
     k3c_data::look::with_profile("k2c", || {
-        assert!(
-            !w.draw_painted(Part::Far, &mut Batch::new(), &f, &c),
-            "keine Stücke geladen"
-        );
-        assert!(
-            !w.draw_painted(Part::Far, &mut NullCanvas::default(), &f, &c),
-            "Zeichenfläche ohne Szene"
-        );
+        for part in PARTS {
+            asked::take();
+            let (mut batch, mut null) = (Batch::new(), NullCanvas::default());
+            batch.begin();
+            w.draw_painted(part, &mut batch, &f, &c);
+            batch.finish();
+            assert!(batch.runs().is_empty(), "{part:?}: keine Stücke geladen");
+            w.draw_painted(part, &mut null, &f, &c);
+            assert_eq!((null.rects, null.sprites), (0, 0), "{part:?}: Zeichenfläche ohne Szene");
+            assert!(asked::take().contains_key("forest › Ebene fehlt"), "{part:?}");
+        }
     });
 }
 
@@ -105,53 +118,14 @@ fn fehlendes_stueck_nennt_seinen_namen() {
     assert_eq!(painted_ready("forest", &stand_ins("forest", &mut Batch::new())), Ok(()));
 }
 
-/// Taifun und Flut sind auch in der gemalten Welt zu sehen: Regen und Flutzonen über dem Wasser.
-#[test]
-fn wetter_liegt_ueber_dem_wasser() {
-    use k3c_sim::state::weather_view::{FloodZone, WeatherKind, WeatherPhase, WeatherState};
-    let shapes = |kind: Option<WeatherKind>| {
-        let (lib, mut batch) = painted_library();
-        let (mut f, c) = frame();
-        let st = f.stages.first_mut().expect("Stufe");
-        let mut wd = (**st.world.as_ref().expect("Welt")).clone();
-        wd.weather = kind.map(|kind| WeatherState {
-            kind,
-            phase: WeatherPhase::Active,
-        });
-        wd.flood_zones = vec![FloodZone { from: 40.0, to: 48.0 }];
-        st.world = Some(Rc::new(wd));
-        let mut w = World::new(Some(Rc::new(lib)));
-        k3c_data::look::with_profile("k2c", || {
-            for p in [Part::Far, Part::Front] {
-                assert!(w.draw_painted(p, &mut batch, &f, &c));
-            }
-        });
-        batch.finish();
-        let water = batch.runs().iter().position(|r| r.kind == Kind::Water).expect("Wasser");
-        let plain = |r: &&k3c_platform::Run| matches!(r.kind, Kind::Quads | Kind::Tris);
-        batch.runs()[water..].iter().filter(plain).map(|r| r.count).sum::<u32>()
-    };
-    assert_eq!(shapes(None), 0, "ruhiges Wetter");
-    assert!(shapes(Some(WeatherKind::Taifun)) > 50, "Regen und Wind");
-    assert!(shapes(Some(WeatherKind::Flut)) >= 2, "Flutzone mit Wasserlinie");
-}
-
 #[test]
 fn zuege_in_der_reihenfolge_des_vorbilds() {
     let (lib, mut batch) = painted_library();
     let (f, c) = frame();
     let mut w = World::new(Some(Rc::new(lib)));
     k3c_data::look::with_profile("k2c", || {
-        for p in [
-            Part::Far,
-            Part::Mid,
-            Part::Near,
-            Part::Ground,
-            Part::River,
-            Part::Light,
-            Part::Front,
-        ] {
-            assert!(w.draw_painted(p, &mut batch, &f, &c), "{p:?}");
+        for p in PARTS {
+            w.draw_painted(p, &mut batch, &f, &c);
         }
     });
     batch.finish();

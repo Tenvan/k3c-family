@@ -1,5 +1,5 @@
 //! Gemaltes Wetter (NW8.5, L449 und L450): Regen und Wind des Taifuns, Sand im Sandsturm. Die Kacheln laufen nahtlos um und
-//! liegen nebeneinander. `world::water::weather` lässt dann ihre Linien weg. Die Flut gehört zum Fluss: `world::painted::flood`.
+//! liegen nebeneinander. Den Himmel dahinter verdunkelt `world::water_weather`. Die Flut gehört zum Fluss: `world::painted::flood`.
 
 use k3c_platform::{Affine, Art, Paint, Rect, TexId};
 use k3c_sim::state::World;

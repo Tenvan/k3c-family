@@ -41,8 +41,6 @@ const GOOD: &[&[&str]] = &[
     &["--measure", "5", "--seed", "s", "--report", "bericht.json"],
     &["--measure", "5", "--seed", "s", "--novsync"],
     &["--grafik", "ordner"],
-    &["--river", "shader"],
-    &["--river", "tiles"],
     &["--film", "aus"],
     &["--shots", "bilder", "--seed", "s", "--gpu"],
     &["--stats"],

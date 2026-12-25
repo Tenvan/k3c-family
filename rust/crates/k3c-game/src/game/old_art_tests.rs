@@ -208,19 +208,60 @@ fn gemalte_welt_fragt_kein_altes_bild_an() {
         let found = asked::take();
         verdict(&found);
         no_spare(&found);
-        // Gegenprobe: Ohne das Paket der Ebene fällt sie auf Papier zurück, und das fällt auf
+        // Gegenprobe: Ohne das Paket der Ebene bleiben Stellen leer, und das fällt auf
         let (isl, route) = island("standard", &data, false);
         show.strip();
         asked::at("Gegenprobe");
         let take = Take::new("Gegenprobe", stage::grown(&crewed(&isl, 0), 0));
         let f = show.frame(&take, &route);
         show.play(f, &[0.0]);
-        let old = asked::take();
-        for kind in ["icons/", "gebaeude-paper/", "Rig ", "Form "] {
-            assert!(
-                old.keys().any(|k| k.starts_with(kind)),
-                "der Merker hört {kind:?} nicht: {old:#?}"
-            );
-        }
+        let bare = asked::take();
+        assert!(
+            bare.contains_key("forest › Ebene fehlt"),
+            "der Merker hört die fehlende Ebene nicht: {bare:#?}"
+        );
     });
+}
+
+/// Solange es die Papierwege gibt, hört der Merker jede Anfrage an sie, auch die vergebliche.
+#[test]
+fn der_merker_hoert_papierblatt_und_rig() {
+    let mut lib = show::library();
+    asked::take();
+    let heard = |what: &str| {
+        let found = asked::take();
+        assert_eq!(found.keys().map(String::as_str).collect::<Vec<_>>(), [what]);
+        assert!(
+            std::panic::catch_unwind(|| verdict(&found)).is_err(),
+            "{what} geht durch"
+        );
+    };
+    assert!(lib.sheet("icons/muenze", "idle").is_none());
+    heard("icons/muenze › idle");
+    assert!(!lib.lacks("objekte/truhe", "auf"));
+    heard("objekte/truhe › auf");
+    let mut canvas = k3c_platform::NullCanvas::default();
+    assert!(lib.new_actor(&mut canvas, "figuren/monarch", "", "").is_err());
+    heard("Rig figuren/monarch");
+}
+
+/// Der Merker hält ein fehlendes Blatt und eine Form fest, und das Urteil lässt beide nicht durchgehen.
+#[test]
+fn der_merker_meldet_ein_fehlendes_blatt() {
+    asked::take();
+    asked::at("Probe");
+    asked::lack("anzeige/balken", "rahmen");
+    asked::form("Probe");
+    let found = asked::take();
+    let what: Vec<&str> = found.keys().map(String::as_str).collect();
+    assert_eq!(
+        what,
+        ["Form Probe aus game/old_art_tests.rs", "anzeige/balken › rahmen fehlt"]
+    );
+    assert!(found.values().all(|place| place == "Probe"), "{found:?}");
+    for one in found {
+        let alone = BTreeMap::from([one]);
+        assert!(std::panic::catch_unwind(|| verdict(&alone)).is_err(), "{alone:?}");
+    }
+    verdict(&BTreeMap::new());
 }

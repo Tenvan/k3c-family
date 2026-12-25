@@ -33,3 +33,15 @@ fn dev_shot_without_request_does_nothing() {
     g.dev_shot(0.0);
     assert!(!g.shot_next);
 }
+
+/// Eine Zeichenfläche ohne gemalte Szene gäbe ein Bild ohne Welt: F12 schreibt dann nichts, statt Erfolg zu melden.
+#[test]
+fn dev_shot_writes_no_picture_without_the_world() {
+    let (mut g, _) = crate::game::play_testutil::play_game(Vec::new());
+    let shots = || std::fs::read_dir(REPORTS_DIR).map_or(0, |d| d.flatten().count());
+    let before = shots();
+    g.shot_next = true;
+    g.dev_shot(0.0);
+    assert!(!g.shot_next, "der Wunsch ist verbraucht");
+    assert_eq!(shots(), before, "Bild ohne Welt geschrieben");
+}
