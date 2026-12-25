@@ -4,7 +4,7 @@
 - **Projekt:** TIE
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1371, B-1373, B-1374, B-1375, B-1376, B-1377, B-1378, B-1379, B-1407, B-1408
+- **Tickets:** B-1371, B-1373, B-1374, B-1375, B-1376, B-1377, B-1378, B-1379, B-1407, B-1408, B-1416, B-1436
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** Entwurf
 - **Revision:** 1
@@ -34,6 +34,8 @@ Spieler am PC und Fernseher; 🧑 nimmt den Bildausschnitt zu zweit ab.
 - B-1379 › Anforderungen
 - B-1407 › Anforderungen
 - B-1408 › Anforderungen
+- B-1416 › Anforderungen
+- B-1436 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -68,6 +70,8 @@ Siehe Tickets.
 - **AC-08** Alle Kriterien aus B-1379 sind erfüllt (B-1379/AC-01).
 - **AC-09** Alle Kriterien aus B-1407 sind erfüllt (B-1407/AC-01).
 - **AC-10** Alle Kriterien aus B-1408 sind erfüllt (B-1408/AC-01).
+- **AC-11** Alle Kriterien aus B-1416 sind erfüllt (B-1416/AC-01).
+- **AC-12** Alle Kriterien aus B-1436 sind erfüllt (B-1436/AC-01).
 
 ## Offene Fragen
 

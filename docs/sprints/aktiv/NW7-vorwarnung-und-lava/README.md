@@ -71,7 +71,7 @@ keine
 | NW7.1 | `NW7.1-lava-in-jeder-partie.md` | Umsetzung | autonom | fertig |
 | NW7.2 | `NW7.2-ausholen-in-der-simulation.md` | Umsetzung | autonom | fertig |
 | NW7.3 | `NW7.3-warnflaeche-im-bild.md` | Umsetzung | autonom | fertig |
-| NW7.4 | `NW7.4-review.md` | Review | autonom | in Arbeit |
+| NW7.4 | `NW7.4-review.md` | Review | autonom | blockiert |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

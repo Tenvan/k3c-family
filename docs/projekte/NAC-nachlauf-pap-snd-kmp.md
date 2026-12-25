@@ -29,7 +29,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW1 | Abnahmen und Rest aus WZN | erledigt |
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | erledigt |
 | NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | aktiv |
-| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | geplant |
+| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | aktiv |
 | NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | geplant |
 | NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | geplant |
 | NW3 | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | geplant |
@@ -39,6 +39,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | geplant |
 | NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | geplant |
 | NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
+| NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | geplant |
 
 ## Nicht-Ziele
 

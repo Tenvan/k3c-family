@@ -1,6 +1,6 @@
 # NW8.2 · Seekarte öffnen, wählen, schließen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -43,7 +43,7 @@ Neues Aussehen.
 
 ## Fertig, wenn
 
-- [ ] AC-01 und AC-02: Tests mit Tastatur und Gamepad.
+- [x] AC-01 und AC-02: Tests mit Tastatur und Gamepad.
 
 ## Prüfen
 
@@ -59,5 +59,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt 2026-12-24.
+
+- AC-01 geprüft: `opens_only_with_a_press_at_the_ship`, `back_closes_and_withdraws`, `pad_menu_still_pauses`.
+- AC-02 geprüft: `confirm_one_and_many_targets` (Tastatur und Gamepad), dazu die Tests in `island/switch_manual_tests.rs` (ohne Wahl kein Ablegen, Wahl verfällt, letzte Bestätigung gilt, nach dem Laden neu bestätigen).
+- AC-08 geprüft: ohne native Regeln unverändert, `testdata/` unverändert.
+- Getrenntes Review (Regeln und Koop, Bedienung) mit Gegenprüfung: kein bestätigter Befund. Angeregt und in NW8.3 aufgenommen: Der fehlende Mitspieler bekommt in seiner Bildhälfte einen Hinweis.
+- Die Wahl steht nicht im Spielstand. Liegt am Steg auch ein Zahlziel, gewinnt die Karte.

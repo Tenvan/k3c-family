@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** INF
 - **Reife:** Entwurf
-- **Tickets:** B-895, B-1155, B-1276, B-1282, B-1328, B-1330, B-1409
+- **Tickets:** B-895, B-1155, B-1276, B-1282, B-1328, B-1330, B-1409, B-1429
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -31,6 +31,7 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 - B-1328 › Anforderungen
 - B-1409 › Anforderungen
 - B-895 › Anforderungen
+- B-1429 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -61,6 +62,7 @@ Siehe Tickets.
 - **AC-04** Der Ablauf-Test deckt Niederlage und Hauptmenü ab (B-1328/AC-01, AC-02).
 - **AC-05** Kein Test wartet mehr auf einen erledigten Sprint (B-1409/AC-01, AC-02).
 - **AC-06** Die Workbench bleibt nach einer Stunde unter 500 MiB (B-895/AC-02).
+- **AC-07** Regeltexte passen zum heutigen Spiel (B-1429/AC-01, AC-02).
 
 ## Offene Fragen
 

@@ -1,6 +1,6 @@
 # NW7.4 · Review und Abnahme
 
-- **Status:** in Arbeit
+- **Status:** blockiert
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** SIM

@@ -1,11 +1,11 @@
-# NW8 · SIM, CLI · Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik
+# NW8 · SIM, CLI, PAP · Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
-- **Domäne:** SIM, CLI
+- **Domäne:** SIM, CLI, PAP
 - **Reife:** bereit
-- **Tickets:** B-1372, B-1381, B-1382, B-1383, B-1384, B-1385
-- **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
+- **Tickets:** B-1381, B-1382, B-1383, B-1384, B-1385, B-1411, B-1413, B-1419, B-1420, B-1425, B-1426
+- **Start-Commit:** 453fd209a
 - **Spec:** freigegeben
 - **Revision:** 1
 - **Freigabe:** 2026-12-24 🧑 Ansage und Dialog in der Sitzung
@@ -29,6 +29,12 @@ Spieler am PC und Fernseher; 🧑 nimmt Aussehen und Bedienung ab.
 - B-1383 › Anforderungen
 - B-1384 › Anforderungen
 - B-1385 › Anforderungen
+- B-1411 › Anforderungen
+- B-1413 › Anforderungen
+- B-1419 › Anforderungen
+- B-1420 › Anforderungen
+- B-1425 › Anforderungen
+- B-1426 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -59,9 +65,15 @@ Siehe Tickets.
 - **AC-04** Ladebilder und Weltbilder sind gemalt, in gemalten Welten wird kein Papierblatt mehr angefragt außer genannten Ausnahmen (B-1383/AC-01, AC-02).
 - **AC-05** Jede Ebene hat ein eigenes Gebiet für ihren Endboss mit freiem Kampfplatz (B-1384/AC-01).
 - **AC-06** Der Tiefen-Eingang ist mit nativen Regeln weg, in Regel, Bild, Radar und Ton (B-1385/AC-01, AC-04).
-- **AC-07** Die Treppe im Wald ist ab Hub-Stufe 1 baubar und geht in beide Richtungen (B-1385/AC-02, AC-03).
+- **AC-07** Die Treppe im Wald ist ab Hub-Stufe 1 baubar und geht in beide Richtungen (B-1385/AC-02, AC-03); gewechselt wird nur mit der Aktionstaste (B-1385/AC-06). Nach einem Burgfall unten bleibt die Treppe nach oben stehen (B-1385/AC-07).
 - **AC-08** Alle eingefrorenen Vergleichsdaten bleiben unverändert und grün (B-1385/AC-05).
 - **AC-09** Beobachtung: Ralf gefallen Seekarte, Endboss-Gebiete und Ladebilder (B-1382/AC-02, B-1383/AC-03, B-1384/AC-02).
+- **AC-10** Beide Treppen zeigen dasselbe Tor (B-1411/AC-01, AC-02).
+- **AC-11** Jede Tiefe hat ihren eigenen Fluss, ohne messbar mehr Bildzeit (B-1413/AC-01, AC-02, AC-03).
+- **AC-12** Jede Ebene hat ihren Endboss im eigenen Gebiet, nur der tiefste zählt für die Insel (B-1419/AC-01, AC-02, AC-03).
+- **AC-13** Bürger und Truppen gehen langsam und laufen schnell, ohne zu rutschen (B-1420/AC-01, AC-02, AC-03).
+- **AC-14** Freiwillige Endbosse schlafen wieder ein, Fliehende sind ein Viertel schneller, die Treppe nach oben ist unzerstörbar (B-1419/AC-04, B-1420/AC-05, B-1385/AC-08).
+- **AC-15** Kronenraub zählt nur am Portal, der Ablauf-Test passt zum neuen Wald (B-1425/AC-01, AC-02, AC-03, B-1426/AC-01).
 
 ## Offene Fragen
 
@@ -71,13 +83,18 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW8.1 | `NW8.1-abstieg-ueber-treppen.md` | Umsetzung | autonom | offen |
-| NW8.2 | `NW8.2-seekarte-bedienen.md` | Umsetzung | autonom | offen |
-| NW8.3 | `NW8.3-seekarte-gemalt.md` | Umsetzung | autonom | offen |
-| NW8.4 | `NW8.4-gebiete-der-endbosse.md` | Umsetzung | autonom | offen |
-| NW8.5 | `NW8.5-ladebilder-und-auswahl.md` | Umsetzung | autonom | offen |
-| NW8.6 | `NW8.6-alte-grafik-entfernen.md` | Umsetzung | autonom | offen |
-| NW8.7 | `NW8.7-review.md` | Review | autonom | offen |
+| NW8.1 | `NW8.1-abstieg-ueber-treppen.md` | Umsetzung | autonom | fertig |
+| NW8.2 | `NW8.2-seekarte-bedienen.md` | Umsetzung | autonom | fertig |
+| NW8.3 | `NW8.3-seekarte-gemalt.md` | Umsetzung | autonom | fertig |
+| NW8.4 | `NW8.4-gebiete-der-endbosse.md` | Umsetzung | autonom | fertig |
+| NW8.5 | `NW8.5-ladebilder-und-auswahl.md` | Umsetzung | autonom | fertig |
+| NW8.6 | `NW8.6-alte-grafik-entfernen.md` | Umsetzung | autonom | fertig |
+| NW8.7 | `NW8.7-review.md` | Review | autonom | blockiert |
+| NW8.8 | `NW8.8-eigener-fluss-je-tiefe.md` | Umsetzung | autonom | fertig |
+| NW8.9 | `NW8.9-endboss-in-jeder-ebene.md` | Umsetzung | autonom | fertig |
+| NW8.10 | `NW8.10-natuerlicher-gang.md` | Umsetzung | autonom | fertig |
+| NW8.11 | `NW8.11-boss-schlaeft-flucht-treppe.md` | Umsetzung | autonom | fertig |
+| NW8.12 | `NW8.12-krone-und-ablauf-referenz.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

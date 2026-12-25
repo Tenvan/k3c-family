@@ -4,11 +4,11 @@
 - **Projekt:** NAC
 - **Domäne:** DEV
 - **Reife:** bereit
-- **Tickets:** B-1402, B-1403, B-1410
+- **Tickets:** B-1402, B-1403, B-1410, B-1414, B-1415, B-1421
 - **Start-Commit:** e6984626e
 - **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** 2026-12-24 🧑 „Ja, freigeben“ in der Sitzung
+- **Freigabe:** 2026-12-24 🧑 Ansage und Dialog in der Sitzung
 
 ## Ausgangslage
 
@@ -27,10 +27,13 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 - B-1402 › Anforderungen
 - B-1403 › Anforderungen
 - B-1410 › Anforderungen
+- B-1414 › Anforderungen
+- B-1415 › Anforderungen
+- B-1421 › Anforderungen
 
 ## Nicht-Ziele
 
-Bearbeiten in der Oberfläche.
+Bearbeiten von Spieldaten in der Oberfläche; eigene Wünsche lassen sich ändern.
 
 ## Regeln und Einschränkungen
 
@@ -53,9 +56,12 @@ Siehe Tickets.
 
 - **AC-01** Alle Welten mit Inseln, Ebenen und festen Codes (B-1402/AC-01, AC-02, AC-03).
 - **AC-02** Alle Gebäude und Bauplätze mit Werten und festen Codes (B-1403/AC-01, AC-02, AC-03).
-- **AC-03** Die Seite nimmt außer Wünschen nichts an (B-1402/AC-04).
+- **AC-03** Die Seite nimmt außer Wünschen und deren Änderung nichts an (B-1402/AC-04).
 - **AC-04** 🧑 Ralf vermisst keine Angabe aus den alten Editoren und findet sich im Menü zurecht (B-1402/AC-05, B-1403/AC-04, B-1410/AC-04).
 - **AC-05** Menü und Umschalter der Welt (B-1410/AC-01, AC-02, AC-03).
+- **AC-06** Gebäudeseite je Welt gegliedert (B-1414/AC-01, AC-02, AC-03).
+- **AC-07** Gemerkte Änderungen auf der Startseite, änderbar (B-1415/AC-01, AC-02, AC-03, AC-04).
+- **AC-08** Eigene Seite Reittiere (B-1421/AC-01, AC-02, AC-03).
 
 ## Offene Fragen
 
@@ -67,6 +73,8 @@ keine
 |---|---|---|---|---|
 | NW11.1 | `NW11.1-menue-welten-gebaeude.md` | Umsetzung | autonom | fertig |
 | NW11.2 | `NW11.2-review.md` | Review | autonom | in Arbeit |
+| NW11.3 | `NW11.3-gebaeude-je-welt-und-gemerkte-aenderungen.md` | Umsetzung | autonom | fertig |
+| NW11.4 | `NW11.4-seite-reittiere.md` | Umsetzung | autonom | fertig |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 

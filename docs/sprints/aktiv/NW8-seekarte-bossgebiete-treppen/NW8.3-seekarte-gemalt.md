@@ -1,6 +1,6 @@
 # NW8.3 · Gemalte Seekarte und Schiffsfahrt
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -45,8 +45,8 @@ Andere Bedienung.
 
 ## Fertig, wenn
 
-- [ ] AC-03: Test über alle Welten.
-- [ ] AC-09: Bilder in der Vorschau.
+- [x] AC-03: Test über alle Welten.
+- [x] AC-09: Bilder in der Vorschau.
 
 ## Prüfen
 
@@ -62,5 +62,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt 2026-12-24.
+
+- AC-03 geprüft: `game/chart_tests.rs`, die Kamera erreicht jede Insel jeder Welt; die Rechnung zusätzlich mit 1, 5, 12, 40 und 200 Inseln.
+- AC-09 geprüft: Vorschau S594 bis S601 (Karte allein, zu zweit, 40 Inseln, Warten, Fahrt). Bilder außerhalb des Fensters gerendert.
+- Eigenes Bildpaket (64 MiB), lädt erst am fertigen Schiff und auf der Fahrt.
+- Getrenntes Review mit Gegenprüfung: 8 Befunde, 7 behoben (vor allem: Meldungen wurden von der Karte verdeckt). Offen und nach NW8.6: Hochformat-Stücke der Seekarte entfernen (rund 2 MiB).
+- Offen für die Abnahme: schlechtester Frame beim Öffnen im laufenden Spiel, Abblende beim Ablegen, Fahrtdauer 5 s.

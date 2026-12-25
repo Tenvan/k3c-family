@@ -1,6 +1,6 @@
 # NW8.4 · Gebiete der fünf Endbosse
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -44,8 +44,8 @@ Boss-Werte.
 
 ## Fertig, wenn
 
-- [ ] AC-05: Test, auch für den linken Rand.
-- [ ] AC-09: Bilder aus dem Spiel in der Vorschau.
+- [x] AC-05: Test, auch für den linken Rand.
+- [x] AC-09: Bilder aus dem Spiel in der Vorschau.
 
 ## Prüfen
 
@@ -61,5 +61,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt 2026-12-24.
+
+- AC-05 geprüft: `props/boss_ground_tests.rs`, `world/painted/ground_tests.rs`, `grounds.test.ts` (alle fünf Ebenen, rechts und links gespiegelt, Zeichnen über beide Drawer).
+- AC-09 geprüft: Vorschau L585 bis L589 und L602, Bilder angesehen.
+- Getrenntes Review mit Gegenprüfung: 9 Befunde, 1 widerlegt. Behoben: Platz für Portal, Truhe und Lava neben dem Bau, fehlende Tests für Spiegelung und Einbau, Wächter der Zuordnung. Die Bosse in Höhle, Mine und Eisenstollen stehen frei vor hellem Grund.
+- Übergeben an NW8.5 (gemeinsame Dateien): beschädigtes Blatt darf nur das Gebiet kosten, Startfilm lädt das Waldgebiet nicht unnötig, Speichergrenzen.
+- Offen für die Abnahme: Wirkung beim Heranreiten und beim Angriff im laufenden Spiel.

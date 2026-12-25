@@ -63,4 +63,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Messung 2026-12-25 (NW8.7, Release, 1920 × 1080, zwei Ansichten, VSync, Welt nil bei Nacht): im Mittel 60 Bilder je Sekunde, in 12 s aber 11 bis 13 Bilder über 25 ms, das längste 74 ms, einzelne Läufe bis 158 ms. Gezeichnet ist jedes dieser Bilder in rund 0,5 ms, die Zeit vergeht beim Anzeigen. Der Stand vor NW8 zeigt dasselbe (ohne VSync bis 225 ms). Währenddessen liefen Claude, Chrome und der Task-Manager auf derselben eingebauten Grafik: Als Erstes ohne diese Programme messen. Der Beobachter `beobachten.ps1` fotografierte das Spielfenster beim Anspielen jede Sekunde und ist seit 2026-12-25 aus.

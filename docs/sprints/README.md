@@ -10,6 +10,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
 | NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
+| NW8 | SIM, CLI, PAP | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | `aktiv/NW8-seekarte-bossgebiete-treppen/` |
 | NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 
 ## Offen am Gerät
@@ -25,14 +26,17 @@ keine
 | NW3 | CLI | NAC | Hinweise zu Rufhorn und Ausbau, Kronenraub nach dem Laden, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
 | NW5 | CLI | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | Entwurf | `geplant/NW5-spiel-schulden-portierung/` |
 | NW6 | INF | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | Entwurf | `geplant/NW6-werkzeug-und-daten-schulden/` |
-| NW8 | SIM, CLI | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | bereit | `geplant/NW8-seekarte-bossgebiete-treppen/` |
 | NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | bereit | `geplant/NW9-befunde-vom-anspielen/` |
-| NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | Entwurf | `geplant/NW10-ki-der-eigenen-leute/` |
+| NW10 | SIM | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | bereit | `geplant/NW10-ki-der-eigenen-leute/` |
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster und Dungeon-Master-Reste entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
+| NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | Entwurf | `geplant/NW14-alte-grafik-abbauen/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
+| TI4 | CLI | TIE | Ägypten, Sengoku und Britannien gemalt im Spiel | – | Entwurf | `geplant/TI4-eigene-welten-gemalt-im-spiel/` |
+| TI5 | CLI | TIE | Alle Reittiere gemalt und in den Welten verteilt | – | Entwurf | `geplant/TI5-reittiere-gemalt-und-verteilt/` |
+| TI6 | SIM | TIE | Besondere Bauten: jede Welt spielt sich anders | – | Entwurf | `geplant/TI6-besondere-bauten-je-welt/` |
 | KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
 | BAL11 | SIM | BAL | Nach Aufhebung der Sperre: alle Welten messen, Startwerte berechnen | – | Entwurf | `geplant/BAL11-welten-messen-startwerte/` |
 

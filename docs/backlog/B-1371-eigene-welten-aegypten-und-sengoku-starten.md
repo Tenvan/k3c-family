@@ -8,9 +8,9 @@
 - **Sprint:** TI2
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-24 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -63,4 +63,6 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Ursache, für `sengoku` und `nil` dieselbe: `load_game` rückt den Heiler auf -46,6, `hermitHall` aus `data/hermits.json` stand fest auf -48. Mitspreizen reicht nicht, links endet der Hub.
+
+Umgesetzt am 2026-12-24 im Zweig `sprint/nw8` nach Entscheidung 🧑 („Ja, nach rechts“): `hubSite.offsetUnits` 48. AC-01 geprüft: `jede_welt_startet_mit_einem_und_zwei_spielern` liest alle Dateien unter `data/worlds/` und ist grün. Spielbild aus Sengoku mit Dojo neben der Waffenkammer: Vorschau B584. Abschluss des Tickets mit dem Merge von NW8.

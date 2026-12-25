@@ -1,6 +1,6 @@
 # NW8.5 · Ladebilder und Spielauswahl gemalt
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -56,8 +56,8 @@ Neue Menüstruktur.
 
 ## Fertig, wenn
 
-- [ ] AC-04: Test.
-- [ ] AC-09: Bilder in der Vorschau.
+- [x] AC-04: Test.
+- [x] AC-09: Bilder in der Vorschau.
 
 ## Prüfen
 
@@ -73,5 +73,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt 2026-12-24.
+
+- Ladebilder, Weltbilder, Trophäen, eigene Gegner, Reittiere, Bauten und Wetter der Welten sind gemalt; Tests k3c-game 1712, k3c-platform 126, Vitest 597 grün.
+- Flut: Der Fluss steigt über den Weg, mit echter Spiegelung (L593, L614, L615). Ohne Flut ist das Bild punktgleich.
+- Grafikspeicher unter allen Obergrenzen, schlimmster Fall Sengoku mit 1025 von 1050 MiB. Reiter laden je Tier und Farbe, Normalen der Figuren in halber Auflösung.
+- Langlauf-Test: Spieler 1 lief in den neuen Bau und verlor die Krone; der Test pendelt jetzt vor dem Bau und prüft strenger. Dabei gefunden: B-1425, B-1426.
+- Getrenntes Review aus drei Blickwinkeln mit Gegenprüfung: 18 Befunde behoben.
+- Nicht gemessen: Bildzeit mit Flut und Sandsturm zu zweit (NW8.7).

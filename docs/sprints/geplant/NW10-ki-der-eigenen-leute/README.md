@@ -3,7 +3,7 @@
 - **Status:** geplant
 - **Projekt:** NAC
 - **Domäne:** SIM
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** B-1398
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -32,11 +32,11 @@ Gegner-KI, Balancing.
 
 ## Regeln und Einschränkungen
 
-Decision-Gate nach der Analyse: ohne Ralfs Auswahl keine Umsetzung.
+Auswahl getroffen am 2026-12-24. Neue Werte in `data/` sind vorläufig.
 
-- **Bereich:** `rust/crates/k3c-sim/src/{unit,combat,island}/**`, `docs/rules/kampf.md`
+- **Bereich:** `rust/crates/k3c-sim/src/{unit,combat,island,boss,building,enemies,state}/**`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-game/src/{actors,props,hud}/**`, `tools/paint/assets/**`, `data/{economy,troops,bosses}.json`, `data/worlds/*.json`, `docs/rules/**`, `docs/glossar.md`
 - **Abhängig von:** NW9
-- **Braucht 🧑:** Auswahl der Vorschläge, Abnahme
+- **Braucht 🧑:** Abnahme
 - **Sperre:** –
 
 ## Beispiele
@@ -49,17 +49,22 @@ Siehe Ticket.
 
 ## Akzeptanzkriterien
 
-- **AC-01** 🧑 Ralf hat aus den Vorschlägen ausgewählt (B-1398/AC-01).
-- **AC-02** Die ausgewählten Verbesserungen sind umgesetzt und getestet (B-1398/AC-02, AC-03).
+- **AC-01** 🧑 Ralf hat aus den Vorschlägen ausgewählt (B-1398/AC-01, erfüllt 2026-12-24).
+- **AC-02** Alle ausgewählten Verbesserungen sind umgesetzt und getestet (B-1398/AC-02, AC-03).
+- **AC-03** 🧑 Ralf spielt Bosskampf und Nacht an (B-1398/AC-04).
 
 ## Offene Fragen
 
-keine. Welche Vorschläge umgesetzt werden, wählt Ralf nach der Analyse (AC-01); die Freigabe ersetzt diese Auswahl nicht.
+keine
 
 ## Sessions
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW10.1 | `NW10.1-banner-und-rueckzug.md` | Umsetzung | autonom | offen |
+| NW10.2 | `NW10.2-zielwahl-gegenfeuer-deckung.md` | Umsetzung | autonom | offen |
+| NW10.3 | `NW10.3-wachen-heilen-arbeiten.md` | Umsetzung | autonom | offen |
+| NW10.4 | `NW10.4-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

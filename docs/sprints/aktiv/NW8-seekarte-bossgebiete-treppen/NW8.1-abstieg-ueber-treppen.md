@@ -1,6 +1,6 @@
 # NW8.1 · Abstieg nur über Treppen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -9,8 +9,8 @@
 - **Umgebung:** offline
 - **Branch:** sprint/nw8
 - **Abhängig von:** –
-- **Tickets:** B-1385
-- **Kriterien:** AC-06, AC-07, AC-08
+- **Tickets:** B-1385, B-1411
+- **Kriterien:** AC-06, AC-07, AC-08, AC-10
 
 ## Ziel
 
@@ -45,8 +45,8 @@ Andere Preise.
 
 ## Fertig, wenn
 
-- [ ] AC-06 und AC-07: Tests.
-- [ ] AC-08: Goldens unverändert grün.
+- [x] AC-06 und AC-07: Tests.
+- [x] AC-08: Goldens unverändert grün.
 
 ## Prüfen
 
@@ -62,5 +62,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+Umgesetzt 2026-12-24.
+
+- AC-06, AC-07 geprüft: B-1385/AC-01 bis AC-07 mit Tests belegt, darunter `burgfall_laesst_die_treppe_nach_oben_stehen` (zwei Spieler, mit Laden). Der Druck wechselt sofort, ohne Wartezeit.
+- AC-08 geprüft: Tests von `k3c-sim`, `-room`, `-balance`, `-data` grün, `testdata/` unverändert.
+- AC-10 und B-1411/AC-04: `treppentor_je_ebene_und_richtung`, Spielbilder aller fünf Ebenen (Vorschau B512).
+- Getrenntes Review mit Gegenprüfung: kein schwerer Befund, drei kleine behoben (Bot pumpt wieder unabhängig von der Treppe, `docs/game-design.md` und `data/hub.json` › `notes` beschreiben den neuen Abstieg).
+- Offen für 🧑: Flächenschläge von Gegnern können die Treppe nach oben weiter zerstören.

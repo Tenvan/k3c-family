@@ -9,8 +9,8 @@
 - **Umgebung:** offline
 - **Branch:** sprint/nw9
 - **Abhängig von:** NW9.1
-- **Tickets:** B-1391, B-1392
-- **Kriterien:** AC-06, AC-08, AC-09
+- **Tickets:** B-1391, B-1392, B-1424, B-1428
+- **Kriterien:** AC-06, AC-08, AC-09, AC-14, AC-15
 
 ## Ziel
 
@@ -29,6 +29,8 @@ Kurze Wege für Handwerker, neue Leute nur von der Oberfläche.
 - `rust/crates/k3c-game/src/props/**`
 - `docs/rules/**`
 - `docs/glossar.md`
+- `rust/crates/k3c-level/src/**`
+- `testdata/rust/e2e/flow.json`
 
 ## Nicht-Ziele
 
@@ -40,11 +42,16 @@ Andere Preise.
 2. Landstreicher-Lager unten weglassen, oben hinter Mauern auflösen.
 3. Bürger verteilen sich über die Treppe auf markierte Arbeit.
 4. Regeltexte und Glossar nachziehen.
+5. `island/errand.rs › surface_gear`: Schmiede und Bogner mitzählen (B-1424); den Test auf den echten Ort der Waffen umstellen.
+6. Mindestabstand zwischen Bau und Portal (B-1428), Tests zuerst.
+7. Ablauf-Test über den Schreibweg neu aufnehmen, Abweichungen begründen.
 
 ## Fertig, wenn
 
 - [ ] AC-08, AC-09: Tests.
 - [ ] AC-06: Goldens unverändert grün.
+- [ ] AC-14: Tests.
+- [ ] AC-15: Tests.
 
 ## Prüfen
 

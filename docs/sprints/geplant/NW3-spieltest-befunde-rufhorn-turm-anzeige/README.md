@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-1243, B-1251, B-1008, B-936
+- **Tickets:** B-1243, B-1251, B-1008, B-936, B-1432, B-1434
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -28,6 +28,8 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 - B-1251 › Anforderungen
 - B-1008 › Anforderungen
 - B-936 › Anforderungen
+- B-1432 › Anforderungen
+- B-1434 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -58,6 +60,9 @@ Siehe Tickets.
 - **AC-02** Alle Musik ist selbst erzeugt (B-936/AC-01).
 - **AC-03** 🧑 Ralf nimmt Hinweise und Musik ab (B-1243/AC-03, B-936/AC-02).
 - **AC-04** Die Krone liegt nach dem Laden am Boden (B-1008/AC-01, AC-02, AC-03).
+- **AC-05** Jedes Gebäude hat ein Info-Schild mit Tafel (B-1432/AC-01, AC-02, AC-03).
+- **AC-06** 🧑 Ralf gefallen Schild und Tafel (B-1432/AC-04).
+- **AC-07** Am Schiff öffnet ein kurzer Druck die Seekarte, Halten bezahlt den Laderaum (B-1434/AC-01, AC-02, AC-03).
 
 ## Offene Fragen
 
@@ -70,10 +75,11 @@ keine
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
-- Hinweise zu Horn, Turm und Mauer (AC-01)
+- Hinweise zu Horn, Turm und Mauer, Laderaum am Schiff (AC-01, AC-07)
 - Krone im Spielstand (AC-04)
 - Vier Musikstücke, Hörprobe in der Vorschau (AC-02)
-- Review (AC-01 bis AC-04)
+- Info-Schilder und Tafel an Gebäuden (AC-05), Skizzen in der Vorschau vorab
+- Review (AC-01 bis AC-07)
 
 ## Abnahme
 

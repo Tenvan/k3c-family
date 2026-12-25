@@ -28,14 +28,21 @@ Ralf und seine Mitspieler am PC und Fernseher.
 
 ## Anforderungen
 
-- Bestandsaufnahme: Was tut jede Truppe wann (Krieger, Schützen, Elite, Handwerker, Bürger), am Tag, in der Nacht, beim Bosskampf, hinter dem Banner, auf den Treppen.
-- Schwächen mit Codestelle und Spielszene belegen.
-- Vorschläge mit Nutzen für das Spielgefühl und Aufwand, sortiert nach Wirkung.
-- Ralf wählt im Dialog aus, erst danach wird umgesetzt.
+Entscheidung 🧑 2026-12-24 (Dialog): alle Vorschläge, Banner und Horn nebeneinander, freie Kämpfer gehen von selbst in die Tiefe. Einzelheiten und Codestellen stehen in den Notizen.
+
+- „Mir nach!“: Am Tor nimmt ein Monarch ein Banner, bis zu fünf Krieger und fünf Schützen folgen ihm bis zum Boss. Jeder Monarch kann sein eigenes führen. Schild und Horn bleiben daneben.
+- „Gegenfeuer!“: Schützen treten gegen Schützen vor der Mauer kurz vor, schießen und gehen zurück.
+- „In Deckung!“: Truppen weichen angekündigten Flächenschlägen aus.
+- „Haltet den Dieb!“: Träger von Krone, Gold oder Waffe werden zuerst beschossen, Schützen verteilen ihre Pfeile.
+- „Wache daheim“: Beim Bosskampf bleiben Turmschützen und je Seite einige Krieger auf Posten.
+- „Zum Rückzug blasen“: Ein zweites Signal am Horn holt ausgerückte Gruppen zurück (ändert `kampf.md` § 3.1).
+- „Zum Heilplatz“: In Ruhe gehen Verletzte von selbst zum Heilplatz.
+- „Kluge Handwerker“: Arbeit nach Nähe zum Handwerker, nachts kein Neubau in der Welle.
+- „Wachen für die Tiefe“: Freie Kämpfer gehen über die Treppe in Ebenen, in denen gearbeitet wird; oben bleibt eine Mindestwache.
 
 ## Nicht-Ziele
 
-Gegner-KI, Kampfwerte, Umsetzung ohne Ralfs Auswahl.
+Gegner-KI, Balancing-Läufe.
 
 ## Regeln und Einschränkungen
 
@@ -57,14 +64,25 @@ Wählt Ralf nichts aus, endet das Ticket mit der Analyse.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Beobachtung: Ralf hat die Analyse und die sortierten Vorschläge und hat ausgewählt.
-- **AC-02** Test: Jeder ausgewählte Vorschlag ist umgesetzt und mit einem Test belegt.
-- **AC-03** Alle eingefrorenen Vergleichsdaten bleiben unverändert und grün.
+- **AC-01** Beobachtung: Ralf hat ausgewählt (erfüllt 2026-12-24).
+- **AC-02** Test: Jeder Punkt der Anforderungen ist umgesetzt und mit einem Test belegt, wo möglich mit zwei Monarchen.
+- **AC-03** Alle eingefrorenen Vergleichsdaten bleiben unverändert und grün; der Ablauf-Test darf über seinen Schreibweg mit Nachweis neu aufgenommen werden.
+- **AC-04** Beobachtung: Ralf spielt einen Bosskampf mit Banner und eine Nacht mit Goblin-Schützen.
 
 ## Offene Fragen
 
-keine. Welche Vorschläge umgesetzt werden, wählt Ralf nach der Analyse (AC-01); die Freigabe ersetzt diese Auswahl nicht.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Analyse 2026-12-24 (nur Code gelesen und gerechnet, keine Partie). Vorschläge nach Wirkung, Ralf wählt im Dialog:
+
+1. „Mir nach!“ (mittel bis groß): Der Monarch nimmt am Tor ein Banner, bis zu fünf Krieger und fünf Schützen folgen ihm bis zum Boss. Das Folgen ist programmiert (`combat.mode` `general`), aber in keiner Welt an. Offen: ergänzt oder ersetzt es Schild und Horn?
+2. „Gegenfeuer!“ (klein bis mittel): Goblin-Schützen stehen rund 10,7 Units vor der Mauer, eigene Schützen reichen 8 bis 10. Schützen treten kurz vor und danach zurück. Zusammen mit B-1396.
+3. „Wachen für die Tiefe“ (mittel): Freie Kämpfer gehen dorthin, wo gearbeitet wird. Der Fehler dahinter ist B-1424.
+4. „In Deckung!“ (mittel): Truppen weichen angekündigten Flächenschlägen aus (`Enemy::windup` liest heute niemand).
+5. „Haltet den Dieb!“ (klein bis mittel): Wer Krone, Gold oder Waffe trägt, wird zuerst beschossen; Schützen verteilen ihre Pfeile.
+6. „Eine Wache bleibt daheim“ (klein): Beim Bosskampf bleiben Turmschützen und je Seite einige Krieger auf Posten.
+7. „Zum Rückzug blasen“ (klein bis mittel, Regeländerung zu `kampf.md` § 3.1): Ein zweites Signal holt die Gruppe zurück.
+8. „Verwundete zum Heilplatz“ (mittel): In Ruhe gehen Verletzte zum Heilplatz.
+9. „Handwerker mit Verstand“ (klein): Arbeit nach Nähe zum Handwerker statt zur Burg (`find_job`), nachts keine Neubauten in der Welle (`build_job`, `leave_on_danger`).
