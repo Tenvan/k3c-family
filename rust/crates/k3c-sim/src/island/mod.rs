@@ -83,6 +83,9 @@ mod save_v8_tests;
 pub mod sizes;
 #[cfg(test)]
 mod sizes_tests;
+mod squad_stairs;
+#[cfg(test)]
+mod squad_stairs_tests;
 mod stage_tag;
 pub mod stairs;
 #[cfg(test)]

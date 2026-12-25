@@ -3,7 +3,7 @@
 //! ist eine Reihe (`spot::Row`); ihre Front ist der Posten, den vor B-1396 alle teilten.
 
 use super::archer::archer_reach;
-use super::escort::{escort_boss, escort_post_at};
+use super::escort::{escort_post_at, escorts};
 use super::spot::{Duty, GAP, Key, LOOSE, Row, in_row};
 use super::{ARRIVE, walk_to};
 use crate::combat::{is_soldier, squad_stance};
@@ -31,12 +31,12 @@ pub(super) fn go(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: us
 /// Steht die Truppe `ti` gerade im Angriff oder beim Endboss? Dann verlässt der Schütze seinen Turm.
 pub(super) fn away(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> bool {
     let t = &w.troops[ti];
-    escort_boss(w, isl).is_some() || t.shield_fetch || squad_stance(w, v, t).is_some()
+    escorts(w, v, isl, t).is_some() || t.shield_fetch || squad_stance(w, v, t).is_some()
 }
 
 fn row(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> Option<Row> {
     let t = &w.troops[ti];
-    if let Some((id, x)) = escort_boss(w, isl) {
+    if let Some((id, x)) = escorts(w, v, isl, t) {
         return Some(to_boss(w, v, t, id, x));
     }
     if t.shield_fetch {

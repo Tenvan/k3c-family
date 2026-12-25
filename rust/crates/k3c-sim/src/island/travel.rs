@@ -8,7 +8,8 @@
 
 use serde_json::Value;
 
-use super::Island;
+use super::{Island, squad_stairs};
+use crate::combat::retinue::both;
 use crate::economy::refund_pending;
 use crate::state::links::{TravelPoint, crowned, return_banner, travel_points, values};
 use crate::state::{Event, IslandRef, Player};
@@ -124,8 +125,13 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
     };
     let v = values(&isl.stages[m.from]);
     refund_pending(&mut isl.stages[m.from], &v, Some(&iref), pos);
+    let (down, mut party) = (to > m.from, Vec::new());
     if isl.stages[m.from].players[pos].banner != 0 {
-        return_banner(&mut isl.stages[m.from], pos); // das Banner bleibt am Tor der alten Stufe
+        if both(&v) {
+            party = squad_stairs::leave(&mut isl.stages[m.from], &v, pos, down); // NW10.2: Das Gefolge kommt mit
+        } else {
+            return_banner(&mut isl.stages[m.from], pos); // das Banner bleibt am Tor der alten Stufe
+        }
     }
     let Some(mut q) = remove_player(&mut isl.stages[m.from].players, m.index) else {
         return;
@@ -141,8 +147,9 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
     q.paying = false;
     q.pay_key = None;
     q.pay_amount = 0;
-    let player = q.index;
+    let (player, id) = (q.index, q.id);
     insert_player(&mut target.players, q);
+    squad_stairs::arrive(target, party, id, down);
     let mut ev = Event::new();
     ev.insert("type".to_string(), Value::from("arrived"));
     ev.insert("depth".to_string(), Value::from(m.to_depth));

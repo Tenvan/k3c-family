@@ -62,7 +62,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW10.1 | `NW10.1-mir-nach-und-rueckzug.md` | Umsetzung | autonom | fertig |
-| NW10.2 | `NW10.2-gefolge-treppen-und-geleit.md` | Umsetzung | autonom | offen |
+| NW10.2 | `NW10.2-gefolge-treppen-und-geleit.md` | Umsetzung | autonom | fertig |
 | NW10.3 | `NW10.3-zielwahl-und-gegenfeuer.md` | Umsetzung | autonom | offen |
 | NW10.4 | `NW10.4-deckung-und-heilplatz.md` | Umsetzung | autonom | offen |
 | NW10.5 | `NW10.5-kluge-handwerker-und-tiefenwache.md` | Umsetzung | autonom | offen |

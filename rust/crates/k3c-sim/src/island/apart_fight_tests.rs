@@ -157,30 +157,38 @@ fn beide_endbosse_fallen_im_selben_takt() {
     assert!(isl.endboss.is_empty(), "kein Kampf hängt nach");
 }
 
-/// Mit Banner die Treppe hinunter: Das Banner steht wieder am Tor, der Trupp bleibt in seiner Ebene und ist frei.
+/// Ohne die nativen Regeln steht das Banner nach der Treppe wieder am Tor, der Trupp bleibt in seiner Ebene und ist frei. Mit
+/// ihnen kommt das Gefolge mit (`squad_stairs_tests`).
 #[test]
-fn banner_und_trupp_bleiben_oben() {
-    let (data, mut isl) = apart("banner", &[0, 1]);
+fn ohne_native_regeln_bleiben_banner_und_trupp_oben() {
+    let (_, mut isl) = apart("banner", &[0, 1]);
+    for w in &mut isl.stages {
+        w.enemies.clear();
+        let mut v = (**w.vals.as_ref().expect("Wertesatz")).clone();
+        v.native_rules = false;
+        w.vals = Some(std::sync::Arc::new(v));
+    }
     let w = &mut isl.stages[0];
-    w.enemies.clear();
-    build_site(w, "wall");
     let (id, hub) = (w.players[0].id, w.hub_x);
     w.players[0].banner = 1;
-    let squad: Vec<i64> = (0..3)
-        .map(|i| {
-            let ti = warrior_at(w, hub + i as f64);
-            (w.troops[ti].group, w.troops[ti].id) = (id, 7000 + i);
-            7000 + i
-        })
-        .collect();
+    let ti = warrior_at(w, hub);
+    w.troops[ti].group = id;
+    let squad = w.troops[ti].id;
     let troops = isl.stages[1].troops.len();
-    take_stairs(&mut isl, &data, 0, DOWN);
+    let x = crate::state::links::travel_points(&isl.stages[0])[0].x; // hier zählt das Stehen am Reisepunkt
+    put(&mut isl, 0, x);
+    isl.travel
+        .insert(0, crate::island::travel::IslandTravel { x, progress: 1.0 });
+    crate::island::travel::step_island_travel(&mut isl, DT);
+    assert_eq!(stages(&isl).0, Some(1));
     let p = king(&isl, 0);
     assert_eq!((p.banner, p.banner_out), (0, false));
-    for t in squad {
-        let t = isl.stages[0].troops.iter().find(|x| x.id == t).expect("bleibt oben");
-        assert_eq!(t.group, 0, "frei");
-    }
+    let t = isl.stages[0]
+        .troops
+        .iter()
+        .find(|x| x.id == squad)
+        .expect("bleibt oben");
+    assert_eq!(t.group, 0, "frei");
     assert_eq!(isl.stages[1].troops.len(), troops, "niemand zieht mit");
 }
 

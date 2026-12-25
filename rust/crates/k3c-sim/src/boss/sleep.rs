@@ -25,7 +25,7 @@ pub(super) fn step_quiet(w: &World, f: &mut EndbossFight, dt: f64) -> bool {
 
 /// Ein lebender Monarch ist näher als `dist` an `x`, auch ohne Krone: Wer sie am Boss verliert, ist noch da. Geweckt
 /// wird der Boss dagegen nur mit Krone (`player_near`).
-fn monarch_near(w: &World, x: f64, dist: f64) -> bool {
+pub(super) fn monarch_near(w: &World, x: f64, dist: f64) -> bool {
     w.players.iter().any(|p| !p.free && (p.x - x).abs() < dist)
 }
 
