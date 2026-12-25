@@ -28,27 +28,27 @@ fn case(w: i64, h: i64, n: usize, rects: Vec<Rectangle>, world: i64, river: i64)
     }
 }
 
-/// Lage der Zellen für 1 und 2 Spieler bei 1920×1080 und 1280×720: Welt zwei Drittel, Fluss ein Drittel je Zelle.
+/// Lage der Zellen für 1 und 2 Spieler bei 1920×1080 und 1280×720: Welt 58 %, Ufer und Fluss 42 % je Zelle.
 #[test]
 fn cell_layout() {
     let cases = [
-        case(1920, 1080, 1, vec![rect(0, 0, 1920, 1080)], 720, 360),
+        case(1920, 1080, 1, vec![rect(0, 0, 1920, 1080)], 626, 454),
         case(
             1920,
             1080,
             2,
             vec![rect(0, 0, 1920, 540), rect(0, 540, 1920, 1080)],
-            360,
-            180,
+            313,
+            227,
         ),
-        case(1280, 720, 1, vec![rect(0, 0, 1280, 720)], 480, 240),
+        case(1280, 720, 1, vec![rect(0, 0, 1280, 720)], 418, 302),
         case(
             1280,
             720,
             2,
             vec![rect(0, 0, 1280, 360), rect(0, 360, 1280, 720)],
-            240,
-            120,
+            209,
+            151,
         ),
     ];
     for tc in &cases {
@@ -63,7 +63,7 @@ fn cell_layout() {
             assert_eq!(c.world_rect().dy(), tc.world, "Welt, Zelle {i}");
             assert_eq!(c.river_rect().dy(), tc.river, "Fluss, Zelle {i}");
             #[allow(clippy::cast_precision_loss)]
-            let want_scale = tc.world as f64 / VIEW_UNITS;
+            let want_scale = tc.world as f64 / 13.828_125;
             assert!((scale(&c) - want_scale).abs() < 1e-9, "Maßstab {}", scale(&c));
         }
     }
@@ -146,7 +146,7 @@ fn cells_camera() {
     );
     assert_eq!(cs[1].rect, rect(0, 360, 1280, 720));
     assert!(
-        (cs[1].camera.scale - 240.0 / VIEW_UNITS).abs() < 1e-9,
+        (cs[1].camera.scale - 209.0 / 13.828_125 * 1.4).abs() < 1e-9,
         "Maßstab {}",
         cs[1].camera.scale
     );

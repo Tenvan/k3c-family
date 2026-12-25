@@ -21,7 +21,7 @@ pub const BOSS_HEIGHT_PX: f64 = 150.0;
 /// seine Basisart (B-993).
 pub const STAND_IN_SCALE: &str = "endboss-ersatz";
 
-/// bossAssets ordnet die Boss-IDs aus data/bosses.json ihren Papier-Assets zu (data/paper.json kennt keine Bosse).
+/// bossAssets ordnet die Boss-IDs aus data/bosses.json ihren Bildern zu (data/paper.json kennt keine Bosse).
 pub const BOSS_ASSETS: [(&str, &str); 6] = [
     ("goblinLeader", "bosse/goblin-anfuehrer"),
     ("trollKing", "bosse/troll-koenig"),
@@ -51,7 +51,7 @@ pub struct Look {
 pub struct Catalog {
     /// je Spieler-Index (zyklisch)
     pub players: Vec<Look>,
-    /// Welt-Reittiere nach Katalog-ID (`mounts` in data/paper.json): `reittiere/<id>` (RU62.9)
+    /// Welt-Reittiere nach Katalog-ID (`reittiere` in data/paper.json): `reittiere/<id>` (RU62.9)
     pub world_mounts: BTreeMap<String, String>,
     /// nach Troop.Kind
     pub troops: BTreeMap<String, Look>,

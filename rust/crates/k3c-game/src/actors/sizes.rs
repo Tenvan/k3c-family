@@ -1,5 +1,5 @@
 //! Größenstufen für Figuren (LA1.1): Höhe der Truppen, Gegner und Bosse aus `data/sizes.json`, damit ihre sichtbare
-//! Höhe Stufe × Monarchenhöhe ist. Gebäude und Objekte skaliert die Library (`art/scales.rs`). Der Monarch bleibt der
+//! Höhe Stufe × Monarchenhöhe ist. Gebäude und Objekte tragen ihre Größe im gemalten Blatt. Der Monarch bleibt der
 //! Bezugswert und behält seine Höhe.
 
 use k3c_data::Fehler;
@@ -7,10 +7,9 @@ use k3c_data::sizes::Sizes;
 
 use super::catalog::{BOSS_ASSETS, BossEntry, Catalog, Look, UNIT_PX};
 
-/// Stufe der gemalten Endbosse; das Papierblatt eines solchen Bosses behält die Höhe der Stufe `PAPER_BOSS`, die Papierwelten
-/// bleiben, wie sie sind.
+/// Stufe der gemalten Endbosse: Ihre Größe steht im gemalten Blatt, die Höhe im Katalog bleibt die der Stufe `BOSS`.
 const END_BOSS: &str = "endboss";
-const PAPER_BOSS: &str = "boss";
+const BOSS: &str = "boss";
 
 /// Letzter Schritt des Katalogs: Größenstufen (Profil mit `sizes`), danach die Ersatz-Bosse, deren Bezug die endgültige
 /// Höhe der Basisart ist.
@@ -50,7 +49,7 @@ pub fn apply(c: &mut Catalog, sizes: &Sizes) {
 
 fn set(l: &mut Look, sizes: &Sizes) {
     let of = sizes.assets.get(&l.asset);
-    let px = match (of, sizes.stages.get(PAPER_BOSS)) {
+    let px = match (of, sizes.stages.get(BOSS)) {
         (Some(a), Some(s)) if a.stage == END_BOSS => Some(s.m * sizes.reference_px / a.visible),
         _ => sizes.frame_px(&l.asset),
     };

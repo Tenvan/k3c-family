@@ -7,7 +7,7 @@ use super::values::{RESOURCE_ORDER, StockKey};
 pub const ICON_ANIM: &str = "idle";
 
 /// GOLD_ICON ist das Münz-Icon.
-pub const GOLD_ICON: &str = "icons/icon-muenze";
+pub const GOLD_ICON: &str = "icons/muenze";
 
 /// RESOURCE_ICONS ordnet jedem Rohstoff (`RESOURCE_ORDER`) sein Icon zu.
 pub const RESOURCE_ICONS: [(&str, &str); 5] = [

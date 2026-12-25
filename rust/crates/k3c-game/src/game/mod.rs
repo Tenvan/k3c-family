@@ -110,7 +110,7 @@ pub use blend::Blend;
 pub use devvalues::TpsMeter;
 pub use fault::Fault;
 pub use film::wish::FilmWish;
-pub use layout::{Cameras, VIEW_UNITS, cell_rect, cells, place, scale};
+pub use layout::{Cameras, cell_rect, cells, place, scale};
 pub use measure::{Meter, Report};
 pub use measure_load::MeasureLoad;
 pub use modes::Measure;
@@ -191,7 +191,7 @@ pub struct Game {
     /// Uhr, Bildrate, Berichtsordner und Starter des Stresstests (`stress.rs`)
     stress_env: StressEnv,
     dw: devwinhost::DevWinState, // Cheat-Fenster (RU56)
-    /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf Papier
+    /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf dunklem Grund
     film: Option<film::Film>,
 }
 

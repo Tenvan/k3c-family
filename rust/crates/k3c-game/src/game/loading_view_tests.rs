@@ -129,9 +129,9 @@ fn abstieg_zeigt_das_bild_der_ebene_ueber_der_wartenden_haelfte() {
     assert_eq!(n, 3, "drei Lagen");
 }
 
-/// Solange eine Ebene noch kommt, gilt die Welt weiter als gemalt: Sonst blitzten Bildrate und Papiermenü für die Ladezeit auf.
+/// Solange eine Ebene noch kommt, gilt die Welt weiter als gemalt: Sonst blitzten Bildrate und dunkles Menü für die Ladezeit auf.
 #[test]
-fn ladende_ebene_macht_die_welt_nicht_zu_papier() {
+fn ladende_ebene_laesst_die_welt_gemalt() {
     let c = &mut Batch::new();
     let (mut g, lib) = game("ladebild-grund", &["weltbilder/cave"], c);
     g.frame.stages = stages(&["cave"]);
@@ -140,7 +140,7 @@ fn ladende_ebene_macht_die_welt_nicht_zu_papier() {
         assert!(lib.borrow().painted_for("cave", c).is_none(), "liegt noch nicht");
         assert!(g.painted_stage(c));
         g.frame.stages = stages(&["gibt-es-nicht"]);
-        assert!(!g.painted_stage(c), "Papier bleibt Papier");
+        assert!(!g.painted_stage(c), "ohne gemalte Ebene kein gemaltes Bild");
     });
 }
 

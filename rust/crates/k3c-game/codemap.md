@@ -10,8 +10,8 @@ Darstellung. Das Crate zeichnet nur über `k3c-platform` und rechnet keine Regel
 
 - `Cargo.toml`: Abhängigkeiten `k3c-rng`, `k3c-det`, `k3c-data`, `k3c-level`, `k3c-sim`, `k3c-room`, `k3c-balance`,
   `k3c-platform`, `k3c-devproto`, dazu `png`, `flate2` (`=1.1.11`, `.jsonl.gz` für Replays), `serde`,
-  `serde_json`. Dev-Abhängigkeiten: `k3c-devwin` (nur Windows), `k3c-alloc-probe`, `k3c-data` mit Feature `go-default`
-  (Tests laufen im Look-Profil `go`). Lints aus dem Workspace.
+  `serde_json`. Dev-Abhängigkeiten: `k3c-devwin` (nur Windows), `k3c-alloc-probe`.
+  Tests laufen wie das Spiel im Look-Profil `k2c`. Lints aus dem Workspace.
 - Module (alle `pub mod` in `src/lib.rs`):
 
 | Modul | Rolle |

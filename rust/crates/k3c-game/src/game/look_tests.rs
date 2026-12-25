@@ -23,6 +23,8 @@ fn lines(name: &str, r: Rectangle) -> (i64, i64) {
 #[test]
 #[allow(clippy::cast_precision_loss)]
 fn look_k2c_gehlinie_58() {
+    let file = k3c_data::look::profile("k2c").expect("Profil");
+    assert_eq!(crate::view::cell::DEFAULT_SHARE, file.world_share, "Wert ohne Quelle");
     for (n, h) in [(1_usize, 1080_i64), (2, 1080), (1, 720), (2, 720)] {
         let win = rect(0, 0, 1920, h);
         for i in 0..n {

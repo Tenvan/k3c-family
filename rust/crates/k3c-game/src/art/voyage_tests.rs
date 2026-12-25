@@ -16,7 +16,7 @@ fn voyage_wie_daten() {
 #[test]
 fn parse_voyage_faelle() {
     assert_eq!(parse_voyage(br#"{"stepBudgetMs": 4}"#), Ok(SECONDS));
-    assert_eq!(parse_voyage(br#"{"voyage": {"arcPx": 1}}"#), Ok(SECONDS));
+    assert_eq!(parse_voyage(br#"{"voyage": {}}"#), Ok(SECONDS));
     assert_eq!(parse_voyage(br#"{"voyage": {"seconds": 5}}"#), Ok(5.0));
     let e = parse_voyage(br#"{"voyage": {"seconds": 0}}"#).unwrap_err();
     assert!(e.contains("voyage.seconds"), "{e}");

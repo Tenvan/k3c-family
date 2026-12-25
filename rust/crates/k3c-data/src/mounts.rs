@@ -58,7 +58,7 @@ impl Default for StaminaData {
 pub struct MountEntry {
     #[serde(rename = "id")]
     pub id: String,
-    /// Schlüssel unter `mounts` in data/paper.json.
+    /// Schlüssel unter `reittiere` in data/paper.json.
     #[serde(rename = "sprite")]
     pub sprite: String,
     #[serde(rename = "speedFactor")]

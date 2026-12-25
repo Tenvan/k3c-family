@@ -44,7 +44,7 @@ impl Game {
         }
     }
 
-    /// Fahrzeit: die der gemalten Karte, auf Papier die aus data/native.json.
+    /// Fahrzeit: die der gemalten Karte, ohne sie die aus data/native.json.
     pub(super) fn voyage_duration(&self) -> f64 {
         match k3c_data::scenes_sea::sea_chart() {
             Ok(rule) if self.painted_chart() => rule.voyage.seconds,

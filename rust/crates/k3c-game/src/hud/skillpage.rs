@@ -1,6 +1,6 @@
 //! Texte der gemalten Skill-Seite (`drawskills.rs`) zum gewählten Eintrag: Name, Zeile mit Linie und Zustand, ein Satz mit
 //! den Werten aus `data/monarch.json`, Abklingzeit, Reichweite und belegte Taste. Gebaut wird nur bei Änderung, zusammen mit
-//! dem Menü auf Papier (`skilltext.rs`).
+//! dem Menü (`skilltext.rs`).
 
 use k3c_data::monarch::SkillEffect;
 

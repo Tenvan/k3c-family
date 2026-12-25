@@ -8,6 +8,47 @@ use crate::{
     stresstests, troops, waves, world,
 };
 
+/// NW14.8: Schlüssel des alten Zeichenwegs, die das Spiel nicht mehr liest; Go ist eingefroren.
+const LICHT_WEG: [&str; 4] = ["/nightBrightness", "/backgroundBrightness", "/glowColor", "/sources"];
+/// Die Fahrt hat ihr Diorama verloren, geblieben ist die Dauer.
+const FAHRT_WEG: [&str; 7] = [
+    "/voyage/arcPx",
+    "/voyage/bobPx",
+    "/voyage/bobHz",
+    "/voyage/wavePx",
+    "/voyage/waveHz",
+    "/voyage/flagAt",
+    "/voyage/scale",
+];
+/// Zuordnung der Papierschnitt-Bilder für Bau, Natur, Himmel und die alte Seekarte.
+const PAPIER_WEG: [&str; 12] = [
+    "/beritten",
+    "/gebaeude",
+    "/einsiedler",
+    "/kachelung",
+    "/hintergruende",
+    "/wetter",
+    "/waldwand",
+    "/objekte",
+    "/seekarte/meer",
+    "/seekarte/schiff",
+    "/seekarte/aufsaetze",
+    "/seekarte/zeichen",
+];
+
+/// Maßstäbe der Papierschnitt-Bilder; geblieben ist der Faktor des Ersatz-Bosses.
+fn papier_weg() -> Vec<String> {
+    let go = go_tree()[paper::FILE]["skalierung"].as_object().expect("skalierung");
+    let massstab = go.keys().filter(|k| k.contains('/'));
+    let massstab = massstab.map(|k| format!("/skalierung/{}", k.replace('/', "~1")));
+    PAPIER_WEG.map(String::from).into_iter().chain(massstab).collect()
+}
+
+/// Der Hinweistext der Datei, wie Go ihn kennt: Die Hinweise beschreiben nur noch, was das Spiel liest.
+fn go_hinweis(name: &str, key: &str) -> String {
+    go_tree()[name][key].as_str().expect("Hinweis").into()
+}
+
 #[test]
 fn rest_wie_go() {
     let b = buildings::load(&raw(buildings::FILE)).expect("buildings.json");
@@ -16,14 +57,19 @@ fn rest_wie_go() {
         &island_sizes::load(&raw(island_sizes::FILE)).expect("laden"),
     );
     // light.json: Fackeln der Hub-Gebäude (LA1.8) sind neue Schlüssel unter torches; Go ist eingefroren.
-    // Der Hinweis beschreibt nur noch, was das Spiel liest (NW14.3).
     let mut licht = light::load(&raw(light::FILE)).expect("laden");
-    licht.notes = go_tree()[light::FILE]["notes"].as_str().expect("Hinweis").into();
-    same_as_go_zahlen_aus_daten(light::FILE, &licht);
+    licht.notes = go_hinweis(light::FILE, "notes");
+    same_as_go_zahlen_aus_daten(light::FILE, &licht, &LICHT_WEG);
     same_as_go(monarch::FILE, &monarch::load(&raw(monarch::FILE)).expect("laden"));
-    same_as_go(native::FILE, &native::load(&raw(native::FILE)).expect("laden"));
+    let mut werte = native::load(&raw(native::FILE)).expect("laden");
+    werte.hinweis = go_hinweis(native::FILE, "_hinweis");
+    same_as_go_ohne(native::FILE, &werte, &FAHRT_WEG);
     // paper.json: Maße ändern die Asset-Sprints weiter (BB1, #772); Schlüssel aus Go und Texte bleiben wie Go, neue Einträge sind erlaubt.
-    same_as_go_zahlen_aus_daten(paper::FILE, &paper::load(&raw(paper::FILE)).expect("laden"));
+    let mut papier = paper::load(&raw(paper::FILE)).expect("laden");
+    papier.hinweis = go_hinweis(paper::FILE, "_hinweis");
+    let weg = papier_weg();
+    let weg: Vec<&str> = weg.iter().map(String::as_str).collect();
+    same_as_go_zahlen_aus_daten(paper::FILE, &papier, &weg);
     // sizes.json: Die gemalten Endbosse der Tiefen (B-1349) sind neu, Go ist eingefroren; alles andere bleibt wie in Go.
     let mut groessen = sizes::load(&raw(sizes::FILE)).expect("laden");
     for id in ["bosse/gruben-fuerst", "bosse/hoehlen-koloss", "bosse/schmelz-titan"] {
@@ -37,7 +83,7 @@ fn rest_wie_go() {
     same_as_go(sizes::FILE, &groessen);
     same_as_go(render::FILE, &render::load(&raw(render::FILE)).expect("laden"));
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
-    same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"));
+    same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"), &[]);
     klang_wie_go_ohne_gemalte_welt();
     same_as_go(story::FILE, &story::load(&raw(story::FILE)).expect("laden"));
     same_as_go(
@@ -114,7 +160,7 @@ fn standard_welt_wie_go() {
         }
     }
     // B-1389: Die Flaschenpost gibt es nicht mehr, die eingefrorenen Daten nennen ihre Texte noch.
-    same_as_go_ohne("worlds/standard.json", &w, "/story/bottles");
+    same_as_go_ohne("worlds/standard.json", &w, &["/story/bottles"]);
 }
 
 /// Jede Datei im Baum aus Go hat hier einen Vergleich (die Namen der Tests decken alle Schlüssel ab).

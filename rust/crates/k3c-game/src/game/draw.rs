@@ -117,7 +117,7 @@ impl Game {
         }
         self.measure_fps();
         c.layer(Z_WINDOW);
-        // Bildrate nur auf Papier dauerhaft; über der gemalten Welt schaltet sie F2 zu
+        // Bildrate ohne gemalte Welt dauerhaft; über der gemalten Welt schaltet sie F2 zu
         let clean = film || self.film_waits() || self.painted_stage(c);
         if !clean || self.frame.settings.stats {
             self.stats.draw(c, &self.frame, self.fps, None);

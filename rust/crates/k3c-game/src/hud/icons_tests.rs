@@ -1,36 +1,11 @@
 //! Port von `native/k3c-game/hud/icons_test.go`.
 
-use std::collections::BTreeMap;
-
-use serde_json::Value;
-
 use super::icons::*;
 use super::values::{RESOURCE_ORDER, StockKey};
 use k3c_data::hub::Stock;
 
-/// paper_groups liefert je Asset-ID aus data/paper.json die Gruppe (alle Ebenen durchsucht).
-fn paper_groups() -> BTreeMap<String, String> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/paper.json");
-    let raw = std::fs::read_to_string(path).expect("data/paper.json");
-    let v: Value = serde_json::from_str(&raw).expect("paper.json ist JSON");
-    fn walk(x: &Value, out: &mut BTreeMap<String, String>) {
-        let Some(m) = x.as_object() else {
-            return;
-        };
-        for (k, sub) in m {
-            if let Some(g) = sub.get("gruppe").and_then(Value::as_str) {
-                out.insert(k.clone(), g.to_string());
-            }
-            walk(sub, out);
-        }
-    }
-    let mut out = BTreeMap::new();
-    walk(&v, &mut out);
-    out
-}
-
 /// AC-01 (B-890): Jeder Rohstoff der Sim (Felder von `Stock`) hat ein Icon; jedes Icon der Pause steht
-/// in data/paper.json in der Gruppe icons.
+/// in der Stückliste der gemalten Grafik.
 #[test]
 fn every_resource_has_icon() {
     // Alle fünf Felder von Stock, mit Wert, damit auch `omitempty`-Felder in der JSON-Sicht stehen.
@@ -64,11 +39,9 @@ fn every_resource_has_icon() {
     for (i, (r, _)) in RESOURCE_ICONS.iter().enumerate() {
         assert_eq!(RESOURCE_ORDER[i], *r, "Reihenfolge");
     }
-    let groups = paper_groups();
-    let seals = crate::view::seal::SEAL_ART.iter().map(|(_, a)| *a); // B-1326: Siegel des Grads
-    for a in RESOURCE_ICONS.iter().map(|(_, a)| *a).chain([GOLD_ICON]).chain(seals) {
-        let (group, id) = a.split_once('/').unwrap_or((a, ""));
-        assert_eq!(groups.get(id).map(String::as_str), Some(group), "{a} in paper.json");
+    let pieces = crate::art::complete::wanted();
+    for a in RESOURCE_ICONS.iter().map(|(_, a)| *a).chain([GOLD_ICON]) {
+        assert!(pieces.contains(a), "{a} fehlt in der Stückliste");
     }
 }
 

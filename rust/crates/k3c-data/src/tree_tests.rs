@@ -41,7 +41,7 @@ fn bosses_wie_go() {
     let depths: Vec<i64> = biomes().iter().map(|b| b.depth).collect();
     let b = bosses::load(&raw(bosses::FILE), &enemies(), &depths).expect("laden");
     // B-1323: `nameEn` (englischer Name) ist neu, Go kennt ihn nicht; Schlüssel und Texte bleiben wie Go.
-    same_as_go_zahlen_aus_daten(bosses::FILE, &b);
+    same_as_go_zahlen_aus_daten(bosses::FILE, &b, &[]);
 }
 
 /// B-1419: Einschlafen darf nicht näher am Bau beginnen als der Hinweis, 0 s schaltet es ab.
@@ -129,7 +129,7 @@ fn biome_wie_go() {
             same_as_go(&name, &b);
         } else {
             // B-1380: `minChunks` ist neu, Go kennt es nicht.
-            same_as_go_zahlen_aus_daten(&name, &b);
+            same_as_go_zahlen_aus_daten(&name, &b, &[]);
         }
     }
 }

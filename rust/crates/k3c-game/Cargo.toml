@@ -28,6 +28,4 @@ k3c-devproto = { path = "../k3c-devproto" }
 k3c-devwin = { path = "../k3c-devwin" }
 
 [dev-dependencies]
-# Tests laufen im Look-Profil `go` (RU55.1), ihre Sollwerte stammen aus dieser Zeit.
-k3c-data = { path = "../k3c-data", features = ["go-default"] }
 k3c-alloc-probe = { path = "../k3c-alloc-probe" }

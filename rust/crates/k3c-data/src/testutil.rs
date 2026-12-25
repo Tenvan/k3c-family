@@ -30,34 +30,45 @@ pub(crate) fn go_tree() -> &'static BTreeMap<String, Value> {
 
 /// `same_as_go` vergleicht den Baum von got mit dem Eintrag name aus Go.
 pub(crate) fn same_as_go<T: Serialize + ?Sized>(name: &str, got: &T) {
-    same_as_go_ohne(name, got, "");
+    same_as_go_ohne(name, got, &[]);
 }
 
-/// `same_as_go_ohne` wie `same_as_go`, aber ohne das Feld unter dem JSON-Pointer `gone` in den eingefrorenen Daten: Go
+/// `same_as_go_ohne` wie `same_as_go`, aber ohne die Felder unter den JSON-Pointern `gone` in den eingefrorenen Daten: Go
 /// kennt etwas, das es im Spiel nicht mehr gibt.
-pub(crate) fn same_as_go_ohne<T: Serialize + ?Sized>(name: &str, got: &T, gone: &str) {
+pub(crate) fn same_as_go_ohne<T: Serialize + ?Sized>(name: &str, got: &T, gone: &[&str]) {
     let mut want = go_tree()
         .get(name)
         .unwrap_or_else(|| {
             panic!("{name} fehlt in data-tree.json.gz (eingefroren seit RU41, Go-Schreibweg im Tag go-referenz-final)")
         })
         .clone();
-    if let Some((parent, key)) = gone.rsplit_once('/') {
-        let old = want.pointer_mut(parent).and_then(Value::as_object_mut);
-        assert!(old.and_then(|o| o.remove(key)).is_some(), "{name}: {gone} fehlt in Go");
-    }
+    drop_keys(name, &mut want, gone);
     let d = golden::diff(name, &want, &golden::tree(got));
     assert!(d.is_empty(), "Rust weicht von Go ab: {d}");
+}
+
+/// Entfernt die benannten Ausnahmen aus dem Go-Baum; ein Name, den Go nicht kennt, ist ein Fehler.
+fn drop_keys(name: &str, want: &mut Value, gone: &[&str]) {
+    for pointer in gone {
+        let (parent, key) = pointer.rsplit_once('/').expect("JSON-Pointer");
+        let old = want.pointer_mut(parent).and_then(Value::as_object_mut);
+        let key = key.replace("~1", "/");
+        assert!(
+            old.and_then(|o| o.remove(&key)).is_some(),
+            "{name}: {pointer} fehlt in Go"
+        );
+    }
 }
 
 /// `same_as_go_zahlen_aus_daten` wie `same_as_go`, aber alle Zahlen kommen aus den Daten: Der Go-Baum ist
 /// eingefroren, die Asset-Sprints (BB1, #772) ändern Maße in data/paper.json weiter. Verglichen bleiben
 /// Schlüssel aus Go (neue Schlüssel in den Daten sind erlaubt), Texte, Wahrheitswerte und Listenlängen.
-pub(crate) fn same_as_go_zahlen_aus_daten<T: Serialize + ?Sized>(name: &str, got: &T) {
+pub(crate) fn same_as_go_zahlen_aus_daten<T: Serialize + ?Sized>(name: &str, got: &T, gone: &[&str]) {
     let mut want = go_tree()
         .get(name)
         .unwrap_or_else(|| panic!("{name} fehlt in data-tree.json.gz"))
         .clone();
+    drop_keys(name, &mut want, gone);
     let mut have = golden::tree(got);
     zahlen_uebernehmen(&mut want, &mut have);
     let d = golden::diff(name, &want, &have);

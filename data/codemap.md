@@ -17,7 +17,7 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
     Händler), `monarch.json` (Basiswerte, Reittier, Skill-Linien, `skills`, `presets`), `hub.json` (Hub-Stufen, `sites`,
     `islandSites`, `sitePlacement`, Händler, Startvorrat, Reisen), `difficulty.json` (`grades`), `goals.json`
     (Siegvarianten), `island-sizes.json` (erlaubte Chunk-Anzahlen), `guards.json` (Gegnerlager), `ruins.json`
-    (`hpShare`, `kinds`), `ship.json` (Ausbau-Abschnitte des Schiffs), `light.json` (Nachtlicht, Fackeln).
+    (`hpShare`, `kinds`), `ship.json` (Ausbau-Abschnitte des Schiffs), `light.json` (Plätze der Fackeln).
   - `biomes/` (eigene codemap) und `worlds/standard.json` (Standard-Welt mit Inseln, Tiefen, Planung).
 - Kataloge zu den Welt-Schaltern (welche Welt was hat, steht in `features` der Welt-Datei; alle Zahlen vorläufig):
   - `cargo.json` (Fracht auf dem Schiff: Börse, Kiste, Plätze, drei Ladeplätze `bays`, Abschnitt `hold`), `coop.json` (Koop-Aktion Doppel-Truhe: `everyNth`, `goldFactor`),
@@ -29,8 +29,8 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
   `story.json` (Obergrenzen der Geschichte in Welt-Dateien: `maxLineChars`, `maxLexicon`).
 - Balancing-Tester: `balance-targets.json` (`margin`, `frozen`, `seedMode`, `seeds`, `targets`), `balance-hints.json`
   (Richtwerte von Kennzahlen und Hebeln).
-- Natives Spiel und Darstellung: `paper.json` (Zuordnung Spielobjekt → Papierschnitt-Asset je Gruppe), `sounds.json`
-  (Sound-Slots), `native.json` (`stepBudgetMs`, `slowLogEverySeconds`), `stresstests.json` (`presets` des
+- Natives Spiel und Darstellung: `paper.json` (Zuordnung Spielrolle → Bild `gruppe/id`, Höhen der Figuren; `weltbilder`, `leitmotive`, `seekarte` nur fürs Studio), `sounds.json`
+  (Sound-Slots), `native.json` (`stepBudgetMs`, `slowLogEverySeconds`, `voyage.seconds`), `stresstests.json` (`presets` des
   Testing-Menüs), `render.json` (Speicherbudget je Plattform, `xbox`).
 - Asset-Werkzeuge: `asset-prompts.json` (Prompt-Vorlagen), `assets-recherche.json` (Recherche-Treffer je Slot),
   `assets-vorschlaege.json` (Asset-Vorschläge).

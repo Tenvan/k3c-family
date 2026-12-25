@@ -1,66 +1,24 @@
 {
-  "notes": "Look des Rust-Spiels (RU55, Standard docs/standards/bildaufbau.md). Nur das Rust-Spiel liest diese Datei; Go ignoriert sie. Profil k2c (Standard) = Aufbau, Maßstab und Licht nach K2C-Vorbild, Profil go = Stand des Go-Spiels (Bildvergleiche gegen Go laufen darin). Das Profil wählt die Umgebungsvariable K3C_LOOK (k2c oder go). worldShare = Anteil der Welt bis zur Gehlinie an der Zellenhöhe; viewUnits = sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 13,828125 = 3,64 M zu je 3,796875 Units, Ausschnitt der Vorbilder S1 bis S3; bis GM2 waren es 5 M = 18,984375); splitScale = Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (k2c 0,7; go 0,5 = halbe Höhe, gleiche Units); minFigurePx = Mindestgröße des berittenen Monarchen in px (0 = aus). sizes = Größenstufen aus sizes.json gelten (LA1.1; go: aus). tint = Multiply-Farbe und Stärke je Nacht-Event (fullMoon, bloodMoon, merchantRaid), sie tönt die gemalte Welt. glow: torchSpread = Faktor auf die Fackel-Versätze aus light.json, nur Darstellung; castleTorches = Abstand der zwei Burg-Fackeln zur Mitte in Units. Ohne Wirkung seit NW14.3 (der alte Weg für Himmel, Kulisse, Licht und Fluss ist entfernt): bankShare, bankPx, mirror, haze, sky, forest, worlds, painted, die übrigen Werte in tint und glow. Farben, Licht und Fluss der gemalten Welt stehen je Ebene in painted/<level>.json (Entscheidung 015). Fehlende Felder gelten als Wert des Profils go.",
+  "notes": "Look des Rust-Spiels (RU55, Standard docs/standards/bildaufbau.md). Nur das Rust-Spiel liest diese Datei; Go ignoriert sie. Profil k2c (Standard) = Aufbau, Maßstab und Licht nach K2C-Vorbild, Profil go = Stand des Go-Spiels (Bildvergleiche gegen Go laufen darin). Das Profil wählt die Umgebungsvariable K3C_LOOK (k2c oder go). worldShare = Anteil der Welt bis zur Gehlinie an der Zellenhöhe; viewUnits = sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 13,828125 = 3,64 M zu je 3,796875 Units, Ausschnitt der Vorbilder S1 bis S3; bis GM2 waren es 5 M = 18,984375); splitScale = Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (k2c 0,7; go 0,5 = halbe Höhe, gleiche Units); minFigurePx = Mindestgröße des berittenen Monarchen in px (0 = aus). sizes = Größenstufen aus sizes.json gelten (LA1.1; go: aus). tint = Multiply-Farbe und Stärke je Nacht-Event (fullMoon, bloodMoon, merchantRaid), sie tönt die gemalte Welt. glow: torchSpread = Faktor auf die Fackel-Versätze aus light.json, nur Darstellung; castleTorches = Abstand der zwei Burg-Fackeln zur Mitte in Units. Farben, Licht und Fluss der gemalten Welt stehen je Ebene in painted/<level>.json (Entscheidung 015). Fehlende Felder gelten als Wert des Profils go.",
   "profiles": {
     "k2c": {
       "worldShare": 0.58,
-      "bankShare": 0.07,
       "viewUnits": 13.828125,
       "splitScale": 0.7,
       "minFigurePx": 40,
       "sizes": true,
-      "mirror": { "enabled": true, "brightness": 0.62, "squash": 0.85, "wobble": 0.07, "tint": 0.22, "depthFade": 0.3, "glint": 0.15, "glintNight": 0.4 },
       "tint": {
-        "day": { "color": [1, 1, 1], "strength": 0 },
-        "dusk": { "color": [1, 0.7, 0.85], "strength": 0.6 },
-        "night": { "color": [0.55, 0.6, 1], "strength": 0.7 },
-        "dawn": { "color": [1, 0.82, 0.78], "strength": 0.5 },
         "fullMoon": { "color": [0.78, 0.86, 1], "strength": 0.5 },
         "bloodMoon": { "color": [1, 0.35, 0.3], "strength": 0.8 },
-        "merchantRaid": { "color": [1, 0.86, 0.55], "strength": 0.35 },
-        "sandstorm": { "color": [1, 0.8, 0.45], "strength": 0.4 },
-        "fog": { "color": [0.82, 0.84, 0.86], "strength": 0.45 },
-        "noSky": ["cave", "mine", "ironhold", "crystal"]
+        "merchantRaid": { "color": [1, 0.86, 0.55], "strength": 0.35 }
       },
-      "haze": [0.4, 0.25, 0],
-      "sky": { "enabled": true, "top": [38, 74, 150], "gradient": 0.55, "horizon": [255, 150, 92], "glowHorizon": 0.7, "stars": 90, "starAlpha": 0.9, "nightLift": 0.06, "backLift": 0.09, "clouds": 7, "cloudAlpha": 0.5, "cloudSpeed": 0.004, "cloudNight": 0.3 },
-      "glow": {
-        "enabled": true,
-        "sources": false,
-        "torchSpread": 2,
-        "castleTorches": 2.6,
-        "warmth": 1.6,
-        "torchFlicker": 0.35,
-        "radius": 1.5,
-        "strength": 0.32,
-        "core": 0,
-        "falloff": 0.5,
-        "max": 8,
-        "moon": { "x": 0.78, "y": 0.2, "radius": 14, "strength": 0.6, "disc": 0.08 },
-        "monarch": { "radius": 3.6, "strength": 0.3, "height": 3.4 }
-      },
-      "forest": {
-        "enabled": true,
-        "radius": 14,
-        "full": 10,
-        "smooth": 1.5,
-        "openAlpha": 0.35,
-        "tint": { "color": [0.7, 0.85, 0.55], "strength": 0.55 },
-        "fire": 0.5
-      },
-      "worlds": {
-        "forest": { "forest": true, "haze": [0.45, 0.3, 0.05], "motif": { "x": 0.72, "size": 4.5 } },
-        "crystal": { "haze": [0.2, 0.1, 0], "motif": { "x": 0.7, "size": 4 } }
-      },
-      "painted": ["forest", "cave", "mine", "ironhold", "crystal"]
+      "glow": { "torchSpread": 2, "castleTorches": 2.6 }
     },
     "go": {
       "worldShare": 0.6666666666666666,
-      "bankShare": 0,
-      "bankPx": 20,
       "viewUnits": 13.125,
       "splitScale": 0.5,
-      "minFigurePx": 0,
-      "mirror": { "enabled": false }
+      "minFigurePx": 0
     }
   }
 }

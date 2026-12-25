@@ -1,21 +1,19 @@
 # light.json
 
-- **Zweck:** Licht in Nacht und Morgengrauen: Helligkeit von Vordergrund und Hintergrund, Lichtquellen und die Versätze der Fackel-Plätze.
-- **Gelesen von:** Simulation (`engine/sim/torches.go`, Fackel-Versätze), Client (Lichtkarte, nur Darstellung)
-- **Wichtigste Werte:** `nightBrightness`, `backgroundBrightness`, `torches`
+- **Zweck:** Versätze der Fackel-Plätze je Gebäudeart. Farben, Helligkeit der Nacht und Stärke des Feuers stehen je Ebene in `data/painted/<ebene>.json`.
+- **Gelesen von:** Simulation (`rust/crates/k3c-sim/src/state/torches.rs`), Spiel (`rust/crates/k3c-game/src/world/light.rs`, Darstellung und Klang)
+- **Wichtigste Werte:** `torches`
 - **Regeln:** B-472
 
 ## Aufbau
 
 | Pfad | Typ | Einheit | Bedeutung | Typische Werte |
 |---|---|---|---|---|
-| `nightBrightness` | Zahl | Anteil | Helligkeit des Vordergrunds in tiefster Nacht (0 = schwarz, 1 = Tag) | 0,2 |
-| `backgroundBrightness` | Zahl | Anteil | Helligkeit des Hintergrunds (Parallax) in tiefster Nacht | 0,05 |
 | `torches` | Objekt | Units | Versätze der Fackel-Plätze je Gebäudeart | wall, tower |
 
 ## Wirkung auf das Balancing
 
-Keine: Helligkeit und Lichtquellen sind reine Darstellung im Client. Nur die Fackel-Versätze lädt die Simulation (Position der Plätze).
+Keine. Die Fackel-Versätze lädt die Simulation nur als Position der Plätze.
 
 ## Beispiele für Varianten
 
