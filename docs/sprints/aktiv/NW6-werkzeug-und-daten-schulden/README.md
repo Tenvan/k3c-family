@@ -95,5 +95,5 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 2026-12-25, Claude (Second Worker): AC-01, AC-02, AC-03 und AC-06 durch Tests belegt (Ergebnisse NW6.1 bis NW6.9). AC-04 bis auf drei Tests in `hud/story_tests.rs`, die auf B-1102 warten.
 Behoben: fünf ruhende Tests in `k3c-game/src/props` laufen wieder, alte Goldpreise des Hub-Ausbaus in `stufen.md`.
-AC-05 und AC-07 entfallen, 🧑 hat die Messungen verworfen (NW6.4, NW6.5).
-Der Sprint bleibt aktiv: Abnahme von B-1429 durch Ralf, Entscheidung zu B-895 und B-1376. Kein Lauf für Sim, Balance oder Gen nötig.
+AC-05 und AC-07 entfallen, 🧑 hat die Messungen (NW6.4, NW6.5) und die Tickets B-895 und B-1376 verworfen.
+Der Sprint bleibt aktiv: Abnahme von B-1429 durch Ralf. Kein Lauf für Sim, Balance oder Gen nötig.
