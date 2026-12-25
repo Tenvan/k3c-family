@@ -1,4 +1,4 @@
-// Bausteine der Zauberklänge: Atem und Luftzug, Flammen, dumpfer Aufprall, Knistern, Eis und Glas, Eisen, Donner. Jeder Baustein hat
+// Bausteine der Zauberklänge: Atem und Luftzug, Flammen, dumpfer Aufprall, Knistern, Eis und Glas, Eisen. Jeder Baustein hat
 // eine Spitze um 1, die Lautheit regelt der Zauber; alles bleibt unter etwa 5 kHz weich, nichts zischt.
 import { SR, Zufall, auf, eins, filter, klemme, kurve, mono, moden, plus, rosa, sek, stoss, type Mode, type Mono, type Stereo } from '../dsp/field';
 import type { Stereo as Fertig } from '../dsp/core';
@@ -87,16 +87,6 @@ export function schild(z: Zufall, tief = 1, eisen = 0.5): Mono {
 export function platte(z: Zufall, f: number, t60: number, hell = 0.6): Mono {
   const y = schlage(z, 0.45, [[1, 0.8, 1], [1.48, 0.85, 0.9], [2.14, 1, 0.85], [2.93, 1, 0.8], [4.1, 0.95, 0.7], [5.6, 0.85, 0.58], [7.7, 0.65, 0.44], [10.4, 0.45, 0.3]].map(([r, a, k]) => ({ f: f * r, t60: t60 * k, a })));
   return auf(plus(y, klirren(z, 0.42 * t60, (f / 165) ** 0.25), 0, hell));
-}
-
-/** Donner: Krachen aus vielen dicht folgenden Schlägen (nah = 1), danach rollendes Grollen, das dunkler wird. */
-export function donner(z: Zufall, dauer: number, nah: number): Mono {
-  const n = sek(dauer), wog = kurve(n, z, 5), lage = mono(n), y = mono(n), krach = eins(filter(filter(rosa(n, z), 'tp', 1900, 0.6), 'hp', 160));
-  for (let i = 0; i < n; i++) lage[i] = 110 + 700 * nah * Math.exp(-i / SR / 0.22);
-  const roll = eins(filter(filter(rosa(n, z), 'tp', lage, 0.7, false, 2), 'hp', 45));
-  for (let i = 0; i < n; i++) { const t = i / SR; y[i] = 0.32 * roll[i] * Math.exp((-5 * t) / dauer + 0.3 * wog[i] * Math.min(1, t / 0.6)) * Math.min(1, t / (0.004 + 0.12 * (1 - nah))) + 0.5 * nah * krach[i] * Math.exp(-t / 0.055) * Math.min(1, t / 0.002); }
-  for (let k = 0; k < 26 * nah; k++) korn(y, sek(z.roh() ** 2 * 0.16), z, z.von(400, 2400), z.von(1, 4), 0.9 * nah * z.von(0.4, 1), 1);
-  return y.map((x, i) => x * Math.min(1, (n - i) / sek(dauer * 0.25)));
 }
 
 /** Legt einen fertigen Stereoklang (Harfe, Glocke, Streicher, Trommel) auf die Bühne, auf Spitze g gebracht. */

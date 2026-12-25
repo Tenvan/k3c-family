@@ -40,8 +40,8 @@ pub const EVENT_CUES: [(&str, SoundCue); 18] = [
     ("dusk", cue("sfx:warn", true)),
     ("wave", cue("sfx:warn", true)),
     ("castleFallen", cue("sfx:warn", true)),
-    // RU62.2: abgelehnter Einwurf bei vollem Schiff; kein eigener Ablehn-Ton, ein vorhandener, nur beim Zuhörer in der Nähe
-    ("cargoFull", cue("sfx:warn", false)),
+    // RU62.2: abgelehnter Einwurf bei vollem Schiff, nur beim Zuhörer in der Nähe
+    ("cargoFull", cue(SLOT_UI_DENIED, false)),
 ];
 
 /// Der Klang des Ereignisses `name` (None = still).
@@ -52,9 +52,20 @@ pub fn event_cue(name: &str) -> Option<SoundCue> {
 /// Ereignis eines gewirkten Skills; sein Slot kommt aus `Register::skill_slot` (skills.ts).
 pub const SKILL_CAST_EVENT: &str = "skillCast";
 
-/// Menü-Klänge wie src/audio/ui.ts › UI_SLOTS: Auswahl bewegt und Bestätigen; alle anderen Cues bleiben still.
+/// Klänge der Bedienung (B-1386), Rezepte in `tools/soundpaint/cues/menu.ts`.
 pub const SLOT_UI_SELECT: &str = "sfx:uiSelect";
 pub const SLOT_UI_CONFIRM: &str = "sfx:uiConfirm";
+pub const SLOT_UI_BACK: &str = "sfx:uiBack";
+pub const SLOT_UI_DENIED: &str = "sfx:uiDenied";
+pub const SLOT_UI_PAUSE: &str = "sfx:uiPause";
+pub const SLOT_UI_RESUME: &str = "sfx:uiResume";
+
+/// Ob der Slot ein Klang der Bedienung ist: Er antwortet auf eine Taste, darum dämpft ihn die Nacht nicht, und er klingt
+/// weiter, während das Spiel steht.
+pub fn is_ui(slot: &str) -> bool {
+    slot.starts_with("sfx:ui")
+}
+
 pub const SLOT_HUB: &str = "sfx:hub";
 /// Wetter-Ambient (RU62.7): Sturm für den Taifun, strömendes Wasser für die Flut; als Schleife, solange die Wetternacht wirkt.
 pub const SLOT_STORM: &str = "ambient:sturm";
@@ -66,8 +77,19 @@ pub const WEATHER_LOOP_KEY: i64 = 1000;
 pub fn cue_slot(k: CueKind) -> &'static str {
     match k {
         CueKind::Move => SLOT_UI_SELECT,
-        CueKind::Confirm => SLOT_UI_CONFIRM,
-        _ => "",
+        CueKind::Confirm | CueKind::ChartOpened => SLOT_UI_CONFIRM,
+        CueKind::Back | CueKind::ChartShut | CueKind::SkillsShut => SLOT_UI_BACK,
+        CueKind::Denied => SLOT_UI_DENIED,
+        CueKind::Pause => SLOT_UI_PAUSE,
+        CueKind::Resume => SLOT_UI_RESUME,
+        CueKind::Joined
+        | CueKind::Left
+        | CueKind::Saved
+        | CueKind::SaveFailed
+        | CueKind::Error
+        | CueKind::DeviceConnected
+        | CueKind::DeviceLost
+        | CueKind::Rebound => "",
     }
 }
 

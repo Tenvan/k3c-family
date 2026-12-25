@@ -12,11 +12,25 @@ use super::register::{DEFAULT_MIXING, Register, SKILL_FALLBACK, SkillInfo, parse
 use super::testutil::real_register;
 use crate::view::frame::{CueKind, Event};
 
+/// Jede Menü-Aktion und ihr Klang. Karte und Skill-Menü schließen mit derselben Taste wie jedes Menü (B, Esc) und klingen so.
+const MENU: [(CueKind, &str); 9] = [
+    (CueKind::Move, "sfx:uiSelect"),
+    (CueKind::Confirm, "sfx:uiConfirm"),
+    (CueKind::Back, "sfx:uiBack"),
+    (CueKind::Denied, "sfx:uiDenied"),
+    (CueKind::Pause, "sfx:uiPause"),
+    (CueKind::Resume, "sfx:uiResume"),
+    (CueKind::ChartOpened, "sfx:uiConfirm"),
+    (CueKind::ChartShut, "sfx:uiBack"),
+    (CueKind::SkillsShut, "sfx:uiBack"),
+];
+
 /// Die Effekt-Slots, die das Spiel aus den nativen Tabellen abspielt: Ereignisse und Menü-Klänge.
 fn effect_slots() -> BTreeMap<String, String> {
     let mut slots = BTreeMap::new();
-    slots.insert("cue:move".to_string(), cue_slot(CueKind::Move).to_string());
-    slots.insert("cue:confirm".to_string(), cue_slot(CueKind::Confirm).to_string());
+    for (kind, _) in MENU {
+        slots.insert(format!("cue:{kind:?}"), cue_slot(kind).to_string());
+    }
     for (name, c) in EVENT_CUES {
         slots.insert(name.to_string(), c.slot.to_string());
     }
@@ -54,18 +68,17 @@ pub(super) fn missing_files_names_slot() {
     assert_eq!(missing_files(&leer, &files).len(), 1, "leerer Slot nicht gemeldet");
 }
 
-// Menü-Klänge: nur Auswahl bewegt und Bestätigen klingen, je mit eigenem Slot; alle anderen Cues bleiben still.
+// B-1386/AC-01: Jede Menü-Aktion klingt, die sechs Grund-Aktionen je anders; Meldungen ohne Bedienung bleiben still.
 #[test]
-fn cue_slots() {
-    assert_eq!(cue_slot(CueKind::Move), SLOT_UI_SELECT);
-    assert_eq!(cue_slot(CueKind::Confirm), SLOT_UI_CONFIRM);
-    assert_ne!(SLOT_UI_SELECT, SLOT_UI_CONFIRM);
+fn every_menu_action_has_its_sound() {
+    for (kind, slot) in MENU {
+        assert_eq!(cue_slot(kind), slot, "{kind:?}");
+        assert!(is_ui(slot), "{slot}");
+    }
+    let own: std::collections::BTreeSet<&str> = MENU[..6].iter().map(|(_, slot)| *slot).collect();
+    assert_eq!(own.len(), 6, "zwei Aktionen klingen gleich: {own:?}");
     use CueKind::*;
     for k in [
-        Back,
-        Denied,
-        Pause,
-        Resume,
         Joined,
         Left,
         Saved,
@@ -77,6 +90,27 @@ fn cue_slots() {
     ] {
         assert_eq!(cue_slot(k), "", "Cue {k:?} klingt, erwartet still");
     }
+}
+
+// B-1386/AC-01: Kein Menüklang und keine seiner Fassungen spielt eine alte 8-Bit-Datei, alle kommen aus `tools/soundpaint`.
+#[test]
+fn menu_sounds_are_the_painted_ones() {
+    let files = real_register().effects;
+    let mut seen = 0;
+    for (slot, file) in files.iter().filter(|(slot, _)| is_ui(slot)) {
+        let base = slot.split(':').take(2).collect::<Vec<_>>().join(":");
+        assert!(MENU.iter().any(|(_, s)| *s == base), "{slot} spielt niemand");
+        assert!(file.starts_with("audio/selbst-erzeugt-ui-"), "{slot} spielt {file}");
+        seen += 1;
+    }
+    assert_eq!(seen, 10, "sechs Klänge, der Zeiger in fünf Fassungen");
+}
+
+// Volles Schiff: das Klopfen „Abgelehnt“ statt der Warnglocke, nur in der Nähe zu hören.
+#[test]
+fn a_full_ship_knocks_like_a_refusal() {
+    let c = event_cue("cargoFull").expect("Klang");
+    assert_eq!((c.slot, c.global), (cue_slot(CueKind::Denied), false));
 }
 
 // Skill-Klang: jeder aktive Skill hat seinen eigenen, ohne ihn gilt die Linie; passive still, unbekannte Linie → gemeinsamer Slot.

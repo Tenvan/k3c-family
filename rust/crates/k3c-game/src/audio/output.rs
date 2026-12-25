@@ -6,23 +6,26 @@
 //! später weich ein. Die Plattform hat 32 Stimmen: Effekte bekommen höchstens `MAX_EFFECTS` davon, der Rest gehört Musik
 //! und Umgebung; weist sie einen Start ab, versucht ihn der nächste Takt wieder (Review RU17.5, B-1338). Warnungen landen zusätzlich in `notes`.
 
+use std::borrow::Cow;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use k3c_platform::{AUDIO_VOICES, AudioOut, Echo, Room, VoiceId, log, open_audio};
 
 use super::bank::{Bank, clip, in_background, load_bank, warn};
+use super::events::is_ui;
 use super::mix::{Mix, Request};
 use super::music::MusicState;
 use super::register::Register;
 use super::store::Store;
+use super::takes::Takes;
 use super::tracks::{Track, Want, follow};
 use super::tuning::Echoes;
 
 /// sampleRate des Ton-Kontexts: die Rate des Atlas (public/audio/README.md: 44,1 kHz).
 pub const SAMPLE_RATE: i64 = 44100;
 
-/// maxVoices begrenzt gleichzeitige Instanzen je Effekt-Slot (audioCore.ts › MAX_SAMPLE_VOICES).
+/// maxVoices begrenzt gleichzeitige Instanzen je Effekt-Slot, alle Fassungen zusammen (audioCore.ts › MAX_SAMPLE_VOICES).
 pub const MAX_VOICES: usize = 4;
 
 /// Höchstens so viele Effekte klingen zusammen; zwölf Stimmen bleiben für Musik (vier) und Umgebung (Landschaft, Hufschlag).
@@ -50,7 +53,8 @@ impl Output for Silent {
 }
 
 struct Voice {
-    slot: String,
+    /// Grund-Klang, gleich welche Fassung klingt
+    slot: Cow<'static, str>,
     gain: f64,
     p: VoiceId,
     /// angehalten, solange das Spiel steht
@@ -70,6 +74,7 @@ pub struct Device {
     pub ctx: Option<Box<dyn AudioOut>>,
     pub off: bool,
     pub bank: Option<Bank>,
+    takes: Takes,
     voices: Vec<Voice>,
     pub tracks: Vec<Track>,
     pub loops: Vec<Track>,
@@ -93,6 +98,7 @@ pub fn new_device(dir: impl Into<PathBuf>, reg: Arc<Register>) -> Device {
         ctx: None,
         off: false,
         bank: None,
+        takes: Takes::default(),
         voices: Vec::new(),
         tracks: Vec::new(),
         loops: Vec::new(),
@@ -177,6 +183,7 @@ impl Device {
         };
         log::info("🚀 Ton-Gerät angelegt (k3c-platform)", &[("rate", &SAMPLE_RATE)]);
         self.bank = Some(load_bank(&self.dir, &self.reg, ctx.as_mut()));
+        self.takes = Takes::new(&self.reg.effects);
         ctx.set_rooms(&self.reg.rooms.iter().map(room).collect::<Vec<_>>());
         self.ctx = Some(ctx);
         true
@@ -236,8 +243,8 @@ impl Device {
         self.bus = m.effect_bus;
     }
 
-    /// Das Spiel steht: Laufende Effekte halten an und klingen danach an ihrer Stelle weiter, etwa ein Meteor im Flug. Endet
-    /// das Spiel in der Pause, enden sie auch.
+    /// Das Spiel steht: Laufende Effekte halten an und klingen danach an ihrer Stelle weiter, etwa ein Meteor im Flug; Klänge
+    /// der Bedienung klingen aus. Endet das Spiel in der Pause, enden die angehaltenen auch.
     fn pause(&mut self, m: &Mix) {
         let Some(ctx) = self.ctx.as_deref_mut() else {
             return;
@@ -250,7 +257,7 @@ impl Device {
         }
         let still = m.paused && !m.over;
         if still != self.paused {
-            for v in self.voices.iter_mut().filter(|v| v.held != still) {
+            for v in self.voices.iter_mut().filter(|v| v.held != still && !is_ui(&v.slot)) {
                 ctx.hold(v.p, still);
                 v.held = still;
             }
@@ -259,15 +266,18 @@ impl Device {
     }
 
     /// play startet einen Effekt, wenn er hörbar ist, sein Ton geladen ist und weniger als maxVoices davon laufen; weist die
-    /// Plattform ihn ab, entfällt er (ein verspäteter Schlag klingt falsch).
+    /// Plattform ihn ab, entfällt er (ein verspäteter Schlag klingt falsch). Mehrere Fassungen klingen reihum (`Takes`), für
+    /// eine fehlende der Grund-Klang.
     fn play(&mut self, r: &Request, m: &Mix) {
         let vol = m.effect_volume(r.gain);
-        let sound = if in_background(&r.slot) {
-            self.reg.effects.get(r.slot.as_ref()).and_then(|f| self.store.get(f))
-        } else {
-            clip(self.bank.as_ref(), &r.slot)
+        let mut find = |slot: &str| {
+            if in_background(slot) {
+                self.reg.effects.get(slot).and_then(|f| self.store.get(f))
+            } else {
+                clip(self.bank.as_ref(), slot)
+            }
         };
-        let Some(sound) = sound else {
+        let Some(sound) = find(self.takes.due(&r.slot)).or_else(|| find(&r.slot)) else {
             return;
         };
         if vol <= 0.0 || self.voices.len() >= MAX_EFFECTS || self.count(&r.slot) >= MAX_VOICES {
@@ -280,11 +290,12 @@ impl Device {
             return;
         };
         self.voices.push(Voice {
-            slot: r.slot.to_string(),
+            slot: r.slot.clone(),
             gain: r.gain,
             p,
             held: false,
         });
+        self.takes.played(&r.slot);
     }
 
     fn count(&self, slot: &str) -> usize {

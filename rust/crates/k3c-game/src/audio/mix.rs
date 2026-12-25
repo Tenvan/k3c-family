@@ -19,7 +19,7 @@ use super::depths::{LEVELS, ahead, level_index, level_of};
 use super::duck::{DuckWindow, duck_gain, extend_duck};
 use super::ears::ears_in;
 use super::events::{
-    ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, night_gain,
+    ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, is_ui, night_gain,
 };
 use super::music::{MusicState, MusicView, Score, TPS, change, festival_slot};
 use super::omen::{Omen, WINDUP_EVENT};
@@ -246,6 +246,7 @@ impl Planner {
         }
         let (x, has_x) = event_x(e, w);
         let night = match (night_gain(phase_of(w)), &self.reg.fight) {
+            _ if is_ui(&slot) => 1.0,
             (g, Some(k)) if g < 1.0 && typ == SKILL_CAST_EVENT => k.spell_night,
             (g, _) => g,
         };

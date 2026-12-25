@@ -11,7 +11,7 @@ Spiel stumm, nie ein Absturz.
 Zwei Schichten. Planer (reine Logik, getestet):
 
 - `register.rs`: Slot-Register `Register` (Busse `sfx`, `music`, `ambient`; Mischpegel; Fackel-Versätze aus `light.json`), `load_register`, Skill-Slots. `tuning.rs`: Stellwerte aus `data/sounds.json` › `mischung`: `Landscape` (Pegel, Reichweiten, Gangarten der Umgebung), `Times` (Musikwechsel) und `Fight` (Nahkampf, Zauber bei Nacht), samt Prüfung; `Echoes` = Hall je Ebene (`raeume`).
-- `events.rs` (Ereignis → `SoundCue`, `attenuation`, `night_gain`, Wetter) und `ears.rs` (sichtbarer Ausschnitt je lokalem Spieler; das lauteste Ohr gilt).
+- `events.rs` (Ereignis → `SoundCue`, Menü-Aktion → Klang in `cue_slot`, `attenuation`, `night_gain`, Wetter) und `ears.rs` (sichtbarer Ausschnitt je lokalem Spieler; das lauteste Ohr gilt).
 - `danger.rs` (`Watch`: Angriff ab der Warteschlange der Welle, Wachen nur in der Nähe, Boss ab der Sicht eines Spielers, besiegt oder weggeritten), `music.rs` (`MusicState`, Übergangstabelle, Zeiten der Wechsel `change`, `Score`), `deck.rs` (`Deck`: Pegel der bis zu vier klingenden Stücke, einmalige Stücke), `duck.rs` (Absenken unter Warnglocken).
 - `delay.rs` (`Delay`): Treffer an Gegnern, ihr Tod und der Fall des Bosses klingen erst, wenn der Zauber desselben Bilds einschlägt (`art::spelltime`). Ein Gewitter trifft in jedem Takt, solange die Welt es führt (`w.storms`); hörbar ist sein Einschlag und danach alle 0,4 s ein Treffer. Auch die Entwarnung wartet auf den Einschlag (`falling`). In der Pause steht alles Wartende mit dem Bild.
 - `clash.rs` (`Clash`): Schlag und Treffer im Nahkampf unter den Zaubern halten, dichte Folgen treten zurück (`mischung.kampf`, `tuning::Fight`).
@@ -23,8 +23,8 @@ Zwei Schichten. Planer (reine Logik, getestet):
 
 Gerät: `atlas.rs` und `bank.rs` (kurze Effekte, beim ersten hörbaren Mix geladen), `store.rs` (`Store`: Musik, Umgebung und lange Effekte (`bank::in_background`),
 in einem eigenen Faden dekodiert, nach einer Minute ohne Nutzung freigegeben; Warnung, Kampf, Entwarnung, Boss, Hufschlag und
-Zauber bleiben geladen; fällt der Faden aus, steht das einmal im Log), `output.rs` (`Output`-Trait, `Silent`, `Device` über
-`k3c_platform::AudioOut`; hält laufende Effekte in der Pause an, schickt Klänge unter Tage in ihren Raum) und `tracks.rs` (`follow` hält die langen Stimmen auf Stand und wiederholt abgewiesene Starts, Effekte belegen
+Zauber bleiben geladen; fällt der Faden aus, steht das einmal im Log), `takes.rs` (`Takes`: Fassungen `:2` bis `:5` eines Klangs reihum), `output.rs` (`Output`-Trait, `Silent`, `Device` über
+`k3c_platform::AudioOut`; hält laufende Effekte in der Pause an, Klänge der Bedienung nicht, schickt Klänge unter Tage in ihren Raum) und `tracks.rs` (`follow` hält die langen Stimmen auf Stand und wiederholt abgewiesene Starts, Effekte belegen
 höchstens `MAX_EFFECTS` Stimmen, die Glocke läutet nur, wenn das Horn nicht zu hören ist). `mod.rs`: `Sound { plan: Planner, out: Box<dyn Output> }`, `Sound::new` (stumm in Tests oder bei
 fehlendem Register), `new_silent`, `new_sound`. Tests nehmen `NullAudio` oder `testutil::FakeAudio`.
 
@@ -38,4 +38,5 @@ mit dem letzten Gegner, danach die Tageszeit. Ein Boss im Bild hat sein eigenes 
 
 - Abhängigkeiten: `art::spelltime`, `k3c_platform` (`AudioOut`, `decode_audio`, Log), `k3c_data::light`, `view::frame::Frame`, `view::layer::Listener`; Dateien unter `public/audio/` (Musik, Umgebung, Zauber und Fall des Bosses aus `tools/soundpaint`).
 - Konsument: `game` (Paketbildung).
+- `level_tests.rs` misst Menüklänge und Pfeilhagel gegen die Musik auf dem Tonband.
 - `day_tests.rs` spielt einen Tag im Zeitraffer; mit `K3C_KLANG_SPUR=<Datei>` schreibt er die Pegel für den Mitschnitt der Vorschau (`tools/soundpaint/dayTrack.ts`).
