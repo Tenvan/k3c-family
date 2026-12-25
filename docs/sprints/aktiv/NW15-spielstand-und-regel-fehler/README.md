@@ -71,7 +71,7 @@ keine
 | NW15.2 | `NW15.2-krone-am-boden-ueberlebt-laden.md` | Umsetzung | autonom | fertig |
 | NW15.3 | `NW15.3-blutmond-elite-schlag.md` | Umsetzung | autonom | fertig |
 | NW15.4 | `NW15.4-dungeon-master-reste.md` | Umsetzung | autonom | fertig |
-| NW15.5 | `NW15.5-ablauf-test-niederlage.md` | Umsetzung | autonom | offen |
+| NW15.5 | `NW15.5-ablauf-test-niederlage.md` | Umsetzung | autonom | fertig |
 | NW15.6 | `NW15.6-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren

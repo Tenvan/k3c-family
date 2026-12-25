@@ -61,6 +61,16 @@
       "name": "zu-zweit",
       "tick": 16521,
       "hash": "5bba4b216bbd3ade"
+    },
+    {
+      "name": "niederlage",
+      "tick": 18661,
+      "hash": "6f2020e1d790fa50"
+    },
+    {
+      "name": "ende",
+      "tick": 18753,
+      "hash": "-"
     }
   ],
   "probe": {
