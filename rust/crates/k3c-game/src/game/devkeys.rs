@@ -8,6 +8,8 @@
 
 use k3c_platform::log;
 
+use k3c_platform::PadButton;
+
 use super::{Game, Mode};
 use crate::view::devkeys::{DEV_KEYS, DevAction, DevCmd, DevSession, next_debug, next_timescale};
 use crate::view::frame::{Cue, CueKind};
@@ -18,6 +20,16 @@ impl Game {
     pub(super) fn dev_keys(&mut self) {
         if !self.args.shots.is_empty() || self.frame.settings.language.is_empty() {
             return;
+        }
+        // B-1474: Klick auf den linken Stick merkt im laufenden Spiel die Stelle (die Aufnahme-Taste nimmt sich Windows)
+        if self.sim.active() && (self.raw_input.pads().iter()).any(|p| p.just_pressed(PadButton::LS)) {
+            self.shot_next = true;
+            log::info("📄 Stelle für die Abnahme markiert", &[]);
+            self.cues.push(Cue {
+                kind: CueKind::Confirm,
+                player: -1,
+                ..Cue::default()
+            });
         }
         let mut set = self.frame.settings.clone();
         for k in &DEV_KEYS {

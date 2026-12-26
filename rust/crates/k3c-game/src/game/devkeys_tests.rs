@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/game/devkeys_test.go`. `TestParseArgsDevFlags` steht in `scene_tests`/`flags_tests`.
 
-use k3c_platform::{InputState, Key};
+use k3c_platform::{InputState, Key, PadButton};
 
 use super::*;
 use crate::game::Args;
@@ -80,4 +80,15 @@ fn apply_dev_args() {
     g.apply_dev_args();
     let set = probe.set.borrow().clone();
     assert!(set.len() == 1 && set[0].stats, "--stats: {set:?}");
+}
+
+// B-1474: Klick auf den linken Stick wünscht im Spiel ein Bild.
+#[test]
+fn left_stick_marks_the_spot() {
+    let (mut g, _) = dev_game(false);
+    let mut raw = InputState::new();
+    raw.pad_mut(0).set_button(PadButton::LS, true);
+    g.raw_input = raw;
+    g.dev_keys();
+    assert!(g.shot_next);
 }
