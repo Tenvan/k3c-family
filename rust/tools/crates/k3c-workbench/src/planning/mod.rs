@@ -23,6 +23,7 @@ pub mod next_origin;
 #[allow(clippy::module_inception)] // Dateinamen wie Go (`planning.go`).
 pub mod planning;
 pub mod priority;
+pub mod project_status;
 pub mod projects;
 pub mod projects_tables;
 pub mod queue;

@@ -9,6 +9,7 @@ use serde::Deserialize;
 use super::domains::sync_sprint_domain;
 use super::edit::{head_fields, plain_value, set_fields};
 use super::planning::{Session, Sprint, parse_sprint, parse_ticket};
+use super::project_status::{Work, follow_project};
 use super::projects::{check_project_ref, create_project, delete_project};
 use super::projects_tables::sync_project_sprint;
 use super::relations::{FIELD_DUP, check_relations, rel_ids, reverse_lines, with_reverse};
@@ -71,6 +72,14 @@ pub fn create(root: &Path, input: &NewDoc) -> Result<String, String> {
     let template = c.read(&format!("vorlagen/{}.md", input.kind))?;
     make(&mut c, input, &template)?;
     c.apply()?;
+    // B-1464: ein neuer Sprint oder ein neues Ticket bringt dem Projekt Arbeit
+    if let Some(project) = input
+        .fields
+        .get("Projekt")
+        .filter(|_| matches!(input.kind.as_str(), "ticket" | "sprint"))
+    {
+        c.notes.extend(follow_project(root, project.trim(), Work::Arrives));
+    }
     Ok(c.notes.join("\n"))
 }
 
