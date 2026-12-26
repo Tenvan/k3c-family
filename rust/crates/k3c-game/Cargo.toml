@@ -22,14 +22,12 @@ flate2 = "=1.1.11"
 serde.workspace = true
 serde_json.workspace = true
 # RU56.5: Nachrichten des Cheat-Fensters (eigenes Crate, ohne windows und unsafe).
-k3c-devproto = { path = "../k3c-devproto" }
 
 # NW5.7: Konsole des Aufrufers; der Windows-Aufruf liegt im eigenen Crate, `k3c-game` bleibt ohne `unsafe`.
 [target.'cfg(windows)'.dependencies]
 k3c-winconsole = { path = "../k3c-winconsole" }
 
 [target.'cfg(windows)'.dev-dependencies]
-k3c-devwin = { path = "../k3c-devwin" }
 
 [dev-dependencies]
 k3c-alloc-probe = { path = "../k3c-alloc-probe" }

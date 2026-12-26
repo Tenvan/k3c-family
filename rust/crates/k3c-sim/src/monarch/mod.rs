@@ -54,6 +54,7 @@ pub fn step_attack(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     let target = nearest(&w.enemies, |e| e.x, px, a.range, |e| e.hp > 0.0).map(|ei| w.enemies[ei].id);
     let p = &mut w.players[pi];
     p.attack_cooldown = a.cooldown;
+    p.arrival_shield_for = 0.0;
     p.stealth_for = 0.0; // ein eigener Schlag beendet die Unsichtbarkeit (Smoke Bomb, B-577)
     let ev = json!({"from": pid, "x": unit_x(px), "hit": target.is_some()});
     emit(w, "strike", event(ev));

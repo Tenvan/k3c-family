@@ -20,7 +20,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
 | [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
-| [B-1371](B-1371-eigene-welten-aegypten-und-sengoku-starten.md) | SIM | Problem | mittel | eingeplant | TI2 | Die eigenen Welten Ägypten und Sengoku starten wieder |
 | [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | eingeplant | NW8 | Die Reittiere der eigenen Welten sind gemalt |
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
@@ -40,18 +39,13 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1396](B-1396-trupp-mit-abstand.md) | SIM | Idee | hoch | eingeplant | NW9 | Eigene Leute stehen nie übereinander, sondern als lockerer Trupp |
 | [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | eingeplant | NW10 | KI der eigenen Leute prüfen und verbessern |
 | [B-1399](B-1399-cheat-menue-im-neuen-look.md) | CLI | Idee | mittel | eingeplant | NW4 | Das Cheat-Menü im Spiel passt zur gemalten Oberfläche und hat kleinere Schrift |
-| [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | eingeplant | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
 | [B-1402](B-1402-vorschau-zeigt-welten.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Welten mit Inseln, Ebenen und Codes |
 | [B-1403](B-1403-vorschau-zeigt-gebaeude.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Gebäude je Hub-Stufe mit Werten und Codes |
-| [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |
-| [B-1405](B-1405-studio-samt-mcp-server-entfernen.md) | DEV | Schuld | mittel | eingeplant | NW12 | Das Studio ist samt MCP-Server entfernt |
-| [B-1406](B-1406-entscheidung-016-ohne-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Entscheidung 016 und alle Regeln beschreiben die Arbeit ohne Studio |
 | [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
 | [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
 | [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
 | [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
 | [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | eingeplant | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
-| [B-1416](B-1416-malwerkzeug-bemerkt-aenderungen-in-fremden-gruppen-nicht.md) | DEV | Problem | mittel | eingeplant | TI2 | Malwerkzeug bemerkt Änderungen in mitbenutzten Gruppen nicht |
 | [B-1417](B-1417-eigene-welten-mit-gemalter-landschaft-und-siedlung.md) | CLI | Idee | hoch | eingeplant | TI4 | Ägypten, Sengoku und Britannien haben ihre eigene gemalte Landschaft und Siedlung |
 | [B-1418](B-1418-besondere-bauten-je-welt.md) | SIM | Idee | mittel | eingeplant | TI6 | Jede eigene Welt hat besondere Bauten mit eigener Wirkung |
 | [B-1420](B-1420-leute-gehen-natuerlich.md) | CLI | Idee | hoch | eingeplant | NW8 | Bürger und Truppen gehen und laufen natürlich |
@@ -71,11 +65,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 | [B-1446](B-1446-abnahme-laeufe-nw5.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW5 |
-| [B-1447](B-1447-ankunft-ohne-schaden-solange-schwarz.md) | SIM | Problem | mittel | eingeplant | TI2 | Beim Wechsel der Ebene trifft den Monarchen nichts, solange sein Bild schwarz ist |
 | [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | eingeplant | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
 | [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | eingeplant | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
 | [B-1450](B-1450-abnahme-laeufe-nw17.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW17 |
-| [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | eingeplant | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
 
 ## Archiv
 

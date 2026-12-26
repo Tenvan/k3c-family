@@ -25,29 +25,29 @@ Zentrale Karte, wo was liegt. Die Agenten unter `.claude/agents/` verweisen hier
 
 - Kern: `rust/crates/k3c-sim/src/` (Welt `world/`, Insel und Stufen `island/`, Gebäude `building/`, Wirtschaft `economy/`, Monarch und Skills `monarch/`, `skills/`, Ereignisse `events/`, Spielstand `state/save*.rs`, `island/save.rs`)
 - Zufall nur `rust/crates/k3c-rng`; Level-Generator `rust/crates/k3c-level/`; Raum mit Stufen und Spielstand `rust/crates/k3c-room/src/room/`; Ablage `rust/crates/k3c-room/src/store/`
-- Läufe: `k3c-game sim <run|level|balance|world|hub|save>` (`rust/crates/k3c-game/src/runs/`, Doku `docs/standards/k3c-game-laeufe.md`; das Studio startet die EXE); Go-CLI `cmd/k3c-sim` ist entfernt (RU41)
+- Läufe: `k3c-game sim <run|level|balance|world|hub|save>` (`rust/crates/k3c-game/src/runs/`, Doku `docs/standards/k3c-game-laeufe.md`); Go-CLI `cmd/k3c-sim` ist entfernt (RU41)
 - Regeln: `docs/rules/stufen.md`, `docs/rules/welten.md`, Protokoll `docs/protocol.md`
 
 ## Balancing
 
 - Werte: `data/economy.json`, `data/troops.json`, `data/enemies.json`, `data/waves.json`, `data/buildings.json`, `data/monarch.json`, `data/difficulty.json`, `data/bosses.json`
 - Ziele: `data/balance-targets.json`, `data/balance-hints.json`, `docs/rules/zielkorridore.md`, `docs/rules/wirtschaft.md`
-- Auswertung (Bots, Kennzahlen): `rust/crates/k3c-balance/`; Messungen `docs/balancing/`, `docs/messung/`; Studio-Seite `tools/k3c-studio/frontend/src/balancing/`, Backend `tools/k3c-studio/internal/balance/` und `simrun/` (MCP `mcp__k3c-studio__sim_test` usw.)
+- Auswertung (Bots, Kennzahlen): `rust/crates/k3c-balance/`; Messungen `docs/balancing/`, `docs/messung/`; Läufe über `task balance:…` (`tools/simrun/`)
 - **Sim- und Balancing-Läufe sind gesperrt** (🧑 2026-11-11): nur lesen. Das Balancing schreibt Quelldateien nur unter `data/worlds/` (Wächter `balance.Guard`, WZ63.7); Code- oder andere Datenänderungen erst nach Plan im Chat und Freigabe von 🧑.
 
 ## Welten
 
 - Welt-Dateien `data/worlds/`, Biome `data/biomes/`, `data/island-sizes.json`, `data/hub.json`, `data/ruins.json`
-- Generator `rust/crates/k3c-level/`, Insel-Code `rust/crates/k3c-sim/src/island/`, Welt-Editor `tools/k3c-studio/frontend/src/world/`
-- Gebäudeplaner `tools/k3c-studio/internal/hubplan/`, Seite `tools/k3c-studio/frontend/src/planner/`
+- Generator `rust/crates/k3c-level/`, Insel-Code `rust/crates/k3c-sim/src/island/`, Prüfung `k3c-game sim world`
+- Hub-Plan: `data/hub.json`, Prüfung `k3c-game sim hub`
 
 ## Grafik
 
 - Gemalte Grafik des Spiels: Quellen `tools/paint/`, Ausgabe `public/grafik/gemalt/` (nicht eingecheckt, `task gen:gemalt`), Zuordnung `data/paper.json`, Stückliste `data/painted-packs.json`, Farben und Licht `data/painted/`
-- Papierschnitt (nur Studio, das Spiel lädt ihn nicht): Specs und Indizes `public/grafik/<gruppe>/` (`index.paper.json`, `golden.json`)
-- Renderer und Verträge `tools/paper/`, Standards `docs/standards/paper-spec.md`, `docs/standards/paper-mcp.md`
+- Papierschnitt (das Spiel lädt ihn nicht mehr): Specs und Indizes `public/grafik/<gruppe>/` (`index.paper.json`, `golden.json`)
+- Renderer und Verträge `tools/paper/`, Standards `docs/standards/paper-spec.md`
 - Laden im Spiel `rust/crates/k3c-game/src/art/`, Figuren `rust/crates/k3c-game/src/actors/`
-- Assets ändern nur MCP `assets_*`; Asset-Logik `tools/assetkit/`
+- Gemalter Look: `tools/paint/`; Vorschau `tools/preview/` (`task vorschau`)
 - Im Code gezeichnete HUD-Grafik ohne Asset (vorläufig): `rust/crates/k3c-game/src/hud/purse.rs`, `rust/crates/k3c-game/src/hud/icons.rs`
 
 ## Sound

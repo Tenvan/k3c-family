@@ -44,7 +44,6 @@ const GOOD: &[&[&str]] = &[
     &["--film", "aus"],
     &["--shots", "bilder", "--seed", "s", "--gpu"],
     &["--stats"],
-    &["--devwin"],
     &["--stall", "--shots", "bilder", "--seed", "s"],
 ];
 

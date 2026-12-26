@@ -1,5 +1,7 @@
 # 004 · Asset-Studio getrennt vom Spielserver, der Server beobachtet die Dateien
 
+> **Überholt** durch [016](016-ohne-studio.md) (2026-12-26): das Studio ist entfernt.
+
 Stand: 2026-10-20 · Status: **beschlossen und umgesetzt (TS1)** · Backlog: B-507 (löst die Server-Seite des Studios aus B-459 ab; betrifft B-488, WZ19)
 
 ## Kontext

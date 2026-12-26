@@ -1,6 +1,6 @@
 //! Eigenes Log eines Werkzeugs (Port von `workkit/applog`, B-046): JSON nach `logs/<quelle>.jsonl` im Format von slog
 //! `JSONHandler`, das die Workbench liest, und dieselben Einträge lesbar als Strom `log` im Konsolenpuffer.
-//! [`open`] nimmt die Quelle `k3c-workbench`, [`open_named`] eine eigene (z. B. `k3c-studio`).
+//! [`open`] nimmt die Quelle `k3c-workbench`, [`open_named`] eine eigene (z. B. `vorschau`).
 
 use std::fs::{File, OpenOptions};
 use std::io::{self, Write};

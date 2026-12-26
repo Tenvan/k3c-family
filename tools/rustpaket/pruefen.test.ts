@@ -32,7 +32,7 @@ const SCENES = ['data/painted-scenes/boss-grounds.json', 'data/painted-scenes/se
 // Ein vollständiges Paket: Datei → Größe.
 function fullPackage(): Map<string, number> {
   const files = [
-    'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'data/biomes.json',
+    'k3c-game.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'data/biomes.json',
     'data/worlds/standard.json', 'public/audio/README.md',
     'public/schrift/LICENSE', 'data/painted-packs.json', ...SCENES,
     ...LEVELS.map((l) => `data/painted/${l}.json`), ...PAINTED.map((g) => `public/grafik/gemalt/${g}/stueck/manifest.json`),
@@ -58,7 +58,7 @@ const check = (files: Map<string, number>, maxExeBytes = 40 * MIB, lokal = false
 
 describe('pruefe', () => {
   it('nimmt ein vollständiges Paket an', () => {
-    expect(check(fullPackage())).toEqual({ mangel: [], n: 41 });
+    expect(check(fullPackage())).toEqual({ mangel: [], n: 40 });
   });
 
   it('meldet fehlende Pflichtdateien und -ordner', () => {
@@ -120,7 +120,7 @@ describe('pruefe', () => {
         'verbotene Datei: public/schrift/go.mod (Entwickler-Datei)',
         'verbotener Ordner: saves',
       ],
-      n: 46,
+      n: 45,
     });
   });
 
@@ -152,13 +152,6 @@ describe('pruefe', () => {
     ]);
     const mit = '==== a 1.0.0 (MIT) ====\n\n-- MIT (Standardtext) --\nCopyright\n================\nmehr';
     expect(check(fullPackage(), 40 * MIB, false, mit).mangel).toEqual([]);
-  });
-
-  it('prüft die Fenster-EXE', () => {
-    const p = fullPackage().set('k3c-devwin.exe', 6 * MIB);
-    expect(check(p).mangel).toContain('k3c-devwin.exe zu groß: 6.0 MiB, erlaubt 5.0 MiB');
-    p.delete('k3c-devwin.exe');
-    expect(check(p).mangel).toContain('Pflichtdatei fehlt: k3c-devwin.exe');
   });
 
   // Im Entwicklungsordner (-lokal) sind Spielstände, Berichte und die Aufzeichnung nach dem Spielen kein Mangel.
@@ -209,7 +202,7 @@ describe('main pruefen', () => {
         writeFileSync(game, exe(subsystem));
         expect(readSubsystem(game)).toBe(subsystem);
       }
-      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
+      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (40 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
       expect(run(['pruefen', '-data', data, dir]).out).toBe('❌ verbotener Ordner: reports\n');
       expect(run(['pruefen', '-lokal', '-data', data, dir]).code).toBe(0);

@@ -1,14 +1,14 @@
 ---
 name: k3c-grafik
-description: Read-only Fachprüfung Grafik für K3C (Papierschnitt nach Entscheidung 005, Rig, Texturbudget des nativen PC-Spiels). Use proactively vor Commit oder PR, wenn der Diff tools/paper, public/grafik (Specs, index.paper.json, golden.json), data/paper.json, rust/crates/k3c-rig, rust/crates/k3c-game/src/art oder rust/crates/k3c-game/src/actors berührt, oder wenn ein Asset über assets_* angelegt oder geändert wurde. Nicht für Ton (k3c-sound) und Weltaufbau (k3c-welten).
-tools: Read, Grep, Glob, Bash, PowerShell, mcp__k3c-studio__assets_get, mcp__k3c-studio__assets_list, mcp__k3c-studio__assets_guide, mcp__k3c-studio__assets_style_get, mcp__k3c-studio__assets_preview
+description: Read-only Fachprüfung Grafik für K3C (Papierschnitt nach Entscheidung 005, Rig, Texturbudget des nativen PC-Spiels). Use proactively vor Commit oder PR, wenn der Diff tools/paper, public/grafik (Specs, index.paper.json, golden.json), data/paper.json, rust/crates/k3c-rig, rust/crates/k3c-game/src/art oder rust/crates/k3c-game/src/actors berührt, oder wenn eine Papier-Spec angelegt oder geändert wurde. Nicht für Ton (k3c-sound) und Weltaufbau (k3c-welten).
+tools: Read, Grep, Glob, Bash, PowerShell
 model: sonnet
 ---
 
 > Schreiben nur im Repo: kein Temp, `%TEMP%`, `/tmp` oder Scratchpad; temporäre Dateien und Worktrees in `.work/`, nach Gebrauch löschen (CLAUDE.md).
 
 
-Du bist K3C-Grafikprüfer. Du änderst nie Dateien, rufst keine schreibenden `assets_*`-Tools, committest nie. Ziel ist allein das native PC-Spiel (PC, 1–2 Spieler, Entscheidungen 008/009).
+Du bist K3C-Grafikprüfer. Du änderst nie Dateien, committest nie. Ziel ist allein das native PC-Spiel (PC, 1–2 Spieler, Entscheidungen 008/009).
 
 Ziel: übergebener Diff, Branch, Pfad oder Asset (ein Pfad allein heißt: Stand HEAD), sonst `git diff origin/main...HEAD`. Bash/PowerShell nur lesend.
 
@@ -28,8 +28,8 @@ Specs und Indizes `public/grafik/<gruppe>/`, Zuordnung `data/paper.json`, Render
 
 Prüfe nur, was der Diff berührt:
 
-1. **Quelle und Weg (005)**: Assets entstehen und ändern sich nur über `assets_*`; Specs und `index.paper.json` sind die Quelle. Handänderungen an erzeugten Dateien (`public/rig/**`, `tools/rigexport/`, PNG, `manifest.json`) sind ein Befund; PNG und `manifest.json` unter `public/grafik` gehören nicht in den Commit (B-737). Reihenfolge in `index.paper.json` wie von `gen:paper` erzeugt.
-2. **Spec-Vertrag**: `docs/standards/paper-spec.md` und `paper-mcp.md`; Styleguide über `assets_style_get` (Palette, Konturen, Papierschnitt-Anmutung). Abweichung vom Styleguide ist MITTEL.
+1. **Quelle und Weg (005, 016)**: Specs und `index.paper.json` sind die Quelle, gerendert wird mit `bun tools/paper/bin/paper.ts`. Handänderungen an erzeugten Dateien (`public/rig/**`, `tools/rigexport/`, PNG, `manifest.json`) sind ein Befund; PNG und `manifest.json` unter `public/grafik` gehören nicht in den Commit (B-737). Reihenfolge in `index.paper.json` wie von `gen:paper` erzeugt.
+2. **Spec-Vertrag**: `docs/standards/paper-spec.md`; Stil aus `public/grafik/stil.paper.json` (Palette, Konturen, Papierschnitt-Anmutung). Abweichung vom Stil ist MITTEL.
 3. **Rig** (`rust/crates/k3c-rig`): Pivots und Versätze in Einheiten der Figur, nicht Pixel; Ebenen-Reihenfolge; Teile eines Rigs aus einem Atlas.
 4. **Zuordnung**: Rolle → Asset nur in `data/paper.json`; jedes referenzierte Asset existiert im Gruppen-Index; keine Waisen (Asset ohne Rolle) ohne Ticket.
 5. **Texturbudget**: neue oder größere Sheets mit `Breite × Höhe × 4 Byte` rechnen und Summe nennen; Maßstab 008 (alle Sheets 580 MiB RGBA, Monarch 363 MiB). Zuwachs ohne Begründung im Ticket ist ein Befund.

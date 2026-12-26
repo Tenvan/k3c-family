@@ -8,7 +8,7 @@ desktop (Windows 10/11, natives Spiel in Rust)
 
 ## Users
 
-Familien und Freunde am selben PC: Couch-Koop mit einem oder zwei Spielern. Ein Spieler kann die Tastatur nutzen, die übrigen brauchen einen Controller. Zweite Gruppe ist der Entwickler, der Workbench und Studio nutzt.
+Familien und Freunde am selben PC: Couch-Koop mit einem oder zwei Spielern. Ein Spieler kann die Tastatur nutzen, die übrigen brauchen einen Controller. Zweite Gruppe ist der Entwickler, der die Workbench nutzt.
 
 ## Product Purpose
 

@@ -18,6 +18,12 @@ pub struct MonarchData {
     pub acceleration: f64,
     #[serde(rename = "HitCoins", alias = "hitCoins")]
     pub hit_coins: i64,
+    #[serde(
+        rename = "ArrivalShieldSeconds",
+        alias = "arrivalShieldSeconds",
+        skip_serializing_if = "crate::omit::is_zero_f64"
+    )]
+    pub arrival_shield_seconds: f64,
     #[serde(rename = "Crown", alias = "crown")]
     pub crown: CrownData,
     #[serde(rename = "Mount", alias = "mount")]

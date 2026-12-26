@@ -77,6 +77,7 @@ pub fn step_skills(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     }
     p.last_stand_for = (p.last_stand_for - dt).max(0.0);
     p.stealth_for = (p.stealth_for - dt).max(0.0);
+    p.arrival_shield_for = (p.arrival_shield_for - dt).max(0.0);
     if (1..=4).contains(&cmd.skill) {
         // Der Versuch läuft jeden Tick, nur das Ereignis castFailed kommt je Tastendruck (B-378).
         let announce = p.skill_held != cmd.skill;
@@ -125,6 +126,7 @@ fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: 
         event(json!({"from": id, "skill": s.id, "x": unit_x(at), "radius": radius})),
     ); // Wirkort (B-674)
     if e.r#type != "stealth" {
+        w.players[pi].arrival_shield_for = 0.0; // wer handelt, ist nicht mehr geschützt (B-1447)
         w.players[pi].stealth_for = 0.0; // jeder andere Skill beendet die Unsichtbarkeit (B-577, Annahme)
     }
     let mut cd = s.cooldown;

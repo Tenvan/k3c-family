@@ -1,4 +1,4 @@
-# CI: Lint, Typecheck, Tests der Wurzel (Regeln, Planung, Papierschnitt); Rust-Spiel: fmt, clippy, Tests und Paket dist/k3c-game (EXE ≤ 40 MB, data, Grafik) unter Windows; Rust-Werkzeuge rust/tools samt Tauri-Apps: fmt, clippy, Tests unter Windows; k3c-workbench und k3c-studio: Frontend (Typecheck, Vitest) unter Windows. Tests nur nach dem Merge (Push auf main) oder von Hand (workflow_dispatch); im Pull Request Merge-Konflikt-Prüfung und der schnelle Job Planung · Lint, die übrigen Tests laufen lokal vor dem Push (task check).
+# CI: Lint, Typecheck, Tests der Wurzel (Regeln, Planung, Papierschnitt); Rust-Spiel: fmt, clippy, Tests und Paket dist/k3c-game (EXE ≤ 40 MB, data, Grafik) unter Windows; Rust-Werkzeuge rust/tools samt Tauri-Apps: fmt, clippy, Tests unter Windows; k3c-workbench: Frontend (Typecheck, Vitest) unter Windows. Tests nur nach dem Merge (Push auf main) oder von Hand (workflow_dispatch); im Pull Request Merge-Konflikt-Prüfung und der schnelle Job Planung · Lint, die übrigen Tests laufen lokal vor dem Push (task check).
 name: CI
 
 on:
@@ -123,8 +123,6 @@ jobs:
         env:
           # fehlende gemalte Blätter sind hier ein Fehler; ohne den Schalter überspringen sich die Tests
           K3C_PAINTED_REQUIRE: 1
-      # Cheat-Fenster (RU56, B-1135): eigene EXE neben dem Spiel; Datei und Größe (höchstens 5 MB) prüft `task rust:game:dist:check`
-      - run: cargo test -p k3c-devproto -p k3c-devwin
       - run: task rust:game:build
         working-directory: .
       # Paket prüfen (RU57, B-1137): Pflicht- und verbotene Dateien, EXE höchstens 40 MB (Schwelle G1, B-1016), LIZENZEN.txt
@@ -133,7 +131,7 @@ jobs:
         working-directory: .
         run: task rust:game:dist:check
 
-  # Rust-Werkzeuge (RU66.1, Entscheidung 014): eigener Workspace rust/tools/ (k3c-kit, später Studio und Workbench mit
+  # Rust-Werkzeuge (RU66.1, Entscheidung 014): eigener Workspace rust/tools/ (k3c-kit, Workbench mit
   # Tauri). Läuft nur, wenn rust/tools/ oder die Frontends geändert sind (eigener Filter über git diff, keine weitere
   # Action); von Hand (workflow_dispatch), beim ersten Push und nach Force-Push immer. Cache mit eigenem Schlüssel.
   tools-rust:
@@ -195,23 +193,3 @@ jobs:
         working-directory: tools/k3c-workbench/frontend
       - run: task k3c-workbench:frontend
       - run: task k3c-workbench:vitest
-
-  k3c-studio:
-    if: github.event_name != 'pull_request'
-    name: k3c-studio · Frontend (Windows)
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - uses: go-task/setup-task@v2
-      - run: bun install --frozen-lockfile
-      - run: bun install --frozen-lockfile
-        working-directory: tools/k3c-studio/frontend
-      - run: task k3c-studio:frontend
-      - run: task k3c-studio:vitest

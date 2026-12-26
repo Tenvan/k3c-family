@@ -10,8 +10,8 @@ holt `bun install --frozen-lockfile` aus `bun.lock`. Versionen gelten, solange d
 | Node.js | 22 (neuere laufen lokal meist auch) | Laufzeit der Werkzeuge (`bunx` startet Vitest, tsc darüber) | `.nvmrc` | `node --version` |
 | Bun | 1.4.2 | Pakete installieren (`bun install`), Werkzeuge starten (`bunx`) | `.github/workflows/ci.yml` | `bun --version` |
 | Rust | laut `rust/rust-toolchain.toml` (MSVC, Windows) | Rust-Spiel (`task build`, `task rust:game:run`) und Werkzeuge `rust/tools/` (`task check:dev`, `task buildall`) | `rust/rust-toolchain.toml` | `rustc --version` |
-| Tauri-CLI | 2.12.6 | Fenster von Workbench und Studio (`:window`, Bau des Studios) über `bunx tauri`; die Tasks holen sie selbst mit `bun install` in `rust/tools` | `rust/tools/package.json` | `bunx tauri --version` (in `rust/tools`) |
-| WebView2-Laufzeit | aktuell (in Windows 11 enthalten) | Fenster von `k3c-workbench` und `k3c-studio` | – | – |
+| Tauri-CLI | 2.12.6 | Fenster der Workbench (`:window`) über `bunx tauri`; die Tasks holen sie selbst mit `bun install` in `rust/tools` | `rust/tools/package.json` | `bunx tauri --version` (in `rust/tools`) |
+| WebView2-Laufzeit | aktuell (in Windows 11 enthalten) | Fenster von `k3c-workbench` | – | – |
 | Go Task | ab 3.54.0 (geprüft von `check_run`: Testmuster an Task-Ziele brauchen das Quoten von `CLI_ARGS`, B-868; Zahl in `rust/tools/crates/k3c-workbench/src/mcp/check/taskversion.rs`) | Alle Befehle (`Taskfile.yml`, `task --list`) | `Taskfile.yml` | `task --version` |
 | ffmpeg (Spieltest, `gen:soundatlas`) | 8 oder neuer mit Filter `whisper` (gyan.dev „full build“, geprüft mit 9.0.2) | Spieltest-Aufnahme und Auswertung (Transkript, Bilder je Marker) auf der Seite Spieltest, Sound-Atlas | – | `ffmpeg -version`, `ffmpeg -filters` (Zeile `whisper`) |
 | Whisper-Modell (nur Spieltest) | `ggml-large-v3.bin` (3095033483 Byte, SHA-256 `64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2`, nicht eingecheckt) | Transkript (Sprache de); Modell-Ordner: `dir` aus `models/ordner.json`, sonst `%LOCAL_AI_HOME%\models`, sonst `models/` (ignoriert); darin `whisper/ggml-large-v3.bin`, sonst `ggml-large-v3.bin`, sonst die erste Datei `*.bin` (auch unter `whisper/`); vorrangig der Pfad in `K3C_WHISPER_MODEL`; Quelle `https://huggingface.co/ggerganov/whisper.cpp` (Hand-Download, die Workbench lädt nichts selbst); gemessen auf Ryzen 7 5800X mit Radeon RX 6700 XT: 10 min Sprache in rund 93 s | – | Datei vorhanden (die Seite Spieltest meldet fehlendes Modell), Hash mit `certutil -hashfile <Datei> SHA256`; Test `cargo test -p k3c-workbench whisper` in `rust/tools` (ohne Modell oder ffmpeg übersprungen) |
@@ -52,10 +52,9 @@ Hinweise:
 ```bash
 bun install --frozen-lockfile
 bun install --frozen-lockfile --cwd tools/k3c-workbench/frontend
-bun install --frozen-lockfile --cwd tools/k3c-studio/frontend
 ```
 
-Die zweite und dritte Zeile für die Frontends von Workbench und Studio (`task check:dev`); `task install` macht alle drei.
+Die zweite Zeile für das Frontend der Workbench (`task check:dev`); `task install` macht beide.
 Einmal je Klon: `task golden-setup`.
 
 Temp im Repo: `check_run` setzt `TMP` und `TEMP` seiner Läufe auf `.work/tmp`, die Rust-Tests legen ihre Ordner unter

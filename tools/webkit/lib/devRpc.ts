@@ -1,4 +1,4 @@
-// Client-Server-Betrieb der Wails-Apps (k3c-workbench, k3c-studio; Go: tools/workkit/uikit): jede Methode der App ist
+// Client-Server-Betrieb der Wails-Apps (k3c-workbench; Go: tools/workkit/uikit): jede Methode der App ist
 // ein POST auf /api/dev/rpc/<Methode> mit den Argumenten als JSON-Array, die Antwort ist {result} oder {error}.
 // Ereignisse kommen als Server-Sent Events von /api/dev/events. Die Kopfzeile hält fremde Seiten fern (CORS-Preflight).
 const API = '/api/dev/';

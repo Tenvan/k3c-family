@@ -103,7 +103,7 @@ describe('Regeltabelle Hub-Stufe → Gebäude (WZ15.2, B-462)', () => {
 });
 
 // Das alte Asset-Studio ist entfallen (Entscheidung 005 › 5, WB1/AC-04): seine Tasks und Ports kommen nicht zurück.
-// Das neue k3c-studio (WZ63) hat eigene Ports (MCP 5181, dev 5182) und darf in Taskfile und services.json stehen.
+// Auch das spätere k3c-studio (WZ63) ist entfernt (B-1405).
 describe('Altes Asset-Studio entfernt (005/AC-10, WB1)', () => {
   const STUDIO = /check:studio|\b(8091|8182|5192)\b/;
   const FILES = ['Taskfile.yml', '.github/workflows/ci.yml', '.claude/launch.json', '.oxlintrc.json',
@@ -127,10 +127,9 @@ describe('Altes Asset-Studio entfernt (005/AC-10, WB1)', () => {
 describe('Flaschenpost entfernt (B-1389)', () => {
   const MAY_NAME_IT = [
     'docs/sprints/', 'docs/backlog/', 'docs/projekte/', // Planung und Archiv
-    'testdata/', 'rust/tools/crates/k3c-studio/tests/golden/', // eingefroren
+    'testdata/', // eingefroren
     'public/grafik/objekte/', // Vorgaben des Papierschnitts, fallen mit NW12
     // Test-Gerüste, die das alte Feld aus den eingefrorenen Daten nehmen oder alte Spielstände laden
-    'rust/tools/crates/k3c-studio/tests/mcp_tools_golden.rs',
     'rust/crates/k3c-data/src/tree_rest_tests.rs',
     'rust/crates/k3c-game/tests/runs_ref.rs',
     'rust/crates/k3c-sim/src/island/testutil.rs',

@@ -14,7 +14,7 @@ export interface Entry {
 
 // Pflichtdateien des Rust-Pakets (relativ zum Paketordner).
 const REQUIRED_FILES = [
-  'k3c-game.exe', 'k3c-devwin.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'public/schrift/LICENSE',
+  'k3c-game.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'public/schrift/LICENSE',
   // gemalter Look (Entscheidung 015): je Ebene ihre Datei, dazu die Zuordnung der Stücke zu den Ebenenpaketen
   ...['forest', 'cave', 'mine', 'ironhold', 'crystal'].map((ebene) => `data/painted/${ebene}.json`), 'data/painted-packs.json',
   // gemalte Szenen: Gebiete der Endbosse und Seekarte
@@ -22,7 +22,6 @@ const REQUIRED_FILES = [
 ];
 
 // Größte erlaubte Fenster-EXE (RU56, B-1135: Schwelle 5 MB, kein GUI-Framework).
-const MAX_DEVWIN_BYTES = 5 * (1 << 20);
 
 // Pflichtordner müssen mindestens eine Datei enthalten, deren Name auf das Suffix endet (leer = beliebig).
 // data/worlds hält die Welten des Pakets (B-1210). Die gemalten Gruppen stehen einzeln da: Fehlt eine, startet
@@ -85,8 +84,6 @@ function missing(files: Map<string, number>, maxExeBytes: number): string[] {
   const mangel = REQUIRED_FILES.filter((f) => !files.has(f)).map((f) => `Pflichtdatei fehlt: ${f}`);
   const game = files.get('k3c-game.exe') ?? 0;
   if (maxExeBytes > 0 && game > maxExeBytes) mangel.push(tooBig('k3c-game.exe', game, maxExeBytes));
-  const devwin = files.get('k3c-devwin.exe') ?? 0;
-  if (devwin > MAX_DEVWIN_BYTES) mangel.push(tooBig('k3c-devwin.exe', devwin, MAX_DEVWIN_BYTES));
   const names = [...files.keys()];
   for (const [dir, suffix] of REQUIRED_DIRS) {
     if (!names.some((f) => f.startsWith(`${dir}/`) && f.endsWith(suffix))) {
@@ -120,7 +117,7 @@ export interface Check {
   daten?: ReadonlySet<string>;
 }
 
-/** Das Spiel startet ohne Konsolenfenster (B-1141). k3c-devwin.exe startet das Spiel selbst ohne Konsole. */
+/** Das Spiel startet ohne Konsolenfenster (B-1141). */
 function consoleWindow(subsystem: number | undefined): string[] {
   if (subsystem === undefined) return ['k3c-game.exe ist kein lesbares Windows-Programm'];
   return subsystem === SUBSYSTEM_WINDOW ? [] : ['k3c-game.exe öffnet ein Konsolenfenster'];

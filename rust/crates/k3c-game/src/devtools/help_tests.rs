@@ -22,15 +22,13 @@ fn test_help_rows_cover_table() {
     }
 }
 
-/// B-889 und RU56: Die F1-Übersicht nennt das Cheat-Fenster (F4) und das Debug-Overlay mit seinen Seiten (F10); die
-/// Werte zeigt nur das Overlay, das Fenster schaltet dieselbe Seite (`devwin/view.rs`), es hat keine zweite Anzeige.
+/// B-889 und B-1400: Die F1-Übersicht nennt das Debug-Overlay (F10), aber kein Cheat-Fenster mehr (F4).
 #[test]
-fn test_help_names_f10_and_window() {
+fn test_help_names_f10_and_no_window() {
     let rows = help_rows();
     let f10 = rows.iter().find(|r| r.key == "F10").expect("F10 in der Übersicht");
     assert!(f10.text.contains("Werte"), "F10: {f10:?}");
-    let f4 = rows.iter().find(|r| r.key == "F4").expect("F4 in der Übersicht");
-    assert!(f4.text.contains("Cheat-Fenster"), "F4: {f4:?}");
+    assert!(rows.iter().all(|r| r.key != "F4"), "F4 ist frei");
 }
 
 /// Ohne Schrift und ohne F1 zeichnet die Übersicht ohne Absturz bzw. gar nicht.

@@ -4,7 +4,7 @@ edition.workspace = true
 version.workspace = true
 publish.workspace = true
 
-# Win32 nur unter Windows; `unsafe` nur hier und in k3c-devwin/src/win32/ (NW5.7, rust-port.md § 12).
+# Win32 nur unter Windows; `unsafe` nur hier (NW5.7, rust-port.md § 12).
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true }
 

@@ -69,4 +69,4 @@ keine
 
 ## Notizen
 
-–
+2026-12-26, autonom: AC-02 erfüllt. Im F9-Menü stehen jetzt Gegner und Schützen erzeugen (Gruppe „Kampf“) sowie Dunst und Waldstücke umschalten (Gruppe „Bild“). Skills lernen und zurücksetzen gehen über das Skill-Menü, für Heilen gibt es keinen Weg in der Simulation. Offen: neuer Look (AC-01, AC-03, AC-04), ausgelassen, weil Grafik.

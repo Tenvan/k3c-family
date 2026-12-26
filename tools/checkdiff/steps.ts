@@ -40,7 +40,6 @@ export function jsSteps(p: Plan, base: string): Step[] {
   if (p.client) out.push(...clientSteps(base));
   const args = `VITEST_ARGS=--changed ${base} --passWithNoTests`;
   if (p.wbVitest) out.push(step('wb-vitest', 'js', 2, ['task', 'k3c-workbench:vitest', args]));
-  if (p.studioVitest) out.push(step('studio-vitest', 'js', 2, ['task', 'k3c-studio:vitest', args]));
   return out;
 }
 

@@ -213,3 +213,19 @@ fn welt_mit_overrides_im_lauf() {
     let err = create_in(&w, "1").expect_err("unbekannte Eltern-Welt");
     assert!(err.to_string().contains("extends"), "Fehler {err}");
 }
+
+/// Jede Welt unter data/worlds lässt sich mit einem und zwei Spielern anlegen (B-1371).
+#[test]
+fn jede_welt_laesst_sich_anlegen() {
+    for id in worlds().expect("Welten") {
+        let world = load_world(&id).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        for (seed, players) in (0..40).flat_map(|s| [(s, 1usize), (s, 2)]) {
+            let mut isl =
+                create_in(&world, &format!("b1371-{seed}")).unwrap_or_else(|e| panic!("{id}, Seed {seed}: {e:?}"));
+            for _ in 0..players {
+                add_island_player(&mut isl, 0);
+            }
+            assert_eq!(isl.players().len(), players, "{id}");
+        }
+    }
+}

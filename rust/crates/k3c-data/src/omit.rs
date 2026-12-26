@@ -7,3 +7,7 @@ pub(crate) fn is_false(v: &bool) -> bool {
 pub(crate) fn is_zero_i64(v: &i64) -> bool {
     *v == 0
 }
+
+pub fn is_zero_f64(v: &f64) -> bool {
+    *v == 0.0
+}

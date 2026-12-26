@@ -46,7 +46,6 @@ impl Game {
                 log::info("🐛 Debug-Overlay", &[("seite", &self.dev.debug)]);
             }
             DevCmd::Shot => self.shot_next = true,
-            DevCmd::Window => self.dev_window(),
             DevCmd::Stats => {
                 set.stats = !set.stats;
                 log::info("🚦 Leistungsanzeige", &[("an", &set.stats)]);
@@ -137,6 +136,16 @@ fn dev_speed(ds: &mut dyn DevSession, first: Option<i64>, scale: i64) -> Result<
     ds.dev(player, &a)
 }
 
+impl super::Game {
+    /// Die Entwickler-Rolle der Sitzung, nur im laufenden Spiel und nicht unter einem Menü (wie die F-Tasten).
+    pub fn dev_session(&mut self) -> Option<&mut dyn crate::view::devkeys::DevSession> {
+        if !self.sim.active() || self.mode != super::Mode::Play {
+            return None;
+        }
+        self.sim.dev_session()
+    }
+}
+
 #[cfg(test)]
 #[path = "devkeys_tests.rs"]
 mod devkeys_tests;
@@ -144,7 +153,3 @@ mod devkeys_tests;
 #[cfg(test)]
 #[path = "devtable_tests.rs"]
 mod devtable_tests;
-
-#[cfg(test)]
-#[path = "devwinhost_tests.rs"]
-mod devwinhost_tests;

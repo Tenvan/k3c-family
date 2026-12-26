@@ -18,7 +18,6 @@ mod common;
 
 use common::flow::{Run, Station, enemy_near, has_cue, has_event};
 use k3c_det::golden;
-use k3c_game::devwin::Host;
 use k3c_game::game::stack::Mode;
 use k3c_game::view::devkeys::DevAction;
 use k3c_game::view::frame::{CueKind, END_DELAY, Frame, Outcome};

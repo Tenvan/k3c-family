@@ -75,6 +75,7 @@
 pub mod cell;
 pub mod crown;
 pub mod devkeys;
+pub mod effects;
 pub mod frame;
 pub mod input;
 pub mod keys;

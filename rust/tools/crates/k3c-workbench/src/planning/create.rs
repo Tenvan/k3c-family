@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use k3c_assetkit::ticket::{Row, add_to_index, defaults, draft};
+use crate::ticket::{Row, add_to_index, defaults, draft};
 use serde::Deserialize;
 
 use super::domains::sync_sprint_domain;

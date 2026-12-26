@@ -13,7 +13,6 @@ pub mod devices;
 pub mod devkeys;
 pub mod devshot;
 pub mod devvalues;
-mod devwinhost;
 mod draw;
 pub mod fault;
 pub mod film;
@@ -202,7 +201,6 @@ pub struct Game {
     stress: Option<StressRun>,
     /// Uhr, Bildrate, Berichtsordner und Starter des Stresstests (`stress.rs`)
     stress_env: StressEnv,
-    dw: devwinhost::DevWinState, // Cheat-Fenster (RU56)
     /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf dunklem Grund
     film: Option<film::Film>,
 }
@@ -254,7 +252,6 @@ impl Game {
             mload: MeasureLoad::default(),
             stress: None,
             stress_env: StressEnv::default(),
-            dw: devwinhost::DevWinState::default(),
             film: None,
             args: a,
         };

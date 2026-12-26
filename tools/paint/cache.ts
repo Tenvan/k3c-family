@@ -14,12 +14,29 @@ function quellen(ordner: string): string[] {
   return dateien.map((e) => path.join(e.parentPath, e.name)).sort();
 }
 
-/** Schlüssel einer Gruppe: Malbibliothek, Packer (`make.ts`), gemeinsame Teile und die Dateien der Gruppe selbst. `hier` ist der Ordner des Malers. */
+/** Quelldateien, die `start` über relative Importe zieht und noch nicht enthält, auch aus anderen Gruppen (B-1416). */
+function importiert(start: string[]): string[] {
+  const bekannt = new Set(start), offen = [...start];
+  for (let datei = offen.pop(); datei !== undefined; datei = offen.pop()) {
+    for (const [, ziel] of readFileSync(datei, 'utf8').matchAll(/(?:from|import\(|^import)\s*['"](\.[^'"]+)['"]/gm)) {
+      const roh = path.resolve(path.dirname(datei), ziel);
+      const fund = [roh, `${roh}.ts`, path.join(roh, 'index.ts')].find((k) => k.endsWith('.ts') && existsSync(k));
+      if (fund && !bekannt.has(fund)) {
+        bekannt.add(fund);
+        offen.push(fund);
+      }
+    }
+  }
+  return [...bekannt].slice(start.length).sort();
+}
+
+/** Schlüssel einer Gruppe: Malbibliothek, Packer (`make.ts`), gemeinsame Teile, die Dateien der Gruppe selbst und alles, was sie importieren. `hier` ist der Ordner des Malers. */
 export function schluessel(gruppe: string, hier = HIER): string {
   const h = createHash('sha256'), gemeinsam = path.join(hier, 'assets', 'shared');
   const ordner = [path.join(hier, 'core'), path.join(hier, 'assets', gruppe), ...(existsSync(gemeinsam) ? [gemeinsam] : [])];
   const packer = path.join(hier, 'make.ts');
-  for (const datei of [...(existsSync(packer) ? [packer] : []), ...ordner.flatMap(quellen)]) {
+  const eigene = [...(existsSync(packer) ? [packer] : []), ...ordner.flatMap(quellen)];
+  for (const datei of [...eigene, ...importiert(eigene)]) {
     h.update(path.relative(hier, datei).replaceAll('\\', '/'));
     h.update(readFileSync(datei, 'utf8').replaceAll('\r\n', '\n'));
   }

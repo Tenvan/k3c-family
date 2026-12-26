@@ -149,7 +149,6 @@ tasks:
       - rust/tools/Cargo.lock
       - rust/tools/crates/k3c-workbench/**/*
       - rust/tools/crates/k3c-kit/**/*
-      - rust/tools/crates/k3c-assetkit/**/*
       - tools/k3c-workbench/frontend/src/**/*
       - tools/k3c-workbench/frontend/index.html
       - tools/k3c-workbench/frontend/package.json

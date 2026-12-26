@@ -6,17 +6,16 @@
 # (die Workbench gruppiert nach dem Namensraum vor dem Doppelpunkt):
 #
 #   k3c-workbench      tools/k3c-workbench/Taskfile.yml     Workbench (Tauri): dev (Client/Server), window (tauri dev), build, run, frontend, test, lint
-#   k3c-studio   tools/k3c-studio/Taskfile.yml  Studio (Welten, Assets, Hub; Tauri): dev (Client/Server), window, build, run, headless, frontend, test, lint
 #   balance      rust/crates/k3c-balance/Taskfile.yml  Balancing-Tester (Handweg; Läufe rechnet die Spiel-EXE)
 #   gen          tools/Taskfile.yml             Generatoren: Atlas, Gebäude, Grafik-Pipeline, Regeltabelle
 #   vorschau     tools/preview/Taskfile.yml     Vorschau des gemalten Looks: Bilder, Filme, Klänge mit Codes und Änderungswünschen
 #   ops          scripts/Taskfile.yml           Betrieb: Aufräumen, Spielstände sichern
-#   tools-rust   rust/tools/Taskfile.yml   Rust-Werkzeuge (k3c-kit, Asset-Logik, Workbench, Studio): build, test, lint, fmt
+#   tools-rust   rust/tools/Taskfile.yml   Rust-Werkzeuge (k3c-kit, Workbench): build, test, lint, fmt
 #
 # Gruppen dieses Taskfiles (in dieser Reihenfolge): Einrichten (install) · Werkzeuge und Tests (lint, typecheck, test) · Bauen und Ausliefern
 # (build, buildall, pages) · Prüfen (check, check:diff, check:dev, check:all).
 #
-# Jedes EXE-Projekt kennt dieselben Verben: `build` (EXE bauen), `run` (bauen und starten), `dev` (Workbench und Studio: Rust-Backend mit
+# Jedes EXE-Projekt kennt dieselben Verben: `build` (EXE bauen), `run` (bauen und starten), `dev` (Workbench: Rust-Backend mit
 # `--headless`, die Oberfläche über Vite im Browser). Der Name des Projekts allein (`task k3c-workbench`) startet `dev`.
 version: '3'
 
@@ -31,7 +30,6 @@ env:
 
 includes:
   k3c-workbench: tools/k3c-workbench/Taskfile.yml
-  k3c-studio: tools/k3c-studio/Taskfile.yml
   balance: rust/crates/k3c-balance/Taskfile.yml
   gen: tools/Taskfile.yml
   vorschau: tools/preview/Taskfile.yml
@@ -57,12 +55,11 @@ tasks:
   # --- Einrichten ---------------------------------------------------------------------------------------------------
 
   install:
-    desc: Abhängigkeiten holen (Werkzeuge und Tests der Wurzel, Frontends von k3c-workbench und k3c-studio)
+    desc: Abhängigkeiten holen (Werkzeuge und Tests der Wurzel, Frontend von k3c-workbench)
     cmds:
       - mkdir -p '{{.K3C_TMP}}'
       - bun install --frozen-lockfile
       - bun install --frozen-lockfile --cwd tools/k3c-workbench/frontend
-      - bun install --frozen-lockfile --cwd tools/k3c-studio/frontend
 
   # Die Golden unter testdata/ sind das Orakel und seit RU41 eingefroren (nur lesend).
   golden-setup:
@@ -102,10 +99,9 @@ tasks:
       - task: rust:game:build
 
   buildall:
-    desc: Alle EXE bauen (Workbench und Studio nach bin/, Rust-Spiel nach dist/k3c-game/); laufende EXE vorher schließen, sonst scheitert die Kopie
+    desc: Alle EXE bauen (Workbench nach bin/, Rust-Spiel nach dist/k3c-game/); laufende EXE vorher schließen, sonst scheitert die Kopie
     cmds:
       - task: k3c-workbench:build
-      - task: k3c-studio:build
       - task: rust:game:build
 
   pages:
@@ -147,17 +143,15 @@ tasks:
       - bun tools/checkdiff/main.ts -only rust {{if .CHECK_BASE}}-base "{{.CHECK_BASE}}"{{end}}
 
   check:dev:
-    desc: k3c-workbench und k3c-studio prüfen (Frontends mit Typecheck und Vitest, Tests und Lint der Rust-Werkzeuge)
+    desc: k3c-workbench prüfen (Frontend mit Typecheck und Vitest, Tests und Lint der Rust-Werkzeuge)
     cmds:
       - task: k3c-workbench:frontend
       - task: k3c-workbench:vitest
-      - task: k3c-studio:typecheck
-      - task: k3c-studio:vitest
       - task: tools-rust:test
       - task: tools-rust:lint
 
   check:all:
-    desc: Alles prüfen (Wurzel, Build des Rust-Spiels, k3c-workbench und k3c-studio samt Rust-Werkzeugen)
+    desc: Alles prüfen (Wurzel, Build des Rust-Spiels, k3c-workbench samt Rust-Werkzeugen)
     cmds:
       - task: check
       - task: build

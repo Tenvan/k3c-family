@@ -4,14 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { classify, emptyPlan, type Plan } from './select';
 import { describe as line, jsSteps, rustSteps, type Step } from './steps';
 
-/** Gesetzte Schalter: D Docs, R Rules, C Client, W WbVitest, S StudioVitest. */
+/** Gesetzte Schalter: D Docs, R Rules, C Client, W WbVitest. */
 function flags(p: Plan): string {
   const on: [boolean, string][] = [
     [p.docs, 'D'],
     [p.rules, 'R'],
     [p.client, 'C'],
     [p.wbVitest, 'W'],
-    [p.studioVitest, 'S'],
   ];
   return on.filter(([set]) => set).map(([, name]) => name).join('');
 }
@@ -27,8 +26,7 @@ describe('classify', () => {
     ['data zählt als Client', ['data/enemies.json'], 'RC'],
     ['Taskfile und CI lösen keine Tests aus', ['Taskfile.yml', 'engine/Taskfile.yml', '.github/workflows/ci.yml'], 'R'],
     ['Workbench-Frontend: nur Vitest', ['tools/k3c-workbench/internal/planning/next.go', 'tools/k3c-workbench/frontend/src/App.tsx'], 'RW'],
-    ['webkit: Vitest beider Apps', ['tools/webkit/atoms/Button.tsx'], 'RWS'],
-    ['Studio: Frontend nur Vitest des Studios', ['tools/k3c-studio/frontend/src/App.tsx'], 'RS'],
+    ['webkit: Vitest der Workbench', ['tools/webkit/atoms/Button.tsx'], 'RW'],
     ['Daten in Unterordnern', ['data/biomes/wald.json', 'engine/balance/report/chart.json'], 'RC'],
     ['Lockfile zählt als Client', ['bun.lock'], 'RC'],
     ['checkdiff prüft sich selbst', ['tools/checkdiff/run.ts'], 'RC'],
@@ -60,10 +58,9 @@ describe('jsSteps', () => {
   });
 
   it('Frontends: Vitest über task mit der Basis als einem Argument', () => {
-    const got = jsSteps({ ...emptyPlan(), wbVitest: true, studioVitest: true }, 'abc');
+    const got = jsSteps({ ...emptyPlan(), wbVitest: true }, 'abc');
     expect(got.map((s) => s.cmd)).toEqual([
       ['task', 'k3c-workbench:vitest', 'VITEST_ARGS=--changed abc --passWithNoTests'],
-      ['task', 'k3c-studio:vitest', 'VITEST_ARGS=--changed abc --passWithNoTests'],
     ]);
   });
 });

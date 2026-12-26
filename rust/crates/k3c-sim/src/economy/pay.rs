@@ -119,6 +119,7 @@ pub fn pay_one_coin(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi:
     }
     w.players[pi].pay_key = Some(key);
     w.players[pi].pay_amount += 1;
+    w.players[pi].arrival_shield_for = 0.0; // wer zahlt, handelt (B-1447)
     pay_to_target(w, v, isl, pi, &target);
 }
 

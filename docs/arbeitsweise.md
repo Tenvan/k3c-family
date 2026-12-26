@@ -41,7 +41,7 @@ der Rückfall, wenn k3c-workbench nicht läuft; dann gelten die Regeln dieses Ab
 **Fehlen die MCP-Tools, erst die Workbench prüfen.** Sind `mcp__k3c-workbench__*` in einer Session nicht verbunden, wird nicht sofort von Hand gearbeitet:
 (1) Läuft sie? Prozess `k3c-workbench*`, Port 5180 hört, letzte Zeilen von `logs/k3c-workbench.jsonl` (`💥 start fehlgeschlagen` nennt den Grund, meist ein belegter Port).
 (2) Läuft sie nicht: `bin/k3c-workbench.exe` starten; ist die EXE älter als `main`, vorher `task k3c-workbench:build`. (3) MCP der Session neu verbinden. Erst wenn das scheitert, gilt der Rückfall von Hand, und die Meldung an 🧑 nennt den Grund.
-**Zwei MCP-Server (WZ63).** `k3c-workbench` (Port 5180, dev 5190, `.mcp.json`) deckt Entwicklung, Planung, Prüfläufe, Dienste, Logs und Sim ab; `k3c-studio` (Port 5181, dev 5182, EXE `bin/k3c-studio.exe`, `task k3c-studio:build`) deckt Welten, Inseln, Chunks, Hub, Assets und `level_generate` ab (`mcp__k3c-studio__world_*`, `hub_*`, `assets_*`). Die Tool-Namen sind disjunkt (`tests/mcpToolsDisjoint.test.ts`). **Fehlen die Studio-Tools, dieselbe Reihenfolge wie bei der Workbench:** (1) Läuft das Studio? Prozess `k3c-studio*`, Port 5181 hört, letzte Zeilen von `logs/k3c-studio.jsonl` (`💥 start fehlgeschlagen` nennt den Grund, meist ein belegter Port). (2) Läuft es nicht: `bin/k3c-studio.exe` starten; ist die EXE älter als `main`, vorher `task k3c-studio:build`. (3) MCP der Session neu verbinden. Erst wenn das scheitert, gilt der Rückfall von Hand, und die Meldung an 🧑 nennt den Grund.
+**Ein MCP-Server.** `k3c-workbench` (Port 5180, dev 5190, `.mcp.json`) deckt Entwicklung, Planung, Prüfläufe, Dienste und Logs ab. Welten und Gebäude ändert Claude direkt in `data/` und prüft sie mit `k3c-game sim world` bzw. `sim hub`; Läufe, Level und Berichte gehen über `task balance:…` (Entscheidung 016).
 **Glossar ist verbindlich.** [`glossar.md`](glossar.md) legt die Begriffe fest und wird beim Schreiben von Specs und Texten gelesen. Ein neuer
 Begriff kommt beim Planen zuerst ins Glossar, dann in Ticket, Sprint oder Regel. Reviews achten auf Begriffs-Treue: Abweichungen gleicht der Review-Commit an (kein schwerer Befund).
 
@@ -180,11 +180,11 @@ Kriterien AC-01 Sim und AC-02 Balance eines Abnahme-Tickets heißen so lange `ve
 eigene Ausnahme für Sim-Pakete hat `check:diff` nicht mehr (die ausgelassenen Go-Pakete sind entfernt).
 Gen bleibt wie unten beschrieben.
 
-**Läufe, Level und Berichte über `task` (NW12.1, B-1404):** Die Aufgaben des Namensraums `balance` ersetzen die sieben
-Werkzeuge des Studios (Werkzeug `tools/simrun`, Schalter in `docs/standards/k3c-game-laeufe.md` › Aufgaben). Lauf-Aufgaben
+**Läufe, Level und Berichte über `task` (NW12.1, B-1404):** Die Aufgaben des Namensraums `balance` (Entscheidung 016)
+(Werkzeug `tools/simrun`, Schalter in `docs/standards/k3c-game-laeufe.md` › Aufgaben). Lauf-Aufgaben
 brechen ohne `--entsperrt` ab; der Schalter gilt nur für den einen Aufruf und steht dort nur nach Freigabe durch 🧑.
 
-| Studio-Werkzeug | Ersatz | Sperre |
+| Früheres Werkzeug | Aufgabe | Sperre |
 |---|---|---|
 | `sim_test` | `task balance:targets -- --entsperrt …` (im Hintergrund; Stopp beendet die Aufgabe; `list` = `balance:reports`, `baseline` = `balance:baselines` und `balance:baseline-save`) | ja |
 | `sim_run` | `task balance:sim -- --entsperrt --seed k3c-dev --ticks 3000` | ja |
@@ -196,8 +196,7 @@ brechen ohne `--entsperrt` ab; der Schalter gilt nur für den einen Aufruf und s
 
 **Schreibschutz des Balancings (Beschluss 🧑 2026-11-22, WZ63.7):** Das Balancing ändert Quelldateien nur unter
 `data/worlds/`. Die Aufgaben `task balance:…` schreiben nur unter `reports/` (in Arbeit unter `.work/simrun/`), auch
-`balance:baseline`. Solange es das Studio gibt, gilt dasselbe für dessen Balancing; der Wächter im Studio (`balance/writeguard.rs`, `k3c_kit::mcp::writeguard`) lehnt jeden
-anderen Pfad ab. Braucht das Balancing Änderungen an Code oder anderen Daten (`data/*.json` außer Welten,
+`balance:baseline`. Braucht das Balancing Änderungen an Code oder anderen Daten (`data/*.json` außer Welten,
 `rust/`, `tools/`), zeigt Claude zuerst den **Plan im Chat** und wartet auf die Freigabe von 🧑; nie selbst ändern, auch
 nicht bei automatischem Balancing.
 
@@ -255,8 +254,8 @@ Arbeit ist. Parallelität entsteht zwischen Sprints. Siehe Autonomer Ablauf, Sch
 | **CLI** | Natives Spiel (Rust): Darstellung, HUD, Menü, Grafik, Audio, Läufe (`k3c-game sim`) | `rust/crates/k3c-game/` (samt `src/runs/`) (Go-Spiel seit RU37 entfernt, Browser-Client entfallen, B-848) |
 | **PLAT** | Plattform: Eingabe, Fenster, Pages-Präsentation | `rust/crates/k3c-game/src/input/`, Pages-Präsentation `site/` |
 | **INF** | Frameworks, Tooling, CI, Repo-Aufbau, Arbeitsweise | `package.json`, `Cargo.toml`, `vitest.config.ts`, `tsconfig.json`, Lint-Konfiguration, `.github/`, `tests/projectRules.test.ts`, `tests/planning.test.ts`, `docs/arbeitsweise.md`, `docs/vorlagen/` |
-| **PAP** | Papierschnitt-Grafik (Entscheidung 005; seit NW14 nur noch im Studio, nicht im Spiel) | `tools/paper/`, `public/grafik/stil.paper.json`, `public/grafik/**/*.paper.json` samt den daneben gerenderten Ausgaben (PNG, `manifest.json`, Gruppen-Index), `data/asset-prompts.json`, `docs/standards/paper-*.md` |
-| **DEV** | Entwickler-Werkzeug | `tools/k3c-workbench/` (Oberfläche der Workbench), `tools/k3c-studio/` (Studio für Welten, Hub und Assets, eigene EXE und MCP-Server, WZ63, Entscheidung 005 › 5), `rust/tools/` (eigener Cargo-Workspace: Backends beider Apps samt MCP-Server, `k3c-kit`, `k3c-assetkit`; Entscheidung 014) |
+| **PAP** | Papierschnitt-Grafik (Entscheidung 005; seit NW14 nicht mehr im Spiel) | `tools/paper/`, `public/grafik/stil.paper.json`, `public/grafik/**/*.paper.json` samt den daneben gerenderten Ausgaben (PNG, `manifest.json`, Gruppen-Index), `data/asset-prompts.json`, `docs/standards/paper-*.md` |
+| **DEV** | Entwickler-Werkzeug | `tools/k3c-workbench/` (Oberfläche der Workbench), `rust/tools/` (eigener Cargo-Workspace: Backend der Workbench samt MCP-Server, `k3c-kit`; Entscheidung 014) |
 
 **Modell-Wahl** (Feld `Modell` der Session, Empfehlung für den ausführenden Agenten): `haiku` für reine Nachschlage-
 und Doku-Sessions, `sonnet` Standard für Umsetzung und Migration, `opus` für Verträge, Rig-Mathematik, Bild-Diff und
@@ -518,7 +517,7 @@ Niedrige Komplexität ist in **jeder** Session Pflicht, nicht erst im Review.
 
 ### Oberflächen der Tauri-Programme (Atomic Design)
 
-Gilt verbindlich für jedes Tauri-Programm mit Oberfläche (`tools/*/frontend`: k3c-workbench, k3c-studio) und jedes neue.
+Gilt verbindlich für jedes Tauri-Programm mit Oberfläche (`tools/*/frontend`: k3c-workbench) und jedes neue.
 Die Oberfläche ist React mit **Radix Themes**, aufgebaut nach Atomic Design; die gemeinsamen Ebenen liegen in `tools/webkit`:
 
 | Ebene | Ort | Inhalt |
@@ -540,7 +539,7 @@ Die Oberfläche ist React mit **Radix Themes**, aufgebaut nach Atomic Design; di
 
 Go ist seit RU71 restlos entfernt; der letzte Stand mit den Go-Werkzeugen steht im Tag `go-werkzeuge-final`, die Go-Engine samt Go-Spiel im Tag `go-referenz-final` (Bau und Messung: `docs/standards/go-referenz.md`). Spiel, Simulation und Werkzeuge sind Rust (Entscheidungen 011, 014).
 
-Zuordnung: `sim` → `rust/crates/k3c-sim`, `level` → `k3c-level`, `room` → `k3c-room`, `rng` → `k3c-rng`, `balance` → `k3c-balance`, Daten laden → `k3c-data`; Spielstände und Berichte schreibt das Studio über die EXE (`k3c-game sim save`), Läufe sind `k3c-game sim <run|level|balance|world|hub|save>`.
+Zuordnung: `sim` → `rust/crates/k3c-sim`, `level` → `k3c-level`, `room` → `k3c-room`, `rng` → `k3c-rng`, `balance` → `k3c-balance`, Daten laden → `k3c-data`; Spielstände und Berichte schreibt die EXE (`k3c-game sim save`), Läufe sind `k3c-game sim <run|level|balance|world|hub|save>`.
 
 ## Golden
 
@@ -570,7 +569,7 @@ Eine Session baut keine Migration, kein neues Fixture und keinen Ladetest nur f�
 |---|---|---|
 | Rust-Tests | CI-Job `rust` (`task rust:test`) auf dem Stand, der getaggt wird | grün |
 | Golden arm64 | entfällt (Job `go-arm64` seit RU37.2 entfernt, Golden seit RU41.1 eingefroren) | – |
-| Alles grün | `task check:all` | Exit 0 (Wurzel, Spiel-Build, Workbench und Studio) |
+| Alles grün | `task check:all` | Exit 0 (Wurzel, Spiel-Build, Workbench) |
 | Spielstand-Migration (Beschluss 2026-10-05, B-288: bis auf Widerruf keine Rücksicht auf alte Stände) | Spielstand-Tests in `rust/crates/k3c-sim` | vorhandene Tests grün; neue Version ohne Migration zulässig (Abschnitt „Spielstand-Format ändern“) |
 | Dev-Reste aus (B-098, B-107, B-080) | Release-Build des Rust-Spiels ohne Dev-Modus (`rust/crates/k3c-room/src/room/actions.rs` lehnt Dev-Aktionen ab, vermutet); Prüfweg im nativen Spiel noch offen (Spielserver und Browser-Client entfallen, B-850) | Dev-Aktion wird abgelehnt |
 | Version stimmt (B-141) | `VERSION` in `rust/Taskfile.yml` (`git describe`) und die Version im Menü › Lizenzen des Rust-Spiels (B-808) | beide nennen den Tag |

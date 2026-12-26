@@ -1,8 +1,8 @@
-"""Erzeugt die EXE-Icons von K3C im Papierschnitt-Stil (Pillow): Spiel, Workbench, Studio.
+"""Erzeugt die EXE-Icons von K3C im Papierschnitt-Stil (Pillow): Spiel, Workbench.
 
 Aufruf (Repo-Wurzel):  python tools/icons/gen_icons.py
 Ausgabe je App: appicon.png (256 px) und icon.ico (16, 32, 48, 256 px) in
-  tools/k3c-workbench/icon/, tools/k3c-studio/icon/, rust/crates/k3c-game/icon/
+  tools/k3c-workbench/icon/, rust/crates/k3c-game/icon/
 Gezeichnet wird in 1024 px und herunterskaliert (glatte Kanten ohne Zusatzabhängigkeit).
 """
 import math
@@ -125,33 +125,9 @@ def workbench():
     return img
 
 
-def studio():
-    img = gradient((120, 196, 226), (214, 238, 244))
-    d = ImageDraw.Draw(img)
-    d.ellipse((120, 90, 330, 300), fill=(255, 238, 170))  # Sonne
-    sea = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(sea).rectangle((0, 640, S, S), fill=255)
-    paste_cut(img, sea, (52, 132, 178), dy=-14)
-    isl = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(isl).ellipse((170, 560, 854, 880), fill=255)
-    ImageDraw.Draw(isl).pieslice((250, 380, 774, 820), 180, 360, fill=255)
-    paste_cut(img, isl, (96, 176, 96))
-    d = ImageDraw.Draw(img)
-    d.pieslice((330, 700, 700, 940), 180, 360, fill=(70, 150, 78))
-    d.rectangle((492, 520, 532, 640), fill=(120, 80, 48))  # Baumstamm
-    tree = poly_mask([(512, 330), (400, 560), (624, 560)])
-    paste_cut(img, tree, (44, 120, 70), dy=10)
-    draw_crown(img, S / 2, 300, 300, 230)
-    # Pinselstrich als Hinweis auf Gestalten
-    d.line((690, 760, 880, 560), fill=(150, 98, 52), width=34)
-    d.ellipse((860, 520, 930, 590), fill=RED)
-    return img
-
-
 def main():
     finish(game(), "Spiel", ROOT / "rust/crates/k3c-game/icon")
     finish(workbench(), "Workbench", ROOT / "tools/k3c-workbench/icon")
-    finish(studio(), "Studio", ROOT / "tools/k3c-studio/icon")
 
 
 if __name__ == "__main__":

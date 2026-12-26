@@ -61,6 +61,9 @@ pub struct Player {
     /// Schutz des pausierten Monarchen online; nur zur Laufzeit.
     #[serde(skip)]
     pub protected: bool,
+    /// Restzeit des Schutzes nach der Ankunft (B-1447): flüchtig, steht in keinem Spielstand.
+    #[serde(skip)]
+    pub arrival_shield_for: f64,
     /// Gelernte Skills (IDs, Lernreihenfolge).
     #[serde(rename = "skills", skip_serializing_if = "Vec::is_empty")]
     pub skills: Vec<String>,

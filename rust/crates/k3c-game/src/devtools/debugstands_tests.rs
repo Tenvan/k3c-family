@@ -71,7 +71,7 @@ fn ohne_regel_oder_ausser_bild_leer() {
     assert!(ss.is_empty());
 }
 
-/// Der Umschalter (F4, Taste `stands`) blendet die Waldstücke in `geometry` aus und wieder ein.
+/// Der Umschalter (F9, Gruppe „Bild“) blendet die Waldstücke in `geometry` aus und wieder ein.
 #[test]
 fn umschalter_steuert_geometrie() {
     let xs: Vec<f64> = (0..19).map(|i| 41.0 + f64::from(i)).collect();

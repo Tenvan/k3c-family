@@ -65,18 +65,10 @@ tasks:
     cmds:
       - cargo build --release -p k3c-game
 
-  # devwin:exe: das Cheat-Fenster (RU56, B-1135) als eigene Release-EXE neben dem Spiel; F4 im Spiel startet sie.
-  devwin:exe:
-    desc: "Cheat-Fenster k3c-devwin.exe bauen (cargo build --release -p k3c-devwin) nach rust/target/release/"
-    dir: '{{.ROOT_DIR}}/rust'
-    cmds:
-      - cargo build --release -p k3c-devwin
-
   game:build:
-    desc: "Rust-Spiel bauen: Release-EXE, Cheat-Fenster, gemalte Grafik (gen:gemalt) und das Paket (EXE, data, Grafik, Ton, Schrift) in den Paketordner (nur Geändertes wird kopiert; laufendes Spiel dort vorher schließen)"
+    desc: "Rust-Spiel bauen: Release-EXE, gemalte Grafik (gen:gemalt) und das Paket (EXE, data, Grafik, Ton, Schrift) in den Paketordner (nur Geändertes wird kopiert; laufendes Spiel dort vorher schließen)"
     deps:
       - game:exe
-      - devwin:exe
       - task: ':gen:gemalt'
         vars: {CLI_ARGS: ''}
       - ':tmp'
@@ -95,8 +87,8 @@ tasks:
         # Reste früherer Pakete: Papierbilder und Rig-Teile (NW14); pruefen meldet, was hier übrig bleibt
         # (nur der Name zählt: Task liefert die Pfade unter Windows mit Backslash)
         for d in "$p"/public/grafik/* "$p/public/rig"; do
-          name=$(basename "$d")
-          if [ "$name" != gemalt ] && [ -e "$d" ]; then echo "🧹 alter Rest entfernt: $d"; rm -rf "$d"; fi
+          name=${d##*[/\\]} # ohne basename: das gibt es nur in der Git-Bash (B-1451)
+          if [ -n "$name" ] && [ "$name" != gemalt ] && [ -e "$d" ]; then echo "🧹 alter Rest entfernt: $d"; rm -rf "$d"; fi
         done
         # Daten, die es im Repo nicht mehr gibt, vor dem Kopieren wegräumen (B-1443); nur unter $p/data
         bun tools/rustpaket/main.ts raeumen "$p"
@@ -105,8 +97,7 @@ tasks:
         bun tools/sync/main.ts $args
         # Spieldaten ohne Doku
         rm -f "$p"/data/*.md "$p"/data/*/*.md
-      # Cheat-Fenster neben die Spiel-EXE (RU56, B-1135)
-      - cp "{{.ROOT_DIR}}/rust/target/release/k3c-devwin.exe" "{{.PAKET}}/k3c-devwin.exe"
+        rm -f "$p/k3c-devwin.exe" # Rest früherer Pakete: das Cheat-Fenster (B-1400); fester Name, ohne Treffer scheitert ein Muster (CI)
       # Lizenzdatei (B-1121): Liste der Lizenz-Seite (`k3c-game licenses`) plus Lizenztexte aller gelinkten Rust-Crates
       # (tools/rustpaket, `cargo metadata`); erst in eine .tmp-Datei, damit ein Abbruch keine halbe Datei hinterlässt
       - 'bun tools/rustpaket/main.ts lizenzen -exe "{{.PAKET}}/k3c-game.exe" -rust rust > "{{.PAKET}}/LIZENZEN.txt.tmp" && mv "{{.PAKET}}/LIZENZEN.txt.tmp" "{{.PAKET}}/LIZENZEN.txt"'

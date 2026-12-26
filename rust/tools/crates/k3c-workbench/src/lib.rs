@@ -16,6 +16,7 @@ pub mod rpc;
 pub mod services;
 pub mod taskcat;
 pub mod taskrun;
+pub mod ticket;
 
 #[cfg(test)]
 mod nowindow_tests;

@@ -40,7 +40,7 @@ Portale, Gegner). Nach Änderungen `task rust:test -- -p k3c-level` ausführen. 
 
 `tools/k3c-workbench` ist ein MCP-Server für Coding-Agenten. Er führt Prüfungen aus einem festen Katalog verdichtet aus
 (`check_run`: nur Exit-Code, Dauer und Fehlerzeilen), macht die JSON-Logs unter `logs/` lesbar (`logs_*`), plant Tickets,
-Sprints und Sessions (`plan_*`) und zählt jeden Aufruf. Assets (`assets_*`), Welten und Balancing liegen im Studio (`tools/k3c-studio`). Er läuft als Fenster
+Sprints und Sessions (`plan_*`) und zählt jeden Aufruf. Welten und Gebäude ändert Claude im Gespräch direkt in `data/`. Er läuft als Fenster
 `K3C Dev` (Tauri 2), Schließen beendet ihn. Voraussetzungen: Rust und
 `bun install --frozen-lockfile --cwd tools/k3c-workbench/frontend` (`requirements.md`).
 

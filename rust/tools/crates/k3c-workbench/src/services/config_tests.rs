@@ -18,14 +18,13 @@ pub(crate) fn real_config() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../tools/k3c-workbench/services.json")
 }
 
-/// `services.json` des Moduls führt das Studio ohne Fenster, die Vorschau und die Spiel-Dienste.
+/// `services.json` des Moduls führt die Vorschau und die Spiel-Dienste.
 #[test]
 fn services_json_im_modul() {
     let list = load(&real_config()).unwrap();
-    assert_eq!(list.len(), 4, "{list:?}");
-    assert_eq!((list[0].name.as_str(), list[0].port), ("k3c-studio", 5181));
+    assert_eq!(list.len(), 3, "{list:?}");
     assert_eq!(
-        (list[1].name.as_str(), list[1].port, list[1].health.as_str()),
+        (list[0].name.as_str(), list[0].port, list[0].health.as_str()),
         ("vorschau", 5198, "http")
     );
 }
