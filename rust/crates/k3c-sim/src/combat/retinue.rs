@@ -54,7 +54,6 @@ pub fn step_retinues(w: &mut World, v: &WorldValues) {
             return_banner(w, pi);
             continue;
         }
-        change_side(w, pi);
         if !w.players[pi].banner_out {
             w.players[pi].banner_out = is_out(w, v, &w.players[pi]);
         }
@@ -70,17 +69,10 @@ fn beyond_wall(w: &World, p: &Player, side: f64) -> Option<f64> {
     outer_wall(w, side).map(|wall| (p.x - wall.x) * side)
 }
 
-/// Ausgerückt und wieder hinter dem Tor. Eine fehlende Mauer entlässt niemanden.
+/// Wieder hinter dem Tor (B-1453: auch ohne weit ausgerückt zu sein, die Zahlstelle liegt davor). Eine fehlende Mauer
+/// entlässt niemanden.
 fn came_home(w: &World, p: &Player) -> bool {
-    p.banner_out && beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
-}
-
-/// Reitet der Monarch durch das andere Tor hinaus, wechselt die Seite des Banners mit ihm.
-fn change_side(w: &mut World, pi: usize) {
-    let p = &w.players[pi];
-    if !p.banner_out && beyond_wall(w, p, -p.banner as f64).is_some_and(|d| d > 0.0) {
-        w.players[pi].banner = -w.players[pi].banner;
-    }
+    beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
 }
 
 /// Ausgerückt ist der Monarch erst ein Stück jenseits der Banner-Zahlstelle; bis dahin darf er mit Gefolge in den Hof.

@@ -102,6 +102,7 @@ fn gefolge_nimmt_keinen_schildholer_und_schuetzen_am_boden_zuerst() {
     w.troops[up].tower_id = Some(4242);
     let down = troop(&mut w, "archer", 0.0, 1.0);
     w.players[0].banner = 1;
+    w.players[0].x = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
     let pid = w.players[0].id;
     step_combat(&mut w, &v);
     assert_eq!((w.troops[up].group, w.troops[down].group), (0, pid), "Boden vor Turm");
@@ -110,60 +111,35 @@ fn gefolge_nimmt_keinen_schildholer_und_schuetzen_am_boden_zuerst() {
     assert_ne!(w.troops[fetch].group, pid, "Schildholer nie");
 }
 
+/// B-1453: Hinter dem Tor ist das Gefolge weg, auch wenn der Monarch nie weit ausgerückt war; je Spieler für sich.
 #[test]
-fn gefolge_darf_in_den_hof_und_wird_erst_nach_dem_ausritt_entlassen() {
+fn hinter_der_mauer_ist_das_gefolge_weg() {
     let (mut w, _, right) = both_stage();
     let v = vals(&w);
-    spawn_soldiers(&mut w, 1);
-    let spot = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
-    w.players[0].banner = 1;
-    w.players[0].x = spot + v.folk.banner_out_units - 0.1;
-    step_combat(&mut w, &v);
-    w.players[0].x = w.hub_x;
-    step_combat(&mut w, &v);
-    assert_eq!(
-        (w.players[0].banner, squad_size(&w, 0)),
-        (1, (1, 0)),
-        "im Hof mit Gefolge"
-    );
-    w.players[0].x = spot + v.folk.banner_out_units + 0.1;
-    step_combat(&mut w, &v);
-    assert!(w.players[0].banner_out);
     spawn_soldiers(&mut w, 2);
+    let spot = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
+    for p in &mut w.players {
+        (p.banner, p.x) = (1, spot);
+    }
     step_combat(&mut w, &v);
-    assert_eq!(squad_size(&w, 0), (1, 0), "unterwegs rückt niemand nach");
     w.players[0].x = right - 1.0;
     step_combat(&mut w, &v);
-    assert_eq!(
-        (w.players[0].banner, squad_size(&w, 0)),
-        (0, (0, 0)),
-        "hinter dem Tor entlassen"
-    );
+    assert_eq!((w.players[0].banner, squad_size(&w, 0)), (0, (0, 0)));
+    assert_eq!(w.players[1].banner, 1, "der andere behält sein Banner");
 }
 
 #[test]
-fn banner_wechselt_die_seite_und_bleibt_ohne_mauer() {
-    let (mut w, left, _) = both_stage();
+fn ohne_mauer_entlaesst_niemand() {
+    let (mut w, _, _) = both_stage();
     let v = vals(&w);
     spawn_soldiers(&mut w, 1);
     w.players[0].banner = 1;
+    w.players[0].x = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
     step_combat(&mut w, &v);
-    w.players[0].x = left - 1.0;
-    step_combat(&mut w, &v);
-    assert_eq!(
-        (w.players[0].banner, squad_size(&w, 0)),
-        (-1, (1, 0)),
-        "durch das andere Tor"
-    );
-    w.players[0].banner_out = true;
     w.players[0].x = w.hub_x;
     w.sites.clear();
     step_combat(&mut w, &v);
-    assert_eq!(
-        (w.players[0].banner, squad_size(&w, 0)),
-        (-1, (1, 0)),
-        "ohne Mauer kein Entlassen"
-    );
+    assert_eq!((w.players[0].banner, squad_size(&w, 0)), (1, (1, 0)));
 }
 
 #[test]
