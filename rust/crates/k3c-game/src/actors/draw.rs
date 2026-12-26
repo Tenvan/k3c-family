@@ -91,7 +91,7 @@ impl Actors {
                 id: e.id,
             };
             if self.draw_figure(dst, c, k, e.x)
-                && marks
+                && (marks || e.crown.is_some()) // B-1462: die geraubte Krone sieht man auch hinter dem Menü
                 && let Some(fg) = self.figs.get(&k)
             {
                 dst.layer(SIGNS);

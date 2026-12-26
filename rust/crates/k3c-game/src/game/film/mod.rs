@@ -6,6 +6,7 @@
 
 pub mod curtain;
 mod duels;
+mod gags;
 mod host;
 pub mod set;
 pub mod shots;
@@ -69,6 +70,10 @@ pub struct Film {
     veil: f64,
     /// Kulisse seit so vielen Takten (Balken gehen auf, Menü erscheint)
     risen: i64,
+    /// B-1462: die laufende Einlage der Kulisse, die nächste und die Ruhe davor
+    gag: Option<gags::Gag>,
+    next_gag: usize,
+    calm: i64,
 }
 
 impl Film {
@@ -90,6 +95,9 @@ impl Film {
             total: 0,
             veil: 1.0,
             risen: 0,
+            gag: None,
+            next_gag: 0,
+            calm: 0,
         };
         f.stage_shot();
         log::info("🚀 Film", &[("einstellungen", &SHOTS.len()), ("trailer", &trailer)]);
@@ -109,6 +117,7 @@ impl Film {
         let shot = self.shot();
         self.isl.clone_from(&self.bare);
         self.tick = 0;
+        (self.gag, self.calm) = (None, 0);
         let mut set = Set::new(&mut self.isl, &self.data, self.king);
         set.hour(shot.hours[0]);
         (shot.set)(&mut set);
@@ -126,7 +135,11 @@ impl Film {
         for w in &mut self.isl.stages {
             w.events.clear();
         }
-        let cmd = act(&mut Set::new(&mut self.isl, &self.data, self.king), t);
+        let mut set = Set::new(&mut self.isl, &self.data, self.king);
+        let cmd = match self.gag.as_mut() {
+            Some(gag) => gag.play(&mut set),
+            None => act(&mut set, t),
+        };
         let own = std::mem::take(&mut self.isl.stages[0].events); // Meldungen der Bühne, der Takt räumt sie sonst weg
         let mut cmds = vec![PlayerCommand::default(); usize::try_from(self.king).unwrap_or(0) + 1];
         if let Some(c) = cmds.last_mut() {
@@ -163,12 +176,40 @@ impl Film {
             Phase::Backdrop => {
                 self.keep_morning();
                 self.risen += 1;
+                self.entertain();
                 self.veil = (self.veil - 1.0 / CUT as f64).max(0.0);
             }
         }
     }
 
     /// Hinter dem Menü ist immer Morgen: Käme die Nacht der Insel, stünde die Kulisse voller Wachen und Gefahr.
+    /// B-1462: Nach einer Ruhe tritt die nächste Einlage auf, danach räumt sie wieder ab.
+    fn entertain(&mut self) {
+        let mut set = Set::new(&mut self.isl, &self.data, self.king);
+        match &self.gag {
+            Some(gag) if gag.done() => {
+                gag.end(&mut set);
+                (self.gag, self.calm) = (None, 0);
+            }
+            Some(_) => {}
+            None => {
+                self.calm += 1;
+                if self.calm >= gags::PAUSE {
+                    self.gag = Some(gags::Gag::new(self.next_gag, &mut set));
+                    self.next_gag += 1;
+                }
+            }
+        }
+    }
+
+    /// Spielt den Film von vorn (Menüpunkt „Intro“).
+    pub fn replay(&mut self) {
+        (self.phase, self.shot, self.total, self.risen) = (Phase::Rolling, 0, 0, 0);
+        self.stage_shot();
+        self.veil = 1.0;
+        log::info("🚀 Film", &[("neu", &true)]);
+    }
+
     fn keep_morning(&mut self) {
         if !matches!(self.isl.stages[0].cycle.phase.as_str(), "dawn" | "day") {
             let hour = self.hour();
