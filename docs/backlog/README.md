@@ -75,6 +75,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | eingeplant | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
 | [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | eingeplant | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
 | [B-1450](B-1450-abnahme-laeufe-nw17.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW17 |
+| [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | eingeplant | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
 
 ## Archiv
 
