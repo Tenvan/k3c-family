@@ -45,6 +45,7 @@ pub mod foes;
 pub mod fonts;
 pub mod glyphs;
 pub mod hints;
+mod hints_places;
 pub mod icons;
 pub mod isle;
 pub mod kampf;

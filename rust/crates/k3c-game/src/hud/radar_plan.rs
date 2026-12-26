@@ -30,7 +30,6 @@ pub enum Sign {
     RedDown,
     /// Lichtring unter dem eigenen König
     Own,
-    /// B-1476: ohne gemaltes Blatt, das Radar zeichnet ein Zelt
     Camp,
 }
 
@@ -87,7 +86,6 @@ impl Sign {
     }
 }
 
-/// Zeichen einer Marke.
 pub fn sign_of(m: &RadarMarker) -> Sign {
     match m.kind {
         RadarKind::Castle => Sign::Castle,

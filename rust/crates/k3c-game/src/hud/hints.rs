@@ -8,6 +8,7 @@
 //! (`action_hint` und `offers_price` nehmen `&dyn SimView`); Go-`[...]`-Tabellen sind Funktionen mit `match`.
 
 use super::data::building_info;
+use super::hints_places::{camp_key, stairs_key};
 use super::kampf::boss_display_name;
 use super::seekarte_input::{at_harbor, hold_open};
 use super::sitehints::{combat_hint, missing_step, need_text};
@@ -18,7 +19,6 @@ use crate::view::simview::SimView;
 use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};
-use k3c_sim::world::travel::stairs_at;
 
 /// viewRules.ts › PRICE_TAG_RANGE
 pub const PRICE_TAG_RANGE_UNITS: f64 = 6.0;
@@ -382,35 +382,4 @@ pub fn step_guide(prev: GuideHint, w: &World, x: f64, down: bool, seen: &mut Gui
         seen.0 |= 1 << prev.id as u8;
     }
     next_guide(w, x, down, *seen)
-}
-
-/// So nah steht der Monarch „vor dem Lager“ (Units).
-const AT_CAMP: f64 = 4.0;
-
-/// An einer gebauten Treppe (B-1385).
-fn stairs_key(lang: &str, w: &World, isl: Option<&k3c_sim::state::IslandRef>, p: &Player) -> Option<HintKey> {
-    let up = stairs_at(w, isl, p)?.via == "stairsUp";
-    Some(HintKey {
-        lang: lang.to_string(),
-        kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
-        ..Default::default()
-    })
-}
-
-/// Der Hinweis vor einem Lager (B-1475).
-fn camp_key(lang: &str, w: &World, x: f64) -> Option<HintKey> {
-    let (taken, total) = camp_at(w, x)?;
-    Some(HintKey {
-        lang: lang.to_string(),
-        kind: HintKind::Camp,
-        name: total.to_string(),
-        n: taken,
-    })
-}
-
-/// Das Lager bei `x`: heute abgeholt und zusammen (abgeholt plus wartend).
-fn camp_at(w: &World, x: f64) -> Option<(i64, i64)> {
-    let camp = w.camps.iter().find(|c| (c.x - x).abs() <= AT_CAMP)?;
-    let waiting = k3c_sim::building::tavern::vagrants_at(w, camp.x);
-    Some((camp.taken, camp.taken + waiting))
 }
