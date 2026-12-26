@@ -1,10 +1,10 @@
-# B-1459 · Das F9-Menü lässt sich mit Tastatur und Gamepad gleichzeitig bedienen
+# B-1457 · Die Übersicht der Entwickler-Tasten steht bei jedem Spielstart offen
 
 - **Domäne:** CLI
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW19
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Das F9-Menü wird per Taste geöffnet, ließ sich im Test aber nicht wie erwartet auch per Tastatur bedienen; Ralf will Tastatur und Gamepad gleichzeitig.
+Abnahmetest 26.12.: Bei jedem Spielstart steht die Übersicht „Entwickler-Tasten“ (F1) offen in der Bildmitte.
 
 ## Ziel
 
-Beide Eingaben bedienen das Menü, ohne Umschalten.
+Die Übersicht erscheint nur auf Aufruf.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,7 +56,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test belegt: Pfeiltasten und Leertaste wirken im F9-Menü auch bei verbundenem Gamepad, das Gamepad ebenso.
+- **AC-01** Ein Test belegt: Nach neuem Spiel und nach Laden ist die Übersicht zu; F1 öffnet und schließt sie.
 
 ## Offene Fragen
 
@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:18:09–00:18:28.
+Aufnahme 2026-12-26-3: 00:02:23–00:02:47 (Clip clip-154000-168000.webm).

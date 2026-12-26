@@ -63,4 +63,4 @@ keine
 
 ## Notizen
 
-Ursache noch nicht untersucht.
+Untersucht am 26.12.: Die Kante in der Eisenfeste ist der Steinblock unter dem Zahnrad im gemalten Vordergrund (`tools/paint/assets/ironhold/front.ts` › `rad`, `block(20, -92, 240, 20)`), dessen gerade Seiten zu zweit als Rechteck am unteren Rand der oberen Hälfte stehen (Aufnahme: `--depth 3`, 1920 × 1080, zwei Spieler). Die Behebung ist eine Bildänderung mit Neumalen und gehört auf die Lane `zweit`. Höhle und Schilf nicht untersucht.

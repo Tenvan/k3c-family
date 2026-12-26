@@ -1,26 +1,26 @@
-# B-1454 · Gefolge und Schützen laufen beim Rückzug rückwärts statt dem Gegner zugewandt
+# B-1468 · Ein Lauf der Plattform-Tests stürzte unter Doppellast mit Heap-Fehler ab
 
-- **Domäne:** SIM
+- **Domäne:** PLAT
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** niedrig
 - **Umgebung:** ?
-- **Status:** eingeplant
-- **Sprint:** NW18
+- **Status:** erledigt
+- **Sprint:** TI2
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-26 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
 ## Ausgangslage
 
-Abnahmetest 26.12.: Zieht sich der Monarch zurück, laufen Gefolge und Bogenschützen rückwärts und die Schützen schießen rückwärts. Sie drehen sich nicht zum Gegner.
+Aus NW10.7: Ein Lauf von `task rust:test` brach unter Doppellast in `k3c-platform --lib` mit `STATUS_HEAP_CORRUPTION` ab. Acht Einzelläufe und der volle Lauf danach waren grün. Ursache offen.
 
 ## Ziel
 
-Kämpfer sehen beim Angreifen zum Gegner, beim Laufen in Laufrichtung.
+Die Ursache ist bekannt oder der Fehler nachweislich nicht mehr auslösbar.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Lauf unter Last wiederholen und den auslösenden Test eingrenzen.
 
 ## Nicht-Ziele
 
@@ -56,13 +56,14 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test belegt: Ein Kämpfer, der schießt oder schlägt, ist dem Ziel zugewandt, auch wenn er sich gerade zurückzieht.
-- **AC-02** Ohne Angriff schaut er in Laufrichtung.
+- **AC-01** Die Ursache ist benannt und behoben, oder 50 Läufe unter Last bleiben grün.
 
 ## Offene Fragen
 
-Sollen die Schützen beim Rückzug stehen bleiben und schießen oder im Gehen umdrehen? Default: im Moment des Schusses umdrehen.
+keine
+
+26.12.: AC-01 erfüllt. 120 Läufe von `k3c-platform --lib`, je vier gleichzeitig: alle grün. Kein Fehler ausgelöst, Ursache bleibt unbekannt; bei Wiederholung neues Ticket.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:09:10–00:09:51 (Clip clip-549000-572000.webm), 00:14:13–00:14:22.
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

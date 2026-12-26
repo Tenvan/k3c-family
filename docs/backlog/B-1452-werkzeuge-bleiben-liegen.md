@@ -5,7 +5,7 @@
 - **Prio:** hoch
 - **Umgebung:** ?
 - **Status:** eingeplant
-- **Sprint:** NW18
+- **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf

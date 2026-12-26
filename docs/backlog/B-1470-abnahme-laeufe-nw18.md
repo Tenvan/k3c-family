@@ -1,11 +1,11 @@
-# B-1464 · Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt
+# B-1470 · Abnahme-Läufe NW18
 
-- **Domäne:** DEV
-- **Typ:** Problem
+- **Domäne:** SIM
+- **Typ:** Schuld
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** eingeplant
-- **Sprint:** NW20
+- **Sprint:** TI2
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Die Projektseite zeigt „inaktiv“ für Status aktiv ohne offenen Sprint (tools/k3c-workbench/frontend/src/planning/planning.ts). plan_set zieht den Projektstatus nicht nach: GML blieb so stehen, obwohl alle vier Sprints erledigt waren (am 26.12. von Hand auf erledigt gesetzt).
+NW18 (Befunde zu Volk und Banner) wurde am 26.12. ohne Sim- und Balance-Läufe abgeschlossen.
 
 ## Ziel
 
-Der Projektstatus stimmt ohne Handarbeit.
+Die geänderten Regeln sind nachgemessen.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Läufe erst nach Aufhebung der Sperre.
 
 ## Nicht-Ziele
 
@@ -56,13 +56,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Bekommt ein nicht aktives Projekt Arbeit (Sprint oder Session wird aktiv, neuer Sprint oder neues Ticket), setzt plan_set bzw. plan_create es auf aktiv (Test).
-- **AC-02** Wird der letzte offene Sprint eines Projekts erledigt und sind keine Ziel-Tickets offen, setzt plan_set das Projekt auf erledigt und nennt das in der Antwort (Test).
+- **AC-01** Sim: verschoben (Sperre 2026-11-11).
+- **AC-02** Balance: verschoben (Sperre 2026-11-11).
 
 ## Offene Fragen
 
-Soll ein Projekt ohne offenen Sprint automatisch erledigt werden oder nur ein Hinweis erscheinen? Default: automatisch, mit Meldung.
+keine
 
 ## Notizen
 
-Ralfs Meldung im Chat am 26.12.
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).

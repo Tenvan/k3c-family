@@ -4,13 +4,13 @@
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** TI2
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-26 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 

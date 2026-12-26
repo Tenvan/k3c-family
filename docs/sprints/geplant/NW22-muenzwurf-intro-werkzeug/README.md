@@ -1,8 +1,8 @@
-# NW20 · DEV · Projektstatus folgt der Arbeit
+# NW22 · CLI · Münzwurf, Intro als Spielszene, Werkzeug in der Hand
 
 - **Status:** geplant
 - **Projekt:** NAC
-- **Domäne:** DEV
+- **Domäne:** CLI
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)

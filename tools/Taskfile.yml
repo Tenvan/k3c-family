@@ -75,27 +75,6 @@ tasks:
     cmds:
       - bun tools/ruletable/main.ts
 
-  soundatlas:
-    desc: Sound-Atlas public/audio/atlas.{ogg,mp3,json} aus den Effekt-Slots in data/sounds.json packen (erste Präferenz je Slot, ffmpeg; bun tools/soundatlas, SO6.2, B-494)
-    dir: '{{.ROOT_DIR}}'
-    deps: [':tmp']
-    preconditions:
-      - sh: command -v bun
-        msg: Bun fehlt (requirements.md)
-      - sh: command -v ffmpeg
-        msg: ffmpeg fehlt (requirements.md)
-    sources:
-      - tools/soundatlas/*.ts
-      - exclude: tools/soundatlas/*.test.ts
-      - data/sounds.json
-      # die Klangdateien selbst: ein neu gerechneter Klang braucht einen neuen Atlas
-      - public/audio/**/*.{ogg,mp3,wav}
-      - exclude: public/audio/atlas.*
-    generates:
-      - public/audio/atlas.json
-    cmds:
-      - bun tools/soundatlas/main.ts
-
   soundpaint:
     desc: 'Musik und Umgebungsklänge der gemalten Welt aus Rezepten rechnen (tools/soundpaint, B-1338): public/audio/selbst-erzeugt-*.ogg (eingecheckt, fester Seed, etwa 2 min); Auswahl: task gen:soundpaint -- [name …] [--pruefen]'
     dir: '{{.ROOT_DIR}}'

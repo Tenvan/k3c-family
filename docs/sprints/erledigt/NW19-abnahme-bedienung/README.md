@@ -1,6 +1,6 @@
 # NW19 · CLI · Abnahmetest 26.12.: Bedienung, Hinweise und Intro
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
@@ -69,6 +69,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: B-1457 bis B-1460 umgesetzt (PR 974) mit Tests; Abnahme von 🧑 an Claude delegiert, ohne Spielprobe. B-1461 bis B-1463 nicht gebaut, nach NW22 verschoben. Keine Gen-Läufe.

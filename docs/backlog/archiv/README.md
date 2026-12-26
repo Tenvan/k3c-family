@@ -1371,3 +1371,14 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | erledigt | NW17 | Der Hub wächst mit: Häuser verteilen sich frei nach Platz und Mauern |
 | [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | erledigt | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
 | [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | erledigt | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
+| [B-1453](B-1453-banner-nicht-ablegbar.md) | SIM | Problem | hoch | erledigt | NW18 | Das Banner lässt sich nicht ablegen, das Gefolge läuft hinter die Mauer ins Dorf |
+| [B-1454](B-1454-gefolge-schiesst-rueckwaerts.md) | SIM | Problem | mittel | erledigt | NW18 | Gefolge und Schützen laufen beim Rückzug rückwärts statt dem Gegner zugewandt |
+| [B-1455](B-1455-baumreihen-groessere-luecken.md) | SIM | Idee | mittel | erledigt | NW18 | Eine Baumreihe reicht bis zur Lücke von einer halben Bildschirmbreite, drei Marken je Reihe |
+| [B-1456](B-1456-ausbildung-unverstaendlich.md) | SIM | Problem | mittel | erledigt | NW18 | Was „Geselle ausbilden“ und „Baumeister ausbilden“ bewirken, ist nicht zu erkennen |
+| [B-1457](B-1457-entwicklertasten-beim-start-offen.md) | CLI | Problem | hoch | erledigt | NW19 | Die Übersicht der Entwickler-Tasten steht bei jedem Spielstart offen |
+| [B-1458](B-1458-gamepad-ohne-fensterfokus.md) | CLI | Idee | hoch | erledigt | NW19 | Das Gamepad steuert das Spiel auch ohne Fensterfokus |
+| [B-1459](B-1459-f9-menue-tastatur-und-gamepad.md) | CLI | Problem | mittel | erledigt | NW19 | Das F9-Menü lässt sich mit Tastatur und Gamepad gleichzeitig bedienen |
+| [B-1460](B-1460-cheatmenue-handwerker.md) | CLI | Idee | mittel | erledigt | NW19 | Das Cheat-Menü gibt Handwerker dazu und sagt, warum ein Cheat nicht geht |
+| [B-1464](B-1464-projektstatus-folgt-arbeit.md) | DEV | Problem | mittel | erledigt | NW20 | Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt |
+| [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | erledigt | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
+| [B-1468](B-1468-platform-test-heap-absturz.md) | PLAT | Problem | niedrig | erledigt | TI2 | Ein Lauf der Plattform-Tests stürzte unter Doppellast mit Heap-Fehler ab |

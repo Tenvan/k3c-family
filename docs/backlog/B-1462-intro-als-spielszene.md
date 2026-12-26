@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** eingeplant
-- **Sprint:** NW19
+- **Sprint:** NW22
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Das Intro ist ein vorgerenderter Film mit teils veralteter Grafik und ist nicht aus der obersten Menüebene aufrufbar.
+Das Intro ist ein vorgerenderter Film mit teils veralteter Grafik und ist nicht aus der obersten Menüebene aufrufbar. Ralf im Abnahmetest am 26.12. (Aufnahme 00:00:39 bis 00:01:20): „eine durchlaufende Szene wäre mir eigentlich ganz lieb … die dient auch gleich der Show als Benchmark und Test von der Geschwindigkeit“, und das Intro soll vom Startmenü aus gestartet werden können.
 
 ## Ziel
 
@@ -28,7 +28,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Das Intro läuft als durchgehende Szene mit der Grafik des Spiels, ohne gerenderten Film.
+- Start aus der obersten Ebene des Hauptmenüs, abbrechbar mit B und Esc.
+- Die Szene taugt als Schau und Geschwindigkeitstest.
+- Offen: ob die Grafikwechsel zwischen den Welten eine durchgehende Szene zulassen (Ralfs Frage).
 
 ## Nicht-Ziele
 

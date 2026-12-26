@@ -1,11 +1,11 @@
-# B-1457 · Die Übersicht der Entwickler-Tasten steht bei jedem Spielstart offen
+# B-1469 · Eine frische Insel beginnt nur mit Bauschild, Münzhaufen und drei Landstreichern
 
-- **Domäne:** CLI
-- **Typ:** Problem
+- **Domäne:** SIM
+- **Typ:** Idee
 - **Prio:** hoch
 - **Umgebung:** ?
 - **Status:** eingeplant
-- **Sprint:** NW19
+- **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Abnahmetest 26.12.: Bei jedem Spielstart steht die Übersicht „Entwickler-Tasten“ (F1) offen in der Bildmitte.
+Eine neue Insel beginnt heute gleich mit der Burg. Ralf am 26.12. im Gespräch (aus dem Abnahmetest, in der Aufnahme nicht enthalten): „Ich wollte dass eine frische Insel nicht gleich mit der Burg beginnt, sondern nur mit dem Baustellenschild für 3 Gold, einen Haufen Münzen der dort rumliegt, und drei freie Landstreicher.“
 
 ## Ziel
 
-Die Übersicht erscheint nur auf Aufruf.
+Der Anfang einer Insel ist der erste Bau: Münzen aufsammeln, Landstreicher anwerben, die Burg gründen.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Eine frische Insel hat keine Burg, nur ein Baustellenschild; der Bau kostet 3 Gold.
+- Beim Schild liegt ein Haufen Münzen zum Aufsammeln.
+- Drei freie Landstreicher sind da.
+- Funktioniert mit zwei Spielern; alte Spielstände laden unverändert; nur native Regeln, die eingefrorenen Vergleichsdaten bleiben.
 
 ## Nicht-Ziele
 
@@ -56,12 +59,16 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test belegt: Nach neuem Spiel und nach Laden ist die Übersicht zu; F1 öffnet und schließt sie.
+- **AC-01** Test: Ein neues Spiel hat keine Burg, ein Bauschild für 3 Gold, einen Münzhaufen und drei Landstreicher.
+- **AC-02** Test: Mit 3 Gold entsteht die Burg der ersten Stufe, danach läuft alles wie heute.
+- **AC-03** 🧑 Ralf gefällt der Anfang im Spiel.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+- Wie viele Münzen liegen im Haufen (Vorschlag: 8), und hat der Monarch zusätzlich Startgold?
+- Gilt das auch für weitere Ebenen und Inseln oder nur für das neue Spiel?
+- Kommen ohne Burg schon Gegner in der ersten Nacht?
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:02:23–00:02:47 (Clip clip-154000-168000.webm).
+Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
