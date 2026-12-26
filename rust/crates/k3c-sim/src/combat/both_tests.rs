@@ -322,3 +322,31 @@ fn naeherer_bauplatz_geht_dem_banner_vor_aber_nicht_dem_horn() {
     w.sites.push(place(horn - clear));
     assert_eq!(kind(&w, &by_horn), Some(SpotKind::Trigger), "das Horn geht weiter vor");
 }
+
+/// B-1455: Steht das Banner vor einem Baum, bekommt der Baum die Münze; ohne Baum wieder das Banner.
+#[test]
+fn baum_hinter_dem_banner_laesst_sich_markieren() {
+    let (mut w, _, _) = both_stage();
+    let v = vals(&w);
+    troop(&mut w, "archer", 0.0, 1.0);
+    let banner = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
+    let id = w.new_id();
+    w.nodes.push(crate::state::ResourceNode {
+        id,
+        kind: "tree".into(),
+        x: banner,
+        ..Default::default()
+    });
+    let p = Player {
+        x: banner - 0.4,
+        ..w.players[0].clone()
+    };
+    let target = find_pay_target(&w, &v, None, &p);
+    assert!(matches!(target, Some(PayTarget::Node(n)) if n == id), "{target:?}");
+    w.nodes.pop();
+    let target = find_pay_target(&w, &v, None, &p);
+    assert!(
+        matches!(target, Some(PayTarget::Combat { spot, .. }) if spot.kind == SpotKind::Banner),
+        "{target:?}"
+    );
+}

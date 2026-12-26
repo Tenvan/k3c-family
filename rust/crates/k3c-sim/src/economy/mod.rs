@@ -77,7 +77,9 @@ pub fn offer_target<'a>(w: &World, v: &'a WorldValues, site: usize, idx: usize) 
 /// Go: `findPayTarget`: Was würde eine Münze gerade bezahlen? Bauplatz vor Landstreicher vor Ressource.
 pub fn find_pay_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &Player) -> Option<PayTarget> {
     let r = v.economy.pay_range_units;
-    let combat = combat_target(w, v, p);
+    // B-1455: ein Baum, der mindestens so nah steht wie das Banner, bekommt die Münze
+    let combat = combat_target(w, v, p)
+        .filter(|c| c.kind != SpotKind::Banner || !both(v) || !tree_within(w, v, p.x, (c.x - p.x).abs().min(r)));
     let first = combat.filter(|c| c.kind != SpotKind::Shield);
     if let Some(c) = first.filter(|c| c.kind != SpotKind::Banner || !both(v)) {
         // Auslöser und Banner gehen Bauplätzen in Reichweite vor
@@ -94,6 +96,18 @@ pub fn find_pay_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &
         return Some(offer.map_or(PayTarget::Site(s.id), |(t, _)| t));
     }
     find_other_target(w, v, isl, p, combat, r)
+}
+
+/// Steht ein markierbarer Baum höchstens `r` Units von `x`?
+fn tree_within(w: &World, v: &WorldValues, x: f64, r: f64) -> bool {
+    nearest(
+        &w.nodes,
+        |n| n.x,
+        x,
+        r.min(v.economy.pay_range_units),
+        |n| n.kind == "tree" && node_markable(w, n),
+    )
+    .is_some()
 }
 
 /// Der zahlbare Bauplatz oder Hub-Platz in Reichweite von `p`.
