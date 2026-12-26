@@ -74,6 +74,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
 | [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW3 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
 | [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
+| [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
+| [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
 
 ## Archiv
 

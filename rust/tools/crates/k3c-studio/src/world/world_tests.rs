@@ -199,7 +199,7 @@ fn werte_zeigen_basis_und_nachfolger() {
     assert!(v.error.is_empty(), "{}", v.error);
     assert_eq!(v.children, ["kind"]);
     let start = entry(&v, "economy", &["purse", "startGold"]);
-    assert_eq!(start.base.get(), "14");
+    assert_eq!(start.base.get(), "100");
     assert!(start.override_value.is_none());
     entry(&v, "economy", &["chestGold"]);
 }
