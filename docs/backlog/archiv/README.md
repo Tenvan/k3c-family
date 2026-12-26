@@ -1382,3 +1382,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1464](B-1464-projektstatus-folgt-arbeit.md) | DEV | Problem | mittel | erledigt | NW20 | Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt |
 | [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | erledigt | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1468](B-1468-platform-test-heap-absturz.md) | PLAT | Problem | niedrig | erledigt | TI2 | Ein Lauf der Plattform-Tests stürzte unter Doppellast mit Heap-Fehler ab |
+| [B-1469](B-1469-frische-insel-ohne-burg.md) | SIM | Idee | hoch | erledigt | NW21 | Eine frische Insel beginnt nur mit Bauschild, Münzhaufen und drei Landstreichern |
