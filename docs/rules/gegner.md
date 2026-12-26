@@ -60,7 +60,7 @@ Gold-Drops je Gegnerart wie in `wirtschaft.md` § 1 (Werte in `data/enemies.json
 ## 4. Ziele der Gegner
 
 - Das **Tor blockiert wie die Mauer** (eigene Bürger und Spieler passieren).
-- Alle übrigen Gebäude (Heilplatz, Taverne, Lager, Schmiede, Rüstkammer, Werkstatt, Baumschule) sind **Ziele** für Gegner mit `prefersBuildings`; andere Gegner greifen sie nur an, wenn nichts anderes in Reichweite ist.
+- Alle übrigen Gebäude (Heilplatz, Taverne, Lager, Schmiede, Rüstkammer, Werkstatt, Baumschule) sind **Ziele** für Gegner mit `prefersBuildings`; andere Gegner greifen sie nur an, wenn nichts anderes in Reichweite ist. **Native Regel (🧑 2026-12-26, B-1448):** Häuser (alle genannten außer der Baumschule, dazu Bogner und Kaserne) sind unzerstörbar und kein Ziel; Gegner laufen daran vorbei.
 - **Landstreicher sind kein Ziel** (Q67, 2026-10-04): Bürger sterben nicht, ein Treffer entwaffnet Kämpfer, getroffene Bauern fliehen zur Burg (`buerger.md` § 3, `kampf.md` § 4).
 - **Aufheben** (Q67, Q68, 2026-10-04; erweitert B-926): Gegner heben am Boden liegende **Münzen**, **Ausrüstung** und die **Krone** eines Monarchen auf. Krone und Monarch-Gold tragen sie ebenfalls zum Portal: Die geraubte Krone ist der **Kronenraub** (Niederlage, `kampf.md` § 6). Ohne Portale in der Stufe lassen sie alles fallen. Ausrüstung **tragen sie zum Portal**, dort ist sie verloren (Ereignis `equipmentTaken`, Q69); wird der Träger vorher getötet, fällt sie wieder zu Boden.
 - Begründung: Wirtschaft muss geschützt werden, ohne dass jeder Gegner sie sucht. Zielkorridor: zerstörte Gebäude je Welle (1–5): Median höchstens 1 (`materialien-gebaeude.md` § 4).

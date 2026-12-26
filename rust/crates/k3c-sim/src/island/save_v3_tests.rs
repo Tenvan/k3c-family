@@ -169,7 +169,7 @@ fn island_save_v3_migration() {
         ("v2", fixture(2), 2),
         ("v2 mit drei Stufen", v2_mit_drei_stufen().to_string(), 3),
     ] {
-        let isl = load_island(&data, &raw);
+        let isl = load_go(&data, &raw);
         assert_eq!(
             (isl.skill_pool, isl.stages[0].skill_points),
             (pool, pool),
@@ -186,7 +186,7 @@ fn island_save_v3_migration() {
 /// Go: `TestIslandSaveV3FixtureLaedt`: Das Fixture v3 lädt mit Pool und Verteilung.
 #[test]
 fn island_save_v3_fixture_laedt() {
-    let isl = load_island(&test_data(), &fixture(3));
+    let isl = load_go(&test_data(), &fixture(3));
     let players: Vec<_> = isl.stages.iter().flat_map(|w| &w.players).collect();
     assert_eq!((isl.skill_pool, players.len()), (5, 2));
     assert_eq!(players[0].skills, ["taunt", "shieldBash", "armorAura"]);
@@ -210,7 +210,7 @@ fn island_save_v3_truhen_zaehler() {
         }
     }
     assert_eq!(opened, 2, "nur {opened} Truhen in den Stufen");
-    let mut isl = load_island(&data, &serde_json::to_string(&s).expect("schreiben"));
+    let mut isl = load_go(&data, &serde_json::to_string(&s).expect("schreiben"));
     assert_eq!(isl.chests_opened, 2, "Truhen-Zähler");
     let (id, x) = (isl.stages[0].new_id(), isl.stages[0].players[0].x);
     isl.stages[0].pickups.push(crate::state::Pickup {
@@ -235,7 +235,7 @@ fn island_save_v3_truhen_zaehler() {
 #[test]
 fn island_save_v3_spaeter_beitritt() {
     let data = test_data();
-    let mut isl = load_island(&data, &fixture(3));
+    let mut isl = load_go(&data, &fixture(3));
     let pi = add_island_player(&mut isl, 0);
     let p = &isl.stages[0].players[pi];
     assert_eq!(p.index, 2);

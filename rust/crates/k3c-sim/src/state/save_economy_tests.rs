@@ -165,12 +165,15 @@ fn economy_island() -> (crate::island::Island, k3c_data::Data) {
     use crate::island::testutil::{must_island, test_data};
     let data = test_data();
     let mut isl = must_island(&data, "familie", &[0, 1]);
+    let w = &mut isl.stages[0];
+    crate::island::testutil::raise_to(w, 4); // so stehen Werkstatt, Schmiede und Rüstkammer (B-1448)
     isl.sync_stock(); // Go: alle Stufen zeigen auf denselben (hier leeren) Vorrat
     let p0 = crate::island::add_island_player(&mut isl, 0);
     isl.stages[0].players[p0].gold = 23;
     let p1 = crate::island::add_island_player(&mut isl, 1);
     isl.stages[1].players[p1].gold = 8;
     set_economy(&mut isl);
+    isl.stages.iter_mut().for_each(crate::island::house_move::raise); // die Baumschule steigt im nächsten Takt
     (isl, data)
 }
 
@@ -194,9 +197,9 @@ fn spielstand_wirtschaft_rundlauf() {
 /// Go: `TestSpielstandWirtschaftFixture` (save_economy_test.go): Fixture v7 trägt die Wirtschaft samt Boss und Händler.
 #[test]
 fn spielstand_wirtschaft_fixture() {
-    use crate::island::testutil::{load_island, test_data};
+    use crate::island::testutil::{load_go, test_data};
     let data = test_data();
-    let loaded = load_island(&data, &read_fixture(7));
+    let loaded = load_go(&data, &read_fixture(7));
     check_economy(&loaded);
     assert!(
         loaded.merchant_visits == 3 && loaded.stages[0].merchant.is_some(),
@@ -205,7 +208,7 @@ fn spielstand_wirtschaft_fixture() {
     );
     for v in 1..7 {
         // ältere Stände laden ohne Wirtschaft: keine Rüstung, kein Beruf
-        for w in &load_island(&data, &read_fixture(v)).stages {
+        for w in &load_go(&data, &read_fixture(v)).stages {
             assert!(
                 w.armor_level == 0 && !w.troops.iter().any(|t| !t.profession.is_empty()),
                 "v{v}: Rüstung {}",

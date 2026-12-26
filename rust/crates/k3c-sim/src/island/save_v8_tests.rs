@@ -7,7 +7,7 @@ use super::save_tests::{Env, fixture, world_of};
 use super::save_v5::restore_progress;
 use super::save_v8::{island_in, legacy_island_id};
 use super::testutil::*;
-use super::{ISLAND_SAVE_VERSION, Island, IslandSave};
+use super::{ISLAND_SAVE_VERSION, Island, IslandSave, NATIVE_SAVE_VERSION};
 use crate::state::World;
 
 /// Go: `nordmeer` (die Welt mit zwei Inseln), von Hand statt aus einer Welt-Datei.
@@ -47,7 +47,7 @@ fn spielstand_migration_auf_standard() {
 fn spielstand_migration_auf_standard_insel() {
     let data = test_data();
     for v in 1..ISLAND_SAVE_VERSION {
-        let isl = load_island(&data, &fixture(v));
+        let isl = load_go(&data, &fixture(v));
         assert_eq!(
             (isl.world_id(), isl.island_id()),
             ("standard", "island1"),
@@ -112,6 +112,7 @@ fn spielstand_welt_oder_insel_unbekannt_laden() {
         standard_world: &world,
     };
     let mut s = super::parse_island_save(&fixture(ISLAND_SAVE_VERSION), &t).expect("v9");
+    s.version = NATIVE_SAVE_VERSION; // sonst lehnt schon die Version ab (B-1448)
     s.world = "nordmeer".into();
     let err = super::from_island_save_in(&t, &s, ISLAND_SPEED, &world).expect_err("Welt unbekannt");
     assert_eq!(err.to_string(), "spielstand: Welt \"nordmeer\" unbekannt");
@@ -128,7 +129,7 @@ fn spielstand_v8_welt_und_insel() {
     let s = next.to_save("2026-10-19T20:00:00Z").expect("Spielstand");
     let first = serde_json::to_string(&s).expect("Spielstand als JSON");
     assert!(
-        s.version == ISLAND_SAVE_VERSION
+        s.version == NATIVE_SAVE_VERSION
             && s.world == "nordmeer"
             && s.island_id == "eisinsel"
             && first.contains(r#""world":"nordmeer","islandId":"eisinsel""#)

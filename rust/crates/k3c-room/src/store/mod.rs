@@ -5,6 +5,9 @@ mod atomic_tests;
 mod backups;
 #[cfg(test)]
 mod backups_tests;
+mod cleanup;
+#[cfg(test)]
+mod cleanup_tests;
 #[cfg(test)]
 mod discard_tests;
 mod reports;
@@ -28,6 +31,7 @@ mod testutil;
 
 pub use atomic::Fs;
 pub use backups::{BACKUP_KEEP, Backup};
+pub use cleanup::Removed;
 pub use reports::{MAX_REPORT_BYTES, MAX_REPORTS, Reports};
 pub use restart::REMEMBERED_ROOMS_MAX_AGE;
 pub use saves::{Header, MAX_SAVE_BYTES, Saves, is_slot, parse_save};

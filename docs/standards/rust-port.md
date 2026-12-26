@@ -111,3 +111,15 @@ Fremde Crates stehen mit fester Version (`=`) in `rust/Cargo.toml` › `[workspa
 
 - **Zwei Ausnahmen für `unsafe`:** `rust/crates/k3c-devwin/src/win32/` (Win32-Aufrufe des Cheat-Fensters) und `rust/crates/k3c-winconsole/src/` (`attach_parent`: die Konsole des Aufrufers für die Release-EXE, NW5.7; `show_error`: Meldungsfenster bei einem Startfehler, B-1445). Beide Crates setzen eigene `[lints]` (`unsafe_code = "deny"`, die clippy-Lints des Workspace), das Modul bzw. `lib.rs` `#![allow(unsafe_code)]`, jeder `unsafe`-Block trägt einen `// SAFETY:`-Kommentar. Ein Test in `k3c-winconsole/tests/no_unsafe.rs` hält `unsafe` aus dem restlichen Rust-Workspace heraus (bekannte Ausnahmen: die zählenden Test-Allocatoren in `k3c-alloc-probe` und `k3c-platform/tests/alloc.rs`) und verlangt je `unsafe` in beiden Ordnern einen `// SAFETY:`-Kommentar in den drei Zeilen davor.
 - `k3c-game` und `k3c-devproto` bleiben `forbid`: Das Spiel spricht das Cheat-Fenster über eine Named Pipe als Client mit `std::fs` an, ohne `unsafe` und ohne `windows`. Die Konsole des Aufrufers holt sich `k3c-game` über `k3c-winconsole`.
+
+### § 13 Spielstand-Version
+
+Jeder Stand mit nativen Regeln trägt drei Zahlen: `version` (Major), `minor` und `patch`; fehlen die letzten beiden, gelten sie als 0 (`k3c-sim/src/island/save_version.rs`, B-1449). Wer das Format oder die Bedeutung eines Felds ändert, hebt genau eine Stelle, die hinteren beginnen dann wieder bei 0:
+
+| Stelle | Wann | Was zu tun ist |
+|---|---|---|
+| **Major** | Ein alter Stand ergäbe ein falsches oder kaputtes Spiel, und eine Anpassung lohnt nicht. | `NATIVE_SAVE_VERSION` erhöhen, `MINOR_STEPS` leeren, `NATIVE_SAVE_PATCH` auf 0. Das Spiel löscht ältere Stände beim nächsten Start samt Sicherungen; darum nur mit Freigabe von Ralf. |
+| **Minor** | Ein alter Stand lädt nach einer Anpassung richtig (Feld umbenannt, verschoben, neu berechnet). | Eine Funktion ans Ende von `MINOR_STEPS` hängen, die den Stand um genau eine Version hebt, dazu ein Test. `NATIVE_SAVE_MINOR` zählt von selbst mit. |
+| **Patch** | Nichts Spielrelevantes: ein neues Feld mit passendem Standardwert, eine andere Reihenfolge. | `NATIVE_SAVE_PATCH` erhöhen. |
+
+Ein Stand mit neuerer Major- oder Minor-Version lädt nicht und bleibt liegen. Beim Start des Spiels im Fenster verschwinden Stände mit älterer Major-Version und beschädigte (kein JSON oder keine Version) samt Sicherungen, mit Meldung im Log (`k3c-room/src/store/cleanup.rs`); Messungen, Bilder, `k3c-game sim` und das Studio löschen nichts. Vor der ersten Weitergabe an Spieler die Regel für beschädigte Stände neu ansehen. Stände ohne native Regeln (Go-Vergleich, `testdata/saves`) behalten Version 1 bis 14 ohne die beiden Felder.

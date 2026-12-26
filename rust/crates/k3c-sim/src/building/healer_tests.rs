@@ -49,6 +49,7 @@ fn heilplatz_heilt_im_radius_auch_im_kampf() {
 #[test]
 fn heilplatz_ohne_gebaeude_keine_heilung() {
     let (mut w, healer, near, _) = heal_world();
+    crate::island::testutil::go_rules(&mut w); // mit nativen Regeln unzerstörbar (B-1448)
     run(&mut w, 1.0);
     built(&mut w.sites[healer]);
     let id = w.sites[healer].id;

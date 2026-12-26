@@ -1,22 +1,22 @@
-# NW17 · SIM · SIM · Häuser im Hub stehen frei nebeneinander
+# NW17 · SIM · Der Hub wächst mit, Häuser stehen frei
 
 - **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** SIM
 - **Reife:** bereit
-- **Tickets:** B-1437, B-1447
+- **Tickets:** B-1437, B-1448, B-1449
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
-- **Revision:** 1
-- **Freigabe:** 2026-12-26 autonom, Claude
+- **Revision:** 2
+- **Freigabe:** 2026-12-26 🧑 im Gespräch
 
 ## Ausgangslage
 
-Gebaute Häuser im Hub überdecken sich, am deutlichsten Kaserne und Schmiede (B-1437). Das Spreizen aus B-1182 wirkt nur in `load_game`, die vier Welten rechnen mit den rohen Plätzen, und die Breiten stammen aus der alten Papiergrafik.
+Häuser im Hub überdecken sich und werden einzeln an festen Bauplätzen gekauft. Ralf will den Hub wie in Kingdom Two Crowns: Er wächst mit Stufen und Mauern, die Häuser entstehen und wandern von selbst.
 
 ## Ziel
 
-Jedes Haus im Hub ist ganz zu sehen, in jeder Welt.
+Der Hub wächst mit Stufen und Mauern, und jedes Haus ist ganz zu sehen.
 
 ## Beteiligte und Zielgruppen
 
@@ -25,6 +25,8 @@ Ralf und seine Mitspieler am PC und Fernseher.
 ## Anforderungen
 
 - B-1437 › Anforderungen
+- B-1448 › Anforderungen
+- B-1449 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -32,27 +34,31 @@ Größere Häuser (Entscheidung bei Ralf), neue Bilder, andere Preise.
 
 ## Regeln und Einschränkungen
 
-Nur mit `native_rules`; eingefrorene Vergleichsdaten bleiben gleich.
+Nur mit `native_rules`. Von den eingefrorenen Vergleichsdaten ändert sich nur `testdata/rust/e2e/flow.json` (🧑 2026-12-26).
 
-- **Bereich:** `data/{hub,sizes}.json`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-level/src/**`, `rust/crates/k3c-sim/src/{world,hub,island}/**`, `rust/crates/k3c-game/src/props/**`, `docs/rules/materialien-gebaeude.md`
+- **Bereich:** `data/{hub,sizes,buildings}.json`, `rust/crates/k3c-data/src/**`, `rust/crates/k3c-level/src/**`, `rust/crates/k3c-sim/src/**`, `rust/crates/k3c-room/src/**`, `rust/crates/k3c-balance/src/**`, `rust/crates/k3c-game/**`, `docs/rules/**`, `testdata/rust/e2e/flow.json`
 - **Abhängig von:** NW5
 - **Braucht 🧑:** Abnahme
 - **Sperre:** –
 
 ## Beispiele
 
-Siehe B-1437.
+Siehe B-1437 und B-1448.
 
 ## Ausnahme- und Fehlerfälle
 
-Siehe B-1437.
+Siehe B-1437 und B-1448.
 
 ## Akzeptanzkriterien
 
-- **AC-01** Kein gemaltes Haus überlappt ein anderes, den Turm oder die Mauer der ersten Zone, in allen vier Welten und jeder Tiefe (B-1437/AC-01).
-- **AC-02** Alte Spielstände laden, Gebäude behalten Stufe und HP (B-1437/AC-02).
-- **AC-03** Eingefrorene Vergleichsdaten bleiben unverändert und grün (B-1437/AC-03).
-- **AC-04** 🧑 Ralf erkennt jedes Haus im Hub (B-1437/AC-04).
+- **AC-01** Kein gemaltes Haus überdeckt ein anderes, einen gebauten Turm oder eine gebaute Mauer (B-1437/AC-01).
+- **AC-02** Häuser wandern mit Hub- und Mauerausbau, nachts bei fallender Mauer nicht (B-1437/AC-02, B-1437/AC-03).
+- **AC-03** Alte Spielstände werden sauber abgelehnt, neue laden gleich wieder (B-1448/AC-03).
+- **AC-04** Von den eingefrorenen Vergleichsdaten ändert sich nur `flow.json` (B-1437/AC-04).
+- **AC-05** 🧑 Ralf erkennt jedes Haus und erlebt den Ausbau wie in K2C (B-1437/AC-05, B-1448/AC-05).
+- **AC-06** Zu dichte Mauern verhindern ein Haus, Cheat und Spielziel kommen damit zurecht (B-1437/AC-06, B-1437/AC-07, B-1448/AC-04).
+- **AC-07** Freigeschaltete Häuser mit Platz stehen ohne Kauf da, steigen mit dem Hub und sind unzerstörbar (B-1448/AC-01, B-1448/AC-02, B-1448/AC-06).
+- **AC-08** Spielstände tragen Major, Minor und Patch, unladbare ältere verschwinden beim Start (B-1449/AC-01, B-1449/AC-02, B-1449/AC-03).
 
 ## Offene Fragen
 
@@ -62,8 +68,11 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | blockiert |
-| NW17.2 | `NW17.2-review.md` | Review | autonom | offen |
+| NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | verworfen |
+| NW17.2 | `NW17.2-review.md` | Review | autonom | in Arbeit |
+| NW17.3 | `NW17.3-haeuser-frei-verteilen.md` | Umsetzung | autonom | fertig |
+| NW17.4 | `NW17.4-haeuser-entstehen-von-selbst.md` | Umsetzung | autonom | fertig |
+| NW17.5 | `NW17.5-spielstaende-versionieren.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

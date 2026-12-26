@@ -28,6 +28,9 @@ pub struct World {
     /// Biom der Stufe; ohne JSON.
     #[serde(skip)]
     pub biome: Biome,
+    /// ID der Welt der Insel, leer ohne Insel: Danach richten sich die Breiten der Häuser (B-1437); ohne JSON.
+    #[serde(skip)]
+    pub world_id: String,
     /// Level der Stufe; ohne JSON.
     #[serde(skip)]
     pub level: Layout,
@@ -66,7 +69,7 @@ pub struct World {
     #[serde(skip)]
     pub hub_site: Option<Site>,
     /// Die hub.json, aus der die Stufe gebaut ist: Kandidat oder, mit nativen Regeln, die mit einem Lager je Seite
-    /// (`storage_place`); `None` = die des Wertesatzes.
+    /// (`hub_storages`); `None` = die des Wertesatzes.
     #[serde(skip)]
     pub hub_data: Option<Arc<HubData>>,
     /// Wertesatz der Welt dieser Stufe (Vorentscheidung 6), nie je Tick neu.
@@ -89,6 +92,18 @@ pub struct World {
     pub nodes: Vec<ResourceNode>,
     #[serde(rename = "sites")]
     pub sites: Vec<Site>,
+    /// Häuser ohne Platz oder unter ihrer Hub-Stufe (B-1437, `island/house_move.rs`): nicht zu sehen und ohne Wirkung; ohne JSON.
+    #[serde(skip)]
+    pub parked: Vec<Site>,
+    /// Häuser aus Ruinen des Levels, mit nativen Regeln nur Kulisse (B-1448); ohne JSON.
+    #[serde(skip)]
+    pub scenery: Vec<Site>,
+    /// x der Mauern und Türme, die seit dem letzten Morgen fielen: Bis dahin rückt kein Haus (B-1437); ohne JSON.
+    #[serde(skip)]
+    pub fallen: Vec<f64>,
+    /// x der gefallenen Landstreicher-Lager (B-1448, nur native Regeln); ohne JSON.
+    #[serde(skip)]
+    pub camps_gone: Vec<f64>,
     #[serde(rename = "castle")]
     pub castle: Castle,
     #[serde(rename = "enemies")]
@@ -268,6 +283,7 @@ impl Default for World {
         World {
             seed: Default::default(),
             biome: Default::default(),
+            world_id: String::new(),
             level: Default::default(),
             rng: Rng::new(""),
             time: Default::default(),
@@ -291,6 +307,10 @@ impl Default for World {
             troops: Default::default(),
             nodes: Default::default(),
             sites: Default::default(),
+            parked: Vec::new(),
+            scenery: Vec::new(),
+            fallen: Vec::new(),
+            camps_gone: Vec::new(),
             castle: Default::default(),
             enemies: Default::default(),
             projectiles: Default::default(),

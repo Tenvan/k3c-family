@@ -80,7 +80,13 @@ fn rest_wie_go() {
     let warden = groessen.assets.get_mut("bosse/kristallherz-waechter").expect("Wächter");
     assert_eq!(warden.stage, "endboss");
     (warden.stage, warden.visible) = ("boss".into(), 0.924);
-    same_as_go(sizes::FILE, &groessen);
+    // Die Breiten der gemalten Häuser (B-1437) sind ein neuer Abschnitt, Go ist eingefroren.
+    let mut baum = serde_json::to_value(&groessen).expect("Baum");
+    assert!(
+        baum.as_object_mut().and_then(|o| o.remove("gemalteHaeuser")).is_some(),
+        "gemalteHaeuser fehlt"
+    );
+    same_as_go(sizes::FILE, &baum);
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
     same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"), &[]);
     klang_wie_go_ohne_gemalte_welt();

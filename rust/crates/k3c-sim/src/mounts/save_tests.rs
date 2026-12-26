@@ -3,7 +3,9 @@
 use super::mount_factors;
 use super::testutil::{mounts_data, mounts_island, stand_at_gate, tick};
 use crate::island::testutil::ISLAND_SPEED;
-use crate::island::{ISLAND_SAVE_VERSION, Island, SaveTables, WorldDef, from_island_save_in, parse_island_save};
+use crate::island::{
+    ISLAND_SAVE_VERSION, Island, NATIVE_SAVE_VERSION, SaveTables, WorldDef, from_island_save_in, parse_island_save,
+};
 use crate::state::links::values_of;
 use crate::world::vals;
 use k3c_data::Data;
@@ -31,7 +33,7 @@ fn reittier_uebersteht_speichern_und_laden() {
     stand_at_gate(&mut isl, 0);
     tick(&mut isl, &data, &[0]);
     let s = isl.to_save("x").expect("Spielstand");
-    assert_eq!(s.version, ISLAND_SAVE_VERSION);
+    assert_eq!(s.version, NATIVE_SAVE_VERSION);
     assert_eq!(ISLAND_SAVE_VERSION, 14);
     assert_eq!(s.players[0].mount, "camel");
     assert_eq!(s.players[1].mount, "");

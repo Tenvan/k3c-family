@@ -38,6 +38,12 @@ fn island(data: &Data) -> Island {
         w.enemies.clear();
         w.cycle_speed = 0.0;
         w.nodes.iter_mut().for_each(|n| n.marked = false);
+        raise_to(w, 3); // so steht der Heilplatz (B-1448)
+        if w.biome.depth > 0 {
+            for s in w.sites.iter_mut().filter(|s| s.kind == "wall") {
+                s.state = "unpaid".into(); // unten steht kein Tor
+            }
+        }
         for kind in [if w.biome.depth == 0 { "stairsDown" } else { "stairsUp" }, "healer"] {
             let si = build_site(w, kind);
             sturdy(&mut w.sites[si]);

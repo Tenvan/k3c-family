@@ -1,9 +1,10 @@
 //! Tests aus `save_test.go` (S2.2, B-147): Speichern beim Verlassen und Trennen; ein Schreibfehler lässt den vorigen
-//! Stand unverändert. Dazu das Spielstand-Format (B-1014, AC-03): `testdata/saves/v9/familie.json` laden, speichern und
-//! wieder laden ergibt denselben Zustands-Baum; das Format bleibt Version 9 mit Feldnamen und Reihenfolge wie Go.
+//! Stand unverändert. Dazu das Spielstand-Format (B-1014, AC-03): einen Stand der heutigen Version laden, speichern und
+//! wieder laden ergibt denselben Zustands-Baum; Feldnamen und Reihenfolge bleiben wie in Go.
+use k3c_sim::island::NATIVE_SAVE_VERSION;
 use serde_json::Value;
 
-use super::save_testutil::{create_with, drop_device, fast_cycle, leave, logged, saved};
+use super::save_testutil::{create_with, drop_device, fast_cycle, leave, logged, new_save, saved};
 use super::testutil::{TestManager, join_room, manager, rm, ticks, wait};
 use super::types::{EMPTY_FOR_SECS, Options};
 use crate::fehler::Fehler;
@@ -156,13 +157,14 @@ fn order_conflict(want: &[u8], got: &[u8]) -> String {
     String::new()
 }
 
-// B-1014/AC-03: `familie.json` (Version 9) laden, über den Raum speichern und wieder laden: der Zustands-Baum aller
-// Stufen ist gleich, der gespeicherte Stand ist Version 12 (RU62.10) mit den Feldern in der Reihenfolge der Datei, und ein zweites
-// Speichern ergibt dieselben Bytes.
+// B-1014/AC-03, B-1449: Einen Stand laden, über den Raum speichern und wieder laden: der Zustands-Baum aller Stufen ist
+// gleich, der gespeicherte Stand nennt Major, Minor und Patch und hat sonst die Felder in der Reihenfolge von Go
+// (`familie.json`, Version 9), und ein zweites Speichern ergibt dieselben Bytes.
 #[test]
-fn spielstand_v9_laden_speichern_gleicher_zustand() {
+fn spielstand_laden_speichern_gleicher_zustand() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../testdata/saves/v9/familie.json");
-    let raw = std::fs::read(path).expect("familie.json");
+    let go = std::fs::read(path).expect("familie.json");
+    let raw = new_save(30);
     let (mut m, _) = manager();
     m.store.data.insert("familie".into(), raw.clone());
     let (code, _xi) = create_with(&mut m, "xbox", 1, "familie", false, Options::default());
@@ -173,20 +175,22 @@ fn spielstand_v9_laden_speichern_gleicher_zustand() {
     assert_eq!(diff("stages", &before, &after), "", "Zustand nach Speichern und Laden");
 
     let out: Value = serde_json::from_slice(&first).expect("JSON");
-    assert_eq!(out["version"], 14, "Version");
-    assert_eq!(
-        order_conflict(&raw, &first),
-        "",
-        "Feldreihenfolge wie Go (familie.json)"
-    );
-    let (file, mine) = (objects(&raw), objects(&first));
+    assert_eq!(out["version"], NATIVE_SAVE_VERSION, "Version");
+    assert_eq!(order_conflict(&go, &first), "", "Feldreihenfolge wie Go (familie.json)");
     let top = |o: &[(usize, Vec<String>)]| {
-        o.iter()
-            .find(|(d, _)| *d == 0)
-            .map(|(_, k)| k.clone())
-            .unwrap_or_default()
+        let first = o.iter().find(|(d, _)| *d == 0);
+        first.map(|(_, k)| k.clone()).unwrap_or_default()
     };
-    assert_eq!(top(&mine), top(&file), "Feldnamen und Reihenfolge des Stands");
+    let (file, mut mine) = (top(&objects(&go)), top(&objects(&first)));
+    assert_eq!(mine[..3], ["version", "minor", "patch"], "Version zuerst");
+    mine.retain(|k| k != "minor" && k != "patch");
+    // hinter den Spielern stehen Felder, die leer wegfallen (Bosse, Gold, Händler); ein neues Spiel hat sie noch nicht
+    let players = file.iter().position(|k| k == "players").expect("players");
+    assert_eq!(
+        mine[..=players],
+        file[..=players],
+        "Feldnamen und Reihenfolge des Stands"
+    );
 
     m.store.data.insert("zwei".into(), first.clone());
     let (code2, _yi) = create_with(&mut m, "handy", 2, "zwei", false, Options::default());

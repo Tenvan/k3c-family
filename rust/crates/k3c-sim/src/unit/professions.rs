@@ -10,10 +10,12 @@ use std::collections::BTreeMap;
 use serde_json::json;
 
 use crate::economy::{can_afford, clear_pending, nearest, spend};
+use crate::island::houses::painted;
 use crate::state::common::event;
 use crate::state::island_ref::{IslandRef, cheap};
 use crate::state::links::{emit, unit_x};
-use crate::state::{World, WorldValues};
+use crate::state::{Site, World, WorldValues};
+use crate::world::vals;
 use k3c_data::buildings::Offer;
 use k3c_data::troops::{ProfessionData, TroopData};
 
@@ -34,7 +36,7 @@ impl OfferTarget<'_> {
 
     /// Go: `x`.
     pub fn x(&self, w: &World) -> f64 {
-        w.sites[self.site].x + self.offers[self.idx].dx
+        offer_x(&vals(w), &w.sites[self.site], &self.offers[self.idx])
     }
 
     /// Go: `paid`: wie viel auf das Angebot bezahlt ist.
@@ -46,6 +48,12 @@ impl OfferTarget<'_> {
     pub fn key(&self, w: &World) -> String {
         format!("offer:{}.{}", w.sites[self.site].id, self.idx)
     }
+}
+
+/// Ort eines Angebots am Platz `s`. Mit nativen Regeln rücken die Angebote ans Haus: Neben ihm steht das nächste (B-1437).
+pub fn offer_x(v: &WorldValues, s: &Site, o: &Offer) -> f64 {
+    let spread = if v.native_rules { painted().offer_spread } else { 1.0 };
+    s.x + o.dx * spread
 }
 
 /// Go: `professionOf`: der Beruf `kind` des Bauern laut `troops` (Wertesatz der Welt); `None`, wenn es ihn nicht gibt.
@@ -80,7 +88,7 @@ pub fn near_offer(w: &World, v: &WorldValues, x: f64) -> bool {
     w.sites.iter().any(|s| {
         s.state == "built"
             && offers_of(v, &s.kind).iter().any(|o| {
-                profession_of(&v.troops, &o.kind).is_some() && (s.x + o.dx - x).abs() <= v.economy.pay_range_units
+                profession_of(&v.troops, &o.kind).is_some() && (offer_x(v, s, o) - x).abs() <= v.economy.pay_range_units
             })
     })
 }

@@ -34,8 +34,8 @@ pub fn is_fighter(troops: &BTreeMap<String, TroopData>, kind: &str) -> bool {
 pub fn sword_spot(w: &World, v: &WorldValues, si: usize) -> Option<f64> {
     let s = &w.sites[si];
     if v.native_rules {
-        // FG1.2: Schwerter stellt der Waffenschmied her (Anhang dx +4), nicht mehr die Werkstatt
-        return (s.kind == "smithy").then_some(s.x + 4.0);
+        // FG1.2: Schwerter stellt der Waffenschmied her; das Zahlziel liegt am Haus (B-1437), sonst ragte es ins nächste
+        return (s.kind == "smithy").then_some(s.x);
     }
     let b = v.buildings.get(&s.kind)?;
     b.offers.iter().find(|o| o.kind == "sword").map(|o| s.x + o.dx)

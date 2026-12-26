@@ -116,7 +116,7 @@ pub fn gate_x(seed: &str, depth: i64, width: f64, hub_x: f64, min_dist: f64) -> 
     hi
 }
 
-/// So weit hinter einer Mauer kann einmal das Lager stehen (`island::storage_place`).
+/// So viel Platz bleibt hinter einer Mauer für das Lager frei (`island::houses`).
 const STORAGE_ROOM: f64 = 14.0;
 
 /// Der Platz des Gatters nahe `x`, an dem seine Reichweite `range` kein Zahlziel berührt (nur native Regeln, B-1391): Am

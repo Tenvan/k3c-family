@@ -120,7 +120,11 @@ fn preview_hub_level_stufen_laufen_reihum() {
         let mut seq: std::collections::BTreeMap<&str, Vec<i64>> = std::collections::BTreeMap::new();
         for s in &w.sites {
             let levels = v.buildings.get(&s.kind).map_or(&[][..], |b| b.levels.as_slice());
-            if s.state != "built" || levels.is_empty() {
+            let house = crate::island::houses::is_house(&s.kind) || s.kind == "nursery";
+            if house && s.state == "built" && !levels.is_empty() {
+                assert_eq!(s.level, level, "{}: Häuser haben die Hub-Stufe (B-1448)", s.kind);
+            }
+            if s.state != "built" || levels.is_empty() || house {
                 continue;
             }
             seq.entry(s.kind.as_str()).or_default().push(s.level);

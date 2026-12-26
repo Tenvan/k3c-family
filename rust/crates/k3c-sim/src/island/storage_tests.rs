@@ -223,7 +223,7 @@ fn island_storage_capacity() {
     let data = test_data();
     let v = test_values();
     for stages in 1..=3_usize {
-        let mut isl = must_island(&data, "lager-a", &[0, 1, 2][..stages]);
+        let mut isl = go_island(&data, "lager-a", &[0, 1, 2][..stages]);
         for built in 0..=stages.min(2) {
             for (i, w) in isl.stages.iter_mut().enumerate() {
                 let si = storage_site(w).expect("Lager-Bauplatz");
@@ -244,7 +244,7 @@ fn island_storage_capacity() {
 fn island_storage_add_capped() {
     let data = test_data();
     let v = test_values();
-    let mut isl = must_island(&data, "lager-b", &[0, 1]);
+    let mut isl = go_island(&data, "lager-b", &[0, 1]);
     assert_eq!(
         on_stage(&mut isl, &data, 0, |w, r| add_stock_capped(w, &v, Some(r), "wood", 250)).0,
         250
@@ -289,7 +289,7 @@ fn island_storage_five_materials() {
     use crate::economy::{add_stock, can_afford, spend};
     use k3c_data::buildings::Cost;
     let data = test_data();
-    let mut isl = must_island(&data, "lager-c", &[0]);
+    let mut isl = go_island(&data, "lager-c", &[0]);
     on_stage(&mut isl, &data, 0, |w, r| {
         for res in ["wood", "stone", "copper", "iron", "crystal"] {
             add_stock(w, &crate::world::vals(w), Some(r), res, 10);
@@ -320,7 +320,7 @@ fn island_storage_five_materials() {
     assert!(!can_afford(&isl.stock, &c6), "Kristall 6 darf nicht reichen");
     // Spielstand: Rundlauf mit fünf Materialien.
     let raw = save_json(&isl, "t");
-    assert_eq!(load_island(&data, &raw).stock, isl.stock, "Rundlauf");
+    assert_eq!(load_go(&data, &raw).stock, isl.stock, "Rundlauf");
     // Alter Stand ohne Eisen und Kristall lädt unverändert.
     let old = raw.replacen(r#","iron":6,"crystal":5"#, "", 1);
     assert_ne!(old, raw, "Eisen/Kristall nicht im Stand");
@@ -345,7 +345,7 @@ fn island_storage_five_materials() {
 #[test]
 fn island_storage_site_only_in_islands() {
     let data = test_data();
-    let isl = must_island(&data, "lager-d", &[0, 1]);
+    let isl = go_island(&data, "lager-d", &[0, 1]);
     for w in &isl.stages {
         assert!(storage_site(w).is_some(), "Insel-Stufe ohne Lager-Bauplatz");
     }
@@ -370,7 +370,7 @@ fn island_storage_site_only_in_islands() {
 fn island_storage_deterministic() {
     let data = test_data();
     let run = || {
-        let mut isl = must_island(&data, "lager-e", &[0, 1]);
+        let mut isl = go_island(&data, "lager-e", &[0, 1]);
         add_island_player(&mut isl, 0);
         isl.stock.iron += 400;
         let si = storage_site(&isl.stages[1]).expect("Lager-Bauplatz");

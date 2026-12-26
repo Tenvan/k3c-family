@@ -170,10 +170,12 @@ fn finish(w: &mut World, kind: &str) -> f64 {
     s.x
 }
 
-/// Stellt beide Treppen und ein Lager fertig neben die Treppe nach oben; liefert ihren Ort.
+/// Stellt beide Treppen und eine Baumschule fertig neben die Treppe nach oben; liefert ihren Ort.
 fn beside_stairs_up(w: &mut World) -> f64 {
     let x = w.sites.iter().find(|s| s.kind == "stairsUp").expect("Platz").x;
-    for kind in ["stairsUp", "stairsDown", "storage"] {
+    let nursery = crate::world::empty_site(w, "nursery", x);
+    w.sites.push(nursery);
+    for kind in ["stairsUp", "stairsDown", "nursery"] {
         finish(w, kind);
         w.sites.iter_mut().find(|s| s.kind == kind).expect("Platz").x = x;
     }
@@ -222,7 +224,7 @@ fn treppe_nach_oben_ist_unzerstoerbar() {
         ..Hazard::default()
     });
     step_hazards(w, &v, None, 0.1);
-    for kind in ["stairsDown", "storage"] {
+    for kind in ["stairsDown", "nursery"] {
         assert_eq!(lost(w, kind), 25.0, "{kind}: fünf Treffer");
     }
     w.events.clear();

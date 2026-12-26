@@ -279,9 +279,10 @@ fn want_hub_build_from_data(kind: &str) -> World {
         .find(|h| h.kind == kind)
         .map(|h| h.hub_level)
         .unwrap_or(0);
-    let v = vals(&w);
     let level = crate::state::site_view::site_hub_level_of(&w, &w.sites[s]);
     assert_eq!(level, h, "{kind}: Hub-Stufe {level}, laut Daten {h}");
+    crate::island::testutil::go_rules(&mut w); // mit nativen Regeln kauft niemand ein Haus (B-1448)
+    let v = vals(&w);
     w.hub_level = h - 1;
     assert!(
         !site_payable(&w, &v, None, &w.sites[s]),

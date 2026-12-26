@@ -1,6 +1,6 @@
 //! Tests aus `room_test.go`: `join` auf dem Raum läuft hier direkt, `Manager` in `manager_tests.rs`, Aktionen und Takt in
 //! `actions_tests.rs`; Speichern und neue Insel-Spieler über den Manager mit neuer Insel.
-use k3c_sim::island::ISLAND_SAVE_VERSION;
+use k3c_sim::island::NATIVE_SAVE_VERSION;
 
 use super::save_testutil::saved;
 use super::saver::SWITCH_SAVE_TICKS;
@@ -188,7 +188,7 @@ fn push_state_schickt_level_nur_einmal() {
     assert_eq!(xi.log().iter().filter(|e| e.starts_with("state")).count(), 2);
 }
 
-// `save_now` schreibt den Spielstand der Insel über den Store: Version 9, die Spieler mit ihrer Tiefe.
+// `save_now` schreibt den Spielstand der Insel über den Store: die Spieler mit ihrer Tiefe.
 #[test]
 fn save_now_schreibt_den_stand() {
     let (mut m, _) = manager();
@@ -198,7 +198,7 @@ fn save_now_schreibt_den_stand() {
     let s = saved(&m, "sofort");
     assert_eq!(
         (s.version, s.campaign_id.starts_with("sofort-")),
-        (ISLAND_SAVE_VERSION, true)
+        (NATIVE_SAVE_VERSION, true)
     );
     assert_eq!((s.players.len(), s.players[0].depth), (1, 0), "Spieler im Stand");
 }
@@ -231,7 +231,7 @@ fn speicherzeitpunkte() {
     assert!(xi.has("level 1"), "{:?}", xi.log());
     let s = saved(&m, "reise");
     assert!(
-        s.version == ISLAND_SAVE_VERSION && s.stages.len() == 5 && s.players[0].depth == 1,
+        s.version == NATIVE_SAVE_VERSION && s.stages.len() == 5 && s.players[0].depth == 1,
         "gespeicherter Stand: {:?}",
         s.players
     );

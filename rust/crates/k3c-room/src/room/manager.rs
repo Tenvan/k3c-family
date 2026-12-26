@@ -265,7 +265,16 @@ impl<S: Store, L: Log> Manager<S, L> {
                 Ok(isl)
             }
             (false, Ok(data)) => {
-                let mut isl = self.load_in(&data)?;
+                let mut isl = match self.load_in(&data) {
+                    Ok(isl) => isl,
+                    Err(e) => {
+                        self.log.warn(
+                            "🚫 Spielstand nicht geladen, Datei bleibt",
+                            &[("save", &name), ("err", &e)],
+                        );
+                        return Err(e);
+                    }
+                };
                 self.live_grade(&mut isl, name);
                 Ok(isl)
             }

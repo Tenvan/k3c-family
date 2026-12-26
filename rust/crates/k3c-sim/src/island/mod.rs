@@ -18,7 +18,7 @@ use crate::state::island_ref::{IslandEvents, IslandView};
 use crate::state::links::{DevFlags, values};
 use crate::state::{IslandRef, PlayerCommand, World, WorldValues};
 use crate::world::state_mirror::{mirror_state, mirror_switch};
-use crate::world::{add_player_at, step};
+use crate::world::step;
 use stage_tag::tag_stage;
 use storage::built_storages;
 
@@ -45,6 +45,11 @@ pub mod fresh;
 pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
+pub(crate) mod house_move;
+#[cfg(test)]
+pub(crate) mod house_testutil;
+pub mod houses;
+pub mod hub_storages;
 #[cfg(test)]
 mod interplay_tests;
 pub mod keys;
@@ -82,6 +87,9 @@ pub mod save_v5;
 pub mod save_v8;
 #[cfg(test)]
 mod save_v8_tests;
+mod save_version;
+#[cfg(test)]
+mod save_version_tests;
 pub mod sizes;
 #[cfg(test)]
 mod sizes_tests;
@@ -93,7 +101,6 @@ pub mod stairs;
 #[cfg(test)]
 mod start_tests;
 pub mod storage;
-pub mod storage_place;
 #[cfg(test)]
 mod storage_tests;
 pub mod switch;
@@ -132,12 +139,16 @@ mod worlds_etappe_tests;
 #[cfg(test)]
 mod worlds_tests;
 
-pub use create::{CreateOptions, IslandBuild, create_island, create_island_at, create_island_in};
+pub use create::{CreateOptions, IslandBuild, add_island_player, create_island, create_island_at, create_island_in};
 pub use data::IslandDef;
 pub use options::{IslandOptions, default_options, default_options_for, set_grade, set_options, validate_options};
-pub use save::{ISLAND_SAVE_VERSION, IslandPlayerSave, IslandSave, MerchantSave, SaveTables};
+pub use save::{IslandPlayerSave, IslandSave, MerchantSave, SaveTables};
 pub use save_load::{from_island_save, from_island_save_in, saved_create_options};
 pub use save_parse::{parse_island_save, validate_island_save};
+pub use save_version::{
+    ISLAND_SAVE_VERSION, NATIVE_SAVE_MINOR, NATIVE_SAVE_PATCH, NATIVE_SAVE_VERSION, SaveAge, check_native_version,
+    save_age,
+};
 pub use switch::{next_island, step_island_switch};
 pub use targets::choose_island;
 pub use travel::{IslandTravel, insert_player, remove_player, step_island_travel};
@@ -337,20 +348,6 @@ impl Island {
     }
 }
 
-/// Go: `AddIslandPlayer`: stellt einen neuen Monarchen an die Burg der Stufe `stage`; liefert seinen Platz in
-/// `stages[stage].players`. Der Index zählt inselweit hoch und bleibt auch nach einem Stufenwechsel derselbe (Eingaben
-/// werden über ihn zugeordnet).
-pub fn add_island_player(isl: &mut Island, stage: usize) -> usize {
-    let pi = add_player_at(&mut isl.stages[stage], isl.next_player);
-    let index = isl.next_player;
-    let v = crate::world::vals(&isl.stages[stage]);
-    if let Some(x) = harbor_start::start_x(&isl.stages[stage], &v, index) {
-        isl.stages[stage].players[pi].x = x; // HB1.5: neue Spiele starten am Hafen
-    }
-    isl.next_player += 1;
-    pi
-}
-
 /// Go: `StepIsland`: rechnet einen Tick in allen Stufen, von Stufe 0 aufwärts. `commands` wird nach dem Spielerindex der
 /// Insel gelesen (`commands[p.index]`); jede Stufe bekommt dasselbe Feld und nimmt sich ihre Spieler heraus.
 pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &DifficultyFile, dt: f64) {
@@ -376,7 +373,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
     errand::step_errands(isl, dt); // ECO1.7: Bürger gehen für Ausrüstung nach oben und zurück
     crew::step_crew(isl, dt); // B-1392: Handwerker gehen in die Stufe mit Arbeit
     watch::step_watch(isl, dt); // NW10.5: Kämpfer bewachen sie dort
-    storage_place::step_storage_place(isl, dt); // B-1391: Lager hinter der äußersten Mauer
+    house_move::step_houses(isl, dt); // B-1437: Orte und Stufen der Häuser
     isl.sync_stock();
     crate::hermit::step::step_hermit(isl, dt); // RU62.10: Einwurf an der Hütte startet den Bau im Hub
     crate::festival::step_festival(isl); // RU62.12: Sieg über den Endboss: Fest-Zustand und festivalStart

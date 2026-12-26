@@ -359,16 +359,24 @@ fn plan_zeigt_lager_nur_wo_die_simulation_sie_hat() {
     assert_eq!(tents(&w, x), 1, "es steht");
     w.camps.retain(|c| c.x != x);
     assert_eq!(tents(&w, x), 0, "gefallen");
+    let mut isl = k3c_sim::island::Island {
+        stages: vec![w],
+        ..Default::default()
+    };
+    assert!(
+        k3c_sim::dev::dev_build_all(&mut isl, 3),
+        "erst eine ausgebaute Stufe hat Lager (B-1448)"
+    );
+    let mut w = isl.stages.remove(0);
     let mut storages: Vec<usize> = (0..w.sites.len()).filter(|&i| w.sites[i].kind == "storage").collect();
     storages.retain(|&i| !w.sites[i].ruin);
     assert_eq!(storages.len(), 2, "eins je Seite");
     for (i, to) in storages.into_iter().zip([-3.0, 3.0]) {
-        (w.sites[i].state, w.sites[i].hp, w.sites[i].max_hp) = ("built".into(), 200.0, 200.0);
         w.sites[i].x += to;
         let x = w.sites[i].x;
         let mut p = planner();
         p.plan(Some(&w), None, &camera(x), 0.0, &v);
-        let look = site_look("storage", "built", 1);
+        let look = site_look("storage", "built", 3);
         assert!(p.body.iter().any(|it| it.x == x && it.look == look), "Lager bei {x}");
     }
 }

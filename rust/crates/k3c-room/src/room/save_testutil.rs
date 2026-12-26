@@ -3,7 +3,7 @@
 use k3c_sim::island::IslandSave;
 use serde_json::Value;
 
-use super::testutil::{Inbox, TestManager, peer, rm};
+use super::testutil::{Inbox, TestManager, manager, peer, rm, ticks};
 use super::types::Options;
 
 /// Legt einen Raum an (neu oder aus dem Stand `name`) und liefert Code und `Inbox` (Go `f.m.Create`).
@@ -18,6 +18,15 @@ pub fn create_with(
     let (p, i) = peer(conn);
     let code = m.create(id, p, name, fresh, 0, &[0], opts).expect("create");
     (code, i)
+}
+
+/// Der Stand eines neuen Spiels nach `n` Takten, wie ihn der Raum schreibt.
+pub fn new_save(n: usize) -> Vec<u8> {
+    let (mut m, _) = manager();
+    let (code, _xi) = create_with(&mut m, "xbox", 1, "neu", true, Options::default());
+    ticks(&mut m, &code, n);
+    assert_eq!(m.with_room(&code, |r, env| r.save_now(env).is_ok()), Some(true));
+    m.store.data["neu"].clone()
 }
 
 /// Das Gerät `id` verlässt den Raum (Go `r.Leave`).

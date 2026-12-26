@@ -274,6 +274,7 @@ impl Planner {
         self.castle(w, info, k);
         self.entities(w, k, biome);
         self.nodes(w, k, biome);
+        self.ruined_houses(w, k);
         self.sites_pass(w, info, k, false);
         self.cargo(w, k);
         self.mount_gate(w, k);

@@ -122,7 +122,7 @@ fn insel_rundlauf() {
     }
     m.with_room(&code, |r, env| r.leave(env, "xbox", 1));
     let got = json(&m.store.load("insel").expect("Spielstand"));
-    assert_eq!(got["version"], k3c_sim::island::ISLAND_SAVE_VERSION);
+    assert_eq!(got["version"], k3c_sim::island::NATIVE_SAVE_VERSION);
     assert_eq!(
         (
             got["stages"].as_array().map(Vec::len),
@@ -150,48 +150,23 @@ fn insel_rundlauf() {
     assert_eq!(y.monarchs(), "[taken free]", "Plätze");
 }
 
-// AC-02: Ein Stand Version 1 wird geladen; die Datei bleibt als Sicherung, der neue Stand ist Version 2 (heute 9).
+// B-1448: Ein Stand Version 1 wird nicht geladen; die Datei bleibt, wie sie ist, und der Manager arbeitet weiter.
 #[test]
-fn version1_wird_ueberfuehrt_und_gesichert() {
+fn version1_wird_abgelehnt_und_bleibt() {
     let dir = WorldDir::new("version1", &[]);
     let (mut m, _) = file_manager(&dir);
-    let mut c = k3c_sim::campaign::Campaign::create("alt", "alt-id", 1.0).expect("Kampagne");
-    let pi = c.join_player().expect("Spieler");
-    c.current_world_mut().expect("Stufe").players[pi].gold = 12;
+    let c = k3c_sim::campaign::Campaign::create("alt", "alt-id", 1.0).expect("Kampagne");
     let v1 = serde_json::to_vec(&c.to_save("2026-01-01T00:00:00.000Z").expect("Stand")).expect("JSON");
     m.store.store("alt", &v1).expect("speichern");
     let (p, _x) = peer(1);
-    let code = m
-        .create("xbox", p, "alt", false, 0, &[0], Options::default())
-        .expect("create");
-    assert_eq!(m.rooms[&code].isl.players()[0].gold, 12, "Gold aus Version 1 fehlt");
-    m.with_room(&code, |r, env| r.leave(env, "xbox", 1)); // speichert als neue Version
-    let got = json(&m.store.load("alt").expect("Spielstand"));
-    assert_eq!(
-        got["version"],
-        k3c_sim::island::ISLAND_SAVE_VERSION,
-        "Version nach Speichern"
-    );
-    assert_eq!(m.rooms[&code].isl.stages.len(), 3, "Stufen (sonst kein Weiterreisen)");
-    // Die Datei Version 1 liegt dauerhaft neben dem Slot (nicht in der rotierenden Sicherung).
-    let list: Vec<std::path::PathBuf> = std::fs::read_dir(dir.path().join("saves"))
-        .expect("Ordner")
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("alt-") && n.ends_with(".json"))
-        })
-        .collect();
-    assert_eq!(list.len(), 1, "dauerhafte Sicherung: {list:?}");
-    assert_eq!(
-        std::fs::read(&list[0]).expect("Sicherung"),
-        v1,
-        "Sicherung ist nicht der Stand Version 1"
-    );
+    let err = m.create("xbox", p, "alt", false, 0, &[0], Options::default());
+    assert!(err.expect_err("Version 1").to_string().contains("älteren Spielversion"));
+    assert_eq!(m.store.load("alt").expect("Spielstand"), v1);
+    let (p, _y) = peer(2);
+    let code = m.create("xbox", p, "neu", true, 0, &[0], Options::default());
+    assert!(m.rooms.contains_key(&code.expect("neues Spiel")));
 }
 
-// AC-03: Der Status nennt die Stufen mit Tiefe, Phase, Tag und Spielern.
 #[test]
 fn status_zeigt_stufen() {
     let (mut m, _) = manager();

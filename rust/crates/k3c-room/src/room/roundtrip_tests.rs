@@ -1,13 +1,12 @@
-//! Format-Prüfung des Sprints RU24 (B-1014, AC-03): `spielstand_rundlauf`. Für jede Fixture `testdata/saves/v1` bis `v9`
-//! wird ein Raum angelegt (`Manager::create` mit dem Stand), ein paar Takte gerechnet, gespeichert und neu geladen; der
-//! JSON-Baum aller Stufen ist danach gleich und die neu geschriebene Datei hat die heutige Version 9. Es gibt keine neuen
-//! Fixtures. Der Vergleich ist der eigene JSON-Diff aus `save_tests.rs` (`k3c-room` hängt nicht an `k3c-det`).
+//! Format-Prüfung (B-1014, AC-03): Ein Raum legt einen Stand an, rechnet ein paar Takte, speichert und lädt neu; der
+//! JSON-Baum aller Stufen ist danach gleich. Der Vergleich ist der eigene JSON-Diff aus `save_tests.rs` (`k3c-room` hängt
+//! nicht an `k3c-det`). Die eingefrorenen Stände `testdata/saves` laden nur ohne native Regeln (Tests in `k3c-sim`).
 use serde_json::Value;
 
 use super::Options;
 use super::save_tests::diff;
-use super::save_testutil::create_with;
-use super::testutil::{manager, ticks};
+use super::save_testutil::{create_with, logged, new_save};
+use super::testutil::{manager, peer, ticks};
 
 /// Die Fixture `testdata/saves/v<version>/familie.json`.
 fn fixture(version: u32) -> Vec<u8> {
@@ -38,18 +37,16 @@ fn stages_of(data: &[u8], what: &str) -> Value {
     serde_json::to_value(&m.load_in(data).expect(what).stages).expect("Stufen")
 }
 
-// Jede Version laden und speichern: gleicher Zustands-Baum, die Datei hat Version 9. Dazu 20 Takte gerechnet: Speichern
-// und Laden ist ein Fixpunkt (zweites Speichern ergibt dieselben Bytes und denselben Baum). Der Zustand einer laufenden
-// Insel gleicht dem geladenen nicht in jedem Feld (z. B. `payCooldown` ist Laufzeit, kein Teil des Stands), darum
-// vergleicht die Prüfung nach dem Rechnen die zwei Speicherungen miteinander.
+// Einen Stand laden und speichern: gleicher Zustands-Baum. Dazu 20 Takte gerechnet: Speichern und Laden ist ein Fixpunkt
+// (zweites Speichern ergibt dieselben Bytes und denselben Baum). Der Zustand einer laufenden Insel gleicht dem geladenen
+// nicht in jedem Feld (z. B. `payCooldown` ist Laufzeit, kein Teil des Stands), darum vergleicht die Prüfung nach dem
+// Rechnen die zwei Speicherungen miteinander.
 #[test]
 fn spielstand_rundlauf() {
-    for version in 1..=9 {
-        let raw = fixture(version);
-        let what = format!("v{version}");
+    for age in [0, 400] {
+        let raw = new_save(age);
+        let what = format!("nach {age} Takten");
         let saved = run_and_save(&raw, 0, &what);
-        let out: Value = serde_json::from_slice(&saved).expect("JSON");
-        assert_eq!(out["version"], 14, "{what}: Version der neuen Datei");
         let (before, after) = (stages_of(&raw, &what), stages_of(&saved, &what));
         assert_eq!(
             diff("stages", &before, &after),
@@ -66,5 +63,26 @@ fn spielstand_rundlauf() {
             "",
             "{what}: Zustand nach 20 Takten, Speichern und Laden"
         );
+    }
+}
+
+// B-1448, B-1449: Stände der Versionen 1 bis 14 lehnt der Raum mit einer Meldung ab, ihre Datei bleibt, wie sie ist.
+#[test]
+fn aeltere_versionen_lehnt_der_raum_ab() {
+    for version in 1..=14 {
+        let raw = fixture(version);
+        let (mut m, _) = manager();
+        m.store.data.insert("familie".into(), raw.clone());
+        let (p, _i) = peer(1);
+        let err = m.create("xbox", p, "familie", false, 0, &[0], Options::default());
+        let err = err.expect_err("alter Stand").to_string();
+        assert!(err.contains("älteren Spielversion"), "v{version}: {err}");
+        assert!(
+            logged(&m, "🚫 Spielstand nicht geladen"),
+            "v{version}: {:?}",
+            m.log.lines
+        );
+        assert_eq!(m.store.data["familie"], raw, "v{version}: Datei");
+        assert!(m.rooms.is_empty(), "v{version}: kein Raum");
     }
 }

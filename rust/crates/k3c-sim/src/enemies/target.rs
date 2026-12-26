@@ -8,7 +8,7 @@ use serde_json::json;
 
 use super::traits::attack_rate;
 use super::{BODY, is_barrier, is_building};
-use crate::state::common::{apply_damage_by, event, shielded};
+use crate::state::common::{apply_damage_by, event, indestructible, shielded};
 use crate::state::island_ref::{IslandRef, protected_night};
 use crate::state::links::{
     MERCHANT_ID, arrow_event, crowned, drop_loot, emit, frost_armor_hit, merchant_x, moon_damage, unit_x,
@@ -151,6 +151,7 @@ fn building_targets(w: &World, r: &Reach, castle_radius: f64, f: &mut impl FnMut
             player: None,
         });
     }
+    let v = crate::state::links::values(w);
     for s in &w.sites {
         if r.ranged && s.kind == "tower" && s.state == "built" && r.in_range(s.x) {
             f(Target {
@@ -159,7 +160,7 @@ fn building_targets(w: &World, r: &Reach, castle_radius: f64, f: &mut impl FnMut
                 kind: TargetKind::Site,
                 player: None,
             });
-        } else if is_building(s) && r.in_range(s.x) {
+        } else if is_building(s) && !indestructible(&v, s) && r.in_range(s.x) {
             f(Target {
                 id: s.id,
                 x: s.x,

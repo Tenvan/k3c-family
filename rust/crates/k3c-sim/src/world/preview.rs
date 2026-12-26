@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::dev::build::dev_build_sites;
 use crate::state::{CycleInfo, Site, World};
 
 use super::base::base;
 use super::cycle::{cycle_at, cycle_phases};
-use super::links::dev_build_site;
 use super::{hub_of, vals};
 
 /// Go: `PreviewCycle`: setzt die Tageszeit der Welt direkt: Sim-Phase (day, dusk, night, dawn) und Fortschritt in [0, 1)
@@ -74,14 +74,12 @@ pub fn preview_hub_level(w: &mut World, level: i64) -> Result<(), String> {
         h.build_progress = 1.0;
         h.worker_id = None;
     }
-    for si in 0..w.sites.len() {
-        dev_build_site(w, si, level);
-    }
+    dev_build_sites(w, level);
     let v = vals(w);
     let mut seen: BTreeMap<&str, i64> = BTreeMap::new();
     for s in &mut w.sites {
         let levels = v.buildings.get(&s.kind).map_or(&[][..], |b| b.levels.as_slice());
-        if s.state != "built" || levels.is_empty() {
+        if s.state != "built" || levels.is_empty() || (v.native_rules && !matches!(s.kind.as_str(), "wall" | "tower")) {
             continue;
         }
         let count = seen.entry(s.kind.as_str()).or_insert(0);

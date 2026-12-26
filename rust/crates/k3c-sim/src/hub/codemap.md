@@ -7,7 +7,7 @@ und Tor sowie die Prüfung einer Kandidaten-`hub.json` (Plätze, Zahlziele, Abst
 
 ## Design
 
-- `level.rs`: Ausbau wie jeder Bau (Gold, Material aus dem Vorrat, ein Bauer): `new_hub_site`, `site_cost`, `next_level`, `locked_by_hub` (Anzeige), `hub_gate`, `pay_upgrade`,
+- `level.rs`: Ausbau (mit nativen Regeln nur Burg, Mauer, Turm und Schiff, B-1448) wie jeder Bau (Gold, Material aus dem Vorrat, ein Bauer): `new_hub_site`, `site_cost`, `next_level`, `locked_by_hub` (Anzeige), `hub_gate`, `pay_upgrade`,
   `step_upgrade`, `upgrade_job`, `site_hub_level`. Während des Ausbaus gilt die alte Stufe; der Hub ist ein Platz ohne Liste (`World::hub_site`).
 - `sites.rs`: `check_world_hub_sites`, `check_site_bounds`, `RULE_BOUNDS` (Regel „hub-breite“).
 - `validate.rs`: `HubFinding`, `HubReport`, Regel-Konstanten (`RULE_JSON`, `RULE_LEVELS`, `RULE_STAIRS` …), `STAIRS_GAP_UNITS`, `required_site_kinds`;

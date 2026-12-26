@@ -12,7 +12,7 @@ pub mod tavern;
 pub mod upgrades;
 
 #[cfg(test)]
-mod testutil;
+pub(crate) mod testutil;
 
 #[cfg(test)]
 mod barracks_tests;

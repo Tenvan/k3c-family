@@ -14,14 +14,13 @@ use serde::{Deserialize, Serialize};
 
 use super::options::IslandOptions;
 use super::save_v5::saved_merchant;
+use super::save_version::{ISLAND_SAVE_VERSION, NATIVE_SAVE_MINOR, NATIVE_SAVE_PATCH, NATIVE_SAVE_VERSION};
 use super::{Island, WorldDef};
 use crate::crown::resting_x;
 use crate::state::omit::{is_false, is_zero_f64, is_zero_i64};
 use crate::state::save::{HubSave, SaveGame, hub_save};
 use crate::state::{Fehler, WorldValues};
-
-/// Go: `IslandSaveVersion`, die Version des Insel-Spielstands.
-pub const ISLAND_SAVE_VERSION: i64 = 14;
+use crate::world::vals;
 
 /// Die Tabellen, die Go als Paket-Variablen hält: die Daten (`biomes`, `bosses`, `difficulty`), der Basis-Wertesatz
 /// (`defaultValues()`, Skill-Katalog für Stände ohne Welt) und die Standard-Welt (`standardWorld`).
@@ -56,6 +55,11 @@ pub struct MerchantSave {
 pub struct IslandSave {
     #[serde(rename = "version")]
     pub version: i64,
+    /// Minor- und Patch-Version der Stände mit nativen Regeln (B-1449); fehlen sie, gelten sie als 0.
+    #[serde(rename = "minor", skip_serializing_if = "Option::is_none")]
+    pub minor: Option<i64>,
+    #[serde(rename = "patch", skip_serializing_if = "Option::is_none")]
+    pub patch: Option<i64>,
     #[serde(rename = "campaignId")]
     pub campaign_id: String,
     /// Welt-ID (Version 8, welten.md § 5; ältere Stände: standard).
@@ -163,8 +167,15 @@ impl Island {
     pub fn to_save(&self, saved_at: &str) -> Result<IslandSave, Fehler> {
         let fail = |s: &str| Fehler::Spielstand(s.to_string());
         let first = self.stages.first().ok_or_else(|| fail("insel: keine Stufen"))?;
+        let native = vals(first).native_rules;
         let mut s = IslandSave {
-            version: ISLAND_SAVE_VERSION,
+            version: if native {
+                NATIVE_SAVE_VERSION
+            } else {
+                ISLAND_SAVE_VERSION
+            },
+            minor: native.then_some(NATIVE_SAVE_MINOR),
+            patch: native.then_some(NATIVE_SAVE_PATCH),
             campaign_id: self.id.clone(),
             world: self.world.id.clone(),
             island_id: self.island_id.clone(),

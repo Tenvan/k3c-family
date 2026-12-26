@@ -25,7 +25,7 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
     `mounts.json` (Welt-Reittiere mit `sprite`-Schlüssel aus `paper.json`, `mountGate`), `weather.json` (Wetter je Welt, z. B. `taifun`, `flut`).
 - Gemalte Welt: `painted/<ebene>.json` je Ebene (Farbtafeln der Tageszeiten, Licht, Verschattung, Zeilen der Stücke; Leser `k3c-data/src/painted*.rs`). Welche Ebenen es gibt, sagt `PAINTED_LEVELS` in `painted.rs`, nicht mehr `painted` in `look.json`.
 - `painted-packs.json`: welche Quellgruppe der gemalten Grafik zum Paket welcher Ebenen gehört; `shared` nennt die mit Absicht gemeinsamen, `pieces` jedes Stück, das der Start verlangt (Leser `k3c-game/src/art/pack_homes.rs`, Prüfung `art/complete.rs`, Abgleich mit `tools/paint` in `registry.test.ts`).
-- Darstellung und Grenzen: `look.json` (Look-Profil `k2c` des Spiels), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe),
+- Darstellung und Grenzen: `look.json` (Look-Profil `k2c` des Spiels), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe; `gemalteHaeuser`: Bildbreiten je Welt für die Orte der Häuser, B-1437),
   `story.json` (Obergrenzen der Geschichte in Welt-Dateien: `maxLineChars`, `maxLexicon`).
 - Balancing-Tester: `balance-targets.json` (`margin`, `frozen`, `seedMode`, `seeds`, `targets`), `balance-hints.json`
   (Richtwerte von Kennzahlen und Hebeln).

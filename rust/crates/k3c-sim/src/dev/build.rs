@@ -2,10 +2,12 @@
 //! Hub-Stufe ausbauen. Gos Abschnitt vor `DevBuildAll`.
 
 use crate::island::Island;
+use crate::island::house_move::settle;
+use crate::island::houses::squeezed_out;
 use crate::island::stairs::pair_stairs;
-use crate::state::World;
 use crate::state::links::values;
 use crate::state::site_view::site_hub_level_of;
+use crate::state::{Site, World};
 use crate::world::hub_of;
 use crate::world::lines::level_site;
 use crate::world::ship::{harbor, ship_base_stages};
@@ -30,12 +32,41 @@ pub fn dev_build_all(isl: &mut Island, level: i64) -> bool {
             h.build_progress = 1.0;
             h.worker_id = None;
         }
-        for si in 0..w.sites.len() {
-            dev_build_site(w, si, level);
-        }
+        dev_build_sites(w, level);
     }
     pair_stairs(isl);
     true
+}
+
+/// Baut die Plätze der Stufe auf `level` aus. Mit nativen Regeln stehen danach die Häuser: Eine Mauer oder ein Turm, der
+/// einem Haus den Platz nähme, bleibt weg (B-1437); was vorher schon stand, bleibt (`missing_houses` nennt die Folgen).
+pub(crate) fn dev_build_sites(w: &mut World, level: i64) {
+    if !values(w).native_rules {
+        for si in 0..w.sites.len() {
+            dev_build_site(w, si, level);
+        }
+        return;
+    }
+    let plot = |s: &Site| s.state != "built" && matches!(s.kind.as_str(), "wall" | "tower");
+    let far = |s: &Site| (s.x - w.hub_x).abs();
+    let mut plots: Vec<(f64, i64)> = w.sites.iter().filter(|s| plot(s)).map(|s| (far(s), s.id)).collect();
+    plots.sort_by(|a, b| b.0.total_cmp(&a.0)); // von außen: Erst die äußerste Mauer gibt den Häusern Platz
+    for si in 0..w.sites.len() {
+        if !plots.iter().any(|(_, id)| *id == w.sites[si].id) {
+            dev_build_site(w, si, level);
+        }
+    }
+    for (_, id) in plots {
+        let Some(si) = w.sites.iter().position(|s| s.id == id) else {
+            continue;
+        };
+        let (before, empty) = (squeezed_out(w), w.sites[si].clone());
+        dev_build_site(w, si, level);
+        if squeezed_out(w) > before {
+            w.sites[si] = empty;
+        }
+    }
+    settle(w);
 }
 
 /// Go: `devBuildSite`: baut Platz `si` als fertig, soweit `level` reicht; ein gebauter Platz bekommt nur die Ausbau-Stufe.

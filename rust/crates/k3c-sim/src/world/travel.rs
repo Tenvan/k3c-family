@@ -10,7 +10,7 @@
 use super::base::base;
 use super::vals;
 use crate::crown::crowned;
-use crate::economy::{PayTarget, find_pay_target};
+use crate::economy::{PayTarget, find_pay_target, offer_target};
 use crate::state::common::event;
 use crate::state::data::has_depth;
 use crate::state::island_ref::IslandRef;
@@ -88,7 +88,12 @@ pub fn stairs_at(w: &World, isl: Option<&IslandRef>, p: &Player) -> Option<Trave
 fn target_x(w: &World, t: &PayTarget) -> Option<f64> {
     match t {
         PayTarget::Site(id) => w.site(*id).map(|s| s.x),
-        PayTarget::Offer { site, .. } | PayTarget::Sword(site) => w.sites.get(*site).map(|s| s.x),
+        PayTarget::Offer { site, idx } => {
+            let v = vals(w);
+            let near = v.native_rules.then(|| offer_target(w, &v, *site, *idx).map(|o| o.x(w)));
+            near.flatten().or_else(|| w.sites.get(*site).map(|s| s.x))
+        }
+        PayTarget::Sword(site) => w.sites.get(*site).map(|s| s.x),
         PayTarget::Troop(id) => w.troops.iter().find(|t| t.id == *id).map(|t| t.x),
         PayTarget::Node(id) => w.nodes.iter().find(|n| n.id == *id).map(|n| n.x),
         PayTarget::Combat { spot, .. } => Some(spot.x),

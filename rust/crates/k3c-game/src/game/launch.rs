@@ -43,7 +43,11 @@ pub fn run(args: &Args, by_window: bool) -> Result<(), Failure> {
     if !args.shots.is_empty() {
         return super::shots_run::run(args).map_err(Failure::from); // --shots: Bilder von der Grafikkarte, ohne Fenster
     }
-    let mut app = Launch::with_session(args, play_session(args));
+    let mut session = play_session(args);
+    if tidies_saves(args) {
+        session.remove_unloadable_saves(); // nur hier: Bilder und `k3c-game sim` löschen nichts
+    }
+    let mut app = Launch::with_session(args, session);
     app.by_window = by_window;
     let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
     let cfg = WindowConfig {
@@ -56,6 +60,12 @@ pub fn run(args: &Args, by_window: bool) -> Result<(), Failure> {
         shown: app.shows(&msg),
         msg,
     })
+}
+
+/// Ob der Start unladbare Spielstände löscht: nie bei Messungen und nur im eigenen Ordner neben der EXE. Hinter einem
+/// anderen `--saves` können fremde JSON-Dateien liegen.
+fn tidies_saves(args: &Args) -> bool {
+    args.measure.seconds <= 0.0 && args.saves == default_saves_dir()
 }
 
 /// Führt die Schleife `show` aus und sichert danach das laufende Spiel: Fenster-X und Alt+F4 beenden sie ohne
