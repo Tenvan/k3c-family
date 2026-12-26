@@ -70,7 +70,11 @@ export interface Start {
 function killTree(child: ChildProcess): void {
   if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
   if (process.platform !== 'win32') {
-    child.kill('SIGKILL');
+    try {
+      process.kill(-child.pid, 'SIGKILL'); // die eigene Prozessgruppe (`detached` in runExe), also samt Kindern
+    } catch {
+      child.kill('SIGKILL');
+    }
     return;
   }
   const taskkill = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
@@ -90,7 +94,8 @@ function readEvent(line: string): ExeEvent | undefined {
 /** Startet die EXE ohne Shell und wartet auf ihr Ende. Exit 0 zählt auch, wenn der Abbruch gleichzeitig kam. */
 export async function runExe(s: Start): Promise<void> {
   if (s.signal.aborted) throw new RunFail('🛑 abgebrochen', EXIT.aborted);
-  const child = spawn(s.exe.file, [...s.exe.pre, ...s.args], { cwd: s.exe.cwd, stdio: 'pipe' });
+  // außer unter Windows eine eigene Prozessgruppe, damit killTree auch die Kinder erreicht
+  const child = spawn(s.exe.file, [...s.exe.pre, ...s.args], { cwd: s.exe.cwd, stdio: 'pipe', detached: process.platform !== 'win32' });
   let failure = '';
   let stopped = '';
   let force: NodeJS.Timeout | undefined;
