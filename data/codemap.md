@@ -25,13 +25,13 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
     `mounts.json` (Welt-Reittiere mit `sprite`-Schlüssel aus `paper.json`, `mountGate`), `weather.json` (Wetter je Welt, z. B. `taifun`, `flut`).
 - Gemalte Welt: `painted/<ebene>.json` je Ebene (Farbtafeln der Tageszeiten, Licht, Verschattung, Zeilen der Stücke; Leser `k3c-data/src/painted*.rs`). Welche Ebenen es gibt, sagt `PAINTED_LEVELS` in `painted.rs`, nicht mehr `painted` in `look.json`.
 - `painted-packs.json`: welche Quellgruppe der gemalten Grafik zum Paket welcher Ebenen gehört; `shared` nennt die mit Absicht gemeinsamen, `pieces` jedes Stück, das der Start verlangt (Leser `k3c-game/src/art/pack_homes.rs`, Prüfung `art/complete.rs`, Abgleich mit `tools/paint` in `registry.test.ts`).
-- Darstellung und Grenzen: `look.json` (Look-Profile `k2c`/`go` des Rust-Spiels, Wahl über `K3C_LOOK`), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe, nur Profil k2c),
+- Darstellung und Grenzen: `look.json` (Look-Profil `k2c` des Spiels), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe),
   `story.json` (Obergrenzen der Geschichte in Welt-Dateien: `maxLineChars`, `maxLexicon`).
 - Balancing-Tester: `balance-targets.json` (`margin`, `frozen`, `seedMode`, `seeds`, `targets`), `balance-hints.json`
   (Richtwerte von Kennzahlen und Hebeln).
 - Natives Spiel und Darstellung: `paper.json` (Zuordnung Spielrolle → Bild `gruppe/id`, Höhen der Figuren; `weltbilder`, `leitmotive`, `seekarte` nur fürs Studio), `sounds.json`
   (Sound-Slots), `native.json` (`stepBudgetMs`, `slowLogEverySeconds`, `voyage.seconds`), `stresstests.json` (`presets` des
-  Testing-Menüs), `render.json` (Speicherbudget je Plattform, `xbox`).
+  Testing-Menüs).
 - Asset-Werkzeuge: `asset-prompts.json` (Prompt-Vorlagen), `assets-recherche.json` (Recherche-Treffer je Slot),
   `assets-vorschlaege.json` (Asset-Vorschläge).
 

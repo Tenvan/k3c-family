@@ -4,7 +4,7 @@
 - **Typ:** Schuld
 - **Prio:** niedrig
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW5
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -66,4 +66,4 @@ keine
 
 ## Notizen
 
-Gefunden in NW14.8 (2026-12-26).
+Gefunden in NW14.8 (2026-12-26). Umgesetzt mit NW5.7: Profil `go`, `data/render.json` und die `K3C_LOOK`-Texte sind weg, 17 Aufnahmen vorher und nachher gleich, `PRODUCT.md` beschreibt das PC-Spiel. Der Bereich umfasste dafür auch `rust/crates/k3c-game/src/**` und `data/look.json`. Die Profil-Tabelle mit dem einzigen Eintrag `k2c` bleibt, rund 100 Tests nutzen sie.

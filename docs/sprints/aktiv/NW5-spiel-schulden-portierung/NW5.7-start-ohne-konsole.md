@@ -1,6 +1,6 @@
 # NW5.7 · Start ohne Konsolenfenster, Meldungen in der Logdatei
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
@@ -100,5 +100,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-05 (Start) umgesetzt:** Das Paket startet ohne Konsolenfenster. Start, Absturz und Ende stehen in `saves/k3c-game.log`, der vorige Lauf in `.alt.log`; Messung und Aufnahme schreiben keine Logdatei.
+- **AC-05 geprüft:** Paketprüfung verlangt das Fenster-Subsystem. Paket-EXE über Explorer und `Start-Process`: nur das Spielfenster. In cmd und Git Bash sind Datei, Pipe und Exit-Codes vollständig. Alle 4023 Rust-Tests grün.
+- **Grenze:** PowerShell verliert `k3c-game.exe … > datei` und setzt ohne Pipe `$LASTEXITCODE` nicht. Es gehen `| Out-File`, `$x = …` und `Start-Process -Wait` (`docs/standards/k3c-game-laeufe.md`). Im Repo gibt es keinen solchen Aufruf.
+- **Ungeprüft:** zweiter PC mit Ton, `measure.ps1`.
+- **Dazu B-1445:** Meldungsfenster, wenn der Start scheitert.
+- **Im Spiel ansehen (🧑):** Doppelklick auf die Paket-EXE: nur das Spiel, Ton da; dasselbe am zweiten PC.

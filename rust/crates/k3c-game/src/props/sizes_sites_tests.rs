@@ -1,7 +1,7 @@
 //! B-1147: Schiff-Gerüst und Überdeckung der Bauplätze im Hub (Größenstufen aus data/sizes.json).
 
 use k3c_data::Source;
-use k3c_data::look::{GO, K2C, with_profile};
+use k3c_data::look::{K2C, with_profile};
 use k3c_data::sizes::{self, Sizes};
 
 use super::buildings::{HUB_SCAFFOLD, Look, hub_look_of, scaffold_look, site_look};
@@ -20,9 +20,6 @@ fn schiff_hat_eigenes_geruest_die_anderen_geruest_6() {
         ] {
             assert_eq!(scaffold_look(k).asset, "gebaeude-paper/geruest-6", "{k}");
         }
-    });
-    with_profile(GO, || {
-        assert_eq!(scaffold_look("ship").asset, "gebaeude-paper/geruest-6")
     });
 }
 

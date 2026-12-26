@@ -1,9 +1,8 @@
 //! data/look.json: Look des Rust-Spiels (RU55, Standard `docs/standards/bildaufbau.md`). Nur Rust liest die Datei.
 //!
-//! Zwei Profile: `k2c` (Aufbau, Maßstab und Licht nach K2C-Vorbild, Standard) und `go` (Stand des Go-Spiels, damit die
-//! Bildvergleiche gegen Go gültig bleiben). Das Profil wählt `K3C_LOOK`; die Tabelle wird einmal gelesen, [`current`]
-//! liefert das gewählte Profil ohne Allokation. Fehlende Felder gelten als Wert des Profils `go`.
-//! [`with_profile`] schaltet in Tests je Thread um.
+//! Das Spiel läuft mit dem Profil `k2c` (Aufbau, Maßstab und Licht nach K2C-Vorbild). Die Tabelle wird einmal gelesen,
+//! [`current`] liefert das Profil ohne Allokation. Fehlende Felder gelten als eingebauter Wert. [`with_profile`] schaltet
+//! in Tests je Thread um.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -16,12 +15,8 @@ use crate::{Fehler, decode};
 
 /// `FILE` ist der Name unter data/.
 pub const FILE: &str = "look.json";
-/// Umgebungsvariable, die das Profil wählt.
-pub const ENV: &str = "K3C_LOOK";
-/// Profil nach K2C-Vorbild, der Standard.
+/// Profil nach K2C-Vorbild, mit dem das Spiel läuft.
 pub const K2C: &str = "k2c";
-/// Profil des Go-Spiels.
-pub const GO: &str = "go";
 
 /// Datei-Aufbau `.`.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -31,21 +26,19 @@ pub struct Looks {
     pub profiles: BTreeMap<String, Look>,
 }
 
-/// Ein Profil (`.profiles.*`); `Default` ist der Stand des Go-Spiels.
+/// Ein Profil (`.profiles.*`); `Default` sind die eingebauten Werte.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Look {
     /// Anteil der Welt bis zur Gehlinie an der Zellenhöhe.
     pub world_share: f64,
-    /// Sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 5 M zu 121,5 px bei 32 px je Unit).
+    /// Sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 3,64 M zu je 3,796875).
     pub view_units: f64,
-    /// Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (k2c 0,7, go 0,5 = nur die halbe Höhe).
+    /// Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (k2c 0,7).
     pub split_scale: f64,
     /// Mindestgröße des Monarchen in px (0 = aus); der Maßstab fällt nie darunter.
     pub min_figure_px: f64,
-    /// Größenstufen aus `data/sizes.json` gelten (LA1.1); im Profil `go` aus, damit die Bildvergleiche gegen Go gelten.
-    pub sizes: bool,
-    /// Tönung je Nacht-Event (RU55.4); im Profil `go` ohne Wirkung.
+    /// Tönung je Nacht-Event (RU55.4).
     pub tint: Tint,
     /// Plätze der Fackeln in der Darstellung (LA1.8).
     pub glow: Glow,
@@ -113,32 +106,36 @@ pub struct Glow {
 
 impl Default for Glow {
     fn default() -> Self {
-        GO_LOOK.glow
+        BUILTIN_LOOK.glow
     }
 }
 
-/// Der Stand des Go-Spiels.
-const GO_LOOK: Look = Look {
-    world_share: 2.0 / 3.0,
-    view_units: 420.0 / 32.0,
-    split_scale: 0.5,
-    min_figure_px: 0.0,
-    sizes: false,
+/// Die eingebauten Werte (wie `data/look.json`): für fehlende Felder und falls die Datei nicht brauchbar ist.
+static BUILTIN: Look = BUILTIN_LOOK;
+
+const BUILTIN_LOOK: Look = Look {
+    world_share: 0.58,
+    view_units: 13.828_125,
+    split_scale: 0.7,
+    min_figure_px: 40.0,
     tint: Tint {
-        full_moon: NO_TINT,
-        blood_moon: NO_TINT,
-        merchant_raid: NO_TINT,
+        full_moon: tone([0.78, 0.86, 1.0], 0.5),
+        blood_moon: tone([1.0, 0.35, 0.3], 0.8),
+        merchant_raid: tone([1.0, 0.86, 0.55], 0.35),
     },
-    // Profil go: Fackeln wie im Go-Spiel
     glow: Glow {
-        torch_spread: 1.0,
-        castle_torches: 0.0,
+        torch_spread: 2.0,
+        castle_torches: 2.6,
     },
 };
 
+const fn tone(color: [f64; 3], strength: f64) -> TintColor {
+    TintColor { color, strength }
+}
+
 impl Default for Look {
     fn default() -> Self {
-        GO_LOOK
+        BUILTIN_LOOK
     }
 }
 
@@ -160,43 +157,13 @@ pub fn load(raw: &str) -> Result<Looks, Fehler> {
     decode("data/look.json", raw)
 }
 
-/// Eingebaute Profile, falls die Datei fehlt oder nicht lesbar ist (Werte wie `data/look.json`).
-fn builtin() -> BTreeMap<String, &'static Look> {
-    let k2c = Look {
-        world_share: 0.58,
-        view_units: 13.828_125,
-        split_scale: 0.7,
-        min_figure_px: 40.0,
-        sizes: true,
-        tint: builtin_tint(),
-        glow: Glow {
-            torch_spread: 2.0,
-            castle_torches: 2.6,
-        },
-    };
-    BTreeMap::from([
-        (K2C.to_string(), &*Box::leak(Box::new(k2c))),
-        (GO.to_string(), &*Box::leak(Box::<Look>::default())),
-    ])
-}
-
-/// Tönung des Profils k2c (Werte wie `data/look.json`).
-fn builtin_tint() -> Tint {
-    let t = |color, strength| TintColor { color, strength };
-    Tint {
-        full_moon: t([0.78, 0.86, 1.0], 0.5),
-        blood_moon: t([1.0, 0.35, 0.3], 0.8),
-        merchant_raid: t([1.0, 0.86, 0.55], 0.35),
-    }
-}
-
 /// Die Profile einmal aus `data/look.json` (Fehler: Meldung auf stderr, eingebaute Werte).
 fn table() -> &'static BTreeMap<String, &'static Look> {
     static TABLE: OnceLock<BTreeMap<String, &'static Look>> = OnceLock::new();
     TABLE.get_or_init(|| {
         let read = Source::from_env().read(FILE).and_then(|raw| load(&raw));
         match read {
-            Ok(l) if l.profiles.contains_key(K2C) && l.profiles.contains_key(GO) => l
+            Ok(l) if l.profiles.contains_key(K2C) => l
                 .profiles
                 .into_iter()
                 .map(|(k, v)| (k, &*Box::leak(Box::new(v))))
@@ -204,9 +171,9 @@ fn table() -> &'static BTreeMap<String, &'static Look> {
             other => {
                 let why = other
                     .err()
-                    .map_or_else(|| "Profil k2c oder go fehlt".to_string(), |e| e.to_string());
+                    .map_or_else(|| "Profil k2c fehlt".to_string(), |e| e.to_string());
                 eprintln!("❌ data/look.json nicht brauchbar, eingebaute Werte: {why}");
-                builtin()
+                BTreeMap::from([(K2C.to_string(), &BUILTIN)])
             }
         }
     })
@@ -217,32 +184,17 @@ pub fn profile(name: &str) -> Option<&'static Look> {
     table().get(name).copied()
 }
 
-/// Wählt das Profil nach dem Wert von `K3C_LOOK`; unbekannt oder leer: Standard (unbekannt mit Meldung).
-fn pick(env: &str) -> &'static Look {
-    let want = env.trim().to_ascii_lowercase();
-    let name = if want.is_empty() { K2C } else { want.as_str() };
-    match profile(name) {
-        Some(l) => l,
-        None => {
-            eprintln!("🐛 K3C_LOOK={want}: unbekanntes Profil, Standard {}", K2C);
-            profile(K2C).unwrap_or(&FALLBACK)
-        }
-    }
-}
-
-static FALLBACK: Look = GO_LOOK;
-
 thread_local! {
     static FORCED: Cell<Option<&'static Look>> = const { Cell::new(None) };
 }
 
-/// Das gewählte Profil (`K3C_LOOK`, einmal beim ersten Aufruf gelesen) oder das mit [`with_profile`] gesetzte.
+/// Das Profil `k2c` oder das mit [`with_profile`] gesetzte.
 pub fn current() -> &'static Look {
     if let Some(l) = FORCED.with(Cell::get) {
         return l;
     }
     static CURRENT: OnceLock<&'static Look> = OnceLock::new();
-    CURRENT.get_or_init(|| pick(&std::env::var(ENV).unwrap_or_default()))
+    CURRENT.get_or_init(|| profile(K2C).unwrap_or(&BUILTIN))
 }
 
 /// Führt `f` auf diesem Thread mit dem Profil `name` aus (Tests); ein unbekannter Name lässt das Profil unverändert.

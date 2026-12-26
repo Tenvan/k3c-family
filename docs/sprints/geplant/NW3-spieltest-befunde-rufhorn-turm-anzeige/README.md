@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** Entwurf
-- **Tickets:** B-936, B-1432, B-1437
+- **Tickets:** B-936, B-1432
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
@@ -26,7 +26,6 @@ Ralf und seine Mitspieler am PC; Umsetzung Claude.
 
 - B-936 › Anforderungen
 - B-1432 › Anforderungen
-- B-1437 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -53,8 +52,8 @@ Siehe Tickets.
 
 - **AC-01** Alle Musik ist selbst erzeugt (B-936/AC-01).
 - **AC-02** Jedes Gebäude hat ein Info-Schild mit Tafel (B-1432/AC-01 bis AC-03).
-- **AC-03** Häuser im Hub überlappen sich in keiner Welt (B-1437/AC-01 bis AC-03).
-- **AC-04** 🧑 Ralf nimmt Musik, Schild und Häuser ab (B-936/AC-02, B-1432/AC-04, B-1437/AC-04).
+- **AC-03** Entfällt: Häuser im Hub liegen seit 2026-12-26 in NW17 (B-1437).
+- **AC-04** 🧑 Ralf nimmt Musik und Schild ab (B-936/AC-02, B-1432/AC-04).
 
 ## Offene Fragen
 
@@ -69,8 +68,7 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 - Vier Musikstücke, Hörprobe in der Vorschau (AC-01)
 - Info-Schilder und Tafel an Gebäuden (AC-02)
-- Häuser im Hub mit Abstand (AC-03), nach Ralfs Wahl der Größe
-- Review (AC-01 bis AC-04)
+- Review (AC-01, AC-02, AC-04)
 
 ## Abnahme
 

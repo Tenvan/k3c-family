@@ -1,6 +1,6 @@
 # NW5.8 · Review und Abschluss des Sprints NW5
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -76,5 +76,10 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **Review:** zwei Leser, keine schweren Befunde; gelesen in Stichproben, NW5.1, NW5.2 und B-1442 nur angeschnitten.
+- **AC-01 bis AC-05:** belegt in NW5.1 bis NW5.7. Dazu erledigt: B-1442, B-1443, B-1445.
+- **Prüfungen:** `check:diff` grün, 4023 Rust-Tests vor den letzten Nacharbeiten, danach 1891 Tests der vier geänderten Crates; der volle Lauf folgt in der CI vor dem Merge.
+- **Klein, offen gelassen:** Eine Absturzmeldung nennt fest `saves/k3c-game.log`, auch bei anderem `--saves`.
+- **AC-06:** offen bei Ralf. Zu prüfen: drei Fenstermodi (Optionen, F11, rechter Stick, zweiter Monitor, Skalierung über 100 %), Doppelklick-Start ohne Konsole mit Ton, auch am zweiten PC.

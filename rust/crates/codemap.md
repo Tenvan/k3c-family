@@ -18,16 +18,17 @@ Die Crates des Cargo-Workspaces `rust/` (`members = ["crates/*"]`): Spiel `k3c-g
 | `k3c-platform` | Fenster (winit), Zeichnen (wgpu), Eingabe (gilrs), Ton (rodio), Takt, headless |
 | `k3c-devproto` | Zeilen-JSON-Protokoll zwischen Spiel und Cheat-Fenster |
 | `k3c-devwin` | Cheat-Fenster `k3c-devwin.exe` (Win32, nur Windows) |
+| `k3c-winconsole` | Konsole des Aufrufers für die Release-EXE ohne Konsolenfenster (nur Windows) |
 | `k3c-alloc-probe` | zählender `GlobalAlloc` für Allokationstests |
 | `k3c-game` | das Spiel (EXE); hängt von fast allen anderen ab, hier nicht beschrieben |
 
 Abhängigkeitsrichtung (path-Abhängigkeiten aus den `Cargo.toml`, von unten nach oben):
 
-- Blätter ohne interne Abhängigkeit: `k3c-rng`, `k3c-det`, `k3c-platform`, `k3c-devproto`, `k3c-alloc-probe`.
+- Blätter ohne interne Abhängigkeit: `k3c-rng`, `k3c-det`, `k3c-platform`, `k3c-devproto`, `k3c-winconsole`, `k3c-alloc-probe`.
 - `k3c-data` → `k3c-det`; `k3c-level` → `k3c-rng`, `k3c-data`, `k3c-det`; `k3c-sim` → `k3c-level`, `k3c-rng`, `k3c-data`, `k3c-det`.
 - `k3c-room` → `k3c-sim`, `k3c-level`, `k3c-data`, `k3c-rng`; `k3c-balance` → `k3c-sim`, `k3c-data`.
 - `k3c-devwin` → `k3c-devproto`.
-- `k3c-game` → `k3c-rng`, `k3c-det`, `k3c-data`, `k3c-level`, `k3c-sim`, `k3c-room`, `k3c-balance`, `k3c-platform`, `k3c-devproto`, `k3c-devwin`, `k3c-alloc-probe`.
+- `k3c-game` → `k3c-rng`, `k3c-det`, `k3c-data`, `k3c-level`, `k3c-sim`, `k3c-room`, `k3c-balance`, `k3c-platform`, `k3c-devproto`, `k3c-winconsole`, `k3c-devwin`, `k3c-alloc-probe`.
 
 ## Flow
 

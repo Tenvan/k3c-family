@@ -5,6 +5,7 @@
 //! 4 Takte je Bild, `alpha`) ersetzt sie; `deps.go` (Go-Modul-Pins) entfällt.
 
 mod advance;
+pub mod alert;
 pub mod blend;
 pub mod chart;
 pub mod clock;

@@ -9,7 +9,7 @@ liegt in den Unterordnern.
 
 - `lib.rs`: nur die Modulliste (`actors`, `art`, `audio`, `devtools`, `devwin`, `fx`, `game`, `hud`, `input`,
   `local`, `menu`, `props`, `replay`, `view`, `world`) und ein Smoke-Test (`crate_baut`).
-- `main.rs`: `main() -> ExitCode` verteilt nach dem ersten Argument. `replay` (`replay::cli::parse_args`, `replay::run::run`, Exit 2 bei Aufruffehler),
+- `main.rs`: Release-Bau ohne Konsolenfenster, `k3c_winconsole::attach_parent` holt die Konsole des Aufrufers; `main() -> ExitCode` verteilt nach dem ersten Argument. `replay` (`replay::cli::parse_args`, `replay::run::run`, Exit 2 bei Aufruffehler),
   `licenses` (druckt `menu::licenses::license_text()`), `play` oder kein Argument (`game::run::play`, davor
   `game::workdir::anchor_to_package`). Beginnt das erste Argument mit `-`, geht alles an `play`; ein unbekanntes Wort
   ergibt `USAGE`.

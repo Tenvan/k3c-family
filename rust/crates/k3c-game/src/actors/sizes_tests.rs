@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use k3c_data::Source;
-use k3c_data::look::{GO, K2C, with_profile};
+use k3c_data::look::{K2C, with_profile};
 use k3c_data::sizes::{self, Sizes};
 
 use crate::actors::catalog::{Look, UNIT_PX, load_catalog};
@@ -49,23 +49,6 @@ fn k2c_zeichnet_figuren_in_ihrer_stufe() {
 fn monarch_bleibt_der_bezugswert() {
     let c = with_profile(K2C, || load_catalog(&Source::Embedded).unwrap());
     assert_eq!(c.players[0].height * UNIT_PX, table().reference_px);
-}
-
-#[test]
-fn go_profil_behaelt_die_alten_hoehen() {
-    let k2c = with_profile(K2C, || load_catalog(&Source::Embedded).unwrap());
-    let go = with_profile(GO, || load_catalog(&Source::Embedded).unwrap());
-    assert_eq!(
-        go.troops["peasant"].height * UNIT_PX,
-        72.9,
-        "paper.json › figuren.truppen.peasant"
-    );
-    assert_ne!(go.troops["peasant"].height, k2c.troops["peasant"].height);
-    assert_eq!(
-        go.bosses["goblinLeader"].height * UNIT_PX,
-        150.0,
-        "Boss mit eigenem Asset"
-    );
 }
 
 /// AC-20: Alle zwanzig Wesen der Tiefen haben eine Zeile, und je Ebene steigt die Größe von klein über stärker zum Boss, in der

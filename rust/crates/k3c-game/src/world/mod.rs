@@ -69,7 +69,7 @@ pub fn new(lib: Option<Rc<Library>>) -> Parts {
     }
 }
 
-/// Meldet `view` den Welt-Anteil des Look-Profils (RU55.1; Quelle `data/look.json`, Profil `K3C_LOOK`). Die Welt ist in
+/// Meldet `view` den Welt-Anteil des Look-Profils (RU55.1; Quelle `data/look.json`). Die Welt ist in
 /// jedem Aufbau (Spiel, Wiedergabe, Standbild) das erste Modul, das den Look braucht; mehrfach aufrufen ist harmlos.
 pub fn register_look() {
     crate::view::cell::set_world_share_source(|| k3c_data::look::current().world_share);

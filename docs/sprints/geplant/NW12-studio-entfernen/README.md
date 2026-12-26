@@ -64,6 +64,7 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
+| NW12.1 | `NW12.1-laeufe-ueber-task.md` | Umsetzung | autonom | offen |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 

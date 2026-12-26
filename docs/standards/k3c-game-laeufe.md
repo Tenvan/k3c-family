@@ -56,6 +56,19 @@ U+2029 als `<`, `>`, `&`, ` `, ` `, Zahlen in Texten über `k3c_det::golden:
 `1.0`). Meldungen für Menschen gehen nach stderr mit Emoji (`❌ k3c-game sim: …`, `💥 k3c-game sim: Panik: …`,
 `🛑 k3c-game sim: abgebrochen`).
 
+## Aufruf aus einer Konsole
+
+Die Release-EXE ist ohne Konsolenfenster gebaut (NW5.7, B-1141). Aus einer Konsole gestartet schreibt sie weiter dorthin;
+Umleitungen, Pipes und Exit-Codes gelten wie zuvor für Programme, die sie starten und warten (Studio, Workbench, bun,
+`task`), für Git Bash und für Skripte in `cmd`. Ausnahmen, weil die Shell auf Programme ohne Konsole nicht wartet:
+
+- **`cmd` von Hand:** Die Eingabe kommt sofort zurück, die Ausgabe folgt darunter. `start /wait` wartet.
+- **PowerShell:** Ohne Pipe wartet sie nicht und setzt `$LASTEXITCODE` nicht. **`> datei` und `2> datei` allein verlieren
+  die Ausgabe.** Es warten: `k3c-game.exe sim … | Out-File datei`, `$text = k3c-game.exe sim …` und
+  `Start-Process k3c-game.exe -ArgumentList … -Wait -PassThru` (mit `ExitCode`).
+
+Der Debug-Bau (`task rust:game:dev`) behält die Konsole.
+
 ## Exit-Codes
 
 | Code | Bedeutung |

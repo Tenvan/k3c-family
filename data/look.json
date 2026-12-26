@@ -1,24 +1,17 @@
 {
-  "notes": "Look des Rust-Spiels (RU55, Standard docs/standards/bildaufbau.md). Nur das Rust-Spiel liest diese Datei; Go ignoriert sie. Profil k2c (Standard) = Aufbau, Maßstab und Licht nach K2C-Vorbild, Profil go = Stand des Go-Spiels (Bildvergleiche gegen Go laufen darin). Das Profil wählt die Umgebungsvariable K3C_LOOK (k2c oder go). worldShare = Anteil der Welt bis zur Gehlinie an der Zellenhöhe; viewUnits = sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 13,828125 = 3,64 M zu je 3,796875 Units, Ausschnitt der Vorbilder S1 bis S3; bis GM2 waren es 5 M = 18,984375); splitScale = Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (k2c 0,7; go 0,5 = halbe Höhe, gleiche Units); minFigurePx = Mindestgröße des berittenen Monarchen in px (0 = aus). sizes = Größenstufen aus sizes.json gelten (LA1.1; go: aus). tint = Multiply-Farbe und Stärke je Nacht-Event (fullMoon, bloodMoon, merchantRaid), sie tönt die gemalte Welt. glow: torchSpread = Faktor auf die Fackel-Versätze aus light.json, nur Darstellung; castleTorches = Abstand der zwei Burg-Fackeln zur Mitte in Units. Farben, Licht und Fluss der gemalten Welt stehen je Ebene in painted/<level>.json (Entscheidung 015). Fehlende Felder gelten als Wert des Profils go.",
+  "notes": "Look des Rust-Spiels (RU55, Standard docs/standards/bildaufbau.md). Das Spiel läuft mit dem Profil k2c = Aufbau, Maßstab und Licht nach K2C-Vorbild. worldShare = Anteil der Welt bis zur Gehlinie an der Zellenhöhe; viewUnits = sichtbare Welthöhe über der Gehlinie in Units bei einer Ansicht (k2c: 13,828125 = 3,64 M zu je 3,796875 Units, Ausschnitt der Vorbilder S1 bis S3; bis GM2 waren es 5 M = 18,984375); splitScale = Maßstab einer Hälfte im Split-Screen gegen die ganze Ansicht (0,7; 0,5 wäre die halbe Höhe, gleiche Units); minFigurePx = Mindestgröße des berittenen Monarchen in px (0 = aus). tint = Multiply-Farbe und Stärke je Nacht-Event (fullMoon, bloodMoon, merchantRaid), sie tönt die gemalte Welt. glow: torchSpread = Faktor auf die Fackel-Versätze aus light.json, nur Darstellung; castleTorches = Abstand der zwei Burg-Fackeln zur Mitte in Units. Farben, Licht und Fluss der gemalten Welt stehen je Ebene in painted/<level>.json (Entscheidung 015). Fehlende Felder gelten als eingebauter Wert (k3c-data, look.rs).",
   "profiles": {
     "k2c": {
       "worldShare": 0.58,
       "viewUnits": 13.828125,
       "splitScale": 0.7,
       "minFigurePx": 40,
-      "sizes": true,
       "tint": {
         "fullMoon": { "color": [0.78, 0.86, 1], "strength": 0.5 },
         "bloodMoon": { "color": [1, 0.35, 0.3], "strength": 0.8 },
         "merchantRaid": { "color": [1, 0.86, 0.55], "strength": 0.35 }
       },
       "glow": { "torchSpread": 2, "castleTorches": 2.6 }
-    },
-    "go": {
-      "worldShare": 0.6666666666666666,
-      "viewUnits": 13.125,
-      "splitScale": 0.5,
-      "minFigurePx": 0
     }
   }
 }

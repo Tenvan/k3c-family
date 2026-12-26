@@ -11,12 +11,10 @@ use super::catalog::{BOSS_ASSETS, BossEntry, Catalog, Look, UNIT_PX};
 const END_BOSS: &str = "endboss";
 const BOSS: &str = "boss";
 
-/// Letzter Schritt des Katalogs: Größenstufen (Profil mit `sizes`), danach die Ersatz-Bosse, deren Bezug die endgültige
+/// Letzter Schritt des Katalogs: Größenstufen, danach die Ersatz-Bosse, deren Bezug die endgültige
 /// Höhe der Basisart ist.
 pub fn finish(c: &mut Catalog, read: &dyn Fn(&str) -> Result<String, Fehler>, bosses: &[BossEntry], stand_in: f64) {
-    if k3c_data::look::current().sizes
-        && let Some(z) = read("sizes.json").ok().and_then(|raw| k3c_data::sizes::load(&raw).ok())
-    {
+    if let Some(z) = read("sizes.json").ok().and_then(|raw| k3c_data::sizes::load(&raw).ok()) {
         apply(c, &z);
     }
     scale_stand_ins(c, bosses, stand_in);

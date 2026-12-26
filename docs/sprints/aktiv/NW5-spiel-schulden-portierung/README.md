@@ -75,8 +75,8 @@ keine
 | NW5.4 | `NW5.4-fenster-api.md` | Umsetzung | autonom | fertig |
 | NW5.5 | `NW5.5-mausklick-werte-seite.md` | Umsetzung | autonom | fertig |
 | NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | fertig |
-| NW5.7 | `NW5.7-start-ohne-konsole.md` | Umsetzung | autonom | in Arbeit |
-| NW5.8 | `NW5.8-review.md` | Review | autonom | offen |
+| NW5.7 | `NW5.7-start-ohne-konsole.md` | Umsetzung | autonom | fertig |
+| NW5.8 | `NW5.8-review.md` | Review | autonom | fertig |
 
 Entwurf, Dateien entstehen vor dem Aktivieren:
 
@@ -88,6 +88,7 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26, Claude: AC-01 bis AC-05 belegt (Ergebnisse NW5.1 bis NW5.7).
+Dazu erledigt: B-1442, B-1443, B-1445.
+AC-06 offen, Abnahme durch Ralf; Prüfpunkte stehen im Ergebnis von NW5.8.
+Abnahme-Ticket: B-1446.

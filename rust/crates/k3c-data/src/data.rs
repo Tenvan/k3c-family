@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use crate::source::{EMBEDDED, Source};
 use crate::{
     Fehler, balance_hints, balance_targets, biome, bosses, buildings, cargo, coop, difficulty, economy, enemies,
-    events, festival, goals, guards, hermits, hub, island_sizes, light, monarch, mounts, native, paper, render, ruins,
-    ship, sounds, story, stresstests, troops, waves, weather, world,
+    events, festival, goals, guards, hermits, hub, island_sizes, light, monarch, mounts, native, paper, ruins, ship,
+    sounds, story, stresstests, troops, waves, weather, world,
 };
 
 /// `Data` hält jede Spiel-Daten-Datei in ihrer Struktur.
@@ -33,7 +33,6 @@ pub struct Data {
     pub mounts: mounts::MountsFile,
     pub native: native::Native,
     pub paper: paper::Paper,
-    pub render: render::Render,
     pub ruins: ruins::RuinRules,
     pub cargo: cargo::CargoFile,
     pub coop: coop::CoopFile,
@@ -125,7 +124,6 @@ pub fn load_all(src: &Source) -> Result<Data, Fehler> {
         hermits: hermits::load(&read(hermits::FILE)?)?,
         native: native::load(&read(native::FILE)?)?,
         paper: paper::load(&read(paper::FILE)?)?,
-        render: render::load(&read(render::FILE)?)?,
         cargo: cargo::load(&read(cargo::FILE)?)?,
         coop: coop::load(&read(coop::FILE)?)?,
         ship: ship::load(&read(ship::FILE)?)?,

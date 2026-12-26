@@ -4,44 +4,44 @@
 
 ## Platform
 
-web
+desktop (Windows 10/11, natives Spiel in Rust)
 
 ## Users
 
-Familien am Fernseher: Couch-Koop mit einem bis vier Spielern, gemischtes Alter (auch Kinder), Xbox-Controller, Sofa-Abstand zum TV (Edge auf der Xbox). Zweite Gruppe ist der Entwickler am PC, der Werkzeug- und Testseiten nutzt. Der Server läuft im Heimnetz (Raspberry Pi 3).
+Familien und Freunde am selben PC: Couch-Koop mit einem oder zwei Spielern. Ein Spieler kann die Tastatur nutzen, die übrigen brauchen einen Controller. Zweite Gruppe ist der Entwickler, der Workbench und Studio nutzt.
 
 ## Product Purpose
 
-K3C (Family Three Crowns) ist ein Couch-Koop-Side-Scroller im Stil von Kingdom Two Crowns: Monarch zu Pferd, Münzen sammeln, Gebäude bauen, Truppen anwerben, nachts Wellen abwehren. Erfolg heißt: Die Familie startet ohne Anleitung per Pad ein Spiel und bleibt flüssig und stabil im Vollbild.
+K3C (Family Three Crowns) ist ein Couch-Koop-Side-Scroller im Stil von Kingdom Two Crowns: Monarch zu Pferd, Münzen sammeln, Gebäude bauen, Truppen anwerben, nachts Wellen abwehren; über Treppen geht es in tiefere Ebenen. Erfolg heißt: Zwei Spieler starten ohne Anleitung per Controller ein Spiel, und es läuft flüssig (Ziel 60 Hz mit zwei Ansichten).
 
 ## Positioning
 
-Ein Heimnetz-Spiel für die ganze Familie, das auf der Xbox im Browser läuft (Papierschnitt-Grafik, Split-Screen, Go-Server), ohne Store und ohne Konto.
+Ein Spiel für einen PC und zwei Spieler am geteilten Bildschirm, mit gemalter Grafik, ohne Installation, ohne Konto und ohne Netz.
 
 ## Operating Context
 
-Alle Bedienung per Gamepad (Standard-Mapping). B ist nie belegt (Edge-Zurück), View + Menu gemeinsam gehen zur Startseite. Die Landingpage bleibt dauerhaft offen und zeigt Seiten im Vollflächen-iframe, damit der Vollbildmodus über Seitenwechsel erhalten bleibt. Nach B-768 ist das Pausenmenü der Einstiegspunkt: Neues Spiel, Fortsetzen, Raum beitreten, Optionen und der Weg zu allen anderen Seiten.
+Der Paketordner lässt sich kopieren; ein Doppelklick auf `k3c-game.exe` startet das Spiel. Bedient wird mit Controller oder Tastatur, Menüs auch ohne Maus. B (oder Esc) geht in jedem Menü einen Schritt zurück; im laufenden Spiel ist B unbelegt. Spielstände und Logdatei liegen in `saves/` neben der EXE.
 
 ## Capabilities and Constraints
 
-Phaser 4, TypeScript, Vite; Spiel-Logik nur im Go-Server. Texte kommen aus `src/core/texts.de.ts` / `texts.en.ts` (Deutsch und Englisch). Logging mit Emojis, keine Sprünge im Spiel, jede Mechanik mit zwei Spielern gleichzeitig. Tickets, Sprints und Sessions nur über die Workbench-MCP-Tools.
+Rust-Workspace unter `rust/`: `k3c-sim` rechnet die Regeln, `k3c-game` zeichnet nur. Werte stehen in `data/*.json`. Menütexte gibt es in Deutsch und Englisch (`rust/crates/k3c-game/src/menu/texts_data.rs`). Keine Sprünge, nur waagerechte Bewegung; jede Mechanik gilt für zwei Spieler gleichzeitig. Nicht für den kommerziellen Gebrauch freigegeben (`LICENSE`).
 
 ## Brand Commitments
 
-Name „Family Three Crowns“ (Kurzform K3C). Verbindlich für neue Oberflächen: das Nachtblau/Gold der Landingpage (`index.html`: Nacht-Verlauf #0b1026 bis #3b3a6b, Gold #ffd166, Glas-Kacheln, grüner A-Knopf). Weitere Farbgruppen nach Bereich sind erlaubt.
+Name „Family Three Crowns“ (Kurzform K3C). Verbindlich ist der gemalte Look (Entscheidung 015); Aufbau, Maßstab und Licht beschreibt `docs/standards/bildaufbau.md`.
 
 ## Evidence on Hand
 
-Landingpage `index.html` und `src/landing/`, Pausen- und Optionsmenü `src/scenes/OptionsScene.ts`, Lobby `src/scenes/LobbyScene.ts`, Papierschnitt-Grafik unter `public/grafik/` (nicht eingecheckt, `task gen:paper`). Keine Nutzerzahlen oder Rezensionen; nichts davon erfinden.
+Spiel `rust/crates/k3c-game`, Menüs in `src/menu/`, Anzeige in `src/hud/`, gemalte Grafik unter `public/grafik/gemalt/`, Vorschau mit `task vorschau`. Keine Nutzerzahlen oder Rezensionen; nichts davon erfinden.
 
 ## Product Principles
 
-- Pad zuerst: jede Funktion ist ohne Maus und Tastatur erreichbar.
-- Aus dem Sofa lesbar: große Schrift, hoher Kontrast, nichts Wichtiges nur klein.
-- Farbe ist nie die einzige Information (Farbenblind-Symbole).
-- Ein Einstieg, wenige Ebenen: Fortsetzen ist immer mit einem Druck erreichbar.
-- Der Vollbildmodus geht nicht verloren.
+- Controller zuerst: Jede Funktion im Spiel ist ohne Maus erreichbar.
+- Aus Sofa-Abstand lesbar: große Schrift, hoher Kontrast.
+- Farbe ist nie die einzige Information.
+- Ein Einstieg, wenige Ebenen; B führt immer zurück.
+- Zwei Spieler sind der Normalfall, nicht die Ausnahme.
 
 ## Accessibility & Inclusion
 
-Lesbar aus Sofa-Abstand und vollständig mit dem Pad bedienbar sind Pflicht. Farbenblind-Symbole sind vorhanden; Farbe allein trägt keine Information.
+Lesbarkeit aus Sofa-Abstand und Bedienung per Controller sind Pflicht; Farbe allein trägt keine Information.

@@ -1,5 +1,5 @@
-//! `unsafe` bleibt aus dem Rust-Workspace heraus, außer in `k3c-devwin/src/win32/` (RU56, rust-port.md § 12);
-//! dort trägt jeder Block ein `// SAFETY:` (AC-02).
+//! `unsafe` bleibt aus dem Rust-Workspace heraus, außer in `k3c-devwin/src/win32/` (RU56) und `k3c-winconsole/src/`
+//! (NW5.7, rust-port.md § 12); dort trägt jeder Block ein `// SAFETY:` (AC-02).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode
 
 use std::fs;
@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 
 /// Schon vorhandene Ausnahmen: zählende Allocatoren für Tests (`unsafe impl GlobalAlloc`).
 const ALLOC_EXCEPTIONS: [&str; 2] = ["/k3c-alloc-probe/", "/k3c-platform/tests/alloc.rs"];
+
+/// Ordner mit Win32-Aufrufen, relativ zu `rust/crates/`.
+const WIN32_DIRS: [&str; 2] = ["k3c-devwin/src/win32", "k3c-winconsole/src"];
 
 fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {
@@ -56,7 +59,7 @@ fn kein_unsafe_ausserhalb_win32() {
     let mut bad = Vec::new();
     for f in &files {
         let n = norm(f);
-        if n.contains("/k3c-devwin/src/win32/")
+        if WIN32_DIRS.iter().any(|d| n.contains(&format!("/{d}/")))
             || ALLOC_EXCEPTIONS.iter().any(|x| n.contains(x))
             || n.ends_with("/no_unsafe.rs")
         {
@@ -67,13 +70,17 @@ fn kein_unsafe_ausserhalb_win32() {
             bad.push(n);
         }
     }
-    assert!(bad.is_empty(), "unsafe außerhalb von k3c-devwin/src/win32/: {bad:?}");
+    assert!(bad.is_empty(), "unsafe außerhalb von {WIN32_DIRS:?}: {bad:?}");
 }
 
 #[test]
 fn jeder_unsafe_block_hat_safety() {
     let mut files = Vec::new();
-    rs_files(&crates_dir().join("k3c-devwin/src/win32"), &mut files);
+    for dir in WIN32_DIRS {
+        let before = files.len();
+        rs_files(&crates_dir().join(dir), &mut files);
+        assert!(files.len() > before, "{dir} ohne Quellen");
+    }
     let mut bad = Vec::new();
     for f in &files {
         let src = fs::read_to_string(f).unwrap();

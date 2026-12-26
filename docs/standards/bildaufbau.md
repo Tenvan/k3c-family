@@ -51,8 +51,7 @@ die Welt über der Gehlinie ist also **≈ 5 M hoch** und das Bild **≈ 15 M br
 
 ### Größenstufen (LA1.1, B-1163)
 
-Die Richtwerte oben stehen als Tabelle in [`data/sizes.json`](../../data/sizes.json) und gelten im Look-Profil `k2c`
-(`look.json › sizes`; Profil `go` behält die alten Höhen). **1 M = `bezugPx` = 121,5 Spiel-px**, der berittene Monarch;
+Die Richtwerte oben stehen als Tabelle in [`data/sizes.json`](../../data/sizes.json) und gelten im ganzen Spiel. **1 M = `bezugPx` = 121,5 Spiel-px**, der berittene Monarch;
 er und seine Reittiere bleiben unverändert und sind der Bezugswert.
 
 - `stufen`: Name → sichtbare Höhe in M (z. B. `buerger` 0,6, `gegner-riese` 1,2, `boss` 1,3, `gebaeude-mittel` 1,1, `turm`

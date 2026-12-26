@@ -940,6 +940,7 @@ dependencies = [
  "k3c-rng",
  "k3c-room",
  "k3c-sim",
+ "k3c-winconsole",
  "png",
  "serde",
  "serde_json",
@@ -999,6 +1000,13 @@ dependencies = [
  "k3c-rng",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "k3c-winconsole"
+version = "0.1.0"
+dependencies = [
+ "windows",
 ]
 
 [[package]]

@@ -16,7 +16,7 @@ Der fensterunabhängige Kern: Takt, Eingabe-Zustand, Sprite-Sammlung, Schrift, F
 - Fertiges Bild: `Canvas::want_shot` wünscht es, `take_shot` liefert den `Shot` ab dem nächsten Bild; ohne Wunsch kopiert das Backend nichts.
 - Ton: `audio.rs` (Trait `AudioOut`: Klang laden oder schon dekodiert übernehmen (`load`, `add`, `free`), Stimmen spielen, deren Lautstärke gleitet; `play` und `play_loop` liefern `None`, wenn das Gerät den Start abweist, höchstens `AUDIO_VOICES` Stimmen; `play_in` schickt einen Anteil (`Echo`) in einen der Räume aus `set_rooms`, `hold` hält eine Stimme an ihrer Stelle an; `Pcm` = geteilte 16-Bit-Samples, `NullAudio`, `open_audio`). `audio/limiter.rs` ist der Begrenzer, `audio/hall.rs` der Hall (`Hall`, 16 Leitungen, etwa 0,3 % eines Kerns je klingendem Raum). `decode_audio` dekodiert ohne Gerät, auch in einem anderen Faden.
 - `window.rs`: `WindowMode` (Vollbild oder Fenster mit Größe, Lage und Rahmen), der Wunsch der App in `App::window`; die Größe des Monitors kommt über `App::monitor`.
-- `log.rs`: Log nach stderr, jede Meldung beginnt mit einem Emoji.
+- `log.rs`: Log nach stderr, jede Meldung beginnt mit einem Emoji; nach `to_file` auch in eine Logdatei (die vorige bleibt als `.alt.log`), `record` schreibt nur dorthin.
 
 ## Flow
 
