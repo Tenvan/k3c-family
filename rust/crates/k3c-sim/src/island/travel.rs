@@ -143,7 +143,9 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
         q.x = target.hub_x - 3.0;
     }
     q.vx = 0.0;
-    q.arrival_shield_for = v.monarch.arrival_shield_seconds;
+    if v.native_rules {
+        q.arrival_shield_for = v.monarch.arrival_shield_seconds;
+    }
     q.pay_cooldown = 0.5;
     q.paying = false;
     q.pay_key = None;

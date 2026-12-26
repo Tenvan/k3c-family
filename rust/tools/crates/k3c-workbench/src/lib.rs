@@ -14,9 +14,9 @@ pub mod ports;
 pub mod resmon;
 pub mod rpc;
 pub mod services;
-pub mod ticket;
 pub mod taskcat;
 pub mod taskrun;
+pub mod ticket;
 
 #[cfg(test)]
 mod nowindow_tests;

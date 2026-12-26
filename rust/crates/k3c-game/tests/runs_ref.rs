@@ -125,6 +125,9 @@ fn without_nil_edits(line: &str) -> String {
 fn without_new_fields(line: &str) -> String {
     line.replace(",\"windupSeconds\":0.7", "")
         .replace(",\"fleeSpeedFactor\":1.25", "")
+        // Ankunftsschutz (B-1447): neues Feld und sein Satz im Kommentar
+        .replace(",\"arrivalShieldSeconds\":1.5", "")
+        .replace(" arrivalShieldSeconds = Schutz nach dem Wechsel der Ebene, solange das Bild lädt (B-1447), endet mit Schlag, Skill oder Zahlen;", "")
 }
 
 /// Der Endzustand-Hash einer Wiedergabe (`balance --play`) gleicht nicht dem von Go: Die Rust-Insel hat kein JSON, gehasht

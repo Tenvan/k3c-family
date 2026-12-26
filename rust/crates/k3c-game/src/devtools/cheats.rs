@@ -81,6 +81,7 @@ impl DevOverlay {
             set_stands_on(!stands_on());
             self.menus[player].status = format!("Waldstücke: {}", if stands_on() { "an" } else { "aus" });
             self.menus[player].bad = false;
+            self.cue(CueKind::Confirm, player, "");
             return;
         }
         if a.action == "fx" {
@@ -88,6 +89,7 @@ impl DevOverlay {
             crate::view::effects::set(&a.event, on);
             self.menus[player].status = format!("{}: {}", e.label, if on { "an" } else { "aus" });
             self.menus[player].bad = false;
+            self.cue(CueKind::Confirm, player, "");
             return;
         }
         let res = match dev {
