@@ -11,7 +11,7 @@ Planung, Erzeugung und Prüfung eines Levels aus Biom, Seed und Regelsatz.
 - `level_gen.rs`: `generate`, `generate_with` (Reihenfolge: `check_count` → `validate_plan_with` → `resolve_nature` → Aufbau → Platzieren); `level.rs`: kleine Hilfen (`is_event`, `hub_chunks_of`, `check_count`); `level_entities.rs`: Burg, Portale, Ausgang, Ereignisse, Ressourcen, Skill-Punkte, Adern.
 - Geplante Chunks: `planned.rs` (`validate_plan*`), `planned_gen.rs` (`Options`, feste Objekte einsetzen), `planned_totals.rs` (Biom-Summen).
 - `min_chunks.rs`: Mindestzahl Chunks je Art (Biom `minChunks`, nur mit `Options::min_chunks`, eigener Strom).
-- Inhalte: `guards.rs` (Gegnerlager), `ruins.rs` (`ruin_hp`), `lair.rs` (`check_lair_fit`, Bau des Endbosses), `sites.rs` (Plätze an Mauerlinien, Baugrund), `lines.rs` (Hub-Plätze), `backdrop.rs` (`backdrops`, Hintergrund-Kacheln).
+- Inhalte: `guards.rs` (Gegnerlager), `ruins.rs` (`ruin_hp`), `lair.rs` (`check_lair_fit`, Bau des Endbosses), `sites.rs` (Plätze an Mauerlinien, Baugrund), `hub_room.rs` (`make_room`: Mauern und Türme rücken hinter die Häuser, `Layout::moved`), `lines.rs` (Hub-Plätze), `backdrop.rs` (`backdrops`, Hintergrund-Kacheln).
 - Natur: `nature.rs` (`resolve_nature`, `merge_nature`, `neutral_nature`, `with_nature`, `assign_variants`), `nature_check.rs` (`check_nature_values`).
 - `validate.rs`: `validate`, `validate_with` (Meldungen wörtlich wie Go). `float_text.rs`: `write_go_float` ohne `String` je Aufruf, Teil der Variantenströme.
 

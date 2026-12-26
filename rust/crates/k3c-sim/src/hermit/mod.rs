@@ -22,7 +22,8 @@ use k3c_rng::Rng;
 use crate::island::Island;
 use crate::state::hermit_view::{HermitHut, HermitPhase, HermitState};
 use crate::state::{Site, World};
-use crate::world::empty_site;
+use crate::world::hub_room::spread_hub;
+use crate::world::{empty_site, hub_of};
 
 pub mod bonus;
 pub mod pay;
@@ -111,7 +112,11 @@ impl Island {
             });
         }
         let w = &mut self.stages[top];
-        let x = w.hub_x + cfg.hub_site.offset_units;
+        let mut hall = validate::hall_site_of(&cfg);
+        if crate::world::vals(w).native_rules {
+            let _ = spread_hub(hub_of(w), 0, &data.biomes, Some(&mut hall)); // neben die Häuser (B-1437)
+        }
+        let x = w.hub_x + hall.offset_units;
         let mut site = empty_site(w, &cfg.hub_site.id, x);
         site.max_hp = entry.hp; // der Platz steht in keiner buildings.json: die HP kommen aus hermits.json
         w.sites.push(site);

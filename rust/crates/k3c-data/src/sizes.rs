@@ -81,6 +81,36 @@ pub fn load(raw: &str) -> Result<Sizes, Fehler> {
     Ok(s)
 }
 
+/// Die Breiten der gemalten Hub-Häuser (`.gemalteHaeuser`), nach denen die Insel ihre Plätze stellt (`hub_layout`, B-1437).
+/// Sie stehen neben `bauplaetze` und nicht darin: Dessen Werte gehören zum eingefrorenen Vergleich mit Go.
+pub fn painted_widths(raw: &str) -> Result<SiteWidths, Fehler> {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct File {
+        #[serde(rename = "gemalteHaeuser")]
+        painted: SiteWidths,
+    }
+    let w = decode::<File>("data/sizes.json", raw)?.painted;
+    check("data/sizes.json", w.validate())?;
+    Ok(w)
+}
+
+impl SiteWidths {
+    /// Burg, Turm, Mauer und Lager brauchen eine Breite, keine Breite und Lücke ist negativ.
+    fn validate(&self) -> Result<(), String> {
+        let missing = ["tower", "wall", "storage"]
+            .into_iter()
+            .find(|k| !self.widths.contains_key(*k));
+        if let Some(k) = missing {
+            return Err(format!("gemalteHaeuser.breiten.{k} fehlt"));
+        }
+        if self.castle <= 0.0 || self.gap < 0.0 || self.widths.values().any(|v| *v < 0.0) {
+            return Err("gemalteHaeuser: Burg größer 0, Lücke und Breiten nicht negativ".to_string());
+        }
+        Ok(())
+    }
+}
+
 /// Liest sizes.json aus der Quelle; fehlt die Datei oder ist sie ungültig, gibt es keine Stufen (Meldung auf stderr).
 pub fn from_source(src: &Source) -> Option<Sizes> {
     match src

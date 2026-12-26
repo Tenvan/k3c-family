@@ -52,6 +52,14 @@ pub struct WallSite {
     pub zone: i64,
 }
 
+/// Ein gerückter Mauer- oder Turm-Platz: Art, alter und neuer Ort in Units (`hub_room.rs`).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct MovedSite {
+    pub kind: String,
+    pub from: f64,
+    pub to: f64,
+}
+
 /// Go: `level.Ruin`, eine Ruine im Level: Art und X-Position in Units.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -159,6 +167,9 @@ pub struct Layout {
     /// Verteilte Mauer- und Turm-Plätze je Seite und Zone (nicht Teil der level-Nachricht).
     #[serde(skip)]
     pub sites: Vec<WallSite>,
+    /// Plätze aus `sites`, die den Häusern des Hubs Platz gemacht haben (`hub_room.rs`, B-1437).
+    #[serde(skip)]
+    pub moved: Vec<MovedSite>,
     /// Orte (X) der Plätze auf freiem Baugrund.
     #[serde(skip)]
     pub free_ground: Vec<f64>,

@@ -21,6 +21,27 @@
       "wall": 1.0
     }
   },
+  "gemalteHaeuser": {
+    "notes": "Breite der gemalten Hub-Häuser in Units: doppelter Abstand vom Fußpunkt zum weiter entfernten Bildrand (Alpha > 16), die breiteste aus allen Stufen, allen vier Welten und dem Gerüst, auf Zehntel aufgerundet. Neu messen, wenn ein Haus neu gemalt wird; ein Test (props/sizes_sites_tests.rs) hält Werte und Bilder gleich. Mit nativen Regeln stellt die Insel ihre Hub-Plätze je Tiefe so weit nach außen, dass zwischen den Häusern mindestens luecke Units frei bleiben (k3c-data/src/hub_layout.rs, B-1437). data/hub.json bleibt unverändert (eingefrorene Vergleiche). Breite 0 (Treppen) = kein Haus: bleibt an seinem Platz und schiebt nichts. Turm und Mauer der ersten Zone rücken je Seite hinter das äußerste Haus, mit derselben Lücke. hermitHall ist das Bauwerk des Einsiedlers (Dojo, Schrein). bauplaetze darüber sind die Breiten der alten Grafik; sie bleiben für die eingefrorenen Vergleiche stehen, das Spiel liest sie nicht.",
+    "luecke": 1.0,
+    "zahlAbstand": 4.0,
+    "burg": 15.2,
+    "breiten": {
+      "workshop": 7.3,
+      "bowyer": 6.5,
+      "armory": 8.1,
+      "storage": 7.6,
+      "barracks": 7.1,
+      "tavern": 6.8,
+      "healer": 7.1,
+      "smithy": 7.1,
+      "hermitHall": 6.5,
+      "stairsUp": 0.0,
+      "stairsDown": 0.0,
+      "tower": 3.9,
+      "wall": 3.0
+    }
+  },
   "stufen": {
     "gegner-winzig": {
       "m": 0.3,

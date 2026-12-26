@@ -11,7 +11,6 @@ use std::sync::{Arc, OnceLock};
 use k3c_data::biome::Biome;
 use k3c_data::hub::HubData;
 use k3c_level::level::generate_with;
-use k3c_level::lines::HubSite;
 use k3c_level::planned_gen::Options as LevelOptions;
 use k3c_level::rules::Rules;
 use k3c_level::types::{NatureValues, PlannedChunk};
@@ -32,6 +31,7 @@ use values_room::values;
 pub mod base;
 pub mod cycle;
 pub mod forest;
+pub mod hub_room;
 pub mod hub_sites;
 pub mod lava;
 pub mod lines;
@@ -60,6 +60,7 @@ use links::{add_ruin_sites, apply_preset, new_hub_site, preset_for, ruin_site, v
 use ship::add_ship_site;
 use values_room::default_values;
 
+pub use hub_room::level_sites;
 pub use step::step;
 
 #[cfg(test)]
@@ -127,6 +128,8 @@ pub struct Options {
     pub lair: Option<bool>,
     /// Kandidaten-hub.json; `None` = die hub.json des Wertesatzes.
     pub hub: Option<Arc<HubData>>,
+    /// `hub` hat schon die Plätze nach Hausbreite (`hub_room::spread_hub`): Mauern und Türme rücken hinter die Häuser.
+    pub spread: bool,
     /// Wertesatz der Welt; `None` = Basis-Wertesatz (`default_values`).
     pub vals: Option<Arc<WorldValues>>,
     /// Regelsatz des Level-Generators; `None` = der der eingebetteten Daten (`base`). Go: die Paket-Variablen.
@@ -148,25 +151,12 @@ pub fn hub_of(w: &World) -> &HubData {
         .unwrap_or_else(|| EMPTY.get_or_init(HubData::default))
 }
 
-/// Go: `HubData.LevelSites`: die Hub- und Insel-Plätze für den Generator, in Dateireihenfolge (sites, dann islandSites).
-pub fn level_sites(h: &HubData) -> Vec<HubSite> {
-    h.sites
-        .iter()
-        .chain(&h.island_sites)
-        .map(|s| HubSite {
-            kind: s.kind.clone(),
-            offset_units: s.offset_units,
-        })
-        .collect()
-}
-
 /// Go: `CreateWorld`: baut den Startzustand einer Stufe.
 pub fn create_world(b: &Biome, seed: &str, opts: &Options) -> Result<World, String> {
     let base = base()?;
     let rules = opts.rules.clone().unwrap_or_else(|| Arc::clone(&base.rules));
     let v = opts.vals.clone().unwrap_or_else(default_values);
-    // Kandidat oder hub.json der Welt: Level und Stufe rechnen mit denselben Plätzen (B-983)
-    let hub_sites = level_sites(opts.hub.as_deref().unwrap_or(&v.hub));
+    let (hub_sites, spread) = hub_room::sites_for(opts, &v);
     let lo = LevelOptions {
         planned: opts.planned.clone(),
         chunk_count: opts.chunk_count,
@@ -176,10 +166,10 @@ pub fn create_world(b: &Biome, seed: &str, opts: &Options) -> Result<World, Stri
         min_chunks: v.native_rules, // B-1380
         lair_gap: v.native_rules,   // B-1428
     };
-    let lv = generate_with(b, seed, &lo, &rules).map_err(|e| e.to_string())?;
+    let mut lv = generate_with(b, seed, &lo, &rules).map_err(|e| e.to_string())?;
+    hub_room::make_room(&mut lv, spread, b.depth, &base.data.biomes, &rules);
     let speed = if opts.cycle_speed == 0.0 { 1.0 } else { opts.cycle_speed };
-    let hub_x = lv.hub_center_units;
-    let castle_hp = v.buildings.get("castle").map_or(0.0, |c| c.hp);
+    let (hub_x, castle_hp) = (lv.hub_center_units, v.buildings.get("castle").map_or(0.0, |c| c.hp));
     let mut w = World {
         seed: seed.to_string(),
         biome: b.clone(),
@@ -299,6 +289,7 @@ pub fn place_entities(w: &mut World, v: &WorldValues, rules: &Rules) {
     forest::grow_forest(w, v);
     crate::unit::camp_guard::plant_camp_trees(w, v);
     vein::place_vein_rocks(w, v);
+    hub_room::clear_ground(w);
     crate::portal::sync_portals(w);
 }
 

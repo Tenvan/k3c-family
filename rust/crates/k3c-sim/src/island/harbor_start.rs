@@ -58,8 +58,11 @@ pub fn plant_harbor_trees(w: &mut World, v: &WorldValues) {
     let mut dx = -half + step / 2.0;
     while dx < half {
         let x = hx + dx;
-        let on_site = w.sites.iter().any(|s| (s.x - x).abs() < SITE_GAP);
-        if dx.abs() > START_GAP.max(crate::world::forest::CLEARING_RADIUS) && !on_site {
+        // auch die alten Orte gerückter Plätze (B-1437): sonst wüchsen in alten Spielständen neue Bäume
+        let sites = w.sites.iter().map(|s| s.x).chain(w.level.moved.iter().map(|m| m.from));
+        let on_site = sites.into_iter().any(|at| (at - x).abs() < SITE_GAP);
+        let cleared = crate::world::hub_room::on_cleared_ground(w, x);
+        if dx.abs() > START_GAP.max(crate::world::forest::CLEARING_RADIUS) && !on_site && !cleared {
             let variant = crate::unit::camp_guard::nearest_variant(w, hx + dx);
             let id = w.new_id();
             w.nodes.push(ResourceNode {

@@ -11,7 +11,7 @@ use k3c_level::types::WallSite;
 
 use super::base::base;
 use super::hub_of;
-use crate::state::data::has_depth;
+use super::hub_room::{guards_camp, stands};
 use crate::state::{Site, World};
 
 /// Go: `siteSpec`: ein anzulegender Platz.
@@ -28,11 +28,8 @@ pub fn world_site_specs(w: &World) -> Result<Vec<SiteSpec>, String> {
     let mut out: Vec<SiteSpec> = Vec::new();
     let native = w.vals.as_ref().is_some_and(|v| v.native_rules);
     for s in &hub_of(w).sites {
-        if w.biome.depth < s.from_depth || (s.needs_deeper && !has_depth(biomes, w.biome.depth + 1)) {
+        if !stands(s, w.biome.depth, biomes, native) {
             continue;
-        }
-        if native && s.top_only && w.biome.depth > 0 {
-            continue; // ECO1.6: Produktion nur ganz oben, unten bauen nur Kampfgebäude
         }
         out.push(SiteSpec {
             kind: s.kind.clone(),
@@ -67,7 +64,7 @@ pub fn line_open(w: &World, s: &Site) -> bool {
 
 /// Der Freiraum-Radius um einen Mauer- oder Turm-Platz (Go: `level.DefaultSitePlacement().ClearRadiusUnits`, die
 /// eingebetteten Werte). Ohne lesbare Daten 0: dann sperrt nichts.
-fn clear_radius() -> f64 {
+pub(super) fn clear_radius() -> f64 {
     base().map_or(0.0, |b| b.rules.site_placement.clear_radius_units)
 }
 
@@ -77,9 +74,12 @@ fn blocks(n: &crate::state::ResourceNode, x: f64, radius: f64) -> bool {
 }
 
 /// Go: `siteCleared`: Im Freiraum um `x` steht kein Baum und kein Fels.
+/// Auf dem gerückten Baugrund der ersten Zone sperren die Wächter-Bäume eines Lagers nicht (B-1437).
 pub fn site_cleared(w: &World, x: f64) -> bool {
     let radius = clear_radius();
-    !w.nodes.iter().any(|n| blocks(n, x, radius))
+    let ground = !w.level.moved.is_empty() && w.level.free_ground.contains(&x);
+    let mut near = w.nodes.iter().filter(|n| blocks(n, x, radius));
+    near.all(|n| ground && guards_camp(w, n.x))
 }
 
 /// Go: `blockersAt`: die Bäume und Felsen im Freiraum um `x`, als Indizes in `w.nodes`.

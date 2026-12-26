@@ -8,8 +8,8 @@ use super::node_mark::apply_marked_by;
 use super::save::{HubSave, SiteSave, counted, key, take_one};
 use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants, site_by_key};
 use super::{Site, World};
-use crate::island::storage_place::moved_site;
 use crate::unit::camp_guard::restore_tavern;
+use crate::world::hub_room::moved_site;
 
 /// Go: `applyHub`: legt einen gespeicherten Hub auf eine frisch erzeugte Stufe.
 pub fn apply_hub(w: &mut World, h: &HubSave) {
@@ -59,18 +59,18 @@ fn apply_removed(w: &mut World, h: &HubSave) {
     w.pickups.retain(|p| !hit(&mut taken, &key(&p.kind, p.x)));
 }
 
-/// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage, sonst der umgezogene seiner Seite (B-1391).
-fn place_of(w: &World, saved: &SiteSave) -> Option<usize> {
-    site_by_key(w, &key(&saved.kind, saved.x)).or_else(|| moved_site(w, &saved.kind, saved.x))
+/// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage, sonst der umgezogene (B-1391, B-1437).
+pub(super) fn place_of(w: &World, kind: &str, x: f64) -> Option<usize> {
+    site_by_key(w, &key(kind, x)).or_else(|| moved_site(w, kind, x))
 }
 
 /// Go: `applySite`: legt einen gespeicherten Bauplatz auf seinen Platz (`place_of`); gibt es ihn in dieser Version nicht
 /// mehr, passiert nichts.
 pub fn apply_site(w: &mut World, saved: &SiteSave) {
-    if place_of(w, saved).is_none() {
+    if place_of(w, &saved.kind, saved.x).is_none() {
         restore_tavern(w, &saved.kind, saved.x);
     }
-    let Some(si) = place_of(w, saved) else {
+    let Some(si) = place_of(w, &saved.kind, saved.x) else {
         return;
     };
     let state = match saved.state.as_str() {

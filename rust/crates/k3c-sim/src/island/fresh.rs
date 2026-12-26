@@ -90,6 +90,7 @@ fn build(w: &World, seed: &str, lair: bool, vals: &Arc<WorldValues>) -> Result<F
             chunk_count: w.chunk_count,
             lair: Some(lair),
             hub: w.hub_data.clone(),
+            spread: vals.native_rules,
             vals: Some(Arc::clone(vals)),
             ..Options::default()
         }

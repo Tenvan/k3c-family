@@ -10,6 +10,7 @@ use super::fehler::Fehler;
 use super::links::{is_fighter, is_soldier, make_fighter, plot_x, profession_of, spawn_vagrant, values};
 use super::omit::{is_zero_f64, is_zero_i64};
 use super::save::{HubSave, TroopSave, key};
+use super::save_apply::place_of;
 use super::{Plot, ResourceNode, Site, World, WorldValues};
 use crate::unit::arrivals::per_day;
 use crate::unit::spot::restore;
@@ -119,7 +120,7 @@ pub fn site_by_key(w: &World, k: &str) -> Option<usize> {
 /// keine Bäume.
 pub fn apply_plots(w: &mut World, h: &HubSave) {
     for saved in &h.sites {
-        let Some(si) = site_by_key(w, &key(&saved.kind, saved.x)) else {
+        let Some(si) = place_of(w, &saved.kind, saved.x) else {
             continue;
         };
         let v = values(w);
@@ -220,6 +221,14 @@ pub fn apply_vagrants(w: &mut World, h: &HubSave) {
     }
 }
 
+/// Der Arbeitsplatz `kind@x` eines gespeicherten Bürgers, auch wenn der Platz seither gerückt ist (B-1437).
+fn work_site_of(w: &World, k: &str) -> Option<usize> {
+    site_by_key(w, k).or_else(|| {
+        let (kind, x) = k.rsplit_once('@')?;
+        place_of(w, kind, x.parse().ok()?)
+    })
+}
+
 /// Go: `applyTroops`: ersetzt die Truppen des Hubs durch die gespeicherten (Rüstung und Plätze müssen schon gesetzt sein);
 /// die Art ist geprüft (`validate_economy`).
 pub fn apply_troops(w: &mut World, h: &HubSave) {
@@ -229,7 +238,7 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
         restore(w, ti);
         if t.serving() {
             let hp = values(w).troops.get("peasant").map_or(0.0, |d| d.hp);
-            let work_site = site_by_key(w, &t.work_site).map(|si| w.sites[si].id);
+            let work_site = work_site_of(w, &t.work_site).map(|si| w.sites[si].id);
             let troop = &mut w.troops[ti];
             troop.serve();
             troop.hp = hp;

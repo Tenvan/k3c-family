@@ -8,11 +8,13 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use k3c_data::Data;
-use k3c_data::hub::HubData;
+use k3c_data::hub::{HubData, HubSite};
 use k3c_level::types::{NatureValues, PlannedChunk};
 
+use crate::hermit::validate::hall_site_of;
 use crate::state::links::{validate_hub_data_in, values_of};
 use crate::world::base::base;
+use crate::world::hub_room::spread_hub;
 use crate::world::{Options as WorldOptions, create_world, empty_site, hub_of};
 
 use super::Island;
@@ -220,6 +222,13 @@ fn create_stage(
         check_chunk_count(&data.island_sizes, count).map_err(|e| format!("insel: Stufe mit Tiefe {d}: {e}"))?;
     }
     let (lair, boss) = lair_options(b.first, d, data, vals.native_rules);
+    let hub = match b.hub.as_deref().filter(|_| vals.native_rules) {
+        Some(h) => {
+            let mut hall = hall_site(b, d);
+            Some(Arc::new(spread_hub(h, d, &data.biomes, hall.as_mut()))) // B-1437
+        }
+        None => b.hub.clone(),
+    };
     let wo = WorldOptions {
         cycle_speed,
         time: start_time,
@@ -227,7 +236,8 @@ fn create_stage(
         chunk_count: count,
         nature: opts.nature_for(d, b.first, &data.biomes),
         lair,
-        hub: b.hub.clone(),
+        hub,
+        spread: vals.native_rules,
         vals: Some(Arc::clone(vals)),
         rules: None,
     };
@@ -240,9 +250,15 @@ fn create_stage(
     Ok(w)
 }
 
+/// Der Platz des Bauwerks auf der Stufe der Tiefe `d` laut data/hermits.json; `None` ohne Einsiedler.
+fn hall_site(b: &IslandBuild, d: i64) -> Option<HubSite> {
+    b.world.features.hermit.as_ref().filter(|_| d == 0)?;
+    Some(hall_site_of(&b.data.hermits))
+}
+
 /// Was die Insel nach `create_world` noch anhängt: ihre leeren Plätze und die Bäume am Hafen. Die Vergleichsstufe fürs
 /// Speichern (`fresh.rs`) braucht genau dasselbe.
-pub(super) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::WorldValues) {
+pub(crate) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::WorldValues) {
     let island_sites = hub_of(w).island_sites.clone();
     for s in &island_sites {
         let x = w.hub_x + s.offset_units;

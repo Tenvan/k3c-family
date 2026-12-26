@@ -80,18 +80,13 @@ fn load_biomes(src: &Source, enemies: &BTreeMap<String, enemies::EnemyData>) -> 
     Ok(out)
 }
 
-/// `load_game` wie `load_all`, dazu mit dem Abstand der Hub-Plätze nach Gebäudebreite (LA3.1, `hub_layout`). Für das
-/// Spiel; die Go-Vergleiche laden mit `load_all` die rohe `hub.json`.
+/// `load_game` lädt die Daten für das Spiel wie `load_all` und prüft dazu `sizes.json`: Aus ihr kommen die Breiten, nach
+/// denen die Insel ihre Hub-Plätze stellt (`hub_layout`, B-1437). Die Plätze selbst bleiben hier wie in `hub.json`.
 pub fn load_game(src: &Source) -> Result<Data, Fehler> {
-    let mut d = load_all(src)?;
-    let sizes = crate::sizes::load(&src.read(crate::sizes::FILE)?)?;
-    let half = d
-        .biomes
-        .iter()
-        .fold(f64::INFINITY, |m, b| m.min(b.hub_width_units / 2.0));
-    crate::hub_layout::spread(&mut d.hub, &sizes.sites, half)
-        .map_err(|e| Fehler::Pruefung(format!("data/sizes.json: {e}")))?;
-    Ok(d)
+    let sizes = src.read(crate::sizes::FILE)?;
+    crate::sizes::load(&sizes)?;
+    crate::sizes::painted_widths(&sizes)?;
+    load_all(src)
 }
 
 /// `load_all` lädt alle Spiel-Daten aus src und macht die Prüfungen, die Go beim Laden macht, auch die über

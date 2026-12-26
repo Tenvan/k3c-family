@@ -78,7 +78,13 @@ fn platz_des_bauwerks_liegt_an_der_oberflaeche_ab_hub_stufe_2() {
     let top = &isl.stages[0];
     let s = hall(&isl);
     assert_eq!(s.kind, "hermitHall");
-    assert_eq!(s.x, top.hub_x + data.hermits.hub_site.offset_units);
+    let armory = top.sites.iter().find(|s| s.kind == "armory").expect("Rüstkammer");
+    let from = data.hermits.hub_site.offset_units;
+    let near = s.x - armory.x;
+    assert!(
+        s.x >= top.hub_x + from && (7.0..12.0).contains(&near),
+        "neben der Rüstkammer: {near}"
+    );
     assert_eq!(
         (s.state.as_str(), s.max_hp),
         ("unpaid", 200.0),

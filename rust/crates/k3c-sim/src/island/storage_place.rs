@@ -6,17 +6,14 @@
 //! Mauern und Türme (auch noch nicht gebaute Plätze) zählen zur Wehranlage: Sie dürfen zwischen Lager und Mauer stehen,
 //! wenn dort kein Platz ist, ein anderes Gebäude nur, wenn es keine Lücke für das Lager lässt.
 
-use std::sync::OnceLock;
-
-use k3c_data::Source;
 use k3c_data::hub::{HubData, HubSite};
-use k3c_data::sizes::{self, SiteWidths};
 use k3c_level::rules::Rules;
 
 use super::Island;
 use crate::state::common::{outer_wall, sign};
 use crate::state::{Site, World};
 use crate::unit::spot::effect_x;
+use crate::world::hub_room::widths;
 use crate::world::vals;
 
 const KIND: &str = "storage";
@@ -25,19 +22,10 @@ const SIDES: [f64; 2] = [-1.0, 1.0];
 const DEFAULT_WIDTH: f64 = 6.0;
 /// So nah am Lager steht, wer gerade daran baut.
 const AT_SITE: f64 = 1.0;
-/// Bis zu diesem Abstand zur Mauer nimmt das Lager einen Platz mit freier Lücke nach allen Seiten.
-const NEAR_WALL: f64 = 10.0;
+/// Bis zu diesem Abstand zur Mauer nimmt das Lager einen Platz mit freier Lücke nach allen Seiten;
+/// der Turm der ersten Zone passt dazwischen.
+const NEAR_WALL: f64 = 12.0;
 const EPS: f64 = 1e-9;
-
-fn widths() -> &'static SiteWidths {
-    static TABLE: OnceLock<SiteWidths> = OnceLock::new();
-    TABLE.get_or_init(|| {
-        let raw = Source::Embedded.read(sizes::FILE).ok();
-        raw.and_then(|r| sizes::load(&r).ok())
-            .map(|s| s.sites)
-            .unwrap_or_default()
-    })
-}
 
 fn half_width(kind: &str) -> f64 {
     let fallback = if kind.starts_with("stairs") { 0.0 } else { DEFAULT_WIDTH };
@@ -68,7 +56,7 @@ fn free_slot(h: &HubData, r: &Rules, side: f64, slot: f64) -> Option<f64> {
 /// Die hub.json `h` für die nativen Regeln: ein Lager je Seite auf dem Platz direkt vor der innersten Mauer. Wer dort
 /// steht (Heilplatz links, Rüstkammer rechts), rückt auf den nächsten freien Platz zur Burg; links ist das der alte Platz
 /// des Lagers. Die Plätze des Levels ändern sich dadurch nicht, sein Generator sieht dieselben belegten Stellen.
-pub(super) fn with_storages(h: &HubData, r: &Rules) -> HubData {
+pub(crate) fn with_storages(h: &HubData, r: &Rules) -> HubData {
     let mut h = h.clone();
     let Some(i) = h.island_sites.iter().position(|s| s.kind == KIND) else {
         return h;
@@ -169,19 +157,8 @@ fn place(w: &World, side: f64, own: i64) -> Option<f64> {
 
 /// Das Lager der Seite `side` (Index in `w.sites`); Ruinen aus dem Level bleiben, wo sie stehen.
 pub(crate) fn storage_on(w: &World, side: f64) -> Option<usize> {
-    on_side(w, KIND, side)
-}
-
-fn on_side(w: &World, kind: &str, side: f64) -> Option<usize> {
-    let own = |s: &Site| s.kind == kind && !s.ruin && sign(s.x - w.hub_x) == side;
+    let own = |s: &Site| s.kind == KIND && !s.ruin && sign(s.x - w.hub_x) == side;
     w.sites.iter().position(own)
-}
-
-/// Der Platz eines gespeicherten Gebäudes, das nicht mehr dort steht: Ein Lager zieht mit den Mauern um, Heilplatz und
-/// Rüstkammer haben ihm Platz gemacht (`with_storages`).
-pub(crate) fn moved_site(w: &World, kind: &str, x: f64) -> Option<usize> {
-    let moves = matches!(kind, "storage" | "healer" | "armory") && vals(w).native_rules;
-    moves.then(|| on_side(w, kind, sign(x - w.hub_x))).flatten()
 }
 
 /// Steht gerade jemand am Lager und baut, baut aus oder repariert? Dann zieht es erst danach um.

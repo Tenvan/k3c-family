@@ -5,6 +5,7 @@ pub mod biome;
 pub mod error;
 mod float_text;
 pub mod guards;
+pub mod hub_room;
 pub mod lair;
 pub mod lair_gap;
 pub mod level;

@@ -57,14 +57,9 @@ fn welt_plaetze_wirken_in_level_und_sim() {
     add_island_player(&mut isl, 0);
     add_island_player(&mut isl, 1);
     let w = &isl.stages[0];
-    for (kind, want) in [("bowyer", -32.0), ("tavern", -28.0)] {
-        let x = site_x(w, kind);
-        assert!(
-            x == Some(w.hub_x + want),
-            "{kind}: Lage {x:?}, erwartet {}",
-            w.hub_x + want
-        );
-    }
+    // Die Häuser rücken auseinander (B-1437), ihre Reihenfolge kommt aus der Welt
+    let out = |kind: &str| w.hub_x - site_x(w, kind).unwrap_or_else(|| panic!("{kind} fehlt"));
+    assert!(out("tavern") >= 28.0 && out("bowyer") >= 32.0 && out("tavern") < out("bowyer"));
     // Der Generator rechnet mit denselben Plätzen wie die Stufe: gleiches Level mit den Plätzen der Welt.
     let values = world.values.clone().expect("aufgelöster Wertesatz");
     let lo = LevelOptions {
@@ -77,9 +72,15 @@ fn welt_plaetze_wirken_in_level_und_sim() {
         lair_gap: values.native_rules,
     };
     let b = base().unwrap_or_else(|e| panic!("{e}"));
+    let mut rolled = w.level.sites.clone(); // Mauern und Türme, ehe sie den Häusern Platz machten
+    for s in &mut rolled {
+        if let Some(m) = w.level.moved.iter().find(|m| m.kind == s.kind && m.to == s.x) {
+            s.x = m.from;
+        }
+    }
     let want = generate_with(&w.biome, &w.seed, &lo, &b.rules).unwrap_or_else(|e| panic!("{e}"));
     assert!(
-        want.sites == w.level.sites && want.hub_center_units == w.hub_x,
+        want.sites == rolled && want.hub_center_units == w.hub_x,
         "Level der Stufe weicht vom Level mit den Plätzen der Welt ab"
     );
     let base_world = quiet_world();

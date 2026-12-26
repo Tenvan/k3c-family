@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 
+use k3c_data::Source;
 use k3c_level::rules::Rules;
 
 use super::*;
@@ -256,7 +257,7 @@ fn handwerker_liefern_im_lager_ihrer_seite() {
                 .filter(|t| t.job.as_ref().is_some_and(|j| j.r#type == "carry"))
             {
                 assert!(
-                    (t.x - w.hub_x).abs() > 40.0,
+                    (t.x - w.hub_x).abs() > 31.0,
                     "Träger läuft bis {} zur Burg",
                     t.x - w.hub_x
                 );

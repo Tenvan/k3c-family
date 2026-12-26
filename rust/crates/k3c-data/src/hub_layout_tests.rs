@@ -1,119 +1,131 @@
 use super::*;
 use crate::source::Source;
 
-fn all_sites(h: &HubData) -> impl Iterator<Item = &HubSite> {
-    h.sites.iter().chain(&h.island_sites)
+fn widths() -> SiteWidths {
+    let raw = Source::Embedded.read(crate::sizes::FILE).expect("sizes.json");
+    crate::sizes::painted_widths(&raw).expect("sizes.json")
+}
+
+/// Alle Plätze stehen, wie auf der obersten Stufe.
+fn all(_: &HubSite) -> bool {
+    true
+}
+
+/// Ganz unten stehen nur Heilplatz, Kaserne und Lager.
+fn deep(s: &HubSite) -> bool {
+    !s.top_only
+}
+
+fn hub(stands: Stands) -> HubData {
+    let mut h = crate::load_all(&Source::Embedded).expect("Daten").hub;
+    spread(&mut h, &widths(), stands, None);
+    h
+}
+
+fn side_of<'a>(h: &'a HubData, side: f64, stands: Stands) -> Vec<&'a HubSite> {
+    let sites = h.sites.iter().chain(&h.island_sites).filter(|s| stands(s));
+    let mut v: Vec<_> = sites.filter(|s| s.offset_units * side > 0.0).collect();
+    v.sort_by(|a, b| a.offset_units.abs().total_cmp(&b.offset_units.abs()));
+    v
 }
 
 #[test]
-fn kein_paar_benachbarter_plaetze_ueberlappt() {
-    let d = crate::load_game(&Source::Embedded).expect("Daten");
-    let w = crate::sizes::load(&Source::Embedded.read(crate::sizes::FILE).unwrap())
-        .unwrap()
-        .sites;
-    for side in [-1.0_f64, 1.0] {
-        let mut v: Vec<&HubSite> = all_sites(&d.hub).filter(|s| s.offset_units * side > 0.0).collect();
-        v.sort_by(|a, b| a.offset_units.abs().total_cmp(&b.offset_units.abs()));
-        let mut edge = w.castle / 2.0;
-        for s in v.into_iter().filter(|s| width_of(&w, &s.kind) > 0.0) {
-            let half = width_of(&w, &s.kind) / 2.0;
-            let left = s.offset_units.abs() - half;
+fn haeuser_turm_und_mauer_halten_die_luecke() {
+    let w = widths();
+    for stands in [&all as Stands, &deep] {
+        let h = hub(stands);
+        for (i, side) in [-1.0, 1.0].into_iter().enumerate() {
+            let mut edge = w.castle / 2.0;
+            for s in side_of(&h, side, stands) {
+                let half = width_of(&w, &s.kind) / 2.0;
+                if half == 0.0 {
+                    continue;
+                }
+                let left = s.offset_units.abs() - half;
+                assert!(left + 1e-9 >= edge + w.gap, "{} bei {}", s.kind, s.offset_units);
+                edge = s.offset_units.abs() + half;
+            }
+            let g = ground(&h, &w, stands)[i];
+            let half = width_of(&w, "tower") / 2.0;
+            assert!(g.tower - half + 1e-9 >= edge + w.gap, "Turm {}", g.tower);
+            let free = g.wall - g.tower - half - width_of(&w, "wall") / 2.0;
             assert!(
-                left + 1e-9 >= edge + w.gap,
-                "{} bei {} überlappt (links {left}, Rand {edge})",
-                s.kind,
-                s.offset_units
+                free + 1e-9 >= w.gap && g.wall - g.tower >= w.pay_gap,
+                "Mauer {}",
+                g.wall
             );
-            edge = s.offset_units.abs() + half;
         }
     }
 }
 
 #[test]
-fn turm_und_mauer_stehen_hinter_den_gebaeuden() {
-    let d = crate::load_game(&Source::Embedded).expect("Daten");
-    let w = crate::sizes::load(&Source::Embedded.read(crate::sizes::FILE).unwrap())
-        .unwrap()
-        .sites;
-    let outer = all_sites(&d.hub)
-        .filter(|s| width_of(&w, &s.kind) > 0.0)
-        .map(|s| s.offset_units.abs() + width_of(&w, &s.kind) / 2.0)
-        .fold(0.0, f64::max);
-    let p = &d.hub.site_placement;
-    assert!(
-        p.zone1_tower_units - 1.9 >= outer + w.gap - 1e-9,
-        "Turm {} liegt in den Gebäuden (bis {outer})",
-        p.zone1_tower_units
-    );
-    assert!(p.zone1_wall_units - p.zone1_tower_units >= w.pay_gap - 1e-9);
-}
-
-#[test]
-fn rohe_hub_json_bleibt_wie_fuer_go() {
+fn reihenfolge_seite_und_treppen_bleiben() {
     let raw = crate::load_all(&Source::Embedded).expect("Daten").hub;
-    let game = crate::load_game(&Source::Embedded).expect("Daten").hub;
-    assert_ne!(raw.sites, game.sites, "die Plätze müssen sich verschieben");
-    assert_eq!(raw.sites.len(), game.sites.len());
-    for (a, b) in raw.sites.iter().zip(&game.sites) {
-        assert_eq!(a.kind, b.kind);
+    let new = hub(&all);
+    for side in [-1.0, 1.0] {
+        let kinds = |h: &HubData| -> Vec<String> {
+            let v = side_of(h, side, &all).into_iter().filter(|s| s.kind != STORAGE);
+            v.map(|s| s.kind.clone()).collect()
+        };
+        assert_eq!(kinds(&raw), kinds(&new));
+    }
+    for (a, b) in raw.sites.iter().zip(&new.sites) {
         assert!(
-            b.offset_units.abs() >= a.offset_units.abs() - 1e-9,
-            "{} rückt nur nach außen",
+            b.offset_units.abs() >= a.offset_units.abs(),
+            "{} rückt nach außen",
             a.kind
         );
-        assert_eq!(a.offset_units.signum(), b.offset_units.signum());
+        if a.kind.starts_with("stairs") {
+            assert_eq!(a, b);
+        }
     }
 }
 
+/// Fehlt eine Breite, die die Insel braucht, lädt das Spiel nicht.
 #[test]
-fn zu_breite_gebaeude_sind_ein_fehler() {
-    let mut h = crate::load_all(&Source::Embedded).expect("Daten").hub;
-    let mut w = SiteWidths {
-        castle: 15.0,
-        gap: 1.5,
-        ..SiteWidths::default()
-    };
-    w.widths.insert("armory".into(), 120.0);
-    assert!(spread(&mut h, &w, 50.0).is_err());
+fn fehlende_breiten_sind_ein_fehler() {
+    let e = crate::sizes::painted_widths(r#"{"gemalteHaeuser": {"burg": 15, "breiten": {"tower": 4, "wall": 3}}}"#);
+    assert!(e.unwrap_err().to_string().contains("storage"));
+    let e = crate::sizes::painted_widths("{}");
+    assert!(e.is_err());
 }
 
 #[test]
-fn spread_ist_stabil_bei_zweitem_lauf() {
-    let mut h = crate::load_game(&Source::Embedded).expect("Daten").hub;
-    let w = crate::sizes::load(&Source::Embedded.read(crate::sizes::FILE).unwrap())
-        .unwrap()
-        .sites;
+fn zweiter_lauf_aendert_nichts() {
+    let mut h = hub(&all);
     let before = h.clone();
-    spread(&mut h, &w, 50.0).unwrap();
+    spread(&mut h, &widths(), &all, None);
     assert_eq!(before, h);
 }
 
-/// B-1371: Die Plätze des Spiels stehen fest; eine Welt ohne Einsiedler darf sich nicht verschieben.
+/// Was auf der Stufe nicht steht, schiebt nichts und bleibt.
 #[test]
-fn plaetze_des_spiels_stehen_fest() {
-    let d = crate::load_game(&Source::Embedded).expect("Daten");
-    let got: Vec<(&str, f64)> = all_sites(&d.hub)
-        .map(|s| (s.kind.as_str(), (s.offset_units * 100.0).round() / 100.0))
-        .collect();
-    let want = [
-        ("workshop", -16.0),
-        ("bowyer", -31.5),
-        ("stairsUp", 16.0),
-        ("stairsDown", 8.0),
-        ("healer", -46.6),
-        ("tavern", -38.9),
-        ("barracks", 24.0),
-        ("smithy", 31.75),
-        ("armory", 40.0),
-        ("storage", -24.0),
-    ];
-    assert_eq!(got, want);
-    let p = &d.hub.site_placement;
-    assert_eq!(
-        (
-            (p.zone1_tower_units * 100.0).round(),
-            (p.zone1_wall_units * 100.0).round()
-        ),
-        (5305.0, 5705.0)
-    );
+fn fehlende_haeuser_schieben_nicht() {
+    let raw = crate::load_all(&Source::Embedded).expect("Daten").hub;
+    let h = hub(&deep);
+    for (a, b) in raw.sites.iter().zip(&h.sites).filter(|(a, _)| !deep(a)) {
+        assert_eq!(a, b);
+    }
+    assert!(ground(&h, &widths(), &deep)[1].wall < ground(&hub(&all), &widths(), &all)[1].wall);
+}
+
+/// Das Bauwerk des Einsiedlers rückt als letztes Haus vor dem Lager mit.
+#[test]
+fn bauwerk_steht_zwischen_den_anderen_und_dem_lager() {
+    let w = widths();
+    let mut h = crate::load_all(&Source::Embedded).expect("Daten").hub;
+    for s in &mut h.island_sites {
+        s.offset_units = 40.0;
+    }
+    let mut hall = HubSite {
+        kind: "hermitHall".into(),
+        offset_units: 48.0,
+        ..HubSite::default()
+    };
+    spread(&mut h, &w, &all, Some(&mut hall));
+    let at = |kind: &str| {
+        let s = h.sites.iter().chain(&h.island_sites).find(|s| s.kind == kind);
+        s.expect("Platz").offset_units
+    };
+    assert!(at("armory") < hall.offset_units && hall.offset_units < at("storage"));
 }

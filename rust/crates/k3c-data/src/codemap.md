@@ -8,7 +8,7 @@ Lader und Datenstrukturen aller JSON-Dateien aus `data/` samt den Prüfungen bei
 
 - `lib.rs`: Moduleinträge, `Fehler` (`Lesen`, `Json`, `Pruefung`; Text wie in Go), interne Helfer `decode` und `check`; reexportiert `Data`, `load_all`, `load_game`, `Source`.
 - `source.rs`: `Source` (`Dir` oder `Embedded`), `from_env` (`K3C_DATA_DIR`, sonst `data` neben der EXE, sonst eingebettet), `choose`, `read(name)`.
-- `data.rs`: `Data` (alle Dateien), `biome_ids`, `load_game`, `load_all`. `hub_layout.rs` (`spread`) rückt Hub-Plätze beim Laden nach der Gebäudebreite auseinander (nur Rust).
+- `data.rs`: `Data` (alle Dateien), `biome_ids`, `load_game`, `load_all`. `hub_layout.rs` (`spread`, `ground`) rechnet die Hub-Plätze nach der Breite der gemalten Häuser (`sizes::painted_widths`) und Turm und Mauer der ersten Zone dahinter; angewandt von `k3c-sim/src/world/hub_room.rs`.
 - Sim und Wirtschaft: `economy`, `troops`, `enemies`, `bosses`, `buildings`, `hub`, `monarch`, `waves`, `events`, `goals`, `story`, `difficulty`, `island_sizes`, `ship`, `guards`, `ruins`; neu für Rust (Go kennt sie nicht): `cargo`, `coop`, `festival`, `hermits`, `mounts`, `weather`.
 - Welt und Level: `biome`, `world` (Kopf der Welt-Dateien, `path`, `valid_id`), `ordered` (`Ordered<V>`: JSON-Objekt in Datei-Reihenfolge).
 - Balancing: `balance_hints`, `balance_targets` (`load_targets`).

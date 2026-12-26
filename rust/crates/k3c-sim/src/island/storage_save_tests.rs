@@ -65,11 +65,15 @@ fn alter_stand_mit_einem_lager_behaelt_es_links() {
     let w = &loaded.stages[0];
     let state = |side| w.sites[storage_on(w, side).expect("Lager")].state.as_str();
     assert_eq!((state(-1.0), state(1.0)), ("built", "unpaid"));
-    assert_eq!(at(w, -1.0), 40.0, "hinter der innersten Mauer statt bei 24");
+    assert_eq!(
+        (at(w, -1.0) * 100.0).round(),
+        4785.0,
+        "hinter der innersten Mauer statt bei 24"
+    );
     let healer = w.sites.iter().find(|s| s.kind == "healer").expect("Heilplatz");
     assert_eq!(
-        (healer.state.as_str(), healer.x - w.hub_x),
-        ("built", -24.0),
+        (healer.state.as_str(), ((healer.x - w.hub_x) * 100.0).round()),
+        ("built", -2420.0),
         "der Heilplatz tauscht den Platz"
     );
 }
@@ -149,11 +153,12 @@ fn ohne_native_regeln_bleibt_ein_lager_bei_24() {
         (offset(w, "healer"), offset(&isl.stages[0], "armory")),
         (Some(-40.0), Some(40.0))
     );
+    let cm = |x: Option<f64>| x.map(|x| (x * 100.0).round());
     let native = island();
     let top = &native.stages[0];
     assert_eq!(
-        (offset(top, "healer"), offset(top, "armory")),
-        (Some(-24.0), Some(32.0)),
+        (cm(offset(top, "healer")), cm(offset(top, "armory"))),
+        (Some(-2420.0), Some(4070.0)),
         "machen dem Lager Platz"
     );
     for side in SIDES {

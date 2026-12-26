@@ -54,16 +54,7 @@ pub fn generate_with(b: &Biome, seed: &str, o: &Options, rules: &Arc<Rules>) -> 
     if o.min_chunks {
         g.fill_min_chunks(&free, &nature);
     }
-    let chunks: Vec<Chunk> = g
-        .kinds
-        .iter()
-        .enumerate()
-        .map(|(i, k)| Chunk {
-            index: i as i64,
-            kind: k.clone(),
-            start_units: i as f64 * g.cw,
-        })
-        .collect();
+    let chunks = g.chunks();
     let mut entities = g.entities(&chunks).map_err(Fehler::Level)?;
     if g.b.lair {
         entities.push(Entity {
@@ -83,6 +74,7 @@ pub fn generate_with(b: &Biome, seed: &str, o: &Options, rules: &Arc<Rules>) -> 
         chunk_width_units: g.cw,
         hub_center_units: g.hub,
         free_ground: free_ground(&sites),
+        moved: Vec::new(),
         ruins: g.ruins_of(&chunks),
         guards: g.guards_of(&chunks),
         backdrops: backdrops(&b.id, seed, b.backdrop_variants, width),
@@ -126,6 +118,17 @@ fn weights(o: &Ordered<f64>) -> Vec<Weight> {
 }
 
 impl Gen {
+    /// Die Chunks des Levels aus ihren gewürfelten Arten.
+    fn chunks(&self) -> Vec<Chunk> {
+        let kinds = self.kinds.iter().enumerate();
+        let chunk = |(i, k): (usize, &String)| Chunk {
+            index: i as i64,
+            kind: k.clone(),
+            start_units: i as f64 * self.cw,
+        };
+        kinds.map(chunk).collect()
+    }
+
     /// Go: `frame`, legt Chunk-Anzahl, Hub in der Mitte, Ausgang und Rand fest. Mit eingestellter Anzahl (`count`)
     /// entfällt der Wurf der Länge; ohne bleibt die Reihenfolge der Würfe wie bisher.
     pub(crate) fn frame(&mut self) {
