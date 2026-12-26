@@ -246,15 +246,15 @@ fn marken_am_boden_liegen_hinter_den_figuren() {
     );
 }
 
-/// Startfilm und Menükulisse zeigen Figuren, aber keine Marke der Spieler oder Gruppen.
+/// Startfilm und Menükulisse zeigen Figuren, aber keine Marke der Spieler oder Gruppen; nur hinter dem Menü
+/// sieht man die geraubte Krone eines Gegners (B-1462).
 #[test]
 fn film_und_kulisse_haben_keine_marken() {
     for scenery in [Scenery::Film, Scenery::Menu] {
         let order = ringed(scenery);
-        assert!(
-            !order.is_empty() && order.iter().all(|o| o.0 == BODY),
-            "{scenery:?}: {order:?}"
-        );
+        let signs = order.iter().filter(|o| o.0 != BODY).count();
+        let crowns = usize::from(scenery == Scenery::Menu);
+        assert!(!order.is_empty() && signs == crowns, "{scenery:?}: {order:?}");
     }
 }
 

@@ -81,6 +81,14 @@ impl Actors {
     }
 
     /// enemyMarks zeichnet Beutesack, geraubte Krone und Lebensbalken eines Gegners.
+    pub fn enemy_crown(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, e: &Enemy) {
+        if e.crown.is_some() {
+            // Kronenraub: der Gegner trägt die Krone über dem Kopf, mit Beute über dem Sack
+            let foot = stolen_crown_foot(self.top_px(fg), has_loot(e.carried_gold));
+            self.crown(dst, (c, fg, e.x), foot);
+        }
+    }
+
     pub fn enemy_marks(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, e: &Enemy, on_top: Option<i64>) {
         let Some(a) = marks_anchor(c, fg, e.x) else {
             return;
@@ -89,10 +97,7 @@ impl Actors {
         if has_loot(e.carried_gold) {
             self.ground_sign(dst, (c, fg, e.x), Badge::new(LOOT_SIGN, loot_center(top)), fg.ui);
         }
-        if e.crown.is_some() {
-            // Kronenraub: der Gegner trägt die Krone über dem Kopf, mit Beute über dem Sack
-            self.crown(dst, (c, fg, e.x), stolen_crown_foot(top, has_loot(e.carried_gold)));
-        }
+        self.enemy_crown(dst, c, fg, e);
         if wears_bar(e, on_top) {
             life(dst, a, ENEMY_BAR, top, (bar_fraction(e.hp, e.max_hp), fg.ui));
         }

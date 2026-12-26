@@ -90,12 +90,18 @@ impl Actors {
                 class: Class::Enemy,
                 id: e.id,
             };
+            // B-1462: hinter dem Menü sieht man von den Zeichen nur die geraubte Krone
+            let crown_only = !marks && f.scenery == crate::view::frame::Scenery::Menu;
             if self.draw_figure(dst, c, k, e.x)
-                && (marks || e.crown.is_some()) // B-1462: die geraubte Krone sieht man auch hinter dem Menü
+                && (marks || crown_only && e.crown.is_some())
                 && let Some(fg) = self.figs.get(&k)
             {
                 dst.layer(SIGNS);
-                self.enemy_marks(dst, c, fg, e, on_top);
+                if crown_only {
+                    self.enemy_crown(dst, c, fg, e);
+                } else {
+                    self.enemy_marks(dst, c, fg, e, on_top);
+                }
                 dst.layer(0);
             }
         }
