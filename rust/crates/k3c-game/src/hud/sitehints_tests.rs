@@ -85,7 +85,7 @@ fn zwei_monarchen_getrennt_und_angezahltes_gold_zaehlt() {
 }
 
 #[test]
-fn naeherer_bezahlbarer_bauplatz_geht_vor() {
+fn grund_am_horn_steht_auch_neben_naeherem_bauplatz() {
     let mut w = empty_stage();
     let horn = w.players[0].x;
     w.players[0].x += 1.0;
@@ -98,7 +98,7 @@ fn naeherer_bezahlbarer_bauplatz_geht_vor() {
         x: horn + 1.5,
         ..Site::default()
     });
-    assert_eq!(kind(&w, 0), HintKind::None, "der Bauplatz ist näher");
+    assert!(matches!(kind(&w, 0), HintKind::HornNeeds(_)), "der Bauplatz ist näher");
     w.players[0].x = horn;
     assert!(matches!(kind(&w, 0), HintKind::HornNeeds(_)), "das Horn ist näher");
 }
@@ -159,15 +159,15 @@ fn am_ende_der_stufen_kein_hinweis() {
     assert_eq!(kind(&w, 1), HintKind::NeedsHub);
 }
 
-/// Das Horn steht 2,5 Units vor der Mauer, dazwischen sind beide in Reichweite.
+/// Das Horn steht 2,5 Units vor der Mauer, dazwischen sind beide in Reichweite: Der Grund am Horn geht vor.
 #[test]
-fn zwischen_mauer_und_horn_gilt_das_naehere() {
+fn zwischen_mauer_und_horn_gilt_der_grund_am_horn() {
     let mut w = empty_stage();
     let (wall, horn) = (w.sites[0].x, w.players[0].x);
     w.hub_level = 1;
     w.players[0].x = wall + 0.4 * (horn - wall);
     w.players[1].x = wall + 0.6 * (horn - wall);
-    assert_eq!(kind(&w, 0), HintKind::NeedsHub, "näher an der Mauer");
+    assert!(matches!(kind(&w, 0), HintKind::HornNeeds(_)), "näher an der Mauer");
     assert!(matches!(kind(&w, 1), HintKind::HornNeeds(_)), "näher am Horn");
     w.players[0].x = (wall + horn) / 2.0;
     assert!(matches!(kind(&w, 0), HintKind::HornNeeds(_)), "gleich weit: das Horn");

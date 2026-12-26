@@ -31,15 +31,20 @@ pub fn combat_hint(w: &World, p: &Player, isl: Option<&IslandRef>) -> Option<(Hi
     Some((kind, st.price))
 }
 
-/// Der fehlende Schritt am nächsten Ort in Zahl-Reichweite (Horn, sonst Turm oder Mauer) mit Preis bzw. Hub-Stufe: nur im
-/// Stand und nur, wenn kein bezahlbarer Bauplatz gleich nah oder näher liegt.
+/// Der fehlende Schritt in Zahl-Reichweite, nur im Stand. Der Grund am Horn steht immer da (B-1243): Er nennt keine
+/// Taste, und am Tor liegen Mauer und Turm oft näher als das Horn. Sonst gilt der nächste Ort (Horn, Turm oder Mauer),
+/// und nur, wenn kein bezahlbarer Bauplatz gleich nah oder näher liegt.
 pub fn missing_step(w: &World, p: &Player, isl: Option<&IslandRef>) -> Option<(HintKind, i64)> {
     if p.vx.abs() >= HALT_SPEED {
         return None;
     }
     let v = w.vals.as_ref()?;
+    let horn = horn_missing(w, v, p);
+    if let Some((_, kind @ HintKind::HornNeeds(_), n)) = horn {
+        return Some((kind, n));
+    }
     // Bei gleichem Abstand gewinnt das Horn: `min_by` behält das erste
-    let (away, kind, n) = [horn_missing(w, v, p), locked_site(w, v, p)]
+    let (away, kind, n) = [horn, locked_site(w, v, p)]
         .into_iter()
         .flatten()
         .min_by(|a, b| a.0.total_cmp(&b.0))?;
