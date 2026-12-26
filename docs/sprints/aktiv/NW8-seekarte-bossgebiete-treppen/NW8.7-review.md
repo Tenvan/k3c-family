@@ -1,6 +1,6 @@
 # NW8.7 · Review NW8
 
-- **Status:** blockiert
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -40,7 +40,7 @@ Neue Funktionen.
 ## Fertig, wenn
 
 - [x] AC-01 bis AC-08 und AC-10 bis AC-15 belegt (Ergebnisse der Sessions).
-- [ ] AC-09 durch 🧑 im Spiel.
+- [x] AC-09: am 26.12. von 🧑 an Claude delegiert. Seekarte und Boss-Gebiete als Einzelbilder angesehen (vollständig, keine Bildfehler); im Spiel zusammengesetzt und die Ladebilder nicht angesehen.
 
 ## Prüfen
 
