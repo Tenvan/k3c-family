@@ -97,7 +97,7 @@ tasks:
         bun tools/sync/main.ts $args
         # Spieldaten ohne Doku
         rm -f "$p"/data/*.md "$p"/data/*/*.md
-        rm -f "$p"/k3c-*win.exe # Rest früherer Pakete: das Cheat-Fenster (B-1400)
+        rm -f "$p/k3c-devwin.exe" # Rest früherer Pakete: das Cheat-Fenster (B-1400); fester Name, ohne Treffer scheitert ein Muster (CI)
       # Lizenzdatei (B-1121): Liste der Lizenz-Seite (`k3c-game licenses`) plus Lizenztexte aller gelinkten Rust-Crates
       # (tools/rustpaket, `cargo metadata`); erst in eine .tmp-Datei, damit ein Abbruch keine halbe Datei hinterlässt
       - 'bun tools/rustpaket/main.ts lizenzen -exe "{{.PAKET}}/k3c-game.exe" -rust rust > "{{.PAKET}}/LIZENZEN.txt.tmp" && mv "{{.PAKET}}/LIZENZEN.txt.tmp" "{{.PAKET}}/LIZENZEN.txt"'
