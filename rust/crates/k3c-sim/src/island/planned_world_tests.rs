@@ -115,6 +115,10 @@ fn fester_baum_laesst_sich_markieren() {
             ..PlayerCommand::default()
         },
     ];
+    // B-1455: der Baum steht allein, sonst gehört er zur Reihe des Waldes daneben
+    for n in &mut isl.stages[0].nodes {
+        n.gone |= n.kind == "tree" && (n.x - x).abs() >= 0.01;
+    }
     let mut tm = 0.0;
     while tm < 3.0 {
         let p = &mut isl.stages[0].players[p1];

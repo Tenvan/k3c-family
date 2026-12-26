@@ -1,6 +1,6 @@
-//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (äußere 5 je Seite, kleine Gruppen höchstens 5 zugleich).
+//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (äußere 5 je Seite, höchstens 3 Marken je Stück).
 
-use super::{OUTER, SMALL_LIMIT, stands};
+use super::{OUTER, STAND_MARKS, stands};
 use crate::enemies::testutil::quiet_world;
 use crate::state::{ResourceNode, World};
 use crate::world::vals;
@@ -32,14 +32,15 @@ fn markable(w: &World, i: usize) -> bool {
 }
 
 #[test]
-fn luecke_ueber_drei_units_trennt_und_hub_streifen_trennt() {
+fn erst_eine_halbe_bildschirmbreite_trennt() {
     let mut xs = row(300.0, 10, 1.0);
-    xs.extend(row(320.0, 10, 1.0)); // Lücke 11 > 3
+    xs.extend(row(318.0, 10, 1.0)); // Lücke 9: dieselbe Reihe
+    xs.extend(row(350.0, 10, 1.0)); // Lücke 23 > 20
     let w = with_trees(&xs);
     let v = vals(&w);
     let s = stands(&w, &v);
     assert_eq!(s.len(), 2, "{s:?}");
-    assert_eq!((s[0].trees.len(), s[1].trees.len()), (10, 10));
+    assert_eq!((s[0].trees.len(), s[1].trees.len()), (20, 10));
 }
 
 #[test]
@@ -60,19 +61,22 @@ fn grosses_waldstueck_nur_aeussere_fuenf_je_seite_und_nachrueckend() {
 }
 
 #[test]
-fn kleine_gruppen_hoechstens_fuenf_zugleich() {
+fn hoechstens_drei_marken_je_waldstueck() {
     let w0 = quiet_world();
-    let mut w = with_trees(&row(w0.hub_x + 40.0, 8, 10.0)); // 8 Einzelbäume
-    for i in 0..SMALL_LIMIT {
+    let mut xs = row(w0.hub_x + 40.0, 5, 10.0);
+    xs.push(w0.hub_x + 110.0); // eine zweite Reihe
+    let mut w = with_trees(&xs);
+    for i in 0..STAND_MARKS {
         assert!(markable(&w, i), "Baum {i}");
         w.nodes[i].marked = true;
     }
-    assert!(!markable(&w, SMALL_LIMIT), "sechster zugleich");
+    assert!(!markable(&w, STAND_MARKS), "vierter zugleich");
+    assert!(markable(&w, 5), "die andere Reihe zählt für sich");
     w.nodes[0].gone = true; // einer gefällt
-    assert!(markable(&w, SMALL_LIMIT), "danach wieder frei");
+    assert!(markable(&w, STAND_MARKS), "danach wieder frei");
 }
 
-/// Zwei Spieler teilen das Limit: Hat Spieler 1 fünf Einzelbäume markiert, bietet der sechste auch Spieler 2 kein
+/// Zwei Spieler teilen das Limit: Hat Spieler 1 drei Bäume einer Reihe markiert, bietet der vierte auch Spieler 2 kein
 /// Markier-Zahlziel mehr; nach einer Rodung wieder.
 #[test]
 fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
@@ -91,7 +95,7 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
             ..ResourceNode::default()
         });
     }
-    for i in 0..SMALL_LIMIT {
+    for i in 0..STAND_MARKS {
         w.nodes[i].marked = true;
     }
     let v = vals(&w);

@@ -1,8 +1,8 @@
 //! WD1.2 (B-1204): Waldstücke und die Rodungsregel. Bäume, deren Abstand höchstens `STAND_GAP` Units ist, bilden ein
 //! Waldstück; eine Lichtung überbrückt die Lücke (sie trennt nicht), der baumfreie Hub-Streifen trennt links und rechts.
 //! Ein Waldstück ab `MIN_STAND_FRACTION` der Stufenbreite Länge heißt groß: Markierbar sind nur die `OUTER` äußersten
-//! Bäume je Seite (nachrückend, wenn Randbäume fallen). Einzelbäume und kleine Gruppen sind frei markierbar, aber nur
-//! `SMALL_LIMIT` zugleich je Stufe. Nur mit nativen Regeln auf der Oberfläche. Bäume der Plantage sind ausgenommen.
+//! Bäume je Seite (nachrückend, wenn Randbäume fallen). Einzelbäume und kleine Gruppen sind frei markierbar. In jedem
+//! Waldstück sind höchstens `STAND_MARKS` Bäume zugleich markiert. Nur mit nativen Regeln auf der Oberfläche. Bäume der Plantage sind ausgenommen.
 //!
 //! Abweichung von „halbe Stufenbreite“ (Ticket B-1204, Annahme 2): Der Hub-Streifen teilt den Wald in zwei Hälften zu etwa
 //! 0,45 der Breite; mit 0,5 wäre nie ein Waldstück groß. Darum 0,25.
@@ -10,12 +10,12 @@
 use crate::state::{ResourceNode, World, WorldValues};
 use crate::world::forest::{CLEARING_RADIUS, clearing_centres, forest_active};
 
-/// Größte Lücke in Units zwischen zwei Bäumen eines Waldstücks.
-pub const STAND_GAP: f64 = 3.0;
+/// Größte Lücke in Units zwischen zwei Bäumen eines Waldstücks: etwa eine halbe Bildschirmbreite (B-1455).
+pub const STAND_GAP: f64 = 20.0;
 /// Zahl der markierbaren äußeren Bäume je Seite eines großen Waldstücks.
 pub const OUTER: usize = 5;
-/// Höchstzahl gleichzeitig markierter Bäume außerhalb großer Waldstücke je Stufe.
-pub const SMALL_LIMIT: usize = 5;
+/// Höchstzahl gleichzeitig markierter Bäume je Waldstück, für beide Spieler zusammen (B-1455).
+pub const STAND_MARKS: usize = 3;
 /// Mindestlänge eines großen Waldstücks als Anteil der Stufenbreite.
 pub const MIN_STAND_FRACTION: f64 = 0.25;
 
@@ -27,7 +27,7 @@ pub struct Stand {
     pub big: bool,
     /// Alle stehenden Bäume des Stücks, nach x.
     pub trees: Vec<i64>,
-    /// Die Bäume, die man gerade markieren darf (große Stücke: die äußeren 5 je Seite; kleine: leer, siehe `small_ok`).
+    /// Die Bäume an Rand großer Stücke (die äußeren 5 je Seite); bei kleinen leer, dort zählt nur `STAND_MARKS`.
     pub outer: Vec<i64>,
 }
 
@@ -104,16 +104,12 @@ pub fn tree_markable(w: &World, v: &WorldValues, n: &ResourceNode) -> bool {
     let Some(st) = all.iter().find(|s| s.trees.contains(&n.id)) else {
         return true;
     };
-    if st.big {
-        return st.outer.contains(&n.id);
-    }
-    let marked_small = all
+    let marked = st
+        .trees
         .iter()
-        .filter(|s| !s.big)
-        .flat_map(|s| s.trees.iter())
         .filter(|id| w.node(**id).is_some_and(|t| t.marked))
         .count();
-    marked_small < SMALL_LIMIT
+    (!st.big || st.outer.contains(&n.id)) && marked < STAND_MARKS
 }
 
 #[cfg(test)]
