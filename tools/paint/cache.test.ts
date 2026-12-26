@@ -40,6 +40,19 @@ describe('schluessel', () => {
     alle().forEach((k, i) => expect(k).not.toBe(vorher[i]));
   });
 
+  it('ändert sich mit importierten Dateien fremder Gruppen, nicht mit anderen (B-1416)', () => {
+    lege('assets/mine/floor.ts', "import './edge';\n");
+    lege('assets/mine/edge.ts', 'eins\n');
+    lege('assets/mine/rest.ts', 'eins\n');
+    lege('assets/king/index.ts', "import { x } from '../mine/floor';\n");
+    const [king, folk] = alle();
+    lege('assets/mine/rest.ts', 'zwei\n');
+    expect(alle()).toEqual([king, folk]);
+    lege('assets/mine/edge.ts', 'zwei\n');
+    expect(alle()[0]).not.toBe(king);
+    expect(alle()[1]).toBe(folk);
+  });
+
   it('übersieht Tests, andere Dateien und Zeilenenden', () => {
     const vorher = alle();
     lege('assets/king/x.test.ts', 'zwei\n');

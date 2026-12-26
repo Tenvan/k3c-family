@@ -50,7 +50,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
 | [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
 | [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | eingeplant | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
-| [B-1416](B-1416-malwerkzeug-bemerkt-aenderungen-in-fremden-gruppen-nicht.md) | DEV | Problem | mittel | eingeplant | TI2 | Malwerkzeug bemerkt Änderungen in mitbenutzten Gruppen nicht |
 | [B-1417](B-1417-eigene-welten-mit-gemalter-landschaft-und-siedlung.md) | CLI | Idee | hoch | eingeplant | TI4 | Ägypten, Sengoku und Britannien haben ihre eigene gemalte Landschaft und Siedlung |
 | [B-1418](B-1418-besondere-bauten-je-welt.md) | SIM | Idee | mittel | eingeplant | TI6 | Jede eigene Welt hat besondere Bauten mit eigener Wirkung |
 | [B-1420](B-1420-leute-gehen-natuerlich.md) | CLI | Idee | hoch | eingeplant | NW8 | Bürger und Truppen gehen und laufen natürlich |
