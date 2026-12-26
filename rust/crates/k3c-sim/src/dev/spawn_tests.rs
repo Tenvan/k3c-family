@@ -89,3 +89,12 @@ fn spawn_macht_buerger_aus_bauer_und_landstreicher() {
     assert!(new[..2].iter().all(|t| t.serving()), "Bauern im Dienst: {new:?}");
     assert!(new[2..].iter().all(|t| t.is_wild()), "Landstreicher wild: {new:?}");
 }
+
+/// B-1460: Handwerker sind Bürger mit Werkzeuggürtel.
+#[test]
+fn spawn_macht_handwerker() {
+    let (data, mut isl, index) = island_with_player("dev-spawn-h");
+    dev_spawn_units(&mut isl, &data.difficulty, index, "troop", "craftsman", 2).expect("spawn");
+    let new = &isl.stages[0].troops[isl.stages[0].troops.len() - 2..];
+    assert!(new.iter().all(|t| t.serving() && t.hammer), "{new:?}");
+}

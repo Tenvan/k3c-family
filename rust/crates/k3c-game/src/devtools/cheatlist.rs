@@ -57,7 +57,8 @@ pub const EVENTS: [(&str, &str); 3] = [
     ("merchantRaid", "Händler-Überfall"),
 ];
 
-const SPAWNS: [(&str, &str, &str, i64); 6] = [
+const SPAWNS: [(&str, &str, &str, i64); 7] = [
+    ("troop", "craftsman", "Handwerker", 5),
     ("troop", "archer", "Schützen", 10),
     ("enemy", "goblin", "Goblins", 5),
     ("enemy", "goblinArcher", "Goblin-Schützen", 5),

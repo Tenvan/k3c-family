@@ -9,8 +9,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | Rang | Projekt | Ziel | Datei |
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
-| 2 | GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | – | [GML-gemalter-look.md](GML-gemalter-look.md) |
-| 3 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | – | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
+| 2 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | – | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
 
 ## Ruht
 
@@ -28,6 +27,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | BAS · Neue Basis: Münzskala, Baumschule, Hafen | [BAS-basis-werte-baumschule-hafen.md](BAS-basis-werte-baumschule-hafen.md) |
 | BED · Bedienung & HUD | [BED-bedienung-hud.md](BED-bedienung-hud.md) |
 | GEB · Gebäude-Grafik | [GEB-gebaeude-grafik.md](GEB-gebaeude-grafik.md) |
+| GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | [GML-gemalter-look.md](GML-gemalter-look.md) |
 | GRA · Grafik | [GRA-grafik.md](GRA-grafik.md) |
 | KMP · Kampf, Bosse, Events | [KMP-kampf-bosse-events.md](KMP-kampf-bosse-events.md) |
 | KRT · Kritische Fragen | [KRT-kritische-fragen.md](KRT-kritische-fragen.md) |

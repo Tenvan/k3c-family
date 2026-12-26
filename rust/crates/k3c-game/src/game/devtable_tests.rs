@@ -65,6 +65,16 @@ fn dev_key_view_toggles() {
     assert!(!g.dev.help, "F1 im Aufnahme-Modus gewirkt");
 }
 
+// B-1457: Aus dem Menü ins Spiel ist die Tastenübersicht zu, auch wenn sie davor offen war.
+#[test]
+fn spielstart_schliesst_die_tastenuebersicht() {
+    let (mut g, _) = dev_game(false);
+    (g.dev.help, g.mode) = (true, super::Mode::Menu);
+    g.apply_step(crate::view::screen::Step::default());
+    assert!(g.mode == super::Mode::Play, "im Spiel");
+    assert!(!g.dev.help);
+}
+
 // AC-02: F7 hält an, erneut F7 rechnet einen Takt; F8 beendet den Halt, danach schaltet es den Zeitraffer über den
 // ersten Spieler weiter; F6 lädt neu und meldet einen Fehler als Cue.
 #[test]

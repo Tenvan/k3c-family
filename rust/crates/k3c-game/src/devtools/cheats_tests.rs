@@ -391,3 +391,6 @@ fn cheat_menu_spawns_and_effects() {
         );
     }
 }
+
+#[path = "cheats_input_tests.rs"]
+mod cheats_input_tests;

@@ -6,6 +6,7 @@ use super::data::{CombatMode, combat_mode};
 use super::spots::{CombatSpot, SpotKind, clear_of_sites};
 use super::squad::return_banner;
 use super::{is_soldier, player_by_id, troop_side};
+use crate::island::errand::built_stairs;
 use crate::state::common::outer_wall;
 use crate::state::links::crowned;
 use crate::state::{Player, Site, Troop, World, WorldValues};
@@ -70,9 +71,11 @@ fn beyond_wall(w: &World, p: &Player, side: f64) -> Option<f64> {
     outer_wall(w, side).map(|wall| (p.x - wall.x) * side)
 }
 
-/// Ausgerückt und wieder hinter dem Tor. Eine fehlende Mauer entlässt niemanden.
+/// Wieder hinter dem Tor. Vor dem Ausrücken nur in einer Stufe ohne gebaute Treppe (B-1453): sonst geht das Gefolge
+/// durch den Hof mit in die andere Ebene. Eine fehlende Mauer entlässt niemanden.
 fn came_home(w: &World, p: &Player) -> bool {
-    p.banner_out && beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
+    let stairs = ["stairsDown", "stairsUp"].iter().any(|k| built_stairs(w, k).is_some());
+    (p.banner_out || !stairs) && beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
 }
 
 /// Reitet der Monarch durch das andere Tor hinaus, wechselt die Seite des Banners mit ihm.

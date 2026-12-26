@@ -7,6 +7,7 @@ use std::path::Path;
 use super::domains::sync_sprint_domain;
 use super::next_lanes::{MODELS, check_lane, insert_field};
 use super::planning::{Session, field_line, fields, parse_sprint, parse_ticket};
+use super::project_status::{follow_project, project_of, work_of};
 use super::projects::{check_project_ref, set_project};
 use super::projects_tables::sync_project_sprint;
 use super::relations::{FIELD_DUP, FIELD_REPLACE, check_rel_format, ticket_relations};
@@ -167,6 +168,12 @@ pub fn set(root: &Path, id: &str, values: &BTreeMap<String, String>) -> Result<S
         follow(&mut c, &r, text)?;
     }
     c.apply()?;
+    // B-1464: der Projektstatus folgt der Arbeit
+    if let Some(work) = work_of(r.kind, &values)
+        && let Some(project) = project_of(root, id)
+    {
+        c.notes.extend(follow_project(root, &project, work));
+    }
     Ok(c.notes.join("\n"))
 }
 

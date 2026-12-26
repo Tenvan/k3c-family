@@ -7,6 +7,7 @@ use k3c_sim::state::PlayerCommand;
 
 use super::env::Env;
 use super::log::Level;
+use super::shelfwatch::stalled_hammer;
 use super::types::{EMPTY_FOR_SECS, MonarchState, Room, TICK_HZ, WAIT_FOR_SECS};
 use crate::store::Stamp;
 
@@ -56,6 +57,11 @@ impl Room {
         self.reset_scale_on_phase(env);
         self.won_now = !won && self.isl.won;
         self.tick += 1;
+        if self.tick % (10 * TICK_HZ) == 0
+            && let Some(leute) = stalled_hammer(&self.isl.stages[0])
+        {
+            self.log(env, Level::Info, "🔨 Hammer liegt im Regal", &[("leute", &leute)]);
+        }
         // der Tag zählt bei Tagesanbruch weiter (world_cycle.go)
         let dawn = self.isl.stages[0].cycle.day > day;
         let sent = self.push_states_saved(env);

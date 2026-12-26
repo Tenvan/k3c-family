@@ -43,6 +43,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | erledigt |
 | NW16 | Hinweise an Horn, Turm, Mauer und Schiff | aktiv |
 | NW17 | Der Hub wächst mit, Häuser stehen frei | aktiv |
+| NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | geplant |
+| NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | geplant |
+| NW20 | Projektstatus folgt der Arbeit | geplant |
 
 ## Nicht-Ziele
 

@@ -102,6 +102,7 @@ fn gefolge_nimmt_keinen_schildholer_und_schuetzen_am_boden_zuerst() {
     w.troops[up].tower_id = Some(4242);
     let down = troop(&mut w, "archer", 0.0, 1.0);
     w.players[0].banner = 1;
+    w.players[0].x = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
     let pid = w.players[0].id;
     step_combat(&mut w, &v);
     assert_eq!((w.troops[up].group, w.troops[down].group), (0, pid), "Boden vor Turm");
@@ -110,10 +111,35 @@ fn gefolge_nimmt_keinen_schildholer_und_schuetzen_am_boden_zuerst() {
     assert_ne!(w.troops[fetch].group, pid, "Schildholer nie");
 }
 
+/// B-1453: Ohne Treppe ist das Gefolge hinter dem Tor weg, auch wenn der Monarch nie weit ausgerückt war; je Spieler für sich.
+#[test]
+fn hinter_der_mauer_ist_das_gefolge_weg() {
+    let (mut w, _, right) = both_stage();
+    let v = vals(&w);
+    spawn_soldiers(&mut w, 2);
+    let spot = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
+    for p in &mut w.players {
+        (p.banner, p.x) = (1, spot);
+    }
+    step_combat(&mut w, &v);
+    w.players[0].x = right - 1.0;
+    step_combat(&mut w, &v);
+    assert_eq!((w.players[0].banner, squad_size(&w, 0)), (0, (0, 0)));
+    assert_eq!(w.players[1].banner, 1, "der andere behält sein Banner");
+}
+
+/// Eine gebaute Treppe nach unten: Dann darf das Gefolge vor dem Ausrücken in den Hof (B-1453).
+fn built_stairway(w: &mut World) {
+    let mut s = w.sites[0].clone();
+    (s.id, s.kind, s.state) = (w.new_id(), "stairsDown".into(), "built".into());
+    w.sites.push(s);
+}
+
 #[test]
 fn gefolge_darf_in_den_hof_und_wird_erst_nach_dem_ausritt_entlassen() {
     let (mut w, _, right) = both_stage();
     let v = vals(&w);
+    built_stairway(&mut w);
     spawn_soldiers(&mut w, 1);
     let spot = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
     w.players[0].banner = 1;
@@ -145,6 +171,7 @@ fn gefolge_darf_in_den_hof_und_wird_erst_nach_dem_ausritt_entlassen() {
 fn banner_wechselt_die_seite_und_bleibt_ohne_mauer() {
     let (mut w, left, _) = both_stage();
     let v = vals(&w);
+    built_stairway(&mut w);
     spawn_soldiers(&mut w, 1);
     w.players[0].banner = 1;
     step_combat(&mut w, &v);
@@ -294,4 +321,32 @@ fn naeherer_bauplatz_geht_dem_banner_vor_aber_nicht_dem_horn() {
     w.sites.pop();
     w.sites.push(place(horn - clear));
     assert_eq!(kind(&w, &by_horn), Some(SpotKind::Trigger), "das Horn geht weiter vor");
+}
+
+/// B-1455: Steht das Banner vor einem Baum, bekommt der Baum die Münze; ohne Baum wieder das Banner.
+#[test]
+fn baum_hinter_dem_banner_laesst_sich_markieren() {
+    let (mut w, _, _) = both_stage();
+    let v = vals(&w);
+    troop(&mut w, "archer", 0.0, 1.0);
+    let banner = spot_for(&w, SpotKind::Banner, 1).expect("Banner").x;
+    let id = w.new_id();
+    w.nodes.push(crate::state::ResourceNode {
+        id,
+        kind: "tree".into(),
+        x: banner,
+        ..Default::default()
+    });
+    let p = Player {
+        x: banner - 0.4,
+        ..w.players[0].clone()
+    };
+    let target = find_pay_target(&w, &v, None, &p);
+    assert!(matches!(target, Some(PayTarget::Node(n)) if n == id), "{target:?}");
+    w.nodes.pop();
+    let target = find_pay_target(&w, &v, None, &p);
+    assert!(
+        matches!(target, Some(PayTarget::Combat { spot, .. }) if spot.kind == SpotKind::Banner),
+        "{target:?}"
+    );
 }
