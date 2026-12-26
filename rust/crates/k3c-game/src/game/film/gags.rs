@@ -116,21 +116,8 @@ impl Gag {
         }
     }
 
-    /// „König für einen Augenblick“: Die Krone fällt, ein Gierling schnappt sie, alle hinterher; der zweite übernimmt.
-    fn crown_chase(&mut self, set: &mut Set, hub: f64, t: i64) -> PlayerCommand {
-        let c = hub - 4.0;
-        let run = move |t: i64| {
-            if t < 0 {
-                hub + RIGHT
-            } else if t < 90 {
-                way(t, 0, 80, hub + RIGHT, c + 9.0)
-            } else {
-                c + 9.0 * ((t - 90) as f64 / 26.0).cos() * 1.2 - 1.8
-            }
-        };
-        if t == 70 {
-            drop_crown(set.world(), 0, "gag");
-        }
+    /// Setzt die Krone je Takt: am Boden oder bei dem Gierling, der gerade an der Reihe ist; liefert, wo sie lag.
+    fn hand_crown(&self, set: &mut Set, t: i64) -> Option<f64> {
         let lying = set.world().players.first().and_then(|p| p.crown.as_ref()).map(|c| c.x);
         let (first, second) = (self.foes.first().copied(), self.foes.get(1).copied());
         let holder = match t {
@@ -154,6 +141,25 @@ impl Gag {
         for e in &mut set.world().enemies {
             e.crown = worn.clone().filter(|_| Some(e.id) == holder);
         }
+        lying
+    }
+
+    /// „König für einen Augenblick“: Die Krone fällt, ein Gierling schnappt sie, alle hinterher; der zweite übernimmt.
+    fn crown_chase(&mut self, set: &mut Set, hub: f64, t: i64) -> PlayerCommand {
+        let c = hub - 4.0;
+        let run = move |t: i64| {
+            if t < 0 {
+                hub + RIGHT
+            } else if t < 90 {
+                way(t, 0, 80, hub + RIGHT, c + 9.0)
+            } else {
+                c + 9.0 * ((t - 90) as f64 / 26.0).cos() * 1.2 - 1.8
+            }
+        };
+        if t == 70 {
+            drop_crown(set.world(), 0, "gag");
+        }
+        let lying = self.hand_crown(set, t);
         let grab = lying.unwrap_or(c);
         let a = match t {
             0..=89 => way(t, 0, 80, hub + RIGHT, c + 9.0),

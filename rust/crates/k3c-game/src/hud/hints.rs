@@ -121,13 +121,8 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
             ..Default::default()
         };
     }
-    if let Some(stairs) = stairs_at(w, isl.as_ref(), p) {
-        let up = stairs.via == "stairsUp";
-        return HintKey {
-            lang: lang.to_string(),
-            kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
-            ..Default::default()
-        };
+    if let Some(key) = stairs_key(lang, w, isl.as_ref(), p) {
+        return key;
     }
     let site_hint = |(kind, n)| HintKey {
         lang: lang.to_string(),
@@ -153,14 +148,9 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         return site_hint(h);
     }
     if kind == HintKind::None
-        && let Some((taken, total)) = camp_at(w, p.x)
+        && let Some(key) = camp_key(lang, w, p.x)
     {
-        return HintKey {
-            lang: lang.to_string(),
-            kind: HintKind::Camp,
-            name: total.to_string(),
-            n: taken,
-        };
+        return key;
     }
     // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
     let name = match (kind, &w.lair_boss) {
@@ -396,6 +386,27 @@ pub fn step_guide(prev: GuideHint, w: &World, x: f64, down: bool, seen: &mut Gui
 
 /// So nah steht der Monarch „vor dem Lager“ (Units).
 const AT_CAMP: f64 = 4.0;
+
+/// An einer gebauten Treppe (B-1385).
+fn stairs_key(lang: &str, w: &World, isl: Option<&k3c_sim::state::IslandRef>, p: &Player) -> Option<HintKey> {
+    let up = stairs_at(w, isl, p)?.via == "stairsUp";
+    Some(HintKey {
+        lang: lang.to_string(),
+        kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
+        ..Default::default()
+    })
+}
+
+/// Der Hinweis vor einem Lager (B-1475).
+fn camp_key(lang: &str, w: &World, x: f64) -> Option<HintKey> {
+    let (taken, total) = camp_at(w, x)?;
+    Some(HintKey {
+        lang: lang.to_string(),
+        kind: HintKind::Camp,
+        name: total.to_string(),
+        n: taken,
+    })
+}
 
 /// Das Lager bei `x`: heute abgeholt und zusammen (abgeholt plus wartend).
 fn camp_at(w: &World, x: f64) -> Option<(i64, i64)> {

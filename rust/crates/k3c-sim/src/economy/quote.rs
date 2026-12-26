@@ -66,7 +66,7 @@ fn hut_quote(w: &World, p: &Player) -> Option<Quote> {
     let hut = h.hut.as_ref()?;
     let open = h.phase == crate::state::hermit_view::HermitPhase::Hut && !h.pending && h.open;
     let near = open && (p.x - hut.x).abs() <= hut.range;
-    near.then(|| Quote {
+    near.then_some(Quote {
         x: hut.x,
         price: h.price,
         paid: 0,

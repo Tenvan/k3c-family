@@ -156,6 +156,17 @@ fn missing_for_sign(w: &World, v: &WorldValues) -> i64 {
     (cost - paid - held).max(0)
 }
 
+/// Was vor der Gründung über den Preis des Schilds hinaus da ist (Haufen, Beutel, Boden).
+pub(crate) fn spare_gold(w: &World, v: &WorldValues) -> i64 {
+    let cost = v.buildings.get(FOUNDATION).map_or(0, |b| b.cost.gold);
+    let paid = w.sites.first().map_or(0, |s| s.paid_gold);
+    let held = (w.players.iter().filter(|p| crowned(p) && !p.free))
+        .map(|p| p.gold)
+        .sum::<i64>();
+    let heap = w.heap_left.min(w.gold_pile).max(0);
+    held + heap + w.coins.len() as i64 - (cost - paid)
+}
+
 /// Das Gold, das die Handwerker zur Burg getragen haben, nimmt der Monarch dort Münze um Münze.
 fn take_from_castle(w: &mut World, v: &WorldValues) {
     if w.castle_gold <= 0 {

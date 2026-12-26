@@ -18,6 +18,8 @@ fn wanted(w: &World, ti: usize) -> Option<usize> {
             .any(|t| t.is_wild() && t.id != me.id && rank(x, t) < rank(x, me))
     };
     (0..w.coins.len())
+        // Fontänen-Münzen erst, wenn sie gelandet sind
+        .filter(|&i| w.time >= w.coins[i].lands_at)
         .filter(|&i| (w.coins[i].x - me.x).abs() <= FETCH_UNITS && mine(w.coins[i].x))
         .min_by(|&a, &b| {
             let d = |i: usize| (w.coins[i].x - me.x).abs();
@@ -27,7 +29,8 @@ fn wanted(w: &World, ti: usize) -> Option<usize> {
 
 /// Ein Takt zur Münze; `false`, wenn keine da ist und der Landstreicher weiter wandert.
 pub fn fetch_coin(w: &mut World, v: &WorldValues, ti: usize, dt: f64) -> bool {
-    if !v.native_rules {
+    // vor der Gründung bleibt das Gold fürs Baustellenschild liegen
+    if !v.native_rules || (w.unfounded && crate::island::founding::spare_gold(w, v) <= 0) {
         return false;
     }
     let Some(ci) = wanted(w, ti) else {
