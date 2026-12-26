@@ -1,14 +1,11 @@
-//! `NeutralSimView` (RU39.1): die Sicht der Bauten und des HUD auf abgeleitete Sim-Werte für die Wiedergabe, ohne
-//! Absturz. `LiveSimView` ruft `unimplemented!`, `FixedSimView` (Standbild) bricht bei unbekannten Fragen ab; die
-//! Wiedergabe braucht für jeden Takt eine Antwort. Sie liefert neutrale Werte und ruft keine Sim-Funktion.
-//! `site_visible` meldet jeden Platz sichtbar: Die Grundregel (`site_view::site_visible`) braucht `level_site` (RU18,
-//! `unimplemented!`); Go blendet unbezahlte Plätze ab Hub-Stufe + 2 aus, die Wiedergabe zeichnet also etwas mehr.
-// RU15/RU18: ersetzen durch die Sim (`economy_of`, `site_*`, `shield_rack`, `combat_spots`, `at_lair`, `spot_*`).
+//! `NeutralSimView` (RU39.1): die Sicht der Bauten und des HUD auf abgeleitete Sim-Werte für die Wiedergabe. Sie liefert
+//! neutrale Werte und ruft keine Sim-Funktion. `site_visible` meldet jeden Platz sichtbar; das Spiel blendet unbezahlte
+//! Plätze ab Hub-Stufe + 2 aus, die Wiedergabe zeichnet also etwas mehr.
 
 use k3c_sim::state::{Player, Site, World};
 
-use crate::props::pending::{CombatSpot, Economy, SpotState};
-use crate::props::simview::SimView;
+use crate::view::simview::{CombatSpot, SimView, SpotState};
+use k3c_sim::economy::Economy;
 
 /// Neutrale Antworten: keine Wirtschaft, nichts bezahlbar, keine Zahlziele, kein Schildständer, kein Hort.
 #[derive(Debug, Clone, Copy, Default)]

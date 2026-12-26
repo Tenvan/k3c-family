@@ -6,13 +6,13 @@ use k3c_sim::state::shared::{CROWN_FLYING, CROWN_GROUND};
 use k3c_sim::state::{Crown, Player, World};
 
 use super::painted::Works;
-use super::pending::{CombatSpot, SpotState};
 use super::plan::{Planner, Shape};
 use super::plan_combat::{CROWN_LOOK, portal_down};
 use super::testutil::{FixedSimView, StubSheets};
 use crate::art::brush::UNIT;
 use crate::art::{Clip, Painted};
 use crate::view::cell::{Camera, Cell, new_camera, rect};
+use crate::view::simview::{CombatSpot, SpotState};
 
 #[test]
 fn combat_plan() {

@@ -22,5 +22,5 @@ Anzeige je Spielerhälfte (Port von `native/k3c-game/hud/`), seit NW14.6 nur gem
 
 ## Integration
 
-- Abhängigkeiten: `view` (Frame, Cell, Layer, Rollen), `k3c_sim`, `k3c_data`, `k3c_level`, `k3c_platform`, `art`, `props` (Preis- und Asset-Hilfen).
+- Abhängigkeiten: `view` (Frame, Cell, Layer, Rollen), `k3c_sim`, `k3c_data`, `k3c_level`, `k3c_platform`, `art`.
 - Konsumenten: `game::packages`/`parts`/`shared` (HUD als Drawer, Listener, Overlay, `VoyageDrawer`).

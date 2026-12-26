@@ -6,9 +6,8 @@
 //! hinter der Simulation.
 //!
 //! Abweichung von Go (mit Default entschieden): `alpha` kommt immer als Parameter aus der Zeitsammlung der Plattform
-//! (`k3c_platform::Clock`); `stamp` und `alpha()` der Wanduhr entfallen. `glide` und `JUMP_UNITS` stammen aus
-//! `replay::blend` (RU38.2, eine Kopie); dessen `Blend` arbeitet auf einer einzelnen Welt ohne Frame und Zellen und
-//! bleibt für die Wiedergabe unverändert (Umstellung: Ticket im Ergebnis der Session RU26.2).
+//! (`k3c_platform::Clock`); `stamp` und `alpha()` der Wanduhr entfallen. Die Wiedergabe (`replay::app`)
+//! nutzt denselben Typ.
 //!
 //! Besitz: `Stage::world` ist ein `Rc<World>`. Verschoben wird mit `Rc::get_mut` (der Frame hält die einzige
 //! Referenz); teilt die Sitzung die Welt, klont `Rc::make_mut` sie einmal für diesen Frame, danach ist sie eindeutig.
@@ -17,11 +16,12 @@ use std::rc::Rc;
 
 use k3c_sim::state::World;
 
-pub use crate::replay::blend::{JUMP_UNITS, glide};
-
 use crate::view::MAX_PLAYERS;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
+
+/// Größter Weg in Units je Takt, der noch gleitet; weiter weg (Stufenwechsel, Zeitraffer) springt das Bild.
+pub const JUMP_UNITS: f64 = 6.0;
 
 /// Arten der Einheiten im Schlüssel von `Blend::prev` (wie `kind*` in Go).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,6 +48,16 @@ pub type Saved = (SlotArt, i64, usize, f64);
 #[allow(clippy::cast_sign_loss)]
 fn key(stage: i64, art: SlotArt, id: i64) -> u64 {
     ((stage as u64) << 48) | ((art as u64) << 40) | u64::from(id as u32)
+}
+
+/// Wert zwischen `prev` und `cur` beim Anteil `a`; springt `cur` weit weg oder ändert es sich nicht, bleibt es `cur`.
+pub fn glide(prev: f64, cur: f64, a: f64) -> f64 {
+    let d = cur - prev;
+    if d == 0.0 || d.abs() > JUMP_UNITS {
+        cur
+    } else {
+        prev + d * a
+    }
 }
 
 /// Zahl der Einheiten der Art `art` in `w`.

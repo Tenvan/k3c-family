@@ -1,6 +1,6 @@
 # NW5.2 · Importregel der Fachmodule ohne Ausnahmen
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -82,5 +82,8 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-01 umgesetzt:** `KNOWN` und `known` sind weg, die Importregel gilt ohne Ausnahme. Neu sind `view/simview.rs` und `art/gauge.rs`; `props/simview.rs` und `props/pending.rs` sind gelöscht, `Economy` und `HubUpgrade` kommen aus `k3c_sim::economy`.
+- **AC-01 geprüft:** `import_rule` grün, `import_rule_catches_cross_import` unverändert, 1666 Tests in `k3c-game` und clippy grün. Kein Test gestrichen, `k3c-sim` und `testdata` unverändert.
+- **Im Spiel ansehen (🧑):** Lebens- und Baubalken und Preise an Bauplätzen wie vorher.

@@ -1,6 +1,6 @@
 # NW5 · CLI, PLAT, INF · Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** CLI, PLAT, INF
 - **Reife:** bereit
@@ -69,12 +69,12 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW5.1 | `NW5.1-ein-weg-fuer-zwischenbilder.md` | Umsetzung | autonom | offen |
-| NW5.2 | `NW5.2-importregel-ohne-ausnahmen.md` | Umsetzung | autonom | offen |
-| NW5.3 | `NW5.3-geschichte-aus-der-simulation.md` | Umsetzung | autonom | offen |
+| NW5.1 | `NW5.1-ein-weg-fuer-zwischenbilder.md` | Umsetzung | autonom | fertig |
+| NW5.2 | `NW5.2-importregel-ohne-ausnahmen.md` | Umsetzung | autonom | fertig |
+| NW5.3 | `NW5.3-geschichte-aus-der-simulation.md` | Umsetzung | autonom | in Arbeit |
 | NW5.4 | `NW5.4-fenster-api.md` | Umsetzung | autonom | offen |
 | NW5.5 | `NW5.5-mausklick-werte-seite.md` | Umsetzung | autonom | offen |
-| NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | offen |
+| NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | in Arbeit |
 | NW5.7 | `NW5.7-start-ohne-konsole.md` | Umsetzung | autonom | offen |
 | NW5.8 | `NW5.8-review.md` | Review | autonom | offen |
 

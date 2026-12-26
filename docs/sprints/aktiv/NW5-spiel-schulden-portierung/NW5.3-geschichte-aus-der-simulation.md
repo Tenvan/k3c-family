@@ -1,6 +1,6 @@
 # NW5.3 · Die Geschichte der Welt erscheint im Spiel
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI

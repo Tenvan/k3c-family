@@ -1,8 +1,8 @@
 //! Tests zu `values.rs` (Port von `values_test.go`).
 
 use super::values::*;
-use crate::props::pending::{Economy, HubUpgrade};
 use k3c_data::hub::Stock;
+use k3c_sim::economy::{Economy, HubUpgrade};
 use k3c_sim::state::{CycleInfo, Merchant, Travel};
 use std::cell::Cell;
 

@@ -8,11 +8,10 @@ use k3c_sim::state::shared::{CROWN_FLYING, CROWN_GROUND};
 use super::buildings::Look;
 use super::listen::StageInfo;
 use super::nature::{IDLE, object};
-use super::pending::CombatSpot;
 use super::plan::{GOLD, Item, Planner, Shape, px, visible};
 use super::plan_cost::Offer;
-use super::simview::SimView;
 use crate::view::cell::Camera;
+use crate::view::simview::{CombatSpot, SimView};
 
 /// `SPOTS_EVERY`: so selten (Sekunden Spielzeit) liest die Anzeige die Zahlstellen neu (`sim.CombatSpots` legt eine
 /// Liste an). Go: `spotsEvery`.

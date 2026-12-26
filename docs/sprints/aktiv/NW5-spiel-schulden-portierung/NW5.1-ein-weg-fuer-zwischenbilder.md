@@ -1,6 +1,6 @@
 # NW5.1 · Wiedergabe nutzt die Zwischenbilder des Spiels
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -75,5 +75,9 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-01 umgesetzt:** `replay/blend.rs` ist gelöscht, `struct Blend` gibt es nur in `game/blend.rs`; `glide` und `JUMP_UNITS` liegen dort.
+- **AC-01 geprüft:** Der Prüfwert der Aufzeichnung `nacht-300` ist unverändert. `replay/app_tests.rs` zeigt über 60 Takte, dass `draw` Welt, Uhr und Kameras zurücksetzt. 1666 Tests in `k3c-game` grün, `testdata` unverändert.
+- **Gewollter Unterschied:** `World::time` gleitet in der Wiedergabe nicht mehr mit, Münzen drehen wie im Spiel.
+- **Im Spiel ansehen (🧑):** Eine Aufzeichnung gleitet ruhig.

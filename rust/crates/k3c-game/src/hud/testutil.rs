@@ -7,17 +7,19 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
 
-use k3c_platform::{Affine, Canvas, Filter, FontId, Rect as PRect, TexId, Vertex};
+use k3c_platform::{Affine, Canvas, Filter, FontId, NullCanvas, Rect as PRect, TexId, Vertex};
 
-use super::Hud;
+use super::{Hud, HudDrawer};
 use crate::art::{Config, Font, Library, Painted, load_font};
-use crate::props::pending::{CombatSpot, Economy, SpotState};
-use crate::props::simview::SimView;
+use crate::view::cell::{Cell, new_camera, rect};
 use crate::view::frame::{Cue, CueKind, Frame, RouteIsland, Seat, Stage};
 use crate::view::input::{Action, DeviceID, DeviceInput, DeviceKind, Input};
+use crate::view::layer::{Drawer, Listener};
 use crate::view::session::{Fehler, NewGame, SaveInfo, Session, WorldInfo};
 use crate::view::settings::{Settings, default_settings};
+use crate::view::simview::{CombatSpot, SimView, SpotState};
 use k3c_data::biome::Biome;
+use k3c_sim::economy::Economy;
 use k3c_sim::state::{CycleInfo, Player, Site, SwitchState, SwitchTarget, World};
 
 pub const KEYS1: DeviceID = DeviceID::new(DeviceKind::Keyboard, 0);
@@ -356,4 +358,35 @@ pub fn pay_input(pay1: bool, pay2: bool, a: &[Action], b: &[Action]) -> Input {
     inp.devices[0].command.pay = pay1;
     inp.devices[1].command.pay = pay2;
     inp
+}
+
+/// Zwei Hälften übereinander, je Spieler eine.
+pub fn cells() -> [Cell; 2] {
+    std::array::from_fn(|i| {
+        let r = rect(0, 360 * i as i64, 1280, 360 * (i as i64 + 1));
+        Cell {
+            index: i as i64,
+            player: i as i64,
+            rect: r,
+            camera: new_camera(r, 0.0, 1.0),
+        }
+    })
+}
+
+/// library lädt die Schrift ohne Sheets (None, wenn die Schrift fehlt).
+pub fn library() -> Option<Rc<RefCell<Library>>> {
+    let cfg = Config {
+        font_path: Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/schrift/k3c.ttf"),
+        strict_font: true,
+        ..Config::default()
+    };
+    Library::new(cfg).ok().map(|l| Rc::new(RefCell::new(l)))
+}
+
+/// Lauscht einmal und zeichnet beide Hälften.
+pub fn draw_both(d: &mut HudDrawer, f: &Frame, c: &mut NullCanvas) {
+    d.listen(f);
+    for cell in &cells() {
+        d.draw(c, f, cell);
+    }
 }

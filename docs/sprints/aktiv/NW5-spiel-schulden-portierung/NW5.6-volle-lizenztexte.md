@@ -1,6 +1,6 @@
 # NW5.6 · Volle Lizenztexte für jede Bibliothek
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF

@@ -8,12 +8,12 @@ use k3c_sim::state::{Merchant, Troop};
 struct Hub;
 
 impl SimView for Hub {
-    fn economy_of(&self, _w: &World) -> crate::props::pending::Economy {
-        crate::props::pending::Economy {
+    fn economy_of(&self, _w: &World) -> k3c_sim::economy::Economy {
+        k3c_sim::economy::Economy {
             stock_max: 1500,
             hub_level: 1,
             hub_step: 1,
-            hub_upgrade: Some(crate::props::pending::HubUpgrade {
+            hub_upgrade: Some(k3c_sim::economy::HubUpgrade {
                 gold: 4,
                 paid: 1,
                 steps: 3,
@@ -40,21 +40,21 @@ impl SimView for Hub {
     fn shield_rack(&self, w: &World) -> (f64, i64, bool) {
         StubView.shield_rack(w)
     }
-    fn combat_spots(&self, w: &World) -> Vec<crate::props::pending::CombatSpot> {
+    fn combat_spots(&self, w: &World) -> Vec<crate::view::simview::CombatSpot> {
         StubView.combat_spots(w)
     }
     fn at_lair(&self, w: &World, p: &Player) -> bool {
         StubView.at_lair(w, p)
     }
-    fn spot_near(&self, w: &World, s: &crate::props::pending::CombatSpot, p: &Player) -> bool {
+    fn spot_near(&self, w: &World, s: &crate::view::simview::CombatSpot, p: &Player) -> bool {
         StubView.spot_near(w, s, p)
     }
     fn spot_state(
         &self,
         w: &World,
-        s: &crate::props::pending::CombatSpot,
+        s: &crate::view::simview::CombatSpot,
         p: &Player,
-    ) -> crate::props::pending::SpotState {
+    ) -> crate::view::simview::SpotState {
         StubView.spot_state(w, s, p)
     }
 }

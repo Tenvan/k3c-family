@@ -27,8 +27,7 @@ Lebensbalken, Markierungen und Kampfzeichen, alles aus gemalten Blättern (Entsc
 - `foes.rs`: Gegner je Takt; der Schlag steigt so ein, dass er im Treffermoment des Manifests sitzt (`Painted::hit`, ohne Angabe
   `painted::lead`), Schatten schwebender Wesen. `swarm.rs`: Platz, Takt und Helligkeit im Schwarm. `call.rs`: Bewegung `ruf` der Bosse aus `Enemy::aoe_in` und
   der Lebensphase; der Boss steht dabei im Bild still und holt danach auf (`Figure::place`).
-- `towers.rs`: Schützen auf gemalten Türmen (Merkpunkt `platz`, Brüstung `+brust` über den Figuren). `gauge.rs`: Lebens- und
-  Baubalken in Goldfassung, auch für `props`.
+- `towers.rs`: Schützen auf gemalten Türmen (Merkpunkt `platz`, Brüstung `+brust` über den Figuren).
 - `draw.rs`: `ActorsDrawer`, `draw_figure`. `marks.rs`, `markdraw.rs`, `combatmarks.rs`, `painted_signs.rs` (`Badge`, `ground_sign`: alle Zeichen einer Figur): Balken, Beute- und
   Last-Anzeigen, Spielermarker, Krone, Banner, Schild; Ringe der Spieler und Kränze der Gruppen liegen am Boden unter den Figuren, nichts davon im Startfilm und in der Kulisse. `festival.rs`: tanzende Bürger und jubelnde Truppen im Hub
   (`festival_want`).

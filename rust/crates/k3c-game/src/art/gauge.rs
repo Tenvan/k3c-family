@@ -3,7 +3,7 @@
 
 use k3c_platform::{Canvas, Rect};
 
-use crate::art::gilt;
+use super::gilt;
 
 /// Farben der Füllung (gerade, 0 … 1).
 pub const LIFE: [f32; 3] = [0.47, 0.68, 0.36];

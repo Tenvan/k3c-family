@@ -32,7 +32,7 @@ Fachmodule holen ihre Bilder hier und lesen keine Dateien selbst.
 - `spelltime.rs`: gemeinsame Zeiten der Zauber für `actors`, `fx`, `props` und `audio` (`spell_time`, `gesture_peak`), Umkreis und
   Wartezeit bis zum Einschlag (`spell_reach`, `Blasts`), Uhr ohne Pausen (`ShowClock`), Wechsel der Welt (`Seen`). `flashes.rs`
   (`Flashes`: ein Blitz-Kontingent je Stufe, höchstens drei je Sekunde).
-- `font.rs` (`Font`, `load_font`, `measure`, `draw`), `outline.rs` (Text mit schwarzer Kontur, `OutlineCache`), `gilt.rs` (Schrift mit Metallverlauf, Zierlinie, Raute, Krone).
+- `font.rs` (`Font`, `load_font`, `measure`, `draw`), `outline.rs` (Text mit schwarzer Kontur, `OutlineCache`), `gilt.rs` (Schrift mit Metallverlauf, Zierlinie, Raute, Krone), `gauge.rs` (Lebens- und Baubalken in Goldfassung für `actors` und `props`). `UNIT_PX` in `mod.rs`: Spiel-Pixel je Unit.
 - Datenblöcke aus `data/paper.json` bzw. `data/native.json`: `worldview.rs`
   (`STANDARD_WORLD`: Ersatz für Welten ohne eigene Bilder), `voyage.rs` (Fahrzeit der Schiffsfahrt).
   `datafile.rs`: Dateien aus `data/` (`K3C_DATA_DIR`, neben der EXE, sonst eingebettet). `ArtError` in `mod.rs`.

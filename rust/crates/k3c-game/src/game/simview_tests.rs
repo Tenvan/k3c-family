@@ -1,11 +1,11 @@
 //! B-1107: `LiveSimView` rechnet Wirtschaft, Zahlbarkeit und Lair mit der Insel-Sicht der Sim (`World::island_view`),
 //! wie Go mit `w.island`; ohne Insel bleiben die Werte wie bei `w.island == nil`.
+//! Liegt in `game`, weil Tests von `view` kein `k3c_data` nutzen.
 
 use k3c_sim::state::{IslandView, Player, Site, World};
 use k3c_sim::world::vals;
 
-use super::pending::LiveSimView;
-use super::simview::SimView;
+use crate::view::simview::{LiveSimView, SimView};
 
 fn view() -> IslandView {
     IslandView {

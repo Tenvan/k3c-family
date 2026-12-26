@@ -137,7 +137,7 @@ fn bau_hinweis_nennt_den_endboss_beider_spieler() {
             x: 99.0,
             ..Default::default()
         };
-        let k = action_hint("de", &w, &p, &crate::props::pending::LiveSimView);
+        let k = action_hint("de", &w, &p, &crate::view::simview::LiveSimView);
         assert_eq!(k.kind, HintKind::Lair, "Spieler {index}");
         assert_eq!(hint_text(&k), format!("Bau von {}: Ankunft löst ihn aus", pit.name));
     }
@@ -343,7 +343,7 @@ fn hinweis_an_der_treppe() {
         x: 11.0,
         ..Default::default()
     };
-    let hint = |lang, w: &World| action_hint(lang, w, &p, &crate::props::pending::LiveSimView);
+    let hint = |lang, w: &World| action_hint(lang, w, &p, &crate::view::simview::LiveSimView);
     let down = hint("de", &w);
     assert_eq!((down.kind, hint_text(&down).as_str()), (HintKind::StairsDown, "Hinab"));
     assert_eq!(hint_text(&hint("en", &w)), "Down");

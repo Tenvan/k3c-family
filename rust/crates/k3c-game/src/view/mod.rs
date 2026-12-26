@@ -87,6 +87,7 @@ pub mod screen;
 pub mod seal;
 pub mod session;
 pub mod settings;
+pub mod simview;
 pub mod story;
 pub mod stress;
 pub mod stress_limits;

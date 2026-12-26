@@ -14,6 +14,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | `aktiv/NW9-befunde-vom-anspielen/` |
 | NW10 | SIM, CLI | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | `aktiv/NW10-ki-der-eigenen-leute/` |
 | NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
+| NW5 | CLI, PLAT, INF | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | `aktiv/NW5-spiel-schulden-portierung/` |
 | NW6 | DEV, SIM, INF, PLAT | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | `aktiv/NW6-werkzeug-und-daten-schulden/` |
 | NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | `aktiv/NW14-alte-grafik-abbauen/` |
 | NW16 | CLI | NAC | Hinweise an Horn, Turm, Mauer und Schiff | – | `aktiv/NW16-hinweise-an-horn-turm-schiff/` |
@@ -29,7 +30,6 @@ keine
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
 | NW3 | CLI | NAC | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
-| NW5 | CLI, PLAT, INF | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | bereit | `geplant/NW5-spiel-schulden-portierung/` |
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |

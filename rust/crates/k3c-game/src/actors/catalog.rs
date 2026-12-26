@@ -10,8 +10,7 @@ use serde::Deserialize;
 
 use crate::art::skins::Skins;
 
-/// unitPx sind Spiel-Pixel je Unit (UNIT_PX des Browser-Clients); Höhen in data/paper.json stehen in Spiel-Pixeln.
-pub const UNIT_PX: f64 = 32.0;
+pub use crate::art::UNIT_PX;
 
 /// bossHeightPx ist die Spielhöhe der Bosse mit eigenem Asset in Spiel-Pixeln. data/paper.json nennt keine Bosse (der
 /// Browser-Client zeichnet sie als Goblin); bis dort ein Eintrag steht, gilt diese Höhe (anderthalb Truppen).

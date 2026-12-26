@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use k3c_sim::state::{Enemy, Player};
+use k3c_sim::state::{Coin, Enemy, Player};
 
 use super::*;
 use crate::view::cell::Camera;
@@ -21,6 +21,11 @@ fn blend_frame(x: f64, cam: f64) -> (Frame, Vec<Cell>) {
             id: 7,
             x: x * 2.0,
             ..Enemy::default()
+        }],
+        coins: vec![Coin {
+            id: 9,
+            x: x + 1.0,
+            ..Coin::default()
         }],
         ..World::default()
     };
@@ -81,6 +86,43 @@ fn blend_glides_and_restores() {
     assert_eq!(player_x(&f), 10.2);
     assert_eq!(cells[0].camera.x, 5.1);
     assert_eq!(f.clock, 10.0 + 1.0 / 30.0);
+}
+
+/// Alpha 0 zeigt den Takt davor, 0,5 die Mitte, 1 den aktuellen Takt; Münzen gleiten wie Figuren.
+#[test]
+fn blend_alpha_null_halb_eins() {
+    let mut b = Blend::new(true);
+    let (f, cells) = blend_frame(10.0, 0.0);
+    b.capture(&f, &cells);
+    let (mut f, mut cells) = blend_frame(12.0, 4.0);
+    for (a, x, cam) in [(0.0, 10.0, 0.0), (0.5, 11.0, 2.0), (1.0, 12.0, 4.0)] {
+        b.apply(&mut f, &mut cells, a);
+        assert_eq!(player_x(&f), x, "alpha {a}");
+        let coin = f.stages[0].world.as_ref().map(|w| w.coins[0].x);
+        assert_eq!(coin, Some(x + 1.0), "Münze, alpha {a}");
+        assert_eq!(cells[0].camera.x, cam, "Kamera, alpha {a}");
+        b.restore(&mut f, &mut cells);
+        assert_eq!((player_x(&f), cells[0].camera.x), (12.0, 4.0), "restore nach alpha {a}");
+    }
+}
+
+/// Genau `JUMP_UNITS` gleitet noch, ein Hauch mehr springt.
+#[test]
+fn glide_grenze_jump_units() {
+    assert_eq!(glide(0.0, JUMP_UNITS, 0.5), JUMP_UNITS / 2.0);
+    assert_eq!(glide(0.0, JUMP_UNITS + 0.5, 0.0), JUMP_UNITS + 0.5);
+}
+
+/// Einheiten, die es beim Takt davor nicht gab, bleiben stehen (leere Welt davor).
+#[test]
+fn blend_unknown_unit_stays() {
+    let mut b = Blend::new(true);
+    let (mut f, cells) = blend_frame(50.0, 0.0);
+    f.stages[0].world = Some(Rc::new(World::default()));
+    b.capture(&f, &cells);
+    let (mut f, mut cells) = blend_frame(50.5, 0.0);
+    b.apply(&mut f, &mut cells, 0.0);
+    assert_eq!(player_x(&f), 50.5);
 }
 
 #[test]
@@ -188,6 +230,7 @@ fn blend_no_alloc() {
     let (cap_p, ptr_p) = (b.prev.capacity(), b.prev.as_ptr());
     let world = f.stages[0].world.as_ref().map(Rc::as_ptr);
     for _ in 0..50 {
+        b.capture(&f, &cells);
         b.apply(&mut f, &mut cells, 0.5);
         b.restore(&mut f, &mut cells);
     }

@@ -1,16 +1,36 @@
-//! Naht zu den Sim-Funktionen, die erst spätere Sprints nach Rust bringen (Vorentscheidung RU16.1, Abweichung von
-//! Leitfaden § 7): Die Go-Funktionen `sim.EconomyOf`, `SiteGoldLeft`, `SitePayable`, `SiteNeedsClearing`, `ShieldRack`,
-//! `CombatSpots`, `NearOf`, `StateFor` und `AtLair` rechnen aus Sim-Regeln, die RU15 (combat, boss_endboss) und RU18 (economy_view) liefern.
-//! Alle Zeichner und `hud` reichen `&dyn SimView` durch; RU15 und RU18 ersetzen `LiveSimView` durch die Sim und
-//! löschen diese Datei samt `pending::{Economy, HubUpgrade, CombatSpot}`.
-#![allow(clippy::unimplemented)] // Platzhalter: wartet auf den genannten Sprint (RU10, RU15, RU18, RU23)
+//! Sicht der Anzeige auf abgeleitete Sim-Werte: Bauten (`props`) und HUD fragen über `&dyn SimView`, die Wiedergabe und
+//! Tests setzen eigene Antworten ein. Gerechnet wird nur in der Sim (`k3c_sim::economy`, `k3c_sim::combat::spots`).
 
-use k3c_sim::state::{Player, Site, World};
-
-use super::pending::{CombatSpot, Economy, HubUpgrade, LiveSimView, SpotState};
 use k3c_sim::combat::spots::{CombatSpot as SimSpot, SpotKind};
-use k3c_sim::state::site_view;
+use k3c_sim::economy::Economy;
+use k3c_sim::state::{Player, Site, World, site_view};
 use k3c_sim::world::vals;
+use serde::{Deserialize, Serialize};
+
+/// `CombatSpot` ist ein Zahlziel der Kampfvariante: Kind `shield` (Burg), `trigger` (Auslöser) oder `banner`;
+/// Side -1 links, 1 rechts, 0 an der Burg (Go: `sim.CombatSpot`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CombatSpot {
+    #[serde(rename = "kind")]
+    pub kind: String,
+    #[serde(rename = "side")]
+    pub side: i64,
+    #[serde(rename = "x")]
+    pub x: f64,
+}
+
+/// `SpotState` ist der Zahlstand eines Zahlziels für einen Monarchen (Go: `sim.CombatSpotState`): Preis in Münzen,
+/// bereits gezahlter Betrag, ob er hier gerade zahlen kann und ob er in Zahl-Reichweite plus einer Unit steht.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SpotState {
+    pub price: i64,
+    pub paid: i64,
+    pub payable: bool,
+    pub near: bool,
+    /// Das Horn bläst zum Rückzug statt zum Angriff (NW10.6).
+    pub recall: bool,
+}
 
 /// `SimView` ist die Sicht der Anzeige auf abgeleitete Sim-Werte (Signaturen wie in Go).
 pub trait SimView {
@@ -19,7 +39,7 @@ pub trait SimView {
     /// Go: `sim.SiteGoldLeft` (Rest-Gold des Platzes, bezahlbar).
     fn site_gold_left(&self, w: &World, s: &Site) -> (i64, bool);
     /// Go: `sim.SiteVisible` (steht der Platz im Zustand: Platz-Stufe höchstens Hub-Stufe + 1). Die Grundregel rechnet
-    /// `k3c_sim::state::site_view` (hängt an `level_site`, RU18); eine Sicht mit Antworten (Standbild) überschreibt sie.
+    /// `k3c_sim::state::site_view` (hängt an `level_site`); eine Sicht mit Antworten (Standbild) überschreibt sie.
     fn site_visible(&self, w: &World, s: &Site) -> bool {
         site_view::site_visible(w, s)
     }
@@ -39,25 +59,13 @@ pub trait SimView {
     fn spot_state(&self, w: &World, s: &CombatSpot, p: &Player) -> SpotState;
 }
 
+/// `LiveSimView` antwortet mit den Regeln der Sim.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct LiveSimView;
+
 impl SimView for LiveSimView {
     fn economy_of(&self, w: &World) -> Economy {
-        let e = k3c_sim::economy::economy_of(w, &vals(w), w.island_ref_view().as_ref());
-        Economy {
-            stock_max: e.stock_max,
-            purse_max: e.purse_max,
-            hub_level: e.hub_level,
-            hub_step: e.hub_step,
-            hub_upgrade: e.hub_upgrade.map(|u| HubUpgrade {
-                gold: u.gold,
-                material: u.material,
-                paid: u.paid,
-                state: u.state,
-                steps: u.steps,
-            }),
-            danger: e.danger,
-            fighters: e.fighters,
-            troop_limit: e.troop_limit,
-        }
+        k3c_sim::economy::economy_of(w, &vals(w), w.island_ref_view().as_ref())
     }
     fn site_gold_left(&self, w: &World, s: &Site) -> (i64, bool) {
         k3c_sim::economy::site_gold_left(w, &vals(w), w.island_ref_view().as_ref(), s)

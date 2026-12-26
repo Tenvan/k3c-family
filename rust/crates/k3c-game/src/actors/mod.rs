@@ -43,7 +43,6 @@ pub mod figures;
 pub mod figures_pose;
 pub mod foes;
 mod footing;
-pub mod gauge;
 pub mod gestures;
 mod halt;
 pub mod jobmarks;

@@ -86,8 +86,16 @@ mod pacing_tests;
 mod play_tests;
 
 #[cfg(test)]
+#[path = "simview_tests.rs"]
+mod simview_tests;
+
+#[cfg(test)]
 #[path = "story_tests.rs"]
 mod story_tests;
+
+#[cfg(test)]
+#[path = "towers_tests.rs"]
+mod towers_tests;
 
 #[cfg(test)]
 #[path = "window_tests.rs"]
