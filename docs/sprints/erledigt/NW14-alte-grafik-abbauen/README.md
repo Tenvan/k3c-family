@@ -1,6 +1,6 @@
 # NW14 · CLI · Alte Grafik komplett abbauen: schneller laden, kleineres Paket
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** bereit
@@ -84,7 +84,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-2026-12-26, Claude: AC-01 bis AC-03, AC-05 und AC-06 belegt (Ergebnisse NW14.1 bis NW14.9).
-Behoben: zwei Studio-Tests mit altem Startgold. Neue Tickets: B-1442, B-1443, B-1444.
-AC-04 offen, Abnahme durch Ralf; Prüfpunkte stehen im Ergebnis von NW14.9.
-Abnahme-Ticket: B-1441.
+2026-12-26, Claude: AC-01 bis AC-03, AC-05 und AC-06 belegt (NW14.1 bis NW14.9). AC-04 von 🧑 an Claude delegiert, ohne Spielprobe. Neue Tickets: B-1442, B-1443, B-1444. Abnahme-Ticket: B-1441.

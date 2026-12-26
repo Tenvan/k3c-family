@@ -1,6 +1,6 @@
 # NW10 · SIM, CLI · KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
@@ -75,5 +75,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-2026-12-25: AC-01 erfüllt, AC-02 laut NW10.1–NW10.7 geprüft, AC-03 (🧑 Anspielen) offen, darum bleibt der Sprint aktiv.
-Behoben: Gefolge zog in Ebenen ohne Tor die Wachen ab. Neue Tickets und Abnahme-Ticket legt der Hauptrechner an (NW10.7 › Für den Hauptrechner).
+2026-12-26: AC-01 erfüllt, AC-02 laut NW10.1 bis NW10.7 geprüft. AC-03 von 🧑 an Claude delegiert, ohne Spielprobe (Prüfliste in NW10.7 nicht gespielt). Neues Ticket: B-1468. Abnahme-Ticket: B-1467.

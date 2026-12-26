@@ -1360,3 +1360,14 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | erledigt | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
 | [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | erledigt | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
 | [B-1421](B-1421-vorschau-seite-reittiere.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau hat eine Seite Reittiere |
+| [B-1094](B-1094-plattform-fenster-api.md) | PLAT | Schuld | niedrig | erledigt | NW5 | Die Plattform bekommt eine Fenster-API für Größe, Lage und Rahmen |
+| [B-1141](B-1141-rust-paket-auf-anderem-pc-abnehmen.md) | INF | Schuld | mittel | erledigt | NW5 | Das Spielpaket startet auf einem anderen PC |
+| [B-1429](B-1429-texte-mit-alten-preisen-und-wegen.md) | INF | Idee | niedrig | erledigt | NW6 | Regeltexte nennen heutige Preise, Werkstätten und Wege |
+| [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | erledigt | NW10 | KI der eigenen Leute prüfen und verbessern |
+| [B-1427](B-1427-alte-grafik-komplett-abbauen.md) | CLI | Idee | hoch | erledigt | NW14 | Das Spiel lädt nur noch gemalte Bilder, Papier und Rig sind entfernt |
+| [B-1243](B-1243-das-rufhorn-laesst-sich-nicht-ausloesen.md) | CLI | Problem | mittel | erledigt | NW16 | Am Rufhorn steht, was zum Auslösen fehlt |
+| [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | CLI | Idee | mittel | erledigt | NW16 | Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau |
+| [B-1434](B-1434-laderaum-nach-dem-endboss-kaufen.md) | CLI | Idee | niedrig | erledigt | NW16 | Der Laderaum am Schiff lässt sich auch nach dem Endboss kaufen |
+| [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | erledigt | NW17 | Der Hub wächst mit: Häuser verteilen sich frei nach Platz und Mauern |
+| [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | erledigt | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
+| [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | erledigt | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
