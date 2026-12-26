@@ -1,9 +1,9 @@
 # NW17 · SIM · SIM · Häuser im Hub stehen frei nebeneinander
 
-- **Status:** geplant
+- **Status:** aktiv
 - **Projekt:** NAC
 - **Domäne:** SIM
-- **Reife:** Entwurf
+- **Reife:** bereit
 - **Tickets:** B-1437
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
@@ -62,7 +62,7 @@ keine
 
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
-| NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | offen |
+| NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | blockiert |
 | NW17.2 | `NW17.2-review.md` | Review | autonom | offen |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren

@@ -128,7 +128,7 @@ widerspricht dem Code oder einer Regel):
 `Status: blockiert`, im **Ergebnis** Grund und bisherigen Stand notieren, ein Ticket vom Typ `Frage` anlegen,
 bisherigen Stand auf den Sprint-Branch pushen und einen **Entwurfs-PR** des Sprints öffnen (falls noch keiner offen ist), **aufhören**. Nicht raten, nicht um die Regeln herum arbeiten.
 
-**Testläufe** (Balancing, Performance, Stabilität) sind **bis auf Widerruf gesperrt** (Beschluss 🧑 2026-11-11, Abschnitt „Sim, Balance und Gen“): kein `sim_test`, kein `sim_run`, kein Balancing, kein Lasttest, auch nicht bei der Feature-Arbeit oder im Abnahme-Ticket. Nach dem Widerruf startet und überwacht sie ein Agent nur über das MCP-Tool `sim_test` der Workbench (B-348), nie in der Shell.
+**Testläufe** (Balancing, Performance, Stabilität) sind **bis auf Widerruf gesperrt** (Beschluss 🧑 2026-11-11, Abschnitt „Sim, Balance und Gen“): kein `sim_test`, kein `sim_run`, kein Balancing, kein Lasttest, auch nicht bei der Feature-Arbeit oder im Abnahme-Ticket. Nach dem Widerruf startet sie ein Agent nur über die Aufgaben `task balance:…` mit dem Schalter `--entsperrt` (Tabelle dort), nie mit der EXE oder cargo direkt.
 
 Eine Session pro Lauf. Eine Review-Session nie im selben Lauf wie eine Umsetzung. Sessions mit `Agent: Mensch`
 (Spieleabend) nimmt ein Agent nicht; er darf sie nur vorbereiten, wenn die Datei das verlangt.
@@ -165,8 +165,8 @@ Wartezeit ist der größte Kostenblock eines Laufs: auf Prüfläufe, Reviews und
   und ohne gemeinsame Sperre laufen parallel, jede im eigenen Worktree (Abschnitt „Parallelität und Wellen“). Schwere Prüfläufe (Grafik-Golden,
   `check:dev`, `buildall`) laufen höchstens zwei gleichzeitig; mehr bringt lastabhängige Tests zum Scheitern (B-704).
 - **Kein Polling:** `check_run` wartet selbst bis zum Ende des Laufs (B-520); Shell-Läufe im Hintergrund mit
-  Benachrichtigung (`run_in_background`); `sim_test status` nur einmal nach der erwarteten Dauer abfragen. Keine `sleep`-Schleifen; Messreihen höchstens drei Läufe;
-  `sim_test` immer mit Dauer und Abbruchkriterium.
+  Benachrichtigung (`run_in_background`), auch `task balance:…`. Keine `sleep`-Schleifen; Messreihen höchstens drei Läufe;
+  Läufe über `task balance:…` immer mit Dauer (`--minuten`) und Abbruchkriterium.
 - **Planung in wenigen Aufrufen:** mehrere Abschnitte mit `plan_sections`. Das Ergebnis nennt je Kriterium höchstens
   zwei Zeilen; Einzelheiten stehen im Commit und im Code.
 - **Lesen nach Bedarf:** Session und Kriterien liefert `plan_next`; das Glossar beim Schreiben von Specs und Texten,
@@ -174,25 +174,39 @@ Wartezeit ist der größte Kostenblock eines Laufs: auf Prüfläufe, Reviews und
 
 ### Sim, Balance und Gen (B-742)
 
-**Sperre (Beschluss 🧑 2026-11-11, bis auf Widerruf):** Simulationen und Balancing laufen **gar nicht**: kein `sim_test`,
-kein `sim_run`, kein `task balance`, kein Lasttest (`k3c-load` ist entfallen, B-850), weder bei der Feature-Arbeit noch im Abnahme-Ticket. Die
+**Sperre (Beschluss 🧑 2026-11-11, bis auf Widerruf):** Simulationen und Balancing laufen **gar nicht**: kein Lauf über
+`task balance:…` (`targets`, `run`, `sim`, `replay` …), kein `sim_test`, kein `sim_run`, kein Lasttest (`k3c-load` ist entfallen, B-850), weder bei der Feature-Arbeit noch im Abnahme-Ticket. Die
 Kriterien AC-01 Sim und AC-02 Balance eines Abnahme-Tickets heißen so lange `verschoben (Sperre 2026-11-11)`. Eine
 eigene Ausnahme für Sim-Pakete hat `check:diff` nicht mehr (die ausgelassenen Go-Pakete sind entfernt).
 Gen bleibt wie unten beschrieben.
 
-**Schreibschutz des Balancings (Beschluss 🧑 2026-11-22, WZ63.7):** Die Balancing-Tools liegen im MCP-Server
-`k3c-studio` (`mcp__k3c-studio__sim_test` usw., seit WZ63.5). Sie ändern Quelldateien nur unter `data/worlds/` und
-schreiben Laufausgaben nur unter `reports/`; der Wächter im Studio (`balance/writeguard.rs`, `k3c_kit::mcp::writeguard`) lehnt jeden
+**Läufe, Level und Berichte über `task` (NW12.1, B-1404):** Die Aufgaben des Namensraums `balance` ersetzen die sieben
+Werkzeuge des Studios (Werkzeug `tools/simrun`, Schalter in `docs/standards/k3c-game-laeufe.md` › Aufgaben). Lauf-Aufgaben
+brechen ohne `--entsperrt` ab; der Schalter gilt nur für den einen Aufruf und steht dort nur nach Freigabe durch 🧑.
+
+| Studio-Werkzeug | Ersatz | Sperre |
+|---|---|---|
+| `sim_test` | `task balance:targets -- --entsperrt …` (im Hintergrund; Stopp beendet die Aufgabe; `list` = `balance:reports`, `baseline` = `balance:baselines` und `balance:baseline-save`) | ja |
+| `sim_run` | `task balance:sim -- --entsperrt --seed k3c-dev --ticks 3000` | ja |
+| `replay_run` | `task balance:replay -- --entsperrt reports/simtest-run-3/replays/<Datei>.replay.json` | ja |
+| `level_generate` | `task balance:level -- --seed familie-2026 --biome cave` | nein |
+| `reports_list` | `task balance:reports` | nein |
+| `report_read` | `task balance:report -- simtest-run-3` (`--voll`: ganze Datei) | nein |
+| `saves_list` | `task balance:saves` | nein |
+
+**Schreibschutz des Balancings (Beschluss 🧑 2026-11-22, WZ63.7):** Das Balancing ändert Quelldateien nur unter
+`data/worlds/`. Die Aufgaben `task balance:…` schreiben nur unter `reports/` (in Arbeit unter `.work/simrun/`), auch
+`balance:baseline`. Solange es das Studio gibt, gilt dasselbe für dessen Balancing; der Wächter im Studio (`balance/writeguard.rs`, `k3c_kit::mcp::writeguard`) lehnt jeden
 anderen Pfad ab. Braucht das Balancing Änderungen an Code oder anderen Daten (`data/*.json` außer Welten,
 `rust/`, `tools/`), zeigt Claude zuerst den **Plan im Chat** und wartet auf die Freigabe von 🧑; nie selbst ändern, auch
 nicht bei automatischem Balancing.
 
 Lange Läufe gehören nicht in den Abschluss. **Sessions, Sprints und Projekte schließen ohne** Sim-, Balance- und
-Gen-Läufe ab; auch `task check:diff` fährt sie nicht (kein `gen:paper`, kein Grafik-Golden, kein `sim_test`, kein
+Gen-Läufe ab; auch `task check:diff` fährt sie nicht (kein `gen:paper`, kein Grafik-Golden, kein
 Balancing; Vitest lässt dort die Tests aus, die gerenderte Papierschnitt-PNGs brauchen).
 
 - **Bei der Feature-Arbeit:** Nur die Session, die ein betroffenes Feature entwickelt, fährt die passenden Läufe gezielt
-  (z. B. `sim_test` nach einer Balancing-Änderung, `task gen:paper` und Golden nach einer Spec- oder Renderer-Änderung).
+  (z. B. `task balance:targets` nach einer Balancing-Änderung, `task gen:paper` und Golden nach einer Spec- oder Renderer-Änderung).
   `task test` ruft `gen:paper` weiter selbst auf; `task build` malt nur (`gen:gemalt`), das Paket enthält keinen Papierschnitt.
 - **Abnahme-Ticket:** Zum Abschluss eines Sprints legt die Review-Session (Doku-Sprint: letzte Session) **genau ein**
   Ticket für diese Läufe an; zum Abschluss eines Projekts ebenso genau eins, das noch offene Abnahme-Tickets seiner
@@ -202,8 +216,8 @@ Balancing; Vitest lässt dort die Tests aus, die gerenderte Papierschnitt-PNGs b
   Umsetzungs-Session, Typ `Schuld`, Prio `mittel`, Umgebung `live`, Felder `Sprint` und `Projekt` gesetzt,
   `Spec: freigegeben`, Freigabe „Regel B-742 (Abnahme-Ticket)“. Die Kriterien nennen nur die Läufe, die der Sprint
   braucht (was er nicht berührt, `nicht relevant` mit Grund):
-  - **AC-01 Sim:** `sim_test` (Stabilität, Performance von Server und Client) mit Dauer und Abbruchkriterium, grün.
-  - **AC-02 Balance:** Balancing-Tests über `sim_test` bzw. `sim_run` (vorläufig mit Cheats, B-698), grün.
+  - **AC-01 Sim:** `task balance:sim` bzw. `balance:targets` (Stabilität, Performance von Server und Client) mit Dauer und Abbruchkriterium, grün.
+  - **AC-02 Balance:** Balancing-Tests über `task balance:targets` (vorläufig mit Cheats, B-698), grün.
   - **AC-03 Gen:** `check_run task:test` (ruft `gen:paper` auf, fährt Grafik-Golden `tests/paperAssets.test.ts`,
     `tools/paper/golden` und die Sprite-Tests), grün; eine gewollte Golden-Änderung nach „Golden“.
 - **Ergebnis:** Rot heißt neues Ticket (Typ `Problem`) im Projekt, nicht Nachbessern im Abnahme-Ticket; danach
@@ -370,9 +384,9 @@ mit `main` und räumt auf. Abstimmung nur über `origin` (🧑 2026-11-18, Regel
 - **Geeignet:** Oberflächen-Ports mit eigenem Ordner (`menu/`, `hud/`, `devtools/`) und rechenlastige Läufe (Sim, Balancing,
   Messung). Planung über mehrere Sprints, Tickets und Lanes bleiben beim Hauptrechner.
 - **Sim, Balancing und Messläufe (🧑 2026-11-18):** Die Sperre gilt nur für den Hauptrechner. Der Second Worker hat die bessere Hardware
-  (Grafikkarte, CPU, Speicher) und darf `sim_test`, `sim_run`, Balancing und `gen:paper` in Sessions mit `Lane: zweit` fahren; die
+  (Grafikkarte, CPU, Speicher) und darf `task balance:…` und `gen:paper` in Sessions mit `Lane: zweit` fahren; die
   langen Läufe gehören dorthin: Der Hauptrechner ist Ralfs Arbeitsplatz, Sim- und Messläufe stören dort; der Second Worker ist sonst idle
-  (🧑 2026-11-18). Rechenlastige Sessions (Sim, Balancing, Messung) bekommen deshalb `Lane: zweit`. Läufe nur über `sim_test`, blockierend gewartet.
+  (🧑 2026-11-18). Rechenlastige Sessions (Sim, Balancing, Messung) bekommen deshalb `Lane: zweit`. Läufe nur über `task balance:… -- --entsperrt`, im Hintergrund mit Benachrichtigung.
 - **Keine Tickets und Sprints anlegen:** Befunde schreibt der Second Worker ins Ergebnis seiner Session (Abschnitt „Für den
   Hauptrechner“); der Hauptrechner legt daraus Tickets an. So kollidieren keine Nummern.
 - **Gemeinsame Dateien** (`Cargo.lock`, `lib.rs`-Modulzeilen, Indizes): vor dem Push `git merge origin/main`; Index-Konflikte über `plan_index` lösen.

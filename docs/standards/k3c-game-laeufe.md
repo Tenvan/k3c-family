@@ -142,6 +142,32 @@ Wanduhr; gleicher Seed ergibt denselben Stand bis auf dieses Feld. Daten aus `--
 `balance` schreibt nach `--report-dir` (Workbench: `reports/simtest-<id>/`), Dateien und Inhalt wie bei `k3c-sim`; sie entstehen
 erst nach der Rechenphase.
 
+## Aufgaben (`task balance:…`, NW12.1)
+
+`tools/simrun` ruft die EXE über die Aufgaben des Namensraums `balance` auf (Ersatz der Studio-Werkzeuge:
+`docs/arbeitsweise.md` › Sim, Balance und Gen). Schalter stehen hinter `--`; unbekannte Schalter und Werte außerhalb der
+Grenzen lehnt es ab, bevor etwas startet.
+
+| Aufgabe | Aufruf der EXE | Schalter |
+|---|---|---|
+| `targets` 🔒 | `balance --targets` | `--seeds` 1–200 oder `--seed-list`, `--players` 1–4, `--bot`, `--depth` 0–20, `--grade`, `--days` 1–100, `--world`, `--helps`, `--vary datei.json:pfad=wert`, `--baseline <Name>`, `--tune` mit `--param`, `--steps`, `--budget`, `--head`, `--speed` |
+| `baseline` 🔒 | `balance --targets --write-baseline` | wie `targets`, ohne `--baseline` und `--tune`; Entwurf unter `reports/` |
+| `run` 🔒 | `balance` (Matrix) | `--seeds`, `--seed-list`, `--players`, `--bots`, `--depths`, `--days`, `--gold-threshold`, `--head`, `--speed` |
+| `sensitivity` 🔒 | `balance --sensitivity` | `--seeds`, `--vary datei.json:pfad`, `--curves` |
+| `sim` 🔒 | `run` | `--seed`, `--ticks`, `--biome`, `--inputs <Datei.json>` (Segmente), `--name`, `--head`, `--speed` |
+| `replay` 🔒 | `balance --play` | Datei im Repo, `--name`, `--head`, `--speed` |
+| `level` | `level` | `--seed`, `--biome`, `--name` |
+| `insights` | `balance --insights` | Bericht oder Lauf-Ordner |
+| `reports`, `report`, `saves`, `baselines`, `baseline-save` | keiner | `report <Name> [--voll]`, `baseline-save <Name> <Bericht> [--ohne-pass]` |
+
+- **Sperre 🔒:** ohne `--entsperrt` Exit 2 mit Hinweis auf den Beschluss 2026-11-11, vor jeder anderen Prüfung. Der Schalter
+  gilt je Aufruf, keine Umgebungsvariable hebt die Sperre auf. `fullgame` und `milestone` (cargo) prüfen ihn ebenso.
+- **Ablage:** Balancing nach `reports/simtest-run-<n>/` (Replays in `replays/`), `sim`, `replay` und `level` nach
+  `reports/<name>.json`. In Arbeit liegt alles unter `.work/simrun/`; erst der fertige Bericht zieht um.
+- **Abbruch:** Strg+C oder Zeitgrenze (Balancing und Fenster 60 min, mit `--minuten` 1–600 bei Balancing; Wiedergabe 10 min; Lauf und
+  Level 2 min) schließen stdin der EXE, nach 5 s endet ihr Prozessbaum. Höchstens zwei Aufrufe laufen gleichzeitig.
+- **EXE:** Fehlt sie oder ist sie älter als `rust/crates`, nennt die Aufgabe `task build` und baut nicht selbst.
+
 ## Unterschiede zum entfernten Go-CLI `k3c-sim` (seit RU40.4 gelöscht, letzter Stand im Git-Verlauf)
 
 - Präfix `sim`, neue Schalter `--headless`, `--window`, `--speed`, `--data`, `--stop-stdin`.

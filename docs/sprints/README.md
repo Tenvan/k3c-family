@@ -18,6 +18,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 | NW6 | DEV, SIM, INF, PLAT | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | `aktiv/NW6-werkzeug-und-daten-schulden/` |
 | NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | `aktiv/NW14-alte-grafik-abbauen/` |
 | NW16 | CLI | NAC | Hinweise an Horn, Turm, Mauer und Schiff | – | `aktiv/NW16-hinweise-an-horn-turm-schiff/` |
+| NW17 | SIM | NAC | SIM · Häuser im Hub stehen frei nebeneinander | – | `aktiv/NW17-hub-haeuser-frei/` |
 
 ## Offen am Gerät
 
@@ -33,7 +34,6 @@ keine
 | NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW17 | SIM | NAC | SIM · Häuser im Hub stehen frei nebeneinander | – | Entwurf | `geplant/NW17-hub-haeuser-frei/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
 | TI4 | CLI | TIE | Ägypten, Sengoku und Britannien gemalt im Spiel | – | Entwurf | `geplant/TI4-eigene-welten-gemalt-im-spiel/` |
