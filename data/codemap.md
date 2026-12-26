@@ -48,6 +48,4 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
 ## Integration
 
 - Spiel: `rust/crates/k3c-data`, `k3c-sim`, `k3c-level`, `k3c-room`, `k3c-game`.
-- Studio: `rust/tools/crates/k3c-studio` (`datadoc`, `world`, `assetsui`, `mcpsrv` mit `assets_*`),
-  `rust/tools/crates/k3c-assetkit` (Recherche, Vorschläge), Frontend (`tools/k3c-studio/frontend/src/api/typesAssets.ts`).
 - Tests: `rust/crates/k3c-data` (`cargo test`).

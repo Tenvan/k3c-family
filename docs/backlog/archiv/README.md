@@ -1339,3 +1339,6 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | erledigt | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
 | [B-1416](B-1416-malwerkzeug-bemerkt-aenderungen-in-fremden-gruppen-nicht.md) | DEV | Problem | mittel | erledigt | TI2 | Malwerkzeug bemerkt Änderungen in mitbenutzten Gruppen nicht |
 | [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | erledigt | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
+| [B-1405](B-1405-studio-samt-mcp-server-entfernen.md) | DEV | Schuld | mittel | erledigt | NW12 | Das Studio ist samt MCP-Server entfernt |
+| [B-1406](B-1406-entscheidung-016-ohne-studio.md) | DEV | Schuld | mittel | erledigt | NW12 | Entscheidung 016 und alle Regeln beschreiben die Arbeit ohne Studio |
+| [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | erledigt | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |

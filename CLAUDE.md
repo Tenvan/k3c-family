@@ -88,7 +88,7 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
 - `data/` – Balancing als JSON (Biome, Gegner, Truppen, Gebäude, Monarch), einzige Quelle für Rust-Spiel,
   Simulation (Laden `rust/crates/k3c-data`: aus `K3C_DATA_DIR`, sonst `data/` neben der EXE, sonst eingebettet). Werte gehören hierher, nicht in den Code.
 - `rust/tools/` – eigener Cargo-Workspace der Werkzeuge (Entscheidung 014): `k3c-kit` (gemeinsamer Code: `mcp`, `applog`,
-  `console`, `proc`, `usage`, `uikit`, `claude`, `winicon`, `conlog`), `k3c-assetkit` (Asset-Logik), `k3c-workbench` und
+  `console`, `proc`, `usage`, `uikit`, `claude`, `winicon`, `conlog`), `k3c-workbench` und
   (Tauri-Backend). `k3c-kit` hängt von keiner App ab, die Apps nicht voneinander.
 - `tools/k3c-workbench` – Entwickler-Werkzeug (Tauri-Fenster + MCP-Server `k3c-workbench`) mit den Seiten Dienste, Tasks, Planung,
   Git, MCP und Monitoring; hier Frontend und Taskfile.
