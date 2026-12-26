@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["tests", "tools/paper", "tools/checkdiff", "tools/cleanup", "tools/sync", "tools/rustpaket", "tools/ruletable", "tools/soundatlas", "tools/preview", "tools/paint", "tools/lettering", "tools/soundpaint", "vitest.config.ts"]
+  "include": ["tests", "tools/paper", "tools/checkdiff", "tools/cleanup", "tools/sync", "tools/rustpaket", "tools/ruletable", "tools/soundatlas", "tools/preview", "tools/paint", "tools/lettering", "tools/soundpaint", "tools/simrun", "vitest.config.ts"]
 }

@@ -1,7 +1,11 @@
-# Namespace `balance`: der Balancing-Tester als Handweg. Gerechnet wird seit RU40.4 in der Spiel-EXE
-# (`k3c-game sim balance`, docs/standards/k3c-game-laeufe.md); der Leseteil des Studios (Berichte, Insights, Baselines)
-# liegt in rust/tools/crates/k3c-studio/src/balance. Autonome Läufe starten Agenten nur über `sim_test` (CLAUDE.md).
+# Namespace `balance`: Läufe, Level, Wiedergabe, Berichte und Spielstände (NW12.1, B-1404). Das Werkzeug tools/simrun prüft
+# Sperre und Schalter, startet die Spiel-EXE (`k3c-game sim …`, docs/standards/k3c-game-laeufe.md) und legt Ergebnisse nur
+# unter reports/ ab. Simulationen und Balancing sind gesperrt (Beschluss 🧑 2026-11-11): Jede Lauf-Aufgabe bricht ab, solange
+# der Schalter --entsperrt im Aufruf fehlt; er gilt nur für diesen Aufruf. Die EXE baut `task build`, hier baut nichts.
 version: '3'
+
+vars:
+  SIMRUN: bun tools/simrun/main.ts
 
 tasks:
   build:
@@ -9,43 +13,86 @@ tasks:
     cmds:
       - task: :rust:game:exe
 
+  targets:
+    desc: 'Lauf gegen die Zielkorridore (gesperrt, braucht --entsperrt), Bericht reports/simtest-run-<n>/: `task balance:targets -- --entsperrt --players 2 --bot coop2 --world standard --days 40 --seed-list k3c-dev`; auch --vary, --baseline, --tune, --head, --minuten'
+    cmds:
+      - '{{.SIMRUN}} targets {{.CLI_ARGS}}'
+
+  baseline:
+    desc: 'Baseline neu rechnen (gesperrt, braucht --entsperrt): Entwurf nach reports/simtest-run-<n>/; nach testdata/balance/ übernehmen nur mit Freigabe und Begründung im Commit'
+    cmds:
+      - '{{.SIMRUN}} baseline {{.CLI_ARGS}}'
+
+  run:
+    desc: 'Szenario-Matrix der Bots (gesperrt, braucht --entsperrt), Bericht und Replays nach reports/simtest-run-<n>/: `task balance:run -- --entsperrt --seeds 10 --bots saver --days 5`'
+    cmds:
+      - '{{.SIMRUN}} run {{.CLI_ARGS}}'
+
+  sensitivity:
+    desc: 'Sensitivität (gesperrt, braucht --entsperrt): Werte aus data/ um ±10/±25 % nur im Speicher ändern: `task balance:sensitivity -- --entsperrt --curves --seeds 10 --vary economy.json:purse.startGold`'
+    cmds:
+      - '{{.SIMRUN}} sensitivity {{.CLI_ARGS}}'
+
+  sim:
+    desc: 'Ein deterministischer Lauf ohne Bot (gesperrt, braucht --entsperrt), Ergebnis reports/<name>.json: `task balance:sim -- --entsperrt --seed k3c-dev --ticks 3000 --biome forest`; Tasten mit --inputs <Datei.json>'
+    cmds:
+      - '{{.SIMRUN}} sim {{.CLI_ARGS}}'
+
+  replay:
+    desc: 'Aufnahme abspielen und vergleichen (gesperrt, braucht --entsperrt): `task balance:replay -- --entsperrt reports/simtest-run-3/replays/12-p2-saver-d0.replay.json`; mit Fenster --head --speed 4'
+    cmds:
+      - '{{.SIMRUN}} replay {{.CLI_ARGS}}'
+
+  level:
+    desc: 'Level erzeugen (keine Simulation, nicht gesperrt), Ergebnis reports/<name>.json: `task balance:level -- --seed familie-2026 --biome cave --name hoehle-test`'
+    cmds:
+      - '{{.SIMRUN}} level {{.CLI_ARGS}}'
+
+  reports:
+    desc: Berichte unter reports/ auflisten, neueste zuerst
+    cmds:
+      - '{{.SIMRUN}} reports {{.CLI_ARGS}}'
+
+  report:
+    desc: 'Einen Bericht in wenigen Zeilen lesen: `task balance:report -- simtest-run-3` oder ein Dateiname; --voll gibt die Datei aus'
+    cmds:
+      - '{{.SIMRUN}} report {{.CLI_ARGS}}'
+
+  insights:
+    desc: 'Auswertung (.md und .html) eines vorhandenen Berichts neu schreiben, ohne Lauf: `task balance:insights -- simtest-run-3`'
+    cmds:
+      - '{{.SIMRUN}} insights {{.CLI_ARGS}}'
+
+  saves:
+    desc: Spielstände auflisten (saves/ oder K3C_SAVES_DIR)
+    cmds:
+      - '{{.SIMRUN}} saves {{.CLI_ARGS}}'
+
+  baselines:
+    desc: Benannte Baselines unter reports/baseline/ auflisten
+    cmds:
+      - '{{.SIMRUN}} baselines {{.CLI_ARGS}}'
+
+  baseline-save:
+    desc: 'Bericht eines Laufs als benannte Baseline sichern: `task balance:baseline-save -- M1 simtest-run-3`; offener Meilenstein mit --ohne-pass'
+    cmds:
+      - '{{.SIMRUN}} baseline-save {{.CLI_ARGS}}'
+
   fullgame:
-    desc: 'Vollständiges Spiel mit einem Bot (BS3.4): Rust-Test fullgame_<STUFE> in k3c-balance (#[ignore], seit RU41 statt Go), bewusst nicht in task check; `task balance:fullgame STUFE=4` (Standard 4); K3C_FULLGAME=hilfen|voll (Standard)|boss|ohne'
+    desc: 'Vollständiges Spiel mit einem Bot (BS3.4, gesperrt): Rust-Test fullgame_<STUFE> in k3c-balance (#[ignore]), bewusst nicht in task check; `task balance:fullgame STUFE=4 -- --entsperrt` (Standard 4); K3C_FULLGAME=hilfen|voll (Standard)|boss|ohne'
     dir: '{{.ROOT_DIR}}/rust'
     vars:
       STUFE: '{{.STUFE | default "4"}}'
     cmds:
+      - bun ../tools/simrun/main.ts lock balance:fullgame {{.CLI_ARGS}}
       - cargo test --release -p k3c-balance --lib fullgame_{{.STUFE}} -- --ignored --nocapture
 
   milestone:
-    desc: 'Meilenstein-Lauf coop2, Welt standard, 40 Tage (BS3.6): Rust-Test meilenstein_coop2 in k3c-balance (#[ignore], seit RU41 statt Go); K3C_VARY="economy.json:dawnGoldPerDepth=10" (Semikolon), K3C_SEEDS=k3c-dev,7'
+    desc: 'Meilenstein-Lauf coop2, Welt standard, 40 Tage (BS3.6, gesperrt): Rust-Test meilenstein_coop2 in k3c-balance (#[ignore]); `task balance:milestone -- --entsperrt`; K3C_VARY="economy.json:dawnGoldPerDepth=10" (Semikolon), K3C_SEEDS=k3c-dev,7'
     dir: '{{.ROOT_DIR}}/rust'
     cmds:
+      - bun ../tools/simrun/main.ts lock balance:milestone {{.CLI_ARGS}}
       - cargo test --release -p k3c-balance --lib meilenstein_coop2 -- --ignored --nocapture
-
-  targets:
-    desc: 'Zielkorridore prüfen: 100 feste Seeds (seit BAL6 sechs Szenarien, geschätzt 35–40 min; zum Entwickeln `task balance -- --seeds 10`), Bericht reports/balance-<Zeit>.json und .md, Vergleich mit testdata/balance/baseline.json (kein Teil von `task check`)'
-    cmds:
-      - task: build
-      - ./rust/target/release/k3c-game{{exeExt}} sim balance --data data --targets --baseline testdata/balance/baseline.json --replay-dir reports/balance-replays {{.CLI_ARGS}}
-
-  baseline:
-    desc: 'Baseline neu schreiben (testdata/balance/baseline.json); nur mit Begründung im Commit, wie bei Golden-Dateien'
-    cmds:
-      - task: build
-      - ./rust/target/release/k3c-game{{exeExt}} sim balance --data data --targets --write-baseline --baseline testdata/balance/baseline.json {{.CLI_ARGS}}
-
-  sensitivity:
-    desc: 'Sensitivität und Grad-Kurven: Werte aus data/ um ±10/±25 % nur im Speicher ändern, gekippte Ziele und Kurven je Grad nach reports/sensitivity-<Zeit>.json und .md (z. B. `task balance:sensitivity -- --seeds 10 --vary economy.json:purse.startGold`; kein Teil von `task check`)'
-    cmds:
-      - task: build
-      - ./rust/target/release/k3c-game{{exeExt}} sim balance --data data --sensitivity --curves {{.CLI_ARGS}}
-
-  run:
-    desc: 'Balancing-Tester: Bots spielen eine Szenario-Matrix, Kennzahlen als JSON-Zeile result (z. B. `task balance:run -- --seeds 10 --bots saver --days 5 --out matrix.json`)'
-    cmds:
-      - task: build
-      - ./rust/target/release/k3c-game{{exeExt}} sim balance --data data {{.CLI_ARGS}}
 
   default:
     desc: Kurzform von balance:targets

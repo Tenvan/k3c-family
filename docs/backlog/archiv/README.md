@@ -1333,3 +1333,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1115](B-1115-rust-f12-pixel-und-maus.md) | CLI | Schuld | niedrig | erledigt | NW5 | Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt |
 | [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | erledigt | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
 | [B-1445](B-1445-startfehler-sichtbar-ohne-konsole.md) | INF | Problem | mittel | erledigt | NW5 | Ein Startfehler ist auch ohne Konsolenfenster zu sehen |
+| [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | erledigt | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |

@@ -66,4 +66,4 @@ keine
 
 ## Notizen
 
-–
+2026-12-26: AC-01 und AC-02 mit NW12.1 belegt. Offen ist die Anforderung zu `CLAUDE.md` und dem Skill `second-worker`; beide ändert erst Ralfs Freigabe, zusammen mit B-1406. Dort auch die alten Befehle in `k3c-balance/src/insights_next.rs`, `docs/data/balance-hints.md` und `docs/rules/zielkorridore.md` nachziehen.
