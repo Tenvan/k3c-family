@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use k3c_data::look::{GO, K2C, with_profile};
+use k3c_data::look::{K2C, with_profile};
 use k3c_sim::state::Site;
 
 use super::buildings::{BackWall, back_walls, site_look};
@@ -51,7 +51,6 @@ fn burgbereich_ist_geschlossen() {
         );
         assert!(run(&[wall(1, 460.0, 1, "built")]).is_empty(), "nur eine Seite");
     });
-    with_profile(GO, || assert!(run(&both).is_empty(), "Profil go wie Go"));
 }
 
 /// B-1160: Jede Platzart des Hubs hat im gebauten Zustand ein Bild.

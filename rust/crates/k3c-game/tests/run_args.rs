@@ -4,7 +4,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode: Fehlschlag ist der Befund
 
 use k3c_game::game::launch::parse;
-use k3c_game::game::run::{finish, start};
+use k3c_game::game::run::finish;
 use k3c_game::game::scene::USAGE;
 
 fn strs(v: &[&str]) -> Vec<String> {
@@ -89,7 +89,7 @@ fn gueltige_schalter_werden_angenommen() {
 #[test]
 fn ungueltige_schalter_sind_exit_1_mit_meldung() {
     for b in BAD {
-        let res = start(&strs(b));
+        let res = parse(&strs(b)).map(drop);
         let msg = res.clone().err().unwrap_or_default();
         assert!(msg.starts_with("🚫 ungültige Schalter"), "{b:?}: {msg:?}");
         assert_eq!(finish(res), 1, "{b:?}");
@@ -99,7 +99,7 @@ fn ungueltige_schalter_sind_exit_1_mit_meldung() {
 /// Ein unbekanntes Wort hinter `--film` beendet den Start mit einer Meldung, die die erlaubten nennt.
 #[test]
 fn unbekanntes_wort_fuer_film_ist_exit_1() {
-    let res = start(&strs(&["--film", "vielleicht"]));
+    let res = parse(&strs(&["--film", "vielleicht"])).map(drop);
     let msg = res.clone().err().unwrap_or_default();
     assert!(msg.contains("--film") && msg.contains("kulisse"), "{msg:?}");
     assert_eq!(finish(res), 1);

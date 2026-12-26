@@ -11,9 +11,12 @@ use super::voyage_testutil::{VoyDrawer, harbor, switched, voy_game_painted, voy_
 use super::*;
 use crate::art::packs_testutil::grafik;
 use crate::game::levels::levels_tests::stages;
+use crate::hud::testutil::hud;
+use crate::local::testutil::{TWO_DEVICES, TempDir, switch_stage, test_session, with_repo_worlds};
 use crate::view::frame::{END_DELAY, Frame, Outcome, Seat};
 use crate::view::input::Input;
 use crate::view::layer::Listener;
+use crate::view::session::{NewGame, Session as _};
 use crate::view::story::{Campaign, END_HOLD_MAX, EndHolder};
 
 /// Merkt je Update, was ein Listener für die Geschichtszeile sieht (B-974).
@@ -153,4 +156,53 @@ fn switch_reported_once_without_voyage() {
     });
     advance(&mut g, 5);
     assert_eq!(seen.borrow().switches, 1);
+}
+
+/// B-1102: Neues Spiel zu zweit in der echten Welt Sengoku: Beide Hälften zeigen erst die Startzeilen, danach die Ankunft
+/// der ersten Insel, auch wenn die Spieler inzwischen auf verschiedenen Ebenen stehen; das Laden erzählt nichts.
+#[test]
+fn sengoku_tells_start_and_arrival_to_both_players() {
+    let dir = TempDir::new();
+    let mut s = with_repo_worlds(test_session(&dir));
+    s.new_game(NewGame {
+        name: "sengoku".into(),
+        world: "sengoku".into(),
+        devices: TWO_DEVICES.to_vec(),
+        ..NewGame::default()
+    })
+    .expect("neues Spiel");
+    let first = s.step();
+    let w = first.campaign.world.clone().expect("Welt im Frame");
+    let (start, arrival) = (
+        w.story.start.clone().unwrap(),
+        w.islands[0].story.arrival.clone().unwrap(),
+    );
+    let mut h = hud();
+    h.listen(&first);
+    switch_stage(&mut s);
+    let mut seen: [Vec<[String; 2]>; 2] = Default::default();
+    for _ in 0..600 {
+        let f = s.step();
+        assert_ne!(f.seats[0].stage, f.seats[1].stage, "getrennte Ebenen erwartet");
+        h.listen(&f);
+        for (p, list) in seen.iter_mut().enumerate() {
+            let e = &h.seats[p].story.showing;
+            let pair = [e.a.clone(), e.b.clone()];
+            if !e.a.is_empty() && list.last() != Some(&pair) {
+                list.push(pair);
+            }
+        }
+    }
+    for (p, list) in seen.iter().enumerate() {
+        assert_eq!(
+            list.concat(),
+            [start.clone(), arrival.clone()].concat(),
+            "Spieler {}",
+            p + 1
+        );
+    }
+    s.save().expect("speichern");
+    s.load("sengoku", &TWO_DEVICES).expect("laden");
+    h.listen(&s.step());
+    assert!(!h.end_holding(), "Laden ist kein Wendepunkt");
 }

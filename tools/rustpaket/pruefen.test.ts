@@ -7,10 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { sandbox } from '../checkdiff/testrepo';
 import { gruppen, lade, UNWIRED } from '../paint/registry';
 import { main } from './app';
-import { PAINTED_DIRS, pruefe, type Entry } from './pruefen';
+import { PAINTED_DIRS, pruefe, readSubsystem, type Entry } from './pruefen';
 
 const MIB = 1 << 20;
-const LIZENZEN = 'Kopf\n\n==== a 1.0.0 (MIT) ====\ntext';
+const LIZENZEN = 'Kopf\n\n==== a 1.0.0 (MIT) ====\n\n-- LICENSE --\ntext';
+
+/** Kleinste EXE für die Prüfung: nur der Kopf mit dem Feld Subsystem (2 Fenster, 3 Konsole). */
+function exe(subsystem: number): Buffer {
+  const bytes = Buffer.alloc(0x40 + 94);
+  bytes.writeUInt32LE(0x40, 0x3c);
+  bytes.write('PE', 0x40);
+  bytes.writeUInt16LE(subsystem, 0x40 + 92);
+  return bytes;
+}
 
 const PAINTED = [
   'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', 'gegner', 'bosse', 'bossplatz', 'objekte', 'weltbilder',
@@ -45,7 +54,7 @@ function entries(files: Map<string, number>): Entry[] {
 }
 
 const check = (files: Map<string, number>, maxExeBytes = 40 * MIB, lokal = false, lizenzen = LIZENZEN) =>
-  pruefe(entries(files), { maxExeBytes, lokal, lizenzen: () => lizenzen });
+  pruefe(entries(files), { maxExeBytes, lokal, lizenzen: () => lizenzen, subsystem: () => 2 });
 
 describe('pruefe', () => {
   it('nimmt ein vollständiges Paket an', () => {
@@ -59,6 +68,14 @@ describe('pruefe', () => {
     expect(mangel).toContain('Pflichtdatei fehlt: LIZENZEN.txt');
     expect(mangel).toContain('Pflichtordner leer oder fehlt: public/audio (erwartet *)');
     expect(mangel).toContain('Pflichtordner leer oder fehlt: data/worlds (erwartet *.json)');
+  });
+
+  it('verlangt ein Spiel ohne Konsolenfenster', () => {
+    const mangel = (subsystem: number | undefined) =>
+      pruefe(entries(fullPackage()), { maxExeBytes: 0, lokal: false, lizenzen: () => LIZENZEN, subsystem: () => subsystem }).mangel;
+    expect(mangel(2)).toEqual([]);
+    expect(mangel(3)).toEqual(['k3c-game.exe öffnet ein Konsolenfenster']);
+    expect(mangel(undefined)).toEqual(['k3c-game.exe ist kein lesbares Windows-Programm']);
   });
 
   it.each(SCENES)('verlangt die gemalte Szene %s', (name) => {
@@ -124,6 +141,19 @@ describe('pruefe', () => {
     expect(mangel).toContain('LIZENZEN.txt enthält keinen Crate-Abschnitt');
   });
 
+  it('verlangt je Bibliothek einen Lizenztext', () => {
+    const ohne = [
+      'Kopf\n====\n', '==== a 1.0.0 (MIT) ====\n\n-- LICENSE --\ntext',
+      '==== b 2.0.0 ((MIT OR Apache-2.0) AND Unicode-3.0) ====\n\nDas Crate. Lizenz: MIT\nQuelle: x',
+      '==== c 0.4.0+sdk-1 (Apache-2.0) ====\n\n-- LICENSE --\n\n',
+    ].join('\n\n');
+    expect(check(fullPackage(), 40 * MIB, false, ohne).mangel).toEqual([
+      'LIZENZEN.txt: kein Lizenztext für b 2.0.0', 'LIZENZEN.txt: kein Lizenztext für c 0.4.0+sdk-1',
+    ]);
+    const mit = '==== a 1.0.0 (MIT) ====\n\n-- MIT (Standardtext) --\nCopyright\n================\nmehr';
+    expect(check(fullPackage(), 40 * MIB, false, mit).mangel).toEqual([]);
+  });
+
   it('prüft die Fenster-EXE', () => {
     const p = fullPackage().set('k3c-devwin.exe', 6 * MIB);
     expect(check(p).mangel).toContain('k3c-devwin.exe zu groß: 6.0 MiB, erlaubt 5.0 MiB');
@@ -160,14 +190,31 @@ describe('main pruefen', () => {
     const box = sandbox('rustpaket');
     try {
       const dir = path.join(box.root, 'paket');
+      const data = path.join(box.root, 'data');
       for (const [file] of fullPackage()) {
+        if (file.startsWith('data/')) {
+          mkdirSync(path.dirname(path.join(box.root, file)), { recursive: true });
+          writeFileSync(path.join(box.root, file), 'x');
+        }
         mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
         writeFileSync(path.join(dir, file), file === 'LIZENZEN.txt' ? LIZENZEN : 'x');
       }
-      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
+      const game = path.join(dir, 'k3c-game.exe');
+      for (const broken of ['', 'x', Buffer.alloc(200), exe(2).subarray(0, 100)]) {
+        writeFileSync(game, broken);
+        expect(readSubsystem(game)).toBeUndefined();
+      }
+      expect(readSubsystem(path.join(dir, 'fehlt.exe'))).toBeUndefined();
+      for (const subsystem of [3, 2]) {
+        writeFileSync(game, exe(subsystem));
+        expect(readSubsystem(game)).toBe(subsystem);
+      }
+      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
-      expect(run(['pruefen', dir]).out).toBe('❌ verbotener Ordner: reports\n');
-      expect(run(['pruefen', '-lokal', dir]).code).toBe(0);
+      expect(run(['pruefen', '-data', data, dir]).out).toBe('❌ verbotener Ordner: reports\n');
+      expect(run(['pruefen', '-lokal', '-data', data, dir]).code).toBe(0);
+      writeFileSync(path.join(dir, 'data', 'worlds', 'rom.json'), 'x');
+      expect(run(['pruefen', '-lokal', '-data', data, dir]).out).toBe('❌ fremde Datei: data/worlds/rom.json (nicht im Repo)\n');
     } finally {
       box.remove();
     }

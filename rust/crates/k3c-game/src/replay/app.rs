@@ -7,12 +7,12 @@ use k3c_data::biome::Biome;
 use k3c_platform::{App, Canvas, InputState, LOGICAL};
 use k3c_sim::state::World;
 
-use super::blend::{Blend, MAX_CAMS};
 use super::layout::{self, Cameras};
 use super::player::Playback;
 use super::scene::Scene;
 use super::trace::Trace;
 use crate::art::Config;
+use crate::game::blend::Blend;
 use crate::view::cell::{Cell, Rectangle, rect};
 use crate::view::frame::{Event, Frame, Seat, Stage};
 use crate::view::input::{DeviceID, DeviceKind};
@@ -94,7 +94,7 @@ impl ReplayApp {
         };
         let mut a = Self {
             play,
-            blend: Blend::new(0),
+            blend: Blend::new(true),
             frame,
             cells: Vec::new(),
             cams: Cameras::default(),
@@ -170,17 +170,6 @@ impl ReplayApp {
         scene.listen(&self.frame);
         self.fresh = false;
     }
-
-    fn cam_xs(&self) -> [f64; MAX_CAMS] {
-        std::array::from_fn(|i| self.cells.get(i).map_or(0.0, |c| c.camera.x))
-    }
-
-    fn set_cam_xs(&mut self, xs: &[f64; MAX_CAMS]) {
-        for (c, &x) in self.cells.iter_mut().zip(xs) {
-            c.camera.x = x;
-        }
-        self.frame.cells.clone_from(&self.cells);
-    }
 }
 
 impl App for ReplayApp {
@@ -189,11 +178,7 @@ impl App for ReplayApp {
     // `playback().world()` liest sie), `update` 155 (Layout, Kameras, Listener von hud und props), `install` 9 (Ereignisse).
     // Abbau braucht `clone_from` oder geteilte Teile der Welt in k3c-sim, nicht in dieser Datei.
     fn step(&mut self, _input: &InputState, _dt: f64) {
-        let cams = self.cam_xs();
-        let n = self.cells.len().min(MAX_CAMS);
-        if let Some(w) = self.frame.stages[0].world.as_deref() {
-            self.blend.capture(w, &cams[..n]);
-        }
+        self.blend.capture(&self.frame, &self.cells);
         if !self.play.advance() {
             return;
         }
@@ -218,28 +203,28 @@ impl App for ReplayApp {
         if self.fresh {
             self.update();
         }
-        let mut cams = self.cam_xs();
-        let n = self.cells.len().min(MAX_CAMS);
-        // Nur der Frame hält die Welt; hielte ein Modul eine zweite `Rc`, zeichnet das Bild ohne Zwischenbild (Meldung)
-        if let Some(w) = self.frame.stages[0].world.as_mut().and_then(Rc::get_mut) {
-            self.blend.apply(w, &mut cams[..n], alpha);
-            self.frame.clock = w.time;
-        } else {
-            debug_assert!(false, "Welt im Frame geteilt: kein Zwischenbild");
-            eprintln!("⚠ replay: Welt im Frame geteilt, Bild ohne Zwischenbild");
-        }
-        self.set_cam_xs(&cams);
+        // Nur der Frame hält die Welt; hielte ein Modul eine zweite `Rc`, klonte `apply` sie still je Bild
+        debug_assert!(
+            self.frame.stages[0]
+                .world
+                .as_ref()
+                .is_none_or(|w| Rc::strong_count(w) == 1),
+            "Welt im Frame geteilt"
+        );
+        self.blend.apply(&mut self.frame, &mut self.cells, alpha);
+        self.frame.cells.clone_from(&self.cells);
         if let Some(s) = &self.scene {
             self.last_rects = s.draw(c, &self.frame, &self.cells);
         }
-        if let Some(w) = self.frame.stages[0].world.as_mut().and_then(Rc::get_mut) {
-            self.blend.restore(w, &mut cams[..n]);
-            self.frame.clock = w.time;
-        }
-        self.set_cam_xs(&cams);
+        self.blend.restore(&mut self.frame, &mut self.cells);
+        self.frame.cells.clone_from(&self.cells);
     }
 
     fn done(&self) -> bool {
         self.play.finished()
     }
 }
+
+#[cfg(test)]
+#[path = "app_tests.rs"]
+mod tests;

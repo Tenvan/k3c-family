@@ -17,13 +17,12 @@ use self::state::SeatState;
 use self::story::TaleState;
 use self::voyage::VoyageView;
 use crate::art::{Font, Library};
-use crate::props::pending::LiveSimView;
-use crate::props::simview::SimView;
 use crate::view::MAX_PLAYERS;
 use crate::view::cell::Cell;
 use crate::view::frame::{Cue, Frame};
 use crate::view::layer::{Drawer, Layer, Listener};
 use crate::view::settings::DEFAULT_LANGUAGE;
+use crate::view::simview::{LiveSimView, SimView};
 
 pub mod banner;
 pub mod coins;
@@ -57,7 +56,6 @@ pub mod leanplace;
 pub mod medal;
 pub mod overlay;
 pub mod paint;
-pub mod pending;
 mod plaque;
 pub mod radar;
 mod radar_draw;
@@ -150,9 +148,11 @@ mod state_tests;
 #[cfg(test)]
 mod story_fit_tests;
 #[cfg(test)]
+mod story_points_tests;
+#[cfg(test)]
 mod story_tests;
 #[cfg(test)]
-mod testutil;
+pub(crate) mod testutil;
 #[cfg(test)]
 mod texts_tests;
 #[cfg(test)]

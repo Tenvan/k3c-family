@@ -15,7 +15,7 @@ Im Menü geht die Controller-Taste B (oder Esc) einen Schritt zurück.
 
 Spielstände
 -----------
-Die Spielstände liegen im Ordner saves neben der EXE (er entsteht beim ersten Speichern). Zum Sichern oder
+Die Spielstände liegen im Ordner saves neben der EXE (er entsteht beim ersten Start). Zum Sichern oder
 Mitnehmen den Ordner saves kopieren. Ein anderer Ort: k3c-game.exe --saves <ordner>
 
 Inhalt des Ordners
@@ -34,5 +34,6 @@ LICENSE-ASSETS und LIZENZEN.txt.
 
 Probleme
 --------
-Startet das Spiel nicht oder bleibt der Bildschirm schwarz: Grafikkartentreiber aktualisieren, dann erneut
-starten. Neben dem Spiel öffnet sich ein Konsolenfenster mit Meldungen; es kann offen bleiben.
+Startet das Spiel nicht (ein Meldungsfenster nennt den Grund) oder bleibt der Bildschirm schwarz:
+Grafikkartentreiber aktualisieren, dann erneut starten. Die Meldungen des Spiels stehen in
+saves\k3c-game.log neben der EXE, die des vorigen Starts in saves\k3c-game.alt.log.

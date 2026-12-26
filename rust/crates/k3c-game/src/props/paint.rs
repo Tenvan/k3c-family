@@ -8,7 +8,7 @@ use super::plan::{HP_GREEN, Item, POOR_RED, STONE_GRAY, Shape};
 use super::plan_combat::PORTAL_RED;
 use super::plan_sites_cargo::FULL_CLR;
 use super::rim;
-use crate::actors::gauge;
+use crate::art::gauge;
 use crate::art::{Library, gilt};
 use crate::view::cell::Cell;
 

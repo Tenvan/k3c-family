@@ -5,7 +5,8 @@
 //! oder `replay`. `view` kennt nur sich, `k3c_sim` und `k3c_platform` (Canvas ist das Gegenstück zu
 //! `ebiten.Image`; Go-Spezifikation „nur sim“ meinte Ebitengine mit). `*_tests.rs` dürfen zusätzlich `k3c_room` und
 //! `k3c_level` nutzen (Welten für Testfälle). Statt `go/parser` prüft ein Text-Scan alle Pfade `crate::<modul>`,
-//! `crate::{…}`, `super::super` und `k3c_<crate>` im Quelltext ohne Kommentare und Zeichenketten.
+//! `crate::{…}`, `super::super` und `k3c_<crate>` im Quelltext ohne Kommentare und Zeichenketten. Ausnahmen gibt es
+//! nicht: Ein Test über zwei Fachmodule liegt in `game` oder `replay`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -22,15 +23,6 @@ const NOT_FACH: [&str; 6] = ["game", "replay", "art", "local", "devwin", "runs"]
 /// `k3c_det` ist die Mathematik (Gegenstück zu Gos `math`), keine Fachschicht, und gilt wie die Standardbibliothek.
 const ALLOWED_CRATES: [&str; 4] = ["k3c_sim", "k3c_data", "k3c_platform", "k3c_det"];
 const TEST_CRATES: [&str; 2] = ["k3c_room", "k3c_level"];
-
-/// Bekannte Verstöße (Dateipfad oder Ordner-Präfix, Ziel), die ein Ticket führt: `hud` liest `props::simview` und `props::pending` (der gemeinsame `SimView`
-/// liegt in `props`, Go: in `view`); `props` nutzt `actors` (Figuren-Maße für Plan und Malen); ein Test von `hud` lädt Spuren aus `replay::trace`. Neue Ausnahmen gibt es nicht;
-/// ein Eintrag fällt weg, sobald der Verstoß behoben ist.
-const KNOWN: [(&str, &str); 3] = [("props/", "actors"), ("hud/", "props"), ("hud/draw_tests.rs", "replay")];
-
-fn known(path: &str, target: &str) -> bool {
-    KNOWN.iter().any(|(p, t)| path.starts_with(p) && *t == target)
-}
 
 fn is_ident(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
@@ -135,7 +127,7 @@ pub fn violations(pkg: &str, files: &[(String, String)]) -> Vec<String> {
         let test = name.ends_with("_tests.rs");
         let text = strip(src);
         for m in crate_modules(&text) {
-            if !module_allowed(pkg, &m) && !known(&format!("{pkg}/{name}"), &m) {
+            if !module_allowed(pkg, &m) {
                 out.push(format!("{pkg}/{name} importiert crate::{m}"));
             }
         }
@@ -143,7 +135,7 @@ pub fn violations(pkg: &str, files: &[(String, String)]) -> Vec<String> {
             out.push(format!("{pkg}/{name} nutzt super::super"));
         }
         for c in k3c_crates(&text) {
-            if !known(&format!("{pkg}/{name}"), &c) && !crate_allowed(pkg, &c, test) {
+            if !crate_allowed(pkg, &c, test) {
                 out.push(format!("{pkg}/{name} importiert {c}"));
             }
         }

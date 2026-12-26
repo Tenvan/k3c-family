@@ -5,7 +5,6 @@ use k3c_sim::state::{Player, Site, World};
 use super::board_scale;
 use super::listen::{SiteFlags, StageInfo};
 use super::paint::tones_of;
-use super::pending::{CombatSpot, SpotState};
 use super::plan::{Item, POOR_RED, Planner, STONE_GRAY, Shape};
 use super::plan_board::{Kind, OVER_KING};
 use super::plan_sites_cargo::FULL_CLR;
@@ -13,6 +12,7 @@ use super::sites::Candidate;
 use super::testutil::{FixedSimView, StubSheets};
 use crate::art::gilt;
 use crate::view::cell::{Camera, Cell, new_camera, rect};
+use crate::view::simview::{CombatSpot, SpotState};
 
 fn planner(viewer: usize) -> Planner {
     let mut p = Planner::new(Some(StubSheets::rc()));
@@ -186,7 +186,7 @@ fn burgbalken_unter_dem_schild() {
         p.hang_boards();
         assert_eq!(texts(&p), ["Mauer"]);
         let bar = p.top.iter().find(|i| i.shape == Shape::Gauge).expect("Balken der Burg");
-        let top = bar.y + crate::actors::gauge::HIGH;
+        let top = bar.y + crate::art::gauge::HIGH;
         assert!(top < OVER_KING, "Balken bis {top} ragt ins Schild");
     }
 }
@@ -233,17 +233,4 @@ fn schaden_liegt_auf_der_wand() {
     p.top.clear();
     p.bar(0.0, 0.0, 1.0, 1.0, POOR_RED);
     assert!(p.top.is_empty(), "voller Balken");
-}
-
-/// Die Brüstung (`actors::towers`) ist genauso abgedunkelt wie der beschädigte Turm darunter.
-#[test]
-fn bruestung_so_dunkel_wie_der_turm() {
-    use super::buildings::{DAMAGE_SHADE, damage_stage};
-    for hp in [100.0, 80.0, 50.0, 10.0] {
-        let shade = DAMAGE_SHADE[damage_stage("built", hp, 100.0) as usize];
-        assert!(
-            (crate::actors::towers::wear(hp, 100.0) - (1.0 - shade)).abs() < 1e-6,
-            "{hp}"
-        );
-    }
 }

@@ -48,7 +48,6 @@ fn liste_wie_loader() {
         "painted-packs.json",
         "sounds.json",
         "look.json",
-        "render.json",
         "native.json",
         "sizes.json",
         "asset-prompts.json",

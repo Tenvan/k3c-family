@@ -150,9 +150,9 @@ fn scaffold_class(kind: &str) -> Option<&'static str> {
         "wall" => "gebaeude-paper/geruest-1",
         "tower" => "gebaeude-paper/geruest-3",
         "nursery" | "stairsUp" | "stairsDown" => "gebaeude-paper/geruest-4",
-        // B-1147: Das Schiff hat im Profil k2c ein eigenes Gerüst in Schiffsgröße (kein Größensprung beim Fertigstellen).
-        "ship" if k3c_data::look::current().sizes => "gebaeude-paper/geruest-schiff",
-        "workshop" | "bowyer" | "storage" | "barracks" | "tavern" | "healer" | "smithy" | "armory" | "ship" => {
+        // B-1147: Das Schiff hat ein eigenes Gerüst in Schiffsgröße (kein Größensprung beim Fertigstellen).
+        "ship" => "gebaeude-paper/geruest-schiff",
+        "workshop" | "bowyer" | "storage" | "barracks" | "tavern" | "healer" | "smithy" | "armory" => {
             "gebaeude-paper/geruest-6"
         }
         _ => return None,
@@ -260,9 +260,8 @@ pub fn back_walls(mut out: Vec<BackWall>, walls: &mut Vec<usize>, sites: &[Site]
             }
         }
     }
-    // B-1175: Im Burgbereich schließt eine Mauer die Stelle zwischen den innersten Mauern beider Seiten (Profil k2c).
+    // B-1175: Im Burgbereich schließt eine Mauer die Stelle zwischen den innersten Mauern beider Seiten.
     if let [Some(l), Some(r)] = innermost
-        && k3c_data::look::current().sizes
         && sites[l].state == "built"
         && sites[r].state == "built"
     {

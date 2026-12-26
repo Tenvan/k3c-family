@@ -11,8 +11,9 @@ use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
-use k3c_platform::{App, Canvas, Config as WindowConfig, InputState, Rect, log, run_window};
+use k3c_platform::{App, Canvas, Config as WindowConfig, InputState, Rect, WindowMode, log, run_window};
 
+use super::alert::Failure;
 use super::fault::Fault;
 use super::keytable::key_rows;
 use super::levels::planner::Planner;
@@ -36,12 +37,14 @@ pub fn parse(rest: &[String]) -> Result<Args, String> {
 }
 
 /// Startet das Spiel im Fenster und läuft bis zum Ende; die Meldung eines Fehlers vor dem Spiel oder eines Panics im
-/// Takt kommt als `Err` zurück (nach dem Fenster).
-pub fn run(args: &Args) -> Result<(), String> {
+/// Takt kommt als `Err` zurück (nach dem Fenster). Mit `by_window` schließt ein Startfehler das Spielfenster sofort, das
+/// Meldungsfenster des Aufrufers nennt ihn.
+pub fn run(args: &Args, by_window: bool) -> Result<(), Failure> {
     if !args.shots.is_empty() {
-        return super::shots_run::run(args); // --shots: Bilder von der Grafikkarte, ohne Fenster
+        return super::shots_run::run(args).map_err(Failure::from); // --shots: Bilder von der Grafikkarte, ohne Fenster
     }
     let mut app = Launch::with_session(args, play_session(args));
+    app.by_window = by_window;
     let size = (args.w > 0 && args.h > 0).then_some((args.w as u32, args.h as u32));
     let cfg = WindowConfig {
         title: "K3C".to_string(),
@@ -49,7 +52,10 @@ pub fn run(args: &Args) -> Result<(), String> {
         novsync: args.measure.no_vsync,
         ..WindowConfig::default()
     };
-    play(&mut app, |a| run_window(a, cfg))
+    play(&mut app, |a| run_window(a, cfg)).map_err(|msg| Failure {
+        shown: app.shows(&msg),
+        msg,
+    })
 }
 
 /// Führt die Schleife `show` aus und sichert danach das laufende Spiel: Fenster-X und Alt+F4 beenden sie ohne
@@ -120,6 +126,12 @@ pub struct Launch {
     /// Meldung im Fenster; gesetzt: die Schleife zeigt nur sie (`run` gibt sie am Ende zurück)
     fault: Option<Fault>,
     quit: bool,
+    /// Einen Startfehler zeigt der Aufrufer in einem Meldungsfenster (B-1445)
+    by_window: bool,
+    /// Das Spiel stand schon einmal (nach dem ersten Bild)
+    started: bool,
+    /// Größe des Monitors, auch schon gemeldet, bevor das Spiel steht
+    monitor: Option<(u32, u32)>,
 }
 
 impl Launch {
@@ -135,6 +147,9 @@ impl Launch {
             game: None,
             fault: None,
             quit: false,
+            by_window: false,
+            started: false,
+            monitor: None,
         }
     }
 
@@ -150,6 +165,11 @@ impl Launch {
             .as_ref()
             .map(Fault::err)
             .or_else(|| self.game.as_ref().and_then(Game::fault))
+    }
+
+    /// Hat das Spielfenster die Meldung `msg` lesbar gezeigt?
+    fn shows(&self, msg: &str) -> bool {
+        self.fault() == Some(msg) && (self.started || !self.by_window)
     }
 
     /// Beendet und sichert das laufende Spiel; nach einem regulären Ende gibt es keins mehr. Ein abgebrochener Messlauf
@@ -177,7 +197,7 @@ impl Launch {
         });
         self.game = None;
         // Messlauf ohne Fenster-Fehlerbild (Go: `showFault` nur ohne `--measure`): sofort mit Fehler enden
-        if self.args.measure.seconds > 0.0 {
+        if self.args.measure.seconds > 0.0 || (self.by_window && !self.started) {
             self.quit = true;
         }
     }
@@ -207,7 +227,13 @@ impl App for Launch {
     fn draw(&mut self, c: &mut dyn Canvas, alpha: f64) {
         if self.fault.is_none() && self.game.is_none() {
             match catch_unwind(AssertUnwindSafe(|| self.build(c))) {
-                Ok(Ok(g)) => self.game = Some(g),
+                Ok(Ok(mut g)) => {
+                    if let Some((w, h)) = self.monitor {
+                        g.monitor(w, h);
+                    }
+                    self.game = Some(g);
+                    self.started = true;
+                }
                 Ok(Err(e)) => self.fail(e),
                 Err(p) => self.fail(format!("Panic beim Start: {}", panic_text(p.as_ref()))),
             }
@@ -232,13 +258,20 @@ impl App for Launch {
         self.quit || self.game.as_ref().is_some_and(Game::done)
     }
 
-    fn fullscreen(&self) -> Option<bool> {
-        self.game.as_ref().and_then(Game::fullscreen)
+    fn window(&self) -> Option<WindowMode> {
+        self.game.as_ref().and_then(App::window)
+    }
+
+    fn monitor(&mut self, w: u32, h: u32) {
+        self.monitor = Some((w, h));
+        if let Some(g) = &mut self.game {
+            g.monitor(w, h);
+        }
     }
 }
 
 /// Text eines Panics (`&str` oder `String`).
-fn panic_text(p: &(dyn Any + Send)) -> String {
+pub(super) fn panic_text(p: &(dyn Any + Send)) -> String {
     p.downcast_ref::<&str>()
         .map(|s| (*s).to_string())
         .or_else(|| p.downcast_ref::<String>().cloned())

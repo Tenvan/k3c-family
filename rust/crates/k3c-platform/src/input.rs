@@ -1,9 +1,11 @@
-//! Eingabe-Schnappschuss je Takt: Tastatur (gehalten + Flanken) und Gamepads (Xbox-Namen), dazu das
+//! Eingabe-Schnappschuss je Takt: Tastatur (gehalten + Flanken), Gamepads (Xbox-Namen) und Maus, dazu das
 //! Eingabe-Skript für Läufe ohne Fenster. Kein winit- oder Gamepad-Typ hier; das Backend füllt den Zustand.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+
+use crate::MouseState;
 
 macro_rules! key_enum {
     ($($k:ident),* $(,)?) => {
@@ -247,6 +249,7 @@ impl PadState {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InputState {
     pub keys: KeyState,
+    pub mouse: MouseState,
     pads: Vec<PadState>,
 }
 
@@ -291,6 +294,7 @@ impl InputState {
     /// Löscht die Flanken; die Schleife ruft das nach jedem Takt.
     pub fn end_step(&mut self) {
         self.keys.clear_edges();
+        self.mouse.end_step();
         for p in &mut self.pads {
             p.pressed = 0;
         }

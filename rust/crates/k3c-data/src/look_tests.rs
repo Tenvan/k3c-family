@@ -1,22 +1,23 @@
-//! RU55.1 (B-1043): data/look.json mit den Profilen k2c und go.
+//! RU55.1 (B-1043): data/look.json mit dem Profil k2c.
 
 use super::*;
 use crate::testutil::raw;
 
 #[test]
-fn datei_hat_beide_profile_mit_den_werten_des_standards() {
+fn datei_hat_die_eingebauten_werte_des_standards() {
     let l = load(&raw(FILE)).expect("look.json");
-    let (k2c, go) = (&l.profiles[K2C], &l.profiles[GO]);
+    let k2c = &l.profiles[K2C];
     assert_eq!((k2c.world_share, k2c.view_units), (0.58, 13.828_125));
-    assert_eq!(*go, Look::default(), "Profil go ist der Stand des Go-Spiels");
+    assert_eq!(*k2c, Look::default(), "eingebaute Werte sind die der Datei");
+    assert_eq!(l.profiles.len(), 1);
 }
 
 #[test]
-fn fehlende_felder_gelten_als_go() {
+fn fehlende_felder_gelten_als_eingebauter_wert() {
     let l = load(r#"{"profiles": {"x": {"worldShare": 0.5}}}"#).expect("laden");
     let x = &l.profiles["x"];
     assert_eq!(x.world_share, 0.5);
-    assert_eq!((x.view_units, x.glow.torch_spread), (13.125, 1.0));
+    assert_eq!((x.view_units, x.glow.torch_spread), (13.828_125, 2.0));
 }
 
 #[test]
@@ -25,28 +26,9 @@ fn kaputtes_json_ist_ein_fehler() {
 }
 
 #[test]
-fn profil_nach_name_und_unbekannt_bleibt_standard() {
-    assert_eq!(profile(K2C).map(|l| l.world_share), Some(0.58));
+fn spiel_laeuft_mit_k2c() {
     assert!(profile("gibt-es-nicht").is_none());
-    assert_eq!(pick("unbekannt"), profile(K2C).expect("Standard"));
-    assert_eq!(pick(" GO "), profile(GO).expect("go"));
-    assert_eq!(pick(""), profile(K2C).expect("Standard"));
-}
-
-#[test]
-fn with_profile_gilt_nur_im_aufruf() {
-    let before = current();
-    let inside = with_profile(K2C, || current().world_share);
-    assert_eq!(inside, 0.58);
-    assert_eq!(current(), before);
+    assert_eq!(current(), profile(K2C).expect("Standard"));
     // unbekannter Name: Profil unverändert
-    assert_eq!(with_profile("x", current), before);
-}
-
-#[test]
-fn eingebaute_werte_sind_die_der_datei() {
-    let l = load(&raw(FILE)).expect("look.json");
-    let b = builtin();
-    assert_eq!(*b[K2C], l.profiles[K2C]);
-    assert_eq!(*b[GO], l.profiles[GO]);
+    assert_eq!(with_profile("x", current), current());
 }

@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/actors/markdraw.go`.
 //!
-//! Zeichnen der Anzeigen (marks.rs) an den Figuren: Lebensbalken in Goldfassung (gauge.rs), Beutesack, Traglast und die Marke
+//! Zeichnen der Anzeigen (marks.rs) an den Figuren: Lebensbalken in Goldfassung (`art::gauge`), Beutesack, Traglast und die Marke
 //! des Spielers am Boden (painted_signs.rs).
 
 use k3c_platform::Canvas;
@@ -10,12 +10,12 @@ use super::Actors;
 use super::catalog::{Catalog, UNIT_PX};
 use super::combatmarks::BARE_ALPHA;
 use super::figures::Figure;
-use super::gauge;
 use super::marks::{
     BarLook, ENEMY_BAR, GAUGE_ABOVE, TROOP_BAR, bar_fraction, bar_visible, carrying, has_loot, load_at, loot_center,
     stolen_crown_foot,
 };
 use super::painted_signs::{Badge, LOAD_SIGN, LOOT_SIGN, player_sign};
+use crate::art::gauge;
 use crate::view::cell::Cell;
 use crate::view::lead_boss::lead_boss;
 

@@ -5,6 +5,7 @@
 //! 4 Takte je Bild, `alpha`) ersetzt sie; `deps.go` (Go-Modul-Pins) entfällt.
 
 mod advance;
+pub mod alert;
 pub mod blend;
 pub mod chart;
 pub mod clock;
@@ -86,8 +87,16 @@ mod pacing_tests;
 mod play_tests;
 
 #[cfg(test)]
+#[path = "simview_tests.rs"]
+mod simview_tests;
+
+#[cfg(test)]
 #[path = "story_tests.rs"]
 mod story_tests;
+
+#[cfg(test)]
+#[path = "towers_tests.rs"]
+mod towers_tests;
 
 #[cfg(test)]
 #[path = "window_tests.rs"]
@@ -97,7 +106,7 @@ mod window_tests;
 #[path = "workdir_tests.rs"]
 mod workdir_tests;
 
-use k3c_platform::{App, Canvas, InputState, log};
+use k3c_platform::{App, Canvas, InputState, WindowMode, log};
 
 use crate::view::MAX_PLAYERS;
 use crate::view::cell::{Cell, Rectangle, rect};
@@ -148,6 +157,9 @@ pub struct Game {
     mode: Mode,
     /// angewendeter Anzeige-Modus (`Settings::window`, `window.rs`)
     window: String,
+    /// Wunsch an die Plattform zu `window` und Größe des Monitors (`None` = noch nicht gemeldet)
+    window_mode: Option<WindowMode>,
+    monitor: Option<(u32, u32)>,
     /// Takte im Spiel seit dem Spielende (`play.rs`)
     end_in: i64,
     /// Puffer der Eingabe ohne verbrauchte Geräte (`play.rs`)
@@ -213,6 +225,8 @@ impl Game {
             stack: Stack::new(),
             mode: Mode::Menu,
             window: String::new(),
+            window_mode: None,
+            monitor: None,
             end_in: 0,
             in_buf: Vec::new(),
             frame: Frame::default(),
@@ -351,8 +365,12 @@ impl App for Game {
         self.mode == Mode::Quit
     }
 
-    /// Vollbild nach den Einstellungen (`window.rs`).
-    fn fullscreen(&self) -> Option<bool> {
-        self.fullscreen_wish()
+    /// Anzeige-Modus nach den Einstellungen (`window.rs`).
+    fn window(&self) -> Option<WindowMode> {
+        self.window_wish()
+    }
+
+    fn monitor(&mut self, w: u32, h: u32) {
+        self.monitor = Some((w, h));
     }
 }

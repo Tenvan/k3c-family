@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { notFound, resolveExe } from '../checkdiff/exe';
+import { standardTexts } from './standard';
 
 /** Metadata ist der Teil von `cargo metadata --format-version 1`, den die Lizenzliste braucht. */
 export interface Metadata {
@@ -19,6 +20,7 @@ export interface Pkg {
   license?: string | null;
   repository?: string | null;
   source?: string | null;
+  authors?: string[] | null;
   manifest_path: string;
 }
 
@@ -89,14 +91,6 @@ export function licenseFiles(dir: string): Text[] {
     .map((name) => ({ name, body: Buffer.from(readFileSync(path.join(dir, name)).filter((byte) => byte !== 0x0d)) }));
 }
 
-/** spdxUrls nennt zu einem SPDX-Ausdruck („MIT OR Apache-2.0“, „Apache-2.0/MIT“) die Adressen der Standardtexte. */
-export function spdxUrls(expr: string): string[] {
-  return expr
-    .split(/[ /()]+/)
-    .filter((id) => id !== '' && id !== 'OR' && id !== 'AND' && id !== 'WITH')
-    .map((id) => `https://spdx.org/licenses/${id}.html`);
-}
-
 function textsOf(p: Pkg, read: (dir: string) => Text[]): Text[] {
   let texts: Text[];
   try {
@@ -113,21 +107,22 @@ function textsOf(p: Pkg, read: (dir: string) => Text[]): Text[] {
 function renderPackage(write: Write, p: Pkg, texts: Text[]): void {
   const spdx = p.license ?? '?';
   write(`\n\n==== ${p.name} ${p.version} (${spdx}) ====\n`);
+  let all = texts;
   if (texts.length === 0) {
-    write(`\nDas Crate enthält keine Lizenzdatei. Lizenz: ${spdx}\n`);
+    all = standardTexts(p, spdx);
+    write(`\nStandardtext, das Crate liefert keine eigene Lizenzdatei. Lizenz: ${spdx}\n`);
     if (p.repository != null) write(`Quelle: ${p.repository}\n`);
-    for (const url of spdxUrls(spdx)) write(`Text: ${url}\n`);
   }
-  for (const text of texts) {
+  for (const text of all) {
     write(`\n-- ${text.name} --\n`);
     write(text.body);
   }
 }
 
 /**
- * render schreibt den Kopf und je Paket Name, Version, SPDX-Ausdruck und die Lizenztexte. Liegt dem Paket keine
- * Lizenzdatei bei (einige Crates veröffentlichen sie nicht), stehen SPDX-Ausdruck, Quelle und die Adresse der
- * Standardtexte da; fehlt auch der SPDX-Ausdruck, bricht der Aufruf ab.
+ * render schreibt den Kopf und je Paket Name, Version, SPDX-Ausdruck und die vollen Lizenztexte. Liegt dem Paket keine
+ * Lizenzdatei bei (einige Crates veröffentlichen sie nicht), stehen SPDX-Ausdruck, Quelle und die eingecheckten
+ * Standardtexte da; fehlt der SPDX-Ausdruck oder ein Standardtext, bricht der Aufruf ab.
  */
 export function render(write: Write, head: string, pkgs: Pkg[], read: (dir: string) => Text[]): void {
   write(head);

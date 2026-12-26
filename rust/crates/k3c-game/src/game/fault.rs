@@ -58,7 +58,7 @@ impl Fault {
             [
                 "",
                 "Enter, Esc oder A beendet das Spiel.",
-                "Die Meldung steht auch im Log (stderr).",
+                "Die Meldung steht auch in saves/k3c-game.log.",
             ]
             .map(String::from),
         );
@@ -97,7 +97,7 @@ impl Fault {
 
 /// Trennt einen zusammengesetzten Fehler (eine Meldung je Zeile, z. B. eine je fehlendem Sheet) in die erste Meldung
 /// und die Zahl der weiteren.
-fn split_err(err: &str) -> (&str, usize) {
+pub(super) fn split_err(err: &str) -> (&str, usize) {
     let mut lines = err.split('\n').filter(|l| !l.trim().is_empty());
     match lines.next() {
         Some(first) => (first, lines.count()),

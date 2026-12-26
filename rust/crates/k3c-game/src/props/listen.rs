@@ -9,12 +9,11 @@
 use k3c_sim::state::World;
 
 use super::late_loot::LateLoot;
-use super::pending::CombatSpot;
 use super::plan_combat::SPOTS_EVERY;
-use super::simview::SimView;
 use super::sites::{Candidate, offers_hub_upgrade, offers_price, shelf_of};
 use crate::art::spelltime::ShowClock;
 use crate::view::frame::Frame;
+use crate::view::simview::{CombatSpot, SimView};
 
 /// Dauer der offenen Truhe: steht `CHEST_HOLD` Sekunden, blendet bis `CHEST_GONE` aus.
 pub const CHEST_HOLD: f64 = 0.3;

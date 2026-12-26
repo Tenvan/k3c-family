@@ -4,12 +4,11 @@
 //! reine Funktionen auf einfachen Werten, gebaut nur, wenn sich ihr Schlüssel ändert (`Memo`).
 //!
 //! Abweichung von Go (Leitfaden § 3): `memo[K comparable]` wird `Memo<K: PartialEq + Clone>` mit Funktionszeiger als
-//! Bauer; Go-`*float64` ist `Option<f64>`, `*Stock` ist `Option<&Stock>`. `Economy` kommt bis RU18 aus
-//! `crate::props::pending`.
+//! Bauer; Go-`*float64` ist `Option<f64>`, `*Stock` ist `Option<&Stock>`. `Economy` kommt aus der Sim.
 
 use super::texts::{name_of, tf};
-use crate::props::pending::Economy;
 use k3c_data::hub::Stock;
+use k3c_sim::economy::Economy;
 use k3c_sim::state::{CycleInfo, Merchant};
 
 /// SEP trennt Einträge einer Zeile (wie der Browser).

@@ -361,3 +361,18 @@ fn pause_und_weiter_klingen_einmal() {
 
 #[path = "launch_art_tests.rs"]
 pub(in crate::game) mod art;
+
+/// B-1445: Ein Startfehler schließt ohne Konsole das Spielfenster sofort und gilt als ungezeigt; mit Konsole bleibt die
+/// Meldung im Spielfenster stehen.
+#[test]
+fn startfehler_geht_ohne_konsole_an_das_meldungsfenster() {
+    for by_window in [true, false] {
+        let mut app = Launch::new(&args(&["--grafik", "gibt-es-nicht"]));
+        app.by_window = by_window;
+        app.draw(&mut k3c_platform::NullCanvas::default(), 0.0);
+        let msg = app.fault().expect("Meldung").to_string();
+        assert!(msg.contains("gibt-es-nicht"), "{msg}");
+        assert_eq!((app.done(), app.shows(&msg)), (by_window, !by_window));
+    }
+    assert!(!Launch::new(&args(&[])).shows("Fenster geht nicht auf"));
+}

@@ -1,20 +1,20 @@
 //! Port von `native/k3c-game/hud/story.go`: Geschichtszeile (B-974, docs/rules/welten.md § 6.2): An den Wendepunkten der
 //! Kampagne blenden 1 bis 2 Zeilen der Geschichte in jeder Spielerhälfte ein und wieder aus, ohne Eingabe und ohne
-//! Pause. Welche Zeilen gelten, sagt die Engine (`WorldDef::story_…`, RU19); hier steht nur, welches Ereignis welche
+//! Pause. Welche Zeilen gelten, sagt die Engine (`k3c_sim::story`); hier steht nur, welches Ereignis welche
 //! Funktion fragt, und der Ablauf der Einblendung. Die Zeit kommt nur aus `Frame::clock`; in der Pause, hinter der
 //! Ladeanzeige, in einer noch dunklen Hälfte und während der Schiffsfahrt (die Uhr steht) wartet die Einblendung. Menüs und Seekarte verdecken sie,
 //! sie läuft dahinter ab.
 //!
-//! Abweichung von Go: `Campaign::world` (die Welt-Definition) gibt es erst mit RU19; `pending::campaign_world` liefert
-//! bis dahin `None`, `story_points` läuft dann nie (wie Go ohne Welt).
+//! Ohne Welt im Frame (`Campaign::world`) und bei einer Welt ohne Geschichte erscheint nichts.
 
 use super::Hud;
 use super::banner::str_of;
 use super::data::end_boss_phases;
-use super::pending::{WorldDef, campaign_world, story_done_lines};
 use crate::view::frame::{Frame, Outcome};
 use crate::view::story::EndHolder;
+use k3c_sim::island::WorldDef;
 use k3c_sim::state::Event as SimEvent;
+use k3c_sim::story::{story_arrival, story_boss, story_defeated, story_start, story_victory};
 
 /// Ablauf einer Einblendung in Sekunden (B-974/R4: Startwerte, vorläufig bis zur Abstimmung am TV).
 pub const STORY_FADE_IN: f64 = 0.5;
@@ -109,7 +109,7 @@ impl Hud {
         if dt < 0.0 || f.paused || f.loading {
             dt = 0.0;
         }
-        if let Some(w) = campaign_world(f) {
+        if let Some(w) = f.campaign.world.as_deref() {
             self.story_points(f, w);
         }
         for st in &mut self.seats {
@@ -124,26 +124,26 @@ impl Hud {
     /// story_points fragt die Engine zu den Wendepunkten dieses Frames und reiht ihre Zeilen ein: neue Kampagne, Ankunft
     /// (`islandSwitch`, wenn der Raum die Insel getauscht hat), Endboss ausgelöst und besiegt, Sieg der Insel. Die
     /// Ereignisse aller Stufen zählen, nicht nur die der eigenen (der Wendepunkt gilt für die Insel). Miniboss: keine
-    /// Zeile.
+    /// Zeile. Läuft jeden Takt: Zeilen entstehen nur an einem Wendepunkt.
     fn story_points(&mut self, f: &Frame, w: &WorldDef) {
         let c = &f.campaign;
         if c.fresh {
-            self.tell(&w.story_start(), w.story_start_len());
+            self.tell(&story_start(w), story_start_len(w));
         }
         for e in &f.events {
             match e.type_() {
                 "islandSwitch" => {
                     let to = str_of(&e.data, "target");
                     if !to.is_empty() && to == c.island {
-                        self.tell(&w.story_arrival(&to), 0);
+                        self.tell(&story_arrival(w, &to), 0);
                     }
                 }
                 "bossSpawned" if is_island_boss(&e.data) => {
-                    self.tell(&w.story_boss(&c.island), 0);
+                    self.tell(&story_boss(w, &c.island), 0);
                 }
                 "bossDefeated" if is_island_boss(&e.data) => {
                     self.tell(
-                        &w.story_defeated(&c.island, &c.completed),
+                        &story_defeated(w, &c.island, &c.completed),
                         story_done_lines(w, &c.island),
                     );
                 }
@@ -158,7 +158,7 @@ impl Hud {
             self.tale.won = won;
             if won {
                 self.tell(
-                    &w.story_victory(&c.island, &c.completed),
+                    &story_victory(w, &c.island, &c.completed),
                     story_done_lines(w, &c.island),
                 );
             }
@@ -200,6 +200,17 @@ impl EndHolder for Hud {
             .iter()
             .any(|st| st.active && (!st.story.showing.a.is_empty() || !st.story.queue.is_empty()))
     }
+}
+
+/// Zahl der Startzeilen der Welt: Sie bilden den ersten Eintrag, die Ankunft der Startinsel folgt getrennt.
+fn story_start_len(w: &WorldDef) -> usize {
+    w.story.start.as_ref().map_or(0, Vec::len)
+}
+
+/// Zahl der Abschlusszeilen der Insel: Sie bilden den ersten Eintrag, Etappe oder Ende der Welt folgen getrennt.
+fn story_done_lines(w: &WorldDef, island: &str) -> usize {
+    let isl = w.islands.iter().find(|i| i.id == island);
+    isl.and_then(|i| i.story.done.as_ref()).map_or(0, Vec::len)
 }
 
 /// Das Boss-Ereignis gehört dem Endboss der Insel: ein Endboss, und nicht der freiwillige einer höheren Stufe (B-1419).

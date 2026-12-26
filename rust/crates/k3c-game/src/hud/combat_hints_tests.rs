@@ -1,7 +1,7 @@
 //! Hinweise an Horn und Banner (NW10.6, B-1398): nur am eigenen Zahlziel, je Monarch getrennt.
 
 use crate::hud::hints::{HintKind, action_hint, hint_text};
-use crate::props::pending::LiveSimView;
+use crate::view::simview::LiveSimView;
 use k3c_sim::combat::{SpotKind, combat_spots};
 use k3c_sim::island::create::create_island;
 use k3c_sim::state::{Player, Site, Troop, World};

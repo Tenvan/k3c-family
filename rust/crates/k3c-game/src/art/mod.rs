@@ -16,6 +16,7 @@ pub mod flashes;
 mod font;
 #[cfg(test)]
 mod font_tests;
+pub mod gauge;
 pub mod gilt;
 mod library;
 mod outline;
@@ -50,6 +51,9 @@ mod worldview;
 mod worldview_tests;
 
 use std::fmt;
+
+/// Spiel-Pixel je Unit; Höhen in data/paper.json stehen in Spiel-Pixeln.
+pub const UNIT_PX: f64 = 32.0;
 
 pub use font::{Font, LINE_SPACING, load_font};
 pub use library::{

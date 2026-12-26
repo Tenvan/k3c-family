@@ -1,5 +1,5 @@
 //! data/sizes.json: Größenstufen in Monarchenhöhen (LA1.1, Standard `docs/standards/bildaufbau.md` § 2). Nur Rust liest
-//! die Datei; sie gilt im Look-Profil `k2c` (`look::Look::sizes`), im Profil `go` bleiben die alten Höhen.
+//! die Datei; die Höhen in `paper.json` gelten nur für Assets ohne Stufe.
 //!
 //! Der berittene Monarch ist der Bezugswert (1 M = `bezugPx` Spiel-px). Jede Stufe nennt die **sichtbare** Höhe eines
 //! Dings als Vielfaches von M; jedes Asset gehört zu einer Stufe und nennt `sicht`, den Anteil der sichtbaren Höhe an

@@ -14,12 +14,12 @@ use super::buildings::{BackWall, Look};
 use super::decor_glow::Shine;
 use super::listen::StageInfo;
 use super::plan_board::Boards;
-use super::simview::SimView;
 use super::sites::Texts;
-use crate::actors::catalog::UNIT_PX;
 use crate::art::Painted;
+use crate::art::UNIT_PX;
 use crate::art::skins::{Skins, world_skins};
 use crate::view::cell::Camera;
+use crate::view::simview::SimView;
 
 /// `px` rechnet Spiel-Pixel des Browsers in Units um (32 je Kachel).
 pub fn px(v: f64) -> f64 {

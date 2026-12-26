@@ -1,0 +1,22 @@
+[package]
+name = "k3c-winconsole"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+# Win32 nur unter Windows; `unsafe` nur hier und in k3c-devwin/src/win32/ (NW5.7, rust-port.md § 12).
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true }
+
+# Eigene Lints statt `workspace = true`: `unsafe_code` ist `deny` (lib.rs erlaubt es), die übrigen Regeln sind die des
+# Workspace (RU42).
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+too_many_lines = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"

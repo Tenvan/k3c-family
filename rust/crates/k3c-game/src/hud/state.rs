@@ -15,10 +15,10 @@ use super::skilltext::MenuKey;
 use super::story::StoryQueue;
 use super::texts::tr;
 use super::values::*;
-use crate::props::simview::SimView;
 use crate::view::MAX_PLAYERS;
 use crate::view::frame::{CueKind, Event, Frame, Seat, Stage};
 use crate::view::settings::Settings;
+use crate::view::simview::SimView;
 use k3c_sim::state::purse::purse_max_of;
 use k3c_sim::state::{Player, World};
 

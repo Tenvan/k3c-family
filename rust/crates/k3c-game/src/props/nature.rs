@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, OnceLock};
 
 use super::buildings::{Look, OBJECT_GROUP, stage_anim};
-use crate::actors::catalog::UNIT_PX;
+use crate::art::UNIT_PX;
 
 /// Animation aller Natur- und Objekt-Assets (Go: `idle`).
 pub const IDLE: &str = "idle";

@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 
 use crate::testutil::{go_tree, raw, same_as_go, same_as_go_ohne, same_as_go_zahlen_aus_daten};
 use crate::{
-    Fehler, buildings, island_sizes, light, monarch, native, paper, render, ruins, ship, sizes, sounds, story,
-    stresstests, troops, waves, world,
+    Fehler, buildings, island_sizes, light, monarch, native, paper, ruins, ship, sizes, sounds, story, stresstests,
+    troops, waves, world,
 };
 
 /// NW14.8: Schlüssel des alten Zeichenwegs, die das Spiel nicht mehr liest; Go ist eingefroren.
@@ -81,7 +81,6 @@ fn rest_wie_go() {
     assert_eq!(warden.stage, "endboss");
     (warden.stage, warden.visible) = ("boss".into(), 0.924);
     same_as_go(sizes::FILE, &groessen);
-    same_as_go(render::FILE, &render::load(&raw(render::FILE)).expect("laden"));
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
     same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"), &[]);
     klang_wie_go_ohne_gemalte_welt();
@@ -183,7 +182,7 @@ fn jede_datei_aus_go_ist_geprueft() {
         "monarch.json",
         "native.json",
         "paper.json",
-        "render.json",
+        "render.json", // Budget der Xbox, mit B-1442 entfernt; der eingefrorene Baum enthält die Datei noch
         "ruins.json",
         "ship.json",
         "sizes.json",

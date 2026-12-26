@@ -1,10 +1,6 @@
 //! Port von `native/k3c-game/game/devvalues.go`: Messwerte und Auswahl für die Seite Werte des Debug-Overlays (F10,
 //! B-889): Takte je Wandsekunde (gemessen nur, solange die Seite offen ist) und die per Maus gewählte Stelle in der
 //! Welt einer Zelle. Nicht im Aufnahme-Modus.
-//!
-//! Abweichung von Go: `InputState` der Plattform kennt keine Maus (Zeiger und Klick fehlen). `Game::dev_values` setzt
-//! darum keine Auswahl (`dev.pick` bleibt leer); die Seite Werte nutzt die Stelle des Monarchen (`devtools::pick_x`).
-//! `pick_at` steht bereit, sobald die Plattform den Zeiger liefert.
 
 use super::Game;
 use super::clock::clock;
@@ -56,15 +52,35 @@ pub fn pick_at(cells: &[Cell], pt: Point) -> Option<Pick> {
 }
 
 impl Game {
-    /// Aktualisiert die Takte je Sekunde, solange die Seite Werte offen ist.
+    /// Aktualisiert die Takte je Sekunde und die gewählte Stelle, solange die Seite Werte offen ist; danach gilt wieder
+    /// der Monarch.
     pub(super) fn dev_values(&mut self) {
         if self.dev.debug != DEBUG_VALUES || !self.args.shots.is_empty() {
             self.tps = TpsMeter::default();
+            self.dev.pick = Pick::default();
             return;
         }
         if let Some(tps) = self.tps.update(clock(), self.frame.tick) {
             self.dev.tps = tps;
         }
+        // Die Zellen des gezeigten Bilds liegen im Takt in `self.cells` (`advance.rs::tick`)
+        if let Some(p) = self
+            .raw_input
+            .mouse
+            .clicked
+            .and_then(|at| pick_at(&self.cells, pixel(at)))
+        {
+            self.dev.pick = p;
+        }
+    }
+}
+
+/// Der Punkt der Zeichenfläche unter dem Zeiger.
+#[allow(clippy::cast_possible_truncation)]
+fn pixel((x, y): (f32, f32)) -> Point {
+    Point {
+        x: x.floor() as i64,
+        y: y.floor() as i64,
     }
 }
 

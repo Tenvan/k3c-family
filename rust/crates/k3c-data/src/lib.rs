@@ -39,7 +39,6 @@ pub mod painted_tables;
 pub mod painted_tones;
 pub mod painted_words;
 pub mod paper;
-pub mod render;
 pub mod ruins;
 pub mod scenes;
 pub mod scenes_sea;

@@ -1,8 +1,9 @@
-// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste, alte Grafik und EXE-Größen. `pruefe` arbeitet auf einer
+// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste, fremde Daten, alte Grafik, EXE-Größen und Start ohne Konsolenfenster. `pruefe` arbeitet auf einer
 // Liste von Einträgen (Tests ohne Platte), `listEntries` liest sie aus dem Paketordner.
 
-import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { repoDaten } from './daten';
 
 /** Entry ist eine Datei oder ein Ordner, `path` relativ zum Paketordner mit `/`. */
 export interface Entry {
@@ -105,11 +106,36 @@ function walkOrder(a: Entry, b: Entry): number {
   return left.length - right.length;
 }
 
+/** Windows-Programm mit Fenster (IMAGE_SUBSYSTEM_WINDOWS_GUI); 3 hieße Konsole. */
+const SUBSYSTEM_WINDOW = 2;
+
 export interface Check {
   maxExeBytes: number;
   lokal: boolean;
   /** Inhalt von LIZENZEN.txt, undefined wenn nicht lesbar. */
   lizenzen: () => string | undefined;
+  /** Feld Subsystem aus dem Kopf von k3c-game.exe, undefined wenn nicht lesbar. */
+  subsystem: () => number | undefined;
+  /** Dateien unter `data/` im Repo; andere im Paket sind fremd (B-1443). */
+  daten?: ReadonlySet<string>;
+}
+
+/** Das Spiel startet ohne Konsolenfenster (B-1141). k3c-devwin.exe startet das Spiel selbst ohne Konsole. */
+function consoleWindow(subsystem: number | undefined): string[] {
+  if (subsystem === undefined) return ['k3c-game.exe ist kein lesbares Windows-Programm'];
+  return subsystem === SUBSYSTEM_WINDOW ? [] : ['k3c-game.exe öffnet ein Konsolenfenster'];
+}
+
+/** Je Crate-Abschnitt muss unter einer Zeile `-- … --` Text stehen (Lizenztexte enthalten selbst Linien aus `=`). */
+function licenseGaps(text: string): string[] {
+  const parts = text.split(/^==== (\S+ \S+) \(.+\) ====$/m);
+  if (parts.length < 3) return ['LIZENZEN.txt enthält keinen Crate-Abschnitt'];
+  const mangel: string[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const texts = parts[i + 1].split(/^-- .+ --$/m).slice(1);
+    if (!texts.some((t) => t.trim() !== '')) mangel.push(`LIZENZEN.txt: kein Lizenztext für ${parts[i]}`);
+  }
+  return mangel;
 }
 
 /** pruefe liefert je Mangel eine Zeile (leer = vollständig); n ist die Zahl der geprüften Dateien. */
@@ -128,11 +154,13 @@ export function pruefe(entries: Entry[], check: Check): { mangel: string[]; n: n
     files.set(entry.path, entry.size);
     const reason = forbiddenFile(entry.path);
     if (reason) mangel.push(`verbotene Datei: ${entry.path} (${reason})`);
+    else if (check.daten && entry.path.startsWith('data/') && !check.daten.has(entry.path)) {
+      mangel.push(`fremde Datei: ${entry.path} (nicht im Repo)`);
+    }
   }
   mangel.push(...missing(files, check.maxExeBytes));
-  if (files.has('LIZENZEN.txt') && !check.lizenzen()?.includes('\n==== ')) {
-    mangel.push('LIZENZEN.txt enthält keinen Crate-Abschnitt');
-  }
+  if (files.has('LIZENZEN.txt')) mangel.push(...licenseGaps(check.lizenzen() ?? ''));
+  if (files.has('k3c-game.exe')) mangel.push(...consoleWindow(check.subsystem()));
   return { mangel, n: files.size };
 }
 
@@ -159,6 +187,26 @@ function readText(file: string): string | undefined {
   }
 }
 
+function readBytes(fd: number, at: number, length: number): Buffer | undefined {
+  const bytes = Buffer.alloc(length);
+  return readSync(fd, bytes, 0, length, at) === length ? bytes : undefined;
+}
+
+/** readSubsystem liest das Feld Subsystem einer EXE: Beginn des PE-Kopfs an 0x3C, das Feld 92 Bytes dahinter. */
+export function readSubsystem(file: string): number | undefined {
+  let fd: number | undefined;
+  try {
+    fd = openSync(file, 'r');
+    const start = readBytes(fd, 0x3c, 4)?.readUInt32LE(0);
+    const head = start === undefined ? undefined : readBytes(fd, start, 94);
+    return head?.toString('latin1', 0, 4) === 'PE\0\0' ? head.readUInt16LE(92) : undefined;
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 function isDirectory(dir: string): boolean {
   try {
     return statSync(dir).isDirectory();
@@ -167,19 +215,20 @@ function isDirectory(dir: string): boolean {
   }
 }
 
-function checkDir(dir: string, maxExeBytes: number, lokal: boolean): { mangel: string[]; n: number } {
+function checkDir(dir: string, maxExeBytes: number, lokal: boolean, daten: ReadonlySet<string>): { mangel: string[]; n: number } {
   try {
     const lizenzen = () => readText(path.join(dir, 'LIZENZEN.txt'));
-    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen });
+    const subsystem = () => readSubsystem(path.join(dir, 'k3c-game.exe'));
+    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen, subsystem, daten });
   } catch (e) {
     return { mangel: [`Paketordner nicht lesbar: ${e instanceof Error ? e.message : String(e)}`], n: 0 };
   }
 }
 
 /** pruefen meldet die Mängel eines Paketordners nach `out` und wirft, wenn es welche gibt. */
-export function pruefen(dir: string, maxExeMib: number, lokal: boolean, out: (text: string) => void): void {
+export function pruefen(dir: string, maxExeMib: number, lokal: boolean, out: (text: string) => void, repoData: string): void {
   if (!isDirectory(dir)) throw new Error(`paketordner ${dir} fehlt (erst task rust:game:build)`);
-  const { mangel, n } = checkDir(dir, maxExeMib * (1 << 20), lokal);
+  const { mangel, n } = checkDir(dir, maxExeMib * (1 << 20), lokal, repoDaten(repoData).files);
   if (mangel.length > 0) {
     for (const m of mangel) out(`❌ ${m}\n`);
     throw new Error(`paket ${dir} unvollständig (${mangel.length} Mängel)`);

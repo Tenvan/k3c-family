@@ -32,6 +32,11 @@ impl<'a> Runner<'a> {
         self.app
     }
 
+    /// Die App, um ihr Ereignisse des Fensters zu melden.
+    pub fn app_mut(&mut self) -> &mut dyn App {
+        self.app
+    }
+
     /// Ausgeführte Takte seit dem Start.
     pub fn steps(&self) -> u64 {
         self.steps

@@ -14,7 +14,7 @@ use super::sitehints::{combat_hint, missing_step, need_text};
 use super::texts::{tf, tr};
 use super::values::res_name;
 use super::values_texts::profession_text;
-use crate::props::simview::SimView;
+use crate::view::simview::SimView;
 use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};

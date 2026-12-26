@@ -3,8 +3,10 @@
 //! beim neuen Spiel aus der Welt (Startinsel), beim Laden aus dem Spielstand (`islandId`, `completed`) und folgt danach
 //! dem Ereignis `islandSwitch`. Es rechnet keine Regel: Welche Zeilen an einem Wendepunkt gelten, sagt die Engine.
 //!
-//! Abweichung von Go: `view::Campaign` hat noch kein Feld `world` (Offen RU10, `WorldDef` fehlt dort); `Campaign::def`
-//! hält die Welt, bis es das Feld gibt. Ist die Welt nicht lesbar, entfällt die Geschichte und das Spiel läuft (wie Go).
+//! Der Frame teilt sich die Welt mit der Sitzung (`Rc`), kein Takt kopiert sie. Ist die Welt oder der Spielstand nicht
+//! lesbar, bleibt `Campaign::world` im Frame leer: Die Geschichte entfällt und das Spiel läuft (wie Go).
+
+use std::rc::Rc;
 
 use k3c_room::fehler::Fehler as RoomFehler;
 use k3c_room::room::Log as _;
@@ -22,7 +24,7 @@ use crate::view::story::Campaign as ViewCampaign;
 pub struct Campaign {
     pub run: u64,
     /// Die Welt der Kampagne (`None`, solange sie nicht gelesen ist)
-    pub def: Option<WorldDef>,
+    pub def: Option<Rc<WorldDef>>,
     /// `def` ist gelesen
     pub ok: bool,
     pub island: String,
@@ -68,6 +70,7 @@ impl Campaign {
     pub fn frame(&mut self, ready: bool) -> ViewCampaign {
         let mut out = ViewCampaign {
             run: self.run,
+            world: self.def.as_ref().filter(|_| self.ok).map(Rc::clone),
             island: self.island.clone(),
             completed: self.completed.clone(),
             fresh: false,
@@ -103,7 +106,7 @@ impl Session {
             }
         };
         let first = def.islands.first().map(|i| i.id.clone());
-        (self.camp.def, self.camp.ok) = (Some(def), true);
+        (self.camp.def, self.camp.ok) = (Some(Rc::new(def)), true);
         if fresh {
             self.camp.island = first.unwrap_or_default();
             return;

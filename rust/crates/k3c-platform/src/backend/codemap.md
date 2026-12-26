@@ -7,6 +7,7 @@ Die einzige Stelle im Crate mit winit, wgpu, gilrs und rodio: Fenster und Ereign
 ## Design
 
 - `mod.rs`: `Config`, `run_window(app, cfg)` (winit-Fenster, Schleife, Messring).
+- `window.rs`: Anzeige-Modus am Fenster (`sync` setzt einen geänderten Wunsch aus `App::window` um, aus dem Vollbild über zwei Bilder; `Port` ist im Test eine Attrappe; `monitor_size` für `App::monitor`).
 - `gpu.rs`: `Gfx` (Gerät, Surface mit Fifo, Texturen, `render` zeichnet Instanzen und Dreiecke im Wechsel nach Draw-Call-Reihenfolge); `setup.rs`: Bind-Layout, Pipelines (Rechteck-Instanzen, Dreiecke), Puffer (`Grow`), Textur-Upload.
 - Gemalte Szene: `scene/` (`mod.rs` Puffer und Bind-Groups, `pipes.rs` Pipelines, `passes.rs` Durchgänge Lichter, Verdeckung, Strahlen, Welt, Wasser, Leuchten, Abschluss, `targets.rs` Zwischenflächen bis 1920 × 1080, `noise.rs`, WGSL daneben); `gpu_upload.rs` (Platz anlegen, Streifen hochladen, Speicher zählen), `gpu_shot.rs` (`Offscreen`: Bild ohne Fenster; `Copy` und `Gfx::read`: das fertige Bild auf Wunsch, kopiert im Auftrag des Bilds vor dem Anzeigen).
 - Shader: `shader.wgsl`, die der Szene in `scene/`.

@@ -13,8 +13,8 @@ use super::state::{SeatState, note_text};
 use super::texts::{name_of, tf, tr};
 use super::tip::{Tip, Wish};
 use super::values::stock_of;
-use crate::props::simview::SimView;
 use crate::view::frame::{Frame, Stage};
+use crate::view::simview::SimView;
 use k3c_sim::state::{Player, World};
 
 /// Größter Zeitschritt einer Blende: Auch nach einem Hänger springt nichts.

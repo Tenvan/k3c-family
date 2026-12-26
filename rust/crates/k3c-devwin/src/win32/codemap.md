@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Win32-Schicht des Cheat-Fensters und einzige Stelle im Rust-Workspace mit `unsafe` (`#![allow(unsafe_code)]`, jeder Block mit `// SAFETY:`-Kommentar; `tests/no_unsafe.rs` prüft das). Nur Windows.
+Win32-Schicht des Cheat-Fensters und neben `k3c-winconsole` einzige Stelle im Rust-Workspace mit `unsafe` (`#![allow(unsafe_code)]`, jeder Block mit `// SAFETY:`-Kommentar; `k3c-winconsole/tests/no_unsafe.rs` prüft das). Nur Windows.
 
 ## Design
 

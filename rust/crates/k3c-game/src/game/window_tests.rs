@@ -1,10 +1,13 @@
-//! Tests von `window.rs`: `TestWindowRect` und `TestFullscreenToggles` aus `play_test.go`, dazu der Vollbild-Wunsch.
+//! Tests von `window.rs`: `TestWindowRect` und `TestFullscreenToggles` aus `play_test.go`, dazu der Wunsch an die
+//! Plattform.
 
+use super::Game;
 use super::play_testutil::{play_game, press};
 use super::testutil::pad;
 use super::window::{toggled_window, window_rect};
 use crate::view::input::{Action, Command, Input};
 use crate::view::settings::{LANGUAGE_ENGLISH, Settings, WINDOW_BORDERLESS, WINDOW_FRAMED, WINDOW_FULLSCREEN};
+use k3c_platform::{App, WindowMode};
 
 /// `ActionFullscreen` schaltet zwischen Vollbild und Fenster (aus rahmenlos: Vollbild) und lässt den Rest stehen; nicht
 /// im Aufnahme-Modus und nicht ohne Frame (leere Einstellungen). B-826 AC-03.
@@ -54,29 +57,74 @@ fn window_rect_cases() {
     }
 }
 
-/// Neu in Rust: Der Vollbild-Wunsch folgt `Settings::window` (Vollbild und rahmenlos: an, Fenster: aus); vor dem ersten
-/// Frame und im Aufnahme-Modus gibt es keinen Wunsch; `apply_window` merkt den Modus nur bei Änderung.
-#[test]
-fn fullscreen_wish_follows_settings() {
+/// Ein Spiel nach dem ersten Frame, gestartet mit `--size` 1600x900.
+fn game_with_frame() -> Game {
     let (mut g, _) = play_game(Vec::new());
-    assert_eq!(g.fullscreen_wish(), None, "vor dem ersten Frame");
-    g.frame.settings = Settings {
-        language: LANGUAGE_ENGLISH.to_string(),
-        ..Settings::default()
-    };
-    for (mode, want) in [
-        (WINDOW_FRAMED, false),
-        (WINDOW_BORDERLESS, true),
-        (WINDOW_FULLSCREEN, true),
-    ] {
-        g.frame.settings.window = mode.to_string();
-        assert_eq!(g.fullscreen_wish(), Some(want), "Modus {mode:?}");
-        g.apply_window();
-        assert_eq!(g.window, mode);
-    }
-    g.args.shots = "reports/x".to_string();
-    assert_eq!(g.fullscreen_wish(), None, "Aufnahme-Modus");
-    g.frame.settings.window = WINDOW_FRAMED.to_string();
+    (g.args.w, g.args.h) = (1600, 900);
+    g.frame.settings.language = LANGUAGE_ENGLISH.to_string();
+    g
+}
+
+/// Stellt die Einstellungen auf `mode` und liefert den Wunsch nach dem nächsten Takt.
+fn switch(g: &mut Game, mode: &str) -> Option<WindowMode> {
+    g.frame.settings.window = mode.to_string();
     g.apply_window();
-    assert_eq!(g.window, WINDOW_FULLSCREEN, "Aufnahme-Modus merkt nichts");
+    g.window_wish()
+}
+
+fn window(x: i32, y: i32, w: u32, h: u32, frame: bool) -> Option<WindowMode> {
+    Some(WindowMode::Window { x, y, w, h, frame })
+}
+
+/// Der Wunsch folgt `Settings::window` in allen drei Modi; vor dem ersten Frame und im Startfenster gibt es keinen.
+#[test]
+fn window_wish_follows_settings() {
+    let mut g = game_with_frame();
+    g.monitor(1920, 1080);
+    g.frame.settings.language.clear();
+    assert_eq!(switch(&mut g, WINDOW_FULLSCREEN), None, "vor dem ersten Frame");
+    g.frame.settings.language = LANGUAGE_ENGLISH.to_string();
+    assert_eq!(switch(&mut g, WINDOW_FRAMED), None, "Start im Fenster");
+    assert_eq!(switch(&mut g, WINDOW_FULLSCREEN), Some(WindowMode::Fullscreen));
+    assert_eq!(switch(&mut g, WINDOW_FRAMED), window(160, 90, 1600, 900, true));
+    assert_eq!(switch(&mut g, WINDOW_BORDERLESS), window(0, 0, 1920, 1080, false));
+    assert_eq!(g.window, WINDOW_BORDERLESS);
+}
+
+/// Die Startgröße endet bei 90 % des Monitors; ohne `--size` gilt 1280x720.
+#[test]
+fn window_start_size_is_limited() {
+    let mut g = game_with_frame();
+    g.monitor(1600, 900);
+    switch(&mut g, WINDOW_FULLSCREEN);
+    assert_eq!(switch(&mut g, WINDOW_FRAMED), window(80, 45, 1440, 810, true));
+    (g.args.w, g.args.h) = (0, 0);
+    switch(&mut g, WINDOW_FULLSCREEN);
+    assert_eq!(switch(&mut g, WINDOW_FRAMED), window(160, 90, 1280, 720, true));
+}
+
+/// Ohne bekannten Monitor bleibt der Modus offen und kommt nach dessen Meldung; Vollbild braucht ihn nicht.
+#[test]
+fn window_waits_for_monitor() {
+    let mut g = game_with_frame();
+    assert_eq!(switch(&mut g, WINDOW_BORDERLESS), None);
+    assert_eq!(g.window, "", "Modus trotzdem gemerkt");
+    let full = Some(WindowMode::Fullscreen);
+    assert_eq!(switch(&mut g, WINDOW_FULLSCREEN), full);
+    assert_eq!(switch(&mut g, WINDOW_FRAMED), full, "bleibt vorerst");
+    g.monitor(1920, 1080);
+    g.apply_window();
+    assert_eq!(g.window_wish(), window(160, 90, 1600, 900, true));
+}
+
+/// Im Aufnahme-Modus gibt es keinen Wunsch und nichts wird gemerkt.
+#[test]
+fn window_wish_not_while_recording() {
+    let mut g = game_with_frame();
+    g.monitor(1920, 1080);
+    g.args.shots = "reports/x".to_string();
+    for mode in [WINDOW_BORDERLESS, WINDOW_FULLSCREEN] {
+        assert_eq!(switch(&mut g, mode), None, "{mode}");
+        assert_eq!(g.window, "");
+    }
 }

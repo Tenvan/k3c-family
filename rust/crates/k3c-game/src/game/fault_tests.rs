@@ -45,7 +45,10 @@ fn fault_shows_path_and_exits() {
     let mut f = Fault::missing(format!("fehlende Grafik: Manifest {path}"));
     let all = f.lines().join("").replace(' ', "");
     assert!(all.contains(path), "Pfad fehlt: {:?}", f.lines());
-    assert!(f.lines().last().is_some_and(|l| l.contains("Log")), "Hinweis fehlt");
+    assert!(
+        f.lines().last().is_some_and(|l| l.contains("saves/k3c-game.log")),
+        "Hinweis fehlt"
+    );
     f.draw(&mut NullCanvas::default());
     let mut none = InputState::new();
     (0..=GUARD_TICKS).for_each(|_| assert!(!f.update(&none)));

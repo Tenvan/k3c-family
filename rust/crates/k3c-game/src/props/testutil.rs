@@ -5,10 +5,10 @@ use std::rc::Rc;
 
 use k3c_sim::state::{Player, Site, World};
 
-use super::pending::{CombatSpot, Economy, SpotState};
 use super::plan::Sheets;
-use super::simview::SimView;
 use crate::view::cell::{Camera, new_camera, rect};
+use crate::view::simview::{CombatSpot, SimView, SpotState};
+use k3c_sim::economy::Economy;
 
 /// `wall_at` ist eine Mauer an x (Go: `wallAt` in buildings_test.go).
 pub fn wall_at(id: i64, x: f64, level: i64, state: &str) -> Site {

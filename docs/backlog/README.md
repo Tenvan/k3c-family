@@ -11,11 +11,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 |---|---|---|---|---|---|---|
 | [B-908](B-908-pages-bausatz.md) | PLAT | Idee | mittel | eingeplant | NW13 | Die Präsentationsseite zeigt das gemalte Spiel und den heutigen Weg zum Bauen |
 | [B-936](B-936-musik-ruhiger.md) | CLI | Problem | mittel | eingeplant | NW3 | Sieg und Fest klingen ruhig und warm wie der Rest der Musik |
-| [B-1090](B-1090-replay-blend-auf-game-blend.md) | CLI | Schuld | niedrig | eingeplant | NW5 | replay/blend.rs auf game/blend.rs umstellen |
-| [B-1091](B-1091-importregel-ausnahmen-fachmodule.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Importregel der Fachmodule hat fünf bekannte Ausnahmen |
 | [B-1094](B-1094-plattform-fenster-api.md) | PLAT | Schuld | niedrig | eingeplant | NW5 | Die Plattform bekommt eine Fenster-API für Größe, Lage und Rahmen |
-| [B-1102](B-1102-spiel-story-an-sim-anbinden.md) | SIM | Schuld | mittel | eingeplant | NW5 | Das Spiel zeigt die Geschichte der Sim, Campaign trägt die WorldDef |
-| [B-1115](B-1115-rust-f12-pixel-und-maus.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt |
 | [B-1118](B-1118-rust-spiel-icon-manifest-ressource.md) | CLI | Schuld | mittel | eingeplant | NW13 | Die Spiel-EXE trägt Symbol und Manifest |
 | [B-1141](B-1141-rust-paket-auf-anderem-pc-abnehmen.md) | INF | Schuld | mittel | eingeplant | NW5 | Das Spielpaket startet auf einem anderen PC |
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | niedrig | eingeplant | BAL11 | Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit |
@@ -71,12 +67,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1433](B-1433-schild-am-reittier-gatter.md) | CLI | Idee | mittel | eingeplant | TI5 | Vor jedem Reittier-Gatter zeigt ein Schild Preis und Stärken des Tieres |
 | [B-1434](B-1434-laderaum-nach-dem-endboss-kaufen.md) | CLI | Idee | niedrig | eingeplant | NW16 | Der Laderaum am Schiff lässt sich auch nach dem Endboss kaufen |
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
-| [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW3 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
+| [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW17 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
 | [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
 | [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
-| [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
-| [B-1443](B-1443-paketbau-raeumt-alte-daten.md) | INF | Problem | mittel | eingeplant | NW5 | Der Paketbau räumt Daten weg, die es im Repo nicht mehr gibt |
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
+| [B-1446](B-1446-abnahme-laeufe-nw5.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW5 |
 
 ## Archiv
 
