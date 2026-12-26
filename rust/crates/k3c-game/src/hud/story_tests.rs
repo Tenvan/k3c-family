@@ -1,10 +1,7 @@
-//! Port von `native/k3c-game/hud/story_test.go` (Geschichtszeile, B-974, GS1.3). Die Welt-Definition der Kampagne
-//! (`Campaign::world`, `WorldDef::story_…`) gibt es in Rust erst mit RU19: Die Tests, die Wendepunkte aus Ereignissen
-//! ableiten, warten dort. Der Ablauf der Einblendung, `tell`, `end_holding` und „keine Eingabe“ laufen schon.
+//! Port von `native/k3c-game/hud/story_test.go` (Geschichtszeile, B-974, GS1.3): Ablauf der Einblendung, `tell`,
+//! `end_holding` und „keine Eingabe“. Die Wendepunkte aus Ereignissen und Spielstand prüft `story_points_tests.rs`.
 //! `testing.AllocsPerRun` aus `TestGeschichteOhneEingabeUndAllokation` ist in Rust nicht portierbar (Leitfaden § 9,
 //! das Frame-Budget misst RU39).
-
-#![allow(clippy::unimplemented)] // Platzhalter: wartet auf RU19
 
 use super::story::{STORY_SECONDS, StoryEntry, StoryQueue};
 use super::testutil::{HudSession, hud, input, two_players};
@@ -13,12 +10,12 @@ use crate::view::input::Action::{Back, Confirm, Left, Right};
 use crate::view::roles::Overlay;
 use crate::view::story::EndHolder;
 
-const LINE_START1: &str = "Oru kamae KRONE no sen.";
-const LINE_START2: &str = "Shiro nu BRENNT.";
-const LINE_BOSS_A: &str = "Nu kamae MASKE, shiro TIEF.";
-const LINE_ARR_A: &str = "Oru no REIS, sen SCHIFF nu.";
+pub(super) const LINE_START1: &str = "Oru kamae KRONE no sen.";
+pub(super) const LINE_START2: &str = "Shiro nu BRENNT.";
+pub(super) const LINE_BOSS_A: &str = "Nu kamae MASKE, shiro TIEF.";
+pub(super) const LINE_ARR_A: &str = "Oru no REIS, sen SCHIFF nu.";
 
-fn entry(a: &str, b: &str) -> StoryEntry {
+pub(super) fn entry(a: &str, b: &str) -> StoryEntry {
     StoryEntry {
         a: a.to_string(),
         b: b.to_string(),
@@ -30,7 +27,7 @@ fn lines(v: &[&str]) -> Vec<String> {
 }
 
 /// told sind die Einträge des Spielers p: der laufende, dann die wartenden.
-fn told(h: &super::Hud, p: usize) -> Vec<StoryEntry> {
+pub(super) fn told(h: &super::Hud, p: usize) -> Vec<StoryEntry> {
     let q = &h.seats[p].story;
     if q.showing.a.is_empty() {
         return q.queue.clone();
@@ -214,29 +211,6 @@ fn story_takes_no_input_and_runs_behind_menu() {
     let st = h.update(&input(&[Back], &[]), &f, &mut s);
     assert!(st.consumed[0] && !h.seats[0].menu.open, "B schließt das Menü");
     assert!(!h.seats[0].story.showing.a.is_empty(), "Geschichtszeile bleibt");
-}
-
-/// Wendepunkte aus Ereignissen und Spielstand (Welt-Definition, Funktionen `story_*` der Engine).
-#[test]
-#[ignore = "wartet auf RU19"]
-fn story_turning_points() {
-    unimplemented!(
-        "RU19: story_start, story_arrival, story_boss, story_defeated, story_victory (Go: TestGeschichteWendepunkte)"
-    );
-}
-
-/// Ereignisse während der Einblendung: ein Wendepunkt wird angehängt, nichts erscheint doppelt.
-#[test]
-#[ignore = "wartet auf RU19"]
-fn story_events_during_run() {
-    unimplemented!("RU19: story_boss (Go: TestGeschichteAblauf, Teil mit bossSpawned)");
-}
-
-/// Anderes Spiel verwirft die Einträge, die neue Kampagne reiht neu ein.
-#[test]
-#[ignore = "wartet auf RU19"]
-fn story_new_run_discards() {
-    unimplemented!("RU19: Campaign::world (Go: TestGeschichteNeuesSpielUndBeitritt, Teil Run und Fresh)");
 }
 
 /// B-1419: Nur der Endboss der tiefsten Stufe ist ein Wendepunkt der Geschichte.

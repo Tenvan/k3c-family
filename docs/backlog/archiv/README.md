@@ -1329,3 +1329,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1090](B-1090-replay-blend-auf-game-blend.md) | CLI | Schuld | niedrig | erledigt | NW5 | replay/blend.rs auf game/blend.rs umstellen |
 | [B-1091](B-1091-importregel-ausnahmen-fachmodule.md) | CLI | Schuld | niedrig | erledigt | NW5 | Importregel der Fachmodule hat fünf bekannte Ausnahmen |
 | [B-1443](B-1443-paketbau-raeumt-alte-daten.md) | INF | Problem | mittel | erledigt | NW5 | Der Paketbau räumt Daten weg, die es im Repo nicht mehr gibt |
+| [B-1102](B-1102-spiel-story-an-sim-anbinden.md) | SIM | Schuld | mittel | erledigt | NW5 | Das Spiel zeigt die Geschichte der Sim, Campaign trägt die WorldDef |

@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/hud/story_fit_test.go`: Jede Zeile der Geschichten ist in der Zelle darstellbar und die
-//! Geschichtszeile liegt unten über Hinweis und Radar. Die Zeilen liest der Test aus `data/worlds/*.json` (Go: `sim.LoadWorld`,
-//! RU19) und die Grenzen aus `data/story.json` (Go: `sim.StoryLimitsOf`). Die Prüfung „die Schrift hat ein Glyph für
+//! Geschichtszeile liegt unten über Hinweis und Radar. Die Zeilen liest der Test aus `data/worlds/*.json` (Go: `sim.LoadWorld`)
+//! und die Grenzen aus `data/story.json` (Go: `sim.StoryLimitsOf`). Die Prüfung „die Schrift hat ein Glyph für
 //! jedes Zeichen“ entfällt: Go liest die Zeichentabelle über `reflect` aus Ebitengine, `art::Font` hat dafür keine
 //! Schnittstelle (Ergebnis RU23.2). Ohne die Schrift (`public/schrift/k3c.ttf`) überspringen beide Tests.
 

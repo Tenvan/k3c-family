@@ -70,8 +70,7 @@
 //! Rust: `ebiten.Image` als Ziel ist `&mut dyn Canvas` (`k3c_platform`); eine Zelle wird beim Zeichnen mit
 //! `Canvas::clip(Some(cell.rect.to_rect()))` beschnitten, Koordinaten bleiben Fensterkoordinaten. RU4.5 portiert die
 //! Eingabe-Verträge (input, profile, settings, devkeys), RU7.4 cell, crown, keys und stress, RU7.5 den Frame-Vertrag mit
-//! Sim-Typen (frame, layer, roles, screen, session, story, voyage) und `Command::sim`. Offen bis RU10: `Campaign::world`
-//! (`WorldDef`).
+//! Sim-Typen (frame, layer, roles, screen, session, story, voyage) und `Command::sim`.
 
 pub mod cell;
 pub mod crown;

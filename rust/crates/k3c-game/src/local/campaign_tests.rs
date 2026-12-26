@@ -7,7 +7,7 @@ use k3c_sim::state::{SwitchState, World};
 
 use super::campaign::Campaign;
 use super::peer::StageState;
-use super::testutil::{TWO_DEVICES, TempDir, start_test_game, test_session};
+use super::testutil::{TWO_DEVICES, TempDir, start_test_game, test_session, with_repo_worlds};
 use crate::game::sim::Sim as _;
 use crate::view::frame::Event;
 use crate::view::session::Session as _;
@@ -35,6 +35,7 @@ fn campaign_fresh_only_on_new_game() {
         .clone();
     let check = |when: &str, c: crate::view::story::Campaign, run: u64, fresh: bool| {
         let island = if run > 0 { start.as_str() } else { "" };
+        assert_eq!(c.world.is_some(), run > 0, "{when}: Welt nur mit Spiel");
         assert!(
             c.run == run && c.fresh == fresh && c.island == island && c.completed.is_empty(),
             "{when}: {c:?}"
@@ -63,7 +64,7 @@ fn campaign_fresh_only_on_new_game() {
 }
 
 // Jedes Spiel zählt die Nummer weiter und meldet seine Kampagne genau einmal als neu, sobald der Frame Stufen und Plätze
-// hat. Die Welt ist bis RU19 nicht lesbar: Die Geschichte entfällt, das Spiel läuft.
+// hat.
 #[test]
 fn campaign_run_counts_games_and_fresh_once() {
     let dir = TempDir::new();
@@ -79,6 +80,42 @@ fn campaign_run_counts_games_and_fresh_once() {
     s.pause(true);
     let c = s.step().campaign;
     assert!(c.run == 2 && c.fresh, "zweites Spiel: {c:?}");
+}
+
+// B-1102: Neues und geladenes Spiel tragen ihre Welt, alle Frames teilen sich dieselbe; eine unlesbare Welt oder ein
+// unlesbarer Stand ergibt `None`, das Spiel läuft.
+#[test]
+fn campaign_carries_world() {
+    use crate::view::session::NewGame;
+    let dir = TempDir::new();
+    let mut s = with_repo_worlds(test_session(&dir));
+    s.new_game(NewGame {
+        name: "eins".into(),
+        world: "sengoku".into(),
+        devices: TWO_DEVICES.to_vec(),
+        ..NewGame::default()
+    })
+    .expect("neues Spiel");
+    let a = s.step().campaign.world.expect("neues Spiel");
+    let b = s.step().campaign.world.expect("zweiter Frame");
+    assert!(a.id == "sengoku" && Rc::ptr_eq(&a, &b), "kein Takt kopiert die Welt");
+    s.save().expect("speichern");
+    s.load("eins", &TWO_DEVICES).expect("laden");
+    assert_eq!(s.step().campaign.world.expect("geladenes Spiel").id, "sengoku");
+    s.world = "gibt-es-nicht".into();
+    s.begin_campaign("eins", true);
+    let f = s.step();
+    assert!(
+        f.campaign.world.is_none() && f.campaign.fresh && f.seats.len() == 2,
+        "unlesbare Welt"
+    );
+    s.world = "sengoku".into();
+    s.begin_campaign("fehlt", false);
+    let f = s.step();
+    assert!(
+        f.campaign.world.is_none() && f.seats.len() == 2,
+        "unlesbarer Spielstand"
+    );
 }
 
 // `fresh` wartet, bis der Frame Stufen und Plätze hat.

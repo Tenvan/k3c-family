@@ -43,14 +43,14 @@ const link = (target: string, at: string) => symlinkSync(target, at, 'junction')
 describe('raeumen', () => {
   it('entfernt und nennt fremde Dateien, Spielstände daneben bleiben', () => {
     const { paket, data } = setup();
-    write(paket, 'data/bottle.json', 'data/worlds/rom.json', 'data/alt/x/y.json', 'saves/s1.json', 'reports/r.json', 'bottle.json');
+    write(paket, 'data/altwert.json', 'data/worlds/rom.json', 'data/alt/x/y.json', 'saves/s1.json', 'reports/r.json', 'altwert.json');
     expect(raeumen(paket, data)).toEqual({
       code: 0,
-      out: ['data/alt/x/y.json', 'data/bottle.json', 'data/worlds/rom.json'].map((f) => `🧹 nicht im Repo, entfernt: ${f}\n`).join(''),
+      out: ['data/alt/x/y.json', 'data/altwert.json', 'data/worlds/rom.json'].map((f) => `🧹 nicht im Repo, entfernt: ${f}\n`).join(''),
       err: '',
     });
-    expect(exist(paket, 'data/bottle.json', 'data/worlds/rom.json', 'data/alt')).toEqual([false, false, false]);
-    expect(exist(paket, 'data/coop.json', 'data/worlds/standard.json', 'saves/s1.json', 'reports/r.json', 'bottle.json')).toEqual(
+    expect(exist(paket, 'data/altwert.json', 'data/worlds/rom.json', 'data/alt')).toEqual([false, false, false]);
+    expect(exist(paket, 'data/coop.json', 'data/worlds/standard.json', 'saves/s1.json', 'reports/r.json', 'altwert.json')).toEqual(
       [true, true, true, true, true],
     );
   });
@@ -71,7 +71,7 @@ describe('raeumen', () => {
   it('lehnt leeren Pfad, `..`, Ordner ohne Spiel und die Repo-Daten ab', () => {
     const { root, paket, data } = setup();
     write(root, 'fremd/data/wichtig.json', 'repo/k3c-game.exe');
-    write(paket, 'data/bottle.json');
+    write(paket, 'data/altwert.json');
     for (const [dir, grund] of [
       ['', 'leerer Paketpfad'],
       ['  ', 'leerer Paketpfad'],
@@ -83,7 +83,7 @@ describe('raeumen', () => {
       expect(res.code).toBe(1);
       expect(res.err).toContain(grund);
     }
-    expect(exist(root, 'fremd/data/wichtig.json', 'paket/data/bottle.json', 'repo/data/coop.json')).toEqual([true, true, true]);
+    expect(exist(root, 'fremd/data/wichtig.json', 'paket/data/altwert.json', 'repo/data/coop.json')).toEqual([true, true, true]);
   });
 
   it('löscht nichts, wenn die Repo-Daten fehlen', () => {
@@ -106,9 +106,9 @@ describe('raeumen', () => {
     const { root, paket, data } = setup();
     write(root, 'aussen/wichtig.json', 'zwei/k3c-game.exe');
     link(path.join(root, 'aussen'), path.join(root, 'zwei', 'data'));
-    write(paket, 'data/bottle.json');
+    write(paket, 'data/altwert.json');
     link(paket, path.join(root, 'verweis'));
     for (const dir of ['zwei', 'verweis']) expect(raeumen(path.join(root, dir), data).err).toContain('Verknüpfung');
-    expect(exist(root, 'aussen/wichtig.json', 'paket/data/bottle.json')).toEqual([true, true]);
+    expect(exist(root, 'aussen/wichtig.json', 'paket/data/altwert.json')).toEqual([true, true]);
   });
 });

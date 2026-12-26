@@ -1,6 +1,6 @@
 # NW5.4 · Fenster, rahmenlos und Vollbild mit Größe und Lage
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PLAT

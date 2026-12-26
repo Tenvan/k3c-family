@@ -56,7 +56,6 @@ pub mod leanplace;
 pub mod medal;
 pub mod overlay;
 pub mod paint;
-pub mod pending;
 mod plaque;
 pub mod radar;
 mod radar_draw;
@@ -148,6 +147,8 @@ mod skillmenu_tests;
 mod state_tests;
 #[cfg(test)]
 mod story_fit_tests;
+#[cfg(test)]
+mod story_points_tests;
 #[cfg(test)]
 mod story_tests;
 #[cfg(test)]

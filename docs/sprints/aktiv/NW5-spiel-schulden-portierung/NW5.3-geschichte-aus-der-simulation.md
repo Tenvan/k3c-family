@@ -1,6 +1,6 @@
 # NW5.3 · Die Geschichte der Welt erscheint im Spiel
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -80,5 +80,9 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-03 umgesetzt:** Die Zeilen kommen aus `k3c_sim::story` und erscheinen in beiden Bildhälften; `hud/pending.rs` ist gelöscht. Die Welt liegt als `Rc` in `view::story::Campaign`, kein Takt kopiert sie.
+- **AC-03 geprüft:** Die drei ausgesetzten Tests laufen (`hud/story_points_tests.rs`), je mit zwei Spielern auf verschiedenen Ebenen. Sengoku zu zweit zeigt Start und Ankunft bei beiden, Laden erzählt nichts. 1672 Tests in `k3c-game` und clippy grün, `testdata` unverändert. Drei Aufnahmen angesehen (Standardwelt, ein und zwei Spieler).
+- **Ohne Bild:** getrennte Ebenen sind nur durch Tests belegt.
+- **Im Spiel ansehen (🧑):** Zu zweit steht die Zeile direkt unter den Reitern am Ufer. Nach dem letzten Endboss wartet das Hauptmenü bis zu 12 s auf die Schlusszeilen. Die Ankunftszeile soll erst nach der Schiffsfahrt kommen.
