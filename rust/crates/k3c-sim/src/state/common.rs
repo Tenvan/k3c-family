@@ -79,7 +79,7 @@ pub fn int_ptr(v: i64) -> Option<i64> {
 /// Go: `shielded`: Der Monarch ist kein Ziel und nimmt keinen Schaden, wenn ein pausiertes Gerät ihn schützt, niemand ihn
 /// steuert oder er unsichtbar ist.
 pub fn shielded(p: &Player) -> bool {
-    p.protected || p.free || p.stealth_for > 0.0
+    p.protected || p.free || p.stealth_for > 0.0 || p.arrival_shield_for > 0.0
 }
 
 /// Go: `isDangerous`: nachts oder solange Gegner einer Welle in der Welt sind, bleiben Bauern im Hub.

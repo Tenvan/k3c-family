@@ -60,7 +60,9 @@ fn rest_wie_go() {
     let mut licht = light::load(&raw(light::FILE)).expect("laden");
     licht.notes = go_hinweis(light::FILE, "notes");
     same_as_go_zahlen_aus_daten(light::FILE, &licht, &LICHT_WEG);
-    same_as_go(monarch::FILE, &monarch::load(&raw(monarch::FILE)).expect("laden"));
+    let mut m = monarch::load(&raw(monarch::FILE)).expect("laden");
+    m.arrival_shield_seconds = 0.0; // gibt es erst in Rust (B-1447)
+    same_as_go(monarch::FILE, &m);
     let mut werte = native::load(&raw(native::FILE)).expect("laden");
     werte.hinweis = go_hinweis(native::FILE, "_hinweis");
     same_as_go_ohne(native::FILE, &werte, &FAHRT_WEG);

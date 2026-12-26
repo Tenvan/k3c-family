@@ -228,6 +228,7 @@ fn treffer_wirken_nur_in_der_eigenen_ebene() {
     isl.stages.iter_mut().for_each(|w| w.enemies.clear());
     for i in [0, 1] {
         king_mut(&mut isl, i).gold = 10;
+        king_mut(&mut isl, i).arrival_shield_for = 0.0; // der Ankunftsschutz (B-1447) ist hier vorbei
     }
     let x = isl.stages[1].hub_x + 40.0;
     put(&mut isl, 1, x);

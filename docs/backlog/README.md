@@ -20,7 +20,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
 | [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
-| [B-1371](B-1371-eigene-welten-aegypten-und-sengoku-starten.md) | SIM | Problem | mittel | eingeplant | TI2 | Die eigenen Welten Ägypten und Sengoku starten wieder |
 | [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | eingeplant | NW8 | Die Reittiere der eigenen Welten sind gemalt |
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
@@ -71,11 +70,9 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 | [B-1446](B-1446-abnahme-laeufe-nw5.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW5 |
-| [B-1447](B-1447-ankunft-ohne-schaden-solange-schwarz.md) | SIM | Problem | mittel | eingeplant | TI2 | Beim Wechsel der Ebene trifft den Monarchen nichts, solange sein Bild schwarz ist |
 | [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | eingeplant | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
 | [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | eingeplant | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
 | [B-1450](B-1450-abnahme-laeufe-nw17.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW17 |
-| [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | eingeplant | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
 
 ## Archiv
 

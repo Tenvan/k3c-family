@@ -95,8 +95,8 @@ tasks:
         # Reste früherer Pakete: Papierbilder und Rig-Teile (NW14); pruefen meldet, was hier übrig bleibt
         # (nur der Name zählt: Task liefert die Pfade unter Windows mit Backslash)
         for d in "$p"/public/grafik/* "$p/public/rig"; do
-          name=$(basename "$d")
-          if [ "$name" != gemalt ] && [ -e "$d" ]; then echo "🧹 alter Rest entfernt: $d"; rm -rf "$d"; fi
+          name=${d##*[/\\]} # ohne basename: das gibt es nur in der Git-Bash (B-1451)
+          if [ -n "$name" ] && [ "$name" != gemalt ] && [ -e "$d" ]; then echo "🧹 alter Rest entfernt: $d"; rm -rf "$d"; fi
         done
         # Daten, die es im Repo nicht mehr gibt, vor dem Kopieren wegräumen (B-1443); nur unter $p/data
         bun tools/rustpaket/main.ts raeumen "$p"

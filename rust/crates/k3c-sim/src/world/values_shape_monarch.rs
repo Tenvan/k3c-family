@@ -7,6 +7,7 @@ const MONARCH: &[Field] = &[
     ("SprintMultiplier", float),
     ("Acceleration", float),
     ("HitCoins", int),
+    ("ArrivalShieldSeconds", float),
     ("Crown", crown),
     ("Mount", mount),
     ("Attack", attack),

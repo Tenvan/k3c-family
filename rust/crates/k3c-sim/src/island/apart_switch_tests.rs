@@ -113,20 +113,17 @@ fn blind_arrival(gold: i64, seconds: f64) -> (i64, bool) {
     (gold - king(&isl, 0).gold, king(&isl, 0).crown.is_some())
 }
 
-/// Ankunft mitten unter Gegnern: Der Monarch kommt an und ist sofort angreifbar, die Partie läuft weiter.
+/// Der Schutz endet: Wer nach der Zeit aus `monarch.json` noch reglos zwischen Gegnern steht, verliert wie früher.
 #[test]
-fn ankunft_unter_gegnern_kostet_gold_oder_krone() {
-    let (lost, crown) = blind_arrival(14, 1.2);
-    println!("Ankunft unter drei Fledermäusen, 1,2 s reglos: {lost} Münzen, Krone gefallen: {crown}");
+fn ankunft_unter_gegnern_kostet_nach_dem_schutz_gold_oder_krone() {
+    let (lost, crown) = blind_arrival(14, 4.0);
     assert!(lost > 0 && !crown);
-    let (_, crown) = blind_arrival(0, 1.2);
-    println!("dasselbe ohne Gold: Krone gefallen: {crown}");
+    let (_, crown) = blind_arrival(0, 4.0);
     assert!(crown);
 }
 
 /// Solange die neue Ebene lädt (1,1 bis 1,2 s), sieht der Spieler nichts. In dieser Zeit sollte ihn kein Treffer kosten.
 #[test]
-#[ignore = "Befund: kein Schutz nach der Ankunft, der Monarch verliert Gold oder Krone, während seine Hälfte noch schwarz ist"]
 fn ankunft_ist_waehrend_des_ladens_geschuetzt() {
     assert_eq!(blind_arrival(14, 1.2), (0, false));
     assert_eq!(blind_arrival(0, 1.2), (0, false));

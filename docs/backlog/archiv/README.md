@@ -1334,3 +1334,6 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | erledigt | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
 | [B-1445](B-1445-startfehler-sichtbar-ohne-konsole.md) | INF | Problem | mittel | erledigt | NW5 | Ein Startfehler ist auch ohne Konsolenfenster zu sehen |
 | [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | erledigt | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
+| [B-1447](B-1447-ankunft-ohne-schaden-solange-schwarz.md) | SIM | Problem | mittel | erledigt | TI2 | Beim Wechsel der Ebene trifft den Monarchen nichts, solange sein Bild schwarz ist |
+| [B-1371](B-1371-eigene-welten-aegypten-und-sengoku-starten.md) | SIM | Problem | mittel | erledigt | TI2 | Die eigenen Welten Ägypten und Sengoku starten wieder |
+| [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | erledigt | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
