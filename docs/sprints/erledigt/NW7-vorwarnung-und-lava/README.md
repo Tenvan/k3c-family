@@ -1,6 +1,6 @@
 # NW7 · SIM, CLI · Flächenschläge kündigen sich an, Lava in jeder Partie
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
@@ -79,6 +79,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: AC-01 bis AC-03 und AC-05 bis AC-08 aus den Sessions NW7.1 bis NW7.4. AC-04 von 🧑 an Claude delegiert, ohne Spielprobe; die knappe Vorwarnung ist B-1465 (TI2). Abnahme-Ticket: B-1466.

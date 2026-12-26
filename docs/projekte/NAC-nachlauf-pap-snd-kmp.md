@@ -28,13 +28,13 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | WL2 | Welt-Art im Welten-Editor: Ableger oder komplett neu | erledigt |
 | NW1 | Abnahmen und Rest aus WZN | erledigt |
 | NW2 | Restbestand sichten: offene Tickets aus abgeschlossenen Sprints | erledigt |
-| NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | aktiv |
-| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | aktiv |
-| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | aktiv |
+| NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | erledigt |
+| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | erledigt |
+| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | erledigt |
 | NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | aktiv |
 | NW3 | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | geplant |
 | NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | geplant |
-| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | aktiv |
+| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | erledigt |
 | NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | geplant |
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | aktiv |
 | NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | aktiv |

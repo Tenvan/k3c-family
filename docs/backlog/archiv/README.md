@@ -1342,3 +1342,21 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1405](B-1405-studio-samt-mcp-server-entfernen.md) | DEV | Schuld | mittel | erledigt | NW12 | Das Studio ist samt MCP-Server entfernt |
 | [B-1406](B-1406-entscheidung-016-ohne-studio.md) | DEV | Schuld | mittel | erledigt | NW12 | Entscheidung 016 und alle Regeln beschreiben die Arbeit ohne Studio |
 | [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | erledigt | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |
+| [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | erledigt | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
+| [B-1382](B-1382-seekarte-gemalt.md) | CLI | Idee | hoch | erledigt | NW8 | Die Seekarte ist gemalt und füllt das Bild |
+| [B-1383](B-1383-letzte-alte-grafik.md) | CLI | Problem | hoch | erledigt | NW8 | Ladebilder und Spielauswahl sind gemalt, alte Grafik ist weg |
+| [B-1384](B-1384-gebiete-der-endbosse.md) | CLI | Idee | mittel | erledigt | NW8 | Jeder Endboss hat sein eigenes Gebiet |
+| [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | erledigt | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
+| [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | erledigt | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
+| [B-1420](B-1420-leute-gehen-natuerlich.md) | CLI | Idee | hoch | erledigt | NW8 | Bürger und Truppen gehen und laufen natürlich |
+| [B-1386](B-1386-menueklaenge-weich-und-warm.md) | CLI | Idee | mittel | erledigt | NW9 | Die Menüklänge sind weich und warm |
+| [B-1387](B-1387-radar-im-fluss.md) | CLI | Idee | hoch | erledigt | NW9 | Das Radar ist wieder da, unten im Fluss über die ganze Breite |
+| [B-1390](B-1390-waldrand-fliessend.md) | CLI | Problem | mittel | erledigt | NW9 | Waldrand und Sonnenstrahlen gehen fließend in die Landschaft über |
+| [B-1395](B-1395-kristall-adern-erkennbar.md) | CLI | Idee | hoch | erledigt | NW9 | Man sieht auf den ersten Blick, wo man abbauen kann |
+| [B-1396](B-1396-trupp-mit-abstand.md) | SIM | Idee | hoch | erledigt | NW9 | Eigene Leute stehen nie übereinander, sondern als lockerer Trupp |
+| [B-1402](B-1402-vorschau-zeigt-welten.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau zeigt alle Welten mit Inseln, Ebenen und Codes |
+| [B-1403](B-1403-vorschau-zeigt-gebaeude.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau zeigt alle Gebäude je Hub-Stufe mit Werten und Codes |
+| [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | erledigt | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
+| [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | erledigt | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
+| [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | erledigt | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
+| [B-1421](B-1421-vorschau-seite-reittiere.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau hat eine Seite Reittiere |
