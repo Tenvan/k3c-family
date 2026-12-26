@@ -150,3 +150,23 @@ fn gold_eines_gegangenen_zaehlt_nicht_und_fallenlassen_vermehrt_nichts() {
     take_from_heap(w, &v);
     assert_eq!((w.players[0].gold, w.gold_pile), (0, 0));
 }
+
+#[test]
+fn jedes_lager_ist_voll_und_fuellt_sich_auch_vor_der_gruendung() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let camps: Vec<f64> = w.camps.iter().map(|c| c.x).collect();
+    assert!(!camps.is_empty());
+    let at = |w: &World, x: f64| w.troops.iter().filter(|t| t.is_wild() && t.anchor_x == x).count();
+    assert!(camps.iter().all(|x| at(w, *x) == 2), "Lager voll");
+    w.troops.retain(|t| !camps.contains(&t.anchor_x));
+    let day = w.cycle.day;
+    for _ in 0..20000 {
+        w.time += 0.1;
+        crate::world::cycle::step_cycle(w, None, 0.1);
+        if w.cycle.day > day && w.cycle.phase == "day" {
+            break;
+        }
+    }
+    assert!(camps.iter().map(|x| at(w, *x)).sum::<usize>() >= 2, "Nachschub");
+}

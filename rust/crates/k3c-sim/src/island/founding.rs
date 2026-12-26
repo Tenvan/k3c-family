@@ -6,6 +6,7 @@
 use serde_json::json;
 
 use super::Island;
+use crate::building::tavern::vagrants_at;
 use crate::state::common::event;
 use crate::state::links::crowned;
 use crate::state::{ItemDrop, Job, World, WorldValues};
@@ -63,7 +64,14 @@ fn begin(isl: &mut Island, gold: i64) {
     if !v.native_rules {
         return;
     }
-    w.troops.clear(); // genau drei Landstreicher; die Lager füllen sich an späteren Tagen wieder
+    let camps: Vec<f64> = w.camps.iter().map(|c| c.x).collect();
+    w.troops.retain(|t| t.is_wild() && camps.contains(&t.anchor_x));
+    // jedes Lager ist am Anfang voll (B-1471)
+    for camp in camps {
+        for i in vagrants_at(w, camp)..v.economy.recruit_camp.max_vagrants {
+            spawn_vagrant_with(w, &v, camp, camp + (i as f64 - 0.5) * 3.0);
+        }
+    }
     w.drops.clear();
     set_aside(w);
     let hub = w.hub_x;
