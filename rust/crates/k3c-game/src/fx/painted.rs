@@ -333,6 +333,7 @@ impl Fx {
                 let mut l = lib.borrow_mut();
                 self.paint.borrow_mut().rising(dst, e, Some(&mut l.font), c, p, k * 0.8);
             }
+            super::toss::draw(dst, c, (&o.effects, w), now);
         }
     }
 }

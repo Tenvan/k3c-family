@@ -29,14 +29,16 @@ pub const MAIN_CONTINUE: i64 = 0;
 pub const MAIN_NEW: i64 = 1;
 pub const MAIN_LOAD: i64 = 2;
 pub const MAIN_OPTIONS: i64 = 3;
-pub const MAIN_QUIT: i64 = 4;
-pub const MAIN_COUNT: i64 = 5;
+pub const MAIN_INTRO: i64 = 4;
+pub const MAIN_QUIT: i64 = 5;
+pub const MAIN_COUNT: i64 = 6;
 
 const MAIN_LABELS: [TextKey; MAIN_COUNT as usize] = [
     TextKey::Continue,
     TextKey::New,
     TextKey::Load,
     TextKey::Options,
+    TextKey::Intro,
     TextKey::Quit,
 ];
 const MAIN_SUBS: [TextKey; MAIN_COUNT as usize] = [
@@ -44,6 +46,7 @@ const MAIN_SUBS: [TextKey; MAIN_COUNT as usize] = [
     TextKey::NewSub,
     TextKey::LoadSub,
     TextKey::OptionsSub,
+    TextKey::IntroSub,
     TextKey::QuitSub,
 ];
 
@@ -129,6 +132,10 @@ impl MainScreen {
                 Box::new(new_saves(&self.m))
             }
             MAIN_OPTIONS => Box::new(new_options(&self.m, false)),
+            MAIN_INTRO => {
+                self.base.cue(CueKind::Confirm, -1, "");
+                return (StepKind::Intro, None);
+            }
             _ => {
                 k3c_platform::log::info("🛑 Beenden aus dem Hauptmenü", &[]);
                 self.base.cue(CueKind::Confirm, -1, "");

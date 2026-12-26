@@ -135,6 +135,11 @@ impl Game {
         let was = self.mode;
         let active = self.sim.active();
         let menus = &mut self.parts.menus;
+        if st.kind == crate::view::screen::StepKind::Intro
+            && let Some(film) = self.film.as_mut()
+        {
+            film.replay();
+        }
         self.mode = self.stack.apply(st, active, &mut || menus.main());
         if was == super::Mode::Menu && self.mode == super::Mode::Play {
             self.dev.help = false; // B-1457: die Tastenübersicht kommt nur auf Aufruf, sie bleibt nicht vom Menü stehen

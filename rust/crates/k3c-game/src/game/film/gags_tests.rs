@@ -26,3 +26,18 @@ fn hinter_dem_menue_spielen_die_einlagen_und_raeumen_wieder_auf() {
     assert_eq!(cast(&f), before);
     assert!(f.isl.stages[0].players[0].crown.is_none());
 }
+
+/// B-1462: „Intro“ im Hauptmenü spielt den Film von vorn; eine Taste bringt wieder die Kulisse.
+#[test]
+fn das_intro_laesst_sich_neu_starten_und_abbrechen() {
+    let mut f = Film::open(false).expect("Film");
+    f.step();
+    f.replay();
+    assert_eq!(f.phase(), Phase::Rolling);
+    f.step();
+    f.skip();
+    for _ in 0..90 {
+        f.step();
+    }
+    assert!(f.ready());
+}
