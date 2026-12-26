@@ -69,7 +69,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | verworfen |
-| NW17.2 | `NW17.2-review.md` | Review | autonom | in Arbeit |
+| NW17.2 | `NW17.2-review.md` | Review | autonom | fertig |
 | NW17.3 | `NW17.3-haeuser-frei-verteilen.md` | Umsetzung | autonom | fertig |
 | NW17.4 | `NW17.4-haeuser-entstehen-von-selbst.md` | Umsetzung | autonom | fertig |
 | NW17.5 | `NW17.5-spielstaende-versionieren.md` | Umsetzung | autonom | fertig |
@@ -80,6 +80,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26, Claude: AC-01 bis AC-04 und AC-06 bis AC-08 belegt (Ergebnisse NW17.3 bis NW17.5), AC-05 (🧑 Spiel) offen, darum bleibt der Sprint aktiv.
+Behoben: Ein fremdes `--saves` konnte beim Start fremde JSON-Dateien löschen. Abnahme-Ticket: B-1450; neues Ticket: B-1451.
