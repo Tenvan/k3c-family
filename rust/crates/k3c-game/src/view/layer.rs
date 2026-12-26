@@ -24,7 +24,7 @@ impl Layer {
     pub const BUILDINGS: Layer = Layer(4);
     /// Figuren: Monarchen, Truppen, Gegner (actors)
     pub const ACTORS: Layer = Layer(5);
-    /// Fluss im unteren Drittel der Zelle, vor allem anderen der Welt (world)
+    /// Fluss, heute ohne Zeichner: Das Wasser malt der Vordergrund der Welt vor den Anzeigen (`world::Part::Front`, HUD)
     pub const RIVER: Layer = Layer(6);
     /// Effekte: Geschosse, Treffer, Zauber (fx)
     pub const EFFECTS: Layer = Layer(7);

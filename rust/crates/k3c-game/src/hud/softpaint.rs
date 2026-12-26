@@ -1,4 +1,4 @@
-//! Weiche Zeichenmittel des knappen Modus: Schatten und Schein ohne Kante, Schrift mit auslaufender dunkler Kontur,
+//! Weiche Zeichenmittel der Anzeige: Schatten und Schein ohne Kante, Schrift mit auslaufender dunkler Kontur,
 //! schmaler Balken.
 
 use std::f64::consts::FRAC_PI_8;

@@ -4,6 +4,7 @@ use k3c_data::scenes_sea::{SeaChart, sea_chart};
 
 use super::drawcell::report_of;
 use super::layout::Rect;
+use super::lean::Lean;
 use super::seachart_back::cloud_x;
 use super::seachart_deco::notice_place;
 use super::seachart_draw::notice_lines;
@@ -13,7 +14,6 @@ use super::seachart_state::ChartState;
 use super::seachart_view::ChartView;
 use super::seachart_voyage::{veil_alpha, wake_spot};
 use super::seekarte::SeaView;
-use super::state::SeatState;
 use super::testutil::{open_switch, painted_hud, sea_route};
 use crate::art::packs::Packs;
 use crate::art::packs_testutil::{Shelfmark, grafik, need};
@@ -26,20 +26,16 @@ fn rule() -> &'static SeaChart {
 
 #[test]
 fn die_meldung_der_haelfte_kommt_auf_die_karte() {
-    let mut st = SeatState::default();
-    assert_eq!(report_of(&st, false), "");
-    st.banner.add("abgelehnt");
-    st.banner.step(0.0);
-    assert_eq!(report_of(&st, false), "abgelehnt");
-    assert_eq!(report_of(&st, true), "", "knapp zählt nur die knappe Zeile");
-    st.lean.notes.say("knapp".to_string(), 2.0);
-    st.lean.notes.step(0.1);
-    st.lean.notes.step(0.1);
-    assert_eq!(report_of(&st, true), "knapp");
+    let mut l = Lean::default();
+    assert_eq!(report_of(&l), "");
+    l.notes.say("abgelehnt".to_string(), 2.0);
+    l.notes.step(0.1);
+    l.notes.step(0.1);
+    assert_eq!(report_of(&l), "abgelehnt");
     for _ in 0..100 {
-        st.lean.notes.step(0.1);
+        l.notes.step(0.1);
     }
-    assert_eq!(report_of(&st, true), "", "ausgeblendet");
+    assert_eq!(report_of(&l), "", "ausgeblendet");
 }
 
 /// Die Karte bekommt zu einem Andenken die Trophäe ihrer Welt, das Menü die Karte der Welt: Das Spiel fragt die Bewegung an,

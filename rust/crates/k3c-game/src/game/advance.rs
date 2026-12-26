@@ -2,7 +2,7 @@
 
 use std::mem::take;
 
-use k3c_platform::InputState;
+use k3c_platform::{Canvas, InputState};
 
 use super::{Game, layout};
 use crate::view::input::Input;
@@ -13,6 +13,12 @@ impl Game {
     /// Spiel, Simulation; während der Schiffsfahrt `sail`) und bereitet den Frame vor: Geräte, Grafik der Level,
     /// Kameras, Vollbild, dann die Listener. Die Reihenfolge ist die von Go.
     pub(super) fn advance(&mut self, raw: &InputState) {
+        self.advance_on(raw, None);
+    }
+
+    /// Wie `advance`; mit `c` lädt der Takt gleich, was er verlangt (Aufnahme): Listener und Bild sehen dann nie eine Ebene,
+    /// deren Paket noch fehlt.
+    pub(super) fn advance_on(&mut self, raw: &InputState, c: Option<&mut (dyn Canvas + '_)>) {
         if self.fault.is_some() {
             return; // Fehler im Fenster: nichts mehr rechnen
         }
@@ -43,6 +49,9 @@ impl Game {
         }
         if self.parts.art.is_some() {
             self.sync_levels();
+            if let Some(c) = c {
+                self.run_beside(c);
+            }
         }
         self.frame.loading = self.loading; // Ladeanzeige statt Spiel: Einblendungen der Geschichte warten (B-974)
         self.frame.recording = !self.args.shots.is_empty();

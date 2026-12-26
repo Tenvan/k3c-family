@@ -15,26 +15,26 @@ pub const TOGETHER: f64 = 0.05;
 pub struct Flashes(Rc<RefCell<Vec<(i64, f64)>>>);
 
 impl Flashes {
-    /// Beginnt einen Blitz, wenn der letzte der Stufe mindestens `gap` Sekunden her ist.
-    pub fn claim(&self, stage: i64, now: f64, gap: f64) -> bool {
+    /// Beginnt einen Blitz, wenn der letzte der Stufe mindestens `GAP` Sekunden her ist.
+    fn claim(&self, stage: i64, now: f64) -> bool {
         let mut list = self.0.borrow_mut();
         let Some((_, last)) = list.iter_mut().find(|l| l.0 == stage) else {
             list.push((stage, now));
             return true;
         };
         // Liegt der letzte in der Zukunft, sprang die Zeit zurück
-        let free = now < *last || now - *last >= gap - 1e-9;
+        let free = now < *last || now - *last >= GAP - 1e-9;
         if free {
             *last = now;
         }
         free
     }
 
-    /// Wie `claim` mit `GAP`; was im selben Augenblick wie der letzte Blitz beginnt, gehört zu ihm.
+    /// Wie `claim`; was im selben Augenblick wie der letzte Blitz beginnt, gehört zu ihm.
     pub fn join(&self, stage: i64, now: f64) -> bool {
         let with = |l: &(i64, f64)| l.0 == stage && (0.0..TOGETHER).contains(&(now - l.1));
         let near = self.0.borrow().iter().any(with);
-        near || self.claim(stage, now, GAP)
+        near || self.claim(stage, now)
     }
 }
 
@@ -49,7 +49,7 @@ mod tests {
         assert!(a.join(0, 1.0) && b.join(0, 1.03), "ein gemeinsamer Blitz");
         assert!(!b.join(0, 1.06), "er zieht das Fenster nicht mit");
         assert!(b.join(1, 1.06), "andere Stufe");
-        assert!(!a.claim(0, 1.03, GAP) && !a.join(0, 1.39));
+        assert!(!a.claim(0, 1.03) && !a.join(0, 1.39));
         assert!(a.join(0, 1.4));
         assert!(b.join(0, 0.5), "Zeit sprang zurück");
     }
@@ -59,7 +59,7 @@ mod tests {
         let f = Flashes::default();
         let at: Vec<f64> = (0..600)
             .map(|i| f64::from(i) / 60.0)
-            .filter(|t| f.claim(0, *t, GAP))
+            .filter(|t| f.claim(0, *t))
             .collect();
         assert!(at.windows(4).all(|w| w[3] - w[0] >= 1.0 + 0.19), "{at:?}");
     }

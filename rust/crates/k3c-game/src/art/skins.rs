@@ -1,6 +1,6 @@
 //! Welt-Skins im Spiel (B-994, WN2.5): Die Welt nennt in `WorldValues::skins` je Basis-Asset ein Ersatz-Asset
 //! (`gruppe/id`, docs/rules/welten.md § 2.3). Die Fachmodule (`actors`, `props`) lösen die Tabelle einmal je Welt auf
-//! (`follow` aus `AssetSource::assets` und im Takt), nie beim Zeichnen: Ein Ersatz gilt nur, wenn er gemalt vorliegt (B-1383)
+//! (`follow` aus `Actors::follow_skins` und im Takt), nie beim Zeichnen: Ein Ersatz gilt nur, wenn er gemalt vorliegt (B-1383)
 //! und jede Animation des Basis-Assets und die geforderten (`Rules::need`) hat; sonst bleibt das Basis-Asset, ein Log je
 //! Paar. Varianten einer Art (`Rules::variants`, z. B. Baum-Höhen) erben den Skin der Art, solange die Welt keinen eigenen
 //! nennt.
@@ -22,13 +22,9 @@ use super::{Config, Library, Painted};
 pub trait Probe {
     /// Animationen des Sheets `gruppe/id`; `None`: nicht vollständig ladbar (Manifest, PNG).
     fn anims(&self, asset: &str) -> Option<BTreeSet<String>>;
-    /// Ob es zum Asset `gruppe/id` ein Rig gibt.
-    fn rig(&self, _asset: &str) -> bool {
-        false
-    }
 }
 
-/// `FileProbe` prüft die gemalten Blätter der Bibliothek (`public/grafik/gemalt`); Papierblätter und Rigs zählen nicht.
+/// `FileProbe` prüft die gemalten Blätter der Bibliothek (`public/grafik/gemalt`).
 pub struct FileProbe {
     pub painted: PathBuf,
 }
@@ -71,8 +67,6 @@ pub struct Rules<'a> {
     pub variants: fn(&str) -> Vec<String>,
     /// Animationen, die jedes Ersatz-Sheet zusätzlich zu denen der Basis braucht
     pub need: &'a [&'a str],
-    /// Ein Ersatz mit Rig gilt auch ohne Sheet (Figuren)
-    pub rigs: bool,
 }
 
 /// Jedes Basis-Asset.
@@ -90,12 +84,10 @@ pub fn no_variants(_base: &str) -> Vec<String> {
     Vec::new()
 }
 
-/// `Target` ist ein angenommenes Ersatz-Asset: Name (einmal angelegt, `'static` für die Looks der Bauten) und ob es als
-/// Sheet gezeichnet wird (kein Rig).
+/// `Target` ist ein angenommenes Ersatz-Asset: Name (einmal angelegt, `'static` für die Looks der Bauten).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Target {
     pub asset: &'static str,
-    pub sheet: bool,
 }
 
 /// `Skins` ist die aufgelöste Tabelle der aktiven Welt samt der Tabelle, aus der sie stammt.
@@ -183,12 +175,6 @@ pub fn resolve(raw: &BTreeMap<String, String>, rules: &Rules) -> BTreeMap<String
 
 /// `check`: das Ersatz-Asset `to` für `base`, wenn es passt; sonst `None` und ein Log.
 fn check(base: &str, to: &str, rules: &Rules) -> Option<Target> {
-    if rules.rigs && rules.probe.rig(to) {
-        return Some(Target {
-            asset: intern(to),
-            sheet: false,
-        });
-    }
     let Some(have) = rules.probe.anims(to) else {
         report(base, to, "Ersatz-Asset fehlt oder ist nicht ladbar");
         return None;
@@ -199,10 +185,7 @@ fn check(base: &str, to: &str, rules: &Rules) -> Option<Target> {
         report(base, to, &format!("Ersatz-Asset ohne Animation „{miss}“"));
         return None;
     }
-    Some(Target {
-        asset: intern(to),
-        sheet: true,
-    })
+    Some(Target { asset: intern(to) })
 }
 
 /// Meldet einen Rückfall einmal je Paar (mehrere Fachmodule lösen dieselbe Tabelle auf).

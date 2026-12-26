@@ -1,20 +1,12 @@
 //! LA1.5 (B-1179): Umgebungseffekte einzeln ein- und ausschalten, um beim Abdunkeln zu sehen, welcher Effekt das Bild
-//! blass macht. Zustand ist eine Bitmaske, je Effekt ein Bit; Start aus `K3C_FX_OFF=haze,halos,…` (Komma-Liste), danach
+//! blass macht. Zustand ist eine Bitmaske, je Effekt ein Bit; Start aus `K3C_FX_OFF=haze` (Komma-Liste), danach
 //! per [`set`] (vorgesehen für das Cheat-Fenster). Ein Aufruf von [`on`] ist ein atomarer Lesezugriff, ohne Allokation.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 /// EFFECTS sind die schaltbaren Effekte: Kennung und Anzeigename (Reihenfolge = Bit).
-pub const EFFECTS: [(&str, &str); 7] = [
-    ("haze", "Dunst (nur bei Wetter-Events)"),
-    ("halos", "Lichthöfe (Mond; Quellen nur mit glow.sources)"),
-    ("stars", "Sterne"),
-    ("sky", "Himmelsverlauf und Abendrot"),
-    ("lift", "Nacht-Aufhellung"),
-    ("tint", "Tönung der Tageszeit"),
-    ("mirror", "Spiegelung im Fluss"),
-];
+pub const EFFECTS: [(&str, &str); 1] = [("haze", "Dunst (nur bei Wetter-Events)")];
 
 /// OFF hat ein Bit je ausgeschaltetem Effekt.
 static OFF: AtomicU32 = AtomicU32::new(0);

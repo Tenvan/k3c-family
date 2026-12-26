@@ -1,4 +1,4 @@
-//! Skill-Seite: gilt nur mit gemalten Kränzen, steht für zwei Spieler zugleich, schweigt in der Pause und blendet weich ein.
+//! Skill-Seite: gilt auch, wenn ein Kranz fehlt, steht für zwei Spieler zugleich, schweigt in der Pause und blendet weich ein.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -29,15 +29,19 @@ fn sheet(t: u32) -> Clip {
 }
 
 fn hud_with_rims() -> Hud {
+    hud_without("")
+}
+
+/// Wie `hud_with_rims`, ohne das Blatt `gone`.
+fn hud_without(gone: &str) -> Hud {
     let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Dateien");
     let m = "anzeige/medaillon";
-    lib.painted = Some(Rc::new(Painted::of([
-        (m, "kranz", sheet(1)),
-        (m, "kranz-silber", sheet(2)),
-        (m, "kranz-dunkel", sheet(3)),
-        (m, "wahl", sheet(4)),
-        (m, "taunt", sheet(5)),
-    ])));
+    let all = ["kranz", "kranz-silber", "kranz-dunkel", "wahl", "taunt"];
+    let mut t = 0;
+    lib.painted = Some(Rc::new(Painted::of(all.map(|s| {
+        t += 1;
+        (m, if s == gone { "fehlt" } else { s }, sheet(t))
+    }))));
     Hud::new(Some(Rc::new(RefCell::new(lib))), Box::new(StubView))
 }
 
@@ -77,7 +81,6 @@ fn beide_spieler_sehen_ihre_seite() {
         open(&mut h, 15);
         for p in 0..2 {
             let skills = h.seats[p].entries.iter().filter(|e| e.id != "respec").count() as u64;
-            assert!(h.find_skill_art(&h.seats[p].entries).is_some());
             let c = draw(&mut h, p as i64);
             // Je Medaillon Email und Kranz, dazu der dunkle Verlauf in Streifen
             assert!(c.sprites >= 2 * skills && c.rects > 100, "{} {}", c.sprites, c.rects);
@@ -86,14 +89,27 @@ fn beide_spieler_sehen_ihre_seite() {
     });
 }
 
+/// Fehlt ein einzelner Kranz oder jedes Blatt, steht die Seite trotzdem: Verlauf und Medaillons ohne diesen Kranz.
 #[test]
-fn ohne_kraenze_gilt_das_alte_menue() {
-    with_profile("k2c", || {
-        let mut h = painted_hud();
+fn ohne_einzelnen_kranz_bleibt_die_seite() {
+    let mut whole = hud_with_rims();
+    open(&mut whole, 15);
+    let all = draw(&mut whole, 0);
+    for gone in ["kranz", "kranz-silber", "kranz-dunkel", "wahl"] {
+        let mut h = hud_without(gone);
         open(&mut h, 15);
-        assert!(h.seats[0].lean.on && h.find_skill_art(&h.seats[0].entries).is_none());
-        assert!(draw(&mut h, 0).rects < 100, "kein Verlauf");
-    });
+        let c = draw(&mut h, 0);
+        assert_eq!(c.rects, all.rects, "ohne {gone}: Verlauf und Zeilen");
+        assert!(
+            c.sprites > all.sprites / 2,
+            "ohne {gone}: {} von {}",
+            c.sprites,
+            all.sprites
+        );
+    }
+    let mut h = painted_hud();
+    open(&mut h, 15);
+    assert!(draw(&mut h, 0).rects > 100, "ganz ohne Blätter");
 }
 
 #[test]

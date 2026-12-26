@@ -9,24 +9,14 @@ fn strs(v: &[&str]) -> Vec<String> {
 
 #[test]
 fn fehler_ist_exit_1_ende_ist_exit_0() {
-    assert_eq!(finish(Ok(()), false), 0);
-    assert_eq!(finish(Ok(()), true), 0);
-    assert_eq!(finish(Err("kaputt".to_string()), false), 1);
+    assert_eq!(finish(Ok(())), 0);
+    assert_eq!(finish(Err("kaputt".to_string())), 1);
 }
 
 #[test]
 fn ungueltige_schalter_enden_vor_dem_fenster() {
-    let (res, quiet) = start(&strs(&["--gibt-es-nicht"]));
-    let msg = res.err().unwrap_or_default();
+    let msg = start(&strs(&["--gibt-es-nicht"])).err().unwrap_or_default();
     assert!(msg.starts_with("🚫 ungültige Schalter"), "Meldung: {msg}");
-    assert!(!quiet);
-}
-
-#[test]
-fn assets_endet_ohne_fenster_und_ohne_endmeldung() {
-    let (res, quiet) = start(&strs(&["--assets"]));
-    assert!(res.is_ok(), "{res:?}");
-    assert!(quiet, "--assets meldet das Ende nicht (Go: return vor der Meldung)");
 }
 
 /// Eigener Ordner unter `.work/` im Repo (kein Temp).

@@ -1,4 +1,4 @@
-//! Viele Münzen an einer Stelle liegen in der gemalten Welt als Haufen (`objekte/muenzhaufen`), nicht als dichte Reihe. Die Lage
+//! Viele Münzen an einer Stelle liegen als Haufen (`objekte/muenzhaufen`), nicht als dichte Reihe. Die Lage
 //! der Münzen in der Simulation bleibt; wird eingesammelt, schrumpft der Haufen, und die letzten liegen wieder einzeln.
 
 use k3c_sim::state::World;
@@ -37,7 +37,7 @@ impl Planner {
             let (x, lift, shown) = coin_pose(c, w.time);
             let shown = shown && !self.late.contains(&c.id);
             if shown && lift > 0.0 && visible(k, x, 0.5) {
-                self.sprite(COIN_LOOK, x, px(lift), anim_phase(c.x, 8));
+                self.piece(COIN_LOOK, x, px(lift), anim_phase(c.x, 8));
             } else if shown {
                 rest.push(x); // auch außerhalb des Bilds, sonst hinge die Teilung an der Kamera
             }
@@ -72,7 +72,7 @@ impl Planner {
             return;
         }
         for x in xs.iter().filter(|x| visible(k, **x, 0.5)) {
-            self.sprite(COIN_LOOK, *x, 0.0, anim_phase(*x, 8));
+            self.piece(COIN_LOOK, *x, 0.0, anim_phase(*x, 8));
         }
     }
 }

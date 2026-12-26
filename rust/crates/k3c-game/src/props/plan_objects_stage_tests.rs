@@ -1,11 +1,9 @@
 //! B-1149: Wachstumsstufen der Plantage.
 
-use std::path::Path;
-
 use k3c_sim::state::ResourceNode;
 
-use super::nature::{painted_tree_look, plant_tree_look, young_tree_look};
-use super::plan::Planner;
+use super::nature::{painted_tree_look, seedling_look};
+use super::plan::{Planner, Sheets};
 use super::plan_objects::young_stage;
 
 #[test]
@@ -19,38 +17,18 @@ fn jungbaum_in_der_zweiten_haelfte() {
     assert!(!young_stage(10.0, 0.0), "ohne Wachszeit nie");
 }
 
-/// Höhe der Rahmen in Spiel-px laut Manifest (Rahmenhöhe, nicht sichtbar; die Stufen sind weit genug auseinander).
-fn frame_px(asset: &str) -> f64 {
-    let p = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../public/grafik/objekte")
-        .join(asset)
-        .join("manifest.json");
-    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(p).expect("erst task gen:paper")).unwrap();
-    v["rahmen"][3].as_f64().unwrap()
-}
-
+/// Setzling, Jungbaum und Baum unterscheiden sich aus der Ferne: jede Stufe ist mindestens ein Drittel höher als die vorige.
 #[test]
-fn drei_stufen_mindestens_halbe_monarchenhoehe_auseinander() {
-    k3c_data::look::with_profile(k3c_data::look::K2C, || {
-        let young = young_tree_look().expect("Jungbaum im Profil k2c");
-        let old = plant_tree_look();
-        assert_eq!((young.asset, old.asset), ("objekte/pappel-2", "objekte/pappel"));
-        let sizes = k3c_data::sizes::from_source(&k3c_data::Source::Embedded).unwrap();
-        let (seed, youngpx) = (frame_px("setzling") * 0.9, frame_px("pappel-2") * 0.9);
-        let oldpx = sizes.target_px("objekte/pappel").unwrap();
-        let half = 0.5 * sizes.reference_px;
-        assert!(
-            youngpx - seed >= half && oldpx - youngpx >= half,
-            "Setzling {seed} Jung {youngpx} Alt {oldpx}"
-        );
-    });
-    k3c_data::look::with_profile(k3c_data::look::GO, || {
-        assert!(young_tree_look().is_none());
-        assert_eq!(plant_tree_look().asset, "objekte/pappel-niedrig");
-    });
+fn drei_stufen_wachsen_sichtbar() {
+    let looks = [seedling_look(), painted_tree_look(false), painted_tree_look(true)];
+    let Some(art) = crate::art::dry::sheets(&looks.map(|l| l.asset)) else {
+        return;
+    };
+    let high = looks.map(|l| art.size_of(l.asset, l.anim).expect("Blatt").1);
+    assert!(high.windows(2).all(|h| h[1] > h[0] * 4.0 / 3.0), "{high:?}");
 }
 
-/// Gemalte Welt: Die Baumschule zieht gemalte Jungbäume; fehlt ein Blatt, bleibt die Pappel.
+/// Beim Fällen sinkt der Baum der Baumschule zusammen.
 #[test]
 fn baumschule_mit_gemalten_baeumen() {
     use crate::art::{Clip, Painted};
@@ -66,19 +44,15 @@ fn baumschule_mit_gemalten_baeumen() {
         density: 45.3,
         stride: 0.0,
     };
-    let mut p = Planner::new(None);
     let mut n = ResourceNode {
         kind: "tree".into(),
         progress: 0.5,
         ..ResourceNode::default()
     };
     n.x = 3.0;
-    p.art = Some(std::rc::Rc::new(Painted::of([("landschaft/jungbaum-1", "ruhe", clip)])));
+    let art = Painted::of([("landschaft/jungbaum-1", "ruhe", clip)]);
+    let mut p = Planner::new(Some(std::rc::Rc::new(art)));
     p.felled_tree(&n, 3.0);
     assert_eq!(p.body[0].look, painted_tree_look(true));
     assert!(p.body[0].sy < 1.0, "beim Fällen sinkt er zusammen");
-    p.body.clear();
-    p.art = Some(std::rc::Rc::new(Painted::default()));
-    p.felled_tree(&n, 3.0);
-    assert!(p.body.is_empty(), "ohne Blatt die Pappel, hier ohne Bibliothek");
 }

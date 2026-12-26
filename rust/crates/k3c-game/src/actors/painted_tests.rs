@@ -53,7 +53,7 @@ fn gangart_folgt_der_strecke_schlag_der_zeit() {
         stride,
     };
     let mut a = super::super::new(None);
-    let mut fg = a.figure(Default::default(), Default::default(), false);
+    let mut fg = a.figure(Default::default(), Default::default());
     fg.phase = 0.5;
     fg.shift = 0.0;
     assert_eq!(fg.frame_of(&clip(4.0), 99.0, 0.0), 8, "Hufe hängen am Weg");

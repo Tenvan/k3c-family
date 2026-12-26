@@ -1,17 +1,16 @@
 //! wgpu-Seite: Gerät, Ziel (Fenster oder Bild), Texturen, Zeichnen eines [`Frame`] (Instanzen und Dreiecke im Wechsel nach
 //! Draw-Call-Reihenfolge). Aufbau der Pipelines und Puffer in `setup.rs`, Fensterfläche in `surface.rs`, gemalte Szenen in
-//! `scene/`, Hochladen von Bildern und Puffern in `gpu_upload.rs`, Aufnahme ohne Fenster in `gpu_shot.rs`.
+//! `scene/`, Hochladen von Bildern und Puffern in `gpu_upload.rs`, Aufnahme ohne Fenster und Lesen des fertigen Bilds in `gpu_shot.rs`.
 
 use std::sync::Arc;
 
 use winit::window::Window;
 
-use super::mirror_setup::mirror_stride;
 use super::scene::SceneGpu;
 use super::scene::passes::{Job, Plain, scene_end};
-use super::setup::{Grow, bind_layout, pipeline, river_layout, river_pipelines, river_stride, sampler, upload};
+use super::setup::{Grow, bind_layout, pipeline, sampler, upload};
 use super::surface::tune_config;
-use crate::{Blend, Frame, Kind, LOGICAL, Rect, Run};
+use crate::{Blend, Frame, Kind, LOGICAL, Rect, Run, log};
 
 const CLEAR: wgpu::Color = wgpu::Color {
     r: 0.118,
@@ -21,14 +20,12 @@ const CLEAR: wgpu::Color = wgpu::Color {
 };
 const START_BYTES: u64 = 1 << 18;
 
-#[path = "gpu_mirror.rs"]
-mod mirror;
 #[path = "gpu_shot.rs"]
 mod shot;
 #[path = "gpu_upload.rs"]
 mod upload;
-use mirror::init_mirror;
 pub use shot::Offscreen;
+use shot::{Copy, readable};
 pub use upload::filled;
 
 /// Wohin gezeichnet wird.
@@ -52,20 +49,6 @@ pub struct Gfx {
     /// Pipelines je (Art, Mischung): `[Quads, Tris][Over, Multiply]`.
     pipes: [[wgpu::RenderPipeline; 2]; 2],
     bgl: wgpu::BindGroupLayout,
-    /// Fluss-Shader (B-1072): Pipelines je Mischung; `None`, wenn der Shader nicht übersetzt (Fluss-Aufrufe entfallen).
-    river_pipes: Option<[wgpu::RenderPipeline; 2]>,
-    river_bgl: wgpu::BindGroupLayout,
-    river_stride: u64,
-    river_u: Grow,
-    /// Bind-Group über `river_u`, je Bild neu (der Puffer kann gewachsen sein).
-    river_bg: Option<wgpu::BindGroup>,
-    /// Spiegel (RU55.3, gpu_mirror.rs): Pipeline nur mit kopierbarer Fläche; Zwischentextur lazy in Flächengröße.
-    mirror_pipe: Option<wgpu::RenderPipeline>,
-    mirror_bgl: wgpu::BindGroupLayout,
-    mirror_stride: u64,
-    mirror_u: Grow,
-    mirror_tex: Option<(wgpu::Texture, wgpu::TextureView)>,
-    mirror_bg: Option<wgpu::BindGroup>,
     linear: wgpu::Sampler,
     nearest: wgpu::Sampler,
     white: wgpu::BindGroup,
@@ -101,42 +84,19 @@ impl Gfx {
         let mut config = surface
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))
             .ok_or("Surface nicht nutzbar")?;
-        let copy_src = tune_config(&mut config, &surface.get_capabilities(&adapter), novsync);
+        tune_config(&mut config, &surface.get_capabilities(&adapter), novsync);
         surface.configure(&device, &config);
-        Ok((
-            Self::build(device, queue, config, Target::Window(surface), copy_src),
-            backend,
-        ))
+        Ok((Self::build(device, queue, config, Target::Window(surface)), backend))
     }
 
     /// Pipelines, Puffer und feste Bilder für ein Ziel mit Größe und Format aus `config`.
-    fn build(
-        device: wgpu::Device,
-        queue: wgpu::Queue,
-        config: wgpu::SurfaceConfiguration,
-        target: Target,
-        copy_src: bool,
-    ) -> Self {
+    fn build(device: wgpu::Device, queue: wgpu::Queue, config: wgpu::SurfaceConfiguration, target: Target) -> Self {
         let bgl = bind_layout(&device);
         let linear = sampler(&device, wgpu::FilterMode::Linear);
         let nearest = sampler(&device, wgpu::FilterMode::Nearest);
         let (_, white) = upload(&device, &queue, &bgl, &linear, (1, 1), &[255; 4]);
         use wgpu::BufferUsages as U;
-        let river_bgl = river_layout(&device);
-        let river_pipes = river_pipelines(&device, &river_bgl, config.format);
-        let (mirror_bgl, mirror_pipe) = init_mirror(&device, &config, copy_src);
         Self {
-            mirror_pipe,
-            mirror_stride: mirror_stride(&device),
-            mirror_u: Grow::new(&device, "spiegel", U::UNIFORM, START_BYTES),
-            mirror_tex: None,
-            mirror_bg: None,
-            mirror_bgl,
-            river_stride: river_stride(&device),
-            river_u: Grow::new(&device, "fluss", U::UNIFORM, START_BYTES),
-            river_bg: None,
-            river_pipes,
-            river_bgl,
             pipes: [false, true].map(|tris| {
                 [Blend::Over, Blend::Multiply].map(|mode| pipeline(&device, &bgl, config.format, (tris, mode)))
             }),
@@ -163,15 +123,14 @@ impl Gfx {
         if let Target::Window(surface) = &self.target {
             surface.configure(&self.device, &self.config);
         }
-        self.mirror_tex = None;
         if let Some(s) = &mut self.scene {
             s.resized();
         }
     }
 
-    /// Ob der Spiegel zeichnen kann (Pipeline steht, Fläche ist kopierbar).
-    pub fn mirror_ok(&self) -> bool {
-        self.mirror_pipe.is_some()
+    /// Ob sich das fertige Bild lesen lässt (Fläche kopierbar, 8 Bit je Farbe).
+    pub fn shot_ok(&self) -> bool {
+        self.config.usage.contains(wgpu::TextureUsages::COPY_SRC) && readable(self.config.format)
     }
 
     /// Ob gemalte Szenen gehen (alle Shader übersetzt).
@@ -184,9 +143,10 @@ impl Gfx {
     pub fn render(&mut self, frame: &mut Frame, pre_present: impl FnOnce()) {
         self.upload_pending(frame);
         self.fill_buffers(frame);
+        let mut copy = None;
         let st = match &self.target {
             Target::Image(tex) => {
-                self.submit(tex, frame);
+                copy = self.submit(tex, frame);
                 None
             }
             Target::Window(surface) => match surface.get_current_texture() {
@@ -199,9 +159,15 @@ impl Gfx {
             },
         };
         if let Some(st) = st {
-            self.submit(&st.texture, frame);
+            copy = self.submit(&st.texture, frame);
             pre_present();
             self.queue.present(st);
+        }
+        if let Some(copy) = copy {
+            match self.read(&copy) {
+                Ok(shot) => frame.put_shot(shot),
+                Err(e) => log::warn("❌ Fertiges Bild nicht lesbar", &[("err", &e)]),
+            }
         }
         for t in frame.take_freed() {
             if let Some(slot) = self.texs.get_mut(t.0 as usize) {
@@ -212,15 +178,17 @@ impl Gfx {
         frame.set_window(self.config.width, self.config.height);
     }
 
-    /// Zeichnet das Bild in `tex` und schickt es an die GPU.
-    fn submit(&self, tex: &wgpu::Texture, frame: &Frame) {
+    /// Zeichnet das Bild in `tex` und schickt es an die GPU; auf Wunsch (`Canvas::want_shot`) samt einer Kopie zum Lesen.
+    fn submit(&self, tex: &wgpu::Texture, frame: &mut Frame) -> Option<Copy> {
         let view = tex.create_view(&Default::default());
         let mut enc = self.device.create_command_encoder(&Default::default());
-        self.draw(&mut enc, (&view, tex), frame);
+        self.draw(&mut enc, &view, frame);
+        let copy = frame.take_wish().then(|| Copy::of(&self.device, &mut enc, tex));
         self.queue.submit([enc.finish()]);
+        copy
     }
 
-    fn draw(&self, enc: &mut wgpu::CommandEncoder, (view, tex): (&wgpu::TextureView, &wgpu::Texture), frame: &Frame) {
+    fn draw(&self, enc: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, frame: &Frame) {
         let mut p = begin_pass(enc, view, wgpu::LoadOp::Clear(CLEAR));
         let (sw, sh) = (self.config.width, self.config.height);
         let mut current = None;
@@ -242,21 +210,9 @@ impl Gfx {
                 continue;
             };
             match r.kind {
-                // Pipeline und Gruppe 0 gehören danach dem Fluss: der nächste Run setzt alles neu.
-                Kind::River if self.draw_river(&mut p, r, sc) => current = None,
-                Kind::Mirror => {
-                    if let Some(call) = self.mirror_call(frame, r) {
-                        // Das bisher Gezeichnete über der Gehlinie wandert in die Zwischentextur: neuer Durchgang ohne Löschen.
-                        drop(p);
-                        self.copy_strip(enc, tex, call);
-                        p = begin_pass(enc, view, wgpu::LoadOp::Load);
-                        self.draw_mirror(&mut p, r.first, sc);
-                        current = None;
-                    }
-                }
                 Kind::Quads | Kind::Tris => self.draw_batch(&mut p, r, sc, &mut current),
                 // Gemaltes gibt es nur innerhalb einer Szene.
-                Kind::River | Kind::Scene | Kind::Paint(_) | Kind::Water => {}
+                Kind::Scene | Kind::Paint(_) | Kind::Water => {}
             }
         }
     }
@@ -319,21 +275,9 @@ impl Gfx {
         };
         scene.draw(&self.device, enc, view, &job);
     }
-
-    /// Zeichnet einen Fluss-Aufruf; `false`, wenn der Shader fehlt.
-    fn draw_river(&self, p: &mut wgpu::RenderPass<'_>, r: &Run, (x, y, w, h): (u32, u32, u32, u32)) -> bool {
-        let (Some(pipes), Some(bg)) = (&self.river_pipes, &self.river_bg) else {
-            return false;
-        };
-        p.set_pipeline(&pipes[r.blend as usize]);
-        p.set_scissor_rect(x, y, w, h);
-        p.set_bind_group(0, Some(bg), &[(u64::from(r.first) * self.river_stride) as u32]);
-        p.draw(0..6, 0..1);
-        true
-    }
 }
 
-/// Beginnt einen Durchgang auf `view` mit der Anfangs-Operation `load` (Löschen im ersten, Laden nach einem Spiegel).
+/// Beginnt einen Durchgang auf `view` mit der Anfangs-Operation `load` (Löschen im ersten, Laden nach einer Szene).
 pub fn begin_pass<'e>(
     enc: &'e mut wgpu::CommandEncoder,
     view: &wgpu::TextureView,

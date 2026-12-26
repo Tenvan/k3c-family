@@ -3,7 +3,7 @@
 //! den Frame zum Menü.
 
 use super::{Game, Mode, Scene, Stack};
-use k3c_platform::{InputState, log};
+use k3c_platform::{Canvas, InputState, log};
 
 impl Game {
     /// Ort der offenen Menüseite für den Spieltest (B-1242); `None` im laufenden Spiel. Die Screens tragen keinen Namen,
@@ -24,7 +24,7 @@ impl Game {
     /// Legt das Menü der Szene auf. `main`, `saves` und `lobby` zeigen kein Spiel: Ein Spiel der Szene endet vorher
     /// (`Session::close` speichert, die Spielstand-Liste zeigt es). `pause` und `options` mit Szene liegen über dem
     /// pausierten Spiel.
-    pub(super) fn open_menu(&mut self) -> Result<(), String> {
+    pub(super) fn open_menu(&mut self, c: Option<&mut (dyn Canvas + '_)>) -> Result<(), String> {
         let sc = self.args.scene.clone();
         if sc.menu.is_empty() {
             return Ok(());
@@ -49,7 +49,7 @@ impl Game {
             "🚦 Aufnahme: Menü offen",
             &[("menu", &sc.menu), ("spiel", &sc.in_game())],
         );
-        self.advance(&InputState::new());
+        self.advance_on(&InputState::new(), c);
         Ok(())
     }
 

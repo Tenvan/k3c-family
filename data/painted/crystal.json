@@ -55,7 +55,6 @@
   "light": { "kind": "fern", "x": 1195, "y": 205, "from": "top", "scroll": 0.005, "strength": 1, "pulse": [0.28, 7], "fire": 0.9 },
   "shade": { "from": "openings", "base": 0.6, "dx": -90, "radius": [380, 1050], "glow": [0.85, 0.3] },
   "trees": false,
-  "ceiling": true,
   "water": "landschaft/wasser-striche",
   "waterLook": { "calm": 0.8, "sparkle": 1, "path": 1 },
   "river": {

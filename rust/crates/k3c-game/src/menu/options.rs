@@ -4,8 +4,8 @@
 //! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
 //! Links/Rechts ändert, A legt Schalter, Anzeige und Sprache um, Hoch/Runter springt am Ende zum Anfang. Jede Änderung
 //! geht sofort über `Session::set_settings` (local speichert sie); ein Fehler betrifft nur das Speichern und erscheint
-//! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2/F3 (`stats`,
-//! `river`) gehen nicht verloren. Anleitung wieder an setzt „Anleitung gesehen“ zurück.
+//! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2 (`stats`)
+//! geht nicht verloren. Anleitung wieder an setzt „Anleitung gesehen“ zurück.
 
 use std::cell::RefCell;
 
@@ -15,7 +15,7 @@ use super::Shared;
 use super::controls::new_controls;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, move_sel, run, window};
-use super::layout::{MAT_CORAL, MAT_PURPLE, MAX_ROWS};
+use super::layout::MAX_ROWS;
 use super::main_screen::{by_hint, dev_build};
 use super::table::new_licenses;
 use super::testing::new_testing;
@@ -119,7 +119,7 @@ impl OptionsScreen {
     /// Die Unterseite der gewählten Zeile; `None` = keine.
     fn subpage(&self) -> Option<Box<dyn Screen>> {
         Some(match self.sel {
-            OPT_CONTROLS => Box::new(new_controls(&self.m, self.dim)),
+            OPT_CONTROLS => Box::new(new_controls(&self.m)),
             OPT_TESTING => Box::new(new_testing(&self.m)),
             OPT_LICENSES => Box::new(new_licenses(&self.m)),
             _ => return None,
@@ -134,20 +134,14 @@ impl OptionsScreen {
         let at = shown.iter().position(|i| *i == self.sel).unwrap_or(0);
         let from = window(at as i64, shown.len() as i64, MAX_ROWS as i64) as usize;
         for &i in shown.iter().skip(from).take(MAX_ROWS) {
-            let mut r = Row {
+            p.add(Row {
                 label: tr(lang, OPT_LABELS[i]),
                 value: option_value(lang, &self.cur, i),
-                mat: MAT_PURPLE,
                 ..Row::default()
-            };
-            if i == OPT_BACK {
-                r.mat = MAT_CORAL;
-            }
-            p.add(r);
+            });
         }
         p.sel = (at - from) as i64;
         p.more = (from > 0, from + MAX_ROWS < shown.len());
-        p.dim = self.dim;
         p.note = self.base.note.text(lang);
         p.bad = self.base.note.bad;
         p.hint = by_hint(lang, TextKey::OptionsHint, &self.base);

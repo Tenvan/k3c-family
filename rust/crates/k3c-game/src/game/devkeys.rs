@@ -1,8 +1,8 @@
 //! Port von `native/k3c-game/game/devkeys.go`: Entwickler-Tasten (B-816, B-888). `game` liest die Tasten der Tabelle
 //! `view::DEV_KEYS`, die keine Geräte-Aktion sind (F9 und F11 laufen über `input` als `Cheats` bzw. `Fullscreen`). F2
-//! und F3 ändern die Einstellungen (`Session::set_settings`, bleiben erhalten), F1 und F10 den Frame-Zustand `DevView`,
+//! ändert die Einstellungen (`Session::set_settings`, bleiben erhalten), F1 und F10 den Frame-Zustand `DevView`,
 //! F5 bis F8 die Session (`DevSession`), F12 nimmt das nächste Bild auf. Keine Taste gilt im Aufnahme-Modus; dort
-//! setzen `--river` und `--stats` die Werte.
+//! setzt `--stats` den Wert.
 //!
 //! Abweichung von Go: Die frisch gedrückten Tasten kommen aus `raw_input` (Kopie der Eingabe des Takts, Go: `pressed`).
 
@@ -12,7 +12,6 @@ use super::{Game, Mode};
 use crate::view::devkeys::{DEV_KEYS, DevAction, DevCmd, DevSession, next_debug, next_timescale};
 use crate::view::frame::{Cue, CueKind};
 use crate::view::settings::Settings;
-use crate::world::water::river_start;
 
 impl Game {
     /// Wertet die Entwickler-Tasten aus (nicht vor dem ersten Frame, dessen Einstellungen sind noch leer).
@@ -29,13 +28,12 @@ impl Game {
         if set == self.frame.settings {
             return;
         }
-        // F2 und F3 zugleich: einmal speichern
         if let Err(e) = self.sim.set_settings(set) {
             log::warn("💥 Einstellungen nicht gespeichert", &[("err", &e)]);
         }
     }
 
-    /// Führt den Befehl einer Entwickler-Taste aus; F2 und F3 ändern `set` (`dev_keys` speichert). `false`: `game`
+    /// Führt den Befehl einer Entwickler-Taste aus; F2 ändert `set` (`dev_keys` speichert). `false`: `game`
     /// wertet ihn nicht selbst aus (Geräte-Aktion).
     pub(super) fn dev_command(&mut self, c: DevCmd, set: &mut Settings) -> bool {
         match c {
@@ -49,7 +47,10 @@ impl Game {
             }
             DevCmd::Shot => self.shot_next = true,
             DevCmd::Window => self.dev_window(),
-            DevCmd::Stats | DevCmd::River => dev_settings(c, set),
+            DevCmd::Stats => {
+                set.stats = !set.stats;
+                log::info("🚦 Leistungsanzeige", &[("an", &set.stats)]);
+            }
             DevCmd::Save | DevCmd::Load | DevCmd::Pause | DevCmd::Speed => self.dev_session_cmd(c),
             _ => return false,
         }
@@ -106,30 +107,16 @@ impl Game {
         }
     }
 
-    /// Übernimmt `--river` und `--stats` in die Einstellungen (Aufnahme der beiden Fassungen und der Anzeige).
+    /// Übernimmt `--stats` in die Einstellungen (Aufnahme der Anzeige).
     pub(super) fn apply_dev_args(&mut self) {
-        if self.args.river.is_empty() && !self.args.stats {
+        if !self.args.stats {
             return;
         }
         let mut s = self.sim.settings();
-        if !self.args.river.is_empty() {
-            s.river.clone_from(&self.args.river);
-        }
-        s.stats = s.stats || self.args.stats;
+        s.stats = true;
         if let Err(e) = self.sim.set_settings(s) {
             log::warn("💥 Einstellungen nicht gespeichert", &[("err", &e)]);
         }
-    }
-}
-
-/// Schaltet Leistungsanzeige bzw. Fluss-Fassung in `s`.
-fn dev_settings(c: DevCmd, s: &mut Settings) {
-    if c == DevCmd::River {
-        s.river = s.next_river(river_start()).to_string();
-        log::info("🚦 Fluss-Fassung umgeschaltet", &[("fassung", &s.river)]);
-    } else {
-        s.stats = !s.stats;
-        log::info("🚦 Leistungsanzeige", &[("an", &s.stats)]);
     }
 }
 

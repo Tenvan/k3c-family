@@ -41,7 +41,7 @@ pub const HOME: [Rider; 2] = [
     },
 ];
 
-/// Gemaltes Reiterblatt zum Welt-Reittier `mount` (Katalog-ID aus data/mounts.json); `None`: keines, es bleibt beim Rig.
+/// Gemaltes Reiterblatt zum Welt-Reittier `mount` (Katalog-ID aus data/mounts.json); `None`: keines.
 pub fn rider_sheet(mount: &str) -> Option<&'static str> {
     match mount {
         "sengokuHorse" => Some(BLACK),
@@ -55,6 +55,11 @@ impl Rider {
     pub fn ids(self) -> [String; 2] {
         [self.sheet.to_string(), format!("{}{}", self.sheet, color(self.second))]
     }
+}
+
+/// Kennungen der beiden Farben eines Reiterblatts.
+pub(super) fn colors(sheet: &str) -> [String; 2] {
+    [false, true].map(|second| format!("{sheet}{}", color(second)))
 }
 
 fn color(second: bool) -> &'static str {

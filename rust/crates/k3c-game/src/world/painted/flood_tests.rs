@@ -12,9 +12,12 @@ use crate::view::cell::{Cell, new_camera, rect};
 
 const EDGE: f64 = 24.0;
 
-/// Künstliche Blätter der Flut, je mit eigener Textur.
-fn sheets(art: &mut Painted, batch: &mut Batch) -> Vec<(&'static str, TexId)> {
+/// Künstliche Blätter der Flut, je mit eigener Textur; `gone` fehlt.
+fn sheets(art: &mut Painted, batch: &mut Batch, gone: &str) -> Vec<(&'static str, TexId)> {
     let mut add = |id: &str, anim: &'static str, (w, h, foot)| {
+        if anim == gone {
+            return None;
+        }
         let tex = batch.texture(&[255; 16], 2, 2);
         art.add(
             id,
@@ -32,14 +35,17 @@ fn sheets(art: &mut Painted, batch: &mut Batch) -> Vec<(&'static str, TexId)> {
                 stride: 0.0,
             },
         );
-        (anim, tex)
+        Some((anim, tex))
     };
-    vec![
+    [
         add(SHEET, "vorn", (512.0, 80.0, (0.0, LIP))),
         add(SHEET, "hinten", (512.0, 36.0, (0.0, 14.0))),
         add(SPLASH, "idle", (112.0, 40.0, (56.0, 15.0))),
         add(SPLASH, "lauf", (100.0, 58.0, (50.0, 46.0))),
     ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// Welt mit einer Flut am linken Rand, `seconds` nach Beginn der Nacht, und einem Spieler bei `x`.
@@ -78,10 +84,15 @@ impl Shown {
 }
 
 fn drawn(wd: &SimWorld, at: f64) -> Shown {
+    drawn_without(wd, at, "")
+}
+
+/// Wie [`drawn`], aber das Blatt `gone` der Flut fehlt.
+fn drawn_without(wd: &SimWorld, at: f64, gone: &str) -> Shown {
     crate::view::cell::set_world_share_source(|| k3c_data::look::current().world_share);
     let mut batch = Batch::new();
     let mut art = stand_ins("forest", &mut batch);
-    let own = sheets(&mut art, &mut batch);
+    let own = sheets(&mut art, &mut batch, gone);
     let r = rect(0, 0, 1920, 1080);
     let cell = Cell {
         rect: r,
@@ -203,6 +214,23 @@ fn spritzer_liegen_auf_dem_wasser() {
         (0, 2),
         "ein Pferd hat zwei Beinpaare"
     );
+}
+
+/// Fehlt ein Blatt der Flut, nennt der Merker genau dieses; mit allen Blättern schweigt er.
+#[test]
+fn fehlendes_flutblatt_meldet_sich() {
+    use crate::art::asked;
+    let w = flooded(50.0, 10.0);
+    let lacks = |gone: &str| {
+        asked::take();
+        drawn_without(&w, 12.0, gone);
+        let flood = |k: &String| k.starts_with(SHEET) || k.starts_with(SPLASH);
+        asked::take().into_keys().filter(flood).collect::<Vec<_>>()
+    };
+    for (id, anim) in [(SHEET, "vorn"), (SHEET, "hinten"), (SPLASH, "idle"), (SPLASH, "lauf")] {
+        assert_eq!(lacks(anim), [format!("{id} › {anim} fehlt")]);
+    }
+    assert!(lacks("").is_empty());
 }
 
 #[test]

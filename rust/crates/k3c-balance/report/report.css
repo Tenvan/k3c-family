@@ -38,8 +38,7 @@ h1 { margin: 0; font: 700 34px/1.1 Georgia, "Times New Roman", serif; color: var
 h2 { margin: 0 0 12px; font: 700 19px/1.2 Georgia, serif; color: var(--gold); display: flex; align-items: center; gap: 8px; }
 .sub { margin: 4px 0 0; color: var(--dim); }
 .top-actions { display: flex; gap: 10px; align-items: center; }
-img.sprite, img.ico, .lever-ico { image-rendering: pixelated; }
-img.castle { width: 72px; height: 81px; filter: drop-shadow(0 6px 14px rgba(255, 209, 102, .4)); }
+img.castle { width: 72px; height: 81px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(255, 209, 102, .4)); }
 img.ico { width: 22px; height: 22px; object-fit: contain; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
@@ -148,14 +147,14 @@ img.ico { width: 22px; height: 22px; object-fit: contain; }
   max-width: 280px; }
 .tip.on { opacity: 1; }
 .enemy-row { display: flex; gap: 2px; align-items: end; }
-.enemy-row img { width: 40px; height: 40px; image-rendering: pixelated; object-fit: cover; object-position: left; }
+.enemy-row img { width: 40px; height: 40px; object-fit: cover; object-position: left; }
 .coin { display: inline-block; width: 16px; height: 16px; background-size: 128px 64px; image-rendering: pixelated; vertical-align: -3px; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #2a1a00;
   padding: 6px 14px; border-radius: 999px; font-weight: 700; z-index: 11; }
 .more summary { cursor: pointer; color: var(--dim); margin: 4px 0 8px; }
 .scene { position: relative; height: 96px; margin: -6px 0 10px; display: flex; align-items: flex-end; gap: 6px;
   border-bottom: 4px solid #3b2a18; background: linear-gradient(180deg, transparent 70%, rgba(63, 185, 80, .18)); overflow: hidden; }
-.scene img { image-rendering: pixelated; height: auto; flex: none; }
+.scene img { height: auto; flex: none; }
 .scene .grow { flex: 1; }
 .scene .walk { animation: walk 2.4s ease-in-out infinite alternate; }
 @keyframes walk { from { transform: translateX(0); } to { transform: translateX(-10px); } }

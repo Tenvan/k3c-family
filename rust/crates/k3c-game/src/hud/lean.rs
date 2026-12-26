@@ -1,7 +1,6 @@
-//! Knapper Modus der Anzeige (Entscheidung 015): Erscheint das Level wirklich gemalt, bleibt im Bild nur der Münzbeutel.
-//! Alles andere erscheint, wenn man es braucht, und blendet weich ein und aus: Tageswechsel, Vorrat, Abklingzeiten,
-//! „gesichert“, Nacht-Events, Meldungen. Den Rest zeigt die Pause (`isle.rs`). Hier steht nur, was wann zu sehen ist;
-//! gezeichnet wird in `drawlean.rs`. Die Werte füllt weiter `state.rs`, ohne gemalte Welt gilt das volle HUD.
+//! Die Anzeige (Entscheidung 015): Im Bild bleibt nur der Münzbeutel. Alles andere erscheint, wenn man es braucht, und
+//! blendet weich ein und aus: Tageswechsel, Vorrat, Abklingzeiten, „gesichert“, Nacht-Events, Meldungen. Den Rest zeigt die
+//! Pause (`isle.rs`). Hier steht nur, was wann zu sehen ist; gezeichnet wird in `drawlean.rs`. Die Werte füllt `state.rs`.
 
 use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner, worth_a_note};
 use super::coins::Coins;
@@ -49,15 +48,15 @@ impl Time {
     }
 }
 
-/// Lean ist der knappe Modus eines Spielers.
+/// Lean ist die Anzeige eines Spielers.
 #[derive(Debug, Default)]
 pub struct Lean {
-    pub on: bool,
     /// Die Hälfte ist dunkel, ihre Ebene lädt: Meldungen warten, alles andere beginnt mit dem Aufgehen neu.
     dark: bool,
     /// In der Pause schweigt die Anzeige, die Seite „Lage der Insel“ sagt mehr.
     pub quiet: bool,
-    run: u64,
+    /// das Spiel, zu dem der Stand gehört; `None` vor dem ersten Takt
+    run: Option<u64>,
     clock: f64,
     /// Länge des letzten Takts, dazwischen rechnet `lag`
     dt: f64,
@@ -103,8 +102,7 @@ impl Lean {
     /// Der Anfang im laufenden Spiel.
     fn fresh(f: &Frame) -> Lean {
         Lean {
-            on: true,
-            run: f.campaign.run,
+            run: Some(f.campaign.run),
             clock: f.clock,
             hops: [HOP_SECONDS; 5],
             ..Lean::default()
@@ -301,7 +299,7 @@ fn at_building_site(w: &World, x: f64, hub: bool, sv: &dyn SimView) -> bool {
 }
 
 impl SeatState {
-    /// Schreibt den knappen Modus fort, nachdem `update` die Werte gelesen hat; `hub` = die Burg nimmt Münzen für den
+    /// Schreibt die Anzeige fort, nachdem `update` die Werte gelesen hat; `hub` = die Burg nimmt Münzen für den
     /// Ausbau.
     pub fn lean_step(
         &mut self,
@@ -315,13 +313,7 @@ impl SeatState {
         if self.loads {
             return self.lean_wait(lang, f, (stage, w));
         }
-        if !self.sheets {
-            if self.lean.on {
-                self.lean = Lean::default();
-            }
-            return;
-        }
-        if !self.lean.on || self.lean.run != f.campaign.run {
+        if self.lean.run != Some(f.campaign.run) {
             self.lean = Lean::fresh(f);
         }
         let mut l = std::mem::take(&mut self.lean);
@@ -359,8 +351,8 @@ impl SeatState {
 
     /// Hinter der dunklen Hälfte steht die Zeit: Was geschieht, kommt nach dem Aufgehen zur Sprache.
     fn lean_wait(&mut self, lang: &str, f: &Frame, at: (&Stage, &World)) {
-        if !self.lean.dark || self.lean.run != f.campaign.run {
-            let same = self.lean.run == f.campaign.run;
+        let same = self.lean.run == Some(f.campaign.run);
+        if !self.lean.dark || !same {
             let notes = std::mem::take(&mut self.lean.notes);
             self.lean = Lean {
                 dark: true,
@@ -372,9 +364,9 @@ impl SeatState {
         self.lean.report(lang, f, at, self.monarch);
     }
 
-    /// Meldung an den Spieler (Ablehnung, Fehler) im knappen Modus.
+    /// Meldung an den Spieler (Ablehnung, Fehler); vor dem ersten Takt verfällt sie.
     pub fn lean_note(&mut self, text: &str) {
-        if self.lean.on {
+        if self.lean.run.is_some() {
             self.lean.notes.say(fit_banner(text, BANNER_MAX_CHARS), BANNER_SECONDS);
         }
     }

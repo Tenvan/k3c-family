@@ -2,7 +2,7 @@
 
 use k3c_data::look::with_profile;
 use k3c_data::scenes_sea::{SeaChart, sea_chart};
-use k3c_platform::{Canvas, Frame as Screen, TexId};
+use k3c_platform::{Frame as Screen, TexId};
 use k3c_sim::state::SwitchTarget;
 
 use super::Hud;
@@ -14,8 +14,7 @@ use super::seachart_state::ChartSeat;
 use super::seachart_view::ChartView;
 use super::seachart_voyage::{heading, wake_spot};
 use super::seekarte::SeaView;
-use super::testutil::{open_switch, painted_hud, sea_route, sea_world, set_world};
-use super::trophy_tests::Sprites;
+use super::testutil::{Sprites, open_switch, painted_hud, sea_route, sea_world, set_world};
 use crate::art::{Clip, Painted};
 use crate::view::cell::{Cell, new_camera, rect};
 use crate::view::frame::{Frame, RouteIsland};
@@ -130,36 +129,44 @@ fn manual_world(choice: &str, second_x: f64) -> (Hud, Frame) {
     (painted_hud(), f)
 }
 
-fn hints(h: &Hud, p: usize) -> usize {
+/// Lauscht `n` Takte zu 0,1 s und zählt, wie oft der Hinweis „Schiff wartet“ bei jedem Spieler aufgeht.
+fn hints(h: &mut Hud, f: &mut Frame, n: usize) -> [usize; 2] {
     let text = super::texts::tr("de", "sea.chart.call");
-    let b = &h.seats[p].banner;
-    b.queue.iter().filter(|t| *t == text).count() + usize::from(b.showing == text)
+    let (mut count, mut was) = ([0; 2], [false; 2]);
+    for _ in 0..n {
+        h.listen(f);
+        f.clock += 0.1;
+        for p in 0..2 {
+            let now = h.seats[p].lean.notes.text == text;
+            count[p] += usize::from(now && !was[p]);
+            was[p] = now;
+        }
+    }
+    count
 }
 
 #[test]
 fn der_fehlende_liest_je_wahl_einmal_dass_das_schiff_wartet() {
     let (mut h, mut f) = manual_world("b", 90.0);
     f.settings.language = "de".to_string();
-    h.listen(&f);
-    h.listen(&f);
-    assert_eq!((hints(&h, 0), hints(&h, 1)), (0, 1), "nur beim Fehlenden, einmal");
+    assert_eq!(hints(&mut h, &mut f, 60), [0, 1], "nur beim Fehlenden, einmal");
     assert_eq!(h.chart.waiting, "Warten auf Spieler 2");
     // zurückgenommen und neu bestätigt: wieder ein Hinweis
     let (_, mut off) = manual_world("", 90.0);
     off.settings.language = "de".to_string();
-    h.listen(&off);
-    h.listen(&f);
-    assert_eq!(h.chart.told[1], "b");
+    off.clock = f.clock;
+    assert_eq!(hints(&mut h, &mut off, 2), [0, 0]);
+    f.clock = off.clock;
+    assert_eq!(hints(&mut h, &mut f, 60), [0, 1]);
     // ohne die neue Regel kein Hinweis
     let (mut old, mut g) = manual_world("b", 90.0);
     let mut w = (**g.stages[0].world.as_ref().expect("Welt")).clone();
     w.island_switch.as_mut().expect("Wechsel").manual = false;
     set_world(&mut g, &w);
-    old.listen(&g);
-    assert_eq!(hints(&old, 1), 0);
+    assert_eq!(hints(&mut old, &mut g, 20), [0, 0]);
 }
 
-/// Zu zweit: jede Hälfte hat ihre Kamera (AC-04); die Papierkarte wird nicht angefragt.
+/// Zu zweit: jede Hälfte hat ihre Kamera (AC-04).
 #[test]
 fn zwei_haelften_zeichnen_die_gemalte_karte_fuer_sich() {
     let (mut w, mut f) = sea_world();
@@ -186,7 +193,6 @@ fn zwei_haelften_zeichnen_die_gemalte_karte_fuer_sich() {
     h.seats[1].sea.cursor = 2; // das ferne Ziel
     h.listen(&f);
     let mut screen = Screen::new();
-    assert!(screen.can_paint());
     for i in 0..180 {
         h.now = Some(f64::from(i) / 60.0);
         for c in cells() {
@@ -196,7 +202,6 @@ fn zwei_haelften_zeichnen_die_gemalte_karte_fuer_sich() {
     let cam = |p: usize| h.chart.seats[p].cam.glide.x;
     assert_eq!(h.chart.seats[0].model.isles.len(), 24);
     assert!(cam(1) > cam(0) + 2000.0, "{} / {}", cam(0), cam(1));
-    assert!(h.sea_map.is_none() && h.sea_isl.is_empty(), "keine Papierkarte");
 }
 
 #[test]

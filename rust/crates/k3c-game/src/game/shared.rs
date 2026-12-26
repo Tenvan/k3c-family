@@ -1,18 +1,17 @@
-//! Geteilter Zustand eines Fachmoduls hinter mehreren Rollen (Go: ein Zeiger erfüllt Drawer, Listener, AssetSource und
+//! Geteilter Zustand eines Fachmoduls hinter mehreren Rollen (Go: ein Zeiger erfüllt Drawer, Listener und
 //! Overlay; Rust: ein Trait-Objekt je Rolle über denselben `Rc<RefCell<T>>`, Leitfaden § 4 gilt nur für die Sim-Crates).
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use k3c_platform::Canvas;
-use k3c_sim::state::World;
 
 use crate::hud::HudDrawer;
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::input::{DeviceID, Input, KeyboardSource, Source};
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::{AssetSource, Overlay, OverlayStep};
+use crate::view::roles::{Overlay, OverlayStep};
 use crate::view::screen::{Ground, IsleTable, MenuPages, Menus, Screen};
 use crate::view::session::Session;
 use crate::view::story::EndHolder;
@@ -58,12 +57,6 @@ impl<T: KeyboardSource> KeyboardSource for Shared<T> {
 
     fn set_menu(&mut self, open: bool) {
         self.0.borrow_mut().set_menu(open);
-    }
-}
-
-impl<T: AssetSource> AssetSource for Shared<T> {
-    fn assets(&self, level: &str, w: &World) -> Vec<String> {
-        self.0.borrow().assets(level, w)
     }
 }
 

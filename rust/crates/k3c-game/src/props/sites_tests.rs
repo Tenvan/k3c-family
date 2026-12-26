@@ -186,10 +186,6 @@ fn material_rechnung() {
         can_afford(stock, &afford) && !can_afford(stock, &copper),
         "can_afford zählt Material, nicht Gold"
     );
-    assert_eq!(
-        price_label("Ausbau 1/3", &hub_material([0, 100, 0, 0, 0])),
-        "Ausbau 1/3 · 100 Stein"
-    );
     let mut tx = Texts::default();
     let k = TextKey::new(TextWhat::Name);
     tx.get(&k, counting);

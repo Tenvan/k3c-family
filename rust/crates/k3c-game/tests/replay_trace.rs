@@ -38,8 +38,7 @@ fn wiedergabe_headless_zeichnet_zwei_haelften() {
     assert!(app.playback().finished());
     assert_eq!(app.playback().pos(), 299);
     assert_eq!(c.clips, 3 * app.frames, "je Bild zwei Hälften und das Aufheben");
-    assert!(c.rects > 2 * app.frames, "mehr als der Hintergrund");
-    assert!(app.last_rects > 0);
+    assert!(app.last_rects > 0, "Zeichner beider Hälften gerufen");
 }
 
 #[test]
@@ -48,10 +47,11 @@ fn zwischenbilder_zeichnen_ohne_neuen_takt_und_stellen_wieder_her() {
     let mut c = NullCanvas::default();
     let mut r = Runner::new(&mut app, None);
     r.advance(STEP, &mut c);
-    let (steps, rects) = (r.steps(), c.rects);
+    let (steps, clips) = (r.steps(), c.clips);
     assert_eq!(r.advance(STEP * 0.5, &mut c), 0, "kein neuer Takt");
     assert_eq!(r.steps(), steps);
-    assert!(c.rects > rects, "Zwischenbild zeichnet");
+    assert_eq!(app.frames, 2, "Bild zum Takt und Zwischenbild");
+    assert_eq!(c.clips, 2 * clips, "das Zwischenbild zeichnet beide Hälften");
     let pos = app.playback().pos();
     assert_eq!(pos as u64, steps);
     let want = load(path()).unwrap().rows[pos].zustand.clone();

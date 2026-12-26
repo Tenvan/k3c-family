@@ -128,7 +128,7 @@ describe('Flaschenpost entfernt (B-1389)', () => {
   const MAY_NAME_IT = [
     'docs/sprints/', 'docs/backlog/', 'docs/projekte/', // Planung und Archiv
     'testdata/', 'rust/tools/crates/k3c-studio/tests/golden/', // eingefroren
-    'public/grafik/objekte/', // alte Papierschnitt-Grafik, fällt mit NW14
+    'public/grafik/objekte/', // Vorgaben des Papierschnitts, fallen mit NW12
     // Test-Gerüste, die das alte Feld aus den eingefrorenen Daten nehmen oder alte Spielstände laden
     'rust/tools/crates/k3c-studio/tests/mcp_tools_golden.rs',
     'rust/crates/k3c-data/src/tree_rest_tests.rs',

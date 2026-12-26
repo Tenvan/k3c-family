@@ -1,34 +1,24 @@
-//! Vorschau des markierten Spielstands in der Spielstand-Auswahl (GS3.8, B-966): ein kleines Diorama der Seekarte: die
-//! Inseln der Welt als Kacheln nach Etappen von links nach rechts, das Schiff an der aktuellen Insel, auf den
-//! abgeschlossenen die Trophäe samt Fahne (Asset der Welt, B-1262, ohne Sheet gezeichnet). Darunter die Abschlusszeile
+//! Vorschau des markierten Spielstands in der Spielstand-Auswahl (GS3.8, B-966): die Inseln der Welt nach Etappen, das
+//! Schiff an der aktuellen Insel, auf den abgeschlossenen die gemalte Trophäe der Welt (B-1262). Darunter die Abschlusszeile
 //! (`done`) und klein „<Tage> Tage · <n> Monarchen“ der zuletzt abgeschlossenen Insel. Ohne Zeiger, ohne Wahl: Auf/Ab der
 //! Liste wechselt die Vorschau sofort. Ein nicht ladbarer Stand (keine Route) hat keine; ohne Abschluss keine Trophäen.
-//! Die Seite baut die Vorschau nur bei neuer Version oder Sprache (`SavesScreen::fill`), gezeichnet wird ohne Rechnung.
+//! Die Seite baut die Vorschau nur bei neuer Version oder Sprache (`SavesScreen::fill`), `scenic_saves.rs` zeichnet sie.
 
 use k3c_platform::Canvas;
 
 use super::draw::Painter;
-use super::layout::{COL_TEXT, Geom, Rgba, fade, rgb};
 use super::texts::{TextKey, tr1};
-use crate::art::{STAND, WorldViews, stamp_on, trophy_asset};
+use crate::art::{STAND, WorldViews, stamp_on};
 use crate::view::session::SaveInfo;
-use crate::view::trophy::{Part, flag_parts, parts};
 
-const COL_BOARD: Rgba = rgb(0x0c1024);
-const COL_DONE: Rgba = rgb(0x1f3d2b);
-const COL_OPEN: Rgba = rgb(0x2b3a67);
-const COL_SHIP: Rgba = rgb(0x8f6d4a);
-const COL_SAIL: Rgba = rgb(0xffffff);
 /// Anteil der Fenstergröße, der rechts und unten frei bleibt (TV-Overscan).
 pub(super) const SAFE: f64 = 0.05;
 
-/// Eine Kachel der Vorschau: abgeschlossen (Trophäe) und/oder Liegeplatz des Schiffs.
+/// Eine Insel der Vorschau: abgeschlossen (Trophäe) und/oder Liegeplatz des Schiffs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PreviewNode {
     pub done: bool,
     pub ship: bool,
-    /// Trophäen-Asset der Welt (nur abgeschlossen; leer: gezeichnete Form)
-    pub trophy: &'static str,
     /// gemalte Trophäe der Welt (nur abgeschlossen; leer: keine)
     pub painted: &'static str,
 }
@@ -63,7 +53,6 @@ pub fn preview_of(lang: &str, e: &SaveInfo) -> Preview {
                     PreviewNode {
                         done,
                         ship: !e.island.is_empty() && e.island == i.id,
-                        trophy: if done { trophy_asset(&i.world) } else { "" },
                         painted: match WorldViews::shared().of(&i.world) {
                             Some(v) if done => &v.trophy,
                             _ => "",
@@ -103,42 +92,6 @@ pub fn preview_of(lang: &str, e: &SaveInfo) -> Preview {
 }
 
 impl Painter {
-    /// Zeichnet die Vorschau rechts neben die Liste (in den Rand der Karten). Rechts und unten bleiben mindestens 5 % der
-    /// Fenstergröße frei (TV-Overscan); ist dort zu wenig Platz, entfällt sie.
-    #[allow(clippy::cast_precision_loss)]
-    pub fn preview(&mut self, dst: &mut dyn Canvas, g: &Geom, p: &Preview) {
-        let (ww, wh) = (g.win.dx() as f64, g.win.dy() as f64);
-        let x = g.row_x + g.row_w + 0.02 * ww;
-        let w = g.win.max.x as f64 - SAFE * ww - x;
-        let bh = 0.3 * wh;
-        let limit = g.win.max.y as f64 - SAFE * wh;
-        if !p.on || w < 120.0 * g.k || g.row_top + bh > limit {
-            return;
-        }
-        let size = g.small_px;
-        let (line, numbers) = (self.wrap(&p.line, w, size, 2), self.wrap(&p.numbers, w, size, 1));
-        let lines = (line.len() + numbers.len()) as f64;
-        if g.row_top + bh + 0.012 * wh + lines * 1.25 * size > limit {
-            return; // Text käme in den Overscan: keine Vorschau
-        }
-        self.rect(dst, x, g.row_top, w, bh, COL_BOARD);
-        let n = p.cols.len().max(1) as f64;
-        let rows = p.cols.iter().map(Vec::len).max().unwrap_or(1).max(1) as f64;
-        let d = (w / n * 0.62).min(bh / rows * 0.7);
-        for (i, col) in p.cols.iter().enumerate() {
-            let cx = x + (i as f64 + 0.5) * w / n;
-            for (j, nd) in col.iter().enumerate() {
-                let cy = g.row_top + (j as f64 + 0.5) * bh / col.len() as f64;
-                self.tile(dst, cx, cy, d, nd);
-            }
-        }
-        let (cx, mut y) = (x + w / 2.0, g.row_top + bh + 0.012 * wh);
-        for l in line.iter().chain(&numbers) {
-            self.centered(dst, l, cx, y, size, COL_TEXT);
-            y += 1.25 * size;
-        }
-    }
-
     /// Zeichnet die gemalte Trophäe `id` mit der Standlinie `at`, Höhe `h`; `false`, solange sie fehlt.
     #[allow(clippy::cast_possible_truncation)]
     pub(super) fn painted_trophy(&self, dst: &mut dyn Canvas, id: &str, at: (f64, f64), h: f64, a: f64) -> bool {
@@ -202,34 +155,5 @@ impl Painter {
             }
         }
         "...".to_string()
-    }
-
-    /// Eine Kachel mit Mitte (cx, cy) und Kantenlänge d: Insel, Trophäe samt Fahne (abgeschlossen), Schiff links davor.
-    fn tile(&mut self, dst: &mut dyn Canvas, cx: f64, cy: f64, d: f64, nd: &PreviewNode) {
-        let clr = if nd.done { COL_DONE } else { COL_OPEN };
-        self.rect(dst, cx - d / 2.0, cy - d / 2.0, d, d, clr);
-        if nd.done {
-            let (tx, by, h) = (cx - 0.12 * d, cy + 0.45 * d, 0.8 * d);
-            // erst das gemalte Bild, dann das Sheet, sonst die Form
-            let asset = self.painted_trophy(dst, nd.painted, (tx, by), h, 1.0)
-                || self.art_box(dst, nd.trophy, tx - h / 2.0, by - h, h, h);
-            let me = &*self;
-            let mut put = |p| match p {
-                Part::Rect(x, y, w, h, c) => me.rect(dst, x, y, w, h, rgb(c)),
-                Part::Disc(x, y, r, c) => me.rect(dst, x - r, y - r, 2.0 * r, 2.0 * r, rgb(c)),
-                Part::Ring(x, y, r, c) => me.rect(dst, x - r, y - r, 2.0 * r, 2.0 * r, fade(rgb(c), 0.6)),
-            };
-            if asset {
-                flag_parts(tx, by, h, &mut put);
-            } else {
-                parts(tx, by, h, true, &mut put);
-            }
-        }
-        if nd.ship {
-            let (sx, sy) = (cx - 0.62 * d, cy + 0.5 * d);
-            self.rect(dst, sx - 0.3 * d, sy - 0.1 * d, 0.6 * d, 0.1 * d, COL_SHIP); // Rumpf
-            self.rect(dst, sx - 0.04 * d, sy - 0.55 * d, 0.08 * d, 0.45 * d, COL_SHIP); // Mast
-            self.rect(dst, sx + 0.04 * d, sy - 0.5 * d, 0.22 * d, 0.34 * d, COL_SAIL); // Segel
-        }
     }
 }

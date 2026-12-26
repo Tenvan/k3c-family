@@ -149,15 +149,6 @@ pub fn res_list(c: &Cost) -> String {
         .join(", ")
 }
 
-/// `price_label`: Name und Material „Mauer · 20 Holz“ (siteView.ts › drawPrice).
-pub fn price_label(name: &str, c: &Cost) -> String {
-    let mut parts = vec![name.to_string()];
-    for r in materials(c) {
-        parts.push(format!("{} {}", cost_of(c, r), resource_name(r).unwrap_or("")));
-    }
-    parts.join(" · ")
-}
-
 /// `wait_text`: Text des Wartegrunds (texts.de.ts › wait.*); `res` nennt das fehlende Material.
 pub fn wait_text(r: WaitReason, state: &str, res: &str) -> String {
     if r == WaitReason::Worker {
@@ -231,7 +222,7 @@ impl Texts {
 pub fn site_text(k: &TextKey) -> String {
     let name = site_name(&k.kind);
     match k.what {
-        // HB1.1: die Kosten zeichnet `price_cost` als Icons, der Text ist nur noch der Name
+        // HB1.1: die Kosten zeichnet `offer` als Icons, der Text ist nur noch der Name
         TextWhat::Price => name,
         TextWhat::Bow => if k.kind == "workshop" { "Hammer" } else { "Bogen" }.to_string(),
         TextWhat::Clearing => format!("{name}: erst roden"),

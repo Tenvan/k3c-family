@@ -18,7 +18,7 @@ fn any_pressed(raw: &InputState) -> bool {
 }
 
 impl Game {
-    /// Hängt den Film ein, wenn die Schalter ihn wollen; ohne ihn bleibt das Menü auf seinem Papier.
+    /// Hängt den Film ein, wenn die Schalter ihn wollen; ohne ihn liegt das Menü auf dunklem Grund.
     pub(in crate::game) fn hire_film(&mut self) {
         if !self.args.film.plays(&self.args) {
             return;
@@ -96,25 +96,26 @@ impl Game {
         }
     }
 
-    /// Meldet das Bild vor dem ersten Takt des Films: schwarz, sonst blitzte das Menü auf Papier auf.
+    /// Meldet das Bild vor dem ersten Takt des Films: schwarz, sonst blitzte das Menü auf dunklem Grund auf.
     pub(in crate::game) fn film_waits(&self) -> bool {
         self.film.is_some() && !self.sim.active() && self.frame.stages.is_empty()
     }
 
-    /// Sagt dem Menü, worauf es liegt: auf der Kulisse, über dem stehenden gemalten Spiel oder auf Papier.
+    /// Sagt dem Menü, worauf es liegt: auf der Kulisse, über dem stehenden gemalten Spiel oder auf dunklem
+    /// Grund.
     pub(in crate::game) fn lay_ground(&mut self, c: &dyn Canvas) {
         let rise = match (self.frame.scenery, self.film.as_ref()) {
             (Scenery::Menu, Some(film)) => Some(1.0 - film.bars()),
             (Scenery::None, _) => self.painted_stage(c).then_some(1.0),
             _ => None,
         };
-        let ground = rise.map_or(Ground::Paper, |rise| Ground::World { rise });
+        let ground = rise.map_or(Ground::Dark, |rise| Ground::World { rise });
         self.parts.menus.set_ground(ground);
     }
 
     /// Ob das Spiel gemalt erscheint (alle sichtbaren Stufen); eine Ebene, die noch lädt, wird es gleich.
     pub(in crate::game) fn painted_stage(&self, c: &dyn Canvas) -> bool {
-        let Some(lib) = self.parts.art.as_ref().and_then(|a| a.library()) else {
+        let Some(lib) = &self.parts.art else {
             return false;
         };
         let shown = |s: &Stage| lib.borrow().painted_for(&s.level, c).is_some() || self.on_the_way(&s.level);
@@ -143,8 +144,7 @@ impl Game {
             return;
         }
         if let Some(film) = self.film.as_ref() {
-            let lib = self.parts.art.as_ref().and_then(|a| a.library());
-            let mut lib = lib.as_ref().map(|l| l.borrow_mut());
+            let mut lib = self.parts.art.as_ref().map(|l| l.borrow_mut());
             curtain::draw(film, c, lib.as_deref_mut(), &self.frame.settings.language);
         }
     }

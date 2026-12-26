@@ -4,7 +4,7 @@ use k3c_data::look::with_profile;
 use k3c_sim::state::World;
 
 use super::super::foes::foes_tests::actors;
-use super::super::gestures::gestures_tests::{actors as forest, frame, world};
+use super::super::gestures::gestures_tests::{frame, world};
 use super::*;
 
 /// Ein Schwarm der Art `kind` bei `x`; das Lager liegt bei 0.
@@ -60,7 +60,7 @@ fn schwarm_steht_versetzt() {
     });
 }
 
-/// Der Platz bleibt, auch wenn ein Tier fällt oder das Lager passiert ist; Papier kennt keine Plätze.
+/// Der Platz bleibt, auch wenn ein Tier fällt oder das Lager passiert ist.
 #[test]
 fn plaetze_bleiben_fest() {
     with_profile("k2c", || {
@@ -79,13 +79,6 @@ fn plaetze_bleiben_fest() {
             sides(&a),
             before[1..],
             "der Vorderste ist gefallen, die anderen rücken nicht"
-        );
-        let mut a = forest();
-        a.listen(&frame(1.0, &w, &[]));
-        assert!(
-            row(&a)
-                .iter()
-                .all(|f| f.swarm.is_none() && f.side.abs() + f64::from(1.0 - f.tone()) < 1e-9)
         );
     });
 }

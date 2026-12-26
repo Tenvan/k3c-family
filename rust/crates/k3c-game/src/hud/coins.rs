@@ -1,4 +1,4 @@
-//! Münzen am Beutel des knappen Modus: Aufgesammeltes fliegt in kleinem Bogen heran, hüpft einmal auf und sinkt hinein,
+//! Münzen am Beutel der Anzeige: Aufgesammeltes fliegt in kleinem Bogen heran, hüpft einmal auf und sinkt hinein,
 //! Bezahltes springt heraus. Die Zahl zählt mit jeder Münze; am Ende steht immer der Stand der Simulation da. Reine
 //! Rechnung aus Goldstand und Zeit, die Streuung kommt aus der laufenden Nummer der Münze.
 

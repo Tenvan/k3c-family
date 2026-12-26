@@ -1,5 +1,5 @@
-//! Gemalte Bauten und Dinge (Entscheidung 015): Gibt es zu einem Eintrag der Zeichenliste ein gemaltes Blatt, zeichnet es
-//! dieses Modul statt des Papierbilds, beleuchtet von der Szene, mit Schatten, leuchtenden Fenstern und lebendigem Feuer.
+//! Gemalte Bauten und Dinge (Entscheidung 015): Dieses Modul zeichnet die Bilder der Zeichenliste,
+//! beleuchtet von der Szene, mit Schatten, leuchtenden Fenstern und lebendigem Feuer.
 
 use k3c_platform::{Art, Canvas, Paint, Sky};
 
@@ -113,10 +113,12 @@ impl Works<'_> {
         }
     }
 
-    /// Zeichnet ein einzelnes Bild; `false`, wenn es nicht gemalt ist.
-    pub fn sprite(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) -> bool {
+    /// Zeichnet ein einzelnes Bild.
+    pub fn sprite(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
         let Some(clip) = self.clip(it) else {
-            return false;
+            #[cfg(test)]
+            crate::art::asked::lack(it.look.asset, it.look.anim);
+            return;
         };
         let v = View::new(c);
         let y = WALK - it.y as f32 * UNIT;
@@ -126,8 +128,7 @@ impl Works<'_> {
         let i = it.phase + clip.at(self.clock);
         let paint = self.paint(it, y);
         if !self.lit {
-            b.sign(&clip, i, at, paint.alpha);
-            return true;
+            return b.sign(&clip, i, at, paint.alpha);
         }
         if it.y == 0.0 && it.look.anim != MARKED {
             b.shadow(self.art, clip.w * UNIT / clip.density, at, sky, paint.alpha);
@@ -145,7 +146,6 @@ impl Works<'_> {
             );
         }
         self.alive(b, it, at);
-        true
     }
 
     /// Reines Licht über den Bauten, in voller Farbe addiert (Kristalle der Adern).
@@ -181,14 +181,16 @@ impl Works<'_> {
         }
     }
 
-    /// Kachelt die Hintergrundmauer von x bis x2; `false`, wenn sie nicht gemalt ist.
-    pub fn tiles(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) -> bool {
+    /// Kachelt die Hintergrundmauer von x bis x2.
+    pub fn tiles(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
         let Some(clip) = self.clip(it) else {
-            return false;
+            #[cfg(test)]
+            crate::art::asked::lack(it.look.asset, it.look.anim);
+            return;
         };
         let wide = f64::from(clip.w / clip.density);
         if wide <= 0.0 {
-            return false;
+            return;
         }
         let v = View::new(c);
         let foot = f64::from(clip.foot.0 / clip.density);
@@ -201,7 +203,6 @@ impl Works<'_> {
             b.stamp_part(&clip, part, Place::new(v.x(x + foot), y), &paint);
             x += wide;
         }
-        true
     }
 }
 

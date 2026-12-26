@@ -91,7 +91,7 @@ impl Planner {
                 .iter()
                 .filter_map(|b| Some(self.cat.bosses.get(&b.id)?.asset.as_str())),
         );
-        // Fehlt der Ersatz einer Welt auf der Platte, zeigt sie die Basis; ist er kaputt, bleibt die Ebene in dieser Welt Papier
+        // Fehlt der Ersatz einer Welt oder ist er kaputt, lädt die Basis (`Packs::pick`)
         let mut out: Vec<String> = looks.iter().filter_map(|a| need.skins.get(*a).cloned()).collect();
         out.extend(looks.into_iter().map(String::from));
         out.extend(bosses.iter().map(|b| own_sheet(&b.name)));
@@ -157,6 +157,10 @@ fn own_sheet(name: &str) -> String {
 #[cfg(test)]
 #[path = "levels_painted_ground_tests.rs"]
 mod levels_painted_ground_tests;
+
+#[cfg(test)]
+#[path = "levels_painted_list_tests.rs"]
+mod levels_painted_list_tests;
 
 #[cfg(test)]
 #[path = "levels_painted_tests.rs"]

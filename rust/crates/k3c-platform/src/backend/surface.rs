@@ -2,11 +2,11 @@
 
 use crate::log;
 
-/// Stellt Präsentationsmodus, Format und Nutzung der Fläche ein; liefert, ob die Fläche kopierbar ist (Spiegel).
-pub fn tune_config(config: &mut wgpu::SurfaceConfiguration, caps: &wgpu::SurfaceCapabilities, novsync: bool) -> bool {
+/// Stellt Präsentationsmodus, Format und Nutzung der Fläche ein; kopierbar ist sie, wo es geht,
+/// damit sich das fertige Bild lesen lässt (`Canvas::want_shot`).
+pub fn tune_config(config: &mut wgpu::SurfaceConfiguration, caps: &wgpu::SurfaceCapabilities, novsync: bool) {
     config.present_mode = pick_present_mode(novsync, &caps.present_modes);
-    let copy_src = caps.usages.contains(wgpu::TextureUsages::COPY_SRC);
-    if copy_src {
+    if caps.usages.contains(wgpu::TextureUsages::COPY_SRC) {
         config.usage |= wgpu::TextureUsages::COPY_SRC;
     }
     if let Some(f) = pick_surface_format(&caps.formats) {
@@ -18,7 +18,6 @@ pub fn tune_config(config: &mut wgpu::SurfaceConfiguration, caps: &wgpu::Surface
             &[("format", &format!("{:?}", config.format))],
         );
     }
-    copy_src
 }
 
 /// Format der Fläche ohne sRGB-Kodierung (B-1128): Shader und Texturen liefern schon sRGB-kodierte Werte (wie Go),

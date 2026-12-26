@@ -19,14 +19,14 @@ Entwickler-Werkzeuge außerhalb des Spiels: die Oberflächen der Apps k3c-workbe
 | [`soundatlas/`](soundatlas/codemap.md) | CLI `task gen:soundatlas`: Sound-Atlas aus den Effekt-Slots von `data/sounds.json` (ffmpeg) |
 | [`soundpaint/`](soundpaint/codemap.md) | CLI `task gen:soundpaint`: Musik und Umgebungsklänge der gemalten Welt aus Rezepten, OGG nach `public/audio/` (B-1338) |
 | [`sync/`](sync/codemap.md) | CLI `sync quelle=ziel`: kopiert nur Geändertes ins Spielpaket (Ordner zusammengeführt) |
-| `measure/`, `rigexport/` | Messskript des Rust-Spiels (`measure.ps1`) und Rig-Export (`task gen:rig`); ohne eigene codemap |
+| `measure/` | Messskript des Rust-Spiels (`measure.ps1`); ohne eigene codemap |
 | `hooks/` | `planGuard.ts`: Claude-Code-Hook, der Änderungen an Planungsdateien außerhalb der MCP-Tools ablehnt; `tempGuard.ts` prüft nur noch Go-Befehle, die es nicht mehr gibt (Entfernen liegt bei Ralf); ohne codemap |
 
-- `Taskfile.yml` (eingebunden als `gen` in der Wurzel): `paper` (= `paper-render` + `paper-sync`, rendert per `bun tools/paper/bin/gen.ts` nach `.work/grafik` und kopiert nach `public/grafik`), `gemalt` (`bun tools/paint/main.ts`, malt nur Geändertes), `rules` (`bun tools/ruletable/main.ts`), `soundatlas` (`bun tools/soundatlas/main.ts`, braucht ffmpeg), `rig` und `rig:check` (Rig-Teile nach `public/rig/` schreiben bzw. byte-genau vergleichen). `sources`/`generates`/`status` verhindern unnötige Läufe.
+- `Taskfile.yml` (eingebunden als `gen` in der Wurzel): `paper` (= `paper-render` + `paper-sync`, rendert per `bun tools/paper/bin/gen.ts` nach `.work/grafik` und kopiert nach `public/grafik`), `gemalt` (`bun tools/paint/main.ts`, malt nur Geändertes), `rules` (`bun tools/ruletable/main.ts`), `soundatlas` (`bun tools/soundatlas/main.ts`, braucht ffmpeg). `sources`/`generates`/`status` verhindern unnötige Läufe.
 
 ## Flow
 1. `task k3c-workbench` startet das Dev-Tool als Client/Server (Backend `--headless`, Oberfläche unter Vite; Fenster: `k3c-workbench:window`), `task k3c-workbench:build` baut die EXE. `task k3c-studio` (dann `k3c-studio:window`, `k3c-studio:build`) startet analog das Studio (Welten, Hub, Assets, Balancing).
-2. `task gen:paper` (auch Abhängigkeit von `task test`, `task build`, `rust:game:build`) → `tools/paper/bin/gen.ts` → `public/grafik/<gruppe>/`.
+2. `task gen:paper` (auch Abhängigkeit von `task test`; das Spiel braucht es nicht) → `tools/paper/bin/gen.ts` → `public/grafik/<gruppe>/`.
 3. `task gen:gemalt` (auch vor `rust:run`, `rust:game:build`, `rust:game:dev`) → `tools/paint/main.ts` → `public/grafik/gemalt/`.
 4. `task rust:game:build` → `tools/sync` (Dateien ins Paket) → `rustpaket lizenzen` und `rustpaket pruefen`.
 5. `task check:diff` → `bun tools/checkdiff/main.ts`.

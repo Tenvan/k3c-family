@@ -1,5 +1,7 @@
 //! Pakete der gemalten Ebenen: höchstens zwei, Frist, Vorrang, Bytes je Bild, kaputte Ebenen.
 
+use std::path::Path;
+
 use k3c_platform::{Frame, NullCanvas};
 
 use super::*;
@@ -173,7 +175,8 @@ fn endboss_nur_mit_bau() {
     );
 }
 
-/// Eine kaputte oder unbekannte Ebene bleibt Papier, die anderen bleiben gemalt, und ihr Speicher ist frei.
+/// Eine kaputte oder unbekannte Ebene nennt ihren Grund, die anderen bleiben bereit, und ihr Speicher ist frei. Ist schon
+/// die erste kaputt, beginnt das Spiel nicht.
 #[test]
 fn kaputte_ebene_betrifft_nur_sich() {
     let root = grafik("packs-kaputt");
@@ -184,38 +187,23 @@ fn kaputte_ebene_betrifft_nur_sich() {
     let states = ["forest", "cave", "mine"].map(|l| p.state(l));
     assert_eq!(states, [Pack::Ready, Pack::Broken, Pack::Absent]);
     assert!(p.art().covers("forest") && !p.art().covers("cave"));
+    let why = ["forest", "cave"].map(|l| p.fault(l));
+    assert_eq!(why, [None, Some("hoehle/fels fehlt")]);
     assert_eq!(sheets(c), 4);
     let book = Shelfmark {
         bad: vec!["forest"],
         ..Shelfmark::default()
     };
-    let q = Packs::open(&root, Box::new(book), need("forest"), c)
-        .unwrap()
-        .expect("Gemeinsames liegt");
-    assert_eq!(q.state("forest"), Pack::Broken, "Stücke da, Prüfung scheitert");
-}
-
-/// Schon die Tabelle der ersten Ebene ist kaputt: Gemeinsames lädt trotzdem, die anderen Ebenen erscheinen gemalt.
-#[test]
-fn kaputte_tabelle_der_ersten_ebene_betrifft_nur_sie() {
-    let (root, c) = (grafik("packs-tabelle"), &mut Frame::new());
-    let torn = || Shelfmark {
-        torn: vec!["forest"],
-        ..Shelfmark::default()
-    };
-    let open = |c: &mut Frame| Packs::open(&root, Box::new(torn()), need("forest"), c);
-    let mut p = open(c).expect("Gemeinsames ist heil").expect("Ordner da");
-    assert_eq!((p.state("forest"), sheets(c)), (Pack::Broken, 1));
-    ticks(&mut p, c, 1, &["cave"], &["forest"]);
-    assert_eq!((p.state("cave"), names(&p)), (Pack::Ready, vec!["cave"]));
-    // Fehlt zugleich Gemeinsames, nennt der Fehler dieses Stück
-    std::fs::write(root.join("gemalt/figuren/koenig/ruhe.png"), "kein Bild").unwrap();
     let c = &mut Frame::new();
-    assert!(open(c).err().is_some_and(|e| e.contains("koenig")));
-    assert_eq!(c.memory(), 0, "alles frei");
+    let e = Packs::open(&root, Box::new(book), need("forest"), c).err();
+    assert_eq!(
+        (e.as_deref(), c.memory()),
+        (Some("gewollt"), 0),
+        "Stücke da, Prüfung scheitert"
+    );
 }
 
-/// Fehlt Gemeinsames, gibt es gar keine gemalte Grafik; der Fehler nennt das Stück und der Speicher ist frei.
+/// Ohne Gemeinsames beginnt das Spiel nicht; der Fehler nennt das Stück und der Speicher ist frei.
 #[test]
 fn kaputtes_gemeinsames_nennt_seinen_namen() {
     let cases = [
@@ -240,7 +228,7 @@ fn kaputtes_gemeinsames_nennt_seinen_namen() {
 }
 
 #[test]
-fn ohne_ordner_bleibt_es_beim_papier() -> Result<(), ArtError> {
+fn ohne_ordner_kein_paket() -> Result<(), ArtError> {
     let c = &mut NullCanvas::default();
     let p = Packs::open(
         &temp_dir("packs-leer"),
@@ -261,6 +249,7 @@ fn raster_und_fusspunkt_stimmen() {
     std::fs::create_dir_all(&dir).unwrap();
     png(&dir.join("lauf.png"), 8, 12);
     std::fs::write(dir.join("manifest.json"), GUT).unwrap();
+    piece(&root, "wald/baum-1");
     let p = open(&root, "forest", &mut Frame::new()).art();
     let c = *p.clip("truppen/bauer", "lauf").expect("Bewegung");
     assert_eq!((c.w, c.h, c.foot), (4.0, 6.0, (2.0, 4.0)));

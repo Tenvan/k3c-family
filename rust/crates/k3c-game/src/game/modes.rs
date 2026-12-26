@@ -1,10 +1,9 @@
 //! Port von `native/k3c-game/game/modes.go`: Schalter der Abnahme-Modi (NG9): Ablauf ab dem Hauptmenü (--flow),
-//! Aufnahme zu festen Takten (--at), Messmodus (--measure) und die Liste der Grafik-Ordner (--assets).
+//! Aufnahme zu festen Takten (--at) und Messmodus (--measure).
 
 use super::film::wish::FilmWish;
 use super::flags::{Kind, Spec, spec};
 use super::scene::{Args, MAX_TICK};
-use crate::view::settings::{RIVER_SHADER, RIVER_TILES};
 
 /// Measure sind die Schalter des Messmodus (`measure.go`, RU30): Fenster in Echtzeit, Aufwärmen, dann Messen, Bericht
 /// als JSON.
@@ -27,8 +26,8 @@ pub struct Measure {
 }
 
 // Prüf-Schalter für Fehler-, Lade- und Leistungsanzeige (NG14): --grafik (anderer Grafik-Ordner, z. B. ein leerer, um
-// die Fehlermeldung zu sehen), --river und --stats (wie F3 und F2, gespeichert in den Einstellungen des Ordners
-// --saves), --stall (nur mit --shots: dauerhaft die Ladeanzeige).
+// die Fehlermeldung zu sehen), --stats (wie F2, gespeichert in den Einstellungen des Ordners --saves), --stall (nur mit
+// --shots: dauerhaft die Ladeanzeige).
 
 /// Die Schalter der Abnahme-Modi (Go: `addModeFlags`).
 pub const MODE_FLAGS: &[Spec] = &[
@@ -41,9 +40,7 @@ pub const MODE_FLAGS: &[Spec] = &[
     spec("measure-frames", Kind::Str, ""),
     spec("measure-load", Kind::Str, ""),
     spec("pacing", Kind::Str, ""),
-    spec("assets", Kind::Bool, "false"),
     spec("grafik", Kind::Str, ""),
-    spec("river", Kind::Str, ""),
     spec("stats", Kind::Bool, "false"),
     spec("stall", Kind::Bool, "false"),
     spec("gpu", Kind::Bool, ""),
@@ -86,11 +83,6 @@ impl Args {
             err("🚫 --measure und --warmup ab 0 Sekunden")
         } else if m.seconds > 0.0 && !self.shots.is_empty() {
             err("🚫 --measure und --shots schließen sich aus")
-        } else if !self.river.is_empty() && self.river != RIVER_SHADER && self.river != RIVER_TILES {
-            Err(format!(
-                "🚫 --river {:?}: {RIVER_SHADER} oder {RIVER_TILES}",
-                self.river
-            ))
         } else if self.film == FilmWish::Unknown {
             err("🚫 --film: an, aus oder kulisse")
         } else if self.stall && self.shots.is_empty() {

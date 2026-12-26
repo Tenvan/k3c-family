@@ -1,10 +1,9 @@
-//! Hochladen: neue Texturen, Streifen, Glyphen, Instanzen, Ecken, Uniforms. Teil von `gpu.rs` (Zugriff auf die Felder von `Gfx`).
+//! Hochladen: neue Texturen, Streifen, Glyphen, Instanzen, Ecken. Teil von `gpu.rs` (Zugriff auf die Felder von `Gfx`).
 
 use super::super::setup::{bind_texture, write};
 use super::{Gfx, TexSlot};
 use crate::batch::Pending;
 use crate::pixels::Space;
-use crate::river::{RIVER_BYTES, pack_river};
 use crate::{Filter, Frame, INST_BYTES, Strip, TexId, VERT_BYTES};
 
 /// Nach so vielen Byte wartet das Hochladen auf die Grafikkarte, damit sie ihre Zwischenpuffer freigibt. Das trifft nur den
@@ -107,35 +106,6 @@ impl Gfx {
         );
     }
 
-    /// Schreibt die Uniforms der Fluss-Aufrufe (ein Abstand `river_stride` je Aufruf) und bindet sie.
-    fn fill_rivers(&mut self, frame: &Frame) {
-        let calls = frame.river_calls();
-        self.river_bg = None;
-        if calls.is_empty() || self.river_pipes.is_none() {
-            return;
-        }
-        let stride = self.river_stride as usize;
-        self.river_u.reserve(&self.device, (calls.len() * stride) as u64);
-        self.scratch.clear();
-        self.scratch.resize(calls.len() * stride, 0);
-        for (c, slot) in calls.iter().zip(self.scratch.chunks_mut(stride)) {
-            pack_river(c, slot);
-        }
-        self.queue.write_buffer(&self.river_u.buf, 0, &self.scratch);
-        self.river_bg = Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("fluss"),
-            layout: &self.river_bgl,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                    buffer: &self.river_u.buf,
-                    offset: 0,
-                    size: wgpu::BufferSize::new(RIVER_BYTES as u64),
-                }),
-            }],
-        }));
-    }
-
     pub(super) fn fill_buffers(&mut self, frame: &Frame) {
         let n = frame.instance_count() * INST_BYTES;
         if n > 0 {
@@ -151,8 +121,6 @@ impl Gfx {
             frame.write_vertices(&mut self.scratch);
             self.queue.write_buffer(&self.verts.buf, 0, &self.scratch);
         }
-        self.fill_rivers(frame);
-        self.fill_mirrors(frame);
         if let Some(s) = &mut self.scene {
             s.fill(
                 &self.device,

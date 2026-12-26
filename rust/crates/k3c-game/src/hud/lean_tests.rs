@@ -1,4 +1,4 @@
-//! Knapper Modus: was wann zu sehen ist, ohne Sprung in der Deckkraft; ohne gemalte Welt bleibt er aus.
+//! Die Anzeige: was wann zu sehen ist, ohne Sprung in der Deckkraft; sie hängt an keiner Ebene und keinem Blatt.
 
 use super::*;
 use crate::hud::Hud;
@@ -87,34 +87,14 @@ fn painted(f: impl FnOnce(&mut Play)) {
     with_profile("k2c", || f(&mut Play::new()));
 }
 
+/// Es gibt nur diese Anzeige: auch in einer Ebene ohne gemalte Blätter, auch ohne Grafik.
 #[test]
-fn profil_go_und_andere_level_behalten_das_volle_hud() {
-    let mut p = Play::new();
-    p.run(1.0);
-    assert!(!p.lean().on, "Profil go: aus");
+fn gilt_in_jeder_ebene_und_ohne_grafik() {
     painted(|p| {
         p.f.stages[0].level = "mond".to_string();
-        p.run(1.0);
-        assert!(!p.lean().on, "diese Ebene ist nicht gemalt");
-        p.f.stages[0].level = "forest".to_string();
-        p.run(1.0);
-        assert!(p.lean().on);
-    });
-}
-
-/// Ohne gemalte Blätter oder auf einer Fläche, die sie nicht zeigen kann, steht Papierschnitt im Bild: volle Anzeige.
-#[test]
-fn ohne_gemalte_welt_volle_anzeige() {
-    painted(|p| {
+        assert_eq!(p.run(7.5).last().map(String::as_str), Some("Tag 1"), "unbekannte Ebene");
         p.h = hud();
-        p.run(1.0);
-        assert!(!p.lean().on, "keine Blätter");
-        p.h = painted_hud();
-        p.run(1.0);
-        assert!(p.lean().on);
-        p.h.can_paint = false;
-        p.h.listen(&p.f);
-        assert!(!p.lean().on, "die Fläche kann es nicht");
+        assert_eq!(p.run(7.5).last().map(String::as_str), Some("Tag 1"), "ohne Bibliothek");
     });
 }
 

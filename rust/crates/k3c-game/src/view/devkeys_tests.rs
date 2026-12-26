@@ -21,7 +21,6 @@ fn dev_keys_only_function_keys() {
     let f_keys = [
         Key::F1,
         Key::F2,
-        Key::F3,
         Key::F4,
         Key::F5,
         Key::F6,

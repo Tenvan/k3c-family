@@ -1,8 +1,8 @@
 //! Port von `native/k3c-game/game/imports_test.go`: die Importregel (B-792, `view/mod.rs`).
 //!
 //! Fachmodule (`world`, `props`, `actors`, `fx`, `devtools`, `hud`, `input`, `menu`, `audio`) nutzen nur `view`, `art`,
-//! das eigene Modul, `k3c_sim` (lesend), `k3c_data`, `k3c_platform` und fremde Crates; nie einander, nie `game`,
-//! `replay`, `still` oder `demo`. `view` kennt nur sich, `k3c_sim` und `k3c_platform` (Canvas ist das Gegenstück zu
+//! das eigene Modul, `k3c_sim` (lesend), `k3c_data`, `k3c_platform` und fremde Crates; nie einander, nie `game`
+//! oder `replay`. `view` kennt nur sich, `k3c_sim` und `k3c_platform` (Canvas ist das Gegenstück zu
 //! `ebiten.Image`; Go-Spezifikation „nur sim“ meinte Ebitengine mit). `*_tests.rs` dürfen zusätzlich `k3c_room` und
 //! `k3c_level` nutzen (Welten für Testfälle). Statt `go/parser` prüft ein Text-Scan alle Pfade `crate::<modul>`,
 //! `crate::{…}`, `super::super` und `k3c_<crate>` im Quelltext ohne Kommentare und Zeichenketten.
@@ -17,23 +17,16 @@ pub const FACHMODULE: [&str; 9] = [
 
 /// Ordner von `src/` mit eigener Regel: Zusammenbau und Werkzeuge (dürfen alles), `art` (eigene Grafik-Schicht);
 /// `runs` (Läufe im Client, RU33) ist ein Werkzeug wie `replay`; `devwin` (Cheat-Fenster, RU56) ist ein Werkzeug und nutzt `k3c_devproto` und die Dev-Typen aus `view`.
-const NOT_FACH: [&str; 8] = ["game", "replay", "still", "demo", "art", "local", "devwin", "runs"];
+const NOT_FACH: [&str; 6] = ["game", "replay", "art", "local", "devwin", "runs"];
 
 /// `k3c_det` ist die Mathematik (Gegenstück zu Gos `math`), keine Fachschicht, und gilt wie die Standardbibliothek.
 const ALLOWED_CRATES: [&str; 4] = ["k3c_sim", "k3c_data", "k3c_platform", "k3c_det"];
 const TEST_CRATES: [&str; 2] = ["k3c_room", "k3c_level"];
 
-/// Bekannte Verstöße (Dateipfad oder Ordner-Präfix, Ziel), die ein Ticket führt: Der Test von `actors` baut Rigs
-/// direkt mit `k3c_rig` (Go: über `art`); `hud` liest `props::simview` und `props::pending` (der gemeinsame `SimView`
-/// liegt in `props`, Go: in `view`); `props` nutzt `actors` (Figuren-Maße für Plan und Malen); ein Test von `hud` lädt Spuren aus `replay::trace`, einer von `menu` zeichnet über `still`. Neue Ausnahmen gibt es nicht;
+/// Bekannte Verstöße (Dateipfad oder Ordner-Präfix, Ziel), die ein Ticket führt: `hud` liest `props::simview` und `props::pending` (der gemeinsame `SimView`
+/// liegt in `props`, Go: in `view`); `props` nutzt `actors` (Figuren-Maße für Plan und Malen); ein Test von `hud` lädt Spuren aus `replay::trace`. Neue Ausnahmen gibt es nicht;
 /// ein Eintrag fällt weg, sobald der Verstoß behoben ist.
-const KNOWN: [(&str, &str); 5] = [
-    ("actors/draw_tests.rs", "k3c_rig"),
-    ("props/", "actors"),
-    ("hud/", "props"),
-    ("hud/draw_tests.rs", "replay"),
-    ("menu/image_tests.rs", "still"),
-];
+const KNOWN: [(&str, &str); 3] = [("props/", "actors"), ("hud/", "props"), ("hud/draw_tests.rs", "replay")];
 
 fn known(path: &str, target: &str) -> bool {
     KNOWN.iter().any(|(p, t)| path.starts_with(p) && *t == target)
@@ -225,7 +218,7 @@ fn import_rule_catches_cross_import() {
         "use crate::{view::frame::Frame, hud::Hud};",
         "use crate::{\n    view::cell::Cell,\n    fx::Fx,\n};",
         "use k3c_room::Room;",
-        "use k3c_rig::Rig;",
+        "use k3c_room::store::Stamp;",
         "let x = k3c_level::build();",
     ];
     for src in forbidden {

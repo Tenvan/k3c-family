@@ -1,13 +1,12 @@
 //! Port von `native/k3c-game/hud/seekarte_test.go` (ohne `TestSeekarteOhneAllokationen`: `testing.AllocsPerRun` ist in
 //! Rust nicht portierbar, das Frame-Budget misst RU39), dazu `sea_back_unbound` für B und Esc.
 
-use super::seekarte::{SeaKind, SeaRow, sea_line};
+use super::seekarte::{SeaKind, SeaRow};
 use super::testutil::{HudSession, has_cue, hud, input, open_switch, sea_world, set_world};
 use crate::view::frame::CueKind;
 use crate::view::input::Action::{Back, Confirm, Menu, Right};
 use crate::view::roles::Overlay;
 use crate::view::session::Fehler;
-use crate::view::settings::DEFAULT_LANGUAGE;
 use k3c_sim::state::{Crown, SwitchTarget};
 
 fn kinds_of(r: &SeaRow) -> Vec<SeaKind> {
@@ -77,10 +76,7 @@ fn sea_completed_and_one_target() {
             assert_eq!(n.kind, SeaKind::Done, "{} abgeschlossen", n.name);
         }
     }
-    // GS3.8: Der Zeiger erreicht auch die abgeschlossenen Inseln, darum gilt der Hinweis mit Pfeilen; gewählt wird nur das Ziel
-    let many = sea_line(DEFAULT_LANGUAGE, &h.seats[0].profile, true, false).plain;
     let v = &mut h.seats[0].sea;
-    assert_eq!(v.hint, many, "Ziel plus abgeschlossene Inseln: Hinweis mit Pfeilen");
     let r = v.step(&[Confirm]);
     assert_eq!(r.pick, "d", "der Zeiger beginnt auf dem Ziel");
 }

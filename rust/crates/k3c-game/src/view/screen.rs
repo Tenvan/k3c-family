@@ -95,9 +95,9 @@ pub type IsleTable = Box<dyn Fn(&Frame, usize, &str) -> IslePage>;
 /// Worauf die Menüseiten liegen; game sagt es vor jedem Bild.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Ground {
-    /// deckendes Papier
+    /// deckender dunkler Grund über das ganze Fenster
     #[default]
-    Paper,
+    Dark,
     /// eine gemalte Welt dahinter; `rise` (0 … 1) blendet die Seite ein
     World { rise: f64 },
 }

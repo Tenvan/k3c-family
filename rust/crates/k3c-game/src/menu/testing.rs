@@ -14,7 +14,7 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, cycle, move_sel, run, window};
-use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GREEN, MAT_PURPLE, MAX_ROWS};
+use super::layout::MAX_ROWS;
 use super::main_screen::by_hint;
 use super::padtest::new_pad_test;
 use super::stress_presets::{StressPreset, load_stress_presets};
@@ -216,14 +216,10 @@ impl TestingScreen {
         for (r, label) in TST_LABELS.iter().enumerate().skip(from).take(MAX_ROWS) {
             let mut rw = Row {
                 label: tr(lang, *label),
-                mat: MAT_BLUE,
                 ..Row::default()
             };
-            match r {
-                TST_START => rw.mat = MAT_GREEN,
-                TST_PADS => rw.mat = MAT_PURPLE,
-                TST_BACK => rw.mat = MAT_CORAL,
-                _ => rw.value = format!("< {} >", self.value_text(lang, r)),
+            if !matches!(r, TST_START | TST_PADS | TST_BACK) {
+                rw.value = format!("< {} >", self.value_text(lang, r));
             }
             p.add(rw);
         }

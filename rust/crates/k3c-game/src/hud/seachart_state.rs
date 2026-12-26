@@ -145,7 +145,6 @@ impl Hud {
             } else if self.chart.told[p] != sw.choice {
                 self.chart.told[p].clone_from(&sw.choice);
                 let text = tr(&self.lang, "sea.chart.call");
-                self.seats[p].banner.add(text);
                 self.seats[p].lean_note(text);
             }
         }

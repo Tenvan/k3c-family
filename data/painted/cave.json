@@ -210,7 +210,6 @@
   "light": { "kind": "loch", "x": 1192, "y": 76, "scroll": 1, "every": 6300, "strength": 1, "pulse": [0, 1], "daylight": true, "fire": 1.5, "from": "top" },
   "shade": { "from": "openings", "base": 0.85, "dx": -250, "radius": [440, 1000], "glow": [0.8, 0.25] },
   "trees": false,
-  "ceiling": true,
   "water": "landschaft/wasser-striche",
   "river": {
     "look": { "calm": 0.94, "sparkle": 0.2, "path": 0.6, "rings": 1 },

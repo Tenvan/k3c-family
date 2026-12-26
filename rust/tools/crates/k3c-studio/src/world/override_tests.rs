@@ -39,7 +39,7 @@ fn zuruecksetzen_stellt_datei_her() {
     let e = &f.editor;
     let path = ["purse", "startGold"];
     set(e, "economy", &path, "99");
-    let v = set(e, "economy", &path, "14");
+    let v = set(e, "economy", &path, "100");
     assert!(v.error.is_empty(), "{}", v.error);
     assert_eq!(read_world(e, "standard"), STANDARD);
     set(e, "economy", &path, "5");

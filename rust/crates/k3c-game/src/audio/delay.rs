@@ -1,7 +1,7 @@
 //! Klänge, die auf den Einschlag eines Zaubers warten. Die Simulation rechnet einen Zauber sofort, sein Klang trifft erst nach
 //! `spell_time(…).hit` wie das Bild (`fx::spells`): Bis dahin schweigen Treffer und Tode, die er im selben Bild verursacht hat.
 //! Ein Gewitter trifft in jedem Takt: Seine Treffer klingen ab dem Einschlag einzeln statt als Rattern.
-//! Der Zauberklang trifft in jeder Welt zu dieser Zeit, darum gilt das auch im Papierschnitt. Gezählt wird in eigenen Takten,
+//! Der Zauberklang trifft in jeder Welt zu dieser Zeit. Gezählt wird in eigenen Takten,
 //! die in der Pause stehen wie das Bild (`art::spelltime::ShowClock`).
 
 use super::events::number;

@@ -1,11 +1,9 @@
 //! Tests der Siegel je Schwierigkeitsgrad (ECO1.2, B-1192): Zuordnung Grad → Asset, Karte der Lobby und der
 //! Spielstand-Liste; ein alter Stand ohne Grad zeigt das Siegel des Standardgrads ohne Fehler.
 
-use super::art::art_list;
 use super::lobby::{LOBBY_GRADE, new_lobby};
 use super::saves::save_row;
 use super::testutil::{FakeSession, PAD1, new_menus, press, save};
-use crate::art::WorldImages;
 use crate::view::input::Action;
 use crate::view::screen::Screen;
 use crate::view::seal::{SEAL_ART, grade_seal};
@@ -20,17 +18,6 @@ fn grade_seal_maps_every_grade_and_defaults_to_normal() {
             grade_seal(unknown),
             "icons/siegel-normal",
             "'{unknown}' wie Standardgrad"
-        );
-    }
-}
-
-#[test]
-fn seal_assets_are_reported_to_the_loader() {
-    let list = art_list(&WorldImages::from_data(), false, None);
-    for (grade, asset) in SEAL_ART {
-        assert!(
-            list.iter().any(|a| a == asset),
-            "Siegel {grade} fehlt in der Asset-Liste"
         );
     }
 }

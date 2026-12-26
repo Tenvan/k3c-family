@@ -1,24 +1,30 @@
 //! Start der Schleife mit Schaltern: das Spiel der Szene und der Vorlauf vor dem ersten Bild.
 
-use k3c_platform::{InputState, log};
+use k3c_platform::{Canvas, InputState, log};
 
 use super::Game;
 use super::stack::Mode;
 use crate::view::session::NewGame;
 
 impl Game {
-    /// Lässt `Scene::tick` Takte vorlaufen; im Messmodus baut es nach dem ersten Takt die Last-Szene auf (die Plätze
-    /// der Spieler stehen dann).
-    pub(super) fn prerun(&mut self) -> Result<(), String> {
+    /// Lässt `Scene::tick` Takte vorlaufen und legt danach das Menü der Szene auf; im Messmodus baut es nach dem ersten Takt
+    /// die Last-Szene auf (die Plätze der Spieler stehen dann). Mit `c` (Aufnahme) lädt jeder Takt, was er verlangt, und ein
+    /// Spiel ohne Vorlauf rechnet den ersten Takt, sonst wäre das erste Bild leer.
+    pub(super) fn prerun(&mut self, mut c: Option<&mut (dyn Canvas + '_)>) -> Result<(), String> {
         let raw = InputState::new();
-        for i in 0..self.args.scene.tick {
-            self.advance(&raw);
+        let mut ticks = self.args.scene.tick;
+        if let Some(s) = self.shots.as_mut().filter(|_| ticks == 0 && self.sim.active()) {
+            s.began();
+            ticks = 1;
+        }
+        for i in 0..ticks {
+            self.advance_on(&raw, c.as_deref_mut());
             if i == 0 && self.meter.is_some() {
                 let load = self.args.measure.load.clone();
                 self.measure_load(&load)?;
             }
         }
-        Ok(())
+        self.open_menu(c)
     }
 
     /// Startet das Spiel der Szene ohne Menü.

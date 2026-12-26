@@ -119,7 +119,8 @@ fn fluss_ohne_bewegung_faellt_auch_zurueck() {
     assert_eq!((p.state("cave"), loaded(&p)), (Pack::Ready, OLD));
 }
 
-/// Ist etwas anderes kaputt oder auch das alte Ufer, bleibt es beim Papierschnitt.
+/// Fehlt der Landschaft etwas, das kein Fluss ersetzt, oder auch das alte Ufer, ist die Ebene kaputt. Hier ist sie die erste:
+/// Das Spiel beginnt nicht, und der Speicher ist frei.
 #[test]
 fn andere_schaeden_nehmen_die_ebene_zurueck() {
     for (name, bad) in [
@@ -131,8 +132,8 @@ fn andere_schaeden_nehmen_die_ebene_zurueck() {
             std::fs::write(root.join("gemalt").join(id).join("ruhe.png"), "kein Bild").unwrap();
         }
         let c = &mut Frame::new();
-        assert_eq!(cave(&root, c).state("cave"), Pack::Broken, "{name}");
-        assert_eq!(c.memory(), SHEET, "{name}: nur Gemeinsames");
+        let e = Packs::open(&root, Box::new(Riverside), need("cave"), c).err();
+        assert_eq!((e.as_deref(), c.memory()), (Some("unvollständig"), 0), "{name}");
     }
 }
 

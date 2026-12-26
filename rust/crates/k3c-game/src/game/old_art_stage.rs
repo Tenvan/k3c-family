@@ -312,7 +312,10 @@ pub fn seasons(w: &World, data: &Data) -> Vec<Take> {
             out.push(Take::new(format!("Wetter {kind:?} {phase:?}"), w));
         }
     }
-    for e in &data.events.events {
+    // Welt-Ereignisse sind in der Basis aus; wo die Welt sie nicht einschaltet, kommen sie nie
+    let (all, own) = (&data.events.events, &values(w).events);
+    let comes = |id: &str| own.iter().any(|e| e.id == id && e.every_nights + e.every_visits > 0);
+    for e in all.iter().filter(|e| comes(&e.id)) {
         let mut w = w.clone();
         let event = ActiveEvent {
             id: e.id.clone(),

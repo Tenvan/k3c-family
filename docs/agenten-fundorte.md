@@ -43,9 +43,10 @@ Zentrale Karte, wo was liegt. Die Agenten unter `.claude/agents/` verweisen hier
 
 ## Grafik
 
-- Papierschnitt: Specs und Indizes `public/grafik/<gruppe>/` (`index.paper.json`, `golden.json`), Zuordnung `data/paper.json`
+- Gemalte Grafik des Spiels: Quellen `tools/paint/`, Ausgabe `public/grafik/gemalt/` (nicht eingecheckt, `task gen:gemalt`), Zuordnung `data/paper.json`, Stückliste `data/painted-packs.json`, Farben und Licht `data/painted/`
+- Papierschnitt (nur Studio, das Spiel lädt ihn nicht): Specs und Indizes `public/grafik/<gruppe>/` (`index.paper.json`, `golden.json`)
 - Renderer und Verträge `tools/paper/`, Standards `docs/standards/paper-spec.md`, `docs/standards/paper-mcp.md`
-- Rig `rust/crates/k3c-rig/`, Laden im Spiel `rust/crates/k3c-game/src/art/`, Figuren `rust/crates/k3c-game/src/actors/`
+- Laden im Spiel `rust/crates/k3c-game/src/art/`, Figuren `rust/crates/k3c-game/src/actors/`
 - Assets ändern nur MCP `assets_*`; Asset-Logik `tools/assetkit/`
 - Im Code gezeichnete HUD-Grafik ohne Asset (vorläufig): `rust/crates/k3c-game/src/hud/purse.rs`, `rust/crates/k3c-game/src/hud/icons.rs`
 

@@ -1,5 +1,5 @@
-//! Port von `native/k3c-game/props/listen.go`. Zustand je Update (Listener): was die Simulation über Plätze und Burg
-//! nur abgeleitet liefert (bezahlbar, roden, sichtbar, Hub-Ausbau, Gefahr), die stehenden Preisschilder und die Truhen,
+//! Zustand je Update (Listener): was die Simulation über Plätze und Burg
+//! nur abgeleitet liefert (bezahlbar, roden, sichtbar, Hub-Ausbau, Gefahr), die Ziele mit Preisschild und die Truhen,
 //! die sich gerade öffnen. Einmal je Frame gerechnet, `Draw` liest nur. Puffer werden wiederverwendet.
 //!
 //! Go hängt `Listen`, `infoFor` und `info` an den `drawer`; Rust legt dazu `Infos` an (der Drawer aus RU16.5 hält es).
@@ -12,7 +12,7 @@ use super::late_loot::LateLoot;
 use super::pending::CombatSpot;
 use super::plan_combat::SPOTS_EVERY;
 use super::simview::SimView;
-use super::sites::{Candidate, nearest_tags, offers_hub_upgrade, offers_price, shelf_of};
+use super::sites::{Candidate, offers_hub_upgrade, offers_price, shelf_of};
 use crate::art::spelltime::ShowClock;
 use crate::view::frame::Frame;
 
@@ -51,10 +51,8 @@ pub struct StageInfo {
     pub hub: HubState,
     pub stock: [i64; 5],
     pub flags: Vec<SiteFlags>,
-    /// Nummern der Plätze bzw. der Burg mit stehendem Preisschild
-    pub tags: Vec<i64>,
+    /// Plätze und Burg, die gerade einen Preis nennen
     pub cands: Vec<Candidate>,
-    pub players: Vec<f64>,
     /// Truhen des Frames (Nummer, Ort), für das Öffnen
     pub chests: Vec<Candidate>,
     /// Truhen des vorigen Frames
@@ -176,11 +174,9 @@ impl StageInfo {
         self.chests_of(w, self.time.at(clock));
     }
 
-    /// `price_tags`: je lebendem Monarchen das nächste Preisschild (Plätze mit `offers_price`, Burg mit offenem Ausbau).
+    /// `price_tags`: die Ziele mit Preis (Plätze mit `offers_price`, Burg mit offenem Ausbau).
     pub fn price_tags(&mut self, w: &World) {
         self.cands.clear();
-        self.players.clear();
-        self.tags.clear();
         for (i, site) in w.sites.iter().enumerate() {
             if self.flags[i].visible && offers_price(&site.kind, &site.state, self.flags[i].payable, shelf_of(site)) {
                 self.cands.push(Candidate { id: site.id, x: site.x });
@@ -192,12 +188,6 @@ impl StageInfo {
                 x: w.castle.x,
             });
         }
-        for p in &w.players {
-            if p.crown.is_none() {
-                self.players.push(p.x);
-            }
-        }
-        nearest_tags(&mut self.tags, &self.cands, &self.players);
     }
 
     /// `chests_of` merkt die Truhen und legt für jede verschwundene eine offene an; abgelaufene fallen weg.
@@ -213,11 +203,6 @@ impl StageInfo {
         self.openings = gone(out, &self.prev, &self.chests, clock);
     }
 
-    /// `tagged` meldet, ob das Preisschild von `id` steht.
-    pub fn tagged(&self, id: i64) -> bool {
-        self.tags.contains(&id)
-    }
-
     /// `flag` liefert den Zustand des Platzes `i` (leer, wenn `listen` die Welt nicht kannte).
     pub fn flag(&self, i: usize) -> SiteFlags {
         self.flags.get(i).copied().unwrap_or(SiteFlags {
@@ -225,11 +210,6 @@ impl StageInfo {
             ..Default::default()
         })
     }
-}
-
-/// `info_tagged` ist `StageInfo::tagged` mit fehlendem Zustand (Go: Methode auf `nil`, `false`).
-pub fn info_tagged(info: Option<&StageInfo>, id: i64) -> bool {
-    info.is_some_and(|s| s.tagged(id))
 }
 
 /// `info_flag` ist `StageInfo::flag` mit fehlendem Zustand (Go: Methode auf `nil`, nur sichtbar).

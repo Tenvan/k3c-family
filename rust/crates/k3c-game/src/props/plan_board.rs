@@ -1,6 +1,6 @@
-//! Schilder der gemalten Welt (Entscheidung 015): Alle Preise, Wartetexte und Namen stehen auf einer Höhe knapp über der Krone
+//! Schilder: Alle Preise, Wartetexte und Namen stehen auf einer Höhe knapp über der Krone
 //! des Reiters, jede Bildhälfte zeigt nur die ihres eigenen Königs, und nie liegen zwei übereinander. Die Zeichner melden
-//! ihre Schilder an (`board`), am Ende des Plans wählt `hang_boards` aus. Der Papierschnitt bleibt bei `top`.
+//! ihre Schilder an (`board`), am Ende des Plans wählt `hang_boards` aus.
 
 use std::ops::Range;
 
@@ -103,11 +103,6 @@ fn scale(i: &mut Item, x: f64, k: f64) {
 }
 
 impl Planner {
-    /// Ob die Schilder der gemalten Welt gelten.
-    pub fn gilded(&self) -> bool {
-        self.art.is_some()
-    }
-
     /// Beginnt ein Bild: der König dieser Hälfte und sein nächstes Ziel mit Preis.
     pub(super) fn clear_boards(&mut self, w: &World, info: Option<&StageInfo>) {
         let b = &mut self.boards;
@@ -124,22 +119,14 @@ impl Planner {
         b.tag = b.tags.first().copied();
     }
 
-    /// Ob hier das Preisschild von `id` steht: gemalt nur das des eigenen Königs, sonst das jedes Monarchen.
-    pub(super) fn tagged(&self, info: Option<&StageInfo>, id: i64) -> bool {
-        if self.gilded() {
-            self.boards.tag == Some(id)
-        } else {
-            super::listen::info_tagged(info, id)
-        }
+    /// Ob hier das Preisschild von `id` steht: nur das des eigenen Königs.
+    pub(super) fn tagged(&self, id: i64) -> bool {
+        self.boards.tag == Some(id)
     }
 
-    /// Ob ein König vor dem Gebäude bei `x` steht: gemalt nur der eigene.
-    pub(super) fn king_before(&self, info: Option<&StageInfo>, x: f64, full: f64) -> bool {
-        if self.gilded() {
-            self.boards.king.is_some_and(|k| (k - x).abs() <= full / 2.0 + 0.5)
-        } else {
-            super::plan_sites::monarch_before(info, x, full)
-        }
+    /// Ob der eigene König vor dem Gebäude bei `x` mit der Breite `full` steht.
+    pub(super) fn king_before(&self, x: f64, full: f64) -> bool {
+        self.boards.king.is_some_and(|k| (k - x).abs() <= full / 2.0 + 0.5)
     }
 
     /// Meldet das Schild an, das `draw` bei `x` in `top` legt (Unterkante `OVER_KING`).

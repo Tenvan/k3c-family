@@ -1313,6 +1313,7 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1428](B-1428-portal-abstand-zum-bau-in-der-tiefe.md) | SIM | Idee | mittel | erledigt | NW9 | Der Kronendieb ist auch in den tiefen Ebenen einzuholen |
 | [B-1435](B-1435-getrennte-ebenen-burgfall-reparatur-buerger.md) | SIM | Problem | hoch | erledigt | NW9 | Auch in einer Ebene ohne König geht nichts unbemerkt oder verloren |
 | [B-1440](B-1440-vorschau-als-dienst-in-der-workbench.md) | DEV | Idee | mittel | erledigt | NW11 | Die Vorschau läuft als Dienst in der Workbench |
+| [B-1439](B-1439-erstes-bild-einer-aufnahme.md) | CLI | Problem | mittel | erledigt | NW14 | Erstes Bild einer Aufnahme ist vollständig |
 | [B-1407](B-1407-abgebautes-bleibt-nach-dem-laden-weg.md) | SIM | Idee | hoch | erledigt | NW15 | Gefällte Bäume und geöffnete Truhen bleiben nach dem Laden weg |
 | [B-1008](B-1008-kronenraub-ueberlebt-laden-nicht.md) | SIM | Problem | hoch | erledigt | NW15 | Die Krone liegt nach dem Laden dort am Boden, wo der Gegner sie trug |
 | [B-1408](B-1408-elite-flaechenschlag-mit-blutmond.md) | SIM | Idee | niedrig | erledigt | NW15 | Der Flächenschlag der Elite-Gegner ist im Blutmond stärker |
@@ -1324,3 +1325,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | erledigt | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-895](B-895-workbench-webview-speicherleck.md) | DEV | Problem | hoch | verworfen | NW6 | Die Workbench bleibt nach einer Stunde mit parallelen Prüfläufen unter 500 MiB |
 | [B-1376](B-1376-seltene-haenger-beim-anzeigen-klaeren.md) | PLAT | Problem | niedrig | verworfen | NW6 | Seltene Hänger beim Anzeigen des Bilds sind geklärt |
+| [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | erledigt | NW14 | F12 speichert das Bild so, wie es im Fenster steht |

@@ -1,15 +1,13 @@
 //! Namen der Skills: Jeder Skill aus `data/monarch.json` hat in beiden Sprachen einen, und mit den echten Schriften passt
-//! jeder an seinen Platz: gemalte Seite, Menü und Leiste auf Papier.
+//! jeder an seinen Platz auf der Skill-Seite.
 
 use std::path::Path;
 
 use super::*;
-use crate::art::{DEFAULT_FONT_PATH, Font, PLAIN_FONT_PATH, TITLE_FONT_PATH, load_font};
+use crate::art::{DEFAULT_FONT_PATH, Font, TITLE_FONT_PATH, load_font};
 use crate::hud::data::skill_catalog;
-use crate::hud::draw::{BOX_PAD_X, box_size};
-use crate::hud::drawmenu::{MENU_PX_FULL, glyph_px};
-use crate::hud::fonts::{REF_HEIGHT, ROLE_PLAYER, font_px};
-use crate::hud::layout::{GAP, ITEM_SKILLS, Items, Rect, layout};
+use crate::hud::fonts::REF_HEIGHT;
+use crate::hud::layout::Rect;
 use crate::hud::skillmenu::{menu_entries, slot_views};
 use crate::hud::skillpage::{Fact, build_page};
 use crate::hud::skillplace::{FULL, HALF, place};
@@ -60,9 +58,9 @@ fn punkte_in_ein_und_mehrzahl() {
     }
 }
 
-/// Gemalte Seite: Name und Zeile dahinter enden vor den Werten (zwei Ansichten) oder vor dem Rand (eine).
+/// Skill-Seite: Name und Zeile dahinter enden vor den Werten (zwei Ansichten) oder vor dem Rand (eine).
 #[test]
-fn namen_passen_auf_die_gemalte_seite() {
+fn namen_passen_auf_die_seite() {
     let (Some(title), Some(text)) = (font(TITLE_FONT_PATH), font(DEFAULT_FONT_PATH)) else {
         return;
     };
@@ -98,38 +96,6 @@ fn namen_passen_auf_die_gemalte_seite() {
                 "{lang} {w}x{h} {i}: {} zu breit",
                 p.name
             );
-        }
-    }
-}
-
-/// Papier: Die längste Zeile des Menüs und die Leiste mit den vier längsten Namen liegen in der Zelle.
-#[test]
-fn namen_passen_auf_papier() {
-    for f in [font(PLAIN_FONT_PATH), font(DEFAULT_FONT_PATH)].into_iter().flatten() {
-        for (lang, (w, h)) in LANGS.iter().flat_map(|g| WINDOWS.iter().map(move |s| (*g, *s))) {
-            let k = h / REF_HEIGHT;
-            let es = menu_entries(Vec::new(), &[], 1, &|_| true, true);
-            for e in &es {
-                let row = f.measure(&entry_text(lang, e, true, ""), MENU_PX_FULL * k).0;
-                let row = row + glyph_px(MENU_PX_FULL * k) + 8.0 * k;
-                assert!(row + 48.0 * k <= w, "{lang} {w}x{h}: Zeile {} zu breit", e.id);
-            }
-            let mut ids: Vec<String> = es.iter().filter(|e| !e.passive).map(|e| e.id.clone()).collect();
-            ids.retain(|id| id != RESPEC_ID);
-            ids.sort_by_key(|id| std::cmp::Reverse(skill_name(lang, id).chars().count()));
-            let bar = |cd: &[f64]| slot_bar(&new_bar_key(lang, &slot_views(&ids[..4], cd)));
-            for bar in [bar(&[]), bar(&[180.0; 4])] {
-                let px = font_px(ROLE_PLAYER, 2) * k;
-                let (tw, th) = f.measure(&bar, px);
-                let mut inp = Items::default();
-                (inp[ITEM_SKILLS].w, inp[ITEM_SKILLS].h) = box_size(tw, th, k);
-                let cell = Rect::new(0.0, 0.0, w, h / 2.0);
-                let pl = layout(&inp, cell, &[], k);
-                assert!(
-                    pl.at[ITEM_SKILLS].inside(cell) && tw + 2.0 * (BOX_PAD_X + GAP) * k <= w,
-                    "{lang} {w}x{h}: Leiste {bar:?} zu breit"
-                );
-            }
         }
     }
 }

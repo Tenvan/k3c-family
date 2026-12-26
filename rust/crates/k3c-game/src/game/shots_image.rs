@@ -1,8 +1,7 @@
-//! Bild-Hilfen des Aufnahme-Modus (Go: `Shrink`, `average`, `Strip` aus `shots.go`) auf `still::Image` (RGBA8, Zeilen
-//! oben nach unten). Abweichung von der Session-Datei: Statt einer eigenen Struktur `Rgba` dient das vorhandene
-//! `still::Image` (gleiche Felder), damit das Bild des Rasterers ohne Kopie in den Streifen geht.
+//! Bild-Hilfen des Aufnahme-Modus (Go: `Shrink`, `average`, `Strip` aus `shots.go`) auf `art::pngio::Image` (RGBA8, Zeilen oben
+//! nach unten).
 
-use crate::still::Image;
+use crate::art::pngio::Image;
 
 /// Lücken im Streifen, auffällig (Go: `stripBack`).
 const STRIP_BACK: [u8; 4] = [255, 0, 255, 255];

@@ -368,14 +368,3 @@ fn run_remembers_operating_device() {
         sc.pg.borrow().hint
     );
 }
-
-/// Haupt- und Pause-Menü geben ihre Illustration an die Zeilen weiter (Go: `TestMenuRowsCarryArt`, RU9.2).
-#[test]
-fn menu_rows_carry_art() {
-    let _g = version_guard();
-    let sc = new_main(&new_menus());
-    sc.fill("de");
-    for (i, a) in super::art::MAIN_ART.iter().enumerate() {
-        assert_eq!(sc.pg.borrow().rows[i].art, *a, "Hauptmenü Zeile {i}");
-    }
-}

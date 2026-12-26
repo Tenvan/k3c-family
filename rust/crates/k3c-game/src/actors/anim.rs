@@ -8,21 +8,18 @@ use k3c_det::{fmax, fmin};
 
 use super::catalog::UNIT_PX;
 
-// Animationen der Rigs und Sheets (Namen wie in den Papier-Specs) und Gangarten der Reittiere.
+// Animationen der Blätter (Namen wie in `tools/paint`) und Gangarten der Reittiere.
 pub const ANIM_IDLE: &str = "idle";
 pub const ANIM_RUN: &str = "lauf";
 pub const ANIM_ATTACK: &str = "angriff";
 pub const ANIM_DEATH: &str = "death";
-pub const ANIM_RESPAWN: &str = "respawn";
 
 pub const GAIT_STAND: &str = "stand";
 pub const GAIT_WALK: &str = "schritt";
 pub const GAIT_TROT: &str = "trab";
 pub const GAIT_GALLOP: &str = "galopp";
 
-// Schwellen der Gangart als Anteil des Referenz-Tempos (mountGait.ts) und Ruhe-Grenze in Units/s.
-pub const TROT_FROM: f64 = 0.45;
-pub const GALLOP_FROM: f64 = 0.8;
+/// Ruhe-Grenze der Reittiere in Units/s.
 pub const MOVE_EPS: f64 = 0.05;
 
 /// movingEps: Weg je Takt in Units, ab dem eine Figur läuft (MOVING_PX = 0,5 Spiel-Pixel im Browser-Client).
@@ -91,73 +88,6 @@ pub fn anim_time(p: &Pose, now: f64, shift: f64) -> f64 {
         fmin(t, p.dur * 0.999)
     } else {
         t
-    }
-}
-
-/// SheetFrame liefert das Bild eines Sheets mit frames Bildern bei fps zur Animationszeit t; eine Einmal-Animation
-/// (once) bleibt auf dem letzten Bild stehen.
-#[allow(clippy::cast_possible_truncation)]
-pub fn sheet_frame(t: f64, fps: f64, frames: i64, once: bool) -> i64 {
-    if frames <= 0 || fps <= 0.0 {
-        return 0;
-    }
-    let i = (t * fps) as i64;
-    if once {
-        return i.min(frames - 1);
-    }
-    i % frames
-}
-
-/// MountGait liefert die Gangart beim Tempo vx und Referenz-Tempo ref (mountGait.ts) und ob das Reittier läuft;
-/// im Stand steht es (Gangart stand).
-pub fn mount_gait(vx: f64, r#ref: f64) -> (&'static str, bool) {
-    let v = vx.abs();
-    if v <= MOVE_EPS {
-        return (GAIT_STAND, false);
-    }
-    let r = if r#ref > 0.0 { v / r#ref } else { 1.0 };
-    if r >= GALLOP_FROM {
-        (GAIT_GALLOP, true)
-    } else if r >= TROT_FROM {
-        (GAIT_TROT, true)
-    } else {
-        (GAIT_WALK, true)
-    }
-}
-
-/// FallbackGait liefert die Gangart, die das Reittier hat: fehlt sie (Elefant ohne Galopp), die nächst langsamere.
-pub fn fallback_gait(g: &str, has: impl Fn(&str) -> bool) -> String {
-    let order = [GAIT_GALLOP, GAIT_TROT, GAIT_WALK, GAIT_STAND];
-    for (i, o) in order.iter().enumerate() {
-        if *o != g {
-            continue;
-        }
-        for f in &order[i..] {
-            if has(f) {
-                return (*f).to_string();
-            }
-        }
-    }
-    g.to_string()
-}
-
-/// MonarchFrame ist der Teil des Monarchen-Zustands, den die Animation braucht (wie monarchAnim.ts).
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct MonarchFrame {
-    /// es gibt einen Vor-Zustand
-    pub known: bool,
-    pub vx: f64,
-}
-
-/// MonarchWant wählt die Animation des Monarchen: beritten in der Gangart nach Tempo (ohne Tod und Respawn, B-930).
-/// Treffer und Münze-Geben zeigt er beritten nicht (wie mountView.ts).
-pub fn monarch_want(_prev: MonarchFrame, cur: MonarchFrame, r#ref: f64, has: impl Fn(&str) -> bool) -> Want {
-    let (g, _) = mount_gait(cur.vx, r#ref);
-    let g = fallback_gait(g, has);
-    Want {
-        anim: g.clone(),
-        gait: g,
-        ..Want::default()
     }
 }
 

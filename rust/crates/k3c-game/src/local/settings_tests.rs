@@ -1,38 +1,37 @@
 use super::settings::{SETTINGS_FILE, save_settings, settings_json};
 use super::testutil::{TempDir, test_session};
 use crate::view::session::Session as _;
-use crate::view::settings::{RIVER_TILES, default_settings};
+use crate::view::settings::default_settings;
 
-// Fluss-Fassung und Leistungsanzeige (B-816) überleben Speichern und Laden; ohne gewählte Fassung steht kein Feld in
-// der Datei (der Startwert K3C_RIVER gilt weiter), und eine alte Datei ohne die Felder bleibt gültig.
+// Die Leistungsanzeige (B-816) überlebt Speichern und Laden.
 #[test]
-fn settings_river_stats_persist() {
+fn settings_stats_persist() {
     let dir = TempDir::new();
     let mut s = test_session(&dir);
     let mut want = default_settings();
-    (want.river, want.stats) = (RIVER_TILES.to_string(), true);
+    want.stats = true;
     s.set_settings(want.clone()).expect("speichern");
     assert_eq!(test_session(&dir).settings(), want);
-    want.river = String::new();
-    s.set_settings(want.clone()).expect("speichern");
-    let raw = std::fs::read_to_string(dir.path().join(SETTINGS_FILE)).expect("Datei");
-    assert!(!raw.contains("river"), "Startwert soll kein Feld schreiben: {raw}");
-    assert_eq!(test_session(&dir).settings(), want, "ohne Fassung geladen");
 }
 
+// Alte Dateien laden weiter: mit der Fluss-Fassung, die es nicht mehr gibt (NW14), und ohne die neueren Felder. Beim
+// nächsten Speichern fällt das alte Feld weg.
 #[test]
-fn settings_old_file_and_bad_river() {
+fn settings_old_file_with_river() {
     let dir = TempDir::new();
     let path = dir.path().join(SETTINGS_FILE);
-    std::fs::write(&path, r#"{"music":0.5,"river":"lava","stats":true}"#).expect("schreiben");
-    let got = test_session(&dir).settings();
-    assert!(
-        got.music == 0.5 && got.river.is_empty() && got.stats,
-        "unbekannte Fassung -> Startwert: {got:?}"
-    );
+    for river in ["shader", "tiles", "lava"] {
+        std::fs::write(&path, format!(r#"{{"music":0.5,"river":"{river}","stats":true}}"#)).expect("schreiben");
+        let mut s = test_session(&dir);
+        let got = s.settings();
+        assert!(got.music == 0.5 && got.stats, "{river}: {got:?}");
+        s.set_settings(got).expect("speichern");
+        let raw = std::fs::read_to_string(&path).expect("Datei");
+        assert!(!raw.contains("river"), "{raw}");
+    }
     std::fs::write(&path, r#"{"music":0.5}"#).expect("schreiben");
     let got = test_session(&dir).settings();
-    assert!(got.river.is_empty() && !got.stats, "alte Datei: {got:?}");
+    assert!(got.music == 0.5 && !got.stats, "alte Datei: {got:?}");
 }
 
 // Blitze, Anleitung und „Anleitung gesehen“ (B-809, AC-07, AC-09) überleben Speichern und einen Neustart der Session;
@@ -76,25 +75,24 @@ fn settings_file_format_like_go() {
     let want = GO_DEFAULT.replace("wasd", "pfeile");
     assert_eq!(std::fs::read_to_string(&path).expect("Datei"), want);
     let mut s = default_settings();
-    (s.river, s.dev_mode, s.music, s.flashes_off, s.guide_seen) = (RIVER_TILES.to_string(), true, 0.5, true, 6);
+    (s.dev_mode, s.music, s.flashes_off, s.guide_seen) = (true, 0.5, true, 6);
     (s.controls[0], s.controls[1]) = ("gamepad".to_string(), "pfeile".to_string());
     s.stress.factor = 1.5;
     s.window = "vollbild".to_string();
     save_settings(&path, &s).expect("speichern");
-    assert_eq!(std::fs::read_to_string(&path).expect("Datei"), GO_CUSTOM);
+    // Die Fluss-Fassung aus Go gibt es nicht mehr (NW14)
+    let want = GO_CUSTOM.replace("  \"river\": \"tiles\",\n", "");
+    assert_eq!(std::fs::read_to_string(&path).expect("Datei"), want);
 }
 
-// Eine Datei aus Go lädt ohne Verlust: alle Felder kommen zurück.
+// Eine Datei aus Go lädt: alle Felder kommen zurück, die Fluss-Fassung stört nicht.
 #[test]
 fn settings_go_file_loads() {
     let dir = TempDir::new();
     std::fs::write(dir.path().join(SETTINGS_FILE), GO_CUSTOM).expect("schreiben");
     let got = test_session(&dir).settings();
     assert_eq!(got.music, 0.5);
-    assert_eq!(
-        (got.window.as_str(), got.river.as_str(), got.guide_seen),
-        ("vollbild", "tiles", 6)
-    );
+    assert_eq!((got.window.as_str(), got.guide_seen), ("vollbild", 6));
     assert!(got.flashes_off && !got.guide_off && got.dev_mode);
     assert_eq!(
         (got.controls[0].as_str(), got.controls[1].as_str()),

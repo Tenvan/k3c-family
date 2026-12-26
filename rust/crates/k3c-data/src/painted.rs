@@ -24,6 +24,14 @@ use painted_river::RiverRow;
 /// `FOREST` ist die Ebene der Oberwelt; ihre Farben gelten auch dort, wo keine Ebene gefragt ist.
 pub const FOREST: &str = "forest";
 
+/// Die gemalten Ebenen des Spiels, die Oberwelt zuerst; zu jeder gibt es genau eine Datei `data/painted/<ebene>.json`.
+pub const PAINTED_LEVELS: [&str; 5] = [FOREST, "cave", "mine", "ironhold", "crystal"];
+
+/// Ob `level` eine gemalte Ebene ist.
+pub fn is_level(level: &str) -> bool {
+    PAINTED_LEVELS.contains(&level)
+}
+
 /// Name der Datei einer Ebene unter data/.
 pub fn file(level: &str) -> String {
     format!("painted/{level}.json")
@@ -50,8 +58,6 @@ struct FileRow {
     shade: Shade,
     #[serde(default)]
     trees: bool,
-    #[serde(default)]
-    ceiling: bool,
     #[serde(default = "strokes")]
     water: String,
     #[serde(default, rename = "waterLook")]
@@ -103,8 +109,6 @@ pub struct Painted {
     pub shade: Shade,
     /// Die Bäume der Simulation zeichnet die Welt; sonst bleiben sie Objekte (Wurzeln der Höhle).
     pub trees: bool,
-    /// Die Ebene malt ihre Decke selbst.
-    pub ceiling: bool,
     pub water: String,
     pub water_look: WaterLook,
     /// Eigener Fluss der Ebene; er gilt erst mit [`Painted::flowing`].
@@ -231,7 +235,6 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
         light: f.light,
         shade: f.shade,
         trees: f.trees,
-        ceiling: f.ceiling,
         water: f.water,
         water_look: f.water_look,
         river,

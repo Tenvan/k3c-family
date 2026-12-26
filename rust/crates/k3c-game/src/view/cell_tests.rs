@@ -15,12 +15,12 @@ fn cell_splits_world_and_river() {
         ..Cell::default()
     };
     let got = c.ground_y();
-    assert_eq!(got, 900, "GroundY = {got}, erwartet 900");
-    assert_eq!(c.world_rect(), rect(0, 540, 1920, 900), "WorldRect");
-    assert_eq!(c.river_rect(), rect(0, 900, 1920, 1080), "RiverRect");
+    assert_eq!(got, 853, "GroundY = {got}, erwartet 853");
+    assert_eq!(c.world_rect(), rect(0, 540, 1920, 853), "WorldRect");
+    assert_eq!(c.river_rect(), rect(0, 853, 1920, 1080), "RiverRect");
     c.camera = new_camera(c.rect, 10.0, 32.0);
     let y = c.screen_y(2.0);
-    assert!(near(y, 900.0 - 64.0), "ScreenY(2) = {y}");
+    assert!(near(y, 853.0 - 64.0), "ScreenY(2) = {y}");
 }
 
 #[test]
@@ -38,10 +38,6 @@ fn camera_maps_world_to_screen() {
     assert!(near(x, 1460.0), "eine Unit rechts: {x}");
     let wx = k.world_x(k.screen_x(87.5));
     assert!(near(wx, 87.5), "WorldX(ScreenX) = {wx}");
-    let x = k.parallax_x(5.0, 0.0);
-    assert!(near(x, 5.0 * 20.0 + 1440.0), "Faktor 0 steht: {x}");
-    let x = k.parallax_x(100.0, 1.0);
-    assert!(near(x, k.screen_x(100.0)), "Faktor 1 wie Boden: {x}");
     let (l, r) = k.span();
     assert!(near(l, 76.0) && near(r, 124.0), "Span = {l} … {r}");
     assert!(
@@ -107,8 +103,8 @@ fn two_halves_stacked() {
             }
         })
         .collect();
-    assert_eq!(cells[0].ground_y(), 360, "obere Hälfte: Boden");
-    assert_eq!(cells[1].ground_y(), 900, "untere Hälfte: Boden");
+    assert_eq!(cells[0].ground_y(), 313, "obere Hälfte: Boden");
+    assert_eq!(cells[1].ground_y(), 853, "untere Hälfte: Boden");
     for c in &cells {
         assert_eq!(c.world_rect().min, c.rect.min, "Welt beginnt oben in Zelle {}", c.index);
         assert_eq!(c.river_rect().max, c.rect.max, "Fluss endet unten in Zelle {}", c.index);
@@ -133,7 +129,7 @@ fn two_halves_stacked() {
         "Clip untere Hälfte"
     );
     assert!(
-        near(cells[1].screen_y(1.0), 900.0 - 32.0),
+        near(cells[1].screen_y(1.0), 853.0 - 32.0),
         "ScreenY in der unteren Hälfte"
     );
 }

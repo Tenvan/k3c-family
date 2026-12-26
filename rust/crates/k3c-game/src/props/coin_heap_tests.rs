@@ -1,13 +1,10 @@
 //! Haufen: viele Münzen an einer Stelle werden ein Hügel, einzelne bleiben einzeln.
 
-use std::rc::Rc;
-
 use k3c_sim::state::{Coin, World};
 
 use super::coin_heap::heap_of;
 use super::plan::Planner;
 use super::testutil::{StubSheets, camera};
-use crate::art::Painted;
 use crate::view::cell::Camera;
 
 /// Bild und Ort der Münzen `xs` für eine Kamera `k`.
@@ -22,8 +19,7 @@ fn placed(xs: &[f64], k: &Camera) -> Vec<(&'static str, f64)> {
         ..World::default()
     };
     let mut p = Planner::new(Some(StubSheets::rc()));
-    p.art = Some(Rc::new(Painted::default()));
-    p.coins(&w, k);
+    p.heaped_coins(&w, k);
     p.body.iter().map(|i| (i.look.anim, i.x)).collect()
 }
 

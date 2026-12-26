@@ -5,8 +5,8 @@ use crate::pixels::Space;
 use crate::scene::PaintInst;
 use crate::ttf::{ATLAS, quant_px};
 use crate::{
-    Affine, Art, Blend, Canvas, Filter, FontId, Frame, LOGICAL, Lamp, MirrorUniforms, Paint, Pixels, Rect,
-    RiverUniforms, Scene, Sky, Strip, TexId, font,
+    Affine, Art, Blend, Canvas, Filter, FontId, Frame, LOGICAL, Lamp, Paint, Pixels, Rect, Scene, Shot, Sky, Strip,
+    TexId, font,
 };
 
 impl Canvas for Frame {
@@ -68,6 +68,15 @@ impl Canvas for Frame {
 
     fn can_paint(&self) -> bool {
         !self.no_scene
+    }
+
+    fn want_shot(&mut self) -> bool {
+        self.wish = self.can_shoot;
+        self.can_shoot
+    }
+
+    fn take_shot(&mut self) -> Option<Shot> {
+        self.shot.take()
     }
 
     fn scene(&mut self, s: &Scene) -> bool {
@@ -152,27 +161,6 @@ impl Canvas for Frame {
             uv: [src.x / w, src.y / h, src.w / w, src.h / h],
         };
         self.push_quad(t.0, inst);
-    }
-
-    fn river(&mut self, dst: Rect, u: &RiverUniforms) -> bool {
-        if dst.w > 0.0 && dst.h > 0.0 {
-            self.push_river(dst, u);
-        }
-        true
-    }
-
-    fn can_mirror(&self) -> bool {
-        !self.no_mirror
-    }
-
-    fn mirror(&mut self, dst: Rect, u: &MirrorUniforms) -> bool {
-        if self.no_mirror {
-            return false;
-        }
-        if dst.w > 0.0 && dst.h > 0.0 {
-            self.push_mirror(dst, u);
-        }
-        true
     }
 
     fn mesh(&mut self, t: TexId, verts: &[Vertex], idx: &[u16]) {

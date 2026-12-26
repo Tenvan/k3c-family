@@ -1,5 +1,4 @@
-//! Gemalte Effekte (Entscheidung 015): In gemalten Stufen treten Blätter aus `gemalt/effekte` an die Stelle der Kreise und
-//! Ringe. Staub liegt in der Farbe und nimmt das Licht der Szene an, Glühendes wird addiert und wirft ein kurzes Punktlicht.
+//! Gemalte Effekte (Entscheidung 015): Die Blätter liegen unter `gemalt/effekte`. Staub liegt in der Farbe und nimmt das Licht der Szene an, Glühendes wird addiert und wirft ein kurzes Punktlicht.
 //! Hier stehen Pinsel und feste Streuung; welches Blatt ein Ereignis zeigt, sagt `painted_leaves`, Zeichen am Boden und an
 //! Figuren zeichnet `painted_marks`, Geschosse, Münzen und das Fest `painted_shots`.
 
@@ -20,7 +19,7 @@ use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer};
 
-pub use crate::art::effect_sheets::{NEEDED, art_for, missing};
+pub use crate::art::effect_sheets::art_for;
 
 pub const GLOW: &str = "effekte/schein";
 pub const SPARK: &str = "effekte/lichtfunke";
@@ -89,9 +88,19 @@ impl<'a> Show<'a> {
         Place::new(self.b.v.x(x), WALK - up * UNIT)
     }
 
+    /// Das Blatt eines Effekts. Fehlt es, bleibt seine Stelle leer, und Tests erfahren davon.
+    pub fn leaf_of(&self, id: &str, anim: &str) -> Option<&'a Clip> {
+        let clip = self.art.clip(id, anim);
+        #[cfg(test)]
+        if clip.is_none() {
+            crate::art::asked::lack(id, anim);
+        }
+        clip
+    }
+
     /// Leuchtendes Bild `i` eines Blatts.
     pub fn shine(&mut self, id: &str, i: i64, at: Place, tint: Rgb, k: f32) {
-        if let Some(c) = self.art.clip(id, IDLE)
+        if let Some(c) = self.leaf_of(id, IDLE)
             && let Some(tex) = c.glow
         {
             self.b.stamp(&Clip { tex, ..*c }, i, at, &light(tint, k));
@@ -100,7 +109,7 @@ impl<'a> Show<'a> {
 
     /// Deckt mit der Farbebene eines Blatts ab, getönt und ohne Licht der Szene.
     pub fn cover(&mut self, id: &str, i: i64, at: Place, tint: Rgb, alpha: f32) {
-        if let Some(c) = self.art.clip(id, IDLE) {
+        if let Some(c) = self.leaf_of(id, IDLE) {
             let paint = Paint {
                 tint,
                 alpha,
@@ -117,7 +126,7 @@ impl<'a> Show<'a> {
 
     /// Lichtstrich von (x0, y0) nach (x1, y1) in Punkten des Vorbilds: der Schein, in die Länge gezogen.
     pub fn streak(&mut self, (x0, y0): (f32, f32), (x1, y1): (f32, f32), wide: f32, tint: Rgb, k: f32) {
-        let Some(c) = self.art.clip(GLOW, IDLE) else {
+        let Some(c) = self.leaf_of(GLOW, IDLE) else {
             return;
         };
         let (dx, dy, s) = (x1 - x0, y1 - y0, self.b.v.s);
@@ -169,7 +178,7 @@ impl<'a> Show<'a> {
             let anim = luck.pick(l.anims).copied().unwrap_or(IDLE);
             let (flip, lean) = (luck.chance(0.5), luck.between(-l.lean, l.lean));
             let (size, shift) = (luck.between(0.88, 1.14), luck.between(-0.12, 0.12));
-            let Some(c) = self.art.clip(l.id, anim) else {
+            let Some(c) = self.leaf_of(l.id, anim) else {
                 continue;
             };
             let i = c.at(t - l.delay);
@@ -251,14 +260,14 @@ impl<'a> Show<'a> {
         }
         let (x, dir) = p.map_or((e.x, 1.0), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
         let at = self.at(x + 0.55 * dir, 1.9).sized(1.15).flipped(dir < 0.0);
-        if let Some(c) = self.art.clip(SWING, IDLE).filter(|c| c.at(t) < c.frames) {
+        if let Some(c) = self.leaf_of(SWING, IDLE).filter(|c| c.at(t) < c.frames) {
             self.shine(SWING, c.at(t), at, [1.0; 3], 1.0);
         }
     }
 }
 
 impl Fx {
-    /// Zeichnet, was hinter die Figuren gehört (nur in gemalten Stufen). Fragt nach den Blättern wie `draw_painted`, damit
+    /// Zeichnet, was hinter die Figuren gehört. Fragt nach den Blättern wie `draw_painted`, damit
     /// beide Hälften desselben Feuers im selben Bild erscheinen.
     fn draw_behind(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
         let stage = f.seat(c.player).and_then(|s| f.stage(s.stage));
@@ -276,18 +285,18 @@ impl Fx {
         }
     }
 
-    /// Zeichnet die Effekte der Zelle gemalt; `false` = Papierschnitt.
-    pub(super) fn draw_painted(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) -> bool {
+    /// Zeichnet die Effekte der Zelle.
+    pub(super) fn draw_painted(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
         let stage = f.seat(c.player).and_then(|s| f.stage(s.stage));
         let (Some(st), Some(lib)) = (stage, self.lib.as_ref()) else {
-            return false;
+            return;
         };
         let Some(w) = st.world.as_deref() else {
-            return false;
+            return;
         };
         let art = art_for(&lib.borrow(), &st.level).filter(|_| dst.can_paint());
         let Some(art) = art else {
-            return false;
+            return;
         };
         let own = self.stage(st.index);
         let now = self.time.at(f.clock);
@@ -325,7 +334,6 @@ impl Fx {
                 self.paint.borrow_mut().rising(dst, e, Some(&mut l.font), c, p, k * 0.8);
             }
         }
-        true
     }
 }
 

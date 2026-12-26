@@ -1,7 +1,5 @@
-//! Aufnahme und Ablage der Ende-zu-Ende-Bilder (RU32.3), Gegenstück zu `native/k3c-game/e2e/images_test.go`.
-//! Bilder liegen unter `K3C_E2E_OUT` (Standard `.work/e2e`): `go/{a,b}` (Go-EXE, von `go test ./e2e -run TestFlowImages`),
-//! `rust/{a,b}` (diese Tests), je `shot-NN.png` und `stationen.txt`; Bildpaare unter `paare/`, Kennzahlen in
-//! `vergleich.json`. Nichts davon wird eingecheckt.
+//! Aufnahme und Ablage der Ende-zu-Ende-Bilder (RU32.3). Bilder liegen unter `K3C_E2E_OUT` (Standard `.work/e2e`):
+//! `rust/{a,b}`, je `shot-NN.png` und `stationen.txt`. Nichts davon wird eingecheckt.
 
 use k3c_det::golden;
 use serde_json::Value;
@@ -36,14 +34,9 @@ pub fn out_dir() -> PathBuf {
         .map_or_else(|| repo().join(".work/e2e"), PathBuf::from)
 }
 
-/// Ordner der gesicherten Go-Bilder der Stationen (`testdata/rust/e2e/go/a`, RU58.2): die Referenz, keine Go-EXE nötig.
-pub fn go_reference_dir() -> PathBuf {
-    golden::testdata().join("rust/e2e/go/a")
-}
-
-/// Ist die gerenderte Grafik da (`task gen:paper`)? Wie Go: das Manifest der Tanne.
+/// Ist die gemalte Grafik da (`task gen:gemalt`)?
 pub fn grafik_da() -> bool {
-    exe_root().join("public/grafik/objekte/tanne/manifest.json").is_file()
+    exe_root().join("public/grafik/gemalt").is_dir()
 }
 
 /// Name des Bildes der Station mit Nummer `i` (ab 0).

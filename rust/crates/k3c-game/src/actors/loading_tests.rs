@@ -36,7 +36,7 @@ fn stage(index: i64, level: &str) -> Stage {
 }
 
 /// Spieler 1 steht im Wald, Spieler 2 kommt in der Höhle an, die noch lädt. Bis sie fertig ist, zeichnet in seiner Hälfte
-/// niemand; ihre Figuren dürfen darum keine alten Rig-Bilder anfordern. Sonst fiele das Lesen und Hochladen in das nächste
+/// niemand; ihre Figuren dürfen darum nichts nachfordern. Sonst fiele das Lesen und Hochladen in das nächste
 /// Bild der anderen Hälfte (gemessen 28 bis 49 ms in einem Bild).
 #[test]
 fn ladende_ebene_fordert_keine_alten_figuren_an() {

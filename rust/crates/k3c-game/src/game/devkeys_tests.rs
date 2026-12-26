@@ -6,7 +6,7 @@ use super::*;
 use crate::game::Args;
 use crate::game::play_testutil::play_game_with;
 use crate::game::testutil::{FakeSim, Probe};
-use crate::view::settings::{RIVER_TILES, default_settings};
+use crate::view::settings::default_settings;
 
 /// Setzt die Eingabe des Takts so, dass genau die Tasten in `down` frisch gedrückt sind (Go: `keysDown`).
 pub(super) fn keys_down(g: &mut Game, down: &[Key]) {
@@ -26,45 +26,36 @@ pub(super) fn dev_game(dev: bool) -> (Game, Probe) {
     (g, probe)
 }
 
-// AC-05 (B-816): F3 ändert die Fluss-Fassung in den Einstellungen und kehrt beim zweiten Druck zurück; der Rest der
-// Einstellungen bleibt, F2 allein ändert die Fluss-Fassung nicht.
+// AC-05 (B-816): F2 schaltet die Leistungsanzeige in den Einstellungen um und kehrt beim zweiten Druck zurück; der Rest der
+// Einstellungen bleibt. F3 ist frei.
 #[test]
-fn dev_key_river_toggles() {
+fn dev_key_stats_toggles() {
     let (mut g, probe) = dev_game(false);
     keys_down(&mut g, &[Key::F3]);
     g.dev_keys();
-    let set = probe.set.borrow().clone();
-    assert_eq!(set.len(), 1, "F3: {set:?}");
-    assert!(!set[0].river.is_empty() && !set[0].stats, "F3: {set:?}");
-    assert!(
-        (set[0].music - 1.0).abs() < f64::EPSILON,
-        "Rest der Einstellungen bleibt"
-    );
-    let first = set[0].river.clone();
-    g.frame.settings = set[0].clone();
-    g.dev_keys();
-    let set = probe.set.borrow().clone();
-    assert!(
-        set.len() == 2 && set[1].river != first && !set[1].river.is_empty(),
-        "zweiter Druck: {set:?}"
-    );
-    g.frame.settings = set[1].clone();
+    assert!(probe.set.borrow().is_empty(), "F3 ist frei: {:?}", probe.set.borrow());
     keys_down(&mut g, &[Key::F2]);
-    g.dev_keys();
-    let set = probe.set.borrow().clone();
-    assert!(
-        set.len() == 3 && set[2].river == set[1].river && set[2].stats,
-        "F2: {set:?}"
-    );
+    for on in [true, false] {
+        g.dev_keys();
+        let set = probe.set.borrow_mut().pop().expect("gespeichert");
+        assert_eq!(
+            set,
+            Settings {
+                stats: on,
+                ..default_settings()
+            }
+        );
+        g.frame.settings = set;
+    }
 }
 
-// Ohne Taste, im Aufnahme-Modus und vor dem ersten Frame wird nichts gespeichert; beide Tasten zugleich: ein Speichern.
+// Ohne Taste, im Aufnahme-Modus und vor dem ersten Frame wird nichts gespeichert.
 #[test]
 fn dev_key_ignored() {
     let (mut g, probe) = dev_game(false);
     keys_down(&mut g, &[Key::A]);
     g.dev_keys();
-    keys_down(&mut g, &[Key::F3, Key::F2]);
+    keys_down(&mut g, &[Key::F2]);
     g.args.shots = "x".to_string();
     g.dev_keys();
     g.args.shots.clear();
@@ -74,10 +65,7 @@ fn dev_key_ignored() {
     g.frame.settings = default_settings();
     g.dev_keys();
     let set = probe.set.borrow().clone();
-    assert!(
-        set.len() == 1 && !set[0].river.is_empty() && set[0].stats,
-        "beide Tasten: {set:?}"
-    );
+    assert!(set.len() == 1 && set[0].stats, "F2: {set:?}");
 }
 
 #[test]
@@ -86,14 +74,10 @@ fn apply_dev_args() {
     g.apply_dev_args();
     assert!(probe.set.borrow().is_empty(), "ohne Schalter gespeichert");
     g.args = Args {
-        river: RIVER_TILES.to_string(),
         stats: true,
         ..g.args.clone()
     };
     g.apply_dev_args();
     let set = probe.set.borrow().clone();
-    assert!(
-        set.len() == 1 && set[0].river == RIVER_TILES && set[0].stats,
-        "--river --stats: {set:?}"
-    );
+    assert!(set.len() == 1 && set[0].stats, "--stats: {set:?}");
 }

@@ -8,12 +8,6 @@ use super::stress_limits::default_stress;
 pub const DEFAULT_LANGUAGE: &str = "de";
 pub const LANGUAGE_ENGLISH: &str = "en";
 
-// Fassungen des Flusses (Settings.River, B-816); world kennt keine weiteren.
-/// Fluss mit Kage-Shader
-pub const RIVER_SHADER: &str = "shader";
-/// Fluss aus Wellen-Kacheln
-pub const RIVER_TILES: &str = "tiles";
-
 // Anzeige-Modi (Settings.Window, B-826): "" ist das Fenster mit Rahmen, der Null-Wert und Standard.
 /// Fenster mit Rahmen
 pub const WINDOW_FRAMED: &str = "";
@@ -38,9 +32,6 @@ pub struct Settings {
     pub window: String,
     /// DefaultLanguage oder LanguageEnglish
     pub language: String,
-    /// River ist die Fassung des Flusses (F3, B-816): "" = Startwert (K3C_RIVER, sonst Shader), sonst RiverShader oder
-    /// RiverTiles. Kein Eintrag im Optionen-Menü; local speichert nur einen gewählten Wert.
-    pub river: String,
     /// Stats zeigt Bildrate und Rechenzeit (Update/Draw in ms) in StatsRectLines (F2, B-816).
     pub stats: bool,
     /// FlashesOff schaltet die Bildschirmblitze ab (Optionen › Blitze, B-809; fx). Der Null-Wert ist der Standard „an“.
@@ -77,17 +68,13 @@ pub fn default_settings() -> Settings {
 
 impl Settings {
     /// Normalized begrenzt die Lautstärken auf 0 … 1 (NaN = Standard), setzt eine unbekannte Sprache auf
-    /// DefaultLanguage, eine unbekannte Fluss-Fassung auf "", negative GuideSeen auf 0 und die Eingabe-Profile auf
-    /// gültige (profile.go). SetSettings und das Laden wenden es an.
+    /// DefaultLanguage, negative GuideSeen auf 0 und die Eingabe-Profile auf gültige (profile.go). SetSettings und das Laden wenden es an.
     pub fn normalized(&self) -> Settings {
         let d = default_settings();
         let mut s = self.clone();
         (s.music, s.effects) = (volume(s.music, d.music), volume(s.effects, d.effects));
         if s.language != LANGUAGE_ENGLISH {
             s.language = DEFAULT_LANGUAGE.into();
-        }
-        if s.river != RIVER_SHADER && s.river != RIVER_TILES {
-            s.river = String::new();
         }
         if s.window != WINDOW_BORDERLESS && s.window != WINDOW_FULLSCREEN {
             s.window = WINDOW_FRAMED.into();
@@ -99,16 +86,6 @@ impl Settings {
         }
         s.stress = s.stress.normalized();
         s
-    }
-
-    /// NextRiver liefert die andere Fassung des Flusses: ausgehend von River bzw. bei "" von start (der Startwert der
-    /// Welt, RiverShader oder RiverTiles).
-    pub fn next_river(&self, start: &str) -> &'static str {
-        let cur = if self.river.is_empty() { start } else { &self.river };
-        if cur == RIVER_TILES {
-            return RIVER_SHADER;
-        }
-        RIVER_TILES
     }
 }
 

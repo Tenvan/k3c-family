@@ -17,9 +17,7 @@ mod headless;
 mod input;
 pub mod log;
 mod measure;
-mod mirror;
 mod pixels;
-mod river;
 mod runner;
 mod scene;
 mod shape;
@@ -28,14 +26,12 @@ mod ttf;
 pub use affine::Affine;
 pub use audio::{AudioOut, Echo, Hall, Limiter, NullAudio, Pcm, Room, SoundId, VoiceId, open_audio, open_audio_with};
 pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
-pub use batch::{Frame, INST_BYTES, Inst, Kind, MirrorCall, RiverCall, Run, SceneCall, VERT_BYTES, Vertex};
+pub use batch::{Frame, INST_BYTES, Inst, Kind, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
-pub use headless::{NullCanvas, run_headless};
+pub use headless::{NullCanvas, run_headless, run_headless_on};
 pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
 pub use measure::{Measure, Summary};
-pub use mirror::{MirrorUniforms, mirror_fragment};
 pub use pixels::{Pixels, Strip};
-pub use river::{RiverUniforms, river_fragment};
 pub use runner::Runner;
 pub use scene::{
     Art, CURTAINS, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, SURGE, SURGE_STEPS, Scene, Sky,
@@ -77,6 +73,14 @@ pub enum Blend {
     Over,
     /// Ziel × Quelle je Farbkanal, die Deckkraft des Ziels bleibt (Lichtkarte, `lightdraw.go`).
     Multiply,
+}
+
+/// Das fertige Bild, wie es im Fenster steht: RGBA8 in Punkten der Fläche, Zeilen von oben.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Shot {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
 }
 
 /// Handle einer hochgeladenen Textur.
@@ -142,20 +146,14 @@ pub trait Canvas {
     fn stroke_line(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: [f32; 4]);
     /// Gefülltes einfaches Polygon aus Geraden (konvex oder konkav).
     fn fill_path(&mut self, points: &[[f32; 2]], color: [f32; 4]);
-    /// Fluss-Shader (`river.kage`): zeichnet das Rechteck `dst` mit den Uniforms `u`; Clip, Ebene und Reihenfolge wie bei
-    /// [`Canvas::rect`]. `false` = nicht unterstützt, der Aufrufer fällt auf Kacheln zurück.
-    fn river(&mut self, _dst: Rect, _u: &RiverUniforms) -> bool {
+    /// Wünscht das fertige Bild, das diese Aufrufe ergeben; ab dem nächsten Bild liegt es in [`Canvas::take_shot`].
+    /// `false` = die Fläche lässt sich nicht lesen, es kommt keins.
+    fn want_shot(&mut self) -> bool {
         false
     }
-    /// Spiegel-Shader (RU55.3): zeichnet in `dst` die Spiegelung des bisher über der Gehlinie Gezeichneten (siehe
-    /// [`MirrorUniforms`]); Clip, Ebene und Reihenfolge wie bei [`Canvas::rect`]. `false` = nicht unterstützt, der Aufrufer
-    /// zeichnet die Wellen.
-    fn mirror(&mut self, _dst: Rect, _u: &MirrorUniforms) -> bool {
-        false
-    }
-    /// Ob [`Canvas::mirror`] zeichnet (vorab fragen, um die Wellen zu sparen).
-    fn can_mirror(&self) -> bool {
-        false
+    /// Das gewünschte Bild, sobald es gelesen ist; jedes nur einmal.
+    fn take_shot(&mut self) -> Option<Shot> {
+        None
     }
     /// Legt Platz für ein Bild wie `like` an; den Inhalt bringt [`Canvas::texture_rows`], auch über mehrere Bilder verteilt.
     /// `normal` ist ein so angelegtes Bild mit den Normalen: dasselbe Raster in beliebiger Auflösung, mehrere Farben können es
@@ -186,7 +184,8 @@ pub trait Canvas {
         }
         t
     }
-    /// Ob gemalte Szenen gehen; sonst zeichnet das Spiel den Papierschnitt.
+    /// Ob gemalte Szenen gehen. Das Spiel fragt einmal beim Start und meldet sonst einen Fehler; danach fragen nur die Teile,
+    /// die ohne Szene weniger zeichnen.
     fn can_paint(&self) -> bool {
         false
     }
@@ -197,7 +196,7 @@ pub trait Canvas {
     }
     /// Gemaltes Stück in der laufenden Szene, sonst wie [`Canvas::sprite_tf`]; `None` = ohne Bild (Flächen der Szene).
     fn paint(&mut self, _t: Option<TexId>, _src: Rect, _tf: Affine, _p: &Paint) {}
-    /// Beleuchtet einfache Sprites und Netze (Papierfiguren, Icons in der Welt) wie gemalte Figuren, solange eine gemalte
+    /// Beleuchtet einfache Sprites und Netze (Icons in der Welt) wie gemalte Figuren, solange eine gemalte
     /// Szene läuft; Rechtecke, Formen und Texte bleiben, wie sie sind.
     fn shade(&mut self, _on: bool) {}
     /// Grafikspeicher aller Texturen in Byte (Bilder, Normalen, Verkleinerungsstufen).

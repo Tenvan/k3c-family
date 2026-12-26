@@ -13,10 +13,10 @@ use super::painted::Works;
 use super::plan::{Item, Planner, Shape};
 use super::testutil::FixedSimView;
 use super::veins::{MARKED, is_vein};
-use crate::art::Painted;
 use crate::art::brush::UNIT;
 use crate::art::dry::sheets;
 use crate::art::record::Record;
+use crate::art::{Config, Library, Painted};
 use crate::view::cell::{Camera, Cell, new_camera, rect};
 
 const CRYSTAL: &str = "objekte/ader-kristall";
@@ -69,8 +69,7 @@ fn planned(art: &Rc<Painted>, level: &str, nodes: Vec<ResourceNode>) -> Planner 
         ..Default::default()
     };
     w.biome = k3c_data::biome::load(level, &biome(level).to_string()).unwrap();
-    let mut p = Planner::new(None);
-    p.art = Some(Rc::clone(art));
+    let mut p = Planner::new(Some(art.clone()));
     p.plan(Some(&w), None, &camera(20.0), 0.0, &FixedSimView::default());
     p
 }
@@ -93,7 +92,8 @@ fn drawn(art: &Painted, items: &[Item]) -> Record {
     };
     let (mut dst, lit) = (Record::default(), true);
     let works = Works { art, clock: 0.0, lit };
-    super::paint::Painter::default().paint(&mut dst, items, (None, Some(&works)), &c, 0.0);
+    let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Grafik");
+    super::paint::paint(&mut dst, items, (&mut lib, &works), &c, 0.0);
     dst
 }
 
@@ -130,9 +130,9 @@ fn jede_ader_hat_ein_blatt_unmarkiert_und_markiert() {
     }
 }
 
-/// Ohne eigenes Zeichen am Blatt bleibt das Schild.
+/// Der Findling trägt kein eigenes Zeichen, neben ihm steht das Schild.
 #[test]
-fn ohne_blatt_bleibt_das_schild() {
+fn am_findling_steht_das_schild() {
     let Some(art) = sheets(&[
         "objekte/felsen-gross",
         "objekte/felsen-klein",
@@ -140,16 +140,12 @@ fn ohne_blatt_bleibt_das_schild() {
     ]) else {
         return;
     };
-    let p = planned(
-        &art,
-        "mine",
-        vec![node("rock", 20.0, "", true), node("copperVein", 30.0, "", true)],
-    );
+    let p = planned(&art, "mine", vec![node("rock", 20.0, "", true)]);
     let signs = looks(&p.body)
         .iter()
         .filter(|l| l.0 == "objekte/schild-spitzhacke")
         .count();
-    assert_eq!(signs, 2);
+    assert_eq!(signs, 1);
 }
 
 /// Karren und Hacke der Ader bleiben frei: Kein Findling liegt darüber.

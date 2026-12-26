@@ -1,6 +1,5 @@
-//! Menüseiten über der lebenden Welt (Vorbild: Vorschau S3): Schrift ohne Karten auf einem dunklen Verlauf links, die
-//! Auswahl in Gold mit Krone und Strich. Gilt, sobald hinter dem Menü eine gemalte Welt steht (`Ground::World`), sonst
-//! bleibt die Seite auf Papier (`draw.rs`).
+//! Menüseiten (Vorbild: Vorschau S3): Schrift ohne Karten auf einem dunklen Verlauf links, die Auswahl in Gold mit Krone
+//! und Strich. Dahinter steht eine gemalte Welt (`Ground::World`) oder ein dunkler Grund (`Ground::Dark`, `draw.rs`).
 
 use k3c_platform::{Canvas, Rect};
 
@@ -21,17 +20,13 @@ const GAP: f64 = 50.0;
 /// Breite eines Streifens im Verlauf (px bei 1080p); schmal genug, dass keine Stufe zu sehen ist.
 const STRIP: f64 = 5.0;
 
-/// Maße der Seite; `Geom` teilen sich Weltbild und Vorschau mit den Papierseiten.
+/// Maße der Seite; `Geom` teilt sich die Vorschau des Spielstands.
 #[allow(clippy::cast_precision_loss)]
 pub fn geom(win: Rectangle, pg: &Page) -> Geom {
     let k = win.dy() as f64 / 1080.0;
     let (x0, y0) = (win.min.x as f64, win.min.y as f64);
     let top = 306.0;
-    let end = if pg.hero.on {
-        930.0
-    } else {
-        top + 60.0 * pg.n as f64 + 26.0
-    };
+    let end = top + 60.0 * pg.n as f64 + 26.0;
     Geom {
         win,
         k,
@@ -41,7 +36,6 @@ pub fn geom(win: Rectangle, pg: &Page) -> Geom {
         row_w: 700.0 * k,
         row_top: y0 + top * k,
         row_h: 60.0 * k,
-        row_gap: 0.0,
         note_y: y0 + end * k,
         hint_y: y0 + 1018.0 * k,
         title_px: 84.0 * k,
@@ -197,9 +191,6 @@ impl Painter {
                 arrow(dst, g.row_x + g.row_w / 2.0, y, 9.0 * k, up, a);
             }
         }
-        if pg.hero.on {
-            self.world_hero(dst, &g, pg, a);
-        }
         if pg.preview.on {
             self.world_preview(dst, &g, &pg.preview, a);
         }
@@ -303,28 +294,6 @@ impl Painter {
             // Das Siegel steht vor dem Wert, der Wert bleibt in der Flucht der übrigen Zeilen
             let at = (vx - 0.45 * g.row_h, y + 0.52 * g.row_h);
             self.wax_seal(dst, r.badge, at, 0.74 * g.row_h, a);
-        }
-    }
-
-    /// Das große Bild der Weltauswahl mit feinem goldenem Rand, Name und Pfeilen.
-    fn world_hero(&mut self, dst: &mut dyn Canvas, g: &Geom, pg: &Page, a: f64) {
-        let h = &pg.hero;
-        let (x, y, w, _) = g.hero_rect();
-        let ht = 0.5625 * w;
-        let b = (2.0 * g.k).max(1.0);
-        self.rect(dst, x - b, y - b, w + 2.0 * b, ht + 2.0 * b, fade(GOLD, 0.8 * a));
-        self.rect(dst, x, y, w, ht, fade(DUSK, a));
-        self.art_box(dst, &h.art, x, y, w, ht);
-        let ny = y + ht + 18.0 * g.k;
-        let name = h.name.clone();
-        let size = 1.2 * g.row_px;
-        let (nw, _) = self.measure(&name, size);
-        self.with_title(|f| gilt::draw(dst, f, GILT, &name, (x + (w - nw) / 2.0, ny), size, a));
-        if h.left {
-            self.text(dst, "<", x + 0.06 * w, ny, size, fade(PALE, a));
-        }
-        if h.right {
-            self.text(dst, ">", x + 0.92 * w, ny, size, fade(PALE, a));
         }
     }
 

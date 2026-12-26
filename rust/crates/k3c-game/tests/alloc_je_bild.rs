@@ -1,8 +1,8 @@
 //! RU42 (B-1075): Allokationen je Bild der Wiedergabe gegen `NullCanvas`, gezaehlt je Thread von `k3c-alloc-probe`.
 //! Nach 120 Aufwaermbildern zaehlt jedes Bild `step` plus `draw`. Die Obergrenze `MAX_ALLOCS_JE_BILD` steht fest:
 //! Der Test schlaegt fehl, wenn ein Bild mehr allokiert. Sinkt der Wert, die Grenze mit absenken (Ratsche).
-//! Die gerenderte Grafik (`task gen:paper`) ist nicht eingecheckt: Ohne sie ueberspringt der Test wie `still_*`;
-//! `K3C_GRAFIK_DIR` zeigt auf einen anderen Ordner, `K3C_STILL_REQUIRE=1` macht das Fehlen zum Fehler.
+//! Die gemalte Grafik (`task gen:gemalt`) ist nicht eingecheckt: Ohne sie ueberspringt der Test; `K3C_GRAFIK_DIR` zeigt
+//! auf einen anderen Ordner, `K3C_PAINTED_REQUIRE=1` macht das Fehlen zum Fehler. Das erste Bild laedt alles und zaehlt nicht.
 //!
 //! `cargo test --release -p k3c-game --test alloc_je_bild -- --nocapture` nennt Mittel, Maximum und Summe.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode: Fehlschlag ist der Befund
@@ -19,29 +19,23 @@ static ALLOC: CountingAlloc = CountingAlloc;
 
 const WARMUP: usize = 120;
 /// Obergrenze der Allokationen in einem Bild (`step` + `draw`) nach dem Aufwaermen.
-/// Gemessen 2026-11-18 nach RU44 (deterministisch): Maximum 782 (step 782, draw 19), Mittel 460.9, alle 179 Bilder
-/// allokieren (vorher 805, step 788, draw 29, Mittel 478). Rest: `World::clone` je Takt in `step` (B-1077, braucht
-/// Aenderungen in k3c-sim) und neue Figuren/Texte in `draw` (B-1078, `PERF`-Marken); Ziel 0, Grenze beim Abbau mitsenken.
-/// RU53 (B-1106): 786, weil `action_hint` jetzt `train_at`/`trade_at` der Sim ruft (vorher Shims ohne Allokation); Abbau mit B-1078.
-/// B-1257 (Entscheidung Ralf): auf den auf `main` gemessenen Stand 941 angehoben (Maximum je Bild nach dem Aufwärmen,
-/// ohne Änderung am Spielverhalten oder an den Standbildern). Die Grenze war seit RU53 überschritten, der Test rot.
-/// Abbau von `World::clone` je Takt (B-1077) und `draw`-Allokationen (B-1078) senkt sie wieder; dann mitsenken.
-const MAX_ALLOCS_JE_BILD: u64 = 941;
+/// Gemessen 2026-12-25 mit der gemalten Grafik (NW14.2, deterministisch, Debug und Release gleich): Maximum 743 (step 743,
+/// draw 1), Mittel 419,0, alle 179 Bilder allokieren. Vorher 941 (B-1257), mit Papier zuletzt 745 (draw 19). Rest:
+/// `World::clone` je Takt in `step` (B-1077, braucht Aenderungen in k3c-sim); Ziel 0, Grenze beim Abbau mitsenken.
+const MAX_ALLOCS_JE_BILD: u64 = 743;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
 fn grafik_da() -> bool {
-    let dir = k3c_game::still::config(&root(), None).grafik_dir;
-    let probe = std::fs::read_dir(dir.join("hintergruende"))
+    let dir = k3c_game::art::repo_config(&root()).grafik_dir;
+    let probe = std::fs::read_dir(dir.join("gemalt/landschaft"))
         .is_ok_and(|d| d.flatten().any(|e| e.path().join("manifest.json").is_file()));
     if !probe {
-        assert!(
-            std::env::var("K3C_STILL_REQUIRE").is_err(),
-            "gerenderte Grafik fehlt (task gen:paper)"
-        );
-        eprintln!("uebersprungen: gerenderte Grafik fehlt (task gen:paper oder K3C_GRAFIK_DIR)");
+        const MISSING: &str = "gemalte Grafik fehlt (task gen:gemalt)";
+        assert!(std::env::var_os("K3C_PAINTED_REQUIRE").is_none(), "{MISSING}");
+        eprintln!("uebersprungen: {MISSING}");
     }
     probe
 }
@@ -53,8 +47,8 @@ fn allokationen_je_bild_unter_obergrenze() {
     }
     let file = root().join("testdata/rust/trace/nacht-300.jsonl.gz");
     let t = load_stream(&file).expect("Aufzeichnung laden");
-    let mut app = ReplayApp::with_config(t, Some(k3c_game::still::config(&root(), None)));
-    let (input, mut canvas) = (InputState::default(), NullCanvas::default());
+    let mut app = ReplayApp::with_config(t, Some(k3c_game::art::repo_config(&root())));
+    let (input, mut canvas) = (InputState::default(), NullCanvas::painting());
     app.draw(&mut canvas, 0.0);
     for _ in 0..WARMUP {
         app.step(&input, STEP);
@@ -78,6 +72,7 @@ fn allokationen_je_bild_unter_obergrenze() {
         mit += u64::from(c.allocs > 0);
     }
     assert!(n > 0, "keine Bilder nach dem Aufwaermen");
+    assert!(canvas.painted > 0, "nichts Gemaltes gezeichnet");
     println!(
         "Bilder: {n} · Allokationen je Bild: Mittel {:.1}, Maximum {max} (step {max_step}, draw {max_draw}) · Bilder mit Allokation: {mit} · Summe {summe} ({bytes} Bytes)",
         summe as f64 / n as f64

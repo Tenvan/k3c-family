@@ -1,11 +1,11 @@
 //! Port von `native/k3c-game/props/plan.go` (Teil 1: Typen, Puffer, `plan`). Zeichenliste einer Zelle: aus Welt,
 //! abgeleitetem Zustand und Kamera entsteht eine Liste von Bildern und Formen in Welt-Maßen (Units, Höhe über dem
 //! Boden), hinten nach vorn. Rein, ohne Zeichen-Stack; `paint` zeichnet sie.
+//! Ein fehlendes gemaltes Blatt lässt seine Stelle leer und fällt in den Tests auf (`Planner::piece`).
 //! Reihenfolge wie die Tiefen im Browser (worldRenderer.ts): Burg, feste Objekte und Natur (0), Hintergrundmauer (1),
 //! Bauplätze (2), Plantage und Truhen (3), Münzen (6); Schilder, Balken und Texte danach (top).
 //! `castle` steht in `plan_castle.rs`, `entities` und `nodes` in `plan_entities.rs`.
 
-use std::cell::RefCell;
 use std::rc::Rc;
 
 use k3c_sim::state::World;
@@ -17,16 +17,16 @@ use super::plan_board::Boards;
 use super::simview::SimView;
 use super::sites::Texts;
 use crate::actors::catalog::UNIT_PX;
+use crate::art::Painted;
 use crate::art::skins::{Skins, world_skins};
-use crate::art::{Library, Painted, Sheet};
 use crate::view::cell::Camera;
 
-/// `px` rechnet Spiel-Pixel des Browsers in Units um (Papier-Rahmen sind in Spiel-Pixeln, 32 je Kachel).
+/// `px` rechnet Spiel-Pixel des Browsers in Units um (32 je Kachel).
 pub fn px(v: f64) -> f64 {
     v / UNIT_PX
 }
 
-/// `Shape` ist die Art eines Eintrags der Zeichenliste (Reihenfolge wie die `iota`-Konstanten in Go).
+/// `Shape` ist die Art eines Eintrags der Zeichenliste.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Shape {
     /// Bild `look`, Fuß bei (x, y), Startframe `phase`, vertikal `sy`
@@ -36,23 +36,13 @@ pub enum Shape {
     Tiles,
     /// Rechteck Mitte x, Unterkante y, Größe w × h
     Rect,
-    /// Rechteck-Rahmen wie `Rect`, Linienbreite `size`
-    Frame,
-    /// Kreis um (x, y) mit Radius w
-    Circle,
-    /// Ring wie `Circle`, Linienbreite `size`
-    Ring,
-    /// Linie (x, y) → (x2, y2), Breite `size`
-    Line,
-    /// Dreieck (Spitze oben) Mitte x, Unterkante y, Größe w × h
-    Tri,
     /// Text Mitte x, Unterkante y, Höhe `size`
     Text,
-    /// Gemalt: Bild `look` als reines Licht, wird addiert
+    /// Bild `look` als reines Licht, wird addiert
     Glow,
-    /// Gemalt: Goldpunkt bei (x, y) mit Radius w, der im Takt `phase` aufleuchtet
+    /// Goldpunkt bei (x, y) mit Radius w, der im Takt `phase` aufleuchtet
     Gem,
-    /// Gemalt: schmaler Balken in Goldfassung, Mitte x, Unterkante y, Breite w, gefüllter Anteil `size`
+    /// Schmaler Balken in Goldfassung, Mitte x, Unterkante y, Breite w, gefüllter Anteil `size`
     Gauge,
 }
 
@@ -65,7 +55,6 @@ pub struct Item {
     pub x: f64,
     pub y: f64,
     pub x2: f64,
-    pub y2: f64,
     pub w: f64,
     pub h: f64,
     pub size: f64,
@@ -79,44 +68,39 @@ pub struct Item {
     pub text: String,
 }
 
-/// `Sheets` liefert die Maße der geladenen Sheets (`art::Library`; `None` im Planer = keine Grafik, dann Platzhalter).
-/// Abweichung von Go: Der Planer braucht nur Breite und Höhe, nicht das Sheet; so kann der Drawer die Bibliothek in
-/// `Rc<RefCell<Library>>` halten (Schrift und Zeichnen brauchen sie veränderlich), ohne Verweise aus der `RefCell`.
+/// Maße und Merkpunkte der gemalten Blätter ([`Painted`]); Tests nehmen feste Größen (`StubSheets`).
 pub trait Sheets {
-    /// Breite und Höhe über dem Fuß in Units (`None`: Sheet nicht geladen).
+    /// Breite und Höhe über dem Fuß in Units (`None`: Blatt nicht geladen).
     fn size_of(&self, asset: &str, anim: &str) -> Option<(f64, f64)>;
-}
 
-/// `sheet_size` rechnet Breite und Höhe über dem Fuß (Units) eines Sheets.
-#[allow(clippy::cast_precision_loss)]
-pub fn sheet_size(s: &Sheet) -> (f64, f64) {
-    let k = s.units_per_px / UNIT_PX;
-    (s.fw as f64 * k, s.fh as f64 * s.origin_y * k)
-}
-
-impl Sheets for Library {
-    fn size_of(&self, asset: &str, anim: &str) -> Option<(f64, f64)> {
-        Library::sheet(self, asset, anim).map(sheet_size)
+    /// Merkpunkt `name` in Units ab dem Fußpunkt, y nach unten.
+    fn point_of(&self, _asset: &str, _anim: &str, _name: &str) -> Option<[f64; 2]> {
+        None
     }
 }
 
-impl Sheets for RefCell<Library> {
+impl Sheets for Painted {
     fn size_of(&self, asset: &str, anim: &str) -> Option<(f64, f64)> {
-        self.borrow().sheet(asset, anim).map(sheet_size)
+        let c = self.clip(asset, anim)?;
+        Some((f64::from(c.w / c.density), f64::from(c.foot.1 / c.density)))
+    }
+
+    fn point_of(&self, asset: &str, anim: &str, name: &str) -> Option<[f64; 2]> {
+        self.point(asset, anim, name, 0)
     }
 }
 
 pub const WHITE: [u8; 4] = [255, 255, 255, 255];
 pub const GOLD: [u8; 4] = [255, 209, 102, 255];
 pub const HP_GREEN: [u8; 4] = [82, 183, 136, 255];
-pub const DARK: [u8; 4] = [52, 58, 64, 255];
 pub const STONE_GRAY: [u8; 4] = [108, 117, 125, 255];
 pub const POOR_RED: [u8; 4] = [255, 143, 163, 255];
 
 /// `Planner` baut die Zeichenliste; die Puffer bleiben über die Bilder erhalten (`clear()` statt neu anlegen).
 /// Go-Zeiger werden Indizes: `walls` verweist in `World::sites`, `viewer` in `World::players`.
 pub struct Planner {
-    pub lib: Option<Rc<dyn Sheets>>,
+    /// Gemalte Blätter der Ebene: Sie geben die Maße.
+    pub art: Option<Rc<dyn Sheets>>,
     pub body: Vec<Item>,
     pub top: Vec<Item>,
     pub walls: Vec<usize>,
@@ -131,21 +115,20 @@ pub struct Planner {
     /// Welt-Skins der aktiven Welt (aufgelöst beim Laden und im Takt, B-994); `skin_on`: gelten für die geplante Welt
     pub skins: Skins,
     pub skin_on: bool,
-    /// Gemalte Blätter, wenn das Level die gemalte Welt zeigt (Entscheidung 015): Sie geben die Maße, und die Bäume zeichnet
-    /// die Welt selbst.
-    pub art: Option<Rc<Painted>>,
-    /// Schilder der gemalten Welt
+    /// Das gemalte Gebiet des Endbosses steht (`boss_ground`): Es ersetzt den Bau.
+    pub ground: bool,
+    /// Preise, Wartetexte und Namen
     pub boards: Boards,
-    /// Nummern der Münzen und Funde, deren Zauber noch fliegt (nur gemalt)
+    /// Nummern der Münzen und Funde, deren Zauber noch fliegt
     pub late: Vec<i64>,
-    /// Lichter der gemalten Adern im Bild
+    /// Lichter der Adern im Bild
     pub shine: Vec<Shine>,
 }
 
 impl Planner {
-    pub fn new(lib: Option<Rc<dyn Sheets>>) -> Planner {
+    pub fn new(art: Option<Rc<dyn Sheets>>) -> Planner {
         Planner {
-            lib,
+            art,
             body: Vec::new(),
             top: Vec::new(),
             walls: Vec::new(),
@@ -156,7 +139,7 @@ impl Planner {
             double_seen: Vec::new(),
             skins: Skins::default(),
             skin_on: false,
-            art: None,
+            ground: false,
             boards: Boards::default(),
             late: Vec::new(),
             shine: Vec::new(),
@@ -186,19 +169,30 @@ impl Planner {
         }
     }
 
-    /// `size` liefert Breite und Höhe über dem Fuß (Units) des Bilds `l`; `None` = Sheet nicht geladen.
+    /// `size` liefert Breite und Höhe über dem Fuß (Units) des Bilds `l`; `None` = Blatt nicht geladen.
     pub fn size(&self, l: Look) -> Option<(f64, f64)> {
         if !l.ok() {
             return None;
         }
         let l = self.skin(l);
-        if let Some(c) = self.art.as_ref().and_then(|a| a.clip(l.asset, l.anim)) {
-            return Some((f64::from(c.w / c.density), f64::from(c.foot.1 / c.density)));
-        }
-        self.lib.as_ref()?.size_of(l.asset, l.anim)
+        self.art.as_ref()?.size_of(l.asset, l.anim)
     }
 
-    /// `sprite` legt ein Bild an; ohne geladenes Sheet `false`.
+    /// `piece` legt ein Bild an, das jede Ebene gemalt haben muss.
+    pub fn piece(&mut self, l: Look, x: f64, y: f64, phase: i64) {
+        if l.ok() && !self.sprite(l, x, y, phase) {
+            self.lack(l);
+        }
+    }
+
+    /// Meldet den Tests das fehlende Blatt `l`; im Spiel prüft der Start, dass alle da sind (`art::complete`).
+    pub(super) fn lack(&self, l: Look) {
+        let _l = self.skin(l);
+        #[cfg(test)]
+        crate::art::asked::lack(_l.asset, _l.anim);
+    }
+
+    /// `sprite` legt ein Bild an; ohne geladenes Blatt `false`.
     pub fn sprite(&mut self, l: Look, x: f64, y: f64, phase: i64) -> bool {
         if self.size(l).is_none() {
             return false;
@@ -226,35 +220,28 @@ impl Planner {
         });
     }
 
-    /// `bar` zeichnet einen Balken (Hintergrund schwarz, Anteil `frac` in `clr`), Unterkante y; gemalt schmal in Goldfassung und
-    /// nur, solange etwas fehlt.
+    /// `bar` zeichnet einen schmalen Balken in Goldfassung, Unterkante y, solange vom Anteil `frac` etwas fehlt; `clr` nennt die
+    /// Füllung.
     pub fn bar(&mut self, x: f64, y: f64, w: f64, frac: f64, clr: [u8; 4]) {
-        if self.gilded() {
-            if frac < 1.0 {
-                self.top.push(Item {
-                    shape: Shape::Gauge,
-                    x,
-                    y,
-                    w: 0.75 * w,
-                    size: frac.max(0.0),
-                    clr,
-                    ..Default::default()
-                });
-            }
-            return;
+        if frac < 1.0 {
+            self.top.push(Item {
+                shape: Shape::Gauge,
+                x,
+                y,
+                w: 0.75 * w,
+                size: frac.max(0.0),
+                clr,
+                ..Default::default()
+            });
         }
-        let h = px(8.0);
-        Planner::rect(&mut self.top, x, y, w, h, [0, 0, 0, 153]);
-        let f = frac.clamp(0.0, 1.0);
-        Planner::rect(&mut self.top, x - w / 2.0 + w * f / 2.0, y, w * f, h, clr);
     }
 
-    /// `label` legt einen Text an (Mitte x, Unterkante y; Größe 32 Spiel-Pixel wie fontRules › priceTag).
+    /// `label` legt einen Text an (Mitte x, Unterkante y, Höhe 1 Unit).
     pub fn label(&mut self, x: f64, y: f64, s: &str, clr: [u8; 4]) {
         self.label_sized(x, y, s, clr, 1.0);
     }
 
-    /// `label_sized` wie `label` mit Höhe `size` in Units (HB1.1: Baustellen-Texte kleiner).
+    /// `label_sized` wie `label` mit Höhe `size` in Units.
     pub fn label_sized(&mut self, x: f64, y: f64, s: &str, clr: [u8; 4], size: f64) {
         if !s.is_empty() {
             self.top.push(Item {
@@ -280,7 +267,7 @@ impl Planner {
         self.skin_on = self.skins.active(world_skins(w));
         self.clear_boards(w, info);
         self.hide_loot(info, clock);
-        self.decor(w, k, clock);
+        self.crystal_glow(w, k, clock);
         // Mauern ganz hinten: Hintergrundmauer und Mauer-Bauplätze vor der Burg und allen Gebäuden
         self.back_walls(w, k);
         self.sites_pass(w, info, k, true);
@@ -294,7 +281,7 @@ impl Planner {
         self.hermit_hut(w, k);
         self.plantation(w, k);
         self.pickups(w, info, k, clock);
-        self.coins(w, k);
+        self.heaped_coins(w, k);
         self.combat(w, info, k, view);
         self.dim(k);
         self.hang_boards();

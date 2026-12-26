@@ -5,10 +5,6 @@ use crate::view::cell::{Camera, Cell, Rectangle, new_camera, rect};
 use crate::view::frame::Frame;
 use crate::view::roles::CameraRule;
 
-/// Sichtbare Welthöhe über dem Boden in Units im Look-Profil `go` (wie NV3: 420 px Welt bei 32 px je Unit); das Profil
-/// `k2c` zeigt mehr (`data/look.json › viewUnits`). Der Maßstab einer Zelle folgt daraus: Höhe des Welt-Teils / Units.
-pub const VIEW_UNITS: f64 = 420.0 / 32.0;
-
 /// Lage der Zelle `i` von `n` im Fenster `win`: eine Zelle füllt das Fenster, zwei liegen übereinander (wie der
 /// Browser, `src/scenes/layout.ts`); die untere bekommt bei ungerader Höhe den Rest.
 pub fn cell_rect(win: Rectangle, n: usize, i: usize) -> Rectangle {

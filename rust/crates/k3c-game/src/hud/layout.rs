@@ -1,11 +1,8 @@
 //! Port von `native/k3c-game/hud/layout.go`.
 //!
-//! Lage der HUD-Elemente je Zelle (Spiegel von src/scenes/hud/hudLayout.ts, B-337): jedes Element hat einen Anker in
-//! der Zelle und einen Rang; `layout` legt sie ohne Überschneidung untereinander und mit den Freiflächen ab. Was nicht
-//! passt, fällt nach Rang weg, Rang 0 (Pflicht) nie. Reine Rechnung ohne Zeichnen und ohne Allokation.
-//!
-//! Abweichung vom Browser: Es gibt keine Leiste über die ganze Breite; die Zeilen der Leiste (Uhr, Kampf, Vorrat,
-//! Spielerkarte, Meldung) stehen oben in jeder Zelle, jede Zelle zeigt die Werte ihrer eigenen Stufe.
+//! Lage der Elemente je Zelle (B-337): jedes Element hat einen Anker in der Zelle und einen Rang; `layout_by` legt sie
+//! ohne Überschneidung untereinander und mit den Freiflächen ab. Was nicht passt, fällt nach Rang weg, Rang 0 (Pflicht)
+//! nie. Reine Rechnung ohne Zeichnen und ohne Allokation. Die Anker stehen in `leanplace.rs`.
 
 /// Rect ist ein Rechteck in Fenster-Pixeln (Go: `rect`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -46,26 +43,23 @@ pub const ITEM_PLAYER: ItemId = 0;
 pub const ITEM_BANNER: ItemId = 1;
 pub const ITEM_SKILLS: ItemId = 2;
 pub const ITEM_CLOCK: ItemId = 3;
-pub const ITEM_FIGHT: ItemId = 4;
-pub const ITEM_SHARED: ItemId = 5;
-pub const ITEM_PLACE: ItemId = 6;
-pub const ITEM_CITIZENS: ItemId = 7;
-pub const ITEM_STORY: ItemId = 8;
-pub const ITEM_BOSS: ItemId = 9;
-pub const ITEM_EVENTS: ItemId = 10;
-pub const ITEM_TRAVEL: ItemId = 11;
-pub const ITEM_JOIN: ItemId = 12;
-pub const ITEM_RADAR: ItemId = 13;
-pub const ITEM_COUNT: usize = 14;
+pub const ITEM_SHARED: ItemId = 4;
+pub const ITEM_STORY: ItemId = 5;
+pub const ITEM_BOSS: ItemId = 6;
+pub const ITEM_EVENTS: ItemId = 7;
+pub const ITEM_TRAVEL: ItemId = 8;
+/// „gesichert“
+pub const ITEM_SAVED: ItemId = 9;
+/// Die Augen stehen oben rechts; das Radar hat keinen Eintrag, es liegt fest am unteren Rand (`radar_draw.rs`).
+pub const ITEM_EYES: ItemId = 10;
+pub const ITEM_COUNT: usize = 11;
 
-// Ränge laut 🧑 (2026-10-10): Pflicht Spielerkarte, Meldung, Skill-Leiste; dann die Zeilen der Leiste, Reise,
-// Beitritt, Radar.
+// Ränge laut 🧑 (2026-10-10): Pflicht Beutel, Meldung, Medaillons; dann die Zeilen, die Reise, „gesichert“.
 pub const RANK_MUST: i64 = 0;
 pub const RANK_SHARED: i64 = 1;
 pub const RANK_TRAVEL: i64 = 2;
-pub const RANK_JOIN: i64 = 3;
-pub const RANK_RADAR: i64 = 4;
-pub const RANK_MAX: i64 = RANK_RADAR;
+pub const RANK_SAVED: i64 = 3;
+pub const RANK_MAX: i64 = RANK_SAVED;
 
 /// GAP ist der Abstand zwischen Elementen und zu Freiflächen (px bei 1080, mit dem Maßstab skaliert).
 pub const GAP: f64 = 8.0;
@@ -83,33 +77,6 @@ pub struct Anchor {
 pub const fn anchor(h: Align, v: Align, dx: f64, dy: f64, rank: i64) -> Anchor {
     Anchor { h, v, dx, dy, rank }
 }
-
-/// ROW_H ist der Zeilenabstand der oberen Zeilen (Browser: 42 px je Zeile der Leiste).
-pub const ROW_H: f64 = 42.0;
-
-/// ANCHORS der Elemente: drei Zeilen oben wie die Leiste des Browsers (Zeile 0 Spielerkarte, Uhr, Kampf; Zeile 1
-/// Vorrat, Meldung, Ort; Zeile 2 Hub und Bürger, mittig die Geschichtszeile), darunter Boss und Events, unten
-/// Skill-Leiste, Reise, Beitritt und Radar (B-915: Unterkante im Fluss).
-pub const ANCHORS: [Anchor; ITEM_COUNT] = {
-    use Align::{Center, End, Start};
-    let mut a = [anchor(Start, Start, 0.0, 0.0, 0); ITEM_COUNT];
-    a[ITEM_PLAYER] = anchor(Start, Start, 24.0, 4.0, RANK_MUST);
-    a[ITEM_BANNER] = anchor(Center, Start, 0.0, 4.0 + ROW_H, RANK_MUST);
-    a[ITEM_SKILLS] = anchor(Start, End, 24.0, 24.0, RANK_MUST);
-    a[ITEM_CLOCK] = anchor(Center, Start, 0.0, 4.0, RANK_SHARED);
-    a[ITEM_FIGHT] = anchor(End, Start, 24.0, 4.0, RANK_SHARED);
-    a[ITEM_SHARED] = anchor(Start, Start, 24.0, 4.0 + ROW_H, RANK_SHARED);
-    a[ITEM_PLACE] = anchor(End, Start, 24.0, 4.0 + ROW_H, RANK_SHARED);
-    a[ITEM_CITIZENS] = anchor(End, Start, 24.0, 4.0 + 2.0 * ROW_H, RANK_SHARED);
-    // Geschichtszeile (B-974): vor Boss und Events
-    a[ITEM_STORY] = anchor(Center, Start, 0.0, 4.0 + 2.0 * ROW_H, RANK_SHARED);
-    a[ITEM_BOSS] = anchor(Center, Start, 0.0, 4.0 + 3.0 * ROW_H, RANK_SHARED);
-    a[ITEM_EVENTS] = anchor(Center, Start, 0.0, 4.0 + 4.0 * ROW_H, RANK_SHARED);
-    a[ITEM_TRAVEL] = anchor(Center, End, 0.0, 150.0, RANK_TRAVEL);
-    a[ITEM_JOIN] = anchor(Center, End, 0.0, 85.0, RANK_JOIN);
-    a[ITEM_RADAR] = anchor(End, End, 24.0, 24.0, RANK_RADAR);
-    a
-};
 
 /// Size ist die Größe eines Elements in px; `w == 0` heißt: nicht gezeigt (Go: Eintrag von `items`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -131,11 +98,6 @@ pub struct Placed {
 /// MAX_FREE ist die Höchstzahl der Freiflächen.
 pub const MAX_FREE: usize = 4;
 
-/// anchor_rect ist die Wunschlage des Elements id mit Größe (w, h) in der Fläche area beim Maßstab k.
-pub fn anchor_rect(id: ItemId, area: Rect, w: f64, h: f64, k: f64) -> Rect {
-    rect_at(ANCHORS[id], area, w, h, k)
-}
-
 fn rect_at(a: Anchor, area: Rect, w: f64, h: f64, k: f64) -> Rect {
     Rect {
         x: pos(a.h, area.x, area.w, w, a.dx * k),
@@ -153,13 +115,9 @@ fn pos(al: Align, start: f64, size: f64, w: f64, d: f64) -> f64 {
     }
 }
 
-/// layout legt die Elemente in area ab: höherer Rang (kleinere Zahl) zuerst, bei Gleichstand nach ItemId; free sind
-/// Flächen, die frei bleiben (höchstens MAX_FREE). Ein Pflicht-Element, das nirgends passt, steht an seinem Anker.
-pub fn layout(items: &Items, area: Rect, free: &[Rect], k: f64) -> Placed {
-    layout_by(&ANCHORS, items, area, free, k)
-}
-
-/// layout_by: wie `layout` mit eigenen Ankern (knapper Modus, `drawlean.rs`).
+/// layout_by legt die Elemente mit ihren Ankern in area ab: höherer Rang (kleinere Zahl) zuerst, bei Gleichstand nach
+/// ItemId; free sind Flächen, die frei bleiben (höchstens MAX_FREE). Ein Pflicht-Element, das nirgends passt, steht an
+/// seinem Anker.
 pub fn layout_by(anchors: &[Anchor; ITEM_COUNT], items: &Items, area: Rect, free: &[Rect], k: f64) -> Placed {
     let mut out = Placed::default();
     let mut taken = [Rect::default(); ITEM_COUNT + MAX_FREE];

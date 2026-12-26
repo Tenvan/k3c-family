@@ -1,4 +1,4 @@
-//! Gemalte Ladebilder (B-1383): welches gilt, dass kein Papierblatt mehr zu sehen ist und dass das Bild wieder geht.
+//! Gemalte Ladebilder (B-1383): welches gilt und dass das Bild wieder geht.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -9,10 +9,10 @@ use k3c_platform::Frame as Batch;
 use super::*;
 use crate::art::packs::Packs;
 use crate::art::packs_testutil::{Shelfmark, grafik, need, png};
-use crate::art::{Config, DEFAULT_FONT_PATH};
-use crate::game::levels::Loader;
-use crate::game::levels::levels_tests::{AssetsOf, game_with, stages};
-use crate::game::{Args, LibLoader};
+use crate::art::{Config, DEFAULT_FONT_PATH, Library};
+use crate::game::Args;
+use crate::game::levels::levels_tests::{game_with, stages};
+use crate::game::loading::beside::loading_beside_tests::wait;
 use crate::view::cell::{Cell, rect};
 use crate::view::frame::{RouteIsland, Seat};
 
@@ -45,8 +45,7 @@ fn game(name: &str, pictures: &[&str], c: &mut Batch) -> (Game, Rc<RefCell<Libra
     .unwrap();
     lib.packs = Packs::open(&root, Box::new(Shelfmark::default()), need("forest"), c).unwrap();
     let lib = Rc::new(RefCell::new(lib));
-    let loader: Box<dyn Loader> = Box::new(LibLoader::new(Rc::clone(&lib), Default::default()));
-    let mut g = game_with(loader, vec![Box::new(AssetsOf::of(&[]))], Args::default());
+    let mut g = game_with(Some(Rc::clone(&lib)), Args::default());
     g.frame.campaign.island = "insel".to_string();
     g.frame.route = vec![RouteIsland {
         id: "insel".to_string(),
@@ -63,7 +62,11 @@ fn held(lib: &Rc<RefCell<Library>>) -> Vec<String> {
 /// Zeichnet Bilder, bis alles Angefragte liegt, und zählt die Sprites des letzten.
 fn frames(g: &mut Game, c: &mut Batch, draw: impl Fn(&mut Game, &mut Batch)) -> usize {
     let mut n = 0;
-    for _ in 0..200 {
+    let loads = |g: &Game| g.parts.art.as_ref().is_some_and(|a| a.borrow().stills_share() > 0);
+    for i in 0..100_000 {
+        if i >= 200 && !loads(g) {
+            break;
+        }
         c.begin();
         g.run_pending_load(c);
         draw(g, c);
@@ -89,14 +92,20 @@ fn ladebild_ist_gemalt_und_wird_freigegeben() {
     assert!(held(&lib).is_empty(), "nach dem Ladebildschirm freigegeben");
 }
 
+/// Ohne Weltbild stehen Balken, Zahl und Titel auf dunklem Grund.
 #[test]
-fn ohne_gemaltes_bild_gilt_der_bisherige_weg() {
+fn ladebild_ohne_weltbild_fragt_nichts_an() {
     let c = &mut Batch::new();
     let (mut g, lib) = game("ladebild-ohne", &[], c);
     g.frame.stages = stages(&["cave"]);
-    frames(&mut g, c, |g, c| g.draw_loading(c));
-    assert!(held(&lib).is_empty());
-    assert!(!painted_worlds(&lib.borrow()), "das Menü lädt die Papierbilder");
+    let n = frames(&mut g, c, |g, c| g.draw_loading(c));
+    assert!(held(&lib).is_empty() && n > 2, "Grund, Balken und Schrift: {n}");
+    let ground = c.instances().next().unwrap();
+    assert_eq!([ground.m[0], ground.m[3]], [1920.0, 1080.0]);
+    assert!(
+        ground.c[..3].iter().all(|v| *v < 0.1) && ground.c[3] == 1.0,
+        "dunkel und deckend"
+    );
 }
 
 #[test]
@@ -120,9 +129,9 @@ fn abstieg_zeigt_das_bild_der_ebene_ueber_der_wartenden_haelfte() {
     assert_eq!(n, 3, "drei Lagen");
 }
 
-/// Solange eine Ebene noch kommt, gilt die Welt weiter als gemalt: Sonst blitzten Bildrate und Papiermenü für die Ladezeit auf.
+/// Solange eine Ebene noch kommt, gilt die Welt weiter als gemalt: Sonst blitzten Bildrate und dunkles Menü für die Ladezeit auf.
 #[test]
-fn ladende_ebene_macht_die_welt_nicht_zu_papier() {
+fn ladende_ebene_laesst_die_welt_gemalt() {
     let c = &mut Batch::new();
     let (mut g, lib) = game("ladebild-grund", &["weltbilder/cave"], c);
     g.frame.stages = stages(&["cave"]);
@@ -131,7 +140,7 @@ fn ladende_ebene_macht_die_welt_nicht_zu_papier() {
         assert!(lib.borrow().painted_for("cave", c).is_none(), "liegt noch nicht");
         assert!(g.painted_stage(c));
         g.frame.stages = stages(&["gibt-es-nicht"]);
-        assert!(!g.painted_stage(c), "Papier bleibt Papier");
+        assert!(!g.painted_stage(c), "ohne gemalte Ebene kein gemaltes Bild");
     });
 }
 
@@ -163,9 +172,10 @@ fn beim_aufblenden_erscheint_kein_neues_ladebild() {
             let (mut g, lib) = game("ladebild-aufblenden", &["weltbilder/cave"], c);
             let art = lib.borrow().packs.as_ref().map(Packs::art);
             lib.borrow_mut().painted = art;
-            g.film = None;
-            g.load.levels = vec!["papier".to_string()];
-            g.frame.stages = stages(&["papier", "cave"]);
+            // Der Wald samt Tier der Welt liegt, bevor der zweite Spieler absteigt
+            g.frame.stages = stages(&["forest"]);
+            wait(&mut g, c, "forest");
+            g.frame.stages = stages(&["forest", "cave"]);
             g.frame.seats = [0, 1]
                 .map(|n| Seat {
                     player: n,
@@ -190,6 +200,7 @@ fn beim_aufblenden_erscheint_kein_neues_ladebild() {
                 }
             });
             assert_eq!(dark, if stood { 4 } else { 0 }, "schwarze Hälfte und drei Lagen");
+            wait(&mut g, c, "cave");
             g.sync_levels();
             assert!(!g.held(1), "die Höhle liegt");
             let n = frames(&mut g, c, |g, c| g.draw_veils(c, false));

@@ -29,19 +29,19 @@ pub struct Headless {
     pub report: Metered,
 }
 
-/// Grafik der Wiedergabe: aus dem Arbeitsordner (`public/grafik`, Rigs, Schrift; `K3C_GRAFIK_DIR` gilt vor).
+/// Grafik der Wiedergabe: aus dem Arbeitsordner (`public/grafik`, Schrift; `K3C_GRAFIK_DIR` gilt vor).
 pub fn art_config() -> crate::art::Config {
     let root = std::env::current_dir().unwrap_or_default();
-    crate::still::config(&root, None)
+    crate::art::repo_config(&root)
 }
 
 /// Zeichenbefehle des Canvas bis jetzt (alle Arten).
 fn calls(c: &NullCanvas) -> u64 {
-    c.sprites + c.rects + c.texts + c.meshes + c.shapes
+    c.sprites + c.rects + c.texts + c.meshes + c.shapes + c.painted
 }
 
 /// Spielt die Aufzeichnung ohne Fenster ab: ein Bild je Takt (Zwischenbild bei alpha 0,5) plus das erste Bild, mit
-/// der Grafik aus dem Arbeitsordner (fehlt sie, zeichnen die Module ohne Sheets).
+/// der Grafik aus dem Arbeitsordner (fehlt sie, zeichnen die Module ohne Bilder).
 pub fn run_headless(lines: &[String], measure: u64) -> Result<Headless, String> {
     run_headless_with(lines, measure, Some(art_config()))
 }
@@ -54,7 +54,7 @@ pub fn run_headless_with(lines: &[String], measure: u64, cfg: Option<crate::art:
         h = fnv(fnv(h, l.as_bytes()), b"\n");
     }
     let mut app = Metered::new(ReplayApp::with_config(t, cfg), WARMUP_STEPS, measure);
-    let (input, mut canvas) = (InputState::default(), NullCanvas::default());
+    let (input, mut canvas) = (InputState::default(), NullCanvas::painting());
     app.draw(&mut canvas, 0.0);
     let mut seen = calls(&canvas);
     h = fnv(h, &seen.to_le_bytes());

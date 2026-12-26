@@ -4,7 +4,7 @@
 
 use super::data::{boss_names, boss_names_en};
 use super::kampf::*;
-use k3c_sim::state::{ActiveEvent, Enemy, Merchant};
+use k3c_sim::state::{ActiveEvent, Enemy};
 
 fn end_boss(hp: f64, max_hp: f64, phase: i64) -> Enemy {
     Enemy {
@@ -86,38 +86,21 @@ fn event_banner_texte() {
         id: id.to_string(),
         seconds_left: left,
     };
-    let raid = Merchant {
-        resource: "wood".to_string(),
-        leaves: 3,
-        raid: true,
-        ..Default::default()
-    };
-    let calm = Merchant {
-        resource: "wood".to_string(),
-        ..Default::default()
-    };
-    let banner = |events: &[ActiveEvent], speed: f64, m: Option<&Merchant>| {
-        event_banner(&new_events_key("de", events, speed, m))
-    };
+    let banner = |events: &[ActiveEvent], speed: f64| event_banner(&new_events_key("de", events, speed));
     let cases = [
-        (
-            "ein Event",
-            banner(&[ev("fullMoon", 90.0)], 1.0, None),
-            "Vollmond  ·  1:30",
-        ),
+        ("ein Event", banner(&[ev("fullMoon", 90.0)], 1.0), "Vollmond  ·  1:30"),
         (
             "Zeitraffer",
-            banner(&[ev("bloodMoon", 120.0)], 2.0, None),
+            banner(&[ev("bloodMoon", 120.0)], 2.0),
             "Blutmond  ·  1:00",
         ),
         (
             "zwei",
-            banner(&[ev("fullMoon", 61.0), ev("bloodMoon", 61.0)], 1.0, None),
+            banner(&[ev("fullMoon", 61.0), ev("bloodMoon", 61.0)], 1.0),
             "Vollmond  ·  1:01\nBlutmond  ·  1:01",
         ),
-        ("Überfall", banner(&[], 1.0, Some(&raid)), "Händler-Überfall"),
-        ("unbekannt", banner(&[ev("neu", 5.0)], 1.0, None), "neu  ·  0:05"),
-        ("keins", banner(&[], 1.0, Some(&calm)), ""),
+        ("unbekannt", banner(&[ev("neu", 5.0)], 1.0), "neu  ·  0:05"),
+        ("keins", banner(&[], 1.0), ""),
     ];
     for (name, got, want) in cases {
         assert_eq!(got, want, "{name}");

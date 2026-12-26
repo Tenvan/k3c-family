@@ -18,16 +18,6 @@ use k3c_sim::state::Site;
 pub const HALL_KIND: &str = "hermitHall";
 /// Grafik der Hütte (eine für alle Welten).
 pub const HUT_ASSET: &str = "gebaeude-paper/einsiedler-huette";
-/// Alle Assets des Einsiedlers, in die Ladeliste jedes Levels aufgenommen.
-pub const HERMIT_ASSETS: [&str; 5] = [
-    HUT_ASSET,
-    "gebaeude-paper/dojo",
-    "gebaeude-paper/schrein",
-    "figuren/schwertschmied",
-    "figuren/priesterin",
-];
-const HUT_CLR: [u8; 4] = [120, 84, 52, 255];
-const FIGURE_CLR: [u8; 4] = [74, 111, 165, 255];
 
 /// `building_asset`: Grafik des Bauwerks nach Name (`dojo`, `shrine`).
 pub fn building_asset(name: &str) -> Option<&'static str> {
@@ -60,11 +50,9 @@ impl Planner {
             return;
         }
         let look = Look::new(HUT_ASSET, "stand");
-        let top = if self.sprite(look, hut.x, 0.0, 0) {
-            self.size(look).map_or(px(60.0), |(_, h)| h)
-        } else {
-            Planner::rect(&mut self.body, hut.x, 0.0, px(90.0), px(60.0), HUT_CLR);
-            px(60.0)
+        self.piece(look, hut.x, 0.0, 0);
+        let Some((_, top)) = self.size(look) else {
+            return;
         };
         if h.phase != HermitPhase::Hut {
             return;
@@ -78,14 +66,11 @@ impl Planner {
         );
     }
 
-    /// `hermit_figure`: die Figur des Einsiedlers bei `x`; ohne Sheet ein Platzhalter.
+    /// `hermit_figure`: die Figur des Einsiedlers bei `x`.
     pub fn hermit_figure(&mut self, id: &str, x: f64) {
-        if let Some(a) = figure_asset(id)
-            && self.sprite(Look::new(a, "idle"), x, 0.0, 0)
-        {
-            return;
+        if let Some(a) = figure_asset(id) {
+            self.piece(Look::new(a, "idle"), x, 0.0, 0);
         }
-        Planner::rect(&mut self.body, x, 0.0, px(18.0), px(56.0), FIGURE_CLR);
     }
 
     /// `is_hall`: der Platz ist der Bauplatz des Bauwerks.
@@ -106,7 +91,7 @@ impl Planner {
         }
         let (bw, _) = placeholder(&s.kind);
         if h.phase == HermitPhase::Walking {
-            let top = self.scaffold(&s.kind, s.x, bw, placeholder(&s.kind).1);
+            let top = self.scaffold(&s.kind, s.x);
             self.bar(s.x, top + px(4.0), px(80.0), h.progress, [221, 161, 94, 255]);
             self.hermit_figure(&h.hermit, s.x + bw / 2.0 + px(30.0));
         } else if h.phase == HermitPhase::Fallen {

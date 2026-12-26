@@ -9,25 +9,20 @@
 
 use super::fonts::{Rgba, rgb};
 use super::texts::tr;
-use super::values::SEP;
-use crate::view::input::{DeviceID, DeviceKind};
 use crate::view::profile::{PROFILE_ARROWS, PROFILE_GAMEPAD};
 
-/// Glyph ist das Bild einer Taste: `key` "" = nur Text (Rückfall), `label` = Beschriftung im Bild bzw. Text, `icon` =
-/// das Papierschnitt-Icon dazu (`icon_asset`; "" ohne Bild).
+/// Glyph ist das Bild einer Taste: `key` "" = nur Text (Rückfall), `label` = Beschriftung im Bild bzw. Text.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Glyph {
     pub key: String,
     pub label: String,
-    pub icon: String,
 }
 
-/// new_glyph ist die Glyph zum Schlüssel key mit Beschriftung label und ihrem Icon.
+/// new_glyph ist die Glyph zum Schlüssel key mit Beschriftung label.
 pub fn new_glyph(key: &str, label: &str) -> Glyph {
     Glyph {
         key: key.to_string(),
         label: label.to_string(),
-        icon: icon_asset(key, label),
     }
 }
 
@@ -214,96 +209,4 @@ pub fn glyph_of(lang: &str, action: &str, profile: &str) -> Glyph {
         return text_glyph(action);
     };
     new_glyph(&format!("key:{name}"), &key_label(lang, name))
-}
-
-/// Tastenkappen (B-911): leer, die Beschriftung setzt das HUD in der Sprache des Spiels darauf (drawglyph).
-pub const CAP_NARROW: &str = "icons/taste-kappe"; // ein Zeichen
-pub const CAP_WIDE: &str = "icons/taste-kappe-breit"; // längere Beschriftung
-
-/// icon_asset ist das Papierschnitt-Icon (Gruppe icons) zum Glyph-Schlüssel key mit Beschriftung label: "pad:A" →
-/// icons/xbox-a; eine Tastatur-Taste bekommt nach der Länge ihrer Beschriftung die schmale (ein Zeichen) oder die
-/// breite Kappe; "" ohne Bild. Ist das Icon nicht geladen, zeichnet drawGlyph Kappe bzw. Xbox-Taste selbst.
-pub fn icon_asset(key: &str, label: &str) -> String {
-    let Some((kind, name)) = key.split_once(':') else {
-        return String::new();
-    };
-    if name.is_empty() {
-        return String::new();
-    }
-    if kind == "pad" {
-        return format!("icons/xbox-{}", name.to_lowercase());
-    }
-    let cap = if label.chars().count() <= 1 {
-        CAP_NARROW
-    } else {
-        CAP_WIDE
-    };
-    cap.to_string()
-}
-
-/// slot_labels ist die Beschriftung von Schlag, Skill-Slot 1–4 und Skill-Menü im Eingabe-Profil profile.
-pub fn slot_labels(lang: &str, profile: &str) -> [String; 6] {
-    std::array::from_fn(|i| glyph_of(lang, GLYPH_ACTIONS[3 + i], profile).label)
-}
-
-/// join_text ist der Beitritts-Hinweis für die freien Geräte (`Frame.unseated`): je Art des Geräts ein Satz, in der
-/// Reihenfolge der Eingabe, jede Art höchstens einmal (joinHint.ts, B-391). Die Tastatur nennt nur Enter (B-946:
-/// „Leertaste“ stört; Enter bestätigt in jedem Profil). Ohne freies Gerät "".
-pub fn join_text(lang: &str, unseated: &[DeviceID]) -> String {
-    let mut seen = [false; 2];
-    let mut parts: Vec<&str> = Vec::with_capacity(2);
-    for d in unseated {
-        let (i, key) = if d.kind == DeviceKind::Keyboard {
-            (1, "hud.join.keyboard")
-        } else {
-            (0, "hud.join.pad")
-        };
-        if !seen[i] {
-            seen[i] = true;
-            parts.push(tr(lang, key));
-        }
-    }
-    parts.join(SEP)
-}
-
-/// JoinKey: welche Arten freier Geräte es gibt (0 Pad, 1 Tastatur) in Reihenfolge des ersten Auftretens.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct JoinKey {
-    pub lang: String,
-    pub order: [i8; 2],
-    pub n: usize,
-}
-
-/// new_join_key fasst die freien Geräte für `Memo` zusammen, ohne anzulegen.
-pub fn new_join_key(lang: &str, unseated: &[DeviceID]) -> JoinKey {
-    let mut k = JoinKey {
-        lang: lang.to_string(),
-        ..JoinKey::default()
-    };
-    for d in unseated {
-        let i = i8::from(d.kind == DeviceKind::Keyboard);
-        if !k.order[..k.n].contains(&i) && k.n < k.order.len() {
-            k.order[k.n] = i;
-            k.n += 1;
-        }
-    }
-    k
-}
-
-/// join_from_key baut den Text aus dem Schlüssel.
-pub fn join_from_key(k: &JoinKey) -> String {
-    let devs: Vec<DeviceID> = k.order[..k.n]
-        .iter()
-        .map(|&i| {
-            DeviceID::new(
-                if i == 1 {
-                    DeviceKind::Keyboard
-                } else {
-                    DeviceKind::Gamepad
-                },
-                0,
-            )
-        })
-        .collect();
-    join_text(&k.lang, &devs)
 }

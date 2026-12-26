@@ -202,7 +202,7 @@ impl App for ReplayApp {
         self.update();
     }
 
-    // PERF(B-1078): bis zu 19 Allokationen je Bild in den Zeichnern (neue Figur, neuer Text; siehe dort)
+    // PERF(B-1078): höchstens 1 Allokation je Bild in den Zeichnern (`tests/alloc_je_bild.rs`)
     fn draw(&mut self, c: &mut dyn Canvas, alpha: f64) {
         self.frames += 1;
         self.last_rects = 0;
@@ -210,9 +210,10 @@ impl App for ReplayApp {
             self.win = window(c.size());
             let w = self.world().cloned().unwrap_or_default();
             self.scene = Some(Scene::build(self.cfg.as_ref(), &self.level, &w, c));
-            for n in &self.scene.as_ref().map(|s| s.notes.clone()).unwrap_or_default() {
-                eprintln!("⚠ replay: {n}");
-            }
+        }
+        if let (Some(s), Some(w)) = (self.scene.as_mut(), self.frame.stages[0].world.as_deref()) {
+            s.follow(&self.level, w, c);
+            s.report("replay");
         }
         if self.fresh {
             self.update();

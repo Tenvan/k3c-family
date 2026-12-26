@@ -97,7 +97,7 @@ tasks:
   # `build` baut das Rust-Spiel (dist/k3c-game/), `buildall` die Werkzeug-EXE nach bin/, `pages` die statische Präsentationsseite.
 
   build:
-    desc: Rust-Spiel bauen (wie rust:game:build; Release-EXE, Grafik über gen:paper und gen:gemalt, Paket nach dist/k3c-game/, RU35)
+    desc: Rust-Spiel bauen (wie rust:game:build; Release-EXE, Grafik über gen:gemalt, Paket nach dist/k3c-game/, RU35)
     cmds:
       - task: rust:game:build
 

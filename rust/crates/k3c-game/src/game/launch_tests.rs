@@ -1,6 +1,7 @@
 //! Tests von `launch.rs` (RU48.1): Start ohne Fenster, zwei Spieler, Meldung statt Absturz bei fehlender Grafik.
 
 use super::*;
+use crate::game::fault::GUARD_TICKS;
 use crate::game::stack::Mode;
 use crate::game::testutil::{Log, LogDrawer};
 use crate::local::testutil::{TWO_DEVICES, TempDir, crash_room, saved_depth, switch_stage};
@@ -55,19 +56,8 @@ fn neues_spiel_erster_takt_zwei_spieler() {
     assert_eq!(g.frame().cells.len(), 2);
 }
 
-/// Ohne Grafik zeigt das Programm eine Meldung mit dem Befehl `task gen:paper`, es stürzt nicht ab.
-#[test]
-fn fehlende_grafik_ist_eine_meldung() {
-    let a = args(&["--grafik", "gibt-es-nicht"]);
-    let mut app = Launch::new(&a);
-    run_headless(&mut app, 3, None);
-    let msg = app.fault().unwrap_or_default().to_string();
-    assert!(msg.contains("task gen:paper"), "Meldung: {msg}");
-    assert!(app.game().is_none());
-}
-
 /// Das Fehlerfenster vor dem Spiel läuft, bis eine Beenden-Taste kommt (Go: `showFault`): Leertaste beendet wie Enter,
-/// eine andere Taste nicht.
+/// eine andere Taste nicht. Die ersten zwei Sekunden beendet keine.
 #[test]
 fn fehlerfenster_endet_mit_der_beenden_taste() {
     use k3c_platform::{InputScript, Key, ScriptEntry};
@@ -87,10 +77,12 @@ fn fehlerfenster_endet_mit_der_beenden_taste() {
     };
     let a = args(&["--grafik", "gibt-es-nicht"]);
     let mut app = Launch::new(&a);
+    let space = InputScript::new(press(2, Key::Space).to_vec());
+    run_headless(&mut app, GUARD_TICKS, Some(&space));
+    assert!(app.fault().is_some() && !app.done(), "noch gesperrt");
     let other = InputScript::new(press(5, Key::A).to_vec());
     run_headless(&mut app, 12, Some(&other));
     assert!(app.fault().is_some() && !app.done(), "eine andere Taste beendet nicht");
-    let space = InputScript::new(press(2, Key::Space).to_vec());
     run_headless(&mut app, 12, Some(&space));
     assert!(app.done(), "Leertaste beendet das Fehlerfenster");
     assert!(app.fault().is_some(), "die Meldung bleibt für stderr und Exit 1");
@@ -121,16 +113,15 @@ fn schalter_des_messmodus_werden_angenommen() {
     );
 }
 
-/// Seit RU30.3 sind die Dev-Schalter `--river` und `--stats` freigegeben.
+/// Seit RU30.3 ist der Dev-Schalter `--stats` freigegeben; `--river` gibt es nicht mehr.
 #[test]
-fn dev_schalter_river_und_stats_werden_angenommen() {
-    for f in ["--stats", "--river=tiles"] {
-        let a = parse(&[f.to_string()]);
-        assert!(a.is_ok(), "{f}: {:?}", a.err());
-    }
+fn dev_schalter_stats_wird_angenommen() {
+    let a = parse(&["--stats".to_string()]);
+    assert!(a.is_ok_and(|a| a.stats));
+    assert!(parse(&["--river=tiles".to_string()]).is_err());
 }
 
-/// Seit RU30.2 sind Aufnahme, Eingabe-Folge, Ablauf, Ladeanzeige und `--assets` freigegeben.
+/// Seit RU30.2 sind Aufnahme, Eingabe-Folge, Ablauf und Ladeanzeige freigegeben.
 #[test]
 fn schalter_der_aufnahme_werden_angenommen() {
     for f in [
@@ -138,28 +129,10 @@ fn schalter_der_aufnahme_werden_angenommen() {
         &["--shots=x", "--input", "0@0=R"],
         &["--shots=x", "--flow"],
         &["--shots=x", "--stall"],
-        &["--assets"],
     ] {
         let v: Vec<String> = f.iter().map(|s| (*s).to_string()).collect();
         assert!(parse(&v).is_ok(), "{f:?}");
     }
-}
-
-/// Eine kaputte oder unvollständige gemalte Ebene hält den Start nicht auf: Sie bleibt beim Papierschnitt.
-#[test]
-fn kaputte_gemalte_grafik_faellt_auf_papier_zurueck() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/launch-test/gemalt-kaputt");
-    let dir = root.join("gemalt/landschaft/mond");
-    std::fs::create_dir_all(&dir).unwrap();
-    k3c_data::look::with_profile("k2c", || {
-        for manifest in ["{\"animationen\":{\"ruhe\":", "{\"animationen\":{}}"] {
-            std::fs::write(dir.join("manifest.json"), manifest).unwrap();
-            let c = &mut k3c_platform::Frame::new();
-            let art = load_painted(&root, c).map(|p| p.art());
-            assert!(art.is_none_or(|a| !a.covers("forest")), "{manifest}");
-            assert_eq!(c.memory(), 0, "{manifest}");
-        }
-    });
 }
 
 /// Ein Schreibfehler im echten Spiel steht im Log des Programms (B-1369). stderr liest nur ein anderer Prozess: Der Test
@@ -256,6 +229,30 @@ fn panic_im_fenster_sichert_den_stufenwechsel() {
     let a = args_in(&dir, &[]);
     let err = play(&mut launched(&a, switched(&a)), |_| panic!("Speicher voll")).unwrap_err();
     assert_eq!(err, "Panic im Fenster: Speicher voll");
+    assert_eq!(saved_depth(dir.path(), "fenster"), Some(1));
+}
+
+/// Meldet das Spiel mitten im Lauf einen Fehler (kaputte Ebene), sichert die Taste, die es beendet, die neue Tiefe.
+#[test]
+fn fehlermeldung_sichert_den_stand() {
+    use k3c_platform::{InputScript, Key, ScriptEntry};
+    let dir = TempDir::new();
+    let a = args_in(&dir, &[]);
+    let mut app = launched(&a, switched(&a));
+    let err = "Gemalte Ebene Tiefe 1 (Höhle) ist kaputt: hoehle/fels fehlt.";
+    app.game.as_mut().unwrap().report_fault(err.to_string());
+    let press = |step, keys| ScriptEntry {
+        step,
+        keys,
+        pads: Vec::new(),
+    };
+    let enter = InputScript::new(vec![press(2, vec![Key::Enter]), press(3, Vec::new())]);
+    run_headless(&mut app, GUARD_TICKS, None);
+    run_headless(&mut app, 2, Some(&enter));
+    assert_eq!((app.done(), app.fault()), (false, Some(err)), "wartet auf die Taste");
+    assert_eq!(saved_depth(dir.path(), "fenster"), None);
+    run_headless(&mut app, 5, Some(&enter));
+    assert!(app.done());
     assert_eq!(saved_depth(dir.path(), "fenster"), Some(1));
 }
 
@@ -361,3 +358,6 @@ fn pause_und_weiter_klingen_einmal() {
         assert_eq!(g.mode(), Mode::Play, "{script}");
     }
 }
+
+#[path = "launch_art_tests.rs"]
+pub(in crate::game) mod art;

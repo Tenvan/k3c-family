@@ -1,43 +1,34 @@
-//! Port von `native/k3c-game/game/devshot.go`: Screenshot der Entwickler-Taste F12 (B-888): das nächste Bild als PNG
-//! nach `reports/` (Arbeitsordner, wie `task native:game`), Name nach Datum und Uhrzeit. Ein Fehler steht im Log, das
-//! Spiel läuft weiter.
-//!
-//! Abweichung von Go (mit Default entschieden): Go liest die Pixel des Bildschirms; die Plattform kann in Rust kein
-//! Bild auslesen. F12 zeichnet das Bild darum noch einmal gegen den Software-Rasterer (`ShotCanvas`) in 1920 × 1080 und
-//! schreibt es. Das Bild kann sich vom Fensterbild unterscheiden: Der Rasterer kennt die Texturen der Fensterfläche
-//! nicht, Sprites fehlen, Flächen, Linien und Text stehen darin.
+//! Screenshot der Entwickler-Taste F12 (B-888, B-1345): das nächste Bild des Fensters als PNG nach `reports/` (Arbeitsordner),
+//! Name nach Datum und Uhrzeit. Die Plattform kopiert dafür die fertige Fensterfläche; das Bild hat ihre Größe und Farben. Ein
+//! Fehler steht im Log, das Spiel läuft weiter.
 
 use std::path::{Path, PathBuf};
 
-use k3c_platform::log;
+use k3c_platform::{Canvas, log};
 
-use super::shots_canvas::ShotCanvas;
-use super::{Game, layout};
+use super::Game;
+use crate::art::pngio::{Image, write_png};
 use crate::devtools::report::Zeit;
-use crate::still::Image;
-use crate::still::pngio::write_png;
-use crate::view::roles::REPORTS_DIR;
-
-/// Logische Größe des Bildes.
-const SHOT_W: u32 = 1920;
-const SHOT_H: u32 = 1080;
 
 impl Game {
-    /// Schreibt das Bild, wenn F12 es verlangt hat.
-    pub(super) fn dev_shot(&mut self, alpha: f64) {
-        if !self.shot_next {
-            return;
+    /// Wünscht das Bild, das gerade entsteht, wenn F12 es verlangt hat, und schreibt ein fertiges nach `dir`.
+    pub(super) fn dev_shot(&mut self, c: &mut dyn Canvas, dir: &Path) {
+        if let Some(s) = c.take_shot() {
+            let img = Image {
+                width: s.width,
+                height: s.height,
+                pix: s.rgba,
+            };
+            match save_shot(dir, &Zeit::now(), &img) {
+                Ok(path) => log::info("📄 Screenshot geschrieben", &[("datei", &path.display())]),
+                Err(e) => log::warn("💥 Screenshot nicht geschrieben", &[("err", &e)]),
+            }
         }
-        self.shot_next = false;
-        let win = self.win;
-        let mut canvas = ShotCanvas::new(SHOT_W, SHOT_H);
-        self.draw_game(&mut canvas, alpha);
-        let img = canvas.next_image();
-        self.win = win; // das Fenster zeichnet das nächste Bild wieder mit seiner Größe
-        layout::place(&mut self.frame.cells, win);
-        match save_shot(Path::new(REPORTS_DIR), &Zeit::now(), &img) {
-            Ok(path) => log::info("📄 Screenshot geschrieben", &[("datei", &path.display().to_string())]),
-            Err(e) => log::warn("💥 Screenshot nicht geschrieben", &[("err", &e)]),
+        if std::mem::take(&mut self.shot_next) && !c.want_shot() {
+            log::warn(
+                "🚫 Screenshot (F12): Die Fensterfläche lässt sich hier nicht lesen",
+                &[],
+            );
         }
     }
 }

@@ -45,25 +45,3 @@ fn settings_normalized() {
         assert_eq!(input.normalized(), want, "{input:?}.normalized()");
     }
 }
-
-/// River: nur die zwei Fassungen bleiben, alles andere fällt auf "" (Startwert); NextRiver wechselt von Wert oder Start.
-#[test]
-fn settings_river() {
-    for v in ["", RIVER_SHADER, RIVER_TILES] {
-        assert_eq!(s(|s| s.river = v.into()).normalized().river, v, "River {v:?}");
-    }
-    assert_eq!(s(|s| s.river = "lava".into()).normalized().river, "", "unbekannt");
-    let cases = [
-        ("", RIVER_SHADER, RIVER_TILES),
-        ("", RIVER_TILES, RIVER_SHADER),
-        (RIVER_TILES, RIVER_SHADER, RIVER_SHADER),
-        (RIVER_SHADER, RIVER_TILES, RIVER_TILES),
-    ];
-    for (river, start, want) in cases {
-        assert_eq!(
-            s(|s| s.river = river.into()).next_river(start),
-            want,
-            "NextRiver({river:?}, start {start:?})"
-        );
-    }
-}

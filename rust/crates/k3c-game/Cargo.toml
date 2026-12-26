@@ -15,7 +15,6 @@ k3c-level = { path = "../k3c-level" }
 k3c-sim = { path = "../k3c-sim" }
 k3c-room = { path = "../k3c-room" }
 k3c-balance = { path = "../k3c-balance" }
-k3c-rig = { path = "../k3c-rig" }
 k3c-platform = { path = "../k3c-platform" }
 png.workspace = true
 # RU38.2: .jsonl.gz entpacken; dieselbe feste Version wie k3c-det (Freigabe RU3).
@@ -29,6 +28,4 @@ k3c-devproto = { path = "../k3c-devproto" }
 k3c-devwin = { path = "../k3c-devwin" }
 
 [dev-dependencies]
-# Tests laufen im Look-Profil `go` (RU55.1), der Bildvergleich gegen Go bleibt gültig.
-k3c-data = { path = "../k3c-data", features = ["go-default"] }
 k3c-alloc-probe = { path = "../k3c-alloc-probe" }

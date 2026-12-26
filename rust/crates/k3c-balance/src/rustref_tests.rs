@@ -8,7 +8,7 @@ use crate::evaluate::STATUS_OK;
 use crate::insights::{Meta, build_insights};
 use crate::insights_markdown::insights_markdown;
 use crate::insights_tests::{fixture, test_hints};
-use crate::report_html::report_html;
+use crate::report_html::{data_uri, report_html};
 use crate::report_html_tests::{pixels, zerlegt};
 use crate::run::{Matrix, run};
 use crate::summary::{Summary, read_summary};
@@ -119,8 +119,9 @@ fn insights_markdown_ganz() {
 }
 
 /// RU31.4: Der HTML-Bericht aus dem echten Bericht simtest-run-7 (`TestRustRefHTML`): gleicher Text, gleiche Daten (über den
-/// JSON-Baum, weil Zahlen als `12.0` statt `12` erscheinen), und die Grafiken aus `root/public/` haben dieselben Pixel
-/// (Breite, Höhe, RGBA); die PNG-Bytes der beiden Kodierer sind verschieden.
+/// JSON-Baum, weil Zahlen als `12.0` statt `12` erscheinen). Der Stil ist ausgenommen, er folgt den gemalten Bildern
+/// (B-1427). Die drei Papierbilder des Orakels liest der Bericht nicht mehr; am selben Weg (`data_uri`) haben sie dieselben
+/// Pixel wie bei Go (Breite, Höhe, RGBA), die PNG-Bytes der beiden Kodierer sind verschieden.
 #[test]
 fn html_run7() {
     let dir = golden::testdata().join("rust/balance");
@@ -136,17 +137,26 @@ fn html_run7() {
         zerlegt(&want.replace("\r\n", "\n")),
         zerlegt(&got.replace("\r\n", "\n")),
     );
-    assert_eq!(want.rest, got.rest, "Seite ohne Daten und Grafiken");
+    let unstyled = |page: &str| {
+        let (head, rest) = page.split_once("<style>").expect("Stil");
+        format!("{head}{}", rest.split_once("</style>").expect("Ende").1)
+    };
+    assert_eq!(
+        unstyled(&want.rest),
+        unstyled(&got.rest),
+        "Seite ohne Stil, Daten und Grafiken"
+    );
     let at = golden::diff("", &want.data, &got.data);
     assert!(at.is_empty(), "Daten: Abweichung von Go bei {at}");
-    assert_eq!(
-        want.assets.keys().collect::<Vec<_>>(),
-        got.assets.keys().collect::<Vec<_>>(),
-        "Grafiken"
-    );
+    assert!(got.assets.is_empty(), "Papierbilder: {:?}", got.assets.keys());
     assert_eq!(want.assets.len(), 3, "castle, axe, coin");
-    for (key, w) in &want.assets {
-        let (a, b) = (pixels(w), pixels(&got.assets[key]));
+    for (key, path, frame) in [
+        ("castle", "grafik/gebaeude-paper/burg/stand.png", (10, 8)),
+        ("axe", "grafik/objekte/schild-axt/idle.png", (36, 51)),
+        ("coin", "grafik/icons/muenze/idle.png", (26, 26)),
+    ] {
+        let got = data_uri(&root, path, frame).expect(key);
+        let (a, b) = (pixels(&want.assets[key]), pixels(&got));
         assert_eq!((a.w, a.h), (b.w, b.h), "{key}: Größe");
         assert_eq!(a.px, b.px, "{key}: Pixel");
     }

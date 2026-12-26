@@ -8,12 +8,7 @@
 //! Abweichung von Go: `SeaShown::route` merkt den Zeiger auf den ersten Eintrag der Route und ihre Länge als
 //! `(usize, usize)` (`as_ptr`), verglichen wie in Go (keine tiefe Gleichheit, kein `unsafe`).
 
-use super::drawsea::SeaSizes;
-use super::glyphs::glyph_of;
-use super::keyline::{KeyLine, arg, new_key_line};
-use super::seekarte_look::{SeaLook, look_of};
-use super::skilltext::move_arg;
-use super::texts::{tf, tr};
+use super::texts::tf;
 use crate::view::frame::RouteIsland;
 use crate::view::input::Action;
 use k3c_sim::island::chronicle::ChronicleEntry;
@@ -32,8 +27,7 @@ pub enum SeaKind {
 }
 
 /// SeaNode ist eine Insel der Karte: `chosen` = gewähltes Ziel (für alle), `cursor` = Cursor dieses Spielers auf einem Ziel
-/// oder einer gesperrten Insel, `current` = die Insel, an der das Schiff liegt. `look` ist ihr Aussehen im Diorama
-/// (`seekarte_look.rs`).
+/// oder einer gesperrten Insel, `current` = die Insel, an der das Schiff liegt.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeaNode {
     pub id: String,
@@ -42,7 +36,6 @@ pub struct SeaNode {
     pub chosen: bool,
     pub cursor: bool,
     pub current: bool,
-    pub look: SeaLook,
     /// der Zeiger dieses Spielers steht auf dieser abgeschlossenen Insel (GS3.8): zeigt das Andenken
     pub pointed: bool,
     /// erste `done`-Zeile der abgeschlossenen Insel (GS3.8); leer = keine
@@ -55,7 +48,6 @@ pub struct SeaNode {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeaRow {
     pub etappe: i64,
-    pub title: String,
     pub nodes: Vec<SeaNode>,
 }
 
@@ -77,7 +69,7 @@ pub struct SeaShown {
 /// SeaView ist die Seekarte eines Spielers. `offered`: der Wechselpunkt ist offen und es gibt Ziele. `open`: die Karte
 /// ist zu sehen; mit `manual` (native Regeln, B-1381) nur, nachdem der Spieler sie verlangt hat (`asked`). `ids` sind die Ziele
 /// in Reihenfolge der Simulation, `cursor` ihr Index; `choice` ist die zuletzt gelesene Wahl (ändert sie sich, springt
-/// der Cursor darauf). Texte, Zeilen und Messungen (`sizes` bei Skalierung `sizes_k`) gelten, bis sich `shown` ändert.
+/// der Cursor darauf). Die Zeilen gelten, bis sich `shown` ändert.
 /// `hold`: der Spieler hat am Steg bestätigt und hält A noch; bis zum Loslassen bleibt seine Eingabe verbraucht
 /// (`seekarte_input.rs`).
 #[derive(Clone, Debug, Default)]
@@ -97,13 +89,7 @@ pub struct SeaView {
     pub cursor: usize,
     pub choice: String,
     pub rows: Vec<SeaRow>,
-    pub title: String,
-    pub hint: String,
-    /// Bedienhinweis mit Tasten-Icons (`keyline.rs`); `hint` ist derselbe als Text
-    pub line: KeyLine,
     pub shown: SeaShown,
-    pub sizes: SeaSizes,
-    pub sizes_k: f64,
     pub fallback: Vec<RouteIsland>,
 }
 
@@ -169,13 +155,6 @@ impl SeaView {
                 let old = if self.cursor < self.ring.len() { self.cursor } else { 0 };
                 self.cursor = self.ids.iter().position(|i| *i == sw.choice).unwrap_or(old);
             }
-            self.line = sea_line(lang, profile, self.ring.len() > 1, sw.manual);
-            self.title = tr(lang, "sea.title").to_string();
-            if sw.missing {
-                self.title = format!("{} · {}", self.title, tr(lang, "sea.missing"));
-            }
-            self.hint.clone_from(&self.line.plain);
-            self.sizes_k = 0.0;
         }
         self.mark_cursor();
         self.fallback = fallback;
@@ -259,7 +238,6 @@ impl SeaView {
                 None => {
                     self.rows.push(SeaRow {
                         etappe: isl.etappe,
-                        title: tf(lang, "sea.etappe", &[("n", isl.etappe.into())]),
                         nodes: Vec::new(),
                     });
                     self.rows.len() - 1
@@ -285,7 +263,6 @@ impl SeaView {
                 kind,
                 chosen: isl.id == sw.choice,
                 current: sw.completed.last().is_some_and(|c| *c == isl.id),
-                look: look_of(isl),
                 ..SeaNode::default()
             });
         }
@@ -340,19 +317,6 @@ impl SeaView {
             }
         }
         r
-    }
-}
-
-/// sea_line ist der Bedienhinweis mit den Tasten des Eingabe-Profils; bei einem Ziel ohne Pfeile (nichts zu blättern),
-/// mit `manual` samt Zurück-Taste.
-pub fn sea_line(lang: &str, profile: &str, several: bool, manual: bool) -> KeyLine {
-    let ok = arg("ok", vec![glyph_of(lang, "confirm", profile)]);
-    let back = arg("back", vec![glyph_of(lang, "back", profile)]);
-    match (several, manual) {
-        (true, false) => new_key_line(tr(lang, "sea.hint"), &[move_arg(lang, profile), ok]),
-        (false, false) => new_key_line(tr(lang, "sea.hintOne"), &[ok]),
-        (true, true) => new_key_line(tr(lang, "sea.hintMan"), &[move_arg(lang, profile), ok, back]),
-        (false, true) => new_key_line(tr(lang, "sea.hintOneMan"), &[ok, back]),
     }
 }
 

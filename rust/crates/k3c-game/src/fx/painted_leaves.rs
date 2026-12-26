@@ -64,7 +64,7 @@ const COIN: [Leaf; 1] = leaf("effekte/muenzglanz", Part::Light, Some(0.45), 1.0,
 const GIVE: [Leaf; 1] = leaf("effekte/muenzglanz", Part::Light, Some(1.7), 0.7, 0.0);
 
 /// Die Blätter eines Effekts. Der Treffer teilt sich: Funken blitzen höchstens dreimal je Sekunde (`Kind::Hit`), Splitter
-/// fliegen bei jedem Treffer (`Kind::Damage`, im Papierschnitt die Schadenszahl).
+/// fliegen bei jedem Treffer (`Kind::Damage`).
 pub fn leaves(k: Kind) -> &'static [Leaf] {
     match k {
         Kind::Hit => &HIT,

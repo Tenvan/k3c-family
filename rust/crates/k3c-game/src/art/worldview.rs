@@ -9,8 +9,10 @@ use std::sync::OnceLock;
 use k3c_platform::{Affine, Canvas, Rect};
 use serde::Deserialize;
 
-use super::{Clip, Library, STANDARD_WORLD};
+use super::{Clip, Library};
 
+/// Die Welt, deren Bilder als Ersatz gelten.
+pub const STANDARD_WORLD: &str = "standard";
 /// Fläche, die ein großes Bild bei 1:1 füllt.
 pub const DESIGN: (f32, f32) = (1920.0, 1080.0);
 /// Lagen von hinten nach vorn mit ihrem größten Versatz in Bildpunkten.
@@ -57,16 +59,19 @@ impl WorldViews {
         Ok(p.views)
     }
 
+    /// Liest die Zuordnung aus data/paper.json.
+    pub fn read() -> Result<WorldViews, String> {
+        Self::parse(&super::datafile::read("paper.json")?)
+    }
+
     /// Die Zuordnung aus data/paper.json, einmal gelesen; ein Fehler steht im Log und liefert eine leere (alter Weg).
     pub fn shared() -> &'static WorldViews {
         static VIEWS: OnceLock<WorldViews> = OnceLock::new();
         VIEWS.get_or_init(|| {
-            super::datafile::read("paper.json")
-                .and_then(|raw| Self::parse(&raw))
-                .unwrap_or_else(|e| {
-                    k3c_platform::log::error("❌ Gemalte Weltbilder nicht lesbar", &[("err", &e)]);
-                    WorldViews::default()
-                })
+            Self::read().unwrap_or_else(|e| {
+                k3c_platform::log::error("❌ Gemalte Weltbilder nicht lesbar", &[("err", &e)]);
+                WorldViews::default()
+            })
         })
     }
 

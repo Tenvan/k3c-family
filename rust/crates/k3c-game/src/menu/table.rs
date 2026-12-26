@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/menu/table.go`: Tabellen-Seiten Tastenbelegung im Pause-Menü (B-807, Vorbild
-//! `src/scenes/keyTable.ts`) und Lizenzen im Hauptmenü (B-808). Eine Tafel aus Leinen-Papier mit Kopfzeile und je
-//! Eintrag einer Zeile; B, Esc und Home gehen zurück. Die Zeilen kommen von außen (Tasten: `KeyTable` aus game) bzw. aus
+//! `src/scenes/keyTable.ts`) und Lizenzen im Hauptmenü (B-808). Eine Tafel mit Kopfzeile und je Eintrag einer
+//! Zeile (gezeichnet in `scenic_table.rs`); B, Esc und Home gehen zurück. Die Zeilen kommen von außen (Tasten: `KeyTable` aus game) bzw. aus
 //! der Lizenzliste; `draw` baut die Texte nur bei neuer Sprache.
 //!
 //! Abweichung: `Screen::draw` nimmt `&self`, der Zwischenspeicher der Texte steht darum in einer `RefCell`.
@@ -12,7 +12,6 @@ use k3c_platform::Canvas;
 use super::Shared;
 use super::draw::Painter;
 use super::keys::{Base, Handler, Key, run};
-use super::layout::{COL_LINE, COL_TEXT, COL_TITLE, Geom, MAT_LINEN, geom_of};
 use super::licenses::licenses;
 use super::texts::{TextKey, tr, tr1};
 use crate::view::cell::{Cell, Rectangle};
@@ -22,7 +21,7 @@ use crate::view::keys::{
     KEY_ATTACK, KEY_FULLSCREEN, KEY_MOVE, KEY_PAUSE, KEY_PAY, KEY_SKILL_MENU, KEY_SKILL1, KEY_SKILL2, KEY_SKILL3,
     KEY_SKILL4, KEY_SPRINT,
 };
-use crate::view::screen::{Ground, IsleMark, IsleRow, Screen, Step, StepKind};
+use crate::view::screen::{IsleMark, IsleRow, Screen, Step, StepKind};
 use crate::view::session::Session;
 
 /// Grenzen der Tafel: höchstens `MAX_TABLE_ROWS` Zeilen und `TABLE_COLS` Spalten.
@@ -70,7 +69,7 @@ pub fn new_keys(m: &Shared) -> TableScreen {
     TableScreen::new(m, TableKind::Keys)
 }
 
-/// Die Seite „Lage der Insel“ für den Spieler `player`: alles, was die knappe Anzeige aus dem Bild nimmt.
+/// Die Seite „Lage der Insel“ für den Spieler `player`: alles, was die Anzeige aus dem Bild nimmt.
 pub fn new_isle(m: &Shared, player: usize) -> TableScreen {
     TableScreen::new(m, TableKind::Isle(player))
 }
@@ -234,33 +233,14 @@ pub fn key_action_text(lang: &str, action: &str) -> String {
     tr(lang, k)
 }
 
-/// TableGeom ist die Lage einer Tafel mit n Zeilen im Fenster der Seite: Tafel, Zeilenhöhe und Schriftgröße.
+/// TableGeom ist die Lage einer Tafel im Fenster der Seite: Ecke, Breite, Zeilenhöhe und Schriftgröße.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TableGeom {
     pub x: f64,
     pub y: f64,
     pub w: f64,
-    pub h: f64,
     pub row_h: f64,
     pub px: f64,
-}
-
-/// Rechnet die Lage (rein): Tafel zwischen Titel und Hinweis, Kopfzeile und `n` Zeilen gleich hoch, höchstens eine
-/// Kartenhöhe je Zeile; die Schrift füllt gut die Hälfte der Zeile.
-#[allow(clippy::cast_precision_loss)]
-pub fn table_of(g: &Geom, n: usize) -> TableGeom {
-    let w = 0.9 * g.win.dx() as f64;
-    let y = g.sub_y;
-    let room = g.note_y - g.row_gap - y;
-    let row_h = g.row_h.min(room / (n + 1) as f64);
-    TableGeom {
-        x: g.win.min.x as f64 + (g.win.dx() as f64 - w) / 2.0,
-        y,
-        w,
-        h: row_h * (n + 1) as f64,
-        row_h,
-        px: g.small_px.min(0.58 * row_h),
-    }
 }
 
 impl TableGeom {
@@ -293,36 +273,8 @@ impl Painter {
     }
 
     /// Zeichnet die Tafel `tb` ins Fenster der Zelle `c`.
-    #[allow(clippy::cast_precision_loss)]
     pub fn table(&mut self, dst: &mut dyn Canvas, c: &Cell, tb: &mut Table) {
-        if let Ground::World { rise } = self.ground {
-            return self.world_table(dst, c, tb, rise);
-        }
-        let g = geom_of(c.rect);
-        self.backdrop(dst, &g);
-        let cx = c.rect.min.x as f64 + c.rect.dx() as f64 / 2.0;
-        self.centered(dst, &tb.title, cx, g.title_y, g.title_px, COL_TITLE);
-        let mut t = table_of(&g, tb.rows.len());
-        if tb.fit != c.rect || tb.px == 0.0 {
-            tb.fit = c.rect;
-            tb.px = self.fit_table(tb, &t, g.strip_inset());
-        }
-        t.px = tb.px;
-        self.paper(dst, &g, (t.x, t.y, t.w, t.h), (MAT_LINEN, false), false);
-        let inset = g.strip_inset();
-        for i in 0..=tb.rows.len() {
-            let (x, y, w, h) = t.row(i);
-            if i == 0 {
-                self.rect(dst, x, y + h - 2.0 * g.k, w, 2.0 * g.k, COL_LINE);
-            } else if i % 2 == 1 {
-                self.rect(dst, x, y, w, h, MAT_LINEN.licht);
-            }
-            let mut tx = x + inset * 2.0;
-            for (j, s) in cells(tb, i).iter().enumerate() {
-                self.text(dst, s, tx, y + (h - t.px * 1.25) / 2.0, t.px, COL_LINE);
-                tx += tb.share[j] * (w - 4.0 * inset);
-            }
-        }
-        self.centered(dst, &tb.hint, cx, g.hint_y, g.small_px, COL_TEXT);
+        let rise = self.lay(dst, c);
+        self.world_table(dst, c, tb, rise);
     }
 }

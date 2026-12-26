@@ -1,4 +1,4 @@
-// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste und EXE-Größen. `pruefe` arbeitet auf einer
+// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste, alte Grafik und EXE-Größen. `pruefe` arbeitet auf einer
 // Liste von Einträgen (Tests ohne Platte), `listEntries` liest sie aus dem Paketordner.
 
 import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -24,19 +24,19 @@ const REQUIRED_FILES = [
 const MAX_DEVWIN_BYTES = 5 * (1 << 20);
 
 // Pflichtordner müssen mindestens eine Datei enthalten, deren Name auf das Suffix endet (leer = beliebig).
-// data/worlds hält die Welten des Pakets (B-1210). Die gemalten Gruppen stehen einzeln da: Fehlt eine, zeigt das Spiel
-// ihre Ebene, ihre Wesen oder ihre Anzeige still als Papierschnitt. Der Test gleicht die Liste mit `tools/paint` ab.
+// data/worlds hält die Welten des Pakets (B-1210). Die gemalten Gruppen stehen einzeln da: Fehlt eine, startet
+// das Spiel nicht. Der Test gleicht die Liste mit `tools/paint` ab.
 export const PAINTED_DIRS = [
   'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', // die fünf Ebenen
-  'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall', // eigener Fluss je Tiefe, sonst bliebe still der alte
+  'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall', // eigener Fluss je Tiefe
   'figuren', 'reittiere', 'truppen', 'gegner', 'bosse', 'bossplatz',
   'gebaeude-paper', 'objekte', 'icons', 'effekte', 'zauber', // `gebaeude-paper` heißt auch die gemalte Gruppe
   'anzeige', 'seekarte', 'weltbilder',
 ];
 const REQUIRED_DIRS: [dir: string, suffix: string][] = [
-  ['data', '.json'], ['data/worlds', '.json'], ['public/grafik', 'index.paper.json'],
+  ['data', '.json'], ['data/worlds', '.json'],
   ...PAINTED_DIRS.map((group): [string, string] => [`public/grafik/gemalt/${group}`, 'manifest.json']),
-  ['public/audio', ''], ['public/rig', ''],
+  ['public/audio', ''],
 ];
 
 const FORBIDDEN_EXT = ['.go', '.rs', '.pdb', '.tmp'];
@@ -46,11 +46,14 @@ const FORBIDDEN_DIRS = ['saves', 'reports', '.git', '.work', 'target', 'trace'];
 // im Paket zum Weitergeben nicht.
 const RUNTIME_DIRS = ['saves', 'reports', 'trace'];
 
+/** Alte Grafik früherer Pakete (NW14): Rig-Teile und alles in public/grafik außer gemalt/. `game:dist` räumt sie weg. */
+const isOldArt = (p: string): boolean => p === 'public/rig' || /^public\/grafik\/(?!gemalt$)[^/]+$/.test(p);
+
 const baseName = (p: string): string => p.slice(p.lastIndexOf('/') + 1);
 
 /** Ordner, in die nicht abgestiegen wird (geduldete Laufzeit-Ordner und verbotene Ordner). */
 function skipsDir(p: string, lokal: boolean): boolean {
-  return (lokal && RUNTIME_DIRS.includes(p)) || FORBIDDEN_DIRS.includes(baseName(p));
+  return (lokal && RUNTIME_DIRS.includes(p)) || FORBIDDEN_DIRS.includes(baseName(p)) || isOldArt(p);
 }
 
 /** forbiddenFile nennt den Grund, warum eine Datei nicht ins Paket gehört (Go-Reste, Quellen, Entwickler-Dateien). */
@@ -59,6 +62,7 @@ function forbiddenFile(p: string): string {
   const ext = FORBIDDEN_EXT.find((e) => base.endsWith(e));
   if (ext) return `Endung ${ext}`;
   if (FORBIDDEN_NAMES.includes(base)) return 'Entwickler-Datei';
+  if (isOldArt(p)) return 'alte Grafik';
   if (p.startsWith('data/') && base.endsWith('.md')) return 'Doku unter data/';
   return '';
 }
@@ -118,7 +122,7 @@ export function pruefe(entries: Entry[], check: Check): { mangel: string[]; n: n
     if (entry.dir) {
       if (!skipsDir(entry.path, check.lokal)) continue;
       skipped.push(entry.path);
-      if (!(check.lokal && RUNTIME_DIRS.includes(entry.path))) mangel.push(`verbotener Ordner: ${entry.path}`);
+      if (!(check.lokal && RUNTIME_DIRS.includes(entry.path))) mangel.push(`${isOldArt(entry.path) ? 'alte Grafik' : 'verbotener Ordner'}: ${entry.path}`);
       continue;
     }
     files.set(entry.path, entry.size);

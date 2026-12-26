@@ -3,7 +3,7 @@
 //! (Skills, Beutel, Zahlziele) durch `k3c_sim` ersetzt. RU22 prüft, dass keiner übrig ist.
 //!
 //! Übrig sind nur die Shims für RU19 (`WorldDef`, Geschichte); alles, was RU23 lieferte, steht in
-//! `kampf.rs`, `voyage.rs`, `drawvoyage.rs` und `drawworld.rs`.
+//! `kampf.rs`, `voyage.rs` und `drawvoyage.rs`.
 #![allow(clippy::unimplemented)] // Platzhalter: wartet auf den genannten Sprint (RU19)
 
 use crate::view::frame::Frame;

@@ -145,8 +145,8 @@ impl Chronicle {
     }
 }
 
-/// new_chronicle liefert die Chronik (Log über `k3c_platform::log`, Berichte nach `dir`). Ohne Grafik-Bibliothek (Tests,
-/// `--assets`) schreibt sie keinen Bericht.
+/// new_chronicle liefert die Chronik (Log über `k3c_platform::log`, Berichte nach `dir`). Ohne Grafik-Bibliothek (Tests)
+/// schreibt sie keinen Bericht.
 pub fn new_chronicle(lib: Option<&Library>, dir: &str) -> Chronicle {
     let dir = if lib.is_some() { dir } else { "" };
     Chronicle::with(Box::new(PlatformSink), Box::new(Zeit::now), dir)

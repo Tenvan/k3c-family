@@ -242,7 +242,7 @@ fn foe_hand(art: &Painted, p: &Projectile) -> Option<(f32, f32)> {
 impl Show<'_> {
     /// Beleuchtetes Bild samt seiner Glut.
     fn thing(&mut self, id: &str, i: i64, at: Place, alpha: f32) {
-        if let Some(c) = self.art.clip(id, IDLE) {
+        if let Some(c) = self.leaf_of(id, IDLE) {
             self.lit(*c, i, at, alpha, ([1.0; 3], [1.0; 3]));
         }
     }
@@ -272,7 +272,7 @@ impl Show<'_> {
                 continue;
             }
             let ((id, tint, k), form) = (shot_of(p), form_of(p));
-            let Some(c) = self.art.clip(id, form.anim).copied() else {
+            let Some(c) = self.leaf_of(id, form.anim).copied() else {
                 continue;
             };
             let pose = flights.path(w, p, Some(self.art));

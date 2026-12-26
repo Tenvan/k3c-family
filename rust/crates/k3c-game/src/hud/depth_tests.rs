@@ -11,7 +11,7 @@ use k3c_sim::state::ActiveEvent;
 const DT: f64 = 1.0 / 30.0;
 const LEVELS: [&str; 5] = ["forest", "cave", "mine", "ironhold", "crystal"];
 
-/// Ein Spieler im knappen Modus, frei von Stufe zu Stufe.
+/// Ein Spieler, frei von Stufe zu Stufe.
 struct Ride {
     f: Frame,
     seat: SeatState,
@@ -29,7 +29,6 @@ impl Ride {
             stage: Stage::default(),
             w,
         };
-        r.seat.sheets = true;
         r.enter(depth);
         r
     }

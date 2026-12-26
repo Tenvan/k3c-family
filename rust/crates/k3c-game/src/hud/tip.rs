@@ -1,4 +1,4 @@
-//! Die eine Hinweiszeile des knappen Modus: Aktions-Hinweis („Bergmann ausbilden“) oder Hinweis der ersten Nacht. Es gibt
+//! Die eine Hinweiszeile der Anzeige: Aktions-Hinweis („Bergmann ausbilden“) oder Hinweis der ersten Nacht. Es gibt
 //! nur einen Platz, unten über dem Fluss: Der alte Hinweis geht ganz weg, bevor der neue kommt. Hier steht, was wann zu
 //! sehen ist; gezeichnet wird in `drawtip.rs`.
 

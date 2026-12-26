@@ -1,6 +1,6 @@
 # Go-Referenz: Das Go-Spiel aus dem Tag bauen
 
-Das Go-Spiel (`native/k3c-game`, Go + Ebitengine) ist das Orakel für Bildvergleich und Messwerte des Rust-Spiels (B-1120,
+Das Go-Spiel (`native/k3c-game`, Go + Ebitengine) war das Orakel für Bildvergleich und Messwerte des Rust-Spiels (B-1120,
 B-1129, B-1130, RU36). RU37 entfernt es aus dem Arbeitsbaum; der letzte Stand mit Go-Spiel steht im Tag
 `go-referenz-final` (nie verschieben oder löschen; Entscheidung Ralf 2026-11-19).
 
@@ -37,9 +37,8 @@ Es gibt keinen Schalter `--version`; die Version steht in `native/k3c-game/bin/v
 - **Bilder (RU58.2):** `testdata/rust/e2e/go/a/shot-01..14.png` (1280x720) samt `stationen.txt`, aufgenommen aus dem Tag
   (Lauf a und b waren pixelgleich; Summe 3,3 MiB). Aufnahme: in `native/k3c-game` des Tag-Worktrees
   `K3C_GAME_EXE=<abs>/native/k3c-game/bin/k3c-game.exe K3C_ROOT=<abs Tag-Worktree> K3C_E2E_OUT=<abs>/.work/e2e/go go test ./e2e -run TestFlowImages`.
-- **Vergleich:** `rust/crates/k3c-game/tests/e2e_compare.rs` liest die Go-Seite fest aus dieser Referenz, die Rust-Seite aus
-  `K3C_E2E_OUT/rust/a` (Standard `.work/e2e`; Aufnahme mit `K3C_RUST_EXE=<exe> cargo test -p k3c-game --test e2e_images`).
-  Ohne Rust-Bilder überspringt der Test; eine Go-EXE ist nicht mehr nötig.
+- **Vergleich:** Den Bildvergleich gegen diese Aufnahmen gibt es nicht mehr: Das Spiel ist seit NW14 nur noch gemalt, Papierschnitt
+  und Rig sind entfernt. `testdata/` bleibt eingefroren als Beleg.
 - **Messwerte, Farbwerte, Pause-Fenster (RU58.3):** `docs/messung/go-referenz.json` und `.md` (Frame-Zeit, Start, Speicher je Szene,
   mit und ohne VSync), `testdata/rust/go-referenz/farben.json` und `pause.png`. `tools/measure/measure.ps1 -Engine game` gibt sie aus,
   wenn keine Go-EXE da ist (Hinweis „Referenz, nicht live“, Exit 0).

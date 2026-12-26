@@ -1,14 +1,12 @@
 //! Tests zum Einsiedler (RU62.11, B-1001): vor der Zahlung Hütte mit Figur und Preis, danach leere Hütte; im Hub Gerüst mit
-//! Figur, dann das Bauwerk; die Zuordnung in data/paper.json passt zum Code.
+//! Figur, dann das Bauwerk; jedes Bild steht in der Stückliste.
 
-use k3c_data::Source;
 use k3c_sim::state::hermit_view::{HermitHut, HermitPhase, HermitState};
 use k3c_sim::state::{Site, World};
-use serde_json::Value;
 
 use super::listen::SiteFlags;
 use super::plan::{Item, Planner, Shape};
-use super::plan_hermit::{HERMIT_ASSETS, HUT_ASSET, building_asset, figure_asset};
+use super::plan_hermit::{HUT_ASSET, building_asset, figure_asset};
 use super::testutil::{StubSheets, camera};
 
 fn hermit(phase: HermitPhase, hut: bool) -> HermitState {
@@ -101,7 +99,10 @@ fn im_bau_stehen_geruest_balken_und_figur() {
     assert!(a.contains(&"gebaeude-paper/geruest-6"), "Gerüst: {a:?}");
     assert!(a.contains(&"figuren/schwertschmied"), "Figur: {a:?}");
     assert!(!a.contains(&"gebaeude-paper/dojo"));
-    assert!(p.top.iter().any(|it| it.shape == Shape::Rect), "Baubalken");
+    assert!(
+        p.top.iter().any(|it| it.shape == Shape::Gauge && it.size == 0.5),
+        "Baubalken"
+    );
 }
 
 #[test]
@@ -117,27 +118,12 @@ fn vor_der_zahlung_bleibt_der_hub_platz_leer() {
 }
 
 #[test]
-fn zuordnung_in_paper_json_passt_zum_code() {
-    let src = Source::from_env();
-    let paper: Value = serde_json::from_str(&src.read("paper.json").expect("paper.json")).expect("JSON");
-    let get = |p: &str| paper.pointer(p).and_then(Value::as_str).map(str::to_string);
-    assert_eq!(get("/einsiedler/huette").as_deref(), Some(HUT_ASSET));
-    for (id, name) in [("swordsmith", "dojo"), ("priestess", "shrine")] {
-        assert_eq!(
-            get(&format!("/einsiedler/figuren/{id}")).as_deref(),
-            figure_asset(id),
-            "Figur {id}"
-        );
-        assert_eq!(
-            get(&format!("/einsiedler/bauwerke/{name}")).as_deref(),
-            building_asset(name),
-            "Bauwerk {name}"
-        );
-    }
-    for a in HERMIT_ASSETS {
-        assert!(
-            super::assets::level_assets("forest").iter().any(|x| x == a),
-            "{a} in der Ladeliste"
-        );
+fn huette_figuren_und_bauwerke_sind_gemalt() {
+    let pieces = crate::art::complete::wanted();
+    let named = ["swordsmith", "priestess"].map(figure_asset);
+    let built = ["dojo", "shrine"].map(building_asset);
+    for a in named.into_iter().chain(built).chain([Some(HUT_ASSET)]) {
+        let a = a.expect("Zuordnung");
+        assert!(pieces.contains(a), "{a} fehlt in der Stückliste");
     }
 }

@@ -17,20 +17,20 @@ JSON für natives Spiel, Simulation und Studio. Werte gehören hierher, nicht in
     Händler), `monarch.json` (Basiswerte, Reittier, Skill-Linien, `skills`, `presets`), `hub.json` (Hub-Stufen, `sites`,
     `islandSites`, `sitePlacement`, Händler, Startvorrat, Reisen), `difficulty.json` (`grades`), `goals.json`
     (Siegvarianten), `island-sizes.json` (erlaubte Chunk-Anzahlen), `guards.json` (Gegnerlager), `ruins.json`
-    (`hpShare`, `kinds`), `ship.json` (Ausbau-Abschnitte des Schiffs), `light.json` (Nachtlicht, Fackeln).
+    (`hpShare`, `kinds`), `ship.json` (Ausbau-Abschnitte des Schiffs), `light.json` (Plätze der Fackeln).
   - `biomes/` (eigene codemap) und `worlds/standard.json` (Standard-Welt mit Inseln, Tiefen, Planung).
 - Kataloge zu den Welt-Schaltern (welche Welt was hat, steht in `features` der Welt-Datei; alle Zahlen vorläufig):
   - `cargo.json` (Fracht auf dem Schiff: Börse, Kiste, Plätze, drei Ladeplätze `bays`, Abschnitt `hold`), `coop.json` (Koop-Aktion Doppel-Truhe: `everyNth`, `goldFactor`),
     `festival.json` (friedliche Insel und Fest nach dem Endboss, `fleeSpeedFactor`, `exitMarginUnits`), `hermits.json` (Einsiedler mit Hütte und Hub-Platz `hubSite`),
     `mounts.json` (Welt-Reittiere mit `sprite`-Schlüssel aus `paper.json`, `mountGate`), `weather.json` (Wetter je Welt, z. B. `taifun`, `flut`).
-- Gemalte Welt: `painted/<ebene>.json` je Ebene (Farbtafeln der Tageszeiten, Licht, Verschattung, Zeilen der Stücke; Leser `k3c-data/src/painted*.rs`). Ob eine Ebene gemalt erscheint, sagt `painted` in `look.json`.
-- `painted-packs.json`: welche Quellgruppe der gemalten Grafik zum Paket welcher Ebenen gehört; `shared` nennt die mit Absicht gemeinsamen (Leser `k3c-game/src/art/painted_files.rs`).
+- Gemalte Welt: `painted/<ebene>.json` je Ebene (Farbtafeln der Tageszeiten, Licht, Verschattung, Zeilen der Stücke; Leser `k3c-data/src/painted*.rs`). Welche Ebenen es gibt, sagt `PAINTED_LEVELS` in `painted.rs`, nicht mehr `painted` in `look.json`.
+- `painted-packs.json`: welche Quellgruppe der gemalten Grafik zum Paket welcher Ebenen gehört; `shared` nennt die mit Absicht gemeinsamen, `pieces` jedes Stück, das der Start verlangt (Leser `k3c-game/src/art/pack_homes.rs`, Prüfung `art/complete.rs`, Abgleich mit `tools/paint` in `registry.test.ts`).
 - Darstellung und Grenzen: `look.json` (Look-Profile `k2c`/`go` des Rust-Spiels, Wahl über `K3C_LOOK`), `sizes.json` (Größenstufen als Vielfaches der Monarchen-Höhe, nur Profil k2c),
   `story.json` (Obergrenzen der Geschichte in Welt-Dateien: `maxLineChars`, `maxLexicon`).
 - Balancing-Tester: `balance-targets.json` (`margin`, `frozen`, `seedMode`, `seeds`, `targets`), `balance-hints.json`
   (Richtwerte von Kennzahlen und Hebeln).
-- Natives Spiel und Darstellung: `paper.json` (Zuordnung Spielobjekt → Papierschnitt-Asset je Gruppe), `sounds.json`
-  (Sound-Slots), `native.json` (`stepBudgetMs`, `slowLogEverySeconds`), `stresstests.json` (`presets` des
+- Natives Spiel und Darstellung: `paper.json` (Zuordnung Spielrolle → Bild `gruppe/id`, Höhen der Figuren; `weltbilder`, `leitmotive`, `seekarte` nur fürs Studio), `sounds.json`
+  (Sound-Slots), `native.json` (`stepBudgetMs`, `slowLogEverySeconds`, `voyage.seconds`), `stresstests.json` (`presets` des
   Testing-Menüs), `render.json` (Speicherbudget je Plattform, `xbox`).
 - Asset-Werkzeuge: `asset-prompts.json` (Prompt-Vorlagen), `assets-recherche.json` (Recherche-Treffer je Slot),
   `assets-vorschlaege.json` (Asset-Vorschläge).

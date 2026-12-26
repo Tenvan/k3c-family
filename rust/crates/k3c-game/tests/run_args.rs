@@ -40,10 +40,7 @@ const GOOD: &[&[&str]] = &[
     &["--measure", "5", "--seed", "s", "--warmup", "2"],
     &["--measure", "5", "--seed", "s", "--report", "bericht.json"],
     &["--measure", "5", "--seed", "s", "--novsync"],
-    &["--assets"],
     &["--grafik", "ordner"],
-    &["--river", "shader"],
-    &["--river", "tiles"],
     &["--film", "aus"],
     &["--shots", "bilder", "--seed", "s", "--gpu"],
     &["--stats"],
@@ -92,19 +89,18 @@ fn gueltige_schalter_werden_angenommen() {
 #[test]
 fn ungueltige_schalter_sind_exit_1_mit_meldung() {
     for b in BAD {
-        let (res, quiet) = start(&strs(b));
+        let res = start(&strs(b));
         let msg = res.clone().err().unwrap_or_default();
         assert!(msg.starts_with("🚫 ungültige Schalter"), "{b:?}: {msg:?}");
-        assert!(!quiet, "{b:?}");
-        assert_eq!(finish(res, quiet), 1, "{b:?}");
+        assert_eq!(finish(res), 1, "{b:?}");
     }
 }
 
 /// Ein unbekanntes Wort hinter `--film` beendet den Start mit einer Meldung, die die erlaubten nennt.
 #[test]
 fn unbekanntes_wort_fuer_film_ist_exit_1() {
-    let (res, quiet) = start(&strs(&["--film", "vielleicht"]));
+    let res = start(&strs(&["--film", "vielleicht"]));
     let msg = res.clone().err().unwrap_or_default();
     assert!(msg.contains("--film") && msg.contains("kulisse"), "{msg:?}");
-    assert_eq!(finish(res, quiet), 1);
+    assert_eq!(finish(res), 1);
 }

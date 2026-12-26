@@ -1,22 +1,17 @@
-//! Fußzeile der Seekarte (B-1383): goldene Tasten statt Papierkappen, am Pad rund, an der Tastatur als Goldplatte.
+//! Fußzeile der Seekarte (B-1383): goldene Tasten, am Pad rund, an der Tastatur als Goldplatte.
 
 use k3c_data::scenes_sea::sea_chart;
-use k3c_platform::{Rect as PRect, TexId};
+use k3c_platform::TexId;
 
-use super::super::drawstock::Icon;
-use super::super::icons::KEY_ASSETS;
-use super::super::keyicons_tests::font;
 use super::super::layout::Rect;
 use super::super::seachart_back::Scene;
 use super::super::seachart_view::{ChartView, Sheets};
 use super::super::state::SeatState;
-use super::super::testutil::painted_hud;
-use super::super::trophy_tests::Sprites;
+use super::super::testutil::{Sprites, font, painted_hud};
 use super::*;
-use crate::art::{Clip, Painted, SheetFrame};
+use crate::art::{Clip, Painted};
 use crate::view::profile::{PROFILE_ARROWS, PROFILE_WASD};
 
-const PAPER: TexId = TexId(99);
 /// Goldene Blätter: Bild, Stück, Bewegung.
 const GOLD_KEYS: [(u32, &str, &str); 5] = [
     (1, "anzeige/taste", "a"),
@@ -41,7 +36,7 @@ fn clip(t: u32) -> Clip {
     }
 }
 
-/// Die Bilder der Fußzeile in `cell`; mit `gold` liegen die goldenen Tasten bereit, die Papiertasten immer.
+/// Die Bilder der Fußzeile in `cell`; mit `gold` liegen die goldenen Tasten bereit.
 fn drawn(profile: &str, cell: Rect, gold: bool) -> Vec<TexId> {
     let mut h = painted_hud();
     let lib = h.lib.clone().expect("Bibliothek");
@@ -50,16 +45,6 @@ fn drawn(profile: &str, cell: Rect, gold: bool) -> Vec<TexId> {
         lib.borrow_mut().painted = Some(std::rc::Rc::new(art));
     }
     h.lean_art = h.find_lean_art(&SeatState::default());
-    let _drawing = lib.borrow_mut(); // wie `draw_cell`: Papiertasten kommen aus dem Zwischenspeicher
-    let paper = Icon {
-        frame: SheetFrame {
-            tex: PAPER,
-            src: PRect::new(0.0, 0.0, 32.0, 32.0),
-        },
-        fw: 32,
-        fh: 32,
-    };
-    h.icon_cache = KEY_ASSETS.iter().map(|a| (*a, paper)).collect();
     let rule = sea_chart().expect("sea-chart.json");
     let scene = Scene {
         rule,
@@ -75,7 +60,7 @@ fn drawn(profile: &str, cell: Rect, gold: bool) -> Vec<TexId> {
     c.0.iter().map(|s| s.0).collect()
 }
 
-/// B-1383: Allein und in der Bildhälfte steht auf der gemalten Karte keine Papiertaste.
+/// B-1383: Allein und in der Bildhälfte stehen auf der Karte nur goldene Tasten.
 #[test]
 fn auf_der_gemalten_karte_sind_alle_tasten_golden() {
     let [full, half] = [1080.0, 540.0].map(|h| Rect::new(0.0, 0.0, 1920.0, h));
@@ -94,13 +79,13 @@ fn auf_der_gemalten_karte_sind_alle_tasten_golden() {
     }
 }
 
-/// Fehlen die goldenen Blätter, bleibt die Zeile wie bisher: Papierkappen an der Tastatur, Text am Pad.
+/// Fehlen die goldenen Blätter, bleibt die Zeile als Text: kein Bild.
 #[test]
-fn ohne_goldene_blaetter_bleibt_der_rueckfall() {
+fn ohne_goldene_blaetter_bleibt_der_text() {
     let cell = Rect::new(0.0, 0.0, 1920.0, 1080.0);
-    let keys = drawn(PROFILE_ARROWS, cell, false);
-    assert!(!keys.is_empty() && keys.iter().all(|t| *t == PAPER), "{keys:?}");
-    assert_eq!(drawn(PROFILE_GAMEPAD, cell, false), [PAPER], "nur A hat ein Papierbild");
+    for profile in [PROFILE_ARROWS, PROFILE_GAMEPAD] {
+        assert!(drawn(profile, cell, false).iter().all(|t| *t == TexId(0)), "{profile}");
+    }
 }
 
 /// Ohne neue Regel ist B unbelegt, mit nur einem Ziel gibt es nichts zu wählen.

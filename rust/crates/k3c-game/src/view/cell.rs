@@ -49,8 +49,9 @@ impl Rectangle {
     }
 }
 
-/// Welt-Anteil im Look-Profil `go` (obere zwei Drittel wie NV3); gilt, solange keine Quelle gesetzt ist.
-const GO_SHARE: f64 = 2.0 / 3.0;
+/// Welt-Anteil des Standard-Profils `k2c`; gilt, solange keine Quelle gesetzt ist (ein Test hält ihn gleich mit
+/// `data/look.json`).
+pub const DEFAULT_SHARE: f64 = 0.58;
 
 static SHARE_SOURCE: OnceLock<fn() -> f64> = OnceLock::new();
 
@@ -63,7 +64,7 @@ pub fn set_world_share_source(f: fn() -> f64) {
 /// WorldShare ist der Anteil der Welt an der Zellenhöhe (Boden-Linie an der Grenze), aus dem Look-Profil
 /// (RU55.1): `k2c` 58 %, `go` obere zwei Drittel wie NV3; der Rest ist Ufer und Fluss.
 pub fn world_share() -> f64 {
-    SHARE_SOURCE.get().map_or(GO_SHARE, |f| f())
+    SHARE_SOURCE.get().map_or(DEFAULT_SHARE, |f| f())
 }
 
 /// Camera bildet Welt-x (Units) auf Fenster-x (px) einer Zelle ab. Reine Rechnung; X setzt game je Update über die
@@ -96,11 +97,6 @@ impl Camera {
     /// ScreenX liefert das Fenster-x des Welt-x wx (Boden-Ebene, Parallaxe 1).
     pub fn screen_x(&self, wx: f64) -> f64 {
         (wx - self.x) * self.scale + self.center
-    }
-
-    /// ParallaxX liefert das Fenster-x des Welt-x wx auf einer Ebene mit Scroll-Faktor factor (0 = steht, 1 = Boden).
-    pub fn parallax_x(&self, wx: f64, factor: f64) -> f64 {
-        (wx - self.x * factor) * self.scale + self.center
     }
 
     /// WorldX ist die Umkehrung von ScreenX.

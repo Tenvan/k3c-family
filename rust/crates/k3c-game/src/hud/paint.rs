@@ -4,7 +4,7 @@
 //! und werden je Element gemerkt (nur neu gemessen, wenn sich Text oder Größe ändern).
 //!
 //! Abweichung von Go: Statt `*ebiten.Image` zeichnet `Painter` über `&mut dyn Canvas`. Die Vorlagen entstehen beim ersten
-//! Zeichen als vormultiplizierte RGBA-Pixel (geglättet, wie `props::paint`) und werden hochgeladen. `fill` zeichnet mit
+//! Zeichen als vormultiplizierte RGBA-Pixel (geglättet) und werden hochgeladen. `fill` zeichnet mit
 //! `Canvas::rect` (ein einfarbiges Rechteck sieht wie der gestreckte Bildpunkt aus), `frame` wie Go aus vier Rechtecken
 //! innen am Rand (`Canvas::stroke_rect` läge mittig auf dem Rand), `circle`, `ring_at` und das Dreieck mit den Vorlagen.
 
@@ -23,74 +23,42 @@ pub const DISC_PX: u32 = 64;
 pub const Z_BOX: u32 = 800;
 pub const Z_CONTENT: u32 = 801;
 
-/// MAX_LABELS: höchstens so viele Welt-Labels je Zelle werden gemessen und gezeichnet.
-pub const MAX_LABELS: usize = 24;
-
-/// MENU_WINDOW: Zahl der sichtbaren Zeilen des Skill-Menüs (Go: `menuWindow`, skilltext.go; RU23).
-pub const MENU_WINDOW: usize = 5;
-
 /// PAGE_SLOTS: gemessene Texte der gemalten Skill-Seite (`drawskills.rs`).
 pub const PAGE_SLOTS: usize = 24;
 
 /// Zahl der Spieler, für die Texte gemessen werden (Go: `[2][slotCount]measure`).
 const MEASURED_PLAYERS: usize = 2;
 
-/// TextSlot benennt einen gemessenen Text je Spieler (Go: `textSlot`, die `iota`-Reihenfolge bleibt). Abweichung: keine
-/// `enum`, weil Zeilen, Labels und Vorrats-Teile Bereiche sind (`menu_row(i)`, `label(i)`, `stock(i)`).
+/// TextSlot benennt einen gemessenen Text je Spieler (Go: `textSlot`). Abweichung: keine `enum`,
+/// weil Skill-Seite und Vorrats-Teile Bereiche sind (`page(i)`, `stock(i)`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TextSlot(pub usize);
 
 impl TextSlot {
     pub const GOLD: TextSlot = TextSlot(0);
     pub const CLOCK: TextSlot = TextSlot(1);
-    pub const FIGHT: TextSlot = TextSlot(2);
-    pub const PLACE: TextSlot = TextSlot(3);
-    pub const CIT: TextSlot = TextSlot(4);
-    pub const BANNER: TextSlot = TextSlot(5);
-    pub const BOSS: TextSlot = TextSlot(6);
-    pub const EVENTS: TextSlot = TextSlot(7);
-    pub const TRAVEL: TextSlot = TextSlot(8);
-    pub const JOIN: TextSlot = TextSlot(9);
-    pub const SKILL_BAR: TextSlot = TextSlot(10);
-    pub const HINT: TextSlot = TextSlot(11);
-    pub const GUIDE: TextSlot = TextSlot(12);
+    pub const BANNER: TextSlot = TextSlot(2);
+    pub const BOSS: TextSlot = TextSlot(3);
+    pub const EVENTS: TextSlot = TextSlot(4);
+    pub const TRAVEL: TextSlot = TextSlot(5);
+    /// „gesichert“
+    pub const SAVED: TextSlot = TextSlot(6);
+    pub const HINT: TextSlot = TextSlot(7);
+    /// Beschriftung der Taste vor dem Hinweis
+    pub const KEY: TextSlot = TextSlot(8);
     /// Geschichtszeile, erste und zweite Zeile (story.go)
-    pub const STORY_A: TextSlot = TextSlot(13);
-    pub const STORY_B: TextSlot = TextSlot(14);
-    pub const MENU_TITLE: TextSlot = TextSlot(15);
-    pub const MENU_FOOTER: TextSlot = TextSlot(16);
-    /// Biome der Insel am Kompass (LA1.3)
-    pub const BIOMES: TextSlot = TextSlot(17);
-    const MENU_ROW: usize = 18;
-    const MENU_GLYPH: usize = Self::MENU_ROW + MENU_WINDOW;
-    const MENU_CAP: usize = Self::MENU_GLYPH + MENU_WINDOW;
-    const LABEL: usize = Self::MENU_CAP + MENU_WINDOW;
-    const STOCK: usize = Self::LABEL + MAX_LABELS;
-    const PAGE: usize = Self::STOCK + super::icons::STOCK_SLOTS;
+    pub const STORY_A: TextSlot = TextSlot(9);
+    pub const STORY_B: TextSlot = TextSlot(10);
+    const STOCK: usize = 11;
+    const PAGE: usize = Self::STOCK + super::values::RESOURCE_ORDER.len();
     /// Zahl aller Slots je Spieler.
     pub const COUNT: usize = Self::PAGE + PAGE_SLOTS;
 
-    /// Zeile i des Skill-Menüs.
-    pub const fn menu_row(i: usize) -> TextSlot {
-        TextSlot(Self::MENU_ROW + i)
-    }
-    /// Glyph-Beschriftung der Zeile i beim Zeichnen.
-    pub const fn menu_glyph(i: usize) -> TextSlot {
-        TextSlot(Self::MENU_GLYPH + i)
-    }
-    /// Glyph-Beschriftung der Zeile i beim Messen (Grundgröße).
-    pub const fn menu_cap(i: usize) -> TextSlot {
-        TextSlot(Self::MENU_CAP + i)
-    }
-    /// Welt-Label i.
-    pub const fn label(i: usize) -> TextSlot {
-        TextSlot(Self::LABEL + i)
-    }
     /// Text i der gemalten Skill-Seite.
     pub const fn page(i: usize) -> TextSlot {
         TextSlot(Self::PAGE + i)
     }
-    /// Teil i der Vorrats-Anzeige (drawstock).
+    /// Teil i der Vorrats-Anzeige.
     pub const fn stock(i: usize) -> TextSlot {
         TextSlot(Self::STOCK + i)
     }
@@ -110,15 +78,13 @@ struct Measure {
 #[derive(Clone, Copy, Debug)]
 struct Stencils {
     disc: TexId,
-    ring: TexId,
-    tri: TexId,
 }
 
 /// Painter hält die Vorlagen (beim ersten Zeichnen angelegt) und die gemessenen Texte je Spieler und Element.
 #[derive(Debug)]
 pub struct Painter {
     st: Option<Stencils>,
-    /// weicher Fleck des knappen Modus (`drawlean.rs`), beim ersten Gebrauch angelegt
+    /// weicher Fleck der Anzeige (`drawlean.rs`), beim ersten Gebrauch angelegt
     pub(super) soft: Option<TexId>,
     measured: Vec<Measure>,
     /// Texte mit Kontur; `sweep` je Takt in `listen`
@@ -165,21 +131,9 @@ pub(super) fn stencil_pixels(cov: impl Fn(f64, f64) -> f64) -> Vec<u8> {
     out
 }
 
-/// ring_cov: Scheibe mit Radius 32; mit `inner` > 0 ein Ring von dort bis zum Rand (Go: `StrokeCircle(r, r, r-2, 4)`
-/// = innen 28).
-fn ring_cov(inner: f64) -> impl Fn(f64, f64) -> f64 {
-    move |x, y| {
-        let d = (x - 32.0).hypot(y - 32.0);
-        coverage(32.0 - d).min(coverage(d - inner))
-    }
-}
-
-/// tri_cov: Dreieck mit der Spitze oben mittig und der Basis unten über die ganze Breite.
-fn tri_cov(x: f64, y: f64) -> f64 {
-    let n = f64::from(DISC_PX);
-    let slope = (n / 2.0).hypot(n);
-    let d = ((x - n / 2.0).abs() * n - (n / 2.0) * y) / slope;
-    coverage(-d).min(coverage(n - y))
+/// disc_cov: Scheibe mit Radius 32.
+fn disc_cov(x: f64, y: f64) -> f64 {
+    coverage(32.0 - (x - 32.0).hypot(y - 32.0))
 }
 
 impl Painter {
@@ -190,9 +144,7 @@ impl Painter {
         }
         let n = DISC_PX;
         self.st = Some(Stencils {
-            disc: dst.texture(&stencil_pixels(ring_cov(-1.0e9)), n, n),
-            ring: dst.texture(&stencil_pixels(ring_cov(28.0)), n, n),
-            tri: dst.texture(&stencil_pixels(tri_cov), n, n),
+            disc: dst.texture(&stencil_pixels(disc_cov), n, n),
         });
     }
 
@@ -285,29 +237,10 @@ impl Painter {
         self.stencil(dst, |s| s.disc, Rect::new(x - r, y - r, 2.0 * r, 2.0 * r), clr);
     }
 
-    /// ring_at zeichnet einen Ring um (x, y) mit Außenradius r.
-    #[cfg_attr(test, track_caller)]
-    pub fn ring_at(&self, dst: &mut dyn Canvas, x: f64, y: f64, r: f64, clr: Rgba) {
-        self.stencil(dst, |s| s.ring, Rect::new(x - r, y - r, 2.0 * r, 2.0 * r), clr);
-    }
-
-    /// triangle zeichnet ein Dreieck mit Spitze oben in die Fläche r.
-    #[cfg_attr(test, track_caller)]
-    pub fn triangle(&self, dst: &mut dyn Canvas, r: Rect, clr: Rgba) {
-        self.stencil(dst, |s| s.tri, r, clr);
-    }
-
     /// text zeichnet s mit der linken oberen Ecke bei (x, y): echte Schrift mit schwarzer Kontur, Pixel-Schrift ohne.
     #[allow(clippy::too_many_arguments)] // Signatur wie Go
     pub fn text(&mut self, dst: &mut dyn Canvas, f: Option<&mut Font>, s: &str, x: f64, y: f64, size: f64, clr: Rgba) {
         dst.layer(Z_CONTENT);
         self.outline.draw(dst, f, s, x, y, size, clr, &OUTLINE8, 1.0);
-    }
-
-    /// label zeichnet s ohne Kontur mit der linken oberen Ecke bei (x, y): Beschriftung auf heller Fläche (Tastenkappe).
-    #[allow(clippy::too_many_arguments)] // Signatur wie Go
-    pub fn label(&mut self, dst: &mut dyn Canvas, f: Option<&mut Font>, s: &str, x: f64, y: f64, size: f64, clr: Rgba) {
-        dst.layer(Z_CONTENT);
-        self.outline.draw(dst, f, s, x, y, size, clr, &[], 1.0);
     }
 }

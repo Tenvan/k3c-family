@@ -1,11 +1,7 @@
-//! Stichproben zu `texts.rs`, `fonts.rs` und `data.rs` (Go prüft sie über `labels_test.go`, `values_test.go` und
-//! `TestSchriftrollen` in `glyphs_test.go`).
+//! Stichproben zu `texts.rs`, `fonts.rs` und `data.rs` (Go prüft sie über `labels_test.go` und `values_test.go`).
 
 use super::data::{end_boss_phases, line_index, line_name, purse_max_gold, skill_catalog, skill_lines};
-use super::fonts::{
-    BLACK, FontArt, ROLE_BANNER, ROLE_BOSS, ROLE_CITIZEN, ROLE_FIGHT, ROLE_HINT, ROLE_JOIN, ROLE_PLAYER,
-    ROLE_ROOM_INFO, ROLE_SHARED, ROLE_TRAVEL, contrast_ratio, font_px, min_font_px, rgb,
-};
+use super::fonts::rgb;
 use super::texts::{Arg, fill, has, name_of, tf, tr};
 use crate::view::settings::{DEFAULT_LANGUAGE, LANGUAGE_ENGLISH};
 
@@ -13,8 +9,8 @@ use crate::view::settings::{DEFAULT_LANGUAGE, LANGUAGE_ENGLISH};
 fn tabellen_sind_sortiert_und_gleich_gross() {
     use super::texts_de::TEXTS_DE;
     use super::texts_en::TEXTS_EN;
-    assert_eq!(TEXTS_DE.len(), 281);
-    assert_eq!(TEXTS_EN.len(), 281);
+    assert_eq!(TEXTS_DE.len(), 226);
+    assert_eq!(TEXTS_EN.len(), 226);
     for t in [TEXTS_DE, TEXTS_EN] {
         assert!(t.windows(2).all(|w| w[0].0 < w[1].0), "Schlüssel nicht aufsteigend");
     }
@@ -49,16 +45,12 @@ fn tf_ersetzt_platzhalter() {
     assert_eq!(de, "Aufstieg in Tiefe 3");
     let en = tf(LANGUAGE_ENGLISH, "hud.travelUp", &[("depth", Arg::Int(3))]);
     assert_eq!(en, "Going up to depth 3");
-    let kv = [("res", Arg::from("Holz")), ("n", Arg::Int(4)), ("max", Arg::Int(10))];
-    assert_eq!(tf(DEFAULT_LANGUAGE, "stock.ofMax", &kv), "Holz 4/10");
-    // Umlaut und Mittelpunkt bleiben, `\n` aus der Tabelle ist ein Zeilenumbruch
-    let kv = [("p", Arg::Int(2)), ("stage", Arg::from("Stufe 1"))];
-    assert_eq!(tf(DEFAULT_LANGUAGE, "hud.place", &kv), "P2 · Stufe 1");
-    let kv = [("n", Arg::Int(5))];
-    assert_eq!(
-        tf(DEFAULT_LANGUAGE, "ev.wave", &kv),
-        "Portal öffnet sich!\n5 Gegner kommen"
-    );
+    let kv = [("res", Arg::from("Holz")), ("n", Arg::Int(4))];
+    assert_eq!(tf(DEFAULT_LANGUAGE, "cost.item", &kv), "4 Holz");
+    // Umlaut und Ausrufezeichen bleiben, `\n` aus der Tabelle ist ein Zeilenumbruch
+    let kv = [("p", Arg::Int(2))];
+    assert_eq!(tf(DEFAULT_LANGUAGE, "ev.crownFallen", &kv), "P2 hat die Krone verloren");
+    assert!(tr(DEFAULT_LANGUAGE, "ev.stageSafe").contains('\n'));
 }
 
 #[test]
@@ -79,47 +71,6 @@ fn fill_zahlenformen_wie_go() {
     assert_eq!(f(Arg::Float(1e21)), "1000000000000000000000");
     assert_eq!(f(Arg::Float(f64::INFINITY)), "+Inf");
     assert_eq!(f(Arg::Str("Text".into())), "Text");
-}
-
-/// Schriftrollen (fontRules.ts, Q03): Pflicht-Info mindestens 28 px, Nebeninfo 24 px bei 1–2 Spielern; Kontrast der
-/// Farben zur schwarzen Kontur ≥ 4,5 (Go: `TestSchriftrollen`).
-#[test]
-fn schriftrollen() {
-    assert!(
-        min_font_px(2, true, FontArt::Info) == 28.0
-            && min_font_px(2, false, FontArt::Info) == 24.0
-            && min_font_px(2, true, FontArt::Side) == 24.0
-            && min_font_px(4, false, FontArt::Side) == 20.0,
-        "Mindestgrößen wie bedienung.md § 2"
-    );
-    let roles = [
-        ROLE_PLAYER,
-        ROLE_SHARED,
-        ROLE_FIGHT,
-        ROLE_BANNER,
-        ROLE_BOSS,
-        ROLE_TRAVEL,
-        ROLE_JOIN,
-        ROLE_HINT,
-        ROLE_ROOM_INFO,
-        ROLE_CITIZEN,
-    ];
-    for r in roles {
-        assert!(
-            font_px(r, 2) >= min_font_px(2, true, r.art),
-            "Rolle {r:?} unter der Mindestgröße"
-        );
-        assert!(
-            contrast_ratio(r.clr, BLACK) >= 4.5,
-            "Rolle {r:?}: Kontrast zur Kontur zu klein"
-        );
-    }
-    assert!(
-        ROLE_HINT.art == FontArt::Side && ROLE_HINT.px == 24.0,
-        "Aktions-Hinweis ist Nebeninfo in 24 px"
-    );
-    assert_eq!(font_px(ROLE_JOIN, 2), 26.0);
-    assert_eq!(font_px(ROLE_CITIZEN, 2), 32.0);
 }
 
 #[test]

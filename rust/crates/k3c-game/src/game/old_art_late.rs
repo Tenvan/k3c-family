@@ -74,7 +74,7 @@ pub fn endings(show: &mut Show, id: &str, data: &Data) {
 fn startfilm_und_kulisse_fragen_kein_altes_bild_an() {
     with_profile("k2c", || {
         let Some(mut show) = Show::open() else { return };
-        show.pack(&film_need().unwrap());
+        show.pack(&film_need());
         asked::take();
         let mut film = Film::open(true).unwrap();
         let (mut tick, mut menu) = (0, 0);

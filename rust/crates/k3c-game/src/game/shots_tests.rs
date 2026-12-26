@@ -1,16 +1,16 @@
-//! Tests des Aufnahme-Modus (Go: `shots_test.go`) und je Station ein Lauf gegen den Software-Rasterer (AC-02): die Bilder
-//! entstehen im Ordner `.work/shots-test/` des Repos (ignoriert) und werden danach entfernt.
+//! Tests des Aufnahme-Modus (Go: `shots_test.go`) und je Station ein Lauf ohne Grafikkarte (AC-02): die Bilder entstehen im Ordner `.work/shots-test/` des Repos (ignoriert) und werden danach entfernt.
 
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 use super::*;
+use crate::art::pngio::read_png;
+use crate::art::record::Record;
 use crate::game::Libs;
 use crate::game::launch::build_game;
 use crate::game::scene::{MENUS, parse_args};
-use crate::game::shots_canvas::ShotCanvas;
 use crate::game::shots_image::{shrink, strip};
-use crate::game::shots_run::{open_recording, record, remove_temp, shot_saves};
-use crate::still::pngio::read_png;
+use crate::game::shots_run::{Surface, open_recording, record, remove_temp, shot_saves};
 
 const BACK: [u8; 4] = [255, 0, 255, 255];
 
@@ -82,8 +82,35 @@ fn work(name: &str) -> PathBuf {
     dir
 }
 
-/// Ein Lauf des Aufnahme-Modus mit `extra` als Schalter; liefert die Dateien (sortiert) und die Größe des Streifens.
+/// Fläche ohne Grafikkarte: Die Farbe eines Bilds hängt an allem, was darin gezeichnet wurde.
+#[derive(Default)]
+struct Ledger {
+    now: Record,
+    /// Texte aller Bilder
+    words: usize,
+}
+
+impl Surface for Ledger {
+    fn canvas(&mut self) -> &mut dyn Canvas {
+        &mut self.now
+    }
+
+    fn next_image(&mut self) -> Result<Image, String> {
+        let drawn = self.now.cut();
+        self.words += drawn.texts.len();
+        let mut h = DefaultHasher::new();
+        format!("{drawn:?}").hash(&mut h);
+        let [r, g, b, ..] = h.finish().to_le_bytes();
+        Ok(filled(320, 180, [r, g, b, 255]))
+    }
+}
+
+/// Ein Lauf des Aufnahme-Modus mit `extra` als Schalter; liefert den Ordner und die Dateien (sortiert).
 fn station(name: &str, extra: &[&str]) -> (PathBuf, Vec<String>) {
+    station_on(name, extra, &mut Ledger::default())
+}
+
+fn station_on(name: &str, extra: &[&str], surface: &mut Ledger) -> (PathBuf, Vec<String>) {
     let dir = work(name);
     let mut v: Vec<String> = ["--shots", "--saves", "--size", "320x180"]
         .iter()
@@ -95,9 +122,8 @@ fn station(name: &str, extra: &[&str]) -> (PathBuf, Vec<String>) {
     let mut a = parse_args(&v, "s").unwrap_or_else(|e| panic!("{name}: {e}"));
     let tmp = shot_saves(&a).unwrap_or_else(|e| panic!("{name}: {e}"));
     a.saves = tmp.display().to_string();
-    let mut canvas = ShotCanvas::new(320, 180);
     let mut g = build_game(&a, open_recording(&a), &Libs::default()).unwrap_or_else(|e| panic!("{name}: {e}"));
-    let res = record(&mut g, &mut canvas);
+    let res = record(&mut g, surface);
     remove_temp(&tmp);
     res.unwrap_or_else(|e| panic!("{name}: {e}"));
     let mut files: Vec<String> = std::fs::read_dir(dir.join("out"))
@@ -138,20 +164,10 @@ fn station_seed_mit_vorlauf() {
 #[test]
 fn station_menu_alle_seiten() {
     for m in MENUS {
-        let (dir, files) = station(&format!("menu-{m}"), &["--menu", m, "--count", "1"]);
+        let mut seen = Ledger::default();
+        let (dir, files) = station_on(&format!("menu-{m}"), &["--menu", m, "--count", "1"], &mut seen);
         assert_eq!(files, names(1), "--menu {m}");
-        let shot = read_png(&dir.join("out/shot-01.png")).unwrap_or_else(|e| unreachable!("{e}"));
-        let lit = shot
-            .pix
-            .as_chunks::<4>()
-            .0
-            .iter()
-            .filter(|p| p[..3] != [0, 0, 0])
-            .count();
-        assert!(
-            lit > 100,
-            "--menu {m}: das Bild ist (fast) schwarz, {lit} helle Bildpunkte"
-        );
+        assert!(seen.words > 2, "--menu {m}: die Seite ist leer, {} Texte", seen.words);
         check_strip(&dir, 1);
     }
 }
@@ -257,33 +273,4 @@ fn shot_saves_kopiert_den_spielstand() {
     let err = shot_saves(&b).err().unwrap_or_default();
     assert!(err.starts_with("fehlt: Spielstand nicht kopiert"), "{err}");
     let _ = std::fs::remove_dir_all(dir);
-}
-
-/// Texturen überleben die Bilder: Das Spiel lädt einmal hoch und zeichnet viele Bilder; eine freigegebene Textur bleibt
-/// danach weg, ohne die anderen Handles zu verschieben.
-#[test]
-fn shot_canvas_haelt_texturen_ueber_bilder() {
-    use k3c_platform::{Canvas, Rect};
-    let tex = |c: u8| [c, 0, 0, 255].repeat(4);
-    let mut c = ShotCanvas::new(4, 4);
-    let (a, b) = (c.texture(&tex(255), 2, 2), c.texture(&tex(100), 2, 2));
-    let all = Rect::new(0.0, 0.0, 2.0, 2.0);
-    let draw = |c: &mut ShotCanvas, t, x: f32| c.sprite(t, all, Rect::new(x, 0.0, 2.0, 2.0), [1.0; 4]);
-    for _ in 0..2 {
-        draw(&mut c, a, 0.0);
-        draw(&mut c, b, 2.0);
-        let img = c.next_image();
-        assert_eq!((px(&img, 0, 0), px(&img, 3, 0)), ([255, 0, 0, 255], [100, 0, 0, 255]));
-    }
-    c.free_texture(a);
-    let late = c.texture(&tex(50), 2, 2); // neues Handle nach dem Freigeben und nach zwei Bildern
-    draw(&mut c, a, 0.0);
-    draw(&mut c, b, 2.0);
-    draw(&mut c, late, 0.0);
-    let img = c.next_image();
-    assert_eq!(
-        (px(&img, 0, 0), px(&img, 3, 0)),
-        ([50, 0, 0, 255], [100, 0, 0, 255]),
-        "frei: nichts, spät: sichtbar"
-    );
 }

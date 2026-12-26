@@ -1,15 +1,11 @@
-//! Tests zu `glyphs.rs` (Port von `glyphs_test.go`; `TestSchriftrollen` steht in `texts_tests.rs`, es prüft `fonts.rs`).
+//! Tests zu `glyphs.rs` (Port von `glyphs_test.go`).
 
 use super::fonts::contrast_ratio;
 use super::glyphs::*;
-use crate::view::input::{DeviceID, DeviceKind};
 use crate::view::profile::{PROFILE_ARROWS as ARROWS, PROFILE_GAMEPAD as GP, PROFILE_WASD as WASD};
 
-const PAD: DeviceID = DeviceID::new(DeviceKind::Gamepad, 3);
-const KEYS1: DeviceID = DeviceID::new(DeviceKind::Keyboard, 0);
-
 /// B-894/AC-04: glyph_of: Aktion + Profil → Glyph-Schlüssel (glyphs.test.ts, S6.2 AC-04, B-149 AC-01); jede Aktion hat
-/// in jedem Profil ein Icon, nur Xbox-Glyphen am Pad.
+/// in jedem Profil eine Beschriftung, nur Xbox-Glyphen am Pad.
 #[test]
 fn glyph_schluessel() {
     let cases: [(&str, [&str; 9]); 3] = [
@@ -53,7 +49,6 @@ fn glyph_schluessel() {
         for a in GLYPH_ACTIONS {
             let g = glyph_of("de", a, dev);
             assert!(!g.label.is_empty(), "{dev} {a} ohne Beschriftung");
-            assert!(!g.icon.is_empty(), "{dev} {a} ohne Icon");
             got.push(g.key);
         }
         assert_eq!(got, keys, "{dev}");
@@ -70,8 +65,6 @@ fn glyph_beschriftung() {
     assert_eq!(label("en", "confirm", ARROWS), "Space");
     assert_eq!(label("de", "fullscreen", GP), "RS");
     assert_eq!(label("de", "dance", GP), "dance");
-    assert_eq!(slot_labels("de", WASD), ["E", "Q", "R", "T", "Z", "K"]);
-    assert_eq!(slot_labels("de", GP), ["X", "LB", "RB", "LT", "D-Pad ↑", "D-Pad ↓"]);
 }
 
 #[test]
@@ -113,30 +106,6 @@ fn tasten_tabellen() {
     assert_eq!(pad_label("de", "sprint"), "RT");
     assert_eq!(pad_label("de", "attack"), "X");
     assert_eq!(pad_label("de", "dance"), "");
-    assert_eq!(icon_asset("pad:A", "A"), "icons/xbox-a");
-    assert_eq!(icon_asset("key:E", "E"), CAP_NARROW);
-    assert_eq!(icon_asset("key:ESC", "Esc"), CAP_WIDE);
-    assert_eq!(icon_asset("", "x"), "");
-}
-
-#[test]
-fn beitritts_hinweis() {
-    let hint = |lang, devs: &[DeviceID]| join_from_key(&new_join_key(lang, devs));
-    let pad7 = DeviceID::new(DeviceKind::Gamepad, 7);
-    assert_eq!(hint("de", &[PAD]), "A drücken zum Beitreten", "freies Pad");
-    assert_eq!(hint("de", &[PAD, pad7]), "A drücken zum Beitreten", "zwei Pads einmal");
-    assert_eq!(
-        hint("de", &[KEYS1, PAD]),
-        "Enter drücken zum Beitreten  ·  A drücken zum Beitreten",
-        "Tastatur (Pfeile) und Pad"
-    );
-    assert_eq!(
-        hint("de", &[KEYS1]),
-        "Enter drücken zum Beitreten",
-        "B-946: Enter gilt in jedem Profil"
-    );
-    assert_eq!(hint("en", &[KEYS1]), "Press Enter to join", "englisch");
-    assert_eq!(hint("de", &[]), "", "alle beigetreten");
 }
 
 /// Bedienhinweis des Skill-Menüs mit den Tasten des Profils: Profil pfeile nennt Pfeile und Leertaste.

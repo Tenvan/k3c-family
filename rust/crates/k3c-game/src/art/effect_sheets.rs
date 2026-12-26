@@ -7,8 +7,8 @@ use k3c_platform::Canvas;
 
 use super::{Library, Painted};
 
-/// Blätter, ohne die ein Effekt unsichtbar bliebe. Fehlt eines, zeigt die Stufe alle Effekte im Papierschnitt; Zauber
-/// (`spells`) prüfen ihre Blätter selbst.
+/// Blätter, ohne die ein Effekt unsichtbar bliebe. Dass sie da sind, prüft der Start (`complete.rs`); Zauber (`spells`)
+/// prüfen ihre Blätter selbst.
 pub const NEEDED: [(&str, &str); 16] = [
     ("effekte/schein", "idle"),
     ("effekte/lichtfunke", "idle"),
@@ -28,17 +28,9 @@ pub const NEEDED: [(&str, &str); 16] = [
     ("icons/muenze", "idle"),
 ];
 
-/// Das erste fehlende Blatt der Effekte.
-pub fn missing(art: &Painted) -> Option<&'static str> {
-    NEEDED
-        .iter()
-        .find(|(id, a)| art.clip(id, a).is_none())
-        .map(|(id, _)| *id)
-}
-
-/// Die gemalte Grafik der Stufe `level`, wenn sie samt allen Effekten geladen ist (`None`: Papierschnitt).
+/// Die gemalte Grafik der Stufe `level`, sobald sie geladen ist. Ein fehlendes Blatt lässt nur sein Stück weg.
 pub fn art_for(lib: &Library, level: &str) -> Option<Rc<Painted>> {
-    lib.painted_level(level).filter(|a| missing(a).is_none())
+    lib.painted_level(level)
 }
 
 /// Blätter von Flut und Taifun; fehlt eines, bleibt es bei Linien und Flächen.

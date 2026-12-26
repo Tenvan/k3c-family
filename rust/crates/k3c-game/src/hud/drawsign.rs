@@ -1,4 +1,4 @@
-//! Zeile des Tages, Medaillons der Skills und gemalte Balken des knappen Modus.
+//! Zeile des Tages, Medaillons der Skills und gemalte Balken der Anzeige.
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 

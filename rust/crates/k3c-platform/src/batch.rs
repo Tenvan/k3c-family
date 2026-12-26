@@ -13,7 +13,7 @@ use crate::pixels::Space;
 use crate::scene::{Art, Lamp, PaintInst, Rgb, Scene};
 use crate::shape::Tris;
 use crate::ttf::{Atlas, AtlasUpdate, Fonts};
-use crate::{Blend, Filter, MirrorUniforms, Rect, RiverUniforms, Strip, TexId};
+use crate::{Blend, Filter, Rect, Shot, Strip, TexId};
 
 /// Größe einer Instanz in Byte (16 × f32).
 pub const INST_BYTES: usize = 64;
@@ -60,11 +60,6 @@ pub enum Kind {
     Quads,
     /// Indizes `first..first+count` aus [`Frame::indices`].
     Tris,
-    /// Fluss-Shader: ein Aufruf aus [`Frame::river_calls`] an der Stelle `first` (`count` ist 1, nie gebündelt).
-    River,
-    /// Spiegel-Shader (RU55.3): ein Aufruf aus [`Frame::mirror_calls`] an der Stelle `first` (`count` ist 1, nie gebündelt);
-    /// das Backend kopiert dafür das bisher Gezeichnete in eine Zwischentextur.
-    Mirror,
     /// Beginn der gemalten Szene [`Frame::scene_calls`] an der Stelle `first`; sie umfasst alle folgenden Draw-Calls mit
     /// derselben Ebene und demselben Ausschnitt.
     Scene,
@@ -81,20 +76,6 @@ pub struct SceneCall {
     pub lamps: std::ops::Range<u32>,
     /// logische Breite der Zeichenfläche
     pub width: f32,
-}
-
-/// Ein Fluss-Aufruf: Rechteck und Uniforms (B-1070).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RiverCall {
-    pub dst: Rect,
-    pub u: RiverUniforms,
-}
-
-/// Ein Spiegel-Aufruf: Rechteck und Uniforms (RU55.3).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct MirrorCall {
-    pub dst: Rect,
-    pub u: MirrorUniforms,
 }
 
 /// Ein Draw-Call: Ebene, Ausschnitt, Textur (`None` = Vollfarbe) und Bereich.
@@ -124,10 +105,6 @@ enum Body {
     Quad(Inst),
     /// Bereich in `raw_idx` (Indizes schon auf `verts` bezogen).
     Tris(u32, u32),
-    /// Index in `raw_rivers`.
-    River(u32),
-    /// Index in `raw_mirrors`.
-    Mirror(u32),
     /// Index in `scenes`.
     Scene(u32),
     /// Index in `raw_paints`.
@@ -154,10 +131,6 @@ pub struct Frame {
     verts: Vec<Vertex>,
     raw_idx: Vec<u32>,
     idx: Vec<u32>,
-    raw_rivers: Vec<RiverCall>,
-    rivers: Vec<RiverCall>,
-    raw_mirrors: Vec<MirrorCall>,
-    mirrors: Vec<MirrorCall>,
     scenes: Vec<SceneCall>,
     lamps: Vec<Lamp>,
     raw_paints: Vec<PaintInst>,
@@ -168,8 +141,11 @@ pub struct Frame {
     pub(crate) shade: bool,
     /// Ebene, Ausschnitt und mittleres Licht der laufenden gemalten Szene.
     scene_at: Option<(u32, u32, Rgb)>,
-    /// Wahr, wenn das Backend keinen Spiegel kann (`Canvas::can_mirror` meldet dann `false`).
-    pub(crate) no_mirror: bool,
+    /// Wahr, wenn das Backend das fertige Bild lesen kann (`Canvas::want_shot`).
+    pub(crate) can_shoot: bool,
+    /// Wunsch nach dem fertigen Bild; er gilt, bis das Backend das nächste zeichnet.
+    pub(crate) wish: bool,
+    pub(crate) shot: Option<Shot>,
     /// Logische Breite nach dem Fenster; `None` = 16:9.
     wide: Option<f32>,
     pub(crate) sizes: Vec<(u32, u32)>,
@@ -197,22 +173,12 @@ impl Frame {
         Self::default()
     }
 
-    /// Für Zeichner ohne gemalte Szene (Software-Rasterer): [`crate::Canvas::can_paint`] meldet dann `false`.
-    pub fn without_scene() -> Self {
-        Self {
-            no_scene: true,
-            ..Self::default()
-        }
-    }
-
     /// Beginnt ein Bild; behält die Puffer, damit im Leerlauf nichts alloziert wird.
     pub fn begin(&mut self) {
         self.items.clear();
         self.runs.clear();
         self.verts.clear();
         self.raw_idx.clear();
-        self.raw_rivers.clear();
-        self.raw_mirrors.clear();
         self.scenes.clear();
         self.lamps.clear();
         self.raw_paints.clear();
@@ -231,8 +197,6 @@ impl Frame {
         self.items.sort_unstable_by_key(|i| (i.layer, i.clip, i.seq));
         self.quads.clear();
         self.idx.clear();
-        self.rivers.clear();
-        self.mirrors.clear();
         self.paints.clear();
         for n in 0..self.items.len() {
             let it = self.items[n];
@@ -279,14 +243,6 @@ impl Frame {
                 let first = self.idx.len() as u32;
                 self.idx.extend_from_slice(&self.raw_idx[a as usize..(a + n) as usize]);
                 (Kind::Tris, first, n)
-            }
-            Body::River(i) => {
-                self.rivers.push(self.raw_rivers[i as usize]);
-                (Kind::River, self.rivers.len() as u32 - 1, 1)
-            }
-            Body::Mirror(i) => {
-                self.mirrors.push(self.raw_mirrors[i as usize]);
-                (Kind::Mirror, self.mirrors.len() as u32 - 1, 1)
             }
             Body::Scene(i) => (Kind::Scene, i, 1),
             Body::Paint(i, art) => {
@@ -354,18 +310,6 @@ impl Frame {
         if n > 0 {
             self.push(SOLID, Body::Tris(first, n));
         }
-    }
-
-    /// Fluss-Aufruf (Vollfarbe-Schlüssel, eigener Run).
-    pub(crate) fn push_river(&mut self, dst: Rect, u: &RiverUniforms) {
-        self.raw_rivers.push(RiverCall { dst, u: *u });
-        self.push(SOLID, Body::River(self.raw_rivers.len() as u32 - 1));
-    }
-
-    /// Spiegel-Aufruf (Vollfarbe-Schlüssel, eigener Run).
-    pub(crate) fn push_mirror(&mut self, dst: Rect, u: &MirrorUniforms) {
-        self.raw_mirrors.push(MirrorCall { dst, u: *u });
-        self.push(SOLID, Body::Mirror(self.raw_mirrors.len() as u32 - 1));
     }
 
     fn push(&mut self, tex: u32, body: Body) {

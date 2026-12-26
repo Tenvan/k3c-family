@@ -5,7 +5,6 @@
 //! 4 Takte je Bild, `alpha`) ersetzt sie; `deps.go` (Go-Modul-Pins) entfällt.
 
 mod advance;
-pub mod assets;
 pub mod blend;
 pub mod chart;
 pub mod clock;
@@ -47,7 +46,6 @@ pub mod scene;
 pub mod script;
 pub mod shared;
 pub mod shots;
-mod shots_canvas;
 mod shots_image;
 pub mod shots_run;
 pub mod sim;
@@ -112,8 +110,7 @@ pub use blend::Blend;
 pub use devvalues::TpsMeter;
 pub use fault::Fault;
 pub use film::wish::FilmWish;
-pub use layout::{Cameras, VIEW_UNITS, cell_rect, cells, place, scale};
-pub use levels::{LibLoader, Loader};
+pub use layout::{Cameras, cell_rect, cells, place, scale};
 pub use measure::{Meter, Report};
 pub use measure_load::MeasureLoad;
 pub use modes::Measure;
@@ -194,14 +191,14 @@ pub struct Game {
     /// Uhr, Bildrate, Berichtsordner und Starter des Stresstests (`stress.rs`)
     stress_env: StressEnv,
     dw: devwinhost::DevWinState, // Cheat-Fenster (RU56)
-    /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf Papier
+    /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf dunklem Grund
     film: Option<film::Film>,
 }
 
 impl Game {
     /// Baut die Schleife. Mit Szene (Seed oder Spielstand) startet das Spiel sofort, sonst liegt das Hauptmenü oben.
     /// Die Schleife läuft `Scene::tick` Takte vor (wie im Spiel: Eingabe, Overlays, Listener; nur ohne Zeichnen) und
-    /// legt danach das Menü der Szene auf.
+    /// legt danach das Menü der Szene auf. Eine Aufnahme tut das erst mit ihrer Zeichenfläche (`shots_run::record`).
     pub fn new(mut p: Parts, s: Box<dyn Sim>, a: Args) -> Result<Game, String> {
         let mut cams = Cameras::default();
         cams.rule = p.camera.take();
@@ -266,23 +263,19 @@ impl Game {
             let main = self.parts.menus.main();
             self.stack.push(main);
         }
-        self.prerun()?;
-        self.open_menu()?;
+        if self.shots.is_none() {
+            self.prerun(None)?;
+        }
         if !self.args.scene.direct() && self.parts.art.is_some() {
             self.sync_levels(); // Menü-Illustrationen vor dem ersten Bild
         }
         Ok(())
     }
 
-    /// Rechnet einen Takt: Eingabe, Menü bzw. Spiel, Simulation, Listener. Im Aufnahme-Modus taktet der `Shooter`; im
-    /// Messmodus endet das Programm, sobald der Bericht geschrieben ist. Das Ende meldet `done()`.
+    /// Rechnet einen Takt: Eingabe, Menü bzw. Spiel, Simulation, Listener. Im Messmodus endet das Programm, sobald der
+    /// Bericht geschrieben ist. Das Ende meldet `done()`. Eine Aufnahme taktet mit `shoot`.
     fn update(&mut self, raw: &InputState) {
         if self.mode == Mode::Quit {
-            return;
-        }
-        if let Some(mut sh) = self.shots.take() {
-            sh.update(self, raw);
-            self.shots = Some(sh);
             return;
         }
         if self.fault.is_some() {

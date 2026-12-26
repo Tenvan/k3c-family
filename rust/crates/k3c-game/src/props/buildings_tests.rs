@@ -187,7 +187,12 @@ fn back_wall_cases() -> [(Vec<Site>, Vec<BackWall>); 4] {
                 (4, 480.0, 1, "built"),
                 (5, 440.0, 2, "built"),
             ]),
-            vec![bw(5, 440.0, 480.0, 2), bw(2, 520.0, 560.0, 4), bw(3, 560.0, 600.0, 5)],
+            vec![
+                bw(5, 440.0, 480.0, 2),
+                bw(2, 520.0, 560.0, 4),
+                bw(3, 560.0, 600.0, 5),
+                bw(1, 480.0, 520.0, 1),
+            ],
         ),
         (
             walls(&[
@@ -256,11 +261,11 @@ fn geruest_und_bauschild() {
         ("healer", "6"),
         ("smithy", "6"),
         ("armory", "6"),
-        ("ship", "6"),
+        ("ship", "schiff"),
     ];
     for (kind, c) in want {
         let l = scaffold_look(kind);
-        assert_eq!(l.asset, format!("{BUILDING_GROUP}geruest-{c}"), "{kind}: {l:?}");
+        assert_eq!(l.asset, format!("gebaeude-paper/geruest-{c}"), "{kind}: {l:?}");
     }
     assert_eq!(scaffold_look("unbekannt").asset, "gebaeude-paper/geruest-6");
     for state in ["waitingMaterial", "waitingWorker"] {

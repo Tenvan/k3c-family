@@ -1,17 +1,19 @@
-//! Tests zum Drawer des Pakets (`props.go`). Go zeichnet in ein `ebiten.Image`; Rust gegen `NullCanvas` (Ersatz für
-//! Zeichentests ohne Bild, der Bildvergleich folgt in RU16.6).
+//! Tests zum Drawer des Pakets, gezeichnet in Merkflächen ohne Bild.
 
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use k3c_platform::NullCanvas;
 use k3c_sim::state::{Player, ResourceNode, Site, World};
 
+use super::new;
 use super::testutil::{FixedSimView, camera, wall_at};
-use super::{new, new_pending};
+use crate::art::dry::sheets;
+use crate::art::record::Record;
+use crate::art::{Config, Library};
 use crate::view::cell::{Cell, rect};
 use crate::view::frame::{Frame, Seat, Stage};
 use crate::view::layer::{Drawer, Layer, Listener};
-use crate::view::roles::AssetSource;
 
 fn cell(x: f64) -> Cell {
     Cell {
@@ -60,19 +62,27 @@ fn world() -> World {
     }
 }
 
-/// Der Drawer zeichnet einen Zustand ohne Grafik (Platzhalter-Formen) über `Canvas` und steht auf `Layer::BUILDINGS`.
+/// Der Drawer steht auf `Layer::BUILDINGS`; ohne gemaltes Paket zeichnet er nichts, mit ihm die Bauten der Stufe.
 #[test]
-fn draw_zeichnet_den_zustand() {
-    let mut d = new(None, Box::new(FixedSimView::default()));
-    assert_eq!(d.layer(), Layer::BUILDINGS);
-    let f = frame(world());
-    d.listen(&f);
-    let mut canvas = NullCanvas::default();
-    d.draw(&mut canvas, &f, &cell(110.0));
-    assert!(canvas.rects + canvas.sprites > 0, "nichts gezeichnet: {canvas:?}");
-    let before = canvas.textures;
-    d.draw(&mut canvas, &f, &cell(110.0));
-    assert_eq!(canvas.textures, before, "Vorlagen werden nur einmal angelegt");
+fn draw_braucht_das_gemalte_paket() {
+    let drawn = |lib| {
+        let mut d = new(lib, Box::new(FixedSimView::default()));
+        assert_eq!(d.layer(), Layer::BUILDINGS);
+        let f = frame(world());
+        d.listen(&f);
+        let mut canvas = Record::default();
+        d.draw(&mut canvas, &f, &cell(110.0));
+        canvas.stamps.len() + canvas.rects.len() + canvas.texts.len()
+    };
+    let library = || Library::new(Config::default()).expect("Bibliothek ohne Grafik");
+    assert_eq!(drawn(None), 0);
+    assert_eq!(drawn(Some(Rc::new(RefCell::new(library())))), 0);
+    let Some(art) = sheets(&["gebaeude-paper/mauer"]) else {
+        return;
+    };
+    let mut lib = library();
+    lib.painted = Some(art);
+    assert!(drawn(Some(Rc::new(RefCell::new(lib)))) > 0);
 }
 
 /// Ohne Platz oder Stufe zeichnet der Drawer nichts, ohne abzustürzen.
@@ -88,13 +98,4 @@ fn draw_ohne_platz_oder_welt() {
         canvas.rects + canvas.sprites + canvas.shapes + canvas.textures as u64,
         0
     );
-}
-
-/// Der Drawer nennt die Assets des Levels (AssetSource).
-#[test]
-fn assets_des_levels() {
-    let d = new_pending(None);
-    let got = d.assets("forest", &World::default());
-    assert!(got.iter().any(|a| a.contains("lagerfeuer")), "Burg fehlt: {got:?}");
-    assert!(got.windows(2).all(|p| p[0] < p[1]), "nicht sortiert und einmalig");
 }

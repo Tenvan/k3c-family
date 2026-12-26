@@ -6,16 +6,13 @@ use k3c_sim::merchant::merchant_x;
 use k3c_sim::state::World;
 
 use super::buildings::Look;
-use super::plan::{DARK, GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
+use super::plan::{HP_GREEN, Item, Planner, Shape, px, visible};
 use super::plan_cost::resource_icon;
 use crate::view::cell::Camera;
 
-/// STALL ist Breite und Höhe der Tischplatte eines Stands (px) und `ROOF` die Höhe des Dachs.
-const STALL: (f64, f64) = (90.0, 42.0);
-const ROOF: f64 = 10.0;
-const WOOD: [u8; 4] = [139, 94, 60, 255];
-const CLOTH: [u8; 4] = [199, 91, 78, 255];
-const CLOTH_SELL: [u8; 4] = [76, 130, 175, 255];
+/// Höhe des Material-Zeichens und des Lebensbalkens an einem Stand (px).
+const SIGN_UP: f64 = 88.0;
+const BAR_UP: f64 = 122.0;
 
 impl Planner {
     /// `merchant`: beide Stände und der Händler dazwischen, wenn er anwesend ist.
@@ -23,7 +20,7 @@ impl Planner {
         let Some(m) = &w.merchant else {
             return;
         };
-        for (side, cloth) in [("buy", CLOTH), ("sell", CLOTH_SELL)] {
+        for side in ["buy", "sell"] {
             let x = merchant_x(w, side);
             if !visible(k, x, 3.0) {
                 continue;
@@ -33,50 +30,27 @@ impl Planner {
             } else {
                 "objekte/haendlerstand-verkauf"
             };
-            if !self.sprite(Look::new(stand, "idle"), x, 0.0, 0) {
-                self.stall(x, cloth);
-            }
+            self.piece(Look::new(stand, "idle"), x, 0.0, 0);
             let icon = Look::new(resource_icon(&m.resource), "idle");
             if self.size(icon).is_some() {
-                // gemalt hängt das Zeichen am Stand, hinter dem König davor
-                let buf = if self.art.is_some() {
-                    &mut self.body
-                } else {
-                    &mut self.top
-                };
-                buf.push(Item {
+                // das Zeichen hängt am Stand, hinter dem König davor
+                self.body.push(Item {
                     shape: Shape::Sprite,
                     look: icon,
                     x,
-                    y: px(STALL.1 + ROOF + 36.0),
+                    y: px(SIGN_UP),
                     w: 0.7,
                     ..Default::default()
                 });
+            } else {
+                self.lack(icon);
             }
             if side == "buy" {
-                self.sprite(Look::new("truppen/haendler", "idle"), x - 1.9, 0.0, 0); // nur gemalt vorhanden
+                self.piece(Look::new("truppen/haendler", "idle"), x - 1.9, 0.0, 0);
             }
             if side == "buy" && m.hp < m.max_hp && m.max_hp > 0.0 {
-                self.bar(x, px(STALL.1 + ROOF + 70.0), px(60.0), m.hp / m.max_hp, HP_GREEN);
+                self.bar(x, px(BAR_UP), px(60.0), m.hp / m.max_hp, HP_GREEN);
             }
         }
-    }
-
-    /// `stall`: Tisch mit Dach in der Farbe der Seite.
-    fn stall(&mut self, x: f64, cloth: [u8; 4]) {
-        let (w, h) = (px(STALL.0), px(STALL.1));
-        Planner::rect(&mut self.body, x, 0.0, w, h, WOOD);
-        Planner::rect(&mut self.body, x, h + px(26.0), w + px(10.0), px(ROOF), cloth);
-        for dx in [-0.5, 0.5] {
-            Planner::rect(&mut self.body, x + dx * (w - px(6.0)), 0.0, px(5.0), h + px(26.0), DARK);
-        }
-        self.body.push(Item {
-            shape: Shape::Circle,
-            x,
-            y: h,
-            w: px(6.0),
-            clr: GOLD,
-            ..Default::default()
-        });
     }
 }

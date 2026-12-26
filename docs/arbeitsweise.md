@@ -193,7 +193,7 @@ Balancing; Vitest lässt dort die Tests aus, die gerenderte Papierschnitt-PNGs b
 
 - **Bei der Feature-Arbeit:** Nur die Session, die ein betroffenes Feature entwickelt, fährt die passenden Läufe gezielt
   (z. B. `sim_test` nach einer Balancing-Änderung, `task gen:paper` und Golden nach einer Spec- oder Renderer-Änderung).
-  `task test` und `task build` rufen `gen:paper` weiter selbst auf.
+  `task test` ruft `gen:paper` weiter selbst auf; `task build` malt nur (`gen:gemalt`), das Paket enthält keinen Papierschnitt.
 - **Abnahme-Ticket:** Zum Abschluss eines Sprints legt die Review-Session (Doku-Sprint: letzte Session) **genau ein**
   Ticket für diese Läufe an; zum Abschluss eines Projekts ebenso genau eins, das noch offene Abnahme-Tickets seiner
   Sprints aufnimmt (diese `verworfen` mit Verweis). Claude arbeitet es autonom ab, gedacht für nachts; der Sprint wartet
@@ -238,10 +238,10 @@ Arbeit ist. Parallelität entsteht zwischen Sprints. Siehe Autonomer Ablauf, Sch
 | **REG** | Regelwerk & Balancing | `docs/game-design.md`, `docs/rules/`, `docs/playtests/`, **Werte** in `data/*.json` |
 | **SIM** | Spiel-Logik (Rust) | `rust/crates/k3c-sim/`, `rust/crates/k3c-level/`, `rust/crates/k3c-rng/`, `rust/crates/k3c-balance/`, **neue Felder** in `data/*.json` |
 | **SRV** | Räume und Spielstände (Rust) | `rust/crates/k3c-room/`, `rust/crates/k3c-data/` (Spielserver, `engine/net/`, `cmd/k3c-server/` und Docker sind entfallen, B-850; Go-Engine seit RU41.1 entfernt) |
-| **CLI** | Natives Spiel (Rust): Darstellung, HUD, Menü, Grafik, Audio, Läufe (`k3c-game sim`) | `rust/crates/k3c-game/` (samt `src/runs/`), `rust/crates/k3c-rig/` (Go-Spiel seit RU37 entfernt, Browser-Client entfallen, B-848) |
+| **CLI** | Natives Spiel (Rust): Darstellung, HUD, Menü, Grafik, Audio, Läufe (`k3c-game sim`) | `rust/crates/k3c-game/` (samt `src/runs/`) (Go-Spiel seit RU37 entfernt, Browser-Client entfallen, B-848) |
 | **PLAT** | Plattform: Eingabe, Fenster, Pages-Präsentation | `rust/crates/k3c-game/src/input/`, Pages-Präsentation `site/` |
 | **INF** | Frameworks, Tooling, CI, Repo-Aufbau, Arbeitsweise | `package.json`, `Cargo.toml`, `vitest.config.ts`, `tsconfig.json`, Lint-Konfiguration, `.github/`, `tests/projectRules.test.ts`, `tests/planning.test.ts`, `docs/arbeitsweise.md`, `docs/vorlagen/` |
-| **PAP** | Papierschnitt-Grafik (Entscheidung 005) | `tools/paper/`, `public/grafik/stil.paper.json`, `public/grafik/**/*.paper.json` samt den daneben gerenderten Ausgaben (PNG, `manifest.json`, Gruppen-Index), `data/asset-prompts.json`, `docs/standards/paper-*.md` |
+| **PAP** | Papierschnitt-Grafik (Entscheidung 005; seit NW14 nur noch im Studio, nicht im Spiel) | `tools/paper/`, `public/grafik/stil.paper.json`, `public/grafik/**/*.paper.json` samt den daneben gerenderten Ausgaben (PNG, `manifest.json`, Gruppen-Index), `data/asset-prompts.json`, `docs/standards/paper-*.md` |
 | **DEV** | Entwickler-Werkzeug | `tools/k3c-workbench/` (Oberfläche der Workbench), `tools/k3c-studio/` (Studio für Welten, Hub und Assets, eigene EXE und MCP-Server, WZ63, Entscheidung 005 › 5), `rust/tools/` (eigener Cargo-Workspace: Backends beider Apps samt MCP-Server, `k3c-kit`, `k3c-assetkit`; Entscheidung 014) |
 
 **Modell-Wahl** (Feld `Modell` der Session, Empfehlung für den ausführenden Agenten): `haiku` für reine Nachschlage-

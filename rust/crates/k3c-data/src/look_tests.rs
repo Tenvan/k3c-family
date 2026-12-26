@@ -7,7 +7,7 @@ use crate::testutil::raw;
 fn datei_hat_beide_profile_mit_den_werten_des_standards() {
     let l = load(&raw(FILE)).expect("look.json");
     let (k2c, go) = (&l.profiles[K2C], &l.profiles[GO]);
-    assert_eq!((k2c.world_share, k2c.bank_share), (0.58, 0.07));
+    assert_eq!((k2c.world_share, k2c.view_units), (0.58, 13.828_125));
     assert_eq!(*go, Look::default(), "Profil go ist der Stand des Go-Spiels");
 }
 
@@ -16,7 +16,7 @@ fn fehlende_felder_gelten_als_go() {
     let l = load(r#"{"profiles": {"x": {"worldShare": 0.5}}}"#).expect("laden");
     let x = &l.profiles["x"];
     assert_eq!(x.world_share, 0.5);
-    assert_eq!((x.bank_share, x.bank_px), (0.0, 20.0));
+    assert_eq!((x.view_units, x.glow.torch_spread), (13.125, 1.0));
 }
 
 #[test]
@@ -28,9 +28,9 @@ fn kaputtes_json_ist_ein_fehler() {
 fn profil_nach_name_und_unbekannt_bleibt_standard() {
     assert_eq!(profile(K2C).map(|l| l.world_share), Some(0.58));
     assert!(profile("gibt-es-nicht").is_none());
-    assert_eq!(pick("unbekannt"), profile(default_name()).expect("Standard"));
+    assert_eq!(pick("unbekannt"), profile(K2C).expect("Standard"));
     assert_eq!(pick(" GO "), profile(GO).expect("go"));
-    assert_eq!(pick(""), profile(default_name()).expect("Standard"));
+    assert_eq!(pick(""), profile(K2C).expect("Standard"));
 }
 
 #[test]

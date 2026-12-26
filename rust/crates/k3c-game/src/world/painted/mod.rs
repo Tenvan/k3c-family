@@ -2,7 +2,7 @@
 //! Stücken unter `gemalt/` zusammen und gibt der Grafikkarte Licht und Farben der Stunde. Aufbau und Maße folgen den
 //! Vorbildern, gerechnet wird in deren Punkten (`brush.rs`). Nur Darstellung, die Simulation bleibt unberührt.
 //!
-//! Jede Ebene hat ihren eigenen Zustand ([`Level`]): Ist ihre Datei oder ein Stück kaputt, bleibt nur sie beim Papierschnitt.
+//! Jede Ebene hat ihren eigenen Zustand ([`Level`]): Ist ihre Datei oder ein Stück kaputt, fehlt nur sie.
 
 mod cover;
 mod flood;
@@ -26,12 +26,11 @@ use k3c_data::painted_tables::table;
 use k3c_platform::{Canvas, Flow, Scene, log};
 use k3c_sim::state::World as SimWorld;
 
-use super::forest::SLOTS;
-use super::layers::stage_of;
-use super::light::LightData;
-use super::lightdraw::world_of;
+use super::event_veil::draw_painted_veil;
+use super::light::{LightData, world_of};
 use super::tint::{event_tint, weather_haze};
-use super::{Part, World};
+use super::water_weather::draw_weather_sky;
+use super::{Part, World, stage_of};
 use crate::art::Painted;
 use crate::art::boss_ground;
 use crate::art::brush::{Brush, View};
@@ -47,6 +46,9 @@ use places::Places;
 pub use ready::{painted_pieces, painted_ready, painted_river};
 use scenery::Scenery;
 use woods::Woods;
+
+/// Zahl der Zellen (Spieler), für die eine Ebene ihren Wald führt.
+const SLOTS: usize = 8;
 
 /// Was die gemalte Welt in einer Zelle zeigt.
 struct Env<'a> {
@@ -231,7 +233,7 @@ fn rows(p: &Pieces, scenery: &mut Scenery, flood: Option<&Flood>, part: Part, b:
             }
             scenery.draw(b, &p.front);
         }
-        Part::River | Part::Light | Part::Torches => {}
+        Part::Torches => {}
     }
 }
 
@@ -289,11 +291,6 @@ enum Level {
 pub struct Levels(BTreeMap<String, Level>);
 
 impl Levels {
-    /// Ob diese Ebene gemalt erscheint.
-    pub fn shows(&self, level: &str) -> bool {
-        matches!(self.0.get(level), Some(Level::Open(_)))
-    }
-
     fn get(&mut self, level: &str, art: &Painted) -> Option<&mut LevelArt> {
         let now = epoch(art, level);
         let known = self.0.get(level).is_some_and(|l| match l {
@@ -312,7 +309,7 @@ impl Levels {
                 }
                 Err(e) => {
                     log::error(
-                        "❌ Gemalte Ebene fehlt, Papierschnitt statt dessen",
+                        "❌ Gemalte Ebene lässt sich nicht zeichnen",
                         &[("ebene", &level), ("err", &e)],
                     );
                     Level::Broken(now)
@@ -328,27 +325,24 @@ impl Levels {
 }
 
 impl World {
-    /// Zeichnet den Teil als gemalte Welt; `false` = diese Zelle bleibt beim Papierschnitt.
-    pub(super) fn draw_painted(&mut self, part: Part, dst: &mut dyn Canvas, f: &Frame, c: &Cell) -> bool {
-        let Some(st) = stage_of(f, c) else {
-            return false;
-        };
+    /// Zeichnet den Teil als gemalte Welt; ohne gemalte Ebene oder Zeichenfläche mit Szene bleibt die Zelle leer.
+    pub(super) fn draw_painted(&mut self, part: Part, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
+        let Some(st) = stage_of(f, c) else { return };
         let (Some(wd), Some(lib)) = (st.world.as_deref(), self.lib.as_deref()) else {
-            return false;
+            return;
         };
-        let Some(art) = lib.painted_for(&st.level, dst) else {
-            return false;
-        };
-        let Some(level) = self.painted.get(&st.level, &art) else {
-            return false;
+        let art = lib.painted_for(&st.level, dst);
+        let level = art.as_deref().and_then(|a| self.painted.get(&st.level, a));
+        let (Some(art), Some(level)) = (&art, level) else {
+            #[cfg(test)]
+            crate::art::asked::lack(&st.level, "Ebene");
+            return;
         };
         if part == Part::Torches {
             let b = &mut Brush { dst, v: View::new(c) };
-            return lamps::torches(b, &art, wd, &self.light, (f.clock, world_of(f)));
+            lamps::torches(b, art, wd, &self.light, (f.clock, world_of(f)));
+            return;
         }
-        // Fehlt ein Blatt, zeigt `draw_weather_front` seine Flächen
-        let weather = covers(lib, &st.level, dst);
-        let flood = Flood::of(&art, wd, f.clock).filter(|_| weather);
         let e = Env {
             wd,
             cell: c,
@@ -356,19 +350,17 @@ impl World {
             fade: self.cams.fade(c.player, f.clock),
             light: &self.light,
             wid: world_of(f),
-            flood,
+            flood: Flood::of(art, wd, f.clock),
         };
         level.draw(part, dst, &e);
         match part {
-            Part::Far => self.draw_weather_sky(dst, f, c),
-            // Über Ufer und Wasser, sonst verschwänden die Flutzonen
+            Part::Far => draw_weather_sky(dst, f, c),
             Part::Front => {
-                self.draw_painted_veil(dst, f, c, weather);
-                self.draw_weather_front(dst, f, c);
+                let dusty = covers(lib, &st.level, dst);
+                draw_painted_veil(dst, f, c, dusty);
             }
             _ => {}
         }
-        true
     }
 }
 

@@ -189,7 +189,7 @@ fn einzelne_quelle_bleibt_auf_jeder_insel_im_bild() {
     assert!(single > 0, "die Kristallhöhle hat eine einzelne Quelle");
 }
 
-/// Eine kaputte Datei der Höhle lässt den Wald gemalt, und die Höhle bleibt beim Papierschnitt.
+/// Eine kaputte Datei der Höhle lässt den Wald gemalt, und die Höhle zeichnet nichts Gemaltes.
 #[test]
 fn kaputte_datei_trifft_nur_ihre_ebene() {
     let mut batch = Batch::new();
@@ -200,7 +200,13 @@ fn kaputte_datei_trifft_nur_ihre_ebene() {
         assert!(levels.get("cave", &art).is_none(), "bleibt zu, ohne neu zu prüfen");
         assert!(levels.get("forest", &art).is_some());
     });
-    assert!(levels.shows("forest") && !levels.shows("cave") && !levels.shows("mine"));
+    let open: Vec<&str> = levels
+        .0
+        .iter()
+        .filter(|(_, l)| matches!(l, Level::Open(_)))
+        .map(|(id, _)| id.as_str())
+        .collect();
+    assert_eq!(open, ["forest"]);
 }
 
 /// Jede Quelle behält ihre Form, auch links vom Hub; Nummer 0 ist die erste.

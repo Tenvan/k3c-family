@@ -58,7 +58,7 @@ pub struct Need {
 /// Weiß, was zu einer Ebene gehört.
 pub trait Book {
     /// Alle Stücke der Ebene außer den gemeinsamen als `gruppe/id`; mit Bindestrich am Ende alle, die so beginnen. Stücke, die
-    /// es nicht gibt, überspringt das Laden.
+    /// es nicht gibt, überspringt das Laden; dass keines fehlt, prüft der Start (`complete.rs`).
     fn pieces(&self, need: &Need) -> Result<Vec<String>, String>;
     /// Die Stücke mit und ohne eigenen Fluss; `None`, wenn die Ebene keinen hat.
     fn river(&self, _level: &str) -> Option<River> {
@@ -75,7 +75,7 @@ pub enum Pack {
     Absent,
     Loading,
     Ready,
-    /// fehlt oder ist kaputt: Papierschnitt
+    /// ihre Tabelle oder Landschaft ist kaputt: Das Spiel meldet den Grund ([`Packs::fault`](super::packs::Packs::fault))
     Broken,
 }
 

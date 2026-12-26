@@ -23,7 +23,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | CLI | Idee | mittel | eingeplant | NW16 | Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
-| [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | eingeplant | NW14 | F12 speichert das Bild so, wie es im Fenster steht |
 | [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
 | [B-1371](B-1371-eigene-welten-aegypten-und-sengoku-starten.md) | SIM | Problem | mittel | eingeplant | TI2 | Die eigenen Welten Ägypten und Sengoku starten wieder |
 | [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | eingeplant | NW8 | Die Reittiere der eigenen Welten sind gemalt |
@@ -74,6 +73,10 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1436](B-1436-abnahme-laeufe-nw8.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW8 |
 | [B-1437](B-1437-hub-haeuser-ueberlappen-nicht.md) | SIM | Problem | mittel | eingeplant | NW3 | Häuser im Hub stehen nebeneinander und überdecken sich nicht |
 | [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
+| [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
+| [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
+| [B-1443](B-1443-paketbau-raeumt-alte-daten.md) | INF | Problem | mittel | eingeplant | NW5 | Der Paketbau räumt Daten weg, die es im Repo nicht mehr gibt |
+| [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 
 ## Archiv
 

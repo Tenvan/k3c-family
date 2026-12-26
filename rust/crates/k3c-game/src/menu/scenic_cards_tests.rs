@@ -28,7 +28,7 @@ fn menus(has: Probe) -> Shared {
     m
 }
 
-/// Mit gemalten Bildern fragt die Auswahl je Welt die gemalte Karte und Trophäe an, kein Papierblatt.
+/// Mit gemalten Bildern fragt die Auswahl je Welt die gemalte Karte und Trophäe an.
 #[test]
 fn auswahl_nimmt_gemalte_karten() {
     let asked = Rc::new(RefCell::new(Vec::new()));
@@ -45,7 +45,6 @@ fn auswahl_nimmt_gemalte_karten() {
     step_through(&mut sc, &mut s, &[press(PAD1, &[Action::Right])]);
     sc.fill("de");
     let pg = sc.pg.borrow();
-    assert!(!pg.hero.on, "kein Papier-Weltbild");
     assert_eq!(pg.card_sel, 1);
     let art: Vec<&str> = pg.cards.iter().map(|c| c.art.as_str()).collect();
     assert_eq!(art[1], "weltbilder/sengoku-karte");
@@ -54,9 +53,9 @@ fn auswahl_nimmt_gemalte_karten() {
     assert!(asked.borrow().iter().all(|a| a.starts_with("weltbilder/")));
 }
 
-/// Ohne gemalte Bilder bleibt das große Weltbild.
+/// Ohne gemalte Bilder stehen dunkle Karten da, jede mit dem Namen ihrer Welt; die Auswahl bleibt bedienbar.
 #[test]
-fn ohne_gemalte_bilder_gilt_der_bisherige_weg() {
+fn ohne_gemalte_bilder_stehen_karten_mit_namen_da() {
     for m in [new_menus(), menus(Box::new(|_| false))] {
         let mut s = FakeSession {
             worlds: Some(worlds(3)),
@@ -65,7 +64,10 @@ fn ohne_gemalte_bilder_gilt_der_bisherige_weg() {
         let mut sc = new_world_pick(&m, PAD1);
         step_through(&mut sc, &mut s, &[press(PAD1, &[Action::Right])]);
         sc.fill("de");
-        assert!(sc.pg.borrow().cards.is_empty() && sc.pg.borrow().hero.on);
+        let pg = sc.pg.borrow();
+        let names: Vec<&str> = pg.cards.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!((names, pg.card_sel), (vec!["standard", "sengoku", "nil"], 1));
+        assert!(pg.cards.iter().all(|c| c.art.is_empty() && c.trophy.is_empty()));
     }
 }
 

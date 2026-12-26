@@ -1,28 +1,22 @@
-//! Port von `native/k3c-game/hud/voyage.go`: Schiffsfahrt beim Inselwechsel (B-977). Die Karte der Fahrt ist dieselbe wie
+//! Schiffsfahrt beim Inselwechsel (B-977, Port von `native/k3c-game/hud/voyage.go`). Die Karte der Fahrt ist dieselbe wie
 //! am Hafen (`seekarte.rs`), gebaut aus der Route und der Fahrt (`view::voyage::Voyage`): abgeschlossen und Ziel ist, was
-//! die Fahrt nennt, gewählt die Zielinsel, kein Cursor, das Schiff liegt an keiner Insel (es fährt). Die Lage des Schiffs
-//! ist eine reine Funktion der Zeit: gleiche Zeit, gleiche Lage, ohne Zustand und ohne Zufall. Bogen, Schaukeln, Welle,
-//! Fahnen-Schwelle und Maßstab stehen in data/native.json › voyage (`art::VoyageLook`). Reine Logik ohne Zeichnen; das
-//! HUD rechnet damit keine Regel.
+//! die Fahrt nennt, gewählt die Zielinsel, kein Cursor, das Schiff liegt an keiner Insel (es fährt). Reine Logik ohne
+//! Zeichnen (`seachart_voyage.rs`); das HUD rechnet damit keine Regel.
 //!
 //! Abweichung von Go: `use` heißt `build` (Schlüsselwort); die Route wird wie in `SeaShown` als Zeiger auf den ersten
 //! Eintrag und Länge verglichen.
 
 use k3c_sim::state::{SwitchState, SwitchTarget};
 
-use super::keyline::KeyLine;
-use super::seekarte::SeaNode;
 use super::seekarte::SeaView;
-use super::texts::tr;
 use crate::view::frame::RouteIsland;
 use crate::view::voyage::Voyage;
 
-/// SeaSpot ist der Platz einer Insel auf der Karte: Etappen-Spalte `col`, Reihe `lane`, `n` Inseln in der Etappe.
+/// SeaSpot ist der Platz einer Insel auf der Karte: Etappen-Spalte `col`, Reihe `lane`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SeaSpot {
     pub col: usize,
     pub lane: usize,
-    pub n: usize,
 }
 
 /// VoyageView ist die Karte der Fahrt samt dem Stand, aus dem sie gebaut ist (neu nur bei anderer Fahrt, Route oder
@@ -99,12 +93,8 @@ impl VoyageView {
         }
         self.sea.shown.set = false;
         self.sea.refresh(lang, "", Some(&self.sw), route);
-        // auf der Fahrt wählt niemand: kein Bedienhinweis mit Tasten
-        self.sea.hint = tr(lang, "sea.voyage").to_string();
-        self.sea.line = KeyLine::default();
         let (mut ok_from, mut ok_to) = (false, false);
         for (i, row) in self.sea.rows.iter_mut().enumerate() {
-            let n = row.nodes.len();
             for (j, nd) in row.nodes.iter_mut().enumerate() {
                 nd.cursor = false;
                 nd.pointed = false;
@@ -112,10 +102,10 @@ impl VoyageView {
                 nd.numbers.clear();
                 nd.current = false;
                 if nd.id == v.from {
-                    self.from = SeaSpot { col: i, lane: j, n };
+                    self.from = SeaSpot { col: i, lane: j };
                     ok_from = true;
                 } else if nd.id == v.to {
-                    self.to = SeaSpot { col: i, lane: j, n };
+                    self.to = SeaSpot { col: i, lane: j };
                     ok_to = true;
                 }
             }
@@ -123,47 +113,4 @@ impl VoyageView {
         self.ok = ok_from && ok_to;
         self.ok
     }
-
-    /// node liefert die Insel am Platz `s`.
-    pub fn node(&self, s: SeaSpot) -> &SeaNode {
-        &self.sea.rows[s.col].nodes[s.lane]
-    }
-
-    /// node_mut liefert die Insel am Platz `s` zum Ändern.
-    pub fn node_mut(&mut self, s: SeaSpot) -> &mut SeaNode {
-        &mut self.sea.rows[s.col].nodes[s.lane]
-    }
-}
-
-/// voyage_ease ist der Anteil der Strecke zur Zeit `t` bei Fahrzeit `dur` (0 … 1): sanft ablegen und anlegen, vor 0 am
-/// Start, nach `dur` am Ziel.
-pub fn voyage_ease(t: f64, dur: f64) -> f64 {
-    if dur <= 0.0 || t >= dur {
-        return 1.0;
-    }
-    let s = (t / dur).max(0.0);
-    s * s * (3.0 - 2.0 * s)
-}
-
-/// voyage_pos ist der Fußpunkt des Schiffs zur Zeit `t`: auf einem leichten Bogen der Höhe `arc` von (ax, ay) nach
-/// (bx, by), dazu das Schaukeln mit Hub `bob` und `bob_hz` Schwingungen je Sekunde. Reine Funktion der Zeit.
-#[allow(clippy::too_many_arguments)] // Signatur wie Go
-pub fn voyage_pos(ax: f64, ay: f64, bx: f64, by: f64, arc: f64, bob: f64, bob_hz: f64, t: f64, dur: f64) -> (f64, f64) {
-    let s = voyage_ease(t, dur);
-    let x = ax + (bx - ax) * s;
-    let y = ay + (by - ay) * s - arc * (std::f64::consts::PI * s).sin()
-        + bob * (2.0 * std::f64::consts::PI * bob_hz * t).sin();
-    (x, y)
-}
-
-/// voyage_lane ist die Reihe, in der das Schiff gezeichnet wird: die vordere von Start und Ziel, über die ganze Fahrt
-/// dieselbe. Das Schiff liegt damit vor den Inseln beider Reihen und springt unterwegs nie vor oder hinter eine Insel
-/// (GS2.4; vorher wechselte die Reihe in der Streckenmitte).
-pub fn voyage_lane(from: usize, to: usize) -> usize {
-    from.max(to)
-}
-
-/// voyage_shift ist der Versatz der vorderen Welle zur Zeit `t` beim Ausschlag `amp` und `hz` Schwingungen je Sekunde.
-pub fn voyage_shift(amp: f64, hz: f64, t: f64) -> f64 {
-    amp * (2.0 * std::f64::consts::PI * hz * t).sin()
 }

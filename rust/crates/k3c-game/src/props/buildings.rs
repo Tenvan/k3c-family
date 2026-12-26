@@ -1,13 +1,12 @@
 //! Welche Grafik ein Gebäude zeigt (Spiegel von src/scenes/render/buildingSprites.ts, hubGrowth.ts, backWallRules.ts,
 //! damageRules.ts, scaffoldView.ts, buildSignView.ts). Reine Auswahl ohne Zeichenfläche; ein leerer `Look` = keine
-//! Grafik, dann zeichnet die Platzhalter-Form.
+//! Grafik.
 
 use k3c_sim::state::Site;
 
 use super::data::building_level_count;
 
-/// Gruppen der Papier-Assets (data/paper.json › gebaeude, objekte; Münze in icons).
-pub const BUILDING_GROUP: &str = "gebaeude-paper/";
+/// Gruppe der Objekte.
 pub const OBJECT_GROUP: &str = "objekte/";
 
 /// `Look` ist eine Grafik: Asset `gruppe/id` und Animation im Manifest.
@@ -35,7 +34,7 @@ pub fn stage_anim(n: i64) -> &'static str {
     STAGE_ANIMS[n.clamp(1, STAGE_ANIMS.len() as i64 - 1) as usize]
 }
 
-/// `HUB_BUILDINGS`: Hub-Gebäude → Papier-Asset; ohne eigene `levels` in den Daten folgen sie der Hub-Stufe (GEB9).
+/// `HUB_BUILDINGS`: Hub-Gebäude → Asset; ohne eigene `levels` in den Daten folgen sie der Hub-Stufe (GEB9).
 /// Asset-Pfade stehen fertig darin, damit je Bild kein String entsteht.
 pub const HUB_BUILDINGS: [(&str, &str); 9] = [
     ("workshop", "gebaeude-paper/werkstatt"),

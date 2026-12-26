@@ -1,13 +1,13 @@
 //! Port von `native/k3c-game/game/shots.go`: der Aufnahme-Modus (`--shots <ordner>`, B-792/AC-05, Vorbild
-//! `native/k3c-ebiten/shots.go`). Die Szene läuft in `Game::new` bis `Scene::tick` vor (mit `--menu` liegt danach das
+//! `native/k3c-ebiten/shots.go`). Die Szene läuft bis `Scene::tick` vor (mit `--menu` liegt danach das
 //! Menü oben), dann schreibt der `Shooter` `count` Bilder im Abstand von `every` Takten (mit `--at` genau nach den
 //! genannten Takten) als `shot-01.png` … und zusätzlich verkleinert nebeneinander als `strip.png`, und beendet das
 //! Programm. Die Zeit folgt dem Takt: `update` rechnet die Takte bis zum nächsten Bild und wartet, bis `store` es
-//! geschrieben hat; dieselben Schalter ergeben dieselben Bilder.
+//! geschrieben hat; dieselben Schalter ergeben dieselben Bilder. Vorlauf und Takte laden auf der Zeichenfläche der
+//! Aufnahme, was sie zeigen (`Game::advance_on`): Schon das erste Bild ist vollständig (B-1439).
 //!
-//! Abweichung von Go: Die Plattform kann keine Pixel auslesen. `capture` (Ende von `Game::draw`) meldet darum nur, dass
-//! das Bild fertig gezeichnet ist; die Pixel liefert der Software-Rasterer (`shots_canvas`), das Schreiben macht
-//! `store` (aufgerufen von `shots_run::record`). Den Streifen schreibt `update` wie in Go.
+//! `capture` (Ende von `Game::draw`) meldet nur, dass das Bild fertig gezeichnet ist; die Pixel liefert die Fläche der Aufnahme
+//! (`shots_run::Surface`), das Schreiben macht `store` (aufgerufen von `shots_run::record`), den Streifen `update`.
 
 use std::path::{Path, PathBuf};
 
@@ -15,8 +15,8 @@ use k3c_platform::{Canvas, InputState, log};
 
 use super::shots_image::{shrink, strip};
 use super::{Args, Game, Mode};
-use crate::still::Image;
-use crate::still::pngio::write_png;
+use crate::art::pngio::Image;
+use crate::art::pngio::write_png;
 
 /// Höchste Breite eines Bilds im Streifen in px.
 const THUMB_WIDTH: usize = 320;
@@ -40,6 +40,8 @@ pub struct Shooter {
     /// `capture` hat das fällige Bild fertig gezeichnet gemeldet
     drawn: bool,
     taken: i64,
+    /// Takte, die der Vorlauf schon vorweg gerechnet hat (`began`)
+    ahead: i64,
     thumbs: Vec<Image>,
     err: Option<String>,
     /// Streifen geschrieben, Programm beendet
@@ -77,10 +79,16 @@ impl Shooter {
             pending: true,
             drawn: false,
             taken: 0,
+            ahead: 0,
             thumbs: Vec::new(),
             err: None,
             finished: false,
         })
+    }
+
+    /// Die Aufnahme beginnt bei Takt 0, hat aber schon den ersten gerechnet: Davor hat das Spiel kein Bild.
+    pub(super) fn began(&mut self) {
+        self.ahead = 1;
     }
 
     /// Die Takte bis zum nächsten Bild (nach dem ersten: `taken` ≥ 1).
@@ -92,8 +100,9 @@ impl Shooter {
         self.every
     }
 
-    /// Rechnet die Takte bis zum nächsten Bild; nach dem letzten Bild schreibt es den Streifen und beendet.
-    pub fn update(&mut self, g: &mut Game, raw: &InputState) {
+    /// Rechnet die Takte bis zum nächsten Bild und lädt dabei auf `c`; nach dem letzten Bild schreibt es den Streifen und
+    /// beendet.
+    fn update(&mut self, g: &mut Game, raw: &InputState, c: &mut dyn Canvas) {
         if self.err.is_some() || self.pending {
             return;
         }
@@ -101,8 +110,8 @@ impl Shooter {
             self.finish(g);
             return;
         }
-        for _ in 0..self.gap() {
-            g.advance(raw);
+        for _ in 0..self.gap() - std::mem::take(&mut self.ahead) {
+            g.advance_on(raw, Some(&mut *c));
             if g.mode == Mode::Quit {
                 return; // die Schleife endet; `record` meldet das vorzeitige Ende
             }
@@ -178,6 +187,16 @@ impl Shooter {
     /// Zahl der geforderten Bilder.
     pub fn count(&self) -> i64 {
         self.count
+    }
+}
+
+impl Game {
+    /// Bringt die Aufnahme bis zum nächsten Bild.
+    pub(super) fn shoot(&mut self, raw: &InputState, c: &mut dyn Canvas) {
+        if let Some(mut sh) = self.shots.take() {
+            sh.update(self, raw, c);
+            self.shots = Some(sh);
+        }
     }
 }
 

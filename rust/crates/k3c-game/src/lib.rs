@@ -3,7 +3,6 @@
 pub mod actors;
 pub mod art;
 pub mod audio;
-pub mod demo;
 pub mod devtools;
 pub mod devwin;
 pub mod fx;
@@ -15,7 +14,6 @@ pub mod menu;
 pub mod props;
 pub mod replay;
 pub mod runs;
-pub mod still;
 pub mod view;
 pub mod world;
 

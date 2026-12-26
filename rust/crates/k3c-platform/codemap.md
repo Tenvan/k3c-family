@@ -8,7 +8,7 @@ Plattform-Kern des Spiels (RU2.1): Fenster, Zeichnen, Eingabe, Ton und feste Sch
 
 - `Cargo.toml`: `winit`, `wgpu`, `pollster`, `fontdue`, `gilrs`, `rodio`, `serde`, `serde_json`.
 - Quellcode in `src/` (siehe [`src/codemap.md`](src/codemap.md)), Fenster und GPU in `src/backend/` ([`codemap.md`](src/backend/codemap.md)).
-- Schnittstellen: Trait `App` (`step`, `draw`, `done`, `fullscreen`) und Trait `Canvas` (Sprites, Meshes, Formen, Text, `river`, `mirror`); logische Auflösung `LOGICAL` = 1920 × 1080.
+- Schnittstellen: Trait `App` (`step`, `draw`, `done`, `fullscreen`) und Trait `Canvas` (Sprites, Meshes, Formen, Text, gemalte Szene, fertiges Bild); logische Auflösung `LOGICAL` = 1920 × 1080.
 
 ## Flow
 
@@ -16,5 +16,5 @@ Plattform-Kern des Spiels (RU2.1): Fenster, Zeichnen, Eingabe, Ton und feste Sch
 
 ## Integration
 
-- Konsumenten: `k3c-game` (implementiert `App`), `k3c-rig` (`Canvas`, `Affine`, `Vertex`).
+- Konsumenten: `k3c-game` (implementiert `App`).
 - Keine internen Abhängigkeiten.

@@ -9,16 +9,17 @@ use k3c_level::types::Entity;
 use k3c_sim::state::{ResourceNode, Site, World, WorldValues};
 
 use super::plan::{Item, Planner, Shape, Sheets};
-use super::testutil::{FixedSimView, camera};
+use super::testutil::{FixedSimView, StubSheets, camera};
 use crate::art::skins::Probe;
 use crate::art::skins::skins_tests::{PaintedDir, world_of};
 
-/// Jedes Sheet ist geladen; der Torii ist höher als der Ausgang (Schild darüber misst das Ersatz-Asset).
-struct AllSheets;
+/// Jedes Blatt ist geladen; die Ersatz-Assets der Welt sind höher und breiter als ihre Basis.
+struct TallSkins;
 
-impl Sheets for AllSheets {
+impl Sheets for TallSkins {
     fn size_of(&self, asset: &str, _anim: &str) -> Option<(f64, f64)> {
-        Some((2.0, if asset == "objekte/torii" { 9.0 } else { 4.0 }))
+        let own = table().values().any(|to| to == asset);
+        Some(if own { (6.0, 9.0) } else { (2.0, 4.0) })
     }
 }
 
@@ -36,9 +37,6 @@ impl Probe for OkProbe {
                 .map(|s| (*s).to_string())
                 .collect(),
         )
-    }
-    fn rig(&self, _asset: &str) -> bool {
-        false
     }
 }
 
@@ -78,6 +76,8 @@ fn world(skins: BTreeMap<String, String>) -> World {
             ("tree", 5.0),
             ("rock", 7.0),
             ("rock", 9.0),
+            ("rock", 10.0),
+            ("rock", 12.0),
             ("bush", 11.0),
         ]
         .iter()
@@ -94,6 +94,7 @@ fn world(skins: BTreeMap<String, String>) -> World {
         })),
         ..World::default()
     };
+    w.biome.id = "forest".to_string();
     w.level.entities = ["exit", "portal"]
         .iter()
         .zip([2.0, 6.0])
@@ -116,13 +117,17 @@ fn sprites(p: &Planner) -> BTreeSet<&'static str> {
 }
 
 fn planned(w: &World, prepared: &BTreeMap<String, String>) -> Planner {
-    let mut p = Planner::new(Some(Rc::new(AllSheets) as Rc<dyn Sheets>));
+    planned_with(StubSheets::rc(), w, prepared)
+}
+
+fn planned_with(art: Rc<dyn Sheets>, w: &World, prepared: &BTreeMap<String, String>) -> Planner {
+    let mut p = Planner::new(Some(art));
     p.skins.prepare(prepared, &super::skin_rules(&OkProbe));
     p.plan(Some(w), None, &camera(6.0), 0.0, &FixedSimView::default());
     p
 }
 
-/// AC-08: Ausgang, Portal, Bäume samt Höhen-Varianten, Felsen samt Formen, Turm und Farm tauschen; der unpassende
+/// AC-08: Ausgang, Portal, der große Findling, Turm und Farm tauschen (die Bäume zeichnet die Welt); der unpassende
 /// Busch-Skin (Ersatz fehlt) fällt auf den Busch zurück.
 #[test]
 fn bauten_objekte_und_natur_zeigen_die_skins_der_welt() {
@@ -131,7 +136,6 @@ fn bauten_objekte_und_natur_zeigen_die_skins_der_welt() {
     for want in [
         "objekte/torii",
         "objekte/samurai-lager",
-        "objekte/palme",
         "objekte/obelisk",
         "gebaeude-paper/pagode",
         "gebaeude-paper/rundhaus",
@@ -147,28 +151,29 @@ fn bauten_objekte_und_natur_zeigen_die_skins_der_welt() {
     ] {
         assert!(!got.contains(base), "{base} bleibt: {got:?}");
     }
-    assert!(
-        !got.iter().any(|a| a.starts_with("objekte/tanne")
-            || a.starts_with("objekte/pappel")
-            || a.starts_with("objekte/birke")
-            || a.starts_with("objekte/felsen")),
-        "Varianten tauschen mit: {got:?}"
-    );
+    assert!(!got.contains("objekte/felsen-gross"), "{got:?}");
 }
 
-/// Das Schild über dem Ausgang steht über dem Ersatz-Asset (Höhe des Torii, nicht des Ausgangs).
+/// Die Lebensbalken von Portal, Turm und Farm stehen über dem Ersatz-Asset, nicht auf der Höhe der Basis.
 #[test]
-fn ausgangs_schild_misst_das_ersatz_asset() {
-    let label_y = |p: &Planner| {
-        p.top
-            .iter()
-            .filter(|it| it.shape == Shape::Text && it.x == 2.0)
-            .map(|it| it.y)
-            .fold(0.0, f64::max)
+fn balken_messen_das_ersatz_asset() {
+    let bars = |skins: &BTreeMap<String, String>| -> Vec<(f64, f64)> {
+        let mut w = world(skins.clone());
+        w.level.entities.clear(); // das Schild des Ausgangs verdeckte den Balken des Turms
+        (w.portals, w.portal_hp, w.portal_max_hp) = (vec![6.0], vec![5.0], 10.0);
+        for s in &mut w.sites {
+            (s.hp, s.max_hp) = (5.0, 10.0);
+        }
+        let p = planned_with(Rc::new(TallSkins), &w, skins);
+        let gauges = p.top.iter().filter(|it| it.shape == Shape::Gauge);
+        gauges.map(|it| (it.x, it.y)).collect()
     };
-    let mit = label_y(&planned(&world(table()), &table()));
-    let ohne = label_y(&planned(&world(BTreeMap::new()), &BTreeMap::new()));
-    assert!(mit > ohne + 4.0, "Schild über dem Torii: {mit} gegen {ohne}");
+    let (base, own) = (bars(&BTreeMap::new()), bars(&table()));
+    for x in [6.0, 4.0, 8.0] {
+        let y = |list: &[(f64, f64)]| list.iter().find(|b| b.0 == x).expect("Balken").1;
+        let up = y(&own) - y(&base);
+        assert!((up - 5.0).abs() < 1e-9, "Balken bei {x} steht {up} statt 5 Units höher");
+    }
 }
 
 /// Nicht aufgelöst oder für eine andere Welt aufgelöst (Weltwechsel vor dem Laden): Basis-Assets.
@@ -187,28 +192,6 @@ fn ohne_passende_aufloesung_bleiben_die_basis_assets() {
             "{got:?}"
         );
     }
-}
-
-/// Texturbudget: geladen werden die Ersatz-Assets nur mit den Skins der aktiven Welt.
-#[test]
-fn level_assets_nennen_nur_die_skins_der_aktiven_welt() {
-    let mut s = crate::art::skins::Skins::default();
-    s.prepare(&table(), &super::skin_rules(&OkProbe));
-    let mit = super::assets::skinned_assets("forest", Some(&s));
-    for want in [
-        "objekte/torii",
-        "objekte/palme",
-        "gebaeude-paper/pagode",
-        "gebaeude-paper/rundhaus",
-    ] {
-        assert!(mit.iter().any(|a| a == want), "{want} fehlt");
-    }
-    assert!(
-        !mit.iter().any(|a| a == "objekte/kaputt"),
-        "unpassender Ersatz wird nicht geladen"
-    );
-    let ohne = super::assets::skinned_assets("forest", None);
-    assert_eq!(ohne, super::assets::level_assets("forest"));
 }
 
 /// Baum-Höhen und Fels-Formen erben den Skin ihrer Art; andere Objekte haben keine Varianten.

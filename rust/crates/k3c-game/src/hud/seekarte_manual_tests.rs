@@ -170,13 +170,13 @@ fn losing_the_chooser_withdraws() {
 fn missing_monarch_and_no_skill_menu() {
     let (mut w, mut f, mut h, mut s) = manual(&["b"]);
     h.update(&pay_input(false, false, &[Confirm], &[]), &f, &mut s);
-    let title = h.seats[0].sea.title.clone();
+    assert_eq!(h.chart.waiting, "");
     if let Some(sw) = w.island_switch.as_mut() {
         sw.missing = true;
     }
     set_world(&mut f, &w);
     h.listen(&f);
-    assert!(h.seats[0].sea.title.len() > title.len(), "{}", h.seats[0].sea.title);
+    assert_ne!(h.chart.waiting, "", "die Karte nennt, auf wen das Schiff wartet");
     let st = h.update(&pay_input(false, false, &[SkillMenu], &[]), &f, &mut s);
     assert!(st.consumed[0] && !h.seats[0].menu.open);
 }

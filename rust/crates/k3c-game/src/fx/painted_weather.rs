@@ -1,5 +1,5 @@
 //! Gemaltes Wetter (NW8.5, L449 und L450): Regen und Wind des Taifuns, Sand im Sandsturm. Die Kacheln laufen nahtlos um und
-//! liegen nebeneinander. `world::water::weather` lässt dann ihre Linien weg. Die Flut gehört zum Fluss: `world::painted::flood`.
+//! liegen nebeneinander. Den Himmel dahinter verdunkelt `world::water_weather`. Die Flut gehört zum Fluss: `world::painted::flood`.
 
 use k3c_platform::{Affine, Art, Paint, Rect, TexId};
 use k3c_sim::state::World;
@@ -136,7 +136,7 @@ impl Show<'_> {
     /// Belegt das Band `(from, to)` der Zelle mit der Kachel, um `(dx, dy)` Punkte verschoben; nur der Quellausschnitt wird
     /// gekürzt.
     fn tiles_in(&mut self, id: &str, anim: &str, (dx, dy): (f64, f64), (from, to): (f32, f32), alpha: f32) {
-        let Some(c) = self.art.clip(id, anim).copied() else {
+        let Some(c) = self.leaf_of(id, anim).copied() else {
             return;
         };
         let k = UNIT / c.density;

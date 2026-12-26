@@ -68,52 +68,6 @@ fn go_profil_behaelt_die_alten_hoehen() {
     );
 }
 
-/// Der Anteil `sicht` stimmt mit der gerenderten Grafik überein (neu messen, wenn ein Asset neu gezeichnet wird).
-#[test]
-fn sicht_stimmt_mit_der_grafik() {
-    let t = table();
-    if !grafik().join("figuren/monarch/manifest.json").exists() {
-        eprintln!("🐛 Grafik nicht gerendert (task gen:paper), Abgleich übersprungen");
-        return;
-    }
-    let mut bad = Vec::new();
-    for (asset, a) in &t.assets {
-        let dir = match a.stage.as_str() {
-            "endboss" => grafik().join("gemalt").join(asset), // gibt es nur gemalt, und das nicht überall
-            _ => grafik().join(asset),
-        };
-        if a.stage == "endboss" && !dir.join("manifest.json").exists() {
-            continue;
-        }
-        let got = measure(&dir);
-        if (got - a.visible).abs() > 0.02 {
-            bad.push(format!("{asset}: Tabelle {} gemessen {got:.3}", a.visible));
-        }
-    }
-    assert!(bad.is_empty(), "sicht veraltet:\n{}", bad.join("\n"));
-}
-
-/// Sichtbare Höhe (Alpha > 16) des ersten Bildes der Ruhe-Animation geteilt durch die Rahmenhöhe.
-fn measure(dir: &Path) -> f64 {
-    let m: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join("manifest.json")).unwrap()).unwrap();
-    let anims = m["animationen"].as_object().unwrap();
-    let name = if anims.contains_key("idle") {
-        "idle"
-    } else {
-        anims.keys().next().unwrap()
-    };
-    // Papier nennt die Bildgröße einmal, gemalte Blätter je Bewegung
-    let size = |k: &str| anims[name][k].as_u64().or(m[k].as_u64()).unwrap() as usize;
-    let (fw, fh) = (size("frameW"), size("frameH"));
-    let img = crate::art::read_png(&dir.join(anims[name]["datei"].as_str().unwrap())).unwrap();
-    let (pix, w) = (&img.pix, img.width);
-    let w = w as usize;
-    let rows: Vec<usize> = (0..fh)
-        .filter(|&y| (0..fw).any(|x| pix[(y * w + x) * 4 + 3] > 16))
-        .collect();
-    (rows.last().unwrap() - rows.first().unwrap() + 1) as f64 / fh as f64
-}
-
 /// AC-20: Alle zwanzig Wesen der Tiefen haben eine Zeile, und je Ebene steigt die Größe von klein über stärker zum Boss, in der
 /// Tabelle und in den gemalten Blättern, soweit sie da sind.
 #[test]
@@ -190,30 +144,4 @@ fn gemalte_groessen_steigen_und_bosse_ueberragen_den_koenig() {
             eprintln!("🐛 Gemalte Blätter fehlen, Größenvergleich übersprungen: {level:?}");
         }
     }
-}
-
-/// Gebäude und Objekte: `apply_sizes` bringt die sichtbare Höhe auf Stufe × M, ersetzt den Faktor aus paper.json und
-/// lässt Figuren-Sheets in Ruhe.
-#[test]
-fn sheets_bekommen_die_stufenhoehe() {
-    use crate::art::{Sheet, apply_sizes};
-    let t = table();
-    let mk = |asset: &str| {
-        let mut s = Sheet::default();
-        (s.asset, s.fh, s.units_per_px) = (asset.into(), 200, 1.0);
-        s
-    };
-    let mut sheets = std::collections::BTreeMap::new();
-    for a in ["gebaeude-paper/burg", "truppen/bauer"] {
-        sheets.insert((a.to_string(), "stand".to_string()), mk(a));
-    }
-    apply_sizes(&mut sheets, &t);
-    let burg = &sheets[&("gebaeude-paper/burg".to_string(), "stand".to_string())];
-    let vis = t.assets["gebaeude-paper/burg"].visible * burg.fh as f64 * burg.units_per_px;
-    let want = t.target_px("gebaeude-paper/burg").unwrap() / t.reference_px;
-    assert!((vis / t.reference_px - want).abs() < 1e-9, "Burg {want} M");
-    assert_eq!(
-        sheets[&("truppen/bauer".to_string(), "stand".to_string())].units_per_px,
-        1.0
-    );
 }

@@ -17,8 +17,6 @@ pub enum DevCmd {
     Help,
     /// Leistungsanzeige ein/aus (Einstellungen)
     Stats,
-    /// Fluss-Fassung durchschalten (Einstellungen)
-    River,
     /// Schnellspeichern
     Save,
     /// Spielstand neu laden (letzter gespeicherter Stand des laufenden Spiels)
@@ -67,10 +65,9 @@ const fn dev(key: Key, cmd: DevCmd, label: &'static str, text: &'static str) -> 
 }
 
 /// DevKeys ist die Tabelle der Entwickler-Tasten in der Reihenfolge der Übersicht.
-pub const DEV_KEYS: [DevKey; 12] = [
+pub const DEV_KEYS: [DevKey; 11] = [
     dev(Key::F1, DevCmd::Help, "F1", "Tastenübersicht ein/aus"),
     dev(Key::F2, DevCmd::Stats, "F2", "Leistungsanzeige ein/aus"),
-    dev(Key::F3, DevCmd::River, "F3", "Fluss-Fassung wechseln"),
     dev(Key::F4, DevCmd::Window, "F4", "Cheat-Fenster öffnen / nach vorn"),
     dev(Key::F5, DevCmd::Save, "F5", "Schnellspeichern"),
     dev(Key::F6, DevCmd::Load, "F6", "Spielstand neu laden"),

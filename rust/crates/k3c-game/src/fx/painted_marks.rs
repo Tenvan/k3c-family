@@ -1,5 +1,5 @@
 //! Gemalte Zeichen am Boden und an Figuren: Zauber und Status als weicher Lichtschein in der
-//! Farbe des Skills. Lage, Größe und Dauer sind die des Papierschnitts, nur die harten Kreise sind fort.
+//! Farbe des Skills. Lage, Größe und Dauer rechnet `status`.
 
 use std::f64::consts::TAU;
 
@@ -10,7 +10,6 @@ use super::effects::{Effect, UNIT_PX};
 use super::looks::piece_at;
 use super::painted::{GOLD, SPARK, Show, light, luck_of, soft};
 use super::painted_leaves::IDLE;
-use super::paintmarks::{LAST_STAND_PULSE, STORM_BOLT_PX, STORM_BOLTS, STUN_SPIN};
 use super::status::{Carrier, Mark, StatusKind};
 use crate::art::Clip;
 use crate::art::brush::{Place, UNIT, WALK};
@@ -28,6 +27,12 @@ const EARTH: Rgb = [0.16, 0.11, 0.07];
 const FROST: Rgb = [0.55, 0.85, 1.0];
 /// Sekunden, bis die Blitze des Gewitters an neue Stellen springen: höchstens drei Blitze je Sekunde, hier zwei.
 pub const STORM_STEP: f64 = 0.5;
+/// Länge (Welt-px) und Zahl der Blitze.
+const STORM_BOLT_PX: f64 = 70.0;
+const STORM_BOLTS: i64 = 3;
+/// Umlauf der Sterne eines Benommenen und Puls des letzten Gefechts in Sekunden.
+const STUN_SPIN: f64 = 0.9;
+const LAST_STAND_PULSE: f64 = 0.6;
 /// Welt-px (32 je Unit) in Punkte des Vorbilds.
 const PX: f32 = UNIT / UNIT_PX as f32;
 
@@ -85,7 +90,7 @@ impl Show<'_> {
         let mut luck = luck_of(e);
         for j in 1..=e.look.particles {
             let q = piece_at(e.look, j, f64::from(p));
-            // Lockert die gleichmäßigen Bahnen des Papierschnitts auf
+            // Lockert die gleichmäßigen Bahnen auf
             let (far, side, high) = (
                 luck.between(0.55, 1.35),
                 luck.between(-0.25, 0.25),

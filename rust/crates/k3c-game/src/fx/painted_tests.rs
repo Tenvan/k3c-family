@@ -1,4 +1,4 @@
-//! Gemalte Effekte: Auswahl der Blätter, Dauer, Gedränge, feste Streuung, Flugbahn; der Papierschnitt bleibt, wie er war.
+//! Gemalte Effekte: Auswahl der Blätter, Dauer, Gedränge, feste Streuung, Flugbahn.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -9,7 +9,7 @@ use k3c_data::look::with_profile;
 use k3c_platform::{Frame as Sheet, Scene, TexId};
 use k3c_sim::state::{Enemy, Player, Projectile, Troop, WarnZone};
 
-use super::super::effects::{BODY_PX, Look, Motion, config, look};
+use super::super::effects::{BODY_PX, config};
 use super::super::painted_bars::BAR;
 use super::super::painted_leaves::{Leaf, body_px, dress};
 use super::super::painted_shots::{Flights, shot_of};
@@ -19,6 +19,9 @@ use super::super::{Fx, new};
 use super::*;
 use crate::art::Config;
 use crate::art::Library;
+use crate::art::asked;
+use crate::art::effect_sheets::NEEDED;
+use crate::art::record::Record;
 use crate::view::cell::{new_camera, rect};
 use crate::view::frame::{Scenery, Seat, Stage};
 use crate::view::layer::{Drawer, Listener};
@@ -103,10 +106,10 @@ fn sheet() -> Sheet {
     f
 }
 
-/// Fx mit gemalter Bibliothek (`painted`) oder nur mit Papier.
-fn fx(painted: bool) -> Fx {
+/// Fx mit den gemalten Blättern `art`.
+fn fx(art: Option<Painted>) -> Fx {
     let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Grafik");
-    lib.painted = painted.then(|| Rc::new(art()));
+    lib.painted = art.map(Rc::new);
     new(Some(Rc::new(RefCell::new(lib))), Rc::new(|_, _| Vec::new()))
 }
 
@@ -195,25 +198,19 @@ fn streuung_haengt_nur_an_takt_und_stelle() {
 #[test]
 fn treffer_sitzen_auf_dem_koerper_und_ausbau_staubt() {
     let mut s = StageFx::new(0);
-    let hit = json!({"type": "hit", "x": 2.0, "target": "enemy", "damage": 3.0});
-    s.event("de", &event_of(0, hit.clone()), &World::default(), 1.0);
-    assert!(s.effects.iter().all(|e| e.y != body_px("enemy")), "Papier bleibt");
-    assert!(s.effects.iter().any(|e| e.kind == Kind::Damage && e.text == "3"));
-    let step = json!({"type": "buildProgress", "x": 9.0, "kind": "wall", "percent": 75});
-    let up = json!({"type": "upgraded", "kind": "wall", "level": 2});
-    let mut kinds = Vec::new();
-    for painted in [false, true] {
-        let mut s = StageFx::new(0);
-        s.painted = painted.then(|| Rc::new(art()));
-        for d in [&step, &up, &hit] {
-            s.event("de", &event_of(0, d.clone()), &World::default(), 1.0);
-        }
-        if painted {
-            assert!(s.effects.iter().any(|e| e.y == body_px("enemy")));
-        }
-        kinds.push(s.effects.iter().filter(|e| e.kind == Kind::Built).count());
+    s.painted = Some(Rc::new(art()));
+    for d in [
+        json!({"type": "buildProgress", "x": 9.0, "kind": "wall", "percent": 75}),
+        json!({"type": "upgraded", "kind": "wall", "level": 2}),
+        json!({"type": "hit", "x": 2.0, "target": "enemy", "damage": 3.0}),
+    ] {
+        s.event("de", &event_of(0, d), &World::default(), 1.0);
     }
-    assert_eq!(kinds, [0, 1], "nur gemalt zeigt ein Ausbau den fertigen Bau");
+    let of = |k: Kind| s.effects.iter().filter(|e| e.kind == k).collect::<Vec<_>>();
+    for k in [Kind::Hit, Kind::Damage] {
+        assert!(matches!(of(k)[..], [e] if e.y == body_px("enemy")), "{k:?}");
+    }
+    assert_eq!(of(Kind::Built).len(), 1, "ein Ausbau zeigt den fertigen Bau");
 }
 
 #[test]
@@ -268,9 +265,9 @@ fn geschoss_nach_seite() {
     assert_eq!(shot_of(&p("enemy", 2.0)).0, "effekte/splitter");
 }
 
-/// Alle Ereignisse, Zeichen und Geschosse einmal gemalt: nichts davon geht über die Vorlagen des Papierschnitts.
+/// Alle Ereignisse, Zeichen und Geschosse einmal gemalt.
 #[test]
-fn gemalte_stufe_zeichnet_nur_gemalt() {
+fn jedes_ereignis_erscheint_gemalt() {
     with_profile("k2c", || {
         let mut w = World::default();
         w.players.push(Player {
@@ -305,7 +302,7 @@ fn gemalte_stufe_zeichnet_nur_gemalt() {
         ]
         .map(|d| event_of(0, d))
         .into();
-        let mut d = fx(true);
+        let mut d = fx(Some(art()));
         d.listen(&f);
         f.clock = 1.12;
         let mut dst = sheet();
@@ -317,7 +314,6 @@ fn gemalte_stufe_zeichnet_nur_gemalt() {
             dst.paint_calls().len()
         );
         assert!(!dst.lamps().is_empty(), "Treffer und Zauber leuchten");
-        assert!(d.paint.borrow().st.is_none(), "keine Papier-Vorlage angelegt");
         assert_eq!(
             d.paint.borrow().measured(),
             0,
@@ -338,47 +334,58 @@ fn film_ohne_status_zeichen() {
         let mut f = frame(&w);
         f.scenery = scenery;
         f.events = vec![event_of(0, json!({"type": "kill", "x": 5.0}))];
-        let mut d = fx(true);
+        let mut d = fx(Some(art()));
         d.listen(&f);
         let s = d.stage(0).expect("Stufe");
         assert_eq!((s.marks.len(), s.effects.len()), (marks, 1), "{scenery:?}");
     }
 }
 
-/// Fehlt auch nur ein Blatt, bleibt alles beim Papierschnitt statt halb unsichtbar.
+/// Fehlt ein Blatt, fehlt nur sein Stück, und der Merker erfährt davon; alles andere bleibt im Bild.
 #[test]
-fn ein_fehlendes_blatt_schaltet_auf_papier() {
-    assert_eq!(missing(&art()), None);
-    let part = Painted::of([(GLOW, IDLE, clip(1, 1.0)), (SPARK, IDLE, clip(6, 12.0))]);
-    assert_eq!(missing(&part), Some(NO_TARGET));
-    with_profile("k2c", || {
-        let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Grafik");
-        lib.painted = Some(Rc::new(part));
-        assert!(art_for(&lib, "forest").is_none());
-        lib.painted = Some(Rc::new(art()));
-        assert!(art_for(&lib, "forest").is_some());
-    });
+fn ein_fehlendes_blatt_laesst_nur_dieses_stueck_weg() {
+    // Ohne den Sturz (Bild 7), der Bau ist da (Bild 8)
+    let some = || {
+        let with = |tex| Clip {
+            tex: TexId(tex),
+            glow: None,
+            ..clip(20, 20.0)
+        };
+        Painted::of([
+            (GLOW, IDLE, with(1)),
+            (SPARK, IDLE, with(2)),
+            ("effekte/baufertig", IDLE, with(8)),
+        ])
+    };
+    let w = World::default();
+    let mut f = frame(&w);
+    f.events = vec![
+        event_of(0, json!({"type": "kill", "x": 4.0})),
+        event_of(0, json!({"type": "built", "x": 6.0, "kind": "wall"})),
+    ];
+    let mut d = fx(Some(some()));
+    asked::take();
+    d.listen(&f);
+    f.clock = 1.1;
+    let mut dst = Record::whole();
+    d.draw(&mut dst, &f, &cell());
+    assert_eq!(dst.of(TexId(8)).count(), 1, "der Bau staubt");
+    let lost: Vec<String> = asked::take().into_keys().collect();
+    assert_eq!(lost, ["effekte/sturz › idle fehlt"]);
 }
 
 #[test]
-fn papier_bleibt_ohne_gemalte_grafik_und_im_profil_go() {
-    for (profile, painted) in [("k2c", false), ("go", true)] {
-        with_profile(profile, || {
-            let w = World::default();
-            let mut f = frame(&w);
-            f.events = vec![event_of(0, json!({"type": "kill", "x": 5.0}))];
-            let mut d = fx(painted);
-            d.listen(&f);
-            let own: Look = d.stage(0).expect("Stufe").effects[0].look;
-            assert_eq!(own, look(0xff5533, 34.0, 0.38, 6, Motion::Burst), "{profile}");
-            f.clock = 1.1;
-            let mut dst = sheet();
-            d.draw(&mut dst, &f, &cell());
-            dst.finish();
-            assert!(dst.paint_calls().is_empty(), "{profile}: nichts Gemaltes");
-            assert!(dst.instance_count() >= 7, "{profile}: Ring und Partikel");
-        });
-    }
+fn ohne_gemalte_grafik_wird_nichts_gezeichnet() {
+    let w = World::default();
+    let mut f = frame(&w);
+    f.events = vec![event_of(0, json!({"type": "kill", "x": 5.0}))];
+    let mut d = fx(None);
+    d.listen(&f);
+    assert_eq!(d.stage(0).expect("Stufe").effects.len(), 1);
+    f.clock = 1.1;
+    let mut dst = Record::whole();
+    d.draw(&mut dst, &f, &cell());
+    assert!(dst.stamps.is_empty() && dst.rects.is_empty() && dst.lamps.is_empty());
 }
 
 /// Die Blattliste liegt in `art` mit eigenen Namen; sie muss zu denen der Effekte passen.

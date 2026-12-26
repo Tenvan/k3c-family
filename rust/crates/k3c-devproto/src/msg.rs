@@ -19,7 +19,7 @@ pub enum Msg {
     },
     /// Fenster → Spiel: Dev-Aktion für einen Spieler.
     Dev { id: u64, player: i64, action: DevCommand },
-    /// Fenster → Spiel: Bedienung einer Spieltaste (`debug`, `stats`, `stands`, `river`, `help`, `pause`, `step`, `speed`,
+    /// Fenster → Spiel: Bedienung einer Spieltaste (`debug`, `stats`, `stands`, `help`, `pause`, `step`, `speed`,
     /// `save`, `load`, `shot`, `fullscreen`).
     Ui {
         id: u64,
@@ -143,6 +143,5 @@ pub struct State {
     pub players: Vec<PlayerState>,
     pub debug_page: i64,
     pub perf: bool,
-    pub river: String,
     pub ticks_per_s: f64,
 }

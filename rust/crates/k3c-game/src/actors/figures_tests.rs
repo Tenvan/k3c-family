@@ -5,8 +5,7 @@ use std::rc::Rc;
 use k3c_sim::state::{Enemy, Player, Site, Troop, World as SimWorld};
 
 use super::*;
-use crate::actors::anim::{ANIM_ATTACK, ANIM_IDLE, ANIM_RUN, GAIT_GALLOP, GAIT_STAND, GAIT_WALK};
-use crate::actors::catalog::UNIT_PX;
+use crate::actors::anim::{ANIM_ATTACK, ANIM_IDLE, ANIM_RUN, GAIT_STAND, GAIT_TROT, GAIT_WALK};
 use crate::actors::draw::ActorsDrawer;
 use crate::actors::new;
 use crate::art::skins::skins_tests::{PaintedDir, world_of};
@@ -70,7 +69,7 @@ fn two_monarchs_own_gait_and_facing() {
     let (a, b) = (&d.figs[&key(Class::Player, 1)], &d.figs[&key(Class::Player, 2)]);
     assert!(!a.left && b.left, "Blickrichtung: {} {}", a.left, b.left);
     assert!(
-        a.pose.gait == GAIT_GALLOP && b.pose.gait == GAIT_WALK,
+        a.pose.gait == GAIT_TROT && b.pose.gait == GAIT_WALK,
         "Gangarten {:?} {:?}",
         a.pose.gait,
         b.pose.gait
@@ -112,7 +111,7 @@ fn monarch_stealth_alpha() {
     assert!(fg.alpha == 1.0, "sichtbar: alpha {}, erwartet 1", fg.alpha);
 }
 
-// Truppen und Gegner: Richtung aus der Bewegung, Turm hebt die Truppe, Fliehen blendet, Fledermaus fliegt,
+// Truppen und Gegner: Richtung aus der Bewegung, Turm hebt die Truppe, Fliehen blendet, die Flughöhe der Fledermaus steckt im Blatt,
 // verschwundene Figuren fallen heraus, ein Berufswechsel legt die Figur neu an.
 #[test]
 #[allow(clippy::too_many_lines)]
@@ -161,11 +160,7 @@ fn troops_and_enemies() {
         gob.left,
         gob.alpha
     );
-    assert!(
-        bat.lift == 130.0 / UNIT_PX && bat.look.sheet,
-        "Fledermaus: lift {}",
-        bat.lift
-    );
+    assert!(bat.lift == 0.0, "Fledermaus: lift {}", bat.lift);
     let old_look = d.figs[&key(Class::Troop, 2)].look.clone();
     w.troops[1].serve();
     w.enemies.truncate(1);
@@ -174,12 +169,9 @@ fn troops_and_enemies() {
         !d.figs.contains_key(&key(Class::Enemy, 4)),
         "verschwundene Fledermaus bleibt"
     );
-    let nw = &d.figs[&key(Class::Troop, 2)];
-    assert!(
-        nw.look != old_look && nw.look.asset == "truppen/bauer",
-        "Bauer nicht neu angelegt: {:?}",
-        nw.look
-    );
+    let new_look = &d.figs[&key(Class::Troop, 2)].look;
+    assert_ne!(*new_look, old_look, "Bauer nicht neu angelegt");
+    assert_eq!(new_look.asset, "truppen/bauer");
 }
 
 // Unbekannte Arten erscheinen nicht (Meldung einmal), die Pause hält die Darstellungszeit an.
@@ -212,38 +204,52 @@ fn unknown_kind_and_pause() {
 }
 
 // RU62.9 (B-1000): Jeder Monarch reitet das Reittier aus seinem Zustand, auch zwei verschiedene Tiere nebeneinander;
-// ohne gekauftes Tier das Standard-Pferd.
+// ohne gekauftes Tier das Pferd.
 #[test]
 fn each_monarch_rides_the_mount_of_its_state() {
     let mut d = new_test_drawer();
-    let w = SimWorld {
-        players: vec![
-            Player {
-                mount: "camel".to_string(),
-                ..player(1, 0, 10.0)
-            },
-            Player {
-                mount: "sengokuHorse".to_string(),
-                ..player(2, 1, 12.0)
-            },
-            player(3, 2, 14.0),
-        ],
+    let riding = |id, index, mount: &str| Player {
+        mount: mount.to_string(),
+        ..player(id, index, 10.0)
+    };
+    let mut w = SimWorld {
+        players: vec![riding(1, 0, "camel"), riding(2, 1, "sengokuHorse"), player(3, 2, 14.0)],
         ..SimWorld::default()
     };
     d.listen(&frame_of(0.0, &w));
-    let cat = d.cat.as_ref().unwrap().clone();
-    let m = |id| d.figs[&key(Class::Player, id)].mount.clone();
-    assert_eq!(m(1), "reittiere/kamel");
-    assert_eq!(m(2), "reittiere/rappe");
-    assert_eq!(m(3), cat.mount, "ohne Kauf das Standard-Pferd");
-    // der Kauf im nächsten Bild wechselt das Tier
-    let mut w2 = w.clone();
-    w2.players[2].mount = "camel".to_string();
-    d.listen(&frame_of(0.1, &w2));
-    assert_eq!(d.figs[&key(Class::Player, 3)].mount, "reittiere/kamel");
+    let sheet = |d: &Actors, id| d.figs[&key(Class::Player, id)].look.asset.clone();
+    assert_eq!(sheet(&d, 1), "figuren/monarch-kamel");
+    assert_eq!(sheet(&d, 2), "figuren/monarch-rappe");
+    assert_eq!(sheet(&d, 3), "figuren/monarch", "ohne Kauf das Pferd");
+    w.players[2].mount = "camel".to_string(); // der Kauf wechselt im nächsten Bild das Tier
+    d.listen(&frame_of(0.1, &w));
+    assert_eq!(sheet(&d, 3), "figuren/monarch-kamel");
 }
 
-// RU62.13 (B-1002): Im Fest tanzen freie Bürger im Hub (Schlag-Pose in Schleife), arbeitende Bauern arbeiten weiter; ohne
+/// Ein Reittier ohne eigenes Reiterblatt zeigt das gemalte Pferd, nie eine leere Stelle; ebenso eins, dessen Blatt fehlt.
+#[test]
+fn reittier_ohne_blatt_reitet_das_gemalte_pferd() {
+    use crate::actors::gestures::gestures_tests::actors;
+    let d = new_test_drawer();
+    let bare = d.cat.as_ref().unwrap().world_mounts.keys();
+    let bare = bare.filter(|m| crate::art::rider_sheet(m).is_none()).cloned();
+    for mount in bare.chain(["gibtsnicht".to_string(), "camel".to_string()]) {
+        let w = SimWorld {
+            players: vec![Player {
+                mount: mount.clone(),
+                ..player(1, 0, 10.0)
+            }],
+            ..SimWorld::default()
+        };
+        let mut a = actors();
+        a.listen(&frame_of(0.0, &w));
+        let fg = &a.figs[&key(Class::Player, 1)];
+        assert_eq!(fg.look.asset, crate::art::HORSE, "{mount}");
+        assert!(a.has_painting(&fg.look.asset), "{mount}");
+    }
+}
+
+// RU62.13 (B-1002): Im Fest tanzen freie Bürger im Hub (Schlag-Pose in Schleife), arbeitende Bauern bauen weiter; ohne
 // Fest stehen sie in der Ruhe-Pose.
 #[test]
 fn festival_makes_free_citizens_dance_in_the_hub() {
@@ -283,11 +289,7 @@ fn festival_makes_free_citizens_dance_in_the_hub() {
     let mut d = new_test_drawer();
     d.listen(&frame_of(0.0, &mk(true)));
     assert_eq!(anim(&d, 1), ANIM_ATTACK, "freier Bürger tanzt");
-    assert_eq!(
-        anim(&d, 2),
-        ANIM_ATTACK,
-        "arbeitender Bauer arbeitet weiter (Schlag-Schleife)"
-    );
+    assert_eq!(anim(&d, 2), "bauen", "arbeitender Bauer baut weiter");
     let mut d = new_test_drawer();
     d.listen(&frame_of(0.0, &mk(false)));
     assert_eq!(anim(&d, 1), ANIM_IDLE, "ohne Fest steht er");
@@ -341,15 +343,12 @@ fn gegner_mit_welt_skin_und_weltwechsel() {
     let mut d = new_test_drawer();
     d.lib = Some(Rc::new(dir.library()));
     let a = Rc::new(std::cell::RefCell::new(d));
-    let look = || {
-        let fg = &a.borrow().figs[&key(Class::Enemy, 1)];
-        (fg.look.asset.clone(), fg.look.sheet)
-    };
+    let look = || a.borrow().figs[&key(Class::Enemy, 1)].look.asset.clone();
     let mut drawer = ActorsDrawer { a: Rc::clone(&a) };
     drawer.listen(&frame_of(1.0, &nil));
-    assert_eq!(look(), ("gegner/skorpion".to_string(), true));
+    assert_eq!(look(), "gegner/skorpion");
     a.borrow_mut().listen(&frame_of(2.0, &other));
-    assert_eq!(look().0, "gegner/wolf", "nicht aufgelöst: Basis");
+    assert_eq!(look(), "gegner/wolf", "nicht aufgelöst: Basis");
     drawer.listen(&frame_of(3.0, &other));
-    assert_eq!(look().0, "gegner/mumie", "Weltwechsel tauscht");
+    assert_eq!(look(), "gegner/mumie", "Weltwechsel tauscht");
 }

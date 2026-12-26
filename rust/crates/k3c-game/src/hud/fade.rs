@@ -1,4 +1,4 @@
-//! Weiche Blenden des knappen Modus (`lean.rs`): Deckkraft, stehender Text, Zeile mit Warteschlange und der Rest eines
+//! Weiche Blenden der Anzeige (`lean.rs`): Deckkraft, stehender Text, Zeile mit Warteschlange und der Rest eines
 //! Balkens, der dem Verlust nachläuft. Reine Rechnung, die Zeit kommt vom Aufrufer.
 
 use super::state::put;

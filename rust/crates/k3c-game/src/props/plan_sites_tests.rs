@@ -1,13 +1,12 @@
-//! Tests zu `plan_sites.go`, `plan_objects.go` (Pickups, Münzen) und den Platz-Zeichnern. Go hat dafür keinen eigenen
-//! Test (geprüft über `plan_test.go`, dessen Tests die Insel aus RU10 und `decor` aus RU16.5 brauchen); hier laufen
-//! dieselben Aussagen auf Literal-Welten über `sites`, `back_walls`, `pickups` und `coins`.
+//! Bauplätze, Hintergrundmauer, Truhen und Münzen auf Literal-Welten.
 
-use k3c_sim::state::{Coin, Pickup, Site, World};
+use k3c_sim::state::{Coin, Pickup, Player, Site, World};
 
 use super::buildings::DAMAGE_SHADE;
 use super::data::site_name;
 use super::listen::{HubState, Opening, SiteFlags, StageInfo};
-use super::plan::{Item, Planner, Shape, px};
+use super::plan::{Item, POOR_RED, Planner, Shape};
+use super::sites::Candidate;
 use super::testutil::{StubSheets, camera, wall_at};
 
 fn has_text(items: &[Item], part: &str) -> bool {
@@ -23,14 +22,37 @@ fn assets_of(items: &[Item]) -> String {
         .join(" ")
 }
 
-fn info_for(flags: Vec<SiteFlags>, tags: Vec<i64>) -> StageInfo {
+/// Zustand mit den Plätzen `priced` (alle bei x = 10) als Ziele mit Preis.
+fn info_for(flags: Vec<SiteFlags>, priced: Vec<i64>) -> StageInfo {
     StageInfo {
         flags,
-        tags,
+        cands: priced.into_iter().map(|id| Candidate { id, x: 10.0 }).collect(),
         stock: [50, 50, 50, 50, 50],
         hub: HubState::default(),
         ..Default::default()
     }
+}
+
+/// Welt mit dem Platz `s` und einem König davor.
+fn world(s: Site) -> World {
+    World {
+        players: vec![Player {
+            x: 10.0,
+            ..Default::default()
+        }],
+        sites: vec![s],
+        ..Default::default()
+    }
+}
+
+/// Plan der Bauplätze samt aufgehängten Schildern für den König von [`world`].
+fn planned(w: &World, info: Option<&StageInfo>) -> Planner {
+    let mut p = Planner::new(Some(StubSheets::rc()));
+    p.viewer = Some(0);
+    p.clear_boards(w, info);
+    p.sites(w, info, &camera(10.0));
+    p.hang_boards();
+    p
 }
 
 fn open_site(state: &str, kind: &str) -> Site {
@@ -51,13 +73,9 @@ fn baustelle_mit_preis_und_geruest() {
         gold_left: 4,
         ..Default::default()
     };
-    let mut w = World {
-        sites: vec![open_site("unpaid", "tower")],
-        ..Default::default()
-    };
+    let mut w = world(open_site("unpaid", "tower"));
     let info = info_for(vec![flags], vec![7]);
-    let mut p = Planner::new(Some(StubSheets::rc()));
-    p.sites(&w, Some(&info), &camera(10.0));
+    let p = planned(&w, Some(&info));
     assert!(has_text(&p.top, &site_name("tower")), "Preis-Anzeige fehlt");
     assert_eq!(
         p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count(),
@@ -67,32 +85,61 @@ fn baustelle_mit_preis_und_geruest() {
     assert!(assets_of(&p.body).contains("bauschild"), "Bauschild fehlt");
     w.sites[0].state = "waitingWorker".to_string();
     w.sites[0].build_progress = 0.5;
-    p.body.clear();
-    p.top.clear();
-    p.sites(&w, Some(&info), &camera(10.0));
+    let p = planned(&w, Some(&info));
     assert!(assets_of(&p.body).contains("geruest"), "Gerüst im Bau fehlt");
-    assert!(
-        p.top
-            .iter()
-            .any(|it| it.shape == Shape::Rect && (it.w - px(80.0) * 0.5).abs() < 1e-9),
-        "Fortschrittsbalken fehlt"
+    let bars: Vec<f64> = gauges(&p);
+    assert_eq!(bars, [0.5], "Fortschrittsbalken");
+}
+
+fn gauges(p: &Planner) -> Vec<f64> {
+    let bars = p.top.iter().filter(|it| it.shape == Shape::Gauge);
+    bars.map(|it| it.size).collect()
+}
+
+/// Fehlt Material, steht der Preis rot da; je Rohstoff ein Zeichen mit Zahl.
+#[test]
+fn preis_nennt_material_und_wird_rot() {
+    let flags = SiteFlags {
+        visible: true,
+        payable: true,
+        gold_left: 4,
+        ..Default::default()
+    };
+    let w = world(open_site("unpaid", "tower"));
+    let mut info = info_for(vec![flags], vec![7]);
+    let name = |info: &StageInfo| {
+        let p = planned(&w, Some(info));
+        assert!(assets_of(&p.top).contains("icons/icon-"), "Zeichen des Rohstoffs");
+        let label = p.top.iter().find(|it| it.text == site_name("tower"));
+        label.expect("Name").clr
+    };
+    assert_eq!(name(&info), super::plan::GOLD);
+    info.stock = [0; 5];
+    assert_eq!(name(&info), POOR_RED);
+}
+
+/// Stehen Bäume im Freiraum, steht statt des Preises, dass erst gerodet wird.
+#[test]
+fn erst_roden_statt_preis() {
+    let flags = SiteFlags {
+        visible: true,
+        clearing: true,
+        ..Default::default()
+    };
+    let p = planned(
+        &world(open_site("unpaid", "tower")),
+        Some(&info_for(vec![flags], vec![7])),
     );
+    assert!(has_text(&p.top, "roden"));
+    assert!(!assets_of(&p.top).contains("icons/muenze-platz"));
 }
 
 #[test]
-fn baustelle_ohne_grafik_platzhalter_und_wartegrund() {
-    let w = World {
-        sites: vec![open_site("waitingMaterial", "tower")],
-        ..Default::default()
-    };
-    let mut p = Planner::new(None);
-    p.sites(&w, None, &camera(10.0));
-    assert!(
-        p.body.iter().any(|it| it.shape == Shape::Rect),
-        "Gerüst-Platzhalter fehlt"
-    );
-    assert!(p.top.iter().any(|it| it.shape == Shape::Rect), "Material-Symbol fehlt");
+fn baustelle_nennt_den_wartegrund() {
+    let p = planned(&world(open_site("waitingMaterial", "tower")), None);
+    assert!(assets_of(&p.body).contains("geruest"));
     assert!(has_text(&p.top, &site_name("tower")), "Wartegrund-Text fehlt");
+    assert!(assets_of(&p.top).contains("icons/icon-"), "Zeichen des Materials fehlt");
 }
 
 #[test]
@@ -114,31 +161,8 @@ fn gebaute_stufe_schaden_und_ruine() {
         .expect("Mauer Stufe 3, schwer beschädigt");
     assert_eq!(sprite.look.anim, "stand.s3");
     assert_eq!(sprite.shade, DAMAGE_SHADE[3]);
-    let lines = p.top.iter().filter(|it| it.shape == Shape::Line).count();
-    let rects = p.top.iter().filter(|it| it.shape == Shape::Rect).count();
-    // 5 Risse (3 + 2 + 2 + 3 + 1 Linien) und 6 Trümmersteine plus Lebensbalken (Hintergrund und Füllung)
-    assert_eq!(lines, 11, "Risse");
-    assert_eq!(rects, 6 + 2, "Trümmer und Balken");
-}
-
-#[test]
-fn gebaute_stufe_ohne_grafik_dunkelt_die_form() {
-    let mut wall = wall_at(1, 10.0, 1, "built");
-    wall.hp = 300.0;
-    wall.max_hp = 600.0;
-    let w = World {
-        sites: vec![wall],
-        ..Default::default()
-    };
-    let mut p = Planner::new(None);
-    p.sites(&w, None, &camera(10.0));
-    // Stufe 2: 255 · 0,25 = 63
-    assert!(
-        p.body
-            .iter()
-            .any(|it| it.shape == Shape::Rect && it.clr == [0, 0, 0, 63]),
-        "Abdunklung der Platzhalter-Form fehlt"
-    );
+    assert!(assets_of(&p.body).ends_with("objekte/riss-3:idle objekte/schutt:idle"));
+    assert_eq!(gauges(&p), [100.0 / 600.0], "Lebensbalken");
 }
 
 #[test]
@@ -167,22 +191,6 @@ fn hintergrundmauer_zwischen_zwei_gebauten_mauern() {
     let tiles: Vec<&Item> = p.body.iter().filter(|it| it.shape == Shape::Tiles).collect();
     assert_eq!(tiles.len(), 1);
     assert_eq!((tiles[0].x, tiles[0].x2), (10.0, 20.0));
-    let mut ohne = Planner::new(None);
-    ohne.back_walls(&w, &camera(15.0));
-    assert!(ohne.body.is_empty(), "ohne Grafik bleibt der Abschnitt leer");
-}
-
-#[test]
-fn preis_reihen_und_farbe() {
-    let mut p = Planner::new(None);
-    p.price(0.0, 1.0, 12, 5, "Turm", false);
-    let rings = p.top.iter().filter(|it| it.shape == Shape::Ring).count();
-    let fills = p.top.iter().filter(|it| it.shape == Shape::Circle).count();
-    assert_eq!((rings, fills), (12, 5));
-    let label = p.top.last().expect("Text");
-    assert_eq!(label.text, "Turm");
-    assert_eq!(label.clr, super::plan::POOR_RED, "Material fehlt: rot");
-    assert!((label.y - (1.0 + 2.0 * px(22.0))).abs() < 1e-9, "zwei Reihen");
 }
 
 #[test]
@@ -205,17 +213,10 @@ fn pickups_und_muenzen_an_den_positionen() {
     };
     let mut p = Planner::new(Some(StubSheets::rc()));
     p.pickups(&w, Some(&info), &camera(5.0), 0.1);
-    p.coins(&w, &camera(5.0));
+    p.heaped_coins(&w, &camera(5.0));
     let xs: Vec<f64> = p.body.iter().map(|it| it.x).collect();
     assert_eq!(xs, vec![5.0, 7.0, 6.0], "Truhe, offene Truhe, Münze");
     assert_eq!(p.body[1].alpha, 1.0, "frisch geöffnet: voll sichtbar");
-    let mut ohne = Planner::new(None);
-    ohne.pickups(&w, None, &camera(5.0), 0.0);
-    ohne.coins(&w, &camera(5.0));
-    assert_eq!(
-        ohne.body.iter().map(|it| it.shape).collect::<Vec<_>>(),
-        vec![Shape::Rect, Shape::Circle]
-    );
 }
 
 /// EQ1.2: Das Regal der vier Hersteller zeigt je Stück ein Icon des Gegenstands; ein leeres Regal zeigt keins.
@@ -248,7 +249,7 @@ fn regal_zeigt_je_stueck_ein_icon() {
         let mut p = Planner::new(Some(StubSheets::rc()));
         p.sites(&w, None, &camera(10.0));
         let got = p
-            .top
+            .body
             .iter()
             .filter(|it| it.shape == Shape::Sprite && it.look.asset == icon)
             .count();
@@ -264,7 +265,7 @@ fn regal_zeigt_je_stueck_ein_icon() {
         let mut p = Planner::new(Some(StubSheets::rc()));
         p.sites(&w, None, &camera(10.0));
         assert!(
-            !p.top.iter().any(|it| it.look.asset == icon),
+            !p.body.iter().any(|it| it.look.asset == icon),
             "{kind}: leeres Regal ohne Icon"
         );
     }
@@ -321,8 +322,7 @@ fn treppentor_je_ebene_und_richtung() {
             ..Default::default()
         };
         w.biome.id = biome.to_string();
-        let mut p = Planner::new(None);
-        p.art = Some(art.clone());
+        let mut p = Planner::new(Some(art.clone()));
         let flags = SiteFlags {
             visible: true,
             ..Default::default()

@@ -8,10 +8,10 @@ use serde_json::Value;
 use k3c_platform::TexId;
 use k3c_sim::state::{Player, World};
 
-use super::painted::NEEDED;
 use super::spells_recipes::RECIPES;
 use super::{Fx, new};
 use crate::art::brush::UNIT;
+use crate::art::effect_sheets::NEEDED;
 use crate::art::{Clip, Config, Library, Painted};
 use crate::view::frame::{Event, Frame, Seat, Stage};
 

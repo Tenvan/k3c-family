@@ -1,19 +1,19 @@
 //! Der Lauf des Aufnahme-Modus (Go: `main.go` › `shotSaves`, `removeTemp`, `build` mit `Recording`, `run` mit Ebiten):
-//! Der Lauf treibt `Game` selbst, ohne Fenster: Takt (`Game::update` mit dem `Shooter`), Bild (`Game::draw` gegen den
-//! Software-Rasterer, `alpha = 0`), Pixel nach `Shooter::store`. Alles hängt nur vom Takt ab (feste Uhr der
-//! Spielstände, kein Ton, kein Vollbild).
+//! Der Lauf treibt `Game` selbst, ohne Fenster: Vorlauf, Takt (`Game::shoot`), Bild (`Game::draw` auf der
+//! Grafikkarte, `alpha = 0`), Pixel nach `Shooter::store`. Alles hängt nur vom Takt ab (feste Uhr der Spielstände, kein
+//! Ton, kein Vollbild).
 
 use std::path::{Path, PathBuf};
 
 use k3c_platform::{App, Canvas, InputState, Offscreen, log};
 use k3c_room::store::Stamp;
 
+use super::fault::level_fault;
 use super::launch::{build_game, load_libs};
-use super::shots_canvas::ShotCanvas;
 use super::{Args, Game};
+use crate::art::pngio::Image;
 use crate::local::config::Config as SessionConfig;
 use crate::local::session::Session;
-use crate::still::Image;
 
 /// Eine Zeichenfläche der Aufnahme: nimmt die Aufrufe eines Bilds und liefert es als Pixel.
 pub trait Surface {
@@ -22,17 +22,7 @@ pub trait Surface {
     fn next_image(&mut self) -> Result<Image, String>;
 }
 
-impl Surface for ShotCanvas {
-    fn canvas(&mut self) -> &mut dyn Canvas {
-        self
-    }
-
-    fn next_image(&mut self) -> Result<Image, String> {
-        Ok(ShotCanvas::next_image(self))
-    }
-}
-
-/// Aufnahme auf der Grafikkarte (`--gpu`): dieselbe Kette wie im Fenster, nur sie zeigt die gemalte Welt.
+/// Aufnahme auf der Grafikkarte: dieselbe Kette wie im Fenster, nur sie zeigt die gemalte Welt.
 struct GpuSurface {
     off: Offscreen,
     w: u32,
@@ -110,23 +100,29 @@ pub fn run(args: &Args) -> Result<(), String> {
 
 fn run_in(a: &Args) -> Result<(), String> {
     let (w, h) = (u32::try_from(a.w).unwrap_or(1), u32::try_from(a.h).unwrap_or(1));
-    let mut surface: Box<dyn Surface> = if a.gpu {
-        let off = Offscreen::open(w, h).map_err(|e| format!("🚫 --gpu: keine Grafikkarte: {e}"))?;
-        Box::new(GpuSurface { off, w, h })
-    } else {
-        Box::new(ShotCanvas::new(w, h))
-    };
+    let off = Offscreen::open(w, h).map_err(|e| format!("🚫 --shots: keine Grafikkarte: {e}"))?;
+    let mut surface = GpuSurface { off, w, h };
     let libs = load_libs(a, surface.canvas())?;
     let mut g = build_game(a, open_recording(a), &libs)?;
-    record(&mut g, surface.as_mut())
+    record(&mut g, &mut surface)
 }
 
-/// Nimmt auf, bis der `Shooter` den Streifen geschrieben hat: Takt, Bild, Datei. Endet das Spiel vorher (Fehler beim
-/// Laden, Ende über das Menü), ist das ein Fehler (Go beendete dann ohne Streifen und ohne Fehler).
+/// Die Meldung zu einer Stufe, deren gemalte Ebene kaputt ist. Geladen wird sie erst, nachdem der Takt nach Fehlern gesehen
+/// hat; er merkte es ein Bild zu spät.
+pub(super) fn broken(g: &Game) -> Option<String> {
+    let lib = g.parts.art.as_ref()?.borrow();
+    let packs = lib.packs.as_ref()?;
+    let mut levels = g.frame.stages.iter().map(|st| st.level.as_str());
+    levels.find_map(|l| Some(level_fault(l, packs.fault(l)?)))
+}
+
+/// Rechnet den Vorlauf und nimmt auf, bis der `Shooter` den Streifen geschrieben hat: Takt, Bild, Datei. Endet das Spiel vorher
+/// (Ende über das Menü), ist das ein Fehler, ebenso eine kaputte Ebene im Bild (Go beendete dann ohne Streifen und ohne Fehler).
 pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
+    g.prerun(Some(surface.canvas()))?;
     let raw = InputState::new();
     while !App::done(g) {
-        g.update(&raw);
+        g.shoot(&raw, surface.canvas());
         if let Some(e) = g.shots.as_ref().and_then(|s| s.error()) {
             return Err(e.to_string());
         }
@@ -134,6 +130,9 @@ pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
             break;
         }
         g.draw_frame(surface.canvas(), 0.0);
+        if let Some(e) = broken(g).or_else(|| g.fault().map(String::from)) {
+            return Err(e);
+        }
         let img = surface.next_image()?;
         let tick = g.frame.tick;
         if let Some(s) = g.shots.as_mut() {
@@ -152,3 +151,7 @@ pub fn record(g: &mut Game, surface: &mut dyn Surface) -> Result<(), String> {
         _ => Ok(()),
     }
 }
+
+#[cfg(test)]
+#[path = "shots_art_tests.rs"]
+mod shots_art_tests;

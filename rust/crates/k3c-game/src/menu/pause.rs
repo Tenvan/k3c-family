@@ -1,4 +1,4 @@
-//! Port von `native/k3c-game/menu/pause.go`: das Pause-Menü (Vorbild `src/scenes/pauseHub.ts`) auf dem Papier-Hintergrund:
+//! Port von `native/k3c-game/menu/pause.go`: das Pause-Menü (Vorbild `src/scenes/pauseHub.ts`) über dem stehenden Spiel:
 //! Fortsetzen, Lage der Insel, Optionen, Tasten (Belegung, B-807), Spieler abmelden, Spiel verlassen. B und Menu setzen das Spiel fort
 //! (game hebt die Pause auf, sobald der Stapel leer ist). „Spieler abmelden“ meldet den Spieler des bedienenden Geräts
 //! ab und ist ausgegraut, solange nur einer spielt (der letzte Spieler bleibt, `Session::leave`). „Spiel verlassen“
@@ -9,10 +9,8 @@ use std::cell::RefCell;
 use k3c_platform::Canvas;
 
 use super::Shared;
-use super::art::PAUSE_ART;
 use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, device_name, move_sel, run};
-use super::layout::{MAT_BLUE, MAT_CORAL, MAT_GOLD, MAT_GREEN, MAT_PURPLE, Material};
 use super::main_screen::{MainScreen, by_hint, new_main};
 use super::options::new_options;
 use super::table::{new_isle, new_keys};
@@ -40,15 +38,12 @@ const PAUSE_LABELS: [TextKey; PAUSE_ROWS as usize] = [
     TextKey::Remove,
     TextKey::Leave,
 ];
-const PAUSE_MATS: [Material; PAUSE_ROWS as usize] = [MAT_GOLD, MAT_GREEN, MAT_PURPLE, MAT_GREEN, MAT_BLUE, MAT_CORAL];
 
 /// PauseScreen ist das Pause-Menü über dem stehenden Spiel.
 pub struct PauseScreen {
     pub base: Base,
     m: Shared,
     pub sel: i64,
-    /// Welt des laufenden Spiels (kleines Bild auf „Fortsetzen“, B-938)
-    pub world: String,
     pub pg: RefCell<Page>,
 }
 
@@ -57,7 +52,6 @@ pub fn new_pause(m: &Shared) -> PauseScreen {
         base: Base::default(),
         m: m.clone(),
         sel: 0,
-        world: String::new(),
         pg: RefCell::new(Page::default()),
     }
 }
@@ -134,19 +128,11 @@ impl PauseScreen {
         for i in 0..PAUSE_ROWS {
             p.add(Row {
                 label: tr(lang, PAUSE_LABELS[i as usize]),
-                mat: PAUSE_MATS[i as usize],
                 off: self.off(i),
-                art: PAUSE_ART[i as usize].to_string(),
                 ..Row::default()
             });
         }
         let m = self.m.borrow();
-        if !self.world.is_empty() {
-            let a = m.world_asset(&self.world, false);
-            if !a.is_empty() {
-                p.rows[PAUSE_RESUME as usize].art = a; // kleines Bild der Welt statt des Kriegers
-            }
-        }
         let pl = m.seat_of(self.base.by);
         if self.base.by_ok && pl >= 0 {
             p.rows[PAUSE_REMOVE as usize].value =
@@ -197,11 +183,6 @@ impl Screen for PauseScreen {
         let n = self.m.borrow().n_seats;
         self.m.borrow_mut().sync(&*s);
         if n != self.m.borrow().n_seats {
-            self.base.ver += 1;
-        }
-        let w = s.world();
-        if w != self.world {
-            self.world = w;
             self.base.ver += 1;
         }
         run(self, input, s)

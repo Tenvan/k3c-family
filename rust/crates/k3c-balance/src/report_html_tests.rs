@@ -1,9 +1,43 @@
 //! Tests zu `report_html.rs` und `base64.rs`: Hilfen für den Vergleich mit Go (`rustref_tests.rs`), die Prüfung auf externe
-//! Verweise (Go: Regex aus `TestHTMLEigenstaendig`, hier als Zeichenvergleich) und das Zuschneiden der Grafiken.
+//! Verweise (Go: Regex aus `TestHTMLEigenstaendig`, hier als Zeichenvergleich), die gemalten Bilder samt Manifest und das
+//! Zuschneiden der Grafiken.
 
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
+use k3c_det::golden;
+
+use crate::insights::Insights;
 use crate::report_html::{Rgba, decode_png, encode_png, go_json, report_html, trimmed};
+
+/// Die zehn Bilder des Berichts: Schlüssel, Stück unter `public/grafik/gemalt/` und Animation.
+pub(crate) const PAINTED: [(&str, &str, &str); 10] = [
+    ("castle", "gebaeude-paper/burg", "stand"),
+    ("wall", "gebaeude-paper/mauer", "stand"),
+    ("tower", "gebaeude-paper/turm", "stand"),
+    ("fire", "gebaeude-paper/lagerfeuer", "stand"),
+    ("axe", "objekte/schild-axt", "idle"),
+    ("pick", "objekte/schild-spitzhacke", "idle"),
+    ("ore", "objekte/erzbrocken", "idle"),
+    ("coin", "icons/muenze", "idle"),
+    ("enemy", "gegner/skelett", "idle"),
+    ("enemy2", "gegner/goblin", "idle"),
+];
+
+/// Die Wurzel des Repos, wenn dort gemalte Bilder liegen (nicht eingecheckt, `task gen:gemalt`). Ohne sie entfällt der Teil
+/// des Tests; mit `K3C_PAINTED_REQUIRE` (CI) ist das ein Fehler.
+pub(crate) fn painted_root() -> Option<PathBuf> {
+    let root = golden::testdata().join("..");
+    if root.join("public/grafik/gemalt/landschaft").is_dir() {
+        return Some(root);
+    }
+    assert!(
+        std::env::var_os("K3C_PAINTED_REQUIRE").is_none(),
+        "gemalte Grafik fehlt (task gen:gemalt)"
+    );
+    eprintln!("übersprungen: gemalte Grafik fehlt (task gen:gemalt)");
+    None
+}
 
 /// Eine zerlegte Seite: Text ohne die beiden JSON-Blöcke, Daten als JSON-Baum, Grafiken je Schlüssel als Daten-URI.
 pub(crate) struct Zerlegt {
@@ -141,6 +175,63 @@ fn externe_verweise_erkannt() {
     }
 }
 
+/// Die Bilder eines leeren Berichts mit den Grafiken unter `root`.
+fn assets_of(root: &Path) -> BTreeMap<String, String> {
+    let page = report_html(&Insights::default(), &root.to_string_lossy()).expect("Bericht");
+    zerlegt(&String::from_utf8(page).expect("UTF-8")).assets
+}
+
+/// B-1427: Alle zehn Bilder kommen aus `grafik/gemalt/`. Datei und Bildgröße nennt das Manifest; gezeigt wird das erste Bild
+/// ohne transparenten Rand.
+#[test]
+fn bilder_aus_gemalten_manifesten() {
+    let Some(root) = painted_root() else { return };
+    let got = assets_of(&root);
+    assert_eq!(got.len(), PAINTED.len(), "{:?}", got.keys());
+    for (key, id, anim) in PAINTED {
+        let dir = root.join("public/grafik/gemalt").join(id);
+        let sheet = &golden::read(dir.join("manifest.json"))["animationen"][anim];
+        let side = |k: &str| sheet[k].as_u64().and_then(|n| u32::try_from(n).ok()).expect("Größe");
+        let file = std::fs::read(dir.join(sheet["datei"].as_str().expect("Datei"))).expect("Blatt");
+        let want = trimmed(&decode_png(&file).expect("PNG"), (0, 0, side("frameW"), side("frameH")));
+        let is = pixels(got.get(key).expect(key));
+        assert_eq!((is.w, is.h), (want.w, want.h), "{key}: Größe");
+        assert!(is.px == want.px, "{key}: Pixel");
+    }
+}
+
+/// Nur das Manifest bestimmt Datei und Größe. Ein kaputtes Manifest oder eine fehlende Animation kostet nur das eigene Bild,
+/// und Papierbilder daneben liest der Bericht nicht.
+#[test]
+fn manifest_nennt_datei_und_groesse() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../.work/tmp")
+        .join(format!("k3c-html-manifest-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let red = [200, 10, 10, 255];
+    let strip = encode_png(&img(8, 3, &[(1, 1, red), (5, 0, [10, 200, 10, 255])])).expect("PNG");
+    let sheet = |anim: &str| {
+        format!(r#"{{"id":"x","animationen":{{"{anim}":{{"frames":2,"datei":"blatt.png","frameW":4,"frameH":3}}}}}}"#)
+    };
+    for (id, manifest) in [
+        ("gemalt/icons/muenze", sheet("idle")),
+        ("gemalt/gegner/skelett", "{".into()),
+        ("gemalt/gegner/goblin", sheet("lauf")),
+        ("objekte/schild-axt", sheet("idle")),
+    ] {
+        let dir = root.join("public/grafik").join(id);
+        std::fs::create_dir_all(&dir).expect("Ordner");
+        std::fs::write(dir.join("manifest.json"), manifest).expect("Manifest");
+        std::fs::write(dir.join("blatt.png"), &strip).expect("Blatt");
+        std::fs::write(dir.join("idle.png"), &strip).expect("altes Blatt");
+    }
+    let got = assets_of(&root);
+    let _ = std::fs::remove_dir_all(&root);
+    assert_eq!(got.keys().collect::<Vec<_>>(), ["coin"]);
+    let coin = pixels(&got["coin"]);
+    assert_eq!((coin.w, coin.h, coin.px), (1, 1, red.to_vec()), "nur das erste Bild");
+}
+
 /// Der Rand wird abgeschnitten, ganz transparent bleibt das Rechteck, Bild und Zuschnitt behalten die Pixel.
 #[test]
 fn zuschnitt() {
@@ -181,9 +272,9 @@ fn base64_zurueck() {
 /// Titel ohne `<`, `>`, `&`; Platzhalter bleiben nicht stehen, auch wenn Daten sie enthalten (kein zweiter Durchlauf).
 #[test]
 fn titel_und_platzhalter() {
-    let inn = crate::insights::Insights {
+    let inn = Insights {
         title: "a<b>&c __DATA__".into(),
-        ..crate::insights::Insights::default()
+        ..Insights::default()
     };
     let page = String::from_utf8(report_html(&inn, "gibt-es-nicht").expect("Bericht")).expect("UTF-8");
     assert!(page.contains("<title>K3C · Balancing-Bericht abc __DATA__</title>"));

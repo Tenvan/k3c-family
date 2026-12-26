@@ -59,7 +59,8 @@ fn window(size: (f32, f32)) -> Rectangle {
     rect(0, 0, size.0 as i64, size.1 as i64)
 }
 
-/// Bild, Zellen und Kameras des laufenden Laufs.
+/// Bild, Zellen und Kameras des laufenden Laufs. Die Zeichner samt Grafik bleiben über alle Läufe: Weggeworfene gäben ihre
+/// Texturen nicht frei.
 struct Viewer {
     cfg: Option<ArtConfig>,
     level: String,
@@ -67,6 +68,10 @@ struct Viewer {
     cells: Vec<Cell>,
     cams: Cameras,
     scene: Option<Scene>,
+    /// Ein neuer Lauf hat noch kein Bild
+    begins: bool,
+    /// Lauf oder Ebene sind neu: Bis das Bild ihre Grafik geladen hat, hören die Zeichner nicht
+    stale: bool,
     win: Rectangle,
     fresh: bool,
     ticks: u64,
@@ -82,6 +87,8 @@ impl Viewer {
             cells: Vec::new(),
             cams: Cameras::default(),
             scene: None,
+            begins: false,
+            stale: false,
             win: window(LOGICAL),
             fresh: true,
             ticks: 0,
@@ -89,9 +96,9 @@ impl Viewer {
         }
     }
 
-    /// Ein neuer Lauf: Szene und Zähler von vorn.
+    /// Ein neuer Lauf: Zähler von vorn; die Zeichner vergessen den alten, sobald der neue ein Bild hat.
     fn reset(&mut self) {
-        self.scene = None;
+        self.begins = true;
         self.ticks = 0;
         self.players = 0;
     }
@@ -111,10 +118,16 @@ impl Viewer {
     fn show(&mut self, isl: &Island, events: Vec<Event>) {
         let w = shown_stage(isl);
         let n = w.players.len().max(1) as i64;
-        if self.level != w.biome.id || self.players != n {
-            if self.level != w.biome.id {
-                self.scene = None;
+        if std::mem::take(&mut self.begins) {
+            if let Some(s) = self.scene.as_mut() {
+                s.clear();
             }
+            self.cams = Cameras::default(); // springt ans Ziel, auch bei gleicher Insel
+            self.frame.campaign.run += 1;
+            self.stale = true;
+        }
+        if self.level != w.biome.id || self.players != n {
+            self.stale |= self.level != w.biome.id;
             self.level.clone_from(&w.biome.id);
             self.players = n;
             self.frame.seats = seats(n, w);
@@ -132,7 +145,7 @@ impl Viewer {
 
     /// Zellen, Kameras und Listener einmal je Bild.
     fn update(&mut self) {
-        let Some(scene) = self.scene.as_mut() else {
+        let Some(scene) = self.scene.as_mut().filter(|_| !self.stale) else {
             self.fresh = true;
             return;
         };
@@ -149,13 +162,14 @@ impl Viewer {
         };
         if self.scene.is_none() {
             self.win = window(c.size());
-            let scene = Scene::build(self.cfg.as_ref(), &self.level, &world, c);
-            for n in &scene.notes {
-                eprintln!("⚠ sim balance: {n}");
-            }
-            self.scene = Some(scene);
+            self.scene = Some(Scene::build(self.cfg.as_ref(), &self.level, &world, c));
             self.fresh = true;
         }
+        if let Some(s) = self.scene.as_mut() {
+            s.follow(&self.level, &world, c);
+            s.report("sim balance");
+        }
+        self.stale = false;
         if self.fresh {
             self.update();
         }

@@ -1,9 +1,9 @@
 //! Seitenverhältnis: 16:9 ändert keinen Wert, 1920x1200 zeichnet 1728 breit und landet vollständig im Fenster.
 
 use super::*;
-use crate::{Canvas, MirrorUniforms, RiverUniforms};
+use crate::Canvas;
 
-/// Ein Bild mit Rechteck, Form, Fluss und Spiegel bis an den rechten Rand der Fläche.
+/// Ein Bild mit Rechteck und Form bis an den rechten Rand der Fläche.
 fn draw(window: Option<(u32, u32)>) -> Frame {
     let mut f = Frame::new();
     if let Some((w, h)) = window {
@@ -15,15 +15,6 @@ fn draw(window: Option<(u32, u32)>) -> Frame {
     f.clip(Some(all));
     f.rect(Rect::new(w - 100.0, 10.0, 100.0, 20.0), [1.0; 4]);
     f.fill_path(&[[0.0, 0.0], [w, 0.0], [w, h]], [1.0; 4]);
-    let mut u = RiverUniforms::default();
-    u.rows[2] = 96.0;
-    u.rows[6] = 48.0;
-    f.river(Rect::new(0.0, 700.0, w, 380.0), &u);
-    let m = MirrorUniforms {
-        wobble: 4.0,
-        ..MirrorUniforms::default()
-    };
-    f.mirror(Rect::new(0.0, 700.0, w, 380.0), &m);
     assert_eq!(f.clip_area(), Some(all), "gezeichnet wird in der Breite des Fensters");
     f.finish();
     f
@@ -33,12 +24,6 @@ fn draw(window: Option<(u32, u32)>) -> Frame {
 fn seen(f: &Frame) -> (Vec<f32>, Vec<Option<Rect>>) {
     let mut v: Vec<f32> = f.instances().flat_map(|i| i.m.into_iter().chain(i.t)).collect();
     v.extend(f.vertices().iter().flat_map(|p| p.pos));
-    v.extend(
-        f.river_calls()
-            .iter()
-            .flat_map(|r| [r.dst.x, r.dst.w].into_iter().chain(r.u.rows)),
-    );
-    v.extend(f.mirror_calls().iter().flat_map(|m| [m.dst.x, m.dst.w, m.u.wobble]));
     (v, f.runs().iter().map(|r| r.clip).collect())
 }
 
@@ -82,12 +67,6 @@ fn bei_16_zu_10_schmaler_gezeichnet_und_ganz_im_fenster() {
     near(i.m[0], 100.0 * q);
     near(i.m[3], 20.0);
     near(f.vertices().iter().map(|v| v.pos[0]).fold(0.0, f32::max), 1920.0);
-    let (r, m) = (&f.river_calls()[0], &f.mirror_calls()[0]);
-    near(r.dst.w, 1920.0);
-    near(r.u.rows[2], 96.0 * q);
-    near(r.u.rows[6], 48.0 * q);
-    near(m.dst.w, 1920.0);
-    near(m.u.wobble, 4.0 * q);
     for run in f.runs() {
         near(run.clip.expect("Ausschnitt").w, 1920.0);
     }

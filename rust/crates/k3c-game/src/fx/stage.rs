@@ -6,8 +6,8 @@ use std::rc::Rc;
 use k3c_sim::state::{Event as SimEvent, World};
 
 use super::effects::{
-    Effect, FLASH_MIN_GAP, Kind, MAX_LIVE_PIECES, RING_PX, UNIT_PX, cargo_full_for, coin_loss_for, config, damage_for,
-    effect_for, num_of, str_of,
+    Effect, Kind, MAX_LIVE_PIECES, RING_PX, UNIT_PX, cargo_full_for, coin_loss_for, config, damage_for, effect_for,
+    num_of, str_of,
 };
 use super::looks::skill_look;
 use super::painted_leaves::{body_px, dress};
@@ -28,18 +28,18 @@ pub struct StageFx {
     pub pieces: i64,
     pub spots: BTreeMap<String, f64>,
     pub marks: Vec<Mark>,
-    /// Blitz-Kontingent, in gemalten Stufen mit den Todesblitzen der Gegner geteilt
+    /// Blitz-Kontingent, mit den Todesblitzen der Gegner geteilt
     pub flashes: Flashes,
     /// Optionen › Blitze aus (Settings.FlashesOff, B-809): keine Blitz-Effekte
     pub no_flash: bool,
     pub auras: AuraCache,
-    /// Gemalte Grafik der Stufe (`None`: Papierschnitt)
+    /// Gemalte Grafik der Stufe (`None`: noch nicht geladen)
     pub painted: Option<Rc<Painted>>,
-    /// Wo die Geschosse der gemalten Stufe begannen
+    /// Wo die Geschosse begannen
     pub flights: Flights,
-    /// Laufende Zauber der gemalten Stufe
+    /// Laufende Zauber
     pub spells: Spells,
-    /// Laufende Flächenschläge der gemalten Stufe
+    /// Laufende Flächenschläge
     pub slams: Vec<Running>,
     /// Ausbaustufe je Platz im letzten Bild: Das Ereignis `upgraded` nennt keinen Ort
     levels: Vec<(i64, i64)>,
@@ -93,15 +93,9 @@ impl StageFx {
         other
     }
 
-    /// Ob jetzt etwas aufblitzen darf: gemalt aus dem gemeinsamen Kontingent, im Papierschnitt nach dessen eigener Grenze.
+    /// Ob jetzt etwas aufblitzen darf: aus dem gemeinsamen Kontingent.
     fn may_flash(&self, now: f64) -> bool {
-        let (list, stage) = (&self.flashes, self.index);
-        !self.no_flash
-            && if self.painted.is_some() {
-                list.join(stage, now)
-            } else {
-                list.claim(stage, now, FLASH_MIN_GAP)
-            }
+        !self.no_flash && self.flashes.join(self.index, now)
     }
 
     /// `expire` lässt abgelaufene Effekte fallen.
@@ -113,19 +107,19 @@ impl StageFx {
         slams::expire(&mut self.slams, now);
     }
 
-    /// `event` legt die Effekte eines Ereignisses an: Zuordnung aus `effect_for`, dazu Schadenszahl und Skill-Wirkung.
+    /// `event` legt die Effekte eines Ereignisses an: Zuordnung aus `effect_for`, dazu Splitter und Skill-Wirkung.
     pub fn event(&mut self, lang: &str, e: &Event, w: &World, now: f64) {
         let typ = match e.type_() {
-            // Ein Ausbau ist gemalt ein fertiger Bau; der Papierschnitt zeigt dafür nichts
-            "upgraded" if self.painted.is_some() => "built",
+            // Ein Ausbau zeigt sich wie ein fertiger Bau
+            "upgraded" => "built",
             t => t,
         };
         let px = |index: i64| match w.players.iter().find(|p| p.index == index) {
             Some(p) => (p.x, true),
             None => (0.0, false),
         };
-        // Gemalt sitzt ein Treffer auf der Körpermitte seines Ziels
-        let hit = self.painted.is_some() && typ == "hit";
+        // Ein Treffer sitzt auf der Körpermitte seines Ziels
+        let hit = typ == "hit";
         let body = hit.then(|| body_px(&str_of(&e.data, "target")));
         let (mut fx, ok) = effect_for(lang, &e.data, typ, &px, &mut self.spots);
         fx.y = body.unwrap_or(fx.y);
@@ -134,11 +128,7 @@ impl StageFx {
         }
         // Was ein Zauber trifft, zeigt sich erst mit seinem Einschlag
         let foe = typ == "kill" || hit && str_of(&e.data, "target") == "enemy";
-        let wait = if self.painted.is_some() && foe {
-            self.spells.wait(fx.x, now)
-        } else {
-            0.0
-        };
+        let wait = if foe { self.spells.wait(fx.x, now) } else { 0.0 };
         if foe && hit {
             self.aim = Some(fx.x);
         }
@@ -155,7 +145,7 @@ impl StageFx {
                 }
             }
             "skillCast" => self.skill(&e.data, w, now),
-            "strike" | "splash" if self.painted.is_some() => {
+            "strike" | "splash" => {
                 let slam = slams::slam_of(typ, &e.data, w);
                 self.slams.extend(slam.map(|slam| Running { slam, at: now }));
             }
@@ -163,7 +153,7 @@ impl StageFx {
         }
     }
 
-    /// Schadenszahl (gemalt: Splitter) und Münzschauer eines Treffers; `body` = Höhe am Körper, `wait` = Verzögerung.
+    /// Splitter und Münzschauer eines Treffers; `body` = Höhe am Körper, `wait` = Verzögerung.
     fn damage(&mut self, d: &SimEvent, (body, wait): (Option<f64>, f64), now: f64) {
         let (mut fx, ok) = damage_for(d);
         (fx.y, fx.wait) = (body.unwrap_or(fx.y), wait);
@@ -171,13 +161,13 @@ impl StageFx {
             self.spawn(fx, now);
         }
         let (fx, ok) = coin_loss_for(d);
-        // Schadenszahl hat Vorrang
+        // Die Splitter haben Vorrang
         if ok && self.pieces + fx.pieces() < MAX_LIVE_PIECES {
             self.spawn(fx, now);
         }
     }
 
-    /// Gewirkte Fertigkeit: gemalter Zauber, ohne Blatt der Lichtschein bzw. Ring am Wirkort.
+    /// Gewirkte Fertigkeit: gemalter Zauber, ohne Blatt der Lichtschein am Wirkort.
     fn skill(&mut self, d: &SimEvent, w: &World, now: f64) {
         let art = self.painted.clone();
         if art.is_some_and(|a| self.spells.cast(d, w, &a, now, self.aim)) {
@@ -189,12 +179,9 @@ impl StageFx {
         }
     }
 
-    /// Vor den Ereignissen eines Bilds: nur in gemalten Stufen.
+    /// Vor den Ereignissen eines Bilds.
     pub fn prepare<'a>(&mut self, events: impl Iterator<Item = &'a Event>, now: f64) {
         self.aim = None;
-        if self.painted.is_none() {
-            return;
-        }
         let mut spells = std::mem::take(&mut self.spells);
         spells.prepare(events.map(|e| &e.data), now);
         spells.flash(now, self.no_flash, &|| self.may_flash(now));
@@ -221,12 +208,11 @@ impl StageFx {
 
     /// Nach den Ereignissen: Zauber altern, Ausbaustufen merken.
     pub fn settle(&mut self, w: &World, now: f64) {
-        let Some(art) = self.painted.clone() else {
-            return;
-        };
-        let mut spells = std::mem::take(&mut self.spells);
-        spells.update(w, &art, now, &|| self.may_flash(now));
-        self.spells = spells;
+        if let Some(art) = self.painted.clone() {
+            let mut spells = std::mem::take(&mut self.spells);
+            spells.update(w, &art, now, &|| self.may_flash(now));
+            self.spells = spells;
+        }
         self.levels.clear();
         self.levels.extend(w.sites.iter().map(|s| (s.id, s.level)));
     }

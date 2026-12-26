@@ -7,31 +7,21 @@ use k3c_platform::{Canvas, Rect};
 use crate::view::cell::{Cell, Rectangle};
 use crate::view::frame::Frame;
 pub use crate::view::weather::{FOG_VEIL, SANDSTORM_VEIL, veil_of};
-use crate::world::World;
-use crate::world::layers::stage_of;
+use crate::world::stage_of;
 
 /// Der Schleier der Stufe, die die Zelle zeigt.
 fn veil_in(f: &Frame, c: &Cell) -> Option<[f32; 4]> {
     veil_of(stage_of(f, c)?.world.as_deref()?)
 }
 
-impl World {
-    /// `draw_event_veil`: legt den Schleier der Nacht über die Zelle der Oberfläche; nach dem Wetter gerufen.
-    pub fn draw_event_veil(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell) {
-        if let Some(col) = veil_in(f, c) {
-            lay(dst, c.world_rect(), col);
+/// Legt den Schleier der Nacht über die ganze Zelle, denn Ufer und Wasser gehören zum Bild. `dusty`: Den Sandsturm trägt der
+/// gemalte Staub (`fx::painted_weather`); der Schleier färbt nur noch das Band der Figuren mit.
+pub fn draw_painted_veil(dst: &mut dyn Canvas, f: &Frame, c: &Cell, dusty: bool) {
+    if let Some(mut col) = veil_in(f, c) {
+        if dusty && col == SANDSTORM_VEIL {
+            col[3] *= 0.5;
         }
-    }
-
-    /// Dasselbe in der gemalten Welt: Ufer und Wasser gehören zum Bild, darum deckt der Schleier die ganze Zelle. `dusty`: Den
-    /// Sandsturm trägt dort der gemalte Staub (`fx::painted_weather`); der Schleier färbt nur noch das Band der Figuren mit.
-    pub fn draw_painted_veil(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell, dusty: bool) {
-        if let Some(mut col) = veil_in(f, c) {
-            if dusty && col == SANDSTORM_VEIL {
-                col[3] *= 0.5;
-            }
-            lay(dst, c.rect, col);
-        }
+        lay(dst, c.rect, col);
     }
 }
 

@@ -1,5 +1,5 @@
 //! Gemalte Zeichen an den Figuren (NW8.5, S445 und S446; B-1383): Spieler- und Gruppenmarke am Boden, Beutesack, Traglast,
-//! Krone, Angriffsbanner und Schild des Gruppenführers. An einer Papierfigur zeichnet `combatmarks` bzw. `markdraw`.
+//! Krone, Angriffsbanner und Schild des Gruppenführers.
 
 use k3c_platform::Canvas;
 
@@ -43,33 +43,23 @@ impl Badge {
     }
 }
 
-/// Die Marke des Spielers mit Index `index` (zyklisch wie `player_color`).
+/// Die Marke des Spielers mit Index `index` (zyklisch).
 pub(super) fn player_sign(index: i64) -> &'static str {
     usize::try_from(index.rem_euclid(4)).map_or(PLAYER_SIGNS[0], |i| PLAYER_SIGNS[i])
 }
 
 impl Actors {
-    /// Zeichnet das Zeichen `b` an der gemalten Figur bei Welt-x `x`; fehlt sein Blatt, bleibt die Stelle leer. `false` an einer
-    /// Papierfigur: Dort zeichnet der Aufrufer Papierblatt oder Farbform.
+    /// Zeichnet das Zeichen `b` an der gemalten Figur bei Welt-x `x`; fehlt sein Blatt, bleibt die Stelle leer.
     #[allow(clippy::cast_possible_truncation)]
-    pub(super) fn ground_sign(
-        &self,
-        dst: &mut dyn Canvas,
-        (c, fg, x): (&Cell, &Figure, f64),
-        b: Badge,
-        alpha: f64,
-    ) -> bool {
-        if !fg.painted {
-            return false;
-        }
+    pub(super) fn ground_sign(&self, dst: &mut dyn Canvas, (c, fg, x): (&Cell, &Figure, f64), b: Badge, alpha: f64) {
         let Some(lib) = self.lib.as_ref().filter(|_| dst.can_paint()) else {
-            return true;
+            return;
         };
         let l = lib.borrow();
         let Some(clip) = l.painted.as_deref().and_then(|a| a.clip(b.id, b.anim)) else {
             #[cfg(test)]
             crate::art::asked::lack(b.id, b.anim);
-            return true;
+            return;
         };
         let v = View::new(c);
         let k = f64::from(UNIT) / UNIT_PX;
@@ -80,7 +70,6 @@ impl Actors {
         .sized(b.size as f32)
         .flipped(b.flip);
         Brush { dst, v }.sign(clip, clip.at(self.now), at, alpha as f32);
-        true
     }
 }
 

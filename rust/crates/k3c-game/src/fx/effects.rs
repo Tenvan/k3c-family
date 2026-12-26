@@ -1,8 +1,7 @@
 //! Port von `native/k3c-game/fx/effects.go`.
 //!
 //! Ereignis → Effekt (Spiegel von src/scenes/effects/effects.ts, B-164, GR5.1): reine Zuordnung, liest nur das
-//! Ereignis, ändert keinen Spielzustand. Dazu die Schadenszahl je Treffer (B-799 › Beispiele: „Monarch trifft einen
-//! Gegner → Schadenszahl steigt auf“; der Browser zeigt nur den Treffer-Blitz).
+//! Ereignis, ändert keinen Spielzustand. Dazu die Splitter je Treffer.
 
 use std::collections::BTreeMap;
 
@@ -57,7 +56,7 @@ pub const fn look(color: u32, radius: f64, duration: f64, particles: i64, motion
     }
 }
 
-/// `Config`: Aussehen und Grenzen eines Effekts; `flash` = Blitz-Effekt (Grenze 3 je Sekunde).
+/// `Config`: Aussehen und Grenzen eines Effekts; `flash` = Blitz-Effekt (Grenze in `art::flashes`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Config {
     pub look: Look,
@@ -81,8 +80,8 @@ pub const CONFIG: [Config; 12] = [
     cfg(look(0xffffff, 0.0, 0.7, 0, Motion::Burst), false),   // NoTarget
     cfg(look(0xffffff, 30.0, 0.45, 4, Motion::Burst), false), // Skill
     cfg(look(0xffffff, 0.0, 0.8, 0, Motion::Burst), false),   // Damage
-    // Münzen springen aus dem Geldsack, wenn ein Treffer den Monarchen Gold kostet (kampf.md § 5); gezeichnet als
-    // Münz-Sprite (paint.go), die Farbe gilt ohne Grafik.
+    // Münzen springen aus dem Geldsack, wenn ein Treffer den Monarchen Gold kostet (kampf.md § 5); gezeichnet in
+    // `painted_shots.rs`.
     cfg(look(0xffd23c, 14.0, 0.7, 4, Motion::Rise), false), // CoinLoss
 ];
 
@@ -91,9 +90,7 @@ pub fn config(k: Kind) -> Config {
     CONFIG[k as usize]
 }
 
-// Grenzen (effects.ts): höchstens 3 Blitze je Sekunde, höchstens 48 lebende Teile je Stufe.
-pub const MAX_FLASHES_PER_SECOND: i64 = 3;
-pub const FLASH_MIN_GAP: f64 = 1.0 / MAX_FLASHES_PER_SECOND as f64;
+/// Höchstens so viele lebende Teile je Stufe; die Grenze der Blitze zählt `art::flashes`.
 pub const MAX_LIVE_PIECES: i64 = 48;
 
 // Höhen über dem Boden in Welt-px (Browser): Treffer und Münzen, Bau, „kein Ziel“, Skill-Ring.
@@ -112,10 +109,8 @@ pub struct Effect {
     /// y Höhe über dem Boden in Welt-px
     pub y: f64,
     pub look: Look,
-    /// noTarget und Schadenszahl
+    /// Nur Rückmeldungen am Ort (`NoTarget`)
     pub text: String,
-    /// Schadenszahl: Treffer an einem Monarchen (rot)
-    pub target: bool,
     pub start: f64,
     /// Schlag: ID des ausholenden Spielers, sonst -1
     pub by: i64,
@@ -135,7 +130,6 @@ impl Effect {
             y,
             look: config(kind).look,
             text: String::new(),
-            target: false,
             start: 0.0,
             by: -1,
             nth: 0,
@@ -160,12 +154,6 @@ impl Effect {
         }
         1 + self.look.particles
     }
-}
-
-/// `flash_allowed`: Blitz erlaubt, wenn der letzte mindestens `FLASH_MIN_GAP` Sekunden zurückliegt (last < 0: noch
-/// keiner).
-pub fn flash_allowed(now: f64, last: f64) -> bool {
-    last < 0.0 || now - last >= FLASH_MIN_GAP - 1e-9
 }
 
 /// `PlayerX` liefert den Ort des Monarchen mit Index i (zweiter Wert false, wenn es ihn nicht gibt).
@@ -236,18 +224,14 @@ fn swing(d: &Event, x: f64, has_x: bool) -> (Effect, bool) {
     (e, true)
 }
 
-/// `damage_for` ist die Schadenszahl eines Treffers: aufgerundeter Schaden über dem Ziel, rot an einem Monarchen.
+/// `damage_for` sind die Splitter eines Treffers; ohne Schaden keine.
 pub fn damage_for(d: &Event) -> (Effect, bool) {
     let (x, has_x) = num_of(d, "x");
     let (dmg, _) = num_of(d, "damage");
     if !has_x || dmg <= 0.0 {
         return (Effect::none(), false);
     }
-    let n = (dmg - 1e-9).ceil() as i64;
-    let mut e = Effect::new(Kind::Damage, x, BODY_PX + 40.0);
-    e.text = n.to_string();
-    e.target = str_of(d, "target") == "player";
-    (e, true)
+    (Effect::new(Kind::Damage, x, BODY_PX), true)
 }
 
 /// `coin_loss_for` ist der Münzschauer eines Treffers an einem Monarchen (Schaden > 0); andere Ziele: ok false.

@@ -3,18 +3,18 @@
 use std::cell::{Cell as Counter, RefCell};
 use std::rc::Rc;
 
-use k3c_platform::InputState;
+use k3c_platform::{Frame as Batch, InputState};
 
 use super::play_testutil::play_game;
 use super::testutil::keys1;
-use super::voyage_testutil::{VoyDrawer, harbor, switched, voy_game_with};
+use super::voyage_testutil::{VoyDrawer, harbor, switched, voy_game_painted, voy_game_with};
 use super::*;
-use crate::game::levels::levels_tests::{AssetsOf, FakeLoader, stages};
+use crate::art::packs_testutil::grafik;
+use crate::game::levels::levels_tests::stages;
 use crate::view::frame::{END_DELAY, Frame, Outcome, Seat};
 use crate::view::input::Input;
 use crate::view::layer::Listener;
-use crate::view::roles::AssetSource;
-use crate::view::story::{END_HOLD_MAX, EndHolder};
+use crate::view::story::{Campaign, END_HOLD_MAX, EndHolder};
 
 /// Merkt je Update, was ein Listener für die Geschichtszeile sieht (B-974).
 #[derive(Default)]
@@ -83,23 +83,31 @@ fn frame_loading_for_listeners() {
             device: keys1(),
             ..Seat::default()
         }],
-        stages: stages(&["wald"]),
+        stages: stages(&["mine"]),
+        campaign: Campaign {
+            run: 1,
+            ..Campaign::default()
+        },
         ..Frame::default()
     };
-    let (mut g, _, _) = voy_game_with(None, vec![frame], move |p| {
-        p.art = Some(Box::new(FakeLoader::default()));
-        p.assets = vec![Box::new(AssetsOf::of(&[("wald", &["a/b"]), ("mine", &["c/d"])])) as Box<dyn AssetSource>];
+    let c = &mut Batch::new();
+    let (mut g, _, _) = voy_game_painted(None, vec![frame], (grafik("story-laden"), c), move |p| {
         p.listeners = vec![Box::new(StoryListener(s2))];
     });
-    advance(&mut g, 1); // Stufe neu: Ladeanzeige
-    g.load.shown = true;
-    advance(&mut g, 1); // lädt
-    advance(&mut g, 1);
-    let l = seen.borrow().loading.clone();
+    for _ in 0..100_000 {
+        advance(&mut g, 1);
+        let said = seen.borrow().loading.last().copied();
+        assert_eq!(said, Some(g.loading()), "Frame::loading je Takt");
+        if !g.loading() {
+            break;
+        }
+        g.run_pending_load(c);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    let l = &seen.borrow().loading;
     assert!(
-        l.len() == 3 && l[0] && !l[2] && !g.loading(),
-        "Frame::loading je Update {l:?}, lädt am Ende {}",
-        g.loading()
+        l.len() > 1 && l[0] && !g.loading(),
+        "erst Ladeanzeige, dann Spiel: {l:?}"
     );
 }
 

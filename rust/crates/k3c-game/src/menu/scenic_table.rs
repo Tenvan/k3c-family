@@ -1,4 +1,4 @@
-//! Tafelseiten über der lebenden Welt: Tasten, Lizenzen und Lage der Insel (`table.rs`).
+//! Tafelseiten über der lebenden Welt oder auf dunklem Grund: Tasten, Lizenzen und Lage der Insel (`table.rs`).
 
 use k3c_platform::Canvas;
 
@@ -8,10 +8,26 @@ use super::scenic::{DUSK, GOLD, PALE};
 use super::scenic_map::MAP_H;
 use super::table::{Table, TableGeom, cells};
 use crate::art::gilt::{self, GILT, rule};
-use crate::view::cell::Cell;
+use crate::view::cell::{Cell, Rectangle};
 
 /// Höhe einer Trennlinie.
 const LINE_H: f64 = 1.45;
+
+/// Lage der Tafel mit `n` Zeilen und Kopfzeile unter einer Karte der Höhe `map` (px bei 1080p): zwischen Titelstrich und
+/// Hinweis, alle Zeilen gleich hoch.
+#[allow(clippy::cast_precision_loss)]
+pub(super) fn table_place(win: Rectangle, n: usize, map: f64) -> TableGeom {
+    let k = win.dy() as f64 / 1080.0;
+    let lines = (n + 1) as f64;
+    let row_h = (58.0 * k).min((780.0 - map) * k / lines);
+    TableGeom {
+        x: win.min.x as f64 + 170.0 * k,
+        y: win.min.y as f64 + (204.0 + map) * k,
+        w: win.dx() as f64 - 340.0 * k,
+        row_h,
+        px: (28.0 * k).min(0.6 * row_h),
+    }
+}
 
 impl Painter {
     /// Eine Tafel über der abgedunkelten Welt: Kopf in Gold, feine Linien statt Kästen.
@@ -21,8 +37,9 @@ impl Painter {
         let a = rise.clamp(0.0, 1.0);
         let (x0, y0) = (win.min.x as f64, win.min.y as f64);
         self.rect(dst, x0, y0, win.dx() as f64, win.dy() as f64, fade(DUSK, 0.72 * a));
-        let x = x0 + 170.0 * k;
-        let w = win.dx() as f64 - 340.0 * k;
+        let map = if tb.map.is_empty() { 0.0 } else { MAP_H };
+        let mut t = table_place(win, tb.rows.len(), map);
+        let (x, w) = (t.x, t.w);
         self.with_title(|f| gilt::draw(dst, f, GILT, &tb.title, (x, y0 + 84.0 * k), 72.0 * k, a));
         rule(
             dst,
@@ -32,26 +49,15 @@ impl Painter {
             (false, true),
             a,
         );
-        let n = tb.rows.len() + 1;
-        let map = if tb.map.is_empty() { 0.0 } else { MAP_H };
         if map > 0.0 {
             self.isle_map(dst, &tb.map, (x, y0 + 190.0 * k, w), k, a);
         }
-        let row_h = (58.0 * k).min((780.0 - map) * k / n as f64);
-        let mut t = TableGeom {
-            x,
-            y: y0 + (204.0 + map) * k,
-            w,
-            h: row_h * n as f64,
-            row_h,
-            px: (28.0 * k).min(0.6 * row_h),
-        };
         if tb.fit != win || tb.px == 0.0 {
             tb.fit = win;
             tb.px = self.fit_table(tb, &t, 8.0 * k);
         }
         t.px = tb.px;
-        for i in 0..n {
+        for i in 0..=tb.rows.len() {
             let (x, y, w, h) = t.row(i);
             if i > 0 {
                 // In 1280x720 ist ein echter Bildpunkt 1,5 logische hoch: Eine Linie der Höhe 1 verfehlte dort jede dritte

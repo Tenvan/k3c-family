@@ -44,15 +44,14 @@ pub struct Show {
     epoch: u64,
 }
 
-/// Bibliothek mit Schrift, ohne Papier und Rigs.
-fn library() -> Library {
+/// Bibliothek mit Schrift, ohne geladene Bilder.
+pub fn library() -> Library {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
     Library::new(Config {
         grafik_dir: root.join("grafik"),
         font_path: root.join("schrift/k3c-feder.ttf"),
         title_path: root.join("schrift/k3c-feder-titel.ttf"),
         strict_font: true,
-        ..Config::default()
     })
     .unwrap()
 }
@@ -77,7 +76,6 @@ impl Show {
         let libs = packages::Libs {
             world: Some(Rc::clone(&shelf)),
             shared: Some(Rc::clone(&lib)),
-            ..packages::Libs::default()
         };
         let mut parts = packages::packages(&libs, None);
         parts.retain(|p| p.name != "audio");

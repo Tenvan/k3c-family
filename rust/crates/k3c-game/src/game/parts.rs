@@ -1,14 +1,17 @@
 //! Port von `native/k3c-game/game/parts.go`: Zusammenbau der Fachmodule zu den Teilen des Spiels.
 //!
-//! Go meldet die optionalen Rollen (Kamera-Regel, Asset-Quelle, Overlay, Schiffsfahrt) per Typ-Zusicherung an; Rust
+//! Go meldet die optionalen Rollen (Kamera-Regel, Overlay, Schiffsfahrt) per Typ-Zusicherung an; Rust
 //! nicht: Jedes Fachmodul nennt seine Rollen bei der Anmeldung als Trait-Objekt (siehe `view/roles.rs`), ein Beitrag
 //! mit Zustand für mehrere Rollen teilt ihn über `Shared` (`shared.rs`). Nur game kennt alle Module (Importregel:
 //! `imports_tests.rs`).
 
-use super::levels::Loader;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crate::art::Library;
 use crate::view::input::{KeyboardSource, Source};
 use crate::view::layer::{Drawer, Listener};
-use crate::view::roles::{AssetSource, CameraRule, Finisher, Overlay};
+use crate::view::roles::{CameraRule, Finisher, Overlay};
 use crate::view::screen::{MenuPages, Menus};
 use crate::view::story::EndHolder;
 use crate::view::voyage::VoyageDrawer;
@@ -28,7 +31,6 @@ pub struct Part {
     /// Untermenüs für den Aufnahme-Modus `--menu` (Go: Typ-Zusicherung `Menus` → `MenuPages`)
     pub menu_pages: Option<Box<dyn MenuPages>>,
     pub camera: Option<Box<dyn CameraRule>>,
-    pub assets: Vec<Box<dyn AssetSource>>,
     pub overlays: Vec<Box<dyn Overlay>>,
     pub voyage: Option<Box<dyn VoyageDrawer>>,
     /// Listener, die am Spielende noch etwas zeigen (Go: Typ-Zusicherung `Listener` → `EndHolder`)
@@ -47,8 +49,8 @@ impl Part {
     }
 }
 
-/// Das zusammengebaute Spiel: Drawer nach Ebene sortiert, Listener, Overlays und Asset-Quellen in Anmelde-Reihenfolge.
-/// `art` setzt der Aufrufer (main: die Grafik-Bibliothek; `None` = ohne Laden, Tests).
+/// Das zusammengebaute Spiel: Drawer nach Ebene sortiert, Listener und Overlays in Anmelde-Reihenfolge.
+/// `art` setzt der Aufrufer (main: die geteilte Bibliothek mit den Paketen; `None` = ohne Laden, Tests).
 pub struct Parts {
     pub names: Vec<String>,
     pub drawers: Vec<Box<dyn Drawer>>,
@@ -61,13 +63,12 @@ pub struct Parts {
     /// Untermenüs für `--menu`; `None`, wenn das Menü sie nicht meldet
     pub menu_pages: Option<Box<dyn MenuPages>>,
     pub camera: Option<Box<dyn CameraRule>>,
-    pub assets: Vec<Box<dyn AssetSource>>,
     pub overlays: Vec<Box<dyn Overlay>>,
     /// Schiffsfahrt im Vollbild (hud, B-977); `None`: Ladebildschirm
     pub voyage: Option<Box<dyn VoyageDrawer>>,
     pub end_holders: Vec<Box<dyn EndHolder>>,
     pub finishers: Vec<Box<dyn Finisher>>,
-    pub art: Option<Box<dyn Loader>>,
+    pub art: Option<Rc<RefCell<Library>>>,
 }
 
 /// Beiträge, die nur zu einem Spiel gehören: Der Startfilm und die Kulisse des Menüs erreichen sie nicht.
@@ -97,7 +98,6 @@ struct Acc {
     menu_pages: Option<Box<dyn MenuPages>>,
     end_holders: Vec<Box<dyn EndHolder>>,
     camera: Option<Box<dyn CameraRule>>,
-    assets: Vec<Box<dyn AssetSource>>,
     overlays: Vec<Box<dyn Overlay>>,
     voyage: Option<Box<dyn VoyageDrawer>>,
 }
@@ -120,7 +120,6 @@ impl Acc {
         self.end_holders.extend(p.end_holders);
         set_once(&mut self.camera, p.camera, &p.name, "Kamera-Regel")?;
         set_once(&mut self.voyage, p.voyage, &p.name, "Schiffsfahrt")?;
-        self.assets.extend(p.assets);
         self.overlays.extend(p.overlays);
         self.names.push(p.name);
         Ok(())
@@ -145,7 +144,6 @@ impl Acc {
             menu_pages: self.menu_pages,
             end_holders: self.end_holders,
             camera: self.camera,
-            assets: self.assets,
             overlays: self.overlays,
             voyage: self.voyage,
             finishers: self.finishers,

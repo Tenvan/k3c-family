@@ -20,14 +20,8 @@ use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};
 use k3c_sim::world::travel::stairs_at;
 
-/// Höhen über dem Boden in Units (Browser: Welt-Pixel / 32): Aktions-Hinweis über dem Monarchen, Hinweis über einem
-/// Objekt bzw. über dem Aktions-Hinweis.
-pub const HINT_ABOVE_UNITS: f64 = 280.0 / 32.0;
-pub const GUIDE_OBJECT_UNITS: f64 = 160.0 / 32.0;
-pub const GUIDE_PLAYER_UNITS: f64 = 370.0 / 32.0;
 /// viewRules.ts › PRICE_TAG_RANGE
 pub const PRICE_TAG_RANGE_UNITS: f64 = 6.0;
-pub const HINT_TOP_FREE_REF_PIXEL: f64 = 110.0;
 
 /// HintKind ist die Art des Aktions-Hinweises.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -173,11 +167,7 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
 pub fn hint_text(k: &HintKey) -> String {
     let lang = k.lang.as_str();
     match k.kind {
-        HintKind::Train => tf(
-            lang,
-            "hint.train",
-            &[("name", profession_text(lang, &k.name, false).into())],
-        ),
+        HintKind::Train => tf(lang, "hint.train", &[("name", profession_text(lang, &k.name).into())]),
         HintKind::Buy => tf(lang, "hint.buy", &[("name", res_name(lang, &k.name).into())]),
         HintKind::Sell => tf(lang, "hint.sell", &[("name", res_name(lang, &k.name).into())]),
         HintKind::Lair if k.name.is_empty() => tr(lang, "hint.lair").to_string(),
@@ -373,12 +363,4 @@ pub fn step_guide(prev: GuideHint, w: &World, x: f64, down: bool, seen: &mut Gui
         seen.0 |= 1 << prev.id as u8;
     }
     next_guide(w, x, down, *seen)
-}
-
-/// guide_height ist die Höhe des Hinweises über dem Boden in Units.
-pub fn guide_height(h: &GuideHint) -> f64 {
-    if h.target < 0 {
-        return GUIDE_PLAYER_UNITS;
-    }
-    GUIDE_OBJECT_UNITS
 }

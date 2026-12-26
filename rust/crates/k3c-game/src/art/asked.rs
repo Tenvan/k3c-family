@@ -1,5 +1,5 @@
-//! Merkt für Tests, was das Zeichnen an alter Grafik nimmt (B-1383): angefragte Papierblätter und Rigs, Farbformen statt
-//! Bildern und leere Stellen ohne gemaltes Blatt. In der gemalten Welt darf nichts davon vorkommen. Jeder Fund steht einmal da,
+//! Merkt für Tests, was dem Zeichnen fehlt (B-1383): Farbformen statt Bildern und leere Stellen ohne gemaltes Blatt. In der
+//! gemalten Welt darf nichts davon vorkommen. Jeder Fund steht einmal da,
 //! mit der Stelle, an der er zuerst kam ([`at`]). Dazu, welche Anzeigen zu sehen waren ([`show`]).
 
 use std::cell::RefCell;

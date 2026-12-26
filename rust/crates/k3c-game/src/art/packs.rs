@@ -1,9 +1,8 @@
 //! Ebenen-Pakete der gemalten Grafik: Gemeinsames bleibt immer geladen, dazu höchstens zwei Ebenen. Ein Stück, das mehrere
 //! brauchen, liegt einmal. Der Takt sagt, welche Ebenen gebraucht werden ([`Packs::want`]), das Zeichnen lädt häppchenweise
-//! hoch und gibt frei ([`Packs::run`]). Eine Ebene erscheint erst gemalt, wenn ihr ganzes Paket auf der Grafikkarte liegt.
+//! hoch und gibt frei ([`Packs::run`]). Eine Ebene erscheint erst, wenn ihr ganzes Paket auf der Grafikkarte liegt.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 use std::rc::Rc;
 
 use k3c_platform::{Canvas, log};
@@ -57,6 +56,8 @@ pub struct Packs {
     dry: BTreeSet<String>,
     /// Ebenen, deren Boss-Gebiet kaputt ist: Sie laden ohne es, `props` zeigt den alten Bau
     razed: BTreeSet<String>,
+    /// einzelne kaputte Stücke: Jede Ebene lädt ohne sie, und niemand versucht es noch einmal
+    lost: BTreeSet<String>,
     stable: Stable,
     load: Option<Load>,
     /// Ebenen oder Inhalte haben sich geändert: überzählige Stücke suchen
@@ -66,23 +67,32 @@ pub struct Packs {
 }
 
 impl Packs {
-    /// Lädt Gemeinsames und die Ebene `first` in einem Zug; `None`, wenn es keine gemalten Blätter gibt.
-    pub fn open(grafik: &Path, book: Box<dyn Book>, first: Need, c: &mut dyn Canvas) -> Result<Option<Packs>, String> {
-        let Some(files) = Files::scan(grafik)? else {
-            return Ok(None);
-        };
+    /// Lädt Gemeinsames und die Ebene `first` in einem Zug. Ist davon etwas kaputt, ohne das nichts geht, nennt der Fehler es,
+    /// und der Speicher ist wieder frei.
+    pub(crate) fn start(files: Files, book: Box<dyn Book>, first: Need, c: &mut dyn Canvas) -> Result<Packs, String> {
         let mut p = Packs::empty(files, book);
         p.ride(&HOME);
-        p.want(&[first], &[]);
+        p.want(std::slice::from_ref(&first), &[]);
         p.advance(START_THREADS, c, None);
-        match p.first_missing() {
-            None => Ok(Some(p)),
-            Some(id) => {
-                let why = p.files.jobs(&id).err().unwrap_or_else(|| format!("{id} nicht lesbar"));
-                p.free_all(c);
-                Err(why)
-            }
-        }
+        let unread = |id: String| p.files.jobs(&id).err().unwrap_or_else(|| format!("{id} nicht lesbar"));
+        let why = p.first_missing().map(unread);
+        let Some(why) = why.or_else(|| p.fault(&first.level).map(String::from)) else {
+            return Ok(p);
+        };
+        p.free_all(c);
+        Err(why)
+    }
+
+    /// [`Packs::start`] mit den Blättern unter `grafik`; `None` ohne gemalte Blätter.
+    #[cfg(test)]
+    pub fn open(
+        grafik: &std::path::Path,
+        book: Box<dyn Book>,
+        first: Need,
+        c: &mut dyn Canvas,
+    ) -> Result<Option<Packs>, String> {
+        let files = Files::scan(grafik)?;
+        files.map(|f| Packs::start(f, book, first, c)).transpose()
     }
 
     /// Noch ohne geladene Stücke.
@@ -96,6 +106,7 @@ impl Packs {
             broken: Broken::default(),
             dry: BTreeSet::new(),
             razed: BTreeSet::new(),
+            lost: BTreeSet::new(),
             stable: Stable::default(),
             load: None,
             dirty: false,
@@ -162,7 +173,7 @@ impl Packs {
 
     /// Nimmt die Ebene auf bzw. frischt sie auf; ein anderer Endboss oder andere Skins ändern nur den Unterschied.
     fn hold(&mut self, n: &Need) {
-        if self.broken.holds(n) {
+        if self.fault(&n.level).is_some() {
             return;
         }
         let at = self.levels.iter().position(|l| n.level == l.need.level);
@@ -174,7 +185,7 @@ impl Packs {
         }
         let (ids, river) = match self.pick(n) {
             Ok(picked) => picked,
-            Err(e) => return self.give_up(&n.level, None, &e),
+            Err(e) => return self.give_up(&n.level, &e),
         };
         self.dirty = true;
         let Some(l) = at.and_then(|i| self.levels.get_mut(i)) else {
@@ -200,6 +211,7 @@ impl Packs {
         if let Some(world) = n.world.as_deref() {
             ids.extend(self.files.of_world(world));
         }
+        ids.retain(|id| !self.lost.contains(id)); // vorher: Ist ein Ersatz kaputt, lädt das Grundtier
         self.files.drop_replaced(&mut ids, &n.skins);
         if self.razed.contains(&n.level) {
             ids.retain(|id| !id.starts_with(GROUND));
@@ -210,7 +222,7 @@ impl Packs {
     }
 
     pub fn state(&self, level: &str) -> Pack {
-        if self.broken.has(level) {
+        if self.fault(level).is_some() {
             return Pack::Broken;
         }
         match self.levels.iter().find(|l| l.need.level == level) {
@@ -271,7 +283,8 @@ impl Packs {
         true
     }
 
-    /// Übernimmt ein fertiges Laden; fehlt der Ebene etwas, bleibt sie beim Papierschnitt.
+    /// Übernimmt ein fertiges Laden. War etwas der Ebene kaputt, lädt sie ohne es weiter; sonst entscheidet das Buch, ob ihre
+    /// Landschaft ganz ist.
     fn finish(&mut self, c: &mut dyn Canvas) {
         let Some(load) = self.load.take() else { return };
         let (level, pieces, errs) = load.done(c);
@@ -279,28 +292,22 @@ impl Packs {
         let mib = pieces.values().map(|p| p.bytes).sum::<u64>() >> 20;
         self.pieces.extend(pieces.into_iter().map(|(id, p)| (id, Rc::new(p))));
         self.unhorse(errs.iter());
+        if !self.cut(&level, &errs) {
+            self.judge(&level, mib, c);
+        }
+        self.trim(c);
+    }
+
+    /// Prüft die fertig geladene Ebene: Sie ist bereit, versucht es mit dem bisherigen Fluss oder ist kaputt.
+    fn judge(&mut self, level: &str, mib: u64, c: &dyn Canvas) {
         let Some(l) = self.levels.iter_mut().find(|l| l.need.level == level) else {
-            self.trim(c);
             return;
         };
-        if let Some((_, e)) = errs.iter().find(|(id, _)| id.starts_with(GROUND)) {
-            log::warn(
-                "🤒 Gemaltes Boss-Gebiet ist kaputt, der alte Bau statt dessen",
-                &[("ebene", &level), ("err", e)],
-            );
-            self.razed.insert(level.clone());
-            l.ids.retain(|id| !id.starts_with(GROUND));
-        }
-        let bad: Vec<_> = errs.iter().filter(|(id, _)| l.ids.contains(*id)).collect();
-        // Fehlt etwas anderes als der eigene Fluss, hilft der bisherige nicht
-        let river = !l.river.is_empty() && bad.iter().all(|(id, _)| l.river.contains(*id));
-        let names: Vec<String> = bad.iter().map(|(id, _)| (*id).clone()).collect();
-        let (bad, need) = (bad.first().map(|(_, e)| (*e).clone()), l.need.clone());
         let art = Painted {
             pieces: self.pieces.clone(),
             levels: None,
         };
-        match bad.map_or_else(|| self.book.check(&level, &art), Err) {
+        match self.book.check(level, &art) {
             Ok(()) => {
                 self.epoch += 1;
                 l.ready = Some(self.epoch);
@@ -310,10 +317,9 @@ impl Packs {
                     &[("ebene", &level), ("mib", &mib), ("texturen_mib", &all)],
                 );
             }
-            Err(e) if river => self.run_dry(&level, &e),
-            Err(e) => self.give_up(&level, self.blamed(&need, &names), &e),
+            Err(e) if !l.river.is_empty() => self.run_dry(level, &e),
+            Err(e) => self.give_up(level, &e),
         }
-        self.trim(c);
     }
 
     /// Gibt Stücke frei, die keine Ebene mehr braucht, und bricht ein überholtes Laden ab.

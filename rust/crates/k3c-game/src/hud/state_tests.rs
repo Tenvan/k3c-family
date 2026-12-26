@@ -5,9 +5,8 @@ use serde_json::json;
 use super::state::SAVED_SECONDS;
 use super::testutil::{hud, set_world, two_players};
 use crate::view::frame::{Cue, CueKind, Event, Frame};
-use crate::view::input::{DeviceID, DeviceKind};
-use crate::view::settings::{LANGUAGE_ENGLISH, Settings, default_settings};
-use k3c_sim::state::{Event as SimEvent, World};
+use crate::view::settings::{LANGUAGE_ENGLISH, Settings};
+use k3c_sim::state::Event as SimEvent;
 
 fn event(v: serde_json::Value) -> Event {
     let data: SimEvent = v.as_object().cloned().unwrap_or_default();
@@ -18,12 +17,22 @@ fn event(v: serde_json::Value) -> Event {
     }
 }
 
+/// Lauscht `seconds` Sekunden in Takten zu 0,1 s.
+fn run(h: &mut super::Hud, f: &mut Frame, seconds: f64) {
+    for _ in 0..(seconds * 10.0) as usize {
+        f.clock += 0.1;
+        h.listen(f);
+    }
+}
+
 #[test]
 fn listen_je_spieler_getrennt() {
-    let (w, mut f) = two_players(0);
-    f.settings = default_settings();
+    let (mut w, mut f) = two_players(0);
+    w.players[1].gold = 3;
+    set_world(&mut f, &w);
     let mut h = hud();
-    f.events = vec![event(json!({"type": "chest", "player": 1, "gold": 5}))];
+    h.listen(&f);
+    f.events = vec![event(json!({"type": "destroyed", "kind": "wall"}))];
     f.cues = vec![Cue {
         kind: CueKind::Denied,
         player: 1,
@@ -32,54 +41,40 @@ fn listen_je_spieler_getrennt() {
     }];
     h.listen(&f);
     let (a, b) = (&h.seats[0], &h.seats[1]);
+    assert!(a.active && b.active, "beide Spieler: {a:?}");
+    assert!(a.gold_s.starts_with("0/") && b.gold_s.starts_with("3/"));
+    assert_eq!(a.lean.notes.text, "Mauer zerstört!", "Meldung der Stufe");
+    assert_eq!(b.lean.notes.text, "abgelehnt", "Ablehnung nur beim betroffenen Spieler");
+    f.events.clear();
+    f.cues.clear();
+    let mut later = String::new();
+    for _ in 0..60 {
+        run(&mut h, &mut f, 0.1);
+        assert_ne!(h.seats[0].lean.notes.text, "abgelehnt");
+        if h.seats[1].lean.notes.text != "abgelehnt" {
+            later.push_str(&h.seats[1].lean.notes.text);
+        }
+    }
     assert!(
-        a.active && b.active && !a.gold_s.is_empty() && !a.clock_s.is_empty() && !a.shared_s.is_empty(),
-        "beide Spieler mit Werten: {a:?}"
+        later.starts_with("Mauer zerstört!"),
+        "danach auch beim anderen: {later:?}"
     );
-    assert!(
-        a.banner.showing == "P2 findet 5 Gold" && b.banner.queue == ["P2 findet 5 Gold"],
-        "Meldung der Stufe in beiden Zellen: {:?} {:?}",
-        a.banner.showing,
-        b.banner.queue
-    );
-    assert!(
-        a.banner.queue.is_empty() && b.banner.showing == "abgelehnt",
-        "Ablehnung nur beim betroffenen Spieler: {:?} {:?}",
-        a.banner.queue,
-        b.banner.showing
-    );
-    assert!(
-        a.place_s == "P1 · Oberwelt (Wald)" && b.place_s == "P2 · Oberwelt (Wald)",
-        "Ort je Spieler: {:?} {:?}",
-        a.place_s,
-        b.place_s
-    );
-    gold_und_gesichert(&mut h, w, f);
+    gesichert_und_gehen(&mut h, f);
 }
 
-/// gold_und_gesichert: Goldtopf nur beim Spieler mit geändertem Gold, „gesichert“ läuft ab, ein gehender Spieler fällt weg.
-fn gold_und_gesichert(h: &mut super::Hud, mut w: World, mut f: Frame) {
-    w.players[1].gold += 3;
-    set_world(&mut f, &w);
-    f.events.clear();
+/// gesichert_und_gehen: „gesichert“ läuft bei beiden ab, ein gehender Spieler fällt weg.
+fn gesichert_und_gehen(h: &mut super::Hud, mut f: Frame) {
     f.cues = vec![Cue {
         kind: CueKind::Saved,
         player: -1,
         ..Default::default()
     }];
-    f.clock = 1.0;
     h.listen(&f);
-    let (a, b) = (&h.seats[0], &h.seats[1]);
-    assert!(!a.flash && b.flash, "Goldtopf nur beim Spieler mit geändertem Gold");
-    assert!(
-        a.clock_s.ends_with("gesichert") && b.clock_s.ends_with("gesichert"),
-        "gesichert nach CueSaved: {:?}",
-        a.clock_s
-    );
     f.cues.clear();
-    f.clock = 1.0 + SAVED_SECONDS;
-    h.listen(&f);
-    assert!(!h.seats[0].clock_s.ends_with("gesichert"), "gesichert läuft ab");
+    run(h, &mut f, 1.0);
+    assert!(h.seats[..2].iter().all(|s| s.lean.saved.alpha() > 0.99), "gesichert");
+    run(h, &mut f, SAVED_SECONDS);
+    assert!(h.seats[..2].iter().all(|s| s.lean.saved.gone()), "gesichert läuft ab");
     f.seats.remove(0);
     h.listen(&f);
     assert!(
@@ -89,21 +84,37 @@ fn gold_und_gesichert(h: &mut super::Hud, mut w: World, mut f: Frame) {
 }
 
 #[test]
-fn listen_englisch_und_beitritt() {
+fn listen_englisch() {
     let (_, mut f) = two_players(0);
     f.settings = Settings {
         language: LANGUAGE_ENGLISH.to_string(),
         ..Default::default()
     };
-    f.unseated = vec![DeviceID::new(DeviceKind::Gamepad, 4)];
     let mut h = hud();
     h.listen(&f);
-    assert!(
-        h.join_s.is_empty() && h.seats[0].clock_s.starts_with("Day 1"),
-        "englisch: {:?} {:?}",
-        h.join_s,
-        h.seats[0].clock_s
-    );
+    assert_eq!(h.seats[0].lean.day.text, "Forest");
+}
+
+/// Die Münz-Obergrenze kommt von `purse_max_of` der Sim, ohne Skill und mit jedem Beutel (B-922/AC-02, B-1106).
+#[test]
+fn gold_mit_obergrenze_je_beutel() {
+    let (mut w, mut f) = two_players(0);
+    let mut h = hud();
+    for id in ["", "purseMedium", "purseLarge"] {
+        if !id.is_empty() {
+            w.players[0].skills.push(id.to_string());
+        }
+        set_world(&mut f, &w);
+        h.listen(&f);
+        let want = k3c_sim::state::purse::purse_max_of(&w, &w.players[0], None);
+        let base = super::data::purse_max_gold();
+        assert_eq!(h.seats[0].gold_s, format!("0/{want}"), "{id}");
+        assert_eq!(
+            h.seats[1].gold_s,
+            format!("0/{base}"),
+            "{id}: Spieler 2 hat den Grundwert"
+        );
+    }
 }
 
 /// Gleicher Frame, gleicher Zustand: zwei HUDs mit derselben Folge liefern dieselben Texte (Bildgleichheit).
@@ -121,7 +132,7 @@ fn listen_deterministisch() {
             f.clock = tick as f64 / 30.0;
             f.events.clear();
             if tick == 60 {
-                f.events.push(event(json!({"type": "night", "day": 1})));
+                f.events.push(event(json!({"type": "destroyed", "kind": "wall"})));
             }
             h.listen(&f);
         }
@@ -132,8 +143,8 @@ fn listen_deterministisch() {
         let (x, y) = (&a.seats[p], &b.seats[p]);
         assert!(
             x.gold_s == y.gold_s
-                && x.clock_s == y.clock_s
-                && x.banner.showing == y.banner.showing
+                && x.lean.day.text == y.lean.day.text
+                && x.lean.notes.text == y.lean.notes.text
                 && x.x == y.x
                 && x.guide_s == y.guide_s,
             "Spieler {p} verschieden"

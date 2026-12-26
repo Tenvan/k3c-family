@@ -1,5 +1,5 @@
 //! Goldene Tasten-Plakette vor dem Aktions-Hinweis: Taste A und Steuerkreuz als Email im Goldkranz, Schultertasten und
-//! Tasten der Tastatur als Goldplatte mit Beschriftung in Gold. Andere Tasten und fehlende Blätter zeigt `drawglyph.rs` wie überall.
+//! Tasten der Tastatur als Goldplatte mit Beschriftung in Gold. Andere Tasten und fehlende Blätter zeichnet `drawglyph.rs`.
 //! Ganze Bedienhinweise mit solchen Tasten zeichnet `draw_gold_line` (Fußzeile der Seekarte).
 
 use k3c_platform::Canvas;
@@ -57,7 +57,7 @@ impl Hud {
 
     /// Breite der Taste `g` vor dem Hinweis beim Maßstab `k`.
     pub(super) fn plaque_width(&mut self, f: Option<&Font>, p: i64, g: &Glyph, k: f64) -> f64 {
-        self.key_width(f, p, TextSlot::menu_cap(0), g, KEY_H * k)
+        self.key_width(f, p, TextSlot::KEY, g, KEY_H * k)
     }
 
     /// Breite der Taste `g` in der Höhe `h`, ihre Beschriftung im Element `slot`.
@@ -79,7 +79,7 @@ impl Hud {
         let size = (0.7 + 0.3 * a) * (1.0 + 0.035 * beat);
         self.paint
             .glow(pen.dst, mid, h * 1.05, 0xffcf70, (0.22 + 0.2 * beat) * a);
-        self.gold_key(pen, TextSlot::menu_cap(0), g, mid, (w, h), size, a);
+        self.gold_key(pen, TextSlot::KEY, g, mid, (w, h), size, a);
     }
 
     /// Taste `g` mittig bei `mid`, `size`-fach so groß wie ihre Breite und Höhe `(w, h)`.
@@ -116,7 +116,7 @@ impl Hud {
     fn gold_seg(&self, f: &Font, l: &KeyLine, i: usize, px: f64, h: f64) -> Option<f64> {
         let s = &l.segs[i];
         if s.g.key.is_empty() {
-            return Some(l.seg_width(i, f, px, h).0);
+            return Some(l.text_width(i, f, px));
         }
         match self.key_kind(&s.g) {
             Kind::Round(_) => Some(h),
@@ -135,7 +135,7 @@ impl Hud {
 
     /// Zeichnet den Bedienhinweis `l` mit goldenen Tasten der Höhe `h`, linke obere Ecke des Textes bei `at`; nur, wenn
     /// `gold_line_width` eine Breite nennt.
-    #[allow(clippy::too_many_arguments)] // Lage und Größe wie `draw_line`
+    #[allow(clippy::too_many_arguments)] // Lage und Größe wie `lay`
     pub(super) fn draw_gold_line(
         &mut self,
         dst: &mut dyn Canvas,

@@ -7,7 +7,7 @@ use crate::insights::{Meta, build_insights};
 use crate::insights_files::{meta_of, read_baseline, reevaluate};
 use crate::insights_tests::{fixture, test_hints};
 use crate::report_html::report_html;
-use crate::report_html_tests::external_ref;
+use crate::report_html_tests::{PAINTED, external_ref, painted_root};
 use crate::tuneparam::parse_tune_param;
 
 /// B-632/AC-02: Die eingebettete Richtwert-Datei lädt; jeder Hebel zeigt auf eine Zahl in data/ (ein umbenannter Pfad
@@ -72,8 +72,8 @@ fn richtwerte_fehler() {
 }
 
 /// B-632/AC-04: Der HTML-Bericht ist eine Datei ohne externe Ressourcen, mit eingebetteten Spielgrafiken und den Daten.
-/// Go prüft mit einer Regex, hier prüft `external_ref` mit Zeichenvergleich. Die Spielgrafiken (`public/grafik/…`) sind nicht
-/// eingecheckt (B-737, `task gen:paper`): Sind sie da, müssen sie im Bericht stehen, sonst entfällt dieser Teil.
+/// Go prüft mit einer Regex, hier prüft `external_ref` mit Zeichenvergleich. Die gemalten Bilder sind nicht eingecheckt: Sind
+/// sie da, müssen alle zehn im Bericht stehen, sonst entfällt dieser Teil (`painted_root`).
 #[test]
 fn html_eigenstaendig() {
     let inn = build_insights(
@@ -91,14 +91,8 @@ fn html_eigenstaendig() {
     if let Some(m) = external_ref(&html) {
         panic!("externe Ressource: {m:?}");
     }
-    for (key, file) in [
-        ("castle", "gebaeude-paper/burg/stand.png"),
-        ("wall", "gebaeude-paper/mauer/stand.png"),
-        ("tower", "gebaeude-paper/turm/stand.png"),
-        ("coin", "icons/muenze/idle.png"),
-        ("enemy", "gegner/skelett/idle.png"),
-    ] {
-        if root.join("public/grafik").join(file).exists() {
+    if painted_root().is_some() {
+        for (key, ..) in PAINTED {
             assert!(
                 html.contains(&format!("\"{key}\":\"data:image/png;base64,")),
                 "Grafik {key} fehlt"

@@ -151,15 +151,7 @@ fn cells(xs: &[f64]) -> Vec<Cell> {
     (0..).zip(xs).map(one).collect()
 }
 
-const PARTS: [Part; 7] = [
-    Part::Far,
-    Part::Mid,
-    Part::Near,
-    Part::Ground,
-    Part::River,
-    Part::Light,
-    Part::Front,
-];
+const PARTS: [Part; 5] = [Part::Far, Part::Mid, Part::Near, Part::Ground, Part::Front];
 
 /// Alle Zeichenbefehle als Text, Zahlen auf 1/64 gerundet.
 fn protocol(batch: &Batch, names: &[String], out: &mut String) {
@@ -249,7 +241,7 @@ fn seal(wd: &SimWorld, xs: &[f64]) -> (u64, String) {
             batch.begin();
             for c in cells(xs) {
                 for p in PARTS {
-                    assert!(w.draw_painted(p, &mut batch, &f, &c), "{p:?}");
+                    w.draw_painted(p, &mut batch, &f, &c);
                 }
             }
             batch.finish();

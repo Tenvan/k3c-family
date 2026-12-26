@@ -104,7 +104,6 @@ fn ride(g: &mut Game, mount: &str) {
 }
 
 fn has(g: &Game, sheet: &str) -> bool {
-    let lib = g.parts.art.as_ref().and_then(|a| a.library()).unwrap();
-    let lib = lib.borrow();
+    let lib = g.parts.art.as_ref().unwrap().borrow();
     lib.packs.as_ref().unwrap().art().has_rider(sheet, false)
 }

@@ -12,7 +12,6 @@ fn journey() -> Preview {
     let n = |done, ship| PreviewNode {
         done,
         ship,
-        trophy: "",
         painted: "",
     };
     Preview {

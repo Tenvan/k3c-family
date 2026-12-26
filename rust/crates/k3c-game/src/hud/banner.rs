@@ -1,13 +1,13 @@
 //! Port von `native/k3c-game/hud/banner.go`.
 //!
 //! Meldungen (Spiegel von HudScene.ts › eventText/showBanner und bannerQueue.ts, B-414): Ereignis → Text, Kürzen auf
-//! eine Zeile, Warteschlange je Spieler. Die Zeit kommt nur aus Frame.Clock.
+//! eine Zeile. Reihenfolge und Dauer stehen in `fade.rs` (`Line`).
 //!
 //! Abweichung von Go: `numOf`/`strOf` lesen das Ereignis (`serde_json`-Map) wie `fx::effects`; sie sind hier nachgebaut,
 //! nicht importiert (RU20.3).
 
 use super::data::building_info;
-use super::texts::{Arg, name_of, tf, tr};
+use super::texts::{name_of, tf, tr};
 use crate::view::frame::Event;
 use k3c_sim::state::Event as SimEvent;
 
@@ -28,78 +28,16 @@ pub fn fit_banner(text: &str, max_chars: usize) -> String {
     format!("{}…", head.trim_end_matches(' '))
 }
 
-/// enqueue_banner hängt eine Meldung an die Warteschlange; dieselbe Meldung steht nur einmal (laufend oder wartend),
-/// eine neue ersetzt die laufende nicht, eine leere wird nicht eingereiht.
-pub fn enqueue_banner(mut queue: Vec<String>, showing: &str, text: &str) -> Vec<String> {
-    let fitted = fit_banner(text, BANNER_MAX_CHARS);
-    if fitted.is_empty() || fitted == showing || queue.contains(&fitted) {
-        return queue;
-    }
-    queue.push(fitted);
-    queue
-}
-
-/// BannerQueue ist die Meldung eines Spielers: die laufende bis until, dahinter die wartenden.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct BannerQueue {
-    pub showing: String,
-    pub until: f64,
-    pub queue: Vec<String>,
-}
-
-impl BannerQueue {
-    /// add reiht eine Meldung ein.
-    pub fn add(&mut self, text: &str) {
-        let queue = std::mem::take(&mut self.queue);
-        self.queue = enqueue_banner(queue, &self.showing, text);
-    }
-
-    /// step schaltet zur Zeit now weiter: Ist die laufende abgelaufen, kommt die nächste (oder keine).
-    pub fn step(&mut self, now: f64) {
-        if !self.showing.is_empty() && now < self.until {
-            return;
-        }
-        self.showing.clear();
-        if self.queue.is_empty() {
-            return;
-        }
-        self.showing = self.queue.remove(0);
-        let mut d = BANNER_SECONDS;
-        if self.queue.len() > 2 {
-            d /= 2.0;
-        }
-        self.until = now + d;
-    }
-}
-
-/// event_text ist der Text der Meldung zu einem Ereignis der Simulation ("" = keine). biome_id ist das Biom der Stufe
-/// des Ereignisses (für „arrived“).
-pub fn event_text(lang: &str, e: &Event, biome_id: &str) -> String {
+/// event_text ist der Text der Meldung zu einem Ereignis der Simulation ("" = keine).
+pub fn event_text(lang: &str, e: &Event) -> String {
     let d = &e.data;
-    let ty = e.type_();
-    let key = format!("ev.{ty}");
-    let p = || -> Arg { (int_of(d, "player") + 1).into() };
-    match ty {
-        "dusk" | "skillPoint" | "armed" | "castleFallen" | "stageSafe" | "shield" | "attackOrdered"
-        | "groupsRecalled" => tr(lang, &key).to_string(),
-        "crownStolen" | "crownTaken" | "crownRestored" | "crownPickedUp" | "bannerTaken" | "crownFallen" => {
-            tf(lang, &key, &[("p", p())])
+    let key = format!("ev.{}", e.type_());
+    match e.type_() {
+        "skillPoint" | "castleFallen" | "stageSafe" => tr(lang, &key).to_string(),
+        "crownStolen" | "crownTaken" | "crownRestored" | "crownPickedUp" | "crownFallen" => {
+            tf(lang, &key, &[("p", (int_of(d, "player") + 1).into())])
         }
-        "night" | "dawn" => tf(lang, &key, &[("day", int_of(d, "day").into())]),
-        "wave" => {
-            if int_of(d, "count") <= 0 {
-                return String::new();
-            }
-            tf(lang, "ev.wave", &[("n", int_of(d, "count").into())])
-        }
-        "chest" => tf(lang, "ev.chest", &[("p", p()), ("gold", int_of(d, "gold").into())]),
-        "built" | "destroyed" => tf(lang, &key, &[("name", site_name(lang, &str_of(d, "kind")).into())]),
-        "goldStolen" => tf(
-            lang,
-            "ev.goldStolen",
-            &[("p", p()), ("amount", int_of(d, "amount").into())],
-        ),
-        "arrived" => name_of(lang, "biome", biome_id, &str_of(d, "name")),
+        "destroyed" => tf(lang, &key, &[("name", site_name(lang, &str_of(d, "kind")).into())]),
         _ => String::new(),
     }
 }
@@ -158,7 +96,8 @@ pub fn str_of(d: &SimEvent, key: &str) -> String {
         _ => String::new(),
     }
 }
-/// Ob ein Ereignis im knappen Modus eine Meldung wert ist: was das Spiel wendet oder außerhalb des Bildes geschieht. Was
+
+/// Ob ein Ereignis eine Meldung wert ist: was das Spiel wendet oder außerhalb des Bildes geschieht. Was
 /// man sieht (Truhe, fertiger Bau, neuer Bogenschütze), bleibt still; Tag und Wellen haben ihre eigene Zeile.
 pub fn worth_a_note(e: &Event) -> bool {
     matches!(

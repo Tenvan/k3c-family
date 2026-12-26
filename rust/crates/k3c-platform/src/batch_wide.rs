@@ -1,5 +1,5 @@
 //! Seitenverhältnis des Fensters: Gezeichnet wird 1080 hoch und so breit, wie das Fenster im Verhältnis ist; bei 16:9 sind
-//! das 1920. Rechtecke, Dreiecke, Fluss und Spiegel rechnen ihre Shader fest mit 1920 um. Darum bringt [`Frame::finish`]
+//! das 1920. Rechtecke und Dreiecke rechnen ihre Shader fest mit 1920 um. Darum bringt [`Frame::finish`]
 //! das geordnete Bild hier, an genau einer Stelle, auf diese Breite. Die gemalte Szene bekommt ihre Breite mit
 //! ([`SceneCall::width`]) und bleibt, wie sie ist.
 
@@ -48,18 +48,6 @@ impl Frame {
         }
         for v in &mut self.verts {
             v.pos[0] *= q;
-        }
-        for r in &mut self.rivers {
-            r.dst = squeeze(r.dst, q);
-            r.u.origin[0] *= q;
-            // Kachelbreite und erste Kachelkante je Reihe
-            for row in r.u.rows.as_chunks_mut::<4>().0 {
-                (row[2], row[3]) = (row[2] * q, row[3] * q);
-            }
-        }
-        for m in &mut self.mirrors {
-            m.dst = squeeze(m.dst, q);
-            m.u.wobble *= q;
         }
         for r in &mut self.runs {
             r.clip = r.clip.map(|c| squeeze(c, q));

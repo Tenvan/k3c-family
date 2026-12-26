@@ -1,6 +1,6 @@
 //! Angekündigte Flächen (B-1370): wo gleich ein Schlag trifft, wie breit und wie nah. Quellen sind das Ausholen der Gegner
 //! (`Enemy::warn`), fliegende Splitter (`Projectile::ground`) und Flammenflächen vor dem ersten Schaden (`Hazard::warn_in`).
-//! Alles folgt aus der Welt des Frames; gezeichnet wird in `painted_hazards` und im Papierschnitt in `paint`.
+//! Alles folgt aus der Welt des Frames; gezeichnet wird in `painted_hazards`.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

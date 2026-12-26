@@ -1,4 +1,4 @@
-//! Seite Anzeige (RU56.10, B-1134): Debug-Overlay, Leistungsanzeige, Fluss-Fassung, Tastenübersicht, Vollbild,
+//! Seite Anzeige (RU56.10, B-1134): Debug-Overlay, Leistungsanzeige, Tastenübersicht, Vollbild,
 //! Screenshot und das Spielfenster nach vorn holen.
 
 use k3c_devproto::{Catalog, Msg};
@@ -48,7 +48,6 @@ pub fn build(cat: &Catalog) -> Vec<Group> {
             "Anzeigen",
             vec![
                 button("stats", "Leistungsanzeige", ui("stats", None)),
-                button("river", "Fluss-Fassung wechseln", ui("river", None)),
                 button("help", "Tastenübersicht", ui("help", None)),
                 button("fullscreen", "Vollbild", ui("fullscreen", None)),
                 button("shot", "Screenshot", ui("shot", None)),
@@ -77,7 +76,6 @@ mod tests {
             ("debug_geometry", "debug", Some(1)),
             ("debug_values", "debug", Some(2)),
             ("stats", "stats", None),
-            ("river", "river", None),
             ("help", "help", None),
             ("fullscreen", "fullscreen", None),
             ("shot", "shot", None),

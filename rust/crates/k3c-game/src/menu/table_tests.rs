@@ -1,10 +1,11 @@
 //! Tests aus `native/k3c-game/menu/table_test.go`. `main_shows_version` und `main_first_draw_after_leave` stehen seit RU9.4 in `main_screen_tests.rs`.
 
-use super::layout::geom_of;
 use super::licenses::{license_text, licenses};
 use super::new_shared;
 use super::options::{OPT_LICENSES, new_options};
-use super::table::{ISLE_ROWS, Table, TableKind, fill_isle, new_keys, new_licenses, table_of};
+use super::scenic_map::MAP_H;
+use super::scenic_table::table_place;
+use super::table::{ISLE_ROWS, MAX_TABLE_ROWS, Table, TableKind, fill_isle, new_keys, new_licenses};
 use super::testutil::{FakeSession, KEYS1, PAD1, has_cue, new_menus, press, step_through, version_guard};
 use super::texts::{TextKey, tr};
 use crate::view::cell::rect;
@@ -117,26 +118,23 @@ fn licenses_page() {
     );
 }
 
-/// Die Tafel liegt im Fenster unter dem Titel und über der Meldung; die Zeilen überlappen nicht.
+/// Die Tafel liegt im Fenster unter dem Titelstrich (und der Karte) und über dem Hinweis; die Zeilen überlappen nicht.
 #[test]
 fn table_geometry() {
     for win in [rect(0, 0, 1280, 720), rect(0, 0, 1920, 1080), rect(0, 0, 640, 360)] {
-        let g = geom_of(win);
-        let tg = table_of(&g, KEY_ACTIONS.len());
-        let mut prev_bottom = -1.0;
-        for i in 0..=KEY_ACTIONS.len() {
-            let (x, y, w, h) = tg.row(i);
-            assert!(
-                !(x < 0.0
-                    || x + w > win.dx() as f64
-                    || y < g.title_y + g.title_px
-                    || y + h > g.note_y + 1e-9
-                    || y < prev_bottom - 1e-9
-                    || tg.px > h),
-                "{win:?}: Zeile {i} bei {x}/{y} {w}x{h} (Schrift {})",
-                tg.px
-            );
-            prev_bottom = y + h;
+        let k = win.dy() as f64 / 1080.0;
+        for (n, map) in [(KEY_ACTIONS.len(), 0.0), (MAX_TABLE_ROWS, 0.0), (ISLE_ROWS, MAP_H)] {
+            let tg = table_place(win, n, map);
+            let mut prev_bottom = (174.0 + map) * k;
+            for i in 0..=n {
+                let (x, y, w, h) = tg.row(i);
+                assert!(
+                    x >= 0.0 && x + w <= win.dx() as f64 && y >= prev_bottom - 1e-9 && y + h <= 1018.0 * k && tg.px < h,
+                    "{win:?}: Zeile {i} von {n} bei {x}/{y} {w}x{h} (Schrift {})",
+                    tg.px
+                );
+                prev_bottom = y + h;
+            }
         }
     }
 }
@@ -145,7 +143,7 @@ fn table_geometry() {
 /// nicht wieder von dem abweicht, was das Spiel linkt. Werke ohne Crate (Schrift, Klänge) sind ausgenommen.
 #[test]
 fn licenses_match_cargo_toml() {
-    let crates = ["k3c-game", "k3c-platform", "k3c-data", "k3c-rig", "k3c-room", "k3c-sim"];
+    let crates = ["k3c-game", "k3c-platform", "k3c-data", "k3c-rng", "k3c-room", "k3c-sim"];
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let tomls: String = crates
         .iter()

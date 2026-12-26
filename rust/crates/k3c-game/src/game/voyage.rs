@@ -37,7 +37,7 @@ pub struct Voyage {
 /// Go: `voyageSeconds`: die Fahrzeit aus `data/native.json` › `voyage.seconds` (B-977/R3: Startwert 3 s, vorläufig bis
 /// zur Abstimmung am TV).
 pub fn voyage_seconds() -> f64 {
-    art::voyage().seconds
+    art::voyage_seconds()
 }
 
 impl Voyage {
@@ -157,9 +157,8 @@ impl Game {
         log::info("✅ Schiffsfahrt beendet", &[("nach", &y.v.to), ("takte", &y.ticks)]);
     }
 
-    /// Zeichnet die Fahrt zur Zeit des Bilds (Takte seit dem Ablegen plus der Anteil `alpha` bis zum nächsten Takt) und
-    /// merkt wie die Ladeanzeige, dass ein Bild zu sehen war (erst danach lädt das nächste Update). Zeichnet der
-    /// Zeichner nichts, erscheint der Ladebildschirm.
+    /// Zeichnet die Fahrt zur Zeit des Bilds (Takte seit dem Ablegen plus der Anteil `alpha` bis zum nächsten Takt). Zeichnet
+    /// der Zeichner nichts, erscheint der Ladebildschirm.
     pub(super) fn draw_voyage(&mut self, c: &mut dyn Canvas, alpha: f64) {
         self.voy.v.elapsed = ((self.voy.ticks as f64 - 1.0 + alpha) / TPS as f64).max(0.0);
         let drawn = self
@@ -175,7 +174,6 @@ impl Game {
                 c.rect(Rect::new(0.0, 0.0, w, h), CLEAR_COLOR);
             }
         }
-        self.load.shown = true;
     }
 }
 

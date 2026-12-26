@@ -58,7 +58,7 @@ impl Painter {
         lib.painted.as_ref()?.clip(id, anim).copied()
     }
 
-    /// Wachssiegel des Grads (`badge` = Asset des Papier-Siegels) um die Mitte `at` mit dem Durchmesser `d`.
+    /// Wachssiegel des Grads (`badge` = Name aus `view/seal.rs`, sein Ende ist der Grad) um die Mitte `at` mit dem Durchmesser `d`.
     pub(super) fn wax_seal(&self, dst: &mut dyn Canvas, badge: &str, at: (f64, f64), d: f64, a: f64) {
         let grade = badge.rsplit('-').next().unwrap_or(STILL);
         if let Some(c) = self.painted("anzeige/siegel", grade) {

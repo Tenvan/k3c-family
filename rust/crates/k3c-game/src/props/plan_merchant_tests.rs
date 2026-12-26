@@ -1,19 +1,10 @@
-use std::rc::Rc;
+//! Stände des Händlers.
 
-use k3c_sim::state::{Merchant, World};
+use k3c_sim::state::{Merchant, Player, World};
 
-use super::listen::StageInfo;
-use super::plan::{Item, Planner, Shape, Sheets};
-use super::plan_sites::monarch_before;
+use super::plan::{Planner, Shape};
+use super::testutil::StubSheets;
 use crate::view::cell::Camera;
-
-struct AllSheets;
-
-impl Sheets for AllSheets {
-    fn size_of(&self, _: &str, _: &str) -> Option<(f64, f64)> {
-        Some((1.0, 1.0))
-    }
-}
 
 fn world(with: bool) -> World {
     World {
@@ -30,35 +21,37 @@ fn world(with: bool) -> World {
 /// HB1.2: Mit Händler stehen zwei Stände samt Material-Icon, ohne ihn nichts.
 #[test]
 fn haendler_zeichnet_zwei_staende() {
-    let mut p = Planner::new(Some(Rc::new(AllSheets)));
-    p.merchant(&world(true), &Camera::default());
-    let icons = p.top.iter().filter(|i: &&Item| i.shape == Shape::Sprite).count();
-    assert_eq!(icons, 2, "ein Icon je Stand");
-    let stands = p
-        .body
-        .iter()
-        .filter(|i| i.look.asset.starts_with("objekte/haendlerstand"))
-        .count();
-    assert_eq!(stands, 2, "gemalte Stände");
-    let mut alt = Planner::new(None);
-    alt.merchant(&world(true), &Camera::default());
-    assert!(
-        alt.body.iter().any(|i| i.shape == Shape::Rect),
-        "ohne Blatt Tische und Dächer"
-    );
-    let mut leer = Planner::new(Some(Rc::new(AllSheets)));
-    leer.merchant(&world(false), &Camera::default());
-    assert!(leer.body.is_empty() && leer.top.is_empty());
+    let drawn = |w: &World| {
+        let mut p = Planner::new(Some(StubSheets::rc()));
+        p.merchant(w, &Camera::default());
+        p
+    };
+    let p = drawn(&world(true));
+    let looks: Vec<&str> = p.body.iter().map(|i| i.look.asset).collect();
+    let buy = ["objekte/haendlerstand-kauf", "icons/icon-holz", "truppen/haendler"];
+    assert_eq!(looks[..3], buy, "der Händler steht am Kauf-Stand");
+    assert_eq!(looks[3..], ["objekte/haendlerstand-verkauf", "icons/icon-holz"]);
+    let bars: Vec<_> = p.top.iter().map(|i| (i.shape, i.size)).collect();
+    assert_eq!(bars, [(Shape::Gauge, 0.5)], "Leben des Händlers");
+    let none = drawn(&world(false));
+    assert!(none.body.is_empty() && none.top.is_empty());
 }
 
-/// HB1.2: Der Name erscheint nur, wenn ein Monarch vor dem Gebäude steht.
+/// HB1.2: Der Name erscheint nur, wenn der eigene König vor dem Gebäude steht.
 #[test]
-fn monarch_vor_dem_gebaeude() {
-    let info = StageInfo {
-        players: vec![10.0],
-        ..StageInfo::default()
+fn koenig_vor_dem_gebaeude() {
+    let w = World {
+        players: vec![Player {
+            x: 10.0,
+            ..Player::default()
+        }],
+        ..World::default()
     };
-    assert!(monarch_before(Some(&info), 11.0, 4.0));
-    assert!(!monarch_before(Some(&info), 20.0, 4.0));
-    assert!(!monarch_before(None, 10.0, 4.0));
+    let mut p = Planner::new(None);
+    p.clear_boards(&w, None);
+    assert!(!p.king_before(10.0, 4.0), "ohne König dieser Hälfte");
+    p.viewer = Some(0);
+    p.clear_boards(&w, None);
+    assert!(p.king_before(11.0, 4.0));
+    assert!(!p.king_before(20.0, 4.0));
 }

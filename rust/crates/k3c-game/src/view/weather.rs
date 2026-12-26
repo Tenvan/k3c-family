@@ -3,9 +3,6 @@
 use k3c_sim::state::World as SimWorld;
 use k3c_sim::state::weather_view::{WeatherKind, WeatherPhase};
 
-/// Höchster Anstieg des Wassers am Ufer bei den Vorboten der Flut, in Units.
-const RISE_MAX_UNITS: f64 = 0.45;
-
 /// Was die Zelle vom Wetter zeigt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sight {
@@ -30,11 +27,6 @@ pub fn sight_of(wd: &SimWorld) -> Sight {
         },
         None => Sight::None,
     }
-}
-
-/// `rise_units`: Anstieg des Wassers am Ufer bei den Vorboten der Flut nach dem Fortschritt des Tages (0 … 1).
-pub fn rise_units(progress: f64) -> f64 {
-    RISE_MAX_UNITS * progress.clamp(0.0, 1.0)
 }
 
 /// Höchster Sprung der Deckkraft zwischen zwei Streifen eines Verlaufs.

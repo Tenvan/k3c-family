@@ -4,15 +4,17 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use k3c_platform::{Canvas, InputState};
+use k3c_platform::{Canvas, Frame as Batch, InputState};
 use k3c_sim::state::{SwitchState, SwitchTarget, World};
 
 use super::testutil::{FakeSim, Log, Probe, keys1, parts};
 use super::{Args, Game, Scene};
-use crate::game::levels::levels_tests::stages;
+use crate::game::levels::levels_tests::{painted, stages};
+use crate::game::loading::beside::film_need;
 use crate::view::frame::{Event, Frame, Seat, Stage};
 use crate::view::input::{Input, Source};
 use crate::view::screen::StepKind;
+use crate::view::story::Campaign;
 use crate::view::voyage::{Voyage as View, VoyageDrawer};
 
 /// Was der Zeichner der Fahrt sah.
@@ -105,15 +107,25 @@ fn world(sw: SwitchState) -> Option<Rc<World>> {
     }))
 }
 
+/// Der Stand der Kampagne auf der Insel `island`.
+fn on_island(island: &str) -> Campaign {
+    Campaign {
+        run: 1,
+        island: island.to_string(),
+        ..Campaign::default()
+    }
+}
+
 /// Der Frame am Hafen: Insel a abgeschlossen und aktuell, Ziele b und c, Wahl `choice`.
 pub fn harbor(choice: &str) -> Frame {
     Frame {
         seats: vec![seat(0)],
         stages: vec![Stage {
-            level: "wald".to_string(),
+            level: "forest".to_string(),
             world: world(switch(choice, &["b", "c"])),
             ..Stage::default()
         }],
+        campaign: on_island("a"),
         ..Frame::default()
     }
 }
@@ -132,6 +144,7 @@ pub fn switched(target: &str) -> Frame {
         seats: vec![seat(0)],
         stages: stages(&["mine"]),
         events: vec![island_switch_event(target)],
+        campaign: on_island(if target.is_empty() { "b" } else { target }),
         ..Frame::default()
     }
 }
@@ -153,17 +166,18 @@ pub fn deep_harbor() -> Frame {
         stages: vec![
             Stage {
                 index: 0,
-                level: "wald".to_string(),
+                level: "forest".to_string(),
                 world: world(sw.clone()),
                 ..Stage::default()
             },
             Stage {
                 index: 2,
-                level: "moor".to_string(),
+                level: "cave".to_string(),
                 world: world(sw),
                 ..Stage::default()
             },
         ],
+        campaign: on_island("a"),
         ..Frame::default()
     }
 }
@@ -174,7 +188,24 @@ pub fn voy_game(d: Option<&VoyDrawer>, frames: Vec<Frame>) -> (Game, Probe, Fixe
     voy_game_with(d, frames, |_| {})
 }
 
-/// Wie `voy_game`; `tweak` ändert die Teile vor dem Bau (Loader, Asset-Quellen, Listener).
+/// Wie `voy_game`, mit den gemalten Paketen aus `dir`: Der Wald des Hafens liegt schon, die Mine der Zielinsel nicht. `tweak`
+/// ändert die Teile vor dem Bau.
+pub fn voy_game_painted(
+    d: Option<&VoyDrawer>,
+    frames: Vec<Frame>,
+    (dir, c): (std::path::PathBuf, &mut Batch),
+    tweak: impl FnOnce(&mut super::Parts),
+) -> (Game, Probe, Fixed) {
+    let lib = painted(dir, film_need(), c);
+    let (mut g, probe, fixed) = voy_game_with(d, frames, |p| {
+        p.art = Some(lib);
+        tweak(p);
+    });
+    g.film = None;
+    (g, probe, fixed)
+}
+
+/// Wie `voy_game`; `tweak` ändert die Teile vor dem Bau (Bibliothek, Listener).
 pub fn voy_game_with(
     d: Option<&VoyDrawer>,
     frames: Vec<Frame>,

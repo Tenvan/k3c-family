@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/menu/menu.go`: die Menü-Bildschirme des nativen Spiels (Sprint NG7, B-800; NG13):
-//! Hauptmenü mit Version, Lobby für 1–2 Spieler, Spielstände, Optionen, Lizenzen, Pause und Tastenbelegung auf dem
-//! Papier-Hintergrund; Spielende führt ins Hauptmenü. Online-Räume, Raum-Code, Werkzeug-Seiten und Dev-Optionen gibt es
+//! Hauptmenü mit Version, Lobby für 1–2 Spieler, Spielstände, Optionen, Lizenzen, Pause und Tastenbelegung über
+//! der lebenden Welt oder auf dunklem Grund; Spielende führt ins Hauptmenü. Online-Räume, Raum-Code, Werkzeug-Seiten und Dev-Optionen gibt es
 //! nativ nicht.
 //!
 //! Aufbau: Jeder Bildschirm ist ein `view::Screen`; Untermenüs legt er über den Menü-Stapel von game auf
@@ -15,11 +15,8 @@
 //! `Font::draw` aber `&mut self`, und der Painter cachet Bilder. Eine Borrow-Dauer reicht nie über einen Aufruf von
 //! `update` oder einem anderen Screen.
 
-pub mod art;
-pub mod backdrop;
 pub mod controls;
 pub mod draw;
-pub mod hero;
 pub mod keys;
 pub mod layout;
 pub mod licenses;
@@ -47,11 +44,7 @@ pub mod version;
 pub mod worldpick;
 
 #[cfg(test)]
-mod art_tests;
-#[cfg(test)]
 mod controls_tests;
-#[cfg(test)]
-mod image_tests;
 #[cfg(test)]
 mod keys_tests;
 #[cfg(test)]
@@ -64,8 +57,6 @@ mod main_screen_tests;
 mod options_tests;
 #[cfg(test)]
 mod padtest_tests;
-#[cfg(test)]
-mod paper_tests;
 #[cfg(test)]
 mod pause_tests;
 #[cfg(test)]
@@ -94,7 +85,7 @@ use std::rc::Rc;
 use self::draw::Painter;
 use self::keys::Note;
 use self::padtest_read::{NoPads, PadSource};
-use crate::art::{Font, Library, WorldImages, WorldViews, load_font};
+use crate::art::{Font, Library, WorldViews, load_font};
 use crate::view::MAX_PLAYERS;
 use crate::view::frame::Seat;
 use crate::view::input::DeviceID;
@@ -119,16 +110,10 @@ pub struct Menus {
     /// Versatz der Ortszeit zu UTC in Minuten für die Zeit der Spielstand-Zeilen (Standard 0; der Client setzt ihn)
     pub utc_offset_min: i64,
 
-    /// Bilder je Welt (`data/paper.json › weltbilder`)
-    pub worlds: WorldImages,
     /// gemalte Karten und Trophäen je Welt
     pub views: WorldViews,
     /// meldet, ob es ein gemaltes Bild gibt (`Library::still_has`; `None`: keins)
     pub painted: Option<Probe>,
-    /// meldet, ob ein Weltbild ladbar ist (`Library::usable`; `None`: keins)
-    pub usable: Option<Probe>,
-    /// meldet, ob das Sheet eines Assets geladen ist (`None`: unbekannt, Bild gilt als da)
-    pub has: Option<Probe>,
 
     /// liefert die Pads für den Tasten-Test (Standard: keine; Go: `readPads`)
     pub pads: Box<dyn PadSource>,
@@ -137,7 +122,7 @@ pub struct Menus {
     pub starter: Option<Box<dyn StressStarter>>,
 }
 
-/// Eine Abfrage nach einem Asset (`usable`, `has`).
+/// Eine Abfrage nach einem Asset (`painted`).
 pub type Probe = Box<dyn Fn(&str) -> bool>;
 
 /// Der gemeinsame Zustand der Screens.
@@ -150,16 +135,9 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         Some(_) => None,
         None => load_font(Path::new(""), false).ok(),
     };
-    let (mut usable, mut has, mut painted): (Option<Probe>, Option<Probe>, Option<Probe>) = (None, None, None);
-    if let Some(l) = &lib {
-        let (l1, l2, l3) = (Rc::clone(l), Rc::clone(l), Rc::clone(l));
-        painted = Some(Box::new(move |a| l3.borrow().still_has(a)));
-        usable = Some(Box::new(move |a| l1.borrow().usable(a)));
-        has = Some(Box::new(move |a| {
-            let l = l2.borrow();
-            l.sheet(a, "idle").or_else(|| l.sheet(a, "stand")).is_some()
-        }));
-    }
+    let painted = lib
+        .clone()
+        .map(|l| -> Probe { Box::new(move |a| l.borrow().still_has(a)) });
     Rc::new(RefCell::new(Menus {
         paint: Painter::new(font, lib),
         keys,
@@ -168,11 +146,8 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         n_seats: 0,
         notice: Note::default(),
         utc_offset_min: 0,
-        worlds: WorldImages::from_data(),
         views: WorldViews::shared().clone(),
         painted,
-        usable,
-        has,
         pads: Box::new(NoPads),
         starter: None,
     }))

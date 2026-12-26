@@ -302,10 +302,10 @@ fn options_flashes_and_guide() {
     );
 }
 
-/// F2/F3 bei offenen Optionen (Befund Welle 4a): Ändert sich `stats` oder `river` in der Session, nachdem das Menü
+/// F2 bei offenen Optionen (Befund Welle 4a): Ändert sich `stats` in der Session, nachdem das Menü
 /// geöffnet ist, schreibt der nächste Optionswechsel nicht den alten Stand zurück.
 #[test]
-fn options_keep_stats_and_river() {
+fn options_keep_stats() {
     let mut s = FakeSession {
         cur: Some(default_settings()),
         ..Default::default()
@@ -314,14 +314,10 @@ fn options_keep_stats_and_river() {
     sc.update(&Input::default(), &mut s);
     if let Some(c) = s.cur.as_mut() {
         c.stats = true;
-        c.river = crate::view::settings::RIVER_TILES.into();
     }
     sc.update(&press(PAD1, &[Action::Left]), &mut s);
     let got = s.settings.last().unwrap();
-    assert!(
-        got.stats && got.river == crate::view::settings::RIVER_TILES && got.music == 0.9,
-        "F2/F3 verloren: {got:?}"
-    );
+    assert!(got.stats && got.music == 0.9, "F2 verloren: {got:?}");
 }
 
 /// Steuerung öffnet mit A die Unterseite; Links/Rechts auf der Zeile ändert nichts.

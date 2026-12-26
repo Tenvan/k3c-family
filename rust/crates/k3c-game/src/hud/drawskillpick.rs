@@ -177,7 +177,7 @@ impl Hud {
         for i in 0..line.n.min(LINE_SEGS) {
             let g = &line.segs[i].g;
             if g.key.is_empty() {
-                let w = pen.f.as_deref().map_or(0.0, |f| line.seg_width(i, f, px, h).0);
+                let w = pen.f.as_deref().map_or(0.0, |f| line.text_width(i, f, px));
                 pen.ink(&self.paint, &g.label, (x, plan.foot), px, 0.75 * a);
                 x += w + space_w(px);
                 continue;

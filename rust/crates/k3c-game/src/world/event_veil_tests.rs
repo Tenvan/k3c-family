@@ -59,12 +59,12 @@ fn der_staerkere_schleier_gilt_ohne_ueberlagerung() {
 
 #[test]
 fn zeichnen_setzt_genau_ein_rechteck() {
-    let (world, c, f) = (World::new(None), layer_cell(10.0), frame(night_with(&["fog"], 0)));
+    let (c, f) = (layer_cell(10.0), frame(night_with(&["fog"], 0)));
     let mut canvas = NullCanvas::default();
-    world.draw_event_veil(&mut canvas, &f, &c);
+    draw_painted_veil(&mut canvas, &f, &c, true);
     assert_eq!(canvas.rects, 1);
     let mut leer = NullCanvas::default();
-    world.draw_event_veil(&mut leer, &frame(night_with(&[], 0)), &c);
+    draw_painted_veil(&mut leer, &frame(night_with(&[], 0)), &c, true);
     assert_eq!(leer.rects, 0);
 }
 
@@ -72,11 +72,11 @@ fn zeichnen_setzt_genau_ein_rechteck() {
 /// Wo der gemalte Staub liegt, bleibt vom Schleier des Sandsturms die Hälfte.
 #[test]
 fn gemalt_ohne_kante_an_der_gehlinie() {
-    let (world, c) = (World::new(None), layer_cell(10.0));
+    let c = layer_cell(10.0);
     let drawn = |event: &str, dusty: bool| {
         let mut b = k3c_platform::Frame::new();
         b.begin();
-        world.draw_painted_veil(&mut b, &frame(night_with(&[event], 0)), &c, dusty);
+        draw_painted_veil(&mut b, &frame(night_with(&[event], 0)), &c, dusty);
         b.finish();
         b.instances()
             .map(|i| ([i.t[0], i.t[1], i.m[0], i.m[3]], i.c[3]))

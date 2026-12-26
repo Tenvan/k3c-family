@@ -2,9 +2,7 @@
 //!
 //! game prüft jeden Beitrag eines Pakets (Drawer, Listener, Source, Menus) auf jede Rolle und meldet ihn an; ein Paket
 //! braucht dafür keinen Eingriff in game (Go: Typ-Zusicherung, Rust: ein Trait-Objekt je Rolle bei der Anmeldung).
-//! CameraRule gibt es höchstens einmal (world), AssetSource und Overlay beliebig oft.
-
-use k3c_sim::state::World;
+//! CameraRule gibt es höchstens einmal (world), Overlay beliebig oft.
 
 use super::MAX_PLAYERS;
 use super::cell::{Camera, Cell};
@@ -20,14 +18,6 @@ use super::session::Session;
 /// unendliches X verwirft es). Der Szenen-Schalter --cam setzt X danach fest.
 pub trait CameraRule {
     fn follow(&mut self, f: &Frame, c: &Cell, prev: Camera) -> Camera;
-}
-
-/// AssetSource meldet die Papier-Assets (`gruppe/id`, wie art.PlanLevel), die ein Fachpaket in einem Level braucht.
-/// game fragt alle Quellen, sobald ein Level in `Frame::stages` neu auftaucht (`w` ist dessen Welt, nur lesen), lädt die
-/// Vereinigung über art.Library.SetLevels und gibt frei, was kein Level mehr braucht. Die Antwort muss alles nennen,
-/// was das Paket im Level zeichnen kann; fehlt eine Datei, beendet sich das Spiel mit dem Pfad.
-pub trait AssetSource {
-    fn assets(&self, level: &str, w: &World) -> Vec<String>;
 }
 
 /// Overlay ist ein Menü im laufenden Spiel je Spieler (hud: Skill-Menü, B-799). game ruft `update` in jedem Update im

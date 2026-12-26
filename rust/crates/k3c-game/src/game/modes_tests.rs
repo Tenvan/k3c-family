@@ -81,7 +81,6 @@ fn parse_args_modes_reject() {
         &["--flow", "--menu", "main"],
         &["--at", "1,2"],
         &["--measure", "-1"],
-        &["--river", "x"],
         &["--stall"],
     ];
     for v in bad {

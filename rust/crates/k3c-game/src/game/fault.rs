@@ -1,26 +1,32 @@
 //! Port von `native/k3c-game/game/fault.go`: Fehlerzustand (B-810). Ein Fehler im Spiel (fehlende Grafik) beendet das
 //! Programm nicht still, sondern zeigt die Meldung im Fenster (`Fault`); Enter, Esc, Leertaste oder A bzw. B am Pad
-//! beenden. `Game::fault` reicht den Fehler danach an `main` (stderr, Exit 1). Das Fehlerfenster vor dem Spiel baut
-//! RU30.6 mit demselben `Fault`.
+//! beenden, aber erst nach `GUARD_TICKS`. `Game::fault` reicht den Fehler danach an `main` (stderr, Exit 1). Das
+//! Fehlerfenster vor dem Spiel baut RU30.6 mit demselben `Fault`.
 //!
-//! Abweichungen von Go: Der Fehler ist ein Text (`errors.Is(err, art.ErrMissing)` heißt `Fault::missing`, Aufruf
-//! `Game::fail` mit `ArtError`); `Fault::update` bekommt die Eingabe des Takts, weil die Plattform keine globale
-//! Abfrage kennt (`inpututil`).
+//! Abweichungen von Go: Der Fehler ist ein Text (`errors.Is(err, art.ErrMissing)` heißt `Fault::missing`);
+//! `Fault::update` bekommt die Eingabe des Takts, weil die Plattform keine globale Abfrage kennt (`inpututil`).
 
 use k3c_platform::{Canvas, InputState, Key, PadButton, log};
 
 use super::notice::{Notice, cap_lines};
-use super::{Game, Mode};
-use crate::art::ArtError;
+use super::{Game, Mode, TPS};
+use crate::art::complete::level_broken;
+use crate::local::worlds::game_data;
 
 /// Zeilen, die Titel und Fehlertext höchstens belegen (der Rest steht im Log).
 pub const FAULT_MAX_LINES: usize = 12;
+
+/// So viele Takte (zwei Sekunden) beendet keine Taste: Die Meldung kommt auch mitten im Spiel, und A ist dort die
+/// Bezahltaste. Ohne Sperre schlösse sie, bevor jemand sie gelesen hat.
+pub const GUARD_TICKS: u32 = 2 * TPS as u32;
 
 /// Die Meldung zu einem Fehler: Titel („Grafik fehlt“ bei fehlender Grafik, sonst „Fehler“), Text mit Pfad, Hinweis zum
 /// Beenden.
 pub struct Fault {
     err: String,
     n: Notice,
+    /// Takte, bis eine Taste beendet
+    guard: u32,
 }
 
 impl Fault {
@@ -56,7 +62,11 @@ impl Fault {
             ]
             .map(String::from),
         );
-        Fault { err, n }
+        Fault {
+            err,
+            n,
+            guard: GUARD_TICKS,
+        }
     }
 
     /// Der Fehler hinter der Meldung.
@@ -69,8 +79,13 @@ impl Fault {
         &self.n.lines
     }
 
-    /// Wahr, wenn eine Beenden-Taste frisch gedrückt ist (Go: `Update` gibt `ebiten.Termination` zurück).
-    pub fn update(&self, raw: &InputState) -> bool {
+    /// Ein Takt der Meldung: wahr, wenn nach der Sperre eine Beenden-Taste frisch gedrückt ist (Go: `Update` gibt
+    /// `ebiten.Termination` zurück, ohne Sperre).
+    pub fn update(&mut self, raw: &InputState) -> bool {
+        if self.guard > 0 {
+            self.guard -= 1;
+            return false;
+        }
         exit_pressed(raw)
     }
 
@@ -101,16 +116,17 @@ fn exit_pressed(raw: &InputState) -> bool {
             .any(|p| p.just_pressed(PadButton::A) || p.just_pressed(PadButton::B))
 }
 
-impl Game {
-    /// Meldet einen Fehler der Grafik (Go: `fail`).
-    pub(super) fn fail(&mut self, err: &ArtError) {
-        self.report_fault(err.to_string(), err.is_missing());
-    }
+/// Die Meldung zur kaputten gemalten Ebene `level`, mit ihrem Namen aus den Daten statt der Kennung.
+pub(crate) fn level_fault(level: &str, why: &str) -> String {
+    let data = game_data().ok();
+    let biome = data.as_ref().and_then(|d| d.biomes.iter().find(|b| b.id == level));
+    level_broken(biome.map_or(level, |b| b.name.as_str()), why)
+}
 
-    /// Meldet einen Fehler der Schleife: Im Messmodus beendet er das Programm (`err`), sonst zeigt die Schleife ihn im
-    /// Fenster (`fault`; auch im Aufnahme-Modus, damit das Bild die Meldung zeigt; den Exit-Code setzt `main` über
-    /// `fault()`). Ein erster Fehler bleibt stehen.
-    pub(super) fn report_fault(&mut self, msg: String, missing: bool) {
+impl Game {
+    /// Meldet fehlende oder kaputte Grafik: Im Messmodus beendet sie das Programm (`err`), sonst zeigt die Schleife sie im
+    /// Fenster (`fault`; den Exit-Code setzt `main` über `fault()`), eine Aufnahme endet damit. Ein erster Fehler bleibt stehen.
+    pub(super) fn report_fault(&mut self, msg: String) {
         if self.err.is_some() || self.fault.is_some() {
             return;
         }
@@ -119,7 +135,7 @@ impl Game {
             return;
         }
         log::error("💥 Fehler im Fenster gemeldet", &[("err", &msg)]);
-        self.fault = Some(if missing { Fault::missing(msg) } else { Fault::new(msg) });
+        self.fault = Some(Fault::missing(msg));
     }
 
     /// Der Fehler, den die Schleife gemeldet hat (`None`: keiner); `main` macht daraus stderr und Exit 1.
@@ -129,7 +145,7 @@ impl Game {
 
     /// Bedient den Fehlerzustand: Beenden-Taste → Spiel schließen (`Session::close` speichert) und beenden.
     pub(super) fn fault_update(&mut self, raw: &InputState) {
-        if self.fault.as_ref().is_some_and(|f| f.update(raw)) {
+        if self.fault.as_mut().is_some_and(|f| f.update(raw)) {
             self.mode = Mode::Quit;
             if self.sim.active() {
                 self.close_sim();

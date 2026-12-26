@@ -3,8 +3,8 @@
 Stand: 2026-11-17 · Domäne PAP (Assets), Umsetzung im Spiel CLI · Ergänzt [`paper-spec.md`](paper-spec.md) (Form der
 Assets) um das **Bild**: wie Himmel, Land und Fluss aufgeteilt sind, wie groß Dinge zueinander sind und wie Licht und
 Farbe die Stimmung tragen. Vorbild ist Kingdom Two Crowns (K2C), ausgewertet an 16 Screenshots (Ralf, 2026-11-17).
-Wir übernehmen Aufbau, Maßstab und Licht, **nicht** den Pixel-Stil: Unsere Assets bleiben Papierschnitt (Entscheidung
-[`005`](../decisions/005-papierschnitt-assets-mcp.md)). Begriffe: [`glossar.md`](../glossar.md) (Gehlinie, Monarchenhöhe).
+Wir übernehmen Aufbau, Maßstab und Licht, **nicht** den Pixel-Stil: Das Spiel ist gemalt (Entscheidung
+[`015`](../decisions/015-gemalter-look.md)); den Papierschnitt (Entscheidung 005) lädt es seit NW14 nicht mehr. Begriffe: [`glossar.md`](../glossar.md) (Gehlinie, Monarchenhöhe).
 
 Die Regeln sind **Richtwerte für neue und überarbeitete Assets**. Wo das Spiel heute abweicht (Abschnitt 7), entsteht
 ein Ticket; bestehende Assets werden nicht stillschweigend umgebaut.
@@ -59,11 +59,9 @@ er und seine Reittiere bleiben unverändert und sind der Bezugswert.
   2,2, `burg` 3,5, `baum-hoch` 3,25, `nadel-hoch` 5,6).
 - `assets`: `gruppe/id` → Stufe und `sicht` (sichtbare Höhe ÷ Rahmenhöhe des Bildes, erstes Bild der Ruhe-Animation).
   Das Spiel zeichnet ein Asset so, dass seine **sichtbare** Höhe Stufe × M ist: Figuren über die Rahmenhöhe im Katalog
-  (`actors/sizes.rs`), Gebäude und Objekte über `units_per_px` (`art/scales.rs`; der Faktor aus `paper.json › skalierung`
-  entfällt für Assets mit Stufe).
+  (`actors/sizes.rs`); Gebäude und Objekte tragen ihre Größe im gemalten Blatt.
 - Ohne Eintrag bleibt ein Asset, wie es ist: Kleinkram (Truhen, Felsen, Münzen), Schiff, Mounts, Hintergründe.
-- Ändern: eine Stufe ändern verschiebt alle ihre Assets; ein neu gezeichnetes Asset braucht ein neues `sicht`
-  (der Test `sicht_stimmt_mit_der_grafik` meldet es, nach `task gen:paper`).
+- Ändern: eine Stufe ändern verschiebt alle ihre Assets; ein neu gezeichnetes Asset braucht ein neues `sicht`.
 
 ## 3. Tiefe: Ebenen und Luftperspektive
 
@@ -111,6 +109,9 @@ entsteht; Hub-Kulissen mit viel Himmel und einem klaren Leitmotiv je Welt.
   Umrisse; keine Konturen (Stil-Datei).
 
 ## 7. Abgleich mit dem Spiel (Stand 2026-11-17)
+
+Festgehalten vor dem Look-Profil `k2c` und der gemalten Welt, darum überholt: Heute gelten `data/look.json` (Gehlinie 58 %,
+Maßstab), `data/sizes.json` und je Ebene `data/painted/<ebene>.json` (Ufer, Fluss, Licht, Dunst, Tageszeit).
 
 | Punkt | Spiel heute | Richtwert | Folge |
 |---|---|---|---|

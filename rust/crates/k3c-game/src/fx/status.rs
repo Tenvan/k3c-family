@@ -88,7 +88,6 @@ pub const STUN_COLOR: u32 = 0xfbf236;
 pub const SLOW_COLOR: u32 = 0x5fcde4;
 pub const TAUNT_COLOR: u32 = 0xdf7126;
 pub const STORM_COLOR: u32 = 0xfbf236;
-pub const STORM_FILL: u32 = 0x5b6ee1;
 pub const SHIELD_COLOR: u32 = 0x9badb7;
 pub const LAST_STAND_COLOR: u32 = 0xac3232;
 pub const STUN_ORBIT: f64 = 16.0;

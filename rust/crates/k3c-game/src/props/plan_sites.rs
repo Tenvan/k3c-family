@@ -1,6 +1,5 @@
-//! Port von `native/k3c-game/props/plan_sites.go` (Teil 1: Plätze, Gerüst, Bauschild, Preis): Zeichenliste der Bauplätze
-//! und der Hintergrundmauer. Wartegrund, Risse und Schutt stehen in `plan_sites_marks.rs`.
-use std::f64::consts::PI;
+//! Zeichenliste der Bauplätze (Gebäude, Gerüst, Bauschild, Preis) und der Hintergrundmauer. Wartegrund, Risse und Schutt
+//! stehen in `plan_sites_marks.rs`.
 
 use k3c_sim::state::{Site, World};
 
@@ -11,14 +10,15 @@ use super::buildings::{
 use super::data::{build_cost, cost_of, site_name, values};
 use super::listen::{SiteFlags, StageInfo, info_flag};
 use super::nature::ship_drop;
-use super::plan::{DARK, GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
+use super::plan::{GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
 use super::plan_board::Kind;
+use super::plan_cost::{Offer, price_clr};
 use super::sites::{
     TextKey, TextWhat, WaitReason, can_afford, shelf_count, shelf_of, shelf_rack, site_text, site_wait,
 };
 use crate::view::cell::Camera;
 
-/// `SITE_SIZE`: Platzhalter-Größe je Platzart in Spiel-Pixeln (siteView.ts › SITE_SIZE).
+/// `SITE_SIZE`: Größe der Baustelle je Platzart in Spiel-Pixeln (Breite, Höhe).
 pub const SITE_SIZE: [(&str, [f64; 2]); 14] = [
     ("wall", [36.0, 150.0]),
     ("tower", [70.0, 260.0]),
@@ -36,47 +36,12 @@ pub const SITE_SIZE: [(&str, [f64; 2]); 14] = [
     ("ship", [190.0, 160.0]),
 ];
 
-/// `SITE_COLOR`: Farbe der Platzhalter-Form (siteView.ts › SITE_COLOR).
-pub const SITE_COLOR: [(&str, [u8; 4]); 14] = [
-    ("wall", [141, 153, 174, 255]),
-    ("tower", [156, 102, 68, 255]),
-    ("workshop", [188, 108, 37, 255]),
-    ("bowyer", [214, 150, 70, 255]),
-    ("storage", [127, 85, 57, 255]),
-    ("stairsUp", [108, 117, 125, 255]),
-    ("stairsDown", [52, 58, 64, 255]),
-    ("nursery", [167, 201, 87, 255]),
-    ("barracks", [108, 88, 76, 255]),
-    ("tavern", [176, 137, 104, 255]),
-    ("healer", [229, 229, 229, 255]),
-    ("smithy", [73, 80, 87, 255]),
-    ("armory", [92, 103, 125, 255]),
-    ("ship", [74, 111, 165, 255]),
-];
-
-/// `SIGN_BOARD`: Farben des Bauschilds je Variante (Holz, Zierleiste).
-pub const SIGN_BOARD: [[[u8; 4]; 2]; 3] = [
-    [[176, 137, 104, 255], [244, 213, 141, 255]],
-    [[156, 102, 68, 255], [193, 18, 31, 255]],
-    [[141, 153, 174, 255], [52, 58, 64, 255]],
-];
-
-/// `site_size` liefert die Platzhalter-Größe (Spiel-Pixel) der Platzart (Go: `siteSize[kind]`).
-/// `monarch_before`: steht ein Monarch vor dem Gebäude bei `x` mit Breite `full` (HB1.2: dann steht sein Name darüber).
-pub fn monarch_before(info: Option<&StageInfo>, x: f64, full: f64) -> bool {
-    info.is_some_and(|i| i.players.iter().any(|p| (p - x).abs() <= full / 2.0 + 0.5))
-}
-
+/// `site_size` liefert die Größe der Baustelle (Spiel-Pixel) der Platzart.
 pub fn site_size(kind: &str) -> Option<[f64; 2]> {
     SITE_SIZE.iter().find(|(k, _)| *k == kind).map(|(_, s)| *s)
 }
 
-/// `site_color` liefert die Farbe der Platzhalter-Form (Go: `siteColor[kind]`, fehlt = leer).
-pub fn site_color(kind: &str) -> [u8; 4] {
-    SITE_COLOR.iter().find(|(k, _)| *k == kind).map_or([0; 4], |(_, c)| *c)
-}
-
-/// `placeholder` liefert Breite und Höhe der Platzhalter-Form (Units).
+/// `placeholder` liefert Breite und Höhe der Baustelle (Units).
 pub fn placeholder(kind: &str) -> (f64, f64) {
     let s = site_size(kind).unwrap_or([100.0, 100.0]);
     (px(s[0]), px(s[1]))
@@ -91,7 +56,7 @@ impl Planner {
         r
     }
 
-    /// `back_walls`: gekachelte Hintergrundmauer hinter den Bauplätzen; ohne Grafik bleibt der Abschnitt leer.
+    /// `back_walls`: gekachelte Hintergrundmauer hinter den Bauplätzen.
     /// Die Mauern einer Seite liegen als Indizes in `w.sites` im Puffer `self.walls` (keine Allokation je Bild).
     pub fn back_walls(&mut self, w: &World, k: &Camera) {
         let mut backs = std::mem::take(&mut self.backs);
@@ -99,7 +64,12 @@ impl Planner {
         backs = back_walls(backs, &mut self.walls, &w.sites, w.hub_x);
         for b in &backs {
             let l = back_wall_look(b.stage);
-            if self.size(l).is_some() && visible(k, (b.from + b.to) / 2.0, (b.to - b.from) / 2.0 + 1.0) {
+            if !l.ok() || !visible(k, (b.from + b.to) / 2.0, (b.to - b.from) / 2.0 + 1.0) {
+                continue;
+            }
+            if self.size(l).is_none() {
+                self.lack(l);
+            } else {
                 self.body.push(Item {
                     shape: Shape::Tiles,
                     look: l,
@@ -146,98 +116,52 @@ impl Planner {
     /// `built_site_look`: wie `built_site`, mit eigener Grafik (Bauwerk des Einsiedlers, RU62.11).
     pub fn built_site_look(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags, own: Option<Look>) {
         let hub_level = w.hub_level.max(1);
-        let mut l = own
+        let want = own
             .or_else(|| stairs_gate(&s.kind, &w.biome.id))
             .unwrap_or_else(|| site_look(&s.kind, &s.state, site_stage(&s.kind, s.level, hub_level)));
-        if self.size(l).is_none() {
-            l = site_look(&s.kind, &s.state, 1); // Stufe nicht geladen: Grundform statt leerer Fläche
-        }
-        let stage = damage_stage(&s.state, s.hp, s.max_hp);
-        let shade = DAMAGE_SHADE[stage as usize];
-        let (full, h, crack) = if let Some((full, h)) = self.size(l) {
-            self.body.push(Item {
-                shape: Shape::Sprite,
-                look: l,
-                x: s.x,
-                y: -ship_drop(&s.kind, s.level),
-                sy: if s.kind == "wall" {
-                    wall_height(site_stage(&s.kind, s.level, hub_level))
-                } else {
-                    0.0
-                },
-                shade,
-                ..Default::default()
-            });
-            (full, h, full * 0.6) // Risse auf dem Bild nur in der Mitte, auf der Form über die ganze Breite
-        } else {
-            let (full, h) = placeholder(&s.kind);
-            self.built_shape(&s.kind, s.x, full, h);
-            if stage > 0 {
-                Planner::rect(&mut self.body, s.x, 0.0, full, h, [0, 0, 0, (255.0_f32 * shade) as u8]);
-            }
-            (full, h, full)
+        // Fehlt das Treppentor der Ebene, steht das gemeinsame da
+        let sized = [want, site_look(&s.kind, &s.state, 1)]
+            .into_iter()
+            .find_map(|l| Some((l, self.size(l)?)));
+        let Some((l, (full, h))) = sized else {
+            return self.lack(want);
         };
-        self.damage(s, l, (full, crack, h), stage);
+        let stage = damage_stage(&s.state, s.hp, s.max_hp);
+        self.body.push(Item {
+            shape: Shape::Sprite,
+            look: l,
+            x: s.x,
+            y: -ship_drop(&s.kind, s.level),
+            sy: if s.kind == "wall" {
+                wall_height(site_stage(&s.kind, s.level, hub_level))
+            } else {
+                0.0
+            },
+            shade: DAMAGE_SHADE[stage as usize],
+            ..Default::default()
+        });
+        self.damage(s, l, stage);
         if show_rubble(s.ruin, &s.state, s.hp, s.max_hp) {
             self.rubble(s.x, full);
         }
         let labeled = self.built_signs(s, info, fl, h);
         let (r, st) = site_wait(&s.state, &s.upgrade, s.build_progress, info.is_some_and(|i| i.danger));
         if r != WaitReason::None && !labeled {
-            self.site_status(s, r, st, s.level, s.x, h + px(20.0));
+            self.site_status(s, r, st, s.level);
         }
-        if self.king_before(info, s.x, full) {
-            self.sized_board(s.x, h + 2.4, Kind::Name, &site_name(&s.kind), GOLD);
-        }
-    }
-
-    /// `built_shape`: Platzhalter eines gebauten Gebäudes ohne Grafik (Turm mit Dach, Treppe mit Stufen).
-    pub fn built_shape(&mut self, kind: &str, x: f64, w: f64, h: f64) {
-        Planner::rect(&mut self.body, x, 0.0, w, h, site_color(kind));
-        self.body.push(Item {
-            shape: Shape::Frame,
-            x,
-            w,
-            h,
-            size: px(4.0),
-            clr: DARK,
-            ..Default::default()
-        });
-        if kind == "tower" {
-            Planner::rect(
-                &mut self.body,
-                x,
-                h - px(4.0),
-                w + px(30.0),
-                px(14.0),
-                [111, 69, 24, 255],
-            );
-        }
-        if kind == "stairsUp" || kind == "stairsDown" {
-            for i in 0..5 {
-                let f = f64::from(i);
-                Planner::rect(
-                    &mut self.body,
-                    x - w / 2.0 + (f + 0.5) * w / 5.0,
-                    0.0,
-                    w / 5.0,
-                    f64::from(i + 1) * h / 5.0,
-                    [73, 80, 87, 255],
-                );
-            }
+        if self.king_before(s.x, full) {
+            self.sized_board(s.x, Kind::Name, &site_name(&s.kind), GOLD);
         }
     }
 
     /// `built_signs`: Treppen-Schild, Lebensbalken, Bögen im Regal und Bogen-Preis; `true`, wenn ein Text am Platz steht.
     pub fn built_signs(&mut self, s: &Site, info: Option<&StageInfo>, fl: SiteFlags, h: f64) -> bool {
-        let mut labeled = false;
         if s.max_hp > 0.0 && s.hp < s.max_hp {
             self.bar(s.x, h + px(22.0), px(80.0), s.hp / s.max_hp, HP_GREEN);
         }
-        // EQ1.2: Gegenstände im Regal als Icons (Gürtel, Bogen, Schwert, Rüstung); ohne Icon-Sheet bleibt der Bogen aus Linien
-        let drawn = self.shelf_icons(s.x, &s.kind, shelf_count(s));
+        self.shelf_icons(s.x, &s.kind, shelf_count(s));
         if shelf_rack(&s.kind) == 0 {
-            return labeled;
+            return false;
         }
         // Bogner: Bogen, Werkstatt: Hammer (B-951)
         let price = if s.kind == "workshop" {
@@ -249,132 +173,78 @@ impl Planner {
         } else {
             values().archer_cost.clone()
         };
-        if !drawn {
-            for i in 0..s.bows {
-                // Bögen liegen sichtbar im Regal des Bogners
-                self.bow(s.x - px(40.0) + i as f64 * px(30.0));
-            }
+        let Some(info) = info.filter(|_| self.tagged(s.id) && shelf_of(s) < shelf_rack(&s.kind)) else {
+            return false;
+        };
+        let mut total = cost_of(&price, "gold");
+        if fl.payable {
+            total = fl.gold_left + s.bow_paid_gold;
         }
-        if self.tagged(info, s.id)
-            && shelf_of(s) < shelf_rack(&s.kind)
-            && let Some(info) = info
-        {
-            let mut total = cost_of(&price, "gold");
-            if fl.payable {
-                total = fl.gold_left + s.bow_paid_gold;
-            }
-            let key = TextKey {
-                kind: s.kind.clone(),
-                ..TextKey::new(TextWhat::Bow)
+        let key = TextKey {
+            kind: s.kind.clone(),
+            ..TextKey::new(TextWhat::Bow)
+        };
+        self.with_text(key, |p, name| {
+            let offer = Offer {
+                coins: (total, s.bow_paid_gold),
+                name,
+                cost: &price,
+                clr: price_clr(can_afford(info.stock, &price)),
+                ware: &s.kind, // das Icon der Ware (EQ1.2)
             };
-            let enough = can_afford(info.stock, &price);
-            let coins = (total, s.bow_paid_gold);
-            self.with_text(key, |p, text| {
-                p.price_ware(s, h + px(20.0), coins, text, &price, enough)
-            });
-            labeled = true;
-        }
-        labeled
-    }
-
-    /// `bow`: Bogen im Regal der Werkstatt als Halbkreis (rechts offen) aus Linien, Mitte 60 Spiel-Pixel hoch.
-    pub fn bow(&mut self, x: f64) {
-        const N: i64 = 6;
-        let (r, y) = (px(14.0), px(60.0));
-        for i in 0..N {
-            let a0 = -PI / 2.0 + PI * i as f64 / N as f64;
-            let a1 = -PI / 2.0 + PI * (i + 1) as f64 / N as f64;
-            self.top.push(Item {
-                shape: Shape::Line,
-                x: x + r * a0.cos(),
-                y: y + r * a0.sin(),
-                x2: x + r * a1.cos(),
-                y2: y + r * a1.sin(),
-                size: px(4.0),
-                clr: GOLD,
-                ..Default::default()
-            });
-        }
+            p.offer(s.x, &offer);
+        });
+        true
     }
 
     /// `open_site`: Bauschild oder Gerüst, Fortschritt, Preis bzw. „erst roden“ am nächsten Platz, Wartegrund.
     pub fn open_site(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags) {
-        let (bw, h) = placeholder(&s.kind);
-        let mut top = h;
+        let mut top = placeholder(&s.kind).1;
         match site_marker(&s.state, fl.payable) {
             Marker::Sign => self.build_sign(s.x, sign_variant(&s.kind)),
-            Marker::Scaffold => top = self.scaffold(&s.kind, s.x, bw, h),
+            Marker::Scaffold => top = self.scaffold(&s.kind, s.x),
             Marker::None => {}
         }
         if s.build_progress > 0.0 {
             self.bar(s.x, top + px(4.0), px(80.0), s.build_progress, [221, 161, 94, 255]);
         }
         if s.state == "unpaid"
-            && self.tagged(info, s.id)
+            && self.tagged(s.id)
             && let Some(info) = info
         {
-            self.site_price(w, s, info, fl, h);
+            self.site_price(w, s, info, fl);
         }
         let (r, st) = site_wait(&s.state, &s.upgrade, s.build_progress, info.is_some_and(|i| i.danger));
         if r != WaitReason::None {
-            self.site_status(s, r, st, w.biome.depth, s.x, top + px(20.0));
+            self.site_status(s, r, st, w.biome.depth);
         }
     }
 
-    /// `scaffold`: Gerüst der Größenklasse, ohne Grafik Stangen und Laufbretter; liefert die Höhe für Balken darüber.
-    pub fn scaffold(&mut self, kind: &str, x: f64, w: f64, h: f64) -> f64 {
+    /// `scaffold`: Gerüst der Größenklasse; liefert die Höhe für Balken darüber.
+    pub fn scaffold(&mut self, kind: &str, x: f64) -> f64 {
         let l = scaffold_look(kind);
-        if let Some((_, sh)) = self.size(l) {
-            self.sprite(l, x, 0.0, 0);
-            return sh;
-        }
-        let pole = [102, 57, 49, 255];
-        for dx in [-w / 2.0 + px(2.0), 0.0, w / 2.0 - px(2.0)] {
-            Planner::rect(&mut self.body, x + dx, 0.0, px(4.0), h, pole);
-        }
-        let mut y = px(8.0);
-        while y < h {
-            Planner::rect(&mut self.body, x, h - y - px(4.0), w, px(4.0), [143, 86, 59, 255]);
-            y += 1.0;
-        }
-        h
+        self.piece(l, x, 0.0, 0);
+        self.size(l).map_or_else(|| placeholder(kind).1, |(_, h)| h)
     }
 
     /// `build_sign`: Brett am Stock ohne Text (B-584), Fuß bei x.
     pub fn build_sign(&mut self, x: f64, variant: i64) {
-        let painted = [
-            "objekte/bauschild-siedlung",
-            "objekte/bauschild-wehr",
-            "objekte/bauschild-treppe",
-        ];
-        if self.sprite(Look::new(painted[variant as usize], "idle"), x, 0.0, 0) {
-            return;
-        }
-        let c = SIGN_BOARD[variant as usize];
-        let (stick, bw, bh) = (px(17.0), px(34.0), px(22.0));
-        Planner::rect(&mut self.body, x, 0.0, px(8.0), stick, [111, 69, 24, 255]);
-        Planner::rect(&mut self.body, x, stick, bw, bh, c[0]);
-        self.body.push(Item {
-            shape: Shape::Frame,
-            x,
-            y: stick,
-            w: bw,
-            h: bh,
-            size: px(2.0),
-            clr: [61, 43, 31, 255],
-            ..Default::default()
-        });
-        Planner::rect(&mut self.body, x, stick + bh - px(7.0), bw - px(6.0), px(4.0), c[1]);
+        let id = match variant {
+            1 => "objekte/bauschild-wehr",
+            2 => "objekte/bauschild-treppe",
+            _ => "objekte/bauschild-siedlung",
+        };
+        self.piece(Look::new(id, "idle"), x, 0.0, 0);
     }
 
     /// `site_price`: Preis am unbezahlten Platz; stehen Bäume oder Felsen im Freiraum, „erst roden“ (B-636, B-652).
-    pub fn site_price(&mut self, w: &World, s: &Site, info: &StageInfo, fl: SiteFlags, h: f64) {
+    pub fn site_price(&mut self, w: &World, s: &Site, info: &StageInfo, fl: SiteFlags) {
         if fl.clearing {
             let key = TextKey {
                 kind: s.kind.clone(),
                 ..TextKey::new(TextWhat::Clearing)
             };
-            self.with_text(key, |p, text| p.sized_board(s.x, h + px(20.0), Kind::Note, text, GOLD));
+            self.with_text(key, |p, text| p.sized_board(s.x, Kind::Note, text, GOLD));
             return;
         }
         let c = build_cost(&s.kind, w.biome.depth);
@@ -387,9 +257,15 @@ impl Planner {
             n: w.biome.depth,
             ..TextKey::new(TextWhat::Price)
         };
-        let enough = can_afford(info.stock, &c);
-        self.with_text(key, |p, text| {
-            p.price_cost(s.x, h + px(20.0), (total, s.paid_gold), text, &c, enough);
+        self.with_text(key, |p, name| {
+            let offer = Offer {
+                coins: (total, s.paid_gold),
+                name,
+                cost: &c,
+                clr: price_clr(can_afford(info.stock, &c)),
+                ware: "",
+            };
+            p.offer(s.x, &offer);
         });
     }
 }
