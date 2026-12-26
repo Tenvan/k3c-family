@@ -28,6 +28,7 @@ pub mod mix;
 pub mod music;
 mod omen;
 pub mod output;
+pub mod pace;
 pub mod register;
 pub mod store;
 mod takes;

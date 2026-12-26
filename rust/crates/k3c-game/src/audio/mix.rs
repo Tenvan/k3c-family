@@ -106,6 +106,7 @@ pub struct Planner {
     /// Zahl der Listen-Aufrufe: Zeit für Übergänge, läuft auch in Menü und Pause
     pub tick: u64,
     pub score: Score,
+    pace: super::pace::Pace,
     pub deck: Deck,
     pub duck: DuckWindow,
     watch: Watch,
@@ -141,6 +142,7 @@ impl Planner {
             mix: Mix::default(),
             tick: 0,
             score: Score::default(),
+            pace: super::pace::Pace::default(),
             deck: Deck::default(),
             duck: DuckWindow::default(),
             watch: Watch::default(),
@@ -319,13 +321,26 @@ impl Planner {
         if !self.reg.music.contains_key(slot) {
             slot = ""; // Lücke: Stille, das laufende Stück blendet aus
         }
+        // B-1477: ruhige Musik nur ab und zu (Menü und Film bleiben, wie sie sind)
+        let pace = if f.scenery == Scenery::None {
+            f.settings.music_pace
+        } else {
+            super::pace::ALWAYS
+        };
+        if !self.pace.audible(state, pace) {
+            slot = "";
+        }
         let times = &self.reg.times;
         let depth = (!view.lobby).then_some(view.depth);
         let before = std::mem::replace(&mut self.depth, depth);
         let how = if state.calm() && before.is_some() && before != depth {
             times.level // die Ebene wechselt: überblenden ohne Pause, auch mitten aus einem Kampf
         } else {
-            change(prev, state, times)
+            if prev == state && state.calm() {
+                times.level // ein Auftritt kommt oder geht
+            } else {
+                change(prev, state, times)
+            }
         };
         self.deck.play(slot, how, state.length(times));
         state == MusicState::Warning && prev != state && !slot.is_empty()

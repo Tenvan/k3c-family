@@ -116,6 +116,10 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Blitze", "Flashes"],                                        // Flashes
     ["Anleitung", "Guide"],                                       // Guide
     ["Startfilm", "Opening film"],                                // Film
+    ["Musik spielt", "Music plays"],                              // MusicPace
+    ["manchmal", "sometimes"],                                    // Sometimes
+    ["selten", "rarely"],                                         // Rarely
+    ["immer", "always"],                                          // Always
     ["Lage der Insel", "State of the island"],                    // Isle
     ["Insel", "Island"],                                          // IsleHead
     ["Vorrat", "Supplies"],                                       // IsleGoods

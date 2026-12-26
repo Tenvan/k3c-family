@@ -30,26 +30,28 @@ use crate::view::settings::{
 };
 
 pub const OPT_MUSIC: usize = 0;
-pub const OPT_EFFECTS: usize = 1;
-pub const OPT_WINDOW: usize = 2;
-pub const OPT_LANGUAGE: usize = 3;
-pub const OPT_FLASHES: usize = 4;
-pub const OPT_GUIDE: usize = 5;
-pub const OPT_FILM: usize = 6;
-pub const OPT_CONTROLS: usize = 7;
-pub const OPT_DEV_MODE: usize = 8;
+pub const OPT_MUSIC_PACE: usize = 1;
+pub const OPT_EFFECTS: usize = 2;
+pub const OPT_WINDOW: usize = 3;
+pub const OPT_LANGUAGE: usize = 4;
+pub const OPT_FLASHES: usize = 5;
+pub const OPT_GUIDE: usize = 6;
+pub const OPT_FILM: usize = 7;
+pub const OPT_CONTROLS: usize = 8;
+pub const OPT_DEV_MODE: usize = 9;
 /// nur im Hauptmenü und mit Entwicklermodus
-pub const OPT_TESTING: usize = 9;
+pub const OPT_TESTING: usize = 10;
 /// nur im Hauptmenü
-pub const OPT_LICENSES: usize = 10;
-pub const OPT_BACK: usize = 11;
-pub const OPT_ROWS: usize = 12;
+pub const OPT_LICENSES: usize = 11;
+pub const OPT_BACK: usize = 12;
+pub const OPT_ROWS: usize = 13;
 
 /// Der Schritt der Lautstärke-Regler (0 … 1).
 const VOLUME_STEP: f64 = 0.1;
 
 const OPT_LABELS: [TextKey; OPT_ROWS] = [
     TextKey::Music,
+    TextKey::MusicPace,
     TextKey::Effects,
     TextKey::Display,
     TextKey::Language,
@@ -217,6 +219,13 @@ pub fn apply_option(s: &Settings, opt: usize, k: Key) -> Settings {
     let dir = if k == Key::Left { -VOLUME_STEP } else { VOLUME_STEP };
     match opt {
         OPT_MUSIC if k != Key::OK => s.music = step_volume(s.music, dir),
+        OPT_MUSIC_PACE => {
+            s.music_pace = if dir < 0.0 {
+                (s.music_pace + 2) % 3
+            } else {
+                (s.music_pace + 1) % 3
+            }
+        }
         OPT_EFFECTS if k != Key::OK => s.effects = step_volume(s.effects, dir),
         OPT_WINDOW => s.window = next_window(&s.window, if k == Key::Left { -1 } else { 1 }),
         OPT_LANGUAGE => s.language = other_language(&s.language),
@@ -274,6 +283,14 @@ pub fn option_value(lang: &str, s: &Settings, opt: usize) -> String {
     let on_off = |v: bool| tr(lang, if v { TextKey::On } else { TextKey::Off });
     match opt {
         OPT_MUSIC => format!("< {} % >", (s.music * 100.0).round() as i64),
+        OPT_MUSIC_PACE => {
+            let key = match s.music_pace {
+                crate::view::settings::RARELY => TextKey::Rarely,
+                crate::view::settings::ALWAYS => TextKey::Always,
+                _ => TextKey::Sometimes,
+            };
+            format!("< {} >", tr(lang, key))
+        }
         OPT_EFFECTS => format!("< {} % >", (s.effects * 100.0).round() as i64),
         OPT_WINDOW => format!("< {} >", window_text(lang, &s.window)),
         OPT_LANGUAGE => format!("< {} >", tr(&s.language, TextKey::LangName)),
