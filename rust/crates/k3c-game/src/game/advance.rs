@@ -130,13 +130,14 @@ impl Game {
     }
 
     /// Wendet das Ergebnis des obersten Screens an.
-    fn apply_step(&mut self, mut st: Step) {
+    pub(super) fn apply_step(&mut self, mut st: Step) {
         self.cues.append(&mut st.cues);
         let was = self.mode;
         let active = self.sim.active();
         let menus = &mut self.parts.menus;
         self.mode = self.stack.apply(st, active, &mut || menus.main());
         if was == super::Mode::Menu && self.mode == super::Mode::Play {
+            self.dev.help = false; // B-1457: die Tastenübersicht kommt nur auf Aufruf, sie bleibt nicht vom Menü stehen
             self.sim.pause(false);
             if let Some(ds) = self.sim.dev_session() {
                 ds.halt(false); // ein vergessener Halt (F7) ließ das Spiel nach dem Fortsetzen unsichtbar stehen (B-918)
