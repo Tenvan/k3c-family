@@ -1,6 +1,6 @@
 # NW11 · DEV · Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** DEV
 - **Reife:** bereit
@@ -85,6 +85,4 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: AC-01 bis AC-03 und AC-05 bis AC-08 aus den Sessions, AC-04 von 🧑 an Claude delegiert (NW11.2). Nur Vorschau, keine Sim-, Balance- oder Gen-Läufe nötig.

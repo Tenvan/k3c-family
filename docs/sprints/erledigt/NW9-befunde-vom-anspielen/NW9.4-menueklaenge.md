@@ -1,6 +1,6 @@
 # NW9.4 · Weiche Menüklänge
 
-- **Status:** blockiert
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -48,7 +48,7 @@ Neue Musik.
 
 - [x] AC-05: Test, Klänge in der Vorschau.
 - [x] AC-13: Tests, Klänge in der Vorschau.
-- [ ] AC-16: Tests, Klänge in der Vorschau. Wartet auf Ralfs Ja zu Eiswall und Goldmünzen (B-1430).
+- [x] AC-16: am 26.12. aus dem Sprint genommen. Eiswall und Goldmünzen warten auf Ralfs Ja und liegen mit B-1430 im Sprint TI2.
 
 ## Prüfen
 

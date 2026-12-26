@@ -19,42 +19,24 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1251](B-1251-mauer-und-turmausbau-haengen-vom-ausbau.md) | CLI | Idee | mittel | eingeplant | NW16 | Turm und Mauer nennen die Hub-Stufe für den nächsten Ausbau |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
 | [B-1333](B-1333-begleiter-dritter-spieler.md) | SIM | Idee | mittel | eingeplant | KO1 | Dritter Spieler als Begleiter, der per Taste zwischen den zwei Monarchen wechselt |
-| [B-1370](B-1370-flaechenangriffe-kuendigen-sich-an.md) | SIM | Idee | mittel | eingeplant | NW7 | Flächenangriffe kündigen sich an und nennen ihren Ort |
-| [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | eingeplant | NW8 | Die Reittiere der eigenen Welten sind gemalt |
+| [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | eingeplant | TI5 | Die Reittiere der eigenen Welten sind gemalt |
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
 | [B-1375](B-1375-zaubergeste-auch-in-trab-und-galopp.md) | CLI | Problem | niedrig | eingeplant | TI2 | Der König zeigt die Zaubergeste auch in Trab und Galopp |
 | [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | eingeplant | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1378](B-1378-abnahme-laeufe-gml.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe GML |
 | [B-1379](B-1379-abnahme-laeufe-tie.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe TIE |
-| [B-1382](B-1382-seekarte-gemalt.md) | CLI | Idee | hoch | eingeplant | NW8 | Die Seekarte ist gemalt und füllt das Bild |
-| [B-1383](B-1383-letzte-alte-grafik.md) | CLI | Problem | hoch | eingeplant | NW8 | Ladebilder und Spielauswahl sind gemalt, alte Grafik ist weg |
-| [B-1384](B-1384-gebiete-der-endbosse.md) | CLI | Idee | mittel | eingeplant | NW8 | Jeder Endboss hat sein eigenes Gebiet |
-| [B-1386](B-1386-menueklaenge-weich-und-warm.md) | CLI | Idee | mittel | eingeplant | NW9 | Die Menüklänge sind weich und warm |
-| [B-1387](B-1387-radar-im-fluss.md) | CLI | Idee | hoch | eingeplant | NW9 | Das Radar ist wieder da, unten im Fluss über die ganze Breite |
-| [B-1390](B-1390-waldrand-fliessend.md) | CLI | Problem | mittel | eingeplant | NW9 | Waldrand und Sonnenstrahlen gehen fließend in die Landschaft über |
 | [B-1393](B-1393-hintergruende-deutlich-verschieden.md) | CLI | Idee | mittel | eingeplant | TI3 | Jede Landschaft hat mehrere deutlich verschiedene Hintergründe |
 | [B-1394](B-1394-mehr-wahrzeichen-in-allen-ebenen.md) | CLI | Idee | mittel | eingeplant | TI3 | Mehr Wahrzeichen auf der Spielebene, in allen Ebenen und Welten |
-| [B-1395](B-1395-kristall-adern-erkennbar.md) | CLI | Idee | hoch | eingeplant | NW9 | Man sieht auf den ersten Blick, wo man abbauen kann |
-| [B-1396](B-1396-trupp-mit-abstand.md) | SIM | Idee | hoch | eingeplant | NW9 | Eigene Leute stehen nie übereinander, sondern als lockerer Trupp |
 | [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | eingeplant | NW10 | KI der eigenen Leute prüfen und verbessern |
 | [B-1399](B-1399-cheat-menue-im-neuen-look.md) | CLI | Idee | mittel | eingeplant | NW4 | Das Cheat-Menü im Spiel passt zur gemalten Oberfläche und hat kleinere Schrift |
-| [B-1402](B-1402-vorschau-zeigt-welten.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Welten mit Inseln, Ebenen und Codes |
-| [B-1403](B-1403-vorschau-zeigt-gebaeude.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Gebäude je Hub-Stufe mit Werten und Codes |
-| [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
-| [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
-| [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
-| [B-1414](B-1414-gebaeudeseite-je-welt-gliedern.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Gebäudeseite der Vorschau ist je Welt gegliedert |
-| [B-1415](B-1415-gemerkte-aenderungen-auf-der-startseite.md) | DEV | Idee | mittel | eingeplant | NW11 | Gemerkte Änderungen stehen auf der Startseite und lassen sich bearbeiten |
 | [B-1417](B-1417-eigene-welten-mit-gemalter-landschaft-und-siedlung.md) | CLI | Idee | hoch | eingeplant | TI4 | Ägypten, Sengoku und Britannien haben ihre eigene gemalte Landschaft und Siedlung |
 | [B-1418](B-1418-besondere-bauten-je-welt.md) | SIM | Idee | mittel | eingeplant | TI6 | Jede eigene Welt hat besondere Bauten mit eigener Wirkung |
-| [B-1420](B-1420-leute-gehen-natuerlich.md) | CLI | Idee | hoch | eingeplant | NW8 | Bürger und Truppen gehen und laufen natürlich |
-| [B-1421](B-1421-vorschau-seite-reittiere.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau hat eine Seite Reittiere |
 | [B-1422](B-1422-neun-reittiere-gemalt.md) | PAP | Idee | mittel | eingeplant | TI5 | Die neun fehlenden Reittiere sind gemalt |
 | [B-1423](B-1423-reittiere-in-den-welten-verteilt.md) | SIM | Idee | mittel | eingeplant | TI5 | Alle Reittiere sind in den Welten zu finden |
 | [B-1427](B-1427-alte-grafik-komplett-abbauen.md) | CLI | Idee | hoch | eingeplant | NW14 | Das Spiel lädt nur noch gemalte Bilder, Papier und Rig sind entfernt |
 | [B-1429](B-1429-texte-mit-alten-preisen-und-wegen.md) | INF | Idee | niedrig | eingeplant | NW6 | Regeltexte nennen heutige Preise, Werkstätten und Wege |
-| [B-1430](B-1430-eiswall-knistert-muenzen-klimpern.md) | CLI | Idee | mittel | eingeplant | NW9 | Der Eiswall knistert vor Kälte, Münzen klimpern wie echtes Gold |
+| [B-1430](B-1430-eiswall-knistert-muenzen-klimpern.md) | CLI | Idee | mittel | eingeplant | TI2 | Der Eiswall knistert vor Kälte, Münzen klimpern wie echtes Gold |
 | [B-1431](B-1431-ninja-dojo-in-sengoku.md) | SIM | Idee | mittel | eingeplant | TI6 | Das Ninja-Dojo macht aus Kriegern Ninjas im Hinterhalt |
 | [B-1432](B-1432-info-schild-neben-jedem-gebaeude.md) | CLI | Idee | mittel | eingeplant | NW3 | Ein kleines Schild neben jedem Gebäude öffnet eine Tafel mit allem Wichtigen |
 | [B-1433](B-1433-schild-am-reittier-gatter.md) | CLI | Idee | mittel | eingeplant | TI5 | Vor jedem Reittier-Gatter zeigt ein Schild Preis und Stärken des Tieres |
@@ -81,7 +63,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1462](B-1462-intro-als-spielszene.md) | CLI | Idee | mittel | eingeplant | NW19 | Das Intro läuft als Szene in Spielgrafik und startet aus dem Hauptmenü |
 | [B-1463](B-1463-handwerker-wechselt-werkzeug.md) | CLI | Idee | mittel | eingeplant | NW19 | Der Handwerker trägt Hammer oder Axt je nach Tätigkeit, Bürger tragen keine Waffe |
 | [B-1464](B-1464-projektstatus-folgt-arbeit.md) | DEV | Problem | mittel | eingeplant | NW20 | Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt |
-| [B-1465](B-1465-vorwarnung-endboss-nahkampf-zu-knapp.md) | SIM | Problem | mittel | eingeplant | NW7 | Aus dem Nahkampf reicht die Vorwarnung gegen die Endbosse nicht zum Ausweichen |
+| [B-1465](B-1465-vorwarnung-endboss-nahkampf-zu-knapp.md) | SIM | Problem | mittel | eingeplant | TI2 | Aus dem Nahkampf reicht die Vorwarnung gegen die Endbosse nicht zum Ausweichen |
+| [B-1466](B-1466-abnahme-laeufe-nw7.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW7 |
 
 ## Archiv
 

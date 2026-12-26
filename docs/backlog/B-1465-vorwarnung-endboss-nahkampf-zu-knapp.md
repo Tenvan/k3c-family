@@ -5,7 +5,7 @@
 - **Prio:** mittel
 - **Umgebung:** ?
 - **Status:** eingeplant
-- **Sprint:** NW7
+- **Sprint:** TI2
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf

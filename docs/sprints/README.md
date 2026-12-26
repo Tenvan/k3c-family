@@ -9,11 +9,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
-| NW7 | SIM, CLI | NAC | Flächenschläge kündigen sich an, Lava in jeder Partie | – | `aktiv/NW7-vorwarnung-und-lava/` |
-| NW8 | SIM, CLI, PAP | NAC | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | – | `aktiv/NW8-seekarte-bossgebiete-treppen/` |
-| NW9 | SIM, CLI | NAC | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | – | `aktiv/NW9-befunde-vom-anspielen/` |
 | NW10 | SIM, CLI | NAC | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | – | `aktiv/NW10-ki-der-eigenen-leute/` |
-| NW11 | DEV | NAC | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | – | `aktiv/NW11-vorschau-zeigt-welten-und-gebaeude/` |
 | NW5 | CLI, PLAT, INF | NAC | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | – | `aktiv/NW5-spiel-schulden-portierung/` |
 | NW6 | DEV, SIM, INF, PLAT | NAC | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | – | `aktiv/NW6-werkzeug-und-daten-schulden/` |
 | NW14 | CLI | NAC | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | – | `aktiv/NW14-alte-grafik-abbauen/` |
@@ -542,3 +538,7 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | TI1 | Fundament der Ebenen und Höhlenlandschaft | `erledigt/TI1-fundament-und-hoehlenlandschaft/` |
 | AB1 | Abnahmen am Gerät: Sammlung der offenen Abnahmen | `erledigt/AB1-abnahmen-am-geraet-sammlung/` |
 | NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | `erledigt/NW15-spielstand-und-regel-fehler/` |
+| NW7 | Flächenschläge kündigen sich an, Lava in jeder Partie | `erledigt/NW7-vorwarnung-und-lava/` |
+| NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | `erledigt/NW8-seekarte-bossgebiete-treppen/` |
+| NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | `erledigt/NW9-befunde-vom-anspielen/` |
+| NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | `erledigt/NW11-vorschau-zeigt-welten-und-gebaeude/` |

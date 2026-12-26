@@ -1,6 +1,6 @@
 # NW9 · SIM, CLI · Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI
 - **Reife:** bereit
@@ -92,7 +92,7 @@ keine
 | NW9.1 | `NW9.1-werte-und-flaschenpost.md` | Umsetzung | autonom | fertig |
 | NW9.2 | `NW9.2-radar-im-fluss.md` | Umsetzung | autonom | fertig |
 | NW9.3 | `NW9.3-waldrand.md` | Umsetzung | autonom | fertig |
-| NW9.4 | `NW9.4-menueklaenge.md` | Umsetzung | autonom | blockiert |
+| NW9.4 | `NW9.4-menueklaenge.md` | Umsetzung | autonom | fertig |
 | NW9.5 | `NW9.5-lager-aussen-camps-oben.md` | Umsetzung | autonom | fertig |
 | NW9.6 | `NW9.6-trupp-mit-abstand.md` | Umsetzung | autonom | fertig |
 | NW9.7 | `NW9.7-review.md` | Review | autonom | fertig |
@@ -104,6 +104,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: AC-01 bis AC-15 und AC-17 aus den Sessions, AC-07 von 🧑 an Claude delegiert (NW9.7). AC-16 (Eiswall, Goldmünzen) verschoben mit B-1430 nach TI2. Abnahme-Ticket: B-1438.

@@ -1,6 +1,6 @@
 # NW8 · SIM, CLI, PAP · Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM, CLI, PAP
 - **Reife:** bereit
@@ -102,6 +102,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: AC-01 bis AC-08 und AC-10 bis AC-15 aus den Sessions, AC-09 von 🧑 an Claude delegiert (NW8.7). Gemalte Reittiere (B-1372) nach TI5 verschoben. Abnahme-Ticket: B-1436.
