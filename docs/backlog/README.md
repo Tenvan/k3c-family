@@ -74,6 +74,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1447](B-1447-ankunft-ohne-schaden-solange-schwarz.md) | SIM | Problem | mittel | eingeplant | TI2 | Beim Wechsel der Ebene trifft den Monarchen nichts, solange sein Bild schwarz ist |
 | [B-1448](B-1448-haeuser-entstehen-von-selbst.md) | SIM | Idee | mittel | eingeplant | NW17 | Häuser entstehen mit der Hub-Stufe von selbst, niemand kauft sie |
 | [B-1449](B-1449-spielstaende-major-minor-patch.md) | SIM | Idee | mittel | eingeplant | NW17 | Spielstände tragen Major, Minor und Patch, unladbare verschwinden beim Start |
+| [B-1450](B-1450-abnahme-laeufe-nw17.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW17 |
 
 ## Archiv
 

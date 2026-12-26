@@ -69,7 +69,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | verworfen |
-| NW17.2 | `NW17.2-review.md` | Review | autonom | offen |
+| NW17.2 | `NW17.2-review.md` | Review | autonom | in Arbeit |
 | NW17.3 | `NW17.3-haeuser-frei-verteilen.md` | Umsetzung | autonom | fertig |
 | NW17.4 | `NW17.4-haeuser-entstehen-von-selbst.md` | Umsetzung | autonom | fertig |
 | NW17.5 | `NW17.5-spielstaende-versionieren.md` | Umsetzung | autonom | fertig |
