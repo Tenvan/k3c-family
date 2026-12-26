@@ -164,6 +164,8 @@ pub fn step_offers(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>) {
             let t = &mut w.troops[ti];
             t.profession.clone_from(&offer.kind);
             t.work_site = if prof.max_per_building > 0 { sid } else { 0 };
+            // B-1456: Ohne Gürtel baut niemand, und mit Beruf holt er keinen mehr: Der Baumeister bringt ihn mit
+            t.hammer |= v.native_rules && offer.kind == "builder";
             let (kind, tx) = (t.profession.clone(), t.x);
             emit(w, "trained", event(json!({"kind": kind, "x": unit_x(tx)})));
         }

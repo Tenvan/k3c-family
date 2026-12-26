@@ -111,6 +111,7 @@ mod save_testutil;
 mod saver;
 #[cfg(test)]
 mod saver_tests;
+mod shelfwatch;
 mod skills;
 #[cfg(test)]
 mod skills_tests;

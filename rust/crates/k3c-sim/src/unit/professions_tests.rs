@@ -275,6 +275,22 @@ fn ausbildung_trifft_den_naechsten_freien_bauern() {
     let _ = sid;
 }
 
+/// B-1456: Der Baumeister kann bauen, also trägt er nach der Ausbildung den Gürtel; der Bergmann nicht.
+#[test]
+fn baumeister_bekommt_den_guertel() {
+    for (kind, belt) in [("builder", true), ("miner", false)] {
+        let mut w = bare_world();
+        let v = values(&w);
+        let o = offer_of(&mut w, &v, kind);
+        let sx = w.sites[o.site].x;
+        let near = add_peasant(&mut w, sx + 1.0, "");
+        w.sites[o.site].offer_paid = vec![0; o.offers.len()];
+        w.sites[o.site].offer_paid[o.idx] = profession(&v, kind).cost.gold;
+        step_offers(&mut w, &v, None);
+        assert_eq!(w.troops[near].hammer, belt && v.native_rules, "{kind}");
+    }
+}
+
 /// (a) Bergmann: 1/workFactor der Zeit an Fels, Kupfererz und Adern (Go: `gather` braucht RU14 und RU18).
 #[test]
 fn bergmann_baut_schneller_ab() {
