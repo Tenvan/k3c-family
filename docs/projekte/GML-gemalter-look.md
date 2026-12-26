@@ -1,7 +1,7 @@
 # GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang
 
-- **Status:** aktiv
-- **Rang:** 2
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel
