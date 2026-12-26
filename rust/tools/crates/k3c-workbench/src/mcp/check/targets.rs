@@ -95,8 +95,8 @@ pub(super) static TARGETS: &[CheckTarget] = &[
 /// Beschreibung von `check_run`; sie nennt den Katalog oben (B-788: Basis HEAD, zwei Stufen, Teilaufgaben).
 pub(super) const CHECK_RUN_DESCRIPTION: &str = "Führt eine Prüfung aus einem festen Katalog aus (task:check, \
     task:test, task:typecheck, task:lint, task:build, task:check:diff, task:check:diff:plan, task:check:diff:js, \
-    task:check:dev) und antwortet mit Exit-Code, Dauer und nur den Fehlerzeilen. task:check:dev prüft Workbench und \
-    Studio (Frontends mit Vitest, Tests und Lint der Rust-Werkzeuge) und braucht task install. task:check:diff prüft \
+    task:check:dev) und antwortet mit Exit-Code, Dauer und nur den Fehlerzeilen. task:check:dev prüft die Workbench \
+    (Frontend mit Vitest, Tests und Lint der Rust-Werkzeuge) und braucht task install. task:check:diff prüft \
     nur, was die geänderten Dateien gegenüber der Basis HEAD brauchen (vor jedem Commit), in zwei Stufen: Stufe 1 \
     Regel-Tests, Lint, Typecheck, cargo fmt und clippy; Stufe 2 nur nach grüner Stufe 1 die Tests der geänderten \
     Pakete. task:check:diff:plan zeigt nur die Schritte, task:check:diff:js wiederholt nach einem roten Lauf nur die \

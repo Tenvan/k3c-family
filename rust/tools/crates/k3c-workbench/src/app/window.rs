@@ -15,7 +15,7 @@ use crate::platform;
 /// Name des Fensters; `capabilities/default.json` gilt für ihn.
 const WINDOW: &str = "main";
 const TITLE: &str = "K3C Workbench";
-/// Maße wie `assetkit/windowstate`.
+/// Maße des Fensters.
 const SIZE: (f64, f64) = (1280.0, 800.0);
 const MIN_SIZE: (f64, f64) = (900.0, 600.0);
 /// `--night-1`.

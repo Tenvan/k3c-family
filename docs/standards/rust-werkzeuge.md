@@ -1,5 +1,7 @@
 # Leitfaden: Werkzeuge nach Rust (RU66 bis RU71)
 
+> Das Studio ist entfernt (Entscheidung 016); von den Werkzeugen bleibt die Workbench. Aussagen zum Studio sind Historie.
+
 **Seit RU71 gelten die festen Ports, Go ist entfernt** (letzter Stand im Tag `go-werkzeuge-final`); was unten die Übergangszeit regelt, ist Historie.
 
 Verbindlich für alle Sessions der Sprints RU66, RU67, RU69, RU70 und RU71 (Entscheidung 014, angenommen 🧑 2026-11-26).

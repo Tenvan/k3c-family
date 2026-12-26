@@ -1,5 +1,7 @@
 # Standard: Asset-MCP-Tools, Oberfläche (RPC) und Prompt-Vorlagen
 
+> **Überholt** seit dem Wegfall des Studios (Entscheidung 016): die `assets_*`-Tools und die Oberfläche gibt es nicht mehr. Der Text bleibt bis zum Ende der alten Grafik (NW12) als Vertrag der Fixtures unter `tools/paper`.
+
 Stand: 2026-11-06 (PV1.4) · Entscheidung [`005`](../decisions/005-papierschnitt-assets-mcp.md) › 4–7 · Domäne PAP ·
 Spec, Stil-Datei, CLI und Ausgabe: [`paper-spec.md`](paper-spec.md) · Attrappen: `tools/paper/fixtures/`
 

@@ -2,9 +2,8 @@
 
 Entwickler-Werkzeug des Spiels K3C. Diese Tools ersetzen Shell-Befehle und Dateilesen, weil sie nur das Wichtige
 zurückgeben. Die Gliederung folgt der gemeinsamen Spec der Workbench-Seiten (`docs/standards/workbench-seiten.md`).
-Zuständig für Entwicklung, Planung, Prüfläufe, Dienste und Logs. Welten, Inseln, Chunks, Hub, Assets, der
-Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Berichte, Spielstände) liegen im MCP-Server
-`k3c-studio`; dieser Server kennt nur die Tools unten.
+Zuständig für Entwicklung, Planung, Prüfläufe, Dienste und Logs. Welten und Gebäude werden direkt in `data/` geändert und
+mit `k3c-game sim world|hub` geprüft; Läufe, Level und Berichte gehen über `task balance:…` (Entscheidung 016).
 
 ## Regeln für alle Tools
 
@@ -96,7 +95,7 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
 
 ## 2. Dienste & Logs
 
-- Dienste aus `services.json` (Studio, Vorschau, Spiel) nie per Shell starten: `svc_status` zuerst, dann `svc_start {service, waitSeconds?}`,
+- Dienste aus `services.json` (Vorschau, Spiel) nie per Shell starten: `svc_status` zuerst, dann `svc_start {service, waitSeconds?}`,
   `svc_stop {service, force?}`, `svc_restart {service, confirm: true}`; alle auf einmal mit `svc_start_all` und
   `svc_stop_all`.
 - Läuft ein Dienst, antwortet aber nicht: `svc_health {service}`. Scheitert ein Start am Port: `ports_status`.
@@ -117,7 +116,7 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
 
 - `task_list {namespace?, query?}`: Taskfile-Baum; jeder Task ist mit `task_start` startbar, es gibt kein Freigabe-Schloss.
 - `task_start {task, args?}` kehrt sofort zurück; `task_status`, `task_output {task, limit?, since?}`, `task_stop {task}`.
-- Wer auf das Ende warten will, nimmt `check_run`. Testläufe nie über `task balance`, sondern über den MCP-Server `k3c-studio`.
+- Wer auf das Ende warten will, nimmt `check_run`. Lauf-Aufgaben `balance:…` sind gesperrt (Sim-Sperre, Beschluss 🧑 2026-11-11).
 
 ## Projektspezifisch
 
@@ -141,5 +140,5 @@ Level-Generator sowie Balancing und Simulation (Testläufe, Engine-Läufe, Beric
 
 ### Balancing und Simulation
 
-- Testläufe, Engine-Läufe, Replays, Berichte und Spielstände (Balancing, Simulation, Spieldaten) liegen seit WZ63.5 im
-  MCP-Server `k3c-studio`; dort stehen auch die Regeln dazu, die Sim-Sperre (Beschluss 🧑 2026-11-11) eingeschlossen.
+- Testläufe, Replays, Berichte und Level laufen über `task balance:…` (`tools/simrun`); die Sim-Sperre (Beschluss 🧑
+  2026-11-11) und die Schreibgrenze stehen in `docs/arbeitsweise.md` › Sim, Balance und Gen.

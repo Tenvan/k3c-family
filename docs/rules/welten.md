@@ -110,21 +110,6 @@ Insel, Tiefe und Platz. `hub.sitePlacement` bleibt gesperrt.
 Mauer; `offsetUnits` des Lagers wirkt dann nicht. Wer auf dem Platz vor der innersten Mauer steht (im Standard Heilplatz und
 Rüstkammer), rückt auf den nächsten freien Platz zur Burg (`materialien-gebaeude.md` § 3).
 
-### 1.4 Einheit und Bereich in der Werte-Tabelle
-
-Die Ansicht „Werte“ des Studios bekommt je Zahlenfeld Metadaten aus **einer** Stelle im Backend
-(`rust/tools/crates/k3c-studio/src/world/value_meta.rs`, B-1177). Die Tabelle zeigt die Einheit, prüft den Bereich beim
-Tippen und bietet bei bekanntem Min **und** Max einen Regler. Die Prüfung der Spiel-EXE beim Schreiben (§ 1.2) bleibt
-maßgeblich; ein Test hält jede gemeldete Grenze mit ihr gleich. Wo die Engine keine Grenze prüft, gibt es keine.
-
-| Angabe | Regel |
-|---|---|
-| Einheit | nach Feldname: `…Units` → Units, `…Seconds` → Sekunden, `…Factor`/`…Multiplier` → Faktor, `…Share` → Anteil, `hp` → HP, `everyNights` → Nächte, `everyVisits` → Besuche, `days`, `stayDays`, `everyDays`, `everyDaysWithTavern` → Tage, Gold-Felder → Gold, unter `cost`/`gate` das Material; sonst keine |
-| `waves`: `perExtraPlayer`, `bossHpPerExtraPlayer` | ≥ 0 |
-| `events`, `welt-events` | `everyNights`, `everyVisits`, `fullMoon.wolfShare`, `fullMoon.rewardGold`, `merchantRaid.rewardMaterial` ≥ 0; Faktoren von `bloodMoon`, `raid` (auch `share`), `sandstorm`, `fog` > 0 |
-| `hub.sites`, `hub.islandSites`: `hubLevel` | 1 … Zahl der Hub-Stufen |
-| `hub.sites`, `hub.islandSites`: `offsetUnits` | innerhalb ± halbe `hubWidthUnits` des schmalsten Bioms (Grenzen ausgeschlossen); Abstände zwischen Plätzen prüft erst das Schreiben |
-
 ## 2. Format
 
 **Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht in ihrer Welt-Datei (`features.mount`, Katalog-ID aus `data/mounts.json`; heute `sengoku` und `nil`). Regeln: [`monarch.md`](monarch.md) § 7.
@@ -348,7 +333,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), Empfehlung 2 der Session W
 
 | Regel | Begründung | Daten |
 |---|---|---|
-| **Welt-ID** und **Insel-ID** folgen dem Muster `^[a-z0-9][a-z0-9-]{0,31}$` (Kleinbuchstaben, Ziffern, Bindestrich, 1–32 Zeichen, nicht mit Bindestrich beginnend), wie im Asset-Studio (`tools/k3c-studio/backend/app_world_files.go` › `worldID`). | Die Welt-ID ist Dateiname: kein Pfadzugriff über die ID, keine Groß-/Kleinschreibungs-Falle unter Windows. | – |
+| **Welt-ID** und **Insel-ID** folgen dem Muster `^[a-z0-9][a-z0-9-]{0,31}$` (Kleinbuchstaben, Ziffern, Bindestrich, 1–32 Zeichen, nicht mit Bindestrich beginnend). | Die Welt-ID ist Dateiname: kein Pfadzugriff über die ID, keine Groß-/Kleinschreibungs-Falle unter Windows. | – |
 | Die Welt-ID ist eindeutig, weil sie der Dateiname ist; `standard` ist die Standard-Welt und wird nicht neu angelegt. | Eine Datei je Welt. | `data/worlds/` |
 | Die Insel-ID ist **eindeutig je Welt**, über Welten hinweg frei: `island1` darf in jeder Welt vorkommen und meint jeweils die Insel dieser Welt. | Inseln erbt eine Welt nicht (`extends` gilt nur für Basis-Werte, § 1); eine Kopie der Standard-Welt behält ihre IDs. | – |
 | IDs ändern sich nach dem ersten Spielstand nicht mehr; Umbenennen im Editor ändert nur `name`. Wer eine ID ändert, macht Spielstände dieser Insel unladbar (§ 5). | Die ID ist der Verweis im Spielstand. | – |
@@ -377,7 +362,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), Empfehlung 4 der Session W
 |---|---|---|
 | **Eingebettet** ist nur die Standard-Welt: `data/embed.go` nennt `worlds/standard.json` ausdrücklich (kein Muster `worlds/*.json`). Die Standard-Welt kommt auch im Dev-Mode aus der Einbettung. | Lokale Entwürfe landen nie in einem Build; Golden und CI rechnen immer mit derselben Standard-Welt. | `data/embed.go` |
 | Die Sim lädt eine Welt über einen **Parameter** (Welt-Daten), nicht über die globale Liste `islandDefs`; ohne Angabe gilt `standard`. | Mehrere Räume spielen gleichzeitig verschiedene Welten. | `engine/sim/` |
-| **Weitere Welten** liest `engine/room` nur im **Dev-Mode** (`Manager.Dev`) **frisch von der Platte** aus `Manager.Worlds` (`<id>.json`; der Welt-Betrachter der Workbench setzt `data/worlds` des Checkouts, `tools/k3c-studio/internal/studioview`), bei jedem Anlegen und jedem Laden eines Raums, mit der Prüfung aus § 3. Ohne Dev-Mode oder ohne Ordner gibt es nur `standard`. Das native Spiel setzt den Ordner heute nicht (nur `standard`); Spielserver, `K3C_DEV` und `K3C_WORLDS_DIR` sind mit dem Spielserver entfallen (B-850) | Eine im Studio gespeicherte Welt startet ohne Neubau; Spielende sehen keine Entwürfe. | `engine/room/worlds.go` |
+| **Weitere Welten** liest `engine/room` nur im **Dev-Mode** (`Manager.Dev`) **frisch von der Platte** aus `Manager.Worlds` (`<id>.json`), bei jedem Anlegen und jedem Laden eines Raums, mit der Prüfung aus § 3. Ohne Dev-Mode oder ohne Ordner gibt es nur `standard`. Das native Spiel setzt den Ordner heute nicht (nur `standard`); Spielserver, `K3C_DEV` und `K3C_WORLDS_DIR` sind mit dem Spielserver entfallen (B-850) | Eine geänderte Welt startet ohne Neubau; Spielende sehen keine Entwürfe. | `engine/room/worlds.go` |
 | Der Raum wählt die Welt **beim Anlegen** (Standard `standard`, Wahl nur im Dev-Mode) und behält die geladene Welt, solange er läuft; Änderungen an der Datei gelten erst für neu angelegte oder neu geladene Räume. Unbekannte oder ungültige Welt beim Anlegen → Raum wird nicht angelegt, der Fehler nennt die Welt (`Welt "nordmeer" unbekannt` bzw. die Meldung aus § 3). | Ein laufender Raum ändert seine Regeln nicht unter den Spielern. | `engine/room/` |
 | **Wertesatz je Raum:** Beim Anlegen und Laden löst der Raum die Welt einmal zu ihrem Wertesatz auf (`sim.ResolveWorld`, Kette über `extends` aus demselben Welten-Ordner); Insel und alle Stufen rechnen danach nur mit ihm, nie mit globalen Werten, auch nach dem Inselwechsel. Ohne Overrides in der Kette gilt der Basis-Wertesatz (byte-gleich, folgt dem Balancing-Tester `UseData`). Ungültige Overrides → Raum wird nicht angelegt bzw. Stand nicht geladen, Meldung aus § 1.2. Zwei Räume mit verschiedenen Welten beeinflussen sich nicht. Gegen die Basis geprüft bleiben: Spielstand-Format (Truppenarten, Berufe, Rüstungsstufen, Tier-Gating), Kandidaten-hub.json, `events.json`, Skill-Katalog. Quelle: B-681, entschieden von Claude (autonom, BAL8.2). | Mehrere Räume spielen gleichzeitig verschiedene Welten; Auflösung einmal je Raum kostet je Tick nichts. | `engine/sim/world_values_room.go`, `engine/room/worlds.go` |
 | **Inselwechsel:** Nach dem Endboss der Insel geht es zur **nächsten Insel der Welt-Datei** (`stufen.md` § 1); das Ziel des Raums (Siegvariante) gilt wie heute nur auf der letzten Insel der Welt (`engine/sim/island_victory.go`). Der Seed der nächsten Insel bleibt aus Spiel-ID und Listenplatz gebildet (Golden unverändert). Abfahrt ist am Hafen der Insel mit fertigem Schiff (`stufen.md` § 1, B-637). Gilt mit 2 Spielern gleichzeitig wie mit einem. | Reihenfolge der Inseln = Reihenfolge der Liste. | `islands` |
@@ -431,7 +416,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), Empfehlung 5 der Session W
 | Das Spielpaket (`task build`/`buildall` → `dist/k3c-game/`) enthält alle Spieldaten samt der lokalen Welten als `data/` neben der EXE; das Spiel liest diesen Ordner ohne `K3C_DATA_DIR` (`data/embed.go`). Quelle: 🧑 2026-11-15. | Das Paket ist vollständig lauffähig und lässt sich weitergeben. | `native/Taskfile.yml` › `game:dist` |
 | Eine weitere Welt einchecken entscheidet 🧑; dann bekommt `.gitignore` eine eigene Ausnahme `!data/worlds/<id>.json`, und die Welt ist eine REG-Änderung mit Begründung im Commit. | Bewusste Entscheidung statt Nebeneffekt. | `.gitignore` |
 | Eine geänderte Standard-Welt ist eine REG-Änderung durch 🧑 (`task go:golden` nur bei gewollter Änderung), wie die Planung (`geplante-chunks.md` § 6). Quelle: B-488 › Regeln. | Golden ändert sich nur gewollt. | `data/worlds/standard.json` |
-| Das Balancing des Studios ändert als Quelldateien nur Welt-Dateien (`data/worlds/*.json`), Ausgaben nur unter `reports/`; der Wächter im Studio lehnt alles andere ab. Braucht es Änderungen an Code oder anderen Daten, zeigt Claude zuerst den Plan im Chat und wartet auf die Freigabe von 🧑, auch bei automatischem Balancing. Quelle: 🧑 2026-11-22, WZ63.7. | Balancing justiert Welten; Regeln und Code ändern sich nur bewusst. | `tools/k3c-studio/internal/balance/writeguard.go` |
+| Das Balancing ändert als Quelldateien nur Welt-Dateien (`data/worlds/*.json`), Ausgaben nur unter `reports/`. Braucht es Änderungen an Code oder anderen Daten, zeigt Claude zuerst den Plan im Chat und wartet auf die Freigabe von 🧑, auch bei automatischem Balancing. Quelle: 🧑 2026-11-22, WZ63.7. | Balancing justiert Welten; Regeln und Code ändern sich nur bewusst. | `tools/simrun` (schreibt nur unter `reports/`) |
 
 ## 8. Begriffe im Code
 

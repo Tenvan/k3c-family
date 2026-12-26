@@ -59,7 +59,7 @@ U+2029 als `<`, `>`, `&`, ` `, ` `, Zahlen in Texten über `k3c_det::golden:
 ## Aufruf aus einer Konsole
 
 Die Release-EXE ist ohne Konsolenfenster gebaut (NW5.7, B-1141). Aus einer Konsole gestartet schreibt sie weiter dorthin;
-Umleitungen, Pipes und Exit-Codes gelten wie zuvor für Programme, die sie starten und warten (Studio, Workbench, bun,
+Umleitungen, Pipes und Exit-Codes gelten wie zuvor für Programme, die sie starten und warten (Workbench, bun,
 `task`), für Git Bash und für Skripte in `cmd`. Ausnahmen, weil die Shell auf Programme ohne Konsole nicht wartet:
 
 - **`cmd` von Hand:** Die Eingabe kommt sofort zurück, die Ausgabe folgt darunter. `start /wait` wartet.
@@ -144,7 +144,7 @@ erst nach der Rechenphase.
 
 ## Aufgaben (`task balance:…`, NW12.1)
 
-`tools/simrun` ruft die EXE über die Aufgaben des Namensraums `balance` auf (Ersatz der Studio-Werkzeuge:
+`tools/simrun` ruft die EXE über die Aufgaben des Namensraums `balance` auf (Entscheidung 016;
 `docs/arbeitsweise.md` › Sim, Balance und Gen). Schalter stehen hinter `--`; unbekannte Schalter und Werte außerhalb der
 Grenzen lehnt es ab, bevor etwas startet.
 
@@ -171,7 +171,7 @@ Grenzen lehnt es ab, bevor etwas startet.
 ## Unterschiede zum entfernten Go-CLI `k3c-sim` (seit RU40.4 gelöscht, letzter Stand im Git-Verlauf)
 
 - Präfix `sim`, neue Schalter `--headless`, `--window`, `--speed`, `--data`, `--stop-stdin`.
-- Abbruch über stdin-Ende statt Signal; kein Aufruf im Prozess von Workbench oder Studio (sie starten die EXE).
+- Abbruch über stdin-Ende statt Signal; kein Aufruf im Prozess der Workbench (sie startet die EXE).
 - Rechnet mit der Rust-Sim (Crate `k3c-sim`, `k3c-level`); gleiche Eingabe gibt dieselben Zeilen wie früher Go, geprüft von
   `rust/crates/k3c-game/tests/runs_ref.rs` gegen die eingefrorenen Fixtures `testdata/rust/runs/*.json` (Go schrieb sie bis
   RU40.4; seitdem kein Neuschreiben). Weicht Rust ab, ist das ein Ticket, kein neues Golden.

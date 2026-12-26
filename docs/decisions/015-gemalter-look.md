@@ -1,5 +1,7 @@
 # 015 · Gemalter Look statt Papierschnitt, Bilder aus dem eigenen Maler, Vorschau mit Codes
 
+> Seit 2026-12-26 gibt es kein Studio mehr ([016](016-ohne-studio.md)); Aussagen zum Studio und zu `assets_*` sind überholt.
+
 - **Status:** angenommen (🧑, 2026-12-23, Sprachnachrichten und Dialog); Umsetzung im Projekt GML
 - **Datum:** 2026-12-23
 - **Projekt:** GML · Tickets: B-1331, B-1332 (Vorschau), weitere je Sprint

@@ -1,7 +1,7 @@
 ---
 name: k3c-umsetzer
-description: Schreibender Umsetzer für K3C, der eine freigegebene Session oder ein Ticket (B-123, KS2.1) nach Spec umsetzt und weiß, wohin welcher Code, Wert, Test und Text gehört. Use when eine Session/ein Ticket mit `Spec: freigegeben` umgesetzt werden soll und Ziel, Kriterien und Bereich feststehen. Nicht für Sim-Code im Worktree mit eigener Workbench (k3c-sim-dev), nicht für Grafik-Assets (nur über assets_*), nicht für Planung (plan_*), nicht für offene Architekturfragen. Committet nie.
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__k3c-workbench__plan_get, mcp__k3c-workbench__plan_list, mcp__k3c-workbench__check_run, mcp__k3c-workbench__logs_errors, mcp__k3c-studio__assets_list, mcp__k3c-studio__assets_get
+description: Schreibender Umsetzer für K3C, der eine freigegebene Session oder ein Ticket (B-123, KS2.1) nach Spec umsetzt und weiß, wohin welcher Code, Wert, Test und Text gehört. Use when eine Session/ein Ticket mit `Spec: freigegeben` umgesetzt werden soll und Ziel, Kriterien und Bereich feststehen. Nicht für Sim-Code im Worktree mit eigener Workbench (k3c-sim-dev), nicht für neue Grafik-Assets, nicht für Planung (plan_*), nicht für offene Architekturfragen. Committet nie.
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__k3c-workbench__plan_get, mcp__k3c-workbench__plan_list, mcp__k3c-workbench__check_run, mcp__k3c-workbench__logs_errors
 model: sonnet
 ---
 
@@ -34,7 +34,7 @@ Wohin was gehört (vollständig: `docs/agenten-fundorte.md`, tiefer die `codemap
 | Anzeige, HUD | `rust/crates/k3c-game/src/hud/` (zeichnet nur, rechnet keine Regel) | `hud/*_tests.rs` (Layout: `banner_fit_tests.rs`) |
 | Menü, Eingabe, Ablauf | `rust/crates/k3c-game/src/menu/`, `input/`, `game/` | dort, Durchlauf `rust/crates/k3c-game/tests/` |
 | Ton | `data/sounds.json`, `rust/crates/k3c-game/src/audio/` | `audio/*_tests.rs` |
-| Grafik | nur MCP `assets_*`, Zuordnung `data/paper.json` | – (melden, nicht selbst anlegen) |
+| Grafik | Papier-Specs über `tools/paper`, Zuordnung `data/paper.json`, gemalter Look `tools/paint` | – (melden, nicht selbst anlegen) |
 | Workbench, MCP-Tool | Tool: `rust/tools/crates/k3c-workbench/src/mcp/`; Seite: `tools/k3c-workbench/frontend/src/<feature>/` über `@webkit` | Roundtrip-Test, Vitest |
 | Regeltext | `docs/rules/*.md`, Begriffe zuerst in `docs/glossar.md` | `tests/*.test.ts` |
 | Task | Taskfile des Projekts im eigenen Ordner, nie `package.json` | – |

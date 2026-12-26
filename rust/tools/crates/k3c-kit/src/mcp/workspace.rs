@@ -203,7 +203,7 @@ pub(crate) fn is_worktree_of(dir: &Path, main: &Path) -> bool {
 }
 
 /// Sucht ab `dir` aufwärts die Repo-Wurzel bzw. den Worktree: der Ordner mit der Datei `rust/Cargo.toml` und dem
-/// Ordner `data/`. Gleiche Regel wie `k3c_assetkit::find_root`.
+/// Ordner `data/`.
 pub fn find_root(dir: impl AsRef<Path>) -> Result<PathBuf, String> {
     let mut dir = dir.as_ref();
     loop {

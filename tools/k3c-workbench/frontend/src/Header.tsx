@@ -4,8 +4,7 @@ import { loadPref, savePref } from './lib/prefs';
 import { StatusBadge, Tip } from '@webkit/atoms';
 import { McpBadge, SwitchField } from '@webkit/molecules';
 
-/** Seiten der Workbench (nur Development). Welten-Editor, Assets und Gebäude-Planer sind seit WZ63.3 im Studio
- *  (k3c-studio), die Balancing-Seite seit WZ63.6. */
+/** Seiten der Workbench (nur Development, Entscheidung 016). */
 export const PAGES = ['dienste', 'tasks', 'planung', 'git', 'mcp', 'monitoring'] as const;
 export type Page = (typeof PAGES)[number];
 

@@ -1,5 +1,7 @@
 # 005 · Papierschnitt-Grafik aus Specs, Assets nur über MCP, Review in der Workbench
 
+> Seit 2026-12-26 gibt es kein Studio mehr ([016](016-ohne-studio.md)); Aussagen zum Studio und zu `assets_*` sind überholt.
+
 Stand: 2026-11-06 · Status: **beschlossen (🧑, 2026-11-06, Chat)**, seit 2026-12-23 abgelöst durch [`015`](015-gemalter-look.md); gilt nur noch für Assets, die nicht neu gemalt sind · Projekt: PAP · Ticket: B-699 · Prototyp: [`005/prototyp-monarch-rig.html`](005/prototyp-monarch-rig.html)
 · Löst ab: Pixel-Pipeline (DB32, `tools/buildings`), Studio als eigenes Programm aus 004 (die Datei-Schnittstelle aus 004 bleibt)
 

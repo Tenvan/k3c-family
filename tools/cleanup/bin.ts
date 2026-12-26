@@ -6,7 +6,7 @@ import path from 'node:path';
 /**
  * Die entfernten Programme (B-850, B-887; k3c-sim seit RU40.4; aufraeumen, regeltabelle und soundatlas seit RU71, sie
  * laufen als TypeScript). Nur diese Namen räumt das Werkzeug in bin/ ab. Bewusst fest: keine Muster, keine Eingaben.
- * Vorhandene Programme (k3c-workbench, k3c-studio) stehen nie hier.
+ * Vorhandene Programme (k3c-workbench) stehen nie hier.
  */
 export const REMOVED_PROGRAMS: readonly string[] = [
   'k3c-server',

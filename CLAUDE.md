@@ -1,7 +1,7 @@
 # K3C – Family Three Crowns
 
 Couch-Koop-Side-Scroller im Stil von Kingdom Two Crowns. **Natives Spiel in Rust** (`rust/crates/k3c-game`, Port aus Go, Projekt RSU)
-am PC, Simulation, Level und Balancing ebenfalls in Rust (Entscheidung 011). Workbench und Studio sind Rust mit Tauri 2 (`rust/tools/`, Entscheidung 014); das Studio startet für Läufe die EXE `k3c-game sim …`. Go ist seit RU71 restlos entfernt (letzter Stand im Tag `go-werkzeuge-final`). Browser-Client, Spielserver und Online-Spiel sind entfernt (B-850, WR1). Die Kommunikation mit dem Nutzer ist deutsch.
+am PC, Simulation, Level und Balancing ebenfalls in Rust (Entscheidung 011). Die Workbench ist Rust mit Tauri 2 (`rust/tools/`, Entscheidung 014); ein Studio gibt es nicht mehr (Entscheidung 016). Go ist seit RU71 restlos entfernt (letzter Stand im Tag `go-werkzeuge-final`). Browser-Client, Spielserver und Online-Spiel sind entfernt (B-850, WR1). Die Kommunikation mit dem Nutzer ist deutsch.
 
 - Design & Regeln: `docs/game-design.md` (nur bei Bedarf lesen)
 - Aktueller Stand & nächste Schritte: `docs/roadmap.md`
@@ -27,9 +27,8 @@ am PC, Simulation, Level und Balancing ebenfalls in Rust (Entscheidung 011). Wor
   Freigabe (`Spec: freigegeben`) und manuelle Abnahmen nur durch den Nutzer; Ausnahme: Sagt der Nutzer ausdrücklich „autonom abarbeiten“, darf Claude Specs freigeben (Feld `Freigabe`: „autonom, Claude“), offene Fragen mit Default entscheiden und im Nachgang melden; manuelle Abnahmen bleiben beim Nutzer. **Klasse A** (Typ Problem oder Schuld, Domäne DEV, INF oder PAP, ohne Spielregeln, Protokoll, Spielstand-Format, neue Abhängigkeit) gibt Claude dauerhaft selbst frei („Klasse A, Claude“) und meldet gesammelt. Details: `docs/arbeitsweise.md` › SDD.
 - **Spielstruktur (003):** Ein Raum hat einen Spielstand mit n Inseln, jede Insel n Stufen; Stufen sind pro Spieler frei begehbar und laufen alle weiter. Die Simulation rechnet eine Insel mit mehreren Stufen im selben Takt, Einzelwechsel je Spieler und einem Material-Vorrat je Insel (`rust/crates/k3c-sim/src/island`, SP12–SP14); noch offen: mehrere Inseln und Inselwechsel (B-103). Regeln: `docs/rules/stufen.md`.
 - Architektur-Entscheidungen: `docs/decisions/`. Es gelten:
-  **004: Asset-Studio getrennt vom Spiel**, Schnittstelle sind die Dateien.
-  **005: Papierschnitt-Grafik aus Specs**, Assets nur über MCP `assets_*` (Server `k3c-studio`), Review im Bereich Assets des
-  Studios; die Workbench hat keine Assets.
+  **016: Kein Studio.** Änderungen an Spiel, Welten und Gebäuden entstehen im Gespräch, die Vorschau zeigt nur; 004 ist überholt.
+  **005: Papierschnitt-Grafik aus Specs**, abgelöst durch 015; Specs pflegt nur noch `tools/paper`.
   **011: Spiel und Simulation in Rust.** Der letzte Stand des Go-Spiels steht im Tag `go-referenz-final`, Bau und Messung beschreibt `docs/standards/go-referenz.md`.
   **012: Port-Orakel ist das Verhalten, nicht Bit-Gleichheit.** **013: Neue Mechaniken nur in Rust** (Entwurf, Annahme durch Ralf offen).
   **014: Werkzeuge in Rust mit Tauri 2.** 001 und 008 (Spiel in Go) sind überholt.
@@ -46,20 +45,19 @@ task install       # Abhängigkeiten holen
 task test          # Vitest (Regeln, Planung, Papierschnitt); Filter: task test -- planning
 task check:diff    # nur was die geänderten Dateien dieses Commits brauchen (einmal vor jedem Commit; Basis HEAD, Tests nur der geänderten Crates; Teilaufgaben check:diff:plan, :js, :rust)
 task check         # Lint + Typecheck + Tests der Wurzel (tests/, tools/paper), parallel
-task check:dev     # k3c-workbench und k3c-studio: Frontends, tools-rust:test und :lint
+task check:dev     # k3c-workbench: Frontend, tools-rust:test und :lint
 task check:all     # alles inklusive Build
 task build         # Rust-Spiel bauen (wie rust:game:build, Paket nach dist/k3c-game/; Einzelschritte rust:game:exe, :run, :dev)
-task buildall      # alle EXE bauen: Workbench und Studio nach bin/, Rust-Spiel samt Grafik und data/ (alle Welten) nach dist/k3c-game/; laufende EXE vorher schließen; weitergebbar erst mit LIZENZEN.txt im Rust-Paket (Ticket in RU35)
+task buildall      # alle EXE bauen: Workbench nach bin/, Rust-Spiel samt Grafik und data/ (alle Welten) nach dist/k3c-game/; laufende EXE vorher schließen; weitergebbar erst mit LIZENZEN.txt im Rust-Paket (Ticket in RU35)
 task gen:paper    # Papierschnitt-Grafik rendern (nicht eingecheckt, B-737; build und test rufen es selbst auf)
 task vorschau      # Vorschau des gemalten Looks auf 127.0.0.1:5198: Bilder, Filme, Klänge mit Codes; einstellen mit vorschau:zeig, Wünsche mit vorschau:wunsch
 task pages         # GitHub-Pages-Seite nach _site/ (kopiert nur site/, kein Build)
 task k3c-workbench       # Workbench als Client/Server-Dev (Backend --headless MCP 5190, UI-API 8191, Vite 5191 im Browser); Fenster: k3c-workbench:window, EXE: k3c-workbench:build
-task k3c-studio          # Studio (Welten, Assets, Hub) als Client/Server-Dev (Backend --headless MCP 5182, UI-API 8193, Vite 5193); Fenster: k3c-studio:window, EXE: k3c-studio:build
 ```
 
 **Taskfile-Gruppen:** `Taskfile.yml` hält nur die Kernbefehle (Workspace) und die Prüf-Aggregate `check:*`; jedes Projekt hat sein
 Taskfile im eigenen Ordner und erscheint als Namensraum (`task --list`, Tasks-Seite der Workbench): `k3c-workbench` und
-`k3c-studio` (tools/), `rust` (rust/), `tools-rust` (rust/tools/, Rust-Werkzeuge), `balance` (rust/crates/k3c-balance), `vorschau` (tools/preview), `gen`
+(tools/), `rust` (rust/), `tools-rust` (rust/tools/, Rust-Werkzeuge), `balance` (rust/crates/k3c-balance), `vorschau` (tools/preview), `gen`
 (Generatoren: `gen:rules`), `ops` (`ops:aufraeumen`, `ops:backup`). Neue Aufgaben kommen in das Taskfile ihres Projekts,
 nicht in die Wurzel.
 
@@ -72,14 +70,12 @@ Builds (`k3c-workbench:build`) und das Frontend laufen nur bei geänderten Quell
 Spielserver, Lasttest, TUI und Windows-Starter sind entfernt (B-887, Entscheidung B-850): kein Online-Spiel, das Spiel ist nativ.
 Berichte unter `reports/` liest `reports_list`/`report_read`.
 
-**Zwei MCP-Server:** `k3c-workbench` (5180) für Entwicklung, Planung, Prüfläufe, Dienste und Logs; `k3c-studio` (5181) für Welten, Inseln, Chunks, Hub, Assets, `level_generate` und seit WZ63.5 Balancing/Sim mit Berichten und Spielständen (`mcp__k3c-studio__world_*|hub_*|assets_*|sim_*|replay_run|reports_list|report_read|saves_list`, EXE `bin/k3c-studio.exe`); kein Tool steht in beiden.
+**Ein MCP-Server:** `k3c-workbench` (5180) für Entwicklung, Planung, Prüfläufe, Dienste und Logs. Welten und Gebäude ändert Claude in `data/` und prüft sie mit `k3c-game sim world|hub`; Läufe, Level und Berichte gehen über `task balance:…`.
 
 **k3c-workbench zuerst:** Sind die MCP-Tools `mcp__k3c-workbench__*` verbunden, gehen Prüfungen über `check_run` (statt `task check`,
 `task test`, `cargo test` …), Dienste über `svc_start`/`svc_stop`, Logs über
 `logs_errors`/`logs_query`; Berichte und Spielstände über `reports_list`/`report_read`/`saves_list`, Balancing über
-`sim_run` und Level über `level_generate` gehen an das Studio (`mcp__k3c-studio__*`). **Simulationen und Balancing sind bis auf Widerruf gesperrt** (Beschluss 🧑 2026-11-11: kein `sim_test`, `sim_run`, Balancing, Lasttest; **Ausnahme: Second Worker, 🧑 2026-11-18**). Danach gilt wieder: **Jeder autonome Testlauf** (Balancing, Stabilität;
-offline) startet und läuft **nur über `sim_test`** (`start`, `status`, `stop`, `list`),
-nie über `task balance` oder Binaries in der Shell (B-348). Die Shell-Befehle unten nur, wenn k3c-workbench nicht läuft. Fehlen die MCP-Tools, erst prüfen, ob die Workbench läuft, und sie sonst starten (`bin/k3c-workbench.exe`), dann den MCP neu verbinden (`docs/arbeitsweise.md` › Ablage).
+Läufe, Level und Berichte gehen über `task balance:…` (NW12.1). **Simulationen und Balancing sind bis auf Widerruf gesperrt** (Beschluss 🧑 2026-11-11: kein Lauf, Balancing oder Lasttest; **Ausnahme: Second Worker, 🧑 2026-11-18**); Lauf-Aufgaben brechen ohne `--entsperrt` ab. Die Shell-Befehle unten nur, wenn k3c-workbench nicht läuft. Fehlen die MCP-Tools, erst prüfen, ob die Workbench läuft, und sie sonst starten (`bin/k3c-workbench.exe`), dann den MCP neu verbinden (`docs/arbeitsweise.md` › Ablage).
 
 **Tasks und Ausführungen laufen ausschließlich über `task`** (Neues in `Taskfile.yml`, nicht in `package.json`).
 Vor jedem Commit: `task check:diff` (bzw. `check_run task:check:diff`) einmal grün; es prüft nur die geänderten Dateien dieses Commits, minutenlange Läufe gehören nicht dazu; währenddessen nur gezielte Tests
@@ -90,15 +86,12 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
 ## Struktur
 
 - `data/` – Balancing als JSON (Biome, Gegner, Truppen, Gebäude, Monarch), einzige Quelle für Rust-Spiel,
-  Simulation und Studio (Laden `rust/crates/k3c-data`: aus `K3C_DATA_DIR`, sonst `data/` neben der EXE, sonst eingebettet). Werte gehören hierher, nicht in den Code.
+  Simulation (Laden `rust/crates/k3c-data`: aus `K3C_DATA_DIR`, sonst `data/` neben der EXE, sonst eingebettet). Werte gehören hierher, nicht in den Code.
 - `rust/tools/` – eigener Cargo-Workspace der Werkzeuge (Entscheidung 014): `k3c-kit` (gemeinsamer Code: `mcp`, `applog`,
   `console`, `proc`, `usage`, `uikit`, `claude`, `winicon`, `conlog`), `k3c-assetkit` (Asset-Logik), `k3c-workbench` und
-  `k3c-studio` (Tauri-Backends). `k3c-kit` hängt von keiner App ab, die Apps nicht voneinander.
+  (Tauri-Backend). `k3c-kit` hängt von keiner App ab, die Apps nicht voneinander.
 - `tools/k3c-workbench` – Entwickler-Werkzeug (Tauri-Fenster + MCP-Server `k3c-workbench`) mit den Seiten Dienste, Tasks, Planung,
   Git, MCP und Monitoring; hier Frontend und Taskfile.
-  `tools/k3c-studio` – Studio für Game- und Level-Designer (WZ63): eigene Tauri-App mit Balancing, Welten-Editor, Gebäude-Planer und Assets
-  (Review, Katalog, Styleguide, Sound, Quellen) und eigenem MCP-Server `k3c-studio`; Assets ändern nur die
-  MCP-Tools `assets_*`. Das Asset-Studio aus Entscheidung 005 kehrt damit als Studio zurück, die Workbench hat keine Assets mehr.
   `tools/paper/` – Papierschnitt-Renderer und Verträge (Entscheidung 005), Aufruf `bun tools/paper/bin/paper.ts`.
   `tools/webkit` – gemeinsame Oberflächen-Bausteine der Tauri-Frontends als **Atomic Design** auf
   Radix Themes: `lib/`, `atoms/`, `molecules/`, `organisms/`, `templates/` (`@webkit/<ebene>`); Seiten sind die Feature-Ordner der App.
@@ -106,7 +99,7 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
   (`docs/arbeitsweise.md` › Oberflächen der Tauri-Programme, geprüft von `tests/atomicDesign.test.ts`).
   CLIs in TypeScript unter bun: `tools/ruletable` (`task gen:rules`), `tools/soundatlas` (`task gen:soundatlas`), `tools/cleanup`
   (`task ops:aufraeumen`), `tools/checkdiff` (`task check:diff`), `tools/sync` und `tools/rustpaket` (Paketbau).
-- `rust/` – Cargo-Workspace: Spiel `rust/crates/k3c-game` (Leitfaden `docs/standards/rust-port.md`), Rig `k3c-rig`, Simulation `k3c-sim` (deterministisch), Level-Generator `k3c-level`, Raum mit Stufen und Spielstand `k3c-room`, Balancing `k3c-balance`, Zufall `k3c-rng`, dazu `k3c-data`, `k3c-platform`; Läufe für Workbench und Studio über `k3c-game sim <run|level|balance|world|hub|save>` (`rust/crates/k3c-game/src/runs`). Golden unter `testdata/golden/` und `testdata/rust/` sind das Orakel und seit RU41 eingefroren (kein Schreibweg; Änderung braucht vorher ein Ticket). Paket `task build` nach `dist/k3c-game/`. Rig-Teile liegen in `public/rig/`, der Export in `tools/rigexport/` (`task gen:rig`), das Kopierwerkzeug in `tools/sync/`, das Messskript in `tools/measure/`.
+- `rust/` – Cargo-Workspace: Spiel `rust/crates/k3c-game` (Leitfaden `docs/standards/rust-port.md`), Rig `k3c-rig`, Simulation `k3c-sim` (deterministisch), Level-Generator `k3c-level`, Raum mit Stufen und Spielstand `k3c-room`, Balancing `k3c-balance`, Zufall `k3c-rng`, dazu `k3c-data`, `k3c-platform`; Läufe über `k3c-game sim <run|level|balance|world|hub|save>` (`rust/crates/k3c-game/src/runs`). Golden unter `testdata/golden/` und `testdata/rust/` sind das Orakel und seit RU41 eingefroren (kein Schreibweg; Änderung braucht vorher ein Ticket). Paket `task build` nach `dist/k3c-game/`. Rig-Teile liegen in `public/rig/`, der Export in `tools/rigexport/` (`task gen:rig`), das Kopierwerkzeug in `tools/sync/`, das Messskript in `tools/measure/`.
 - Papierschnitt-Grafik (Entscheidung 005): Das Spiel lädt Figuren, Monarch mit Reittier, Gebäude und Hintergründe über die
   Gruppen-Indizes `public/grafik/<gruppe>/index.paper.json` (je Asset `manifest.json` + PNG-Sheets); die Zuordnung steht in
   `data/paper.json`. Atlas und alte Packs lädt das Spiel nicht mehr (Entfernung in CU1). **PNG und `manifest.json` sind nicht eingecheckt** (B-737): `task gen:paper` rendert nach `.work/grafik/` und kopiert nur Geändertes nach `public/grafik/<gruppe>/<asset>/` (ignoriert); `task build` und `test` rufen es vorher auf, `check:diff` nicht (B-742). Eingecheckt bleiben Specs, `index.paper.json` und `golden.json`. Natur, Objekte, Icons und Gerüste sind seit MG8/CU1 ebenfalls Papierschnitt.
@@ -137,8 +130,8 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
   Lasttest, auch nicht am Feature oder im Abnahme-Ticket. **Gen nur am Feature (B-742):** Sessions, Sprints und Projekte
   schließen ohne Gen-Läufe ab (`gen:paper` samt Grafik-Golden); zum Abschluss eines Sprints oder Projekts gibt
   es dafür **genau ein Abnahme-Ticket** (`docs/arbeitsweise.md` › Sim, Balance und Gen).
-  **Balancing schreibt nur Welten-Dateien (🧑 2026-11-22):** Das Balancing des Studios ändert Quelldateien nur unter
-  `data/worlds/` (Ausgaben unter `reports/`, technisch erzwungen, WZ63.7); braucht es Änderungen an Code oder anderen
+  **Balancing schreibt nur Welten-Dateien (🧑 2026-11-22):** Das Balancing ändert Quelldateien nur unter
+  `data/worlds/` (Ausgaben unter `reports/`, WZ63.7); braucht es Änderungen an Code oder anderen
   Daten (`data/*.json`, `rust/`, `tools/`), zeigt Claude zuerst den **Plan im Chat** und wartet auf Ralfs
   Freigabe, auch bei automatischem Balancing.
 - **Schreiben nur im Repo (🧑 2026-11-18):** Jeder Ordner außerhalb des Repos ist für Schreibarbeiten verboten; kein Temp, `%TEMP%`, `/tmp` oder Scratchpad. Temporäre Dateien liegen in `.work/` (ignoriert) und werden nach der Nutzung wieder gelöscht. Worktrees legt Claude selbst an (in dem von Claude vorgesehenen Ordner), dafür gibt es keine Regel. **Stand der Technik:** `check_run` setzt `TMP`/`TEMP` seiner Läufe auf `.work/tmp`; das `env` der Wurzel-`Taskfile.yml` überschreibt vorhandene Variablen vermutlich nicht, bei Läufen in der Shell setzt sie darum der Aufrufer selbst. Der Hook `tools/hooks/tempGuard.ts` prüft nur noch Go-Befehle, die es nicht mehr gibt (Entfernen liegt bei Ralf).

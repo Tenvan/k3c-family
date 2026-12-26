@@ -1,5 +1,5 @@
 //! Tickets nach `docs/vorlagen/ticket.md` (B-595): Nummer, Vorlage, Index-Zeile. `plan_create` der Workbench nutzt
-//! dieselben Bausteine, das Studio ruft [`create`] direkt (offline, ohne Workbench).
+//! dieselben Bausteine, [`create`] arbeitet auch ohne laufende Workbench.
 
 mod draft;
 mod error;
