@@ -183,7 +183,6 @@ fn pay_node(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
 
 /// Go: `payVagrant`: eine Rekrutier-Münze für den Landstreicher `id`; voll bezahlt wird er zum Bauern.
 fn pay_vagrant(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
-    let hub_x = w.hub_x;
     let Some(t) = w.troop_mut(id) else {
         return;
     };
@@ -194,6 +193,22 @@ fn pay_vagrant(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
     if t.paid_gold < cost {
         return;
     }
+    become_citizen(w, v, id, w.players[pi].index);
+    clear_pending(&mut w.players[pi]);
+}
+
+/// B-1473: Der Landstreicher hat sich eine Münze geholt; `by` ist, wer sie fallen ließ.
+pub(crate) fn hire(w: &mut World, v: &WorldValues, ti: usize, by: Option<i64>) {
+    let id = w.troops[ti].id;
+    let index = w.players.iter().find(|p| Some(p.id) == by).map_or(0, |p| p.index);
+    become_citizen(w, v, id, index);
+}
+
+fn become_citizen(w: &mut World, v: &WorldValues, id: i64, index: i64) {
+    let hub_x = w.hub_x;
+    let Some(t) = w.troop_mut(id) else {
+        return;
+    };
     let hp = v.troops.get("peasant").map_or(0.0, |t| t.hp);
     t.serve();
     t.hp = hp;
@@ -202,7 +217,5 @@ fn pay_vagrant(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
     t.target_x = t.x;
     t.job = None;
     t.paid_gold = 0;
-    let index = w.players[pi].index;
     w.events.push(event(json!({"type": "recruited", "player": index})));
-    clear_pending(&mut w.players[pi]);
 }

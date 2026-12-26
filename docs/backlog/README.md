@@ -52,6 +52,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1474](B-1474-beobachtung-aufnahme-taste.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Aufnahme-Taste am Gamepad löst die Beobachtung aus statt das Wort „Hier“ |
 | [B-1475](B-1475-lager-infotext.md) | CLI | Idee | mittel | eingeplant | NW22 | Am Lager zeigt ein Hinweis, wie viele Landstreicher heute kamen und geholt wurden |
 | [B-1476](B-1476-lager-auf-dem-radar.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Lager der Landstreicher stehen auf dem Radar |
+| [B-1477](B-1477-musik-nur-sporadisch.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik spielt nur gelegentlich und zum Wechsel von Tag und Nacht |
 
 ## Archiv
 

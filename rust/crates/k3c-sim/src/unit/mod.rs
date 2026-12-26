@@ -13,6 +13,7 @@ pub mod arrivals;
 pub mod camp_guard;
 mod cover;
 pub mod escort;
+pub mod fetch;
 pub mod flee;
 pub mod hammer;
 pub mod jobs;
@@ -162,7 +163,9 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
             crate::state::CITIZEN if w.troops[ti].wild => {
                 let anchor = w.troops[ti].anchor_x;
                 let radius = wander_radius(w, ti);
-                wander(w, v, ti, anchor, radius, dt);
+                if !fetch::fetch_coin(w, v, ti, dt) {
+                    wander(w, v, ti, anchor, radius, dt);
+                }
             }
             crate::state::CITIZEN => {
                 flee::listen(w, v, ti);

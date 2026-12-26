@@ -170,3 +170,28 @@ fn jedes_lager_ist_voll_und_fuellt_sich_auch_vor_der_gruendung() {
     }
     assert!(camps.iter().map(|x| at(w, *x)).sum::<usize>() >= 2, "Nachschub");
 }
+
+/// B-1473: die Münze fällt zu Boden, der Landstreicher holt sie und ist angeworben; außer Reichweite bleibt er.
+#[test]
+fn ein_landstreicher_holt_eine_muenze_am_boden() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    let ti = w.troops.iter().position(|t| t.is_wild()).expect("Landstreicher");
+    let (id, x) = (w.troops[ti].id, w.troops[ti].x);
+    w.troops.retain(|t| t.id == id);
+    let far = x + crate::unit::fetch::FETCH_UNITS + 5.0;
+    w.coins = vec![Coin {
+        id: 9000,
+        x: far,
+        ..Coin::default()
+    }];
+    assert!(!crate::unit::fetch::fetch_coin(w, &v, 0, 0.1));
+    w.coins[0].x = x + 6.0;
+    for _ in 0..200 {
+        if w.troops[0].is_wild() {
+            crate::unit::fetch::fetch_coin(w, &v, 0, 0.1);
+        }
+    }
+    assert!(!w.troops[0].is_wild() && w.coins.is_empty());
+}
