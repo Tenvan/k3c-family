@@ -73,7 +73,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1438](B-1438-abnahme-laeufe-nw9.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW9 |
 | [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
 | [B-1442](B-1442-reste-nach-dem-grafik-abbau.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Reste nach dem Grafik-Abbau sind entfernt: Profil go, render.json, PRODUCT.md |
-| [B-1443](B-1443-paketbau-raeumt-alte-daten.md) | INF | Problem | mittel | eingeplant | NW5 | Der Paketbau räumt Daten weg, die es im Repo nicht mehr gibt |
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 
 ## Archiv

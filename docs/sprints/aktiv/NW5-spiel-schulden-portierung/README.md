@@ -74,7 +74,7 @@ keine
 | NW5.3 | `NW5.3-geschichte-aus-der-simulation.md` | Umsetzung | autonom | in Arbeit |
 | NW5.4 | `NW5.4-fenster-api.md` | Umsetzung | autonom | offen |
 | NW5.5 | `NW5.5-mausklick-werte-seite.md` | Umsetzung | autonom | offen |
-| NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | in Arbeit |
+| NW5.6 | `NW5.6-volle-lizenztexte.md` | Umsetzung | autonom | fertig |
 | NW5.7 | `NW5.7-start-ohne-konsole.md` | Umsetzung | autonom | offen |
 | NW5.8 | `NW5.8-review.md` | Review | autonom | offen |
 

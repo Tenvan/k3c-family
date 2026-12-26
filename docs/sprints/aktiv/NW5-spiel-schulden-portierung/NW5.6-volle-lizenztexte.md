@@ -1,6 +1,6 @@
 # NW5.6 · Volle Lizenztexte für jede Bibliothek
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF
@@ -76,5 +76,9 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-05 (Lizenzen) umgesetzt:** `LIZENZEN.txt` hat 132 Abschnitte mit vollem Text. 14 Bibliotheken ohne eigene Lizenzdatei bekommen den Standardtext (MIT, Apache-2.0, MPL-2.0) aus `tools/rustpaket/texte/`. Keine Bibliothek bleibt ohne Text.
+- **AC-05 geprüft:** 60 Tests in `tools/rustpaket` und `tools/sync` grün; an einer Kopie des Pakets meldet die Prüfung einen entfernten Text mit Namen. Der echte Paketbau folgt in NW5.8.
+- **Dazu B-1443:** `rustpaket raeumen` entfernt vor dem Kopieren fremde Dateien unter `data/` des Pakets, `pruefen` meldet sie. Löscht nur dort, folgt keinen Verknüpfungen und bricht ohne `k3c-game.exe` ab.
+- **Restlücke:** Eine Bibliothek, die nur eine NOTICE-Datei hat, bekäme keinen Standardtext. Heute gibt es keine.

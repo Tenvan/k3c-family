@@ -1,12 +1,16 @@
 // Aufruf von rustpaket: Unterbefehl und Flags lesen, Lauf starten. `lizenzen` schreibt LIZENZEN.txt nach stdout
-// (B-1121), `pruefen` prüft einen Paketordner gegen die feste Liste (B-1137).
+// (B-1121), `raeumen` entfernt fremde Dateien unter `<Paket>/data` (B-1443), `pruefen` prüft einen Paketordner gegen die
+// feste Liste (B-1137).
 
+import { fileURLToPath } from 'node:url';
 import { FlagError, parseFlags, type FlagKind, type Flags } from '../checkdiff/flags';
+import { raeumen } from './daten';
 import { lizenzen, type Write } from './lizenzen';
 import { pruefen } from './pruefen';
 
 const USAGE = `Aufruf: rustpaket lizenzen -exe <k3c-game.exe> [-rust rust] [-target x86_64-pc-windows-msvc]
-        rustpaket pruefen [-max-exe-mib 40] [-lokal] <paketordner>
+        rustpaket raeumen [-data <ordner>] <paketordner>
+        rustpaket pruefen [-max-exe-mib 40] [-lokal] [-data <ordner>] <paketordner>
 `;
 
 const LIZENZEN_USAGE = `Usage of lizenzen:
@@ -18,12 +22,21 @@ const LIZENZEN_USAGE = `Usage of lizenzen:
     \tZielplattform der EXE (default "x86_64-pc-windows-msvc")
 `;
 
+const RAEUMEN_USAGE = `Usage of raeumen:
+  -data string
+    \tDaten des Repos (default data/ neben tools/)
+`;
+
 const PRUEFEN_USAGE = `Usage of pruefen:
+  -data string
+    \tDaten des Repos, andere Dateien unter data/ sind ein Mangel (default data/ neben tools/)
   -lokal
     \tsaves/, reports/ und trace/ im Paketordner dulden (Entwicklungsordner nach dem Spielen)
   -max-exe-mib int
     \tgrößte erlaubte EXE in MiB (Schwelle G1; 0 = keine Grenze) (default 40)
 `;
+
+const REPO_DATA = fileURLToPath(new URL('../../data', import.meta.url));
 
 export interface Streams {
   out: Write;
@@ -62,14 +75,21 @@ function maxExeMib(value: string, io: Streams): number {
 }
 
 function cmdPruefen(argv: string[], io: Streams): void {
-  const { values, rest } = flagsOf(argv, { 'max-exe-mib': 'string', lokal: 'bool' }, PRUEFEN_USAGE, io);
+  const { values, rest } = flagsOf(argv, { 'max-exe-mib': 'string', lokal: 'bool', data: 'string' }, PRUEFEN_USAGE, io);
   const max = maxExeMib(String(values['max-exe-mib'] ?? '40'), io);
   if (rest.length !== 1) throw new Error('genau ein Paketordner erwartet');
-  pruefen(rest[0], max, values.lokal === true, io.out);
+  pruefen(rest[0], max, values.lokal === true, io.out, String(values.data ?? REPO_DATA));
+}
+
+function cmdRaeumen(argv: string[], io: Streams): void {
+  const { values, rest } = flagsOf(argv, { data: 'string' }, RAEUMEN_USAGE, io);
+  if (rest.length !== 1) throw new Error('genau ein Paketordner erwartet');
+  raeumen(rest[0], String(values.data ?? REPO_DATA), io.out);
 }
 
 export function main(argv: string[], io: Streams = std): number {
-  const command = argv[0] === 'lizenzen' ? cmdLizenzen : argv[0] === 'pruefen' ? cmdPruefen : undefined;
+  const commands: Record<string, typeof cmdPruefen> = { lizenzen: cmdLizenzen, pruefen: cmdPruefen, raeumen: cmdRaeumen };
+  const command = Object.hasOwn(commands, argv[0] ?? '') ? commands[argv[0]] : undefined;
   if (!command) {
     io.err(USAGE);
     return 2;

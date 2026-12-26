@@ -10,7 +10,7 @@ import { main } from './app';
 import { PAINTED_DIRS, pruefe, type Entry } from './pruefen';
 
 const MIB = 1 << 20;
-const LIZENZEN = 'Kopf\n\n==== a 1.0.0 (MIT) ====\ntext';
+const LIZENZEN = 'Kopf\n\n==== a 1.0.0 (MIT) ====\n\n-- LICENSE --\ntext';
 
 const PAINTED = [
   'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', 'gegner', 'bosse', 'bossplatz', 'objekte', 'weltbilder',
@@ -124,6 +124,19 @@ describe('pruefe', () => {
     expect(mangel).toContain('LIZENZEN.txt enthält keinen Crate-Abschnitt');
   });
 
+  it('verlangt je Bibliothek einen Lizenztext', () => {
+    const ohne = [
+      'Kopf\n====\n', '==== a 1.0.0 (MIT) ====\n\n-- LICENSE --\ntext',
+      '==== b 2.0.0 ((MIT OR Apache-2.0) AND Unicode-3.0) ====\n\nDas Crate. Lizenz: MIT\nQuelle: x',
+      '==== c 0.4.0+sdk-1 (Apache-2.0) ====\n\n-- LICENSE --\n\n',
+    ].join('\n\n');
+    expect(check(fullPackage(), 40 * MIB, false, ohne).mangel).toEqual([
+      'LIZENZEN.txt: kein Lizenztext für b 2.0.0', 'LIZENZEN.txt: kein Lizenztext für c 0.4.0+sdk-1',
+    ]);
+    const mit = '==== a 1.0.0 (MIT) ====\n\n-- MIT (Standardtext) --\nCopyright\n================\nmehr';
+    expect(check(fullPackage(), 40 * MIB, false, mit).mangel).toEqual([]);
+  });
+
   it('prüft die Fenster-EXE', () => {
     const p = fullPackage().set('k3c-devwin.exe', 6 * MIB);
     expect(check(p).mangel).toContain('k3c-devwin.exe zu groß: 6.0 MiB, erlaubt 5.0 MiB');
@@ -160,14 +173,21 @@ describe('main pruefen', () => {
     const box = sandbox('rustpaket');
     try {
       const dir = path.join(box.root, 'paket');
+      const data = path.join(box.root, 'data');
       for (const [file] of fullPackage()) {
+        if (file.startsWith('data/')) {
+          mkdirSync(path.dirname(path.join(box.root, file)), { recursive: true });
+          writeFileSync(path.join(box.root, file), 'x');
+        }
         mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
         writeFileSync(path.join(dir, file), file === 'LIZENZEN.txt' ? LIZENZEN : 'x');
       }
-      expect(run(['pruefen', dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
+      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (41 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
-      expect(run(['pruefen', dir]).out).toBe('❌ verbotener Ordner: reports\n');
-      expect(run(['pruefen', '-lokal', dir]).code).toBe(0);
+      expect(run(['pruefen', '-data', data, dir]).out).toBe('❌ verbotener Ordner: reports\n');
+      expect(run(['pruefen', '-lokal', '-data', data, dir]).code).toBe(0);
+      writeFileSync(path.join(dir, 'data', 'worlds', 'rom.json'), 'x');
+      expect(run(['pruefen', '-lokal', '-data', data, dir]).out).toBe('❌ fremde Datei: data/worlds/rom.json (nicht im Repo)\n');
     } finally {
       box.remove();
     }

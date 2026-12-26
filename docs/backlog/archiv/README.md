@@ -1328,3 +1328,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | erledigt | NW14 | F12 speichert das Bild so, wie es im Fenster steht |
 | [B-1090](B-1090-replay-blend-auf-game-blend.md) | CLI | Schuld | niedrig | erledigt | NW5 | replay/blend.rs auf game/blend.rs umstellen |
 | [B-1091](B-1091-importregel-ausnahmen-fachmodule.md) | CLI | Schuld | niedrig | erledigt | NW5 | Importregel der Fachmodule hat fünf bekannte Ausnahmen |
+| [B-1443](B-1443-paketbau-raeumt-alte-daten.md) | INF | Problem | mittel | erledigt | NW5 | Der Paketbau räumt Daten weg, die es im Repo nicht mehr gibt |

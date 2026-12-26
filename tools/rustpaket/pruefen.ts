@@ -1,8 +1,9 @@
-// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste, alte Grafik und EXE-Größen. `pruefe` arbeitet auf einer
+// Paketprüfung (B-1137): Pflichtdateien, Pflichtordner, verbotene Reste, fremde Daten, alte Grafik und EXE-Größen. `pruefe` arbeitet auf einer
 // Liste von Einträgen (Tests ohne Platte), `listEntries` liest sie aus dem Paketordner.
 
 import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { repoDaten } from './daten';
 
 /** Entry ist eine Datei oder ein Ordner, `path` relativ zum Paketordner mit `/`. */
 export interface Entry {
@@ -110,6 +111,20 @@ export interface Check {
   lokal: boolean;
   /** Inhalt von LIZENZEN.txt, undefined wenn nicht lesbar. */
   lizenzen: () => string | undefined;
+  /** Dateien unter `data/` im Repo; andere im Paket sind fremd (B-1443). */
+  daten?: ReadonlySet<string>;
+}
+
+/** Je Crate-Abschnitt muss unter einer Zeile `-- … --` Text stehen (Lizenztexte enthalten selbst Linien aus `=`). */
+function licenseGaps(text: string): string[] {
+  const parts = text.split(/^==== (\S+ \S+) \(.+\) ====$/m);
+  if (parts.length < 3) return ['LIZENZEN.txt enthält keinen Crate-Abschnitt'];
+  const mangel: string[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const texts = parts[i + 1].split(/^-- .+ --$/m).slice(1);
+    if (!texts.some((t) => t.trim() !== '')) mangel.push(`LIZENZEN.txt: kein Lizenztext für ${parts[i]}`);
+  }
+  return mangel;
 }
 
 /** pruefe liefert je Mangel eine Zeile (leer = vollständig); n ist die Zahl der geprüften Dateien. */
@@ -128,11 +143,12 @@ export function pruefe(entries: Entry[], check: Check): { mangel: string[]; n: n
     files.set(entry.path, entry.size);
     const reason = forbiddenFile(entry.path);
     if (reason) mangel.push(`verbotene Datei: ${entry.path} (${reason})`);
+    else if (check.daten && entry.path.startsWith('data/') && !check.daten.has(entry.path)) {
+      mangel.push(`fremde Datei: ${entry.path} (nicht im Repo)`);
+    }
   }
   mangel.push(...missing(files, check.maxExeBytes));
-  if (files.has('LIZENZEN.txt') && !check.lizenzen()?.includes('\n==== ')) {
-    mangel.push('LIZENZEN.txt enthält keinen Crate-Abschnitt');
-  }
+  if (files.has('LIZENZEN.txt')) mangel.push(...licenseGaps(check.lizenzen() ?? ''));
   return { mangel, n: files.size };
 }
 
@@ -167,19 +183,19 @@ function isDirectory(dir: string): boolean {
   }
 }
 
-function checkDir(dir: string, maxExeBytes: number, lokal: boolean): { mangel: string[]; n: number } {
+function checkDir(dir: string, maxExeBytes: number, lokal: boolean, daten: ReadonlySet<string>): { mangel: string[]; n: number } {
   try {
     const lizenzen = () => readText(path.join(dir, 'LIZENZEN.txt'));
-    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen });
+    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen, daten });
   } catch (e) {
     return { mangel: [`Paketordner nicht lesbar: ${e instanceof Error ? e.message : String(e)}`], n: 0 };
   }
 }
 
 /** pruefen meldet die Mängel eines Paketordners nach `out` und wirft, wenn es welche gibt. */
-export function pruefen(dir: string, maxExeMib: number, lokal: boolean, out: (text: string) => void): void {
+export function pruefen(dir: string, maxExeMib: number, lokal: boolean, out: (text: string) => void, repoData: string): void {
   if (!isDirectory(dir)) throw new Error(`paketordner ${dir} fehlt (erst task rust:game:build)`);
-  const { mangel, n } = checkDir(dir, maxExeMib * (1 << 20), lokal);
+  const { mangel, n } = checkDir(dir, maxExeMib * (1 << 20), lokal, repoDaten(repoData).files);
   if (mangel.length > 0) {
     for (const m of mangel) out(`❌ ${m}\n`);
     throw new Error(`paket ${dir} unvollständig (${mangel.length} Mängel)`);

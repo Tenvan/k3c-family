@@ -13,7 +13,7 @@ Entwickler-Werkzeuge außerhalb des Spiels: die Oberflächen der Apps k3c-workbe
 | [`checkdiff/`](checkdiff/codemap.md) | CLI `task check:diff`: prüft nur, was die geänderten Dateien eines Commits brauchen (Bahnen `js`, `rust`) |
 | [`cleanup/`](cleanup/codemap.md) | CLI `task ops:aufraeumen`: löscht lokale Branches und Worktrees nur in sicheren Fällen sowie alte EXE entfernter Programme in `bin/` |
 | [`ruletable/`](ruletable/codemap.md) | CLI `task gen:rules`: Block Hub-Stufe → Gebäude in der Regeldoku |
-| [`rustpaket/`](rustpaket/codemap.md) | CLI für den Paketbau des Rust-Spiels: `lizenzen` (LIZENZEN.txt aus `cargo metadata`) und `pruefen` (Paketordner gegen feste Liste) |
+| [`rustpaket/`](rustpaket/codemap.md) | CLI für den Paketbau des Rust-Spiels: `lizenzen` (LIZENZEN.txt aus `cargo metadata`, volle Texte, Standardtexte in `texte/`), `raeumen` (fremde Dateien unter `<Paket>/data`) und `pruefen` (Paketordner gegen feste Liste) |
 | [`paint/`](paint/codemap.md) | Maler der gemalten Grafik (`task gen:gemalt`): PNG-Raster und Manifeste nach `public/grafik/gemalt/` (Entscheidung 015) |
 | [`preview/`](preview/codemap.md) | `task vorschau`: Seite mit allen Bildern, Filmen und Klängen des gemalten Looks, feste Codes, Fassungen und Änderungswünsche (Entscheidung 015) |
 | [`soundatlas/`](soundatlas/codemap.md) | CLI `task gen:soundatlas`: Sound-Atlas aus den Effekt-Slots von `data/sounds.json` (ffmpeg) |
