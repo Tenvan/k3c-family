@@ -1325,3 +1325,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1330](B-1330-plan-create-status-eingeplant.md) | DEV | Schuld | mittel | erledigt | NW6 | plan_create legt Tickets sofort mit Status eingeplant an, offen entfällt |
 | [B-895](B-895-workbench-webview-speicherleck.md) | DEV | Problem | hoch | verworfen | NW6 | Die Workbench bleibt nach einer Stunde mit parallelen Prüfläufen unter 500 MiB |
 | [B-1376](B-1376-seltene-haenger-beim-anzeigen-klaeren.md) | PLAT | Problem | niedrig | verworfen | NW6 | Seltene Hänger beim Anzeigen des Bilds sind geklärt |
+| [B-1345](B-1345-f12-bild-wie-im-fenster.md) | CLI | Problem | niedrig | erledigt | NW14 | F12 speichert das Bild so, wie es im Fenster steht |
