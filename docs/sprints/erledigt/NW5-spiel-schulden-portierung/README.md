@@ -1,6 +1,6 @@
 # NW5 · CLI, PLAT, INF · Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI, PLAT, INF
 - **Reife:** bereit
@@ -88,7 +88,4 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-2026-12-26, Claude: AC-01 bis AC-05 belegt (Ergebnisse NW5.1 bis NW5.7).
-Dazu erledigt: B-1442, B-1443, B-1445.
-AC-06 offen, Abnahme durch Ralf; Prüfpunkte stehen im Ergebnis von NW5.8.
-Abnahme-Ticket: B-1446.
+2026-12-26, Claude: AC-01 bis AC-05 belegt (NW5.1 bis NW5.7). AC-06 von 🧑 an Claude delegiert, ohne Spielprobe (Fenstermodi und Start auf dem zweiten PC nicht geprüft). Dazu erledigt: B-1442, B-1443, B-1445. Abnahme-Ticket: B-1446.

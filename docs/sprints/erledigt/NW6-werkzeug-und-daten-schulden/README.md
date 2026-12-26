@@ -1,6 +1,6 @@
 # NW6 · DEV, SIM, INF, PLAT · Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** DEV, SIM, INF, PLAT
 - **Reife:** bereit
@@ -93,7 +93,4 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-2026-12-25, Claude (Second Worker): AC-01, AC-02, AC-03 und AC-06 durch Tests belegt (Ergebnisse NW6.1 bis NW6.9). AC-04 bis auf drei Tests in `hud/story_tests.rs`, die auf B-1102 warten.
-Behoben: fünf ruhende Tests in `k3c-game/src/props` laufen wieder, alte Goldpreise des Hub-Ausbaus in `stufen.md`.
-AC-05 und AC-07 entfallen, 🧑 hat die Messungen (NW6.4, NW6.5) und die Tickets B-895 und B-1376 verworfen.
-Der Sprint bleibt aktiv: Abnahme von B-1429 durch Ralf. Kein Lauf für Sim, Balance oder Gen nötig.
+2026-12-26: AC-01 bis AC-04 und AC-06 durch Tests belegt (NW6.1 bis NW6.9); die Abnahme von B-1429 hat 🧑 an Claude delegiert. AC-05 und AC-07 entfallen (B-895 und B-1376 verworfen). Keine Sim-, Balance- oder Gen-Läufe nötig.

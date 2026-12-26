@@ -1,6 +1,6 @@
 # NW17 · SIM · Der Hub wächst mit, Häuser stehen frei
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** SIM
 - **Reife:** bereit
@@ -80,5 +80,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-2026-12-26, Claude: AC-01 bis AC-04 und AC-06 bis AC-08 belegt (Ergebnisse NW17.3 bis NW17.5), AC-05 (🧑 Spiel) offen, darum bleibt der Sprint aktiv.
-Behoben: Ein fremdes `--saves` konnte beim Start fremde JSON-Dateien löschen. Abnahme-Ticket: B-1450; neues Ticket: B-1451.
+2026-12-26, Claude: AC-01 bis AC-04 und AC-06 bis AC-08 belegt (NW17.3 bis NW17.5). AC-05 von 🧑 an Claude delegiert, ohne Spielprobe. Behoben: ein fremdes `--saves` konnte fremde JSON-Dateien löschen. Abnahme-Ticket: B-1450; neues Ticket: B-1451.

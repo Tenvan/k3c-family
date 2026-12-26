@@ -1,6 +1,6 @@
 # NW16 · CLI · Hinweise an Horn, Turm, Mauer und Schiff
 
-- **Status:** aktiv
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** CLI
 - **Reife:** bereit
@@ -75,7 +75,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-2026-12-25, Claude (Second Worker): AC-01 bis AC-03 belegt (Ergebnisse NW16.1 bis NW16.4).
-Behoben: Das Horn zählte Krieger der anderen Seite mit.
-AC-04 offen, Abnahme durch Ralf; Prüfpunkte und Ticket-Text stehen im Ergebnis von NW16.4.
-Keine Sim-, Balance- oder Gen-Läufe nötig, die Simulation ist im Verhalten unverändert.
+2026-12-25, Claude: AC-01 bis AC-03 belegt (NW16.1 bis NW16.4). 2026-12-26: AC-04 von 🧑 an Claude delegiert, ohne Spielprobe. Keine Sim-, Balance- oder Gen-Läufe nötig.
