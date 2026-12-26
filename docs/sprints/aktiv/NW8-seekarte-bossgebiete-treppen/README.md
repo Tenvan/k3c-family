@@ -89,7 +89,7 @@ keine
 | NW8.4 | `NW8.4-gebiete-der-endbosse.md` | Umsetzung | autonom | fertig |
 | NW8.5 | `NW8.5-ladebilder-und-auswahl.md` | Umsetzung | autonom | fertig |
 | NW8.6 | `NW8.6-alte-grafik-entfernen.md` | Umsetzung | autonom | fertig |
-| NW8.7 | `NW8.7-review.md` | Review | autonom | blockiert |
+| NW8.7 | `NW8.7-review.md` | Review | autonom | fertig |
 | NW8.8 | `NW8.8-eigener-fluss-je-tiefe.md` | Umsetzung | autonom | fertig |
 | NW8.9 | `NW8.9-endboss-in-jeder-ebene.md` | Umsetzung | autonom | fertig |
 | NW8.10 | `NW8.10-natuerlicher-gang.md` | Umsetzung | autonom | fertig |

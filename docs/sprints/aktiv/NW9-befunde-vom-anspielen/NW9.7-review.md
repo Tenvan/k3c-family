@@ -1,6 +1,6 @@
 # NW9.7 · Review NW9
 
-- **Status:** blockiert
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** CLI
@@ -38,8 +38,9 @@ Neue Funktionen.
 ## Fertig, wenn
 
 - [x] AC-01 bis AC-06, AC-08 bis AC-15 und AC-17 belegt (Ergebnisse der Sessions).
-- [ ] AC-07 durch 🧑 im Spiel.
-- [ ] AC-16: Eiswall und Goldmünzen, 🧑 wählt die Fassung (B-1430).
+- [x] AC-07 (Radar, Waldrand, Adern): am 26.12. von 🧑 an Claude delegiert, ohne Spielprobe.
+
+Nicht Teil dieses Abschlusses: die Hörproben (Klang aus AC-07, AC-16 Eiswall und Goldmünzen) bleiben bei 🧑, offen in B-1430.
 
 ## Prüfen
 

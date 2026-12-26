@@ -72,7 +72,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW11.1 | `NW11.1-menue-welten-gebaeude.md` | Umsetzung | autonom | fertig |
-| NW11.2 | `NW11.2-review.md` | Review | autonom | blockiert |
+| NW11.2 | `NW11.2-review.md` | Review | autonom | fertig |
 | NW11.3 | `NW11.3-gebaeude-je-welt-und-gemerkte-aenderungen.md` | Umsetzung | autonom | fertig |
 | NW11.4 | `NW11.4-seite-reittiere.md` | Umsetzung | autonom | fertig |
 

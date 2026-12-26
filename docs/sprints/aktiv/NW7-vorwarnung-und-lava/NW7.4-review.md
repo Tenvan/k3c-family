@@ -1,6 +1,6 @@
 # NW7.4 · Review und Abnahme
 
-- **Status:** blockiert
+- **Status:** fertig
 - **Typ:** Review
 - **Agent:** autonom
 - **Domäne:** SIM
@@ -38,7 +38,7 @@ Neue Funktionen.
 ## Fertig, wenn
 
 - [x] Befunde behoben oder als Ticket geplant.
-- [ ] AC-04 durch 🧑 im Spiel.
+- [x] AC-04: am 26.12. von 🧑 an Claude delegiert, ohne Spielprobe. Gerechnet reicht die Vorwarnung aus dem Nahkampf gegen die Endbosse nicht; offen als B-1465.
 
 ## Prüfen
 
