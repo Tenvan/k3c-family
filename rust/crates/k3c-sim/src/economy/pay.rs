@@ -130,6 +130,11 @@ pub fn pay_site(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usi
     };
     if s.state == "unpaid" {
         let cost = site_cost(w, isl, s).gold;
+        let founds = s.kind == crate::island::founding::FOUNDATION && s.paid_gold + 1 >= cost;
+        if founds {
+            clear_pending(&mut w.players[pi]);
+            return crate::island::founding::found(w);
+        }
         if let Some(s) = w.site_mut(id) {
             s.paid_gold += 1;
             if s.paid_gold >= cost {

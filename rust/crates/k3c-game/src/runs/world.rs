@@ -197,6 +197,17 @@ fn level(env: &Env, input: &WorldInput) -> Result<String, RunError> {
     ))
 }
 
+/// Das Bauschild der Gründung (B-1469) ist kein Gebäude zum Einstellen; der Bericht lässt es weg.
+fn without_founding(json: String) -> String {
+    let mut entries = raw_entries(&json);
+    if !entries.iter().any(|(k, _)| k == k3c_sim::island::founding::FOUNDATION) {
+        return json;
+    }
+    entries.retain(|(k, _)| k != k3c_sim::island::founding::FOUNDATION);
+    let parts: Vec<String> = entries.iter().map(|(k, v)| format!("{}:{v}", to_string(k))).collect();
+    format!("{{{}}}", parts.join(","))
+}
+
 /// Go: `worldValues`: die Basis der Welt je Basis-Datei (ohne die eigenen Overrides), ihre Overrides und die Nachfolger.
 fn values(env: &Env, id: &str) -> Result<String, RunError> {
     let def = env.world(id).map_err(failed)?;
@@ -205,7 +216,8 @@ fn values(env: &Env, id: &str) -> Result<String, RunError> {
     let files = resolve_world_files(&base, &lookup, &def.extends).map_err(failed)?;
     let mut base_json = Vec::new();
     for (k, raw) in &files {
-        base_json.push(format!("{}:{}", to_string(k), compact(raw).map_err(failed)?));
+        let text = without_founding(compact(raw).map_err(failed)?);
+        base_json.push(format!("{}:{text}", to_string(k)));
     }
     // Go gibt die Overrides als `json.RawMessage` der Datei zurück: Text und Reihenfolge bleiben
     let text = env

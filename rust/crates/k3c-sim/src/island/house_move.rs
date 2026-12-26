@@ -169,7 +169,8 @@ pub(super) fn ruins_to_scenery(w: &mut World) {
 
 /// Je Takt die Stufen der Häuser, einmal je Sekunde ihre Orte: Hub-Stufen, Mauern und Türme ändern sich.
 pub(super) fn step_houses(isl: &mut Island, dt: f64) {
-    for w in &mut isl.stages {
+    // B-1469: vor der Gründung bleiben die Häuser beiseite
+    for w in isl.stages.iter_mut().filter(|w| !w.unfounded) {
         raise(w);
         if w.time.floor() == (w.time - dt).floor() {
             continue;

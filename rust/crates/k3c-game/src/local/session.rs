@@ -91,6 +91,8 @@ pub struct Session {
     pub(super) background: bool,
     /// Vorgemerkte Speicherung beim Pausieren und Neu-Laden vorziehen (`Config::keep_pending`)
     pub(super) keep_pending: bool,
+    /// `Config::castle_start`
+    castle_start: bool,
     pub(super) settings: Settings,
     pub(super) settings_path: PathBuf,
     /// Puffer von `command`, je Aufruf geleert
@@ -155,6 +157,7 @@ impl Session {
             recording: cfg.recording,
             background: cfg.background && !cfg.recording,
             keep_pending: cfg.keep_pending && !cfg.recording,
+            castle_start: cfg.castle_start,
             settings,
             settings_path,
             cmd: BTreeMap::new(),
@@ -174,6 +177,7 @@ impl Session {
         );
         let mut m = Manager::new(store, self.log.clone(), clock(&self.now), "local", data);
         m.dev = self.settings.dev_mode;
+        m.castle_start = self.castle_start;
         if m.dev {
             let src = worlds_source(self.worlds_dir.as_deref());
             if src.is_none() && self.worlds_dir.is_some() {

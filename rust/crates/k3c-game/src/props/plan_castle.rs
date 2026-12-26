@@ -18,7 +18,8 @@ impl Planner {
     /// `castle`: Look der Wachstumsreihe, Gerüst davor, Schmuck der Ausbauschritte; Balken und Ausbau-Schild darüber.
     pub fn castle(&mut self, w: &World, info: Option<&StageInfo>, k: &Camera) {
         let x = w.castle.x;
-        if !visible(k, x, 6.0) {
+        // B-1469: vor der Gründung steht nur das Bauschild
+        if w.unfounded || !visible(k, x, 6.0) {
             return;
         }
         let (lv, step) = (w.hub_level.max(1), w.hub_step.max(1));

@@ -24,6 +24,7 @@ pub fn dev_build_all(isl: &mut Island, level: i64) -> bool {
         return false;
     }
     for w in &mut isl.stages {
+        crate::island::founding::found(w); // B-1469
         w.hub_level = level;
         w.hub_step = 1;
         if let Some(h) = w.hub_site.as_mut() {

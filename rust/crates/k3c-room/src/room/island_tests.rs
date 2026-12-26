@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use k3c_sim::state::World;
 
 use super::manager::Manager;
-use super::testutil::{WorldDir, create_room, join_room, manager, move_to_exit, peer, rm, test_data, ticks};
+use super::testutil::{WorldDir, built, create_room, join_room, manager, move_to_exit, peer, rm, test_data, ticks};
 use super::{EMPTY_FOR_SECS, Options, RecordingLog};
 use crate::store::{Saves, Stamp};
 
@@ -103,6 +103,7 @@ fn insel_rundlauf() {
     let code = m
         .create("xbox", p, "insel", true, 0, &[0, 1], Options::default())
         .expect("create");
+    built(&mut m.rooms.get_mut(&code).expect("Raum").isl);
     for pl in m
         .rooms
         .get_mut(&code)

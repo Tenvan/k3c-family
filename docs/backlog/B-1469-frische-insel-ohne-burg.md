@@ -3,14 +3,14 @@
 - **Domäne:** SIM
 - **Typ:** Idee
 - **Prio:** hoch
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-26 Ralf im Gespräch ("bau es gleich so ein")
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -28,10 +28,12 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Eine frische Insel hat keine Burg, nur ein Baustellenschild; der Bau kostet 3 Gold.
-- Beim Schild liegt ein Haufen Münzen zum Aufsammeln.
-- Drei freie Landstreicher sind da.
-- Funktioniert mit zwei Spielern; alte Spielstände laden unverändert; nur native Regeln, die eingefrorenen Vergleichsdaten bleiben.
+- Eine frische Insel hat keine Burg, nur ein Baustellenschild; die Gründung kostet 3 Gold.
+- Der Monarch startet ohne Gold. Das Startkapital liegt am Bauplatz: ein Goldhaufen und ein Holzstapel („das Startkapital hat der Player nicht im Inventar automatisch, das liegt dort rum“, Ralf am 26.12.).
+- Sobald die Burg gegründet ist, holen die Handwerker das Startkapital.
+- Drei freie Landstreicher sind da, sonst keine eigenen Leute.
+- Vorgaben ohne Rückfrage: Münzen sammelt der Monarch wie heute beim Drüberreiten auf; vor der Gründung kommen keine Wellen; nur das neue Spiel bzw. die erste Ebene einer neuen Insel beginnt so.
+- Funktioniert mit zwei Spielern; alte Spielstände laden mit Burg; nur native Regeln.
 
 ## Nicht-Ziele
 
@@ -65,10 +67,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-- Wie viele Münzen liegen im Haufen (Vorschlag: 8), und hat der Monarch zusätzlich Startgold?
-- Gilt das auch für weitere Ebenen und Inseln oder nur für das neue Spiel?
-- Kommen ohne Burg schon Gegner in der ersten Nacht?
+keine (Vorgaben oben, Ralf prüft im Spiel)
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+26.12.: umgesetzt, AC-01 und AC-02 per Test, AC-03 offen (Ralf). Gewählte Vorgaben, die Ralf ändern kann: Der Monarch nimmt höchstens 6 Münzen selbst vom Haufen (3 Schild, 3 Landstreicher), fürs Schild füllt sich der Haufen nötigenfalls nach; Handwerker tragen Holz ins Lager und Gold zur Burg, dort nimmt der Monarch es; vor der Gründung keine anderen Bauplätze und keine Wellen auf der Oberfläche; nach der Gründung liegen 3 Hämmer vor der Burg. Balancing nicht betrachtet.

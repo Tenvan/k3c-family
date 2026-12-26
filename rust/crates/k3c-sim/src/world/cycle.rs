@@ -122,18 +122,18 @@ pub fn step_cycle(w: &mut World, mut isl: Option<&mut IslandRef>, dt: f64) {
     }
     if changed && w.cycle.phase == "night" {
         w.events.push(event(json!({"type": "night", "day": w.cycle.day})));
-        if !w.peace {
+        if !w.peace && !w.unfounded {
             night_events_start(w); // Vollmond, Blutmond (events_moon.go); im Frieden entfallen sie (RU62.12)
         }
-        if day_night && !w.peace {
+        if day_night && !w.peace && !w.unfounded {
             start_wave(w, isl.as_deref_mut());
         }
     }
-    if changed && w.cycle.phase == "dawn" {
+    if changed && w.cycle.phase == "dawn" && !w.unfounded {
         // der Übergang Morgengrauen → Tag löst nichts aus (Q65)
         dawn_break(w, isl.as_deref_mut(), day_night);
     }
-    if w.aggression.is_some() && w.biome.cycle.r#type == "aggressionPool" && !w.peace {
+    if w.aggression.is_some() && w.biome.cycle.r#type == "aggressionPool" && !w.peace && !w.unfounded {
         add_pool(w, w.biome.cycle.percent_per_minute / 60.0 * dt * w.cycle_speed);
         if w.aggression.is_some_and(|a| a >= 100.0) {
             w.aggression = Some(0.0);

@@ -100,7 +100,8 @@ fn complete(w: &mut World, data: &Data) {
     let missing: Vec<&String> = data
         .buildings
         .keys()
-        .filter(|k| *k != "castle" && w.sites.iter().all(|s| s.kind != **k))
+        // das Bauschild der Gründung (B-1469) ist nie gebaut oder im Ausbau
+        .filter(|k| *k != "castle" && *k != "foundation" && w.sites.iter().all(|s| s.kind != **k))
         .collect();
     for (i, kind) in missing.iter().enumerate() {
         w.sites.push(Site {

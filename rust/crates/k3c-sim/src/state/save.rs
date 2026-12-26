@@ -4,6 +4,7 @@
 //! Nicht Teil dieser Datei: `Campaign.ToSave` und `FromSave` (sie hängen an `Campaign`, RU14). Die Anwendung eines Hubs
 //! auf eine Welt steht in `save_apply.rs`.
 
+use crate::unit::hammer::HAMMER_KIND;
 use std::collections::{BTreeMap, BTreeSet};
 
 use k3c_data::biome::Biome;
@@ -115,6 +116,9 @@ pub struct HubSave {
     /// Mauern und Türme, die seit dem letzten Morgen fielen (B-1437): Die Häuser rücken erst am nächsten Morgen.
     #[serde(rename = "fallen", skip_serializing_if = "Vec::is_empty")]
     pub fallen: Vec<f64>,
+    /// B-1469: Anfang ohne Burg und das Startkapital am Platz; fehlt, wenn gegründet und alles abgeholt ist.
+    #[serde(rename = "founding", skip_serializing_if = "Option::is_none")]
+    pub founding: Option<FoundingSave>,
     /// Gefallene Landstreicher-Lager (B-1448).
     #[serde(rename = "campsGone", skip_serializing_if = "Vec::is_empty")]
     pub camps_gone: Vec<f64>,
@@ -152,6 +156,19 @@ pub struct TroopSave {
     /// Auf Besorgung an der Oberfläche (B-1392): Index der Herkunftsstufe + 1 wie `Troop::errand_from`.
     #[serde(rename = "errandFrom", skip_serializing_if = "is_zero_i64")]
     pub errand_from: i64,
+}
+
+/// B-1469: Anfang ohne Burg (`unfounded`, `paid` Münzen am Schild) und das Startkapital am Platz.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FoundingSave {
+    pub unfounded: bool,
+    pub paid: i64,
+    pub gold: i64,
+    pub wood: i64,
+    pub allowance: i64,
+    pub castle: i64,
+    pub hammers: i64,
 }
 
 /// Go: `SiteSave`, ein gespeicherter Bauplatz.
@@ -276,7 +293,22 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
         aggression: w.aggression,
         ..Default::default()
     };
-    h.sites = w.sites.iter().chain(&w.parked).map(|s| site_save(w, s)).collect();
+    // B-1469: Das Bauschild steht nicht bei den Plätzen, sondern unter `founding`
+    let kind = crate::island::founding::FOUNDATION;
+    let parked = w.parked.iter().filter(|_| !w.unfounded); // vor der Gründung steht noch nichts
+    let sites = w.sites.iter().chain(parked).filter(|s| s.kind != kind);
+    h.sites = sites.map(|s| site_save(w, s)).collect();
+    if w.unfounded || w.gold_pile > 0 || w.wood_pile > 0 || w.castle_gold > 0 {
+        h.founding = Some(FoundingSave {
+            unfounded: w.unfounded,
+            paid: w.sites.iter().find(|s| s.kind == kind).map_or(0, |s| s.paid_gold),
+            gold: w.gold_pile,
+            wood: w.wood_pile,
+            allowance: w.heap_left,
+            castle: w.castle_gold,
+            hammers: w.drops.iter().filter(|d| d.kind == HAMMER_KIND).count() as i64,
+        });
+    }
     if w.hub_level > 1 {
         h.hub_level = w.hub_level;
     }

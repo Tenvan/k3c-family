@@ -29,6 +29,9 @@ pub fn find_job(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&mut 
     if !may_gather(w, v, ti) {
         return None;
     }
+    if let Some(j) = crate::island::founding::haul_job(w, ti) {
+        return Some(j); // B-1469: das Startkapital zur Burg
+    }
     // NW10.5: der nächste Knoten, bei gleichem Abstand der näher am Hub; in Go zählt allein der Abstand zum Hub
     let tx = w.troops[ti].x;
     let way = |x: f64| if v.native_rules { (x - tx).abs() } else { 0.0 };

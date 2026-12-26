@@ -256,6 +256,7 @@ pub fn unwritable_session(dir: &TempDir) -> Session {
 pub fn switch_stage(s: &mut Session) {
     use crate::game::sim::Sim as _;
     s.with_room(|r, _| {
+        k3c_sim::island::founding::found(&mut r.isl.stages[0]);
         let w = &mut r.isl.stages[0];
         let stairs = w.sites.iter_mut().find(|s| s.kind == "stairsDown").expect("Treppe");
         stairs.state = "built".into();

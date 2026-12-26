@@ -2,7 +2,8 @@
 //! ersetzt der Raum die Insel im selben Takt durch die nächste. Monarchen und Slots bleiben (Spieler-Index = Monarch),
 //! jedes Gerät bekommt Level und vollen Zustand jeder Stufe neu (kein Delta über den Wechsel), der Spielstand enthält
 //! die neue Insel.
-use k3c_sim::island::next_island;
+use k3c_sim::island::founding::begin_next;
+use k3c_sim::island::next_island_with;
 
 use super::env::Env;
 use super::log::Level;
@@ -18,7 +19,7 @@ impl Room {
         let Some(def) = self.isl.next_def() else {
             return false;
         };
-        let mut next = match next_island(env.data, &self.isl, &def) {
+        let mut next = match next_island_with(env.data, &self.isl, &def, begin_next) {
             Ok(next) => next,
             Err(e) => {
                 self.log(env, Level::Error, "💥 Inselwechsel fehlgeschlagen", &[("err", &e)]);

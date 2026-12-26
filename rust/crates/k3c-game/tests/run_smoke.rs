@@ -8,8 +8,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode: Fehlschlag ist der Befund
 
 use k3c_game::game::keytable::keys_for;
-use k3c_game::game::launch::{build_game, open_session, parse};
+use k3c_game::game::launch::{build_game, parse};
 use k3c_game::game::{Game, Libs};
+use k3c_game::local::config::Config;
+use k3c_game::local::session::Session;
 use k3c_game::view::frame::Outcome;
 use k3c_game::view::keys::{KEY_MOVE, KEY_PAY};
 use k3c_game::view::profile::PROFILE_WASD;
@@ -128,6 +130,15 @@ impl App for Probe {
     }
 }
 
+/// Das Skript spielt ab der gebauten Burg: ohne Gründung kämen keine Wellen (B-1469).
+fn with_castle(dir: &str) -> Session {
+    Session::open(Config {
+        dir: dir.to_string(),
+        castle_start: true,
+        ..Config::default()
+    })
+}
+
 #[test]
 fn zwei_spieler_17000_takte_ohne_panic() {
     let args = parse(&[
@@ -139,7 +150,7 @@ fn zwei_spieler_17000_takte_ohne_panic() {
         "2".into(),
     ])
     .expect("Schalter");
-    let g = build_game(&args, open_session(&args), &Libs::default()).expect("Spiel");
+    let g = build_game(&args, with_castle(&args.saves), &Libs::default()).expect("Spiel");
     let half = i64::from(g.frame().settings.keyboard_profile() != PROFILE_WASD);
     let mut p = Probe::new(g);
     run_headless(&mut p, TICKS, Some(&script(half)));
@@ -158,7 +169,7 @@ fn zwei_spieler_17000_takte_ohne_panic() {
 #[test]
 fn menue_liefert_frame_ohne_spiel() {
     let args = parse(&["--saves".into(), saves("run-smoke-leer")]).expect("Schalter");
-    let mut g = build_game(&args, open_session(&args), &Libs::default()).expect("Spiel");
+    let mut g = build_game(&args, with_castle(&args.saves), &Libs::default()).expect("Spiel");
     assert!(g.screen().is_some());
     let mut c = k3c_platform::NullCanvas::default();
     g.draw(&mut c, 0.0);
@@ -194,7 +205,7 @@ fn presses(keys: &[k3c_platform::Key]) -> InputScript {
 #[test]
 fn menue_neues_spiel_startet_und_laeuft() {
     let args = parse(&["--saves".into(), saves("run-smoke-menue")]).expect("Schalter");
-    let g = build_game(&args, open_session(&args), &Libs::default()).expect("Spiel");
+    let g = build_game(&args, with_castle(&args.saves), &Libs::default()).expect("Spiel");
     let mut p = Probe::new(g);
     use k3c_platform::Key::{ArrowDown, Enter};
     // Neues Spiel, Welt bestätigen, in der Lobby fünf Zeilen nach unten auf „Start“, bestätigen

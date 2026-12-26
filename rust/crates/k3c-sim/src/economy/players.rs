@@ -45,6 +45,7 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
         step_pay(w, &v, isl.as_deref(), pi, &cmd, at_gate);
     }
     collect_coins(w, &v, isl.as_deref_mut());
+    crate::island::founding::take_from_heap(w, &v);
     collect_pickups(w, &v, isl);
 }
 

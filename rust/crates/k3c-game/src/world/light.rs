@@ -90,7 +90,7 @@ impl LightData {
                 n += 1;
             }
         }
-        if g.castle_torches > 0.0 && w.hub_level >= 1 {
+        if g.castle_torches > 0.0 && w.hub_level >= 1 && !w.unfounded {
             f(n, w.castle.x - g.castle_torches, "castle");
             f(n + 1, w.castle.x + g.castle_torches, "castle");
         }

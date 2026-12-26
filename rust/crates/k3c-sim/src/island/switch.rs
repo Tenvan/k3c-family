@@ -127,6 +127,16 @@ pub fn all_at_gate(isl: &Island, wi: usize, x: f64) -> bool {
 /// abgeschlossenen Inseln ziehen mit (die alte kommt dazu). Die Spieler ziehen mit (Index, Gold, Skills und Slots bleiben)
 /// und stehen mit Krone an der Burg der ersten Stufe; ihre Skill-Basis ist die Zahl der mitgebrachten Skills.
 pub fn next_island(data: &Data, cur: &Island, def: &IslandDef) -> Result<Island, String> {
+    next_island_with(data, cur, def, |_| {})
+}
+
+/// `next_island`; `arrive` läuft, wenn die Monarchen da sind und bevor die Fracht landet (B-1469: der kleine Anfang).
+pub fn next_island_with(
+    data: &Data,
+    cur: &Island,
+    def: &IslandDef,
+    arrive: impl FnOnce(&mut Island),
+) -> Result<Island, String> {
     let number = match cur.chosen_index() {
         Some(n) if cur.world.islands.get(n as usize).is_some_and(|d| d.id == def.id) => n,
         _ => {
@@ -165,6 +175,7 @@ pub fn next_island(data: &Data, cur: &Island, def: &IslandDef) -> Result<Island,
     if let Some(first) = next.stages.first_mut() {
         bring_players(cur, first);
     }
+    arrive(&mut next);
     crate::cargo::arrive::board_next(&mut next, cur); // RU62.1: die Fracht kommt zusätzlich zum Startvorrat an
     Ok(next)
 }
