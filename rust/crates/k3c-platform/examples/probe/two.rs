@@ -3,7 +3,9 @@
 
 use std::path::Path;
 
-use k3c_platform::{AudioOut, Canvas, FontId, InputState, Key, PadAxis, PadButton, Rect, STEP, SoundId, log};
+use k3c_platform::{
+    AudioOut, Canvas, FontId, InputState, Key, PadAxis, PadButton, Rect, STEP, SoundId, WindowMode, log,
+};
 
 /// Kästchen-Tempo in logischen Pixeln je Sekunde.
 const SPEED: f64 = 420.0;
@@ -19,7 +21,9 @@ pub struct Two {
     pub steps: u64,
     pub sounds: u64,
     quit: bool,
-    full: bool,
+    /// Größe des Monitors und Modus nach dem ersten F.
+    monitor: (u32, u32),
+    mode: Option<WindowMode>,
     font: Option<Option<FontId>>,
     audio: Box<dyn AudioOut>,
     beep: Option<SoundId>,
@@ -45,7 +49,8 @@ impl Two {
             steps: 0,
             sounds: 0,
             quit: false,
-            full: false,
+            monitor: (1280, 720),
+            mode: None,
             font: None,
             audio,
             beep,
@@ -55,6 +60,22 @@ impl Two {
     /// Lage des Kästchens `i` nach dem Lauf (Tests, headless).
     pub fn box_pos(&self, i: usize) -> [f64; 2] {
         self.pos[i]
+    }
+
+    /// Vollbild und Fenster 1280x720 in der Mitte im Wechsel.
+    fn toggled(&self) -> WindowMode {
+        if self.mode != Some(WindowMode::Fullscreen) {
+            return WindowMode::Fullscreen;
+        }
+        let mid = |all: u32, len: u32| (all.saturating_sub(len) / 2) as i32;
+        let (w, h) = (1280, 720);
+        WindowMode::Window {
+            x: mid(self.monitor.0, w),
+            y: mid(self.monitor.1, h),
+            w,
+            h,
+            frame: true,
+        }
     }
 
     fn mv(&mut self, i: usize, dx: f64, dy: f64) {
@@ -94,7 +115,7 @@ impl k3c_platform::App for Two {
         self.steps += 1;
         self.quit |= input.just_pressed(Key::Escape);
         if input.just_pressed(Key::F) {
-            self.full = !self.full;
+            self.mode = Some(self.toggled());
         }
         let k = |a: Key, b: Key| f64::from(u8::from(input.held(b))) - f64::from(u8::from(input.held(a)));
         let (kx, ky) = (
@@ -160,8 +181,12 @@ impl k3c_platform::App for Two {
         self.quit
     }
 
-    fn fullscreen(&self) -> Option<bool> {
-        Some(self.full)
+    fn window(&self) -> Option<WindowMode> {
+        self.mode
+    }
+
+    fn monitor(&mut self, w: u32, h: u32) {
+        self.monitor = (w, h);
     }
 }
 

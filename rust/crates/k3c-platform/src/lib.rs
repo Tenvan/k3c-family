@@ -17,11 +17,13 @@ mod headless;
 mod input;
 pub mod log;
 mod measure;
+mod mouse;
 mod pixels;
 mod runner;
 mod scene;
 mod shape;
 mod ttf;
+mod window;
 
 pub use affine::Affine;
 pub use audio::{AudioOut, Echo, Hall, Limiter, NullAudio, Pcm, Room, SoundId, VoiceId, open_audio, open_audio_with};
@@ -31,6 +33,7 @@ pub use clock::{Clock, MAX_STEPS, STEP};
 pub use headless::{NullCanvas, run_headless, run_headless_on};
 pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
 pub use measure::{Measure, Summary};
+pub use mouse::MouseState;
 pub use pixels::{Pixels, Strip};
 pub use runner::Runner;
 pub use scene::{
@@ -38,6 +41,7 @@ pub use scene::{
     Source, Surge, Tones,
 };
 pub use ttf::FontId;
+pub use window::WindowMode;
 
 /// Logische Auflösung; das Fenster skaliert darauf.
 pub const LOGICAL: (f32, f32) = (1920.0, 1080.0);
@@ -95,10 +99,12 @@ pub trait App {
     fn draw(&mut self, c: &mut dyn Canvas, alpha: f64);
     /// Wahr, sobald die Schleife enden soll.
     fn done(&self) -> bool;
-    /// Gewünschter Vollbild-Zustand (`None` = egal); die Schleife setzt ihn nach den Takten, wenn er abweicht.
-    fn fullscreen(&self) -> Option<bool> {
+    /// Gewünschter Anzeige-Modus (`None` = nichts ändern); die Schleife setzt ihn nach den Takten, wenn er sich ändert.
+    fn window(&self) -> Option<WindowMode> {
         None
     }
+    /// Größe des Monitors in logischen Pixeln: beim Öffnen des Fensters und wenn es den Monitor wechseln kann.
+    fn monitor(&mut self, _w: u32, _h: u32) {}
 }
 
 /// Zeichenfläche in logischen 1920×1080. Farben und Tönungen sind gerade (nicht vormultipliziert, die Plattform

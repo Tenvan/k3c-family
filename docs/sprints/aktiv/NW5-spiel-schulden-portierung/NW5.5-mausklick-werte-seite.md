@@ -1,6 +1,6 @@
 # NW5.5 · Mausklick wählt die Stelle auf der Werte-Seite
 
-- **Status:** offen
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PLAT
@@ -78,5 +78,8 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-04 umgesetzt:** Ein Mausklick auf der Werte-Seite (F10) wählt Spieler und Stelle; Verlassen der Seite hebt die Wahl auf.
+- **AC-04 geprüft:** `game/devvalues_tests.rs` (beide Spieler, Grenzzeile, außerhalb, Aufnahme) und `k3c-platform/src/mouse_tests.rs` (16:9, 21:9, 4:3); im echten Fenster oben und unten geklickt (als Fenster-Nachricht, nicht von Hand).
+- **Im Spiel ansehen (🧑):** F10 zweimal, dann in beide Bildhälften klicken.

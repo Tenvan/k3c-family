@@ -11,7 +11,7 @@ use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
-use k3c_platform::{App, Canvas, Config as WindowConfig, InputState, Rect, log, run_window};
+use k3c_platform::{App, Canvas, Config as WindowConfig, InputState, Rect, WindowMode, log, run_window};
 
 use super::fault::Fault;
 use super::keytable::key_rows;
@@ -120,6 +120,8 @@ pub struct Launch {
     /// Meldung im Fenster; gesetzt: die Schleife zeigt nur sie (`run` gibt sie am Ende zurück)
     fault: Option<Fault>,
     quit: bool,
+    /// Größe des Monitors, auch schon gemeldet, bevor das Spiel steht
+    monitor: Option<(u32, u32)>,
 }
 
 impl Launch {
@@ -135,6 +137,7 @@ impl Launch {
             game: None,
             fault: None,
             quit: false,
+            monitor: None,
         }
     }
 
@@ -207,7 +210,12 @@ impl App for Launch {
     fn draw(&mut self, c: &mut dyn Canvas, alpha: f64) {
         if self.fault.is_none() && self.game.is_none() {
             match catch_unwind(AssertUnwindSafe(|| self.build(c))) {
-                Ok(Ok(g)) => self.game = Some(g),
+                Ok(Ok(mut g)) => {
+                    if let Some((w, h)) = self.monitor {
+                        g.monitor(w, h);
+                    }
+                    self.game = Some(g);
+                }
                 Ok(Err(e)) => self.fail(e),
                 Err(p) => self.fail(format!("Panic beim Start: {}", panic_text(p.as_ref()))),
             }
@@ -232,8 +240,15 @@ impl App for Launch {
         self.quit || self.game.as_ref().is_some_and(Game::done)
     }
 
-    fn fullscreen(&self) -> Option<bool> {
-        self.game.as_ref().and_then(Game::fullscreen)
+    fn window(&self) -> Option<WindowMode> {
+        self.game.as_ref().and_then(App::window)
+    }
+
+    fn monitor(&mut self, w: u32, h: u32) {
+        self.monitor = Some((w, h));
+        if let Some(g) = &mut self.game {
+            g.monitor(w, h);
+        }
     }
 }
 

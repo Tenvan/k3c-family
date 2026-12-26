@@ -1,6 +1,6 @@
 # NW5.7 · Start ohne Konsolenfenster, Meldungen in der Logdatei
 
-- **Status:** offen
+- **Status:** in Arbeit
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** INF

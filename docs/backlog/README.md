@@ -12,7 +12,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-908](B-908-pages-bausatz.md) | PLAT | Idee | mittel | eingeplant | NW13 | Die Präsentationsseite zeigt das gemalte Spiel und den heutigen Weg zum Bauen |
 | [B-936](B-936-musik-ruhiger.md) | CLI | Problem | mittel | eingeplant | NW3 | Sieg und Fest klingen ruhig und warm wie der Rest der Musik |
 | [B-1094](B-1094-plattform-fenster-api.md) | PLAT | Schuld | niedrig | eingeplant | NW5 | Die Plattform bekommt eine Fenster-API für Größe, Lage und Rahmen |
-| [B-1115](B-1115-rust-f12-pixel-und-maus.md) | CLI | Schuld | niedrig | eingeplant | NW5 | Ein Mausklick wählt in der Werte-Seite (F10) die Stelle in der Welt |
 | [B-1118](B-1118-rust-spiel-icon-manifest-ressource.md) | CLI | Schuld | mittel | eingeplant | NW13 | Die Spiel-EXE trägt Symbol und Manifest |
 | [B-1141](B-1141-rust-paket-auf-anderem-pc-abnehmen.md) | INF | Schuld | mittel | eingeplant | NW5 | Das Spielpaket startet auf einem anderen PC |
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | niedrig | eingeplant | BAL11 | Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit |

@@ -1,6 +1,6 @@
 # NW5.4 · Fenster, rahmenlos und Vollbild mit Größe und Lage
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Typ:** Umsetzung
 - **Agent:** autonom
 - **Domäne:** PLAT
@@ -83,5 +83,11 @@ Manuelle Prüfungen (Browser, Xbox, TV) nur, wenn diese Datei sie nennt und 🧑
 
 ## Ergebnis
 
-Wird am Ende der Session ausgefüllt: Nachweis je Kriterium (`AC-01 geprüft: task check grün`,
-`AC-02 verschoben: Grund, B-0NN`), wer manuell geprüft hat, Abweichungen vom Plan, neue Tickets. Bis dahin `–`.
+2026-12-26
+
+- **AC-02 umgesetzt:** Fenster, rahmenlos und Vollbild wechseln mit Größe und Lage; die Startgröße kommt aus den Einstellungen. Lage und Größe gelten für die Innenfläche, die Titelleiste ragt nie oben hinaus.
+- **AC-02 geprüft:** `backend/window_tests.rs` und `game/window_tests.rs`; 1801 Tests in `k3c-game` und `k3c-platform` und clippy grün. Im echten Fenster (ein Monitor, 100 %) alle drei Modi, Start aus gespeichertem Modus und F12 nach dem Wechsel.
+- **Dabei behoben:** Vollbild aus dem minimierten Fenster kam ohne Rahmen zurück. Dafür gibt es keinen Test.
+- **Ungeprüft:** Skalierung über 100 %, zweiter Monitor, Umschalten über das Optionen-Menü und den rechten Stick.
+- **Beobachtung:** Ein Start endete vor der ersten Log-Zeile mit 0xC000013A, drei weitere liefen. Ursache offen.
+- **Im Spiel ansehen (🧑):** Optionen › Anzeige alle drei Modi, F11 und rechter Stick, möglichst auch am zweiten Monitor.

@@ -7,6 +7,7 @@ mod scene;
 mod setup;
 mod sound;
 mod surface;
+mod window;
 
 pub(crate) use sound::open as open_sound;
 pub use sound::{MAX_VOICES, decode as decode_sound};
@@ -16,15 +17,16 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use winit::application::ApplicationHandler;
-use winit::dpi::LogicalSize;
-use winit::event::{ElementState, KeyEvent, WindowEvent};
+use winit::dpi::{LogicalSize, PhysicalPosition};
+use winit::event::{ElementState, KeyEvent, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::PhysicalKey;
 use winit::window::{Fullscreen, Window, WindowId};
 
 use crate::log;
 use crate::measure::SecondStat;
-use crate::{App, Frame, Measure, Runner};
+use crate::mouse::to_logical;
+use crate::{App, Frame, Measure, Runner, WindowMode};
 
 use gpu::Gfx;
 pub use gpu::Offscreen;
@@ -44,7 +46,7 @@ pub struct Config {
     pub measure: Option<PathBuf>,
     /// Beendet die Schleife nach so vielen Sekunden (für Messläufe).
     pub max_seconds: Option<f64>,
-    /// Startet im Vollbild (randlos); danach schaltet die App über [`App::fullscreen`].
+    /// Startet im Vollbild (randlos); danach schaltet die App über [`App::window`].
     pub fullscreen: bool,
     /// Innengröße des Fensters in logischen Pixeln; `None` = 1280x720.
     pub size: Option<(u32, u32)>,
@@ -70,9 +72,9 @@ struct WinLoop<'a> {
     backend: String,
     frame: Frame,
     pads: Pads,
-    /// Zuletzt umgesetzter Vollbild-Wunsch der App; nur eine Änderung des Wunsches schaltet (das System darf
-    /// das Vollbild sonst selbst umschalten, ohne dass die Schleife es zurücksetzt).
-    full_wish: Option<bool>,
+    /// Zuletzt umgesetzter Anzeige-Modus der App; nur eine Änderung des Wunsches schaltet (das System darf das
+    /// Vollbild sonst selbst umschalten, ohne dass die Schleife es zurücksetzt).
+    mode: Option<WindowMode>,
     measure: Measure,
     start: Instant,
     last: Option<Instant>,
@@ -82,7 +84,7 @@ struct WinLoop<'a> {
 
 impl<'a> WinLoop<'a> {
     fn new(app: &'a mut dyn App, cfg: Config) -> Self {
-        let full_wish = Some(cfg.fullscreen);
+        let mode = cfg.fullscreen.then_some(WindowMode::Fullscreen);
         Self {
             run: Runner::new(app, None),
             cfg,
@@ -91,7 +93,7 @@ impl<'a> WinLoop<'a> {
             backend: String::new(),
             frame: Frame::new(),
             pads: Pads::open(),
-            full_wish,
+            mode,
             measure: Measure::new(RING),
             start: Instant::now(),
             last: None,
@@ -130,6 +132,7 @@ impl<'a> WinLoop<'a> {
         self.gfx = Some(gfx);
         win.request_redraw();
         self.win = Some(win);
+        self.report_monitor();
         Ok(())
     }
 
@@ -140,7 +143,9 @@ impl<'a> WinLoop<'a> {
         self.frame.begin();
         self.run.advance(dt.min(MAX_DT), &mut self.frame);
         self.frame.finish();
-        self.sync_fullscreen();
+        if let Some(w) = &self.win {
+            window::sync(w.as_ref(), self.run.app().window(), &mut self.mode);
+        }
         let mut cpu_ms = 0.0;
         if let Some(g) = &mut self.gfx {
             g.render(&mut self.frame, || cpu_ms = now.elapsed().as_secs_f64() * 1000.0);
@@ -177,17 +182,20 @@ impl<'a> WinLoop<'a> {
         }
     }
 
-    /// Setzt das Vollbild, wenn sich der Wunsch der App geändert hat und das Fenster davon abweicht.
-    fn sync_fullscreen(&mut self) {
-        let (Some(want), Some(w)) = (self.run.app().fullscreen(), &self.win) else {
+    /// Zeiger in den Eingabe-Zustand, in logischen Koordinaten der Zeichenfläche.
+    fn pointer(&mut self, at: PhysicalPosition<f64>) {
+        let Some(size) = self.win.as_ref().map(|w| w.inner_size()) else {
             return;
         };
-        if self.full_wish == Some(want) {
-            return;
+        if let Some((x, y)) = to_logical((at.x, at.y), (size.width, size.height), self.frame.width()) {
+            self.run.input_mut().mouse.move_to(x, y);
         }
-        self.full_wish = Some(want);
-        if w.fullscreen().is_some() != want {
-            w.set_fullscreen(want.then_some(Fullscreen::Borderless(None)));
+    }
+
+    /// Meldet der App die Größe des Monitors; ohne Monitor gilt die letzte weiter.
+    fn report_monitor(&mut self) {
+        if let Some((w, h)) = self.win.as_ref().and_then(|w| window::monitor_size(w)) {
+            self.run.app_mut().monitor(w, h);
         }
     }
 
@@ -223,7 +231,15 @@ impl ApplicationHandler for WinLoop<'_> {
                     g.resize(s.width, s.height);
                 }
             }
+            WindowEvent::Moved(_) | WindowEvent::ScaleFactorChanged { .. } => self.report_monitor(),
             WindowEvent::KeyboardInput { event, .. } => self.key(&event),
+            WindowEvent::CursorMoved { position, .. } => self.pointer(position),
+            WindowEvent::CursorLeft { .. } => self.run.input_mut().mouse.leave(),
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Left,
+                ..
+            } => self.run.input_mut().mouse.click(),
             WindowEvent::Focused(false) => self.run.input_mut().keys.release_all(),
             WindowEvent::RedrawRequested => self.redraw(el),
             _ => {}
