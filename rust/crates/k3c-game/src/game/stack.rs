@@ -78,7 +78,7 @@ impl Stack {
             }
             StepKind::Play => self.screens.clear(),
             StepKind::Quit => return Mode::Quit,
-            StepKind::Stay => {}
+            StepKind::Stay | StepKind::Intro => {}
         }
         if !self.screens.is_empty() {
             return Mode::Menu;

@@ -81,7 +81,11 @@ pub fn stairs_at(w: &World, isl: Option<&IslandRef>, p: &Player) -> Option<Trave
         .filter(|pt| dist(pt.x) <= v.hub.travel.range_units)
         .min_by(|a, b| dist(a.x).total_cmp(&dist(b.x)))?;
     let pay_x = find_pay_target(w, &v, isl, p).and_then(|t| target_x(w, &t));
-    (!pay_x.is_some_and(|x| dist(x) < dist(point.x))).then_some(point)
+    // B-1473: eine Münze für den Landstreicher fällt zu Boden, auch sie geht der Treppe vor
+    let wild = w.troops.iter().filter(|t| t.is_wild()).map(|t| t.x);
+    let wild = wild.filter(|x| dist(*x) <= v.economy.pay_range_units);
+    let blocked = pay_x.into_iter().chain(wild).any(|x| dist(x) < dist(point.x));
+    (!blocked).then_some(point)
 }
 
 /// Ort eines Zahlziels.

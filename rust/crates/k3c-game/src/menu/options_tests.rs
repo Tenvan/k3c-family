@@ -104,7 +104,7 @@ fn options_writes_through_session() {
     let mut sc = new_options(&new_menus(), false);
     let mut s = FakeSession::default();
     let (l, d) = (press(PAD1, &[Action::Left]), press(PAD1, &[Action::Down]));
-    step_through(&mut sc, &mut s, &[l.clone(), l.clone(), d, l]);
+    step_through(&mut sc, &mut s, &[l.clone(), l.clone(), d.clone(), d, l]);
     assert_eq!(s.settings.len(), 3, "SetSettings {}-mal", s.settings.len());
     let last = &s.settings[2];
     assert!(
@@ -227,6 +227,7 @@ fn option_value_texts() {
     };
     let want = [
         "< 70 % >",
+        "< manchmal >",
         "< 0 % >",
         "< Vollbild >",
         "< English >",

@@ -30,6 +30,8 @@ pub enum StepKind {
     Play,
     /// Programm beenden (game ruft vorher Session.Close)
     Quit,
+    /// B-1462: das Intro spielen (das Menü bleibt darunter liegen)
+    Intro,
 }
 
 /// Step ist das Ergebnis eines `Screen::update`.

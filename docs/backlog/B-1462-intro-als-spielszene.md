@@ -20,7 +20,7 @@ Das Intro ist ein vorgerenderter Film mit teils veralteter Grafik und ist nicht 
 
 ## Ziel
 
-Eine durchlaufende Szene mit der Grafik des Spiels; sie dient zugleich als Schau und Geschwindigkeitstest.
+Eine feste, live gerechnete Spielszene: als Intro, danach hinter dem Hauptmenü passend weiterlaufend mit immer wieder kleinen witzigen Szenen (Ralf am 26.12.). Aus dem Hauptmenü neu startbar.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,10 +28,11 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Das Intro läuft als durchgehende Szene mit der Grafik des Spiels, ohne gerenderten Film.
-- Start aus der obersten Ebene des Hauptmenüs, abbrechbar mit B und Esc.
+- Die Szene läuft mit der Grafik des Spiels, ohne gerenderten Film, und startet aus der obersten Menüebene (abbrechbar mit B und Esc).
+- Hinter dem Hauptmenü läuft sie passend weiter und spielt immer wieder kleine witzige Szenen ein.
+- Ralf (26.12.): „lass dir dazu was wirklich Originelles, Spaß Machendes einfallen, das sieht man später bei jedem Review bei Twitch oder YouTube“.
+- Ideen: „König für einen Augenblick“ (wer die verlorene Krone findet, dem laufen alle nach, bis der Nächste sie schnappt); Münz-Wettrennen der Landstreicher; ein Monarch wirft daneben.
 - Die Szene taugt als Schau und Geschwindigkeitstest.
-- Offen: ob die Grafikwechsel zwischen den Welten eine durchgehende Szene zulassen (Ralfs Frage).
 
 ## Nicht-Ziele
 
@@ -61,6 +62,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 - **AC-01** Das Intro wird aus den Spielgrafiken live gezeichnet, ohne Filmdatei, als durchlaufende Szene.
 - **AC-02** Das Hauptmenü hat auf oberster Ebene einen Eintrag, der es startet.
+- **AC-03** Test: Hinter dem Menü spielt die Szene weiter und bringt in Abständen kleine Einlagen.
+- **AC-04** 🧑 Ralf gefallen Intro und Einlagen.
 
 ## Offene Fragen
 

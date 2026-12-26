@@ -71,6 +71,13 @@ pub fn coin_give_event(w: &mut World, pi: usize, t: &PayTarget) {
         PayTarget::Sword(_) | PayTarget::Combat { .. } => "offer",
         _ => "mark",
     };
+    let target = match t {
+        PayTarget::Site(id) => w.sites.iter().find(|s| s.id == *id).map(|s| s.x),
+        PayTarget::Troop(id) => w.troops.iter().find(|u| u.id == *id).map(|u| u.x),
+        PayTarget::Node(id) => w.nodes.iter().find(|n| n.id == *id).map(|n| n.x),
+        _ => None,
+    };
+    w.players[pi].toss_x = target;
     let p = &w.players[pi];
     let ev = event(json!({"player": p.index, "x": unit_x(p.x), "to": to}));
     emit(w, "coinGive", ev);

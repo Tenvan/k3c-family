@@ -114,6 +114,7 @@ Der Block zeigt die Rohdaten. Mit nativen Regeln gilt von den Häusern nur die H
 <!-- rules:building-costs:start -->
 | Gebäude | Werte je | Material | Gold | HP | Bauzeit |
 |---|---|---|---|---|---|
+| Burg gründen | – | – | 3 | 100 | 0 s |
 | Burg/Thron | – | – | – | 1000 | 0 s |
 | Mauer | Stufe 1 bis 5 | 20 Holz / 30 Stein / 40 Kupfer / 50 Eisen / 60 Kristall | 2 / 3 / 4 / 8 / 12 | 300 / 600 / 1000 / 1600 / 2500 | 6 s / 9 s / 12 s / 16 s / 20 s |
 | Turm | Stufe 1 bis 5 | 50 Holz / 75 Stein / 100 Kupfer / 125 Eisen / 150 Kristall | 4 / 6 / 10 / 15 / 25 | 200 / 400 / 700 / 1100 / 1700 | 10 s / 15 s / 20 s / 27 s / 33 s |

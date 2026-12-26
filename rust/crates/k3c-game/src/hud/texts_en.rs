@@ -52,6 +52,8 @@ pub static TEXTS_EN: &[(&str, &str)] = &[
     ("guide.recruit", "Give a coin, the citizen starts working"),
     ("hint.attack", "Sound the attack: {n} gold"),
     ("hint.buy", "buy {name}"),
+    ("hint.camp", "Camp: {taken} of {total} vagrants picked up today"),
+    ("hint.campEmpty", "Camp empty: new ones arrive at dawn"),
     ("hint.down", "Down arrow"),
     ("hint.follow", "Follow me!"),
     ("hint.hornAway", "The groups are already out"),

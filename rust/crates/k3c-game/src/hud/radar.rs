@@ -22,6 +22,8 @@ pub enum RadarKind {
     Enemy,
     Boss,
     Player,
+    /// B-1476: Lager der Landstreicher
+    Camp,
 }
 
 /// Was eine Ader führt.
@@ -70,6 +72,9 @@ pub fn radar_markers(out: &mut Vec<RadarMarker>, w: &World, self_index: i64) {
         ..Default::default()
     };
     out.push(marker(RadarKind::Castle, w.castle.x));
+    for c in &w.camps {
+        out.push(marker(RadarKind::Camp, c.x));
+    }
     for &x in &w.portals {
         out.push(marker(RadarKind::Portal, x));
     }

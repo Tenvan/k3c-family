@@ -6,6 +6,7 @@
 use serde_json::json;
 
 use super::Island;
+use crate::building::tavern::vagrants_at;
 use crate::state::common::event;
 use crate::state::links::crowned;
 use crate::state::{ItemDrop, Job, World, WorldValues};
@@ -63,7 +64,14 @@ fn begin(isl: &mut Island, gold: i64) {
     if !v.native_rules {
         return;
     }
-    w.troops.clear(); // genau drei Landstreicher; die Lager füllen sich an späteren Tagen wieder
+    let camps: Vec<f64> = w.camps.iter().map(|c| c.x).collect();
+    w.troops.retain(|t| t.is_wild() && camps.contains(&t.anchor_x));
+    // jedes Lager ist am Anfang voll (B-1471)
+    for camp in camps {
+        for i in vagrants_at(w, camp)..v.economy.recruit_camp.max_vagrants {
+            spawn_vagrant_with(w, &v, camp, camp + (i as f64 - 0.5) * 3.0);
+        }
+    }
     w.drops.clear();
     set_aside(w);
     let hub = w.hub_x;
@@ -146,6 +154,17 @@ fn missing_for_sign(w: &World, v: &WorldValues) -> i64 {
     let here = w.players.iter().filter(|p| crowned(p) && !p.free);
     let held = here.map(|p| p.gold).sum::<i64>() + w.coins.len() as i64;
     (cost - paid - held).max(0)
+}
+
+/// Was vor der Gründung über den Preis des Schilds hinaus da ist (Haufen, Beutel, Boden).
+pub(crate) fn spare_gold(w: &World, v: &WorldValues) -> i64 {
+    let cost = v.buildings.get(FOUNDATION).map_or(0, |b| b.cost.gold);
+    let paid = w.sites.first().map_or(0, |s| s.paid_gold);
+    let held = (w.players.iter().filter(|p| crowned(p) && !p.free))
+        .map(|p| p.gold)
+        .sum::<i64>();
+    let heap = w.heap_left.min(w.gold_pile).max(0);
+    held + heap + w.coins.len() as i64 - (cost - paid)
 }
 
 /// Das Gold, das die Handwerker zur Burg getragen haben, nimmt der Monarch dort Münze um Münze.

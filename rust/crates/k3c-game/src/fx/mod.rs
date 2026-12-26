@@ -51,6 +51,7 @@ pub mod spells_recipes;
 pub mod stage;
 pub mod status;
 pub mod texts;
+mod toss;
 pub mod warnzones;
 
 #[cfg(test)]

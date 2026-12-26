@@ -129,7 +129,9 @@ pub fn step_cycle(w: &mut World, mut isl: Option<&mut IslandRef>, dt: f64) {
             start_wave(w, isl.as_deref_mut());
         }
     }
-    if changed && w.cycle.phase == "dawn" && !w.unfounded {
+    if changed && w.cycle.phase == "dawn" && w.unfounded {
+        arrive_at_dawn(w, &vals(w)); // B-1471: die Lager füllen sich auch vor der Gründung
+    } else if changed && w.cycle.phase == "dawn" {
         // der Übergang Morgengrauen → Tag löst nichts aus (Q65)
         dawn_break(w, isl.as_deref_mut(), day_night);
     }

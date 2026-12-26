@@ -64,6 +64,9 @@ pub struct Player {
     /// Restzeit des Schutzes nach der Ankunft (B-1447): flüchtig, steht in keinem Spielstand.
     #[serde(skip)]
     pub arrival_shield_for: f64,
+    /// B-1461: Ort des zuletzt bezahlten Ziels, dorthin fliegt die Münze; flüchtig, steht in keinem Spielstand.
+    #[serde(skip)]
+    pub toss_x: Option<f64>,
     /// Gelernte Skills (IDs, Lernreihenfolge).
     #[serde(rename = "skills", skip_serializing_if = "Vec::is_empty")]
     pub skills: Vec<String>,

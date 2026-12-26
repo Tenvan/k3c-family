@@ -284,6 +284,7 @@ impl Planner {
         self.pickups(w, info, k, clock);
         self.heaped_coins(w, k);
         self.combat(w, info, k, view);
+        self.quote(w);
         self.dim(k);
         self.hang_boards();
         self.apply_skins();

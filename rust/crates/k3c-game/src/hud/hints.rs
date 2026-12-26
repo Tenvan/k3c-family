@@ -8,6 +8,7 @@
 //! (`action_hint` und `offers_price` nehmen `&dyn SimView`); Go-`[...]`-Tabellen sind Funktionen mit `match`.
 
 use super::data::building_info;
+use super::hints_places::{camp_key, stairs_key};
 use super::kampf::boss_display_name;
 use super::seekarte_input::{at_harbor, hold_open};
 use super::sitehints::{combat_hint, missing_step, need_text};
@@ -18,7 +19,6 @@ use crate::view::simview::SimView;
 use k3c_sim::combat::TriggerNeed;
 use k3c_sim::state::action_view::{trade_at, train_at};
 use k3c_sim::state::{Player, Site, World};
-use k3c_sim::world::travel::stairs_at;
 
 /// viewRules.ts › PRICE_TAG_RANGE
 pub const PRICE_TAG_RANGE_UNITS: f64 = 6.0;
@@ -48,6 +48,8 @@ pub enum HintKind {
     HornGold,
     /// NW16.2: Turm oder Mauer, der nächste Ausbau braucht die Hub-Stufe `n`.
     NeedsHub,
+    /// B-1475: vor einem Lager, wie viele Landstreicher heute geholt wurden (`n` abgeholt, `name` zusammen).
+    Camp,
 }
 
 impl HintKind {
@@ -119,13 +121,8 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
             ..Default::default()
         };
     }
-    if let Some(stairs) = stairs_at(w, isl.as_ref(), p) {
-        let up = stairs.via == "stairsUp";
-        return HintKey {
-            lang: lang.to_string(),
-            kind: if up { HintKind::StairsUp } else { HintKind::StairsDown },
-            ..Default::default()
-        };
+    if let Some(key) = stairs_key(lang, w, isl.as_ref(), p) {
+        return key;
     }
     let site_hint = |(kind, n)| HintKey {
         lang: lang.to_string(),
@@ -149,6 +146,11 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
         && let Some(h) = missing_step(w, p, isl.as_ref())
     {
         return site_hint(h);
+    }
+    if kind == HintKind::None
+        && let Some(key) = camp_key(lang, w, p.x)
+    {
+        return key;
     }
     // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
     let name = match (kind, &w.lair_boss) {
@@ -197,6 +199,12 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::HornNeeds(need) => need_text(lang, need),
         HintKind::HornGold => tf(lang, "hint.hornGold", &[("n", k.n.into())]),
         HintKind::NeedsHub => tf(lang, "hint.needsHub", &[("n", k.n.into())]),
+        HintKind::Camp if k.name == "0" => tr(lang, "hint.campEmpty").to_string(),
+        HintKind::Camp => tf(
+            lang,
+            "hint.camp",
+            &[("taken", k.n.into()), ("total", k.name.clone().into())],
+        ),
         HintKind::None => String::new(),
     }
 }

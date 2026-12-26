@@ -22,10 +22,17 @@ pub const WINDOW_MODES: [&str; 3] = [WINDOW_FRAMED, WINDOW_BORDERLESS, WINDOW_FU
 /// Settings sind die Einstellungen am Gerät (Optionen-Menü, B-800): Session.SetSettings ändert sie, local speichert
 /// sie dauerhaft neben den Spielständen, Frame.Settings zeigt den aktuellen Stand. game wendet den Anzeige-Modus an
 /// (nicht im Aufnahme-Modus), audio die Lautstärken, hud und menu die Sprache.
+/// B-1477: Häufigkeit der ruhigen Musik.
+pub const SOMETIMES: u8 = 0;
+pub const RARELY: u8 = 1;
+pub const ALWAYS: u8 = 2;
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Settings {
     /// Lautstärke der Musik 0 … 1
     pub music: f64,
+    /// B-1477: wie oft die ruhige Musik kommt (`audio::pace`)
+    pub music_pace: u8,
     /// Lautstärke der Klang-Effekte 0 … 1
     pub effects: f64,
     /// Anzeige-Modus: WindowFramed, WindowBorderless oder WindowFullscreen

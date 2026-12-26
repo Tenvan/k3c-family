@@ -106,6 +106,8 @@ pub struct Effect {
     pub kind: Kind,
     /// x in Units
     pub x: f64,
+    /// B-1461: wessen Münze fliegt
+    pub thrower: Option<i64>,
     /// y Höhe über dem Boden in Welt-px
     pub y: f64,
     pub look: Look,
@@ -125,6 +127,7 @@ impl Effect {
     /// `new` ist ein Effekt der Art k ohne Text, Start 0 und `by` = -1.
     pub fn new(kind: Kind, x: f64, y: f64) -> Effect {
         Effect {
+            thrower: None,
             kind,
             x,
             y,
@@ -168,7 +171,15 @@ pub fn effect_for(lang: &str, d: &Event, typ: &str, px: &PlayerX, spots: &mut BT
         "hit" => at(Kind::Hit, x, has_x, BODY_PX),
         "kill" => at(Kind::Kill, x, has_x, BODY_PX),
         "coinPickup" => at(Kind::Coin, x, has_x, BODY_PX),
-        "coinGive" => at(Kind::CoinGive, x, has_x, BODY_PX),
+        "coinGive" => {
+            let (mut e, ok) = at(Kind::CoinGive, x, has_x, BODY_PX);
+            let (player, given) = num_of(d, "player");
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                e.thrower = given.then_some(player as i64);
+            }
+            (e, ok)
+        }
         "buildProgress" => {
             if has_x {
                 spots.insert(str_of(d, "kind"), x);

@@ -266,6 +266,7 @@ fn jede_marke_hat_ihr_zeichen() {
         RadarKind::Boss,
     ];
     kinds.extend(ores);
+    kinds.push(RadarKind::Camp);
     let mut signs: Vec<_> = kinds.iter().map(|k| sign_of(&mark(*k, 0.5))).collect();
     for (index, down) in [(0, false), (0, true), (1, false), (1, true)] {
         signs.push(sign_of(&RadarMarker {

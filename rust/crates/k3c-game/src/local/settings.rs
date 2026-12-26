@@ -36,6 +36,9 @@ pub struct SettingsJson {
     pub guide_seen: Option<i64>,
     /// Eingabe-Profil je Spieler (B-893); fehlt: Standard
     pub controls: Option<Vec<String>>,
+    /// Häufigkeit der Musik; fehlt: manchmal
+    #[serde(rename = "musicPace", skip_serializing_if = "Option::is_none")]
+    pub music_pace: Option<u8>,
     /// Startfilm an; fehlt: an
     #[serde(skip_serializing_if = "Option::is_none")]
     pub film: Option<bool>,
@@ -62,6 +65,9 @@ pub fn load_settings(path: &Path) -> (Settings, Option<String>) {
     };
     if let Some(v) = j.music {
         s.music = v;
+    }
+    if let Some(v) = j.music_pace {
+        s.music_pace = v.min(2);
     }
     if let Some(v) = j.effects {
         s.effects = v;
@@ -110,6 +116,7 @@ pub fn settings_json(s: &Settings) -> SettingsJson {
     let controls: &Controls = &s.controls;
     SettingsJson {
         music: Some(s.music),
+        music_pace: (s.music_pace != 0).then_some(s.music_pace),
         effects: Some(s.effects),
         window: Some(s.window.clone()),
         language: Some(s.language.clone()),

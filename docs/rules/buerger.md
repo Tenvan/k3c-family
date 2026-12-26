@@ -58,6 +58,12 @@ Daten: `data/troops.json` (Kosten), `data/buildings.json`. Die Kosten der Gebäu
 | **Ausrüstung am Boden** (Q68, Q69, 2026-10-04): Bürger heben sie auf wie eine Waffe im Regal (Abholauftrag), nur wenn kein Gegner innerhalb von 8 Units ist (`kampf.md` § 4). Ein **Gegner** kann sie aufheben und **zum Portal tragen**, dann ist sie verloren (in einer Stufe ohne Portale lässt er sie fallen, `kampf.md` § 2); wird er vorher getötet, fällt sie wieder zu Boden. **Elite-Waffen** fallen **mit ihrer Stufe**. | Der Verlust lässt sich abwenden. | – |
 | **Ereignisse** (Q69, 2026-10-04; ersetzt Q39, Q64): `troopLost` entfällt. **`disarmed`** (Felder `kind`, `x`, `cause`), wenn ein Bürger seine Ausrüstung verliert; **`equipmentTaken`**, wenn ein Gegner Ausrüstung wegträgt. Ein Ereignis für „Bauer verliert Münze“ entfällt, der Bauer verliert keine Münze mehr. | Ereignisse heißen nach dem, was geschieht. | – |
 
+**Anwerben und Lager (26.12.):**
+
+- Im Spiel wirbt man Landstreicher nicht an der Figur an: Der Monarch wirft Münzen auf den Boden, ein Landstreicher holt sich die nächste in halber Bildschirmbreite (20 Units) und wird Bürger (B-1473).
+- Am Anfang ist jedes Lager voll (2), auch vor der Gründung; dazu liegen am Startplatz 3 Landstreicher. Neue kommen im Morgengrauen (B-1471).
+- Vor einem Lager steht, wie viele heute geholt wurden; die Lager stehen im Radar (B-1475, B-1476).
+
 ## 4. Offen und Annahmen
 
 - **Alle Startwerte** (Ausbildungskosten, +50 %-Boni, Händler-Rate und Rhythmus, Rüstungs-Upgrade, Korridore) sind Vorschläge des Agenten; 🧑 hat die Kosten mit „Vorschlag“ bestätigt, Händler-Rhythmus und Boni nicht gesondert.

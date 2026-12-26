@@ -150,3 +150,87 @@ fn gold_eines_gegangenen_zaehlt_nicht_und_fallenlassen_vermehrt_nichts() {
     take_from_heap(w, &v);
     assert_eq!((w.players[0].gold, w.gold_pile), (0, 0));
 }
+
+#[test]
+fn jedes_lager_ist_voll_und_fuellt_sich_auch_vor_der_gruendung() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let camps: Vec<f64> = w.camps.iter().map(|c| c.x).collect();
+    assert!(!camps.is_empty());
+    let at = |w: &World, x: f64| w.troops.iter().filter(|t| t.is_wild() && t.anchor_x == x).count();
+    assert!(camps.iter().all(|x| at(w, *x) == 2), "Lager voll");
+    w.troops.retain(|t| !camps.contains(&t.anchor_x));
+    let day = w.cycle.day;
+    for _ in 0..20000 {
+        w.time += 0.1;
+        crate::world::cycle::step_cycle(w, None, 0.1);
+        if w.cycle.day > day && w.cycle.phase == "day" {
+            break;
+        }
+    }
+    assert!(camps.iter().map(|x| at(w, *x)).sum::<usize>() >= 2, "Nachschub");
+}
+
+/// B-1473: die Münze fällt zu Boden, der Landstreicher holt sie und ist angeworben; außer Reichweite bleibt er.
+#[test]
+fn ein_landstreicher_holt_eine_muenze_am_boden() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    let ti = w.troops.iter().position(|t| t.is_wild()).expect("Landstreicher");
+    let (id, x) = (w.troops[ti].id, w.troops[ti].x);
+    w.troops.retain(|t| t.id == id);
+    let far = x + crate::unit::fetch::FETCH_UNITS + 5.0;
+    w.coins = vec![Coin {
+        id: 9000,
+        x: far,
+        ..Coin::default()
+    }];
+    assert!(!crate::unit::fetch::fetch_coin(w, &v, 0, 0.1));
+    w.coins[0].x = x + 6.0;
+    for _ in 0..200 {
+        if w.troops[0].is_wild() {
+            crate::unit::fetch::fetch_coin(w, &v, 0, 0.1);
+        }
+    }
+    assert!(!w.troops[0].is_wild() && w.coins.is_empty());
+}
+
+/// B-1475: das Lager zählt, wen man heute geholt hat; das Morgengrauen zählt neu.
+#[test]
+fn das_lager_zaehlt_die_abgeholten_bis_zum_morgen() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    let camp = w.camps[0].x;
+    let ti = w.troops.iter().position(|t| t.anchor_x == camp).expect("Lager");
+    crate::economy::pay::hire(w, &v, ti, None);
+    assert_eq!(w.camps[0].taken, 1);
+    crate::unit::arrivals::arrive_at_dawn(w, &v);
+    assert_eq!(w.camps[0].taken, 0);
+}
+
+/// Review: neben einem Landstreicher fällt die Münze zu Boden statt in den Baum, der Mitspieler hebt sie nicht weg,
+/// und vor der Gründung bleibt das Gold fürs Schild liegen.
+#[test]
+fn die_anwerbe_muenze_bleibt_fuer_den_landstreicher() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    let ti = w.troops.iter().position(|t| t.is_wild()).expect("Landstreicher");
+    let x = w.troops[ti].x;
+    w.players[0].x = x;
+    w.players[0].gold = 1;
+    crate::economy::pay::pay_one_coin(w, &v, None, 0);
+    assert_eq!(w.coins.iter().filter(|c| c.x == x).count(), 1);
+    let coins = w.coins.len();
+    let mut partner = w.players[0].clone();
+    (partner.id, partner.index, partner.gold) = (99, 1, 0);
+    w.players.push(partner);
+    crate::economy::players::collect_coins(w, &v, None);
+    assert_eq!(w.coins.len(), coins, "der Mitspieler lässt sie liegen");
+    (w.heap_left, w.gold_pile) = (0, 0);
+    w.players.iter_mut().for_each(|p| p.gold = 0);
+    let dt = 0.1;
+    assert!(!crate::unit::fetch::fetch_coin(w, &v, ti, dt), "sonst fehlt das Schild");
+}

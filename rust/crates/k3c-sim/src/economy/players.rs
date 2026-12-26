@@ -117,9 +117,24 @@ pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>
     let ro: Option<&IslandRef> = isl.as_deref();
     let mut coins = std::mem::take(&mut w.coins);
     let mut collected = 0;
+    // B-1473: eine frisch geworfene Münze neben einem Landstreicher gehört ihm, auch gegenüber dem Mitspieler
+    let waiting: Vec<f64> = (w.troops.iter())
+        .filter(|t| v.native_rules && t.is_wild())
+        .map(|t| t.x)
+        .collect();
+    let reserved = |c: &crate::state::Coin, now: f64| {
+        c.blocked_player_id.is_some()
+            && now < c.blocked_until
+            && waiting
+                .iter()
+                .any(|x| (x - c.x).abs() <= crate::unit::fetch::FETCH_UNITS)
+    };
     coins.retain(|c| {
         if w.time < c.lands_at {
             return true; // noch in der Luft (Fontäne)
+        }
+        if reserved(c, w.time) {
+            return true;
         }
         let taker = (0..w.players.len()).find(|&pi| {
             let p = &w.players[pi];

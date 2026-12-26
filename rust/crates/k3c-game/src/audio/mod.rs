@@ -28,11 +28,13 @@ pub mod mix;
 pub mod music;
 mod omen;
 pub mod output;
+pub mod pace;
 pub mod register;
 pub mod store;
 mod takes;
 pub mod tracks;
 pub mod tuning;
+mod view;
 
 use std::path::PathBuf;
 use std::sync::Arc;

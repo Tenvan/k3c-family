@@ -46,6 +46,13 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1466](B-1466-abnahme-laeufe-nw7.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW7 |
 | [B-1467](B-1467-abnahme-laeufe-nw10.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW10 |
 | [B-1470](B-1470-abnahme-laeufe-nw18.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW18 |
+| [B-1471](B-1471-lager-ohne-landstreicher.md) | SIM | Problem | hoch | eingeplant | NW21 | Auf einer frischen Insel stehen keine Landstreicher am Lager |
+| [B-1472](B-1472-muenze-an-der-burg-unklar.md) | SIM | Problem | hoch | eingeplant | NW21 | Vor der Burg verschwindet eine Münze, ohne dass man sieht wofür |
+| [B-1473](B-1473-muenzen-am-boden-holen.md) | SIM | Idee | hoch | eingeplant | NW21 | Landstreicher holen sich Münzen, die in ihrer Nähe am Boden liegen |
+| [B-1474](B-1474-beobachtung-aufnahme-taste.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Aufnahme-Taste am Gamepad löst die Beobachtung aus statt das Wort „Hier“ |
+| [B-1475](B-1475-lager-infotext.md) | CLI | Idee | mittel | eingeplant | NW22 | Am Lager zeigt ein Hinweis, wie viele Landstreicher heute kamen und geholt wurden |
+| [B-1476](B-1476-lager-auf-dem-radar.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Lager der Landstreicher stehen auf dem Radar |
+| [B-1477](B-1477-musik-nur-sporadisch.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik spielt nur gelegentlich und zum Wechsel von Tag und Nacht |
 
 ## Archiv
 

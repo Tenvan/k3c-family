@@ -8,8 +8,6 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use k3c_sim::state::World;
-
 use super::ambient::{Ambience, Mood};
 use super::clash::Clash;
 use super::danger::Watch;
@@ -21,9 +19,10 @@ use super::ears::ears_in;
 use super::events::{
     ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, is_ui, night_gain,
 };
-use super::music::{MusicState, MusicView, Score, TPS, change, festival_slot};
+use super::music::{MusicState, Score, TPS, change, festival_slot};
 use super::omen::{Omen, WINDUP_EVENT};
 use super::register::Register;
+pub use super::view::{phase_of, view_of};
 use crate::view::frame::{Event, Frame, Scenery};
 
 /// Ein Effekt-Auftrag des Takts: Slot und Pegel 0 … 1 vor der Bus-Lautstärke.
@@ -106,6 +105,7 @@ pub struct Planner {
     /// Zahl der Listen-Aufrufe: Zeit für Übergänge, läuft auch in Menü und Pause
     pub tick: u64,
     pub score: Score,
+    pace: super::pace::Pace,
     pub deck: Deck,
     pub duck: DuckWindow,
     watch: Watch,
@@ -141,6 +141,7 @@ impl Planner {
             mix: Mix::default(),
             tick: 0,
             score: Score::default(),
+            pace: super::pace::Pace::default(),
             deck: Deck::default(),
             duck: DuckWindow::default(),
             watch: Watch::default(),
@@ -319,13 +320,26 @@ impl Planner {
         if !self.reg.music.contains_key(slot) {
             slot = ""; // Lücke: Stille, das laufende Stück blendet aus
         }
+        // B-1477: ruhige Musik nur ab und zu (Menü und Film bleiben, wie sie sind)
+        let pace = if f.scenery == Scenery::None {
+            f.settings.music_pace
+        } else {
+            super::pace::ALWAYS
+        };
+        if !self.pace.audible(state, pace) {
+            slot = "";
+        }
         let times = &self.reg.times;
         let depth = (!view.lobby).then_some(view.depth);
         let before = std::mem::replace(&mut self.depth, depth);
         let how = if state.calm() && before.is_some() && before != depth {
             times.level // die Ebene wechselt: überblenden ohne Pause, auch mitten aus einem Kampf
         } else {
-            change(prev, state, times)
+            if prev == state && state.calm() {
+                times.level // ein Auftritt kommt oder geht
+            } else {
+                change(prev, state, times)
+            }
         };
         self.deck.play(slot, how, state.length(times));
         state == MusicState::Warning && prev != state && !slot.is_empty()
@@ -341,50 +355,6 @@ impl Planner {
             v.gain *= g;
         }
     }
-}
-
-/// Die Tageszeit der Welt ("" ohne Welt).
-pub fn phase_of(w: Option<&World>) -> &str {
-    w.map_or("", |w| w.cycle.phase.as_str())
-}
-
-/// Der Auszug für die Musik über alle Stufen mit lokalen Spielern: Ohne Stufe und in seiner Kulisse läuft das Menü (Lobby);
-/// die Gefahr und der Boss kommen aus `Watch` (im Startfilm entscheidet über den Boss allein `Frame::tone`), Tiefe zählt nur, wenn alle Spieler unter Tage stehen,
-/// dann gilt die flachste Ebene; die Tageszeit der ersten Stufe gilt
-/// (der Zyklus läuft auf der Insel gemeinsam).
-pub fn view_of<'a>(f: &'a Frame, watch: &Watch) -> MusicView<'a> {
-    if f.scenery == Scenery::Menu || f.stages.is_empty() {
-        return MusicView {
-            lobby: true,
-            ..MusicView::default()
-        };
-    }
-    let mut v = MusicView {
-        depth: -1,
-        danger: watch.danger,
-        sighted: watch.sighted,
-        cleared: watch.cleared,
-        boss: watch.boss && f.scenery == Scenery::None,
-        film: f.scenery == Scenery::Film,
-        tone: f.tone,
-        ..MusicView::default()
-    };
-    for st in &f.stages {
-        let Some(w) = st.world.as_deref() else { continue };
-        if v.phase.is_empty() {
-            v.phase = w.cycle.phase.as_str();
-        }
-        if v.festival.is_empty()
-            && let Some(fs) = w.festival.as_ref()
-        {
-            v.festival = fs.effect.as_str();
-        }
-        if v.depth < 0 || st.depth < v.depth {
-            (v.depth, v.biome) = (st.depth, w.biome.id.as_str());
-        }
-    }
-    v.depth = v.depth.max(0);
-    v
 }
 
 #[cfg(test)]
