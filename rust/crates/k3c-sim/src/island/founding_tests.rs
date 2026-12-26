@@ -195,3 +195,17 @@ fn ein_landstreicher_holt_eine_muenze_am_boden() {
     }
     assert!(!w.troops[0].is_wild() && w.coins.is_empty());
 }
+
+/// B-1475: das Lager zählt, wen man heute geholt hat; das Morgengrauen zählt neu.
+#[test]
+fn das_lager_zaehlt_die_abgeholten_bis_zum_morgen() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    let camp = w.camps[0].x;
+    let ti = w.troops.iter().position(|t| t.anchor_x == camp).expect("Lager");
+    crate::economy::pay::hire(w, &v, ti, None);
+    assert_eq!(w.camps[0].taken, 1);
+    crate::unit::arrivals::arrive_at_dawn(w, &v);
+    assert_eq!(w.camps[0].taken, 0);
+}

@@ -48,6 +48,8 @@ pub enum HintKind {
     HornGold,
     /// NW16.2: Turm oder Mauer, der nächste Ausbau braucht die Hub-Stufe `n`.
     NeedsHub,
+    /// B-1475: vor einem Lager, wie viele Landstreicher heute geholt wurden (`n` abgeholt, `name` zusammen).
+    Camp,
 }
 
 impl HintKind {
@@ -150,6 +152,16 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
     {
         return site_hint(h);
     }
+    if kind == HintKind::None
+        && let Some((taken, total)) = camp_at(w, p.x)
+    {
+        return HintKey {
+            lang: lang.to_string(),
+            kind: HintKind::Camp,
+            name: total.to_string(),
+            n: taken,
+        };
+    }
     // Der Bau-Hinweis nennt den Endboss, der in diesem Bau wartet (B-993).
     let name = match (kind, &w.lair_boss) {
         (HintKind::Lair, Some(b)) => b.id.clone(),
@@ -197,6 +209,12 @@ pub fn hint_text(k: &HintKey) -> String {
         HintKind::HornNeeds(need) => need_text(lang, need),
         HintKind::HornGold => tf(lang, "hint.hornGold", &[("n", k.n.into())]),
         HintKind::NeedsHub => tf(lang, "hint.needsHub", &[("n", k.n.into())]),
+        HintKind::Camp if k.name == "0" => tr(lang, "hint.campEmpty").to_string(),
+        HintKind::Camp => tf(
+            lang,
+            "hint.camp",
+            &[("taken", k.n.into()), ("total", k.name.clone().into())],
+        ),
         HintKind::None => String::new(),
     }
 }
@@ -374,4 +392,14 @@ pub fn step_guide(prev: GuideHint, w: &World, x: f64, down: bool, seen: &mut Gui
         seen.0 |= 1 << prev.id as u8;
     }
     next_guide(w, x, down, *seen)
+}
+
+/// So nah steht der Monarch „vor dem Lager“ (Units).
+const AT_CAMP: f64 = 4.0;
+
+/// Das Lager bei `x`: heute abgeholt und zusammen (abgeholt plus wartend).
+fn camp_at(w: &World, x: f64) -> Option<(i64, i64)> {
+    let camp = w.camps.iter().find(|c| (c.x - x).abs() <= AT_CAMP)?;
+    let waiting = k3c_sim::building::tavern::vagrants_at(w, camp.x);
+    Some((camp.taken, camp.taken + waiting))
 }

@@ -93,7 +93,9 @@ impl Hud {
             lay(dst, clip, 0, at((from + to) / 2.0, (to - from) / LIGHT));
         }
         for p in &plan.spots {
-            if let Some(clip) = art.sign(p.sign) {
+            if p.sign == Sign::Camp {
+                tent(dst, (left + p.x * s, y), s, p.alpha);
+            } else if let Some(clip) = art.sign(p.sign) {
                 lay(
                     dst,
                     clip,
@@ -106,6 +108,14 @@ impl Hud {
             }
         }
     }
+}
+
+/// Das Zelt eines Lagers (B-1476): Dach und Eingang, Fußmitte bei `at`, Maßstab `s`.
+fn tent(dst: &mut dyn Canvas, at: (f64, f64), s: f64, alpha: f64) {
+    let p = |dx: f64, dy: f64| [(at.0 + dx * s) as f32, (at.1 + dy * s) as f32];
+    let a = alpha as f32;
+    dst.fill_path(&[p(-18.0, 4.0), p(0.0, -24.0), p(18.0, 4.0)], [0.85, 0.72, 0.48, a]);
+    dst.fill_path(&[p(-6.0, 4.0), p(0.0, -8.0), p(6.0, 4.0)], [0.25, 0.17, 0.10, a]);
 }
 
 #[cfg(test)]

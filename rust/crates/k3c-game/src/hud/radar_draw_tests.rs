@@ -178,7 +178,8 @@ fn radar_ueber_die_volle_breite_im_fluss() {
 #[test]
 fn jede_marke_hat_ein_gemaltes_zeichen() {
     let Some(p) = dry::sheets(&SHEETS) else { return };
-    for sign in Sign::ALL {
+    // das Zelt der Lager zeichnet das Radar selbst (B-1476)
+    for sign in Sign::ALL.into_iter().filter(|s| *s != Sign::Camp) {
         let (anim, body) = sign.sheet();
         let clip = p
             .clip("anzeige/radar", anim)

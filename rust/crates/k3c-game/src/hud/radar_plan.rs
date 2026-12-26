@@ -30,10 +30,12 @@ pub enum Sign {
     RedDown,
     /// Lichtring unter dem eigenen König
     Own,
+    /// B-1476: ohne gemaltes Blatt, das Radar zeichnet ein Zelt
+    Camp,
 }
 
 impl Sign {
-    pub const ALL: [Sign; 18] = [
+    pub const ALL: [Sign; 19] = [
         Sign::Castle,
         Sign::Portal,
         Sign::Exit,
@@ -52,6 +54,7 @@ impl Sign {
         Sign::Red,
         Sign::RedDown,
         Sign::Own,
+        Sign::Camp,
     ];
 
     /// Bewegung im Blatt und Breite des Körpers in Einheiten (ohne Schein und Schatten).
@@ -75,6 +78,7 @@ impl Sign {
             Sign::Red => ("koenig-rot", 44.0),
             Sign::RedDown => ("koenig-rot-gestuerzt", 44.0),
             Sign::Own => ("eigen", 66.0),
+            Sign::Camp => ("lager", 40.0),
         }
     }
 
@@ -87,6 +91,7 @@ impl Sign {
 pub fn sign_of(m: &RadarMarker) -> Sign {
     match m.kind {
         RadarKind::Castle => Sign::Castle,
+        RadarKind::Camp => Sign::Camp,
         RadarKind::Portal => Sign::Portal,
         RadarKind::Exit => Sign::Exit,
         RadarKind::Harbor => Sign::Harbor,
@@ -386,7 +391,7 @@ fn is_king(s: Sign) -> bool {
 fn rank(s: Sign) -> Option<usize> {
     match s {
         Sign::Castle => Some(0),
-        Sign::Portal | Sign::Exit | Sign::StairsUp | Sign::StairsDown | Sign::Harbor => Some(1),
+        Sign::Portal | Sign::Exit | Sign::StairsUp | Sign::StairsDown | Sign::Harbor | Sign::Camp => Some(1),
         Sign::Stone | Sign::Copper | Sign::Iron | Sign::Crystal => Some(2),
         _ => None,
     }

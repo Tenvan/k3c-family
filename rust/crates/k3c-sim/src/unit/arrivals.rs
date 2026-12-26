@@ -51,6 +51,7 @@ pub fn arrive_first(w: &mut World, v: &WorldValues) {
 
 /// Morgengrauen: die Landstreicher des neuen Tags.
 pub fn arrive_at_dawn(w: &mut World, v: &WorldValues) {
+    w.camps.iter_mut().for_each(|c| c.taken = 0);
     if pure(w) {
         return;
     }

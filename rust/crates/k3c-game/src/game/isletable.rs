@@ -29,7 +29,7 @@ fn mark(m: &RadarMarker) -> Option<IsleMark> {
             own: m.own,
             down: m.down,
         },
-        RadarKind::Harbor | RadarKind::Vein(_) => return None,
+        RadarKind::Harbor | RadarKind::Camp | RadarKind::Vein(_) => return None,
     };
     Some(IsleMark { sign, pos: m.pos })
 }

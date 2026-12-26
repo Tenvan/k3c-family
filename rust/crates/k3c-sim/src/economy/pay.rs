@@ -210,6 +210,7 @@ fn become_citizen(w: &mut World, v: &WorldValues, id: i64, index: i64) {
         return;
     };
     let hp = v.troops.get("peasant").map_or(0.0, |t| t.hp);
+    let from = t.anchor_x;
     t.serve();
     t.hp = hp;
     t.max_hp = hp;
@@ -218,4 +219,7 @@ fn become_citizen(w: &mut World, v: &WorldValues, id: i64, index: i64) {
     t.job = None;
     t.paid_gold = 0;
     w.events.push(event(json!({"type": "recruited", "player": index})));
+    if let Some(c) = w.camps.iter_mut().find(|c| c.x == from) {
+        c.taken += 1; // B-1475
+    }
 }

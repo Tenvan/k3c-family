@@ -240,6 +240,9 @@ pub struct Camp {
     /// HB1.4: Wächter-Bäume gewählt; ohne JSON.
     #[serde(skip)]
     pub armed: bool,
+    /// B-1475: heute hier abgeholte Landstreicher; ohne JSON, ab dem Morgengrauen neu gezählt.
+    #[serde(skip)]
+    pub taken: i64,
 }
 
 /// Ein geplanter Gegner einer Welle.
