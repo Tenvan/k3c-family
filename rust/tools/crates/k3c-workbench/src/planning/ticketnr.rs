@@ -1,12 +1,12 @@
 //! B-387: Die nächste Ticket-Nummer berücksichtigt alle Checkouts des Repos (Wurzel, Git-Worktrees samt Archiv) und die
 //! lokalen Remote-Refs origin/main und origin/sprint/* (aus dem lokalen Stand, ohne Fetch). Die Nummer eines Checkouts
-//! und der Dateinamen rechnet der Ticket-Kern (`k3c_assetkit::ticket`, B-595).
+//! und der Dateinamen rechnet der Ticket-Kern (`crate::ticket`, B-595).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use k3c_assetkit::ticket::{highest, local_highest};
+use crate::ticket::{highest, local_highest};
 
 use super::gitrepo::{git_found, git_out, has_git_entry};
 

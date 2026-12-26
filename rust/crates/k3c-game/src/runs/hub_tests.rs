@@ -170,28 +170,6 @@ fn hub_plan_befunde_fehler_und_arten() {
     }
 }
 
-/// Der Mock der Workbench (tools/k3c-studio/frontend/src/api/hubFixture.json, seit WZ63 im Studio; Go liest noch den alten Pfad) ist die Antwort für die 7-Stufen-Fixture: Ändert sich das
-/// Matrix-Modell, muss die Datei neu erzeugt werden, sonst laufen die Frontend-Tests gegen ein veraltetes Format.
-#[test]
-fn hub_fixture_des_mocks_ist_die_antwort_der_engine() {
-    let fixture: Value =
-        serde_json::from_str(&read("tools/k3c-studio/frontend/src/api/hubFixture.json")).expect("Fixture");
-    let plan = &fixture["plan"];
-    let raw = read("testdata/hub/hub7.json").replace("\r\n", "\n");
-    assert_eq!(
-        plan["raw"].as_str().expect("raw"),
-        raw,
-        "hubFixture.json: raw weicht von hub7.json ab"
-    );
-    let rep = plan_of(&raw);
-    for name in ["matrix", "findings", "notes", "kinds"] {
-        assert_eq!(
-            plan[name], rep[name],
-            "hubFixture.json: {name} weicht von sim hub ab (Datei neu erzeugen)"
-        );
-    }
-}
-
 #[test]
 fn hub_unbekannte_op() {
     assert_eq!(call(r#"{"op":"fly"}"#, &["hub"]).0, EXIT_USAGE);

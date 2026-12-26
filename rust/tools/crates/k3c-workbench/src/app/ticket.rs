@@ -1,7 +1,7 @@
-//! Ticket-Button der Oberfläche (Port von `app_ticket.go`, WZ28.3) auf `k3c_assetkit::ticket`: legt Tickets im Repo an
+//! Ticket-Button der Oberfläche (Port von `app_ticket.go`, WZ28.3) auf `crate::ticket`: legt Tickets im Repo an
 //! und nennt die zuletzt angelegten.
 
-use k3c_assetkit::ticket::{self, Created, Input};
+use crate::ticket::{self, Created, Input};
 
 use super::App;
 

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use k3c_assetkit::ticket::{Row, index_row};
+use crate::ticket::{Row, index_row};
 
 use super::index::{ARCHIVE_HEAD, ARCHIVE_INDEX, INDEX_FILES, MAIN_INDEX, TABLE_HEAD};
 use super::planning::{Session, Sprint, Ticket};

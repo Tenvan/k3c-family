@@ -248,7 +248,7 @@ fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
         let _ = fs::remove_file(&temp);
         return Err(io::Error::new(e.kind(), format!("schreiben: {e}")));
     }
-    k3c_assetkit::ticket::rename(&temp, path).map_err(|e| io::Error::other(e.to_string()))
+    crate::ticket::rename(&temp, path).map_err(|e| io::Error::other(e.to_string()))
 }
 
 /// Schreibt über eine Temp-Datei im selben Ordner, damit nie eine halbe Datei liegt; `crlf` stellt die Zeilenenden der

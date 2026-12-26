@@ -25,8 +25,6 @@ export interface Plan {
   client: boolean;
   /** Vitest der Workbench (ihr Frontend und tools/webkit) */
   wbVitest: boolean;
-  /** Typecheck und Vitest des Studios (sein Frontend und tools/webkit, WZ63.3) */
-  studioVitest: boolean;
   /** Workspace rust/; fehlt ohne Rust-Dateien */
   rust?: RustPlan;
   /** Workspace rust/tools/ der Rust-Werkzeuge; fehlt ohne deren Dateien */
@@ -45,7 +43,7 @@ const RUST_WORKSPACE_FILES = new Set(['Cargo.toml', 'Cargo.lock', 'clippy.toml']
 const RUST_INHERITED_FILES = new Set(['rust-toolchain.toml', 'rustfmt.toml']);
 
 export function emptyPlan(): Plan {
-  return { docs: false, rules: false, client: false, wbVitest: false, studioVitest: false };
+  return { docs: false, rules: false, client: false, wbVitest: false };
 }
 
 const hasPrefix = (f: string, ...prefixes: string[]): boolean => prefixes.some((p) => f.startsWith(p));
@@ -69,11 +67,8 @@ function isClient(f: string): boolean {
 function frontend(p: Plan, f: string): boolean {
   if (f.startsWith('tools/webkit/')) {
     p.wbVitest = true;
-    p.studioVitest = true;
   } else if (f.startsWith('tools/k3c-workbench/frontend/')) {
     p.wbVitest = true;
-  } else if (f.startsWith('tools/k3c-studio/frontend/')) {
-    p.studioVitest = true;
   } else {
     return false;
   }

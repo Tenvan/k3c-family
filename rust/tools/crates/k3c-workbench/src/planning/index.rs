@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::LazyLock;
 
-use k3c_assetkit::ticket::{Row, index_row};
+use crate::ticket::{Row, index_row};
 use regex::Regex;
 
 use super::planning::{Ticket, is_ticket_file, parse_ticket};

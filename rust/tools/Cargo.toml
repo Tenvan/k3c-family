@@ -1,5 +1,5 @@
 # Cargo-Workspace der Rust-Werkzeuge (Entscheidung 014, Leitfaden docs/standards/rust-werkzeuge.md): gemeinsamer Code
-# `k3c-kit`, später Asset-Logik, Studio und Workbench. Eigener Workspace neben rust/, damit `cargo test --workspace` des
+# `k3c-kit`, und Workbench. Eigener Workspace neben rust/, damit `cargo test --workspace` des
 # Spiels die Tauri-Crates nicht mitbaut. Toolchain und rustfmt erbt er aus rust/rust-toolchain.toml und rust/rustfmt.toml.
 [workspace]
 resolver = "3"
@@ -31,15 +31,8 @@ schemars = "=1.2.3"
 # uikit: TS-Schnittstelle lesen und Ereignisstrom (RU66.5).
 regex = "=1.13.2"
 tokio-stream = { version = "=0.1.19", features = ["sync"] }
-# k3c-assetkit: Stand des Slot-Registers (RU67.1).
 sha2 = "=0.10.9"
-# k3c-assetkit: Quellen, Recherche, Katalog, Fensterzustand (RU67.2).
-sha1 = "=0.10.6"
-url = "=2.5.9"
-html-escape = "=0.2.13"
 walkdir = "=2.5.0"
-# k3c-assetkit: Warnungen von Download und Übernahme (RU67.3).
-log = "=0.4.35"
 # Apps (RU70.1): Tauri wie im Spike-Lockfile, Plugins aus tauri-apps/plugins-workspace (MIT/Apache-2.0).
 tauri = "=2.12.7"
 tauri-build = "=2.7.6"

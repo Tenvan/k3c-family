@@ -1,7 +1,7 @@
 //! Go `create_test.go` (B-595/AC-02): Ein Ticket aus dem Kern (Studio-Weg) erfüllt die Regeln der Planung, und `set`
 //! zieht dieselbe Index-Zeile nach.
 
-use k3c_assetkit::ticket::{Context, Input};
+use crate::ticket::{Context, Input};
 
 use super::create_fixtures::{index_links, new_project};
 use super::edit::{head_fields, set, set_fields};
@@ -47,7 +47,7 @@ fn kern_ticket_besteht_die_regeln() {
             ..Context::default()
         },
     };
-    let got = k3c_assetkit::ticket::create(root, input).expect("Ticket");
+    let got = crate::ticket::create(root, input).expect("Ticket");
     let rel = got.pfad.trim_start_matches("docs/").to_owned();
     let text = doc(root, &rel);
     check_ticket_template(root, &text);

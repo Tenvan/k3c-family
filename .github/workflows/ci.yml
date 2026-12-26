@@ -131,7 +131,7 @@ jobs:
         working-directory: .
         run: task rust:game:dist:check
 
-  # Rust-Werkzeuge (RU66.1, Entscheidung 014): eigener Workspace rust/tools/ (k3c-kit, später Studio und Workbench mit
+  # Rust-Werkzeuge (RU66.1, Entscheidung 014): eigener Workspace rust/tools/ (k3c-kit, Workbench mit
   # Tauri). Läuft nur, wenn rust/tools/ oder die Frontends geändert sind (eigener Filter über git diff, keine weitere
   # Action); von Hand (workflow_dispatch), beim ersten Push und nach Force-Push immer. Cache mit eigenem Schlüssel.
   tools-rust:
@@ -193,23 +193,3 @@ jobs:
         working-directory: tools/k3c-workbench/frontend
       - run: task k3c-workbench:frontend
       - run: task k3c-workbench:vitest
-
-  k3c-studio:
-    if: github.event_name != 'pull_request'
-    name: k3c-studio · Frontend (Windows)
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - uses: go-task/setup-task@v2
-      - run: bun install --frozen-lockfile
-      - run: bun install --frozen-lockfile
-        working-directory: tools/k3c-studio/frontend
-      - run: task k3c-studio:frontend
-      - run: task k3c-studio:vitest
