@@ -9,6 +9,7 @@ pub mod fountain;
 pub mod links;
 pub mod pay;
 pub mod players;
+pub mod quote;
 pub mod sites;
 pub mod util;
 pub mod view;

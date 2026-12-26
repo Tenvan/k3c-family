@@ -51,6 +51,7 @@ pub mod plan_hermit;
 pub mod plan_lair;
 pub mod plan_merchant;
 pub mod plan_objects;
+pub mod plan_quote;
 pub mod plan_sites;
 pub mod plan_sites_cargo;
 pub mod plan_sites_gate;

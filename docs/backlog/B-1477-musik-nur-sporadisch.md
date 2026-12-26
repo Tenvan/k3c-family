@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
+Ralf am 26.12. (Sprachanruf): Die Musik läuft als Schleife dauernd und nervt.
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Musik erklingt nur gelegentlich, zufällig, und zum Wechsel von Tag und Nacht; wie oft, ist im Menü einstellbar.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,10 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Kein durchgehendes Dudeln.
+- Zum Tag-Nacht-Wechsel das passende Stück.
+- Ralf: „Die Musik-Häufigkeit als Option im Menü einstellbar bitte.“
+- Geräusche und Umgebung bleiben.
 
 ## Nicht-Ziele
 
@@ -56,11 +59,10 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Test: Nach einem Stück folgt Stille, nicht sofort das nächste.
+- **AC-02** Test: Beim Wechsel zu Nacht und Tag beginnt das passende Stück.
+- **AC-03** Test: Die Stufe im Optionsmenü wirkt und bleibt gespeichert.
+- **AC-04** 🧑 Ralf empfindet die Musik nicht mehr als störend.
 
 ## Offene Fragen
 
