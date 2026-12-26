@@ -81,6 +81,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1462](B-1462-intro-als-spielszene.md) | CLI | Idee | mittel | eingeplant | NW19 | Das Intro läuft als Szene in Spielgrafik und startet aus dem Hauptmenü |
 | [B-1463](B-1463-handwerker-wechselt-werkzeug.md) | CLI | Idee | mittel | eingeplant | NW19 | Der Handwerker trägt Hammer oder Axt je nach Tätigkeit, Bürger tragen keine Waffe |
 | [B-1464](B-1464-projektstatus-folgt-arbeit.md) | DEV | Problem | mittel | eingeplant | NW20 | Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt |
+| [B-1465](B-1465-vorwarnung-endboss-nahkampf-zu-knapp.md) | SIM | Problem | mittel | eingeplant | NW7 | Aus dem Nahkampf reicht die Vorwarnung gegen die Endbosse nicht zum Ausweichen |
 
 ## Archiv
 
