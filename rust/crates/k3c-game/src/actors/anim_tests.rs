@@ -106,6 +106,22 @@ fn figure_want_faelle() {
 }
 
 /// Go-Test `TestTroopWant`: `TroopWant` steht in figures.go (figures.rs).
+/// B-1454: Beim Rückzug schießt der Schütze dem Gegner zugewandt, ohne Angriff schaut er in Laufrichtung.
+#[test]
+fn angriff_sieht_zum_gegner_nicht_in_laufrichtung() {
+    use crate::actors::figures::troop_want;
+    let back = Motion {
+        known: true,
+        prev_x: 3.0,
+        x: 2.0,
+        ..Motion::default()
+    };
+    let shot = Motion { cd: 1.0, ..back };
+    assert_eq!(troop_want("archer", shot, false, 1).1, 1);
+    assert_eq!(troop_want("archer", back, false, 1).1, -1);
+    assert_eq!(troop_want("warrior", shot, false, 0).1, -1, "ohne Gegner bleibt es");
+}
+
 #[test]
 fn troop_want_faelle() {
     use crate::actors::figures::troop_want;

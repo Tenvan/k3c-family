@@ -238,6 +238,10 @@ pub fn monarch_alpha(stealth_for: f64) -> f64 {
 pub fn troop_want(kind: &str, mut m: Motion, working: bool, enemy_dir: i64) -> (Want, i64) {
     m.attack_cooldown = kind != "vagrant" && kind != "peasant";
     let (mut want, mut dir) = figure_want(&m);
+    // B-1454: Wer angreift, sieht zum Gegner, auch wenn er dabei zurückweicht
+    if want.once && enemy_dir != 0 {
+        dir = enemy_dir;
+    }
     if dir == 0 && (kind == "archer" || kind == "eliteArcher") {
         dir = enemy_dir;
     }
