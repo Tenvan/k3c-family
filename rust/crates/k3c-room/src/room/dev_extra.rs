@@ -5,6 +5,8 @@ use k3c_sim::dev::{
     dev_ready_to_sail, dev_set_cheap_build, dev_set_pure,
 };
 
+use k3c_sim::island::houses::missing_houses;
+
 use super::dev::{Attrs, DEV_MAX_AMOUNT, DevAction, SlotMap, attr};
 use super::env::Env;
 use super::types::Room;
@@ -24,7 +26,11 @@ impl Room {
                 dev_set_cheap_build(&mut self.isl, on);
                 Some(vec![attr("an", on)])
             }
-            "buildAll" => dev_build_all(&mut self.isl, a.level).then(|| vec![attr("stufe", a.level)]),
+            "buildAll" => dev_build_all(&mut self.isl, a.level).then(|| {
+                let mut attrs = vec![attr("stufe", a.level)];
+                attrs.extend(self.homeless().map(|text| attr("ohnePlatz", text)));
+                attrs
+            }),
             "readyToSail" => dev_ready_to_sail(&mut self.isl).then(Vec::new), // RU36.3, B-1157
             "nextPhase" => Some(vec![attr("phase", dev_next_phase(&mut self.isl))]),
             "pure" => {
@@ -44,6 +50,17 @@ impl Room {
         }
     }
 
+    /// Die Häuser, denen Mauern und Türme den Platz nehmen, je Tiefe (B-1437); `None`: Alle freigeschalteten stehen.
+    fn homeless(&self) -> Option<String> {
+        let per_stage = self.isl.stages.iter().filter_map(|w| {
+            let gone = missing_houses(w);
+            let names: Vec<&str> = gone.iter().map(|kind| house_name(kind)).collect();
+            (!names.is_empty()).then(|| format!("Tiefe {}: {}", w.biome.depth, names.join(", ")))
+        });
+        let text = per_stage.collect::<Vec<_>>().join("; ");
+        (!text.is_empty()).then_some(text)
+    }
+
     /// `gold` und `material`: liefert die Log-Felder; `None`: abgelehnt.
     pub(super) fn dev_stock(&mut self, env: &Env, a: &DevAction, map: &SlotMap) -> Option<Attrs> {
         let idx = map.index(a)?;
@@ -57,5 +74,20 @@ impl Room {
         let (taken, ok) = dev_add_stock(&mut self.isl, &env.data.difficulty, idx, &a.resource, a.amount);
         attrs.extend([attr("resource", &a.resource), attr("genommen", taken)]);
         ok.then_some(attrs)
+    }
+}
+
+/// Der Name eines Hauses für das Log.
+fn house_name(kind: &str) -> &str {
+    match kind {
+        "workshop" => "Werkstatt",
+        "bowyer" => "Bogner",
+        "storage" => "Lager",
+        "tavern" => "Taverne",
+        "barracks" => "Kaserne",
+        "healer" => "Heilplatz",
+        "smithy" => "Schmiede",
+        "armory" => "Rüstkammer",
+        other => other,
     }
 }

@@ -177,7 +177,7 @@ fn own_fehlertexte_wie_in_go() {
     };
     assert_eq!(
         err(|m| m["version"] = json!(99)),
-        "spielstand: Version 99, erwartet 1, 2, 3, 4, 5, 6, 7, 8 oder 14"
+        "spielstand: Version 99, erwartet 1, 2, 3, 4, 5, 6, 7, 8 bis 14 oder 16"
     );
     assert_eq!(
         err(|m| {
@@ -328,7 +328,7 @@ fn island_save_round_trip() {
 fn parse_island_save_from_version1() {
     let data = test_data();
     let raw = fixture(1);
-    let isl = load_island(&data, &raw);
+    let isl = load_go(&data, &raw);
     let depths: Vec<i64> = isl.stages.iter().map(|w| w.biome.depth).collect();
     assert_eq!(depths, [0, 1, 2], "drei Stufen (Tiefe 0, 1, 2) erwartet");
     let old = parse_save(&raw, &data.biomes, &crate::world::vals(&isl.stages[0])).expect("Version 1");
@@ -347,7 +347,7 @@ fn parse_island_save_from_version1() {
 fn version1_players_move_into_stored_stage() {
     let data = test_data();
     let raw = fixture(1);
-    let isl = load_island(&data, &raw);
+    let isl = load_go(&data, &raw);
     let old = parse_save(&raw, &data.biomes, &crate::world::vals(&isl.stages[0])).expect("Version 1");
     let got = isl.players();
     assert_eq!(got.len(), old.players.len());

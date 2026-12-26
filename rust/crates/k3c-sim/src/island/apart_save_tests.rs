@@ -90,6 +90,7 @@ fn buerger_zweier_ebenen_kehren_nach_dem_laden_heim() {
         w.troops.clear();
         w.drops.clear();
     }
+    crate::island::testutil::raise_to(&mut isl.stages[0], 3); // so steht die Schmiede (B-1448)
     let si = build_site(&mut isl.stages[0], "smithy");
     isl.stages[0].sites[si].swords = 2;
     for i in [1, 2] {

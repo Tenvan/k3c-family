@@ -21,6 +21,23 @@
       "wall": 1.0
     }
   },
+  "gemalteHaeuser": {
+    "notes": "Breiten der gemalten Häuser je Welt in Units (B-1437): doppelter Abstand vom Fußpunkt zum weiter entfernten Bildrand (Alpha > 16), auf Zehntel aufgerundet; bei Häusern die breiteste Stufe, bei Mauer und Turm auch ihr Gerüst, bei burg eine Breite je Hub-Stufe samt Baugerüst. Neu messen, wenn ein Bild neu gemalt wird; der Test props/sizes_painted_tests.rs hält Werte und Bilder gleich. Mit nativen Regeln verteilt die Simulation die Häuser damit in die Lücken zwischen Burg und äußerster Mauer (k3c-sim/src/island/houses.rs), mit mindestens luecke Units dazwischen; angebote ist der Anteil von offers › dx aus buildings.json, mit dem Werkstatt-Angebote am Haus liegen, damit sie nicht ins Nachbarhaus ragen. Eine Welt ohne Eintrag nimmt standard. hermitHall ist das Bauwerk des Einsiedlers, merchant ein Stand des Händlers. bauplaetze darüber sind die Breiten der alten Grafik für die eingefrorenen Vergleiche.",
+    "luecke": 0.5,
+    "angebote": 0.3,
+    "burg": {
+      "standard": [11.0, 14.8, 14.8, 15.0, 15.1],
+      "britannien": [11.0, 14.8, 14.8, 14.5, 15.1],
+      "nil": [11.0, 15.1, 15.1, 15.1, 15.2],
+      "sengoku": [11.0, 14.9, 14.9, 14.9, 15.1]
+    },
+    "breiten": {
+      "standard": { "workshop": 6.7, "bowyer": 5.3, "armory": 7.1, "storage": 6.5, "barracks": 6.2, "tavern": 6.5, "healer": 6.1, "smithy": 6.5, "hermitHall": 6.5, "tower": 3.8, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
+      "britannien": { "workshop": 6.8, "bowyer": 5.7, "armory": 7.5, "storage": 7.4, "barracks": 7.1, "tavern": 6.7, "healer": 6.2, "smithy": 6.8, "hermitHall": 6.5, "tower": 3.6, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
+      "nil": { "workshop": 6.7, "bowyer": 6.1, "armory": 7.2, "storage": 6.2, "barracks": 6.6, "tavern": 6.6, "healer": 6.3, "smithy": 6.5, "hermitHall": 6.5, "tower": 3.8, "wall": 3.0, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
+      "sengoku": { "workshop": 7.3, "bowyer": 6.5, "armory": 8.1, "storage": 7.6, "barracks": 6.8, "tavern": 6.8, "healer": 7.1, "smithy": 7.1, "hermitHall": 6.5, "tower": 3.8, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 }
+    }
+  },
   "stufen": {
     "gegner-winzig": {
       "m": 0.3,

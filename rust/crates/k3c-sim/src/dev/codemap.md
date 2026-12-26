@@ -10,7 +10,7 @@ Alle Go-`Dev*(isl *Island, …)` sind hier freie Funktionen `dev_*(isl: &mut Isl
 - `mod.rs`: `DevFlags`, `pure` (reiner Stressmodus), `on_stage` (rechnet eine Stufe wie `step_island` mit `IslandRef` und
   getauschtem Vorrat), `dev_drop_gold`, `dev_add_stock`, `dev_start_wave`, `dev_castle_fall`, `dev_set_phase`,
   `dev_next_phase`, `dev_raise_max_stock`, `dev_fill_stock`, `dev_set_pure`, `dev_set_cheap_build`, `dev_add_shield`.
-- `build.rs`: `dev_build_all`, `dev_build_site`, `dev_ready_to_sail` (Schiff fertig, Endboss besiegt).
+- `build.rs`: `dev_build_all` (lässt Mauern und Türme weg, die einem Haus den Platz nähmen, B-1437), `dev_build_site`, `dev_ready_to_sail` (Schiff fertig, Endboss besiegt).
 - `combat.rs`: `dev_spawn_boss`, `dev_boss_phase`, `dev_start_event` (Vollmond, Blutmond, Händler-Überfall).
 - `spawn.rs`: `dev_spawn_units`, `dev_spawn_at_castle`, `dev_spawn_x`, `DEV_MAX_SPAWN` 200; gleichmäßig verteilt, kein rng.
 

@@ -8,8 +8,9 @@ use super::node_mark::apply_marked_by;
 use super::save::{HubSave, SiteSave, counted, key, take_one};
 use super::save_economy::{apply_craft, apply_plots, apply_troops, apply_vagrants, site_by_key};
 use super::{Site, World};
-use crate::island::storage_place::moved_site;
-use crate::unit::camp_guard::restore_tavern;
+use crate::island::house_move::{house_on_side, unpark_all};
+use crate::island::houses::is_house;
+use crate::unit::camp_guard::restore_fallen;
 
 /// Go: `applyHub`: legt einen gespeicherten Hub auf eine frisch erzeugte Stufe.
 pub fn apply_hub(w: &mut World, h: &HubSave) {
@@ -20,6 +21,9 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
         w.aggression = h.aggression;
     }
     w.armor_level = h.armor_level;
+    unpark_all(w); // B-1437: Jedes gespeicherte Haus findet seinen Platz, danach verteilt `settle` sie neu
+    w.fallen.clone_from(&h.fallen);
+    restore_fallen(w, h);
     for saved in &h.sites {
         apply_site(w, saved);
     }
@@ -59,17 +63,15 @@ fn apply_removed(w: &mut World, h: &HubSave) {
     w.pickups.retain(|p| !hit(&mut taken, &key(&p.kind, p.x)));
 }
 
-/// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage, sonst der umgezogene seiner Seite (B-1391).
+/// Der Platz eines gespeicherten Bauplatzes: gleiche Art und Lage; ein Haus hat mit nativen Regeln keinen festen Platz und
+/// zählt je Seite (B-1437).
 fn place_of(w: &World, saved: &SiteSave) -> Option<usize> {
-    site_by_key(w, &key(&saved.kind, saved.x)).or_else(|| moved_site(w, &saved.kind, saved.x))
+    site_by_key(w, &key(&saved.kind, saved.x)).or_else(|| house_on_side(w, &saved.kind, saved.x))
 }
 
 /// Go: `applySite`: legt einen gespeicherten Bauplatz auf seinen Platz (`place_of`); gibt es ihn in dieser Version nicht
 /// mehr, passiert nichts.
 pub fn apply_site(w: &mut World, saved: &SiteSave) {
-    if place_of(w, saved).is_none() {
-        restore_tavern(w, &saved.kind, saved.x);
-    }
     let Some(si) = place_of(w, saved) else {
         return;
     };
@@ -79,6 +81,9 @@ pub fn apply_site(w: &mut World, saved: &SiteSave) {
     };
     let v = values(w);
     let s = &mut w.sites[si];
+    if v.native_rules && is_house(&s.kind) {
+        s.x = saved.x; // Aufträge und Gäste des Stands kennen das Haus an seinem Ort (`kind@x`)
+    }
     s.state = state.clone();
     s.paid_gold = saved.paid_gold;
     s.build_progress = saved.build_progress;

@@ -109,6 +109,8 @@ mod plan_tests;
 #[cfg(test)]
 mod sites_tests;
 #[cfg(test)]
+mod sizes_painted_tests;
+#[cfg(test)]
 mod sizes_sites_tests;
 #[cfg(test)]
 mod testutil;

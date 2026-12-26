@@ -9,7 +9,7 @@ use super::testutil::*;
 use super::*;
 use crate::enemies::target::{TargetKind, attack, choose_target};
 use crate::enemies::testutil::{build_site, spawn};
-use crate::island::testutil::{count, load_island, must_island, save_json, test_data};
+use crate::island::testutil::{count, load_go, load_island, must_island, save_json, test_data};
 use crate::island::{SaveTables, parse_island_save, validate_island_save};
 use crate::monarch::new_skill_table;
 use crate::state::common::apply_damage_by;
@@ -25,6 +25,7 @@ fn haendler_besuche_zaehlen() {
         island_arrives(&mut isl, &data, 0, day);
     }
     assert_eq!(isl.merchant_visits, 3, "drei Ankünfte ohne Taverne erwartet");
+    crate::island::testutil::raise_to(&mut isl.stages[0], 2); // so steht die Taverne (B-1448)
     build_site(&mut isl.stages[0], "tavern");
     let mut day = 3 * every + 1;
     while isl.merchant_visits < 5 && day < 100 {
@@ -108,13 +109,13 @@ fn haendler_im_spielstand() {
         loaded.merchant_visits
     );
     assert!(loaded.stages[1].merchant.is_none(), "Händler nur in seiner Tiefe");
-    let old = load_island(&data, &read_fixture(5));
+    let old = load_go(&data, &read_fixture(5));
     assert!(
         old.merchant_visits == 0 && old.stages[0].merchant.is_none(),
         "v5: Besuche {}",
         old.merchant_visits
     );
-    let v6 = load_island(&data, &read_fixture(6));
+    let v6 = load_go(&data, &read_fixture(6));
     assert!(
         v6.merchant_visits == 3 && v6.stages[0].merchant.as_ref().is_some_and(|m| m.hp == 60.0),
         "v6-Fixture: Besuche {}, Händler {:?}",

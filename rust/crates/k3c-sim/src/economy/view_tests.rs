@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::links::hub_gate;
 use super::view::{WAITING_NEXT_ISLAND, economy_of, hub_wait_state, material_of};
 use crate::enemies::testutil::{bare_world, build_site};
-use crate::island::testutil::{must_island, on_stage, storage_site};
+use crate::island::testutil::{must_island, on_stage};
 use crate::state::common::destroy_site;
 use crate::state::island_ref::IslandRef;
 use crate::state::links::next_level;
@@ -105,8 +105,9 @@ fn economy_insel_mit_lager_ausbau_und_nacht() {
     let data = load_all(&Source::Embedded).expect("eingebettete Daten");
     let mut isl = must_island(&data, "w9-wirtschaft", &[0, 1, 2]);
     let got = on_stage(&mut isl, &data, 0, |w, r| {
-        let si = storage_site(w).expect("Lager");
-        w.sites[si].state = "built".into();
+        let i = w.parked.iter().position(|s| s.kind == "storage").expect("Lager");
+        let storage = w.parked.remove(i); // ein Lager steht, die Hub-Stufe bleibt 1
+        w.sites.push(storage);
         while let Some(h) = w.hub_site.clone().filter(|h| upgrade_payable(w, h)) {
             super::links::pay_upgrade(w, None, h.id);
         }
@@ -153,6 +154,7 @@ fn economy_ohne_insel_und_stufe5() {
 #[test]
 fn economy_kaempfer_und_limit() {
     let mut w = quiet_world();
+    crate::island::testutil::go_rules(&mut w); // mit nativen Regeln ist die Kaserne unzerstörbar (B-1448)
     let l = vals(&w).buildings["barracks"].troop_limit.clone();
     let e = economy_of(&w, &vals(&w), None);
     assert!(

@@ -230,15 +230,17 @@ fn sieg_alles_ausbauen_ueber_alle_stufen() {
     want_victories(
         &mut isl,
         &data,
-        0,
-        "Lager innerhalb der Mauern werden zu Taverne-Plätzen (B-1392)",
+        1,
+        "gefallene Lager hinterlassen keinen Bauplatz (B-1448)",
     );
+    let mut isl = goal_island(&data, "buildAll");
     build_all(&mut isl);
     assert!(
         !isl.stages[1].sites.is_empty() && !isl.stages[0].sites.is_empty(),
         "Stufe ohne Bauplatz"
     );
-    let open = isl.stages[1].sites.len() - 1;
+    let wall = |s: &crate::state::Site| s.kind == "wall";
+    let open = isl.stages[1].sites.iter().position(wall).expect("Mauer");
     isl.stages[1].sites[open].state = "unpaid".into();
     want_victories(&mut isl, &data, 0, "ein Bauplatz offen in der Höhle");
     let s = &mut isl.stages[1].sites[open];

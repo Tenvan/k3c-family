@@ -36,12 +36,13 @@ use crate::building::ruin::line_before_ruin;
 use crate::building::upgrades::{offer_at, place_payable};
 use crate::combat::retinue::both;
 use crate::combat::spots::{CombatSpot, SpotKind, combat_target};
+use crate::island::houses::is_house;
 use crate::state::island_ref::IslandRef;
 use crate::state::links::site_hub_level;
 use crate::state::node_mark::node_markable;
 use crate::state::{Player, Site, World, WorldValues};
 use crate::unit::professions::OfferTarget;
-use crate::unit::warrior::sword_at;
+use crate::unit::warrior::{sword_at, sword_spot};
 use crate::world::lines::line_open;
 use crate::world::links::upgrade_payable;
 use links::merchant_at;
@@ -88,7 +89,9 @@ pub fn find_pay_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &
         return Some(PayTarget::Combat { key: c.key(p), spot: c });
     }
     if let Some(s) = site {
-        return Some(PayTarget::Site(s.id));
+        // B-1437: Die Häuser stehen eng, darum geht die Münze mit nativen Regeln immer an das nähere Ziel
+        let offer = shop_target(w, v, isl, p.x).filter(|(_, x)| v.native_rules && (x - p.x).abs() < (s.x - p.x).abs());
+        return Some(offer.map_or(PayTarget::Site(s.id), |(t, _)| t));
     }
     find_other_target(w, v, isl, p, combat, r)
 }
@@ -105,6 +108,19 @@ fn find_site<'a>(w: &'a World, v: &WorldValues, isl: Option<&IslandRef>, p: &Pla
     hub.or_else(|| near.map(|si| &w.sites[si]))
 }
 
+/// Das Angebot oder sonst das Schwert in Zahl-Reichweite von `x`, samt seinem Ort.
+fn shop_target(w: &World, v: &WorldValues, isl: Option<&IslandRef>, x: f64) -> Option<(PayTarget, f64)> {
+    if let Some(o) = offer_at(w, v, isl, x) {
+        let target = PayTarget::Offer {
+            site: o.site,
+            idx: o.idx,
+        };
+        return Some((target, o.x(w)));
+    }
+    let si = sword_at(w, v, isl, x, true)?;
+    Some((PayTarget::Sword(si), sword_spot(w, v, si)?))
+}
+
 /// Der Rest von `find_pay_target`, wenn kein Bauplatz in Reichweite zahlt: Angebot, Schwert, Kampf-Schild, Händler,
 /// Landstreicher, Ressource.
 fn find_other_target(
@@ -115,14 +131,8 @@ fn find_other_target(
     combat: Option<CombatSpot>,
     r: f64,
 ) -> Option<PayTarget> {
-    if let Some(o) = offer_at(w, v, isl, p.x) {
-        return Some(PayTarget::Offer {
-            site: o.site,
-            idx: o.idx,
-        });
-    }
-    if let Some(si) = sword_at(w, v, isl, p.x, true) {
-        return Some(PayTarget::Sword(si));
+    if let Some((t, _)) = shop_target(w, v, isl, p.x) {
+        return Some(t);
     }
     if let Some(c) = combat {
         return Some(PayTarget::Combat { key: c.key(p), spot: c });
@@ -140,6 +150,9 @@ fn find_other_target(
 /// Linien-Regel (`world/lines.rs`); gebaute für den Ausbau auf die nächste Stufe (RU18.3) oder ihr Produkt
 /// (`building/upgrades.rs`).
 pub fn site_payable(w: &World, v: &WorldValues, isl: Option<&IslandRef>, s: &Site) -> bool {
+    if s.state == "unpaid" && v.native_rules && is_house(&s.kind) {
+        return false; // B-1448: Häuser kauft niemand
+    }
     if s.state == "unpaid" {
         // RU62.10: der Hub-Platz des Einsiedler-Bauwerks nimmt keine Münzen, nur die Hütte bezahlt ihn
         return w.hub_level >= site_hub_level(w, s) && line_open(w, s) && !crate::hermit::bonus::is_hall(w, s);

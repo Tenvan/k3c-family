@@ -34,6 +34,7 @@ fn to_dawn(w: &mut World) {
 #[test]
 fn taverne_landstreicher_je_dawn_bis_max() {
     let mut w = quiet_world();
+    crate::island::testutil::go_rules(&mut w); // mit nativen Regeln unzerstörbar (B-1448)
     add_player(&mut w);
     add_player(&mut w);
     let v = vals(&w).buildings["tavern"].vagrants.clone();

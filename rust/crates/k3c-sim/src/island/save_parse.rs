@@ -12,9 +12,10 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use super::options::{IslandOptions, default_options, validate_options};
-use super::save::{ISLAND_SAVE_VERSION, IslandPlayerSave, IslandSave, SaveTables, island_from_v1};
+use super::save::{IslandPlayerSave, IslandSave, SaveTables, island_from_v1};
 use super::save_v3::parse_island_v2;
 use super::save_v8::migrate_world;
+use super::save_version::{ISLAND_SAVE_VERSION, NATIVE_SAVE_VERSION, upgrade_minor};
 use crate::state::data::has_depth;
 use crate::state::save::{SAVE_VERSION, parse_save};
 use crate::state::save_economy::validate_economy;
@@ -37,6 +38,7 @@ pub fn parse_island_save(raw: &str, t: &SaveTables) -> Result<IslandSave, Fehler
     };
     let (version, island) = (head_int(obj, "version")?, head_int(obj, "island")?); // `island`: bis Version 7 der Index
     let s = match version {
+        NATIVE_SAVE_VERSION => return parse_island_v3(&upgrade_minor(head)?.to_string(), &["world", "islandId"], t),
         ISLAND_SAVE_VERSION | 13 | 12 | 11 | 10 | 9 | 8 => return parse_island_v3(raw, &["world", "islandId"], t),
         SAVE_VERSION => {
             let old = parse_save(raw, &t.data.biomes, t.defaults)?;
@@ -46,7 +48,7 @@ pub fn parse_island_save(raw: &str, t: &SaveTables) -> Result<IslandSave, Fehler
         3..=7 => parse_island_v3(raw, &[], t)?,
         v => {
             return Err(fail(format!(
-                "spielstand: Version {v}, erwartet {SAVE_VERSION}, 2, 3, 4, 5, 6, 7, 8 oder {ISLAND_SAVE_VERSION}"
+                "spielstand: Version {v}, erwartet {SAVE_VERSION}, 2, 3, 4, 5, 6, 7, 8 bis {ISLAND_SAVE_VERSION} oder {NATIVE_SAVE_VERSION}"
             )));
         }
     };
@@ -140,7 +142,9 @@ pub fn parse_island_v3(raw: &str, extra: &[&str], t: &SaveTables) -> Result<Isla
     let mut fields = vec!["skillPool"];
     fields.extend_from_slice(extra);
     let mut s = decode_island(raw, default_options(&t.data.difficulty), &fields)?;
-    s.version = ISLAND_SAVE_VERSION;
+    if s.version != NATIVE_SAVE_VERSION {
+        s.version = ISLAND_SAVE_VERSION; // ältere Stände gelten überführt, aber nicht als Stand der nativen Regeln
+    }
     validate_island_save(&s, None, t)?;
     Ok(s)
 }

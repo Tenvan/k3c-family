@@ -145,6 +145,7 @@ pub fn step_cycle(w: &mut World, mut isl: Option<&mut IslandRef>, dt: f64) {
 /// Der Beginn des Morgengrauens in `step_cycle`: Ereignis `dawn`, Gegner fliehen, Morgengold, Ersatz-Hammer, Wirt, Händler.
 fn dawn_break(w: &mut World, isl: Option<&mut IslandRef>, day_night: bool) {
     w.events.push(event(json!({"type": "dawn", "day": w.cycle.day})));
+    w.fallen.clear(); // B-1437: Nach der Nacht rücken die Häuser hinter die Mauern, die noch stehen
     if day_night && !w.peace {
         send_enemies_home(w); // im Frieden fliehen die Gegner ohnehin (`festival::flee`)
     }

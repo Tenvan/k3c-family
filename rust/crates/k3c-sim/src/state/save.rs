@@ -112,6 +112,12 @@ pub struct HubSave {
     /// Bezahlte, noch nicht abgeholte Schilde der Stufe (Variante groups).
     #[serde(rename = "shields", skip_serializing_if = "is_zero_i64")]
     pub shields: i64,
+    /// Mauern und Türme, die seit dem letzten Morgen fielen (B-1437): Die Häuser rücken erst am nächsten Morgen.
+    #[serde(rename = "fallen", skip_serializing_if = "Vec::is_empty")]
+    pub fallen: Vec<f64>,
+    /// Gefallene Landstreicher-Lager (B-1448).
+    #[serde(rename = "campsGone", skip_serializing_if = "Vec::is_empty")]
+    pub camps_gone: Vec<f64>,
 }
 
 /// Go: `PlayerSave`, das Gold eines Spielerplatzes.
@@ -270,7 +276,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
         aggression: w.aggression,
         ..Default::default()
     };
-    h.sites = w.sites.iter().map(|s| site_save(w, s)).collect();
+    h.sites = w.sites.iter().chain(&w.parked).map(|s| site_save(w, s)).collect();
     if w.hub_level > 1 {
         h.hub_level = w.hub_level;
     }
@@ -294,6 +300,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     h.pickups_taken = gone(&base.pickups, &keys(&w.pickups, pickup_key));
     h.guards_cleared = guards_cleared_keys(w);
     h.portals_down = w.portals_down.clone();
+    (h.fallen, h.camps_gone) = (w.fallen.clone(), w.camps_gone.clone());
     h.shields = w.combat.shields + count_fetching(w);
     h
 }

@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use k3c_data::Data;
 use k3c_level::types::PlannedChunk;
 
-use crate::island::testutil::{ISLAND_SPEED, standard_world, test_data};
+use crate::island::testutil::{ISLAND_SPEED, go_world, test_data};
 use crate::island::{CreateOptions, Island, add_island_player, create_island};
 use crate::state::{Event, World};
 use crate::unit::jobs::make_fighter;
@@ -80,14 +80,15 @@ pub fn ruin_fixture_plan() -> Vec<PlannedChunk> {
     serde_json::from_value(f["planned"].clone()).expect("Planung der Fixture")
 }
 
-/// Go: `ruinIsland` baut die Insel „ruine-1“ (Tiefe 0) mit der Planung `plan` und zwei Spielern.
+/// Go: `ruinIsland` baut die Insel „ruine-1“ (Tiefe 0) mit der Planung `plan` und zwei Spielern, ohne native
+/// Regeln: Mit ihnen sind Häuser aus Ruinen nur Kulisse (B-1448).
 pub fn ruin_island(plan: Vec<PlannedChunk>) -> (Island, Data) {
     let data = test_data();
     let opts = CreateOptions {
         planned: Some(BTreeMap::from([(0, plan)])),
         ..CreateOptions::default()
     };
-    let mut isl = create_island(&data, &standard_world(&data), "ruine-1", &[0], ISLAND_SPEED, opts).expect("Insel");
+    let mut isl = create_island(&data, &go_world(&data), "ruine-1", &[0], ISLAND_SPEED, opts).expect("Insel");
     add_island_player(&mut isl, 0);
     add_island_player(&mut isl, 0);
     (isl, data)

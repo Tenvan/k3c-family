@@ -370,6 +370,8 @@ pub fn castle_fallen(w: &mut World, mut isl: Option<&mut IslandRef>) {
 /// nach oben samt HP stehen, ein Monarch kommt immer wieder hoch (B-1385).
 pub fn castle_losses(w: &mut World) {
     w.hub_site = Some(new_hub_site(w)); // ein laufender Hub-Ausbau ist verloren, die Hub-Stufe bleibt
+    crate::island::house_move::unpark_all(w);
+    w.fallen.clear();
     let keep_up = vals(w).native_rules;
     for si in 0..w.sites.len() {
         let s = &w.sites[si];
@@ -385,6 +387,7 @@ pub fn castle_losses(w: &mut World) {
         fresh.id = id;
         w.sites[si] = fresh;
     }
+    crate::island::house_move::settle(w); // B-1448: Häuser stehen auch nach dem Burgfall, ihre Regale sind leer
     halve_stock(&mut w.stock);
     for p in &mut w.players {
         p.gold /= 2;

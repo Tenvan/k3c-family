@@ -169,7 +169,8 @@ pub fn troops_save(w: &World) -> Vec<TroopSave> {
             errand_from: t.errand_from,
             ..Default::default()
         };
-        if let Some(s) = w.site(t.work_site).filter(|_| t.work_site != 0) {
+        let mut sites = w.sites.iter().chain(&w.parked);
+        if let Some(s) = sites.find(|s| t.work_site != 0 && s.id == t.work_site) {
             ts.work_site = key(&s.kind, s.x);
         }
         out.push(ts);

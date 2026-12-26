@@ -8,6 +8,7 @@
 use k3c_data::buildings::Cost;
 use k3c_sim::island::Island;
 use k3c_sim::state::{Player, PlayerCommand, Site, World};
+use k3c_sim::world::vals;
 
 use crate::bot_clear::{WantSet, clear_node};
 use crate::bot_material::{amount_of, cost_of, covers, node_for, ship_step};
@@ -22,17 +23,20 @@ pub const PEASANT_LIMIT: i64 = 4;
 /// So viele Kämpfer will er (Korridor Tag 6 ≥ 8); darüber spart er das Gold für den Hub.
 pub const FIGHTER_WANT: i64 = 8;
 
-/// Unbezahlte Plätze in dieser Reihenfolge, je Art der nächste bezahlbare.
-const BUILD_ORDER: [&str; 4] = ["wall", "tower", "nursery", "bowyer"];
+/// Unbezahlte Plätze in dieser Reihenfolge, je Art der nächste bezahlbare. Häuser entstehen von selbst (B-1448).
+const BUILD_ORDER: [&str; 3] = ["wall", "tower", "nursery"];
 
-/// Gilt unter Tage: die Werkstatt zuerst, ohne sie entstehen keine Bögen, und jede Welle räumt sie ab (B-652).
-const DEEP_BUILD_ORDER: [&str; 4] = ["bowyer", "wall", "tower", "nursery"];
+/// Ohne native Regeln (Vergleich mit Go) kauft der Bot den Bogner; unter Tage zuerst, jede Welle räumt ihn ab (B-652).
+const OLD_BUILD_ORDER: [&str; 4] = ["wall", "tower", "nursery", "bowyer"];
+const OLD_DEEP_BUILD_ORDER: [&str; 4] = ["bowyer", "wall", "tower", "nursery"];
 
-fn build_order_of(w: &World) -> &'static [&'static str; 4] {
-    if w.biome.depth >= 1 {
-        &DEEP_BUILD_ORDER
-    } else {
+fn build_order_of(w: &World) -> &'static [&'static str] {
+    if vals(w).native_rules {
         &BUILD_ORDER
+    } else if w.biome.depth >= 1 {
+        &OLD_DEEP_BUILD_ORDER
+    } else {
+        &OLD_BUILD_ORDER
     }
 }
 

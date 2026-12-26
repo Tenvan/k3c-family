@@ -9,6 +9,7 @@ use crate::state::links::values_of;
 use k3c_data::Data;
 
 fn reload(data: &Data, world: &WorldDef, isl: &Island) -> Island {
+    let world = &crate::island::testutil::without_native(world.clone()); // die Insel der Tests läuft ohne sie (`set_native`)
     let json = serde_json::to_string(&isl.to_save("2026-11-19T00:00:00Z").expect("Spielstand")).expect("json");
     let defaults = values_of(world).expect("Wertesatz");
     let t = SaveTables {

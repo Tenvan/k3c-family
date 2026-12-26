@@ -4,7 +4,7 @@
 use super::chronicle::ChronicleEntry;
 use super::switch_testutil::{gate_island, test_islands};
 use super::testutil::{ISLAND_SPEED, test_data};
-use super::{ISLAND_SAVE_VERSION, Island, SaveTables, WorldDef, from_island_save_in, next_island, parse_island_save};
+use super::{Island, NATIVE_SAVE_VERSION, SaveTables, WorldDef, from_island_save_in, next_island, parse_island_save};
 use crate::state::links::values_of;
 use k3c_data::Data;
 
@@ -64,7 +64,7 @@ fn chronik_uebersteht_speichern_und_laden() {
     let data = test_data();
     let (world, isl, next) = wechsel(&data);
     let s = next.to_save("2026-11-24T00:00:00Z").expect("Spielstand");
-    assert_eq!((s.version, ISLAND_SAVE_VERSION), (14, 14));
+    assert_eq!((s.version, NATIVE_SAVE_VERSION), (16, 16));
     let json = serde_json::to_value(&s).expect("json");
     assert_eq!(
         json["chronicle"],
@@ -108,7 +108,7 @@ fn staende_der_version_12_laden_ohne_chronik() {
     let mut json = serde_json::to_value(next.to_save("x").expect("Spielstand")).expect("json");
     json["version"] = serde_json::json!(12);
     json.as_object_mut().expect("Objekt").remove("chronicle");
-    let loaded = reload(&data, &world, &json.to_string()).expect("Version 12 laden");
+    let loaded = reload(&data, &super::testutil::without_native(world), &json.to_string()).expect("Version 12 laden");
     assert!(loaded.chronicle.is_empty(), "ältere Stände: kein Eintrag");
     assert_eq!(loaded.completed.len(), 1, "abgeschlossene Inseln bleiben");
 }

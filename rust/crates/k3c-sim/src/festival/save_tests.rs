@@ -2,7 +2,9 @@
 //! und Laden ohne neue Spielstand-Version und ohne zweites `festivalStart`.
 use super::testutil::{count, enemies_total, festival_data, festival_island, put_enemy, run, tick};
 use crate::island::testutil::ISLAND_SPEED;
-use crate::island::{ISLAND_SAVE_VERSION, Island, SaveTables, WorldDef, from_island_save_in, parse_island_save};
+use crate::island::{
+    ISLAND_SAVE_VERSION, Island, NATIVE_SAVE_VERSION, SaveTables, WorldDef, from_island_save_in, parse_island_save,
+};
 use crate::state::links::values_of;
 use k3c_data::Data;
 
@@ -31,7 +33,7 @@ fn frieden_und_fest_ueberstehen_speichern_und_laden() {
     let ev = tick(&mut isl, &data);
     assert_eq!(count(&ev, "festivalStart"), 1);
     let s = isl.to_save("x").expect("Spielstand");
-    assert_eq!(s.version, ISLAND_SAVE_VERSION);
+    assert_eq!(s.version, NATIVE_SAVE_VERSION);
     assert_eq!(ISLAND_SAVE_VERSION, 14, "keine eigene Spielstand-Version für das Fest");
     let json = serde_json::to_string(&s).expect("json");
     assert!(

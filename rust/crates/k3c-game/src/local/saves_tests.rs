@@ -190,23 +190,32 @@ fn new_after_close_and_discard_same_name() {
     assert!(list.iter().any(|e| e.name == "alt"), "Spielstand alt fehlt: {list:?}");
 }
 
-// AC-02: Ein Spielstand im Format des Go-Spiels (`testdata/saves/v9`, unverändert kopiert) steht ladbar in der Liste und
-// lässt sich laden; sein Name ist der Dateiname, seine Welt die gespeicherte.
+// B-1448, B-1449: Ein Stand einer älteren Major-Version (`testdata/saves/v9`, unverändert kopiert) steht mit Begründung als
+// nicht ladbar in der Liste; laden geht nicht, seine Datei bleibt bis zum nächsten Start, ein neues Spiel geht weiter.
 #[test]
-fn go_format_save_loads() {
+fn older_major_is_listed_but_not_loadable() {
     let dir = TempDir::new();
-    std::fs::copy(go_save(), dir.path().join("familie.json")).expect("kopieren");
+    let path = dir.path().join("familie.json");
+    std::fs::copy(go_save(), &path).expect("kopieren");
     let mut s = test_session(&dir);
     let list = s.list().expect("Liste");
     assert!(
-        list.len() == 1 && list[0].name == "familie" && list[0].loadable && list[0].world == "standard",
+        list.len() == 1 && list[0].name == "familie" && !list[0].loadable,
         "Liste {list:?}"
     );
-    assert!(list[0].saved_at.is_some() && list[0].day == 1, "Kopf {:?}", list[0]);
-    s.continue_game(&[]).expect("weiter");
-    assert!(s.active() && s.name == "familie");
-    assert_eq!(s.world(), "standard");
-    assert!(!s.step().stages.is_empty(), "Stufen aus dem Go-Spielstand");
+    assert!(
+        list[0].problem.contains("älteren Spielversion"),
+        "Grund {:?}",
+        list[0].problem
+    );
+    let err = s.load("familie", &TWO_DEVICES[..1]).expect_err("älterer Stand");
+    assert!(!s.active() && !err.to_string().is_empty(), "{err}");
+    assert_eq!(
+        std::fs::read(&path).expect("Datei"),
+        std::fs::read(go_save()).expect("Vorlage")
+    );
+    s.new_game(game("neu", &TWO_DEVICES[..1])).expect("neues Spiel");
+    assert!(!s.step().stages.is_empty());
 }
 
 // Die Liste ist nach Zeit absteigend sortiert, nicht nach Name.

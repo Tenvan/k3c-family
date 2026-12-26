@@ -165,6 +165,21 @@ fn gebaute_stufe_schaden_und_ruine() {
     assert_eq!(gauges(&p), [100.0 / 600.0], "Lebensbalken");
 }
 
+/// B-1448: Ein Haus aus einer Ruine ist Kulisse: dunkles Bild und Trümmer, kein Balken, kein Name, kein Preis.
+#[test]
+fn ruinen_haus_ist_kulisse() {
+    let mut w = world(open_site("unpaid", "barracks"));
+    w.scenery = std::mem::take(&mut w.sites);
+    let p = planned(&w, Some(&info_for(vec![], vec![7])));
+    let sprites: Vec<_> = p.body.iter().filter(|it| it.shape == Shape::Sprite).collect();
+    assert_eq!(
+        (sprites[0].look.asset, sprites[0].shade),
+        ("gebaeude-paper/kaserne", DAMAGE_SHADE[3])
+    );
+    assert!(assets_of(&p.body).ends_with("objekte/schutt:idle"));
+    assert!(gauges(&p).is_empty() && !has_text(&p.top, &site_name("barracks")));
+}
+
 #[test]
 fn nur_sichtbare_plaetze() {
     let w = World {

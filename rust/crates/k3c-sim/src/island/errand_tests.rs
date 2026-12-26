@@ -28,6 +28,7 @@ fn bare() -> Island {
     let mut isl = must_island(&data, "besorgung", &[0, 1]);
     isl.stages.iter_mut().for_each(|w| w.drops.clear()); // die Gürtel des Anfangs liegen am Boden
     let w0 = &mut isl.stages[0];
+    raise_to(w0, 4); // so stehen Schmiede und Rüstkammer (B-1448)
     w0.troops.retain(|t| !t.serving()); // oben soll niemand das Schwert vor dem Besorger holen
     let w1 = &mut isl.stages[1];
     assert!(

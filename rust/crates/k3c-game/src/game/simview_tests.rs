@@ -2,6 +2,7 @@
 //! wie Go mit `w.island`; ohne Insel bleiben die Werte wie bei `w.island == nil`.
 //! Liegt in `game`, weil Tests von `view` kein `k3c_data` nutzen.
 
+use k3c_sim::island::houses::is_house;
 use k3c_sim::state::{IslandView, Player, Site, World};
 use k3c_sim::world::vals;
 
@@ -43,7 +44,8 @@ fn site_gold_left_rechnet_mit_cheap_build() {
         .buildings
         .iter()
         .map(|(k, b)| (k.clone(), b.cost.gold))
-        .find(|(_, g)| *g > 1)
+        .find(|(k, g)| *g > 1 && !is_house(k))
+    // Häuser nehmen kein Gold (B-1448)
     else {
         unreachable!("kein Gebäude mit Preis über 1 in data/");
     };

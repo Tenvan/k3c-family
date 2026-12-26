@@ -342,3 +342,27 @@ fn dev_beobachter_abgelehnt() {
         "Grad durch Beobachter geändert"
     );
 }
+
+// B-1437: „Alles ausbauen“ nennt im Log die Häuser, denen schon stehende Mauern und Türme den Platz nehmen.
+#[test]
+fn build_all_nennt_haeuser_ohne_platz() {
+    for (blocked, want) in [(false, false), (true, true)] {
+        let (mut m, code, _i) = dev_room();
+        if blocked {
+            let w = &mut rm(&mut m, &code).isl.stages[0];
+            let tower = w.sites.iter().find(|s| s.kind == "tower").expect("Turm").clone();
+            for i in 1..40 {
+                let mut s = tower.clone();
+                (s.id, s.x, s.state) = (9000 + i, w.hub_x + 4.0 * i as f64, "built".into());
+                w.sites.push(s);
+            }
+        }
+        let a = DevAction {
+            level: 3,
+            ..act("buildAll")
+        };
+        dev(&mut m, &code, &a).expect("buildAll");
+        let lines = log_lines(&m, "🐛 Dev-Aktion");
+        assert_eq!(lines[0].contains("Tiefe 0: "), want, "{lines:?}");
+    }
+}

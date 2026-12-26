@@ -1,15 +1,14 @@
 //! HB1.4 (B-1187): Landstreicher-Lager stehen zwischen 2 bis 3 Bäumen. Sind diese Bäume gefällt, ist das Lager zerstört;
-//! an der Stelle entsteht ein freier Bauplatz für eine Taverne (sie lockt je Morgengrauen einen Landstreicher, höchstens
-//! `tavern.vagrants.max`). Bäume zählen nur in Biomen mit Holz als Hauptrohstoff (Wald). B-1392: Ebenso fällt ein Lager,
+//! an der Stelle bleibt nichts zurück (B-1448: Tavernen stehen nur im Hub). Bäume zählen nur in Biomen mit Holz als Hauptrohstoff (Wald). B-1392: Ebenso fällt ein Lager,
 //! sobald es innerhalb einer fertigen Mauer liegt; unter Tage gibt es keine (`world::place_entities`).
 //! Ohne Zufallsstrom: Zahl und Lage der Bäume folgen aus dem Ort des Lagers, die Sim-Würfel bleiben unberührt.
 
 use serde_json::json;
 
 use crate::state::common::{event, outer_wall, sign};
-use crate::state::save::key;
+use crate::state::save::{HubSave, key};
 use crate::state::{Camp, ResourceNode, World, WorldValues};
-use crate::world::{empty_site, vals};
+use crate::world::vals;
 
 /// GUARD_RADIUS ist der Umkreis in Units, in dem die Wächter-Bäume eines Lagers stehen.
 pub const GUARD_RADIUS: f64 = 4.0;
@@ -95,29 +94,25 @@ pub fn step_native_rules(w: &mut World, v: &WorldValues) {
         .partition(|c| (!wooded || guarded(c)) && !inside_walls(w, c.x));
     w.camps = kept;
     for c in lost {
-        destroy_camp(w, v, c.x);
+        destroy_camp(w, c.x);
     }
 }
 
-/// destroy_camp meldet das Ende des Lagers und legt an seiner Stelle einen freien Taverne-Platz an.
-fn destroy_camp(w: &mut World, v: &WorldValues, x: f64) {
+/// destroy_camp meldet das Ende des Lagers und merkt es sich für den Spielstand.
+fn destroy_camp(w: &mut World, x: f64) {
     w.events.push(event(json!({"type": "campDestroyed", "x": x})));
-    let has_tavern = v.buildings.contains_key("tavern");
-    if has_tavern && !w.sites.iter().any(|s| s.kind == "tavern" && (s.x - x).abs() < 0.5) {
-        let site = empty_site(w, "tavern", x);
-        w.sites.push(site);
-    }
+    w.camps_gone.push(x);
 }
 
-/// Beim Laden: Steht im Spielstand eine Taverne an der Stelle eines Lagers, ist es schon gefallen; der Platz entsteht neu.
-pub(crate) fn restore_tavern(w: &mut World, kind: &str, x: f64) {
-    if kind != "tavern" || !vals(w).native_rules {
+/// Beim Laden: Die gefallenen Lager des Stands kommen nicht wieder.
+pub(crate) fn restore_fallen(w: &mut World, h: &HubSave) {
+    if !vals(w).native_rules {
         return;
     }
-    let Some(ci) = w.camps.iter().position(|c| key(kind, c.x) == key(kind, x)) else {
-        return;
-    };
-    let camp = w.camps.remove(ci);
-    let site = empty_site(w, kind, camp.x);
-    w.sites.push(site);
+    for &x in &h.camps_gone {
+        if let Some(ci) = w.camps.iter().position(|c| key("", c.x) == key("", x)) {
+            w.camps.remove(ci);
+            w.camps_gone.push(x);
+        }
+    }
 }

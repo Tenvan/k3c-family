@@ -103,7 +103,7 @@ fn spielstand_boss_stufenverlust() {
 fn spielstand_boss_alte_versionen() {
     let data = test_data();
     for v in 1..5 {
-        let got = load_island(&data, &fixture(v));
+        let got = load_go(&data, &fixture(v));
         assert!(
             got.number == 0
                 && got.defeated_bosses.is_empty()
@@ -117,7 +117,7 @@ fn spielstand_boss_alte_versionen() {
         );
     }
     for v in 5..=super::ISLAND_SAVE_VERSION {
-        let got = load_island(&data, &fixture(v));
+        let got = load_go(&data, &fixture(v));
         assert!(
             got.defeated_bosses == ["goblinLeader"] && got.gold_collected == 37 && !got.endboss_defeated,
             "v{v}: Bosse {:?}, Münzen {}, Endboss {}",

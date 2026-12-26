@@ -17,7 +17,8 @@ fn ruin_world(planned: bool) -> crate::island::WorldDef {
         let plan = serde_json::to_string(&ruin_fixture_plan()).expect("Planung als JSON");
         fields = format!(r#","plannedChunks":{{"0":{plan}}}"#);
     }
-    crate::island::testutil::parse_test_world(&fields).expect("Welt")
+    let world = crate::island::testutil::parse_test_world(&fields).expect("Welt");
+    crate::island::testutil::without_native(world) // mit ihnen sind Häuser aus Ruinen Kulisse (B-1448)
 }
 
 /// Go: `CreateIslandIn(world, "ruine-1", …)` mit zwei Spielern in Stufe 0.

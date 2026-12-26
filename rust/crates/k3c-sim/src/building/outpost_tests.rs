@@ -6,7 +6,7 @@ use k3c_level::types::WallSite;
 
 use super::outpost::{outermost_wall as outermost_gate, outpost}; // Go: `outermostGate` ist `outermostWall` (Mauer-Plätze des Levels)
 use super::testutil::*;
-use crate::island::storage_place::storage_on;
+use crate::island::house_testutil::house;
 use crate::state::common::{destroy_site, is_dangerous};
 use crate::state::{Job, World};
 use crate::unit::jobs::build_job;
@@ -135,8 +135,8 @@ fn vorposten_bau_nur_ohne_gefahr() {
     w.sites[ri].worker_id = None;
     endanger(w);
     assert!(build_job(w, p).is_none(), "bei Gefahr Bau am Vorposten angenommen");
-    let ii = storage_on(w, -1.0).expect("Lager innerhalb der Mauern");
-    let iid = w.sites[ii].id;
+    let iid = house(w, "storage", -1.0).expect("Lager innerhalb der Mauern").id;
+    let ii = w.sites.iter().position(|s| s.id == iid).expect("Lager");
     w.sites[ii].state = "waitingWorker".into();
     assert!(
         build_job(w, p).is_some_and(|j| j.site_id == iid),

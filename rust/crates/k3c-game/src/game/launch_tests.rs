@@ -376,3 +376,12 @@ fn startfehler_geht_ohne_konsole_an_das_meldungsfenster() {
     }
     assert!(!Launch::new(&args(&[])).shows("Fenster geht nicht auf"));
 }
+
+// B-1449: Hinter `--saves` können fremde Dateien liegen, dort löscht der Start nichts.
+#[test]
+fn aufgeraeumt_wird_nur_der_eigene_ordner() {
+    let args = |list: &[&str]| parse(&list.iter().map(ToString::to_string).collect::<Vec<_>>()).expect("Schalter");
+    assert!(super::tidies_saves(&args(&[])));
+    assert!(!super::tidies_saves(&args(&["--saves", "data"])));
+    assert!(!super::tidies_saves(&args(&["--measure", "5"])));
+}

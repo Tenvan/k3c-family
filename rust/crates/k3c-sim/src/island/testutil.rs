@@ -88,6 +88,27 @@ pub fn standard_world_legacy(data: &Data) -> WorldDef {
     world
 }
 
+/// Die Standard-Welt ohne native Regeln, sonst mit heutigen Werten: Hier kauft, repariert und verliert man Häuser wie in Go.
+/// Eingefrorene Spielstände laden nur so (B-1448).
+pub fn go_world(data: &Data) -> WorldDef {
+    without_native(standard_world(data))
+}
+
+/// Dieselbe Welt ohne native Regeln.
+pub fn without_native(mut world: WorldDef) -> WorldDef {
+    let mut v = (*values_of(&world).expect("Werte")).clone();
+    v.native_rules = false;
+    world.values = Some(std::sync::Arc::new(v));
+    world
+}
+
+/// Nimmt einer einzelnen Stufe die nativen Regeln.
+pub fn go_rules(w: &mut World) {
+    let mut v = (*crate::world::vals(w)).clone();
+    v.native_rules = false;
+    w.vals = Some(std::sync::Arc::new(v));
+}
+
 /// Go: `neutralNature`, die neutralen Natur-Werte je Tiefe (`level.NeutralNature`).
 pub fn neutral_nature(biomes: &[Biome], depths: &[i64]) -> BTreeMap<i64, NatureValues> {
     let mut out = BTreeMap::new();
@@ -178,9 +199,32 @@ pub fn island_state(isl: &Island) -> String {
     island_json(isl).join("\n")
 }
 
-/// Go: `builtSites`, die Zahl der gebauten Plätze der Stufe.
+/// Hebt die Stufe auf die Hub-Stufe `level` mit einer Mauer ganz außen je Seite, so steht jedes freigeschaltete Haus (B-1448).
+pub fn raise_to(w: &mut World, level: i64) {
+    w.hub_level = level;
+    for side in [-1.0, 1.0] {
+        let walls = super::house_testutil::plots(w, "wall", side);
+        super::house_testutil::build(w, *walls.last().expect("Mauern"));
+    }
+    super::house_move::settle(w);
+}
+
+/// Wie `must_island`, ohne native Regeln.
+pub fn go_island(data: &Data, seed: &str, depths: &[i64]) -> Island {
+    let opts = CreateOptions {
+        nature: Some(neutral_nature(&data.biomes, depths)),
+        ..CreateOptions::default()
+    };
+    let mut isl = create_island(data, &go_world(data), seed, depths, ISLAND_SPEED, opts).expect("Insel");
+    isl.stock = Stock::default();
+    isl.sync_stock();
+    isl
+}
+
+/// Go: `builtSites`, die Zahl der gebauten Plätze der Stufe, ohne die Häuser, die von selbst stehen (B-1448).
 pub fn built_sites(w: &World) -> usize {
-    w.sites.iter().filter(|s| s.state == "built").count()
+    let own = |s: &&crate::state::Site| crate::world::vals(w).native_rules && super::houses::is_house(&s.kind);
+    w.sites.iter().filter(|s| s.state == "built" && !own(s)).count()
 }
 
 /// Go: `vagrants`, die Zahl der Landstreicher der Stufe.
@@ -229,15 +273,28 @@ pub fn save_json(isl: &Island, saved_at: &str) -> String {
 /// Go: `loadIsland`: liest einen Spielstand (`parse_island_save`) und baut die Insel (`from_island_save`). Braucht
 /// `standard_world` (RU10.5) und `create_world_with` (RU14).
 pub fn load_island(data: &Data, raw: &str) -> Island {
-    let world = standard_world(data);
+    try_load(data, raw).expect("Insel laden")
+}
+
+/// Wie `load_island`, mit dem Fehler des Ladens.
+pub fn try_load(data: &Data, raw: &str) -> Result<Island, crate::state::Fehler> {
+    load_into(data, raw, standard_world(data))
+}
+
+/// Wie `load_island`, ohne native Regeln (`go_world`).
+pub fn load_go(data: &Data, raw: &str) -> Island {
+    load_into(data, raw, go_world(data)).expect("Insel laden")
+}
+
+fn load_into(data: &Data, raw: &str, world: WorldDef) -> Result<Island, crate::state::Fehler> {
     let defaults = values_of(&world).expect("Basis-Wertesatz");
     let t = SaveTables {
         data,
         defaults: &defaults,
         standard_world: &world,
     };
-    let s = parse_island_save(raw, &t).expect("Spielstand lesen");
-    from_island_save(&t, &s, ISLAND_SPEED).expect("Insel laden")
+    let s = parse_island_save(raw, &t)?;
+    from_island_save(&t, &s, ISLAND_SPEED)
 }
 
 /// Go: `storageSite` (island_storage_test.go): Index des Lager-Bauplatzes der Stufe.

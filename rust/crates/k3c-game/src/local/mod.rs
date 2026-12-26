@@ -23,6 +23,8 @@ mod actions_tests;
 #[cfg(test)]
 mod campaign_tests;
 #[cfg(test)]
+mod cleanup_tests;
+#[cfg(test)]
 mod dev_tests;
 #[cfg(test)]
 mod load_tests;

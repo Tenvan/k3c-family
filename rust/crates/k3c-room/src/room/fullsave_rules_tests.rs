@@ -38,10 +38,12 @@ fn voll_ausgebaut_haelt_ausbauregeln() {
     let world = m.world("").expect("Standard-Welt");
     assert_eq!(depths, world.islands[0].depths, "Tiefen wie die Welt-Datei");
     let (min_hub, gate_hub) = hub_rules();
-    for h in &s.stages {
-        let hub = h.hub_level.max(1);
-        for site in h.sites.iter().filter(|s| s.state == "built") {
-            let at = format!("Tiefe {}, Hub {hub}: {}@{}", h.depth, site.kind, site.x);
+    // Der Stand hält auch gesperrte Häuser fest; was wirklich steht, zeigt die geladene Insel (B-1437)
+    let isl = m.load_in(&serde_json::to_vec(&s).expect("JSON")).expect("laden");
+    for w in &isl.stages {
+        let hub = w.hub_level.max(1);
+        for site in w.sites.iter().filter(|s| s.state == "built") {
+            let at = format!("Tiefe {}, Hub {hub}: {}@{}", w.biome.depth, site.kind, site.x);
             assert!(site.level <= hub, "{at} hat Stufe {}", site.level);
             // eine Treppe nach oben gehört zur Treppe darüber und braucht keine eigene Hub-Stufe (B-1385)
             if let Some(&l) = min_hub.get(&site.kind).filter(|_| site.kind != "stairsUp") {

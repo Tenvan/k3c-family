@@ -56,7 +56,7 @@ Der Spieler zahlt den letzten Schritt zur Hub-Stufe 2. Die Burg wächst, Taverne
 
 ## Ausnahme- und Fehlerfälle
 
-- Alter Spielstand: Gebaute Häuser bekommen die Hub-Stufe, angefangene Zahlungen kommen als Gold und Material zurück, Regale bleiben. Ein Lager, das schon höher ausgebaut war, verliert kein Material.
+- Alter Spielstand: Er wird nicht umgerechnet, sondern sauber abgelehnt (🧑 2026-12-26: alte Stände können weg).
 - Beide Spieler zahlen gleichzeitig an der Burg: Die Häuser erscheinen einmal.
 - Häuser aus Ruinen des Levels werden nicht mehr repariert, sie sind Kulisse.
 
@@ -64,7 +64,7 @@ Der Spieler zahlt den letzten Schritt zur Hub-Stufe 2. Die Burg wächst, Taverne
 
 - **AC-01** Test: Nach jedem Hub-Ausbau stehen genau die freigeschalteten Häuser mit Platz fertig da, ohne Gold oder Material zu kosten, in allen vier Welten.
 - **AC-02** Test: Ausbaubar sind nur Hub, Mauern und Türme; jedes Haus und die Baumschule haben immer die Hub-Stufe ihrer Ebene. Waren lassen sich weiter kaufen, auch von zwei Spielern gleichzeitig.
-- **AC-03** Test: Ein alter Spielstand mit gebauten, halb bezahlten und ausgebauten Häusern lädt ohne Verlust von Gold, Material, Regalen und Truppen.
+- **AC-03** Test: Ein alter Spielstand wird mit Meldung abgelehnt, das Menü bleibt bedienbar; ein neuer lädt gleich wieder, auch nachts nach einer gefallenen Mauer.
 - **AC-04** Test: „Alles ausbauen“ ist erreichbar, auch wenn ein Haus keinen Platz hat.
 - **AC-05** Beobachtung: Ralf erlebt den Ausbau wie in K2C.
 - **AC-06** Test: Kein Gegner wählt ein Haus als Ziel, und kein Angriff, auch kein Flächenangriff, nimmt einem Haus HP.

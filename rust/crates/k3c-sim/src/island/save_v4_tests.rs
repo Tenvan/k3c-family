@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use super::save_tests::{Env, fixture};
 use super::testutil::*;
-use super::{ISLAND_SAVE_VERSION, add_island_player, step_island};
+use super::{ISLAND_SAVE_VERSION, NATIVE_SAVE_VERSION, add_island_player, step_island};
 
 /// Go: `nightIsland`: Insel mit zwei Spielern in den Stufen 0 und 1, bis in die Nacht gerechnet (schneller Zyklus).
 fn night_island(data: &k3c_data::Data) -> super::Island {
@@ -35,7 +35,7 @@ fn island_save_v4_rundlauf() {
     let isl = night_island(&data);
     let s = isl.to_save("2026-10-04T22:00:00Z").expect("Spielstand");
     assert!(
-        s.version == ISLAND_SAVE_VERSION && s.phase == "night" && s.day == isl.stages[0].cycle.day && s.day >= 1,
+        s.version == NATIVE_SAVE_VERSION && s.phase == "night" && s.day == isl.stages[0].cycle.day && s.day >= 1,
         "Version {}, Tag {}, Phase {:?}",
         s.version,
         s.day,
@@ -89,6 +89,6 @@ fn island_save_v4_fixture_und_v3() {
 #[test]
 fn island_save_v4_v3_laedt_insel() {
     let data = test_data();
-    let isl = load_island(&data, &fixture(3));
+    let isl = load_go(&data, &fixture(3));
     assert!(!isl.stages.is_empty(), "v3: Insel aus dem Stand");
 }

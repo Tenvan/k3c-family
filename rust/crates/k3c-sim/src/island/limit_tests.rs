@@ -20,7 +20,8 @@ fn warrior(x: f64) -> Troop {
 #[test]
 fn bogner_steht_nur_ganz_oben() {
     let data = test_data();
-    let isl = must_island(&data, "bogner-oben", &[0, 1]);
+    let mut isl = must_island(&data, "bogner-oben", &[0, 1]);
+    isl.stages.iter_mut().for_each(|w| raise_to(w, 2)); // Häuser stehen ab ihrer Hub-Stufe (B-1448)
     let has = |i: usize, k: &str| isl.stages[i].sites.iter().any(|s| s.kind == k);
     assert!(has(0, "bowyer") && has(0, "tavern"), "oben: Produktion");
     assert!(!has(1, "bowyer"), "unten kein Bogner");
@@ -53,6 +54,7 @@ fn limit_zaehlt_ueber_alle_stufen() {
     );
     assert_eq!(island_limit(&isl.stages[1]), base, "Basis nur einmal");
 
+    raise_to(&mut isl.stages[1], 2); // die Kaserne steht ab Hub-Stufe 2 (B-1448)
     let bar = isl.stages[1]
         .sites
         .iter()

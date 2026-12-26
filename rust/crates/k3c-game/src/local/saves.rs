@@ -16,7 +16,7 @@ use std::time::{Duration, UNIX_EPOCH};
 use k3c_room::room::Log as _;
 use k3c_room::store::{SaveInfo as StoreInfo, Saves, Stamp};
 use k3c_sim::island::save::SaveTables;
-use k3c_sim::island::{STANDARD_WORLD_ID, WorldDef, parse_island_save, standard_world};
+use k3c_sim::island::{STANDARD_WORLD_ID, WorldDef, check_native_version, parse_island_save, standard_world};
 use k3c_sim::world::base::base;
 use k3c_sim::world::values_room::default_values_from;
 
@@ -181,6 +181,29 @@ impl Session {
     }
 }
 
+impl Session {
+    /// Räumt beim Start des Spiels Spielstände weg, die nie mehr laden (B-1449), und nennt jeden im Log. Nur das Spiel im
+    /// Fenster ruft das auf. Scheitert das Löschen, startet es trotzdem.
+    pub fn remove_unloadable_saves(&mut self) {
+        for r in self.saves.remove_unloadable() {
+            let grund = if r.damaged {
+                "beschädigt"
+            } else {
+                "aus einer älteren Spielversion"
+            };
+            let ordner = self.dir.display().to_string();
+            let mut fields: Vec<(&str, &dyn std::fmt::Display)> =
+                vec![("datei", &r.name), ("grund", &grund), ("ordner", &ordner)];
+            if r.error.is_empty() {
+                self.log.warn("🧹 Spielstand gelöscht, er lädt nicht mehr", &fields);
+            } else {
+                fields.push(("err", &r.error));
+                self.log.warn("❌ Spielstand nicht gelöscht", &fields);
+            }
+        }
+    }
+}
+
 /// Die Spielstände des Schreib-Threads: Er darf auf die Platte warten, jeder Stand übersteht darum einen Stromausfall.
 pub(super) fn durable_saves(dir: PathBuf, time: JobTime) -> Saves {
     let mut saves = Saves::new(dir, move || time.get());
@@ -216,6 +239,7 @@ impl SaveChecker {
             defaults: &self.defaults,
             standard_world: &self.std_world,
         };
-        parse_island_save(raw, &tables).map(|_| ()).map_err(|e| e.to_string())
+        let save = parse_island_save(raw, &tables).map_err(|e| e.to_string())?;
+        check_native_version(&save).map_err(|e| e.to_string()) // B-1448: ältere Stände lädt das Spiel nicht mehr
     }
 }

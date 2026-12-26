@@ -31,6 +31,46 @@ pub struct Sizes {
     /// Breiten der Hub-Gebäude für den Abstand der Bauplätze (LA3.1, B-1182).
     #[serde(rename = "bauplaetze")]
     pub sites: SiteWidths,
+    /// Breiten der gemalten Häuser je Welt (B-1437).
+    #[serde(rename = "gemalteHaeuser")]
+    pub painted: PaintedWidths,
+}
+
+/// Die Welt, deren Breiten gelten, wenn eine Welt keine eigenen hat.
+const COMMON_WORLD: &str = "standard";
+
+/// Breiten der gemalten Häuser (`.gemalteHaeuser`), nach denen die Simulation sie verteilt.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PaintedWidths {
+    pub notes: String,
+    /// Freier Raum zwischen zwei Bildern in Units.
+    #[serde(rename = "luecke")]
+    pub gap: f64,
+    /// Anteil des Versatzes `dx` aus buildings.json, mit dem die Angebote neben ihrem Haus liegen (1 = ganz).
+    #[serde(rename = "angebote")]
+    pub offer_spread: f64,
+    /// Breite der Burg je Welt und Hub-Stufe.
+    #[serde(rename = "burg")]
+    pub castle: BTreeMap<String, Vec<f64>>,
+    /// Breite je Welt und Platzart.
+    #[serde(rename = "breiten")]
+    pub widths: BTreeMap<String, BTreeMap<String, f64>>,
+}
+
+impl PaintedWidths {
+    /// Breite der Platzart in der Welt; `None`, wenn sie nicht gemessen ist.
+    pub fn width(&self, world: &str, kind: &str) -> Option<f64> {
+        let of = |w: &str| self.widths.get(w)?.get(kind).copied();
+        of(world).or_else(|| of(COMMON_WORLD))
+    }
+
+    /// Breite der Burg auf der Hub-Stufe (ab 1; darüber gilt die letzte), 0 ohne Eintrag.
+    pub fn castle(&self, world: &str, hub_level: i64) -> f64 {
+        let steps = self.castle.get(world).or_else(|| self.castle.get(COMMON_WORLD));
+        let i = usize::try_from(hub_level - 1).unwrap_or(0);
+        steps.and_then(|s| s.get(i).or(s.last())).copied().unwrap_or(0.0)
+    }
 }
 
 /// Breiten der Hub-Gebäude (`.bauplaetze`).

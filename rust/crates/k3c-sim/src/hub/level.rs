@@ -11,9 +11,10 @@ use serde_json::json;
 
 use crate::building::ruin::kind_hub_level;
 use crate::economy::util::{can_afford, spend};
+use crate::island::houses::is_house;
 use crate::state::common::event;
 use crate::state::island_ref::{IslandRef, cheap};
-use crate::state::{Job, Site, World};
+use crate::state::{Job, Site, World, WorldValues};
 use crate::world::ship::SHIP_KIND;
 use crate::world::{hub_of, vals};
 
@@ -54,8 +55,8 @@ pub fn site_hub_level(w: &World, s: &Site) -> i64 {
 /// Go: `hubLevelOf`.
 #[allow(clippy::float_cmp)] // Go vergleicht die Lage exakt (`w.HubX+h.OffsetUnits == s.X`)
 pub fn hub_level_of(w: &World, s: &Site) -> i64 {
-    // Ein Lager steht nicht am Platz aus data/hub.json, sondern hinter der äußersten Mauer (B-1391)
-    if s.ruin || (s.kind == "storage" && vals(w).native_rules) {
+    // Häuser stehen nicht am Platz aus data/hub.json, sondern wo Platz ist (B-1437)
+    if s.ruin || (is_house(&s.kind) && vals(w).native_rules) {
         return kind_hub_level(w, &s.kind);
     }
     let h = hub_of(w);
@@ -98,6 +99,9 @@ pub fn site_cost(w: &World, isl: Option<&IslandRef>, s: &Site) -> Cost {
 pub fn next_level(w: &World, isl: Option<&IslandRef>, s: &Site) -> Option<LevelData> {
     let is_hub = is_hub_site(w, s);
     let v = vals(w);
+    if !is_hub && !upgradable(&v, &s.kind) {
+        return None;
+    }
     let levels: &[LevelData] = if is_hub {
         &hub_of(w).levels
     } else {
@@ -115,10 +119,20 @@ pub fn next_level(w: &World, isl: Option<&IslandRef>, s: &Site) -> Option<LevelD
     Some(next)
 }
 
+/// Mit nativen Regeln baut man nur Burg, Mauern, Türme und das Schiff aus; alles andere hat die Hub-Stufe (B-1448).
+fn upgradable(v: &WorldValues, kind: &str) -> bool {
+    !v.native_rules || matches!(kind, "wall" | "tower" | SHIP_KIND)
+}
+
 /// Die Hub-Stufe, die dem nächsten Ausbau des gebauten Platzes `s` noch fehlt (B-1251, nur für die Anzeige); `None`, wenn
 /// nichts gesperrt ist, der Platz schon ausgebaut wird oder am Ende ist oder die Burg diese Stufe nie erreicht.
 pub fn locked_by_hub(w: &World, s: &Site) -> Option<i64> {
-    if is_hub_site(w, s) || s.kind == SHIP_KIND || s.state != "built" || !s.upgrade.is_empty() {
+    if is_hub_site(w, s)
+        || s.kind == SHIP_KIND
+        || s.state != "built"
+        || !s.upgrade.is_empty()
+        || !upgradable(&vals(w), &s.kind)
+    {
         return None;
     }
     let n = level_of(w, s) + 1;

@@ -18,9 +18,9 @@ use crate::world::{Options as WorldOptions, create_world, empty_site, hub_of};
 use super::Island;
 use super::data::{IslandDef, biome_for_depth};
 use super::endboss::lair_options;
+use super::hub_storages::with_storages;
 use super::options::default_options;
 use super::sizes::check_chunk_count;
-use super::storage_place::with_storages;
 use super::worlds::WorldDef;
 
 /// Go: `CreateOptions`, die Parameter der Erzeugung einer Insel (B-461, B-462). Sie gelten nur für die Erzeugung und werden
@@ -196,7 +196,11 @@ pub fn create_island_at(
     isl.enable_festival(b.data); // RU62.12: Frieden und Fest nur in Welten mit `features.festival`
     isl.enable_hermit(b.data)?; // RU62.10: Einsiedler, Hütte und Hub-Platz nur in Welten mit `features.hermit`
     isl.clear_mount_gate(b.data); // B-1391: Am Gatter kauft die Zahltaste das Reittier, dort steht kein Zahlziel
-    isl.stages.iter_mut().for_each(super::storage_place::settle); // B-1391: erst, wenn alle Plätze stehen
+    isl.stages.iter_mut().for_each(|w| {
+        w.world_id.clone_from(&b.world.id);
+        super::house_move::ruins_to_scenery(w);
+        super::house_move::settle(w); // B-1437: erst, wenn alle Plätze stehen
+    });
 
     Ok(isl)
 }
@@ -250,4 +254,18 @@ pub(super) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::Wor
         w.sites.push(site);
     }
     super::harbor_start::plant_harbor_trees(w, vals);
+}
+
+/// Go: `AddIslandPlayer`: stellt einen neuen Monarchen an die Burg der Stufe `stage`; liefert seinen Platz in
+/// `stages[stage].players`. Der Index zählt inselweit hoch und bleibt auch nach einem Stufenwechsel derselbe (Eingaben
+/// werden über ihn zugeordnet).
+pub fn add_island_player(isl: &mut Island, stage: usize) -> usize {
+    let pi = crate::world::add_player_at(&mut isl.stages[stage], isl.next_player);
+    let index = isl.next_player;
+    let v = crate::world::vals(&isl.stages[stage]);
+    if let Some(x) = super::harbor_start::start_x(&isl.stages[stage], &v, index) {
+        isl.stages[stage].players[pi].x = x; // HB1.5: neue Spiele starten am Hafen
+    }
+    isl.next_player += 1;
+    pi
 }

@@ -4,7 +4,7 @@
 //! Stufe wie in `step_island` mit einem `IslandRef` und dem getauschten Vorrat (`on_stage`); `difficulty` ist dafür die
 //! Grad-Tabelle wie bei `step_island`. `pure` liest den Spiegel `World::pure` (von `dev_set_pure` gesetzt).
 
-mod build;
+pub(crate) mod build;
 pub mod combat;
 pub mod spawn;
 

@@ -214,12 +214,11 @@ fn zeit_laeuft_ueber_die_uhr_des_managers() {
     assert_eq!((m.now)().since_nanos(a), 61_000_000_000);
 }
 
-// AC-03: Anlegen aus `testdata/saves/v9/familie.json` startet einen Raum mit den Spielern des Stands als freie Monarchen
+// AC-03: Anlegen aus einem Spielstand startet einen Raum mit den Spielern des Stands als freie Monarchen
 // (das Gerät nimmt den ersten), in der gespeicherten Welt.
 #[test]
-fn anlegen_aus_spielstand_v9() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../testdata/saves/v9/familie.json");
-    let raw = std::fs::read(path).expect("familie.json");
+fn anlegen_aus_spielstand() {
+    let raw = super::save_testutil::new_save(0);
     let file: serde_json::Value = serde_json::from_slice(&raw).expect("JSON");
     let (mut m, _) = manager();
     m.store.data.insert("familie".into(), raw);

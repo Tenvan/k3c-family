@@ -49,8 +49,12 @@ fn site_x(w: &World, kind: &str) -> Option<f64> {
 #[test]
 #[allow(clippy::float_cmp)] // Lage exakt wie in Go
 fn welt_plaetze_wirken_in_level_und_sim() {
-    let world = resolve_hub_override(json!({"sites": {"1": {"offsetUnits": -32}, "5": {"offsetUnits": -28}}}))
+    let mut world = resolve_hub_override(json!({"sites": {"1": {"offsetUnits": -32}, "5": {"offsetUnits": -28}}}))
         .unwrap_or_else(|e| panic!("{e}"));
+    // Mit nativen Regeln verteilen sich die Häuser selbst (B-1437), die Plätze gelten dann nur für den Generator
+    let mut v = (**world.values.as_ref().expect("Wertesatz")).clone();
+    v.native_rules = false;
+    world.values = Some(std::sync::Arc::new(v));
     let depths = world.islands[0].depths.clone();
     let mut isl = create_island_in(&test_data(), &world, "plaetze", &depths, 1.0, CreateOptions::default())
         .unwrap_or_else(|e| panic!("{e}"));

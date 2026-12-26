@@ -26,7 +26,7 @@ pub struct Metrics {
     /// Ursache des verlorenen Laufs: `crown` (Kronenraub, kampf.md § 6).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub lost: String,
-    /// Erstes Ereignis `built` mit kind `bowyer`, dem Bogner (WZ28.4, B-951).
+    /// Erstes Ereignis `built` mit kind `bowyer`, dem Bogner (WZ28.4, B-951); fehlt, solange er von Anfang an steht (B-1448).
     pub first_workshop_tick: Option<i64>,
     /// Erstes Ereignis `built` mit kind `tower`; `hub_level2_tick`/`hub_level3_tick`: erstes `upgraded` mit kind `castle`
     /// auf Stufe 2 bzw. 3 (BAL6, B-347).

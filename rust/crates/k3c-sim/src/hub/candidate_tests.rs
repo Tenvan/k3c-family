@@ -32,17 +32,17 @@ fn create_island_aus_sieben_stufen_kandidat() {
     let isl = make_island("kandidat", &[0, 1], candidate(h.clone())).unwrap_or_else(|e| panic!("{e}"));
     let w = &isl.stages[0];
     assert!(!w.level.sites.is_empty(), "keine Mauer- und Turm-Plätze im Level");
-    let smithy = site_of_kind(w, "smithy");
+    let smithy = w.parked.iter().find(|s| s.kind == "smithy"); // steht erst ab Hub-Stufe 6 (B-1448)
     assert!(
         smithy.is_some_and(|s| site_hub_level(w, s) == 6),
         "Schmiede aus dem Kandidaten mit Hub-Stufe 6 erwartet: {smithy:?}"
     );
     assert!(
-        site_of_kind(w, "storage").is_some() && site_of_kind(&isl.stages[1], "stairsUp").is_some(),
+        w.parked.iter().any(|s| s.kind == "storage") && site_of_kind(&isl.stages[1], "stairsUp").is_some(),
         "Insel-Platz oder Treppe hoch fehlt"
     );
     assert_eq!(isl.stock, h.island_start_stock, "Startvorrat");
-    let smithy = site_of_kind(w, "smithy").expect("smithy");
+    let smithy = smithy.expect("smithy");
     let bare = World {
         hub_x: w.hub_x,
         ..World::default()

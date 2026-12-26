@@ -135,7 +135,7 @@ fn ziel_mit_grad() {
     assert!(validate_target(&bad).is_err(), "unbekannter Grad angenommen");
 }
 
-/// BAL6.1 (B-347): Der Bot wirtschaft baut Turm, Baumschule und Werkstatt und schafft Kämpfer; der Lauf legt jeden
+/// BAL6.1 (B-347): Der Bot wirtschaft baut Mauer und Turm und schafft Kämpfer (der Bogner steht von selbst, B-1448); der Lauf legt jeden
 /// Tagesbeginn ab (Tag 1 = Start, zuletzt der Morgen nach dem letzten Tag) mit Gold je Monarch. Mit dem reichen Beutel von
 /// vor der Münzskala: Der Test prüft den Bot, die Wirtschaft der Münzskala stimmt BS3.4 ab.
 #[test]
@@ -164,10 +164,10 @@ fn wirtschafts_bot_und_tagesbeginn() {
         m.dawns[0]
     );
     assert!(
-        m.first_tower_tick.is_some() && m.first_workshop_tick.is_some(),
-        "kein Turm ({:?}) oder keine Werkstatt ({:?})",
+        m.first_tower_tick.is_some() && m.first_wall_tick.is_some(),
+        "kein Turm ({:?}) oder keine Mauer ({:?})",
         m.first_tower_tick,
-        m.first_workshop_tick
+        m.first_wall_tick
     );
     assert!(
         m.dawns[2].fighters > m.dawns[0].fighters,

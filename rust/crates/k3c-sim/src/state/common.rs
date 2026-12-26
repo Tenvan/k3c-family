@@ -232,9 +232,9 @@ pub fn apply_damage_by(w: &mut World, target_id: i64, damage: f64, cause: &str, 
     hit_site(w, target_id, damage, isl);
 }
 
-/// Die Treppe nach oben nimmt mit nativen Regeln keinen Schaden (B-1385, 🧑 2026-12-24): Ein Monarch kommt immer hoch.
+/// Mit nativen Regeln nehmen Häuser (B-1448) und die Treppe nach oben keinen Schaden: Ein Monarch kommt immer hoch (B-1385).
 pub fn indestructible(v: &WorldValues, s: &Site) -> bool {
-    v.native_rules && s.kind == "stairsUp"
+    v.native_rules && (s.kind == "stairsUp" || crate::island::houses::is_house(&s.kind))
 }
 
 /// Der Platz-Zweig von `applyDamageBy`: nur gebaute Plätze nehmen Schaden; ein zerstörter wird wieder leer.
@@ -318,7 +318,7 @@ pub fn free_hit(w: &mut World, pi: usize) -> bool {
 }
 
 /// Go: `destroySite`: Der Bauplatz ist wieder leer und muss neu bezahlt werden; eine Ruine bleibt Ruine. `id` ist die ID
-/// des Platzes (in `sites` oder der Hub-Ausbau-Platz). Die Treppe nach oben bleibt stehen (`indestructible`).
+/// des Platzes (in `sites` oder der Hub-Ausbau-Platz). Was `indestructible` ist, bleibt stehen.
 pub fn destroy_site(w: &mut World, id: i64) {
     let v = values(w);
     let Some(s) = w.site(id).filter(|s| !indestructible(&v, s)) else {
@@ -349,6 +349,9 @@ pub fn destroy_site(w: &mut World, id: i64) {
         if build_job {
             t.job = None;
         }
+    }
+    if was_built && v.native_rules && (kind == "wall" || kind == "tower") {
+        w.fallen.push(x); // B-1437: Die Häuser rücken erst am Morgen
     }
     if was_built {
         w.events.push(event(json!({"type": "destroyed", "kind": kind})));

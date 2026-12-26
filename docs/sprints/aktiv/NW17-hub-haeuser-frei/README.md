@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** SIM
 - **Reife:** bereit
-- **Tickets:** B-1437, B-1448
+- **Tickets:** B-1437, B-1448, B-1449
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 2
@@ -26,6 +26,7 @@ Ralf und seine Mitspieler am PC und Fernseher.
 
 - B-1437 › Anforderungen
 - B-1448 › Anforderungen
+- B-1449 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -52,11 +53,12 @@ Siehe B-1437 und B-1448.
 
 - **AC-01** Kein gemaltes Haus überdeckt ein anderes, einen gebauten Turm oder eine gebaute Mauer (B-1437/AC-01).
 - **AC-02** Häuser wandern mit Hub- und Mauerausbau, nachts bei fallender Mauer nicht (B-1437/AC-02, B-1437/AC-03).
-- **AC-03** Alte Spielstände laden ohne Verlust (B-1448/AC-03).
+- **AC-03** Alte Spielstände werden sauber abgelehnt, neue laden gleich wieder (B-1448/AC-03).
 - **AC-04** Von den eingefrorenen Vergleichsdaten ändert sich nur `flow.json` (B-1437/AC-04).
 - **AC-05** 🧑 Ralf erkennt jedes Haus und erlebt den Ausbau wie in K2C (B-1437/AC-05, B-1448/AC-05).
 - **AC-06** Zu dichte Mauern verhindern ein Haus, Cheat und Spielziel kommen damit zurecht (B-1437/AC-06, B-1437/AC-07, B-1448/AC-04).
 - **AC-07** Freigeschaltete Häuser mit Platz stehen ohne Kauf da, steigen mit dem Hub und sind unzerstörbar (B-1448/AC-01, B-1448/AC-02, B-1448/AC-06).
+- **AC-08** Spielstände tragen Major, Minor und Patch, unladbare ältere verschwinden beim Start (B-1449/AC-01, B-1449/AC-02, B-1449/AC-03).
 
 ## Offene Fragen
 
@@ -68,8 +70,9 @@ keine
 |---|---|---|---|---|
 | NW17.1 | `NW17.1-plaetze-nach-gemalter-breite.md` | Umsetzung | autonom | verworfen |
 | NW17.2 | `NW17.2-review.md` | Review | autonom | offen |
-| NW17.3 | `NW17.3-haeuser-frei-verteilen.md` | Umsetzung | autonom | in Arbeit |
-| NW17.4 | `NW17.4-haeuser-entstehen-von-selbst.md` | Umsetzung | autonom | offen |
+| NW17.3 | `NW17.3-haeuser-frei-verteilen.md` | Umsetzung | autonom | fertig |
+| NW17.4 | `NW17.4-haeuser-entstehen-von-selbst.md` | Umsetzung | autonom | fertig |
+| NW17.5 | `NW17.5-spielstaende-versionieren.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

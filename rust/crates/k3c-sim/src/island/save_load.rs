@@ -15,6 +15,7 @@ use super::save_parse::validate_island_save;
 use super::save_v3::restore_pool;
 use super::save_v5::restore_progress;
 use super::save_v8::island_in;
+use super::save_version::check_native_version;
 use super::{Island, WorldDef};
 use crate::crown::place_saved_crown;
 use crate::state::Fehler;
@@ -38,6 +39,9 @@ pub fn from_island_save_in(
 ) -> Result<Island, Fehler> {
     let fail = |m: String| Fehler::Spielstand(m);
     let vals = values_of(world).map_err(|e| fail(format!("insel: {e}")))?;
+    if vals.native_rules {
+        check_native_version(s)?;
+    }
     let mut world = world.clone();
     world.values = Some(Arc::clone(&vals));
     validate_island_save(s, Some(&vals), t)?;
@@ -66,7 +70,7 @@ pub fn from_island_save_in(
     isl.scaling = current.depth_scaling.clone();
     for (w, h) in isl.stages.iter_mut().zip(&s.stages) {
         apply_hub(w, h);
-        super::storage_place::settle(w); // B-1391: der Ort folgt aus den gespeicherten Mauern
+        super::house_move::settle(w); // B-1437: der Ort folgt aus den gespeicherten Mauern und Türmen
         w.stock = Stock::default(); // der Vorrat gehört der Insel (Entscheidung 5), nicht der Stufe
     }
     isl.stock = s.stock.clone(); // `apply_hub` setzt den Vorrat je Hub; maßgeblich ist der der Insel

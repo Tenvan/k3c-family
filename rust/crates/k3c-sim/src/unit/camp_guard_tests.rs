@@ -1,4 +1,4 @@
-//! HB1.4 (B-1187): Lager zwischen 2 bis 3 Bäumen, Zerstörung bei Rodung, Taverne am Platz, höchstens 5 Landstreicher.
+//! HB1.4 (B-1187): Lager zwischen 2 bis 3 Bäumen, Zerstörung bei Rodung.
 //! B-1392: Lager nur an der Oberfläche und nur außerhalb der Mauern.
 
 use super::camp_guard::{GUARD_MAX, plant_camp_trees, step_native_rules};
@@ -50,8 +50,9 @@ fn lager_ohne_baeume_bekommt_zwei_bis_drei() {
 }
 
 #[test]
-fn lager_faellt_mit_den_letzten_baeumen_und_taverne_ist_baubar() {
+fn lager_faellt_mit_den_letzten_baeumen_und_hinterlaesst_nichts() {
     let mut w = forest_world();
+    let sites = w.sites.len();
     let ids: Vec<i64> = (0..5).map(|i| tree(&mut w, CAMP_X + f64::from(i) - 2.0)).collect();
     let v = vals(&w);
     step_native_rules(&mut w, &v);
@@ -69,11 +70,7 @@ fn lager_faellt_mit_den_letzten_baeumen_und_taverne_ist_baubar() {
     let v = vals(&w);
     step_native_rules(&mut w, &v);
     assert!(w.camps.is_empty(), "Lager zerstört");
-    let site = w
-        .sites
-        .iter()
-        .find(|s| s.kind == "tavern" && (s.x - CAMP_X).abs() < 0.5);
-    assert_eq!(site.map(|s| s.state.as_str()), Some("unpaid"), "Taverne baubar");
+    assert_eq!(w.sites.len(), sites, "kein Bauplatz an seiner Stelle (B-1448)");
 }
 
 #[test]
@@ -100,10 +97,10 @@ fn wall_beyond(w: &mut World, x: f64) -> f64 {
     s.x
 }
 
-/// B-1392, AC-03: Mit zwei Königen in zwei Ebenen: Wird eine Mauer jenseits des Lagers fertig, ist es weg, und an seiner
-/// Stelle ist die Taverne baubar. Das bleibt so nach dem Laden, auch wenn die Mauer inzwischen fiel.
+/// B-1392, AC-03: Mit zwei Königen in zwei Ebenen: Wird eine Mauer jenseits des Lagers fertig, ist es weg und
+/// hinterlässt nichts (B-1448). Das bleibt so nach dem Laden, auch wenn die Mauer inzwischen fiel.
 #[test]
-fn lager_innerhalb_der_mauer_faellt_und_die_taverne_ist_baubar() {
+fn lager_innerhalb_der_mauer_faellt_fuer_immer() {
     let data = test_data();
     let mut isl = must_island(&data, "lager-innen", &[0, 1]);
     add_island_player(&mut isl, 0);
@@ -135,13 +132,8 @@ fn lager_innerhalb_der_mauer_faellt_und_die_taverne_ist_baubar() {
     let wall = wall_beyond(&mut isl.stages[0], camp);
     let ev = run_island(&mut isl, &data, &[], 1.0);
     assert_eq!(count(&ev[0], "campDestroyed"), 1);
-    let tavern = |w: &World| w.sites.iter().position(|s| s.kind == "tavern" && s.x == camp);
     let w = &mut isl.stages[0];
-    assert!(w.camps.iter().all(|c| c.x != camp) && w.sites.len() == sites + 1);
-    let si = tavern(w).expect("Platz der Taverne");
-    assert_eq!(w.sites[si].state, "unpaid", "baubar");
-    w.sites[si].state = "built".into();
-    w.sites[si].hp = 77.0;
+    assert!(w.camps.iter().all(|c| c.x != camp) && w.sites.len() == sites);
     w.sites
         .iter_mut()
         .filter(|s| s.x == wall)
@@ -149,8 +141,6 @@ fn lager_innerhalb_der_mauer_faellt_und_die_taverne_ist_baubar() {
     let mut back = load_island(&data, &save_json(&isl, "2026-12-25T00:00:00Z"));
     run_island(&mut back, &data, &[], 1.0);
     let w = &back.stages[0];
-    let s = &w.sites[tavern(w).expect("Taverne nach dem Laden")];
-    assert_eq!((s.state.as_str(), s.hp), ("built", 77.0));
     assert!(w.camps.iter().all(|c| c.x != camp), "das Lager kommt nicht wieder");
 }
 

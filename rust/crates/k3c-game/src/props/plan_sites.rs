@@ -86,7 +86,27 @@ impl Planner {
     /// `sites`: alle sichtbaren Bauplätze in der Reihenfolge der Welt, Mauern zuerst.
     pub fn sites(&mut self, w: &World, info: Option<&StageInfo>, k: &Camera) {
         self.sites_pass(w, info, k, true);
+        self.ruined_houses(w, k);
         self.sites_pass(w, info, k, false);
+    }
+
+    /// `ruined_houses`: Häuser aus Ruinen des Levels, dunkel und mit Trümmern; Kulisse ohne Balken und Schild (B-1448).
+    pub(super) fn ruined_houses(&mut self, w: &World, k: &Camera) {
+        for s in w.scenery.iter().filter(|s| visible(k, s.x, 5.0)) {
+            let l = site_look(&s.kind, "built", 1);
+            let Some((full, _)) = self.size(l) else {
+                self.lack(l);
+                continue;
+            };
+            self.body.push(Item {
+                shape: Shape::Sprite,
+                look: l,
+                x: s.x,
+                shade: DAMAGE_SHADE[3],
+                ..Default::default()
+            });
+            self.rubble(s.x, full);
+        }
     }
 
     /// `sites_pass`: nur die Mauern (`walls`) oder nur die übrigen Bauplätze. `plan` zeichnet die Mauern vor der Burg,

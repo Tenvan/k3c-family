@@ -19,6 +19,7 @@ fn tables<'a>(data: &'a Data, world: &'a WorldDef, defaults: &'a crate::state::W
 }
 
 fn reload(data: &Data, world: &WorldDef, isl: &Island) -> Island {
+    let world = &crate::island::testutil::without_native(world.clone()); // die Insel der Tests läuft ohne sie (`set_native`)
     let json = serde_json::to_string(&isl.to_save("2026-11-19T00:00:00Z").expect("Spielstand")).expect("json");
     let defaults = values_of(world).expect("Wertesatz");
     let t = tables(data, world, &defaults);
@@ -123,9 +124,14 @@ fn feld_in_einer_welt_ohne_einsiedler_scheitert() {
     let defaults = values_of(&world).expect("Wertesatz");
     let t = tables(&data, &plain, &defaults);
     let s = parse_island_save(&json.to_string(), &t).expect("lesen");
-    let e = from_island_save_in(&t, &s, ISLAND_SPEED, &plain)
-        .expect_err("Fehler")
-        .to_string();
+    let e = from_island_save_in(
+        &t,
+        &s,
+        ISLAND_SPEED,
+        &crate::island::testutil::without_native(plain.clone()),
+    )
+    .expect_err("Fehler")
+    .to_string();
     assert!(e.starts_with("spielstand:") && e.contains("Einsiedler"), "{e}");
 }
 

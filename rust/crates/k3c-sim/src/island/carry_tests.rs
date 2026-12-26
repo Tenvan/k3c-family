@@ -87,7 +87,7 @@ fn own_carry_gefahr_geht_zur_burg() {
 #[test]
 fn island_carry_nearest_deposit() {
     let data = test_data();
-    let mut isl = must_island(&data, "trag-a", &[0]);
+    let mut isl = go_island(&data, "trag-a", &[0]);
     let v = values(&isl.stages[0]);
     let si = storage_site(&isl.stages[0]).expect("Lager");
     let hub = isl.stages[0].hub_x;
@@ -129,7 +129,7 @@ fn island_carry_waits_when_full() {
 #[test]
 fn island_carry_danger() {
     let data = test_data();
-    let mut isl = must_island(&data, "trag-c", &[0]);
+    let mut isl = go_island(&data, "trag-c", &[0]);
     let v = values(&isl.stages[0]);
     let hub = isl.stages[0].hub_x;
     let si = storage_site(&isl.stages[0]).expect("Lager");
