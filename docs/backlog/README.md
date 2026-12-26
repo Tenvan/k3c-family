@@ -46,7 +46,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |
 | [B-1405](B-1405-studio-samt-mcp-server-entfernen.md) | DEV | Schuld | mittel | eingeplant | NW12 | Das Studio ist samt MCP-Server entfernt |
 | [B-1406](B-1406-entscheidung-016-ohne-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Entscheidung 016 und alle Regeln beschreiben die Arbeit ohne Studio |
-| [B-1409](B-1409-stillgelegte-tests-wecken.md) | INF | Schuld | niedrig | eingeplant | NW6 | Stillgelegte Tests laufen wieder oder sind entfernt |
 | [B-1410](B-1410-vorschau-mit-menue-und-welt-umschalter.md) | DEV | Idee | hoch | eingeplant | NW11 | Die Vorschau hat ein Menü und einen Umschalter für die Welt |
 | [B-1411](B-1411-ein-tor-fuer-beide-treppen.md) | CLI | Idee | mittel | eingeplant | NW8 | Treppe runter und Treppe hoch sind dasselbe Tor |
 | [B-1413](B-1413-eigener-fluss-je-tiefe.md) | CLI | Idee | mittel | eingeplant | NW8 | Jede Tiefe hat ihren eigenen Höhlenfluss |
@@ -72,6 +71,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1441](B-1441-abnahme-laeufe-nw14.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW14 |
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 | [B-1446](B-1446-abnahme-laeufe-nw5.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW5 |
+| [B-1447](B-1447-ankunft-ohne-schaden-solange-schwarz.md) | SIM | Problem | mittel | eingeplant | NW17 | Beim Wechsel der Ebene trifft den Monarchen nichts, solange sein Bild schwarz ist |
 
 ## Archiv
 

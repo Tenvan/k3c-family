@@ -4,7 +4,7 @@
 - **Projekt:** NAC
 - **Domäne:** SIM
 - **Reife:** bereit
-- **Tickets:** B-1437
+- **Tickets:** B-1437, B-1447
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
 - **Spec:** freigegeben
 - **Revision:** 1
