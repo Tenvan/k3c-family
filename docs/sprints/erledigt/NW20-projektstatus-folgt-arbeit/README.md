@@ -1,8 +1,8 @@
-# NW18 · SIM · Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume
+# NW20 · DEV · Projektstatus folgt der Arbeit
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
-- **Domäne:** SIM
+- **Domäne:** DEV
 - **Reife:** Entwurf
 - **Tickets:** –
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
@@ -69,6 +69,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: B-1464 umgesetzt (PR 974) mit Tests; Abnahme von 🧑 an Claude delegiert. Wirkt erst nach Neubau der Workbench. Keine Sim-, Balance- oder Gen-Läufe nötig.

@@ -1,10 +1,10 @@
-# B-1455 · Eine Baumreihe reicht bis zur Lücke von einer halben Bildschirmbreite, drei Marken je Reihe
+# B-1456 · Was „Geselle ausbilden“ und „Baumeister ausbilden“ bewirken, ist nicht zu erkennen
 
 - **Domäne:** SIM
-- **Typ:** Idee
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW18
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Abnahmetest 26.12.: Die Lücken, ab denen eine neue Baumreihe beginnt, sind zu eng gefasst; im Test ließen sich nur zwei Bäume markieren. Steht das Banner direkt vor einem Baum, lässt sich der Baum erst nach Versuchen markieren.
+Abnahmetest 26.12.: An der Werkstatt stehen „Geselle ausbilden“ und später „Baumeister ausbilden“. Was das kostet und bewirkt, ist nicht zu erkennen; Ralf vermutet Fehler („da stimmt was hinten und vorne nicht“).
 
 ## Ziel
 
-Was wie eine Baumreihe aussieht, ist auch eine.
+Ralf kennt die Wirkung der Ausbildung, und sie verhält sich so wie gedacht.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,14 +56,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test belegt: Bäume mit Lücken unter einer halben Bildschirmbreite gehören zu einer Reihe, ab dieser Lücke beginnt eine neue (Lichtung).
-- **AC-02** Je Reihe sind bis zu drei Markierungen möglich (Test).
-- **AC-03** Ein Baum lässt sich auch markieren, wenn das Banner davor steht (Test).
+- **AC-01** Die Wirkung jeder Ausbildung ist im Chat erklärt und gegen die Regeln in docs/rules/ geprüft; Abweichungen sind behoben oder als Ticket festgehalten.
+- **AC-02** Am Gebäude steht in einem Satz, was die Ausbildung bringt.
 
 ## Offene Fragen
 
-Wert der Lücke in Units: Default halbe Breite einer Spieleransicht im Einzelbild, als Wert in data/.
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:11:35–00:12:45 (Clip clip-733000-761000.webm), 00:08:22–00:08:35, 00:10:58–00:11:12.
+Aufnahme 2026-12-26-3: 00:05:51–00:06:02, 00:15:50–00:16:09. Kann mit B-1452 zusammenhängen (vermutet).

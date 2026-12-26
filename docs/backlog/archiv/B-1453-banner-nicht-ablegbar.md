@@ -1,10 +1,10 @@
-# B-1456 · Was „Geselle ausbilden“ und „Baumeister ausbilden“ bewirken, ist nicht zu erkennen
+# B-1453 · Das Banner lässt sich nicht ablegen, das Gefolge läuft hinter die Mauer ins Dorf
 
 - **Domäne:** SIM
 - **Typ:** Problem
-- **Prio:** mittel
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW18
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Abnahmetest 26.12.: An der Werkstatt stehen „Geselle ausbilden“ und später „Baumeister ausbilden“. Was das kostet und bewirkt, ist nicht zu erkennen; Ralf vermutet Fehler („da stimmt was hinten und vorne nicht“).
+Abnahmetest 26.12.: Nach „Mir nach!“ lässt sich das Banner nicht ablegen. Die Leute folgen bis ins Dorf, obwohl das Banner ab der Mauer weg sein soll. Erst Minuten später ist es weg, ohne erkennbaren Grund.
 
 ## Ziel
 
-Ralf kennt die Wirkung der Ausbildung, und sie verhält sich so wie gedacht.
+Der Spieler wird das Gefolge vorhersehbar los.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,8 +56,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Die Wirkung jeder Ausbildung ist im Chat erklärt und gegen die Regeln in docs/rules/ geprüft; Abweichungen sind behoben oder als Ticket festgehalten.
-- **AC-02** Am Gebäude steht in einem Satz, was die Ausbildung bringt.
+- **AC-01** Ein Test belegt: Reitet der Monarch mit Banner hinter die äußerste Mauer ins Dorf, endet das Gefolge und das Banner ist abgelegt.
+- **AC-02** Gilt je Spieler, auch mit zwei Spielern gleichzeitig (Test).
 
 ## Offene Fragen
 
@@ -65,4 +65,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:05:51–00:06:02, 00:15:50–00:16:09. Kann mit B-1452 zusammenhängen (vermutet).
+Aufnahme 2026-12-26-3: 00:07:46–00:08:35 (Clips clip-477000-503000.webm, clip-502000-516000.webm), 00:10:22.

@@ -21,7 +21,7 @@ Zwei Schichten. Planer (reine Logik, getestet):
 - `omen.rs`: Vorbote beim Ausholen (`windup`), mit Mindestabstand aus `data/sounds.json` (`mischung.vorbote`), damit die Flammenspur nicht trommelt.
 - `mix.rs` (`Planner`, `Mix`): alles zusammen je Takt. `Frame::scenery`: Hinter dem Menü nur Menüstück und Landschaft; der Startfilm klingt wie ein Spieltag und endet im Menüstück. `Mix::bell` ist die Glocke einer Welle als Ersatz für das Horn.
 
-Gerät: `atlas.rs` und `bank.rs` (kurze Effekte, beim ersten hörbaren Mix geladen), `store.rs` (`Store`: Musik, Umgebung und lange Effekte (`bank::in_background`),
+Gerät: `bank.rs` (kurze Effekte, beim ersten hörbaren Mix geladen), `store.rs` (`Store`: Musik, Umgebung und lange Effekte (`bank::in_background`),
 in einem eigenen Faden dekodiert, nach einer Minute ohne Nutzung freigegeben; Warnung, Kampf, Entwarnung, Boss, Hufschlag und
 Zauber bleiben geladen; fällt der Faden aus, steht das einmal im Log), `takes.rs` (`Takes`: Fassungen `:2` bis `:5` eines Klangs reihum), `output.rs` (`Output`-Trait, `Silent`, `Device` über
 `k3c_platform::AudioOut`; hält laufende Effekte in der Pause an, Klänge der Bedienung nicht, schickt Klänge unter Tage in ihren Raum) und `tracks.rs` (`follow` hält die langen Stimmen auf Stand und wiederholt abgewiesene Starts, Effekte belegen

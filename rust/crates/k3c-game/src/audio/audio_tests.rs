@@ -5,10 +5,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use super::Sound;
+use super::bank::load_bank;
 use super::mix::{Mix, Request};
 use super::output::{Output, audible, new_device};
 use super::register::Register;
-use super::testutil::{one_piece, temp_dir};
+use super::testutil::{FakeAudio, one_piece, public_dir, real_register, temp_dir};
 use crate::view::frame::Frame;
 use crate::view::layer::Listener;
 use crate::view::settings::default_settings;
@@ -95,4 +96,13 @@ fn device_stays_off_without_sound() {
         ..Mix::default()
     });
     assert!(d.ctx.is_none(), "abgeschaltet: kein Gerät");
+}
+
+// B-1377/AC-01: Ein Start mit den echten Daten lädt alle Effekte ohne Ton-Warnung.
+#[test]
+fn start_with_complete_data_warns_nothing() {
+    let mut out = FakeAudio(Rc::default());
+    let bank = load_bank(&public_dir(), &real_register(), &mut out);
+    assert_eq!(bank.notes, Vec::<String>::new());
+    assert!(!bank.singles.is_empty());
 }

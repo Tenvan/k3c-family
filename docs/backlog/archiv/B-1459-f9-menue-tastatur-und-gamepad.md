@@ -1,10 +1,10 @@
-# B-1458 · Das Gamepad steuert das Spiel auch ohne Fensterfokus
+# B-1459 · Das F9-Menü lässt sich mit Tastatur und Gamepad gleichzeitig bedienen
 
 - **Domäne:** CLI
-- **Typ:** Idee
-- **Prio:** hoch
+- **Typ:** Problem
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW19
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Verliert das Spielfenster den Fokus (z. B. Blick auf Aufnahme oder Dokumente auf einem anderen Desktop), reagiert das Gamepad nicht mehr. Ralf: ganz wichtige Änderung.
+Das F9-Menü wird per Taste geöffnet, ließ sich im Test aber nicht wie erwartet auch per Tastatur bedienen; Ralf will Tastatur und Gamepad gleichzeitig.
 
 ## Ziel
 
-Das Gamepad steuert das Spiel immer.
+Beide Eingaben bedienen das Menü, ohne Umschalten.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,8 +56,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ohne Fensterfokus bewegt das Gamepad den Monarchen und bedient die Menüs (Beobachtung am PC).
-- **AC-02** Die Tastatur wirkt ohne Fokus nicht.
+- **AC-01** Ein Test belegt: Pfeiltasten und Leertaste wirken im F9-Menü auch bei verbundenem Gamepad, das Gamepad ebenso.
 
 ## Offene Fragen
 
@@ -65,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:06:58–00:07:22.
+Aufnahme 2026-12-26-3: 00:18:09–00:18:28.

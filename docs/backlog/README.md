@@ -19,7 +19,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1373](B-1373-umhang-von-spieler-zwei-wird-eingefaerbt.md) | CLI | Schuld | mittel | eingeplant | TI2 | Der Umhang von Spieler 2 wird eingefärbt statt doppelt gemalt |
 | [B-1374](B-1374-burg-bleibt-im-geteilten-bild-sichtbar.md) | CLI | Problem | mittel | eingeplant | TI2 | Die Burg bleibt im geteilten Bild ganz sichtbar |
 | [B-1375](B-1375-zaubergeste-auch-in-trab-und-galopp.md) | CLI | Problem | niedrig | eingeplant | TI2 | Der König zeigt die Zaubergeste auch in Trab und Galopp |
-| [B-1377](B-1377-ton-atlas-meldung-beim-start-verschwindet.md) | CLI | Schuld | niedrig | eingeplant | TI2 | Der Start meldet keinen fehlenden Ton-Atlas mehr |
 | [B-1378](B-1378-abnahme-laeufe-gml.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe GML |
 | [B-1379](B-1379-abnahme-laeufe-tie.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe TIE |
 | [B-1393](B-1393-hintergruende-deutlich-verschieden.md) | CLI | Idee | mittel | eingeplant | TI3 | Jede Landschaft hat mehrere deutlich verschiedene Hintergründe |
@@ -39,23 +38,15 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1444](B-1444-harte-kanten-im-geteilten-bild.md) | CLI | Problem | mittel | eingeplant | TI2 | Im geteilten Bild gibt es keine harten senkrechten Kanten |
 | [B-1446](B-1446-abnahme-laeufe-nw5.md) | CLI | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW5 |
 | [B-1450](B-1450-abnahme-laeufe-nw17.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW17 |
-| [B-1452](B-1452-werkzeuge-bleiben-liegen.md) | SIM | Problem | hoch | eingeplant | NW18 | Niemand holt den Hammer aus der Werkstatt, Landstreicher mit Münze bleiben ohne Beruf |
-| [B-1453](B-1453-banner-nicht-ablegbar.md) | SIM | Problem | hoch | eingeplant | NW18 | Das Banner lässt sich nicht ablegen, das Gefolge läuft hinter die Mauer ins Dorf |
-| [B-1454](B-1454-gefolge-schiesst-rueckwaerts.md) | SIM | Problem | mittel | eingeplant | NW18 | Gefolge und Schützen laufen beim Rückzug rückwärts statt dem Gegner zugewandt |
-| [B-1455](B-1455-baumreihen-groessere-luecken.md) | SIM | Idee | mittel | eingeplant | NW18 | Eine Baumreihe reicht bis zur Lücke von einer halben Bildschirmbreite, drei Marken je Reihe |
-| [B-1456](B-1456-ausbildung-unverstaendlich.md) | SIM | Problem | mittel | eingeplant | NW18 | Was „Geselle ausbilden“ und „Baumeister ausbilden“ bewirken, ist nicht zu erkennen |
-| [B-1457](B-1457-entwicklertasten-beim-start-offen.md) | CLI | Problem | hoch | eingeplant | NW19 | Die Übersicht der Entwickler-Tasten steht bei jedem Spielstart offen |
-| [B-1458](B-1458-gamepad-ohne-fensterfokus.md) | CLI | Idee | hoch | eingeplant | NW19 | Das Gamepad steuert das Spiel auch ohne Fensterfokus |
-| [B-1459](B-1459-f9-menue-tastatur-und-gamepad.md) | CLI | Problem | mittel | eingeplant | NW19 | Das F9-Menü lässt sich mit Tastatur und Gamepad gleichzeitig bedienen |
-| [B-1460](B-1460-cheatmenue-handwerker.md) | CLI | Idee | mittel | eingeplant | NW19 | Das Cheat-Menü gibt Handwerker dazu und sagt, warum ein Cheat nicht geht |
-| [B-1461](B-1461-muenzwurf-animieren.md) | CLI | Idee | mittel | eingeplant | NW19 | Beim Bezahlen wirft der Monarch die Münze sichtbar hinüber |
-| [B-1462](B-1462-intro-als-spielszene.md) | CLI | Idee | mittel | eingeplant | NW19 | Das Intro läuft als Szene in Spielgrafik und startet aus dem Hauptmenü |
-| [B-1463](B-1463-handwerker-wechselt-werkzeug.md) | CLI | Idee | mittel | eingeplant | NW19 | Der Handwerker trägt Hammer oder Axt je nach Tätigkeit, Bürger tragen keine Waffe |
-| [B-1464](B-1464-projektstatus-folgt-arbeit.md) | DEV | Problem | mittel | eingeplant | NW20 | Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt |
+| [B-1452](B-1452-werkzeuge-bleiben-liegen.md) | SIM | Problem | hoch | eingeplant | NW21 | Niemand holt den Hammer aus der Werkstatt, Landstreicher mit Münze bleiben ohne Beruf |
+| [B-1461](B-1461-muenzwurf-animieren.md) | CLI | Idee | mittel | eingeplant | NW22 | Beim Bezahlen wirft der Monarch die Münze sichtbar hinüber |
+| [B-1462](B-1462-intro-als-spielszene.md) | CLI | Idee | mittel | eingeplant | NW22 | Das Intro läuft als Szene in Spielgrafik und startet aus dem Hauptmenü |
+| [B-1463](B-1463-handwerker-wechselt-werkzeug.md) | CLI | Idee | mittel | eingeplant | NW22 | Der Handwerker trägt Hammer oder Axt je nach Tätigkeit, Bürger tragen keine Waffe |
 | [B-1465](B-1465-vorwarnung-endboss-nahkampf-zu-knapp.md) | SIM | Problem | mittel | eingeplant | TI2 | Aus dem Nahkampf reicht die Vorwarnung gegen die Endbosse nicht zum Ausweichen |
 | [B-1466](B-1466-abnahme-laeufe-nw7.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW7 |
 | [B-1467](B-1467-abnahme-laeufe-nw10.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW10 |
-| [B-1468](B-1468-platform-test-heap-absturz.md) | PLAT | Problem | niedrig | eingeplant | TI2 | Ein Lauf der Plattform-Tests stürzte unter Doppellast mit Heap-Fehler ab |
+| [B-1469](B-1469-frische-insel-ohne-burg.md) | SIM | Idee | hoch | eingeplant | NW21 | Eine frische Insel beginnt nur mit Bauschild, Münzhaufen und drei Landstreichern |
+| [B-1470](B-1470-abnahme-laeufe-nw18.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW18 |
 
 ## Archiv
 

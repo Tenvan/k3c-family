@@ -1,11 +1,11 @@
-# B-1460 · Das Cheat-Menü gibt Handwerker dazu und sagt, warum ein Cheat nicht geht
+# B-1454 · Gefolge und Schützen laufen beim Rückzug rückwärts statt dem Gegner zugewandt
 
-- **Domäne:** CLI
-- **Typ:** Idee
+- **Domäne:** SIM
+- **Typ:** Problem
 - **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** eingeplant
-- **Sprint:** NW19
+- **Status:** erledigt
+- **Sprint:** NW18
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Im F9-Menü fehlt ein Eintrag für Handwerker. „Schild +1“ meldet nur „Cheat „shieldPlus“ geht gerade nicht“; dass ein Gruppenführer nötig ist, steht nicht dabei.
+Abnahmetest 26.12.: Zieht sich der Monarch zurück, laufen Gefolge und Bogenschützen rückwärts und die Schützen schießen rückwärts. Sie drehen sich nicht zum Gegner.
 
 ## Ziel
 
-Zum Testen lassen sich Handwerker dazugeben, und eine Ablehnung nennt den Grund in deutschen Worten.
+Kämpfer sehen beim Angreifen zum Gegner, beim Laufen in Laufrichtung.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,13 +56,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Eintrag gibt Handwerker dazu (Test).
-- **AC-02** Die Ablehnung nennt die fehlende Voraussetzung und keinen internen Namen.
+- **AC-01** Ein Test belegt: Ein Kämpfer, der schießt oder schlägt, ist dem Ziel zugewandt, auch wenn er sich gerade zurückzieht.
+- **AC-02** Ohne Angriff schaut er in Laufrichtung.
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+Sollen die Schützen beim Rückzug stehen bleiben und schießen oder im Gehen umdrehen? Default: im Moment des Schusses umdrehen.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:19:20–00:20:20 (Clip clip-1160000-1185000.webm).
+Aufnahme 2026-12-26-3: 00:09:10–00:09:51 (Clip clip-549000-572000.webm), 00:14:13–00:14:22.

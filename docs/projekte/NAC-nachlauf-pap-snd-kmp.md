@@ -35,7 +35,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW3 | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | geplant |
 | NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | geplant |
 | NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | erledigt |
-| NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | geplant |
+| NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | erledigt |
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | erledigt |
 | NW6 | Werkzeug- und Daten-Schulden: Planung, Abbruch je Lauf, Welt-Schalter, stillgelegte Tests, Speicher der Workbench | erledigt |
 | NW13 | Weitergabe: Präsentationsseite und Paket | geplant |
@@ -43,9 +43,11 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | erledigt |
 | NW16 | Hinweise an Horn, Turm, Mauer und Schiff | erledigt |
 | NW17 | Der Hub wächst mit, Häuser stehen frei | erledigt |
-| NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | geplant |
-| NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | geplant |
-| NW20 | Projektstatus folgt der Arbeit | geplant |
+| NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | erledigt |
+| NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | erledigt |
+| NW20 | Projektstatus folgt der Arbeit | erledigt |
+| NW21 | Eine frische Insel beginnt klein | geplant |
+| NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | geplant |
 
 ## Nicht-Ziele
 

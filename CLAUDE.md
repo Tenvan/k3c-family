@@ -97,7 +97,7 @@ prüft Repo-Regeln automatisch (Rust-Dateigröße, Golden-Größe, kein Browser-
   Radix Themes: `lib/`, `atoms/`, `molecules/`, `organisms/`, `templates/` (`@webkit/<ebene>`); Seiten sind die Feature-Ordner der App.
   Verbindlich für jedes Tauri-Programm: Radix nur über `@webkit`, rohe Controls nur in `atoms/`, Importe nur nach unten
   (`docs/arbeitsweise.md` › Oberflächen der Tauri-Programme, geprüft von `tests/atomicDesign.test.ts`).
-  CLIs in TypeScript unter bun: `tools/ruletable` (`task gen:rules`), `tools/soundatlas` (`task gen:soundatlas`), `tools/cleanup`
+  CLIs in TypeScript unter bun: `tools/ruletable` (`task gen:rules`), `tools/cleanup`
   (`task ops:aufraeumen`), `tools/checkdiff` (`task check:diff`), `tools/sync` und `tools/rustpaket` (Paketbau).
 - `rust/` – Cargo-Workspace: Spiel `rust/crates/k3c-game` (Leitfaden `docs/standards/rust-port.md`), Rig `k3c-rig`, Simulation `k3c-sim` (deterministisch), Level-Generator `k3c-level`, Raum mit Stufen und Spielstand `k3c-room`, Balancing `k3c-balance`, Zufall `k3c-rng`, dazu `k3c-data`, `k3c-platform`; Läufe über `k3c-game sim <run|level|balance|world|hub|save>` (`rust/crates/k3c-game/src/runs`). Golden unter `testdata/golden/` und `testdata/rust/` sind das Orakel und seit RU41 eingefroren (kein Schreibweg; Änderung braucht vorher ein Ticket). Paket `task build` nach `dist/k3c-game/`. Rig-Teile liegen in `public/rig/`, der Export in `tools/rigexport/` (`task gen:rig`), das Kopierwerkzeug in `tools/sync/`, das Messskript in `tools/measure/`.
 - Papierschnitt-Grafik (Entscheidung 005): Das Spiel lädt Figuren, Monarch mit Reittier, Gebäude und Hintergründe über die

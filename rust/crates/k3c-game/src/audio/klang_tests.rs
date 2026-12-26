@@ -47,7 +47,7 @@ fn excluded(file: &str) -> bool {
 }
 
 // B-935/AC-02: Kein Slot spielt als erste Wahl einen ausgeschlossenen Kandidaten (die erste Wahl klingt, register.go
-// und tools/soundatlas); die Ausnahmen für Musik bis B-936 sind ausdrücklich gelistet.
+// hier); die Ausnahmen für Musik bis B-936 sind ausdrücklich gelistet.
 #[test]
 fn first_choice_follows_sound_image() {
     let raw = std::fs::read(data_dir().join("sounds.json")).expect("sounds.json");

@@ -21,12 +21,10 @@ keine
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
 | NW3 | CLI | NAC | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
-| NW12 | DEV | NAC | Studio entfernen: Fenster, MCP-Server und Verweise | – | Entwurf | `geplant/NW12-studio-entfernen/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW18 | SIM | NAC | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | – | Entwurf | `geplant/NW18-abnahme-volk-banner/` |
-| NW19 | CLI | NAC | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | – | Entwurf | `geplant/NW19-abnahme-bedienung/` |
-| NW20 | DEV | NAC | Projektstatus folgt der Arbeit | – | Entwurf | `geplant/NW20-projektstatus-folgt-arbeit/` |
+| NW21 | SIM | NAC | Eine frische Insel beginnt klein | – | Entwurf | `geplant/NW21-frische-insel-beginnt-klein/` |
+| NW22 | CLI | NAC | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | – | Entwurf | `geplant/NW22-muenzwurf-intro-werkzeug/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
 | TI4 | CLI | TIE | Ägypten, Sengoku und Britannien gemalt im Spiel | – | Entwurf | `geplant/TI4-eigene-welten-gemalt-im-spiel/` |
@@ -542,3 +540,7 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | `erledigt/NW14-alte-grafik-abbauen/` |
 | NW16 | Hinweise an Horn, Turm, Mauer und Schiff | `erledigt/NW16-hinweise-an-horn-turm-schiff/` |
 | NW17 | Der Hub wächst mit, Häuser stehen frei | `erledigt/NW17-hub-haeuser-frei/` |
+| NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | `erledigt/NW12-studio-entfernen/` |
+| NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | `erledigt/NW18-abnahme-volk-banner/` |
+| NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | `erledigt/NW19-abnahme-bedienung/` |
+| NW20 | Projektstatus folgt der Arbeit | `erledigt/NW20-projektstatus-folgt-arbeit/` |

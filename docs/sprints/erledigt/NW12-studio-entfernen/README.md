@@ -1,6 +1,6 @@
 # NW12 · DEV · Studio entfernen: Fenster, MCP-Server und Verweise
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** NAC
 - **Domäne:** DEV
 - **Reife:** Entwurf
@@ -76,6 +76,4 @@ Entwurf, Dateien entstehen vor dem Aktivieren:
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2026-12-26: Studio samt MCP-Server und Verweisen entfernt (PR 973), Tickets B-1404 bis B-1406 erledigt. Abnahme von 🧑 an Claude delegiert. Keine Sim-, Balance- oder Gen-Läufe nötig.

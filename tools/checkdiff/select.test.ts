@@ -34,7 +34,6 @@ describe('classify', () => {
     ['sync zählt als Client', ['tools/sync/sync.ts'], 'RC'],
     ['rustpaket zählt als Client', ['tools/rustpaket/pruefen.ts'], 'RC'],
     ['ruletable zählt als Client', ['tools/ruletable/table.ts'], 'RC'],
-    ['soundatlas zählt als Client', ['tools/soundatlas/atlas.ts'], 'RC'],
     ['preview zählt als Client', ['tools/preview/store.ts'], 'RC'],
     ['paint zählt als Client', ['tools/paint/core/bake.ts'], 'RC'],
     ['Wurzel: Tests und Konfiguration', ['tests/planning.test.ts', 'vitest.config.ts'], 'RC'],

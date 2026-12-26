@@ -1,11 +1,11 @@
-# B-1453 · Das Banner lässt sich nicht ablegen, das Gefolge läuft hinter die Mauer ins Dorf
+# B-1464 · Ein Projekt, an dem gearbeitet wird, ist aktiv; ein abgearbeitetes wird erledigt
 
-- **Domäne:** SIM
+- **Domäne:** DEV
 - **Typ:** Problem
-- **Prio:** hoch
+- **Prio:** mittel
 - **Umgebung:** ?
-- **Status:** eingeplant
-- **Sprint:** NW18
+- **Status:** erledigt
+- **Sprint:** NW20
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Abnahmetest 26.12.: Nach „Mir nach!“ lässt sich das Banner nicht ablegen. Die Leute folgen bis ins Dorf, obwohl das Banner ab der Mauer weg sein soll. Erst Minuten später ist es weg, ohne erkennbaren Grund.
+Die Projektseite zeigt „inaktiv“ für Status aktiv ohne offenen Sprint (tools/k3c-workbench/frontend/src/planning/planning.ts). plan_set zieht den Projektstatus nicht nach: GML blieb so stehen, obwohl alle vier Sprints erledigt waren (am 26.12. von Hand auf erledigt gesetzt).
 
 ## Ziel
 
-Der Spieler wird das Gefolge vorhersehbar los.
+Der Projektstatus stimmt ohne Handarbeit.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,13 +56,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Ein Test belegt: Reitet der Monarch mit Banner hinter die äußerste Mauer ins Dorf, endet das Gefolge und das Banner ist abgelegt.
-- **AC-02** Gilt je Spieler, auch mit zwei Spielern gleichzeitig (Test).
+- **AC-01** Bekommt ein nicht aktives Projekt Arbeit (Sprint oder Session wird aktiv, neuer Sprint oder neues Ticket), setzt plan_set bzw. plan_create es auf aktiv (Test).
+- **AC-02** Wird der letzte offene Sprint eines Projekts erledigt und sind keine Ziel-Tickets offen, setzt plan_set das Projekt auf erledigt und nennt das in der Antwort (Test).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+Soll ein Projekt ohne offenen Sprint automatisch erledigt werden oder nur ein Hinweis erscheinen? Default: automatisch, mit Meldung.
 
 ## Notizen
 
-Aufnahme 2026-12-26-3: 00:07:46–00:08:35 (Clips clip-477000-503000.webm, clip-502000-516000.webm), 00:10:22.
+Ralfs Meldung im Chat am 26.12.

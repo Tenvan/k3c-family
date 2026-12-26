@@ -15,7 +15,6 @@
 //! `open_audio()`) diese Aufgabe; es gibt keine `sink.rs`, Tests nehmen `NullAudio` oder `testutil::FakeAudio`.
 
 pub mod ambient;
-pub mod atlas;
 pub mod bank;
 pub mod clash;
 pub mod danger;
@@ -113,8 +112,6 @@ fn read_data(name: &str) -> Result<Vec<u8>, String> {
 
 #[cfg(test)]
 mod apart_tests;
-#[cfg(test)]
-mod atlas_tests;
 #[cfg(test)]
 mod audio_tests;
 #[cfg(test)]

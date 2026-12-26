@@ -1,11 +1,11 @@
-# B-1468 · Ein Lauf der Plattform-Tests stürzte unter Doppellast mit Heap-Fehler ab
+# B-1458 · Das Gamepad steuert das Spiel auch ohne Fensterfokus
 
-- **Domäne:** PLAT
-- **Typ:** Problem
-- **Prio:** niedrig
+- **Domäne:** CLI
+- **Typ:** Idee
+- **Prio:** hoch
 - **Umgebung:** ?
-- **Status:** eingeplant
-- **Sprint:** TI2
+- **Status:** erledigt
+- **Sprint:** NW19
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
 - **Spec:** Entwurf
@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Aus NW10.7: Ein Lauf von `task rust:test` brach unter Doppellast in `k3c-platform --lib` mit `STATUS_HEAP_CORRUPTION` ab. Acht Einzelläufe und der volle Lauf danach waren grün. Ursache offen.
+Verliert das Spielfenster den Fokus (z. B. Blick auf Aufnahme oder Dokumente auf einem anderen Desktop), reagiert das Gamepad nicht mehr. Ralf: ganz wichtige Änderung.
 
 ## Ziel
 
-Die Ursache ist bekannt oder der Fehler nachweislich nicht mehr auslösbar.
+Das Gamepad steuert das Spiel immer.
 
 ## Beteiligte und Zielgruppen
 
@@ -28,7 +28,7 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Lauf unter Last wiederholen und den auslösenden Test eingrenzen.
+- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
 
 ## Nicht-Ziele
 
@@ -56,12 +56,13 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Die Ursache ist benannt und behoben, oder 50 Läufe unter Last bleiben grün.
+- **AC-01** Ohne Fensterfokus bewegt das Gamepad den Monarchen und bedient die Menüs (Beobachtung am PC).
+- **AC-02** Die Tastatur wirkt ohne Fokus nicht.
 
 ## Offene Fragen
 
-keine
+Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Aufnahme 2026-12-26-3: 00:06:58–00:07:22.
