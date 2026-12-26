@@ -167,7 +167,18 @@ pub fn action_hint(lang: &str, w: &World, p: &Player, sv: &dyn SimView) -> HintK
 pub fn hint_text(k: &HintKey) -> String {
     let lang = k.lang.as_str();
     match k.kind {
-        HintKind::Train => tf(lang, "hint.train", &[("name", profession_text(lang, &k.name).into())]),
+        HintKind::Train => {
+            // B-1456: der Satz sagt, was die Ausbildung bringt
+            let effect = format!("hint.trainFx.{}", k.name);
+            tf(
+                lang,
+                "hint.train",
+                &[
+                    ("name", profession_text(lang, &k.name).into()),
+                    ("effect", tr(lang, &effect).to_string().into()),
+                ],
+            )
+        }
         HintKind::Buy => tf(lang, "hint.buy", &[("name", res_name(lang, &k.name).into())]),
         HintKind::Sell => tf(lang, "hint.sell", &[("name", res_name(lang, &k.name).into())]),
         HintKind::Lair if k.name.is_empty() => tr(lang, "hint.lair").to_string(),
