@@ -45,7 +45,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1465](B-1465-vorwarnung-endboss-nahkampf-zu-knapp.md) | SIM | Problem | mittel | eingeplant | TI2 | Aus dem Nahkampf reicht die Vorwarnung gegen die Endbosse nicht zum Ausweichen |
 | [B-1466](B-1466-abnahme-laeufe-nw7.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW7 |
 | [B-1467](B-1467-abnahme-laeufe-nw10.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW10 |
-| [B-1469](B-1469-frische-insel-ohne-burg.md) | SIM | Idee | hoch | eingeplant | NW21 | Eine frische Insel beginnt nur mit Bauschild, Münzhaufen und drei Landstreichern |
 | [B-1470](B-1470-abnahme-laeufe-nw18.md) | SIM | Schuld | mittel | eingeplant | TI2 | Abnahme-Läufe NW18 |
 
 ## Archiv

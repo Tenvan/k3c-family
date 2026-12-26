@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** hoch
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-26
@@ -71,4 +71,4 @@ keine (Vorgaben oben, Ralf prüft im Spiel)
 
 ## Notizen
 
-26.12.: umgesetzt, AC-01 und AC-02 per Test, AC-03 offen (Ralf). Gewählte Vorgaben, die Ralf ändern kann: Der Monarch nimmt höchstens 6 Münzen selbst vom Haufen (3 Schild, 3 Landstreicher), fürs Schild füllt sich der Haufen nötigenfalls nach; Handwerker tragen Holz ins Lager und Gold zur Burg, dort nimmt der Monarch es; vor der Gründung keine anderen Bauplätze und keine Wellen auf der Oberfläche; nach der Gründung liegen 3 Hämmer vor der Burg. Balancing nicht betrachtet.
+26.12.: umgesetzt, AC-01 und AC-02 per Test. AC-03 von Ralf im Gespräch abgenommen („Ich schließe B-1469 als abgenommen ab“). Gewählte Vorgaben: Der Monarch nimmt höchstens 6 Münzen selbst vom Haufen (3 Schild, 3 Landstreicher), fürs Schild füllt sich der Haufen nötigenfalls nach; Handwerker tragen Holz ins Lager und Gold zur Burg, dort nimmt der Monarch es; vor der Gründung keine anderen Bauplätze und keine Wellen auf der Oberfläche; nach der Gründung liegen 3 Hämmer vor der Burg. Balancing nicht betrachtet.
