@@ -41,6 +41,7 @@ pub mod endboss;
 #[cfg(test)]
 mod endboss_tests;
 pub mod errand;
+pub mod founding;
 pub mod fresh;
 pub mod harbor_start;
 #[cfg(test)]
@@ -149,7 +150,7 @@ pub use save_version::{
     ISLAND_SAVE_VERSION, NATIVE_SAVE_MINOR, NATIVE_SAVE_PATCH, NATIVE_SAVE_VERSION, SaveAge, check_native_version,
     save_age,
 };
-pub use switch::{next_island, step_island_switch};
+pub use switch::{next_island, next_island_with, step_island_switch};
 pub use targets::choose_island;
 pub use travel::{IslandTravel, insert_player, remove_player, step_island_travel};
 pub use victory::check_victory;

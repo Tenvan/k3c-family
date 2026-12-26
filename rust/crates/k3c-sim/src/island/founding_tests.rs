@@ -1,0 +1,152 @@
+use super::*;
+use crate::island::add_island_player;
+use crate::island::testutil::{load_island, new_island, run_island, save_json, test_data};
+use crate::state::{Coin, PlayerCommand};
+use k3c_data::Data;
+
+/// Eine frische Insel mit zwei Monarchen, wie der Raum sie anlegt.
+fn fresh() -> (Data, Island) {
+    let data = test_data();
+    let mut isl = new_island(&data, "gruendung", &[0, 1]);
+    begin_new(&mut isl);
+    add_island_player(&mut isl, 0);
+    add_island_player(&mut isl, 0);
+    (data, isl)
+}
+
+fn pay(isl: &mut Island, pi: usize, coins: i64) {
+    for _ in 0..coins {
+        let w = &mut isl.stages[0];
+        let v = crate::world::values_room::values(w);
+        crate::economy::pay::pay_one_coin(w, &v, None, pi);
+    }
+}
+
+#[test]
+fn frische_insel_hat_nur_schild_haufen_und_drei_landstreicher() {
+    let (data, mut isl) = fresh();
+    let w = &isl.stages[0];
+    assert_eq!(w.sites.len(), 1);
+    assert_eq!(w.sites[0].kind, FOUNDATION);
+    assert!(w.hub_site.is_none());
+    assert!(!w.troops.iter().any(|t| t.serving()));
+    let near = w.troops.iter().filter(|t| (t.x - w.hub_x).abs() <= 13.0);
+    assert_eq!(near.count(), VAGRANTS.len());
+    assert!(w.players.iter().all(|p| p.gold == 0));
+    assert_eq!((w.gold_pile, w.wood_pile), (100, 100));
+    assert_eq!(w.stock.wood, 0);
+    // auch nach einer Weile keine weiteren Plätze und keine Gegner
+    run_island(
+        &mut isl,
+        &data,
+        &[PlayerCommand::default(), PlayerCommand::default()],
+        30.0,
+    );
+    let w = &isl.stages[0];
+    assert_eq!(w.sites.len(), 1);
+    assert!(w.wave == 0);
+}
+
+#[test]
+fn der_monarch_nimmt_sechs_muenzen_vom_haufen() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    w.players[0].x = w.hub_x + HEAP_OFFSET;
+    for _ in 0..20 {
+        take_from_heap(w, &v);
+    }
+    assert_eq!((w.players[0].gold, w.gold_pile), (ALLOWANCE, 100 - ALLOWANCE));
+}
+
+#[test]
+fn drei_muenzen_gruenden_die_burg() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    w.players[0].x = w.hub_x;
+    w.players[0].gold = 5;
+    let reserved = w.reserved.len();
+    pay(&mut isl, 0, 2);
+    assert!(isl.stages[0].unfounded);
+    pay(&mut isl, 0, 1);
+    let w = &isl.stages[0];
+    assert!(!w.unfounded && w.hub_site.is_some());
+    assert_eq!(w.sites.len(), reserved);
+    assert_eq!(w.drops.len(), HAMMERS as usize);
+    assert_eq!(w.players[0].gold, 2);
+}
+
+#[test]
+fn handwerker_holen_holz_und_gold() {
+    let (data, mut isl) = fresh();
+    found(&mut isl.stages[0]);
+    let w = &mut isl.stages[0];
+    w.peace = true;
+    for t in &mut w.troops {
+        t.serve();
+        t.hammer = true;
+    }
+    run_island(
+        &mut isl,
+        &data,
+        &[PlayerCommand::default(), PlayerCommand::default()],
+        240.0,
+    );
+    let w = &isl.stages[0];
+    assert_eq!((w.gold_pile, w.wood_pile), (0, 0));
+    assert!(w.stock.wood > 0);
+    assert_eq!(w.castle_gold, 100);
+    // liegt das Gold an der Burg, übersteht es Speichern und Laden
+    let loaded = load_island(&data, &save_json(&isl, "2026-12-26T10:00:00Z"));
+    assert_eq!(loaded.stages[0].castle_gold, 100);
+}
+
+#[test]
+fn stand_behaelt_den_anfang() {
+    let (data, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    w.players[0].x = w.hub_x;
+    w.players[0].gold = 1;
+    pay(&mut isl, 0, 1);
+    let loaded = load_island(&data, &save_json(&isl, "2026-12-26T10:00:00Z"));
+    let w = &loaded.stages[0];
+    assert!(w.unfounded && w.hub_site.is_none());
+    assert_eq!((w.sites.len(), w.sites[0].paid_gold), (1, 1));
+    assert_eq!((w.gold_pile, w.wood_pile, w.heap_left), (100, 100, ALLOWANCE));
+}
+
+#[test]
+fn ausgegebenes_gold_macht_keine_sackgasse() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    (w.gold_pile, w.heap_left) = (0, 0); // alles ausgegeben, auch nach der Überfahrt ohne Haufen
+    w.players[0].x = w.hub_x + HEAP_OFFSET;
+    for _ in 0..10 {
+        take_from_heap(w, &v);
+    }
+    assert_eq!(w.players[0].gold, 3);
+}
+
+#[test]
+fn gold_eines_gegangenen_zaehlt_nicht_und_fallenlassen_vermehrt_nichts() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let v = crate::world::values_room::values(w);
+    (w.gold_pile, w.heap_left) = (0, 0);
+    (w.players[1].gold, w.players[1].free) = (6, true); // gegangen
+    w.players[0].x = w.hub_x + HEAP_OFFSET;
+    for _ in 0..10 {
+        take_from_heap(w, &v);
+    }
+    assert_eq!(w.players[0].gold, 3);
+    let x = w.players[0].x;
+    w.players[0].gold = 0;
+    w.coins.extend((0..3).map(|i| Coin {
+        id: 9000 + i,
+        x,
+        ..Coin::default()
+    }));
+    take_from_heap(w, &v);
+    assert_eq!((w.players[0].gold, w.gold_pile), (0, 0));
+}

@@ -33,6 +33,8 @@ pub struct Config {
     /// Die nach einem Stufenwechsel vorgemerkte Speicherung beim Pausieren und Neu-Laden vorziehen: nur wer wirklich spielt;
     /// Tests, Messung und Aufnahme speichern unverändert.
     pub keep_pending: bool,
+    /// Neue Spiele beginnen mit gebauter Burg statt klein (B-1469): nur der Ablauf-Vergleich mit der eingefrorenen Referenz.
+    pub castle_start: bool,
 }
 
 /// Das Log der Session und ihres Managers: ein Ziel, von beiden geteilt.

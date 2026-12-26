@@ -1,6 +1,7 @@
 //! Viele Münzen an einer Stelle liegen als Haufen (`objekte/muenzhaufen`), nicht als dichte Reihe. Die Lage
 //! der Münzen in der Simulation bleibt; wird eingesammelt, schrumpft der Haufen, und die letzten liegen wieder einzeln.
 
+use k3c_sim::island::founding::{CASTLE_OFFSET, HEAP_OFFSET};
 use k3c_sim::state::World;
 
 use super::buildings::Look;
@@ -20,6 +21,22 @@ pub const HEAPS: [(usize, Look, f64); 3] = [
 /// oder beim Schwenk der Kamera alle Haufen der Reihe.
 const CLOSE: f64 = 0.5;
 const WIDEST: f64 = 3.4;
+
+/// B-1469: so viele Münzen des Startkapitals zeigt der Haufen höchstens; Scheit und Lage (Versatz x, Höhe) des Holzstapels.
+const PILE_SHOWN: i64 = 100;
+const LOG_LOOK: Look = Look::new("icons/icon-holz", "idle");
+const STACK: [(f64, f64); 10] = [
+    (-0.9, 0.0),
+    (-0.3, 0.0),
+    (0.3, 0.0),
+    (0.9, 0.0),
+    (-0.6, 0.35),
+    (0.0, 0.35),
+    (0.6, 0.35),
+    (-0.3, 0.7),
+    (0.3, 0.7),
+    (0.0, 1.05),
+];
 
 /// Ein Haufen aus `n` Münzen zwischen `from` und `to`: Bild und Größe. Dicht gestreute Münzen eines großen Haufens dürfen
 /// ihn etwas strecken, er bleibt aber ein Hügel.
@@ -42,6 +59,12 @@ impl Planner {
                 rest.push(x); // auch außerhalb des Bilds, sonst hinge die Teilung an der Kamera
             }
         }
+        // B-1469: das Startkapital am Platz, Holz als Stapel links
+        let right = w.hub_x + HEAP_OFFSET;
+        rest.extend((0..w.gold_pile.min(PILE_SHOWN)).map(|i| right + (i % 25) as f64 * 0.04));
+        let castle = w.castle.x + CASTLE_OFFSET;
+        rest.extend((0..w.castle_gold.min(PILE_SHOWN)).map(|i| castle + (i % 25) as f64 * 0.04));
+        self.wood_stack(w, k);
         rest.sort_unstable_by(f64::total_cmp);
         for row in rest.chunk_by(|a, b| b - a <= CLOSE) {
             let long = row.last().zip(row.first()).is_some_and(|(b, a)| b - a > WIDEST);
@@ -51,6 +74,18 @@ impl Planner {
             }
         }
         self.roots = rest;
+    }
+
+    /// B-1469: der Holzstapel des Startkapitals, je 10 Holz ein Scheit (höchstens drei Lagen).
+    fn wood_stack(&mut self, w: &World, k: &Camera) {
+        let x = w.hub_x - HEAP_OFFSET;
+        if w.wood_pile <= 0 || !visible(k, x, 2.0) {
+            return;
+        }
+        let logs = usize::try_from((w.wood_pile + 9) / 10).unwrap_or(0);
+        for (i, (dx, y)) in STACK.iter().take(logs).enumerate() {
+            self.piece(LOG_LOOK, x + dx, px(*y), anim_phase(x + i as f64, 8));
+        }
     }
 
     /// Eine Gruppe benachbarter Münzen (Orte aufsteigend).

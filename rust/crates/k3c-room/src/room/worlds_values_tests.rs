@@ -4,7 +4,7 @@
 use k3c_sim::economy::site_gold_left;
 use k3c_sim::world::vals;
 
-use super::testutil::{TestManager, WorldDir, peer, rm};
+use super::testutil::{TestManager, WorldDir, built, peer, rm};
 use super::worlds_tests::world_fixture;
 use super::{Options, Room};
 
@@ -45,6 +45,9 @@ fn wertesatz_zwei_raeume_eigene_kosten() {
     let (mut f, _dir) = values_fixture("kosten");
     let std = create(&mut f, "xbox", 1, "std", true, "nordmeer");
     let teuer = create(&mut f, "pc", 2, "teuer", true, "nordteuer");
+    for code in [&std, &teuer] {
+        built(&mut rm(&mut f, code).isl);
+    }
     let base = wall_gold(rm(&mut f, &std));
     let got = wall_gold(rm(&mut f, &teuer));
     assert!(

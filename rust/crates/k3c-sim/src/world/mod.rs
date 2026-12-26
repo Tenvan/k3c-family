@@ -327,7 +327,7 @@ pub fn add_player(w: &mut World) -> usize {
 pub fn add_player_at(w: &mut World, index: i64) -> usize {
     let (offset, facing) = if index % 2 != 0 { (3.0, 1) } else { (-3.0, -1) };
     let id = w.new_id();
-    let gold = vals(w).economy.purse.start_gold;
+    let gold = crate::island::founding::join_gold(w);
     w.players.push(Player {
         id,
         index,

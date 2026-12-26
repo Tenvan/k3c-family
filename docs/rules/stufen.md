@@ -127,3 +127,7 @@ Startwerte (Gold + Material, Bauzeit; Tor nur in Schritt 3):
 
 Beispiel: Hub-Stufe 1, Schritt 3 → der Ausbau auf Hub-Stufe 2 braucht 50 + 20 Stein, kein Kupfer; sind die 50 Stein
 des Schritts da und fehlen nur die 20 Stein des Tors, steht an der Burg „Material der nächsten Insel“ (B-631).
+
+## Anfang einer Insel (B-1469)
+
+Eine frische Insel (neues Spiel oder nach der Überfahrt) hat keine Burg. An ihrer Stelle steht ein Bauschild für 3 Gold, rechts liegt das Startgold als Haufen, links der Holzvorrat als Stapel, drei Landstreicher warten. Vor der Gründung gibt es keine anderen Bauplätze und keine Wellen. Jeder Haufen-Besuch gibt dem Monarchen Münze um Münze, zusammen höchstens 6. Nach der Gründung liegen drei Hämmer vor der Burg; Handwerker tragen Holz ins Lager und Gold als Münzen vor die Burg.

@@ -56,10 +56,21 @@ pub struct World {
     /// Laufender Ausbauschritt auf die nächste Hub-Stufe; ohne JSON.
     #[serde(skip)]
     pub hub_step: i64,
-    /// Geplante Chunks, mit denen die Stufe gebaut wurde.
+    #[serde(skip)]
+    pub unfounded: bool,
+    #[serde(skip)]
+    pub reserved: Vec<Site>,
+    #[serde(skip)]
+    pub gold_pile: i64,
+    #[serde(skip)]
+    pub wood_pile: i64,
+    #[serde(skip)]
+    pub heap_left: i64,
+    #[serde(skip)]
+    pub castle_gold: i64,
+    /// Geplante Chunks der Erzeugung.
     #[serde(skip)]
     pub planned: Vec<PlannedChunk>,
-    /// Chunk-Anzahl der Erzeugung.
     #[serde(skip)]
     pub chunk_count: i64,
     /// Rüstungsstufe der Kämpfer dieses Hubs (0 = keine).
@@ -293,6 +304,12 @@ impl Default for World {
             hub_x: Default::default(),
             hub_level: Default::default(),
             hub_step: Default::default(),
+            unfounded: false,
+            reserved: Vec::new(),
+            gold_pile: 0,
+            wood_pile: 0,
+            heap_left: 0,
+            castle_gold: 0,
             planned: Default::default(),
             chunk_count: Default::default(),
             armor_level: Default::default(),

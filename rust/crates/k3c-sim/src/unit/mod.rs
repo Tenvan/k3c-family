@@ -185,6 +185,7 @@ enum JobKind {
     Repair,
     Gather,
     Carry,
+    Haul,
     Stairs,
     Other,
 }
@@ -196,6 +197,7 @@ fn job_kind(j: &Job) -> JobKind {
         "repair" => JobKind::Repair,
         "gather" => JobKind::Gather,
         "carry" => JobKind::Carry,
+        "haulWood" | "haulGold" => JobKind::Haul,
         t if stairs_of(t).is_some() => JobKind::Stairs,
         _ => JobKind::Other,
     }
@@ -235,6 +237,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
         JobKind::Repair => repair(w, v, ti, dt),
         JobKind::Gather => gather(w, v, ti, dt),
         JobKind::Carry => carry(w, v, ti, isl.as_deref(), dt),
+        JobKind::Haul => crate::island::founding::haul(w, v, ti, dt),
         JobKind::Stairs => jobs::to_stairs(w, v, ti, dt),
         JobKind::Other => {}
     }
@@ -245,7 +248,13 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
 pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
     j.is_some_and(|j| {
         let typ = j.r#type.as_str();
-        typ == "gather" || typ == "repair" || stairs_of(typ).is_some() || upgrade_job(w, j) || outpost_job(w, j)
+        typ == "gather"
+            || typ == "repair"
+            || typ == "haulWood"
+            || typ == "haulGold"
+            || stairs_of(typ).is_some()
+            || upgrade_job(w, j)
+            || outpost_job(w, j)
     })
 }
 

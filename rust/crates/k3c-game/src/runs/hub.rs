@@ -132,6 +132,7 @@ fn placeable_kinds(src: &Source) -> Vec<String> {
     };
     let mut kinds: Vec<&String> = buildings.keys().collect();
     kinds.sort();
+    kinds.retain(|k| *k != k3c_sim::island::founding::FOUNDATION); // setzt nur die Gründung (B-1469)
     kinds
         .into_iter()
         .filter(|kind| {

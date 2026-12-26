@@ -33,6 +33,8 @@ pub struct Manager<S: Store, L: Log> {
     pub data: Arc<Data>,
     /// Dev-Mode (`K3C_DEV`): Grad dev wählbar, Standardgrad eines neuen Raums ist dann dev.
     pub dev: bool,
+    /// Neue Inseln beginnen mit Burg statt klein (B-1469); nur Vergleichsläufe setzen es.
+    pub castle_start: bool,
     /// Baut den Zustand einer Stufe für `Peer::state`; `None` = die Welt selbst als JSON (Tests).
     pub snapshot: Option<SnapshotFn>,
     /// Ordner der weiteren Welten (Go `Manager.Worlds`, `worlds/<id>.json`); `None`: keine.
@@ -74,6 +76,7 @@ impl<S: Store, L: Log> Manager<S, L> {
             now: Box::new(now),
             data,
             dev: false,
+            castle_start: false,
             snapshot: None,
             worlds: None,
             sessions: None,
@@ -259,6 +262,9 @@ impl<S: Store, L: Log> Manager<S, L> {
             (true, _) => {
                 let seed = seed_of(name, opts)?;
                 let mut isl = self.create_in(&seed, depth, opts)?;
+                if !self.castle_start {
+                    k3c_sim::island::founding::begin_new(&mut isl); // B-1469
+                }
                 isl.id = format!("{name}-{}", (self.now)().format_compact_ms());
                 let options = self.island_options(opts);
                 set_options(&mut isl, options, self.dev).map_err(|_| Fehler::BadRequest)?; // ungültiger Wert oder dev ohne Dev-Mode

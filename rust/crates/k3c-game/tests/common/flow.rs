@@ -58,6 +58,7 @@ impl Run {
             dir: dir.to_string_lossy().into_owned(),
             now: Some(Box::new(|| Stamp::new(FIXED_NOW_SECS, 0))),
             recording: true,
+            castle_start: true, // die Referenz beginnt mit der Burg (B-1469)
             ..Config::default()
         });
         let g = build_game(&args, session, &Libs::default()).expect("Spiel");

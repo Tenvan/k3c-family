@@ -35,6 +35,7 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
     apply_removed(w, h);
     apply_guards(w, h);
     apply_portals(w, h);
+    apply_founding(w, h);
     apply_plots(w, h); // nach den Knoten: die Bäume der Plantage kommen dazu
 }
 
@@ -103,6 +104,22 @@ pub fn apply_site(w: &mut World, saved: &SiteSave) {
     if state == "built" {
         apply_upgrade(s, saved);
         apply_craft(&v, s, saved.craft.as_ref());
+    }
+}
+
+/// B-1469: Startkapital am Platz und, solange nicht gegründet, das Bauschild statt Burg und Bauplätzen.
+pub fn apply_founding(w: &mut World, h: &HubSave) {
+    let Some(f) = &h.founding else {
+        return;
+    };
+    (w.gold_pile, w.wood_pile, w.heap_left) = (f.gold, f.wood, f.allowance);
+    w.castle_gold = f.castle;
+    crate::island::founding::drop_hammers(w, f.hammers);
+    if f.unfounded {
+        crate::island::founding::set_aside(w);
+        if let Some(s) = w.sites.first_mut() {
+            s.paid_gold = f.paid;
+        }
     }
 }
 

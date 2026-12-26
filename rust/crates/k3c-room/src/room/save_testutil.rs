@@ -17,6 +17,9 @@ pub fn create_with(
 ) -> (String, Inbox) {
     let (p, i) = peer(conn);
     let code = m.create(id, p, name, fresh, 0, &[0], opts).expect("create");
+    if fresh {
+        super::testutil::built(&mut super::testutil::rm(m, &code).isl);
+    }
     (code, i)
 }
 

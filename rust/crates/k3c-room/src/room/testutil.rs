@@ -324,7 +324,25 @@ pub fn create_room(m: &mut TestManager, id: &str, conn: u64, name: &str, depth: 
     let code = m
         .create(id, p, name, true, depth, slots, Options::default())
         .expect("create");
+    built(&mut rm(m, &code).isl);
     (code, i)
+}
+
+/// Gründet die frische Insel (B-1469) und gibt Vorrat und Gold wie vorher: die Raum-Tests spielen ab der gebauten Burg.
+pub fn built(isl: &mut Island) {
+    let Some(w) = isl.stages.first_mut() else {
+        return;
+    };
+    k3c_sim::island::founding::found(w);
+    let wood = std::mem::take(&mut w.wood_pile);
+    w.gold_pile = 0;
+    w.drops.clear();
+    let gold = test_data().economy.purse.start_gold;
+    for p in &mut w.players {
+        p.gold = gold;
+    }
+    isl.stock.wood += wood;
+    isl.sync_stock();
 }
 
 /// Tritt dem Raum `code` bei.

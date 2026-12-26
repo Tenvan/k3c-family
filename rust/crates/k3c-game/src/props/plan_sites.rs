@@ -220,7 +220,9 @@ impl Planner {
     /// `open_site`: Bauschild oder Gerüst, Fortschritt, Preis bzw. „erst roden“ am nächsten Platz, Wartegrund.
     pub fn open_site(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags) {
         let mut top = placeholder(&s.kind).1;
-        match site_marker(&s.state, fl.payable) {
+        // B-1469: Das Bauschild der Burg steht immer da, sonst wäre der Anfang leer
+        let founds = s.kind == k3c_sim::island::founding::FOUNDATION;
+        match site_marker(&s.state, fl.payable || founds) {
             Marker::Sign => self.build_sign(s.x, sign_variant(&s.kind)),
             Marker::Scaffold => top = self.scaffold(&s.kind, s.x),
             Marker::None => {}
