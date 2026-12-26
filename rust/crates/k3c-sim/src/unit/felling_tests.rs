@@ -78,9 +78,7 @@ fn bezahlter_baum_wird_gefaellt() {
     let mut w = day_world();
     w.cycle_speed = 1e-6;
     let players = [add_player(&mut w), add_player(&mut w)];
-    // B-1455: in einem großen Waldstück nehmen nur die Randbäume eine Münze
-    let free = |n: &crate::state::ResourceNode| n.kind == "tree" && crate::state::node_mark::node_markable(&w, n);
-    let tree = w.nodes.iter().position(free).expect("markierbarer Baum");
+    let tree = first_node(&w, "tree");
     let (id, tx) = (w.nodes[tree].id, w.nodes[tree].x);
     let marked = |w: &World| w.nodes.iter().find(|n| n.id == id).is_some_and(|n| n.marked);
     assert!(pay_at(&mut w, &players, tx, 30.0, &marked), "Baum wird nicht markiert");

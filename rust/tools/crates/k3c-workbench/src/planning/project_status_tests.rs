@@ -17,7 +17,7 @@ fn aktiver_sprint_und_session_in_arbeit_bringen_arbeit() {
     assert_eq!(work_of("sprint", &status("aktiv")), Some(Work::Arrives));
     assert_eq!(work_of("session", &status("in Arbeit")), Some(Work::Arrives));
     assert_eq!(work_of("sprint", &status("erledigt")), Some(Work::SprintDone));
-    assert_eq!(work_of("ticket", &status("erledigt")), None);
+    assert_eq!(work_of("ticket", &status("erledigt")), Some(Work::SprintDone));
     assert_eq!(work_of("session", &status("fertig")), None);
 }
 
@@ -32,4 +32,14 @@ fn letzter_sprint_erledigt_und_neuer_sprint_reaktiviert() {
     new_sprint(root, "GR2", &[("Projekt", "GRA")]);
     let projects = load_projects(root);
     assert_eq!(find_project(&projects, "GRA").expect("GRA").status, "aktiv");
+}
+
+#[test]
+fn neues_ticket_laesst_ein_ruhendes_projekt_ruhen() {
+    let tmp = repo();
+    let root = tmp.path();
+    new_project(root, "GRA", "grafik");
+    set(root, "GRA", &values(&[("Status", "ruht")])).expect("set");
+    new_sprint(root, "GR1", &[("Projekt", "GRA")]);
+    assert_eq!(find_project(&load_projects(root), "GRA").expect("GRA").status, "ruht");
 }

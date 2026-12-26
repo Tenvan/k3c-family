@@ -25,8 +25,8 @@ impl Game {
             self.mode = Mode::Menu;
             return;
         }
-        let consumed = self.overlays(input);
-        if self.wants_pause(input, &consumed) {
+        let (consumed, seatless) = self.overlays(input);
+        if self.wants_pause(input, &consumed, seatless) {
             self.sim.pause(true);
             let pause = self.parts.menus.pause();
             self.stack.push(pause);
@@ -45,7 +45,9 @@ impl Game {
                 log::warn("🚫 Befehl abgelehnt", &[("player", &s.player), ("err", &e)]);
             }
         }
-        self.join(input);
+        if !seatless {
+            self.join(input);
+        }
     }
 
     /// Zählt die Takte im Spiel, seit der Frame einen Ausgang trägt (`Frame::outcome`), und schließt das Spiel nach
@@ -79,8 +81,9 @@ impl Game {
     /// Ruft alle Overlays in Anmelde-Reihenfolge und vereinigt die verbrauchten Spieler; ihre Cues kommen in den
     /// nächsten Frame. Ein Spieler, den ein Overlay verbraucht, fehlt in der Eingabe der späteren (Cheat-Menü vor
     /// Skill-Menü).
-    fn overlays(&mut self, input: &Input) -> [bool; MAX_PLAYERS] {
+    fn overlays(&mut self, input: &Input) -> ([bool; MAX_PLAYERS], bool) {
         let mut consumed = [false; MAX_PLAYERS];
+        let mut seatless = false;
         let mut os = take(&mut self.parts.overlays);
         for o in &mut os {
             let st = if consumed.contains(&true) {
@@ -92,12 +95,13 @@ impl Game {
                 o.update(input, &self.frame, self.sim.as_mut())
             };
             self.cues.extend(st.cues);
+            seatless |= st.seatless;
             for (c, n) in consumed.iter_mut().zip(st.consumed) {
                 *c = *c || n;
             }
         }
         self.parts.overlays = os;
-        consumed
+        (consumed, seatless)
     }
 
     /// Liefert `input` ohne die Geräte verbrauchter Spieler; die Liste nutzt den Puffer `in_buf` (nur mit einem
@@ -114,9 +118,10 @@ impl Game {
     }
 
     /// Meldet `Action::Menu` oder `Action::Home` eines Geräts, dessen Spieler nicht im Overlay ist.
-    fn wants_pause(&self, input: &Input, consumed: &[bool; MAX_PLAYERS]) -> bool {
+    fn wants_pause(&self, input: &Input, consumed: &[bool; MAX_PLAYERS], seatless: bool) -> bool {
         input.devices.iter().any(|di| {
-            !is_consumed(consumed, seat_of(&self.frame.seats, di.device))
+            let seat = seat_of(&self.frame.seats, di.device);
+            !(is_consumed(consumed, seat) || seatless && seat < 0)
                 && (di.actions.contains(&Action::Menu) || di.actions.contains(&Action::Home))
         })
     }

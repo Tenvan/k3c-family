@@ -58,6 +58,7 @@ fn set_economy(isl: &mut crate::island::Island) {
         make_fighter(w, ti, kind);
     }
     peasant(w1, "builder", None);
+    w1.troops.last_mut().expect("Baumeister").hammer = true; // B-1456: nach der Ausbildung mit Gürtel
     let hub = w1.hub_x;
     let ti = spawn_vagrant(w1, hub, hub + 2.0);
     make_fighter(w1, ti, "warrior");

@@ -31,16 +31,19 @@ fn markable(w: &World, i: usize) -> bool {
     crate::state::node_mark::node_markable(w, &w.nodes[i]) && super::tree_markable(w, &v, &w.nodes[i])
 }
 
+// B-1455: Lücken unter einer halben Bildschirmbreite trennen keine Reihe, erst größere.
 #[test]
-fn erst_eine_halbe_bildschirmbreite_trennt() {
-    let mut xs = row(300.0, 10, 1.0);
-    xs.extend(row(318.0, 10, 1.0)); // Lücke 9: dieselbe Reihe
-    xs.extend(row(350.0, 10, 1.0)); // Lücke 23 > 20
-    let w = with_trees(&xs);
-    let v = vals(&w);
-    let s = stands(&w, &v);
-    assert_eq!(s.len(), 2, "{s:?}");
-    assert_eq!((s[0].trees.len(), s[1].trees.len()), (20, 10));
+fn erst_eine_halbe_bildschirmbreite_trennt_die_reihe() {
+    let from = quiet_world().hub_x + 40.0;
+    let mut xs = row(from, 3, 1.0);
+    xs.push(from + 11.0); // Lücke 9: dieselbe Reihe
+    xs.push(from + 34.0); // Lücke 23 > 20: neue Reihe
+    let mut w = with_trees(&xs);
+    for i in 0..3 {
+        w.nodes[i].marked = true;
+    }
+    assert!(!markable(&w, 3), "gleiche Reihe ist voll");
+    assert!(markable(&w, 4), "nach der Lichtung");
 }
 
 #[test]
@@ -64,7 +67,7 @@ fn grosses_waldstueck_nur_aeussere_fuenf_je_seite_und_nachrueckend() {
 fn hoechstens_drei_marken_je_waldstueck() {
     let w0 = quiet_world();
     let mut xs = row(w0.hub_x + 40.0, 5, 10.0);
-    xs.push(w0.hub_x + 110.0); // eine zweite Reihe
+    xs.push(w0.hub_x + 110.0); // eine zweite Reihe (Lücke 30)
     let mut w = with_trees(&xs);
     for i in 0..STAND_MARKS {
         assert!(markable(&w, i), "Baum {i}");

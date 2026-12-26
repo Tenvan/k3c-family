@@ -43,6 +43,7 @@ impl DevOverlay {
             let closed = r.closed;
             self.apply(&r, p, dev);
             out.consumed[p] = self.menus[p].open || closed;
+            out.seatless |= keyboard_seat(&f.seats) == Some(seat.player) && out.consumed[p];
         }
         for (p, m) in self.menus.iter_mut().enumerate() {
             if !seated[p] {

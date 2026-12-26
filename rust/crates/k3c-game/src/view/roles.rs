@@ -33,6 +33,8 @@ pub trait Overlay {
 pub struct OverlayStep {
     /// Index = `Seat::player`
     pub consumed: [bool; MAX_PLAYERS],
+    /// B-1459: Auch die Geräte ohne Platz sind verbraucht (sie bedienen das Menü eines Spielers): kein Beitritt, keine Pause.
+    pub seatless: bool,
     /// z. B. Move, Confirm, Denied; game legt sie in den nächsten Frame
     pub cues: Vec<Cue>,
 }

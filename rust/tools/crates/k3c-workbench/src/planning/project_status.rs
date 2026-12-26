@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use super::edit::head_fields;
 use super::planning::{Data, load};
 use super::projects::{find_project, set_project};
 use super::store::ChangeSet;
@@ -16,6 +17,8 @@ const NEVER_DONE: &str = "ABN";
 /// Was die Änderung an der Arbeit des Projekts bedeutet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Work {
+    /// Neuer Sprint oder neues Ticket: weckt ein erledigtes Projekt, ein ruhendes bleibt ruhend.
+    Planned,
     Arrives,
     SprintDone,
 }
@@ -24,13 +27,17 @@ pub enum Work {
 pub fn work_of(kind: &str, values: &BTreeMap<String, String>) -> Option<Work> {
     match (kind, values.get("Status")?.as_str()) {
         ("sprint", "aktiv") | ("session", "in Arbeit") => Some(Work::Arrives),
-        ("sprint", "erledigt") => Some(Work::SprintDone),
+        ("sprint", "erledigt") | ("ticket", "erledigt" | "verworfen") => Some(Work::SprintDone),
         _ => None,
     }
 }
 
-/// Das Projekt eines Sprints oder einer Session (`NW18.1` gehört zu `NW18`).
+/// Das Projekt eines Tickets, Sprints oder einer Session (`NW18.1` gehört zu `NW18`).
 pub fn project_of(root: &Path, id: &str) -> Option<String> {
+    if id.starts_with("B-") {
+        let text = std::fs::read_to_string(root.join("docs").join(resolve(root, id).ok()?.rel)).ok()?;
+        return head_fields(&text).remove("Projekt").filter(|p| p != "–");
+    }
     let sprint = id.split('.').next().unwrap_or(id);
     let data = load(root).ok()?;
     data.projects
@@ -42,6 +49,7 @@ pub fn project_of(root: &Path, id: &str) -> Option<String> {
 fn next_status(data: &Data, id: &str, work: Work) -> Option<&'static str> {
     let p = find_project(&data.projects, id)?;
     match work {
+        Work::Planned => (p.status == "erledigt").then_some("aktiv"),
         Work::Arrives => (p.status != "aktiv").then_some("aktiv"),
         Work::SprintDone => {
             let open_sprint = p

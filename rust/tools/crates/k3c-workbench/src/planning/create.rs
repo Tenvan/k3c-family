@@ -78,7 +78,7 @@ pub fn create(root: &Path, input: &NewDoc) -> Result<String, String> {
         .get("Projekt")
         .filter(|_| matches!(input.kind.as_str(), "ticket" | "sprint"))
     {
-        c.notes.extend(follow_project(root, project.trim(), Work::Arrives));
+        c.notes.extend(follow_project(root, project.trim(), Work::Planned));
     }
     Ok(c.notes.join("\n"))
 }
