@@ -65,6 +65,9 @@ fn dev_spawn(
         .position(|p| p.index == index)
         .ok_or(Fehler::DevInvalid)?;
     let v = values(w);
+    // B-1460: ein Handwerker ist ein Bürger mit Werkzeuggürtel
+    let craftsman = kind == "troop" && unit == "craftsman";
+    let unit = if craftsman { "peasant" } else { unit };
     match kind {
         "enemy" if v.enemies.contains_key(unit) => {}
         "troop" if v.troops.contains_key(unit) => {}
@@ -94,6 +97,7 @@ fn dev_spawn(
                 target_x: x,
                 ..Default::default()
             };
+            t.hammer = craftsman;
             match unit {
                 "peasant" => t.serve(), // FG1.1: Bürger im Dienst, sonst läuft step_troops sie als Bogenschützen
                 "vagrant" => t.go_wild(),

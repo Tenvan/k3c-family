@@ -30,7 +30,7 @@ impl DevSession for Session {
             unit: a.unit.clone(),
         };
         self.room_call(|r, env| r.dev_local(env, DEVICE_ID, CONN, &ra))
-            .map_err(|_| format!("Cheat „{}“ geht gerade nicht", a.action))
+            .map_err(|_| refusal(&a.action).to_string())
     }
 
     /// Go: `Halt`: hält die Simulation an bzw. lässt sie weiterlaufen (unabhängig von der Pause des Menüs).
@@ -100,5 +100,13 @@ impl Session {
     /// Der Zeitraffer des Raums (1 ohne Spiel).
     pub(super) fn timescale(&mut self) -> i64 {
         self.with_room(|r, _| r.timescale()).unwrap_or(1)
+    }
+}
+
+/// B-1460: warum ein Cheat abgelehnt wurde, ohne interne Namen.
+fn refusal(action: &str) -> &'static str {
+    match action {
+        "shieldPlus" => "Schild +1 geht erst ab Hub-Stufe 2 und nur bis 5 Schilde im Gestell",
+        _ => "Dieser Cheat geht gerade nicht",
     }
 }

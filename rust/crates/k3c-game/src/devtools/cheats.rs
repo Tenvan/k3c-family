@@ -38,7 +38,7 @@ impl DevOverlay {
                 continue;
             };
             seated[p] = true;
-            let acts = actions_of(input, &f.seats, seat);
+            let acts = actions_of(input, &f.seats, seat, self.menus[p].open);
             let r = self.menus[p].step(&acts, cheat_groups());
             let closed = r.closed;
             self.apply(&r, p, dev);
@@ -111,18 +111,23 @@ impl DevOverlay {
     }
 }
 
-/// actions_of liefert die Aktionen des Spielers `seat`: die seines Geräts, dazu F9 eines Geräts ohne Platz, wenn er der
-/// Ersatz ist (`keyboard_seat`).
-pub fn actions_of(input: &Input, seats: &[Seat], seat: &Seat) -> Vec<Action> {
+/// actions_of liefert die Aktionen des Spielers `seat`: die seines Geräts. Ist er der Ersatz (`keyboard_seat`), kommen
+/// die der Geräte ohne Platz dazu: F9 immer, alles Weitere bei offenem Menü (`open`), damit Tastatur und Gamepad es
+/// zugleich bedienen (B-1459).
+pub fn actions_of(input: &Input, seats: &[Seat], seat: &Seat, open: bool) -> Vec<Action> {
     let (di, _) = input.of(seat.device);
     let mut acts = di.actions;
+    if keyboard_seat(seats) != Some(seat.player) {
+        return acts;
+    }
     for d in &input.devices {
-        if d.device == seat.device || !d.actions.contains(&Action::Cheats) || seat_of(seats, d.device).is_some() {
+        if d.device == seat.device || seat_of(seats, d.device).is_some() {
             continue;
         }
-        if keyboard_seat(seats) == Some(seat.player) {
+        if open {
+            acts.extend(d.actions.iter().copied());
+        } else if d.actions.contains(&Action::Cheats) {
             acts.push(Action::Cheats);
-            return acts;
         }
     }
     acts

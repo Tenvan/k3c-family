@@ -307,6 +307,19 @@ fn cheat_key_fallback() {
     assert!(!o.borrow().menus[0].open, "Aufnahme-Modus: Menü offen");
 }
 
+/// B-1459: Die Tastatur ohne Platz bedient das offene Menü neben dem Gamepad, beide zugleich.
+#[test]
+fn tastatur_und_gamepad_bedienen_zugleich() {
+    let f = frame(vec![seat(0, PAD1)]);
+    let acts = |keys: &[Action], open| {
+        let i = input(vec![press(PAD1, &[Down]), press(KEYS1, keys)]);
+        super::cheats::actions_of(&i, &f.seats, &f.seats[0], open)
+    };
+    assert_eq!(acts(&[Right, Confirm], true), vec![Down, Right, Confirm]);
+    assert_eq!(acts(&[Right], false), vec![Down], "zu: die Tastatur lenkt nicht mit");
+    assert_eq!(acts(&[Cheats], false), vec![Down, Cheats]);
+}
+
 /// Ohne Entwickler-Rolle meldet das Menü einen Fehler statt auszulösen.
 #[test]
 fn cheat_without_dev_session() {

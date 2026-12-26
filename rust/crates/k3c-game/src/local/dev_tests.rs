@@ -102,7 +102,7 @@ fn dev_actions() {
     let err = s.dev(3, &act_with("gold", 1, "")).expect_err("fehlender Spieler");
     assert_eq!(err, "Spieler 4 spielt nicht");
     let err = s.dev(0, &act("gibt-es-nicht")).expect_err("unbekannte Aktion");
-    assert_eq!(err, "Cheat „gibt-es-nicht“ geht gerade nicht");
+    assert_eq!(err, "Dieser Cheat geht gerade nicht");
 }
 
 fn act_with(action: &str, amount: i64, resource: &str) -> DevAction {
