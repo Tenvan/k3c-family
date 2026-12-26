@@ -42,7 +42,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW14 | Alte Grafik komplett abbauen: schneller laden, kleineres Paket | aktiv |
 | NW15 | Spielstand und kleine Regel-Fehler: Abgebautes, Krone, Blutmond, Niederlage | erledigt |
 | NW16 | Hinweise an Horn, Turm, Mauer und Schiff | aktiv |
-| NW17 | SIM · Häuser im Hub stehen frei nebeneinander | aktiv |
+| NW17 | Der Hub wächst mit, Häuser stehen frei | aktiv |
 
 ## Nicht-Ziele
 
