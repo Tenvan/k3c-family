@@ -1,6 +1,6 @@
 //! LA1.5 (B-1179): Umgebungseffekte einzeln ein- und ausschalten, um beim Abdunkeln zu sehen, welcher Effekt das Bild
 //! blass macht. Zustand ist eine Bitmaske, je Effekt ein Bit; Start aus `K3C_FX_OFF=haze` (Komma-Liste), danach
-//! per [`set`] (vorgesehen für das Cheat-Fenster). Ein Aufruf von [`on`] ist ein atomarer Lesezugriff, ohne Allokation.
+//! per [`set`] (Cheat-Menü, Gruppe „Bild“). Ein Aufruf von [`on`] ist ein atomarer Lesezugriff, ohne Allokation.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -42,5 +42,5 @@ pub fn set(id: &str, on: bool) {
 }
 
 #[cfg(test)]
-#[path = "fx_tests.rs"]
-mod fx_tests;
+#[path = "effects_tests.rs"]
+mod effects_tests;

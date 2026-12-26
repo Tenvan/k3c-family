@@ -48,7 +48,7 @@ tauri-plugin-single-instance = "=2.5.5"
 
 [workspace.lints.rust]
 # deny statt forbid (wie rust/): proc (Job-Objekt) und winicon brauchen je ein Windows-Modul mit #[allow(unsafe_code)],
-# jede Stelle mit `// SAFETY:` (Muster rust/crates/k3c-devwin).
+# jede Stelle mit `// SAFETY:` (Muster rust/crates/k3c-winconsole).
 unsafe_code = "deny"
 
 [workspace.lints.clippy]

@@ -50,7 +50,6 @@ task check:dev     # k3c-workbench und k3c-studio: Frontends, tools-rust:test un
 task check:all     # alles inklusive Build
 task build         # Rust-Spiel bauen (wie rust:game:build, Paket nach dist/k3c-game/; Einzelschritte rust:game:exe, :run, :dev)
 task buildall      # alle EXE bauen: Workbench und Studio nach bin/, Rust-Spiel samt Grafik und data/ (alle Welten) nach dist/k3c-game/; laufende EXE vorher schließen; weitergebbar erst mit LIZENZEN.txt im Rust-Paket (Ticket in RU35)
-task rust:devwin:exe  # Cheat-Fenster k3c-devwin.exe bauen (F4 im Rust-Spiel, `--devwin`, `K3C_DEVWIN=1`; `task build` legt sie neben k3c-game.exe ins Paket, höchstens 5 MB)
 task gen:paper    # Papierschnitt-Grafik rendern (nicht eingecheckt, B-737; build und test rufen es selbst auf)
 task vorschau      # Vorschau des gemalten Looks auf 127.0.0.1:5198: Bilder, Filme, Klänge mit Codes; einstellen mit vorschau:zeig, Wünsche mit vorschau:wunsch
 task pages         # GitHub-Pages-Seite nach _site/ (kopiert nur site/, kein Build)

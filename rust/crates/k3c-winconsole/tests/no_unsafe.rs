@@ -1,4 +1,4 @@
-//! `unsafe` bleibt aus dem Rust-Workspace heraus, außer in `k3c-devwin/src/win32/` (RU56) und `k3c-winconsole/src/`
+//! `unsafe` bleibt aus dem Rust-Workspace heraus, außer in `k3c-winconsole/src/`
 //! (NW5.7, rust-port.md § 12); dort trägt jeder Block ein `// SAFETY:` (AC-02).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Testcode
 
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 const ALLOC_EXCEPTIONS: [&str; 2] = ["/k3c-alloc-probe/", "/k3c-platform/tests/alloc.rs"];
 
 /// Ordner mit Win32-Aufrufen, relativ zu `rust/crates/`.
-const WIN32_DIRS: [&str; 2] = ["k3c-devwin/src/win32", "k3c-winconsole/src"];
+const WIN32_DIRS: [&str; 1] = ["k3c-winconsole/src"];
 
 fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {

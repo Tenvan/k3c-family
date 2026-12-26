@@ -1,7 +1,7 @@
 //! WD1.3 (B-1204): Anzeige der Waldstücke im Debug-Overlay (F10, Seite Geometrie): jedes Waldstück als Fläche über die
 //! Länge des Stücks (gezeichnet grün schraffiert), die gerade markierbaren äußeren Bäume großer Stücke als Rahmen. Die
 //! Geometrie kommt aus `k3c_sim::world::stands` (WD1.2), hier steht nur die Umrechnung in Fenster-Pixel. Der Umschalter
-//! im Cheat-Fenster (F4, Taste `stands`) setzt `set_stands_on`; Standard ist an.
+//! im Cheat-Menü (F9, Gruppe „Bild“) setzt `set_stands_on`; Standard ist an.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

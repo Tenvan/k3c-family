@@ -76,6 +76,20 @@ impl DevOverlay {
             return;
         };
         let a = action(&self.toggles, e);
+        if a.action == "stands" {
+            use super::debugstands::{set_stands_on, stands_on};
+            set_stands_on(!stands_on());
+            self.menus[player].status = format!("Waldstücke: {}", if stands_on() { "an" } else { "aus" });
+            self.menus[player].bad = false;
+            return;
+        }
+        if a.action == "fx" {
+            let on = !crate::view::effects::on(&a.event);
+            crate::view::effects::set(&a.event, on);
+            self.menus[player].status = format!("{}: {}", e.label, if on { "an" } else { "aus" });
+            self.menus[player].bad = false;
+            return;
+        }
         let res = match dev {
             Some(d) => d.dev(i64::try_from(player).unwrap_or(-1), &a),
             None => Err(ERR_NO_DEV.to_string()),

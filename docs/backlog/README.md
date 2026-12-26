@@ -39,7 +39,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1396](B-1396-trupp-mit-abstand.md) | SIM | Idee | hoch | eingeplant | NW9 | Eigene Leute stehen nie übereinander, sondern als lockerer Trupp |
 | [B-1398](B-1398-ki-der-eigenen-leute.md) | SIM | Idee | mittel | eingeplant | NW10 | KI der eigenen Leute prüfen und verbessern |
 | [B-1399](B-1399-cheat-menue-im-neuen-look.md) | CLI | Idee | mittel | eingeplant | NW4 | Das Cheat-Menü im Spiel passt zur gemalten Oberfläche und hat kleinere Schrift |
-| [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | eingeplant | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
 | [B-1402](B-1402-vorschau-zeigt-welten.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Welten mit Inseln, Ebenen und Codes |
 | [B-1403](B-1403-vorschau-zeigt-gebaeude.md) | DEV | Idee | mittel | eingeplant | NW11 | Die Vorschau zeigt alle Gebäude je Hub-Stufe mit Werten und Codes |
 | [B-1404](B-1404-laeufe-ueber-task-statt-studio.md) | DEV | Schuld | mittel | eingeplant | NW12 | Simulationsläufe und Berichte startet und liest Claude über task |

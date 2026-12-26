@@ -84,8 +84,6 @@ pub struct Args {
     pub stats: bool,
     /// --stall: dauerhaft die Ladeanzeige (nur Aufnahme-Modus)
     pub stall: bool,
-    /// --devwin (oder K3C_DEVWIN=1): das Cheat-Fenster beim Start öffnen (RU56)
-    pub devwin: bool,
     /// --gpu: nur noch angenommen, wirkt nicht (jede Aufnahme läuft auf der Grafikkarte)
     pub gpu: bool,
     /// --film: Startfilm und Kulisse des Menüs (`film_wish.rs`)
@@ -125,7 +123,7 @@ pub const USAGE: &str = concat!(
     "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
     "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
     "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] ",
-    "[--grafik <ordner>] [--stats] [--stall] [--devwin] [--film an|aus|kulisse]"
+    "[--grafik <ordner>] [--stats] [--stall] [--film an|aus|kulisse]"
 );
 
 /// Die Schalter der Szene (Go: `newFlagSet`; `saves` bekommt `def_saves` als Standard).
@@ -200,7 +198,6 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
         grafik: fs.str("grafik").to_string(),
         stats: fs.bool("stats"),
         stall: fs.bool("stall"),
-        devwin: fs.bool("devwin"),
         gpu: fs.bool("gpu"),
         film: FilmWish::parse(fs.str("film")),
         ..Args::default()

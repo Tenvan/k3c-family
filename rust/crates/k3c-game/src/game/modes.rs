@@ -44,7 +44,6 @@ pub const MODE_FLAGS: &[Spec] = &[
     spec("stats", Kind::Bool, "false"),
     spec("stall", Kind::Bool, "false"),
     spec("gpu", Kind::Bool, ""),
-    spec("devwin", Kind::Bool, "false"),
     spec("film", Kind::Str, ""),
 ];
 

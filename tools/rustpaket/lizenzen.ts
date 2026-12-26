@@ -184,7 +184,6 @@ export interface LizenzOptions {
 export function lizenzen(options: LizenzOptions, write: Write): void {
   const head = output(`${options.exe} licenses`, gameExe(options.exe), ['licenses']);
   const meta = cargoMetadata(options.rust, options.target);
-  // Spiel und Cheat-Fenster (RU56, B-1135) liegen im Paket; das Fenster bindet das `windows`-Crate
-  const pkgs = mergePackages(linkedPackages(meta, 'k3c-game'), linkedPackages(meta, 'k3c-devwin'));
+  const pkgs = linkedPackages(meta, 'k3c-game');
   render(write, head.toString('utf8').replaceAll('\r', '').replace(/\n+$/, ''), pkgs, licenseFiles);
 }

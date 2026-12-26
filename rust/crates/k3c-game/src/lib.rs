@@ -4,7 +4,6 @@ pub mod actors;
 pub mod art;
 pub mod audio;
 pub mod devtools;
-pub mod devwin;
 pub mod fx;
 pub mod game;
 pub mod hud;

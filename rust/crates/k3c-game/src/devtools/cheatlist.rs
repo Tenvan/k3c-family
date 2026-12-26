@@ -57,6 +57,15 @@ pub const EVENTS: [(&str, &str); 3] = [
     ("merchantRaid", "Händler-Überfall"),
 ];
 
+const SPAWNS: [(&str, &str, &str, i64); 6] = [
+    ("troop", "archer", "Schützen", 10),
+    ("enemy", "goblin", "Goblins", 5),
+    ("enemy", "goblinArcher", "Goblin-Schützen", 5),
+    ("enemy", "bat", "Fledermäuse", 5),
+    ("enemy", "wolf", "Wölfe", 5),
+    ("enemy", "caveTroll", "Höhlentroll", 1),
+];
+
 /// cheat_groups ist das Menü (beim ersten Zugriff gebaut).
 pub fn cheat_groups() -> &'static [CheatGroup] {
     static G: OnceLock<Vec<CheatGroup>> = OnceLock::new();
@@ -95,6 +104,7 @@ pub fn build_groups(bosses: &[(String, String)]) -> Vec<CheatGroup> {
         group("Zeit", time_entries()),
         group("Grad", grade_entries()),
         group("Kampf", fight_entries(bosses)),
+        group("Bild", effect_entries()),
     ]
 }
 
@@ -197,6 +207,17 @@ fn fight_entries(bosses: &[(String, String)]) -> Vec<CheatEntry> {
         },
     ));
     v.push(entry("Schild +1", act("shieldPlus")));
+    // Aus dem früheren F4-Fenster (B-1399): Gegner und Schützen gezielt erzeugen
+    for (kind, unit, label, amount) in SPAWNS {
+        let a = DevAction {
+            action: "spawn".to_string(),
+            kind: kind.to_string(),
+            unit: unit.to_string(),
+            amount,
+            ..Default::default()
+        };
+        v.push(entry(format!("{label} +{amount}"), a));
+    }
     for (id, name) in EVENTS {
         let a = DevAction {
             action: "event".to_string(),
@@ -205,6 +226,27 @@ fn fight_entries(bosses: &[(String, String)]) -> Vec<CheatEntry> {
         };
         v.push(entry(format!("Event {name}"), a));
     }
+    v
+}
+
+/// Umgebungseffekte einzeln (B-1399): reine Anzeige, die Aktion `fx` bleibt im Overlay.
+fn effect_entries() -> Vec<CheatEntry> {
+    let stands = DevAction {
+        action: "stands".to_string(),
+        ..Default::default()
+    };
+    let mut v: Vec<CheatEntry> = crate::view::effects::EFFECTS
+        .iter()
+        .map(|(id, name)| {
+            let a = DevAction {
+                action: "fx".to_string(),
+                event: (*id).to_string(),
+                ..Default::default()
+            };
+            entry(format!("{name}: umschalten"), a)
+        })
+        .collect();
+    v.push(entry("Waldstücke im Debug: umschalten", stands));
     v
 }
 

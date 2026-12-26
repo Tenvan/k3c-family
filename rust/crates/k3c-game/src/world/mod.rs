@@ -15,7 +15,7 @@ use crate::view::roles::CameraRule;
 
 pub mod camera;
 pub mod event_veil;
-pub mod fx;
+pub use crate::view::effects as fx;
 pub mod light;
 pub mod painted;
 pub use painted::{painted_pieces, painted_ready, painted_river};

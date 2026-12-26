@@ -139,8 +139,10 @@ fn cheat_groups_known_actions_and_bosses() {
         "boss",
         "bossPhase",
         "event",
+        "fx",
+        "stands",
     ];
-    let names = ["Vorrat", "Ausbau", "Zeit", "Grad", "Kampf"];
+    let names = ["Vorrat", "Ausbau", "Zeit", "Grad", "Kampf", "Bild"];
     let groups = cheat_groups();
     assert_eq!(groups.len(), names.len(), "Gruppen");
     let mut bosses = 0;
@@ -178,7 +180,11 @@ fn cheat_actions_exist_in_room() {
         .filter_map(|l| l.split_once("=>").map(|(pat, _)| pat))
         .collect();
     for g in cheat_groups() {
-        for e in &g.entries {
+        for e in g
+            .entries
+            .iter()
+            .filter(|e| !["fx", "stands"].contains(&e.act.action.as_str()))
+        {
             let quoted = format!("\"{}\"", e.act.action);
             assert!(
                 arms.iter().any(|pat| pat.split('|').any(|p| p.trim() == quoted)),
@@ -364,4 +370,24 @@ fn cheat_menu_draws_without_font() {
     let mut dst = k3c_platform::NullCanvas::default();
     drawer.draw(&mut dst, &f, &window_cell(c.rect));
     assert_eq!(dst.rects, 2, "Feld und Auswahlzeile");
+}
+
+/// B-1399: Was nur das F4-Fenster konnte, steht im Menü: Gegner und Truppen erzeugen, Effekte schalten.
+#[test]
+fn cheat_menu_spawns_and_effects() {
+    let entries: Vec<_> = cheat_groups().iter().flat_map(|g| &g.entries).collect();
+    for (kind, unit) in [("enemy", "goblin"), ("enemy", "caveTroll"), ("troop", "archer")] {
+        assert!(
+            entries
+                .iter()
+                .any(|e| e.act.action == "spawn" && e.act.kind == kind && e.act.unit == unit && e.act.amount > 0),
+            "{kind} {unit} fehlt"
+        );
+    }
+    for (id, _) in crate::view::effects::EFFECTS {
+        assert!(
+            entries.iter().any(|e| e.act.action == "fx" && e.act.event == id),
+            "Effekt {id} fehlt"
+        );
+    }
 }

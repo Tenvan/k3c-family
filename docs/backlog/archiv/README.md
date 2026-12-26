@@ -1338,3 +1338,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1371](B-1371-eigene-welten-aegypten-und-sengoku-starten.md) | SIM | Problem | mittel | erledigt | TI2 | Die eigenen Welten Ägypten und Sengoku starten wieder |
 | [B-1451](B-1451-paketbau-ohne-basename.md) | DEV | Problem | mittel | erledigt | NW12 | Der Paketbau scheitert aus der Workbench, weil basename fehlt |
 | [B-1416](B-1416-malwerkzeug-bemerkt-aenderungen-in-fremden-gruppen-nicht.md) | DEV | Problem | mittel | erledigt | TI2 | Malwerkzeug bemerkt Änderungen in mitbenutzten Gruppen nicht |
+| [B-1400](B-1400-cheat-fenster-f4-entfernen.md) | CLI | Schuld | niedrig | erledigt | NW4 | Das eigene Cheat-Fenster (F4) ist entfernt |
