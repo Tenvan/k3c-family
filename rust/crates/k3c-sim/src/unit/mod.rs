@@ -27,13 +27,13 @@ pub mod walk;
 pub mod warrior;
 
 #[cfg(test)]
-mod attack_work_tests;
-#[cfg(test)]
 mod aim_tests;
 #[cfg(test)]
 mod archer_tests;
 #[cfg(test)]
 mod arrivals_tests;
+#[cfg(test)]
+mod attack_work_tests;
 #[cfg(test)]
 mod belt_tests;
 #[cfg(test)]

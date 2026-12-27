@@ -27,10 +27,7 @@ pub(super) fn turn(phase: &str, progress: f64) -> f64 {
 
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
 pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
-    let (cx, cy) = (
-        c.rect.max.x as f64 - INSET * k,
-        c.rect.min.y as f64 + INSET * k,
-    );
+    let (cx, cy) = (c.rect.max.x as f64 - INSET * k, c.rect.min.y as f64 + INSET * k);
     let mut dot = |share: f64, radius: f64, r: f64, [red, green, blue]: [f32; 3], a: f32| {
         let (sin, cos) = (share * TAU).sin_cos();
         let (x, y) = (cx + sin * radius * k, cy - cos * radius * k);

@@ -80,7 +80,10 @@ pub fn gear_above(isl: &Island, i: usize) -> bool {
     }
     let w = &isl.stages[i];
     // B-1511: Eine eigene Werkstatt hält die Bürger nur, solange hier etwas bereitliegt
-    let own = w.sites.iter().any(|s| has_shelf(s) && s.hammers + s.bows + s.swords > 0);
+    let own = w
+        .sites
+        .iter()
+        .any(|s| has_shelf(s) && s.hammers + s.bows + s.swords > 0);
     !own && built_stairs(w, "stairsUp").is_some() && surface_gear(isl)
 }
 

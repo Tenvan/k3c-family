@@ -1,7 +1,5 @@
 //! Zustand der Simulation, Teil 4: die Welt (Port von `engine/sim/types.go`, `World`).
-//!
-//! Die Welt besitzt alle Dinge als `Vec` in Entstehungs-Reihenfolge; Verweise sind IDs (Vorentscheidungen 1 und 2).
-//! Rückverweise gibt es nicht: `island` (Go) fehlt, Funktionen bekommen die Insel als Parameter (Vorentscheidung 4).
+//! Die Welt besitzt alle Dinge als `Vec` in Entstehungs-Reihenfolge; Verweise sind IDs (Vorentscheidungen 1 und 2). Rückverweise gibt es nicht: `island` (Go) fehlt, Funktionen bekommen die Insel als Parameter (Vorentscheidung 4).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -79,8 +77,7 @@ pub struct World {
     /// Zahlplatz für den Hub-Ausbau an der Burg (nicht in `sites`).
     #[serde(skip)]
     pub hub_site: Option<Site>,
-    /// Die hub.json, aus der die Stufe gebaut ist: Kandidat oder, mit nativen Regeln, die mit einem Lager je Seite
-    /// (`hub_storages`); `None` = die des Wertesatzes.
+    /// hub.json der Stufe: Kandidat oder mit je einem Lager (`hub_storages`); `None` = die des Wertesatzes.
     #[serde(skip)]
     pub hub_data: Option<Arc<HubData>>,
     /// Wertesatz der Welt dieser Stufe (Vorentscheidung 6), nie je Tick neu.
@@ -115,7 +112,6 @@ pub struct World {
     /// x der gefallenen Landstreicher-Lager (B-1448, nur native Regeln); ohne JSON.
     #[serde(skip)]
     pub camps_gone: Vec<f64>,
-    /// B-1479: Start-Hämmer laut Welten-Datei (`None` = Vorgabe); ohne JSON.
     #[serde(skip)]
     pub start_hammers: Option<i64>,
     #[serde(rename = "castle")]

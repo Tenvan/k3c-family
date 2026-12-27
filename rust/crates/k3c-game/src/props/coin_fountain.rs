@@ -25,9 +25,5 @@ pub fn coin_pose(c: &Coin, now: f64) -> (f64, f64, bool) {
     } else {
         FOUNTAIN_HEIGHT
     };
-    (
-        c.from_x + (c.x - c.from_x) * u,
-        4.0 * height * u * (1.0 - u),
-        true,
-    )
+    (c.from_x + (c.x - c.from_x) * u, 4.0 * height * u * (1.0 - u), true)
 }

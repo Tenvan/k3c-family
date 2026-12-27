@@ -1,12 +1,10 @@
 //! HB1.4 (B-1187): Lager zwischen 2 bis 3 Bäumen, Zerstörung bei Rodung.
 //! B-1392: Lager nur an der Oberfläche und nur außerhalb der Mauern.
 
-use super::camp_guard::{
-    GUARD_MAX, GUARD_RADIUS, plant_camp_trees, restore_fallen, save_guards, step_native_rules,
-};
-use crate::state::save::HubSave;
+use super::camp_guard::{GUARD_MAX, GUARD_RADIUS, plant_camp_trees, restore_fallen, save_guards, step_native_rules};
 use crate::island::testutil::*;
 use crate::island::{add_island_player, create_island_in};
+use crate::state::save::HubSave;
 use crate::state::{Camp, ResourceNode, World};
 use crate::world::testutil::quiet_world;
 use crate::world::vals;

@@ -330,7 +330,11 @@ impl SeatState {
         l.night(lang, w, dt);
         l.report(lang, f, (stage, w), self.monarch);
         l.notes.step(dt);
-        l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv) || short_in_city(w, m.x), dt);
+        l.stocks(
+            stock_of(Some(&w.stock)),
+            at_building_site(w, m.x, hub, sv) || short_in_city(w, m.x),
+            dt,
+        );
         l.coins.step(m.gold, dt);
         l.medals.step(&self.slots, dt);
         l.saved.step(f.clock < self.saved_until, dt);

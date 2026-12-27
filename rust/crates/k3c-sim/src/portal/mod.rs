@@ -116,9 +116,7 @@ fn taunted(w: &World, v: &WorldValues) -> u64 {
             .any(|p| crowned(p) && !shielded(p) && (p.x - x).abs() <= TAUNT_UNITS)
     };
     let portals = w.portals.iter().enumerate().take(64);
-    portals
-        .filter(|&(_, &x)| near(x))
-        .fold(0, |mask, (i, _)| mask | 1 << i)
+    portals.filter(|&(_, &x)| near(x)).fold(0, |mask, (i, _)| mask | 1 << i)
 }
 
 /// Go: `defendPortal`: stellt eine Verteidiger-Welle am Portal `x` in die Warteschlange (Standard-Gegner des Portal-Pools,

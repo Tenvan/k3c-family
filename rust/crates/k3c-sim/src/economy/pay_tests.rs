@@ -368,7 +368,9 @@ fn adern_lassen_einen_platz_fuer_felsen() {
 fn neuer_druck_wirft_neben_einem_bau() {
     let mut w = crate::enemies::testutil::quiet_world();
     std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte")).native_rules = true;
-    std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte")).economy.drop_pickup_delay_seconds = 10.0;
+    std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte"))
+        .economy
+        .drop_pickup_delay_seconds = 10.0;
     w.sites.clear();
     w.coins.clear();
     for x in [100.0, 200.0] {

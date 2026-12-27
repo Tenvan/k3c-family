@@ -14,8 +14,6 @@ pub(super) fn short_in_city(w: &World, x: f64) -> bool {
     let away = x - w.hub_x;
     let side = if away < 0.0 { -1.0 } else { 1.0 };
     let edge = outer_wall(w, side).map_or(CITY_UNITS, |m| (m.x - w.hub_x).abs());
-    let short = |s: &Site| {
-        site_wait(&s.state, &s.upgrade, s.build_progress, false).0 == WaitReason::Material
-    };
+    let short = |s: &Site| site_wait(&s.state, &s.upgrade, s.build_progress, false).0 == WaitReason::Material;
     away.abs() <= edge && w.sites.iter().any(short)
 }
