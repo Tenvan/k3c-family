@@ -10,7 +10,10 @@ use crate::state::common::apply_damage;
 use crate::state::{Storm, World};
 
 /// Go: `spellCenter`: Lage des nächsten lebenden Gegners in Range um den Wirkenden `pi`; `None`, wenn keiner da ist.
-fn spell_center(w: &World, pi: usize, e: &SkillEffect) -> Option<f64> {
+pub(super) fn spell_center(w: &World, pi: usize, e: &SkillEffect) -> Option<f64> {
+    if let Some(x) = w.combat.aim {
+        return Some(x); // B-1506: der Einschlag liegt, wo gezielt wurde
+    }
     let px = w.players[pi].x;
     nearest(&w.enemies, |en| en.x, px, e.range, |en| en.hp > 0.0).map(|ei| w.enemies[ei].x)
 }

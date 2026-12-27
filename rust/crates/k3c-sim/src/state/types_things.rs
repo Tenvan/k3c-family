@@ -105,6 +105,9 @@ pub struct Site {
     pub upgrade: String,
     #[serde(rename = "upgradePaid", skip_serializing_if = "is_zero_i64")]
     pub upgrade_paid: i64,
+    /// B-1513: Stufe der eingerissenen Mauer, deren Ruine hier steht (0 = keine).
+    #[serde(rename = "fallen", skip_serializing_if = "is_zero_i64")]
+    pub fallen: i64,
     /// Der Platz ist eine Ruine der Planung; dauerhafte Herkunft, nicht im Spielstand.
     #[serde(rename = "ruin", skip_serializing_if = "is_false")]
     pub ruin: bool,

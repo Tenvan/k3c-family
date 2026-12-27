@@ -198,6 +198,9 @@ pub struct SiteSave {
     pub upgrade: String,
     #[serde(rename = "upgradePaid", skip_serializing_if = "is_zero_i64")]
     pub upgrade_paid: i64,
+    /// B-1513: Stufe der eingerissenen Mauer (0 = keine Ruine).
+    #[serde(rename = "fallen", default, skip_serializing_if = "is_zero_i64")]
+    pub fallen: i64,
     /// Wirtschaft (Version 7): Herstellung, Angebote, Schwerter, Plantage.
     #[serde(rename = "craft", skip_serializing_if = "Option::is_none")]
     pub craft: Option<CraftSave>,
@@ -351,6 +354,7 @@ pub fn site_save(w: &World, s: &Site) -> SiteSave {
         level: s.level,
         upgrade: s.upgrade.clone(),
         upgrade_paid: s.upgrade_paid,
+        fallen: s.fallen,
         craft: craft_save(w, s),
     }
 }

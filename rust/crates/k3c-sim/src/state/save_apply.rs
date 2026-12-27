@@ -87,6 +87,7 @@ pub fn apply_site(w: &mut World, saved: &SiteSave) {
     }
     s.state = state.clone();
     s.paid_gold = saved.paid_gold;
+    s.fallen = saved.fallen;
     s.build_progress = saved.build_progress;
     s.hp = saved.hp;
     s.bows = saved.bows;

@@ -37,6 +37,8 @@ pub mod tuning;
 mod view;
 
 use std::path::PathBuf;
+pub mod voice;
+
 use std::sync::Arc;
 
 use k3c_platform::log;
@@ -138,5 +140,7 @@ mod takes_tests;
 pub mod tape;
 #[cfg(test)]
 mod testutil;
+#[cfg(test)]
+mod voice_tests;
 #[cfg(test)]
 mod voices_tests;

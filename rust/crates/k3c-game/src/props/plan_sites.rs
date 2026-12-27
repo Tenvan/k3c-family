@@ -1,6 +1,7 @@
 //! Zeichenliste der Bauplätze (Gebäude, Gerüst, Bauschild, Preis) und der Hintergrundmauer. Wartegrund, Risse und Schutt
 //! stehen in `plan_sites_marks.rs`.
 
+use k3c_sim::hub::{next_level, site_cost};
 use k3c_sim::state::{Site, World};
 
 use super::buildings::{
@@ -161,6 +162,7 @@ impl Planner {
             ..Default::default()
         });
         self.damage(s, l, stage);
+        self.wall_upgrade(w, s, info, fl);
         if show_rubble(s.ruin, &s.state, s.hp, s.max_hp) {
             self.rubble(s.x, full);
         }
@@ -242,6 +244,10 @@ impl Planner {
         let mut top = placeholder(&s.kind).1;
         // B-1469: Das Bauschild der Burg steht immer da, sonst wäre der Anfang leer
         let founds = s.kind == k3c_sim::island::founding::FOUNDATION;
+        if s.fallen > 0 {
+            let full = placeholder(&s.kind).1;
+            self.rubble(s.x, full); // B-1513: die Trümmer der eingerissenen Mauer
+        }
         match site_marker(&s.state, fl.payable || founds) {
             Marker::Sign => self.build_sign(s.x, sign_variant(&s.kind)),
             Marker::Scaffold => top = self.scaffold(&s.kind, s.x),
@@ -289,7 +295,10 @@ impl Planner {
             self.with_text(key, |p, text| p.sized_board(s.x, Kind::Note, text, GOLD));
             return;
         }
-        let c = build_cost(&s.kind, w.biome.depth);
+        let c = match s.fallen {
+            0 => build_cost(&s.kind, w.biome.depth),
+            _ => site_cost(w, None, s), // halber Preis der alten Stufe (B-1513)
+        };
         let mut total = cost_of(&c, "gold");
         if fl.payable {
             total = fl.gold_left + s.paid_gold;
@@ -302,6 +311,40 @@ impl Planner {
         self.with_text(key, |p, name| {
             let offer = Offer {
                 coins: (total, s.paid_gold),
+                name,
+                cost: &c,
+                clr: price_clr(can_afford(info.stock, &c)),
+                ware: "",
+            };
+            p.offer(s.x, &offer);
+        });
+    }
+}
+
+impl Planner {
+    /// B-1514: Ausbau einer Mauer: während er läuft ein Gerüst, davor die Münzen der nächsten Stufe über ihr.
+    fn wall_upgrade(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags) {
+        if s.kind != "wall" {
+            return;
+        }
+        if !s.upgrade.is_empty() {
+            self.scaffold(&s.kind, s.x);
+            return;
+        }
+        let (Some(info), true) = (info, fl.payable && self.tagged(s.id)) else {
+            return;
+        };
+        let Some(c) = next_level(w, None, s).map(|l| l.cost) else {
+            return;
+        };
+        let key = TextKey {
+            kind: s.kind.clone(),
+            n: w.biome.depth,
+            ..TextKey::new(TextWhat::Price)
+        };
+        self.with_text(key, |p, name| {
+            let offer = Offer {
+                coins: (cost_of(&c, "gold"), s.upgrade_paid),
                 name,
                 cost: &c,
                 clr: price_clr(can_afford(info.stock, &c)),

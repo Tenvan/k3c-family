@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use k3c_data::buildings::Cost;
 use k3c_sim::state::Site;
 
-use super::data::{RESOURCE_ORDER, build_cost, cost_of, materials, resource_name, site_name, upgrade_cost, values};
+use super::data::{RESOURCE_ORDER, cost_of, materials, resource_name, ruin_cost, site_name, upgrade_cost, values};
 
 /// `PRICE_TAG_RANGE`: Preisschild und Zahlen erscheinen, wenn ein Monarch so viele Units nah am Ziel steht
 /// (viewRules.ts).
@@ -55,7 +55,8 @@ pub fn offers_price(kind: &str, state: &str, payable: bool, shelf: i64) -> bool 
     if state == "unpaid" {
         return payable;
     }
-    state == "built" && shelf < shelf_rack(kind)
+    // B-1514: der Mauer-Ausbau zeigt seinen Preis wie ein Bau
+    state == "built" && (shelf < shelf_rack(kind) || (kind == "wall" && payable))
 }
 
 /// `shelf_rack` ist die Regalgröße des Herstellers: Bogner Bögen, Werkstatt Hämmer (B-951); 0 für jeden anderen Platz.
@@ -230,7 +231,7 @@ pub fn site_text(k: &TextKey) -> String {
             let c = if k.state != "waitingMaterial" && k.state != "waitingWorker" {
                 upgrade_cost(&k.kind, k.n).unwrap_or_default() // Ausbau zielt auf Stufe n+1
             } else {
-                build_cost(&k.kind, k.n)
+                ruin_cost(&k.kind, k.n)
             };
             format!(
                 "{name}: {}",

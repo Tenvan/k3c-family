@@ -185,3 +185,11 @@ pub fn cost_of(c: &Cost, res: &str) -> i64 {
 pub fn materials(c: &Cost) -> Vec<&'static str> {
     RESOURCE_ORDER.iter().copied().filter(|r| cost_of(c, r) > 0).collect()
 }
+
+/// Preis am Platz `kind`: in der Tiefe `n`, bei negativem `n` der halbe Preis der Ruine der Stufe `-n` (B-1513).
+pub fn ruin_cost(kind: &str, n: i64) -> Cost {
+    match values().buildings.get(kind) {
+        Some(b) if n < 0 => k3c_sim::building::rubble::half_price(b, -n),
+        _ => build_cost(kind, n),
+    }
+}

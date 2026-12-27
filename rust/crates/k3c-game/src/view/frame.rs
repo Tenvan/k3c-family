@@ -33,6 +33,8 @@ pub struct Frame {
     pub events: Vec<Event>,
     /// Ereignisse außerhalb der Simulation seit dem letzten Frame (Menü, Session, Geräte)
     pub cues: Vec<Cue>,
+    /// Der Satz, den das Intro gerade zeigt (B-1520); der Ton spricht ihn beim Wechsel einmal
+    pub voice: Option<&'static str>,
     /// Einstellungen (Session.SetSettings), auch ohne laufendes Spiel
     pub settings: Settings,
     /// verbundene Geräte ohne Platz, Reihenfolge wie Input (Beitritts-Hinweis im HUD)

@@ -6,6 +6,7 @@ pub mod healer;
 pub mod outpost;
 pub mod plantation;
 pub mod repair;
+pub mod rubble;
 pub mod ruin;
 pub mod spell_tower;
 pub mod tavern;
