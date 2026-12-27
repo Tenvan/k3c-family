@@ -25,8 +25,10 @@ use crate::view::settings::DEFAULT_LANGUAGE;
 use crate::view::simview::{LiveSimView, SimView};
 
 pub mod banner;
+mod city;
 pub mod coins;
 pub mod data;
+mod dayclock;
 mod depth;
 pub mod draw;
 mod drawcell;

@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::fountain::fountain_coins;
 use super::links::{chest_skill_point, merchant_at, speed_of, step_attack, step_skills};
-use super::pay::{pay_one_coin, refund_pending};
+use super::pay::{drop_coin, pay_one_coin, refund_pending};
 use super::{PayTarget, find_pay_target, key_of};
 use crate::crown::crowned;
 use crate::mounts::mount_factors;
@@ -42,7 +42,7 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
         let at_gate = crate::mounts::buy::step_gate(w, pi, cmd.pay, pressed);
         // RU62.10: An der Hütte des Einsiedlers zahlt der Einwurf den Bau seines Bauwerks; auch dort fällt keine Münze zu Boden.
         let at_gate = at_gate || crate::hermit::pay::step_hut(w, pi, cmd.pay, pressed);
-        step_pay(w, &v, isl.as_deref(), pi, &cmd, at_gate);
+        step_pay(w, &v, isl.as_deref(), pi, &cmd, (at_gate, pressed));
     }
     collect_coins(w, &v, isl.as_deref_mut());
     crate::island::founding::take_from_heap(w, &v);
@@ -50,7 +50,14 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
 }
 
 /// Der Zahl-Teil von `step_players` für den lebenden Monarchen `pi`: eine Münze im Takt, Erstattung beim Loslassen.
-fn step_pay(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize, cmd: &PlayerCommand, at_gate: bool) {
+fn step_pay(
+    w: &mut World,
+    v: &WorldValues,
+    isl: Option<&IslandRef>,
+    pi: usize,
+    cmd: &PlayerCommand,
+    (at_gate, pressed): (bool, bool),
+) {
     let p = &w.players[pi];
     // RU62.1: An einem nutzbaren Ladeplatz zahlt `cargo::step` in die Fracht; hier fiele die Münze sonst auf den Boden.
     let at_cargo_bay = w.cargo_bays.iter().any(|b| (p.x - b.x).abs() <= b.range);
@@ -60,7 +67,13 @@ fn step_pay(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize, 
         && p.pay_cooldown <= 0.0
         && (p.gold > 0 || merchant_at(w, v, p.x) == Some("sell"))
     {
-        pay_one_coin(w, v, isl, pi);
+        // B-1480: Ein neuer Druck ohne Zahlziel wirft immer, auch neben einem Bau; nur Festhalten verliert dort nichts.
+        let target = || find_pay_target(w, v, isl, &w.players[pi]);
+        if v.native_rules && pressed && w.players[pi].gold > 0 && target().is_none() {
+            drop_coin(w, v, pi);
+        } else {
+            pay_one_coin(w, v, isl, pi);
+        }
         w.players[pi].pay_cooldown = v.economy.pay_interval_seconds;
     }
     // Aufgehört zu halten (oder das Ziel gewechselt), bevor der Betrag voll war: Münzen kommen zurück.

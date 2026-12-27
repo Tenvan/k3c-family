@@ -9,10 +9,11 @@ use serde_json::json;
 use k3c_rng::pick;
 
 use crate::boss::data::mini_boss;
+use crate::crown::crowned;
 use crate::enemies::BODY;
 use crate::enemies::equipment_taken::drop_carried;
 use crate::enemies::waves::{queue_wave, scaled, spawn_orders};
-use crate::state::common::event;
+use crate::state::common::{event, shielded};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{add_pool_points, emit, scatter_coins, unit_x};
 use crate::state::save::HubSave;
@@ -81,6 +82,7 @@ pub fn step_portals(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandR
             w.troops[ti].siege_cd = 1.0 / d.attacks_per_second;
         }
     }
+    attacked |= taunted(w, v);
     for i in 0..w.portals.len() {
         let hit = 1u64.checked_shl(i as u32).is_some_and(|m| attacked & m != 0);
         if hit && w.portal_hp[i] > 0.0 && !w.peace {
@@ -97,6 +99,25 @@ pub fn step_portals(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandR
             destroy_portal(w, v, isl.as_deref_mut(), i);
         }
     }
+}
+
+/// So nah (Units) reizt ein Monarch ein Tor.
+pub const TAUNT_UNITS: f64 = 5.0;
+
+/// B-1487 (nur native Regeln): Die Tore, vor denen ein Monarch herumläuft, wehren sich wie bei einem Angriff der Truppen.
+/// Geschützte, getarnte und kronenlose Monarchen reizen nicht.
+fn taunted(w: &World, v: &WorldValues) -> u64 {
+    // vor der Gründung der Burg gibt es keine Wellen
+    if !v.native_rules || w.unfounded {
+        return 0;
+    }
+    let near = |x: f64| {
+        w.players
+            .iter()
+            .any(|p| crowned(p) && !shielded(p) && (p.x - x).abs() <= TAUNT_UNITS)
+    };
+    let portals = w.portals.iter().enumerate().take(64);
+    portals.filter(|&(_, &x)| near(x)).fold(0, |mask, (i, _)| mask | 1 << i)
 }
 
 /// Go: `defendPortal`: stellt eine Verteidiger-Welle am Portal `x` in die Warteschlange (Standard-Gegner des Portal-Pools,

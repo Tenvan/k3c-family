@@ -321,3 +321,19 @@ fn letztes_portal_ohne_doppel_punkt_bei_miniboss() {
         isl.skill_pool
     );
 }
+
+/// B-1487: Läuft ein Monarch vor einem Tor herum, schickt es Verteidiger; aus der Ferne nicht.
+#[test]
+fn tor_wehrt_sich_gegen_den_monarchen() {
+    let mut w = quiet_portal_world();
+    let mut v = crate::world::vals(&w);
+    std::sync::Arc::make_mut(&mut v).native_rules = true;
+    for p in &mut w.players {
+        (p.x, p.arrival_shield_for, p.protected) = (w.portals[0] + 100.0, 0.0, false);
+    }
+    step_portals(&mut w, &v, None, DT);
+    assert!(w.spawn_queue.is_empty());
+    w.players[1].x = w.portals[0] + 2.0;
+    step_portals(&mut w, &v, None, DT);
+    assert!(!w.spawn_queue.is_empty());
+}

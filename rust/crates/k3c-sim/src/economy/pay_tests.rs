@@ -7,7 +7,7 @@ use super::links::{coin_give_event, merchant_at};
 use super::*;
 use crate::enemies::testutil::{bare_world, built_site};
 use crate::state::node_mark::node_markable;
-use crate::state::{Coin, ResourceNode, Troop};
+use crate::state::{Coin, PlayerCommand, ResourceNode, Troop};
 use crate::world::vals;
 use crate::world::values_room::default_values;
 
@@ -361,4 +361,34 @@ fn adern_lassen_einen_platz_fuer_felsen() {
     assert!(!pay_mark(&mut w, 1, fifth));
     let rock = add_node(&mut w, "rock", 100.0);
     assert!(pay_mark(&mut w, 1, rock));
+}
+
+/// B-1480: Neben einem fertigen Bau wirft ein neuer Druck eine Münze, Festhalten verliert dort keine.
+#[test]
+fn neuer_druck_wirft_neben_einem_bau() {
+    let mut w = crate::enemies::testutil::quiet_world();
+    std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte")).native_rules = true;
+    std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte"))
+        .economy
+        .drop_pickup_delay_seconds = 10.0;
+    w.sites.clear();
+    w.coins.clear();
+    for x in [100.0, 200.0] {
+        let pi = crate::enemies::testutil::add_player(&mut w);
+        (w.players[pi].x, w.players[pi].gold) = (x, 10);
+        w.players[pi].pay_cooldown = 0.0;
+        built_site(&mut w, "wall", x);
+    }
+    w.sites.iter_mut().for_each(|s| s.level = 99); // nichts mehr auszubauen
+    let press = PlayerCommand {
+        pay: true,
+        ..PlayerCommand::default()
+    };
+    let cmds = [press.clone(), press];
+    step_players(&mut w, &cmds, None, 0.05);
+    assert_eq!((w.players[0].gold, w.players[1].gold, w.coins.len()), (9, 9, 2));
+    for _ in 0..40 {
+        step_players(&mut w, &cmds, None, 0.05);
+    }
+    assert_eq!(w.players[0].gold + w.players[1].gold, 18, "Festhalten");
 }

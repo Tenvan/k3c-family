@@ -33,6 +33,8 @@ mod archer_tests;
 #[cfg(test)]
 mod arrivals_tests;
 #[cfg(test)]
+mod attack_work_tests;
+#[cfg(test)]
 mod belt_tests;
 #[cfg(test)]
 mod camp_guard_tests;

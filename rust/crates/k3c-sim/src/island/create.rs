@@ -241,6 +241,7 @@ fn create_stage(
     finish_stage(&mut w, vals);
     w.no_travel = true;
     // Go: `w.Stock = isl.Stock`: Der Vorrat liegt in `Island::stock`, die Stufe bekommt ihn nur im Schritt (Entscheidung 5).
+    w.start_hammers = b.first.start_hammers;
     Ok(w)
 }
 

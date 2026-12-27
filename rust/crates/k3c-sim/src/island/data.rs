@@ -43,6 +43,8 @@ pub struct IslandDef {
     pub end_boss: String,
     /// Geschichte der Insel (story.go, B-965); leer = keine Zeilen.
     pub story: IslandStory,
+    /// B-1479: Hämmer, die bei der Gründung vor der Burg liegen; `None` = der Vorgabewert.
+    pub start_hammers: Option<i64>,
 }
 
 /// Go: `biomeForDepth` (campaign.go): das Biom der Tiefe. Go bricht bei einer unbekannten Tiefe mit `panic` ab; die

@@ -264,7 +264,7 @@ fn regal_zeigt_je_stueck_ein_icon() {
         let mut p = Planner::new(Some(StubSheets::rc()));
         p.sites(&w, None, &camera(10.0));
         let got = p
-            .body
+            .top
             .iter()
             .filter(|it| it.shape == Shape::Sprite && it.look.asset == icon)
             .count();
