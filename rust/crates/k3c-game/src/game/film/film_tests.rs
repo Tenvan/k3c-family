@@ -27,12 +27,16 @@ fn frame(film: &Film) -> Frame {
 fn film_laeuft_durch_und_wird_kulisse() {
     let mut film = Film::open(true).expect("Film");
     let total: i64 = SHOTS.iter().map(|s| s.ticks).sum();
-    assert!((95 * 30..=120 * 30).contains(&total), "{total} Takte");
-    for t in 0..total {
-        assert_eq!(film.phase(), Phase::Rolling, "Takt {t}");
+    let mut ran = 0;
+    while film.phase() == Phase::Rolling {
         film.step();
+        ran += 1;
+        assert!(film.veil() < 0.01 || ran <= CUT, "kein Schnitt: Takt {ran}");
     }
-    film.step();
+    assert!(
+        (total..=165 * 30).contains(&ran),
+        "{ran} Takte bei {total} in Einstellungen"
+    );
     assert_eq!(film.phase(), Phase::Backdrop);
     let f = frame(&film);
     assert_eq!(f.scenery, Scenery::Menu);
@@ -40,7 +44,7 @@ fn film_laeuft_durch_und_wird_kulisse() {
     for _ in 0..RISE {
         film.step();
     }
-    assert!(film.bars() < 0.01, "Balken offen");
+    assert!(film.hidden() < 0.01, "Menü da");
 }
 
 /// Der König steht in jeder Einstellung im Bild oder die Kamera zeigt bewusst Portal, und niemand raubt ihm die Krone.
@@ -60,7 +64,7 @@ fn jede_einstellung_zeigt_koenig_oder_portal() {
         let m = f.monarch(0).expect("König");
         assert!(m.crown.is_none(), "Krone verloren in Einstellung {}", film.shot);
         let half = cam.half / cam.scale;
-        if (m.x - cam.x).abs() < half {
+        if film.flight.is_none() && film.tick > 0 && (m.x - cam.x).abs() < half {
             seen[film.shot] += 1;
         }
         let w = f.stages[0].world.as_deref().expect("Welt");
@@ -93,7 +97,7 @@ fn abbruch_fuehrt_zur_kulisse() {
     for _ in 0..RISE + CUT {
         film.step();
     }
-    assert!(film.veil() < 0.01 && film.bars() < 0.01 && film.ready());
+    assert!(film.veil() < 0.01 && film.hidden() < 0.01 && film.ready());
 }
 
 /// Die gezeigte Tageszeit folgt dem Drehbuch, die Kulisse bleibt am Morgen.
@@ -156,7 +160,7 @@ fn ticks_until_menu(key: bool) -> i64 {
     let sim = FakeSim::new(0).0.with_script(vec![Frame::default()]);
     let mut g = Game::new(parts(StepKind::Quit, &log, Vec::new()), Box::new(sim), Args::default()).expect("Schleife");
     g.film = Some(Film::open(true).expect("Film"));
-    for t in 0..4000 {
+    for t in 0..6000 {
         if g.mode() == Mode::Quit {
             return t;
         }
@@ -170,7 +174,7 @@ fn ticks_until_menu(key: bool) -> i64 {
             "Takt {t}: ohne Landschaft"
         );
     }
-    4000
+    6000
 }
 
 /// Im Film gehört jede Taste dem Film; das Menü nimmt erst Eingaben an, wenn es zu sehen ist.
@@ -184,7 +188,7 @@ fn menue_wartet_bis_es_zu_sehen_ist() {
     );
     let late = ticks_until_menu(false);
     assert!(
-        (total..total + RISE + 5).contains(&late),
+        (total + 12 * 60..total + 12 * 150 + RISE + 5).contains(&late),
         "von selbst {late} von {total} Takten"
     );
 }
@@ -224,7 +228,8 @@ fn klassen_zaubern_und_der_haeuptling_faellt() {
     let mut film = Film::open(true).expect("Film");
     let mut casts: Vec<(usize, String)> = Vec::new();
     let mut fallen = Vec::new();
-    for _ in 0..SHOTS.iter().map(|s| s.ticks).sum() {
+    // bis in den Morgen: die Flüge zwischen den Stationen kommen zur Spielzeit dazu
+    while film.shot + 1 < SHOTS.len() {
         film.step();
         for e in frame(&film).events {
             match e.type_() {
@@ -266,4 +271,37 @@ fn kulisse_wird_nie_nacht() {
         );
     }
     assert_ne!(film.isl.stages[0].cycle.phase, "night");
+}
+
+/// Eine Fahrt ohne Schnitt: Die Kamera springt nie, und der König wird nie vor ihren Augen versetzt.
+#[test]
+fn die_fahrt_springt_nicht() {
+    let mut film = Film::open(true).expect("Film");
+    let win = rect(0, 0, 1920, 1080);
+    let mut last: Option<(f64, f64, f64)> = None;
+    let mut bad = Vec::new();
+    for t in 0..6000 {
+        film.step();
+        if film.phase() != Phase::Rolling {
+            break;
+        }
+        let mut f = frame(&film);
+        let mut cells = Vec::new();
+        layout::cells(&mut cells, win, &f);
+        f.cells.clone_from(&cells);
+        let cam = film.camera(&f, &cells[0], 1.0);
+        let king = f.monarch(0).expect("König").x;
+        let half = cam.half / cam.scale;
+        if let Some((x, k, h)) = last {
+            if (cam.x - x).abs() > 6.0 {
+                bad.push(format!("Takt {t} Einstellung {}: Kamera {:.1}", film.shot, cam.x - x));
+            }
+            let seen = (k - x).abs() < h || (king - cam.x).abs() < half;
+            if seen && (king - k).abs() > 1.5 {
+                bad.push(format!("Takt {t} Einstellung {}: König {:.1}", film.shot, king - k));
+            }
+        }
+        last = Some((cam.x, king, half));
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }

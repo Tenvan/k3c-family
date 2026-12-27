@@ -32,10 +32,8 @@ pub struct Shot {
     pub cam: [Anchor; 2],
     /// Maßstab der Kamera am Anfang und am Ende (1 = wie im Spiel); die Kulisse braucht am Ende 1
     pub zoom: [f64; 2],
-    /// Takte, zu denen das Bild kurz dunkel wird (Zeitsprung im Bild)
-    pub blinks: &'static [i64],
     pub tone: Tone,
-    /// Zeile im unteren Balken, deutsch und englisch; leer = keine
+    /// Zeile am unteren Rand, deutsch und englisch; leer = keine
     pub line: [&'static str; 2],
     pub set: fn(&mut Set),
     /// Auftritt je Takt (Vorlauf zählt negativ): Aufträge an die Bühne und der Befehl an den König
@@ -66,7 +64,6 @@ const RIDE: Shot = Shot {
     hours: [0.30, 0.62],
     cam: [Anchor::King(9.0), Anchor::King(3.0)],
     zoom: [1.0, 1.3],
-    blinks: &[],
     tone: Tone::World,
     line: ["Ein Wald. Ein Fluss. Eine Krone.", "A forest. A river. A crown."],
     set: |s| {
@@ -84,7 +81,6 @@ const CAMP: Shot = Shot {
     hours: [0.95, 1.12],
     cam: [Anchor::Camp(-7.0), Anchor::Camp(1.0)],
     zoom: [1.25, 1.69],
-    blinks: &[],
     tone: Tone::World,
     line: ["Ein Feuer und ein paar Münzen.", "A fire and a few coins."],
     set: |s| {
@@ -113,7 +109,6 @@ const GROWTH: Shot = Shot {
     hours: [1.25, 2.18],
     cam: [Anchor::Hub(-13.0), Anchor::Hub(9.0)],
     zoom: [1.0, 1.0],
-    blinks: &[70, 160, 250],
     tone: Tone::World,
     line: ["Aus einem Feuer wird eine Burg.", "A fire becomes a castle."],
     set: |s| {
@@ -141,12 +136,11 @@ const SUNSET: Shot = Shot {
     hours: [2.28, 2.42],
     cam: [Anchor::King(10.0), Anchor::King(5.0)],
     zoom: [1.49, 1.0],
-    blinks: &[],
     tone: Tone::World,
     line: ["Dann sinkt die Sonne.", "Then the sun goes down."],
     set: |s| {
         s.quiet();
-        s.build(3);
+        s.build(4);
         let hub = s.hub();
         s.king(hub - 118.0, 1);
     },
@@ -160,7 +154,6 @@ const PORTAL: Shot = Shot {
     hours: [3.05, 3.12],
     cam: [Anchor::Portal(-3.0), Anchor::Portal(-9.0)],
     zoom: [1.1, 1.69],
-    blinks: &[],
     tone: Tone::World,
     line: ["Mit der Nacht kommt die Gier.", "With the night comes the greed."],
     set: |s| {
@@ -185,12 +178,11 @@ const WALL: Shot = Shot {
     hours: [3.25, 3.42],
     cam: [Anchor::Wall(-4.0), Anchor::Wall(-1.8)],
     zoom: [1.25, 1.72],
-    blinks: &[],
     tone: Tone::World,
     line: ["", ""],
     set: |s| {
         s.quiet();
-        s.build(3);
+        s.build(4);
         let wall = wall_x(s.world());
         s.clear(wall - 3.0, wall + 22.0); // sonst kämpfen sie vor einem dunklen Stamm
         s.king(wall - 11.5, 1); // zwischen zwei Fackeln, nicht vor dem Turm
@@ -221,7 +213,6 @@ const MORNING: Shot = Shot {
     hours: [0.34, 0.58],
     cam: [Anchor::Hub(-17.0), Anchor::Hub(-9.0)],
     zoom: [1.35, 1.0],
-    blinks: &[],
     tone: Tone::Ending,
     line: ["", ""],
     set: |s| {

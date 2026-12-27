@@ -14,7 +14,8 @@ impl Planner {
             return;
         };
         let name = match &q.what {
-            QuoteKind::Gather => "Abbau",
+            // Ralf 27.12.: an Baum und Stein nur die Münzen, kein Text
+            QuoteKind::Gather => "",
             QuoteKind::Train(kind) => match kind.as_str() {
                 "miner" => "Bergmann",
                 "builder" => "Baumeister",

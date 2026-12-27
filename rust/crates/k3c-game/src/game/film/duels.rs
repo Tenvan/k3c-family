@@ -21,6 +21,7 @@ fn glade(s: &mut Set, skills: [&str; 4]) -> f64 {
     s.quiet();
     let x = glade_x(s.world());
     s.clear(x - 7.0, x + 13.0);
+    s.raze(x - 7.0, x + 30.0);
     s.king(x, 1);
     s.school(skills);
     x
@@ -30,10 +31,9 @@ fn glade(s: &mut Set, skills: [&str; 4]) -> f64 {
 pub(super) const TANK: Shot = Shot {
     ticks: 230,
     prerun: 10,
-    hours: [2.55, 2.72],
+    hours: [3.42, 3.45],
     cam: [Anchor::Glade(1.0), Anchor::Glade(3.0)],
     zoom: [1.35, 1.7],
-    blinks: &[],
     tone: Tone::Duel,
     line: ["Der Tank hält stand.", "The tank stands firm."],
     set: |s| {
@@ -62,10 +62,9 @@ pub(super) const TANK: Shot = Shot {
 pub(super) const MAGE: Shot = Shot {
     ticks: 270,
     prerun: 10,
-    hours: [3.18, 3.34],
+    hours: [3.45, 3.49],
     cam: [Anchor::Glade(4.0), Anchor::Glade(5.0)],
     zoom: [1.5, 1.05],
-    blinks: &[],
     tone: Tone::Duel,
     line: [
         "Der Zauberer ruft Feuer, Eis und Sturm.",
@@ -99,15 +98,14 @@ pub(super) const MAGE: Shot = Shot {
 pub(super) const HEALER: Shot = Shot {
     ticks: 210,
     prerun: 30,
-    hours: [0.06, 0.24],
+    hours: [3.49, 3.52],
     cam: [Anchor::Wall(-4.5), Anchor::Wall(-3.0)],
     zoom: [1.4, 1.65],
-    blinks: &[],
     tone: Tone::Duel,
     line: ["Der Heiler schützt, was lebt.", "The healer guards all that lives."],
     set: |s| {
         s.quiet();
-        s.build(3);
+        s.build(4);
         let wall = wall_x(s.world());
         s.clear(wall - 3.0, wall + 22.0);
         s.king(wall - 6.0, 1);
@@ -135,10 +133,9 @@ pub(super) const HEALER: Shot = Shot {
 pub(super) const THIEF: Shot = Shot {
     ticks: 160,
     prerun: 10,
-    hours: [3.58, 3.7],
+    hours: [3.52, 3.55],
     cam: [Anchor::Glade(3.0), Anchor::Glade(-0.5)],
     zoom: [1.4, 1.75],
-    blinks: &[],
     tone: Tone::Duel,
     line: ["Der Dieb kommt aus dem Schatten.", "The thief comes from the shadows."],
     set: |s| {
@@ -166,10 +163,9 @@ pub(super) const THIEF: Shot = Shot {
 pub(super) const BOSS_LAIR: Shot = Shot {
     ticks: 220,
     prerun: 4,
-    hours: [3.36, 3.44],
+    hours: [3.55, 3.57],
     cam: [Anchor::Lair(13.0), Anchor::Lair(3.0)],
     zoom: [1.0, 1.35],
-    blinks: &[],
     tone: Tone::Boss,
     line: [
         "Und tief im Wald wartet der Häuptling.",
@@ -198,10 +194,9 @@ pub(super) const BOSS_LAIR: Shot = Shot {
 pub(super) const BOSS_FIGHT: Shot = Shot {
     ticks: 440,
     prerun: 6,
-    hours: [3.44, 3.62],
+    hours: [3.57, 3.72],
     cam: [Anchor::Lair(4.0), Anchor::Lair(3.0)],
     zoom: [1.45, 1.2],
-    blinks: &[],
     tone: Tone::Boss,
     line: ["", ""],
     set: |s| {
