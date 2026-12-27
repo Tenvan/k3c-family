@@ -107,7 +107,8 @@ pub const TAUNT_UNITS: f64 = 5.0;
 /// B-1487 (nur native Regeln): Die Tore, vor denen ein Monarch herumläuft, wehren sich wie bei einem Angriff der Truppen.
 /// Geschützte, getarnte und kronenlose Monarchen reizen nicht.
 fn taunted(w: &World, v: &WorldValues) -> u64 {
-    if !v.native_rules {
+    // vor der Gründung der Burg gibt es keine Wellen
+    if !v.native_rules || w.unfounded {
         return 0;
     }
     let near = |x: f64| {

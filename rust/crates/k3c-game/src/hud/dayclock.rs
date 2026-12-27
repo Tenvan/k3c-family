@@ -18,6 +18,8 @@ const TONES: [[f32; 3]; 4] = [
 const DOTS: usize = 8;
 const RING: f64 = 34.0;
 const INSET: f64 = 62.0;
+/// Unter Tage stehen oben rechts die Augen der Aggression: Die Uhr rückt darunter.
+const UNDER_EYES: f64 = 108.0;
 
 /// Anteil des ganzen Tages 0..1 aus Phase und deren Fortschritt; jede Tageszeit ist ein Viertel.
 pub(super) fn turn(phase: &str, progress: f64) -> f64 {
@@ -26,8 +28,12 @@ pub(super) fn turn(phase: &str, progress: f64) -> f64 {
 }
 
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
-    let (cx, cy) = (c.rect.max.x as f64 - INSET * k, c.rect.min.y as f64 + INSET * k);
+pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, (turn, low): (f64, bool)) {
+    let down = if low { UNDER_EYES } else { 0.0 };
+    let (cx, cy) = (
+        c.rect.max.x as f64 - INSET * k,
+        c.rect.min.y as f64 + (INSET + down) * k,
+    );
     let mut dot = |share: f64, radius: f64, r: f64, [red, green, blue]: [f32; 3], a: f32| {
         let (sin, cos) = (share * TAU).sin_cos();
         let (x, y) = (cx + sin * radius * k, cy - cos * radius * k);

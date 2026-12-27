@@ -57,4 +57,4 @@ Wie kommt ohne Start-Hammer das Startgold zum Monarchen (🧑)? Was gehört auß
 
 ## Notizen
 
-Zuruf während der Abnahme am 2026-12-27.
+2026-12-27, Entscheidung (Claude): Die Welten-Datei kennt je Insel `startHammers`. Ohne Angabe bleibt es bei 3, damit sich nichts ungefragt ändert. Bei 0 legt die Burg zum Tagesbeginn einen Ersatzhammer ab.
