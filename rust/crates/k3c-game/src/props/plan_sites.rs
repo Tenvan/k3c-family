@@ -180,8 +180,9 @@ impl Planner {
             self.bar(s.x, h + px(22.0), px(80.0), s.hp / s.max_hp, HP_GREEN);
         }
         self.shelf_icons(s.x, &s.kind, shelf_count(s));
+        let full = info.and_then(|i| army_note(s, i));
         if shelf_rack(&s.kind) == 0 {
-            return false;
+            return self.army_board(s.x, full);
         }
         // Bogner: Bogen, Werkstatt: Hammer (B-951)
         // B-1497: das Spiel läuft mit nativen Regeln, die Werkstatt baut den Gürtel (wie `place_product`)
@@ -193,7 +194,7 @@ impl Planner {
         // B-1500: ist das Regal samt dem Stück in Arbeit voll, steht nichts mehr da
         let held = shelf_of(s) + i64::from(s.craft_done > 0.0);
         let Some(info) = info.filter(|_| self.tagged(s.id) && held < shelf_rack(&s.kind)) else {
-            return false;
+            return self.army_board(s.x, full);
         };
         let mut total = cost_of(&price, "gold");
         if fl.payable {
@@ -203,16 +204,36 @@ impl Planner {
             kind: s.kind.clone(),
             ..TextKey::new(TextWhat::Bow)
         };
+        let note = full.map(army_text);
         self.with_text(key, |p, name| {
             let offer = Offer {
                 coins: (total, s.bow_paid_gold),
-                name,
+                // B-1512: der Preis bleibt stehen, das Schild nennt das volle Limit
+                name: note.as_deref().unwrap_or(name),
                 cost: &price,
                 clr: price_clr(can_afford(info.stock, &price)),
                 ware: &s.kind, // das Icon der Ware (EQ1.2)
             };
             p.offer(s.x, &offer);
         });
+        true
+    }
+
+    /// B-1512: Bei vollem Limit holt niemand die Waffen aus dem Regal; das steht am Haus.
+    fn army_board(&mut self, x: f64, full: Option<(i64, i64)>) -> bool {
+        let Some((have, limit)) = full else {
+            return false;
+        };
+        let key = TextKey {
+            state: "armyFull".to_string(),
+            n: have,
+            m: limit,
+            ..TextKey::new(TextWhat::Status)
+        };
+        let mut texts = std::mem::take(&mut self.texts);
+        let text = texts.get_or_insert_with(key, || army_text((have, limit)));
+        self.sized_board(x, Kind::Note, text, GOLD);
+        self.texts = texts;
         true
     }
 
@@ -288,5 +309,35 @@ impl Planner {
             };
             p.offer(s.x, &offer);
         });
+    }
+}
+
+fn army_text((have, limit): (i64, i64)) -> String {
+    format!("Soldatenlimit {have}/{limit}: Kaserne bauen")
+}
+
+/// Waffen liegen im Regal, aber das Limit der Insel ist voll.
+fn army_note(s: &Site, info: &StageInfo) -> Option<(i64, i64)> {
+    info.army_full
+        .filter(|_| matches!(s.kind.as_str(), "bowyer" | "smithy") && shelf_count(s) > 0)
+}
+
+#[cfg(test)]
+mod army_tests {
+    use super::*;
+
+    #[test]
+    fn hinweis_nur_bei_vollem_limit_und_waffen_im_regal() {
+        let mut s = Site {
+            kind: "bowyer".into(),
+            bows: 2,
+            ..Site::default()
+        };
+        let mut info = StageInfo::default();
+        assert_eq!(army_note(&s, &info), None);
+        info.army_full = Some((16, 10));
+        assert_eq!(army_note(&s, &info), Some((16, 10)));
+        s.bows = 0;
+        assert_eq!(army_note(&s, &info), None);
     }
 }

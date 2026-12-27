@@ -125,6 +125,42 @@ fn out_in_danger(w: &World, ti: usize, x: f64) -> bool {
     danger_for(w, ti) && outer_wall(w, side).is_some_and(|m| (x - m.x) * side > 0.0)
 }
 
+/// B-1508: Darf die Truppe `ti` gerade nicht an `x` arbeiten? Handwerker (native Regeln) nur draußen vor der Mauer bei
+/// Nacht oder mit einem Gegner in Hörweite des Weges; in der reinen Nacht geht innerhalb der Mauern alles weiter.
+pub(crate) fn work_blocked(w: &World, ti: usize, x: f64) -> bool {
+    if w.troops[ti].hammer && crate::state::links::values(w).native_rules {
+        way_blocked(w, ti, x) || out_in_danger(w, ti, x)
+    } else {
+        danger_for(w, ti)
+    }
+}
+
+/// Lässt die Truppe `ti` bei Gefahr ihren Auftrag liegen?
+pub(super) fn must_leave(w: &World, v: &WorldValues, ti: usize) -> bool {
+    let drops = super::leave_on_danger(w, w.troops[ti].job.as_ref()) && !stays_at_work(w, ti);
+    drops || leave_build(w, v, ti)
+}
+
+/// B-1508: Darf die Truppe `ti` an `x` reparieren oder ausbauen? Ein Prädikat fürs Annehmen und Behalten, sonst bezahlte
+/// sie jeden Takt neu. Nachts nur hinter einer Mauer, Vorposten nur ohne Gefahr.
+pub(crate) fn may_work(w: &World, ti: usize, x: f64) -> bool {
+    if work_blocked(w, ti, x) || (danger_for(w, ti) && outpost(w, x)) {
+        return false;
+    }
+    w.cycle.phase != "night" || outer_wall(w, sign(x - w.hub_x)).is_some()
+}
+
+/// B-1508: Behält die Truppe `ti` trotz Nacht ihre Reparatur oder ihren Ausbau, weil der Platz innerhalb liegt?
+fn stays_at_work(w: &World, ti: usize) -> bool {
+    let t = &w.troops[ti];
+    let job = t
+        .job
+        .as_ref()
+        .filter(|j| matches!(j.r#type.as_str(), "build" | "repair"));
+    job.and_then(|j| w.site(j.site_id))
+        .is_some_and(|s| may_work(w, ti, s.x))
+}
+
 /// Lässt die Truppe `ti` bei Gefahr ihren Bauauftrag liegen (NW10.5)? Vor der Mauer immer, im Hof nur, wenn vor ihr ein
 /// Gegner in Hörweite des Weges ist; einer hinter ihr hält sie nicht auf. Der Platz bleibt bezahlt und wartet.
 pub(super) fn leave_build(w: &World, v: &WorldValues, ti: usize) -> bool {
@@ -150,9 +186,9 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
     let mut best: Option<(i64, f64)> = None;
     each_site(w, &mut |s| {
         // Ausbau und Vorposten bleiben bei Gefahr liegen, auch bei Gefahr am Weg dorthin (B-1253)
-        let stop = danger || way_blocked(w, ti, s.x);
-        let waiting =
-            (s.state == "waitingWorker" || (s.upgrade == "waitingWorker" && !stop)) && !(stop && outpost(w, s.x));
+        let stop = work_blocked(w, ti, s.x) || way_blocked(w, ti, s.x);
+        let waiting = (s.state == "waitingWorker" || (s.upgrade == "waitingWorker" && !stop))
+            && !((stop || danger) && outpost(w, s.x));
         let waiting = waiting && !(native && (way_blocked(w, ti, s.x) || out_in_danger(w, ti, s.x)));
         if waiting && !is_worker(w, s.worker_id) && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
             best = Some((s.id, s.x));

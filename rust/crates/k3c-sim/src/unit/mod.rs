@@ -217,7 +217,7 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
     }
     let danger = danger_for(w, ti);
     // Bei Gefahr: Arbeit außerhalb der Mauern und Ausbauten liegen lassen und in die Burg.
-    if danger && (leave_on_danger(w, w.troops[ti].job.as_ref()) || jobs::leave_build(w, v, ti)) {
+    if danger && jobs::must_leave(w, v, ti) {
         release_job(w, ti);
     }
     if !danger {
@@ -394,3 +394,7 @@ pub(crate) fn gather_pressure(w: &mut World) {
     let percent = w.biome.cycle.percent_per_gather;
     add_pool(w, percent);
 }
+
+#[cfg(test)]
+#[path = "night_work_tests.rs"]
+mod night_work_tests;

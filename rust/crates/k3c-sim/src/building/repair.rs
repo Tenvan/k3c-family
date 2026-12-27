@@ -7,9 +7,12 @@
 use serde_json::json;
 
 use crate::hub::level_of;
-use crate::state::common::{danger_for, event, is_worker, way_blocked};
+use crate::state::common::sign;
+use crate::state::common::{event, is_worker, way_blocked};
 use crate::state::links::crowned;
 use crate::state::{IslandRef, Job, Site, World, WorldValues};
+use crate::unit::flee::NEAR_REST;
+use crate::unit::jobs::may_work;
 use crate::unit::jobs::release_job;
 use crate::unit::professions::work_factor;
 use crate::unit::spot::work_x;
@@ -35,13 +38,16 @@ fn damaged(w: &World, s: &Site) -> bool {
 /// Go: `repairJob`: nächstes beschädigtes Gebäude, nur ohne Gefahr; `None`, wenn es keins gibt. Der Bauer `w.troops[ti]`
 /// wird als Bauer des Platzes eingetragen.
 pub fn repair_job(w: &mut World, ti: usize, isl: Option<&mut IslandRef>) -> Option<Job> {
-    if !w.troops[ti].hammer || danger_for(w, ti) {
+    if !w.troops[ti].hammer {
         return None;
     }
     let (tid, tx) = (w.troops[ti].id, w.troops[ti].x);
     let mut best: Option<(i64, f64)> = None;
     for s in &w.sites {
-        if damaged(w, s) && !way_blocked(w, ti, s.x) && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
+        // Abstand zum Feind wie beim Bummeln (`NEAR_REST`), sonst pendelt der Auftrag an der Grenze und kostet jedes Mal
+        let beyond = s.x + NEAR_REST * sign(s.x - tx);
+        let open = !way_blocked(w, ti, beyond) && may_work(w, ti, s.x);
+        if damaged(w, s) && open && best.is_none_or(|(_, bx)| (s.x - tx).abs() < (bx - tx).abs()) {
             best = Some((s.id, s.x));
         }
     }
