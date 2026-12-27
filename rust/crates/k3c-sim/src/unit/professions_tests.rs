@@ -328,3 +328,21 @@ fn dritter_handwerker_wird_nicht_ausgebildet() {
     let p = add_player(&mut w);
     let _ = pay_at(&mut w, &[p], 0.0, 8.0, &|_| true);
 }
+
+// B-1483: mit nativen Regeln gibt es an keinem Gebäude mehr eine Ausbildung, auch nicht mit zwei Monarchen.
+// Die Sperre hängt nur am Ort, nicht am Spieler.
+#[test]
+fn native_regeln_bieten_keine_ausbildung_an() {
+    let mut w = quiet_world();
+    let at = w.hub_x + 40.0;
+    let shop = built_site(&mut w, "workshop", at);
+    let v = values(&w);
+    assert!(v.native_rules);
+    let offers = &v.buildings["workshop"].offers;
+    assert!(!offers.is_empty());
+    for o in offers {
+        let x = offer_x(&v, &w.sites[shop], o);
+        assert!(find_offer(&w, &v, None, x).is_none(), "{}", o.kind);
+        assert!(!near_offer(&w, &v, x), "{}", o.kind);
+    }
+}
