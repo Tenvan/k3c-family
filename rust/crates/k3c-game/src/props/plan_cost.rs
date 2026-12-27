@@ -86,7 +86,7 @@ pub(super) fn price_clr(enough: bool) -> [u8; 4] {
 }
 
 impl Planner {
-    /// Münz-Plätze (gefüllt = bezahlt): bis zwölf in einem flachen Bogen, mehr in Reihen zu zehn, unten zuerst gefüllt
+    /// Münz-Plätze (gefüllt = bezahlt): bis zwölf in einem flachen Bogen, mehr in mittigen Reihen zu zehn, unten zuerst gefüllt
     /// (B-1499: jeder Preis steht als Münzen da); liefert die Höhe der Zeile darüber.
     pub(super) fn coin_bow(&mut self, x: f64, y: f64, total: i64, paid: i64) -> f64 {
         const BOW_MOST: i64 = 12;
@@ -94,9 +94,10 @@ impl Planner {
         const ROW_STEP: f64 = 0.7;
         let coin = |i: i64| Look::new("icons/muenze-platz", if i < paid { "voll" } else { "idle" });
         if total > BOW_MOST {
-            let half = (PER_ROW - 1) as f64 / 2.0;
             for i in 0..total {
                 let (row, col) = (i / PER_ROW, (i % PER_ROW) as f64);
+                // die kürzere letzte Reihe steht mittig
+                let half = ((total - row * PER_ROW).min(PER_ROW) - 1) as f64 / 2.0;
                 self.top_icon(coin(i), x + COIN_STEP * (col - half), y + ROW_STEP * row as f64, 1.0);
             }
             let rows = (total + PER_ROW - 1) / PER_ROW;

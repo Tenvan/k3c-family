@@ -38,7 +38,8 @@ fn kleines_stueck_nur_flaeche() {
     let xs: Vec<f64> = (0..19).map(|i| 41.0 + f64::from(i)).collect();
     let mut ss = Vec::new();
     stand_shapes(&mut ss, &forest_world(&xs, true), &geo_cell());
-    assert_eq!((count(&ss, GEO_STAND), count(&ss, GEO_STAND_TREE)), (1, 0));
+    // B-1505: auch ein kleines Stück hat nur Randbäume (3 je Seite)
+    assert_eq!((count(&ss, GEO_STAND), count(&ss, GEO_STAND_TREE)), (1, 6));
 }
 
 /// Ein großes Stück (Länge ≥ 25) zeigt die äußeren Bäume je Seite, soweit sie im Bild liegen: Kamera 40–60, Stück

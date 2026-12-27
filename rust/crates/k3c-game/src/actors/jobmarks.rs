@@ -1,5 +1,5 @@
 //! Tätigkeits-Symbol über Handwerkern (WK2.3, B-1254): Wer wartet, trägt drei Goldpunkte über dem Kopf, wer Ausrüstung holt,
-//! ihr Icon; Arbeit und Last zeigt die Figur selbst. Die Auswahl (`job_sign`) ist reine Rechnung; Maße in Spiel-Pixeln wie
+//! ihr Icon, wer abbaut oder trägt, das des Rohstoffs (B-1491). Die Auswahl (`job_sign`) ist reine Rechnung; Maße in Spiel-Pixeln wie
 //! marks.rs.
 
 use k3c_platform::Canvas;
@@ -99,8 +99,8 @@ impl Actors {
         }
     }
 
-    /// Arbeit und Last zeigt die Figur selbst. Zu sehen ist nur, wer wartet (drei Goldpunkte, die der Reihe nach
-    /// aufleuchten) und was einer gerade holt.
+    /// Zu sehen ist, wer wartet (drei Goldpunkte, die der Reihe nach aufleuchten), was einer holt und was er abbaut
+    /// oder trägt (B-1491); Bauen und Reparieren zeigt die Figur selbst.
     fn painted_sign(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, t: &Troop, (sign, a): (Sign, Anchor)) {
         let cy = self.top_px(fg) + SIGN_ABOVE;
         match sign {
@@ -112,7 +112,7 @@ impl Actors {
                     gilt::gem(dst, x, y, (2.6 + 0.8 * k) * a.s, k * fg.ui);
                 }
             }
-            Sign::Icon(asset) if t.job.as_ref().is_some_and(|j| j.r#type.starts_with("fetch")) => {
+            Sign::Icon(asset) => {
                 let Some(lib) = &self.lib else {
                     return;
                 };

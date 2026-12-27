@@ -25,10 +25,11 @@ pub fn purse_max_of(w: &World, p: &Player, isl: Option<&IslandRef>) -> i64 {
 }
 
 /// Die wirksame Obergrenze eines Geldsack-Skills, für Simulation, Anzeige und Skill-Text: sein `maxGold`, aber nie weniger
-/// als der Grundwert (B-1388; nur mit `WorldValues::native_rules`, die Go-Läufe kennen die Untergrenze nicht).
+/// als der Grundwert. B-1502: mit `WorldValues::native_rules` ist es der Grundwert mal der Sackgröße (2, 3), damit die
+/// Stufen mit jedem Startlimit mitwachsen; die Go-Läufe nehmen `maxGold`.
 pub fn learned_purse(v: &WorldValues, e: &SkillEffect) -> i64 {
     if v.native_rules {
-        e.max_gold.max(v.economy.purse.max_gold)
+        v.economy.purse.max_gold * e.size.max(1)
     } else {
         e.max_gold
     }

@@ -74,6 +74,7 @@ impl Hud {
             return false;
         }
         st.refresh_entries(world, m);
+        st.menu.wide = self.cells <= 1;
         let r = st.menu.step(&di.actions, &st.entries);
         apply(&mut self.cue_buf, &r, seat.player, s);
         st.menu.open || r.closed

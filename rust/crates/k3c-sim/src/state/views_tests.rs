@@ -90,11 +90,18 @@ fn knoten_markierer_in_snapshot_und_spielstand() {
     c.join_player();
     let p1 = c.join_player().expect("Spieler 2");
     let w = c.current_world_mut().expect("Welt");
-    // der äußerste Baum liegt abseits anderer Zahlziele
-    let (tx, ti) = w.nodes.iter().enumerate().filter(|(_, n)| n.kind == "tree").fold(
-        (f64::MIN, usize::MAX),
-        |(bx, bi), (i, n)| if n.x > bx { (n.x, i) } else { (bx, bi) },
-    );
+    // der äußerste markierbare Baum (B-1505) liegt abseits anderer Zahlziele
+    let v = crate::world::vals(w);
+    let edge = |n: &ResourceNode| n.kind == "tree" && crate::world::stands::tree_markable(w, &v, n);
+    let (tx, ti) =
+        w.nodes
+            .iter()
+            .enumerate()
+            .filter(|(_, n)| edge(n))
+            .fold(
+                (f64::MIN, usize::MAX),
+                |(bx, bi), (i, n)| if n.x > bx { (n.x, i) } else { (bx, bi) },
+            );
     assert!(
         w.nodes[ti].marked_by.is_none(),
         "unmarkierter Knoten hat einen Markierer"
@@ -254,7 +261,9 @@ fn untergrenze_des_beutels_nur_nativ() {
     v.economy.purse.max_gold = 100;
     let skill = data.monarch.skills["purseMedium"].effect.max_gold;
     v.native_rules = true;
-    assert_eq!(purse_of_skill(&v, "purseMedium"), skill.max(100));
+    // B-1502: mit nativen Regeln das Doppelte und Dreifache des Grundbeutels
+    assert_eq!(purse_of_skill(&v, "purseMedium"), 200);
+    assert_eq!(purse_of_skill(&v, "purseLarge"), 300);
     v.native_rules = false;
     assert_eq!(purse_of_skill(&v, "purseMedium"), skill);
     assert_eq!(purse_of_skill(&v, "fireball"), 0, "kein Geldsack");

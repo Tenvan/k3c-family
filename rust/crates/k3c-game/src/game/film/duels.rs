@@ -174,7 +174,8 @@ pub(super) const BOSS_LAIR: Shot = Shot {
     set: |s| {
         s.quiet();
         let x = lair_x(s.world());
-        s.clear(x - 5.0, x + 16.0);
+        s.clear(x - 5.0, x + 26.0);
+        s.raze(x - 7.0, x + 30.0);
         s.king(x + 19.0, -1);
         s.boss(CHIEF, x);
         s.folk("archer", &[x + 21.0, x + 22.6, x + 24.2]);

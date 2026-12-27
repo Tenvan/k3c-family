@@ -161,6 +161,42 @@ fn rows_of(entries: &[MenuEntry], per_row: usize) -> (Vec<Row>, Vec<Head>, [Step
     (rows, heads, used)
 }
 
+/// Der Nachbar des Eintrags `cursor` in Richtung `(dx, dy)` auf der Seite (B-1507); `None`, wenn dort keiner liegt.
+/// Hoch und runter bleiben in der Spalte der Klasse. Der Respec-Eintrag liegt unter allem.
+pub(super) fn neighbour(entries: &[MenuEntry], wide: bool, cursor: usize, (dx, dy): (i32, i32)) -> Option<usize> {
+    let (rows, _, _) = rows_of(entries, if wide { FULL.per_row } else { HALF.per_row });
+    let mut grid: Vec<(f64, f64)> = Vec::new();
+    for r in &rows {
+        let half = (r.to - r.from - 1) as f64 / 2.0;
+        let y = (r.at.heads + r.at.rows) as f64;
+        grid.extend((0..r.to - r.from).map(|i| (r.col as f64 * 10.0 + i as f64 - half, y)));
+    }
+    let Some(&(x, y)) = grid.get(cursor) else {
+        // vom Respec-Eintrag führt nur „hoch“ räumlich weiter
+        return (dy < 0).then(|| grid.len().saturating_sub(1));
+    };
+    let ahead = |&(_, p): &(usize, &(f64, f64))| {
+        let (ex, ey) = (p.0 - x, p.1 - y);
+        if dx != 0 {
+            // zur Seite: in derselben Reihe oder hinüber in eine andere Spalte
+            ex * f64::from(dx) > 0.1 && (ey.abs() < 0.1 || ex.abs() > 5.0)
+        } else {
+            ey * f64::from(dy) > 0.1 && ex.abs() < 5.0
+        }
+    };
+    let far = |p: &(f64, f64)| {
+        let (ex, ey) = ((p.0 - x).abs(), (p.1 - y).abs());
+        if dx != 0 { ex + 3.0 * ey } else { ey * 10.0 + ex }
+    };
+    let best = grid
+        .iter()
+        .enumerate()
+        .filter(ahead)
+        .min_by(|a, b| far(a.1).total_cmp(&far(b.1)));
+    let respec = (dy > 0 && entries.len() > grid.len()).then_some(grid.len());
+    best.map(|b| b.0).or(respec)
+}
+
 /// place legt die Seite in die Zelle `cell` beim Maßstab `k`.
 pub fn place(cell: Rect, k: f64, l: &Look, entries: &[MenuEntry]) -> Plan {
     let (rows, heads, used) = rows_of(entries, l.per_row);

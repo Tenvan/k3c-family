@@ -1,6 +1,6 @@
-//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (äußere 5 je Seite, höchstens 3 Marken je Seite eines Stücks).
+//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (nur die äußersten 3 je Waldrand, B-1505).
 
-use super::{OUTER, STAND_MARKS, stands};
+use super::{OUTER, stands};
 use crate::enemies::testutil::quiet_world;
 use crate::state::{ResourceNode, World};
 use crate::world::vals;
@@ -40,16 +40,16 @@ fn erst_eine_groessere_lichtung_trennt_den_wald() {
     let mut w = with_trees(&xs);
     let v = vals(&w);
     assert_eq!(stands(&w, &v).len(), 2);
-    for i in 0..STAND_MARKS {
+    for i in 0..OUTER {
         w.nodes[i].marked = true;
     }
-    assert!(!markable(&w, 3), "linke Seite ist voll");
-    assert!(markable(&w, 7), "rechte Seite zählt für sich");
+    assert!(!markable(&w, 3), "mittendrin, auch wenn links nichts mehr frei ist");
+    assert!(markable(&w, 7), "rechter Rand");
     assert!(markable(&w, 8), "nach der Lichtung");
 }
 
 #[test]
-fn grosses_waldstueck_nur_aeussere_fuenf_je_seite_und_nachrueckend() {
+fn grosses_waldstueck_nur_aeussere_drei_je_seite_und_nachrueckend() {
     let w0 = quiet_world();
     let len = w0.level.width_units * 0.3;
     let n = (len / 1.0) as usize;
@@ -57,9 +57,9 @@ fn grosses_waldstueck_nur_aeussere_fuenf_je_seite_und_nachrueckend() {
     let v = vals(&w);
     assert!(stands(&w, &v)[0].big);
     let ok: Vec<usize> = (0..w.nodes.len()).filter(|i| markable(&w, *i)).collect();
-    assert_eq!(ok.len(), 2 * OUTER, "äußere fünf je Seite");
+    assert_eq!(ok.len(), 2 * OUTER, "äußere drei je Seite");
     assert!(ok.contains(&0) && ok.contains(&(OUTER - 1)) && !ok.contains(&OUTER));
-    // der erste fällt: Baum 6 rückt nach
+    // der erste fällt: Baum 4 rückt nach
     w.nodes[0].gone = true;
     assert!(markable(&w, OUTER), "Nachrücken");
     assert!(!markable(&w, OUTER + 1));
@@ -71,14 +71,14 @@ fn hoechstens_drei_marken_je_waldstueck() {
     let mut xs = row(w0.hub_x + 40.0, 10, 4.0);
     xs.push(w0.hub_x + 110.0); // ein zweites Stück (Lücke 34)
     let mut w = with_trees(&xs);
-    for i in 0..STAND_MARKS {
+    for i in 0..OUTER {
         assert!(markable(&w, i), "Baum {i}");
         w.nodes[i].marked = true;
     }
-    assert!(!markable(&w, STAND_MARKS), "vierter zugleich");
+    assert!(!markable(&w, OUTER), "vierter zugleich");
     assert!(markable(&w, 10), "das andere Stück zählt für sich");
     w.nodes[0].gone = true; // einer gefällt
-    assert!(markable(&w, STAND_MARKS), "danach wieder frei");
+    assert!(markable(&w, OUTER), "danach wieder frei");
 }
 
 /// Zwei Spieler teilen das Limit: Hat Spieler 1 drei Bäume einer Reihe markiert, bietet der vierte auch Spieler 2 kein
@@ -100,7 +100,7 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
             ..ResourceNode::default()
         });
     }
-    for i in 0..STAND_MARKS {
+    for i in 0..OUTER {
         w.nodes[i].marked = true;
     }
     let v = vals(&w);
