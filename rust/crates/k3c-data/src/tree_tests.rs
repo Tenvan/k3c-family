@@ -64,7 +64,11 @@ fn einschlafen_der_endbosse_wird_geprueft() {
 
 #[test]
 fn buildings_wie_go() {
-    same_as_go(buildings::FILE, &buildings::load(&raw(buildings::FILE)).expect("laden"));
+    // B-1469: `foundation` (neuer Anfang) kennt Go nicht
+    let got = buildings::load(&raw(buildings::FILE)).expect("laden");
+    let mut got = serde_json::to_value(got).expect("Wert");
+    got.as_object_mut().expect("Objekt").remove("foundation");
+    same_as_go(buildings::FILE, &got);
 }
 
 #[test]

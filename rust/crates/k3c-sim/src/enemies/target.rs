@@ -103,6 +103,11 @@ impl Reach {
     }
 }
 
+/// Ein Bürger ohne Hammer, Beruf und Waffe.
+fn unarmed(t: &crate::state::Troop) -> bool {
+    t.kind == "peasant" && !t.hammer && t.profession.is_empty()
+}
+
 /// Go: `candidates`: alle Ziele in Reichweite in der Reihenfolge von `chooseTarget` in TS: Spieler, Truppen, Händler,
 /// Mauer oder Tor, Türme (nur Fernkämpfer), übrige Gebäude, Burg.
 fn for_each_candidate(w: &World, r: &Reach, castle_radius: f64, mut f: impl FnMut(Target)) {
@@ -116,8 +121,10 @@ fn for_each_candidate(w: &World, r: &Reach, castle_radius: f64, mut f: impl FnMu
             });
         }
     }
+    let native = crate::state::links::values(w).native_rules;
     for t in &w.troops {
-        if !t.is_wild() && (r.ranged || !is_on_tower(w, t)) && r.in_range(t.x) {
+        let harmless = native && unarmed(t); // B-1489: Bürger ohne Werkzeug sind für Gegner uninteressant
+        if !t.is_wild() && !harmless && (r.ranged || !is_on_tower(w, t)) && r.in_range(t.x) {
             f(Target {
                 id: t.id,
                 x: t.x,
