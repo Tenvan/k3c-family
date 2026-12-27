@@ -237,8 +237,8 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
             troop.max_hp = hp;
             troop.anchor_x = hub_x;
             troop.profession = t.profession.clone();
-            // B-1456: früher ausgebildete Baumeister bekommen den Gürtel beim Laden
-            troop.hammer = t.hammer || t.profession == "builder" && w.vals.as_ref().is_some_and(|v| v.native_rules);
+            // B-1456, B-1483: früher Ausgebildete bekommen den Gürtel beim Laden, sonst bliebe ihr Beruf eine Sackgasse
+            troop.hammer = t.hammer || !t.profession.is_empty() && w.vals.as_ref().is_some_and(|v| v.native_rules);
             troop.errand_from = t.errand_from;
             if let Some(id) = work_site {
                 troop.work_site = id;

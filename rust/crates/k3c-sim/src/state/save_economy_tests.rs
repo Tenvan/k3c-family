@@ -45,6 +45,7 @@ fn set_economy(isl: &mut crate::island::Island) {
         let tr = &mut w.troops[ti];
         (tr.kind, tr.hp, tr.max_hp, tr.profession) = ("citizen".into(), hp, hp, prof.into());
         tr.wild = false;
+        tr.hammer = !tr.profession.is_empty(); // B-1483: nach dem Laden trägt jeder Ausgebildete den Gürtel
         if let Some(id) = site {
             tr.work_site = id;
         }

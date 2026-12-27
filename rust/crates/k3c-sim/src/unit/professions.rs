@@ -1,9 +1,12 @@
 //! Berufe der Bauern (Port von `engine/sim/unit_professions.go`, docs/rules/buerger.md § 1 und 2, B-121, Q34, Q35, Q52):
 //! Bergmann, Baumeister und Handwerker werden an Angebots-Zahlzielen ausgebildet, Anhängen mit festem dx am gebauten
 //! Gebäude (data/buildings.json › offers). Das Gold aus troops.json › peasant.professions zahlt man per A halten
-//! (Teilzahlung wie der Bogen); voll bezahlt bekommt der nächste freie Bauer zum Gebäude den Beruf, eine Umschulung
+//! (Teilzahlung wie der Bogen; nur ohne native Regeln, siehe unten); voll bezahlt bekommt der nächste freie Bauer zum Gebäude den Beruf, eine Umschulung
 //! kostet erneut. `work_factor` wirkt auf den Abbau (Bergmann, nur seine resources), auf Bauen und Reparatur
 //! (Baumeister) und je Handwerker auf die Herstellung in seinem Gebäude (höchstens `max_per_building` je Gebäude).
+
+//! B-1483: Mit nativen Regeln gibt es keine Ausbildung und kein Angebot. Wer den Werkzeuggürtel trägt, baut ab, baut
+//! und repariert, wie es ansteht, im Tempo der Daten. Berufe aus alten Spielständen behalten ihren Faktor.
 
 use std::collections::BTreeMap;
 
@@ -68,6 +71,9 @@ fn offers_of<'a>(v: &'a WorldValues, kind: &str) -> &'a [Offer] {
 
 /// Go: `findOffer` ist das nächste bezahlbare Berufs-Angebot in Zahl-Reichweite von `x`; `None`, wenn es keins gibt.
 pub fn find_offer<'a>(w: &World, v: &'a WorldValues, isl: Option<&IslandRef>, x: f64) -> Option<OfferTarget<'a>> {
+    if v.native_rules {
+        return None; // B-1483: keine Ausbildung mehr
+    }
     let mut best: Option<(OfferTarget<'a>, f64)> = None;
     for (si, s) in w.sites.iter().enumerate() {
         let offers = offers_of(v, &s.kind);
@@ -85,12 +91,14 @@ pub fn find_offer<'a>(w: &World, v: &'a WorldValues, isl: Option<&IslandRef>, x:
 /// Go: `nearOffer`: Liegt `x` in Zahl-Reichweite eines Berufs-Angebots an einem gebauten Gebäude (auch voll oder ohne
 /// Platz)?
 pub fn near_offer(w: &World, v: &WorldValues, x: f64) -> bool {
-    w.sites.iter().any(|s| {
-        s.state == "built"
-            && offers_of(v, &s.kind).iter().any(|o| {
-                profession_of(&v.troops, &o.kind).is_some() && (offer_x(v, s, o) - x).abs() <= v.economy.pay_range_units
-            })
-    })
+    !v.native_rules
+        && w.sites.iter().any(|s| {
+            s.state == "built"
+                && offers_of(v, &s.kind).iter().any(|o| {
+                    profession_of(&v.troops, &o.kind).is_some()
+                        && (offer_x(v, s, o) - x).abs() <= v.economy.pay_range_units
+                })
+        })
 }
 
 /// Go: `offerPayable`: Das Gebäude steht, das Angebot ist ein Beruf, noch nicht voll bezahlt und (Handwerker) hat Platz.
@@ -144,6 +152,9 @@ pub fn refund_offer(w: &mut World, ref_: &str, amount: i64) -> i64 {
 /// Go: `stepOffers` bildet für jedes voll bezahlte Angebot den nächsten freien Bauern aus; ohne freien Bauern wartet das
 /// Gold.
 pub fn step_offers(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>) {
+    if v.native_rules {
+        return; // B-1483: auch angezahlte Ausbildungen aus alten Spielständen bilden niemanden mehr aus
+    }
     for si in 0..w.sites.len() {
         let offers = offers_of(v, &w.sites[si].kind);
         for i in 0..w.sites[si].offer_paid.len() {

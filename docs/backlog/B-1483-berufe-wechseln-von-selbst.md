@@ -63,8 +63,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-Welche Arbeit geht vor, wenn mehrere anstehen (🧑)? Bleiben die Tempo-Boni der Berufe (🧑)?
+–
 
 ## Notizen
 
-Zuruf während der Abnahme am 2026-12-27. Hängt mit B-1479 (Startvorrat) und B-1482 (Baumeister beim Angriff) zusammen; ersetzt den Zweck von B-1481, wenn die Auswahl wegfällt.
+Zuruf während der Abnahme am 2026-12-27. Umgesetzt: keine Ausbildung mehr; wer den Gürtel trägt, baut ab, baut und repariert im Tempo der Daten (die Tempo-Boni der Berufe entfallen damit für neue Bürger; Entscheidung Claude, Balancing später). Reihenfolge der Arbeiten unverändert. Ersetzt den Zweck von B-1481.
