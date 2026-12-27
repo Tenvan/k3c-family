@@ -165,6 +165,19 @@ pub struct CombatRuntime {
     /// NW10.1: Zeitpunkt des letzten Horn-Signals (los oder zurück) je Seite (links, rechts); so lange danach bleibt das
     /// Horn gesperrt, sonst kehrte eine gehaltene Taste das Signal sofort um.
     pub horn_at: [Option<f64>; 2],
+    /// B-1506: gewirkte Zauber, die noch fliegen
+    pub casts: Vec<PendingCast>,
+}
+
+/// Ein Zauber auf dem Weg: Wirkung, Wirkender und der Ort, auf den er gezielt ist.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingCast {
+    pub wait: f64,
+    pub from: i64,
+    pub effect: k3c_data::monarch::SkillEffect,
+    pub x: f64,
+    pub area: bool,
+    pub echo: bool,
 }
 
 /// Go: `sim.CombatSettings` (combat_data.go), `combat` einer Welt; leer = Standard.

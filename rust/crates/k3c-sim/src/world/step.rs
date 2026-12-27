@@ -22,6 +22,7 @@ use super::links::{
 };
 use super::travel::step_travel;
 use super::{castle_fallen, vals};
+use crate::skills::step_casts;
 
 /// Go: `Step`: rechnet einen Tick. `commands[i]` gehört zu `players[i]`; `isl` ist der Bezug zur Insel (`None` = Go
 /// `w.island == nil`).
@@ -54,6 +55,7 @@ pub fn step(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&mut Isla
     }
     step_lava(w, dt);
     step_hazards(w, &v, isl.as_deref(), dt);
+    step_casts(w, dt);
     step_storms(w, dt);
     step_projectiles(w, isl.as_deref(), dt);
     remove_dead_enemies(w, isl.as_deref_mut());

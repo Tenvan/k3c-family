@@ -202,3 +202,17 @@ impl Blasts {
 #[cfg(test)]
 #[path = "spelltime_tests.rs"]
 mod spelltime_tests;
+
+#[cfg(test)]
+mod flight_tests {
+    use super::*;
+
+    /// B-1506: Anzeige und Simulation rechnen mit derselben Flugzeit.
+    #[test]
+    fn flugzeit_wie_in_der_simulation() {
+        for skill in ["fireball", "meteor", "iceWall", "lightningStorm", "heal", "groupHeal", "resurrection"] {
+            let flight = k3c_sim::skills::impact::flight(skill);
+            assert_eq!(flight, Some(spell_time(skill).hit), "{skill}");
+        }
+    }
+}

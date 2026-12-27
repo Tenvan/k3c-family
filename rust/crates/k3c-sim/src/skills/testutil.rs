@@ -20,6 +20,7 @@ pub fn skill_cmd(slot: i64) -> PlayerCommand {
 pub fn skills_tick(w: &mut World, pi: usize, cmd: &PlayerCommand) {
     let v = vals(w);
     step_skills(w, &v, pi, cmd, DT);
+    crate::skills::step_casts(w, 100.0); // B-1506: die Zauber kommen gleich an
 }
 
 /// Go: `stepIdle`: `ticks` Ticks ohne Befehl.

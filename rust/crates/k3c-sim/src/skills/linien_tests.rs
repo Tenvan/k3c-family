@@ -26,6 +26,7 @@ fn skills_tank_und_zauberer_im_selben_tick() {
     };
 
     step(&mut w, &[cmd.clone(), cmd], None, DT);
+    crate::skills::step_casts(&mut w, 100.0); // B-1506
 
     let tank_id = w.players[tank].id;
     let nt = &w.enemies[near_tank];

@@ -40,6 +40,8 @@ pub(crate) mod testutil;
 mod thief_tests;
 
 pub use caster::{enemies_around, step_storms};
+pub mod impact;
+pub use impact::step_casts;
 pub use status::{Aura, auras_of};
 
 /// Go: `skillEffects[e.Type](w, p, e)`: Wirkung je `effect.type`. `None` = unbekannter Effekt (wie ein fehlender
@@ -103,7 +105,13 @@ fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: 
     let mut e = s.effect.clone();
     (e.damage, e.per_second, e.back_damage) = (e.damage * mult, e.per_second * mult, e.back_damage * mult);
     let (at, radius) = caster::cast_place(w, pi, &e);
-    match cast_effect(w, pi, &e) {
+    // B-1506: Ein fliegender Zauber wirkt erst beim Einschlag; ob er ein Ziel hat, zeigt ein Probelauf
+    let flight = impact::flight(&s.id).filter(|_| v.native_rules);
+    let tried = match flight {
+        Some(_) => cast_effect(&mut w.clone(), pi, &e),
+        None => cast_effect(w, pi, &e),
+    };
+    match tried {
         None => return,
         Some(false) => {
             if announce {
@@ -132,9 +140,12 @@ fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: 
     let mut cd = s.cooldown;
     if s.line == "mage" {
         cd *= cooldown_mult_of(w, v, pi);
-        if spell_echoes(w, pi) {
-            let _ = cast_effect(w, pi, &e); // zweite Wirkung: Ergebnis zählt nicht
-        }
+    }
+    let echo = s.line == "mage" && spell_echoes(w, pi);
+    if let Some(wait) = flight {
+        impact::launch(w, pi, &e, (at, radius), wait, echo);
+    } else if echo {
+        let _ = cast_effect(w, pi, &e); // zweite Wirkung: Ergebnis zählt nicht
     }
     if w.players[pi].cooldowns.is_empty() {
         w.players[pi].cooldowns = vec![0.0; 4];

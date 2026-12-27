@@ -204,6 +204,7 @@ fn healer_heilt_zauberer() {
         ..PlayerCommand::default()
     };
     step(&mut w, &[cmd(1), cmd(1)], None, DT);
+    crate::skills::step_casts(&mut w, 100.0); // B-1506
     let (e, t) = (&w.enemies[ei], &w.troops[tr]);
     assert!(
         ((e.max_hp - e.hp) - 39.0).abs() < 1e-6 && t.hp == t.max_hp,
