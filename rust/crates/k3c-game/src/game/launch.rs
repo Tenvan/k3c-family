@@ -119,13 +119,18 @@ pub fn open_session(args: &Args) -> Session {
 /// Wie `open_session` für das Spiel im Fenster: Spielstände schreibt ein eigener Thread, damit das Sichern nicht stockt;
 /// die Meldungen der Sitzung (Schreibfehler, Absturz des Threads) stehen im Log des Programms.
 fn play_session(args: &Args) -> Session {
-    Session::open(SessionConfig {
+    let mut session = Session::open(SessionConfig {
         dir: args.saves.clone(),
         log: Some(Box::new(PlatformLog)),
         background: true,
         keep_pending: args.measure.seconds <= 0.0,
         ..SessionConfig::default()
-    })
+    });
+    // B-1494: der Entwickler-Stand ist der Teststand und bietet alle Welten an
+    if crate::menu::main_screen::dev_build() {
+        session.enable_dev_mode();
+    }
+    session
 }
 
 /// Das Programm als `App`: baut das Spiel beim ersten Bild, fängt Panics und zeigt Fehler als Meldung.

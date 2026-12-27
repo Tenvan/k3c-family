@@ -68,6 +68,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1490](B-1490-haendler-kauf-ohne-rueckmeldung.md) | CLI | Problem | hoch | eingeplant | NW22 | Beim Händler verschwindet das Geld, ohne dass man den Kauf sieht |
 | [B-1491](B-1491-jobzeichen-ueber-handwerkern.md) | CLI | Idee | mittel | eingeplant | NW22 | Über jedem Handwerker steht ein Zeichen für seinen nächsten Job |
 | [B-1492](B-1492-werkzeug-faellt-sichtbar-zu-boden.md) | SIM | Problem | mittel | eingeplant | NW21 | Ein getroffener Bürger lässt sein Werkzeug sichtbar fallen |
+| [B-1493](B-1493-intro-musik-passend-zur-szene.md) | CLI | Idee | mittel | eingeplant | NW22 | Im Intro spielt zu jeder Szene die passende Musik |
+| [B-1494](B-1494-dev-stand-bietet-alle-welten.md) | CLI | Problem | hoch | eingeplant | NW22 | Der Entwickler-Stand bietet alle Welten an |
 
 ## Archiv
 

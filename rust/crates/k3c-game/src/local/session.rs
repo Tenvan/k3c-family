@@ -111,6 +111,10 @@ fn no_snapshot(_: &World, _: i64, _: bool) -> serde_json::Value {
 }
 
 impl Session {
+    pub fn enable_dev_mode(&mut self) {
+        self.settings.dev_mode = true;
+    }
+
     /// Legt die Session an und liest die Einstellungen (`SETTINGS_FILE`; fehlt oder kaputt: Standardwerte); der Ordner
     /// entsteht erst beim ersten Speichern.
     pub fn open(cfg: Config) -> Session {
