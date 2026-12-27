@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Was ist heute so? Problem oder Idee in 1–5 Sätzen, mit Dateipfaden, wenn es um Code geht.
+Ab 13 Münzen stand statt der Münzen eine Zahl mit Strich da, am Schiff „0 / 25“ (Spielprobe 2026-12-27).
 
 ## Ziel
 
-Welches Ergebnis, welcher Nutzen (oder welcher Schaden verschwindet)? Kein Umsetzungsschritt.
+Jeder Preis steht als Münzen da, auch in mehreren Reihen.
 
 ## Beteiligte und Zielgruppen
 
@@ -56,11 +56,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Prüfbar formuliert: Test, Befehl, Datei oder Beobachtung am TV mit erwartetem Ergebnis.
-
-Abnahme-Ticket eines Sprints oder Projekts (B-742): Kriterien AC-01 Sim (`sim_test`), AC-02 Balance, AC-03 Gen
-(`check_run task:test` samt `gen:paper` und Golden), AC-04 Race (`check_run task:check:race`), Einzelheiten in
-`docs/arbeitsweise.md` › Sim, Balance und Gen.
+- **AC-01** Preise über 12 Münzen stehen in Reihen zu zehn, bezahlte gefüllt (Test).
 
 ## Offene Fragen
 

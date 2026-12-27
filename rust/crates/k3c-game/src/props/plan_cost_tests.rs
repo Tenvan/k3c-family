@@ -49,7 +49,7 @@ fn kosten_als_icons_mit_zahl_und_namen() {
     assert_eq!(sizes.collect::<Vec<_>>(), [NAME, TEXT, TEXT]);
 }
 
-/// Bis zwölf Münzen im Bogen, mehr stehen als eine Münze mit Zahl und Goldstrich.
+/// Bis zwölf Münzen im Bogen, mehr in Reihen zu zehn.
 #[test]
 fn preis_ist_kurz() {
     let mut p = Planner::new(Some(StubSheets::rc()));
@@ -67,11 +67,12 @@ fn preis_ist_kurz() {
     );
     p.top.clear();
     p.coin_bow(0.0, 2.0, 25, 5);
-    assert_eq!(coins(&p).len(), 1);
-    assert_eq!(texts(&p.top), ["5 / 25"]);
-    let bars: Vec<f64> = p.top.iter().filter(|i| i.shape == Shape::Rect).map(|i| i.w).collect();
+    let rows = coins(&p);
+    assert_eq!(rows.len(), 25, "jeder Preis steht als Münzen da");
+    assert_eq!(rows.iter().filter(|c| c.0 == "voll").count(), 5);
     assert!(
-        (bars[1] / bars[0] - 0.2).abs() < 1e-9,
-        "Goldstrich zeigt ein Fünftel: {bars:?}"
+        rows[0].1 < rows[10].1 && rows[10].1 < rows[20].1,
+        "drei Reihen: {rows:?}"
     );
+    assert!(texts(&p.top).is_empty());
 }
