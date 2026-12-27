@@ -51,7 +51,14 @@ fn ader_zielrate_mit_zwei_bauern() {
         let id = w.nodes[vi].id;
         run(&mut w, minutes * 60.0 + 2.0); // 2 s für die Wege zwischen Ader und Burg
         let got = stock_get(&w.stock, &v.gatherable.resource).unwrap_or(0) as f64 / minutes;
-        let want = 2.0 * v.gatherable.amount as f64 / v.gatherable.work_seconds * 60.0;
+        // B-1483: der Gürtel bringt den Bergmann-Faktor an dessen Materialien
+        let miner = default_values().troops["peasant"].professions.as_ref().expect("Berufe")["miner"].clone();
+        let fast = if miner.resources.contains(&v.gatherable.resource) {
+            miner.work_factor
+        } else {
+            1.0
+        };
+        let want = 2.0 * fast * v.gatherable.amount as f64 / v.gatherable.work_seconds * 60.0;
         assert!(
             got >= 0.9 * want && got <= 1.1 * want,
             "{kind}: {got:.1}/min, Zielrate {want:.1}/min"

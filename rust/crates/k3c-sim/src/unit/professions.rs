@@ -6,7 +6,7 @@
 //! (Baumeister) und je Handwerker auf die Herstellung in seinem Gebäude (höchstens `max_per_building` je Gebäude).
 
 //! B-1483: Mit nativen Regeln gibt es keine Ausbildung und kein Angebot. Wer den Werkzeuggürtel trägt, baut ab, baut
-//! und repariert, wie es ansteht, im Tempo der Daten. Berufe aus alten Spielständen behalten ihren Faktor.
+//! und repariert, wie es ansteht, mit den Tempo-Faktoren von Bergmann und Baumeister.
 
 use std::collections::BTreeMap;
 
@@ -208,7 +208,8 @@ pub fn workers_at(w: &World, site_id: i64, kind: &str) -> i64 {
 pub fn work_factor(w: &World, v: &WorldValues, ti: usize, kind: &str) -> f64 {
     let t = &w.troops[ti];
     match profession_of(&v.troops, kind) {
-        Some(prof) if t.serving() && t.profession == kind => prof.work_factor,
+        // B-1483: der Gürtel bringt die Boni von Bergmann und Baumeister; Gesellen zählen nur je Werkstatt
+        Some(prof) if t.serving() && (t.profession == kind || (v.native_rules && t.hammer)) => prof.work_factor,
         _ => 1.0,
     }
 }

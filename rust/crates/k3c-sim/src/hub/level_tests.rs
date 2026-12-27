@@ -51,8 +51,12 @@ fn build_hub_step(w: &mut World, pi: usize, st: &k3c_data::buildings::LevelData)
         w.hub_level != level || w.hub_step != step
     });
     let dt = crate::world::testutil::DT;
+    // B-1483: der Gürtel bringt den Baumeister-Faktor
+    let secs = st.build_seconds
+        / crate::unit::professions::profession_of(&crate::world::vals(w).troops, "builder")
+            .map_or(1.0, |p| p.work_factor);
     assert!(
-        took >= st.build_seconds - dt && took <= st.build_seconds + 0.5,
+        took >= secs - dt && took <= secs + 0.5,
         "Schritt dauerte {took:.2} s, laut Daten {} s",
         st.build_seconds
     );
