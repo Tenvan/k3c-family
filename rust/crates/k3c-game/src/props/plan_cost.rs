@@ -36,6 +36,11 @@ pub(super) fn resource_icon(res: &str) -> &'static str {
     RESOURCE_ICONS.iter().find(|(r, _)| *r == res).map_or("", |(_, a)| a)
 }
 
+/// Regal eines Herstellers: Abstand und Größe der Icons in Units, Unterkante in Spiel-Pixeln.
+const SHELF_STEP: f64 = 0.72;
+const SHELF_ICON: f64 = 0.68;
+const SHELF_Y: f64 = 52.0;
+
 /// GAP ist der Abstand zwischen Icon und Zahl und zwischen zwei Kosten.
 const GAP: f64 = 0.12;
 /// Maße des Schilds in Units, lesbar aus drei Metern: Zahl, Icon, Name.
@@ -156,22 +161,16 @@ impl Planner {
         self.board(x, kind, |p| p.label_sized(x, OVER_KING, text, clr, size));
     }
 
-    /// `shelf_icons`: je Stück im Regal ein Icon des Gegenstands (EQ1.2), links beginnend bei `x - 40`, Abstand 30 Spiel-
-    /// Pixel. Die Ware liegt im Regal, also hinter den Figuren und im Licht der Szene.
+    /// `shelf_icons`: je Stück im Regal ein Icon des Gegenstands (EQ1.2), mittig um `x`. Die Ware steht vor dem Bau und
+    /// den Figuren und mit Abstand zueinander, damit man sie zählen kann (B-1519).
     pub fn shelf_icons(&mut self, x: f64, kind: &str, count: i64) {
         let look = Look::new(item_icon(kind), ICON_ANIM);
+        let half = (count - 1) as f64 / 2.0;
         for i in 0..count {
             if self.size(look).is_none() {
                 return self.lack(look);
             }
-            self.body.push(Item {
-                shape: Shape::Sprite,
-                look,
-                x: x - px(40.0) + i as f64 * px(30.0),
-                y: px(46.0),
-                w: px(30.0),
-                ..Default::default()
-            });
+            self.top_icon(look, x + SHELF_STEP * (i as f64 - half), px(SHELF_Y), SHELF_ICON);
         }
     }
 

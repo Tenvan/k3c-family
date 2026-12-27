@@ -13,6 +13,19 @@ use super::plan::{GOLD, Item, Planner, Shape, px, visible};
 use super::plan_entities::pennant_max;
 use crate::view::cell::Camera;
 
+/// Größe eines Werkzeugs am Boden in Units.
+const GEAR_ICON: f64 = 0.6;
+const ICON_ANIM: &str = "idle";
+
+/// Icon zum liegenden Ding: Waffen nach ihrem Träger, Hammer und Berufs-Werkzeug als Gürtel.
+fn gear_icon(kind: &str) -> &'static str {
+    match kind {
+        "archer" | "bow" => "icons/icon-bogen",
+        "warrior" | "eliteWarrior" => "icons/icon-schwert",
+        _ => "icons/icon-guertel",
+    }
+}
+
 /// `fell_shrink` ist der vertikale Maßstab eines Baums beim Fällen: bis zu 30 % niedriger (worldRenderer.ts ›
 /// updateNode: `setScale(1, 1 - progress * 0.3)`).
 pub fn fell_shrink(progress: f64) -> f64 {
@@ -118,6 +131,14 @@ impl Planner {
             } else if let Some(last) = self.body.last_mut() {
                 last.alpha = a;
             }
+        }
+    }
+
+    /// `gear`: verlorenes und bereitgelegtes Werkzeug am Boden, je Stück sein Icon (B-1492).
+    pub fn gear(&mut self, w: &World, k: &Camera) {
+        for d in w.drops.iter().filter(|d| visible(k, d.x, 1.0)) {
+            let look = Look::new(gear_icon(&d.kind), ICON_ANIM);
+            self.top_icon(look, d.x, 0.0, GEAR_ICON);
         }
     }
 

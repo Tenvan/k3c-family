@@ -27,6 +27,8 @@ pub mod walk;
 pub mod warrior;
 
 #[cfg(test)]
+mod attack_work_tests;
+#[cfg(test)]
 mod aim_tests;
 #[cfg(test)]
 mod archer_tests;

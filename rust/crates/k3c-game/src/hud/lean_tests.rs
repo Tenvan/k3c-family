@@ -342,3 +342,22 @@ fn boss_verlust_laeuft_nach() {
     assert!(share == 0.5 && trail > 0.79, "erst steht der Verlust");
     assert_eq!(step(0.5, 60), (0.5, 0.5), "dann ist er eingeholt");
 }
+
+/// B-1516: In der Stadt geht der Vorrat auf, wenn ein Bau auf Material wartet; draußen nicht.
+#[test]
+fn material_fehlt_in_der_stadt() {
+    use crate::hud::city::short_in_city;
+    use k3c_sim::state::{Site, World};
+    let mut w = World {
+        hub_x: 100.0,
+        sites: vec![Site {
+            state: "waitingMaterial".into(),
+            x: 110.0,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    assert!(short_in_city(&w, 105.0) && !short_in_city(&w, 200.0));
+    w.sites[0].state = "built".into();
+    assert!(!short_in_city(&w, 105.0));
+}

@@ -115,6 +115,9 @@ pub struct World {
     /// x der gefallenen Landstreicher-Lager (B-1448, nur native Regeln); ohne JSON.
     #[serde(skip)]
     pub camps_gone: Vec<f64>,
+    /// B-1479: Start-Hämmer laut Welten-Datei (`None` = Vorgabe); ohne JSON.
+    #[serde(skip)]
+    pub start_hammers: Option<i64>,
     #[serde(rename = "castle")]
     pub castle: Castle,
     #[serde(rename = "enemies")]
@@ -328,6 +331,7 @@ impl Default for World {
             scenery: Vec::new(),
             fallen: Vec::new(),
             camps_gone: Vec::new(),
+            start_hammers: None,
             castle: Default::default(),
             enemies: Default::default(),
             projectiles: Default::default(),

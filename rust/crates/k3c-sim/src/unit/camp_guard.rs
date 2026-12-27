@@ -101,6 +101,27 @@ pub fn step_native_rules(w: &mut World, v: &WorldValues) {
     }
 }
 
+/// Ein Lager im Spielstand, das Wächter verloren hat: sein Ort und die Orte der stehenden Bäume.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct CampGuards {
+    pub x: f64,
+    pub trees: Vec<f64>,
+}
+
+/// B-1501: die Lager, denen Wächter fehlen; unversehrte wählen nach dem Laden wie im neuen Spiel.
+pub(crate) fn save_guards(w: &World) -> Vec<CampGuards> {
+    let standing = |id: &i64| w.nodes.iter().find(|n| n.id == *id && !n.gone);
+    w.camps
+        .iter()
+        .filter(|c| c.armed && c.guards.iter().any(|g| standing(g).is_none()))
+        .map(|c| CampGuards {
+            x: c.x,
+            trees: c.guards.iter().filter_map(standing).map(|n| n.x).collect(),
+        })
+        .collect()
+}
+
 /// destroy_camp meldet das Ende des Lagers und merkt es sich für den Spielstand.
 fn destroy_camp(w: &mut World, x: f64) {
     w.events.push(event(json!({"type": "campDestroyed", "x": x})));
@@ -111,6 +132,16 @@ fn destroy_camp(w: &mut World, x: f64) {
 pub(crate) fn restore_fallen(w: &mut World, h: &HubSave) {
     if !vals(w).native_rules {
         return;
+    }
+    for saved in &h.camp_guards {
+        let tree = |&x: &f64| {
+            let found = w.nodes.iter().find(|n| n.kind == "tree" && key("", n.x) == key("", x));
+            found.map(|n| n.id)
+        };
+        let guards: Vec<i64> = saved.trees.iter().filter_map(tree).collect();
+        if let Some(c) = w.camps.iter_mut().find(|c| key("", c.x) == key("", saved.x)) {
+            (c.guards, c.armed) = (guards, true);
+        }
     }
     for &x in &h.camps_gone {
         if let Some(ci) = w.camps.iter().position(|c| key("", c.x) == key("", x)) {

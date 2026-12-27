@@ -102,7 +102,7 @@ pub fn found(w: &mut World) {
     w.unfounded = false;
     w.sites = std::mem::take(&mut w.reserved);
     w.hub_site = Some(crate::hub::new_hub_site(w));
-    drop_hammers(w, HAMMERS);
+    drop_hammers(w, w.start_hammers.unwrap_or(HAMMERS));
     w.events.push(event(json!({"type": "founded"})));
 }
 

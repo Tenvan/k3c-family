@@ -3,7 +3,9 @@
 //! Pause (`isle.rs`). Hier steht nur, was wann zu sehen ist; gezeichnet wird in `drawlean.rs`. Die Werte füllt `state.rs`.
 
 use super::banner::{BANNER_MAX_CHARS, BANNER_SECONDS, fit_banner, worth_a_note};
+use super::city::short_in_city;
 use super::coins::Coins;
+use super::dayclock::turn;
 use super::depth::{Eyes, has_daylight, stirred, title};
 use super::fade::{Fade, Held, Line, Sign, Trail};
 use super::foes::night_foes;
@@ -52,7 +54,7 @@ impl Time {
 #[derive(Debug, Default)]
 pub struct Lean {
     /// Die Hälfte ist dunkel, ihre Ebene lädt: Meldungen warten, alles andere beginnt mit dem Aufgehen neu.
-    dark: bool,
+    pub(super) dark: bool,
     /// In der Pause schweigt die Anzeige, die Seite „Lage der Insel“ sagt mehr.
     pub quiet: bool,
     /// das Spiel, zu dem der Stand gehört; `None` vor dem ersten Takt
@@ -79,6 +81,8 @@ pub struct Lean {
     stock_hold: f64,
     stock_rest: f64,
     pub stock: Fade,
+    /// B-1517: Stand der Tageszeit-Uhr 0..1.
+    pub dial: f64,
     /// Zeit seit dem letzten Zuwachs je Rohstoff, negativ: hüpft, sobald der Vorrat eingeblendet ist
     hops: [f64; 5],
     /// Beutel: gezeigte Zahl und fliegende Münzen
@@ -317,7 +321,7 @@ impl SeatState {
             self.lean = Lean::fresh(f);
         }
         let mut l = std::mem::take(&mut self.lean);
-        l.dark = false;
+        (l.dark, l.dial) = (false, turn(&w.cycle.phase, w.cycle.progress));
         let dt = l.tick(f);
         // Allein ist unter dem Balken Platz, in einer Hälfte liegen dort die Preisschilder
         let split = f.seats.len() > 1;
@@ -326,7 +330,7 @@ impl SeatState {
         l.night(lang, w, dt);
         l.report(lang, f, (stage, w), self.monarch);
         l.notes.step(dt);
-        l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv), dt);
+        l.stocks(stock_of(Some(&w.stock)), at_building_site(w, m.x, hub, sv) || short_in_city(w, m.x), dt);
         l.coins.step(m.gold, dt);
         l.medals.step(&self.slots, dt);
         l.saved.step(f.clock < self.saved_until, dt);

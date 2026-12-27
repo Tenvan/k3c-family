@@ -282,6 +282,7 @@ impl Planner {
         self.hermit_hut(w, k);
         self.plantation(w, k);
         self.pickups(w, info, k, clock);
+        self.gear(w, k);
         self.heaped_coins(w, k);
         self.combat(w, info, k, view);
         self.quote(w);

@@ -97,19 +97,10 @@ pub fn pay_one_coin(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi:
         pay_merchant(w, v, isl, pi, side);
         return;
     }
-    w.players[pi].gold -= 1;
     let Some(target) = target else {
-        let (id, now) = (w.new_id(), w.time);
-        let p = &w.players[pi];
-        w.coins.push(Coin {
-            id,
-            x,
-            blocked_player_id: Some(p.id),
-            blocked_until: now + v.economy.drop_pickup_delay_seconds,
-            ..Coin::default()
-        });
-        return;
+        return drop_coin(w, v, pi);
     };
+    w.players[pi].gold -= 1;
     if !matches!(target, PayTarget::Offer { .. }) {
         coin_give_event(w, pi, &target); // pay_offer meldet selbst (to: offer)
     }
@@ -121,6 +112,30 @@ pub fn pay_one_coin(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi:
     w.players[pi].pay_amount += 1;
     w.players[pi].arrival_shield_for = 0.0; // wer zahlt, handelt (B-1447)
     pay_to_target(w, v, isl, pi, &target);
+}
+
+/// Weite und Flugzeit einer auf den Boden geworfenen Münze.
+pub const DROP_UNITS: f64 = 0.6;
+pub const DROP_SECONDS: f64 = 0.32;
+
+/// Eine Münze aus dem Beutel auf den Boden; der Werfer hebt sie erst nach einer Frist wieder auf.
+pub fn drop_coin(w: &mut World, v: &WorldValues, pi: usize) {
+    w.players[pi].gold -= 1;
+    let (id, now) = (w.new_id(), w.time);
+    let p = &w.players[pi];
+    let mut coin = Coin {
+        id,
+        x: p.x,
+        blocked_player_id: Some(p.id),
+        blocked_until: now + v.economy.drop_pickup_delay_seconds,
+        ..Coin::default()
+    };
+    if v.native_rules {
+        // B-1478: Die Münze fliegt im Bogen; sie landet unter dem Monarchen, wo sie auch bisher lag
+        coin.from_x = p.x - p.facing as f64 * DROP_UNITS;
+        (coin.launch_at, coin.lands_at) = (now, now + DROP_SECONDS);
+    }
+    w.coins.push(coin);
 }
 
 /// Go: `paySite`: eine Münze auf Bau, Ausbau oder Bogen des Platzes `id`.

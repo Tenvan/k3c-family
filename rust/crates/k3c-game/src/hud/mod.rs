@@ -27,6 +27,8 @@ use crate::view::simview::{LiveSimView, SimView};
 pub mod banner;
 pub mod coins;
 pub mod data;
+mod city;
+mod dayclock;
 mod depth;
 pub mod draw;
 mod drawcell;

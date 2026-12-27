@@ -2,7 +2,7 @@ use k3c_data::buildings::Cost;
 
 use super::plan::{GOLD, Item, Planner, Shape};
 use super::plan_cost::{NAME, Offer, TEXT};
-use super::testutil::StubSheets;
+use super::testutil::{StubSheets, camera};
 
 fn cost() -> Cost {
     Cost {
@@ -75,4 +75,23 @@ fn preis_ist_kurz() {
         "drei Reihen: {rows:?}"
     );
     assert!(texts(&p.top).is_empty());
+}
+
+/// B-1492: Liegendes Werkzeug ist zu sehen, je Art mit seinem Icon.
+#[test]
+fn werkzeug_am_boden_wird_gezeichnet() {
+    use k3c_sim::state::{ItemDrop, World};
+    let drop = |kind: &str, x: f64| ItemDrop {
+        kind: kind.to_string(),
+        x,
+        ..ItemDrop::default()
+    };
+    let w = World {
+        drops: vec![drop("hammer", 10.0), drop("archer", 11.0), drop("warrior", 900.0)],
+        ..World::default()
+    };
+    let mut p = Planner::new(Some(StubSheets::rc()));
+    p.gear(&w, &camera(10.0));
+    let got: Vec<&str> = p.top.iter().map(|i| i.look.asset).collect();
+    assert_eq!(got, ["icons/icon-guertel", "icons/icon-bogen"]);
 }

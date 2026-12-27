@@ -72,14 +72,15 @@ pub fn share_limit(isl: &mut Island, i: usize) {
     w.limit_elsewhere = if native { bonus - own_b } else { 0 };
 }
 
-/// `IslandRef::gear_above` der Stufe `i`: Oben liegt mehr, als schon Bürger holen, die Stufe hat keine eigene Werkstatt und
+/// `IslandRef::gear_above` der Stufe `i`: Oben liegt mehr, als schon Bürger holen, in den Regalen der Stufe liegt nichts und
 /// eine gebaute Treppe nach oben; nur mit nativen Regeln.
 pub fn gear_above(isl: &Island, i: usize) -> bool {
     if i == 0 || !isl.values().native_rules {
         return false;
     }
     let w = &isl.stages[i];
-    let own = w.sites.iter().any(|s| s.kind == "workshop" && s.state == "built");
+    // B-1511: Eine eigene Werkstatt hält die Bürger nur, solange hier etwas bereitliegt
+    let own = w.sites.iter().any(|s| has_shelf(s) && s.hammers + s.bows + s.swords > 0);
     !own && built_stairs(w, "stairsUp").is_some() && surface_gear(isl)
 }
 

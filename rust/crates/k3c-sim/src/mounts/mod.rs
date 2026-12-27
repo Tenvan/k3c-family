@@ -63,11 +63,22 @@ pub fn stamina_of(w: &World, pi: usize) -> (f64, f64, f64, f64) {
     (max, s.drain_per_sec, s.regen_per_sec, s.resume_at)
 }
 
+/// Langsamer (Units je Sekunde) steht das Pferd; so viel schneller erholt es sich dann auf Gras.
+const GRAZE_SPEED: f64 = 0.1;
+const GRAZE_FACTOR: f64 = 3.0;
+
 /// Schritt der Ausdauer (AU1): Galopp (`gallop`) verbraucht, sonst lädt sie auf; leer sperrt den Galopp bis `resumeAt`.
 /// Gibt zurück, ob der Galopp in diesem Schritt gilt (nicht gesperrt).
 pub fn step_stamina(w: &mut World, pi: usize, gallop: bool, dt: f64) -> bool {
     let (max, drain, regen, resume) = stamina_of(w, pi);
+    let grass = w.biome.depth == 0;
     let p = &mut w.players[pi];
+    // B-1515: Im Stand auf Gras grast das Pferd und erholt sich schneller
+    let regen = if grass && !gallop && p.vx.abs() < GRAZE_SPEED {
+        regen * GRAZE_FACTOR
+    } else {
+        regen
+    };
     let mut active = gallop && !p.exhausted;
     if active {
         p.stamina_used += drain * dt;

@@ -9,6 +9,8 @@ pub const FOUNTAIN_HEIGHT: f64 = 96.0;
 
 /// `coin_pose` liefert Ort und Höhe (Spiel-Pixel über dem Boden) der Münze zum Zeitpunkt now; `shown` ist false, solange
 /// die Münze noch in der Truhe liegt (vor LaunchAt). Eine Münze ohne Fontäne liegt bei X.
+pub const THROW_HEIGHT: f64 = 40.0;
+
 pub fn coin_pose(c: &Coin, now: f64) -> (f64, f64, bool) {
     if c.lands_at <= c.launch_at || now >= c.lands_at {
         return (c.x, 0.0, true);
@@ -17,9 +19,15 @@ pub fn coin_pose(c: &Coin, now: f64) -> (f64, f64, bool) {
         return (c.from_x, 0.0, false);
     }
     let u = (now - c.launch_at) / (c.lands_at - c.launch_at);
+    // B-1478: Der Wurf aus der Hand ist kurz und flach, die Truhe wirft hoch
+    let height = if c.lands_at - c.launch_at < 0.5 {
+        THROW_HEIGHT
+    } else {
+        FOUNTAIN_HEIGHT
+    };
     (
         c.from_x + (c.x - c.from_x) * u,
-        4.0 * FOUNTAIN_HEIGHT * u * (1.0 - u),
+        4.0 * height * u * (1.0 - u),
         true,
     )
 }

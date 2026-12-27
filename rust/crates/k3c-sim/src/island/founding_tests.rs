@@ -236,3 +236,18 @@ fn die_anwerbe_muenze_bleibt_fuer_den_landstreicher() {
     let dt = 0.1;
     assert!(!crate::unit::fetch::fetch_coin(w, &v, ti, dt), "sonst fehlt das Schild");
 }
+
+/// B-1479: Die Welten-Datei bestimmt die Start-Hämmer; ohne Hammer legt die Burg trotzdem einen ab.
+#[test]
+fn start_haemmer_je_insel() {
+    let mut w = crate::world::testutil::quiet_world();
+    w.drops.clear();
+    w.unfounded = true;
+    w.start_hammers = Some(0);
+    crate::island::founding::found(&mut w);
+    assert!(w.drops.is_empty());
+    let v = crate::world::vals(&w);
+    w.troops.clear();
+    crate::unit::hammer::spare_hammer(&mut w, &v);
+    assert_eq!(w.drops.len(), usize::from(v.hub.castle_spare_hammer));
+}

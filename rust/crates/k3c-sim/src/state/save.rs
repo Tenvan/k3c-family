@@ -122,6 +122,9 @@ pub struct HubSave {
     /// Gefallene Landstreicher-Lager (B-1448).
     #[serde(rename = "campsGone", skip_serializing_if = "Vec::is_empty")]
     pub camps_gone: Vec<f64>,
+    /// B-1501: Lager, die schon Wächter-Bäume verloren haben, mit den stehenden.
+    #[serde(rename = "campGuards", default, skip_serializing_if = "Vec::is_empty")]
+    pub camp_guards: Vec<crate::unit::camp_guard::CampGuards>,
 }
 
 /// Go: `PlayerSave`, das Gold eines Spielerplatzes.
@@ -336,6 +339,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     h.guards_cleared = guards_cleared_keys(w);
     h.portals_down = w.portals_down.clone();
     (h.fallen, h.camps_gone) = (w.fallen.clone(), w.camps_gone.clone());
+    h.camp_guards = crate::unit::camp_guard::save_guards(w);
     h.shields = w.combat.shields + count_fetching(w);
     h
 }

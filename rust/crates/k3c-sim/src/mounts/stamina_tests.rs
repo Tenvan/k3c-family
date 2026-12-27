@@ -133,3 +133,19 @@ fn ausdauer_bleibt_im_spielstand_und_alte_staende_laden_voll() {
         "alter Stand: volle Ausdauer"
     );
 }
+
+/// B-1515: Im Stand auf Gras erholt sich das Pferd dreimal so schnell wie im Trab und wie unter Tage.
+#[test]
+fn grasendes_pferd_erholt_sich_dreimal_so_schnell() {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 2);
+    let w = &mut isl.stages[0];
+    let mut recovered = |depth: i64, vx: f64| {
+        w.biome.depth = depth;
+        (w.players[0].vx, w.players[0].stamina_used) = (vx, 100.0);
+        step_stamina(w, 0, false, 1.0);
+        100.0 - w.players[0].stamina_used
+    };
+    let (grazing, trotting, below) = (recovered(0, 0.0), recovered(0, 3.0), recovered(1, 0.0));
+    assert!((grazing - 3.0 * trotting).abs() < 1e-9 && (below - trotting).abs() < 1e-9);
+}

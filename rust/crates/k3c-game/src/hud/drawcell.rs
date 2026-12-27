@@ -47,6 +47,9 @@ impl Hud {
         // Unter Skill-Seite und Karte bleibt es still: Goldschrift läge sonst über der Karte (eigene Ausschnitte)
         if trophy.is_none() && skills.is_none() {
             self.draw_lean(dst, &st, c, k, (font.as_deref_mut(), title.as_deref_mut()), &icons);
+            if !st.lean.dark {
+                super::dayclock::draw(dst, c, k, st.lean.dial);
+            }
         }
         if let Some(trophy) = trophy {
             let mut seat = std::mem::take(&mut self.chart.seats[i]);
