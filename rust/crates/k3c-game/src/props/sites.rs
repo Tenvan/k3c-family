@@ -55,7 +55,8 @@ pub fn offers_price(kind: &str, state: &str, payable: bool, shelf: i64) -> bool 
     if state == "unpaid" {
         return payable;
     }
-    state == "built" && shelf < shelf_rack(kind)
+    // B-1514: der Mauer-Ausbau zeigt seinen Preis wie ein Bau
+    state == "built" && (shelf < shelf_rack(kind) || (kind == "wall" && payable))
 }
 
 /// `shelf_rack` ist die Regalgröße des Herstellers: Bogner Bögen, Werkstatt Hämmer (B-951); 0 für jeden anderen Platz.

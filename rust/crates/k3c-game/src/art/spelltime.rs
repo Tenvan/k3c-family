@@ -210,7 +210,15 @@ mod flight_tests {
     /// B-1506: Anzeige und Simulation rechnen mit derselben Flugzeit.
     #[test]
     fn flugzeit_wie_in_der_simulation() {
-        for skill in ["fireball", "meteor", "iceWall", "lightningStorm", "heal", "groupHeal", "resurrection"] {
+        for skill in [
+            "fireball",
+            "meteor",
+            "iceWall",
+            "lightningStorm",
+            "heal",
+            "groupHeal",
+            "resurrection",
+        ] {
             let flight = k3c_sim::skills::impact::flight(skill);
             assert_eq!(flight, Some(spell_time(skill).hit), "{skill}");
         }

@@ -59,7 +59,7 @@ fn offers_price_faelle() {
     let cases = [
         ("wall", "unpaid", false, 0, false),
         ("wall", "unpaid", true, 0, true),
-        ("wall", "built", true, 0, false),
+        ("wall", "built", true, 0, true),
         ("bowyer", "built", false, 0, true),
         ("bowyer", "built", false, rack, false),
         ("workshop", "built", false, 0, true),
@@ -191,4 +191,10 @@ fn material_rechnung() {
     tx.get(&k, counting);
     tx.get(&k, counting);
     assert_eq!(CALLS.load(Ordering::SeqCst), 1, "Text mehrfach gebaut");
+}
+
+#[test]
+fn mauer_ausbau_zeigt_den_preis() {
+    assert!(offers_price("wall", "built", true, 0));
+    assert!(!offers_price("wall", "built", false, 0));
 }
