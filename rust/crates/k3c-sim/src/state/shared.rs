@@ -167,6 +167,8 @@ pub struct CombatRuntime {
     pub horn_at: [Option<f64>; 2],
     /// B-1506: gewirkte Zauber, die noch fliegen
     pub casts: Vec<PendingCast>,
+    /// B-1506: Zielort, während ein angekommener Flächenzauber wirkt
+    pub aim: Option<f64>,
 }
 
 /// Ein Zauber auf dem Weg: Wirkung, Wirkender und der Ort, auf den er gezielt ist.

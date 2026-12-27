@@ -3,7 +3,7 @@
 use k3c_sim::state::Site;
 
 use super::buildings::Look;
-use super::data::{build_cost, materials, upgrade_cost};
+use super::data::{materials, ruin_cost, upgrade_cost};
 use super::plan::{GOLD, Item, POOR_RED, Planner, Shape};
 use super::plan_board::{Kind, OVER_KING};
 use super::plan_cost::{TEXT, resource_icon};
@@ -75,6 +75,8 @@ impl Planner {
     /// Material.
     pub fn site_status(&mut self, s: &Site, r: WaitReason, state: &str, n: i64) {
         let n = if s.state == "built" { s.level.max(1) } else { n };
+        // B-1513: negatives `n` = Ruine der Stufe -n, sie kostet die Hälfte
+        let n = if s.fallen > 0 { -s.fallen } else { n };
         let key = TextKey {
             kind: s.kind.clone(),
             state: state.to_string(),
@@ -85,7 +87,7 @@ impl Planner {
         let cost = if s.state == "built" {
             upgrade_cost(&s.kind, n).unwrap_or_default()
         } else {
-            build_cost(&s.kind, n)
+            ruin_cost(&s.kind, n)
         };
         let need = materials(&cost).first().copied().unwrap_or("");
         self.with_text(key, |p, text| p.wait_board(s.x, r, text, need));

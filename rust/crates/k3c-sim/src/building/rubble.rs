@@ -3,7 +3,7 @@
 use crate::events::unit_x;
 use crate::state::common::event;
 use crate::state::{World, WorldValues};
-use k3c_data::buildings::Cost;
+use k3c_data::buildings::{BuildingData, Cost};
 use serde_json::json;
 
 /// Stufe, die der zerstörte Platz als Ruine behält; `0`: keine Ruine.
@@ -16,9 +16,13 @@ pub fn fallen_level(v: &WorldValues, level: i64, fallen: i64, was_built: bool, k
 
 /// Halber Preis der Stufe `level`, je Gut aufgerundet.
 pub fn rebuild_cost(v: &WorldValues, kind: &str, level: i64) -> Cost {
-    let Some(b) = v.buildings.get(kind) else {
-        return Cost::default();
-    };
+    v.buildings
+        .get(kind)
+        .map_or_else(Cost::default, |b| half_price(b, level))
+}
+
+/// `rebuild_cost` für die Gebäudewerte `b` (auch die Anzeige).
+pub fn half_price(b: &BuildingData, level: i64) -> Cost {
     let upgrade = usize::try_from(level - 1)
         .ok()
         .filter(|i| *i > 0)
@@ -31,7 +35,7 @@ pub fn rebuild_cost(v: &WorldValues, kind: &str, level: i64) -> Cost {
         stone: half(c.stone),
         copper: half(c.copper),
         iron: half(c.iron),
-        ..c.clone()
+        crystal: half(c.crystal),
     }
 }
 

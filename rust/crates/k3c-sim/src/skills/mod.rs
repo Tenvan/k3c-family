@@ -108,7 +108,7 @@ fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: 
     // B-1506: Ein fliegender Zauber wirkt erst beim Einschlag; ob er ein Ziel hat, zeigt ein Probelauf
     let flight = impact::flight(&s.id).filter(|_| v.native_rules);
     let tried = match flight {
-        Some(_) => cast_effect(&mut w.clone(), pi, &e),
+        Some(_) => Some(impact::has_target(w, pi, &e)),
         None => cast_effect(w, pi, &e),
     };
     match tried {

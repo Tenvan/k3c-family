@@ -2,7 +2,9 @@
 //! (`k3c-game` › `art::spelltime`).
 
 use super::cast_effect;
+use super::caster::spell_center;
 use crate::state::World;
+use crate::state::shared::CROWN_ENEMY;
 use crate::state::shared::PendingCast;
 use k3c_data::monarch::SkillEffect;
 
@@ -16,6 +18,23 @@ pub fn flight(skill: &str) -> Option<f64> {
         "heal" => Some(0.25),
         "groupHeal" | "resurrection" => Some(0.35),
         _ => None,
+    }
+}
+
+/// Ob der fliegende Zauber `e` von `pi` jetzt ein Ziel hat; ohne Ziel kostet er nichts (B-321).
+pub(super) fn has_target(w: &World, pi: usize, e: &SkillEffect) -> bool {
+    let px = w.players[pi].x;
+    match e.r#type.as_str() {
+        "areaDamage" | "slow" | "damageOverTime" => spell_center(w, pi, e).is_some(),
+        "heal" => {
+            let hurt = |t: &crate::state::Troop| t.hp > 0.0 && t.hp < t.max_hp;
+            w.troops.iter().any(|t| hurt(t) && (t.x - px).abs() <= e.range)
+        }
+        "reviveCrown" => w.players.iter().any(|q| {
+            let lies = |c: &crate::state::Crown| c.state != CROWN_ENEMY && (c.x - px).abs() <= e.radius;
+            q.crown.as_ref().is_some_and(lies)
+        }),
+        _ => true,
     }
 }
 
@@ -57,14 +76,12 @@ fn land(w: &mut World, c: &PendingCast) {
         return;
     };
     let here = w.players[pi].x;
-    let mut e = c.effect.clone();
-    if c.area {
-        e.range = e.radius;
-    }
     w.players[pi].x = c.x;
+    w.combat.aim = c.area.then_some(c.x);
     for _ in 0..=u8::from(c.echo) {
-        let _ = cast_effect(w, pi, &e);
+        let _ = cast_effect(w, pi, &c.effect);
     }
+    w.combat.aim = None;
     w.players[pi].x = here;
 }
 

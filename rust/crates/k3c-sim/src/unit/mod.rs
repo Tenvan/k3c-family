@@ -299,10 +299,8 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     if progress >= 1.0 && upgrading {
         finish_upgrade(w, sid);
         w.troops[ti].job = None;
-    } else if progress >= 1.0 {
-        if crate::building::rubble::finish_build(w, sid, hp) {
-            w.troops[ti].job = None;
-        }
+    } else if progress >= 1.0 && crate::building::rubble::finish_build(w, sid, hp) {
+        w.troops[ti].job = None;
     }
 }
 
