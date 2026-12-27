@@ -96,7 +96,7 @@ use crate::state::common::{danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
     add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, next_level, outpost_job, pure,
-    repair, scatter_coins, unit_x, upgrade_job, vagrants_at, values, wander_radius,
+    repair, scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
 };
 use crate::state::{Job, World, WorldValues};
 use archer::step_archer;
@@ -300,18 +300,9 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         finish_upgrade(w, sid);
         w.troops[ti].job = None;
     } else if progress >= 1.0 {
-        let Some(s) = w.site_mut(sid) else {
-            return;
-        };
-        s.state = "built".into();
-        s.build_progress = 1.0;
-        s.hp = hp;
-        s.max_hp = hp;
-        s.worker_id = None;
-        let (kind, x) = (s.kind.clone(), s.x); // einmal je gebautem Platz
-        w.troops[ti].job = None;
-        w.events
-            .push(event(json!({"type": "built", "kind": kind, "x": unit_x(x)})));
+        if crate::building::rubble::finish_build(w, sid, hp) {
+            w.troops[ti].job = None;
+        }
     }
 }
 

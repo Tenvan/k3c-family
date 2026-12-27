@@ -325,6 +325,7 @@ pub fn destroy_site(w: &mut World, id: i64) {
         return;
     };
     let (kind, x, sid, was_built) = (s.kind.clone(), s.x, s.id, s.state == "built");
+    let (s_level, s_fallen) = (s.level, s.fallen);
     let max_hp = v.buildings.get(&kind).map_or(0.0, |b| b.hp);
     let fresh = Site {
         id: sid,
@@ -333,6 +334,7 @@ pub fn destroy_site(w: &mut World, id: i64) {
         state: "unpaid".to_string(),
         max_hp,
         ruin: is_ruin(w, &kind, x),
+        fallen: crate::building::rubble::fallen_level(&v, s_level, s_fallen, was_built, &kind),
         ..Default::default()
     };
     if let Some(s) = w.site_mut(id) {

@@ -85,6 +85,9 @@ pub fn level_of(w: &World, s: &Site) -> i64 {
 pub fn site_cost(w: &World, isl: Option<&IslandRef>, s: &Site) -> Cost {
     let v = vals(w);
     let b = v.buildings.get(&s.kind);
+    if s.fallen > 0 {
+        return cheap(isl, &crate::building::rubble::rebuild_cost(&v, &s.kind, s.fallen));
+    }
     let by = usize::try_from(w.biome.depth)
         .ok()
         .and_then(|d| b.and_then(|b| b.cost_by_depth.get(d)));
