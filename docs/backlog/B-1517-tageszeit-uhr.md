@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, PR 994: Ring mit vier gleich großen Vierteln (`hud/dayclock.rs`), gezeichnet ohne Grafik-Asset. Abnahme am PC offen.

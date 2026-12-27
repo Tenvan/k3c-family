@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, PR 994: Die Werkzeuge im Regal stehen größer und zentriert in einer Reihe, vor dem Gebäude. Abnahme am PC offen.

@@ -67,3 +67,5 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 ## Notizen
 
 Zuruf während der Abnahme am 2026-12-27.
+
+2026-12-27: Schon durch B-1508 gelöst, Tests in `unit/attack_work_tests.rs` belegen es (PR 994). Abnahme am PC offen.

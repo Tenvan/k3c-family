@@ -65,3 +65,5 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 ## Notizen
 
 Zuruf während der Abnahme am 2026-12-27.
+
+2026-12-27, PR 994: Die Münze fliegt 0,32 s im Bogen, von 0,6 Units hinter dem Monarchen bis unter ihn. Abnahme am PC offen.

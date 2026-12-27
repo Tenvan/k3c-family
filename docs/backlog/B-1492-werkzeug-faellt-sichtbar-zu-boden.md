@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, PR 994: Liegendes Werkzeug wird mit dem Zeichen seines Berufs gezeichnet. Abnahme am PC offen.

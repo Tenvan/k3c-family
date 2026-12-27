@@ -66,3 +66,5 @@ Ob Bögen ebenfalls liegen bleiben: Ralfs Beobachtung schwankt (teils geholt, te
 ## Notizen
 
 Aufnahme 2026-12-26-3: 00:05:35, 00:06:11–00:06:22 (Clip clips/clip-371000-398000.webm), 00:07:34–00:07:43, 00:10:34–00:10:46, 00:14:33–00:14:49.
+
+2026-12-27: Durch frühere Umbauten erledigt; die Tests in `hammer_tests` belegen Herstellen, Holen und Aufheben. Liegendes Werkzeug wird seit B-1492 gezeichnet (PR 994). Abnahme am PC offen.

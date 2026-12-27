@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, PR 994: Neues optionales Spielstand-Feld `campGuards` hält die stehenden Wächter-Bäume. Alte Stände laden unverändert.

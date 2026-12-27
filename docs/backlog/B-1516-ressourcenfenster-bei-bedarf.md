@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, Entscheidung (Claude), PR 994: „In der Stadt“ heißt innerhalb der äußeren Mauer der Seite, ohne Mauer 15 Units um den Hub. Der Burg-Ausbau zählt mit. Abnahme am PC offen.
