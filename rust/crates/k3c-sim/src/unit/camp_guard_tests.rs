@@ -1,7 +1,7 @@
 //! HB1.4 (B-1187): Lager zwischen 2 bis 3 Bäumen, Zerstörung bei Rodung.
 //! B-1392: Lager nur an der Oberfläche und nur außerhalb der Mauern.
 
-use super::camp_guard::{GUARD_MAX, plant_camp_trees, step_native_rules};
+use super::camp_guard::{GUARD_MAX, GUARD_RADIUS, plant_camp_trees, step_native_rules};
 use crate::island::testutil::*;
 use crate::island::{add_island_player, create_island_in};
 use crate::state::{Camp, ResourceNode, World};
@@ -36,7 +36,7 @@ fn forest_world() -> World {
 fn trees_near(w: &World) -> usize {
     w.nodes
         .iter()
-        .filter(|n| n.kind == "tree" && (n.x - CAMP_X).abs() <= 4.0)
+        .filter(|n| n.kind == "tree" && (n.x - CAMP_X).abs() <= GUARD_RADIUS)
         .count()
 }
 
@@ -47,6 +47,8 @@ fn lager_ohne_baeume_bekommt_zwei_bis_drei() {
     plant_camp_trees(&mut w, &v);
     let n = trees_near(&w);
     assert!((2..=GUARD_MAX).contains(&n), "{n} Bäume am Lager");
+    // B-1498: im Lager selbst steht keiner
+    assert!(w.nodes.iter().all(|t| (t.x - CAMP_X).abs() >= 6.0));
 }
 
 #[test]

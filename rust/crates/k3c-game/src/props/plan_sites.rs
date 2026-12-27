@@ -184,16 +184,15 @@ impl Planner {
             return false;
         }
         // Bogner: Bogen, Werkstatt: Hammer (B-951)
+        // B-1497: das Spiel läuft mit nativen Regeln, die Werkstatt baut den Gürtel (wie `place_product`)
         let price = if s.kind == "workshop" {
-            values()
-                .buildings
-                .get("workshop")
-                .map(|b| b.hammer_cost.clone())
-                .unwrap_or_default()
+            k3c_sim::unit::hammer::belt_cost()
         } else {
             values().archer_cost.clone()
         };
-        let Some(info) = info.filter(|_| self.tagged(s.id) && shelf_of(s) < shelf_rack(&s.kind)) else {
+        // B-1500: ist das Regal samt dem Stück in Arbeit voll, steht nichts mehr da
+        let held = shelf_of(s) + i64::from(s.craft_done > 0.0);
+        let Some(info) = info.filter(|_| self.tagged(s.id) && held < shelf_rack(&s.kind)) else {
             return false;
         };
         let mut total = cost_of(&price, "gold");

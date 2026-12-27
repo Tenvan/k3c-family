@@ -26,7 +26,7 @@ pub const HEAP_OFFSET: f64 = 8.0;
 pub const CASTLE_OFFSET: f64 = 4.0;
 /// Plätze der drei freien Landstreicher zur Hub-Mitte, Units.
 const VAGRANTS: [f64; 3] = [-4.0, 4.0, -12.0];
-/// So viel nimmt der Monarch selbst vom Haufen: 3 für das Schild, 3 für die Landstreicher.
+/// So viel braucht der Anfang (3 Schild, 3 Landstreicher); nach einer Überfahrt füllt der Haufen bis dahin auf.
 const ALLOWANCE: i64 = 6;
 /// Last eines Handwerkers je Gang.
 const LOAD: i64 = 10;
@@ -120,12 +120,12 @@ pub fn drop_hammers(w: &mut World, n: i64) {
     }
 }
 
-/// Ein Monarch am Münzhaufen nimmt je Takt eine Münze, insgesamt höchstens `ALLOWANCE`; den Rest holen die Handwerker.
+/// Ein Monarch am Münzhaufen nimmt je Takt eine Münze, so viel wie liegt und in den Beutel passt (B-1495).
 pub fn take_from_heap(w: &mut World, v: &WorldValues) {
     take_from_castle(w, v);
     let short = missing_for_sign(w, v);
     w.gold_pile = w.gold_pile.max(short); // nie eine Sackgasse: fürs Schild liegt immer genug da
-    if w.gold_pile <= 0 || (w.heap_left <= 0 && short == 0) {
+    if w.gold_pile <= 0 {
         return;
     }
     let x = w.hub_x + HEAP_OFFSET;
@@ -140,7 +140,6 @@ pub fn take_from_heap(w: &mut World, v: &WorldValues) {
     };
     p.gold += 1;
     w.gold_pile -= 1;
-    w.heap_left = (w.heap_left - 1).max(0);
 }
 
 /// Was den Monarchen zusammen am Schild noch fehlt; 0 nach der Gründung.
@@ -163,8 +162,7 @@ pub(crate) fn spare_gold(w: &World, v: &WorldValues) -> i64 {
     let held = (w.players.iter().filter(|p| crowned(p) && !p.free))
         .map(|p| p.gold)
         .sum::<i64>();
-    let heap = w.heap_left.min(w.gold_pile).max(0);
-    held + heap + w.coins.len() as i64 - (cost - paid)
+    held + w.gold_pile.max(0) + w.coins.len() as i64 - (cost - paid)
 }
 
 /// Das Gold, das die Handwerker zur Burg getragen haben, nimmt der Monarch dort Münze um Münze.

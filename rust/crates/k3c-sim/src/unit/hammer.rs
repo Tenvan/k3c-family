@@ -54,14 +54,13 @@ pub struct PlaceProduct {
     pub product: Product,
 }
 
-/// ECO1.3 (B-1193): Der Preis des Werkzeuggürtels, den die Werkstatt statt des Einzelhammers herstellt: 30 Holz, 10 Stein,
+/// ECO1.3 (B-1193): Der Preis des Werkzeuggürtels, den die Werkstatt statt des Einzelhammers herstellt: 30 Holz (seit dem 27.12. ohne Stein, B-1500),
 /// 3 Gold. Native Regel (`WorldValues::native_rules`), die Zahlen stehen als Werte der Regel hier, weil `buildings.json`
 /// mit Go geteilt ist (Go-Golden). Der Gürtel enthält Hammer, Spitzhacke und Axt; er ist das, was `Troop::hammer` und das
 /// Regal `Site::hammers` (Art `hammer`) zählen, die Namen bleiben wegen der Go-Parität.
 pub fn belt_cost() -> Cost {
     Cost {
         wood: 30,
-        stone: 10,
         gold: 3,
         ..Cost::default()
     }

@@ -48,7 +48,7 @@ fn frische_insel_hat_nur_schild_haufen_und_drei_landstreicher() {
 }
 
 #[test]
-fn der_monarch_nimmt_sechs_muenzen_vom_haufen() {
+fn der_monarch_nimmt_alles_was_liegt() {
     let (_, mut isl) = fresh();
     let w = &mut isl.stages[0];
     let v = crate::world::values_room::values(w);
@@ -56,7 +56,9 @@ fn der_monarch_nimmt_sechs_muenzen_vom_haufen() {
     for _ in 0..20 {
         take_from_heap(w, &v);
     }
-    assert_eq!((w.players[0].gold, w.gold_pile), (ALLOWANCE, 100 - ALLOWANCE));
+    let got = w.players[0].gold;
+    assert!(got > ALLOWANCE, "mehr als die alte Grenze");
+    assert_eq!(got + w.gold_pile, 100);
 }
 
 #[test]

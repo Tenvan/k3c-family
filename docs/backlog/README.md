@@ -70,6 +70,13 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1492](B-1492-werkzeug-faellt-sichtbar-zu-boden.md) | SIM | Problem | mittel | eingeplant | NW21 | Ein getroffener Bürger lässt sein Werkzeug sichtbar fallen |
 | [B-1493](B-1493-intro-musik-passend-zur-szene.md) | CLI | Idee | mittel | eingeplant | NW22 | Im Intro spielt zu jeder Szene die passende Musik |
 | [B-1494](B-1494-dev-stand-bietet-alle-welten.md) | CLI | Problem | hoch | eingeplant | NW22 | Der Entwickler-Stand bietet alle Welten an |
+| [B-1495](B-1495-monarch-nimmt-kein-gold-vom-haufen.md) | SIM | Problem | hoch | eingeplant | NW21 | Der Monarch kann das Startgold nicht vom Haufen nehmen |
+| [B-1496](B-1496-im-dorf-keine-muenze-abwerfbar.md) | SIM | Problem | hoch | eingeplant | NW21 | Im Dorf lässt sich keine Münze auf den Boden werfen |
+| [B-1497](B-1497-werkstatt-schild-nennt-falschen-preis.md) | CLI | Problem | hoch | eingeplant | NW22 | Das Schild an der Werkstatt nennt einen anderen Preis als den verlangten |
+| [B-1498](B-1498-lager-ist-baumfrei.md) | SIM | Problem | hoch | eingeplant | NW21 | Rund um ein Lager stehen keine Bäume |
+| [B-1499](B-1499-schiff-preis-als-muenzen.md) | CLI | Problem | mittel | eingeplant | NW22 | Am Schiff und überall steht der Preis als Münzreihen |
+| [B-1500](B-1500-hammer-ohne-stein-und-volles-regal-ohne-schild.md) | SIM | Problem | hoch | eingeplant | NW21 | Hammer kostet keinen Stein, volles Regal zeigt kein Einzahlsymbol |
+| [B-1501](B-1501-lager-waechter-nach-dem-laden.md) | SIM | Problem | mittel | eingeplant | NW21 | Nach dem Laden hat ein Lager wieder volle Wächter-Bäume |
 
 ## Archiv
 
