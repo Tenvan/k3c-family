@@ -135,6 +135,11 @@ impl<'a> Set<'a> {
             .retain(|n| n.kind != "tree" || n.x < from || n.x > to);
     }
 
+    /// Räumt Bauten zwischen `from` und `to` weg: Auf der Lichtung hält keine alte Mauer die Gegner auf.
+    pub fn raze(&mut self, from: f64, to: f64) {
+        self.world().sites.retain(|s| s.x < from || s.x > to);
+    }
+
     /// Gibt dem König die vier Fertigkeiten einer Klasse, alle bereit.
     pub fn school(&mut self, skills: [&str; 4]) {
         let king = self.king;

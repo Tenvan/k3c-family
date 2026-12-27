@@ -105,7 +105,7 @@ impl Game {
     /// Grund.
     pub(in crate::game) fn lay_ground(&mut self, c: &dyn Canvas) {
         let rise = match (self.frame.scenery, self.film.as_ref()) {
-            (Scenery::Menu, Some(film)) => Some(1.0 - film.bars()),
+            (Scenery::Menu, Some(film)) => Some(1.0 - film.hidden()),
             (Scenery::None, _) => self.painted_stage(c).then_some(1.0),
             _ => None,
         };
@@ -138,7 +138,7 @@ impl Game {
         !self.sim.active() && self.film.as_ref().is_some_and(|f| !f.ready())
     }
 
-    /// Zeichnet Balken, Schrift und Blende des Films über das Bild.
+    /// Zeichnet Schrift und Blende des Films über das Bild.
     pub(in crate::game) fn draw_curtain(&self, c: &mut dyn Canvas) {
         if self.frame.scenery == Scenery::None {
             return;

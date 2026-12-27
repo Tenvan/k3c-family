@@ -53,6 +53,13 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1475](B-1475-lager-infotext.md) | CLI | Idee | mittel | eingeplant | NW22 | Am Lager zeigt ein Hinweis, wie viele Landstreicher heute kamen und geholt wurden |
 | [B-1476](B-1476-lager-auf-dem-radar.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Lager der Landstreicher stehen auf dem Radar |
 | [B-1477](B-1477-musik-nur-sporadisch.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik spielt nur gelegentlich und zum Wechsel von Tag und Nacht |
+| [B-1478](B-1478-muenze-auf-den-boden-mit-wurf.md) | CLI | Idee | mittel | eingeplant | NW22 | Auf den Boden geworfene Münzen fliegen im Bogen wie beim Bezahlen |
+| [B-1479](B-1479-startvorrat-je-insel.md) | SIM | Idee | mittel | eingeplant | NW21 | Der Startvorrat ist je Insel in der Welten-Datei einstellbar, Gebäude entstehen leer |
+| [B-1480](B-1480-muenzwurf-setzt-kurz-aus.md) | SIM | Problem | mittel | eingeplant | NW21 | Der Münzwurf auf den Boden setzt trotz vollem Beutel kurz aus |
+| [B-1481](B-1481-ausbildung-an-der-burg-verstaendlich.md) | CLI | Problem | mittel | eingeplant | NW22 | Man versteht, was Bergmann, Baumeister und Handwerksmeister bringen |
+| [B-1482](B-1482-baumeister-arbeiten-beim-angriff.md) | SIM | Problem | hoch | eingeplant | NW21 | Baumeister arbeiten beim Angriff weiter, solange kein Feind nah ist |
+| [B-1483](B-1483-berufe-wechseln-von-selbst.md) | SIM | Idee | hoch | eingeplant | NW21 | Bürger holen sich Werkzeug selbst und wechseln je nach Bedarf zwischen den Berufen |
+| [B-1484](B-1484-baumreihe-bis-zur-grossen-lichtung.md) | SIM | Problem | hoch | eingeplant | NW21 | Eine Baumreihe reicht bis zur nächsten größeren Lichtung |
 
 ## Archiv
 

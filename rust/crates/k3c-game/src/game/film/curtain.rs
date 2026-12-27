@@ -1,4 +1,4 @@
-//! Alles, was über dem Filmbild liegt: Kinobalken, Zeile, Titel und Blende. Farben und Schrift wie im gemalten Menü.
+//! Alles, was über dem Filmbild liegt: Zeile, Titel und Blende. Farben und Schrift wie im gemalten Menü.
 
 use k3c_platform::{Canvas, Rect};
 
@@ -8,8 +8,8 @@ use crate::menu::scenic;
 use crate::view::cell::rect;
 use crate::view::screen::Z_VEIL;
 
-/// Höhe eines Balkens als Anteil des Bilds.
-const BAR: f32 = 0.075;
+/// Abstand der Zeile vom unteren Rand als Anteil der Bildhöhe.
+const FOOT: f64 = 0.04;
 /// Schriftgrößen als Anteil der Bildhöhe.
 const LINE_SIZE: f64 = 0.032;
 /// Tinte: warmes Weiß.
@@ -34,20 +34,15 @@ fn centered(c: &mut dyn Canvas, font: &mut Font, text: &str, y: f64, size: f64, 
     font.draw(c, text, x, y, size, ink(color, k));
 }
 
-/// Zeichnet Balken, Zeile, Titel und Blende über das fertige Bild.
+/// Zeichnet Zeile, Titel und Blende über das fertige Bild.
 pub fn draw(film: &Film, c: &mut dyn Canvas, lib: Option<&mut Library>, lang: &str) {
     let (w, h) = c.size();
     #[allow(clippy::cast_possible_truncation)]
-    let (bars, veil) = (film.bars() as f32, (film.veil() - film.cover()) as f32);
-    if bars > 0.0 {
-        let bh = h * BAR * bars;
-        c.rect(Rect::new(0.0, 0.0, w, bh), [0.0, 0.0, 0.0, 1.0]);
-        c.rect(Rect::new(0.0, h - bh, w, bh), [0.0, 0.0, 0.0, 1.0]);
-    }
+    let veil = (film.veil() - film.cover()) as f32;
     if let Some(lib) = lib.filter(|l| !l.font.fallback) {
         let hh = f64::from(h);
         if let Some((text, k)) = film.line(lang) {
-            let y = hh * (1.0 - f64::from(BAR) / 2.0 - LINE_SIZE * 0.62);
+            let y = hh * (1.0 - FOOT - LINE_SIZE);
             centered(c, &mut lib.font, text, y, hh * LINE_SIZE, (PALE, k));
         }
         let k = film.title();

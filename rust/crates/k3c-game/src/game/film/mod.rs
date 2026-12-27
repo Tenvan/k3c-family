@@ -1,11 +1,12 @@
 //! Der Startfilm und die lebende Kulisse hinter dem Menü: eine eigene Insel im Speicher, unabhängig von der Sitzung der
 //! Spieler (keine Datei, kein Spielstand). `shots` ist das Drehbuch, `set` stellt eine Einstellung auf, `curtain`
-//! zeichnet Balken, Blenden und Schrift, `host` hängt den Film in die Schleife.
+//! zeichnet Blenden und Schrift, `host` hängt den Film in die Schleife.
 //!
 //! Nach der letzten Einstellung läuft dieselbe Welt ohne Schnitt als Kulisse weiter; auch nach einem beendeten Spiel.
 
 pub mod curtain;
 mod duels;
+mod flight;
 mod gags;
 mod host;
 pub mod set;
@@ -35,9 +36,7 @@ const SEED: &str = "drei-kronen";
 const DT: f64 = 1.0 / 30.0;
 /// Takte einer Blende am Schnitt.
 pub const CUT: i64 = 12;
-/// Takte einer kurzen Blende innerhalb der Einstellung (Zeitsprung), je Seite.
-const BLINK: i64 = 9;
-/// Takte, in denen die Balken am Ende aufgehen und das Menü erscheint.
+/// Takte, in denen am Ende das Menü erscheint.
 pub const RISE: i64 = 45;
 /// Tageszeit der Kulisse: Mitte und Ausschlag (langsam hin und zurück, ein Umlauf in `IDLE_TICKS`).
 const IDLE_SWING: f64 = 0.10;
@@ -68,12 +67,15 @@ pub struct Film {
     total: u64,
     /// Blende: 0 = offen, 1 = schwarz
     veil: f64,
-    /// Kulisse seit so vielen Takten (Balken gehen auf, Menü erscheint)
+    /// Kulisse seit so vielen Takten (Menü erscheint)
     risen: i64,
     /// B-1462: die laufende Einlage der Kulisse, die nächste und die Ruhe davor
     gag: Option<gags::Gag>,
     next_gag: usize,
     calm: i64,
+    /// Flug zur nächsten Einstellung, und das Ziel des Königs, der selbst dorthin reitet
+    flight: Option<flight::Flight>,
+    walk: Option<f64>,
 }
 
 impl Film {
@@ -98,6 +100,8 @@ impl Film {
             gag: None,
             next_gag: 0,
             calm: 0,
+            flight: None,
+            walk: None,
         };
         f.stage_shot();
         log::info("🚀 Film", &[("einstellungen", &SHOTS.len()), ("trailer", &trailer)]);
@@ -118,6 +122,7 @@ impl Film {
         self.isl.clone_from(&self.bare);
         self.tick = 0;
         (self.gag, self.calm) = (None, 0);
+        (self.flight, self.walk) = (None, None);
         let mut set = Set::new(&mut self.isl, &self.data, self.king);
         set.hour(shot.hours[0]);
         (shot.set)(&mut set);
@@ -136,10 +141,15 @@ impl Film {
             w.events.clear();
         }
         let mut set = Set::new(&mut self.isl, &self.data, self.king);
-        let cmd = match self.gag.as_mut() {
+        let mut cmd = match self.gag.as_mut() {
             Some(gag) => gag.play(&mut set),
+            // vor dem Aufbau unterwegs: die alte Einstellung tritt nicht mehr auf
+            None if self.flight.is_some() && t >= 0 => PlayerCommand::default(),
             None => act(&mut set, t),
         };
+        if let Some(ride) = self.walking() {
+            cmd = ride;
+        }
         let own = std::mem::take(&mut self.isl.stages[0].events); // Meldungen der Bühne, der Takt räumt sie sonst weg
         let mut cmds = vec![PlayerCommand::default(); usize::try_from(self.king).unwrap_or(0) + 1];
         if let Some(c) = cmds.last_mut() {
@@ -165,6 +175,7 @@ impl Film {
         match self.phase {
             Phase::Rolling => self.roll(),
             Phase::Leaving => {
+                self.fly(); // die Kamera fliegt unter der Blende weiter, sonst zittert sie
                 self.veil += 1.0 / CUT as f64;
                 if self.veil >= 1.0 {
                     self.shot = SHOTS.len() - 1;
@@ -218,21 +229,19 @@ impl Film {
     }
 
     fn roll(&mut self) {
+        if self.flight.is_some() {
+            self.fly();
+            return;
+        }
         let left = self.shot().ticks - self.tick;
         let last = self.shot + 1 == SHOTS.len();
         if last && left <= 0 {
             self.phase = Phase::Backdrop;
             return;
         }
-        let fall = if last { 0.0 } else { 1.0 - left as f64 / CUT as f64 };
-        let rise = 1.0 - self.tick as f64 / CUT as f64;
-        let blink = |t: &i64| 0.96 - (self.tick - t).abs() as f64 / BLINK as f64;
-        let blinks = self.shot().blinks.iter().map(blink).fold(0.0, f64::max);
-        self.veil = fall.max(rise).max(blinks).clamp(0.0, 1.0);
+        self.veil = (1.0 - self.total as f64 / CUT as f64).clamp(0.0, 1.0); // nur der Anfang blendet auf
         if left <= 0 {
-            self.shot += 1;
-            self.stage_shot();
-            self.veil = 1.0;
+            self.take_off();
         }
     }
 
@@ -254,6 +263,9 @@ impl Film {
 
     /// Gezeigte Tageszeit (0 … 4, `world::painted::heaven`).
     pub fn hour(&self) -> f64 {
+        if let Some(h) = self.flight_hour() {
+            return h;
+        }
         let [a, b] = self.shot().hours;
         let h = a + (b - a) * self.part(1.0);
         if self.phase == Phase::Backdrop {
@@ -270,8 +282,7 @@ impl Film {
         };
         let mut shown = w.clone();
         shown.cycle = cycle_of(self.hour()).unwrap_or(shown.cycle);
-        // Jede Einstellung ist ein eigener Wald: Was der Schnitt wegnimmt, fällt nicht erst noch um
-        shown.seed = format!("{SEED}-{}", self.shot);
+        shown.seed = SEED.to_string(); // ein Wald für die ganze Fahrt
         f.tick = self.total;
         f.scenery = if self.phase == Phase::Backdrop {
             Scenery::Menu
@@ -283,7 +294,7 @@ impl Film {
         } else {
             Tone::World
         };
-        if self.phase == Phase::Rolling {
+        if self.phase == Phase::Rolling && (self.flight.is_none() && self.tick >= 0) {
             f.events.extend(w.events.iter().map(|e| Event {
                 stage: 0,
                 tick: self.total,
@@ -309,26 +320,21 @@ impl Film {
         let Some(w) = f.world(c) else {
             return k;
         };
-        let at = |a: Anchor| match a {
-            Anchor::Hub(dx) => w.hub_x + dx,
-            Anchor::King(dx) => f.monarch(c.player).map_or(w.hub_x, |m| m.x) + dx,
-            Anchor::Camp(dx) => set::camp_x(w) + dx,
-            Anchor::Portal(dx) => set::portal_x(w) + dx,
-            Anchor::Wall(dx) => set::wall_x(w) + dx,
-            Anchor::Glade(dx) => set::glade_x(w) + dx,
-            Anchor::Lair(dx) => set::lair_x(w) + dx,
-        };
-        let t = self.part(alpha);
-        let t = t * t * (3.0 - 2.0 * t);
-        let [near, far] = self.shot().zoom;
-        k.scale *= near + (far - near) * t;
-        let [a, b] = self.shot().cam;
-        k.x = clamp_x(at(a) + (at(b) - at(a)) * t, half_units(&k), w.width_units);
+        let king = f.monarch(c.player).map_or(w.hub_x, |m| m.x);
+        let at = |a: Anchor| flight::anchor_x(w, king, a);
+        let (x, zoom) = self.flight_view(at, alpha).unwrap_or_else(|| {
+            let t = smooth(self.part(alpha));
+            let [near, far] = self.shot().zoom;
+            let [a, b] = self.shot().cam;
+            (at(a) + (at(b) - at(a)) * t, near + (far - near) * t)
+        });
+        k.scale *= zoom;
+        k.x = clamp_x(x, half_units(&k), w.width_units);
         k
     }
 
-    /// Wie weit die Kinobalken stehen (1 = ganz) und wie deutlich das Menü ist (0 … 1).
-    pub fn bars(&self) -> f64 {
+    /// Wie weit das Menü noch fehlt (1 = ganz im Film, 0 = ganz da).
+    pub fn hidden(&self) -> f64 {
         match self.phase {
             Phase::Backdrop => 1.0 - smooth(self.risen as f64 / RISE as f64),
             _ => 1.0,
