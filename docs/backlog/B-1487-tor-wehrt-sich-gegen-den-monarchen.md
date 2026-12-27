@@ -64,4 +64,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Offen: Reichweite und wie lange der Monarch dort sein muss.
+2026-12-27, Entscheidung (Claude), PR 994: Reichweite 5 Units, sofort, mit dem bisherigen Abstand zwischen Verteidiger-Wellen; nicht vor der Gründung der Burg. Abnahme am PC offen.

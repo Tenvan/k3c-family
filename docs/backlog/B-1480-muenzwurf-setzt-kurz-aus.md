@@ -65,3 +65,5 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 ## Notizen
 
 Zuruf während der Abnahme am 2026-12-27; noch nicht nachgestellt. Zweite Stelle (Bilder der Aufnahme-Taste 09:53:34 und 09:53:59, Kamera x 343): „Abbau“ mit Münze wird angeboten, laut Zuruf lässt sich trotzdem nicht markieren, auch bei den Bäumen daneben; ein Banner steht direkt dort. Vermutung: Banner oder ein anderes Zahlziel nimmt die Münze. Nicht geprüft.
+
+2026-12-27, PR 994: Ursache war jeder Bau in Zahlweite, der das Werfen sperrte. Ein neuer Tastendruck wirft jetzt auch daneben (Test `neuer_druck_wirft_neben_einem_bau`). Offen: ein Druck innerhalb von 0,25 s nach der letzten Münze verfällt neben Bauten. Die zweite Stelle (Abbau am Banner) ist nicht nachgestellt.

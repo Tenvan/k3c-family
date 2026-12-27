@@ -68,4 +68,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27, Entscheidung (Claude), PR 994: Eine eigene Werkstatt hält Bürger tieferer Stufen nur, solange dort etwas im Regal liegt. Abnahme am PC offen.
