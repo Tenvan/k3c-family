@@ -285,6 +285,7 @@ impl Film {
         shown.cycle = cycle_of(self.hour()).unwrap_or(shown.cycle);
         shown.seed = SEED.to_string(); // ein Wald für die ganze Fahrt
         f.tick = self.total;
+        f.voice = self.line(&f.settings.language).map(|l| l.0);
         f.scenery = if self.phase == Phase::Backdrop {
             Scenery::Menu
         } else {

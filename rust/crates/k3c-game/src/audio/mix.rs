@@ -118,6 +118,8 @@ pub struct Planner {
     hubs: Vec<HubMark>,
     next: Vec<HubMark>,
     ears: Vec<Ear>,
+    /// zuletzt gesprochener Intro-Satz (B-1520)
+    voice: Option<&'static str>,
 }
 
 /// Ein trockener Klang.
@@ -153,6 +155,7 @@ impl Planner {
             hubs: Vec::new(),
             next: Vec::new(),
             ears: Vec::new(),
+            voice: None,
         }
     }
 
@@ -172,6 +175,12 @@ impl Planner {
         self.mix.effect_bus = volume(f.settings.effects) * mx.effects;
         self.mix.music_bus = volume(f.settings.music) * mx.music;
         self.mix.ambient_bus = volume(f.settings.effects) * mx.ambient;
+        if f.voice != self.voice {
+            self.voice = f.voice;
+            if let Some(slot) = f.voice.and_then(super::voice::slot_of) {
+                self.add(sound(slot, 1.0));
+            }
+        }
         for c in &f.cues {
             let slot = cue_slot(c.kind);
             if !slot.is_empty() {
