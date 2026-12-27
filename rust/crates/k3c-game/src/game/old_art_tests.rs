@@ -28,12 +28,7 @@ use show::Show;
 use stage::Take;
 
 /// Was ohne gemaltes Bild erscheinen darf (Asset oder Form) und warum. Wer ein Stück malt, streicht hier seine Zeile.
-const ALLOWED: [(&str, &str); 4] = [
-    (
-        "Form Rect #ffd166 aus props/paint.rs",
-        "gewollt: Goldstrich ab 13 Münzen",
-    ),
-    ("Form Rect #000000 aus props/paint.rs", "gewollt: Grund des Goldstrichs"),
+const ALLOWED: [(&str, &str); 2] = [
     (
         "Form Vorlage aus hud/drawskills.rs",
         "gewollt: gesperrte Medaillons sind abgedunkelt",

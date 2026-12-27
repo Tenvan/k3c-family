@@ -5,7 +5,7 @@ use k3c_data::buildings::Cost;
 
 use super::buildings::Look;
 use super::data::{cost_of, materials};
-use super::plan::{GOLD, Item, POOR_RED, Planner, Shape, WHITE, px};
+use super::plan::{GOLD, Item, POOR_RED, Planner, Shape, px};
 use super::plan_board::{Kind, OVER_KING, wide};
 
 /// ICON_ANIM ist die Animation der Icons; `RESOURCE_ICONS` ordnet jedem Rohstoff sein Icon zu (wie `hud/icons.rs`;
@@ -86,31 +86,27 @@ pub(super) fn price_clr(enough: bool) -> [u8; 4] {
 }
 
 impl Planner {
-    /// Münz-Plätze (gefüllt = bezahlt): bis zwölf in einem flachen Bogen, mehr als eine Münze mit Zahl und Goldstrich; liefert
-    /// die Höhe der Zeile darüber.
+    /// Münz-Plätze (gefüllt = bezahlt): bis zwölf in einem flachen Bogen, mehr in Reihen zu zehn, unten zuerst gefüllt
+    /// (B-1499: jeder Preis steht als Münzen da); liefert die Höhe der Zeile darüber.
     pub(super) fn coin_bow(&mut self, x: f64, y: f64, total: i64, paid: i64) -> f64 {
-        const MOST: i64 = 12;
-        if total > MOST {
-            let share = paid as f64 / total as f64;
-            Planner::rect(&mut self.top, x, y, 3.0, 0.07, [0, 0, 0, 120]);
-            Planner::rect(&mut self.top, x - 1.5 * (1.0 - share), y, 3.0 * share, 0.07, GOLD);
-            let text = format!("{paid} / {total}");
-            let wide = 0.32 * text.len() as f64;
-            self.top_icon(
-                Look::new("icons/muenze-platz", "voll"),
-                x - wide / 2.0 - 0.1,
-                y + 0.17,
-                1.0,
-            );
-            self.label_sized(x + 0.45, y + 0.24, &text, WHITE, 0.72);
-            return y + 1.15;
+        const BOW_MOST: i64 = 12;
+        const PER_ROW: i64 = 10;
+        const ROW_STEP: f64 = 0.7;
+        let coin = |i: i64| Look::new("icons/muenze-platz", if i < paid { "voll" } else { "idle" });
+        if total > BOW_MOST {
+            let half = (PER_ROW - 1) as f64 / 2.0;
+            for i in 0..total {
+                let (row, col) = (i / PER_ROW, (i % PER_ROW) as f64);
+                self.top_icon(coin(i), x + COIN_STEP * (col - half), y + ROW_STEP * row as f64, 1.0);
+            }
+            let rows = (total + PER_ROW - 1) / PER_ROW;
+            return y + ROW_STEP * (rows - 1) as f64 + 0.95;
         }
         let half = (total - 1) as f64 / 2.0;
         for i in 0..total {
             let d = i as f64 - half;
             let bow = 0.022 * (half * half - d * d);
-            let coin = if i < paid { "voll" } else { "idle" };
-            self.top_icon(Look::new("icons/muenze-platz", coin), x + COIN_STEP * d, y + bow, 1.0);
+            self.top_icon(coin(i), x + COIN_STEP * d, y + bow, 1.0);
         }
         y + 0.022 * half * half + 0.95
     }

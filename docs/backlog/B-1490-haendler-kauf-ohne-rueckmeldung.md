@@ -61,8 +61,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+–
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Umgesetzt: Meldung „Px kauft beim Händler: n Ware für m Gold“ (beim Verkauf „verkauft“). Ware und Preis stehen wie bisher am Schild über dem Monarchen (B-1472) und in der Inselanzeige. Probe am PC offen (AC-02).

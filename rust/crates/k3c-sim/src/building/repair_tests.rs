@@ -70,7 +70,9 @@ fn reparatur_ohne_gold_und_material() {
     let bs = vals(&w).buildings["tower"].build_seconds;
     let done = |w: &World| w.sites[tower].hp >= w.sites[tower].max_hp;
     let took = run_until(&mut w, 3.0 * bs, &done);
-    let half = bs / 2.0;
+    // B-1483: der Gürtel bringt den Baumeister-Faktor
+    let half =
+        bs / 2.0 / crate::unit::professions::profession_of(&vals(&w).troops, "builder").map_or(1.0, |p| p.work_factor);
     assert!(
         took >= half - DT && took <= half + 0.5,
         "Reparatur dauerte {took:.2} s, erwartet die halbe Bauzeit {half} s"

@@ -46,6 +46,11 @@ fn price(p: &Planner) -> Option<String> {
         .map(|it| it.text.clone())
 }
 
+/// Die Münz-Plätze des Schilds (B-1499: jeder Preis steht als Münzen da).
+fn coins(p: &Planner) -> usize {
+    p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count()
+}
+
 #[test]
 fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
     let mut p = Planner::new(Some(StubSheets::rc()));
@@ -57,7 +62,7 @@ fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
 fn fehlt_einem_monarchen_das_tier_steht_es_mit_preis_am_gatter() {
     for mounts in [vec![""], vec!["camel", ""], vec!["sengokuHorse", "camel"]] {
         let p = plan(&world(&mounts));
-        assert_eq!(price(&p).as_deref(), Some("0 / 30"), "Preis bei {mounts:?}");
+        assert_eq!(coins(&p), 30, "Preis bei {mounts:?}");
         assert!(p.body.len() >= 2, "Gatter und Tier bei {mounts:?}");
     }
 }

@@ -8,6 +8,7 @@
 
 use super::data::building_info;
 use super::texts::{name_of, tf, tr};
+use super::values::res_name;
 use crate::view::frame::Event;
 use k3c_sim::state::Event as SimEvent;
 
@@ -36,6 +37,15 @@ pub fn event_text(lang: &str, e: &Event) -> String {
         "skillPoint" | "castleFallen" | "stageSafe" => tr(lang, &key).to_string(),
         "crownStolen" | "crownTaken" | "crownRestored" | "crownPickedUp" | "crownFallen" => {
             tf(lang, &key, &[("p", (int_of(d, "player") + 1).into())])
+        }
+        // B-1490: der Kauf beim Händler ist sonst nicht zu sehen
+        "traded" => {
+            let amount = int_of(d, "amount");
+            let key = if amount < 0 { "ev.sold" } else { "ev.traded" };
+            let res = res_name(lang, &str_of(d, "resource"));
+            let kv = [("p", (int_of(d, "player") + 1).into()), ("n", amount.abs().into())];
+            let gold = ("gold", int_of(d, "gold").abs().into());
+            tf(lang, key, &[kv[0].clone(), kv[1].clone(), gold, ("res", res.into())])
         }
         "destroyed" => tf(lang, &key, &[("name", site_name(lang, &str_of(d, "kind")).into())]),
         _ => String::new(),
@@ -108,6 +118,7 @@ pub fn worth_a_note(e: &Event) -> bool {
             | "crownRestored"
             | "crownStolen"
             | "crownTaken"
+            | "traded"
             | "destroyed"
             | "eventStarted"
             | "skillPoint"

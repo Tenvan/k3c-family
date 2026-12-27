@@ -194,7 +194,10 @@ fn plan_ausbau_schild_der_burg() {
         x: w.castle.x,
     }];
     p.plan(Some(&w), Some(&info), &camera(w.castle.x), 0.0, &v);
-    for part in ["Burg 2/3", "100", "10 / 50"] {
+    let coins = assets_of(&p.top);
+    assert_eq!(coins.iter().filter(|a| *a == "icons/muenze-platz:voll").count(), 10);
+    assert_eq!(coins.iter().filter(|a| *a == "icons/muenze-platz:idle").count(), 40);
+    for part in ["Burg 2/3", "100"] {
         assert!(has_text(&p.top, part), "{part} fehlt: {:?}", labels_of(&p.top));
     }
     assert!(assets_of(&p.top).iter().any(|a| a == "icons/icon-stein:idle"), "Stein");

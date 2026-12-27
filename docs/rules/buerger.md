@@ -6,7 +6,7 @@ Je Regel: **Regel · Begründung · Verweis auf `data/` · Zielkorridor**. Werte
 Zielkorridore gelten im Standardszenario **Normal, Wald-Start, 2 Spieler, Bot „sparsam“, je 100 Seeds**. Alles Material kommt aus dem Insel-Vorrat, Gold zahlen die Spieler. Jede Regel gilt für 2+ Spieler.
 **Begriffe** (Q63, 2026-10-04): **Bürger** sind alle Figuren des Hubs, **Truppen** nur die Kämpfer (Bogenschützen, Krieger, Elite). Code-Namen wie `World.Troops` (alle Hub-Figuren) bleiben als Ausnahme.
 
-**Berufe von selbst (B-1483, 27.12.):** Im Spiel gibt es keine bezahlte Ausbildung mehr. Gebaut werden nur Werkzeuggürtel und Bögen; wer den Gürtel trägt, baut ab, baut und repariert, wie es ansteht, im Tempo der Daten. Die Angebote und Tempo-Faktoren unten gelten nur noch ohne native Regeln und für Berufe aus alten Spielständen. Beim Laden bekommt jeder früher Ausgebildete den Gürtel.
+**Berufe von selbst (B-1483, 27.12.):** Im Spiel gibt es keine bezahlte Ausbildung mehr. Gebaut werden nur Werkzeuggürtel und Bögen; wer den Gürtel trägt, baut ab, baut und repariert, wie es ansteht, mit den Tempo-Faktoren von Bergmann (dessen Materialien) und Baumeister (Bau und Reparatur). Die Angebote unten gelten nur noch ohne native Regeln; den Gesellen-Bonus gibt es nur für Gesellen aus alten Spielständen. Beim Laden bekommt jeder früher Ausgebildete den Gürtel.
 
 ## 1. Figuren
 

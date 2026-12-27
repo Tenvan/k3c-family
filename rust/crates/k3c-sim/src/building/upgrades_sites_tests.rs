@@ -126,8 +126,11 @@ fn want_level(w: &World, s: usize, level: i64, x: f64, took: f64) {
         site.x,
         lv.hp
     );
+    // B-1483: der Gürtel bringt den Baumeister-Faktor
+    let secs = lv.build_seconds
+        / crate::unit::professions::profession_of(&vals(w).troops, "builder").map_or(1.0, |p| p.work_factor);
     assert!(
-        took >= lv.build_seconds - DT && took <= lv.build_seconds + 0.5,
+        took >= secs - DT && took <= secs + 0.5,
         "{} Stufe {level}: Bau dauerte {took:.2} s, laut Daten {} s",
         site.kind,
         lv.build_seconds
