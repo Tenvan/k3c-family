@@ -31,7 +31,7 @@ Begründung: Bürger sind Arbeiter und Verteidiger; Spezialisierungen der Bauern
 | Landstreicher → Bauer | 1 Gold | Camp, Taverne |
 | Bogen | 50 Holz + 4 Gold (`data/troops.json` › `archer`) | Bogner (bis 3 im Waffenregal; B-951) |
 | Schwert | 50 Holz + 4 Gold (`data/troops.json` › `warrior`) | Schmiede (Zahlziel `dx +4`, bis 3 im Regal; FG1.2/B-1200) |
-| Werkzeuggürtel (ECO1.3, B-1193; Hammer, Spitzhacke und Axt; im Code weiter `hammer`) | 30 Holz + 10 Stein + 3 Gold (native Regel, `unit/hammer.rs › belt_cost`; ohne native Regeln wie Go der Hammer aus `buildings.json › workshop.hammerCost`) | Werkstatt (Handwerkerbedarf; bis 3 im Regal; B-951) |
+| Werkzeuggürtel (ECO1.3, B-1193; Hammer, Spitzhacke und Axt; im Code weiter `hammer`) | 30 Holz + 3 Gold (native Regel, `unit/hammer.rs › belt_cost`; ohne native Regeln wie Go der Hammer aus `buildings.json › workshop.hammerCost`) | Werkstatt (Handwerkerbedarf; bis 3 im Regal; B-951) |
 | Rüstung | 30 Eisen + 8 Gold (`data/buildings.json` › `armory.armorCost`); macht den nächsten Bogenschützen oder Krieger zum Elite-Kämpfer | Rüstkammer (Hub-Stufe 4; bis 3 im Regal; FG1.2/B-1200) |
 | Bergmann, Baumeister | je 4 Gold (`data/troops.json` › `peasant.professions`) | Werkstatt |
 | Geselle (Beruf `craftsman`) | 6 Gold | Werkstatt |

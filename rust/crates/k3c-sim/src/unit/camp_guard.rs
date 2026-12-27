@@ -1,4 +1,4 @@
-//! HB1.4 (B-1187): Landstreicher-Lager stehen zwischen 2 bis 3 Bäumen. Sind diese Bäume gefällt, ist das Lager zerstört;
+//! HB1.4 (B-1187): An der Lichtung eines Landstreicher-Lagers stehen 2 bis 3 Wächter-Bäume (B-1498: nie im Lager selbst). Sind diese Bäume gefällt, ist das Lager zerstört;
 //! an der Stelle bleibt nichts zurück (B-1448: Tavernen stehen nur im Hub). Bäume zählen nur in Biomen mit Holz als Hauptrohstoff (Wald). B-1392: Ebenso fällt ein Lager,
 //! sobald es innerhalb einer fertigen Mauer liegt; unter Tage gibt es keine (`world::place_entities`).
 //! Ohne Zufallsstrom: Zahl und Lage der Bäume folgen aus dem Ort des Lagers, die Sim-Würfel bleiben unberührt.
@@ -8,10 +8,11 @@ use serde_json::json;
 use crate::state::common::{event, outer_wall, sign};
 use crate::state::save::{HubSave, key};
 use crate::state::{Camp, ResourceNode, World, WorldValues};
+use crate::world::forest::CLEARING_RADIUS;
 use crate::world::vals;
 
 /// GUARD_RADIUS ist der Umkreis in Units, in dem die Wächter-Bäume eines Lagers stehen.
-pub const GUARD_RADIUS: f64 = 4.0;
+pub const GUARD_RADIUS: f64 = CLEARING_RADIUS + 3.0;
 /// Höchstzahl der Wächter-Bäume je Lager; mindestens 2 stehen immer (`plant_camp_trees`).
 pub const GUARD_MAX: usize = 3;
 const GUARD_MIN: usize = 2;
@@ -50,7 +51,9 @@ pub fn plant_camp_trees(w: &mut World, v: &WorldValues) {
     let xs: Vec<f64> = w.camps.iter().map(|c| c.x).collect();
     for x in xs {
         let want = GUARD_MIN + (x.abs() as i64 % 2) as usize;
-        let have = live_trees_near(w, x).len().min(GUARD_MAX);
+        // nur Bäume in der Lichtung zählen: am Waldrand pflanzt das Lager seine Wächter selbst
+        let inside = live_trees_near(w, x).iter().filter(|t| t.0 < CLEARING_RADIUS).count();
+        let have = inside.min(GUARD_MAX);
         for i in have..want {
             let side = if i % 2 == 0 { -1.0 } else { 1.0 };
             let variant = nearest_variant(w, x);
@@ -59,7 +62,7 @@ pub fn plant_camp_trees(w: &mut World, v: &WorldValues) {
                 id,
                 kind: "tree".into(),
                 variant,
-                x: x + side * (1.6 + 0.9 * i as f64),
+                x: x + side * (CLEARING_RADIUS + 0.9 * i as f64),
                 ..ResourceNode::default()
             });
         }

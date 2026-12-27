@@ -1,4 +1,4 @@
-//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (äußere 5 je Seite, höchstens 3 Marken je Stück).
+//! WD1.2 (B-1204): Waldstück-Erkennung und Rodungsregel (äußere 5 je Seite, höchstens 3 Marken je Seite eines Stücks).
 
 use super::{OUTER, STAND_MARKS, stands};
 use crate::enemies::testutil::quiet_world;
@@ -31,19 +31,21 @@ fn markable(w: &World, i: usize) -> bool {
     crate::state::node_mark::node_markable(w, &w.nodes[i]) && super::tree_markable(w, &v, &w.nodes[i])
 }
 
-// B-1455: Lücken unter einer halben Bildschirmbreite trennen keine Reihe, erst größere.
+// B-1484: kleine Lücken trennen den Wald nicht, erst eine größere Lichtung; jede Seite hat ihr eigenes Limit.
 #[test]
-fn erst_eine_halbe_bildschirmbreite_trennt_die_reihe() {
+fn erst_eine_groessere_lichtung_trennt_den_wald() {
     let from = quiet_world().hub_x + 40.0;
-    let mut xs = row(from, 3, 1.0);
-    xs.push(from + 11.0); // Lücke 9: dieselbe Reihe
-    xs.push(from + 34.0); // Lücke 23 > 20: neue Reihe
+    let mut xs = row(from, 8, 4.0); // Lücken 4: ein Stück
+    xs.push(from + 40.0); // Lücke 12: nächstes Stück
     let mut w = with_trees(&xs);
-    for i in 0..3 {
+    let v = vals(&w);
+    assert_eq!(stands(&w, &v).len(), 2);
+    for i in 0..STAND_MARKS {
         w.nodes[i].marked = true;
     }
-    assert!(!markable(&w, 3), "gleiche Reihe ist voll");
-    assert!(markable(&w, 4), "nach der Lichtung");
+    assert!(!markable(&w, 3), "linke Seite ist voll");
+    assert!(markable(&w, 7), "rechte Seite zählt für sich");
+    assert!(markable(&w, 8), "nach der Lichtung");
 }
 
 #[test]
@@ -66,15 +68,15 @@ fn grosses_waldstueck_nur_aeussere_fuenf_je_seite_und_nachrueckend() {
 #[test]
 fn hoechstens_drei_marken_je_waldstueck() {
     let w0 = quiet_world();
-    let mut xs = row(w0.hub_x + 40.0, 5, 10.0);
-    xs.push(w0.hub_x + 110.0); // eine zweite Reihe (Lücke 30)
+    let mut xs = row(w0.hub_x + 40.0, 10, 4.0);
+    xs.push(w0.hub_x + 110.0); // ein zweites Stück (Lücke 34)
     let mut w = with_trees(&xs);
     for i in 0..STAND_MARKS {
         assert!(markable(&w, i), "Baum {i}");
         w.nodes[i].marked = true;
     }
     assert!(!markable(&w, STAND_MARKS), "vierter zugleich");
-    assert!(markable(&w, 5), "die andere Reihe zählt für sich");
+    assert!(markable(&w, 10), "das andere Stück zählt für sich");
     w.nodes[0].gone = true; // einer gefällt
     assert!(markable(&w, STAND_MARKS), "danach wieder frei");
 }
@@ -89,12 +91,12 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
     w.nodes.clear();
     w.level.entities.retain(|e| e.kind == "castle");
     let base = w.hub_x + 40.0;
-    for i in 0..7 {
+    for i in 0..12 {
         let id = w.new_id();
         w.nodes.push(ResourceNode {
             id,
             kind: "tree".into(),
-            x: base + f64::from(i) * 10.0,
+            x: base + f64::from(i) * 4.0,
             ..ResourceNode::default()
         });
     }
@@ -102,8 +104,8 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
         w.nodes[i].marked = true;
     }
     let v = vals(&w);
-    w.players[p1].x = base + 50.0;
-    w.players[p2].x = base + 50.0;
+    w.players[p1].x = base + 14.0;
+    w.players[p2].x = base + 14.0;
     for p in [p1, p2] {
         let t = find_pay_target(&w, &v, None, &w.players[p]);
         assert!(

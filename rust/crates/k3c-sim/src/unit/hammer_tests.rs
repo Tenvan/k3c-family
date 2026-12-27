@@ -363,7 +363,7 @@ fn place_product_je_hersteller() {
     assert_eq!(b.product.have(&bowyer), 4);
 }
 
-/// ECO1.3 (B-1193): Mit nativen Regeln kostet das Werkstatt-Produkt den Werkzeuggürtel (30 Holz, 10 Stein, 3 Gold), ohne
+/// ECO1.3 (B-1193): Mit nativen Regeln kostet das Werkstatt-Produkt den Werkzeuggürtel (30 Holz, 3 Gold), ohne
 /// sie (Go-Parität) den Hammer aus `buildings.json`; das Regal bleibt bei `hammerRack`.
 #[test]
 fn werkstatt_stellt_den_werkzeuggurtel_her() {
@@ -373,7 +373,7 @@ fn werkstatt_stellt_den_werkzeuggurtel_her() {
     let v = w.vals.as_ref().expect("Werte");
     assert!(v.native_rules);
     let p = place_product(v, &site);
-    assert_eq!((p.cost.wood, p.cost.stone, p.cost.gold), (30, 10, 3));
+    assert_eq!((p.cost.wood, p.cost.stone, p.cost.gold), (30, 0, 3));
     assert_eq!(p.rack, v.buildings["workshop"].hammer_rack);
     let mut go = (**v).clone();
     go.native_rules = false;
