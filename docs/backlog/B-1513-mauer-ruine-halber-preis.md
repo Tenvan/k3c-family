@@ -28,7 +28,9 @@ Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Entscheidung (autonom): „Preis der Stufe“ ist der halbe Preis der Stufe, die die Mauer zuletzt hatte (Stufe 1: halber Baupreis; Stufe n: halber Preis des Ausbaus auf n), je Gut aufgerundet.
+- Nur Mauern, nur native Regeln; neues Spielstand-Feld `fallen` (fehlt = keine Ruine, alte Stände laden unverändert).
+- Referenz `testdata/rust/e2e/flow.json`: Hash der Station „niederlage“ nachgezogen (gleicher Takt), weil gefallene Mauern ihre Stufe merken.
 
 ## Nicht-Ziele
 
@@ -56,8 +58,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Eine zerstörte Mauer bleibt als Ruine (Test).
-- **AC-02** Wiederaufbau kostet die Hälfte (Test).
+- **AC-01** Eine eingerissene Mauer bleibt als Trümmer stehen und kostet den halben Preis ihrer Stufe.
+- **AC-02** Nach dem Wiederaufbau hat sie ihre alte Stufe und deren HP.
 
 ## Offene Fragen
 
