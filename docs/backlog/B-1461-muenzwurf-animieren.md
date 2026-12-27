@@ -65,3 +65,5 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 ## Notizen
 
 Aufnahme 2026-12-26-3: 00:15:18–00:15:33.
+
+2026-12-27: umgesetzt (PR 983, NW22.1), Münzflug nicht im Spiel geprüft. Abnahme durch Ralf offen.

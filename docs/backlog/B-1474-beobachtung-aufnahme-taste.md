@@ -65,4 +65,4 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27: umgesetzt (PR 983, NW22.1) auf den Klick des linken Sticks statt auf die Aufnahme-Taste. Abnahme durch Ralf offen (AC-02).

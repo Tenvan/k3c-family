@@ -9,6 +9,8 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Ordner |
 |---|---|---|---|---|---|
+| NW21 | SIM | NAC | Eine frische Insel beginnt klein | – | `aktiv/NW21-frische-insel-beginnt-klein/` |
+| NW22 | CLI | NAC | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | – | `aktiv/NW22-muenzwurf-intro-werkzeug/` |
 
 ## Offen am Gerät
 
@@ -23,8 +25,6 @@ keine
 | NW3 | CLI | NAC | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | – | Entwurf | `geplant/NW3-spieltest-befunde-rufhorn-turm-anzeige/` |
 | NW4 | CLI | NAC | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | – | Entwurf | `geplant/NW4-cheats-nur-im-spielbild/` |
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| NW21 | SIM | NAC | Eine frische Insel beginnt klein | – | Entwurf | `geplant/NW21-frische-insel-beginnt-klein/` |
-| NW22 | CLI | NAC | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | – | Entwurf | `geplant/NW22-muenzwurf-intro-werkzeug/` |
 | TI2 | CLI | TIE | Reste der gemalten Welt: Reittiere, Kamera, Speicher, eigene Welten | – | Entwurf | `geplant/TI2-reste-der-gemalten-welt/` |
 | TI3 | CLI | TIE | Abwechslung der Landschaften: Hintergründe und Wahrzeichen | – | Entwurf | `geplant/TI3-abwechslung-der-landschaften/` |
 | TI4 | CLI | TIE | Ägypten, Sengoku und Britannien gemalt im Spiel | – | Entwurf | `geplant/TI4-eigene-welten-gemalt-im-spiel/` |
