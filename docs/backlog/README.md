@@ -60,6 +60,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1482](B-1482-baumeister-arbeiten-beim-angriff.md) | SIM | Problem | hoch | eingeplant | NW21 | Baumeister arbeiten beim Angriff weiter, solange kein Feind nah ist |
 | [B-1483](B-1483-berufe-wechseln-von-selbst.md) | SIM | Idee | hoch | eingeplant | NW21 | Bürger holen sich Werkzeug selbst und wechseln je nach Bedarf zwischen den Berufen |
 | [B-1484](B-1484-baumreihe-bis-zur-grossen-lichtung.md) | SIM | Problem | hoch | eingeplant | NW21 | Eine Baumreihe reicht bis zur nächsten größeren Lichtung |
+| [B-1485](B-1485-muenzklang-wie-echte-muenzen.md) | CLI | Problem | mittel | eingeplant | NW22 | Münzen klingen beim Werfen und Aufheben wie echte Münzen |
 
 ## Archiv
 

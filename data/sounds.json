@@ -413,10 +413,10 @@
       "bus": "sfx",
       "wahl": [
         {
-          "datei": "audio/selbst-erzeugt-muenze-1.ogg"
+          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
         },
         {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
+          "datei": "audio/selbst-erzeugt-muenze-1.ogg"
         },
         {
           "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
@@ -434,6 +434,9 @@
       "bus": "sfx",
       "wahl": [
         {
+          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
+        },
+        {
           "datei": "audio/selbst-erzeugt-muenze-2.ogg"
         }
       ]
@@ -445,6 +448,9 @@
       "beschreibung": "Münze, Fassung 3",
       "bus": "sfx",
       "wahl": [
+        {
+          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
+        },
         {
           "datei": "audio/selbst-erzeugt-muenze-3.ogg"
         }
@@ -914,10 +920,10 @@
       "bus": "sfx",
       "wahl": [
         {
-          "datei": "audio/selbst-erzeugt-muenze-geben.ogg"
+          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
         },
         {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
+          "datei": "audio/selbst-erzeugt-muenze-geben.ogg"
         }
       ]
     },
