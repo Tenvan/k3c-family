@@ -45,6 +45,8 @@ pub struct HubState {
 pub struct StageInfo {
     pub index: i64,
     pub danger: bool,
+    /// Soldaten und Limit der Insel, wenn es erreicht ist (B-1512)
+    pub army_full: Option<(i64, i64)>,
     pub hub_level: i64,
     pub hub_step: i64,
     pub hub: HubState,
@@ -137,6 +139,7 @@ impl StageInfo {
     pub fn update(&mut self, w: &World, clock: f64, view: &dyn SimView) {
         let e = view.economy_of(w);
         self.danger = e.danger;
+        self.army_full = (e.troop_limit > 0 && e.fighters >= e.troop_limit).then_some((e.fighters, e.troop_limit));
         self.hub_level = w.hub_level.max(1);
         self.hub_step = w.hub_step.max(1);
         self.hub = HubState::default();

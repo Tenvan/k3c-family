@@ -95,6 +95,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1517](B-1517-tageszeit-uhr.md) | CLI | Idee | mittel | eingeplant | NW22 | Tageszeit-Uhr rechts oben mit vier Tageszeiten und Fortschritt |
 | [B-1518](B-1518-intro-musik-wechselt-beim-angriff.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik im Intro wechselt beim Angriff nicht |
 | [B-1519](B-1519-haemmer-im-regal-schlecht-sichtbar.md) | CLI | Problem | mittel | eingeplant | NW22 | Die Hämmer im Regal sind schlecht zu sehen und zu zählen |
+| [B-1520](B-1520-intro-text-gesprochen.md) | CLI | Idee | mittel | eingeplant | NW22 | Der Text der Intro-Szenen soll auf Deutsch gesprochen werden |
 
 ## Archiv
 
