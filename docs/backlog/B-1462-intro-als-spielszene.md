@@ -72,3 +72,5 @@ Ob eine durchlaufende Szene ohne sichtbare Grafikwechsel ins Texturbudget passt;
 ## Notizen
 
 Aufnahme 2026-12-26-3: 00:00:27–00:01:20.
+
+2026-12-27: umgesetzt (PR 983, NW22.1): Menüpunkt „Intro“ und drei Einlagen hinter dem Menü. Abnahme durch Ralf offen (AC-04).

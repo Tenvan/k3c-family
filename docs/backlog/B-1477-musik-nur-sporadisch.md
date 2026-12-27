@@ -70,4 +70,4 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-27: umgesetzt mit Tests (PR 983, NW22.1). Abnahme durch Ralf offen (AC-04).

@@ -46,8 +46,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | erledigt |
 | NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | erledigt |
 | NW20 | Projektstatus folgt der Arbeit | erledigt |
-| NW21 | Eine frische Insel beginnt klein | geplant |
-| NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | geplant |
+| NW21 | Eine frische Insel beginnt klein | aktiv |
+| NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | aktiv |
 
 ## Nicht-Ziele
 
