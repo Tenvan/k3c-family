@@ -142,7 +142,7 @@ const SUNSET: Shot = Shot {
         s.quiet();
         s.build(4);
         let hub = s.hub();
-        s.king(hub - 118.0, 1);
+        s.king(hub - 75.0, 1);
     },
     act: |_, _| ride(1.0, true),
 };

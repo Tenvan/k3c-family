@@ -91,8 +91,8 @@ fn menu_steps() {
     assert_eq!(r.learn, es[1].id, "bestätigen lernt Eintrag 1: {r:?}");
     m.step(&acts(&[Down, SkillMenu]), &es);
     assert!(
-        m.open && m.cursor == 2,
-        "Steuerkreuz ↓ bei offenem Menü wählt weiter: {} {}",
+        m.open && m.cursor == 4,
+        "Steuerkreuz ↓ bei offenem Menü wählt die Reihe darunter (B-1507): {} {}",
         m.open,
         m.cursor
     );
@@ -101,7 +101,11 @@ fn menu_steps() {
 #[test]
 fn menu_respec_and_close() {
     let es = menu_entries(Vec::new(), &[], 1, &only(&["shieldBash", "taunt"]), true);
-    let mut m = MenuState { open: true, cursor: 0 };
+    let mut m = MenuState {
+        open: true,
+        cursor: 0,
+        ..MenuState::default()
+    };
     m.step(&acts(&[Left]), &es);
     assert_eq!(m.cursor, es.len() as i64 - 1, "links vom ersten: zum letzten");
     assert!(m.step(&acts(&[Confirm]), &es).respec, "Respec bestätigt");

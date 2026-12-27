@@ -5,6 +5,8 @@ use crate::state::WorldValues;
 /// So weit sieht ein Landstreicher eine Münze (Ralf: zuerst eine halbe Bildschirmbreite, am 27.12. etwas mehr).
 // ponytail: Konstante, nicht in data/: ein neues Feld in economy.json ändert die eingefrorenen Golden der Welt-Werte.
 pub const FETCH_UNITS: f64 = 26.0;
+/// B-1503: Zur Münze läuft er, statt zu schlendern (Vielfaches seines Schritts).
+const RUSH: f64 = 2.0;
 /// So nah liegt die Münze dann in der Hand.
 const GRAB: f64 = 0.3;
 
@@ -40,7 +42,7 @@ pub fn fetch_coin(w: &mut World, v: &WorldValues, ti: usize, dt: f64) -> bool {
     // der Werfer hebt sie nicht wieder auf, solange jemand kommt
     w.coins[ci].blocked_until = w.time + v.economy.drop_pickup_delay_seconds;
     if (w.troops[ti].x - x).abs() > GRAB {
-        super::walk_to(w, v, ti, x, dt);
+        super::walk_to(w, v, ti, x, RUSH * dt);
         return true;
     }
     let coin = w.coins.remove(ci);

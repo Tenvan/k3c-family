@@ -77,6 +77,24 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1499](B-1499-schiff-preis-als-muenzen.md) | CLI | Problem | mittel | eingeplant | NW22 | Am Schiff und überall steht der Preis als Münzreihen |
 | [B-1500](B-1500-hammer-ohne-stein-und-volles-regal-ohne-schild.md) | SIM | Problem | hoch | eingeplant | NW21 | Hammer kostet keinen Stein, volles Regal zeigt kein Einzahlsymbol |
 | [B-1501](B-1501-lager-waechter-nach-dem-laden.md) | SIM | Problem | mittel | eingeplant | NW21 | Nach dem Laden hat ein Lager wieder volle Wächter-Bäume |
+| [B-1502](B-1502-beutel-skill-doppelt-und-dreifach.md) | SIM | Idee | mittel | eingeplant | NW21 | Der Beutel-Skill verdoppelt und verdreifacht die Grundgröße |
+| [B-1503](B-1503-landstreicher-gieriger.md) | SIM | Idee | mittel | eingeplant | NW21 | Landstreicher laufen Münzen aus größerer Entfernung entgegen |
+| [B-1504](B-1504-intro-kamera-in-eine-richtung.md) | CLI | Problem | mittel | eingeplant | NW22 | Die Kamera im Intro springt weit von links nach rechts |
+| [B-1505](B-1505-nur-randbaeume-markieren.md) | SIM | Problem | hoch | eingeplant | NW21 | Nur die äußersten 3 Bäume vom Waldrand aus sind markierbar |
+| [B-1506](B-1506-zauber-wirken-erst-beim-einschlag.md) | SIM | Problem | hoch | eingeplant | NW21 | Feuerball und Eisball wirken schon beim Zaubern statt beim Einschlag |
+| [B-1507](B-1507-skillbaum-raeumlich-navigieren.md) | CLI | Idee | mittel | eingeplant | NW22 | Im Skillbaum mit dem Steuerkreuz räumlich navigieren |
+| [B-1508](B-1508-nachtbau-innerhalb-der-mauern.md) | SIM | Idee | hoch | eingeplant | NW21 | Nachts alles innerhalb der Mauern bauen, in der Dämmerung auch draußen sammeln |
+| [B-1509](B-1509-buerger-holen-keine-boegen.md) | SIM | Problem | hoch | eingeplant | NW21 | Freie Bürger holen nach der ersten Nacht keine Bögen mehr |
+| [B-1510](B-1510-regale-nicht-leer-beim-neustart.md) | SIM | Problem | hoch | eingeplant | NW21 | Werkstatt hat beim Neustart schon Hämmer im Regal |
+| [B-1511](B-1511-buerger-tiefer-stufen-holen-waffen.md) | SIM | Idee | mittel | eingeplant | NW21 | Bürger aus tieferen Stufen sollen oben bereitliegende Waffen holen |
+| [B-1512](B-1512-hinweis-soldatenlimit.md) | CLI | Idee | mittel | eingeplant | NW22 | Am Bogner und Schmied fehlt der Hinweis, dass das Soldatenlimit erreicht ist |
+| [B-1513](B-1513-mauer-ruine-halber-preis.md) | SIM | Idee | hoch | eingeplant | NW21 | Eingerissene Mauern sollen als Ruine bleiben und zum halben Preis repariert werden |
+| [B-1514](B-1514-mauerausbau-muenzen-und-geruest.md) | CLI | Problem | hoch | eingeplant | NW22 | Beim Mauerausbau fehlen Münzsymbole und Gerüst |
+| [B-1515](B-1515-pferd-grast-ausdauer.md) | SIM | Idee | mittel | eingeplant | NW21 | Pferd grast im Stand auf Gras und holt dreimal so schnell Ausdauer |
+| [B-1516](B-1516-ressourcenfenster-bei-bedarf.md) | CLI | Idee | mittel | eingeplant | NW22 | Ressourcenfenster soll in der Stadt aufgehen, wenn Material fehlt |
+| [B-1517](B-1517-tageszeit-uhr.md) | CLI | Idee | mittel | eingeplant | NW22 | Tageszeit-Uhr rechts oben mit vier Tageszeiten und Fortschritt |
+| [B-1518](B-1518-intro-musik-wechselt-beim-angriff.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik im Intro wechselt beim Angriff nicht |
+| [B-1519](B-1519-haemmer-im-regal-schlecht-sichtbar.md) | CLI | Problem | mittel | eingeplant | NW22 | Die Hämmer im Regal sind schlecht zu sehen und zu zählen |
 
 ## Archiv
 

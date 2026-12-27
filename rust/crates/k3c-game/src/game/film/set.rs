@@ -42,10 +42,34 @@ pub fn portal_x(w: &World) -> f64 {
     right.or_else(|| w.portals.last().copied()).unwrap_or(w.hub_x)
 }
 
-/// Die äußerste gebaute Mauer rechts der Burg.
+/// Die innerste gebaute Mauer rechts der Burg (B-1504: nah am Geschehen).
 pub fn wall_x(w: &World) -> f64 {
-    let walls = w.sites.iter().filter(|s| s.kind == "wall" && s.state == "built");
-    walls.map(|s| s.x).fold(w.hub_x + 40.0, f64::max)
+    let walls = w
+        .sites
+        .iter()
+        .filter(|s| s.kind == "wall" && s.state == "built" && s.x > w.hub_x);
+    walls.map(|s| s.x).min_by(f64::total_cmp).unwrap_or(w.hub_x + 40.0)
+}
+
+/// Stellen der Filmwelt relativ zur Burg (B-1504): Die Kamera zieht im Wesentlichen nach rechts und kehrt erst zum
+/// Morgen heim, statt zwischen weit entfernten Orten hin und her zu springen.
+const CAMP_DX: f64 = -50.0;
+const PORTAL_DX: f64 = 75.0;
+const LAIR_DX: f64 = 160.0;
+
+/// Rückt Lager und Portal der unberührten Filmwelt an ihre Stellen und räumt dort die Bäume.
+pub fn arrange(w: &mut World) {
+    let (hub, camp) = (w.hub_x, camp_x(w));
+    let to = hub + CAMP_DX;
+    for c in w.camps.iter_mut().filter(|c| c.x == camp) {
+        c.x = to;
+    }
+    let portal = portal_x(w);
+    for x in w.portals.iter_mut().filter(|x| **x == portal) {
+        *x = hub + PORTAL_DX;
+    }
+    w.nodes
+        .retain(|n| n.kind != "tree" || ((n.x - to).abs() > 8.0 && (n.x - hub - PORTAL_DX).abs() > 8.0));
 }
 
 /// Lichtung für die Zauber: mitten im rechten Wald, weit genug von Burg und Bauten.
@@ -53,9 +77,9 @@ pub fn glade_x(w: &World) -> f64 {
     w.hub_x + 105.0
 }
 
-/// Lichtung des Häuptlings: tief im linken Wald.
+/// Lichtung des Häuptlings: tief im rechten Wald, hinter der Lichtung der Zauber.
 pub fn lair_x(w: &World) -> f64 {
-    w.hub_x - 291.0
+    w.hub_x + LAIR_DX
 }
 
 /// Die Bühne einer Einstellung.

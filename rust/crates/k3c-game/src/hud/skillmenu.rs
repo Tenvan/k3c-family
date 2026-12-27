@@ -7,6 +7,7 @@
 use std::sync::OnceLock;
 
 use super::data::{SkillInfo, line_index, skill_catalog};
+use super::skillplace::neighbour;
 use crate::view::input::Action;
 
 /// MenuEntry ist ein Eintrag: Skill oder Respec (id `RESPEC_ID`).
@@ -69,6 +70,8 @@ pub fn menu_entries(
 pub struct MenuState {
     pub open: bool,
     pub cursor: i64,
+    /// Ganzer Schirm statt Bildhälfte: dann brechen die Reihen anders um (B-1507).
+    pub wide: bool,
 }
 
 /// MenuResult ist, was ein Update im Menü auslöst.
@@ -115,17 +118,23 @@ impl MenuState {
             // K bzw. Num 5 schließt; Steuerkreuz ↓ zählt als `Down`
             Action::SkillMenu if !down => self.close(r),
             Action::Back | Action::Menu | Action::Home => self.close(r),
-            Action::Left | Action::Up if n > 0 => {
-                self.cursor = (self.cursor - 1 + n) % n;
-                r.moved = true;
-            }
-            Action::Right | Action::Down if n > 0 => {
-                self.cursor = (self.cursor + 1) % n;
-                r.moved = true;
-            }
+            Action::Left if n > 0 => self.go(entries, (-1, 0), r),
+            Action::Right if n > 0 => self.go(entries, (1, 0), r),
+            Action::Up if n > 0 => self.go(entries, (0, -1), r),
+            Action::Down if n > 0 => self.go(entries, (0, 1), r),
             Action::Confirm => self.confirm(entries, r),
             _ => {}
         }
+    }
+
+    /// B-1507: zum Nachbarn auf der Seite; links und rechts laufen am Ende weiter wie bisher.
+    fn go(&mut self, entries: &[MenuEntry], dir: (i32, i32), r: &mut MenuResult) {
+        let n = entries.len() as i64;
+        let at = usize::try_from(self.cursor).unwrap_or(0);
+        let next = neighbour(entries, self.wide, at, dir).map(|i| i as i64);
+        let next = next.unwrap_or_else(|| (self.cursor + i64::from(dir.0) + n) % n);
+        r.moved = next != self.cursor;
+        self.cursor = next;
     }
 
     fn close(&mut self, r: &mut MenuResult) {

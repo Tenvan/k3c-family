@@ -13,7 +13,7 @@ const MAX_TICKS: i64 = 150;
 /// Takte je Unit Strecke.
 const PER_UNIT: f64 = 0.55;
 /// Bis zu diesem Abstand reitet der König selbst zum nächsten Platz, weiter weg steht er außer Sicht schon dort.
-const WALK: f64 = 60.0;
+const WALK: f64 = 20.0;
 
 /// Der laufende Flug.
 pub(super) struct Flight {

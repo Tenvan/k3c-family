@@ -85,6 +85,7 @@ impl Film {
         let world = load_world_def(None, "")?;
         let mut bare = create_island_in(&data, &world, SEED, &[0], 1.0, CreateOptions::default())?;
         let pi = add_island_player(&mut bare, 0);
+        set::arrange(&mut bare.stages[0]);
         let king = bare.stages[0].players[pi].index;
         let mut f = Film {
             data,

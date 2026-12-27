@@ -52,7 +52,11 @@ fn open(h: &mut Hud, ticks: usize) -> Frame {
     f.clock = 1.0;
     h.listen(&f);
     for st in &mut h.seats[..2] {
-        st.menu = MenuState { open: true, cursor: 3 };
+        st.menu = MenuState {
+            open: true,
+            cursor: 3,
+            ..MenuState::default()
+        };
     }
     for _ in 0..ticks {
         f.clock += 1.0 / 30.0;

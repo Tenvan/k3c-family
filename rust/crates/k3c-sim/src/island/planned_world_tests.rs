@@ -108,6 +108,10 @@ fn fester_baum_laesst_sich_markieren() {
     add_island_player(&mut isl, 0);
     let p1 = add_island_player(&mut isl, 0);
     let x = isl.stages[0].hub_x + 110.0;
+    // B-1505: nur Randbäume sind markierbar, darum steht der feste Baum hier allein
+    isl.stages[0]
+        .nodes
+        .retain(|n| n.kind != "tree" || (n.x - x).abs() < 0.01 || (n.x - x).abs() > 40.0);
     let cmds = [
         PlayerCommand::default(),
         PlayerCommand {
