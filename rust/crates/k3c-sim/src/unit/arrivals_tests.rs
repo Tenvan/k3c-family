@@ -95,14 +95,14 @@ fn am_tag_waechst_nichts_nach_zeit_nach() {
 }
 
 #[test]
-fn je_morgen_zwei_je_stufe_egal_wie_viele_lager() {
+fn je_morgen_zwei_je_lager() {
     let data = data();
     let mut isl = island(&data);
     add_camps(&mut isl.stages[1], 4);
     for _ in 0..3 {
         recruit_all(&mut isl);
         next_dawn(&mut isl, &data);
-        assert_eq!(waiting_per_stage(&isl), vec![2, 2]);
+        assert_eq!(waiting_per_stage(&isl), vec![2, 8]);
     }
 }
 

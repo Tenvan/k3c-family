@@ -60,6 +60,14 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1482](B-1482-baumeister-arbeiten-beim-angriff.md) | SIM | Problem | hoch | eingeplant | NW21 | Baumeister arbeiten beim Angriff weiter, solange kein Feind nah ist |
 | [B-1483](B-1483-berufe-wechseln-von-selbst.md) | SIM | Idee | hoch | eingeplant | NW21 | Bürger holen sich Werkzeug selbst und wechseln je nach Bedarf zwischen den Berufen |
 | [B-1484](B-1484-baumreihe-bis-zur-grossen-lichtung.md) | SIM | Problem | hoch | eingeplant | NW21 | Eine Baumreihe reicht bis zur nächsten größeren Lichtung |
+| [B-1485](B-1485-muenzklang-wie-echte-muenzen.md) | CLI | Problem | mittel | eingeplant | NW22 | Münzen klingen beim Werfen und Aufheben wie echte Münzen |
+| [B-1486](B-1486-zwei-landstreicher-je-lager.md) | SIM | Problem | hoch | eingeplant | NW21 | Jedes Lager bekommt jeden Tag eigene 2 Landstreicher |
+| [B-1487](B-1487-tor-wehrt-sich-gegen-den-monarchen.md) | SIM | Idee | mittel | eingeplant | NW21 | Ein Tor wird aggressiv, wenn der Monarch davor herumläuft |
+| [B-1488](B-1488-pferd-ausdauer-verdoppeln.md) | SIM | Problem | mittel | eingeplant | NW21 | Pferde haben doppelt so viel Ausdauer |
+| [B-1489](B-1489-gegner-ignorieren-buerger-ohne-werkzeug.md) | SIM | Problem | hoch | eingeplant | NW21 | Gegner lassen Bürger ohne Werkzeug in Ruhe |
+| [B-1490](B-1490-haendler-kauf-ohne-rueckmeldung.md) | CLI | Problem | hoch | eingeplant | NW22 | Beim Händler verschwindet das Geld, ohne dass man den Kauf sieht |
+| [B-1491](B-1491-jobzeichen-ueber-handwerkern.md) | CLI | Idee | mittel | eingeplant | NW22 | Über jedem Handwerker steht ein Zeichen für seinen nächsten Job |
+| [B-1492](B-1492-werkzeug-faellt-sichtbar-zu-boden.md) | SIM | Problem | mittel | eingeplant | NW21 | Ein getroffener Bürger lässt sein Werkzeug sichtbar fallen |
 
 ## Archiv
 

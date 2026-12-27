@@ -41,7 +41,7 @@ fn voller_galopp_haelt_zwoelf_sekunden_und_sperrt() {
     let (_, mut isl, _) = mounts_island(&data, 2);
     let w = &mut isl.stages[0];
     w.players[1].mount = "sengokuHorse".into();
-    for (pi, want) in [(0, 12.0), (1, 15.6)] {
+    for (pi, want) in [(0, 24.0), (1, 31.2)] {
         let secs = full_gallop(w, pi);
         assert!(
             (secs - want).abs() < 0.1,
@@ -58,7 +58,7 @@ fn ausdauer_aus_daten_auch_ohne_welt_reittier() {
     add_island_player(&mut isl, 0);
     assert!(isl.stages.iter().all(|w| w.mounts_cfg.is_none()), "ohne Welt-Reittier");
     let secs = full_gallop(&mut isl.stages[0], 0);
-    assert!((secs - 12.0).abs() < 0.1, "Galopp dauert {secs} s");
+    assert!((secs - 24.0).abs() < 0.1, "Galopp dauert {secs} s");
     data.mounts.stamina.max = 50.0;
     let isl = new_island(&data, "ausdauer", &[0, 1]);
     assert!(isl.stages.iter().all(|w| w.stamina == data.mounts.stamina));
@@ -95,9 +95,9 @@ fn zwei_spieler_getrennt_und_pferd_hat_mehr() {
     assert!(w.players[0].stamina_used > 40.0);
     assert_eq!(w.players[1].stamina_used, 0.0, "Spieler 2 bleibt voll");
     let (max, ..) = super::stamina_of(w, 0);
-    assert_eq!(max, 300.0, "Kamel nutzt die Vorgabe");
+    assert_eq!(max, 600.0, "Kamel nutzt die Vorgabe");
     w.players[0].mount = "sengokuHorse".into();
-    assert_eq!(super::stamina_of(w, 0).0, 390.0, "das Sengoku-Pferd hat mehr");
+    assert_eq!(super::stamina_of(w, 0).0, 780.0, "das Sengoku-Pferd hat mehr");
 }
 
 #[test]

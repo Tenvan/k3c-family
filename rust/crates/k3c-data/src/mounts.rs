@@ -44,7 +44,7 @@ pub struct StaminaData {
 impl Default for StaminaData {
     fn default() -> Self {
         StaminaData {
-            max: 300.0,
+            max: 600.0,
             drain_per_sec: 25.0,
             regen_per_sec: 15.0,
             resume_at: 30.0,
@@ -191,17 +191,17 @@ mod tests {
     #[test]
     fn mounts_ausdauer_aus_daten_und_pruefung() {
         let f = load(RAW).expect("mounts.json");
-        assert_eq!(f.stamina.max, 300.0);
+        assert_eq!(f.stamina.max, 600.0);
         assert_eq!(f.stamina, StaminaData::default(), "Rückfall im Code wie die Daten");
-        assert_eq!(f.entry("sengokuHorse").map(|m| m.stamina_max), Some(390.0));
+        assert_eq!(f.entry("sengokuHorse").map(|m| m.stamina_max), Some(780.0));
         assert_eq!(f.entry("camel").map(|m| m.stamina_max), Some(0.0), "Kamel: Vorgabe");
         for (from, to) in [
             ("\"drainPerSec\": 25", "\"drainPerSec\": -1"),
             ("\"regenPerSec\": 15", "\"regenPerSec\": -1"),
-            ("\"resumeAt\": 30", "\"resumeAt\": 301"),
-            ("\"max\": 300", "\"max\": 0"),
-            ("\"staminaMax\": 390", "\"staminaMax\": -5"),
-            ("\"staminaMax\": 390", "\"staminaMax\": 20"),
+            ("\"resumeAt\": 30", "\"resumeAt\": 601"),
+            ("\"max\": 600", "\"max\": 0"),
+            ("\"staminaMax\": 780", "\"staminaMax\": -5"),
+            ("\"staminaMax\": 780", "\"staminaMax\": 20"),
         ] {
             assert!(RAW.contains(from), "Vorlage fehlt: {from}");
             assert!(load(&RAW.replace(from, to)).is_err(), "{to}");
