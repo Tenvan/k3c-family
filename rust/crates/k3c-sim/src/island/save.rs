@@ -159,6 +159,9 @@ pub struct IslandPlayerSave {
     /// liegt sie nach dem Laden immer am Boden.
     #[serde(default, rename = "crownX", skip_serializing_if = "Option::is_none")]
     pub crown_x: Option<f64>,
+    /// B-1541: Standort des Monarchen; fehlt in alten Ständen (er steht an der Burg).
+    #[serde(default, rename = "x", skip_serializing_if = "Option::is_none")]
+    pub x: Option<f64>,
 }
 
 impl Island {
@@ -219,6 +222,7 @@ impl Island {
                 stamina_used: p.stamina_used,
                 exhausted: p.exhausted,
                 crown_x: p.crown.as_ref().map(resting_x),
+                x: native.then_some(p.x),
             });
         }
         Ok(s)

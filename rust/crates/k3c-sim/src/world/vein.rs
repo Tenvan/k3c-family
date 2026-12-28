@@ -41,7 +41,16 @@ pub fn vein_workers(w: &World, n: &ResourceNode) -> i64 {
 pub fn node_free(w: &World, n: &ResourceNode) -> bool {
     let v = values(w);
     match v.economy.veins.get(&n.kind) {
-        Some(vein) => vein_workers(w, n) < vein.max_workers,
+        Some(vein) => {
+            // B-1559: nativ höchstens `nativeVeinWorkers` je Ader
+            let cap = v.economy.native_vein_workers;
+            let limit = if v.native_rules && cap > 0 {
+                cap.min(vein.max_workers)
+            } else {
+                vein.max_workers
+            };
+            vein_workers(w, n) < limit
+        }
         None => !is_worker(w, n.worker_id),
     }
 }

@@ -51,7 +51,7 @@ pub fn step_retinues(w: &mut World, v: &WorldValues) {
         if w.players[pi].banner == 0 {
             continue;
         }
-        if !crowned(&w.players[pi]) || came_home(w, &w.players[pi]) {
+        if !crowned(&w.players[pi]) || came_home(w, v, &w.players[pi]) {
             return_banner(w, pi);
             continue;
         }
@@ -71,11 +71,15 @@ fn beyond_wall(w: &World, p: &Player, side: f64) -> Option<f64> {
     outer_wall(w, side).map(|wall| (p.x - wall.x) * side)
 }
 
-/// Wieder hinter dem Tor. Vor dem Ausrücken nur in einer Stufe ohne gebaute Treppe (B-1453): sonst geht das Gefolge
-/// durch den Hof mit in die andere Ebene. Eine fehlende Mauer entlässt niemanden.
-fn came_home(w: &World, p: &Player) -> bool {
+/// Wieder daheim: nach dem Ausrücken sofort hinter dem Bannerplatz (B-1553). Vor dem Ausrücken nur hinter dem Tor und in
+/// einer Stufe ohne gebaute Treppe (B-1453): sonst geht das Gefolge durch den Hof mit in die andere Ebene. Eine fehlende
+/// Mauer entlässt niemanden.
+fn came_home(w: &World, v: &WorldValues, p: &Player) -> bool {
+    if p.banner_out {
+        return beyond_spot(w, v, p).is_some_and(|d| d < 0.0);
+    }
     let stairs = ["stairsDown", "stairsUp"].iter().any(|k| built_stairs(w, k).is_some());
-    (p.banner_out || !stairs) && beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
+    !stairs && beyond_wall(w, p, p.banner as f64).is_some_and(|d| d <= 0.0)
 }
 
 /// Reitet der Monarch durch das andere Tor hinaus, wechselt die Seite des Banners mit ihm.
@@ -86,14 +90,18 @@ fn change_side(w: &mut World, pi: usize) {
     }
 }
 
+/// So weit steht `p` jenseits der Banner-Zahlstelle seiner Seite (negativ: dahinter); ohne Tor `None`.
+fn beyond_spot(w: &World, v: &WorldValues, p: &Player) -> Option<f64> {
+    let side = p.banner as f64;
+    outer_wall(w, side).map(|wall| {
+        let horn_x = super::gate_spot_x(w, v, wall, side);
+        (p.x - banner_spot(w, v, wall, side, horn_x).x) * side
+    })
+}
+
 /// Ausgerückt ist der Monarch erst ein Stück jenseits der Banner-Zahlstelle; bis dahin darf er mit Gefolge in den Hof.
 fn is_out(w: &World, v: &WorldValues, p: &Player) -> bool {
-    let side = p.banner as f64;
-    outer_wall(w, side).is_some_and(|wall| {
-        let horn_x = super::gate_spot_x(w, v, wall, side);
-        let spot = banner_spot(w, v, wall, side, horn_x);
-        (p.x - spot.x) * side > v.folk.banner_out_units
-    })
+    beyond_spot(w, v, p).is_some_and(|d| d > v.folk.banner_out_units)
 }
 
 /// Ergänzt das Gefolge des Monarchen `pi`, je Art einen je Tick: Leute am Boden vor Turmschützen, dann die Nächsten am Tor.

@@ -6,12 +6,30 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Fehler, decode};
 
+fn i64_zero(n: &i64) -> bool {
+    *n == 0
+}
+
 /// Go: `sim.economyData`.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct EconomyData {
     #[serde(rename = "Purse", alias = "purse")]
     pub purse: EconomyDataPurse,
+    /// B-1550: so viele Randbäume je Waldseite sind markierbar; 0 = Vorgabe.
+    #[serde(
+        rename = "MarkableEdgeTrees",
+        alias = "markableEdgeTrees",
+        skip_serializing_if = "i64_zero"
+    )]
+    pub markable_edge_trees: i64,
+    /// B-1559: mit nativen Regeln so viele Handwerker je Ader; 0 = `maxWorkers` der Ader.
+    #[serde(
+        rename = "NativeVeinWorkers",
+        alias = "nativeVeinWorkers",
+        skip_serializing_if = "i64_zero"
+    )]
+    pub native_vein_workers: i64,
     #[serde(rename = "PayRangeUnits", alias = "payRangeUnits")]
     pub pay_range_units: f64,
     #[serde(rename = "PayIntervalSeconds", alias = "payIntervalSeconds")]

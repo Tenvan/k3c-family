@@ -56,7 +56,8 @@ fn script(half: i64) -> InputScript {
         .enumerate()
         .map(|(i, step)| {
             let mut keys: Vec<_> = direction(step).map(|d| walk[d]).into_iter().collect();
-            if i % 2 == 0 {
+            // selten werfen: losgelassene Münzen bleiben liegen (B-1535), sonst steht der Beutel bald leer
+            if i % 8 == 0 {
                 keys.push(pay);
             }
             ScriptEntry {

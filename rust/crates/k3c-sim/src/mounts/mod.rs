@@ -72,13 +72,17 @@ const GRAZE_FACTOR: f64 = 3.0;
 pub fn step_stamina(w: &mut World, pi: usize, gallop: bool, dt: f64) -> bool {
     let (max, drain, regen, resume) = stamina_of(w, pi);
     let grass = w.biome.depth == 0;
+    let full_after = w.stamina.graze_full_seconds;
     let p = &mut w.players[pi];
     // B-1515: Im Stand auf Gras grast das Pferd und erholt sich schneller
-    let regen = if grass && !gallop && p.vx.abs() < GRAZE_SPEED {
-        regen * GRAZE_FACTOR
-    } else {
-        regen
-    };
+    let grazing = grass && !gallop && p.vx.abs() < GRAZE_SPEED;
+    p.graze_for = if grazing { p.graze_for + dt } else { 0.0 };
+    // B-1547: wer lange genug grast, ist sofort wieder voll
+    if full_after > 0.0 && p.graze_for >= full_after {
+        p.stamina_used = 0.0;
+        p.exhausted = false;
+    }
+    let regen = if grazing { regen * GRAZE_FACTOR } else { regen };
     let mut active = gallop && !p.exhausted;
     if active {
         p.stamina_used += drain * dt;

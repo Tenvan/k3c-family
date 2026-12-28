@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::fountain::fountain_coins;
 use super::links::{chest_skill_point, merchant_at, speed_of, step_attack, step_skills};
-use super::pay::{drop_coin, pay_one_coin, refund_pending};
+use super::pay::{drop_coin, pay_one_coin, refund_pending, release_pending};
 use super::{PayTarget, find_pay_target, key_of};
 use crate::crown::crowned;
 use crate::mounts::mount_factors;
@@ -82,7 +82,9 @@ fn step_pay(
             let target: Option<PayTarget> = find_pay_target(w, v, isl, &w.players[pi]);
             key_of(w, target.as_ref()) == key
         };
-        if !same {
+        if !cmd.pay {
+            release_pending(w, v, isl, pi);
+        } else if !same {
             refund_pending(w, v, isl, pi);
         }
     }

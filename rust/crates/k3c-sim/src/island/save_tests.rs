@@ -361,23 +361,25 @@ fn version1_players_move_into_stored_stage() {
     }
 }
 
-/// B-814/AC-02: Die Stelle des Monarchen steht nicht im Spielstand; nach dem Laden steht er wie beim Beitritt an der Burg
-/// seiner Stufe, nicht an der gespeicherten Stelle (gewollt, `from_island_save_in`).
+/// B-1541 (löst B-814/AC-02 ab): Mit den nativen Regeln steht jeder Monarch nach dem Laden, wo er beim Speichern war;
+/// ein Stand ohne Stelle setzt ihn wie beim Beitritt an die Burg.
 #[test]
-fn island_save_monarch_an_der_burg() {
+fn island_save_monarch_an_seiner_stelle() {
     let data = test_data();
     let mut isl = must_island(&data, "stand-burg", &[0, 1]);
     let (a, b) = (add_island_player(&mut isl, 0), add_island_player(&mut isl, 1));
     let (home_a, home_b) = (isl.stages[0].players[a].x, isl.stages[1].players[b].x);
     isl.stages[0].players[a].x = isl.stages[0].hub_x + 40.0;
     isl.stages[1].players[b].x = isl.stages[1].hub_x - 25.0;
+    let saved = [isl.stages[0].players[a].x, isl.stages[1].players[b].x];
+    let native = crate::world::values_room::values(&isl.stages[0]).native_rules;
     let loaded = load_island(&data, &save_json(&isl, "x"));
     for (i, home) in [home_a, home_b].into_iter().enumerate() {
-        let w = &loaded.stages[i];
-        let q = &w.players[0];
+        let want = if native { saved[i] } else { home };
+        let q = &loaded.stages[i].players[0];
         assert!(
-            q.index == i as i64 && home.is_finite() && q.x == w.hub_x + (2 * i as i64 - 1) as f64 * 3.0,
-            "Spieler {i} nach dem Laden bei {}, erwartet die Burg bei {home}",
+            q.index == i as i64 && q.x == want,
+            "Spieler {i} nach dem Laden bei {}, erwartet {want}",
             q.x
         );
     }

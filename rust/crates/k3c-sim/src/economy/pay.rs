@@ -19,6 +19,16 @@ use crate::world::vein::gather_of;
 /// Go: `refundPending`: wirft gezahltes, aber nicht vollendetes Gold des Spielers `pi` zurück auf den Boden und zieht es
 /// beim Ziel ab.
 pub fn refund_pending(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize) {
+    give_back(w, v, isl, pi, false);
+}
+
+/// B-1535: Wie `refund_pending`, wenn der Spieler die Taste loslässt: Mit den nativen Regeln liegen die Münzen dann am
+/// Boden, und er muss sie wieder einsammeln.
+pub fn release_pending(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize) {
+    give_back(w, v, isl, pi, v.native_rules);
+}
+
+fn give_back(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize, held: bool) {
     let (key, amount) = (w.players[pi].pay_key.clone(), w.players[pi].pay_amount);
     clear_pending(&mut w.players[pi]);
     let Some(key) = key.filter(|_| amount > 0) else {
@@ -49,14 +59,8 @@ pub fn refund_pending(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, p
             None => 0,
         },
     };
-    let x = w.players[pi].x;
     for _ in 0..back {
-        let id = w.new_id();
-        w.coins.push(Coin {
-            id,
-            x,
-            ..Coin::default()
-        });
+        push_coin(w, v, pi, held);
     }
 }
 
@@ -121,16 +125,23 @@ pub const DROP_SECONDS: f64 = 0.32;
 /// Eine Münze aus dem Beutel auf den Boden; der Werfer hebt sie erst nach einer Frist wieder auf.
 pub fn drop_coin(w: &mut World, v: &WorldValues, pi: usize) {
     w.players[pi].gold -= 1;
+    push_coin(w, v, pi, true);
+}
+
+/// Legt eine Münze unter dem Monarchen ab. `held`: Er hebt sie erst nach dem Weggehen wieder auf (B-1529, B-1535).
+fn push_coin(w: &mut World, v: &WorldValues, pi: usize, held: bool) {
     let (id, now) = (w.new_id(), w.time);
     let p = &w.players[pi];
     let mut coin = Coin {
         id,
         x: p.x,
-        blocked_player_id: Some(p.id),
-        blocked_until: now + v.economy.drop_pickup_delay_seconds,
         ..Coin::default()
     };
-    if v.native_rules {
+    if held {
+        coin.blocked_player_id = Some(p.id);
+        coin.blocked_until = now + v.economy.drop_pickup_delay_seconds;
+    }
+    if v.native_rules && held {
         // B-1478: Die Münze fliegt im Bogen; sie landet unter dem Monarchen, wo sie auch bisher lag
         coin.from_x = p.x - p.facing as f64 * DROP_UNITS;
         (coin.launch_at, coin.lands_at) = (now, now + DROP_SECONDS);
