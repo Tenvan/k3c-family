@@ -16,11 +16,11 @@
 
 ## Ausgangslage
 
-Beim Neustart liegen Hämmer in der Werkstatt (Abnahme 2026-12-27, 00:07:58).
+Beim Neustart haben die Bürger ohne eigenes Zutun Hämmer: Die Burg legt bei der Gründung drei davor (Abnahme 2026-12-28; frühere Meldung 2026-12-27, 00:07:58).
 
 ## Ziel
 
-Werkstatt und Bogner starten leer; gebaut wird erst auf Bezahlung.
+Start-Ausstattung kommt nur aus der Welten-Definition, nie aus dem Code; ohne Angabe ist alles 0 (Hämmer, Waffen, Gold, Vorrat). Die Standardwelt legt 100 Gold Startkapital und 90 Holz fest, sonst nichts. Steht in der Welt z. B. 5 Hämmer, liegen genau 5 da. Nichts wird nachgelegt, auch kein Ersatzhammer (🧑 2026-12-28).
 
 ## Beteiligte und Zielgruppen
 
@@ -56,12 +56,17 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** Neues Spiel: beide Regale sind leer (Test).
+- **AC-01** Standardwelt, neues Spiel: 100 Gold Startkapital und 90 Holz aus der Welten-Datei, keine Regalbestände, kein Werkzeug am Boden (Test).
+- **AC-02** Die Welten-Datei bestimmt die ganze Start-Ausstattung; ohne Angabe ist sie 0. Der Code hat keine eigenen Vorgaben (Test).
+- **AC-03** Weder die Burg noch sonst etwas legt von selbst etwas nach, auch nicht am Morgen oder beim Laden (Test).
+- **AC-04** Aus dem Start der Standardwelt lässt sich die Burg gründen und der erste Hammer herstellen (Test).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2026-12-28: Die Vorgabe von drei Start-Hämmern (B-1479) war eine Entscheidung von Claude gegen die Anweisung und entfällt. Alle Regale im geprüften neuen Stand sind leer.
+
+🧑 2026-12-28: Ein Hammer entsteht durch Bezahlen (3 Gold und 30 Holz), ohne Handwerker; so rechnet der Code schon (`step_bow_craft`). Heute kommen aus Daten und Code: 100 Gold (`economy.json`), 100 Holz (`hub.json › islandStartStock`), 3 Hämmer (`founding.rs`). Zu klären: woher das erste Gold und die ersten 30 Holz kommen, wenn die Standardwelt leer ist.
