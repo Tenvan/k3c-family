@@ -105,6 +105,17 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1529](B-1529-hingeworfene-muenze-wird-wieder-aufgesammelt.md) | SIM | Problem | hoch | eingeplant | NW21 | Eine hingeworfene Münze sammelt der Monarch gleich wieder auf |
 | [B-1530](B-1530-tageszeit-uhr-mit-symbolen.md) | CLI | Idee | mittel | eingeplant | NW21 | Die Tageszeit-Uhr wird eine ausgefüllte Symboluhr |
 | [B-1531](B-1531-lichtschein-kante-und-spiegelung-im-wald.md) | CLI | Problem | mittel | eingeplant | NW21 | Im Wald haben die Lichtscheine eine senkrechte Kante, und die Spiegelung stimmt nicht |
+| [B-1532](B-1532-untere-ebenen-starten-ohne-soldaten.md) | SIM | Problem | hoch | eingeplant | NW21 | Auf den unteren Ebenen stehen schon Soldaten und Einrichtungen, das war nicht so besprochen |
+| [B-1533](B-1533-verteidiger-gleichmaessig-auf-alle-mauern.md) | SIM | Idee | hoch | eingeplant | NW21 | Soldaten und Bogenschützen verteilen sich gleichmäßig auf alle Mauern aller Ebenen |
+| [B-1534](B-1534-muenzwurf-fehlt-beim-turm.md) | CLI | Problem | mittel | eingeplant | NW21 | Beim Turm ist beim Bezahlen kein Münzwurf zu sehen |
+| [B-1535](B-1535-abgebrochene-zahlung-muenzen-fallen.md) | SIM | Idee | mittel | eingeplant | NW21 | Wer beim Einwerfen loslässt, dem fallen die eingezahlten Münzen auf den Boden |
+| [B-1536](B-1536-grafiksatz-schildsoldat.md) | CLI | Idee | niedrig | eingeplant | NW21 | Der Schildsoldat bekommt später einen eigenen Grafiksatz |
+| [B-1537](B-1537-angriffstrupp-mit-bogenschuetzen.md) | SIM | Idee | hoch | eingeplant | NW21 | Ein Angriffstrupp nimmt Bogenschützen mit |
+| [B-1538](B-1538-angriffsinfo-zeigt-trupp.md) | CLI | Idee | mittel | eingeplant | NW21 | Beim Angriff steht darüber, welcher Trupp losgeschickt würde |
+| [B-1539](B-1539-bauzeit-nach-groesse-mehrere-handwerker.md) | SIM | Idee | mittel | eingeplant | NW21 | Große Bauten dauern länger, dafür helfen bis zu drei Handwerker |
+| [B-1540](B-1540-manuelles-speichern.md) | CLI | Idee | mittel | eingeplant | NW21 | Im Spiel fehlt eine Funktion zum manuellen Speichern |
+| [B-1541](B-1541-laden-setzt-monarch-in-die-mitte.md) | SIM | Problem | hoch | eingeplant | NW21 | Nach dem Laden startet der Monarch in der Mitte statt an der gespeicherten Stelle |
+| [B-1542](B-1542-soldaten-an-mauern-blicken-falsch.md) | CLI | Problem | mittel | eingeplant | NW21 | Soldaten an den Mauern schauen in die falsche Richtung |
 
 ## Archiv
 
