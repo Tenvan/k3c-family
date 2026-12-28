@@ -85,7 +85,15 @@ pub fn step_native_rules(w: &mut World, v: &WorldValues) {
     for ci in 0..w.camps.len() {
         if wooded && !w.camps[ci].armed {
             let x = w.camps[ci].x;
-            let guards: Vec<i64> = live_trees_near(w, x).into_iter().take(GUARD_MAX).map(|t| t.1).collect();
+            let mut near: Vec<(f64, i64)> = (live_trees_near(w, x).into_iter().take(GUARD_MAX))
+                .filter_map(|t| w.nodes.iter().find(|n| n.id == t.1).map(|n| (n.x, n.id)))
+                .collect();
+            near.sort_by(|a, b| a.0.total_cmp(&b.0));
+            // B-1558: die beiden äußersten Bäume halten das Lager
+            if near.len() > 2 {
+                near.drain(1..near.len() - 1);
+            }
+            let guards: Vec<i64> = near.into_iter().map(|t| t.1).collect();
             w.camps[ci].guards = guards;
             w.camps[ci].armed = true;
         }

@@ -45,7 +45,7 @@ fn plantation() -> Shape {
 }
 
 fn vagrants() -> Shape {
-    Shape::Struct(&[("PerDawn", int), ("Max", int), ("WanderUnits", float)])
+    Shape::Struct(&[("PerDawn", int), ("Max", int), ("WanderUnits", float), ("Cost", int)])
 }
 
 fn spell() -> Shape {

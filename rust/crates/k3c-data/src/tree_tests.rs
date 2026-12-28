@@ -68,6 +68,10 @@ fn buildings_wie_go() {
     let got = buildings::load(&raw(buildings::FILE)).expect("laden");
     let mut got = serde_json::to_value(got).expect("Wert");
     got.as_object_mut().expect("Objekt").remove("foundation");
+    // B-1558: Preis der Gäste der Taverne
+    if let Some(v) = got.pointer_mut("/tavern/Vagrants").and_then(|v| v.as_object_mut()) {
+        assert_eq!(v.remove("Cost"), Some(5.into()));
+    }
     same_as_go(buildings::FILE, &got);
 }
 

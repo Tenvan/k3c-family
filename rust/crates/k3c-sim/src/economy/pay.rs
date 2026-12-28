@@ -5,6 +5,7 @@ use serde_json::json;
 
 use super::links::{coin_give_event, pay_merchant, pay_upgrade, refund_merchant};
 use super::{PayTarget, clear_pending, find_pay_target, key_of, offer_target, site_payable};
+use crate::building::tavern::of_tavern;
 use crate::building::upgrades::{elite_offer_at, pay_any_offer};
 use crate::combat::spots::{pay_combat, refund_combat};
 use crate::state::common::event;
@@ -214,9 +215,14 @@ fn pay_vagrant(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
     };
     t.paid_gold += 1;
     // ponytail: `recruitCost?.gold ?? 1` in TS; ein ausdrückliches gold: 0 in data/troops.json würde hier 1 kosten.
-    let cost = v.troops.get("vagrant").map_or(0, |t| t.recruit_cost.gold);
+    let (paid, anchor) = (t.paid_gold, t.anchor_x);
+    let tavern = v.buildings.get("tavern").filter(|_| of_tavern(w, v, anchor));
+    let cost = tavern.map_or_else(
+        || v.troops.get("vagrant").map_or(0, |t| t.recruit_cost.gold),
+        |b| b.vagrants.cost,
+    );
     let cost = if cost == 0 { 1 } else { cost };
-    if t.paid_gold < cost {
+    if paid < cost {
         return;
     }
     become_citizen(w, v, id, w.players[pi].index);

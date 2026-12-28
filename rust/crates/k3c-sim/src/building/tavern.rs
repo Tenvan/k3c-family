@@ -3,7 +3,7 @@
 //! ihrem Radius (data/buildings.json › tavern.vagrants).
 
 use crate::links::pure;
-use crate::state::World;
+use crate::state::{World, WorldValues};
 use crate::unit::hammer::spawn_vagrant_with;
 use crate::world::values_room::values;
 
@@ -22,14 +22,25 @@ pub fn tavern_dawn(w: &mut World) {
             continue;
         }
         let sx = w.sites[si].x;
+        // B-1558: je zerstörtem Lager gehört ein Landstreicher zur Taverne
+        let max = if v.native_rules {
+            vg.max.min(w.camps_gone.len() as i64)
+        } else {
+            vg.max
+        };
         for _ in 0..vg.per_dawn {
-            if vagrants_at(w, sx) >= vg.max {
+            if vagrants_at(w, sx) >= max {
                 break;
             }
             let x = sx + (w.rng.next() - 0.5) * vg.wander_units;
             spawn_vagrant_with(w, &v, sx, x);
         }
     }
+}
+
+/// B-1558: Gehört der Landstreicher `ti` zu einer Taverne (nur native Regeln)? Er kommt nur gegen den Preis mit.
+pub fn of_tavern(w: &World, v: &WorldValues, anchor: f64) -> bool {
+    v.native_rules && w.sites.iter().any(|s| s.kind == "tavern" && s.x == anchor)
 }
 
 /// Go: `vagrantsAt` zählt die Landstreicher, die an `x` gebunden sind (Camp oder Taverne).

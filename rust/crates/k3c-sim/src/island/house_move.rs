@@ -133,8 +133,10 @@ pub(crate) fn raise(w: &mut World) {
     let hub_level = w.hub_level.max(1);
     for s in w.sites.iter_mut().chain(&mut w.parked) {
         let grown = s.kind == "nursery" && s.state == "built" && s.level.max(1) < hub_level;
-        if grown || (is_house(&s.kind) && !s.ruin) {
-            stand(s, &v, hub_level);
+        // B-1557: Die Kaserne baut man selbst aus; sie erscheint in Stufe 1 und behält ihre Stufe
+        let own = s.kind == "barracks" && s.state == "built";
+        if grown || (is_house(&s.kind) && !s.ruin && !own) {
+            stand(s, &v, if s.kind == "barracks" { 1 } else { hub_level });
         }
     }
 }

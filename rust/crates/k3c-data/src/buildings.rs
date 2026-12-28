@@ -134,6 +134,9 @@ pub struct Vagrants {
     pub max: i64,
     #[serde(rename = "WanderUnits", alias = "wanderUnits")]
     pub wander_units: f64,
+    /// B-1558: Preis eines Gasts der Taverne; 0 = Preis aus `troops.vagrant`.
+    #[serde(rename = "Cost", alias = "cost", skip_serializing_if = "is_zero")]
+    pub cost: i64,
 }
 
 /// Go: `sim.Heal`.
@@ -180,4 +183,8 @@ pub const FILE: &str = "buildings.json";
 /// `load` liest buildings.json wie `loadFrom` in engine/sim (ohne eigene Prüfung).
 pub fn load(raw: &str) -> Result<BTreeMap<String, BuildingData>, Fehler> {
     decode("data/buildings.json", raw)
+}
+
+fn is_zero(n: &i64) -> bool {
+    *n == 0
 }
