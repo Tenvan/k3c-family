@@ -193,6 +193,7 @@ impl Room {
             won_now: false,
             opts,
             start,
+            switched: None,
             monarchs,
             devices: BTreeMap::new(),
             tick: 0,

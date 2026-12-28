@@ -189,12 +189,20 @@ fn choose_island_wechselt_und_spiel_laeuft_weiter() {
         "Wahl {chosen:?} statt {target:?}"
     );
     let mut f = s.step();
+    let mut reported = false;
+    let switched = |f: &crate::view::frame::Frame| f.events.iter().any(|e| e.type_() == "islandSwitch");
+    reported |= switched(&f);
     for _ in 0..400 {
         if s.with_room(|r, _| r.isl.number).expect("Raum") != before {
             break;
         }
         f = s.step();
+        reported |= switched(&f);
     }
+    assert!(
+        reported,
+        "B-1567: Der Wechsel wird gemeldet, sonst beginnt keine Schiffsfahrt"
+    );
     let after = s.with_room(|r, _| r.isl.number).expect("Raum");
     assert!(
         after != before,

@@ -158,6 +158,9 @@ pub struct Room {
     pub opts: Options,
     /// Startstufe: dort treten neue Geräte ohne Spieler ein.
     pub start: usize,
+    /// B-1567: `islandSwitch` des letzten Inselwechsels; die neue Insel trägt das Ereignis nicht. Wer die Welten selbst
+    /// liest (lokale Sitzung), holt es hier ab.
+    pub switched: Option<k3c_sim::state::Event>,
     pub monarchs: Vec<Monarch>,
     pub devices: BTreeMap<String, Device>,
     pub tick: i64,
