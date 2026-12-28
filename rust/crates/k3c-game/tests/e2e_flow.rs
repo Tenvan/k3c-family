@@ -27,7 +27,7 @@ use serde_json::Value;
 // Takte der Eingabe-Folge (`script` der Referenz).
 const START_AT: u32 = 20;
 const PAUSE_AT: u32 = 16500;
-const LEAVE_AT: u32 = 16512;
+const LEAVE_AT: u32 = 16514;
 const CONTINUE_AT: u32 = 16516;
 const REJOIN_AT: u32 = 16520;
 const MENU_AFTER: u32 = 20;

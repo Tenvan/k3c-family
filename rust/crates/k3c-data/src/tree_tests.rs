@@ -88,6 +88,7 @@ fn economy_wie_go() {
     // B-1550, B-1553, B-1559 (Abnahme 2026-12-28): Randbäume sind neu, Banner und Adern geändert
     e.markable_edge_trees = 0;
     e.native_vein_workers = 0;
+    (e.second_builder_seconds, e.third_builder_seconds) = (0.0, 0.0);
     same_as_go(economy::FILE, &e);
 }
 

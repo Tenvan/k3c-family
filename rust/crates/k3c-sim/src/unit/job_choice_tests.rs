@@ -1,6 +1,6 @@
 //! NW10.5: Handwerker nehmen den nächsten Knoten und bauen bei Gefahr nur im Hof.
 
-use super::jobs::{build_job, find_job};
+use super::jobs::{build_job, find_job, help_job};
 use super::spot_testutil::*;
 use crate::enemies::testutil::{DT, spawn};
 use crate::state::{ResourceNode, Site, World};
@@ -110,4 +110,26 @@ fn nach_der_gefahr_wird_weitergebaut() {
     w.cycle_speed = 0.0;
     run(&mut w, 60.0);
     assert_eq!(state(&w).map(|s| s.0), Some("built".into()));
+}
+
+/// B-1539: Ein großer Bau nimmt bis zu drei Handwerker, ein kleiner nur einen; der Platz bleibt dem ersten.
+#[test]
+fn grosse_bauten_bekommen_helfer() {
+    let mut w = yard("groups", WALL);
+    let big = site(&mut w, 10.0);
+    let crew: Vec<usize> = (0..3).map(|i| craftsman(&mut w, 8.0 + f64::from(i))).collect();
+    let helpers = |w: &mut World, third: f64, second: f64| {
+        let v = std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte"));
+        (v.economy.second_builder_seconds, v.economy.third_builder_seconds) = (second, third);
+        w.sites.iter_mut().for_each(|s| s.worker_id = None);
+        w.troops.iter_mut().for_each(|t| t.job = None);
+        let jobs = crew.iter().filter(|ti| {
+            w.troops[**ti].job = build_job(w, **ti).or_else(|| help_job(w, **ti));
+            w.troops[**ti].job.as_ref().is_some_and(|j| j.site_id == big)
+        });
+        jobs.count()
+    };
+    assert_eq!(helpers(&mut w, 1.0, 1.0), 3);
+    assert_eq!(helpers(&mut w, 1000.0, 1.0), 2);
+    assert_eq!(helpers(&mut w, 1000.0, 1000.0), 1);
 }

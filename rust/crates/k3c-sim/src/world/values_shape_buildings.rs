@@ -68,6 +68,8 @@ const ECONOMY: &[Field] = &[
     ("Purse", || Shape::Struct(&[("StartGold", int), ("MaxGold", int)])),
     ("MarkableEdgeTrees", int),
     ("NativeVeinWorkers", int),
+    ("SecondBuilderSeconds", float),
+    ("ThirdBuilderSeconds", float),
     ("PayRangeUnits", float),
     ("PayIntervalSeconds", float),
     ("PickupRangeUnits", float),

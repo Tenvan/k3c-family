@@ -4,13 +4,14 @@
 use super::spot::{Duty, Key, beside};
 use super::walk_to;
 use super::warrior::weapon_to_fetch;
+use crate::hub::level::next_level;
 use crate::island::crew::stairs_of;
 use crate::island::errand::{ASCEND, built_stairs};
 use crate::island::storage::resource_full;
 use crate::state::common::{danger_for, is_worker, outer_wall, sign, way_blocked, way_clear};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{armored_hp, each_site, gather_of, is_vein, node_free, outpost, repair_job};
-use crate::state::{Job, World, WorldValues};
+use crate::state::{Job, Site, World, WorldValues};
 use crate::world::vein::vein_blocked;
 
 /// Go: `findJob`: Bogen holen, sonst nächsten wartenden Bauplatz, sonst (ohne Gefahr) die markierte Ressource nächst am
@@ -116,7 +117,23 @@ pub fn site_job(w: &mut World, v: &WorldValues, ti: usize, isl: Option<&mut Isla
     if let Some(j) = build_job(w, ti) {
         return Some(j);
     }
-    repair_job(w, ti, isl)
+    repair_job(w, ti, isl).or_else(|| help_job(w, ti))
+}
+
+/// B-1539: Mithelfen erst, wenn kein Platz und keine Reparatur wartet. Der Platz bleibt dem ersten gehören.
+pub(crate) fn help_job(w: &World, ti: usize) -> Option<Job> {
+    if !w.troops[ti].hammer {
+        return None;
+    }
+    help_site(w, ti).map(build_order)
+}
+
+fn build_order(sid: i64) -> Job {
+    Job {
+        r#type: "build".into(),
+        site_id: sid,
+        ..Job::default()
+    }
 }
 
 /// NW10.5, nur native Regeln: Ist es für die Truppe `ti` gefährlich und liegt `x` jenseits der äußersten fertigen Mauer?
@@ -180,7 +197,17 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
     if !w.troops[ti].hammer {
         return None; // nur Handwerker bauen (B-950)
     }
-    let (tid, tx) = (w.troops[ti].id, w.troops[ti].x);
+    let tid = w.troops[ti].id;
+    let sid = open_site(w, ti)?;
+    if let Some(s) = w.site_mut(sid) {
+        s.worker_id = Some(tid);
+    }
+    Some(build_order(sid))
+}
+
+/// Der nächste wartende Bauplatz ohne Bauer, den die Truppe `ti` gerade annehmen darf.
+pub(crate) fn open_site(w: &World, ti: usize) -> Option<i64> {
+    let tx = w.troops[ti].x;
     let native = crate::state::links::values(w).native_rules;
     let danger = danger_for(w, ti);
     let mut best: Option<(i64, f64)> = None;
@@ -194,15 +221,52 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
             best = Some((s.id, s.x));
         }
     });
-    let (sid, _) = best?;
-    if let Some(s) = w.site_mut(sid) {
-        s.worker_id = Some(tid);
+    best.map(|(sid, _)| sid)
+}
+
+/// B-1539: Der nächste Bau, an dem noch ein Helfer fehlt; große Bauten nehmen bis zu drei Handwerker. Der Platz bleibt
+/// dem ersten gehören, der Helfer trägt nur den Auftrag.
+fn help_site(w: &World, ti: usize) -> Option<i64> {
+    let v = crate::state::links::values(w);
+    if !v.native_rules {
+        return None;
     }
-    Some(Job {
-        r#type: "build".into(),
-        site_id: sid,
-        ..Job::default()
-    })
+    let tx = w.troops[ti].x;
+    let mut best: Option<(i64, f64)> = None;
+    each_site(w, &mut |s| {
+        let waiting = s.state == "waitingWorker" || s.upgrade == "waitingWorker";
+        if !waiting || !is_worker(w, s.worker_id) || best.is_some_and(|(_, bx)| (s.x - tx).abs() >= (bx - tx).abs()) {
+            return;
+        }
+        if work_blocked(w, ti, s.x) || way_blocked(w, ti, s.x) || out_in_danger(w, ti, s.x) {
+            return;
+        }
+        let seconds = build_time(w, &v, s);
+        let e = &v.economy;
+        let crew = 1
+            + usize::from(e.second_builder_seconds > 0.0 && seconds >= e.second_builder_seconds)
+            + usize::from(e.third_builder_seconds > 0.0 && seconds >= e.third_builder_seconds);
+        let builds =
+            |t: &&crate::state::Troop| t.job.as_ref().is_some_and(|j| j.r#type == "build" && j.site_id == s.id);
+        if w.troops.iter().filter(builds).count() < crew {
+            best = Some((s.id, s.x));
+        }
+    });
+    best.map(|(sid, _)| sid)
+}
+
+/// B-1539: Ein Helfer geht, sobald anderswo ein Platz ganz ohne Bauer wartet.
+pub(super) fn helper_leaves(w: &World, v: &WorldValues, ti: usize, site: &Site) -> bool {
+    let helps = site.worker_id != Some(w.troops[ti].id) && is_worker(w, site.worker_id);
+    v.native_rules && helps && open_site(w, ti).is_some()
+}
+
+/// Bauzeit des Platzes: beim Ausbau die der nächsten Stufe (der Dev-Preis `cheap` ändert sie nicht).
+pub(super) fn build_time(w: &World, v: &WorldValues, site: &Site) -> f64 {
+    if site.upgrade == "waitingWorker" {
+        return next_level(w, None, site).map_or(0.0, |l| l.build_seconds);
+    }
+    v.buildings.get(site.kind.as_str()).map_or(0.0, |b| b.build_seconds)
 }
 
 /// Go: `releaseJob`: gibt den Auftrag ab und den Knoten oder Platz frei, den diese Truppe belegt hatte.

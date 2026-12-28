@@ -97,8 +97,8 @@ use crate::island::storage::carry_to_stock;
 use crate::state::common::{danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
-    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, next_level, outpost_job, pure,
-    repair, scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
+    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, outpost_job, pure, repair,
+    scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
 };
 use crate::state::{Job, World, WorldValues};
 use archer::step_archer;
@@ -277,7 +277,12 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         w.troops[ti].job = None;
         return;
     }
-    let sx = work_x(w, v.native_rules, ti, site.x);
+    let site_x = site.x;
+    if jobs::helper_leaves(w, v, ti, site) {
+        w.troops[ti].job = None;
+        return;
+    }
+    let sx = work_x(w, v.native_rules, ti, site_x);
     if !walk_to(w, v, ti, sx, dt) {
         return;
     }
@@ -286,11 +291,7 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     };
     let fallback = Default::default();
     let b = v.buildings.get(site.kind.as_str()).unwrap_or(&fallback);
-    let seconds = if upgrading {
-        next_level(w, None, site).map_or(0.0, |l| l.build_seconds) // nur die Bauzeit: der Dev-Preis (`cheap`) ändert sie nicht
-    } else {
-        b.build_seconds
-    };
+    let seconds = jobs::build_time(w, v, site);
     let before = site.build_progress;
     let hp = b.hp;
     let progress = before + dt * work_factor(w, v, ti, "builder") / seconds.max(0.1);

@@ -26,15 +26,17 @@ pub const PAUSE_RESUME: i64 = 0;
 pub const PAUSE_ISLE: i64 = 1;
 pub const PAUSE_OPTIONS: i64 = 2;
 pub const PAUSE_KEYS: i64 = 3;
-pub const PAUSE_REMOVE: i64 = 4;
-pub const PAUSE_LEAVE: i64 = 5;
-pub const PAUSE_ROWS: i64 = 6;
+pub const PAUSE_SAVE: i64 = 4;
+pub const PAUSE_REMOVE: i64 = 5;
+pub const PAUSE_LEAVE: i64 = 6;
+pub const PAUSE_ROWS: i64 = 7;
 
 const PAUSE_LABELS: [TextKey; PAUSE_ROWS as usize] = [
     TextKey::Resume,
     TextKey::Isle,
     TextKey::Options,
     TextKey::Keys,
+    TextKey::Save,
     TextKey::Remove,
     TextKey::Leave,
 ];
@@ -78,11 +80,25 @@ impl PauseScreen {
             }
             PAUSE_OPTIONS => Box::new(new_options(&self.m, true)),
             PAUSE_KEYS => Box::new(new_keys(&self.m)),
+            PAUSE_SAVE => return (self.save(s), None),
             PAUSE_REMOVE => return self.remove(d, s),
             _ => return (StepKind::Replace, Some(Box::new(self.leave(s)))),
         };
         self.base.cue(CueKind::Confirm, -1, "");
         (StepKind::Push, Some(next))
+    }
+
+    /// B-1540: Speichert das laufende Spiel von Hand und bestätigt es im Menü.
+    fn save(&mut self, s: &mut dyn Session) -> StepKind {
+        match s.save() {
+            Ok(()) => {
+                k3c_platform::log::info("💾 Von Hand gespeichert", &[]);
+                self.base.inform(TextKey::Saved, "");
+                self.base.cue(CueKind::Confirm, -1, "");
+            }
+            Err(e) => self.base.fail(&e),
+        }
+        StepKind::Stay
     }
 
     /// Meldet den Spieler des Geräts `d` ab und setzt das Spiel fort.

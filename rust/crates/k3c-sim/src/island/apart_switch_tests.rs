@@ -116,15 +116,15 @@ fn blind_arrival(gold: i64, seconds: f64) -> (i64, bool) {
 /// Der Schutz endet: Wer nach der Zeit aus `monarch.json` noch reglos zwischen Gegnern steht, verliert wie früher.
 #[test]
 fn ankunft_unter_gegnern_kostet_nach_dem_schutz_gold_oder_krone() {
-    let (lost, crown) = blind_arrival(14, 4.0);
+    let (lost, crown) = blind_arrival(14, 5.0);
     assert!(lost > 0 && !crown);
-    let (_, crown) = blind_arrival(0, 4.0);
+    let (_, crown) = blind_arrival(0, 5.0);
     assert!(crown);
 }
 
-/// Solange die neue Ebene lädt (1,1 bis 1,2 s), sieht der Spieler nichts. In dieser Zeit sollte ihn kein Treffer kosten.
+/// Solange die neue Ebene lädt und aufblendet (B-1561: 2 s und 0,6 s), sieht der Spieler nichts. In dieser Zeit sollte ihn kein Treffer kosten.
 #[test]
 fn ankunft_ist_waehrend_des_ladens_geschuetzt() {
-    assert_eq!(blind_arrival(14, 1.2), (0, false));
-    assert_eq!(blind_arrival(0, 1.2), (0, false));
+    assert_eq!(blind_arrival(14, 2.5), (0, false));
+    assert_eq!(blind_arrival(0, 2.5), (0, false));
 }
