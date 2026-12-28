@@ -73,10 +73,15 @@ fn vor_der_gruendung_bleibt_die_muenze_fuer_den_mitspieler_frei() {
     (w.players[other].x, w.players[other].gold) = (130.0, 0);
     spawn_vagrant_with(&mut w, &v, 101.0, 101.0);
     drop_coin(&mut w, &v, pi);
-    w.time += 2.0;
-    collect_coins(&mut w, &v, None);
+    let mut run = |w: &mut crate::state::World| {
+        for _ in 0..20 {
+            w.time += 0.1;
+            collect_coins(w, &v, None);
+        }
+    };
+    run(&mut w);
+    assert_eq!(w.coins.len(), 1, "der Werfer steht dabei");
     w.players[other].x = 100.0;
-    w.time += 2.0;
-    collect_coins(&mut w, &v, None);
+    run(&mut w);
     assert_eq!(w.players[other].gold, 1);
 }
