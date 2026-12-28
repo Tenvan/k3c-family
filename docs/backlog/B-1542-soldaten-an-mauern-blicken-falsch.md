@@ -16,7 +16,7 @@
 
 ## Ausgangslage
 
-Abnahme 2026-12-28 (Zuruf): Die Soldaten an den Mauern stehen falsch herum. Ein Bild davon liegt noch nicht vor.
+Abnahme 2026-12-28, auf beiden Seiten beobachtet. Bild von 10:43 (rechte Mauer): Bogenschützen und Schildsoldaten schauen nach links, also nach innen.
 
 ## Ziel
 
@@ -56,7 +56,7 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Akzeptanzkriterien
 
-- **AC-01** An jeder Mauer schauen die Verteidiger nach außen.
+- **AC-01** An jeder Mauer schauen die Verteidiger von der Stadt weg zum Feind, auf beiden Seiten.
 
 ## Offene Fragen
 

@@ -15,7 +15,8 @@ pub const STAND_GAP: f64 = 3.0;
 /// (B-1455), eine Reihe kann mehrere Waldstücke umfassen.
 pub const ROW_GAP: f64 = 20.0;
 /// Markierbar sind nur die äußersten Bäume eines Waldstücks vom Rand aus, so viele je Seite (B-1455, B-1505).
-pub const OUTER: usize = 3;
+/// Vorgabe; `markableEdgeTrees` in economy.json gilt (B-1550).
+pub const OUTER: usize = 5;
 /// Mindestlänge eines großen Waldstücks als Anteil der Stufenbreite.
 pub const MIN_STAND_FRACTION: f64 = 0.25;
 
@@ -27,7 +28,7 @@ pub struct Stand {
     pub big: bool,
     /// Alle stehenden Bäume des Stücks, nach x.
     pub trees: Vec<i64>,
-    /// Die Bäume am Waldrand (die äußersten `OUTER` je Seite): nur sie dürfen markiert werden.
+    /// Die Bäume am Waldrand (die äußersten je Seite): nur sie dürfen markiert werden.
     pub outer: Vec<i64>,
 }
 
@@ -53,6 +54,10 @@ pub fn stands(w: &World, v: &WorldValues) -> Vec<Stand> {
         return Vec::new();
     }
     let min_len = w.level.width_units * MIN_STAND_FRACTION;
+    let edge = usize::try_from(v.economy.markable_edge_trees)
+        .ok()
+        .filter(|n| *n > 0)
+        .unwrap_or(OUTER);
     let trees = live_trees(w);
     let mut out: Vec<Stand> = Vec::new();
     let mut i = 0;
@@ -70,7 +75,7 @@ pub fn stands(w: &World, v: &WorldValues) -> Vec<Stand> {
         let outer = ids
             .iter()
             .enumerate()
-            .filter(|(k, _)| (left && *k < OUTER) || (right && *k + OUTER >= n))
+            .filter(|(k, _)| (left && *k < edge) || (right && *k + edge >= n))
             .map(|(_, id)| *id)
             .collect();
         out.push(Stand {

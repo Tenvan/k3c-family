@@ -82,6 +82,9 @@ pub struct Player {
     /// Verbrauchte Ausdauer des Galopps (AU1, B-1228); 0 = voll.
     #[serde(rename = "staminaUsed", skip_serializing_if = "is_zero_f64")]
     pub stamina_used: f64,
+    /// Sekunden, die das Reittier am Stück grast (B-1547); nur im Lauf, nicht im Spielstand.
+    #[serde(skip)]
+    pub graze_for: f64,
     /// Galopp gesperrt, bis die Ausdauer wieder `resumeAt` erreicht (AU1).
     #[serde(rename = "exhausted", skip_serializing_if = "is_false")]
     pub exhausted: bool,

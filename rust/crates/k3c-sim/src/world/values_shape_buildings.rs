@@ -66,6 +66,8 @@ fn armor_stage() -> Shape {
 
 const ECONOMY: &[Field] = &[
     ("Purse", || Shape::Struct(&[("StartGold", int), ("MaxGold", int)])),
+    ("MarkableEdgeTrees", int),
+    ("NativeVeinWorkers", int),
     ("PayRangeUnits", float),
     ("PayIntervalSeconds", float),
     ("PickupRangeUnits", float),

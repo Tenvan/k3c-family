@@ -62,8 +62,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-- Verteilung der Soldaten auf die Ebenen: noch festzulegen (siehe weitere Zurufe).
+keine
 
 ## Notizen
 
-Ralf: eine grundsätzliche Taktikänderung.
+Ralf: eine grundsätzliche Taktikänderung. Regel für die Soldaten (bestätigt): gleichmäßig auf alle Mauern aller Ebenen, siehe B-1533.

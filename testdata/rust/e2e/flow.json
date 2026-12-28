@@ -55,21 +55,21 @@
     {
       "name": "weiter",
       "tick": 16517,
-      "hash": "1ae4fc64af8f037c"
+      "hash": "c336f6a58537991a"
     },
     {
       "name": "zu-zweit",
       "tick": 16521,
-      "hash": "9f41d1ef9f9fcb9a"
+      "hash": "98ca231d43d08530"
     },
     {
       "name": "niederlage",
-      "tick": 18368,
-      "hash": "f7e83bf87f05b577"
+      "tick": 17835,
+      "hash": "fff0ba1f931b01df"
     },
     {
       "name": "ende",
-      "tick": 18460,
+      "tick": 17927,
       "hash": "-"
     }
   ],

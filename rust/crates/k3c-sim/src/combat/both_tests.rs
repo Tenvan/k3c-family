@@ -350,3 +350,25 @@ fn baum_hinter_dem_banner_laesst_sich_markieren() {
         "{target:?}"
     );
 }
+
+/// B-1553: Auch wer das Banner jenseits der Zahlstelle kauft, bekommt Gefolge; hinter der Zahlstelle ist es frei.
+#[test]
+fn banner_von_aussen_gekauft_bekommt_gefolge_und_endet_am_bannerplatz() {
+    let (mut w, _, _) = both_stage();
+    let pi = crate::world::add_player(&mut w);
+    spawn_soldiers(&mut w, 2);
+    let spot = spot_for(&w, SpotKind::Banner, 1).expect("Banner");
+    w.players[pi].x = spot.x + 1.5;
+    super::squad::take_banner(&mut w, pi, 1);
+    for _ in 0..20 {
+        let v = vals(&w);
+        super::retinue::step_retinues(&mut w, &v);
+    }
+    let pid = w.players[pi].id;
+    assert!(w.troops.iter().any(|t| t.group == pid), "Gefolge trotz Kauf von außen");
+    assert!(w.players[pi].banner_out);
+    w.players[pi].x = spot.x - 0.2;
+    let v = vals(&w);
+    super::retinue::step_retinues(&mut w, &v);
+    assert_eq!(w.players[pi].banner, 0, "hinter dem Bannerplatz frei");
+}

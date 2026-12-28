@@ -1,7 +1,7 @@
 //! B-1529: Eine hingeworfene Münze bleibt liegen, solange der Werfer dort steht.
 
 use super::collect_coins;
-use crate::economy::pay::drop_coin;
+use crate::economy::pay::{drop_coin, release_pending};
 use crate::enemies::testutil::{add_player, quiet_world};
 use crate::unit::hammer::spawn_vagrant_with;
 use crate::world::values_room::values;
@@ -84,4 +84,32 @@ fn vor_der_gruendung_bleibt_die_muenze_fuer_den_mitspieler_frei() {
     w.players[other].x = 100.0;
     run(&mut w);
     assert_eq!(w.players[other].gold, 1);
+}
+
+/// B-1535: Was beim Loslassen zurückkommt, liegt am Boden, bis der Zahlende weggeht.
+#[test]
+fn losgelassene_muenzen_bleiben_liegen() {
+    let mut w = quiet_world();
+    std::sync::Arc::make_mut(w.vals.as_mut().expect("Werte")).native_rules = true;
+    w.coins.clear();
+    let v = values(&w);
+    let pi = add_player(&mut w);
+    (w.players[pi].x, w.players[pi].gold) = (100.0, 3);
+    spawn_vagrant_with(&mut w, &v, 100.0, 100.0);
+    let id = w.troops.last().expect("Landstreicher").id;
+    w.troops.last_mut().expect("Landstreicher").paid_gold = 2;
+    w.players[pi].pay_key = Some(format!("vagrant:{id}"));
+    w.players[pi].pay_amount = 2;
+    release_pending(&mut w, &v, None, pi);
+    assert_eq!(w.coins.len(), 2, "die Münzen liegen am Boden");
+    w.troops.clear();
+    for _ in 0..30 {
+        w.time += 0.1;
+        collect_coins(&mut w, &v, None);
+    }
+    assert_eq!(
+        (w.players[pi].gold, w.coins.len()),
+        (3, 2),
+        "im Stehen bleiben sie liegen"
+    );
 }

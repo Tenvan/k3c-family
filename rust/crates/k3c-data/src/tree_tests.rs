@@ -85,6 +85,9 @@ fn economy_wie_go() {
     let mut e = economy::load(&raw(economy::FILE)).expect("laden");
     assert_eq!((e.purse.start_gold, e.purse.max_gold), (100, 100));
     (e.purse.start_gold, e.purse.max_gold) = (14, 30);
+    // B-1550, B-1553, B-1559 (Abnahme 2026-12-28): Randbäume sind neu, Banner und Adern geändert
+    e.markable_edge_trees = 0;
+    e.native_vein_workers = 0;
     same_as_go(economy::FILE, &e);
 }
 

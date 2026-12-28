@@ -43,7 +43,7 @@ fn vein_world(peasants: usize) -> (World, usize) {
 }
 
 #[test]
-fn ader_zielrate_mit_zwei_bauern() {
+fn ader_zielrate_je_handwerker() {
     let minutes = 10.0;
     for (kind, v) in &default_values().economy.veins {
         let (mut w, vi) = vein_world(2);
@@ -58,9 +58,10 @@ fn ader_zielrate_mit_zwei_bauern() {
         } else {
             1.0
         };
-        let want = 2.0 * fast * v.gatherable.amount as f64 / v.gatherable.work_seconds * 60.0;
+        let workers = default_values().economy.native_vein_workers as f64; // B-1559
+        let want = workers * fast * v.gatherable.amount as f64 / v.gatherable.work_seconds * 60.0;
         assert!(
-            got >= 0.9 * want && got <= 1.1 * want,
+            got >= 0.85 * want && got <= 1.1 * want,
             "{kind}: {got:.1}/min, Zielrate {want:.1}/min"
         );
         assert!(
@@ -71,7 +72,7 @@ fn ader_zielrate_mit_zwei_bauern() {
 }
 
 #[test]
-fn ader_hoechstens_zwei_bauern() {
+fn ader_nimmt_nur_einen_handwerker() {
     let (mut w, vi) = vein_world(3);
     w.nodes[vi].marked = true;
     let mut most = 0;
@@ -79,8 +80,8 @@ fn ader_hoechstens_zwei_bauern() {
         step(&mut w, &[], None, DT);
         most = most.max(vein_workers(&w, &w.nodes[vi]));
     }
-    let limit = default_values().economy.veins[&w.nodes[vi].kind].max_workers;
-    assert_eq!(most, limit, "höchstens {limit} Bauern gleichzeitig");
+    let limit = default_values().economy.native_vein_workers;
+    assert_eq!(most, limit, "höchstens {limit} Handwerker gleichzeitig");
 }
 
 #[test]

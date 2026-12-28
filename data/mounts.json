@@ -9,5 +9,5 @@
     "minHubDistanceUnits": 40,
     "rangeUnits": 2.5
   },
-  "stamina": { "max": 600, "drainPerSec": 25, "regenPerSec": 15, "resumeAt": 30 }
+  "stamina": { "max": 600, "drainPerSec": 25, "regenPerSec": 15, "resumeAt": 30, "grazeFullSeconds": 5 }
 }

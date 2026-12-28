@@ -57,7 +57,7 @@ fn grosses_waldstueck_nur_aeussere_drei_je_seite_und_nachrueckend() {
     let v = vals(&w);
     assert!(stands(&w, &v)[0].big);
     let ok: Vec<usize> = (0..w.nodes.len()).filter(|i| markable(&w, *i)).collect();
-    assert_eq!(ok.len(), 2 * OUTER, "äußere drei je Seite");
+    assert_eq!(ok.len(), 2 * OUTER, "äußere Bäume je Seite");
     assert!(ok.contains(&0) && ok.contains(&(OUTER - 1)) && !ok.contains(&OUTER));
     // der erste fällt: Baum 4 rückt nach
     w.nodes[0].gone = true;
@@ -66,22 +66,23 @@ fn grosses_waldstueck_nur_aeussere_drei_je_seite_und_nachrueckend() {
 }
 
 #[test]
-fn hoechstens_drei_marken_je_waldstueck() {
+fn marken_nur_am_rand_je_waldstueck() {
     let w0 = quiet_world();
-    let mut xs = row(w0.hub_x + 40.0, 10, 4.0);
-    xs.push(w0.hub_x + 110.0); // ein zweites Stück (Lücke 34)
+    let mut xs = row(w0.hub_x + 40.0, 2 * OUTER + 2, 4.0);
+    let second = xs.len();
+    xs.push(w0.hub_x + 110.0); // ein zweites Stück
     let mut w = with_trees(&xs);
     for i in 0..OUTER {
         assert!(markable(&w, i), "Baum {i}");
         w.nodes[i].marked = true;
     }
-    assert!(!markable(&w, OUTER), "vierter zugleich");
-    assert!(markable(&w, 10), "das andere Stück zählt für sich");
+    assert!(!markable(&w, OUTER), "einer zu viel");
+    assert!(markable(&w, second), "das andere Stück zählt für sich");
     w.nodes[0].gone = true; // einer gefällt
     assert!(markable(&w, OUTER), "danach wieder frei");
 }
 
-/// Zwei Spieler teilen das Limit: Hat Spieler 1 drei Bäume einer Reihe markiert, bietet der vierte auch Spieler 2 kein
+/// Zwei Spieler teilen das Limit: Sind alle Randbäume einer Seite markiert, bietet der nächste auch Spieler 2 kein
 /// Markier-Zahlziel mehr; nach einer Rodung wieder.
 #[test]
 fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
@@ -104,8 +105,9 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
         w.nodes[i].marked = true;
     }
     let v = vals(&w);
-    w.players[p1].x = base + 14.0;
-    w.players[p2].x = base + 14.0;
+    let at = base + 4.0 * OUTER as f64 + 2.0;
+    w.players[p1].x = at;
+    w.players[p2].x = at;
     for p in [p1, p2] {
         let t = find_pay_target(&w, &v, None, &w.players[p]);
         assert!(

@@ -38,6 +38,9 @@ pub struct StaminaData {
     /// Nach dem Leerlaufen ist der Galopp erst ab diesem Wert wieder möglich.
     #[serde(rename = "resumeAt")]
     pub resume_at: f64,
+    /// B-1547: so viele Sekunden Grasen am Stück füllen die Ausdauer sofort; 0 = nie.
+    #[serde(rename = "grazeFullSeconds")]
+    pub graze_full_seconds: f64,
 }
 
 /// Rückfall ohne `stamina` in der Datei; dieselben Werte wie in data/mounts.json (der Test hält beide gleich).
@@ -48,6 +51,7 @@ impl Default for StaminaData {
             drain_per_sec: 25.0,
             regen_per_sec: 15.0,
             resume_at: 30.0,
+            graze_full_seconds: 5.0,
         }
     }
 }

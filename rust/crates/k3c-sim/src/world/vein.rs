@@ -4,7 +4,7 @@
 //! Adern stehen nicht in `economy.gatherables`: Der endliche Startvorrat („Alles abbauen“) kennt sie nicht. `VeinData`
 //! steht in `k3c_data::economy`.
 
-use k3c_data::economy::Gatherable;
+use k3c_data::economy::{Gatherable, VeinData};
 
 use super::values_room::values;
 use crate::state::common::is_worker;
@@ -37,11 +37,21 @@ pub fn vein_workers(w: &World, n: &ResourceNode) -> i64 {
     i64::try_from(count).unwrap_or(i64::MAX)
 }
 
+/// So viele Handwerker nimmt die Ader; nativ höchstens `nativeVeinWorkers` (B-1559).
+pub fn vein_cap(v: &WorldValues, vein: &VeinData) -> i64 {
+    let cap = v.economy.native_vein_workers;
+    if v.native_rules && cap > 0 {
+        cap.min(vein.max_workers)
+    } else {
+        vein.max_workers
+    }
+}
+
 /// Go: `nodeFree`: Nimmt der Knoten noch einen Bauern? Endliche Ressourcen einen, Adern bis `max_workers`.
 pub fn node_free(w: &World, n: &ResourceNode) -> bool {
     let v = values(w);
     match v.economy.veins.get(&n.kind) {
-        Some(vein) => vein_workers(w, n) < vein.max_workers,
+        Some(vein) => vein_workers(w, n) < vein_cap(&v, vein),
         None => !is_worker(w, n.worker_id),
     }
 }

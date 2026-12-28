@@ -111,13 +111,13 @@ fn check_completed(world: &WorldDef, s: &IslandSave, current: &str) -> Result<()
 
 /// Stellt die gespeicherten Spieler in ihre Stufe und ordnet jede Stufe nach Index.
 fn place_players(isl: &mut Island, s: &IslandSave) -> Result<(), Fehler> {
-    // Die Stelle des Monarchen ist flüchtig wie Gegner und Münzen am Boden (B-814, gewollt): `IslandPlayerSave` trägt keine
-    // Position, `add_player_at` stellt den Monarchen wie beim Beitritt an die Burg seiner Stufe (hub_x ± 3).
+    // B-1541: Mit `x` steht der Monarch wieder, wo er war; ohne (alte Stände) wie beim Beitritt an der Burg (hub_x ± 3).
     for p in &s.players {
         let si = isl
             .stage_by_depth(p.depth)
             .ok_or_else(|| Fehler::Spielstand(format!("spielstand: Spieler {} ungültig", p.index)))?;
         let pi = add_player_at(&mut isl.stages[si], p.index);
+        let width = isl.stages[si].level.width_units;
         let q = &mut isl.stages[si].players[pi];
         q.gold = p.gold;
         q.skills = p.skills.clone(); // schon geprüft (validate_skills)
@@ -126,6 +126,9 @@ fn place_players(isl: &mut Island, s: &IslandSave) -> Result<(), Fehler> {
         q.stamina_used = p.stamina_used;
         q.exhausted = p.exhausted;
         q.mount.clone_from(&p.mount); // RU62.8: schon gegen den Katalog geprüft (validate_mounts)
+        if let Some(x) = p.x.filter(|x| x.is_finite()) {
+            q.x = x.clamp(0.0, width);
+        }
         if let Some(x) = p.crown_x {
             place_saved_crown(&mut isl.stages[si], pi, x);
         }
