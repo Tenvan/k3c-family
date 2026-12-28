@@ -1,5 +1,5 @@
 {
-  "script": "0@2=a:confirm,0@3=a:confirm,1@4=a:confirm,0@6=a:right,0@8=a:right,0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=R,1@21=RS,0@298=P,0@700=-,1@1148=-,1@1168=a:skillmenu,1@1173=a:confirm,1@1178=a:skillmenu,1@1183=LS,1@1697=-,0@16500=a:menu,0@16502=a:down,0@16504=a:down,0@16506=a:down,0@16508=a:down,0@16510=a:down,0@16512=a:confirm,0@16516=a:confirm,1@16520=a:confirm,1@16525=RS,1@17039=-",
+  "script": "0@2=a:confirm,0@3=a:confirm,1@4=a:confirm,0@6=a:right,0@8=a:right,0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=R,1@21=RS,0@298=P,0@700=-,1@1148=-,1@1168=a:skillmenu,1@1173=a:confirm,1@1178=a:skillmenu,1@1183=LS,1@1697=-,0@16500=a:menu,0@16502=a:down,0@16504=a:down,0@16506=a:down,0@16508=a:down,0@16510=a:down,0@16512=a:down,0@16514=a:confirm,0@16516=a:confirm,1@16520=a:confirm,1@16525=RS,1@17039=-",
   "found": 1148,
   "stations": [
     {
@@ -49,7 +49,7 @@
     },
     {
       "name": "verlassen",
-      "tick": 16513,
+      "tick": 16515,
       "hash": "-"
     },
     {

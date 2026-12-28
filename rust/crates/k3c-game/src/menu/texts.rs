@@ -63,6 +63,8 @@ pub enum TextKey {
     Resume,
     Remove,
     Leave,
+    Save,
+    Saved,
     PauseHint,
     NoSeat,
     Lost,
@@ -158,7 +160,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 145;
+pub const TEXT_COUNT: usize = 147;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

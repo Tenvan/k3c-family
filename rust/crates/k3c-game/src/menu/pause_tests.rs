@@ -57,8 +57,15 @@ fn pause_transitions() {
             Some(CueKind::Confirm),
         ),
         (
-            "Spiel verlassen",
+            "Speichern bleibt im Menü",
             vec![Down, Down, Down, Confirm],
+            StepKind::Stay,
+            false,
+            Some(CueKind::Confirm),
+        ),
+        (
+            "Spiel verlassen",
+            vec![Down, Down, Down, Down, Confirm],
             StepKind::Replace,
             true,
             Some(CueKind::Confirm),
@@ -171,7 +178,7 @@ fn pause_remove_player() {
             seats: two_seats(),
             ..Default::default()
         };
-        let st = step_through(&mut sc, &mut s, &ins(dev, &[Down, Down, Down, Confirm]));
+        let st = step_through(&mut sc, &mut s, &ins(dev, &[Down, Down, Down, Down, Confirm]));
         assert!(
             sc.sel == PAUSE_REMOVE && st.kind == kind && has_cue(&st, cue) && s.left == left,
             "{name}: Auswahl {}, Schritt {:?}, abgemeldet {:?}",
@@ -194,7 +201,7 @@ fn pause_remove_disabled_with_one_player() {
         }],
         ..Default::default()
     };
-    step_through(&mut sc, &mut s, &ins(PAD1, &[Down, Down, Down]));
+    step_through(&mut sc, &mut s, &ins(PAD1, &[Down, Down, Down, Down]));
     assert_eq!(sc.sel, PAUSE_LEAVE, "Abmelden nicht übersprungen");
 }
 

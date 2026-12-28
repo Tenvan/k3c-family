@@ -77,6 +77,8 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Fortsetzen", "Resume"],                                     // Resume
     ["Spieler abmelden", "Remove player"],                        // Remove
     ["Spiel verlassen", "Leave game"],                            // Leave
+    ["Speichern", "Save"],                                        // Save
+    ["Spiel gespeichert", "Game saved"],                          // Saved
     [
         "Hoch/Runter wählen · A bestätigen · B / Menu zurück ins Spiel",
         "Up/Down select · A confirm · B / Menu back to the game",
