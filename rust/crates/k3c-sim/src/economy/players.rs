@@ -128,11 +128,13 @@ pub fn to_hub(w: &mut World, pi: usize) {
 pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>) {
     let reach = v.economy.pickup_range_units; // je Aufruf einmal: Münzen × Spieler
     let ro: Option<&IslandRef> = isl.as_deref();
+    // vor der Gründung holt ohne überschüssiges Gold niemand (`unit/fetch.rs`): dann ist auch nichts vorgemerkt
+    let hiring = !(w.unfounded && crate::island::founding::spare_gold(w, v) <= 0);
     let mut coins = std::mem::take(&mut w.coins);
     let mut collected = 0;
     // B-1473: eine frisch geworfene Münze neben einem Landstreicher gehört ihm, auch gegenüber dem Mitspieler
     let waiting: Vec<f64> = (w.troops.iter())
-        .filter(|t| v.native_rules && t.is_wild())
+        .filter(|t| v.native_rules && hiring && t.is_wild())
         .map(|t| t.x)
         .collect();
     let reserved = |c: &crate::state::Coin, now: f64| {
