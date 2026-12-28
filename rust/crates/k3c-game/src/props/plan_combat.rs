@@ -126,7 +126,7 @@ impl Planner {
         match s.kind.as_str() {
             "shield" => self.shield_rack(w, view),
             "trigger" => self.piece(TRIGGER_LOOK, s.x, 0.0, 0),
-            "gate" => {} // am Ort des zerstörten Portals steht schon dessen Rest
+            "gate" => self.piece(object("schutt"), s.x, 0.0, 0), // der Rest des zerstörten Portals
             _ => self.piece(BANNER_LOOK, s.x, 0.0, 0),
         }
         // Preis und Zahlstand nur für den Monarchen dieser Split-Hälfte

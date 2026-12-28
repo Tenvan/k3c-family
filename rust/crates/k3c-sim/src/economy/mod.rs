@@ -35,6 +35,7 @@ pub use util::{can_afford, clear_pending, nearest, spend};
 pub use view::{Economy, HubUpgrade, WAITING_NEXT_ISLAND, economy_of, site_gold_left};
 
 use crate::building::ruin::line_before_ruin;
+use crate::building::tavern::of_tavern;
 use crate::building::upgrades::{offer_at, place_payable};
 use crate::combat::retinue::both;
 use crate::combat::spots::{CombatSpot, SpotKind, combat_target};
@@ -42,7 +43,7 @@ use crate::island::houses::is_house;
 use crate::state::island_ref::IslandRef;
 use crate::state::links::site_hub_level;
 use crate::state::node_mark::node_markable;
-use crate::state::{Player, Site, World, WorldValues};
+use crate::state::{Player, Site, Troop, World, WorldValues};
 use crate::unit::professions::OfferTarget;
 use crate::unit::warrior::{sword_at, sword_spot};
 use crate::world::lines::line_open;
@@ -156,8 +157,10 @@ fn find_other_target(
     if let Some(side) = merchant_at(w, v, p.x) {
         return Some(PayTarget::Merchant(side.to_string()));
     }
-    // B-1473: mit nativen Regeln fällt die Münze zu Boden, der Landstreicher holt sie sich
-    if let Some(i) = nearest(&w.troops, |t| t.x, p.x, r, |t| t.is_wild() && !v.native_rules) {
+    // B-1473: mit nativen Regeln fällt die Münze zu Boden, der Landstreicher holt sie sich; Gäste der Taverne (B-1558)
+    // holen keine Münzen, sie werden direkt bezahlt
+    let paid = |t: &Troop| t.is_wild() && (!v.native_rules || of_tavern(w, v, t.anchor_x));
+    if let Some(i) = nearest(&w.troops, |t| t.x, p.x, r, paid) {
         return Some(PayTarget::Troop(w.troops[i].id));
     }
     // neben einem Landstreicher ist die Münze für ihn gedacht, nicht für den Wächterbaum am Lager

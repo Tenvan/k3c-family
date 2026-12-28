@@ -55,6 +55,15 @@ fn manned(isl: &Island, posts: &[Post], warrior: bool) -> Vec<i64> {
     n
 }
 
+/// Wird der Kämpfer an keiner Mauer gebraucht? Auf einer Seite ohne Tor immer. Steht dort ein Tor ohne Mauer, hält er oben
+/// die Lücke; unter Tage geht er, sobald die Stufe irgendwo eine Mauer hat (sonst bliebe die Wache bei den Arbeitern).
+fn spare(isl: &Island, posts: &[Post], i: usize, t: &Troop) -> bool {
+    let w = &isl.stages[i];
+    let side = troop_side(w, t);
+    let gate = w.portals.iter().any(|x| (x - w.hub_x) * side > 0.0);
+    !gate || (i > 0 && posts.iter().any(|p| p.0 == i))
+}
+
 /// Wer gehen kann: zuerst, wer an keiner Mauer gebraucht wird, sonst einer von der vollsten; `to` ist die leerste.
 fn pick(isl: &Island, posts: &[Post], n: &[i64], to: usize, warrior: bool) -> Option<(usize, usize)> {
     let at = |i: usize, t: &Troop| posts.iter().position(|p| *p == (i, troop_side(&isl.stages[i], t)));
@@ -67,9 +76,7 @@ fn pick(isl: &Island, posts: &[Post], n: &[i64], to: usize, warrior: bool) -> Op
             if !counts_as(w, t, warrior) || !is_free(w, ti) || !reachable(isl, i, posts[to].0) {
                 continue;
             }
-            // Unter Tage ohne Mauer bleibt er (Wache bei den Arbeitern, Rückweg der Besorgung)
-            let idle = i == 0 || outer_wall(w, troop_side(w, t)).is_some();
-            let surplus = at(i, t).map_or(if idle { i64::MAX } else { 0 }, |k| n[k] - n[to]);
+            let surplus = at(i, t).map_or_else(|| if spare(isl, posts, i, t) { i64::MAX } else { 0 }, |k| n[k] - n[to]);
             if surplus >= 2 && best.is_none_or(|(s, _, _)| surplus > s) {
                 best = Some((surplus, i, ti));
             }
@@ -78,9 +85,9 @@ fn pick(isl: &Island, posts: &[Post], n: &[i64], to: usize, warrior: bool) -> Op
     best.map(|(_, i, ti)| (i, ti))
 }
 
-/// Gibt es unter Tage Mauern zu besetzen? Dann ersetzt die Verteilung die Wache bei den Arbeitern (`watch`).
-pub(super) fn covers_depths(isl: &Island) -> bool {
-    posts(isl).iter().any(|p| p.0 > 0)
+/// Hat die Stufe eine Mauer zu besetzen? Dann ersetzt die Verteilung dort die Wache bei den Arbeitern (`watch`).
+pub(super) fn covers(isl: &Island, stage: usize) -> bool {
+    posts(isl).iter().any(|p| p.0 == stage)
 }
 
 /// Ein Schritt nach `crew::step_crew`.

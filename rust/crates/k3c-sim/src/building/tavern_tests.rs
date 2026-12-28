@@ -84,3 +84,24 @@ fn vagrants_at_und_wander_radius() {
     );
     assert_eq!(wander_radius(&w, at_camp), v.economy.recruit_camp.wander_units);
 }
+
+/// B-1558: Ein Gast der Taverne holt keine Münzen; er wird direkt bezahlt und ist mit dem vollen Preis Bürger.
+#[test]
+fn gast_der_taverne_wird_direkt_angeworben() {
+    let mut w = quiet_world();
+    add_player(&mut w);
+    let v = vals(&w);
+    let tavern = hub_site_of(&w, "tavern");
+    built(&mut w.sites[tavern]);
+    let tx = w.sites[tavern].x;
+    spawn_vagrant(&mut w, tx, tx);
+    let guest = w.troops.len() - 1;
+    (w.troops[guest].x, w.troops[guest].anchor_x) = (tx, tx);
+    (w.players[0].x, w.players[0].gold) = (tx, 10);
+    let cost = v.buildings["tavern"].vagrants.cost;
+    for _ in 0..cost {
+        crate::economy::pay_one_coin(&mut w, &v, None, 0);
+    }
+    assert!(!w.troops[guest].wild, "angeworben");
+    assert_eq!(w.players[0].gold, 10 - cost);
+}

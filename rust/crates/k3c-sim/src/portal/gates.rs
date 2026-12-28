@@ -61,7 +61,10 @@ pub fn step_travel(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: 
     if !held || gate_at(w, v, p.x).is_none() || find_pay_target(w, v, isl, p).is_some() {
         return false;
     }
-    if let Some(x) = destination(w, v, p.x, p.facing).filter(|_| pressed) {
+    let Some(x) = destination(w, v, p.x, p.facing) else {
+        return false; // nur ein Portal: die Münze darf fallen
+    };
+    if pressed {
         let p = &mut w.players[pi];
         (p.x, p.vx) = (x, 0.0);
     }

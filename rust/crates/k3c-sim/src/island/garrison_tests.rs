@@ -70,3 +70,19 @@ fn eine_befreite_seite_gibt_ihre_leute_ab() {
     assert_eq!(n.iter().sum::<i64>(), 8);
     assert!(n.iter().max() <= n.iter().min().map(|m| m + 1).as_ref(), "{n:?}");
 }
+
+/// Unter Tage mit nur einer Mauer bleibt niemand auf der offenen Seite hängen.
+#[test]
+fn unten_zieht_die_offene_seite_zur_mauer() {
+    let mut isl = island();
+    let w = &mut isl.stages[1];
+    let hub = w.hub_x;
+    w.sites.retain(|s| s.kind != "wall" || s.x < hub);
+    let mut t = isl.stages[0].troops[0].clone();
+    let w = &mut isl.stages[1];
+    (t.id, t.x, t.anchor_x, t.target_x) = (w.new_id(), hub + 1.0, hub + 1.0, hub + 1.0);
+    w.troops.push(t);
+    run(&mut isl, 150);
+    let w = &isl.stages[1];
+    assert!(w.troops.iter().all(|t| troop_side(w, t) < 0.0));
+}

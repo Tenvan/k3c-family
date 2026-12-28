@@ -6,7 +6,7 @@
 use super::Island;
 use super::crew::{MOVE_DOWN, reachable, skilled, target};
 use super::errand::built_stairs;
-use super::garrison::covers_depths;
+use super::garrison::covers;
 use crate::combat::{is_soldier, troop_side};
 use crate::state::common::{danger_for, is_dangerous};
 use crate::state::{Job, Troop, World, WorldValues};
@@ -78,17 +78,16 @@ pub(super) fn step_watch(isl: &mut Island, dt: f64) {
     if isl.stages.len() < 2 || !v.native_rules {
         return;
     }
-    call_off(&mut isl.stages[0]);
-    if covers_depths(isl) {
-        return; // B-1533: Die Verteilung auf alle Mauern besetzt die Tiefe
-    }
+    // auch unten: Die Verteilung (B-1533) schickt Kämpfer aus jeder Stufe los
+    isl.stages.iter_mut().for_each(call_off);
     let time = isl.stages[0].time;
     if time.floor() == (time - dt).floor() || is_dangerous(&isl.stages[0]) {
         return;
     }
     for to in 1..isl.stages.len() {
         let works = |t: &Troop| skilled(t) && target(t).is_none() && (t.job.is_some() || t.carried.is_some());
-        if !isl.stages[to].troops.iter().any(works) || !reachable(isl, 0, to) {
+        // B-1533: Stufen mit Mauern besetzt die Verteilung
+        if covers(isl, to) || !isl.stages[to].troops.iter().any(works) || !reachable(isl, 0, to) {
             continue;
         }
         for (warrior, want) in [(true, v.folk.watch_warriors), (false, v.folk.watch_archers)] {
