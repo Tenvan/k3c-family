@@ -12,7 +12,6 @@
 use serde_json::json;
 
 use crate::economy::{add_stock, clear_pending, give_gold, refund_pending};
-use crate::island::storage::stock_get;
 use crate::island::storage::{resource_full, stock_field};
 use crate::links::{emit, merchant_raid_end, merchant_raid_start, pure, unit_x};
 use crate::state::common::event;
