@@ -6,6 +6,7 @@
 use super::Island;
 use super::crew::{MOVE_DOWN, reachable, skilled, target};
 use super::errand::built_stairs;
+use super::garrison::covers_depths;
 use crate::combat::{is_soldier, troop_side};
 use crate::state::common::{danger_for, is_dangerous};
 use crate::state::{Job, Troop, World, WorldValues};
@@ -18,7 +19,7 @@ fn is_kind(t: &Troop, warrior: bool) -> bool {
 
 /// Ist er an der Oberfläche zu entbehren? Frei von Gruppe, Auftrag, Turm und Rast, nicht auf dem Weg zum Endboss, mindestens
 /// halb gesund.
-fn is_free(w: &World, ti: usize) -> bool {
+pub(super) fn is_free(w: &World, ti: usize) -> bool {
     let t = &w.troops[ti];
     let idle = t.group == 0 && t.job.is_none() && !t.shield_fetch && t.tower_id.is_none() && !t.resting;
     let marches = matches!(t.spot.key.duty, Duty::Boss | Duty::Halt);
@@ -78,6 +79,9 @@ pub(super) fn step_watch(isl: &mut Island, dt: f64) {
         return;
     }
     call_off(&mut isl.stages[0]);
+    if covers_depths(isl) {
+        return; // B-1533: Die Verteilung auf alle Mauern besetzt die Tiefe
+    }
     let time = isl.stages[0].time;
     if time.floor() == (time - dt).floor() || is_dangerous(&isl.stages[0]) {
         return;
