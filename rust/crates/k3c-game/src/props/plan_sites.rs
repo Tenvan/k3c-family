@@ -323,9 +323,9 @@ impl Planner {
 }
 
 impl Planner {
-    /// B-1514: Ausbau einer Mauer: während er läuft ein Gerüst, davor die Münzen der nächsten Stufe über ihr.
+    /// B-1514, B-1534, B-1557: Ausbau von Mauer, Turm und Kaserne: während er läuft ein Gerüst, davor die Münzen der nächsten Stufe über ihr.
     fn wall_upgrade(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags) {
-        if s.kind != "wall" {
+        if !matches!(s.kind.as_str(), "wall" | "tower" | "barracks") {
             return;
         }
         if !s.upgrade.is_empty() {

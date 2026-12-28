@@ -75,6 +75,7 @@ pub fn coin_give_event(w: &mut World, pi: usize, t: &PayTarget) {
         PayTarget::Site(id) => w.sites.iter().find(|s| s.id == *id).map(|s| s.x),
         PayTarget::Troop(id) => w.troops.iter().find(|u| u.id == *id).map(|u| u.x),
         PayTarget::Node(id) => w.nodes.iter().find(|n| n.id == *id).map(|n| n.x),
+        PayTarget::Combat { spot, .. } => Some(spot.x), // B-1534: auch Schild, Horn und Banner zeigen den Wurf
         _ => None,
     };
     w.players[pi].toss_x = target;
