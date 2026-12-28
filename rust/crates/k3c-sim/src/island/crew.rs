@@ -16,7 +16,7 @@ use crate::state::common::{danger_for, is_worker, way_clear};
 use crate::state::links::{each_site, gather_of};
 use crate::state::{Job, Troop, World, WorldValues};
 use crate::unit::flee::enemy_within;
-use crate::world::vein::{vein_blocked, vein_workers};
+use crate::world::vein::{vein_blocked, vein_cap, vein_workers};
 
 /// Aufträge zum Wechsel der Stufe; `site_id` ist der Index der Zielstufe, `amount` 1 heißt: an der Treppe angekommen.
 pub const MOVE_DOWN: &str = "moveDown";
@@ -66,7 +66,7 @@ fn open_digs(w: &World, v: &WorldValues, cap: i64) -> i64 {
             continue;
         };
         let free = match v.economy.veins.get(&node.kind) {
-            Some(vein) if !vein_blocked(w, v, node) => (vein.max_workers - vein_workers(w, node)).max(0),
+            Some(vein) if !vein_blocked(w, v, node) => (vein_cap(v, vein) - vein_workers(w, node)).max(0),
             Some(_) => 0,
             None => i64::from(!is_worker(w, node.worker_id)),
         };

@@ -56,12 +56,11 @@ pub fn step_retinues(w: &mut World, v: &WorldValues) {
             continue;
         }
         change_side(w, pi);
-        if !w.players[pi].banner_out {
-            w.players[pi].banner_out = is_out(w, v, &w.players[pi]);
-        }
         let side = w.players[pi].banner as f64;
-        if !w.players[pi].banner_out && outer_wall(w, side).is_some() {
-            fill(w, v, pi); // unterwegs und ohne Tor (unter Tage) läuft niemand einzeln hinterher
+        // unterwegs und ohne Tor (unter Tage) läuft niemand einzeln hinterher
+        if !w.players[pi].banner_out && outer_wall(w, side).is_some() && !fill(w, v, pi) {
+            // ausgerückt erst, wenn das Gefolge steht: wer das Banner von außen kauft, bekommt es trotzdem (B-1553)
+            w.players[pi].banner_out = is_out(w, v, &w.players[pi]);
         }
     }
 }
@@ -104,8 +103,10 @@ fn is_out(w: &World, v: &WorldValues, p: &Player) -> bool {
     beyond_spot(w, v, p).is_some_and(|d| d > v.folk.banner_out_units)
 }
 
-/// Ergänzt das Gefolge des Monarchen `pi`, je Art einen je Tick: Leute am Boden vor Turmschützen, dann die Nächsten am Tor.
-fn fill(w: &mut World, v: &WorldValues, pi: usize) {
+/// Ergänzt das Gefolge des Monarchen `pi`, je Art einen je Tick: Leute am Boden vor Turmschützen, dann die Nächsten am
+/// Tor. `true`, wenn jemand dazukam.
+fn fill(w: &mut World, v: &WorldValues, pi: usize) -> bool {
+    let mut added = false;
     let c = &v.economy.combat;
     let (pid, side) = (w.players[pi].id, w.players[pi].banner as f64);
     let gate_x = outer_wall(w, side).map_or(w.hub_x, |s| s.x);
@@ -128,6 +129,8 @@ fn fill(w: &mut World, v: &WorldValues, pi: usize) {
         if let Some((ti, _)) = best {
             w.troops[ti].group = pid;
             w.troops[ti].tower_id = None;
+            added = true;
         }
     }
+    added
 }

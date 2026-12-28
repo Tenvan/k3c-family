@@ -192,7 +192,10 @@ impl Actors {
         };
         let (want, dir) = troop_want(t.data_kind(), m, working(t), nearest_enemy_dir(w, t.x));
         let (want, dir) = self.at_festival(w, t, (want, dir));
-        let dir = if dir == 0 { wall_watch(w, t) } else { dir };
+        // B-1542: Wer an der Mauer steht und nicht zuschlägt, schaut nach draußen, auch wenn der Gegner anderswo ist
+        let still = !want.once && (t.target_x - t.x).abs() < WORK_NEAR;
+        let watch = if still { wall_watch(w, t) } else { 0 };
+        let dir = if watch != 0 { watch } else { dir };
         self.walk(w, t, &mut fg, painted_want(want, t), dir);
         fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
         fg.known = true;
@@ -261,7 +264,7 @@ const WATCH_UNITS: f64 = 8.0;
 /// B-1542: Wer an einer Mauer steht, schaut von der Stadt weg; 0 = keine Vorgabe.
 fn wall_watch(w: &SimWorld, t: &Troop) -> i64 {
     let civil = matches!(t.data_kind(), "vagrant" | "peasant" | "citizen");
-    let guards = |s: &k3c_sim::state::Site| s.kind == "wall" && (s.x - t.x).abs() <= WATCH_UNITS;
+    let guards = |s: &k3c_sim::state::Site| s.kind == "wall" && s.state == "built" && (s.x - t.x).abs() <= WATCH_UNITS;
     if civil || !w.sites.iter().any(guards) {
         return 0;
     }
