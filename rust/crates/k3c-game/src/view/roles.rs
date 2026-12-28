@@ -35,6 +35,8 @@ pub struct OverlayStep {
     pub consumed: [bool; MAX_PLAYERS],
     /// B-1459: Auch die Geräte ohne Platz sind verbraucht (sie bedienen das Menü eines Spielers): kein Beitritt, keine Pause.
     pub seatless: bool,
+    /// B-1566: Die Ansicht dieses Spielers füllt das ganze Fenster (Seekarte, `Seat::player`).
+    pub solo: Option<i64>,
     /// z. B. Move, Confirm, Denied; game legt sie in den nächsten Frame
     pub cues: Vec<Cue>,
 }

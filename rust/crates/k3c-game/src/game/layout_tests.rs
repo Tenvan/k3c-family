@@ -263,3 +263,21 @@ fn place_keeps_camera_x() {
         cs[1]
     );
 }
+
+/// B-1566: Die Seekarte eines Spielers füllt das ganze Fenster, egal wessen sie ist.
+#[test]
+fn solo_zelle_fuellt_das_fenster() {
+    let win = rect(0, 0, 1920, 1080);
+    let mut cells: Vec<Cell> = (0..2)
+        .map(|p| Cell {
+            index: p,
+            player: p,
+            rect: cell_rect(win, 2, p as usize),
+            camera: Camera::default(),
+        })
+        .collect();
+    solo(&mut cells, win, None);
+    assert_eq!(cells.len(), 2);
+    solo(&mut cells, win, Some(1));
+    assert_eq!((cells.len(), cells[0].player, cells[0].rect), (1, 1, win));
+}

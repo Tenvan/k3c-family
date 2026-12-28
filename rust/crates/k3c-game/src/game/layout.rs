@@ -49,6 +49,18 @@ pub fn cells(dst: &mut Vec<Cell>, win: Rectangle, f: &Frame) {
     }
 }
 
+/// B-1566: Lässt nur die Zelle des Spielers `player`, über das ganze Fenster `win`; ohne ihn bleibt `cells`.
+pub fn solo(cells: &mut Vec<Cell>, win: Rectangle, player: Option<i64>) {
+    let Some(i) = player.and_then(|p| cells.iter().position(|c| c.player == p)) else {
+        return;
+    };
+    cells.swap(0, i);
+    cells.truncate(1);
+    let c = &mut cells[0];
+    (c.index, c.rect) = (0, win);
+    c.camera = new_camera(win, 0.0, scale_n(c, 1));
+}
+
 /// Legt die Zellen neu auf das Fenster `win`, falls es sich seit dem Update geändert hat (Fenstergröße zwischen zwei
 /// Updates); das Welt-x der Kamera bleibt. Ohne Änderung bleibt die Kamera der Regel unberührt.
 pub fn place(cells: &mut [Cell], win: Rectangle) {
