@@ -96,6 +96,15 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1518](B-1518-intro-musik-wechselt-beim-angriff.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Musik im Intro wechselt beim Angriff nicht |
 | [B-1519](B-1519-haemmer-im-regal-schlecht-sichtbar.md) | CLI | Problem | mittel | eingeplant | NW22 | Die Hämmer im Regal sind schlecht zu sehen und zu zählen |
 | [B-1520](B-1520-intro-text-gesprochen.md) | CLI | Idee | mittel | eingeplant | NW22 | Der Text der Intro-Szenen soll auf Deutsch gesprochen werden |
+| [B-1521](B-1521-intro-kampf-schlag-aus-der-ferne.md) | CLI | Problem | mittel | eingeplant | NW21 | Im Intro schlägt der Monarch aus der Ferne in die Kampfszene |
+| [B-1522](B-1522-intro-texte-laenger-sprechen.md) | CLI | Idee | mittel | eingeplant | NW21 | Die gesprochenen Intro-Texte klingen abgehackt, sie sollen länger werden |
+| [B-1523](B-1523-intro-meteor-monarch-ruecken-zum-haeuptling.md) | CLI | Problem | mittel | eingeplant | NW21 | Beim Meteorangriff im Intro steht der Monarch mit dem Rücken zum Häuptling |
+| [B-1524](B-1524-zwei-lager-auf-einer-seite.md) | SIM | Problem | mittel | eingeplant | NW21 | Manchmal erscheinen zwei Lager auf derselben Seite |
+| [B-1525](B-1525-lager-fester-bereich-in-der-welt.md) | SIM | Idee | mittel | eingeplant | NW21 | Lager bekommen einen festen, in der Welt definierten Platz |
+| [B-1526](B-1526-pferd-gras-animation.md) | CLI | Idee | niedrig | eingeplant | NW21 | Das stehende Pferd grast sichtbar am Boden |
+| [B-1529](B-1529-hingeworfene-muenze-wird-wieder-aufgesammelt.md) | SIM | Problem | hoch | eingeplant | NW21 | Eine hingeworfene Münze sammelt der Monarch gleich wieder auf |
+| [B-1530](B-1530-tageszeit-uhr-mit-symbolen.md) | CLI | Idee | mittel | eingeplant | NW21 | Die Tageszeit-Uhr wird eine ausgefüllte Symboluhr |
+| [B-1531](B-1531-lichtschein-kante-und-spiegelung-im-wald.md) | CLI | Problem | mittel | eingeplant | NW21 | Im Wald haben die Lichtscheine eine senkrechte Kante, und die Spiegelung stimmt nicht |
 
 ## Archiv
 

@@ -13,7 +13,7 @@ use crate::state::common::{event, sign};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{add_pool_points, emit, unit_x};
 use crate::state::purse::purse_max_of;
-use crate::state::{PlayerCommand, World, WorldValues};
+use crate::state::{Player, PlayerCommand, World, WorldValues};
 use crate::world::vals;
 
 /// Go: `stepPlayers`: Bewegung, Zahlen, Einsammeln der Spieler (Reihenfolge: Spieler 0, 1, …).
@@ -128,11 +128,13 @@ pub fn to_hub(w: &mut World, pi: usize) {
 pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>) {
     let reach = v.economy.pickup_range_units; // je Aufruf einmal: Münzen × Spieler
     let ro: Option<&IslandRef> = isl.as_deref();
+    // vor der Gründung holt ohne überschüssiges Gold niemand (`unit/fetch.rs`): dann ist auch nichts vorgemerkt
+    let hiring = !(w.unfounded && crate::island::founding::spare_gold(w, v) <= 0);
     let mut coins = std::mem::take(&mut w.coins);
     let mut collected = 0;
     // B-1473: eine frisch geworfene Münze neben einem Landstreicher gehört ihm, auch gegenüber dem Mitspieler
     let waiting: Vec<f64> = (w.troops.iter())
-        .filter(|t| v.native_rules && t.is_wild())
+        .filter(|t| v.native_rules && hiring && t.is_wild())
         .map(|t| t.x)
         .collect();
     let reserved = |c: &crate::state::Coin, now: f64| {
@@ -142,6 +144,18 @@ pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>
                 .iter()
                 .any(|x| (x - c.x).abs() <= crate::unit::fetch::FETCH_UNITS)
     };
+    // B-1529: Wer steht, wo er geworfen hat, bleibt gesperrt; erst nach dem Weggehen gehört ihm die Münze wieder
+    for c in coins
+        .iter_mut()
+        .filter(|c| v.native_rules && !c.loot && w.time < c.blocked_until)
+    {
+        let near = |p: &Player| Some(p.id) == c.blocked_player_id && (p.x - c.x).abs() <= reach;
+        if w.players.iter().any(near) {
+            c.blocked_until = w.time + v.economy.drop_pickup_delay_seconds;
+        } else if !reserved(c, w.time) {
+            c.blocked_until = 0.0;
+        }
+    }
     coins.retain(|c| {
         if w.time < c.lands_at {
             return true; // noch in der Luft (Fontäne)
@@ -204,3 +218,7 @@ pub fn collect_pickups(w: &mut World, v: &WorldValues, mut isl: Option<&mut Isla
     });
     w.pickups = pickups;
 }
+
+#[cfg(test)]
+#[path = "coin_drop_tests.rs"]
+mod coin_drop_tests;

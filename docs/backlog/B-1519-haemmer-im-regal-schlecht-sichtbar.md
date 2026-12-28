@@ -68,4 +68,6 @@ Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
 
 ## Notizen
 
-2026-12-27, PR 994: Die Werkzeuge im Regal stehen größer und zentriert in einer Reihe, vor dem Gebäude. Abnahme am PC offen.
+2026-12-27, PR 994: Die Werkzeuge im Regal stehen größer und zentriert in einer Reihe, vor dem Gebäude.
+
+2026-12-28, Abnahme (Zuruf und Bild): Man erkennt sie jetzt, aber sie liegen auch vor dem Monarchen (Bogner-Regal). Die Zeichen gehören vor das Gebäude und hinter Monarch und Figuren. Ursache: PR 994 zeichnet sie in die oberste Ebene (`props/plan_cost.rs`, shelf_icons).

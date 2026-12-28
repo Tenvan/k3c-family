@@ -25,27 +25,27 @@
     {
       "name": "skillpunkt",
       "tick": 920,
-      "hash": "b3de8d2e46d2748c"
+      "hash": "c8aef175cb372637"
     },
     {
       "name": "skillmenue",
       "tick": 1172,
-      "hash": "0224d3cb9b44d834"
+      "hash": "869348e0f9519adb"
     },
     {
       "name": "gesammelt",
       "tick": 2095,
-      "hash": "151513c9c6c2ce24"
+      "hash": "70826e2816f66cf6"
     },
     {
       "name": "nacht",
       "tick": 15902,
-      "hash": "9ddb873012687730"
+      "hash": "22df75aa4f27be11"
     },
     {
       "name": "pause",
       "tick": 16501,
-      "hash": "169a86111d78baae"
+      "hash": "959468da99a5347c"
     },
     {
       "name": "verlassen",
@@ -55,17 +55,17 @@
     {
       "name": "weiter",
       "tick": 16517,
-      "hash": "b490acc5e0eb5a32"
+      "hash": "1ae4fc64af8f037c"
     },
     {
       "name": "zu-zweit",
       "tick": 16521,
-      "hash": "597bd0f5cb0e7854"
+      "hash": "9f41d1ef9f9fcb9a"
     },
     {
       "name": "niederlage",
       "tick": 18368,
-      "hash": "17475399e83647c9"
+      "hash": "f7e83bf87f05b577"
     },
     {
       "name": "ende",
