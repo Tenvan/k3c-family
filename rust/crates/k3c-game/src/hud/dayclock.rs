@@ -23,8 +23,6 @@ const RIM: [f32; 4] = [0.80, 0.66, 0.36, 1.0];
 /// Halbmesser der Scheibe und Abstand ihrer Mitte zur Ecke (Pixel bei 1080 Zeilen).
 const DIAL: f32 = 46.0;
 const INSET: f32 = 62.0;
-/// Unter Tage stehen oben rechts die Augen der Aggression: Die Uhr rückt darunter.
-const UNDER_EYES: f32 = 108.0;
 /// Ecken je Viertelbogen.
 const ARC: u8 = 12;
 
@@ -87,13 +85,9 @@ fn symbol(dst: &mut dyn Canvas, i: usize, c: [f32; 2], unit: f32, alpha: f32) {
 }
 
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, (turn, low): (f64, bool)) {
+pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
     let (k, turn) = (k as f32, turn as f32);
-    let down = if low { UNDER_EYES } else { 0.0 };
-    let mid = [
-        c.rect.max.x as f32 - INSET * k,
-        c.rect.min.y as f32 + (INSET + down) * k,
-    ];
+    let mid = [c.rect.max.x as f32 - INSET * k, c.rect.min.y as f32 + INSET * k];
     let now = ((turn * 4.0) as usize).min(PHASES.len() - 1);
     dst.fill_circle(mid[0], mid[1], (DIAL + 4.0) * k, RIM);
     for (i, field) in FIELDS.iter().enumerate() {

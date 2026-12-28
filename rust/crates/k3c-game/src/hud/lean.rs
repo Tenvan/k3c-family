@@ -81,8 +81,8 @@ pub struct Lean {
     stock_hold: f64,
     stock_rest: f64,
     pub stock: Fade,
-    /// B-1517: Stand der Tageszeit-Uhr 0..1 und ob sie unter den Augen steht.
-    pub dial: (f64, bool),
+    /// B-1517: Stand der Tageszeit-Uhr 0..1.
+    pub dial: f64,
     /// Zeit seit dem letzten Zuwachs je Rohstoff, negativ: hüpft, sobald der Vorrat eingeblendet ist
     hops: [f64; 5],
     /// Beutel: gezeigte Zahl und fliegende Münzen
@@ -322,7 +322,7 @@ impl SeatState {
         }
         let mut l = std::mem::take(&mut self.lean);
         let dial = turn(&w.cycle.phase, w.cycle.progress);
-        (l.dark, l.dial) = (false, (dial, stirred(w)));
+        (l.dark, l.dial) = (false, dial);
         let dt = l.tick(f);
         // Allein ist unter dem Balken Platz, in einer Hälfte liegen dort die Preisschilder
         let split = f.seats.len() > 1;
