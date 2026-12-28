@@ -116,6 +116,31 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1540](B-1540-manuelles-speichern.md) | CLI | Idee | mittel | eingeplant | NW21 | Im Spiel fehlt eine Funktion zum manuellen Speichern |
 | [B-1541](B-1541-laden-setzt-monarch-in-die-mitte.md) | SIM | Problem | hoch | eingeplant | NW21 | Nach dem Laden startet der Monarch in der Mitte statt an der gespeicherten Stelle |
 | [B-1542](B-1542-soldaten-an-mauern-blicken-falsch.md) | CLI | Problem | mittel | eingeplant | NW21 | Soldaten an den Mauern schauen in die falsche Richtung |
+| [B-1543](B-1543-banner-ueber-dem-monarchen.md) | CLI | Idee | niedrig | eingeplant | NW21 | Das Banner steht über dem Monarchen, später trägt er es in der Hand |
+| [B-1544](B-1544-waldhaeuptling-wehrt-sich-nicht.md) | SIM | Problem | hoch | eingeplant | NW21 | Der Waldhäuptling steht nur da und lässt sich schlagen |
+| [B-1545](B-1545-schnellreiseportale-an-portalplaetzen.md) | SIM | Idee | mittel | eingeplant | NW21 | Wo ein Dämonenportal zerstört ist, baut man ein Schnellreiseportal |
+| [B-1546](B-1546-burgen-nach-stufe-benennen.md) | CLI | Idee | niedrig | eingeplant | NW21 | Die Burgen heißen nach ihrer Stufe, etwa Eisenburg oder Kristallburg |
+| [B-1547](B-1547-fuenf-sekunden-grasen-fuellt-ausdauer.md) | SIM | Idee | mittel | eingeplant | NW21 | Nach 5 Sekunden Grasen am Stück ist die Ausdauer sofort voll |
+| [B-1548](B-1548-bauende-handwerker-ohne-zeichen.md) | CLI | Problem | mittel | eingeplant | NW21 | Handwerker auf dem Weg zum Bau haben kein Zeichen über dem Kopf |
+| [B-1549](B-1549-animation-holzfaellen-und-bauen.md) | CLI | Idee | mittel | eingeplant | NW21 | Holzfäller hacken und Bauleute hämmern sichtbar |
+| [B-1550](B-1550-fuenf-markierungen.md) | SIM | Idee | mittel | eingeplant | NW21 | Man kann 5 statt 3 Markierungen setzen |
+| [B-1551](B-1551-info-wirkung-militaergebaeude.md) | CLI | Idee | mittel | eingeplant | NW21 | Militärgebäude zeigen, was sie jetzt bewirken und was die nächste Stufe bringt |
+| [B-1552](B-1552-haendler-verkaufen-mit-materialeinwurf.md) | CLI | Idee | mittel | eingeplant | NW21 | Beim Verkaufen am Händler wirft man sichtbar Material ein |
+| [B-1553](B-1553-banner-innerhalb-der-mauer-freigeben.md) | SIM | Problem | mittel | eingeplant | NW21 | Innerhalb der Mauer gibt das Banner die Truppen nicht wieder frei |
+| [B-1554](B-1554-fanfare-beim-aufnehmen-des-banners.md) | CLI | Idee | niedrig | eingeplant | NW21 | Beim Aufnehmen des Banners erklingt eine Fanfare |
+| [B-1555](B-1555-angriffsruf-geht-zeitweise-nicht.md) | SIM | Problem | hoch | eingeplant | NW21 | Der Angriffsruf geht zeitweise nicht |
+| [B-1556](B-1556-befreite-seite-truppen-wechseln.md) | SIM | Idee | hoch | eingeplant | NW21 | Ist eine Seite befreit, unterstützen alle Soldaten die andere |
+| [B-1557](B-1557-kaserne-und-taverne-manuell-ausbauen.md) | SIM | Idee | mittel | eingeplant | NW21 | Kaserne und Taverne baut man selbst aus, sie wachsen nicht mit der Burg |
+| [B-1558](B-1558-landstreicher-in-der-taverne-nach-lagerende.md) | SIM | Idee | mittel | eingeplant | NW21 | Ist ein Lager zerstört, erscheinen die Landstreicher in der Taverne |
+| [B-1559](B-1559-ein-handwerker-je-erzader.md) | SIM | Idee | mittel | eingeplant | NW21 | An einer Erzader arbeitet nur ein Handwerker |
+| [B-1560](B-1560-galopp-klingt-unter-tage-nach-trommel.md) | CLI | Problem | niedrig | eingeplant | NW21 | Der Galopp klingt unter Tage mickrig und nach Trommel statt nach Höhle |
+| [B-1561](B-1561-stufenwechsel-ladebild-zwei-sekunden.md) | CLI | Idee | mittel | eingeplant | NW21 | Das Ladebild beim Stufenwechsel steht mindestens 2 Sekunden |
+| [B-1562](B-1562-cheats-uebersteuern-alle-limits.md) | CLI | Problem | niedrig | eingeplant | NW21 | Cheats übersteuern immer alle Limits |
+| [B-1563](B-1563-volles-lager-ressourcen-auf-den-boden.md) | SIM | Idee | mittel | eingeplant | NW21 | Bei vollem Lager landet Abgeworfenes als Haufen auf dem Boden |
+| [B-1564](B-1564-stapel-fuer-alle-ressourcen.md) | CLI | Problem | mittel | eingeplant | NW21 | Alle Ressourcen zeigen Stapel, nicht nur Holz und Gold |
+| [B-1565](B-1565-fertiges-schiff-liegt-im-wasser.md) | CLI | Problem | mittel | eingeplant | NW21 | Das fertige Schiff liegt im Wasser statt an Land |
+| [B-1566](B-1566-seekarte-vollbild-einer-entscheidet.md) | CLI | Idee | mittel | eingeplant | NW21 | Die Seekarte erscheint als Vollbild, einer entscheidet für alle |
+| [B-1567](B-1567-schiffsfahrt-animation-fehlt.md) | CLI | Problem | hoch | eingeplant | NW21 | Beim Inselwechsel fehlt die Schiffsfahrt auf der Seekarte |
 
 ## Archiv
 
