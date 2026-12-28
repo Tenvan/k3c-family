@@ -37,6 +37,8 @@ pub const SHIELD_LOOK: Look = Look::new("icons/zahlstelle-schild", IDLE);
 /// Horn auf einem Pfahl vor dem Tor (KS7, B-941)
 pub const TRIGGER_LOOK: Look = Look::new("objekte/horn-pfahl", IDLE);
 pub const BANNER_LOOK: Look = Look::new("icons/zahlstelle-banner", IDLE);
+/// Schnellreiseportal (B-1545)
+pub const GATE_LOOK: Look = Look::new("objekte/portal-wirbel", IDLE);
 /// Gestell neben der Burg, ab Hub-Stufe 2 (KS7, B-942)
 pub const RACK_LOOK: Look = Look::new("objekte/schild-gestell", IDLE);
 
@@ -73,6 +75,11 @@ impl Planner {
         for s in &info.spots {
             if visible(k, s.x, 3.0) {
                 self.spot(w, s, view);
+            }
+        }
+        for x in view.gates(w) {
+            if visible(k, x, 3.0) {
+                self.gate(w, x, view);
             }
         }
     }
@@ -119,6 +126,7 @@ impl Planner {
         match s.kind.as_str() {
             "shield" => self.shield_rack(w, view),
             "trigger" => self.piece(TRIGGER_LOOK, s.x, 0.0, 0),
+            "gate" => {} // am Ort des zerstörten Portals steht schon dessen Rest
             _ => self.piece(BANNER_LOOK, s.x, 0.0, 0),
         }
         // Preis und Zahlstand nur für den Monarchen dieser Split-Hälfte
@@ -140,6 +148,7 @@ impl Planner {
         if st.payable {
             let name = match s.kind.as_str() {
                 "shield" => "Schild",
+                "gate" => "Schnellreiseportal",
                 "trigger" if st.recall => "Rückzug",
                 "trigger" => "Angriff",
                 _ => "Banner",
@@ -153,6 +162,18 @@ impl Planner {
                 _ => name.to_string(),
             };
             self.offer(s.x, &Offer::coins((st.price, st.paid), &named, GOLD));
+        }
+    }
+
+    /// B-1545: Schnellreiseportal (Platzhalter: der Portal-Wirbel ohne Rahmen; das eigene Aussehen entsteht auf dem anderen
+    /// Rechner) und, steht der Monarch dieser Hälfte davor, wohin es geht.
+    pub fn gate(&mut self, w: &World, x: f64, view: &dyn SimView) {
+        self.piece(GATE_LOOK, x, 0.0, 0);
+        let Some(p) = self.viewer.and_then(|i| w.players.get(i)) else {
+            return;
+        };
+        if let Some(goal) = view.gate_goal(w, p).filter(|_| (p.x - x).abs() <= 2.0) {
+            self.sized_board(x, Kind::Note, goal, GOLD);
         }
     }
 

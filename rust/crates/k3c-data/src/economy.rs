@@ -209,6 +209,15 @@ pub struct CombatData {
     pub shield_min_hub_level: i64,
     #[serde(rename = "ShieldStackMax", alias = "shieldStackMax")]
     pub shield_stack_max: i64,
+    /// B-1545: Preis eines Schnellreiseportals und Ort des Portals der Stadt (Units vom Hub).
+    #[serde(rename = "GateCost", alias = "gateCost", skip_serializing_if = "no_cost")]
+    pub gate_cost: i64,
+    #[serde(
+        rename = "GateOffsetUnits",
+        alias = "gateOffsetUnits",
+        skip_serializing_if = "no_units"
+    )]
+    pub gate_offset_units: f64,
     #[serde(rename = "BehindUnits", alias = "behindUnits")]
     pub behind_units: f64,
     #[serde(rename = "StandRangeFactor", alias = "standRangeFactor")]
@@ -225,4 +234,12 @@ pub const FILE: &str = "economy.json";
 /// `load` liest economy.json wie `loadFrom` in engine/sim (ohne eigene Prüfung).
 pub fn load(raw: &str) -> Result<EconomyData, Fehler> {
     decode("data/economy.json", raw)
+}
+
+fn no_cost(n: &i64) -> bool {
+    *n == 0
+}
+
+fn no_units(n: &f64) -> bool {
+    *n == 0.0
 }

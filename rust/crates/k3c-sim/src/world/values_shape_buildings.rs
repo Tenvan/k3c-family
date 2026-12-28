@@ -159,6 +159,8 @@ const COMBAT: &[Field] = &[
     ("SpotClearUnits", float),
     ("ShieldMinHubLevel", int),
     ("ShieldStackMax", int),
+    ("GateCost", int),
+    ("GateOffsetUnits", float),
     ("BehindUnits", float),
     ("StandRangeFactor", float),
     ("FollowUnits", float),

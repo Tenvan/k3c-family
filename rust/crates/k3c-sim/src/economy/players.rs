@@ -42,7 +42,9 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
         let at_gate = crate::mounts::buy::step_gate(w, pi, cmd.pay, pressed);
         // RU62.10: An der Hütte des Einsiedlers zahlt der Einwurf den Bau seines Bauwerks; auch dort fällt keine Münze zu Boden.
         let at_gate = at_gate || crate::hermit::pay::step_hut(w, pi, cmd.pay, pressed);
-        step_pay(w, &v, isl.as_deref(), pi, &cmd, (at_gate, pressed));
+        // B-1545: ein Druck am Schnellreiseportal gehört der Reise
+        let travels = crate::portal::gates::step_travel(w, &v, isl.as_deref(), pi, (cmd.pay, pressed));
+        step_pay(w, &v, isl.as_deref(), pi, &cmd, (at_gate || travels, pressed));
     }
     collect_coins(w, &v, isl.as_deref_mut());
     crate::island::founding::take_from_heap(w, &v);

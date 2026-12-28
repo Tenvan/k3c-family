@@ -111,6 +111,8 @@ pub struct HubSave {
     /// Zerstörte Portale: X der Portale; sind alle weg, ist die Stufe dauerhaft sicher.
     #[serde(rename = "portalsDown", skip_serializing_if = "Vec::is_empty")]
     pub portals_down: Vec<f64>,
+    #[serde(rename = "gates", skip_serializing_if = "Vec::is_empty")]
+    pub gates: Vec<f64>, // B-1545: gebaute Schnellreiseportale
     /// Bezahlte, noch nicht abgeholte Schilde der Stufe (Variante groups).
     #[serde(rename = "shields", skip_serializing_if = "is_zero_i64")]
     pub shields: i64,
@@ -233,8 +235,7 @@ pub fn without(all: &[String], now: &[String]) -> Vec<String> {
     all.iter().filter(|k| !have.contains(k)).cloned().collect()
 }
 
-/// Wie `without`, aber gezählt: je Schlüssel so viele Einträge, wie in `now` gegenüber `all` fehlen. Zwei Vorkommen am
-/// selben Ort haben denselben Schlüssel (B-1407).
+/// Wie `without`, aber gezählt: je Schlüssel so viele, wie in `now` fehlen; gleicher Ort, gleicher Schlüssel (B-1407).
 pub fn missing(all: &[String], now: &[String]) -> Vec<String> {
     let mut left = counted(now);
     all.iter().filter(|k| !take_one(&mut left, k)).cloned().collect()
@@ -286,8 +287,7 @@ impl Fresh {
     }
 }
 
-/// Go: `hubSave`: der Hub der Welt `w`; `base` kommt aus der Vergleichswelt frisch aus dem Seed (was dort ist, hier aber
-/// fehlt, wurde entfernt).
+/// Go: `hubSave`: der Hub der Welt `w`; was in `base` (frisch aus dem Seed) ist, hier aber fehlt, wurde entfernt.
 pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     let mut h = HubSave {
         depth: w.biome.depth,
@@ -340,7 +340,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     h.nodes_marked_by = marked_by_of(w);
     h.pickups_taken = gone(&base.pickups, &keys(&w.pickups, pickup_key));
     h.guards_cleared = guards_cleared_keys(w);
-    h.portals_down = w.portals_down.clone();
+    (h.portals_down, h.gates) = (w.portals_down.clone(), w.gates.clone());
     (h.fallen, h.camps_gone) = (w.fallen.clone(), w.camps_gone.clone());
     h.camp_guards = crate::unit::camp_guard::save_guards(w);
     h.shields = w.combat.shields + count_fetching(w);

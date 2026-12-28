@@ -4,6 +4,8 @@
 //! (portals.defense). Zerstörte Portale stehen in `World::portals_down` und im Spielstand (`HubSave::portals_down`); sind
 //! alle weg, ist die Stufe dauerhaft sicher.
 
+pub mod gates;
+
 use serde_json::json;
 
 use k3c_rng::pick;
@@ -228,6 +230,7 @@ pub fn drop_loot(w: &mut World, ei: usize) {
 /// Go: `applyPortals`: übernimmt die zerstörten Portale aus dem Spielstand (nach dem Anlegen aus dem Level).
 pub fn apply_portals(w: &mut World, h: &HubSave) {
     w.portals_down = h.portals_down.clone();
+    w.gates = h.gates.clone();
     w.portals
         .retain(|p| !h.portals_down.iter().any(|d| (d - p).abs() < 0.01));
     w.portal_hp = Vec::new();

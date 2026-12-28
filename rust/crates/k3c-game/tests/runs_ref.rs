@@ -133,6 +133,7 @@ fn without_new_fields(line: &str) -> String {
         .replace(",\"cost\":5},\"levels\"", "},\"levels\"")
         // Ankunftsschutz (B-1447): neues Feld und sein Satz im Kommentar
         .replace(",\"arrivalShieldSeconds\":2.6", "")
+        .replace(",\"gateCost\":8,\"gateOffsetUnits\":-9", "")
         .replace(" arrivalShieldSeconds = Schutz nach dem Wechsel der Ebene, solange das Bild lädt (B-1447), endet mit Schlag, Skill oder Zahlen;", "")
 }
 
