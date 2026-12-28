@@ -23,6 +23,9 @@ use crate::world::camera::fade_alpha;
 /// Takte zwischen zwei Blicken nach Reisepunkten.
 const LOOK: u32 = 10;
 
+/// B-1561: So lange steht das Ladebild nach einer Treppe mindestens (Sekunden).
+pub const STAIR_SECONDS: f64 = 2.0;
+
 /// Blende über der Hälfte eines Spielers.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 enum Veil {
@@ -37,6 +40,10 @@ enum Veil {
 #[derive(Default)]
 pub struct Beside {
     veils: [Veil; MAX_PLAYERS],
+    /// Stufe je Spieler und bis wann das Ladebild nach der Treppe steht
+    stairs: [Option<(i64, f64)>; MAX_PLAYERS],
+    /// Tests der Paket-Blende: ohne die Mindestzeit der Treppe
+    pub(in crate::game) skip_stairs: bool,
     here: Vec<Need>,
     near: Vec<Need>,
     exits: Exits,
@@ -97,6 +104,7 @@ impl Game {
         let moved = b.run.0 != c.run || b.run.1 != c.island;
         if moved {
             (b.run, b.fresh) = ((c.run, c.island.clone()), true);
+            b.stairs = Default::default(); // ein neues Spiel oder eine neue Insel ist keine Treppe
         }
         let tight = lib.borrow().stills_busy();
         self.look_at_riders(&mut b, tight);
@@ -202,8 +210,16 @@ impl Game {
                 continue;
             };
             let level = self.frame.stage(s.stage).map(|st| st.level.as_str());
+            let until = match self.load.beside.stairs[p] {
+                Some((stage, until)) if stage == s.stage => until,
+                Some(_) if !self.load.beside.skip_stairs => clock + STAIR_SECONDS,
+                Some(_) => clock,
+                None => clock,
+            };
+            self.load.beside.stairs[p] = Some((s.stage, until));
+            let dark = clock < until || level.is_some_and(|l| self.dark(l));
             veils[p] = match self.load.beside.veils[p] {
-                _ if !self.at_once() && level.is_some_and(|l| self.dark(l)) => Veil::Held,
+                _ if !self.at_once() && dark => Veil::Held,
                 Veil::Held => Veil::Opening {
                     since: clock,
                     view: level.is_some_and(|l| self.view_stands(l)),

@@ -199,6 +199,7 @@ fn cave_game(name: &str, c: &mut Batch, at: &[f64]) -> Game {
 pub(in crate::game) fn cave_from(dir: std::path::PathBuf, c: &mut Batch, at: &[f64]) -> Game {
     let mut g = game_from(dir, "cave", c);
     g.frame.campaign.run = 1; // vergisst die Menükulisse
+    g.load.beside.skip_stairs = true;
     g.frame.seats = seats(&vec![0; at.len()]);
     g.frame.stages = stairs(at);
     g
@@ -333,3 +334,24 @@ fn fertige_ebene_wird_hell(g: &mut Game, c: &mut Batch, level: &str) {
 
 #[path = "loading_apart_tests.rs"]
 mod apart;
+
+/// B-1561: Nach einer Treppe bleibt die Hälfte des Wechselnden mindestens 2 Sekunden beim Ladebild, die andere läuft.
+#[test]
+fn treppe_haelt_die_haelfte_zwei_sekunden() {
+    k3c_data::look::with_profile("k2c", || {
+        let c = &mut Batch::new();
+        let mut g = cave_game("beside-treppe", c, &[60.0, 60.0]);
+        g.load.beside.skip_stairs = false;
+        g.frame.stages = stages(&["cave", "cave"]);
+        assert_eq!([g.held(0), g.held(1)], [false, false]);
+        g.frame.seats = seats(&[0, 1]);
+        g.sync_levels();
+        assert_eq!([g.held(0), g.held(1)], [false, true]);
+        g.frame.clock += STAIR_SECONDS - 0.1;
+        g.sync_levels();
+        assert!(g.held(1), "vor Ablauf");
+        g.frame.clock += 0.2;
+        g.sync_levels();
+        assert!(!g.held(1), "danach geht sie auf");
+    });
+}
