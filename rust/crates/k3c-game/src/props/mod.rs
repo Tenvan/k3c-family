@@ -36,6 +36,7 @@ pub mod coin_fountain;
 pub mod coin_heap;
 pub mod data;
 pub mod decor_glow;
+pub mod effects;
 pub mod late_loot;
 pub mod listen;
 pub mod nature;
