@@ -41,6 +41,7 @@ pub fn resource_losses(isl: &mut Island) {
 /// Spieler dieser Stufe; die der anderen Stufen halbiert `Island::put_stage_ref`.
 pub fn resource_losses_in_stage(w: &mut World, isl: &mut IslandRef) {
     halve_stock(&mut w.stock);
+    crate::economy::spill::halve_spill(&mut w.spill);
     w.players.iter_mut().for_each(|p| p.gold /= 2);
     isl.purses.iter_mut().for_each(|p| p.gold /= 2);
 }

@@ -173,6 +173,7 @@ impl Planner {
         }
         if self.king_before(s.x, full) {
             self.sized_board(s.x, Kind::Name, &site_name(&s.kind), GOLD);
+            self.effect_note(s.x, &s.kind, s.level);
         }
     }
 

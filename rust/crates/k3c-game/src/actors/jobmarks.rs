@@ -85,10 +85,24 @@ pub fn job_sign(w: &SimWorld, t: &Troop) -> Option<Sign> {
             resource_icon(&gather_of(&v, &node.kind)?.resource).map(Sign::Icon)
         }
         "carry" => Some(resource_icon(&job.resource).map_or(Sign::Pickup, Sign::Icon)),
+        // B-1548: unterwegs zum Bau der Gürtel; am Platz zeigt die Figur selbst, was sie tut
+        "build" | "repair" if on_the_way(w, t, job.site_id) => Some(Sign::Icon(BELT_ICON)),
         "build" => Some(Sign::Build),
         "repair" => Some(Sign::Repair),
         _ => None,
     }
+}
+
+/// Ab diesem Abstand zum Bauplatz (Units) gilt ein Handwerker als noch unterwegs.
+const ARRIVED: f64 = 2.0;
+
+fn on_the_way(w: &SimWorld, t: &Troop, site: i64) -> bool {
+    let x = if site == w.castle.id {
+        Some(w.castle.x)
+    } else {
+        w.sites.iter().find(|s| s.id == site).map(|s| s.x)
+    };
+    x.is_some_and(|x| (x - t.x).abs() > ARRIVED)
 }
 
 impl Actors {
@@ -100,7 +114,7 @@ impl Actors {
     }
 
     /// Zu sehen ist, wer wartet (drei Goldpunkte, die der Reihe nach aufleuchten), was einer holt und was er abbaut
-    /// oder trägt (B-1491); Bauen und Reparieren zeigt die Figur selbst.
+    /// oder trägt (B-1491) und wer zum Bau geht (B-1548); am Platz zeigt die Figur selbst, was sie tut.
     fn painted_sign(&self, dst: &mut dyn Canvas, c: &Cell, fg: &Figure, t: &Troop, (sign, a): (Sign, Anchor)) {
         let cy = self.top_px(fg) + SIGN_ABOVE;
         match sign {

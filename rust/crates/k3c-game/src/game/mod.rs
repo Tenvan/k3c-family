@@ -167,6 +167,8 @@ pub struct Game {
     cues: Vec<Cue>,
     /// Puffer der Zellen zwischen zwei Takten (Kapazität `MAX_PLAYERS`); nach `advance` liegen sie in `frame.cells`
     cells: Vec<Cell>,
+    /// B-1566: Nur die Zelle dieses Spielers, sie füllt das Fenster (`OverlayStep::solo`)
+    solo: Option<i64>,
     /// Zeichenfläche (logische Fläche der Plattform, `draw` setzt sie aus `Canvas::size`)
     win: Rectangle,
     cams: Cameras,
@@ -230,6 +232,7 @@ impl Game {
             frame: Frame::default(),
             cues: Vec::new(),
             cells: Vec::with_capacity(MAX_PLAYERS),
+            solo: None,
             win: rect(0, 0, 1920, 1080),
             cams,
             devs: Devices::default(),

@@ -92,6 +92,7 @@ impl Game {
             buf = take(&mut self.frame.cells); // Schiffsfahrt: kein Takt, die Zellen liegen noch im Frame
         }
         layout::cells(&mut buf, self.win, &self.frame);
+        layout::solo(&mut buf, self.win, self.solo);
         self.cams.follow(&mut buf, &self.frame);
         self.frame.cells = buf;
     }

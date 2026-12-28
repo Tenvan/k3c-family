@@ -162,6 +162,26 @@ impl Brush<'_> {
         })
     }
 
+    /// Nur der Teil eines stehenden Stücks unter der Höhe `line` (Bühnenpunkte), Bild `frame`. Zugeschnitten wird das
+    /// Stück selbst: Ein eigener Ausschnitt fiele aus der Szene, und gemalte Stücke zeigt nur die Szene.
+    pub fn stamp_below(&mut self, c: &Clip, frame: i64, at: Place, p: &Paint, line: f32) {
+        let k = at.k * UNIT / c.density;
+        let v = &self.v;
+        let top = at.y - c.foot.1 * k;
+        let cut = ((line - top) / k).clamp(0.0, c.h);
+        let (tx, ty) = v.at(at.x - c.foot.0 * k, top + cut * k);
+        let tf = Affine {
+            a: k * v.s,
+            d: k * v.s,
+            tx,
+            ty,
+            ..Affine::IDENTITY
+        };
+        let src = c.src(frame);
+        let part = Rect::new(src.x, src.y + cut, src.w, src.h - cut);
+        self.dst.paint(Some(c.tex), part, tf, p);
+    }
+
     /// Linker Teil (`part` = 0 … 1 der Breite) eines Stücks auf `at`, für bündige Kacheln.
     pub fn stamp_part(&mut self, c: &Clip, part: f32, at: Place, p: &Paint) {
         let k = at.k * UNIT / c.density;

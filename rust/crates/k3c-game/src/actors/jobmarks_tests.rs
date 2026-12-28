@@ -104,3 +104,20 @@ fn nur_handwerker_und_werkzeug_holer_haben_ein_symbol() {
     };
     assert_eq!(job_sign(&w, &archer), None);
 }
+
+/// B-1548: Unterwegs zum Bau trägt der Handwerker den Gürtel, am Platz nichts mehr davon.
+#[test]
+fn auf_dem_weg_zum_bau_steht_ein_zeichen() {
+    let mut w = SimWorld::default();
+    w.castle.id = 7;
+    w.castle.x = 20.0;
+    let build = Job {
+        site_id: 7,
+        ..job("build").unwrap_or_default()
+    };
+    let mut t = citizen(true, Some(build));
+    t.x = 4.0;
+    assert_eq!(job_sign(&w, &t), Some(Sign::Icon(BELT_ICON)));
+    t.x = 19.0;
+    assert_eq!(job_sign(&w, &t), Some(Sign::Build));
+}

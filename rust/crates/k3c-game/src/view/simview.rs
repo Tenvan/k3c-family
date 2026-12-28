@@ -57,6 +57,14 @@ pub trait SimView {
     fn spot_near(&self, w: &World, s: &CombatSpot, p: &Player) -> bool;
     /// Go: `CombatSpot.StateFor` (Zahlstand des Ziels für den Monarchen p).
     fn spot_state(&self, w: &World, s: &CombatSpot, p: &Player) -> SpotState;
+    /// B-1538: Krieger und Schützen, die das Horn der Seite jetzt losschicken würde.
+    fn horn_force(&self, _w: &World, _side: i64) -> (i64, i64) {
+        (0, 0)
+    }
+    /// B-1555: warum das Horn `s` nichts losschickt, soweit das am Horn selbst steht.
+    fn horn_reason(&self, _w: &World, _s: &CombatSpot) -> Option<&'static str> {
+        None
+    }
 }
 
 /// `LiveSimView` antwortet mit den Regeln der Sim.
@@ -103,6 +111,32 @@ impl SimView for LiveSimView {
             payable: st.payable,
             near: st.near,
             recall: st.recall,
+        }
+    }
+    fn horn_force(&self, w: &World, side: i64) -> (i64, i64) {
+        let mut force = (0, 0);
+        #[allow(clippy::cast_precision_loss)]
+        let ready = k3c_sim::combat::squad::leaders_of(w, side as f64)
+            .into_iter()
+            .filter(|&li| w.troops[li].sortie == 0.0);
+        for li in ready {
+            let id = w.troops[li].id;
+            for t in w.troops.iter().filter(|t| t.id == id || t.group == id) {
+                if k3c_sim::combat::is_soldier(t) {
+                    force.0 += 1;
+                } else if matches!(t.kind.as_str(), "archer" | "eliteArcher") {
+                    force.1 += 1;
+                }
+            }
+        }
+        force
+    }
+    fn horn_reason(&self, w: &World, s: &CombatSpot) -> Option<&'static str> {
+        use k3c_sim::combat::TriggerNeed;
+        match k3c_sim::combat::trigger_need(w, &vals(w), &sim_spot(s))? {
+            TriggerNeed::Target => Some("Kein Ziel auf dieser Seite"),
+            TriggerNeed::Away => Some("Die Gruppen sind schon draußen"),
+            _ => None,
         }
     }
 }

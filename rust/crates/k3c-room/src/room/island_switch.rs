@@ -35,6 +35,11 @@ impl Room {
         );
         next.dev = self.isl.dev.clone();
         next.dev.nights.clear(); // erzwungene Dev-Nächte gehören zur alten Insel, ihr Tageszähler gilt dort nicht (Review KB4)
+        let old = self.isl.stages.iter().flat_map(|w| &w.events);
+        self.switched = old
+            .into_iter()
+            .find(|e| e.get("type").is_some_and(|t| t == "islandSwitch"))
+            .cloned();
         self.isl = next;
         self.start = 0;
         for d in self.devices.values_mut() {

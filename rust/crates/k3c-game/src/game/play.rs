@@ -85,6 +85,7 @@ impl Game {
         let mut consumed = [false; MAX_PLAYERS];
         let mut seatless = false;
         let mut os = take(&mut self.parts.overlays);
+        self.solo = None;
         for o in &mut os {
             let st = if consumed.contains(&true) {
                 let hidden = self.hide_consumed(input, &consumed);
@@ -96,6 +97,7 @@ impl Game {
             };
             self.cues.extend(st.cues);
             seatless |= st.seatless;
+            self.solo = self.solo.or(st.solo);
             for (c, n) in consumed.iter_mut().zip(st.consumed) {
                 *c = *c || n;
             }

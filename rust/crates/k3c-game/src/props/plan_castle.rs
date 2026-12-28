@@ -5,8 +5,8 @@ use k3c_sim::state::World;
 use super::buildings::{HUB_SCAFFOLD, hub_look_of};
 use super::data::materials;
 use super::listen::StageInfo;
-use super::plan::{HP_GREEN, Planner, px, visible};
-use super::plan_board::UNDER_BOARD;
+use super::plan::{GOLD, HP_GREEN, Planner, px, visible};
+use super::plan_board::{Kind, UNDER_BOARD};
 use super::plan_cost::{Offer, price_clr};
 use super::sites::{
     TextKey, TextWhat, WaitReason, covers_arr, hub_material, hub_title, missing_arr, offers_hub_upgrade, res_list,
@@ -34,8 +34,16 @@ impl Planner {
         if c.max_hp > 0.0 && c.hp < c.max_hp {
             self.bar(x, UNDER_BOARD, px(240.0), c.hp / c.max_hp, HP_GREEN);
         }
+        let from = self.top.len();
         if let Some(info) = info {
             self.castle_sign(w, info, x);
+        }
+        // B-1546: Ohne Ausbau-Schild (auch in der letzten Stufe) nennt die Burg vor dem Monarchen ihren Namen
+        if self.top.len() == from
+            && let Some((full, _)) = self.size(hl.main)
+            && self.king_before(x, full)
+        {
+            self.sized_board(x, Kind::Name, castle_name(lv), GOLD);
         }
     }
 
@@ -54,13 +62,13 @@ impl Planner {
             }
             let mut key = TextKey::new(TextWhat::HubStatus);
             key.state.clone_from(&hub.state);
-            key.n = info.hub_step * 100 + hub.steps;
+            key.n = info.hub_level * 10_000 + info.hub_step * 100 + hub.steps;
             key.m = i64::from(r as u8) * 100 + bits_arr(need);
             let mut texts = std::mem::take(&mut self.texts);
             let text = texts.get_or_insert_with(key, || {
                 format!(
                     "{}: {}",
-                    castle_title(info.hub_step, hub.steps),
+                    castle_title(info.hub_level, info.hub_step, hub.steps),
                     wait_text(r, &hub.state, &res_list(&hub_material(need)))
                 )
             });
@@ -76,7 +84,7 @@ impl Planner {
         key.n = info.hub_step * 100 + hub.steps;
         key.m = info.hub_level;
         let mut texts = std::mem::take(&mut self.texts);
-        let text = texts.get_or_insert_with(key, || castle_title(info.hub_step, hub.steps));
+        let text = texts.get_or_insert_with(key, || castle_title(info.hub_level, info.hub_step, hub.steps));
         let cost = hub_material(hub.material);
         let offer = Offer {
             coins: (hub.gold, hub.paid),
@@ -90,11 +98,17 @@ impl Planner {
     }
 }
 
-/// Titel des Ausbaus: „Burg 1/3“.
-fn castle_title(step: i64, steps: i64) -> String {
+/// Name der Burg je Hub-Stufe, nach dem Material, mit dem sie steht (B-1546).
+fn castle_name(level: i64) -> &'static str {
+    ["Holzburg", "Steinburg", "Kupferburg", "Eisenburg", "Kristallburg"][level.clamp(1, 5) as usize - 1]
+}
+
+/// Titel des Ausbaus: „Steinburg 1/3“.
+fn castle_title(level: i64, step: i64, steps: i64) -> String {
+    let name = castle_name(level);
     match hub_title(step, steps) {
-        t if steps > 0 && step > 0 => format!("Burg {t}"),
-        _ => "Burg ausbauen".to_string(),
+        t if steps > 0 && step > 0 => format!("{name} {t}"),
+        _ => format!("{name} ausbauen"),
     }
 }
 

@@ -29,6 +29,7 @@ pub use dawn::{dawn_gold, pay_dawn_income};
 pub use fountain::{fountain_coins, scaled_gold};
 pub use pay::{pay_one_coin, pay_site, pay_to_target, refund_pending, refund_site};
 pub use players::{collect_coins, collect_pickups, move_player, step_players, to_hub};
+pub mod spill;
 pub use sites::{add_stock, give_gold, scatter_coins, step_sites};
 pub use util::{can_afford, clear_pending, nearest, spend};
 pub use view::{Economy, HubUpgrade, WAITING_NEXT_ISLAND, economy_of, site_gold_left};

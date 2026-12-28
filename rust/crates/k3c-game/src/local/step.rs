@@ -164,6 +164,9 @@ impl Session {
         let (tick, stages) = (d.tick, &mut self.stages);
         if let Some(m) = self.m.as_mut() {
             m.with_room(&self.code, |r, _| {
+                if let Some(data) = r.switched.take() {
+                    stages.events.push(crate::view::frame::Event { stage: 0, tick, data });
+                }
                 for &i in &d.active {
                     if let Some(w) = usize::try_from(i).ok().and_then(|i| r.isl.stages.get(i)) {
                         stages.absorb(tick, i, w);

@@ -389,6 +389,7 @@ pub fn castle_losses(w: &mut World) {
     }
     crate::island::house_move::settle(w); // B-1448: Häuser stehen auch nach dem Burgfall, ihre Regale sind leer
     halve_stock(&mut w.stock);
+    crate::economy::spill::halve_spill(&mut w.spill);
     for p in &mut w.players {
         p.gold /= 2;
     }

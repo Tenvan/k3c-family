@@ -8,8 +8,8 @@ use serde_json::json;
 
 use super::emit;
 use super::values::night;
+use crate::economy::spill::add_or_spill;
 use crate::enemies::waves::{plan_wave, queue_wave};
-use crate::island::storage::add_stock_capped;
 use crate::state::common::event;
 use crate::state::links::values;
 use crate::state::{IslandRef, World};
@@ -54,7 +54,9 @@ pub fn merchant_raid_end(w: &mut World, isl: Option<&IslandRef>, protected: bool
     let mut reward = 0;
     if protected {
         let v = values(w);
-        reward = add_stock_capped(w, &v, isl, &resource, raid.reward_material).0;
+        if add_or_spill(w, &v, isl, &resource, raid.reward_material).1 {
+            reward = raid.reward_material;
+        }
     }
     let ev = event(json!({
         "event": raid.id, "day": w.cycle.day, "protected": protected, "resource": resource, "amount": reward

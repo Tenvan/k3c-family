@@ -114,7 +114,7 @@ pub fn apply_founding(w: &mut World, h: &HubSave) {
         return;
     };
     (w.gold_pile, w.wood_pile, w.heap_left) = (f.gold, f.wood, f.allowance);
-    w.castle_gold = f.castle;
+    (w.castle_gold, w.spill) = (f.castle, f.spill);
     crate::island::founding::drop_hammers(w, f.hammers);
     if f.unfounded {
         crate::island::founding::set_aside(w);

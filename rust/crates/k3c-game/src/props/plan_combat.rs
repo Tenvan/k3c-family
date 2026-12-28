@@ -9,6 +9,7 @@ use super::buildings::Look;
 use super::listen::StageInfo;
 use super::nature::{IDLE, object};
 use super::plan::{GOLD, Item, Planner, Shape, px, visible};
+use super::plan_board::Kind;
 use super::plan_cost::Offer;
 use crate::view::cell::Camera;
 use crate::view::simview::{CombatSpot, SimView};
@@ -129,6 +130,13 @@ impl Planner {
             return;
         }
         let st = view.spot_state(w, s, v);
+        // B-1555: Nimmt das Horn nichts, sagt es selbst, warum
+        if !st.payable
+            && s.kind == "trigger"
+            && let Some(reason) = view.horn_reason(w, s)
+        {
+            self.sized_board(s.x, Kind::Note, reason, GOLD);
+        }
         if st.payable {
             let name = match s.kind.as_str() {
                 "shield" => "Schild",
@@ -136,7 +144,15 @@ impl Planner {
                 "trigger" => "Angriff",
                 _ => "Banner",
             };
-            self.offer(s.x, &Offer::coins((st.price, st.paid), name, GOLD));
+            // B-1538: über dem Angriff steht, wer losginge
+            let force = (s.kind == "trigger" && !st.recall).then(|| view.horn_force(w, s.side));
+            let named = match force {
+                Some((soldiers, archers)) if soldiers + archers > 0 => {
+                    format!("{name}: {soldiers} Krieger, {archers} Schützen")
+                }
+                _ => name.to_string(),
+            };
+            self.offer(s.x, &Offer::coins((st.price, st.paid), &named, GOLD));
         }
     }
 
