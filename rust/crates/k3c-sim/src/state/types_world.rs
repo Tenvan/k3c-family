@@ -137,6 +137,8 @@ pub struct World {
     /// X der zerstörten Portale; sind alle weg, ist die Stufe sicher.
     #[serde(rename = "portalsDown")]
     pub portals_down: Vec<f64>,
+    #[serde(rename = "gates", skip_serializing_if = "Vec::is_empty")]
+    pub gates: Vec<f64>, // B-1545
     /// Sekunden bis zur nächsten Verteidiger-Welle je Portal; ohne JSON.
     #[serde(skip)]
     pub portal_defense: Vec<f64>,
@@ -250,8 +252,7 @@ pub struct World {
     /// Der Endboss im Bau dieser Stufe; `None` = die Stufe trägt keinen Bau. Ohne JSON.
     #[serde(skip)]
     pub lair_boss: Option<BossData>,
-    /// Der Bau liegt nicht in der tiefsten Stufe (B-1419, nur native Regeln): Sein Sieg ist freiwillig und zählt nicht für
-    /// die Insel. Ohne JSON.
+    /// Bau nicht in der tiefsten Stufe (B-1419, nativ): Sein Sieg ist freiwillig, zählt nicht für die Insel; ohne JSON.
     #[serde(skip)]
     pub side_lair: bool,
     /// Spielzeit der letzten Welle; ohne JSON.
@@ -269,13 +270,10 @@ pub struct World {
     /// Spiegel von `island.Dev.Pure` (Go: `w.pure()` liest `w.island`): reiner Stressmodus, gesetzt von `dev_set_pure`; ohne JSON.
     #[serde(skip)]
     pub pure: bool,
-    /// Spiegel der Insel für die Ereignisse (Go: `w.island` in `eventInNight`, `eventStage`); `None` = Go `w.island == nil`
-    /// (Kampagne, einzelne Welt). `Island::sync_stock` setzt ihn; ohne JSON.
+    /// Spiegel der Insel für die Ereignisse (Go: `w.island`); `None` = Kampagne, einzelne Welt; setzt `sync_stock`.
     #[serde(skip)]
     pub island_events: Option<super::island_ref::IslandEvents>,
-    /// Lesende Sicht der Insel für HUD und Anzeige (Go: `w.island` in `purse_max_of`, `economy_of`, `at_lair`; B-1125);
-    /// `None` = Go `w.island == nil`. `Island::sync_stock` setzt sie, `island_ref_view` macht daraus einen `IslandRef`;
-    /// ohne JSON.
+    /// Lesende Sicht der Insel für HUD und Anzeige (B-1125); setzt `sync_stock`, `island_ref_view` liest sie; ohne JSON.
     #[serde(skip)]
     pub island_view: Option<super::island_ref::IslandView>,
     /// EQ1.4 (B-1208, nur native Regeln): Kämpfer aller anderen Stufen der Insel; das Truppen-Limit gilt für die ganze Insel. `Island::stage_ref` setzt sie je Takt, 0 ohne Insel oder mit Go-Regeln; ohne JSON.
@@ -337,6 +335,7 @@ impl Default for World {
             portal_hp: Default::default(),
             portal_max_hp: Default::default(),
             portals_down: Default::default(),
+            gates: Default::default(),
             portal_defense: Default::default(),
             combat: Default::default(),
             spawn_queue: Default::default(),

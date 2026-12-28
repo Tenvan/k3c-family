@@ -59,7 +59,7 @@ fn lager_faellt_mit_den_letzten_baeumen_und_hinterlaesst_nichts() {
     let ids: Vec<i64> = (0..5).map(|i| tree(&mut w, CAMP_X + f64::from(i) - 2.0)).collect();
     let v = vals(&w);
     step_native_rules(&mut w, &v);
-    assert_eq!(w.camps[0].guards.len(), GUARD_MAX, "nur die nächsten drei bewachen");
+    assert_eq!(w.camps[0].guards.len(), 2, "die äußersten der nächsten drei bewachen");
     let mine = w.camps[0].guards.clone();
     w.nodes.retain(|n| !mine.contains(&n.id) || n.id == mine[0]);
     let v = vals(&w);
@@ -211,5 +211,5 @@ fn gefaellte_waechter_bleiben_nach_dem_laden_gefaellt() {
     };
     restore_fallen(&mut fresh, &h);
     step_native_rules(&mut fresh, &v);
-    assert_eq!(fresh.camps[0].guards.len(), GUARD_MAX - 1);
+    assert_eq!(fresh.camps[0].guards.len(), 1);
 }

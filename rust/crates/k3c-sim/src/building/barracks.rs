@@ -33,12 +33,12 @@ pub fn troop_limit(w: &World) -> i64 {
 pub fn barracks_bonus(w: &World) -> i64 {
     let v = values(w);
     let per_building = v.buildings.get("barracks").map_or(0, |b| b.troop_limit.per_building);
-    let built = w
-        .sites
+    w.sites
         .iter()
         .filter(|s| s.kind == "barracks" && s.state == "built")
-        .count() as i64;
-    per_building * built
+        // B-1557: jede Stufe von Hand gibt die Hälfte des Zuschlags dazu
+        .map(|s| per_building * (s.level.max(1) + 1) / 2)
+        .sum()
 }
 
 /// EQ1.4: Kämpfer der ganzen Insel (diese Stufe plus alle anderen); ohne Insel oder mit Go-Regeln nur die Stufe.

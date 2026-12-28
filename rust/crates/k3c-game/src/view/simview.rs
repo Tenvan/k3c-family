@@ -57,6 +57,14 @@ pub trait SimView {
     fn spot_near(&self, w: &World, s: &CombatSpot, p: &Player) -> bool;
     /// Go: `CombatSpot.StateFor` (Zahlstand des Ziels für den Monarchen p).
     fn spot_state(&self, w: &World, s: &CombatSpot, p: &Player) -> SpotState;
+    /// B-1545: die Schnellreiseportale der Stufe.
+    fn gates(&self, _w: &World) -> Vec<f64> {
+        Vec::new()
+    }
+    /// B-1545: wohin das Portal den Monarchen `p` bringt, als Hinweis; `None` ohne Portal oder Ziel.
+    fn gate_goal(&self, _w: &World, _p: &Player) -> Option<&'static str> {
+        None
+    }
     /// B-1538: Krieger und Schützen, die das Horn der Seite jetzt losschicken würde.
     fn horn_force(&self, _w: &World, _side: i64) -> (i64, i64) {
         (0, 0)
@@ -86,6 +94,20 @@ impl SimView for LiveSimView {
     }
     fn shield_rack(&self, w: &World) -> (f64, i64, bool) {
         k3c_sim::combat::spots::shield_rack(w, &vals(w))
+    }
+    fn gates(&self, w: &World) -> Vec<f64> {
+        k3c_sim::portal::gates::gates(w, &vals(w))
+    }
+    fn gate_goal(&self, w: &World, p: &Player) -> Option<&'static str> {
+        let v = vals(w);
+        let to = k3c_sim::portal::gates::destination(w, &v, p.x, p.facing)?;
+        Some(if (to - (w.hub_x + v.economy.combat.gate_offset_units)).abs() < 0.01 {
+            "Portal: in die Stadt"
+        } else if to < p.x {
+            "Portal: nach links"
+        } else {
+            "Portal: nach rechts"
+        })
     }
     fn combat_spots(&self, w: &World) -> Vec<CombatSpot> {
         k3c_sim::combat::spots::combat_spots(w, &vals(w))
@@ -146,6 +168,7 @@ fn sim_spot(s: &CombatSpot) -> SimSpot {
     let kind = match s.kind.as_str() {
         "trigger" => SpotKind::Trigger,
         "banner" => SpotKind::Banner,
+        "gate" => SpotKind::Gate,
         _ => SpotKind::Shield,
     };
     SimSpot {

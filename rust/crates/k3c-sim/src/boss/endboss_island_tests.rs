@@ -211,6 +211,7 @@ fn endboss_phasen() {
     end_steps(&mut isl, &data, DT, true);
     let boss = warden(&isl.stages[0]).expect("Endboss nicht ausgelöst");
     let id = isl.stages[0].enemies[boss].id;
+    isl.stages[0].enemies[boss].speed = 0.0; // hier zählen nur die Phasen, nicht die Schritte (B-1544)
     let events = end_steps(&mut isl, &data, 10.5, true);
     let spiders = count_kind(&isl.stages[0], "crystalSpider");
     assert!(
@@ -238,4 +239,25 @@ fn endboss_phasen() {
         gaps(&times)
     );
     assert_eq!(strikes_of(&mut isl, &data, id, 5.0).1, 0, "Phase 3 erneut gemeldet");
+}
+
+/// B-1544: Ein getroffener Endboss geht auf den Angreifer außer seiner Reichweite zu und danach zurück an den Bau.
+#[test]
+fn getroffener_endboss_geht_auf_den_angreifer_zu() {
+    let data = test_data();
+    let (mut isl, x) = end_island(1);
+    isl.stages[0].players[0].x = x + 4.0;
+    end_steps(&mut isl, &data, DT, true);
+    let boss = warden(&isl.stages[0]).expect("Endboss nicht ausgelöst");
+    let home = isl.stages[0].enemies[boss].x;
+    isl.stages[0].enemies[boss].hp -= 1.0;
+    end_steps(&mut isl, &data, 0.5, true);
+    let boss = warden(&isl.stages[0]).expect("Endboss");
+    let moved = isl.stages[0].enemies[boss].x;
+    assert!(moved > home + 0.5, "bleibt stehen bei {moved}");
+    isl.stages[0].players[0].x = x + 100.0;
+    end_steps(&mut isl, &data, 5.0, true);
+    let boss = warden(&isl.stages[0]).expect("Endboss");
+    let back = isl.stages[0].enemies[boss].x;
+    assert!((back - home).abs() < 0.1, "nicht zurück: {back}");
 }

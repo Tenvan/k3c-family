@@ -124,7 +124,7 @@ pub fn next_level(w: &World, isl: Option<&IslandRef>, s: &Site) -> Option<LevelD
 
 /// Mit nativen Regeln baut man nur Burg, Mauern, Türme und das Schiff aus; alles andere hat die Hub-Stufe (B-1448).
 fn upgradable(v: &WorldValues, kind: &str) -> bool {
-    !v.native_rules || matches!(kind, "wall" | "tower" | SHIP_KIND)
+    !v.native_rules || matches!(kind, "wall" | "tower" | "barracks" | SHIP_KIND)
 }
 
 /// Die Hub-Stufe, die dem nächsten Ausbau des gebauten Platzes `s` noch fehlt (B-1251, nur für die Anzeige); `None`, wenn

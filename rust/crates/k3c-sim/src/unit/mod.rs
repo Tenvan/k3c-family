@@ -91,6 +91,7 @@ mod warrior_tests;
 
 use serde_json::json;
 
+use crate::building::tavern::of_tavern;
 use crate::economy::add_stock;
 use crate::island::crew::stairs_of;
 use crate::island::storage::carry_to_stock;
@@ -165,7 +166,8 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
             crate::state::CITIZEN if w.troops[ti].wild => {
                 let anchor = w.troops[ti].anchor_x;
                 let radius = wander_radius(w, ti);
-                if !fetch::fetch_coin(w, v, ti, dt) {
+                // B-1558: Gäste der Taverne holen keine Münzen, sie wollen angeworben werden
+                if of_tavern(w, v, anchor) || !fetch::fetch_coin(w, v, ti, dt) {
                     wander(w, v, ti, anchor, radius, dt);
                 }
             }

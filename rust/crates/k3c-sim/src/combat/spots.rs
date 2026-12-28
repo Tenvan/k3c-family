@@ -26,6 +26,9 @@ pub enum SpotKind {
     /// Banner eines Monarchen.
     #[serde(rename = "banner")]
     Banner,
+    /// B-1545: Bauplatz eines Schnellreiseportals.
+    #[serde(rename = "gate")]
+    Gate,
 }
 
 impl SpotKind {
@@ -35,6 +38,7 @@ impl SpotKind {
             Self::Shield => "shield",
             Self::Trigger => "trigger",
             Self::Banner => "banner",
+            Self::Gate => "gate",
         }
     }
 }
@@ -96,6 +100,7 @@ pub struct CombatSpotState {
 pub fn combat_spots(w: &World, v: &WorldValues) -> Vec<CombatSpot> {
     let c = &v.economy.combat;
     let mut out = Vec::with_capacity(5);
+    out.extend(crate::portal::gates::build_spots(w, v));
     let mut kind = SpotKind::Trigger;
     if combat_mode(v) == CombatMode::General {
         kind = SpotKind::Banner;
@@ -198,6 +203,7 @@ pub fn combat_payable(w: &World, v: &WorldValues, p: &Player, s: &CombatSpot) ->
         }
         SpotKind::Trigger if both(v) && horn_locked(w, v, s.side as f64) => false,
         SpotKind::Trigger => recalls(w, v, s.side as f64) || trigger_useful(w, v, s),
+        SpotKind::Gate => true,
         SpotKind::Banner => p.banner == 0 && crowned(p) && (!both(v) || any_free(w, v, s.side as f64)),
     }
 }
@@ -279,6 +285,7 @@ pub fn combat_cost(v: &WorldValues, kind: SpotKind) -> i64 {
         SpotKind::Shield => c.shield_cost,
         SpotKind::Trigger => c.trigger_cost,
         SpotKind::Banner => c.banner_cost,
+        SpotKind::Gate => c.gate_cost,
     }
 }
 
@@ -296,8 +303,9 @@ pub fn pay_combat(w: &mut World, v: &WorldValues, pi: usize, s: &CombatSpot) {
     match s.kind {
         SpotKind::Shield => w.combat.shields += 1,
         SpotKind::Trigger if recalls(w, v, s.side as f64) => recall_groups(w, s.side as f64),
-        SpotKind::Trigger => send_groups(w, s.side as f64),
+        SpotKind::Trigger => send_groups(w, v, s.side as f64),
         SpotKind::Banner => take_banner(w, pi, s.side),
+        SpotKind::Gate => w.gates.push(s.x),
     }
 }
 

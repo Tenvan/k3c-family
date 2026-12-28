@@ -43,6 +43,7 @@ mod endboss_tests;
 pub mod errand;
 pub mod founding;
 pub mod fresh;
+mod garrison;
 pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
@@ -374,6 +375,7 @@ pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &Di
     errand::step_errands(isl, dt); // ECO1.7: Bürger gehen für Ausrüstung nach oben und zurück
     crew::step_crew(isl, dt); // B-1392: Handwerker gehen in die Stufe mit Arbeit
     watch::step_watch(isl, dt); // NW10.5: Kämpfer bewachen sie dort
+    garrison::step_garrison(isl, dt); // B-1533, B-1556: gleiche Besatzung an allen Mauern
     house_move::step_houses(isl, dt); // B-1437: Orte und Stufen der Häuser
     isl.sync_stock();
     crate::hermit::step::step_hermit(isl, dt); // RU62.10: Einwurf an der Hütte startet den Bau im Hub

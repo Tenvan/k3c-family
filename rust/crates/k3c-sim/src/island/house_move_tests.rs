@@ -77,9 +77,11 @@ fn haeuser_entstehen_und_steigen_mit_der_hub_stufe() {
                 for s in w.sites.iter().filter(|s| is_house(&s.kind)) {
                     let levels = v.buildings[&s.kind].levels.len() as i64;
                     assert_eq!(s.state, "built");
-                    assert!(levels == 0 || s.level == level.min(levels), "{}: {}", s.kind, s.level);
+                    let own = s.kind == "barracks"; // B-1557: baut man selbst aus
+                    let want = if own { 1 } else { level.min(levels) };
+                    assert!(levels == 0 || s.level == want, "{}: {}", s.kind, s.level);
                     assert!(s.hp > 0.0 && s.hp == s.max_hp);
-                    assert!(!upgrade_payable(w, s), "{} lässt sich ausbauen", s.kind);
+                    assert!(own || !upgrade_payable(w, s), "{} lässt sich ausbauen", s.kind);
                 }
                 assert_eq!(before, (w.stock.clone(), w.players.clone()), "kostenlos");
                 if level < 5 {
@@ -96,7 +98,7 @@ fn build_walls(w: &mut World) {
     }
 }
 
-/// B-1448 AC-02: Ausbaubar sind nur Burg, Mauern und Türme, die gekaufte Baumschule steigt mit dem Hub; ihr Bau und die
+/// B-1448 AC-02, B-1557: Ausbaubar sind nur Burg, Mauern, Türme und die Kaserne, die gekaufte Baumschule steigt mit dem Hub; ihr Bau und die
 /// Treppen kosten weiter.
 #[test]
 fn nur_burg_mauern_und_tuerme_lassen_sich_ausbauen() {
@@ -128,7 +130,7 @@ fn nur_burg_mauern_und_tuerme_lassen_sich_ausbauen() {
         .collect();
     open.sort_unstable();
     open.dedup();
-    assert_eq!(open, ["tower", "wall"]);
+    assert_eq!(open, ["barracks", "tower", "wall"]);
     assert!(upgrade_payable(w, w.hub_site.as_ref().expect("Burg")));
 }
 

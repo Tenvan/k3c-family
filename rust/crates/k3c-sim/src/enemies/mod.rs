@@ -35,6 +35,7 @@ mod waves_tests;
 #[cfg(test)]
 pub(crate) mod windup_tests;
 
+use crate::boss::lair_step::step_lair_boss;
 use crate::portal::{drop_loot, standing_portal_near};
 use crate::state::common::sign;
 use crate::state::island_ref::IslandRef;
@@ -213,6 +214,9 @@ fn step_one(w: &mut World, v: &WorldValues, ei: usize, isl: Option<&IslandRef>, 
         if w.enemies[ei].windup.is_some() {
             return;
         }
+    }
+    if step_lair_boss(w, v, ei, t.is_some(), dt) {
+        return;
     }
     if !kite(w, v, ei, dt) && t.is_none() {
         advance(w, v, ei, dir, wall, speed * dt);

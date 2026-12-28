@@ -129,8 +129,11 @@ fn without_new_fields(line: &str) -> String {
         .replace(",\"markableEdgeTrees\":5", "")
         .replace(",\"nativeVeinWorkers\":1", "")
         .replace(",\"secondBuilderSeconds\":9,\"thirdBuilderSeconds\":18", "")
+        // Gäste der Taverne (B-1558), Schritte der Endbosse am Bau (B-1544)
+        .replace(",\"cost\":5},\"levels\"", "},\"levels\"")
         // Ankunftsschutz (B-1447): neues Feld und sein Satz im Kommentar
         .replace(",\"arrivalShieldSeconds\":2.6", "")
+        .replace(",\"gateCost\":8,\"gateOffsetUnits\":-4", "")
         .replace(" arrivalShieldSeconds = Schutz nach dem Wechsel der Ebene, solange das Bild lädt (B-1447), endet mit Schlag, Skill oder Zahlen;", "")
 }
 

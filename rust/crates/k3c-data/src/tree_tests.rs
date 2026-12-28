@@ -68,6 +68,10 @@ fn buildings_wie_go() {
     let got = buildings::load(&raw(buildings::FILE)).expect("laden");
     let mut got = serde_json::to_value(got).expect("Wert");
     got.as_object_mut().expect("Objekt").remove("foundation");
+    // B-1558: Preis der Gäste der Taverne
+    if let Some(v) = got.pointer_mut("/tavern/Vagrants").and_then(|v| v.as_object_mut()) {
+        assert_eq!(v.remove("Cost"), Some(5.into()));
+    }
     same_as_go(buildings::FILE, &got);
 }
 
@@ -89,6 +93,8 @@ fn economy_wie_go() {
     e.markable_edge_trees = 0;
     e.native_vein_workers = 0;
     (e.second_builder_seconds, e.third_builder_seconds) = (0.0, 0.0);
+    // B-1545: Schnellreiseportale kennt Go nicht
+    (e.combat.gate_cost, e.combat.gate_offset_units) = (0, 0.0);
     same_as_go(economy::FILE, &e);
 }
 

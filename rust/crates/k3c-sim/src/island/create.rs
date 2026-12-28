@@ -255,6 +255,11 @@ pub(super) fn finish_stage(w: &mut crate::state::World, vals: &crate::state::Wor
         w.sites.push(site);
     }
     super::harbor_start::plant_harbor_trees(w, vals);
+    // B-1532: Unter Tage gibt es nichts Fertiges; Leute und Werkzeug kommen von oben
+    if vals.native_rules && w.biome.depth > 0 {
+        w.troops.clear();
+        w.camps.clear();
+    }
 }
 
 /// Go: `AddIslandPlayer`: stellt einen neuen Monarchen an die Burg der Stufe `stage`; liefert seinen Platz in

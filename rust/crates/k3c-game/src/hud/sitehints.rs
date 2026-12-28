@@ -26,7 +26,7 @@ pub fn combat_hint(w: &World, p: &Player, isl: Option<&IslandRef>) -> Option<(Hi
         SpotKind::Trigger if st.recall => HintKind::Recall,
         SpotKind::Trigger => HintKind::Attack,
         SpotKind::Banner => HintKind::Follow,
-        SpotKind::Shield => return None,
+        SpotKind::Shield | SpotKind::Gate => return None,
     };
     Some((kind, st.price))
 }
