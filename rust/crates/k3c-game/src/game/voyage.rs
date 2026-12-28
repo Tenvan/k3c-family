@@ -95,6 +95,11 @@ pub fn seated(seats: &[Seat], stage: i64) -> bool {
     seats.iter().any(|s| s.stage == stage)
 }
 
+/// B-1567: Ohne Fahrt nennt das Log den Grund.
+fn skipped(why: &str, to: &str) {
+    log::info("🚫 Schiffsfahrt entfällt", &[("grund", &why), ("nach", &to)]);
+}
+
 impl Game {
     /// Beginnt die Fahrt, wenn der Frame dieses Takts den Inselwechsel meldet und sie zu zeichnen ist.
     pub(super) fn embark(&mut self) {
@@ -108,10 +113,13 @@ impl Game {
             target.to_string()
         };
         let Some(from) = y.done.last().cloned() else {
-            return;
+            return skipped("kein Wechselpunkt gemerkt", &to);
         };
-        if !self.defer_load() || to.is_empty() || still_at(&self.frame, &from) {
+        if !self.defer_load() {
             return;
+        }
+        if to.is_empty() || still_at(&self.frame, &from) {
+            return skipped("kein Ziel oder Insel nicht getauscht", &to);
         }
         let Some(vd) = self.parts.voyage.as_ref() else {
             return;
@@ -125,7 +133,7 @@ impl Game {
             duration: self.voyage_duration(),
         };
         if !vd.voyage_ready(&self.frame, &v) {
-            return; // Assets fehlen (R5): Ladebildschirm wie bisher
+            return skipped("Karte nicht zeichenbar", &v.to); // Ladebildschirm wie bisher (R5)
         }
         log::info("🚀 Schiffsfahrt", &[("von", &v.from), ("nach", &v.to)]);
         self.voy.v = v;
