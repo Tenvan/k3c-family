@@ -84,7 +84,8 @@ pub const LEAN_ANCHORS: [Anchor; ITEM_COUNT] = {
     a[ITEM_TRAVEL] = anchor(Center, End, 0.0, OVER_TIP, RANK_TRAVEL);
     a[ITEM_SKILLS] = anchor(Start, End, MARGIN, CORNER, RANK_MUST);
     a[ITEM_SAVED] = anchor(End, End, MARGIN, CORNER, RANK_SAVED);
-    a[ITEM_EYES] = anchor(End, Start, MARGIN, 26.0, RANK_SHARED);
+    // unter der Tageszeit-Uhr (`dayclock.rs`), die fest in der Ecke steht
+    a[ITEM_EYES] = anchor(End, Start, MARGIN, 124.0, RANK_SHARED);
     a
 };
 
@@ -96,7 +97,6 @@ pub const SPLIT_ANCHORS: [Anchor; ITEM_COUNT] = {
     // Darunter beginnen die Preisschilder; am Rand bleibt Luft, manche Fernseher schneiden ihn ab
     a[ITEM_BOSS].dy = 8.0;
     a[ITEM_CLOCK].dy = 6.0;
-    a[ITEM_EYES].dy = 12.0;
     // Links reicht der Vorrat bis hierher
     a[ITEM_SKILLS].h = Align::End;
     a
