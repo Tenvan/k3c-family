@@ -190,7 +190,7 @@ impl Actors {
             cd: t.cooldown,
             attack_cooldown: false,
         };
-        let (want, dir) = troop_want(t.data_kind(), m, working(t), nearest_enemy_dir(w, t.x));
+        let (want, dir) = troop_want(t.data_kind(), m, working(w, t), nearest_enemy_dir(w, t.x));
         let (want, dir) = self.at_festival(w, t, (want, dir));
         // B-1542: Wer an der Mauer steht und nicht zuschlägt, schaut nach draußen, auch wenn der Gegner anderswo ist
         let still = !want.once && (t.target_x - t.x).abs() < WORK_NEAR;
@@ -222,7 +222,7 @@ impl Actors {
             id: t.id,
             x: t.x,
             hub_x: w.hub_x,
-            working: working(t),
+            working: working(w, t),
             now: self.now,
         };
         super::festival::festival_want(guest, want, dir)
@@ -284,11 +284,23 @@ fn look_kind(t: &Troop, craft: bool) -> &str {
     }
 }
 
-/// working: Bauer bei der Arbeit (Holz hacken, bauen) am Ziel.
-pub fn working(t: &Troop) -> bool {
-    t.job
-        .as_ref()
-        .is_some_and(|j| (j.r#type == "gather" || j.r#type == "build") && (t.target_x - t.x).abs() < WORK_NEAR)
+/// So nah (Units) an Baum, Fels oder Bauplatz gilt die Arbeit als angefangen; Bauplätze sind breit.
+const AT_WORK: f64 = 4.0;
+
+/// working: bei der Arbeit (hacken, bauen, ausbessern) am Ort des Auftrags (B-1549). Ob er dabei noch läuft, entscheidet die
+/// Bewegung: Die Arbeitspose ersetzt nur das Stehen.
+pub fn working(w: &SimWorld, t: &Troop) -> bool {
+    let Some(j) = &t.job else {
+        return false;
+    };
+    let at = match j.r#type.as_str() {
+        "gather" => w.nodes.iter().find(|n| n.id == j.node_id).map(|n| n.x),
+        "build" | "repair" | "upgrade" => w.sites.iter().find(|s| s.id == j.site_id).map(|s| s.x),
+        _ => None,
+    };
+    let there = at.is_some_and(|x| (x - t.x).abs() <= AT_WORK);
+    // sonst wie bisher: Sammeln und Bauen am eigenen Ziel
+    there || (matches!(j.r#type.as_str(), "gather" | "build") && (t.target_x - t.x).abs() < WORK_NEAR)
 }
 
 /// nearestEnemyDir: Richtung zum nächsten Gegner (0 = keiner da).

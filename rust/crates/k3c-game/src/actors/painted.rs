@@ -64,7 +64,10 @@ pub fn painted_gait(vx: f64) -> Want {
 
 /// Bewegung einer gemalten Truppe: Bauen und Hacken sind zweierlei, Landstreicher sitzen zur Hälfte am Feuer.
 pub fn painted_want(mut want: Want, t: &Troop) -> Want {
-    let builds = t.job.as_ref().is_some_and(|j| j.r#type == "build");
+    let builds = t
+        .job
+        .as_ref()
+        .is_some_and(|j| matches!(j.r#type.as_str(), "build" | "repair" | "upgrade"));
     if want.anim == ANIM_ATTACK && !want.once && builds {
         want.anim = BUILD.to_string();
     }
