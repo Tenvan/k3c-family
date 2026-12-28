@@ -197,7 +197,7 @@ fn plan_ausbau_schild_der_burg() {
     let coins = assets_of(&p.top);
     assert_eq!(coins.iter().filter(|a| *a == "icons/muenze-platz:voll").count(), 10);
     assert_eq!(coins.iter().filter(|a| *a == "icons/muenze-platz:idle").count(), 40);
-    for part in ["Burg 2/3", "100"] {
+    for part in ["Steinburg 2/3", "100"] {
         assert!(has_text(&p.top, part), "{part} fehlt: {:?}", labels_of(&p.top));
     }
     assert!(assets_of(&p.top).iter().any(|a| a == "icons/icon-stein:idle"), "Stein");
@@ -205,7 +205,7 @@ fn plan_ausbau_schild_der_burg() {
     info.hub.paid = 50;
     p.plan(Some(&w), Some(&info), &camera(w.castle.x), 0.0, &v);
     assert!(
-        has_text(&p.top, "Burg 2/3: Tor-Material fehlt (Stein)"),
+        has_text(&p.top, "Steinburg 2/3: Tor-Material fehlt (Stein)"),
         "Wartegrund fehlt: {:?}",
         labels_of(&p.top)
     );
