@@ -91,7 +91,8 @@ impl Actors {
             let b = Badge {
                 anim: variant_anim(p.index + 1),
                 flip: banner_flip(fg.left),
-                ..Badge::new(BANNER_ASSET, (load_offset(fg.left) * BANNER_OFFSET, 0.0))
+                // B-1543: über dem Monarchen
+                ..Badge::new(BANNER_ASSET, (load_offset(fg.left) * BANNER_OFFSET, self.top_px(fg)))
             };
             self.ground_sign(dst, (c, fg, p.x), b, fg.ui);
         }
