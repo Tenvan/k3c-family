@@ -13,7 +13,7 @@ use crate::state::common::{event, sign};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{add_pool_points, emit, unit_x};
 use crate::state::purse::purse_max_of;
-use crate::state::{PlayerCommand, World, WorldValues};
+use crate::state::{Player, PlayerCommand, World, WorldValues};
 use crate::world::vals;
 
 /// Go: `stepPlayers`: Bewegung, Zahlen, Einsammeln der Spieler (Reihenfolge: Spieler 0, 1, …).
@@ -142,6 +142,18 @@ pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>
                 .iter()
                 .any(|x| (x - c.x).abs() <= crate::unit::fetch::FETCH_UNITS)
     };
+    // B-1529: Wer steht, wo er geworfen hat, bleibt gesperrt; erst nach dem Weggehen gehört ihm die Münze wieder
+    for c in coins
+        .iter_mut()
+        .filter(|c| v.native_rules && !c.loot && w.time < c.blocked_until)
+    {
+        let near = |p: &Player| Some(p.id) == c.blocked_player_id && (p.x - c.x).abs() <= reach;
+        if w.players.iter().any(near) {
+            c.blocked_until = w.time + v.economy.drop_pickup_delay_seconds;
+        } else if !reserved(c, w.time) {
+            c.blocked_until = 0.0;
+        }
+    }
     coins.retain(|c| {
         if w.time < c.lands_at {
             return true; // noch in der Luft (Fontäne)
@@ -204,3 +216,7 @@ pub fn collect_pickups(w: &mut World, v: &WorldValues, mut isl: Option<&mut Isla
     });
     w.pickups = pickups;
 }
+
+#[cfg(test)]
+#[path = "coin_drop_tests.rs"]
+mod coin_drop_tests;
