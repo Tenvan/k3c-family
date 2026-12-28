@@ -194,15 +194,51 @@ pub fn build_job(w: &mut World, ti: usize) -> Option<Job> {
             best = Some((s.id, s.x));
         }
     });
-    let (sid, _) = best?;
-    if let Some(s) = w.site_mut(sid) {
-        s.worker_id = Some(tid);
-    }
+    let sid = match best {
+        Some((sid, _)) => {
+            if let Some(s) = w.site_mut(sid) {
+                s.worker_id = Some(tid);
+            }
+            sid
+        }
+        None => help_site(w, ti)?,
+    };
     Some(Job {
         r#type: "build".into(),
         site_id: sid,
         ..Job::default()
     })
+}
+
+/// B-1539: Der nächste Bau, an dem noch ein Helfer fehlt; große Bauten nehmen bis zu drei Handwerker. Der Platz bleibt
+/// dem ersten gehören, der Helfer trägt nur den Auftrag.
+fn help_site(w: &World, ti: usize) -> Option<i64> {
+    let v = crate::state::links::values(w);
+    if !v.native_rules {
+        return None;
+    }
+    let tx = w.troops[ti].x;
+    let mut best: Option<(i64, f64)> = None;
+    each_site(w, &mut |s| {
+        let waiting = s.state == "waitingWorker" || s.upgrade == "waitingWorker";
+        if !waiting || !is_worker(w, s.worker_id) || best.is_some_and(|(_, bx)| (s.x - tx).abs() >= (bx - tx).abs()) {
+            return;
+        }
+        if work_blocked(w, ti, s.x) || way_blocked(w, ti, s.x) || out_in_danger(w, ti, s.x) {
+            return;
+        }
+        let seconds = super::build_time(w, &v, s);
+        let e = &v.economy;
+        let crew = 1
+            + usize::from(e.second_builder_seconds > 0.0 && seconds >= e.second_builder_seconds)
+            + usize::from(e.third_builder_seconds > 0.0 && seconds >= e.third_builder_seconds);
+        let builds =
+            |t: &&crate::state::Troop| t.job.as_ref().is_some_and(|j| j.r#type == "build" && j.site_id == s.id);
+        if w.troops.iter().filter(builds).count() < crew {
+            best = Some((s.id, s.x));
+        }
+    });
+    best.map(|(sid, _)| sid)
 }
 
 /// Go: `releaseJob`: gibt den Auftrag ab und den Knoten oder Platz frei, den diese Truppe belegt hatte.

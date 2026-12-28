@@ -128,6 +128,7 @@ fn without_new_fields(line: &str) -> String {
         // Abnahme 2026-12-28: Randbäume (B-1550), ein Handwerker je Ader (B-1559)
         .replace(",\"markableEdgeTrees\":5", "")
         .replace(",\"nativeVeinWorkers\":1", "")
+        .replace(",\"secondBuilderSeconds\":9,\"thirdBuilderSeconds\":18", "")
         // Ankunftsschutz (B-1447): neues Feld und sein Satz im Kommentar
         .replace(",\"arrivalShieldSeconds\":1.5", "")
         .replace(" arrivalShieldSeconds = Schutz nach dem Wechsel der Ebene, solange das Bild lädt (B-1447), endet mit Schlag, Skill oder Zahlen;", "")

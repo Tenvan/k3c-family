@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Fehler, decode};
 
+fn f64_zero(n: &f64) -> bool {
+    *n == 0.0
+}
+
 fn i64_zero(n: &i64) -> bool {
     *n == 0
 }
@@ -30,6 +34,21 @@ pub struct EconomyData {
         skip_serializing_if = "i64_zero"
     )]
     pub native_vein_workers: i64,
+    /// Ab dieser Bauzeit hilft ein zweiter bzw. dritter Handwerker mit (B-1539, nur native Regeln; 0: nie).
+    #[serde(
+        rename = "SecondBuilderSeconds",
+        alias = "secondBuilderSeconds",
+        default,
+        skip_serializing_if = "f64_zero"
+    )]
+    pub second_builder_seconds: f64,
+    #[serde(
+        rename = "ThirdBuilderSeconds",
+        alias = "thirdBuilderSeconds",
+        default,
+        skip_serializing_if = "f64_zero"
+    )]
+    pub third_builder_seconds: f64,
     #[serde(rename = "PayRangeUnits", alias = "payRangeUnits")]
     pub pay_range_units: f64,
     #[serde(rename = "PayIntervalSeconds", alias = "payIntervalSeconds")]

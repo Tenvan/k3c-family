@@ -29,10 +29,11 @@ fn ins(d: DeviceID, keys: &[Action]) -> Vec<crate::view::input::Input> {
     keys.iter().map(|a| press(d, &[*a])).collect()
 }
 
-#[test]
-fn pause_transitions() {
-    type Case = (&'static str, Vec<Action>, StepKind, bool, Option<CueKind>);
-    let cases: Vec<Case> = vec![
+type Case = (&'static str, Vec<Action>, StepKind, bool, Option<CueKind>);
+
+/// Tasten im Pause-Menü und was danach geschieht.
+fn transitions() -> Vec<Case> {
+    vec![
         ("B setzt fort", vec![Back], StepKind::Pop, false, Some(CueKind::Resume)),
         (
             "Menu setzt fort",
@@ -77,8 +78,12 @@ fn pause_transitions() {
             false,
             None,
         ),
-    ];
-    for (name, keys, kind, next, cue) in cases {
+    ]
+}
+
+#[test]
+fn pause_transitions() {
+    for (name, keys, kind, next, cue) in transitions() {
         let mut sc = new_pause(&new_menus());
         let mut s = FakeSession {
             active: true,

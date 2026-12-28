@@ -263,6 +263,14 @@ pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
     })
 }
 
+/// Bauzeit des Platzes: beim Ausbau die der nächsten Stufe (der Dev-Preis `cheap` ändert sie nicht).
+pub(crate) fn build_time(w: &World, v: &WorldValues, site: &crate::state::Site) -> f64 {
+    if site.upgrade == "waitingWorker" {
+        return next_level(w, None, site).map_or(0.0, |l| l.build_seconds);
+    }
+    v.buildings.get(site.kind.as_str()).map_or(0.0, |b| b.build_seconds)
+}
+
 /// Go: `build`.
 fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     let Some(sid) = w.troops[ti].job.as_ref().map(|j| j.site_id) else {
@@ -286,11 +294,7 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     };
     let fallback = Default::default();
     let b = v.buildings.get(site.kind.as_str()).unwrap_or(&fallback);
-    let seconds = if upgrading {
-        next_level(w, None, site).map_or(0.0, |l| l.build_seconds) // nur die Bauzeit: der Dev-Preis (`cheap`) ändert sie nicht
-    } else {
-        b.build_seconds
-    };
+    let seconds = build_time(w, v, site);
     let before = site.build_progress;
     let hp = b.hp;
     let progress = before + dt * work_factor(w, v, ti, "builder") / seconds.max(0.1);
