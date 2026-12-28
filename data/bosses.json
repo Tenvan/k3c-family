@@ -35,7 +35,7 @@
   "endBosses": [
     {
       "id": "forestChieftain", "name": "Wald-Häuptling", "nameEn": "Forest Chieftain", "kind": "end", "depth": 0,
-      "base": "goblin", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
+      "base": "goblin", "hpFactor": 30, "damageFactor": 2, "speed": 2, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "goblin", "count": 2, "intervalSeconds": 10 } },
@@ -46,7 +46,7 @@
     },
     {
       "id": "caveColossus", "name": "Höhlen-Koloss", "nameEn": "Cave Colossus", "kind": "end", "depth": 1,
-      "base": "skeleton", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
+      "base": "skeleton", "hpFactor": 30, "damageFactor": 2, "speed": 2, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "skeleton", "count": 2, "intervalSeconds": 10 } },
@@ -57,7 +57,7 @@
     },
     {
       "id": "pitLord", "name": "Gruben-Fürst", "nameEn": "Pit Lord", "kind": "end", "depth": 2,
-      "base": "zombie", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
+      "base": "zombie", "hpFactor": 30, "damageFactor": 2, "speed": 2, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "zombie", "count": 2, "intervalSeconds": 10 } },
@@ -68,7 +68,7 @@
     },
     {
       "id": "smeltTitan", "name": "Schmelz-Titan", "nameEn": "Smelt Titan", "kind": "end", "depth": 3,
-      "base": "lavaSlime", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
+      "base": "lavaSlime", "hpFactor": 30, "damageFactor": 2, "speed": 2, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "lavaSlime", "count": 2, "intervalSeconds": 10 } },
@@ -79,7 +79,7 @@
     },
     {
       "id": "crystalHeartWarden", "name": "Kristallherz-Wächter", "nameEn": "Crystal Heart Warden", "kind": "end", "depth": 4,
-      "base": "crystalSpider", "hpFactor": 30, "damageFactor": 2, "speed": 0, "range": 2,
+      "base": "crystalSpider", "hpFactor": 30, "damageFactor": 2, "speed": 2, "range": 2,
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "crystalSpider", "count": 2, "intervalSeconds": 10 } },

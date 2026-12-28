@@ -10,6 +10,7 @@
 pub mod abilities;
 pub mod data;
 pub mod endboss;
+pub(crate) mod lair_step;
 mod sleep;
 
 use crate::economy::spill::add_or_spill;
