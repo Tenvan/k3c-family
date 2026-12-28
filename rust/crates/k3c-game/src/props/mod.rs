@@ -59,6 +59,7 @@ pub mod plan_sites_marks;
 mod rim;
 pub mod sites;
 pub mod veins;
+mod waterline;
 
 #[cfg(test)]
 mod buildings_tests;
@@ -226,6 +227,7 @@ impl Drawer for Front {
         if let Some(art) = art {
             dst.shade(true); // Nacht und Lampen wie die Bauten
             boss_ground::draw(dst, &art, w, c, f.clock, Pass::Front);
+            waterline::draw(dst, &art, w, c, f.clock);
             dst.shade(false);
         }
     }

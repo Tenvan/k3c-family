@@ -148,6 +148,25 @@ impl Works<'_> {
         self.alive(b, it, at);
     }
 
+    /// Der Teil eines Bauwerks unter der Gehlinie samt Fenstern (B-1565: Rumpf des Schiffs über dem Wasser).
+    pub fn hull(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
+        let Some(clip) = self.clip(it) else {
+            return;
+        };
+        let v = View::new(c);
+        let y = WALK - it.y as f32 * UNIT;
+        let at = Place::new(v.x(it.x), y);
+        let sky = dst.sky();
+        let paint = self.paint(it, y);
+        let frame = it.phase + clip.at(self.clock);
+        let b = &mut Brush { dst, v };
+        b.stamp_below(&clip, frame, at, &paint, WALK);
+        if let Some(tex) = clip.glow {
+            let lit = light(windows(it.look.asset, sky) * paint.alpha);
+            b.stamp_below(&Clip { tex, ..clip }, frame, at, &lit, WALK);
+        }
+    }
+
     /// Reines Licht über den Bauten, in voller Farbe addiert (Kristalle der Adern).
     pub fn glow(&self, dst: &mut dyn Canvas, c: &Cell, it: &Item) {
         if let Some(clip) = self.clip(it) {
