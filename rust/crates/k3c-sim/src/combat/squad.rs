@@ -47,13 +47,33 @@ pub fn nearest_troop(w: &World, ts: impl IntoIterator<Item = usize>, x: f64) -> 
     best
 }
 
+/// B-1537: Schützen, die mit dem Horn ausrücken: freie Schützen der Seite (nicht im Turm), die nächsten zuerst, je Führer
+/// bis zur Gruppengröße. Sie gehören nur für den Angriff dazu.
+fn call_archers(w: &mut World, v: &WorldValues, li: usize, side: f64) {
+    for _ in 0..group_size(v) {
+        let free = (0..w.troops.len()).filter(|&ti| {
+            let t = &w.troops[ti];
+            is_fighter(&v.troops, &t.kind)
+                && !is_soldier(t)
+                && t.group == 0
+                && t.job.is_none()
+                && t.tower_id.is_none()
+                && troop_side(w, t) == side
+        });
+        let Some(ti) = nearest_troop(w, free, w.troops[li].x) else {
+            return;
+        };
+        w.troops[ti].group = w.troops[li].id;
+    }
+}
+
 /// Go: `groupCount`: Soldaten der Gruppe des Führers `li` neben ihm.
 pub fn group_count(w: &World, li: usize) -> i64 {
     let id = w.troops[li].id;
     w.troops
         .iter()
         .enumerate()
-        .filter(|&(ti, t)| t.group == id && ti != li)
+        .filter(|&(ti, t)| t.group == id && ti != li && is_soldier(t))
         .count() as i64
 }
 
@@ -68,7 +88,10 @@ pub fn step_groups(w: &mut World, v: &WorldValues) {
     for ti in 0..w.troops.len() {
         // Mitglieder ohne Führer (er ist gefallen) und Gefolge ohne Banner sind wieder frei
         let t = &w.troops[ti];
-        let led = || crate::state::common::troop_by_id(w, t.group).is_some_and(|l| l.leader);
+        let led = || {
+            crate::state::common::troop_by_id(w, t.group)
+                .is_some_and(|l| l.leader && (is_soldier(t) || l.sortie != 0.0))
+        };
         if t.group != 0 && !t.leader && !led() && lord(w, v, t).is_none() {
             leave_squad(w, ti);
         }
@@ -125,10 +148,11 @@ fn end_sortie(w: &mut World, v: &WorldValues, li: usize) {
 }
 
 /// Go: `sendGroups`: schickt alle Gruppen der Seite los (Auslöser am Tor, kampf.md § 3.1).
-pub fn send_groups(w: &mut World, side: f64) {
+pub fn send_groups(w: &mut World, v: &WorldValues, side: f64) {
     let leaders = leaders_of(w, side);
     for &li in &leaders {
         w.troops[li].sortie = side;
+        call_archers(w, v, li, side);
     }
     w.combat.horn_at[side_index(side)] = Some(w.time);
     emit(

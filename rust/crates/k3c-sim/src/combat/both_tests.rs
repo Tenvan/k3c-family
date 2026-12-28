@@ -81,7 +81,10 @@ fn zwei_monarchen_fuehren_gefolge_neben_einer_horn_gruppe() {
     assert_eq!((w.players[0].banner, w.players[1].banner), (1, 1));
     assert_eq!((squad_size(&w, 0), squad_size(&w, 1)), ((5, 5), (5, 5)));
     assert_eq!(group_count(&w, l), 3, "die Horn-Gruppe bleibt");
-    send_groups(&mut w, 1.0);
+    {
+        let v = vals(&w);
+        send_groups(&mut w, &v, 1.0)
+    };
     step_combat(&mut w, &v);
     let (id0, id1) = (w.players[0].id, w.players[1].id);
     w.players[0].crown = Some(Crown::default());

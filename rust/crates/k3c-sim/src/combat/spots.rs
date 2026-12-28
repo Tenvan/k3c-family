@@ -296,7 +296,7 @@ pub fn pay_combat(w: &mut World, v: &WorldValues, pi: usize, s: &CombatSpot) {
     match s.kind {
         SpotKind::Shield => w.combat.shields += 1,
         SpotKind::Trigger if recalls(w, v, s.side as f64) => recall_groups(w, s.side as f64),
-        SpotKind::Trigger => send_groups(w, s.side as f64),
+        SpotKind::Trigger => send_groups(w, v, s.side as f64),
         SpotKind::Banner => take_banner(w, pi, s.side),
     }
 }

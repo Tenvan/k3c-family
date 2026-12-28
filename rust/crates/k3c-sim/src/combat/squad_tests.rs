@@ -141,7 +141,10 @@ fn send_groups_und_take_banner_melden_und_setzen() {
     let (mut w, _, _) = combat_stage(COMBAT_GROUPS);
     let l = troop(&mut w, "warrior", 0.0, 1.0);
     w.troops[l].leader = true;
-    send_groups(&mut w, 1.0);
+    {
+        let v = vals(&w);
+        send_groups(&mut w, &v, 1.0)
+    };
     assert_eq!(w.troops[l].sortie, 1.0);
     w.players[1].banner_out = true;
     take_banner(&mut w, 1, -1);
@@ -181,4 +184,26 @@ fn step_banners_fuellt_den_trupp_je_art_einen_je_tick() {
         (s, a),
         (v.economy.combat.troop_soldiers, v.economy.combat.troop_archers)
     );
+}
+
+/// B-1537: Mit dem Horn rücken freie Schützen mit, höchstens eine Gruppengröße je Führer; nach dem Rückruf sind sie frei.
+#[test]
+fn horn_nimmt_schuetzen_mit() {
+    use super::squad::{recall_groups, step_groups};
+    let (mut w, li) = super::testutil::group_ready();
+    let (id, x) = (w.troops[li].id, w.troops[li].x);
+    for _ in 0..5 {
+        let dx = x - w.hub_x;
+        super::testutil::troop(&mut w, "archer", dx, x);
+    }
+    let v = super::testutil::vals(&w);
+    send_groups(&mut w, &v, 1.0);
+    let archers = |w: &crate::state::World| w.troops.iter().filter(|t| t.kind == "archer" && t.group == id).count();
+    assert_eq!(
+        archers(&w),
+        usize::try_from(super::data::group_size(&v)).unwrap().min(5)
+    );
+    recall_groups(&mut w, 1.0);
+    step_groups(&mut w, &v);
+    assert_eq!(archers(&w), 0);
 }
