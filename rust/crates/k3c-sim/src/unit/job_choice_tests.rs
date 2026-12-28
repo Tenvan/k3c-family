@@ -1,6 +1,6 @@
 //! NW10.5: Handwerker nehmen den nächsten Knoten und bauen bei Gefahr nur im Hof.
 
-use super::jobs::{build_job, find_job};
+use super::jobs::{build_job, find_job, help_job};
 use super::spot_testutil::*;
 use crate::enemies::testutil::{DT, spawn};
 use crate::state::{ResourceNode, Site, World};
@@ -124,7 +124,7 @@ fn grosse_bauten_bekommen_helfer() {
         w.sites.iter_mut().for_each(|s| s.worker_id = None);
         w.troops.iter_mut().for_each(|t| t.job = None);
         let jobs = crew.iter().filter(|ti| {
-            w.troops[**ti].job = build_job(w, **ti);
+            w.troops[**ti].job = build_job(w, **ti).or_else(|| help_job(w, **ti));
             w.troops[**ti].job.as_ref().is_some_and(|j| j.site_id == big)
         });
         jobs.count()

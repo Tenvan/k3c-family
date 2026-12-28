@@ -130,7 +130,7 @@ fn without_new_fields(line: &str) -> String {
         .replace(",\"nativeVeinWorkers\":1", "")
         .replace(",\"secondBuilderSeconds\":9,\"thirdBuilderSeconds\":18", "")
         // Ankunftsschutz (B-1447): neues Feld und sein Satz im Kommentar
-        .replace(",\"arrivalShieldSeconds\":1.5", "")
+        .replace(",\"arrivalShieldSeconds\":2.6", "")
         .replace(" arrivalShieldSeconds = Schutz nach dem Wechsel der Ebene, solange das Bild lädt (B-1447), endet mit Schlag, Skill oder Zahlen;", "")
 }
 

@@ -97,8 +97,8 @@ use crate::island::storage::carry_to_stock;
 use crate::state::common::{danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
-    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, next_level, outpost_job, pure,
-    repair, scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
+    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, outpost_job, pure, repair,
+    scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
 };
 use crate::state::{Job, World, WorldValues};
 use archer::step_archer;
@@ -263,14 +263,6 @@ pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
     })
 }
 
-/// Bauzeit des Platzes: beim Ausbau die der nächsten Stufe (der Dev-Preis `cheap` ändert sie nicht).
-pub(crate) fn build_time(w: &World, v: &WorldValues, site: &crate::state::Site) -> f64 {
-    if site.upgrade == "waitingWorker" {
-        return next_level(w, None, site).map_or(0.0, |l| l.build_seconds);
-    }
-    v.buildings.get(site.kind.as_str()).map_or(0.0, |b| b.build_seconds)
-}
-
 /// Go: `build`.
 fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     let Some(sid) = w.troops[ti].job.as_ref().map(|j| j.site_id) else {
@@ -285,7 +277,12 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
         w.troops[ti].job = None;
         return;
     }
-    let sx = work_x(w, v.native_rules, ti, site.x);
+    let site_x = site.x;
+    if jobs::helper_leaves(w, v, ti, site) {
+        w.troops[ti].job = None;
+        return;
+    }
+    let sx = work_x(w, v.native_rules, ti, site_x);
     if !walk_to(w, v, ti, sx, dt) {
         return;
     }
@@ -294,7 +291,7 @@ fn build(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     };
     let fallback = Default::default();
     let b = v.buildings.get(site.kind.as_str()).unwrap_or(&fallback);
-    let seconds = build_time(w, v, site);
+    let seconds = jobs::build_time(w, v, site);
     let before = site.build_progress;
     let hp = b.hp;
     let progress = before + dt * work_factor(w, v, ti, "builder") / seconds.max(0.1);
