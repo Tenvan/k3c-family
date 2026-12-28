@@ -25,6 +25,7 @@ mod stress_tests;
 #[cfg(test)]
 mod testutil;
 
+use crate::economy::spill::add_or_spill;
 use std::collections::BTreeMap;
 
 use k3c_data::difficulty::DifficultyFile;
@@ -34,7 +35,7 @@ pub use build::{dev_build_all, dev_build_site, dev_ready_to_sail};
 use crate::combat::spots::shields_unlocked;
 use crate::enemies::waves::start_wave;
 use crate::island::Island;
-use crate::island::storage::{add_stock_capped, capacity, stock_field};
+use crate::island::storage::{capacity, stock_field};
 use crate::state::links::values;
 use crate::state::purse::purse_max_of;
 use crate::state::{Coin, IslandRef, World};
@@ -120,7 +121,7 @@ pub fn dev_add_stock(
     };
     on_stage(isl, difficulty, stage, |w, r| {
         let v = values(w);
-        add_stock_capped(w, &v, Some(r), resource, amount)
+        add_or_spill(w, &v, Some(r), resource, amount)
     })
 }
 

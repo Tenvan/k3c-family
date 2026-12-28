@@ -63,6 +63,8 @@ pub struct World {
     #[serde(skip)]
     pub wood_pile: i64,
     #[serde(skip)]
+    pub spill: [i64; 5],
+    #[serde(skip)]
     pub heap_left: i64,
     #[serde(skip)]
     pub castle_gold: i64,
@@ -168,8 +170,7 @@ pub struct World {
     /// Spiegel für das Protokoll; fehlt, wenn es sie nicht gibt.
     #[serde(rename = "nightEvents", skip_serializing_if = "Vec::is_empty")]
     pub night_events: Vec<ActiveEvent>,
-    /// Welt-Events der kommenden Nacht, nur in der Dämmerung (B-995): aus Nacht und Daten abgeleitet, `seconds_left` ist
-    /// der Rest der Dämmerung in Zyklus-Sekunden; ohne JSON.
+    /// Welt-Events der kommenden Nacht, nur in der Dämmerung (B-995): aus Nacht und Daten abgeleitet, `seconds_left` ist der Rest der Dämmerung in Zyklus-Sekunden; ohne JSON.
     #[serde(skip)]
     pub dusk_events: Vec<ActiveEvent>,
     #[serde(rename = "islandSwitch", skip_serializing_if = "Option::is_none")]
@@ -216,8 +217,7 @@ pub struct World {
     /// Das Ziel der Insel ist der Endboss, nur dann gibt es Frieden und Fest (RU62.12); die Insel setzt es je Takt; ohne JSON.
     #[serde(skip)]
     pub festival_goal: bool,
-    /// Friedliche Insel in diesem Schritt (RU62.12): Fest-Regel, Ziel Endboss und Endboss besiegt; `step` setzt es zu Beginn
-    /// jedes Takts; ohne JSON.
+    /// Friedliche Insel in diesem Schritt (RU62.12): Fest-Regel, Ziel Endboss und Endboss besiegt; `step` setzt es zu Beginn jedes Takts; ohne JSON.
     #[serde(skip)]
     pub peace: bool,
     /// Art und Phase des Wetters (RU62.5, B-969); fehlt, solange keine Wetternacht ansteht oder die Welt kein Wetter hat.
@@ -278,8 +278,7 @@ pub struct World {
     /// ohne JSON.
     #[serde(skip)]
     pub island_view: Option<super::island_ref::IslandView>,
-    /// EQ1.4 (B-1208, nur native Regeln): Kämpfer aller anderen Stufen der Insel; das Truppen-Limit gilt für die ganze
-    /// Insel. `Island::stage_ref` setzt sie je Takt, 0 ohne Insel oder mit Go-Regeln; ohne JSON.
+    /// EQ1.4 (B-1208, nur native Regeln): Kämpfer aller anderen Stufen der Insel; das Truppen-Limit gilt für die ganze Insel. `Island::stage_ref` setzt sie je Takt, 0 ohne Insel oder mit Go-Regeln; ohne JSON.
     #[serde(skip)]
     pub fighters_elsewhere: i64,
     /// EQ1.4: Limit-Zuschlag der Kasernen aller anderen Stufen (ohne Basis, die zählt einmal je Insel); ohne JSON.
@@ -307,6 +306,7 @@ impl Default for World {
             reserved: Vec::new(),
             gold_pile: 0,
             wood_pile: 0,
+            spill: [0; 5],
             heap_left: 0,
             castle_gold: 0,
             planned: Default::default(),

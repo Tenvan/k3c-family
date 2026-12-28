@@ -1,13 +1,15 @@
 //! Viele Münzen an einer Stelle liegen als Haufen (`objekte/muenzhaufen`), nicht als dichte Reihe. Die Lage
 //! der Münzen in der Simulation bleibt; wird eingesammelt, schrumpft der Haufen, und die letzten liegen wieder einzeln.
 
+use k3c_sim::economy::spill::SPILL_ORDER;
 use k3c_sim::island::founding::{CASTLE_OFFSET, HEAP_OFFSET};
 use k3c_sim::state::World;
 
 use super::buildings::Look;
 use super::coin_fountain::coin_pose;
-use super::nature::{COIN_LOOK, anim_phase};
+use super::nature::{COIN_LOOK, IDLE, anim_phase};
 use super::plan::{Item, Planner, Shape, px, visible};
+use super::plan_cost::resource_icon;
 use crate::view::cell::Camera;
 
 /// Größen des Haufens: ab so vielen Münzen, Bild und Breite des Hügels in Units.
@@ -24,6 +26,9 @@ const WIDEST: f64 = 3.4;
 
 /// B-1469: so viele Münzen des Startkapitals zeigt der Haufen höchstens; Scheit und Lage (Versatz x, Höhe) des Holzstapels.
 const PILE_SHOWN: i64 = 100;
+/// B-1563: erster Stapel des Überlaufs rechts der Burg und Abstand der Stapel (Units).
+const SPILL_OFFSET: f64 = 6.0;
+const SPILL_GAP: f64 = 2.2;
 const LOG_LOOK: Look = Look::new("icons/icon-holz", "idle");
 const STACK: [(f64, f64); 10] = [
     (-0.9, 0.0),
@@ -65,6 +70,7 @@ impl Planner {
         let castle = w.castle.x + CASTLE_OFFSET;
         rest.extend((0..w.castle_gold.min(PILE_SHOWN)).map(|i| castle + (i % 25) as f64 * 0.04));
         self.wood_stack(w, k);
+        self.spill_stacks(w, k);
         rest.sort_unstable_by(f64::total_cmp);
         for row in rest.chunk_by(|a, b| b - a <= CLOSE) {
             let long = row.last().zip(row.first()).is_some_and(|(b, a)| b - a > WIDEST);
@@ -85,6 +91,25 @@ impl Planner {
         let logs = usize::try_from((w.wood_pile + 9) / 10).unwrap_or(0);
         for (i, (dx, y)) in STACK.iter().take(logs).enumerate() {
             self.piece(LOG_LOOK, x + dx, px(*y), anim_phase(x + i as f64, 8));
+        }
+    }
+
+    /// B-1563, B-1564: was nicht ins Lager passt, liegt rechts neben der Burg als Stapel je Rohstoff, ein Stück je 10.
+    fn spill_stacks(&mut self, w: &World, k: &Camera) {
+        let mut x = w.castle.x + SPILL_OFFSET;
+        for (resource, amount) in SPILL_ORDER.iter().zip(w.spill) {
+            if amount <= 0 {
+                continue;
+            }
+            if visible(k, x, 2.0) {
+                let pieces = usize::try_from((amount + 9) / 10).unwrap_or(0);
+                let icon = Look::new(resource_icon(resource), IDLE);
+                for (dx, y) in STACK.iter().take(pieces) {
+                    let look = if *resource == "wood" { LOG_LOOK } else { icon };
+                    self.piece(look, x + dx, px(*y), 0);
+                }
+            }
+            x += SPILL_GAP;
         }
     }
 

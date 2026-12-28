@@ -1,9 +1,9 @@
 //! Gold und Material, Bauplätze (Port von `engine/sim/economy.go`: `giveGold`, `scatterCoins`, `addStock`, `stepSites`).
 
 use super::links::step_upgrade;
+use super::spill::{add_or_spill, refill_from_spill};
 use super::{can_afford, spend};
 use crate::building::upgrades::step_crafts;
-use crate::island::storage::add_stock_capped;
 use crate::state::island_ref::IslandRef;
 use crate::state::purse::purse_max_of;
 use crate::state::{Coin, World, WorldValues};
@@ -38,7 +38,7 @@ pub fn scatter_coins(w: &mut World, x: f64, count: i64) {
 /// Go: `addStock` legt Baumaterial in den Vorrat (in einer Insel höchstens bis zur Kapazität); `false`, wenn `resource`
 /// kein Baumaterial ist.
 pub fn add_stock(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, resource: &str, amount: i64) -> bool {
-    add_stock_capped(w, v, isl, resource, amount).1
+    add_or_spill(w, v, isl, resource, amount).1
 }
 
 /// Go: `stepSites`: Bezahlte Bauplätze ziehen das Material aus dem Hub-Vorrat, sobald genug da ist. Werkstatt fertigt Bögen
@@ -47,6 +47,7 @@ pub fn add_stock(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, resour
 pub fn step_sites(w: &mut World, isl: Option<&mut IslandRef>) {
     let v = vals(w);
     let isl: Option<&IslandRef> = isl.map(|i| &*i);
+    refill_from_spill(w, &v, isl);
     for si in 0..w.sites.len() {
         if w.sites[si].state == "waitingMaterial" {
             let cost = site_cost(w, isl, &w.sites[si]);

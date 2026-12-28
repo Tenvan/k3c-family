@@ -4,6 +4,7 @@
 //! Nicht Teil dieser Datei: `Campaign.ToSave` und `FromSave` (sie hängen an `Campaign`, RU14). Die Anwendung eines Hubs
 //! auf eine Welt steht in `save_apply.rs`.
 
+use crate::economy::spill::no_spill;
 use crate::unit::hammer::HAMMER_KIND;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -172,6 +173,8 @@ pub struct FoundingSave {
     pub allowance: i64,
     pub castle: i64,
     pub hammers: i64,
+    #[serde(skip_serializing_if = "no_spill")]
+    pub spill: [i64; 5],
 }
 
 /// Go: `SiteSave`, ein gespeicherter Bauplatz.
@@ -209,8 +212,7 @@ pub struct SiteSave {
     pub craft: Option<CraftSave>,
 }
 
-/// Go: `key` ist `kind@x` mit x wie `x.toFixed(2)` in JS: Gleichstände (nur bei x = n/8) runden weg von 0, Go `FormatFloat`
-/// würde zur geraden Ziffer runden.
+/// Go: `key` ist `kind@x` mit x wie `x.toFixed(2)` in JS: Gleichstände (nur bei x = n/8) runden weg von 0, Go `FormatFloat` würde zur geraden Ziffer runden.
 pub fn key(kind: &str, x: f64) -> String {
     let mut x = x;
     let t = x * 8.0;
@@ -304,12 +306,13 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     let parked = w.parked.iter().filter(|_| !w.unfounded); // vor der Gründung steht noch nichts
     let sites = w.sites.iter().chain(parked).filter(|s| s.kind != kind);
     h.sites = sites.map(|s| site_save(w, s)).collect();
-    if w.unfounded || w.gold_pile > 0 || w.wood_pile > 0 || w.castle_gold > 0 {
+    if w.unfounded || w.gold_pile > 0 || w.wood_pile > 0 || w.castle_gold > 0 || !no_spill(&w.spill) {
         h.founding = Some(FoundingSave {
             unfounded: w.unfounded,
             paid: w.sites.iter().find(|s| s.kind == kind).map_or(0, |s| s.paid_gold),
             gold: w.gold_pile,
             wood: w.wood_pile,
+            spill: w.spill,
             allowance: w.heap_left,
             castle: w.castle_gold,
             hammers: w.drops.iter().filter(|d| d.kind == HAMMER_KIND).count() as i64,
