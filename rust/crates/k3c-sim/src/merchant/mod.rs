@@ -171,12 +171,9 @@ pub fn pay_merchant(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi:
         if let Some(mm) = w.merchant.as_mut() {
             mm.buy_paid = 0;
         }
-        // die Meldung nennt, was wirklich ankam: ein fast volles Lager nimmt weniger
-        let had = stock_get(&w.stock, &resource).unwrap_or(0);
-        add_stock(w, v, isl, &resource, m.material);
-        let got = stock_get(&w.stock, &resource).unwrap_or(0) - had;
+        add_stock(w, v, isl, &resource, m.material); // was nicht passt, liegt auf dem Haufen (B-1563)
         clear_pending(&mut w.players[pi]);
-        let ev = json!({"player": index, "resource": resource, "amount": got, "gold": -m.gold});
+        let ev = json!({"player": index, "resource": resource, "amount": m.material, "gold": -m.gold});
         emit(w, "traded", event(ev));
     }
 }

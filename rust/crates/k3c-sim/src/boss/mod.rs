@@ -12,6 +12,7 @@ pub mod data;
 pub mod endboss;
 mod sleep;
 
+use crate::economy::spill::add_or_spill;
 use serde_json::json;
 
 use k3c_data::bosses::{BossAbility, BossData};
@@ -22,9 +23,7 @@ use crate::enemies::traits::aoe_targets;
 use crate::enemies::windup::{begin, strike_event};
 use crate::state::common::{apply_damage_by, event};
 use crate::state::island_ref::IslandRef;
-use crate::state::links::{
-    add_pool_points, add_stock_capped, emit, frost_armor_hit, moon_damage, scatter_coins, unit_x, values,
-};
+use crate::state::links::{add_pool_points, emit, frost_armor_hit, moon_damage, scatter_coins, unit_x, values};
 use crate::state::{AreaStrike, Enemy, World, WorldValues};
 
 use abilities::{arm_boss, flame_trail, shard_throw};
@@ -196,9 +195,13 @@ pub fn boss_defeated_with(w: &mut World, v: &WorldValues, e: &Enemy, mut isl: Op
     w.hazards.retain(|h| h.warn_in <= 0.0 || h.cause != b.id); // B-1370: der angekündigte Schlag entfällt
     scatter_coins(w, e.x, b.reward.gold + e.carried_gold);
     let res = w.biome.primary_resource.clone(); // einmal je Boss
-    let (taken, ok) = add_stock_capped(w, v, isl.as_deref(), &res, b.reward.material);
-    if ok && taken > 0 {
-        emit(w, "gathered", event(json!({"resource": res, "amount": taken})));
+    let (_, ok) = add_or_spill(w, v, isl.as_deref(), &res, b.reward.material);
+    if ok && b.reward.material > 0 {
+        emit(
+            w,
+            "gathered",
+            event(json!({"resource": res, "amount": b.reward.material})),
+        );
     }
     if is_side_boss(w, &b.id) {
         // B-1419: nur Gold und Material; die Stufe merkt sich den Sieg, die Insel-Bedingung bleibt offen

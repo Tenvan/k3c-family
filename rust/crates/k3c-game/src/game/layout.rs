@@ -57,7 +57,7 @@ pub fn solo(cells: &mut Vec<Cell>, win: Rectangle, player: Option<i64>) {
     cells.swap(0, i);
     cells.truncate(1);
     let c = &mut cells[0];
-    (c.index, c.rect) = (0, win);
+    c.rect = win; // `index` bleibt: die Kamera-Überblendung merkt sich die Zelle daran
     c.camera = new_camera(win, 0.0, scale_n(c, 1));
 }
 

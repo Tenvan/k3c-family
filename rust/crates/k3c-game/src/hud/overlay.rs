@@ -42,7 +42,8 @@ impl Overlay for Hud {
 
 impl Hud {
     /// B-1566: Wer die Seekarte verlangt hat, bekommt sie über das ganze Fenster. Fehlt nach der Wahl noch ein Monarch am
-    /// Schiff, teilt sich das Bild wieder, damit er hinlaufen kann.
+    /// Schiff, teilt sich das Bild wieder, damit er hinlaufen kann;
+    /// ebenso, wenn mehrere ihre Karte offen haben, sonst blätterte einer unsichtbar.
     fn solo_chart(&self, f: &Frame) -> Option<i64> {
         let mut states = f.stages.iter().filter_map(|s| s.world.as_ref()?.island_switch.as_ref());
         if states.any(|sw| sw.missing && !sw.choice.is_empty()) {
@@ -52,7 +53,8 @@ impl Hud {
             let st = usize::try_from(seat.player).ok().and_then(|p| self.seats.get(p));
             st.is_some_and(|st| st.sea.manual && st.sea.open)
         };
-        f.seats.iter().find(open).map(|s| s.player)
+        let mut charts = f.seats.iter().filter(open);
+        charts.next().filter(|_| charts.next().is_none()).map(|s| s.player)
     }
 
     /// save_guide schreibt neu gesehene Hinweise der ersten Nacht in die Einstellungen (`Settings::guide_seen`, B-809),

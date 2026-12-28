@@ -13,6 +13,11 @@ pub fn no_spill(spill: &[i64; 5]) -> bool {
     spill.iter().all(|n| *n <= 0)
 }
 
+/// Der Burgfall halbiert den Haufen wie den Vorrat; sonst füllte er die Strafe gleich wieder auf.
+pub fn halve_spill(spill: &mut [i64; 5]) {
+    spill.iter_mut().for_each(|n| *n /= 2);
+}
+
 /// Legt `amount` in den Vorrat, den Rest auf den Haufen; liefert das Eingelagerte und ob `resource` ein Baumaterial ist.
 pub fn add_or_spill(
     w: &mut World,

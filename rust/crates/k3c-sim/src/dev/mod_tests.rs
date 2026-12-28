@@ -94,7 +94,7 @@ fn dev_tageszeit_springt_in_jede_phase() {
     assert!(!dev_set_phase(&mut isl, "mittag"), "unbekannte Phase angenommen");
 }
 
-/// B-1563: Der Überschuss liegt als Haufen und rückt nach, sobald Platz ist; der Spielstand behält ihn.
+/// B-1563: Der Überschuss liegt als Haufen und rückt nach, sobald Platz ist.
 #[test]
 fn ueberschuss_liegt_als_haufen_und_rueckt_nach() {
     let (data, mut isl, index) = island_with_player("dev-spill");
