@@ -180,6 +180,8 @@ pub fn effect_for(lang: &str, d: &Event, typ: &str, px: &PlayerX, spots: &mut BT
             }
             (e, ok)
         }
+        // B-1552: beim Verkaufen fliegt die Ware hinein; `text` nennt sie
+        "traded" if num_of(d, "amount").0 < 0.0 => goods(d, px),
         "buildProgress" => {
             if has_x {
                 spots.insert(str_of(d, "kind"), x);
@@ -210,6 +212,19 @@ pub fn effect_for(lang: &str, d: &Event, typ: &str, px: &PlayerX, spots: &mut BT
         }
         _ => (Effect::none(), false),
     }
+}
+
+/// Ware vom Monarchen zum Verkauf-Stand.
+fn goods(d: &Event, px: &PlayerX) -> (Effect, bool) {
+    let (player, given) = num_of(d, "player");
+    #[allow(clippy::cast_possible_truncation)]
+    let player = player as i64;
+    let (x, ok) = px(player);
+    let mut e = Effect::new(Kind::CoinGive, x, BODY_PX);
+    e.thrower = Some(player);
+    e.text = str_of(d, "resource");
+    e.look.duration = super::toss::GOODS_SECONDS;
+    (e, ok && given)
 }
 
 /// `cargo_full_for`: Rückmeldung am Ladeplatz, dessen Einwurf das volle Schiff ablehnte (Ereignis `cargoFull`, Feld

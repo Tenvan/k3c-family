@@ -4,9 +4,11 @@
 
 use k3c_sim::merchant::merchant_x;
 use k3c_sim::state::World;
+use k3c_sim::world::values_room::values;
 
 use super::buildings::Look;
-use super::plan::{HP_GREEN, Item, Planner, Shape, px, visible};
+use super::data::resource_name;
+use super::plan::{GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
 use super::plan_cost::resource_icon;
 use crate::view::cell::Camera;
 
@@ -31,6 +33,17 @@ impl Planner {
                 "objekte/haendlerstand-verkauf"
             };
             self.piece(Look::new(stand, "idle"), x, 0.0, 0);
+            // B-1552: was man hier abgibt und bekommt, unter dem Stand vor dem Monarchen
+            if side == "sell" && self.king_before(x, 3.0) {
+                let deal = values(w).economy.merchant.clone();
+                let text = format!(
+                    "Gibt {} {}, bringt {} Gold",
+                    deal.material,
+                    resource_name(&m.resource).unwrap_or_default(),
+                    deal.gold
+                );
+                self.label_sized(x, -1.3, &text, GOLD, 0.5);
+            }
             let icon = Look::new(resource_icon(&m.resource), "idle");
             if self.size(icon).is_some() {
                 // das Zeichen hängt am Stand, hinter dem König davor

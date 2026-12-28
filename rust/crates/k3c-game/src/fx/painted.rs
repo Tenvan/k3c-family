@@ -334,6 +334,9 @@ impl Fx {
                 self.paint.borrow_mut().rising(dst, e, Some(&mut l.font), c, p, k * 0.8);
             }
             super::toss::draw(dst, c, (&o.effects, w), now);
+            if let Some(art) = lib.borrow().painted.as_ref() {
+                super::toss::draw_goods(dst, c, art, (&o.effects, w), now);
+            }
         }
     }
 }
