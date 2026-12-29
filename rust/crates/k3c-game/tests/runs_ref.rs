@@ -135,7 +135,7 @@ fn without_new_fields(line: &str) -> String {
         .replace(",\"arrivalShieldSeconds\":2.6", "")
         .replace(",\"campOffsetUnits\":40", "")
         // B-1525: die Welten setzen feste Lager, die eingefrorenen Daten kennen das nicht
-        .replace(",\"hub\":{\"campOffsetUnits\":40}", "")
+        .replace(",\"hub\":{\"campOffsetUnits\":135}", "")
         .replace(",\"campOffsetUnits\":0.0", "")
         .replace(",\"campOffsetUnits\":0", "")
         .replace(",\"gateCost\":8,\"gateTravelMin\":2,\"gateTravelMax\":10,\"gateOffsetUnits\":-4", "")

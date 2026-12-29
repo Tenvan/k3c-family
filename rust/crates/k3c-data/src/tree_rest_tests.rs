@@ -162,7 +162,7 @@ fn standard_welt_wie_go() {
     if let Some(files) = &w.overrides {
         let n = &files["economy"]["recruitCamp"]["perDay"];
         let only_per_day =
-            serde_json::json!({ "economy": { "recruitCamp": { "perDay": n } }, "hub": { "campOffsetUnits": 40 } });
+            serde_json::json!({ "economy": { "recruitCamp": { "perDay": n } }, "hub": { "campOffsetUnits": 135 } });
         if n.is_i64() && serde_json::to_value(files).expect("JSON") == only_per_day {
             w.overrides = None;
         }

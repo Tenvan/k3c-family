@@ -275,7 +275,7 @@ fn lager_stehen_fest_je_seite() {
     };
     let start = || {
         let mut data = test_data();
-        let hub = serde_json::json!({ "campOffsetUnits": 40 }); // wie in den Welten-Dateien
+        let hub = serde_json::json!({ "campOffsetUnits": 135 }); // wie in den Welten-Dateien
         let overrides = data.standard_world.overrides.get_or_insert_with(Default::default);
         overrides.insert("hub".into(), hub);
         let mut isl = new_island(&data, "gruendung", &[0, 1]);
@@ -283,6 +283,11 @@ fn lager_stehen_fest_je_seite() {
         isl
     };
     let isl = start();
-    assert_eq!(at(&isl), [-40.0, 40.0]);
+    assert_eq!(at(&isl), [-135.0, 135.0]);
+    let w = &isl.stages[0];
+    // gezeichnet wird je Level-Eintrag, und außerhalb der Mauern fällt kein Lager an eine Mauer
+    for c in &w.camps {
+        assert!(w.level.entities.iter().any(|e| e.kind == "recruitCamp" && e.x == c.x));
+    }
     assert_eq!(at(&start()), at(&isl));
 }
