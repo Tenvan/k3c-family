@@ -8,11 +8,11 @@
 
 use serde_json::Value;
 
-use super::{Island, squad_stairs};
+use super::{Island, gate_travel, squad_stairs};
 use crate::combat::retinue::both;
 use crate::economy::refund_pending;
 use crate::state::links::{TravelPoint, crowned, return_banner, travel_points, values};
-use crate::state::{Event, IslandRef, Player};
+use crate::state::{Event, IslandRef, Player, World};
 
 /// Go: `islandTravel`, der Reisefortschritt eines Spielers an einem Punkt.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -26,6 +26,8 @@ struct IslandMove {
     index: i64,
     from: usize,
     to_depth: i64,
+    /// B-1545: Ankunft am Portal statt an der Treppe.
+    at: Option<f64>,
 }
 
 /// Go: `pointNear`, der erste Reisepunkt in Reichweite `range_units` von `x` (Reihenfolge wie `travel_points`).
@@ -37,7 +39,9 @@ pub fn point_near(points: &[TravelPoint], x: f64, range_units: f64) -> Option<&T
 /// Stufen). Es läuft über die Stufen- und Spielerlisten, nie über die Map `travel`.
 pub fn step_island_travel(isl: &mut Island, dt: f64) {
     let moves = if isl.values().native_rules {
-        pressed_moves(isl)
+        let mut moves = pressed_moves(isl);
+        moves.extend(gate_moves(isl));
+        moves
     } else {
         standing_moves(isl, dt)
     };
@@ -62,11 +66,59 @@ fn pressed_moves(isl: &Island) -> Vec<IslandMove> {
             };
             let travels = |p: &Player| p.index == index && crowned(p) && !p.free;
             if w.players.iter().any(travels) {
-                moves.push(IslandMove { index, from, to_depth });
+                moves.push(IslandMove {
+                    index,
+                    from,
+                    to_depth,
+                    at: None,
+                });
             }
         }
     }
     moves
+}
+
+/// B-1545: die angemeldeten Schnellreisen: zahlen, auf derselben Ebene gleich springen, sonst als Wechsel weitergeben.
+fn gate_moves(isl: &mut Island) -> Vec<IslandMove> {
+    let mut moves = Vec::new();
+    for (index, to_depth, x) in std::mem::take(&mut isl.gate_requests) {
+        let Ok(price) = gate_travel::affordable(isl, index, to_depth, x) else {
+            continue;
+        };
+        let Some(from) = isl.stage_of(index) else { continue };
+        let w = &mut isl.stages[from];
+        let Some(pi) = w.players.iter().position(|p| p.index == index) else {
+            continue;
+        };
+        w.players[pi].gold -= price;
+        if w.biome.depth == to_depth {
+            jump(w, pi, x);
+        } else {
+            moves.push(IslandMove {
+                index,
+                from,
+                to_depth,
+                at: Some(x),
+            });
+        }
+    }
+    moves
+}
+
+/// Sprung auf derselben Ebene; wer vom Gefolge beim Monarchen steht, kommt mit.
+fn jump(w: &mut World, pi: usize, x: f64) {
+    let near = values(w).folk.stairs_units;
+    let p = &mut w.players[pi];
+    let (lord, from) = (p.id, p.x);
+    (p.x, p.vx) = (x, 0.0);
+    p.banner_out = false; // sonst löst der Sprung auf die andere Seite das Gefolge auf (`came_home`)
+    for t in w
+        .troops
+        .iter_mut()
+        .filter(|t| t.group == lord && (t.x - from).abs() <= near)
+    {
+        t.x = x;
+    }
 }
 
 /// Go: die Wechsel aus dem Stehen am Reisepunkt (ohne native Regeln).
@@ -98,6 +150,7 @@ fn standing_moves(isl: &mut Island, dt: f64) -> Vec<IslandMove> {
                     index: p.index,
                     from: si,
                     to_depth: pt.to_depth,
+                    at: None,
                 });
             }
         }
@@ -128,7 +181,11 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
     let (down, mut party) = (to > m.from, Vec::new());
     if isl.stages[m.from].players[pos].banner != 0 {
         if both(&v) {
-            party = squad_stairs::leave(&mut isl.stages[m.from], &v, pos, down); // NW10.2: Das Gefolge kommt mit
+            let w = &mut isl.stages[m.from];
+            party = match m.at {
+                None => squad_stairs::leave(w, &v, pos, down), // NW10.2: Das Gefolge kommt mit
+                Some(_) => squad_stairs::leave_at(w, &v, pos, w.players[pos].x),
+            };
         } else {
             return_banner(&mut isl.stages[m.from], pos); // das Banner bleibt am Tor der alten Stufe
         }
@@ -142,6 +199,7 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
     if q.index % 2 == 0 {
         q.x = target.hub_x - 3.0;
     }
+    q.x = m.at.unwrap_or(q.x);
     q.vx = 0.0;
     if v.native_rules {
         q.arrival_shield_for = v.monarch.arrival_shield_seconds;
@@ -152,7 +210,10 @@ fn move_to_stage(isl: &mut Island, m: &IslandMove) {
     q.pay_amount = 0;
     let (player, id) = (q.index, q.id);
     insert_player(&mut target.players, q);
-    squad_stairs::arrive(target, party, id, down);
+    match m.at {
+        None => squad_stairs::arrive(target, party, id, down),
+        Some(x) => squad_stairs::arrive_at(target, party, id, x),
+    }
     let mut ev = Event::new();
     ev.insert("type".to_string(), Value::from("arrived"));
     ev.insert("depth".to_string(), Value::from(m.to_depth));

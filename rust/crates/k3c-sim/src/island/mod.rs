@@ -44,6 +44,7 @@ pub mod errand;
 pub mod founding;
 pub mod fresh;
 mod garrison;
+pub mod gate_travel;
 pub mod harbor_start;
 #[cfg(test)]
 mod harbor_start_tests;
@@ -209,6 +210,7 @@ pub struct Island {
     pub chosen: String,
     /// Wer das Ziel bestätigt hat (B-1381, nur native Regeln); nicht im Spielstand, nach dem Laden neu wählen.
     pub chooser: Option<i64>,
+    pub gate_requests: Vec<(i64, i64, f64)>,
     /// Wahlen des Takts je Spielerindex (island_targets.go); nur über den Schlüssel zugreifen.
     pub pending_choice: BTreeMap<i64, String>,
     /// Niederlage-Modus „Komplett verloren“ (defeat.rs): Die Insel ist zu Ende, `step_island` ändert nichts mehr.
@@ -306,8 +308,7 @@ impl Island {
         self.stages.iter().enumerate().any(|(j, w)| j != i && built(w))
     }
 
-    /// Go: alle Stufen zeigen auf denselben Vorrat. Rust spiegelt den Vorrat der Insel in jede Stufe, damit `to_save` und
-    /// Leser zwischen den Schritten den echten Wert sehen (der Tausch im Schritt bleibt, Entscheidung 5).
+    /// Spiegelt den Vorrat der Insel in jede Stufe, damit `to_save` und Leser zwischen den Schritten ihn sehen.
     pub fn sync_stock(&mut self) {
         let total: i64 = self.stages.iter().map(built_storages).sum();
         let (stages, stock_bonus, cheap_build) = (self.stages.len() as i64, self.dev.stock_bonus, self.dev.cheap_build);
@@ -350,8 +351,7 @@ impl Island {
     }
 }
 
-/// Go: `StepIsland`: rechnet einen Tick in allen Stufen, von Stufe 0 aufwärts. `commands` wird nach dem Spielerindex der
-/// Insel gelesen (`commands[p.index]`); jede Stufe bekommt dasselbe Feld und nimmt sich ihre Spieler heraus.
+/// Go: `StepIsland`: ein Tick aller Stufen ab Stufe 0; jede nimmt aus `commands` (nach `p.index`) ihre Spieler.
 pub fn step_island(isl: &mut Island, commands: &[PlayerCommand], difficulty: &DifficultyFile, dt: f64) {
     if isl.over {
         // Komplett verloren: alle Stufen stehen, keine Ereignisse mehr

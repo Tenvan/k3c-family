@@ -90,6 +90,29 @@ impl Session {
         Ok(())
     }
 
+    /// B-1545: die Inselkarte des Spielers, wenn er an einem Portal steht.
+    pub(super) fn actions_travel_map(
+        &mut self,
+        player: i64,
+        opening: bool,
+    ) -> Option<k3c_sim::island::gate_travel::GateMap> {
+        self.seated(player).ok()?;
+        self.with_room(|r, _| r.gate_map(DEVICE_ID, CONN, player, opening))
+            .flatten()
+    }
+
+    /// B-1545: meldet die Schnellreise an; die Simulation prüft Portal, Ebene und Münzen.
+    pub(super) fn actions_travel(&mut self, player: i64, depth: i64, x: f64) -> Result<(), UserError> {
+        self.seated(player)?;
+        if let Err(e) = self.room_call(|r, env| r.travel(env, DEVICE_ID, CONN, player, depth, x)) {
+            let msg = format!("Die Reise geht jetzt nicht{}", reason(&e));
+            return Err(user_err(msg, Some(Box::new(e))));
+        }
+        self.log
+            .info("🪜 Schnellreise", &[("player", &player), ("depth", &depth)]);
+        Ok(())
+    }
+
     /// Ruft eine Aktion des Raums auf; ohne Raum `RoomNotFound`.
     pub(super) fn room_call(
         &mut self,

@@ -160,6 +160,8 @@ const COMBAT: &[Field] = &[
     ("ShieldMinHubLevel", int),
     ("ShieldStackMax", int),
     ("GateCost", int),
+    ("GateTravelMin", int),
+    ("GateTravelMax", int),
     ("GateOffsetUnits", float),
     ("BehindUnits", float),
     ("StandRangeFactor", float),

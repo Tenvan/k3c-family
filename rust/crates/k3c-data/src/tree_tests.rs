@@ -95,6 +95,7 @@ fn economy_wie_go() {
     (e.second_builder_seconds, e.third_builder_seconds) = (0.0, 0.0);
     // B-1545: Schnellreiseportale kennt Go nicht
     (e.combat.gate_cost, e.combat.gate_offset_units) = (0, 0.0);
+    (e.combat.gate_travel_min, e.combat.gate_travel_max) = (0, 0);
     same_as_go(economy::FILE, &e);
 }
 

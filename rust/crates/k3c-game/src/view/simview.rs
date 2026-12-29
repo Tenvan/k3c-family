@@ -61,7 +61,7 @@ pub trait SimView {
     fn gates(&self, _w: &World) -> Vec<f64> {
         Vec::new()
     }
-    /// B-1545: wohin das Portal den Monarchen `p` bringt, als Hinweis; `None` ohne Portal oder Ziel.
+    /// B-1545: Hinweis, wenn der Monarch `p` an einem Portal steht.
     fn gate_goal(&self, _w: &World, _p: &Player) -> Option<&'static str> {
         None
     }
@@ -99,15 +99,7 @@ impl SimView for LiveSimView {
         k3c_sim::portal::gates::gates(w, &vals(w))
     }
     fn gate_goal(&self, w: &World, p: &Player) -> Option<&'static str> {
-        let v = vals(w);
-        let to = k3c_sim::portal::gates::destination(w, &v, p.x, p.facing)?;
-        Some(if (to - (w.hub_x + v.economy.combat.gate_offset_units)).abs() < 0.01 {
-            "Portal: in die Stadt"
-        } else if to < p.x {
-            "Portal: nach links"
-        } else {
-            "Portal: nach rechts"
-        })
+        k3c_sim::island::gate_travel::hint(w, p).then_some("Portal: Reiseziele ansehen")
     }
     fn combat_spots(&self, w: &World) -> Vec<CombatSpot> {
         k3c_sim::combat::spots::combat_spots(w, &vals(w))
