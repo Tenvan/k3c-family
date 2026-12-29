@@ -1,6 +1,6 @@
 //! B-1469: Eine frische Insel beginnt klein. Statt der Burg steht ein Bauschild (`FOUNDATION`), der Monarch hat kein
 //! Gold im Beutel, das Startkapital liegt als Münzhaufen und Holzstapel am Platz, und drei freie Landstreicher warten.
-//! Bis zur Gründung gibt es keine anderen Bauplätze und keine Wellen. Ist das Schild bezahlt, steht die Burg, drei Hämmer
+//! Bis zur Gründung gibt es keine anderen Bauplätze und keine Wellen. Ist das Schild bezahlt, steht die Burg, die Hämmer der Welt
 //! liegen davor und die Handwerker tragen die Haufen zur Burg.
 
 use serde_json::json;
@@ -94,7 +94,7 @@ pub fn set_aside(w: &mut World) {
     w.sites.push(site);
 }
 
-/// Gründet die Burg: Das Schild verschwindet, die Bauplätze kommen zurück, davor liegen Hämmer. Gründet schon: nichts.
+/// Gründet die Burg: Das Schild verschwindet, die Bauplätze kommen zurück, davor die Hämmer der Welt. Gründet schon: nichts.
 pub fn found(w: &mut World) {
     if !w.unfounded {
         return;
@@ -102,8 +102,22 @@ pub fn found(w: &mut World) {
     w.unfounded = false;
     w.sites = std::mem::take(&mut w.reserved);
     w.hub_site = Some(crate::hub::new_hub_site(w));
-    drop_hammers(w, w.start_hammers.unwrap_or(HAMMERS));
+    // B-1510: mit den nativen Regeln bestimmt allein die Welten-Datei die Start-Ausstattung
+    let fallback = if crate::world::vals(w).native_rules { 0 } else { HAMMERS };
+    let hammers = w.start_hammers.unwrap_or(fallback);
+    drop_hammers(w, hammers);
+    if hammers == 0 {
+        // ohne Hammer trägt niemand den Stapel: das Holz für den ersten liegt gleich im Vorrat (AC-04)
+        let wood = w.wood_pile.min(crate::unit::hammer::belt_cost().wood);
+        (w.wood_pile, w.stock.wood) = (w.wood_pile - wood, w.stock.wood + wood);
+    }
     w.events.push(event(json!({"type": "founded"})));
+}
+
+/// Gehört der Gründungs-Teil in den Spielstand? Auch, solange Hämmer am Boden liegen.
+pub(crate) fn to_save(w: &World) -> bool {
+    let piles = w.gold_pile > 0 || w.wood_pile > 0 || w.castle_gold > 0 || !crate::economy::spill::no_spill(&w.spill);
+    w.unfounded || piles || w.drops.iter().any(|d| d.kind == HAMMER_KIND)
 }
 
 /// Legt `n` Hämmer vor die Burg.

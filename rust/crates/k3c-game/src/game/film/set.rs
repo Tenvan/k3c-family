@@ -207,6 +207,17 @@ impl<'a> Set<'a> {
         enemies.iter().any(|e| e.hp > 0.0 && (e.x - x).abs() <= reach)
     }
 
+    /// B-1523: Der König wendet sich dem nächsten lebenden Gegner zu (Endboss zuerst).
+    pub fn face_foe(&mut self) {
+        let x = self.king_x();
+        let enemies = &self.isl.stages[0].enemies;
+        let near = |e: &&k3c_sim::state::Enemy| (!e.boss, (e.x - x).abs() as i64);
+        let Some(at) = enemies.iter().filter(|e| e.hp > 0.0).min_by_key(near).map(|e| e.x) else {
+            return;
+        };
+        self.king(x, if at < x { -1 } else { 1 });
+    }
+
     /// Hat ein lebender Gegner den König gerade nach links passiert und zeigt ihm den Rücken?
     pub fn foe_passed(&self) -> bool {
         let x = self.king_x();

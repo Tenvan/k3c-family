@@ -183,9 +183,10 @@ pub fn spawn_start_peasants(w: &mut World, v: &WorldValues, hub_x: f64) {
 }
 
 /// Go: `spareHammer`: Gibt es keinen Handwerker und keinen Hammer (Boden, Regal), legt die Burg zum Tagesbeginn einen
-/// Hammer ab (hub.json › `castleSpareHammer`), damit der letzte Hammer nie endgültig verloren ist.
+/// Hammer ab (hub.json › `castleSpareHammer`), damit der letzte Hammer nie endgültig verloren ist. Nicht mit den nativen
+/// Regeln: dort legt nichts von selbst nach (B-1510).
 pub fn spare_hammer(w: &mut World, v: &WorldValues) {
-    if !v.hub.castle_spare_hammer || (v.native_rules && w.biome.depth > 0) {
+    if !v.hub.castle_spare_hammer || v.native_rules {
         return;
     }
     if w.troops.iter().any(|t| t.hammer)

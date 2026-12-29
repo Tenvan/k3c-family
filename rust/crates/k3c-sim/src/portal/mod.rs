@@ -109,8 +109,7 @@ pub const TAUNT_UNITS: f64 = 5.0;
 /// B-1487 (nur native Regeln): Die Tore, vor denen ein Monarch herumläuft, wehren sich wie bei einem Angriff der Truppen.
 /// Geschützte, getarnte und kronenlose Monarchen reizen nicht.
 fn taunted(w: &World, v: &WorldValues) -> u64 {
-    // vor der Gründung der Burg gibt es keine Wellen
-    if !v.native_rules || w.unfounded {
+    if !v.native_rules {
         return 0;
     }
     let near = |x: f64| {
@@ -138,7 +137,12 @@ pub fn defend_portal(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, x:
     }
     let (size, hp, damage) = isl.map_or((1.0, 1.0, 1.0), |i| i.wave_factors());
     let mut picks: Vec<String> = Vec::new();
-    for _ in 0..scaled(w.biome.portals.defense.size, size) {
+    // nur native Regeln: am ersten Tag klein, je Tag ein Gegner mehr bis zur vollen Größe (Grad und Spieler zählen dazu)
+    let mut base = w.biome.portals.defense.size;
+    if v.native_rules {
+        base = base.min(w.cycle.day.max(1));
+    }
+    for _ in 0..scaled(base, size) {
         picks.push(pick(&mut w.rng, &kinds));
     }
     let plan = spawn_orders(v, &picks, &[x], &mut w.rng);

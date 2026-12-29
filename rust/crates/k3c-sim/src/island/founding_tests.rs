@@ -74,7 +74,7 @@ fn drei_muenzen_gruenden_die_burg() {
     let w = &isl.stages[0];
     assert!(!w.unfounded && w.hub_site.is_some());
     assert_eq!(w.sites.len(), reserved);
-    assert_eq!(w.drops.len(), HAMMERS as usize);
+    assert!(w.drops.is_empty(), "keine Hämmer ohne Angabe der Welt (B-1510)");
     assert_eq!(w.players[0].gold, 2);
 }
 
@@ -237,7 +237,7 @@ fn die_anwerbe_muenze_bleibt_fuer_den_landstreicher() {
     assert!(!crate::unit::fetch::fetch_coin(w, &v, ti, dt), "sonst fehlt das Schild");
 }
 
-/// B-1479: Die Welten-Datei bestimmt die Start-Hämmer; ohne Hammer legt die Burg trotzdem einen ab.
+/// B-1510: Allein die Welten-Datei bestimmt die Start-Hämmer; die Burg legt keinen nach.
 #[test]
 fn start_haemmer_je_insel() {
     let mut w = crate::world::testutil::quiet_world();
@@ -249,5 +249,17 @@ fn start_haemmer_je_insel() {
     let v = crate::world::vals(&w);
     w.troops.clear();
     crate::unit::hammer::spare_hammer(&mut w, &v);
-    assert_eq!(w.drops.len(), usize::from(v.hub.castle_spare_hammer));
+    assert!(w.drops.is_empty(), "kein Ersatzhammer mit den nativen Regeln");
+}
+
+/// B-1510/AC-04: Ohne Start-Hammer liegt das Holz für den ersten im Vorrat; der Rest bleibt auf dem Stapel.
+#[test]
+fn holz_fuer_den_ersten_hammer_liegt_im_vorrat() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let pile = w.wood_pile;
+    found(w);
+    let need = crate::unit::hammer::belt_cost().wood;
+    assert!(w.stock.wood >= need, "{} Holz im Vorrat", w.stock.wood);
+    assert_eq!(w.wood_pile, pile - need);
 }

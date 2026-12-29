@@ -306,7 +306,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     let parked = w.parked.iter().filter(|_| !w.unfounded); // vor der Gründung steht noch nichts
     let sites = w.sites.iter().chain(parked).filter(|s| s.kind != kind);
     h.sites = sites.map(|s| site_save(w, s)).collect();
-    if w.unfounded || w.gold_pile > 0 || w.wood_pile > 0 || w.castle_gold > 0 || !no_spill(&w.spill) {
+    if crate::island::founding::to_save(w) {
         h.founding = Some(FoundingSave {
             unfounded: w.unfounded,
             paid: w.sites.iter().find(|s| s.kind == kind).map_or(0, |s| s.paid_gold),
