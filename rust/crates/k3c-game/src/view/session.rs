@@ -117,6 +117,14 @@ pub trait Session {
     /// Lernt für den Spieler den Skill (Skill-ID der Simulation, wie sim.LearnSkill). Ob es geht, prüft die
     /// Simulation (Punkte, Tag, Burg); abgelehnt kommt ein anzeigbarer Fehler (Skill-Menü des HUD).
     fn learn(&mut self, player: i64, skill: &str) -> Result<(), Fehler>;
+    /// B-1545: die Inselkarte der Schnellreise, wenn der Spieler an einem Portal steht und ein Ziel hat.
+    fn travel_map(&mut self, _player: i64, _opening: bool) -> Option<k3c_sim::island::gate_travel::GateMap> {
+        None
+    }
+    /// B-1545: Reise zum Portal `x` auf der Tiefe `depth`; sie geschieht im nächsten Takt.
+    fn travel(&mut self, _player: i64, _depth: i64, _x: f64) -> Result<(), Fehler> {
+        Ok(())
+    }
     /// Setzt die Skills des Spielers zurück.
     fn respec(&mut self, player: i64) -> Result<(), Fehler>;
     /// Wählt für den Spieler das Ziel des Inselwechsels am Hafen (Insel-ID aus islandSwitch.targets, B-962); die

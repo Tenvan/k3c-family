@@ -13,8 +13,14 @@ fn stairs(w: &World, down: bool, or: f64) -> f64 {
 /// Nimmt das Gefolge des Monarchen `pi` aus der Stufe, die er durch die Treppe (`down`) verlässt; wer zu weit weg ist, wird
 /// frei. Das Banner behält er, gilt drüben aber als noch nicht ausgerückt.
 pub(super) fn leave(w: &mut World, v: &WorldValues, pi: usize, down: bool) -> Vec<Troop> {
+    let at = stairs(w, down, w.players[pi].x);
+    leave_at(w, v, pi, at)
+}
+
+/// Wie `leave`, gemessen ab dem Ort `at` (B-1545: Portal).
+pub(super) fn leave_at(w: &mut World, v: &WorldValues, pi: usize, at: f64) -> Vec<Troop> {
     w.players[pi].banner_out = false;
-    let (lord, at) = (w.players[pi].id, stairs(w, down, w.players[pi].x));
+    let lord = w.players[pi].id;
     let mut party = Vec::new();
     let mut ti = 0;
     while ti < w.troops.len() {
@@ -33,6 +39,11 @@ pub(super) fn leave(w: &mut World, v: &WorldValues, pi: usize, down: bool) -> Ve
 /// Stellt das Gefolge an die Gegentreppe der neuen Stufe; es folgt dort der neuen ID `lord` seines Monarchen.
 pub(super) fn arrive(w: &mut World, party: Vec<Troop>, lord: i64, down: bool) {
     let x = stairs(w, !down, w.hub_x);
+    arrive_at(w, party, lord, x);
+}
+
+/// Wie `arrive`, an den Ort `x`.
+pub(super) fn arrive_at(w: &mut World, party: Vec<Troop>, lord: i64, x: f64) {
     for t in party {
         place(w, t, x, 0);
         if let Some(new) = w.troops.last_mut() {

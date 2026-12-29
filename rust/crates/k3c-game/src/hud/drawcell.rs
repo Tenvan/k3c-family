@@ -45,7 +45,7 @@ impl Hud {
             None => (None, None, None),
         };
         // Unter Skill-Seite und Karte bleibt es still: Goldschrift läge sonst über der Karte (eigene Ausschnitte)
-        if trophy.is_none() && skills.is_none() {
+        if trophy.is_none() && skills.is_none() && st.gate.map.is_none() {
             self.draw_lean(dst, &st, c, k, (font.as_deref_mut(), title.as_deref_mut()), &icons);
             if !st.lean.dark {
                 super::dayclock::draw(dst, c, k, st.lean.dial);
@@ -60,6 +60,8 @@ impl Hud {
         }
         if let Some(art) = &skills {
             self.draw_skills(dst, &mut st, c, k, (font, title), art);
+        } else {
+            self.draw_gate_map(dst, &st.gate, c, font);
         }
         self.seats[i] = st;
         dst.layer(0);

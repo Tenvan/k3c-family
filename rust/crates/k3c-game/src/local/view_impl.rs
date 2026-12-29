@@ -88,6 +88,14 @@ impl ViewSession for Session {
         self.actions_rebind(player, d).map_err(Fehler::from)
     }
 
+    fn travel_map(&mut self, player: i64, opening: bool) -> Option<k3c_sim::island::gate_travel::GateMap> {
+        self.actions_travel_map(player, opening)
+    }
+
+    fn travel(&mut self, player: i64, depth: i64, x: f64) -> Result<(), Fehler> {
+        self.actions_travel(player, depth, x).map_err(Fehler::from)
+    }
+
     fn learn(&mut self, player: i64, skill: &str) -> Result<(), Fehler> {
         self.actions_learn(player, skill).map_err(Fehler::from)
     }

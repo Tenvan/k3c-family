@@ -212,6 +212,11 @@ pub struct CombatData {
     /// B-1545: Preis eines Schnellreiseportals und Ort des Portals der Stadt (Units vom Hub).
     #[serde(rename = "GateCost", alias = "gateCost", skip_serializing_if = "no_cost")]
     pub gate_cost: i64,
+    /// B-1545: Reisepreis zum nächsten und zum weitesten Portal.
+    #[serde(rename = "GateTravelMin", alias = "gateTravelMin", skip_serializing_if = "no_cost")]
+    pub gate_travel_min: i64,
+    #[serde(rename = "GateTravelMax", alias = "gateTravelMax", skip_serializing_if = "no_cost")]
+    pub gate_travel_max: i64,
     #[serde(
         rename = "GateOffsetUnits",
         alias = "gateOffsetUnits",

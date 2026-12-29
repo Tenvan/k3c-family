@@ -4,6 +4,7 @@
 //! die Session; die Wirkung zeigt der nächste Frame.
 
 use super::Hud;
+use super::gatemap::GateStep;
 use super::skillmenu::{MenuResult, MenuState};
 use crate::view::MAX_PLAYERS;
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
@@ -24,13 +25,15 @@ impl Overlay for Hud {
             seated[p] = true;
             // B-1381: Die verlangte Seekarte nimmt alle Eingaben, auch die Skill-Menü-Taste
             let chart = self.seats.get(p).is_some_and(|st| st.sea.manual && st.sea.open);
-            let menu = !chart && self.update_seat(input, f, s, seat);
+            let gate = !chart && !self.seats.get(p).is_some_and(|st| st.menu.open) && self.update_gate(input, s, seat);
+            let menu = gate || !chart && self.update_seat(input, f, s, seat);
             // Seekarte am Hafen: Bestätigen wird verbraucht, danach bis zum Loslassen von A (B-1006)
             out.consumed[p] = self.update_sea(input, f, s, seat, menu) || menu;
         }
         for (p, st) in self.seats.iter_mut().enumerate() {
             if !seated[p] {
                 st.menu = MenuState::default();
+                st.gate.map = None;
             }
         }
         out.solo = self.solo_chart(f);
@@ -69,6 +72,50 @@ impl Hud {
         if let Err(e) = s.set_settings(cur) {
             k3c_platform::log::warn("💥 Anleitung gesehen nicht gespeichert", &[("err", &e)]);
         }
+    }
+
+    /// B-1545: die Inselkarte eines Spielers; Rückgabe: Eingabe verbraucht (offen, eben geschlossen oder danach, solange
+    /// er die Zahltaste hält).
+    fn update_gate(&mut self, input: &Input, s: &mut dyn Session, seat: &Seat) -> bool {
+        let Some(st) = usize::try_from(seat.player).ok().and_then(|p| self.seats.get_mut(p)) else {
+            return false;
+        };
+        let (di, ok) = input.of(seat.device);
+        if !ok || seat.lost {
+            (st.gate.map, st.gate.hold) = (None, false);
+            return false;
+        }
+        st.gate.hold = st.gate.hold && di.command.pay;
+        let mut cue = |kind: CueKind, text: &str| {
+            self.cue_buf.push(Cue {
+                kind,
+                player: seat.player,
+                text: text.to_string(),
+                ..Cue::default()
+            });
+        };
+        if st.gate.map.is_none() {
+            let press = !st.gate.hold && di.actions.contains(&Action::Confirm);
+            let Some(map) = press.then(|| s.travel_map(seat.player, true)).flatten() else {
+                return st.gate.hold;
+            };
+            st.gate.open(map);
+            cue(CueKind::Confirm, "");
+            return true;
+        }
+        st.gate.refresh(s.travel_map(seat.player, false));
+        match st.gate.step(&di.actions) {
+            GateStep::None => {}
+            GateStep::Moved => cue(CueKind::Move, ""),
+            GateStep::Closed => cue(CueKind::SkillsShut, ""),
+            GateStep::Denied => cue(CueKind::Denied, ""),
+            GateStep::Travel(depth, x) => match s.travel(seat.player, depth, x) {
+                Ok(()) => cue(CueKind::Confirm, ""),
+                Err(e) => cue(CueKind::Denied, &e.to_string()),
+            },
+        }
+        st.gate.hold = st.gate.map.is_none() && di.command.pay;
+        true
     }
 
     /// update_seat bedient das Menü eines Spielers; Rückgabe: Eingabe verbraucht (Menü offen oder eben geschlossen).

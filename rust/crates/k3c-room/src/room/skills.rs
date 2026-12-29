@@ -1,6 +1,7 @@
 //! Skills über das Protokoll (`docs/protocol.md` › Skills und Aktionen, B-123): Lernen und Respec für einen Slot des
 //! Geräts, dazu die Inselwahl (B-961). Port von `skills.go`. Die Regeln prüft die Sim (`learn_skill`, `respec`,
 //! `choose_island`); jeder Fehler ist `bad_request`, eine Ablehnung der Sim trägt ihren Grund (`BadRequestReason`, B-803).
+use k3c_sim::island::gate_travel::{GateMap, gate_map, open_map, request_travel};
 use k3c_sim::island::{Island, choose_island};
 use k3c_sim::monarch::{learn_skill, respec};
 use k3c_sim::world::vals;
@@ -42,6 +43,24 @@ impl Room {
     ) -> Result<(), Fehler> {
         self.with_player(env, id, conn, slot, |isl, stage, pi| {
             choose_island(isl, stage, pi, island_id)
+        })
+    }
+
+    /// B-1545: die Inselkarte der Schnellreise für den Monarchen im Slot `slot`, wenn er an einem Portal steht.
+    pub fn gate_map(&self, id: &str, conn: u64, slot: i64, opening: bool) -> Option<GateMap> {
+        if !self.own(id, conn) {
+            return None;
+        }
+        let idx = self.devices.get(id)?.slots.get(&slot).copied()?;
+        let read = if opening { open_map } else { gate_map };
+        read(&self.isl, idx as i64)
+    }
+
+    /// B-1545: meldet die Reise zum Portal `x` auf der Tiefe `depth` an.
+    pub fn travel(&mut self, env: &mut Env, id: &str, conn: u64, slot: i64, depth: i64, x: f64) -> Result<(), Fehler> {
+        self.with_player(env, id, conn, slot, |isl, stage, pi| {
+            let index = isl.stages[stage].players[pi].index;
+            request_travel(isl, index, depth, x)
         })
     }
 

@@ -56,6 +56,7 @@ pub struct SeatState {
     pub m_boss: Memo<BossView>,
 
     pub menu: MenuState,
+    pub gate: super::gatemap::GateMenu,
     pub entries: Vec<MenuEntry>,
     /// Schlüssel, aus dem Fußzeile und Seite gebaut sind (Go: `mMenu`)
     pub m_menu: Option<MenuKey>,
