@@ -10,6 +10,8 @@ use crate::view::frame::Tone;
 
 /// Der Endboss der Oberwelt.
 const CHIEF: &str = "forestChieftain";
+/// B-1521: So nah (Units) muss ein Gegner stehen, damit der König zuschlägt.
+const STRIKE: f64 = 2.0;
 
 /// Befehl: Fertigkeit im Platz `slot` (1 … 4).
 fn cast(slot: i64) -> PlayerCommand {
@@ -51,7 +53,7 @@ pub(super) const TANK: Shot = Shot {
             // Der Stoß reicht nur zwei Units weit
             150..=186 if s.foe_within(1.9) => cast(3),
             _ => PlayerCommand {
-                attack: t > 186 && t % 24 == 0,
+                attack: t > 186 && t % 24 == 0 && s.foe_within(STRIKE),
                 ..still()
             },
         }
@@ -217,13 +219,17 @@ pub(super) const BOSS_FIGHT: Shot = Shot {
             341 => s.slay(16.0),
             _ => {}
         }
+        // beim Meteor sieht er den Häuptling an
+        if (296..=340).contains(&t) {
+            s.face_foe();
+        }
         match t {
             30..=32 => cast(1),
             90..=92 => cast(2),
             170..=172 => cast(3),
             300..=302 => cast(4),
             _ => PlayerCommand {
-                attack: t > 210 && t < 280 && t % 26 == 0,
+                attack: t > 210 && t < 280 && t % 26 == 0 && s.foe_within(STRIKE),
                 ..still()
             },
         }
