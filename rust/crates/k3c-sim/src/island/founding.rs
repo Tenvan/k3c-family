@@ -94,7 +94,7 @@ pub fn set_aside(w: &mut World) {
     w.sites.push(site);
 }
 
-/// Gründet die Burg: Das Schild verschwindet, die Bauplätze kommen zurück, davor liegen Hämmer. Gründet schon: nichts.
+/// Gründet die Burg: Das Schild verschwindet, die Bauplätze kommen zurück, davor die Hämmer der Welt. Gründet schon: nichts.
 pub fn found(w: &mut World) {
     if !w.unfounded {
         return;
@@ -102,7 +102,9 @@ pub fn found(w: &mut World) {
     w.unfounded = false;
     w.sites = std::mem::take(&mut w.reserved);
     w.hub_site = Some(crate::hub::new_hub_site(w));
-    drop_hammers(w, w.start_hammers.unwrap_or(HAMMERS));
+    // B-1510: mit den nativen Regeln bestimmt allein die Welten-Datei die Start-Ausstattung
+    let fallback = if crate::world::vals(w).native_rules { 0 } else { HAMMERS };
+    drop_hammers(w, w.start_hammers.unwrap_or(fallback));
     w.events.push(event(json!({"type": "founded"})));
 }
 

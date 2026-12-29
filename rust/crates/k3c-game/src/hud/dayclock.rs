@@ -1,4 +1,4 @@
-//! B-1517, B-1530: Die Tageszeit-Uhr oben rechts: eine Scheibe mit vier Feldern (Tag, Abend, Nacht, Morgen), von oben
+//! B-1517, B-1530: Die Tageszeit-Uhr oben rechts: eine Scheibe mit vier Feldern (Tag oben, Abend, Nacht unten, Morgen),
 //! im Uhrzeigersinn, je Feld ein Symbol. Das laufende Feld leuchtet, der Zeiger zeigt den Stand.
 
 use std::f32::consts::TAU;
@@ -25,6 +25,8 @@ const DIAL: f32 = 46.0;
 const INSET: f32 = 62.0;
 /// Ecken je Viertelbogen.
 const ARC: u8 = 12;
+/// Die Scheibe steht um 45 Grad nach links gedreht: die Mitte des Tages (Mittag) oben, die Nacht unten.
+const TILT: f32 = -0.125;
 
 /// Anteil des ganzen Tages 0..1 aus Phase und deren Fortschritt; jede Tageszeit ist ein Viertel.
 pub(super) fn turn(phase: &str, progress: f64) -> f64 {
@@ -91,7 +93,7 @@ pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
     let now = ((turn * 4.0) as usize).min(PHASES.len() - 1);
     dst.fill_circle(mid[0], mid[1], (DIAL + 4.0) * k, RIM);
     for (i, field) in FIELDS.iter().enumerate() {
-        let start = i as f32 / 4.0;
+        let start = i as f32 / 4.0 + TILT;
         let mut wedge = vec![mid];
         wedge.extend((0..=ARC).map(|s| at(mid, start + 0.25 * f32::from(s) / f32::from(ARC), DIAL * k)));
         dst.fill_path(&wedge, rgba(*field, 1.0));
@@ -99,10 +101,10 @@ pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
         symbol(dst, i, at(mid, start + 0.125, 27.0 * k), k, alpha);
     }
     for i in 0..4_u8 {
-        let [x, y] = at(mid, f32::from(i) / 4.0, DIAL * k);
+        let [x, y] = at(mid, f32::from(i) / 4.0 + TILT, DIAL * k);
         dst.stroke_line(mid[0], mid[1], x, y, 1.5 * k, RIM);
     }
-    let [x, y] = at(mid, turn, (DIAL + 2.0) * k);
+    let [x, y] = at(mid, turn + TILT, (DIAL + 2.0) * k);
     dst.stroke_line(mid[0], mid[1], x, y, 4.0 * k, [0.08, 0.06, 0.04, 1.0]);
     dst.stroke_line(mid[0], mid[1], x, y, 2.0 * k, [1.0, 1.0, 1.0, 1.0]);
     dst.fill_circle(mid[0], mid[1], 5.0 * k, RIM);

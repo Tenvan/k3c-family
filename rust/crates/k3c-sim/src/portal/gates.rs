@@ -10,9 +10,9 @@ fn built(w: &World, x: f64) -> bool {
     w.gates.iter().any(|g| (g - x).abs() < 0.01)
 }
 
-/// Alle Portale der Stufe von links nach rechts: das der Stadt und die gebauten.
+/// Alle Portale der Stufe von links nach rechts: die gebauten und, sobald es eines gibt, das der Stadt.
 pub fn gates(w: &World, v: &WorldValues) -> Vec<f64> {
-    if !v.native_rules || w.unfounded {
+    if !v.native_rules || w.unfounded || w.gates.is_empty() {
         return Vec::new();
     }
     let mut out = w.gates.clone();
