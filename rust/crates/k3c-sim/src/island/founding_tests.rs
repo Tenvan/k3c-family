@@ -263,3 +263,31 @@ fn holz_fuer_den_ersten_hammer_liegt_im_vorrat() {
     assert!(w.stock.wood >= need, "{} Holz im Vorrat", w.stock.wood);
     assert_eq!(w.wood_pile, pile - need);
 }
+
+/// B-1524, B-1525: Je Seite der Burg steht genau ein Lager, in jedem Spiel an derselben Stelle.
+#[test]
+fn lager_stehen_fest_je_seite() {
+    let at = |isl: &crate::island::Island| {
+        let w = &isl.stages[0];
+        let mut xs: Vec<f64> = w.camps.iter().map(|c| c.x - w.hub_x).collect();
+        xs.sort_by(f64::total_cmp);
+        xs
+    };
+    let start = || {
+        let mut data = test_data();
+        let hub = serde_json::json!({ "campOffsetUnits": 135 }); // wie in den Welten-Dateien
+        let overrides = data.standard_world.overrides.get_or_insert_with(Default::default);
+        overrides.insert("hub".into(), hub);
+        let mut isl = new_island(&data, "gruendung", &[0, 1]);
+        begin_new(&mut isl);
+        isl
+    };
+    let isl = start();
+    assert_eq!(at(&isl), [-135.0, 135.0]);
+    let w = &isl.stages[0];
+    // gezeichnet wird je Level-Eintrag, und außerhalb der Mauern fällt kein Lager an eine Mauer
+    for c in &w.camps {
+        assert!(w.level.entities.iter().any(|e| e.kind == "recruitCamp" && e.x == c.x));
+    }
+    assert_eq!(at(&start()), at(&isl));
+}

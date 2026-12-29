@@ -70,5 +70,6 @@
     "archer": 2
   },
   "castleSpareHammer": true,
+  "campOffsetUnits": 0,
   "travel": { "rangeUnits": 3, "seconds": 2 }
 }

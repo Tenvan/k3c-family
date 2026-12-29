@@ -11,6 +11,7 @@ pub mod archer;
 pub mod armor;
 pub mod arrivals;
 pub mod camp_guard;
+pub(crate) mod camp_place;
 mod cover;
 pub mod escort;
 pub mod fetch;

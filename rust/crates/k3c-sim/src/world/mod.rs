@@ -23,8 +23,9 @@ use crate::island::defeat::{defeat_losses, fall_event, halve_stock};
 use crate::island::sizes::check_chunk_count;
 use crate::state::island_ref::protected_night;
 use crate::state::links::{gather_of, is_ruin, to_hub};
-use crate::state::{Camp, Castle, IslandRef, Pickup, Player, ResourceNode, Site, World, WorldValues};
-use crate::unit::arrivals::{arrive_first, per_day};
+use crate::state::{Castle, IslandRef, Pickup, Player, ResourceNode, Site, World, WorldValues};
+use crate::unit::arrivals::arrive_first;
+use crate::unit::camp_place::{add_camp, add_fixed_camps, level_camps};
 use crate::unit::hammer::{spawn_start_peasants, spawn_vagrant_with};
 use crate::unit::jobs::make_archer;
 use values_room::values;
@@ -278,23 +279,14 @@ pub fn place_entities(w: &mut World, v: &WorldValues, rules: &Rules) {
                 kind: e.kind.clone(),
                 x: e.x,
             });
-        } else if e.kind == "recruitCamp" && (w.biome.depth == 0 || !v.native_rules) {
-            let camp = &v.economy.recruit_camp;
-            w.camps.push(Camp {
-                x: e.x,
-                respawn_in: camp.respawn_seconds,
-                ..Camp::default()
-            });
-            if per_day(v) == 0 {
-                for i in 0..camp.max_vagrants {
-                    spawn_vagrant_with(w, v, e.x, e.x + (i as f64 - 0.5) * 3.0);
-                }
-            }
+        } else if e.kind == "recruitCamp" && level_camps(w, v) {
+            add_camp(w, v, e.x);
         } else if e.kind == "portal" {
             w.portals.push(e.x);
         }
     }
     w.level.entities = entities;
+    add_fixed_camps(w, v);
     arrive_first(w, v); // B-1246: erster Tag, erst wenn alle Lager stehen
     forest::grow_forest(w, v);
     crate::unit::camp_guard::plant_camp_trees(w, v);

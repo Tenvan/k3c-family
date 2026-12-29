@@ -40,6 +40,14 @@ pub fn one_island_standard(d: &mut Data) {
     d.standard_world.islands = Some(vec![one]);
     // Die Geschichte der Welt (Wörterbuch, Etappen) gehört zur Fünf-Inseln-Welt: mit einer Insel lehnte `check_story` sie ab. Die Tests der Insel- und Sieglogik brauchen sie nicht.
     d.standard_world.story = serde_json::Value::Null;
+    no_fixed_camps(d);
+}
+
+/// Die Tests stammen aus der Zeit der gewürfelten Lager; die festen Plätze (B-1525) prüft `lager_stehen_fest_je_seite`.
+pub fn no_fixed_camps(d: &mut Data) {
+    if let Some(o) = d.standard_world.overrides.as_mut() {
+        o.remove("hub");
+    }
 }
 
 /// Die Standard-Welt im Stand vor WL2 (B-1215, PR #821): feste Test-Welt `testdata/rust/worlds/standard-vor-wl2.json` (eine Insel
