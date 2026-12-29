@@ -240,6 +240,7 @@ const HUB: &[Field] = &[
     ("HomeRadiusUnits", float),
     ("StartTroops", start_troops),
     ("CastleSpareHammer", boolean),
+    ("CampOffsetUnits", float),
     ("Travel", || Shape::Struct(&[("RangeUnits", float), ("Seconds", float)])),
 ];
 

@@ -33,6 +33,13 @@ pub struct HubData {
     pub castle_spare_hammer: bool,
     #[serde(rename = "Travel", alias = "travel")]
     pub travel: HubDataTravel,
+    /// B-1525, nur native Regeln: je ein Lager so weit (Units) links und rechts der Burg; 0 = wie das Level würfelt.
+    #[serde(
+        rename = "CampOffsetUnits",
+        alias = "campOffsetUnits",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub camp_offset_units: Option<f64>,
 }
 
 /// Go: `sim.HubSite`.

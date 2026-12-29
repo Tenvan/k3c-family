@@ -15,6 +15,10 @@ pub fn island() -> World {
     // früheres Layout der Insel 1 (der Fünf-Inseln-Standard gibt ihr 16 Chunks): eine Insel, Hafen auf Platz -7
     let one = r#"{"id":"island1","name":"Insel 1","depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}"#;
     data.standard_world.islands = Some(vec![serde_json::from_str(one).expect("Insel")]);
+    // ohne die festen Lagerplätze (B-1525), die Tests stammen aus der Zeit der gewürfelten
+    if let Some(o) = data.standard_world.overrides.as_mut() {
+        o.remove("hub");
+    }
     // Die Geschichte der Standard-Welt kennt mehr Etappen als diese eine Insel: nur Etappe 1 bleibt (sonst „Etappe 2 hat keine Insel“).
     if let Some(etappen) = data
         .standard_world

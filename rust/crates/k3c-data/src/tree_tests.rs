@@ -131,6 +131,7 @@ fn hub_wie_go() {
     let mut h = hub::load(&raw(hub::FILE)).expect("laden");
     // B-1385: `topHubLevel` ist neu, Go kennt es nicht.
     h.sites.iter_mut().for_each(|s| s.top_hub_level = 0);
+    h.camp_offset_units = None;
     same_as_go(hub::FILE, &h);
 }
 

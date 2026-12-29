@@ -16,7 +16,9 @@ const SEED: &str = "wk21-spawn";
 const SPEED: f64 = 1.0;
 
 fn data() -> Data {
-    load_all(&Source::Embedded).expect("eingebettete Daten")
+    let mut d = load_all(&Source::Embedded).expect("eingebettete Daten");
+    crate::island::testutil::no_fixed_camps(&mut d);
+    d
 }
 
 /// Standard-Insel mit zwei Stufen und je einem Spieler.
