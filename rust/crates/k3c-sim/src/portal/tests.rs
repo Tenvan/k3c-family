@@ -117,7 +117,7 @@ fn angegriffenes_portal_spawnt_verteidiger() {
     (w.troops[a].hp, w.troops[a].max_hp) = (1e9, 1e9);
     let p0 = w.portals[0];
     siege(&mut w, a, p0, 1.0);
-    let size = w.biome.portals.defense.size;
+    let size = w.biome.portals.defense.size.min(w.cycle.day.max(1)); // am ersten Tag klein (29.12.)
     let got = (w.spawn_queue.len() + w.enemies.len()) as i64;
     assert!(got >= size, "{got} Verteidiger, erwartet {size}");
     for s in &w.spawn_queue {
@@ -336,4 +336,17 @@ fn tor_wehrt_sich_gegen_den_monarchen() {
     w.players[1].x = w.portals[0] + 2.0;
     step_portals(&mut w, &v, None, DT);
     assert!(!w.spawn_queue.is_empty());
+}
+
+/// 29.12.: Das Tor wehrt sich auch vor der Gründung, am ersten Tag mit einem Gegner (je Grad und Spieler mehr).
+#[test]
+fn tor_wehrt_sich_vor_der_gruendung_klein() {
+    let mut w = quiet_portal_world();
+    let mut v = crate::world::vals(&w);
+    std::sync::Arc::make_mut(&mut v).native_rules = true;
+    (w.unfounded, w.cycle.day) = (true, 1);
+    w.players[0].x = w.portals[0] + 2.0;
+    (w.players[0].arrival_shield_for, w.players[0].protected) = (0.0, false);
+    step_portals(&mut w, &v, None, DT);
+    assert_eq!(w.spawn_queue.len(), 1);
 }

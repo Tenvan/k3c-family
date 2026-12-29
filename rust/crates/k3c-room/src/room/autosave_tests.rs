@@ -101,7 +101,16 @@ fn setup(m: &mut TestManager) -> Vec<String> {
     input(m, &r2, "b", 2, 2, cmd(1.0, false, true));
     input(m, &r3, "c", 3, 0, cmd(-1.0, false, false));
     input(m, &r3, "d", 4, 1, cmd(1.0, true, false));
-    vec![r1, r2, r3]
+    let codes = vec![r1, r2, r3];
+    // die Monarchen laufen bis vor die Tore: mit Toren wäre die Insel vor dem ersten Takt verloren
+    for code in &codes {
+        rm(m, code)
+            .isl
+            .stages
+            .iter_mut()
+            .for_each(|w| (w.portals, w.portal_hp) = (Vec::new(), Vec::new()));
+    }
+    codes
 }
 
 /// Die Stufen des Raums als JSON (Go `world`).
