@@ -131,6 +131,7 @@ pub fn step_cycle(w: &mut World, mut isl: Option<&mut IslandRef>, dt: f64) {
     }
     if changed && w.cycle.phase == "dawn" && w.unfounded {
         arrive_at_dawn(w, &vals(w)); // B-1471: die Lager füllen sich auch vor der Gründung
+        send_enemies_home(w); // Tor-Verteidiger kehren auch vor der Gründung um
     } else if changed && w.cycle.phase == "dawn" {
         // der Übergang Morgengrauen → Tag löst nichts aus (Q65)
         dawn_break(w, isl.as_deref_mut(), day_night);

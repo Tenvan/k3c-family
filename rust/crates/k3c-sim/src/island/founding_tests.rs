@@ -251,3 +251,15 @@ fn start_haemmer_je_insel() {
     crate::unit::hammer::spare_hammer(&mut w, &v);
     assert!(w.drops.is_empty(), "kein Ersatzhammer mit den nativen Regeln");
 }
+
+/// B-1510/AC-04: Ohne Start-Hammer liegt das Holz für den ersten im Vorrat; der Rest bleibt auf dem Stapel.
+#[test]
+fn holz_fuer_den_ersten_hammer_liegt_im_vorrat() {
+    let (_, mut isl) = fresh();
+    let w = &mut isl.stages[0];
+    let pile = w.wood_pile;
+    found(w);
+    let need = crate::unit::hammer::belt_cost().wood;
+    assert!(w.stock.wood >= need, "{} Holz im Vorrat", w.stock.wood);
+    assert_eq!(w.wood_pile, pile - need);
+}
