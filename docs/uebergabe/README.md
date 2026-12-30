@@ -1,4 +1,16 @@
-# Übergabe: First Worker und Second Worker (Stand 2026-12-25)
+# Übergabe an den anderen Rechner (Stand 2026-12-30)
+
+`git switch main`, `git pull`, `task install`, `task build`. Alles Gebaute liegt auf `main`, es gibt keine offenen PRs.
+
+- **Abnahme:** ruht, bis alles außer Grafik und Sound umgesetzt ist (Ralf, 29.12.). Liste: [abnahme-2026-12-29.md](abnahme-2026-12-29.md). Die Punkte dort sind im Spiel noch nicht abgenommen.
+- **Offen ohne neue Grafik und Sound:** B-1452 (Session NW21.2), B-1463 (braucht Figuren, Session NW22.2, Lane zweit), B-1481, B-1496, B-1509, B-1562. Weitere eingeplante Tickets aus NW21 vor der Umsetzung am Code prüfen.
+- **Grafik und Klang (Rechner mit den Vorbildern):** B-1522, B-1531, B-1536, B-1543 (AC-02), B-1554, B-1560, Treppen-Galopp aus B-1561, Aussehen der Schnellreiseportale; B-1526 (Grasen).
+- **Intro-Stimme (B-1522):** Skript `tools/tts/intro.py`. Es erwartet Piper 1.9.2 samt der Stimme `de_DE-thorsten_emotional-medium` unter `.work/tts/voices/` und ffmpeg; beides ist nicht eingecheckt.
+- **Kürzere Dämmerungen:** zurückgestellt (Ralf, 30.12.); die eingefrorene Go-Referenz hängt an den heutigen Zeiten.
+- **Switch-Pads:** nicht angeschlossen; ginge nur ohne „Gamepad reagiert ohne Fensterfokus“ (B-1458) oder mit zusätzlicher Bibliothek.
+- **Rust 1.99 auf 1.101:** eigenes Projekt RUP, ruht.
+
+## Aufteilung First und Second Worker (Stand 2026-12-25)
 
 ## Wer macht was
 

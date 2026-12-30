@@ -141,6 +141,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1565](B-1565-fertiges-schiff-liegt-im-wasser.md) | CLI | Problem | mittel | eingeplant | NW21 | Das fertige Schiff liegt im Wasser statt an Land |
 | [B-1566](B-1566-seekarte-vollbild-einer-entscheidet.md) | CLI | Idee | mittel | eingeplant | NW21 | Die Seekarte erscheint als Vollbild, einer entscheidet für alle |
 | [B-1567](B-1567-schiffsfahrt-animation-fehlt.md) | CLI | Problem | hoch | eingeplant | NW21 | Beim Inselwechsel fehlt die Schiffsfahrt auf der Seekarte |
+| [B-1568](B-1568-rust-von-1-99-auf-1-101.md) | INF | Schuld | niedrig | eingeplant | RUP1 | Spiel und Werkzeuge bauen mit Rust 1.101 |
 
 ## Archiv
 

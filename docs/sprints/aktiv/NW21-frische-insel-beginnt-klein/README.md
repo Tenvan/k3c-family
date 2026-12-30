@@ -67,4 +67,5 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-2026-12-27: AC-01 umgesetzt (NW21.1, PR 983), Abnahme durch 🧑 offen. AC-02 offen (NW21.2, B-1452).
+2026-12-27: AC-01 umgesetzt (NW21.1, PR 983). AC-02 offen (NW21.2, B-1452).
+2026-12-30: Befunde vom 28./29.12. großteils auf `main` (PR 998–1004), Abnahme durch 🧑 offen. Stand und Liste: `docs/uebergabe/README.md`.

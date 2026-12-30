@@ -31,6 +31,7 @@ keine
 | TI5 | CLI | TIE | Alle Reittiere gemalt und in den Welten verteilt | – | Entwurf | `geplant/TI5-reittiere-gemalt-und-verteilt/` |
 | TI6 | SIM | TIE | Besondere Bauten: jede Welt spielt sich anders | – | Entwurf | `geplant/TI6-besondere-bauten-je-welt/` |
 | KO1 | SIM | KOP | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | – | Entwurf | `geplant/KO1-begleiter-spieler-drei/` |
+| RUP1 | INF | RUP | Umstellung auf Rust 1.101 | – | Entwurf | `geplant/RUP1-rust-1-101/` |
 | BAL11 | SIM | BAL | Nach Aufhebung der Sperre: alle Welten messen, Startwerte berechnen | – | Entwurf | `geplant/BAL11-welten-messen-startwerte/` |
 
 Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwicklung.md). Offene Entscheidungen: [`../fragenkatalog.md`](../fragenkatalog.md).
