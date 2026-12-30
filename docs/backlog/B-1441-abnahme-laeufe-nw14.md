@@ -65,4 +65,6 @@ keine
 
 ## Notizen
 
-–
+Stand 2026-12-30, AC-03 geprüft: `task gen:gemalt -- --alles` hat alles von Grund auf in 11,5 Minuten gemalt, `task build` ist grün. Paket 744 MB, davon gemalte Grafik 642 MB; die Speichergrenzen je Ebene und für zwei Spieler halten die Tests ein. Tests mit der neuen Grafik: Rust-Spiel und Daten 1933 grün; `task test` einmal mit sechs roten, davon fünf Zeitüberschreitungen neben einem zweiten Lauf (einzeln wiederholt 207 von 207 grün) und einer durch den unversionierten Rest-Ordner `tools/k3c-studio`.
+
+AC-01 und AC-02 bleiben offen: Simulation und Balancing sind gesperrt (🧑, am 2026-12-30 bestätigt).
