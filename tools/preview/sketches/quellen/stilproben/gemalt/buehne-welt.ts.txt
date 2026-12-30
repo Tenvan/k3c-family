@@ -1,0 +1,66 @@
+// Erzeugt von buehne-schnitt.mjs aus malen.ts; hier nicht von Hand ändern.
+import { Bild, type RGB, zufall, glatt, mix3, klemme, lege, fbm } from '../lib';
+import * as S from './szene'; import { strich, reihe, halm } from './pinsel'; import type { Tag } from './farben';
+import { beleuchte, type Blatt, type Licht } from './maler'; import * as B from './bauten'; import { licht, vogel, VOEGEL } from './malen';
+export const FX = 1290, TURM = 1590; const uhr = (_n: string) => {};
+export function sterne(z: Bild): void {
+  const r = zufall(42); for (let i = 0; i < 780; i++) { const x = r() * S.W, y = r() ** 1.25 * 470, d = Math.hypot(x - 1180, y - 178); if (d < 85) continue; const h = r() ** 5, k = (0.16 + 0.84 * h) * glatt(80, 330, d) * (1 - y / 560); strich(z, x, y, r() * 3, 0.75 + h * 1.1, 0.7 + h * 0.8, r() < 0.8 ? [0.86, 0.95, 1] : [1, 0.86, 0.7], k, i, { form: 2, var: 0 }); if (h > 0.6) S.schein(z, x, y, 9, [0.6, 0.8, 1], 0.4 * k, 1); }
+  for (let i = 0; i < 2600; i++) { const t = r(), b = (r() + r() + r() - 1.5) * 90, x = 560 + t * 1250 + b * 0.5, y = 30 + t * 210 + b; if (y > 0 && y < 420) strich(z, x, y, 0, 0.7, 0.6, [0.62, 0.8, 0.95], 0.34 * r(), i, { form: 2, var: 0 }); }
+}
+/** Stellt ein Blatt mit dem Ankerpunkt (Einheiten) auf (x, Boden). */
+export function stelle(z: Bild, b: Blatt, L: Licht, f: number, x: number, anker: number, fuss: number, spiegel = false, boden = S.GEH, deck = 1): (u: number, v: number) => [number, number] {
+  const g = beleuchte(b, L, f, spiegel), px = (u: number) => (spiegel ? g.w - (u - b.ox) * f : (u - b.ox) * f), X = Math.round(x - px(anker)), Y = Math.round(boden - (fuss - b.oy) * f); lege(z, g, X, Y, { deck }); return (u, v) => [X + px(u), Y + (v - b.oy) * f];
+}
+/** Bäume des alten Waldes: dieselbe Liste malt und verdeckt. */
+export const baeume = (P: Tag) => ({
+  tief: ([[34, 13], [92, 9], [150, 15], [212, 10], [268, 12], [318, 8], [352, 14], [420, 9], [462, 13], [508, 8], [556, 11], [604, 9], [640, 7]] as const).map(([x, b]) => ({ x, b, y0: 606, y1: -20, n: (x % 7) * 4 - 12, seed: x + 7, f: P.rinde, saum: 0.5, dunst: 0.66 })),
+  mitte: ([[118, 27, 14], [300, 24, -10], [470, 30, 16], [622, 20, 26]] as const).map(([x, b, n]) => ({ x, b, y0: 612, y1: -20, n, seed: x, f: P.rinde, saum: 0.9, dunst: 0.32, wurzel: 4, aeste: [[250, 1, 120, 0.18], [190, -1, 110, 0.16]] as [number, number, number, number][] })),
+  vorn: [{ x: 372, b: 88, y0: 630, y1: -30, n: -18, seed: 23, f: P.rinde, saum: 1, dunst: 0, wurzel: 7, aeste: [[210, 1, 210, 0.14], [150, -1, 190, 0.12]] as [number, number, number, number][] }, { x: 556, b: 50, y0: 630, y1: -30, n: 40, seed: 29, f: P.rinde, saum: 1.1, dunst: 0, wurzel: 6, aeste: [[190, 1, 230, 0.2], [262, 1, 120, 0.12]] as [number, number, number, number][] }, { x: 206, b: 60, y0: 631, y1: -30, n: 12, seed: 31, f: P.rinde, saum: 0.75, dunst: 0, wurzel: 6, aeste: [[230, -1, 150, 0.16]] as [number, number, number, number][] }, { x: 40, b: 122, y0: 634, y1: -30, n: -14, seed: 37, f: P.rinde, saum: 0.6, dunst: 0, wurzel: 7 }],
+});
+/** Wolkenbänke der Tageszeit. */
+export function wolkenbaenke(P: Tag): S.Bank[] {
+  const n = P.name === 'nacht', baenke: S.Bank[] = [{ x: 1500, y: 150, b: 520, h: 120, seed: 11, k: -0.06 }, { x: 820, y: 210, b: 330, h: 70, seed: 12, k: -0.04 }, { x: 1130, y: 292, b: 420, h: 44, seed: 14 }, { x: 1690, y: 300, b: 330, h: 58, seed: 15 }, { x: 1400, y: 356, b: 300, h: 26, seed: 16, k: 0.08 }, { x: 760, y: 340, b: 260, h: 30, seed: 17 }].map((q) => n ? { ...q, b: q.b * 0.8, h: q.h * 0.62, y: q.y + (q.y < 240 ? 62 : 20), x: q.x + (q.seed === 11 ? 130 : q.seed === 12 ? -30 : 0), deck: 0.75 } : P.name === 'morgen' ? { ...q, h: q.h * 0.75, deck: 0.7 } : q);
+  baenke.push(n ? { x: 1222, y: 224, b: 118, h: 19, seed: 23, k: 0.1, deck: 0.92 } : { x: 1010, y: 398, b: 1, h: 1, seed: 24 });
+  return baenke;
+}
+/** Die ruhende Welt; frei = Wiese ohne Zelt, Wehr und Turm. T = Nähe je Bildpunkt (0 Ferne .. 1 Bühne). ohneSonne = fertiger Himmelsgrund statt des eigenen, ohne mitStrahlen dann auch keine Strahlen (die Szene legt beides selbst). */
+export function welt(P: Tag, frei: boolean, ohneSonne: Bild | null = null, mitStrahlen = !ohneSonne): { z: Bild; T: Float32Array; fenster: [number, number][]; feuer: [number, number]; luken: [number, number][] } {
+  const lebend = true; const T = new Float32Array(S.W * S.H); let alt: Float32Array;
+  const BAUM = baeume(P); S.lichtplan(P, BAUM); const n = P.name === 'nacht', baenke = wolkenbaenke(P);
+  const z = ohneSonne ? ohneSonne.kopie() : S.himmel(P, baenke, n ? sterne : undefined); uhr('himmel'); alt = z.d.slice(); const nah = (v: number) => { const d = z.d; if (v >= 0) for (let i = 0, k = 0; i < T.length; i++, k += 4) if (Math.abs(d[k] - alt[k]) + Math.abs(d[k + 1] - alt[k + 1]) + Math.abs(d[k + 2] - alt[k + 2]) > 0.012) T[i] = v; alt.set(d); };
+  if (!n && !ohneSonne) for (const [x, y, l, b, t, k] of [[1222, 412, 62, 3.4, 0.5, 0.85], [1262, 417, 88, 4.6, 0.42, 0.9], [1300, 411, 44, 2.6, 0.6, 0.8], [1236, 423, 70, 3, 0.62, 0.8], [1318, 421, 60, 2.6, 0.55, 0.7], [1180, 419, 50, 2, 0.6, 0.6], [1262, 389, 34, 1.5, 0.75, 0.5]]) strich(z, x + P.sonne.x - 1250, y + P.sonne.y - 402, -0.03, l, b, reihe(P.wolke, t), k, x, { form: 1, kr: 0.3, var: 0.12 });
+  if (!n) if (!lebend) for (const [x, y, s, a] of VOEGEL) vogel(z, x, y, s, a, P.burg[0]);
+  lege(z, S.berge(P, [[-50, 330], [120, 250], [260, 330], [420, 235], [560, 340], [700, 290], [830, 372], [960, 345], [1100, 408], [1250, 436], [1380, 402], [1500, 338], [1625, 262], [1750, 345], [1860, 290], [1970, 350]], 26, P.fern1, 101, 230, 0.2, { l: 14, b: 2.6 }), 0, 0); uhr('berge 1'); S.nebel(P, z, 455, 26, 0.5, 1);
+  const fenster = S.fernburg(P, z, 1018, 424, 1.12, 0.12);
+  lege(z, S.berge(P, [[-50, 430], [200, 390], [420, 450], [620, 420], [800, 468], [905, 436], [950, 408], [1000, 400], [1080, 406], [1140, 440], [1250, 474], [1400, 456], [1560, 412], [1700, 446], [1970, 390]], 18, P.fern2, 131, 200, 0.06, { l: 11, b: 2.2 }), 0, 0);
+  // Gehölz am Burghügel: zieht sich als Saum den Hang hinab, mit Schatten am Fuß
+  { const hu = new Bild(S.W, S.H), r = zufall(66), F = P.wald1.map((c, i) => mix3(mix3(c, P.wald1[1], 0.55), P.fern2[i], 0.4)) as RGB[]; for (let i = 0; i < 420; i++) { const u = r() + r() - 1, x = 1020 + u * 260, y = 446 + Math.abs(u) ** 1.2 * 52 + r() * 46, h = 5 + r() * 7 + (y - 440) * 0.08; if (fbm(x / 40, y / 16, 3, 12) < 0.5 || u > 0.4) continue; strich(hu, x - 3, y + 1, 0.1, h * 0.8, 1.6, F[0], 0.45, i, { form: 1 }); if (r() < 0.6) S.tanne(hu, x, y, h * 1.35, h * 0.36, F, 0.8, i); else S.rundbaum(hu, x, y, h, F, 0.8, -0.5, i); } lege(z, hu, 0, 0, { deck: 0.6 }); } uhr('berge 2 burg'); S.nebel(P, z, 505, 24, 0.6, 2);
+  const lichtung = (x: number) => Math.exp(-(((x - 838) / 165) ** 4));
+  lege(z, S.waldkamm(P, [[-50, 480], [300, 500], [600, 500], [720, 532], [840, 552], [960, 528], [1080, 506], [1250, 526], [1450, 512], [1650, 478], [1970, 484]], 14, 24, 0.8, P.wald1, 151, 0.2, 95, { ruhe: 0.6, hoch: (x) => 1 - 0.5 * lichtung(x) }), 0, 0); uhr('wald 1'); S.nebel(P, z, 556, 20, 0.75, 3); nah(-1);
+  lege(z, S.waldkamm(P, [[-50, 520], [500, 560], [700, 588], [900, 598], [1100, 594], [1250, 598], [1420, 582], [1560, 548], [1970, 520]], 10, 50, 0.62, P.wald2, 171, 0.1, 130, { ruhe: 0.42, hoch: (x) => 1 - 1.05 * lichtung(x) }), 0, 0); uhr('wald 2'); nah(0.22); S.nebel(P, z, 598, 15, 0.6, 4);
+  const gold = (x: number, y: number): RGB => mix3(S.dunstf(P, x, y), P.dunstSonne, 0.75); S.nebel(P, z, 540, 62, 0.62, 14, lichtung, gold); S.nebel(P, z, 592, 26, 0.55, 19, lichtung, gold);
+  // Alter Wald links: Lichtgrund, drei Tiefen, Dunst dazwischen
+  const g = new Bild(S.W, S.H).fuelle((x, y) => { if (x > 900 || y > 640) return null; const a = S.waldmaske(x, y); return a > 0 ? [...S.waldlicht(P, x, y), a * 0.9] as any : null; }); lege(z, g, 0, 0);
+  nah(-1); for (const q of BAUM.tief) S.stamm(P, z, q, S.ST.tief);
+
+  S.krone(P, z, 0.6, ...S.kronenmass('tief'), 4.4, 0.9); uhr('wald tief'); nah(0.2); S.nebel(P, z, 540, 70, 0.5, 5, (x) => 1 - glatt(560, 760, x), (x, y) => S.waldlicht(P, x + 90, y)); if (mitStrahlen) S.strahlen(P, z, S.ST.tief, P.strahlK, (x, y) => S.waldmaske(x - 10, y));
+  nah(-1); for (let i = 0; i < 12; i++) S.busch(P, z, i * 54 + 10, 606, 90, 34 + (i * 37 % 26), 400 + i, 0.5 + i * 0.03, P.laub.map((c, k) => mix3(c, P.tief[Math.min(3, k)], 0.45)) as any, 4);
+  for (const q of BAUM.mitte) S.stamm(P, z, q, S.ST.mitte);
+  S.krone(P, z, 0.28, ...S.kronenmass('mitte'), 5, 1); uhr('wald mitte'); nah(0.5); S.nebel(P, z, 575, 40, 0.45, 6, (x) => 1 - glatt(600, 800, x), (x, y) => S.waldlicht(P, x + 120, y)); if (mitStrahlen) S.strahlen(P, z, S.ST.mitte, P.strahlK * 0.7, (x, y) => S.waldmaske(x - 20, y));
+  if (mitStrahlen) S.talstrahlen(P, z, P.strahlK * (n ? 0.4 : 0.55), P.sonne.x, P.sonne.y); nah(-1); S.wiese(P, z); uhr('wiese'); let tu: (u: number, v: number) => [number, number] = () => [TURM, 440]; if (!frei) {
+  // Wehr, Zelt
+  tu = stelle(z, B.wachturm(3.4), licht(P, TURM, { hell: 1.05, ton: S.dunstf(P, TURM, 480), tonK: n ? 0.06 : 0.12, saum: 0.5 }), 0.98, TURM, 0, 0, false, 622);
+  stelle(z, B.wehr(3.4, 78, 96, 31, [5]), licht(P, 1500), 1, 1476, 0, 0, false, 624); stelle(z, B.wehr(3.4, 40, 84, 37, [2]), licht(P, 1660), 1, 1638, 0, 0, false, 624); stelle(z, B.reisezelt(3.4), licht(P, 1130, { kx: 1, keyK: n ? 0.5 : 0.7, saett: n ? 0.6 : 0.95 }), 0.95, 1134, 0, 0, false, 623); uhr('bauten'); }
+  if (!frei) S.busch(P, z, 1470, 624, 30, 15, 71, 0.8, P.laub, 4, -0.8); S.busch(P, z, 1700, 624, 40, 24, 72, 0.7, P.laub, 4, -0.8);
+  // Rechter Rand: Wildnis hinter der Wehr
+  { const F = P.wald2.map((c, i) => mix3(c, P.laub[i], 0.55)) as any; for (const [x, h, i] of [[1905, 262, 1], [1836, 178, 2], [1872, 222, 3], [1782, 112, 4], [1930, 190, 5], [1752, 78, 6]] as const) S.tanne(z, x, 624 - (i % 2) * 6, h, h * 0.25, F, -0.8, 900 + i); } nah(1); S.nebel(P, z, 606, 20, 0.5, 15, (x) => glatt(1720, 1800, x)); nah(-1); S.busch(P, z, 1890, 626, 90, 32, 77, 0.6, P.laub, 4, -0.8);
+  // Große Stämme
+  for (const q of BAUM.vorn) S.stamm(P, z, q, S.ST.vorn); uhr('stämme');
+  S.krone(P, z, 0, ...S.kronenmass('vorn'), 6, 1.1); uhr('krone vorn');
+  for (let i = 0; i < 8; i++) { const x = [70, 128, 262, 300, 330, 470, 506, 636][i]; S.busch(P, z, x, 634, 34 + (i * 29 % 40), 13 + (i * 17 % 16), 500 + i, 0.55 + x / 1100, P.laub, 3.6); }
+  for (const [x, h, k] of [[112, 50, 0.8], [268, 38, 0.8], [300, 54, 0.85], [462, 46, 1], [630, 44, 1.05], [664, 24, 1]] as const) S.farn(z, x, 634, h, P.gras, k, x);
+  // Gras am Fuß der großen Stämme, damit sie im Boden stehen statt darauf
+  { const q = zufall(77); for (const t of BAUM.vorn) for (let i = 0; i < t.b * 1.9; i++) { const s = (q() * 2 - 1) * t.b * 1.35, bl = S.bodenlicht(klemme(t.x + s, 0, S.W - 1)), k = 0.07 + bl * (0.1 + 0.35 * q()); halm(z, t.x + s, 636 + q() * 6, 7 + q() * 12, (q() - 0.5) * 9, 1 + q() * 0.7, (u) => reihe(P.gras, k * (0.6 + 0.8 * u)), 0.95); } }
+  nah(1); S.bodenflecken(P, z, S.ST.vorn, 0.8);  uhr('strahlen');
+  return { z, T, fenster: fenster as [number, number][], feuer: tu(4, -186), luken: [tu(-6, -84), tu(13, -122)] };
+}

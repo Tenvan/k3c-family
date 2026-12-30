@@ -1,0 +1,18 @@
+// Prüfbogen: alle Schilder groß im Licht einer Tageszeit.
+import { Bild, lege } from '../../tools/paint/core';
+import { speichere } from '../../tools/paint/core/png';
+import { ARTEN, schild } from './macharten';
+import type { Ebenen, RGB } from '../../tools/paint/core';
+export function belichte(e: Ebenen, amb: RGB, key: RGB, [lx, ly, lz]: RGB): Bild {
+  const o = e.farbe.kopie(), n = e.normal!, g = e.glut;
+  for (let i = 0; i < o.d.length; i += 4) { const a = o.d[i + 3], u = a > 0 ? 1 / a : 0, nx = (n.d[i] * u - 0.5) * 2, ny = (n.d[i + 1] * u - 0.5) * 2, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), lk = n.d[i + 2] * u * 2, d = Math.max(0, nx * lx + ny * ly + nz * lz) * Math.min(1, lk), sp = Math.max(0, lk - 1) * d ** 8;
+    for (let c = 0; c < 3; c++) o.d[i + c] = o.d[i + c] * (amb[c] * (0.55 + 0.45 * Math.min(1, lk)) + key[c] * d) + key[c] * sp * a * 0.7 + (g ? g.d[i + c] : 0); }
+  return o;
+}
+if (import.meta.main) {
+  const k = 2.5, zeit = process.argv[2] ?? 'tag', nur = process.argv[3]?.split(','), arten = nur ? ARTEN.filter((a) => nur.includes(a)) : ARTEN, sp = Math.min(4, arten.length), W = 480 * sp, H = 400 * Math.ceil(arten.length / sp), z = new Bild(W, H);
+  const [amb, key, hg] = zeit === 'nacht' ? [[0.16, 0.2, 0.3], [0.12, 0.16, 0.24], [0.05, 0.08, 0.11]] as RGB[] : [[0.5, 0.52, 0.55], [0.75, 0.66, 0.5], [0.33, 0.38, 0.36]] as RGB[];
+  z.fuelle((_x, y) => [...(y % 400 > 345 ? hg.map((v) => v * 0.6) as RGB : hg), 1]);
+  arten.forEach((a, i) => { const X = (i % sp) * 480, Y = Math.floor(i / sp) * 400 + 345; for (const [g, x] of [[false, 95], [true, 305]] as const) { const e = schild(a, g, i < 4 && !nur ? '40' : '80', 8).gross(k); lege(z, belichte(e, amb, key, [-0.5, -0.6, 0.62]), X + x - e.fx, Y - e.fy); } });
+  speichere(`.work/schilder/bogen-${zeit}.png`, z, true);
+}

@@ -1,0 +1,71 @@
+// Stimmung einer Szene und die Formeln der Shader (scene.wgsl, paint.wgsl) je Bildpunkt.
+import { fbm, glatt, hex, klemme, mix, mix3, rausch, reihe, type RGB } from '../../../tools/paint/core';
+
+export type V2 = [number, number];
+export interface Ton { sky: [number, string][]; source: { r: number; core: number; color: string; halo: string; haloR: number }; haze: string; hazeLight: string; cloud: number; fog: number; above: string; below: string; key: string; keyK: number; rimK: number; figureSaturation: number; ray: string; rayK: number; valleyK: number; glint: string; water: string; waterK: number; window: string; fire: number; saturation: number; contrast: number; vignette: number; ramps: Record<string, string> }
+export interface Punktlicht { x: number; y: number; r: number; k: number; f: RGB }
+
+export const hell = (c: RGB) => c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114;
+export const rauschen = (x: number, y: number, zx: number, zy = zx) => { let s = 0; const g = [0.5, 0.27, 0.15, 0.08]; for (let i = 0, k = 1; i < 4; i++, k *= 2) s += g[i] * rausch((x / zx) * k + i * 9, (y / zy) * k + i * 5, 300 + i); return s; };
+
+export class Licht {
+  readonly himmel: [number, RGB][];
+  readonly q: { x: number; y: number; r: number; core: number; f: RGB; hof: RGB; R: number };
+  readonly reihen: Record<string, RGB[]> = {};
+  readonly f: Record<'haze' | 'hazeLight' | 'above' | 'below' | 'key' | 'ray' | 'glint' | 'water' | 'window', RGB>;
+  readonly hoch: number;
+  /** Walddichte 0..1 und Helle im Waldgrund an einer Stelle des Bildes. */
+  constructor(readonly t: Ton, sonne: V2, readonly wald: (x: number) => number, readonly welt: number, readonly lichter: Punktlicht[]) {
+    this.himmel = t.sky.map(([l, c]) => [l, hex(c)]);
+    this.q = { x: sonne[0], y: sonne[1], r: t.source.r, core: t.source.core, f: hex(t.source.color), hof: hex(t.source.halo), R: t.source.haloR };
+    for (const [n, r] of Object.entries(t.ramps)) this.reihen[n] = r.split(' ').map(hex);
+    this.f = Object.fromEntries((['haze', 'hazeLight', 'above', 'below', 'key', 'ray', 'glint', 'water', 'window'] as const).map((n) => [n, hex(t[n])])) as Licht['f'];
+    this.hoch = klemme((420 - sonne[1]) / 500);
+  }
+  ramp(n: string, v: number): RGB { const r = this.reihen[n]; if (!r) throw new Error(`keine Farbreihe ${n}`); return reihe(r, klemme(v)); }
+  himmelfarbe(x: number, y: number): RGB {
+    const v = klemme(y / 640), h = this.himmel, q = this.q;
+    let c = h[0][1];
+    for (let i = 1; i < h.length; i++) c = mix3(c, h[i][1], klemme((v - h[i - 1][0]) / Math.max(h[i][0] - h[i - 1][0], 1e-4)));
+    const dx = x - q.x, dy = y - q.y, l = Math.hypot(dx * 0.6, dy * (dy < 0 ? 1.5 : 1));
+    c = mix3(c, q.hof, Math.exp(-((l / q.R) ** 1.25)) * 0.8);
+    return mix3(c, q.f, Math.exp(-l / (q.r * 1.7)) * 0.75 * q.core);
+  }
+  dunst(x: number, y: number): RGB { const d = Math.hypot(x - this.q.x, (y - this.q.y) * 0.7); return mix3(this.f.haze, this.f.hazeLight, Math.exp(-((d / 420) ** 1.4))); }
+  waldlicht(x: number, y: number): RGB {
+    const t = (0.62 - 0.35 * this.wald(x)) * 0.95 - Math.abs(y - 330) / 1700 + 0.1 + (rauschen(x + this.welt * 0.5, y, 120, 90) - 0.5) * 0.25;
+    return this.ramp('depths', t * 0.86 + 0.3 * Math.exp(-((Math.hypot(x - this.q.x, y - this.q.y) / 260) ** 1.3)) * glatt(0.2, 0.75, this.wald(this.q.x)));
+  }
+  /** Strahl im Wald an einer Stelle: Muster aus dem Winkel zur Quelle. */
+  strahl(x: number, y: number): number {
+    const w = this.wald(x);
+    if (w < 0.05) return 0;
+    const a = Math.atan2(y - this.q.y, x - this.q.x);
+    return glatt(0.5, 0.7, rauschen(a * 260 + 40, 3, 11)) * glatt(0.05, 0.5, w) * this.t.rayK;
+  }
+  zurQuelle(x: number, y: number): V2 { const dx = this.q.x - x, dy = this.q.y - y + 0.001, l = Math.hypot(dx, dy); return [dx / l, dy / l]; }
+  boden(x: number): number {
+    const frei = 1 - glatt(0.12, 0.75, this.wald(x));
+    return mix(0.17 + 0.5 * this.strahl(x, 618), 0.89, frei) * (0.8 + 0.4 * rauschen(x + this.welt, 40, 48));
+  }
+  /** Punktlichter: Farbe und Richtung. */
+  punkt(x: number, y: number): { l: RGB; r: V2 } {
+    const l: RGB = [0, 0, 0], r: V2 = [0, 0];
+    for (const p of this.lichter) {
+      const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
+      if (d >= p.r) continue;
+      const k = (1 - d / p.r) ** 2 * p.k;
+      for (let c = 0; c < 3; c++) l[c] += p.f[c] * k;
+      r[0] += (dx / (d + 1)) * k; r[1] += (dy / (d + 1)) * k;
+    }
+    const n = Math.hypot(...r) || 1;
+    return { l, r: [r[0] / n, r[1] / n] };
+  }
+  mitLicht(c: RGB, n: V2, x: number, y: number, matt: number): RGB {
+    if (!this.lichter.length) return c;
+    const { l, r } = this.punkt(x, y), s = Math.max(0.62 + 0.55 * (n[0] * r[0] + n[1] * r[1]), 0.05) * (matt + (0.25 + 1.5 * hell(c)) * (1 - matt));
+    return [c[0] + l[0] * s, c[1] + l[1] * s, c[2] + l[2] * s];
+  }
+}
+export { fbm, glatt, klemme, mix, mix3, rausch };
+export type { RGB };

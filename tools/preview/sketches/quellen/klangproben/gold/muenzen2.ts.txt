@@ -1,0 +1,106 @@
+// Bausteine echter Goldmünzen, zweite Fassung: kleine, dicke Stücke (Dukaten) statt großer Scheiben, kurzer harter Kontakt, alle
+// Teiltöne enden fast zugleich, kein Ton bleibt stehen. Jeder Baustein hat eine Spitze um 1.
+import { SR, Zufall, auf, eins, filter, klemme, kurve, mono, moden, plus, rosa, sek, stoss, weiss, type Mode, type Mono } from '../../../tools/soundpaint/dsp/field';
+import { schlage } from '../../../tools/soundpaint/spells/parts';
+
+/**
+ * Eigenschwingungen eines Goldstücks mit Rand und Prägung, bezogen auf die tiefste: [Verhältnis, Stärke, doppelt?]. Eine ideale
+ * Scheibe hätte 1 : 1,75 : 2,33; 2,33 / 1,75 ist aber fast eine reine Quarte und klänge gestimmt. Rand und Dicke verschieben
+ * das bei echten Münzen, darum stehen hier andere Verhältnisse, und jede Münze streut sie noch einmal.
+ */
+const STUECK: [number, number, boolean][] = [[1, 0.17, true], [1.62, 0.55, true], [2.46, 0.46, true], [3.05, 0.2, false], [3.86, 0.24, true], [4.4, 0.16, true], [5.7, 0.08, false]];
+const SAUBER = [1, 6 / 5, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 5 / 3];
+/** Abstand (Cent) zum nächsten sauberen Intervall, Oktaven weggerechnet */
+export const schief = (r: number): number => Math.min(...SAUBER.map((s) => { const c = Math.abs(1200 * Math.log2(r / s)) % 1200; return Math.min(c, 1200 - c); }));
+
+export interface Muenze { moden: Mode[]; f: number }
+
+/** Eine Münze: f = tiefste Schwingung (Dukat mit 20 mm rechnerisch um 3 kHz, größere Stücke ab 2 kHz), t60 = Ausklang dieser Schwingung. Die Höhen verklingen schneller, aber nicht so viel schneller, dass die tiefste allein übrig bleibt. */
+export function muenze(z: Zufall, f: number, t60: number): Muenze {
+  let r: number[];
+  do r = STUECK.map(([v], i) => (i ? v * z.mal(1.035) : 1)); while (schief(r[1]) < 28 || schief(r[2]) < 28 || schief(r[2] / r[1]) < 28);
+  const ms: Mode[] = [];
+  STUECK.forEach(([, a, zwei], i) => {
+    const mitte = f * r[i], t = (t60 / r[i] ** 0.55) * z.mal(1.12), s = a * z.von(0.7, 1.3);
+    if (!zwei) { ms.push({ f: mitte, t60: t, a: s }); return; }
+    const v = z.von(0.007, 0.02); // Prägung: zwei nahe Schwingungen, das raue Schimmern von Metall
+    ms.push({ f: mitte * (1 - v), t60: t, a: s * z.von(0.5, 0.9) }, { f: mitte * (1 + v), t60: t * z.von(0.8, 1), a: s * z.von(0.4, 0.8) });
+  });
+  return { moden: ms, f };
+}
+
+/** Kontaktgeräusch: ein bis zwei Millisekunden Metall auf Metall, breit und ohne Ton. */
+function knack(z: Zufall, ms = 1.4): Mono {
+  const n = sek(0.006), x = filter(filter(weiss(n, z), 'hp', 2600, 0.6), 'tp', 8500, 0.6);
+  return auf(x.map((v, i) => v * Math.min(1, i / 5) * Math.exp((-3 * i) / (ms * 0.001 * SR))));
+}
+
+/** Ein Schlag auf die Münze. Der Ort ist jedes Mal ein anderer: Die Teiltöne mischen sich jedes Mal deutlich neu. ms = Kontaktzeit, matt < 1 dämpft (Hand, Haufen, Leder). */
+export function tick(z: Zufall, m: Muenze, ms = 0.1, matt = 1): Mono {
+  const t = Math.max(...m.moden.map((x) => x.t60)) * matt;
+  const y = auf(moden(stoss(ms, z, 0.3), m.moden.map((x) => ({ f: x.f, t60: x.t60 * matt, a: x.a * z.von(0.25, 1.4) })), sek(t * 1.1 + 0.02)));
+  plus(y, knack(z), 0, 0.26);
+  return filter(y, 'hp', 0.7 * m.f, 0.707, false, 2);
+}
+
+/** Münze auf Münze: beide klingen, und der Kontakt prellt ein- bis dreimal innerhalb weniger Millisekunden nach. */
+export function klack(z: Zufall, a: Muenze, b: Muenze, matt = 1): Mono {
+  const y = mono(sek(0.32)), zahl = z.ganz(1, 3); let t = 0, g = 1;
+  for (let k = 0; k <= zahl; k++) {
+    plus(y, tick(z, a, z.von(0.085, 0.12), matt), sek(t), g); plus(y, tick(z, b, z.von(0.085, 0.12), matt * 0.9), sek(t + 0.0002), g * z.von(0.6, 1));
+    t += z.von(0.003, 0.012); g *= z.von(0.3, 0.65);
+  }
+  return auf(y);
+}
+
+/** Unterlage aus Holz: kurzer, trockener Tupfer. */
+export const holz = (z: Zufall, f: number): Mono => filter(schlage(z, 0.9, [{ f, t60: 0.04, a: 1 }, { f: f * 1.62, t60: 0.03, a: 0.6 }, { f: f * 2.7, t60: 0.018, a: 0.35 }]), 'tp', 2400, 0.6);
+
+/** Nachtänzeln: Die Münze springt in immer kürzeren Abständen und legt sich. erst = erster Abstand (s), sprung = Faktor je Sprung, auf = Ton der Unterlage. */
+export function tanz(z: Zufall, m: Muenze, o: { erst: number; sprung: number; zahl: number; matt?: number; auf?: number; holz?: number }): Mono {
+  const y = mono(sek(o.erst / (1 - o.sprung) + 0.4)); let t = 0, d = o.erst, g = 1;
+  for (let k = 0; k < o.zahl; k++) {
+    plus(y, auf(tick(z, m, z.von(0.09, 0.13), (o.matt ?? 1) * 0.94 ** k)), sek(t), g);
+    if (o.auf) plus(y, holz(z, o.auf * z.mal(1.06)), sek(t), (o.holz ?? 0.2) * g);
+    plus(y, auf(tick(z, m, 0.13, 0.7)), sek(t + Math.min(0.3 * d, z.von(0.004, 0.014))), z.von(0.25, 0.6) * g); // der andere Rand schlägt gleich danach auf
+    t += d * z.mal(1.14); d *= o.sprung; g *= o.sprung ** 0.8 * z.mal(1.15);
+  }
+  return auf(y);
+}
+
+/** Leder: Der Beutel gibt nach, dumpfes Reiben ohne Zischen. */
+export function leder(z: Zufall, dauer: number, dumpf = 900): Mono {
+  const n = sek(dauer), x = eins(filter(filter(rosa(n, z), 'tp', dumpf, 0.6, false, 2), 'hp', 140));
+  return auf(x.map((v, i) => v * Math.sin(Math.PI * (i / n) ** 0.5) ** 2));
+}
+
+/** Truhe oder Schale aus Holz: dumpfer Körper unter der fallenden Münze. */
+export const truhe = (z: Zufall, f = 185): Mono => filter(schlage(z, 2.2, [{ f, t60: 0.08, a: 1 }, { f: f * 1.7, t60: 0.06, a: 0.7 }, { f: f * 2.9, t60: 0.04, a: 0.4 }]), 'tp', 1200, 0.6);
+
+/** Hand, die eine Münze fängt: Fleisch auf Metall, ein weicher, kurzer Klaps. */
+export function hand(z: Zufall): Mono {
+  const n = sek(0.06), x = eins(filter(filter(rosa(n, z), 'tp', 1500, 0.7, false, 2), 'hp', 220));
+  return auf(x.map((v, i) => v * Math.min(1, i / 50) * Math.exp(-i / 520) * Math.min(1, (n - i) / 400)));
+}
+
+/** Erdboden: weicher, kurzer Tupfer, auf dem eine Münze kaum nachklingt. */
+export function erde(z: Zufall): Mono {
+  const n = sek(0.05), x = eins(filter(filter(rosa(n, z), 'tp', 700, 0.7, false, 2), 'hp', 110));
+  return auf(x.map((v, i) => v * Math.min(1, i / 60) * Math.exp(-i / 420) * Math.min(1, (n - i) / 300)));
+}
+
+/**
+ * Flug: Der Fingernagel schnippt die Münze, sie singt mit ihren hohen Schwingungen und flackert beim Drehen. Jede Schwingung hat ihr
+ * eigenes Abstrahlbild, darum flackert jede verschieden stark und zu anderer Zeit; die Drehung ist nicht ganz gleichmäßig.
+ */
+export function flug(z: Zufall, m: Muenze, dauer: number): Mono {
+  const n = sek(dauer), y = mono(n), dreh = mono(n), eier = kurve(n, z, 24); let ph = z.von(0, 3);
+  for (let i = 0; i < n; i++) { ph += (Math.PI * 2 * (27 - 7 * (i / n)) * Math.exp(0.22 * eier[i])) / SR; dreh[i] = ph; }
+  for (const x of m.moden) {
+    if (x.f > 15000) continue;
+    const v = x.f / m.f, tief = v < 1.2, a = (tief ? 0.12 : v < 3.4 ? 1 : v < 5 ? 0.22 : 0.1) * z.von(0.65, 1), t60 = tief ? 0.2 : z.von(0.55, 0.85) / (v / 1.6) ** 0.5, w = (2 * Math.PI * x.f) / SR, start = z.von(0, 6.28), lage = z.von(0, 3.14), stark = z.von(0.55, 0.92), mal2 = z.wahl([1, 1, 2]);
+    for (let i = 0; i < n; i++) y[i] += a * Math.sin(w * i + start) * Math.exp((-6.908 * i) / SR / t60) * (1 - stark * Math.sin(mal2 * dreh[i] + lage) ** 2);
+  }
+  const s = auf(y.map((v, i) => v * Math.min(1, i / 12) * klemme((n - i) / 240, 0, 1)), 0.55);
+  return plus(s, tick(z, m, 0.09, 0.8), 0, 0.8);
+}

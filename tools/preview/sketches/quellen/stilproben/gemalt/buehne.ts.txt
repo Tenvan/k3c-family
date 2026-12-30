@@ -1,0 +1,73 @@
+// Gemeinsame Bühne des gemalten Looks. Vertrag und Beispiel: buehne-info.txt.
+import { Bild, type RGB, glatt, hex, klemme, mix, zufall } from '../lib';
+import { halm, reihe, strich } from './pinsel'; import { voegel } from './buehne-voegel'; import { abschluss } from './buehne-abschluss'; import { leuteStaende } from './buehne-atem'; import { wolkengrund } from './buehne-wolken'; import type { Tag } from './farben';
+import { TAG, W, H, WARM, PORTAL, SP, SW, SH, VY, VH, ebenen, eigenfarbe, leuteAmFeuer, type Ebenen, type Zeit, type Platz } from './buehne-lager';
+import { BUESCHEL, VORN_K } from './malen'; import { wasserMalen, type Bahn } from './buehne-wasser';
+import { blaetter, bodendunst, flackern, flamme, funken, kreis, portal, portalglut, rauch, setzeDauer, staub, wuermer } from './buehne-leben';
+import { beleuchteSzene, dunstSchein, feldAuf, figurSchatten, figurSetzen, lichtfeld, type Feld, type Figur, type Licht, type Stand } from './buehne-licht';
+export { film, platzNehmen } from './buehne-film'; export { nahaufnahme } from './buehne-nah'; export { setzeDauer, kreis, flackern, flamme, funken, rauch, bodendunst } from './buehne-leben';
+export type { Zeit, Platz, Figur, Licht, Tag }; export const GEH = 626, TAGE = TAG;
+export interface Einsatz { platz?: Platz; figuren?: { f: Figur; x: number; y?: number; spiegel?: boolean; dunkel?: Figur; deck?: number }[]; lichter?: Licht[]; hinten?: (z: Bild) => void; vorn?: (z: Bild) => void; beben?: [number, number]; hell?: number; /** false = Portal zu (nur nachts sichtbar) */ portal?: boolean; /** Stärke der eigenen Lichter der Bühne (Feuer, Fackeln), Standard 1 */ feuer?: number; /** false = Lager ohne die drei Leute */ leute?: boolean; /** true = Wolken ziehen langsam, auch vor dem Mond (kostet beim ersten Mal rund eine Minute je Zeit und Platz) */ wolken?: boolean }
+const GOLD = hex('#ffb35c'), LILA = hex('#a03aa0'), MAG = hex('#c04ab0'), PINK = hex('#e24fbd'), WURM = hex('#d8e87a');
+/** Fackeln und Turmfeuer: x, y, Reichweite, Stärke, Flammenhöhe, halbe Breite. */
+const FACKELN = [[958, 540, 235, 0.42, 19, 5], [1470, 530, 185, 0.5, 19, 5], [1656, 572, 185, 0.5, 19, 5], [1594, 439, 175, 0.5, 14, 6]] as const, FX = 1290;
+let arbeit: Bild | null = null;
+
+/** Vorderste Strahlen: zwischen den vorgerechneten Phasen gemischt, wie S.strahlen mit dunkel 0,05. */
+function strahlenLegen(P: Tag, E: Ebenen, z: Float32Array, t: number): void {
+  const p = t * SP, a = Math.floor(p) % SP, b = (a + 1) % SP, f = p - Math.floor(p), A = a * SW * SH, B = b * SW * SH, S = E.strahl, M = E.maske, kk = 1 / (P.strahlK * VORN_K);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const i = y * SW + x; if (!M[i]) continue; const q = (S[A + i] * (1 - f) + S[B + i] * f) / 65535, m = M[i] / 255, s = (q * kk) / m, dk = 1 - 0.05 * m * klemme(1 - s * 1.6), k = (y * W + x) * 4; for (let c = 0; c < 3; c++) { const v = z[k + c] * dk, g = P.strahl[c] + (P.glanz[c] - P.strahl[c]) * q * 0.45, w = v > 1 ? 1 : v; z[k + c] = (1 - (1 - w) * (1 - g * q)) * 0.6 + (v + ((v > g ? v : g) - v) * q) * 0.4; } }
+}
+/** Licht im Wald für Figuren: 1 = Strahl oder freie Wiese, 0 = tiefer Schatten. */
+export function waldlicht(zeit: Zeit, platz: Platz = 'lager'): (x: number, y: number) => number {
+  const E = ebenen(zeit, platz); return (x, y) => { const u = klemme(x / 2, 0, 478), v = klemme(y / 2, 0, 358), a = u | 0, b = v | 0, p = u - a, q = v - b, i = b * 480 + a, l = (F: Float32Array) => (F[i] * (1 - p) + F[i + 1] * p) * (1 - q) + (F[i + 480] * (1 - p) + F[i + 481] * p) * q; return mix(glatt(0.05, 0.62, l(E.lies)) * 0.95 + 0.05 * l(E.frei), 1, glatt(600, 790, x)); };
+}
+function uferLegen(z: Bild, u: Float32Array): void { const d = z.d; for (let i = 0, k = VY * W * 4; i < u.length; i += 4, k += 4) { const a = u[i + 3]; if (a <= 0) continue; const r = 1 - a; d[k] = u[i] + d[k] * r; d[k + 1] = u[i + 1] + d[k + 1] * r; d[k + 2] = u[i + 2] + d[k + 2] * r; } }
+function gras(P: Tag, z: Bild, bl: number[], t: number, F: Feld | null): void {
+  const G = TAG.menue.gras; BUESCHEL.forEach(([x, h], j) => { const r = zufall(x), wind = 2.6 * kreis(t, 2, x / 500) + 1.3 * kreis(t, 3, x / 210), l = F ? [...feldAuf(F, x, 628)].slice(0, 3) : null; for (let i = 0; i < 14; i++) { const s = (r() - 0.5) * 2, y = 634 + r() * 3, hh = h * (0.5 + r() * 0.6), e = r() * 0.03; halm(z, x + s * h * 0.35, y, hh, s * h * 0.55 + wind, 1 + h / 40, (u) => { const c = reihe(P.gras, 0.05 + bl[j] * (0.1 + 0.55 * u * u) + e); if (!l) return c; const g = reihe(G, 0.25 + 0.4 * u); return [c[0] + g[0] * l[0] * 1.3, c[1] + g[1] * l[1] * 1.3, c[2] + g[2] * l[2] * 1.3]; }); } });
+}
+/** Schilf vorn und Ast rechts oben wiegen im Wind: Verschiebung wächst mit dem Abstand vom Fuß. */
+function schilfLegen(z: Bild, V: Uint8Array, t: number): void {
+  const d = z.d, F = 1 / 255; for (let y = 0; y < H; y++) { const unten = y > 560, h = klemme((H - y) / 400); if (!unten && y > 330) continue; for (let x = unten ? 0 : 1440; x < W; x++) { if (unten && y < 1000 && x > 760 && x < 1220) continue; let sx = x, sy = y; if (unten) sx -= 11 * h * h * (0.4 + W1[x] * 0.7 + 0.35 * W2[x]); else { const q = klemme((W + 40 - x) / 480); sy -= 5 * q * q * (AST[0] + 0.4 * W3[x]); sx -= 1.5 * q * AST[1]; }
+    if (sy < 0) sy = 0; else if (sy > H - 1.001) sy = H - 1.001; if (sx < 0) sx = 0; else if (sx > W - 1.001) sx = W - 1.001; const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, A = (y0 * W + x0) * 4, a0 = V[A + 3], a1 = V[A + 7], a2 = V[A + W * 4 + 3], a3 = V[A + W * 4 + 7]; if (!(a0 | a1 | a2 | a3)) continue; const g0 = (1 - fx) * (1 - fy) * F, g1 = fx * (1 - fy) * F, g2 = (1 - fx) * fy * F, g3 = fx * fy * F, C = A + W * 4, i = (y * W + x) * 4, r = 1 - (a0 * g0 + a1 * g1 + a2 * g2 + a3 * g3); for (let c = 0; c < 3; c++) d[i + c] = V[A + c] * g0 + V[A + 4 + c] * g1 + V[C + c] * g2 + V[C + 4 + c] * g3 + d[i + c] * r; } }
+  void t;
+}
+const W1 = new Float32Array(W), W2 = new Float32Array(W), W3 = new Float32Array(W), AST = [0, 0]; const wind = (t: number) => { for (let x = 0; x < W; x++) { W1[x] = kreis(t, 1, x / 900); W2[x] = kreis(t, 2, x / 420 + 0.3); W3[x] = kreis(t, 2, x / 700); } AST[0] = kreis(t, 1, 0.1); AST[1] = kreis(t, 2, 0.4); };
+/** Eigene Lichter der Bühne zu diesem Zeitpunkt. */
+function eigeneLichter(n: boolean, platz: Platz, t: number, e: Einsatz): { L: Licht[]; bahn: Bahn[] } {
+  const L: Licht[] = [], bahn: Bahn[] = [], k = e.feuer ?? 1; if (platz === 'lager' && k > 0) { const f = flackern(t) * k; L.push({ x: FX, y: 600, r: (n ? 350 : 225) + 14 * (f - 1), farbe: WARM, k: (n ? 0.74 : 0.5) * f }); if (n) { bahn.push({ x: FX, f: WARM, k: 0.5 * k, b: 30 }); FACKELN.forEach(([x, y, r, q], i) => { const g = flackern(t, 0.21 * (i + 1)) * k; L.push({ x, y, r, farbe: WARM, k: q * g }); bahn.push({ x, f: WARM, k: 0.3 * k, b: x > 1590 && x < 1600 ? 20 : 16 }); }); } }
+  if (n && e.portal !== false) { const g = 1 + 0.1 * kreis(t, 3, 0) + 0.06 * kreis(t, 5, 0.4); L.push({ x: PORTAL, y: 552, r: 340, farbe: LILA, k: 0.62 * g }, { x: PORTAL - 30, y: 622, r: 240, farbe: MAG, k: 0.85 * g }); bahn.push({ x: PORTAL, f: PINK, k: 0.7, b: 44 }); } return { L, bahn };
+}
+const warmRauch = (n: boolean, P: Tag): [RGB, RGB] => (n ? [hex('#3a3440'), hex('#4a6478')] : [hex('#6d6a72'), P.dunstSonne]);
+/** Was ein Bild ausmacht: Farben, Ebenen, Strahlen, Leute. rahmen() nimmt die drei festen Tageszeiten, szene-sonnenlauf.ts baut sich Zwischenstände. */
+export interface Kulisse { P: Tag; E: Ebenen; nacht: boolean; platz: Platz; strahlen: (z: Float32Array, t: number) => void; wald: (x: number, y: number) => number; leute: (t: number) => Stand[]; staub: RGB; /** eigener Grund je Bild statt E.grund */ grund?: (z: Float32Array, t: number) => void }
+export function kulisse(zeit: Zeit, platz: Platz): Kulisse { const P = TAG[zeit], E = ebenen(zeit, platz), n = zeit === 'nacht'; return { P, E, nacht: n, platz, strahlen: (z, t) => strahlenLegen(P, E, z, t), wald: waldlicht(zeit, platz), leute: (t) => leuteStaende(leuteAmFeuer(zeit), t, n ? flackern(t) : 1), staub: zeit === 'abend' ? hex('#ffe9b4') : hex('#fff4da') }; }
+/** Ein fertiges Bild 1920x1080. t = 0..1 im Kreis. */
+export const rahmen = (zeit: Zeit, t: number, e: Einsatz = {}): Bild => { const K = kulisse(zeit, e.platz ?? 'lager'); if (e.wolken) K.grund = (z, u) => wolkengrund(zeit, K.platz, u, z); return malen(K, ((t % 1) + 1) % 1, e); };
+export function malen(K: Kulisse, t: number, e: Einsatz = {}): Bild {
+  const { P, E, nacht: n, platz, wald } = K, z = (arbeit ??= new Bild(W, H)); if (K.grund) K.grund(z.d, t); else z.d.set(E.grund); K.strahlen(z.d, t);
+  const { L: eigen, bahn } = eigeneLichter(n, platz, t, e), fremd = e.lichter ?? [], alle = [...eigen, ...fremd], F = lichtfeld(alle, W, 744), farbe = F || (e.hell ?? 1) > 1 ? eigenfarbe(platz) : null;
+  if (F && farbe) beleuchteSzene(z.d, W, 0, F, farbe, 740);
+  if (n) for (const [x, y] of E.info.fenster) glimmen(z, x, y, 26, WARM, 0.6 * (0.92 + 0.08 * kreis(t, 5, x / 37)), 0.5); for (const [x, y] of E.info.luken) { strich(z, x, y - 1, 1.57, 8, 2.2, P.fenster, n ? 0.95 : 0.8, 2, { form: 2, var: 0 }); if (n) glimmen(z, x, y, 34, WARM, 0.6, 0.4); }
+  if (n && e.portal !== false) { const g = 1 + 0.12 * kreis(t, 3, 0) + 0.07 * kreis(t, 5, 0.4); portal(z, t, PORTAL, 624, E.steine, E.info.steinX, E.info.steinY); glimmen(z, PORTAL, 552, 175, LILA, 0.85 * g, 0.12); glimmen(z, PORTAL, 552, 96, PINK, 0.55 * g, 0.02); bodendunst(z, t, PORTAL - 4, 616, 130, 14, hex('#6a3c84'), 0.5, 27); }
+  e.hinten?.(z);
+  if (platz === 'lager' && (e.feuer ?? 1) > 0) { flamme(z, t, FX, 621, 21, 10, 3); if (n) FACKELN.forEach(([x, y, , , h, b], i) => flamme(z, t, x, y + (h < 19 ? 4 : 1), h, b, 5 + i)); }
+  if (platz === 'lager' && e.leute !== false) for (const s of K.leute(t)) figurSetzen(z, P, s, [...eigen.map((l) => ({ ...l, k: l.k * (n ? 0.75 : 0.3) })), ...fremd]);
+  const ST = (e.figuren ?? []).map((q) => ({ f: q.f, dunkel: q.dunkel, x: q.x, y: q.y ?? GEH, spiegel: !!q.spiegel, deck: q.deck })); for (const s of ST) figurSchatten(z, P, s, (n ? 0.8 : 1) * (s.deck ?? 1) * (s.x < 800 ? 0.4 + 0.6 * wald(s.x, 612) : 1)); for (const s of ST) figurSetzen(z, P, s, alle, { wald });
+  let ufer = E.ufer; if (F && farbe) { ufer = ufer.slice(); beleuchteSzene(ufer, W, VY, F, farbe, VY + VH, 1.35, true); } uferLegen(z, ufer); gras(P, z, E.info.bl, t, F);
+  e.vorn?.(z);
+  if (platz === 'lager' && (e.feuer ?? 1) > 0) { const [a, b] = warmRauch(n, P); rauch(z, t, FX, 582, a, b, n ? 0.34 : 0.5); funken(z, t, FX, 598, 140, 40, 34, 1); if (n) { FACKELN.forEach(([x, y], i) => funken(z, t, x, y - 6, 60, 16, 9, 2 + i)); glimmen(z, FX, 604, 60, GOLD, 0.35, 0.3); for (const [x, y] of FACKELN) glimmen(z, x, y, 40, GOLD, 0.35, 0.6); } }
+  if (n && e.portal !== false) portalglut(z, t, PORTAL, 548); if (F) dunstSchein(z, F, n ? 0.13 : 0.07, 744);
+  if (n) for (const w of wuermer(t)) { glimmen(z, w.x, w.y, w.r, WURM, 0.75 * w.k, 1); strich(z, w.x, w.y, 0, 1.4, 1.2, [1, 1, 0.8], 0.9 * w.k, 1, { form: 2, var: 0 }); }
+  else { const lz = (x: number, y: number) => { const i = klemme(y >> 1, 0, 359) * 480 + klemme(x >> 1, 0, 479); return E.lies[i]; }; voegel(z, t, P.burg[0]); staub(z, t, (x, y) => lz(x | 0, y | 0), K.staub); blaetter(P, z, t, wald); }
+  const hell = e.hell ?? 1; if (hell !== 1) blitzen(z, hell, farbe, n);
+  const bahnen: Bahn[] = [{ x: P.sonne.x, f: P.glanz, k: n ? 0.9 : 1, b: n ? 74 : 90 }, ...bahn, ...fremd.filter((l) => l.k > 0.12 && l.r > 40).map((l) => ({ x: l.x, f: [klemme(l.farbe[0]), klemme(l.farbe[1]), klemme(l.farbe[2])] as RGB, k: Math.min(0.9, 0.42 * l.k * Math.min(1.4, l.r / 220)), b: klemme(l.r / 9, 10, 60) }))];
+  wasserMalen(P, z, bahnen, t); wind(t); schilfLegen(z, E.schilf, t); return abschluss(P, z, e.beben?.[0] ?? 0, e.beben?.[1] ?? 0);
+}
+/** Kleiner Lichthof auf fertigem Grund, wie S.schein. */
+export function glimmen(z: Bild, x: number, y: number, r: number, f: RGB, k: number, add = 0.35): void { const d = z.d; for (let j = Math.max(0, Math.floor(y - r)); j < Math.min(z.h, y + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i < Math.min(z.w, x + r); i++) { const e = Math.hypot(i - x, j - y) / r; if (e >= 1) continue; const q = (j * z.w + i) * 4, a = (1 - e) ** 2.4 * k, l = 0.25 + 1.5 * (0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2]), m = a * (add + l * (1 - add)); d[q] += f[0] * m; d[q + 1] += f[1] * m; d[q + 2] += f[2] * m; } }
+/** hell > 1: Die ganze Szene leuchtet in ihrer Eigenfarbe auf (Blitz); hell < 1: Sie wird dunkler. */
+function blitzen(z: Bild, h: number, eigen: Float32Array | null, n: boolean): void {
+  const d = z.d, N = W * 740; if (h < 1 || !eigen) { for (let i = 0; i < N * 4; i += 4) { d[i] *= h; d[i + 1] *= h; d[i + 2] *= h; } return; } const k = h - 1, a = n ? 0.42 : 0.3, b = n ? 0.8 : 0.5; for (let i = 0; i < N * 4; i += 4) { d[i] += (eigen[i] * a * 0.86 + d[i] * b) * k; d[i + 1] += (eigen[i + 1] * a * 0.98 + d[i + 1] * b) * k; d[i + 2] += (eigen[i + 2] * a * 1.12 + d[i + 2] * b) * k; }
+}
+void setzeDauer;

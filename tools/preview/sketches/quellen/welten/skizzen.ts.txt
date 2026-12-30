@@ -1,0 +1,9 @@
+// Skizzen einer Welt einzeln einstellen: bun skizzen.ts <welt> <Name> id|Titel mit Wirkung|maßstab …
+import { baue } from './szene';
+import { weltdatei } from './welt';
+const [welt, name, ...s] = process.argv.slice(2), datei = await weltdatei(welt);
+for (const q of s) {
+  const [id, titel, m] = q.split('|'), aus = `.work/welten/${welt}-skizze-${id}.png`;
+  baue({ datei, ton: 'evening', sonne: [300, 220], dinge: [{ id: `skizzen-${welt}/${id}`, x: 960, s: Number(m) }], aus, vorn: false, feld: [320, 40, 1280, 720] });
+  if (!process.env.OHNE) { const p = Bun.spawnSync(['bun', 'tools/preview/main.ts', 'zeig', '--teil', 'bauten', '--name', `${welt}-skizze-${id}`, '--titel', `Skizze ${name}: ${titel}`, '--gruppe', 'Eigene Welten', '--welt', welt, aus]); console.log(p.stdout.toString().trim(), p.stderr.toString().trim()); }
+}

@@ -1,0 +1,21 @@
+// Gatter des Eisenstollens: genietete Pfosten, zwei Schienen, Kette und ein Trog voll Kohlen.
+import { fbm, glied, hex, klemme, kurve, mix3, zufall } from '../../tools/paint/core';
+import { EISEN, stimme } from '../../tools/paint/assets/shared/build/materials';
+import { fleck, flamme, niete, Tafel, ton } from './blatt';
+export function eisengatter(): Tafel {
+  const b = new Tafel(300, 104, 12), rost = (x: number, y: number) => mix3(fleck(ton('#515761', '#262a31', '#8b94a2'), 11, 9, 1.7)(x, y), hex('#6b4030'), 0.5 * klemme(fbm(x / 9, y / 13, 3, 8) * 3 - 1.4));
+  for (const y of [-66, -34]) b.form(glied([[-128, y, 3.4], [0, y + 0.8, 3.4], [128, y - 0.6, 3.4]]), { f: rost, rund: 3, glanz: 0.6, ao: 0.4, aoR: 3, win: 0 });
+  for (const x of [-122, -44, 44, 122]) {
+    b.form(kurve([[x - 10, 8, 1], [x - 7.4, 0, 1], [x + 7.4, 0, 1], [x + 10, 8, 1]]), { f: rost, rund: 2, glanz: 0.5, ao: 0.4 });
+    b.form([[x - 5.4, 2], [x - 4.8, -84], [x + 4.8, -84], [x + 5.4, 2]], { f: rost, rund: 2.6, glanz: 0.6, ao: 0.5, aoR: 4 });
+    b.form(kurve([[x - 7, -83, 1], [x, -99, 1], [x + 7, -83, 1]]), { f: rost, rund: 2.4, glanz: 0.9, ao: 0.4, aoR: 2 });
+    for (const y of [-66, -34]) niete(b, x, y, 2.1, stimme(EISEN, 0.8));
+  }
+  for (const [x0, x1] of [[-122, -44], [44, 122]] as const) for (let i = 0; i < 15; i++) { const t = (i + 0.5) / 15, x = x0 + (x1 - x0) * t, y = -78 + 26 * 4 * t * (1 - t) * 0.8, w = Math.atan(26 * 0.8 * 4 * (1 - 2 * t) / (x1 - x0)), c = Math.cos(w) * 3.4, s = Math.sin(w) * 3.4; b.strich([[x - c, y - s, i % 2 ? 1.1 : 0.8], [x, y + (i % 2 ? 0 : 2), i % 2 ? 1.1 : 0.9], [x + c, y + s, i % 2 ? 1.1 : 0.8]], stimme(EISEN, i % 2 ? 0.5 : 0.1), { glanz: 0.8, ao: 0.4, aoR: 1.4 }); }
+  // Kohlentrog rechts
+  b.form(kurve([[62, -18, 1], [68, 4, 1], [110, 4, 1], [116, -18, 1]]), { f: rost, rund: 4, glanz: 0.5, ao: 0.6, aoR: 4 });
+  const r = zufall(4); for (let i = 0; i < 16; i++) { const x = 66 + r() * 46, y = -19 - r() * 5; b.form(kurve([[x - 4, y + 2], [x - 2, y - 3], [x + 3, y - 2.4], [x + 4, y + 2]]), { f: hex('#2a1512'), rund: 1.4, ao: 0.3, aoR: 1.4 }).leuchte([0.5 * r() + 0.2, 0.14, 0.03]); }
+  for (const [x, h] of [[76, 15], [90, 20], [103, 13]]) flamme(b, x, -20, h, 0.9);
+  b.licht(90, -30, 74, 1.4, undefined, [1, 0.5, 0.16]);
+  return b;
+}

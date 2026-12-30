@@ -1,0 +1,226 @@
+// Entwurf: Ninja-Dojo für Sengoku. Niedriges, breites Reetdachhaus mit durchleuchteter Papierwand, Schwertständer davor und kleiner Schmiede am rechten Ende.
+// Nur Vorschlag, kein Teil des Spiels; nutzt die Bausteine der Welt Sengoku, ohne sie zu ändern.
+import { fbm, glatt, glied, hex, klemme, kurve, mix3, reihe, zufall, type Gl, type Pt } from '../../../tools/paint/core';
+import { rohr, standarte, steinlampe } from '../../../tools/paint/assets/houses-sengoku/goods';
+import { abschluss, halle } from '../../../tools/paint/assets/houses-sengoku/home';
+import { dach, fachwand } from '../../../tools/paint/assets/houses-sengoku/parts';
+import { BAMBUS, BAMBUS_ALT, FELS, INDIGO, LACK, PAPIER, ton, ZEDER, ZINNOBER } from '../../../tools/paint/assets/houses-sengoku/stuffs';
+import { Haus } from '../../../tools/paint/assets/houses/sheet';
+import { glutbett } from '../../../tools/paint/assets/houses/smithy';
+import { balken } from '../../../tools/paint/assets/houses/timber';
+import { RUSS, STAHL } from '../../../tools/paint/assets/houses/tones';
+import { amboss, hammer } from '../../../tools/paint/assets/houses/tools';
+import { FEUER } from '../../../tools/paint/assets/shared/build/flames';
+import { fussgras } from '../../../tools/paint/assets/shared/build/greenery';
+import { DUNKEL, GOLD, LEINEN, MOOS, SEIL, stimme, type Ton } from '../../../tools/paint/assets/shared/build/materials';
+
+const REET = ton('#7d6f58', '#3a3229', '#c0aa7c');
+const GRIFF = ton('#26304a', '#121828', '#4c5c84');
+/** Halle und Dach: Mitte x, halbe Breite der Wand, Boden der Veranda, Traufe, First. */
+const X = -38, W = 124, VERANDA = -14, TRAUFE = -90, FIRST = -152;
+
+/** Bambus hinter dem Haus: Halme mit hängendem Laub. */
+function bambushain(h: Haus, x0: number, x1: number, n: number, hoch: number, seed: number): void {
+  const r = zufall(seed), spitzen: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const x = x0 + ((x1 - x0) * (i + 0.3 + r() * 0.4)) / n, l = hoch * (0.74 + r() * 0.3), nx = (r() - 0.35) * 20;
+    rohr(h, x, 4, x + nx, -l, 2.3 + r() * 0.9, seed + i, i % 3 ? BAMBUS : ton('#6f8246', '#34461f', '#a9b86c'));
+    for (let k = 0; k < 5; k++) spitzen.push([x + nx * (0.5 + k * 0.12) + (r() - 0.5) * 8, -l * (0.55 + k * 0.115), 0.8 + r() * 0.5]);
+  }
+  spitzen.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, g] of spitzen) for (let k = 0; k < 13; k++) {
+    const s = r() < 0.5 ? -1 : 1, a = 0.5 + r() * 0.9, l = (8 + r() * 8) * g, px = x + s * r() * 13 * g, py = y + (r() - 0.6) * 12;
+    h.strich([[px, py, 0.5], [px + (s * Math.cos(a) * l) / 2, py + (Math.sin(a) * l) / 2, 1.5 * g], [px + s * Math.cos(a) * l, py + Math.sin(a) * l, 0.2]], stimme(ton('#4d7440', '#1c3524', '#a7b862'), (r() - 0.45) * 1.7), { rund: 1, ao: 0.25, aoR: 2 });
+  }
+}
+
+/** Lage auf dem Dach: u quer -1..1, v vom First (0) zur Traufe (1); oben steil, unten weit ausgestellt. */
+const HALB_FIRST = 82, HALB_TRAUFE = 160;
+const ort = (u: number, v: number): [number, number] => [X + u * (HALB_FIRST + (HALB_TRAUFE - HALB_FIRST) * (0.16 * v + 0.84 * v ** 2.1)), TRAUFE + (FIRST - TRAUFE) * (1 - v) ** 0.92 + 5 * v * (1 - u * u) * 0.6 - 3 * Math.abs(u) ** 5 * v];
+
+/** Dickes, altes Reetdach mit Moos; vorn die geschnittene Kante. */
+function reetdach(h: Haus): void {
+  const r = zufall(41), N = 14, rand = Array.from({ length: N + 1 }, (_v, i) => ort(-1 + (2 * i) / N, 1)), dick = 11;
+  // Schatten und Sparren unter der Traufe
+  h.form([...rand, [X + W + 6, TRAUFE + 20], [X - W - 6, TRAUFE + 20]], { f: stimme(ZEDER, -1), rund: 3, lk: 0.45, ao: 0.4, aoR: 5 });
+  for (let i = 0; i <= 22; i++) { const u = -0.93 + (1.86 * i) / 22, [x, y] = ort(u, 1); h.strich([[X + klemme(x - X, -W - 8, W + 8), TRAUFE + 19, 1.5], [x * 0.99 + X * 0.01, y + dick, 1.9]], stimme(ZEDER, i % 2 ? -0.1 : -0.4), { ao: 0.5, aoR: 2, lk: 0.7 }); }
+  // Schnittkante der Traufe
+  h.form(kurve([...rand.map(([x, y], i): Pt => [x, y - 2, i % N ? 0 : 1]), ...rand.slice().reverse().map(([x, y], i): Pt => [X + (x - X) * 0.985, y + dick, i % N ? 0 : 1])], true, 3), { f: (x, y) => stimme(REET, (fbm(x / 1.8, y / 9, 2, 5) - 0.5) * 2.2 - 0.35), rund: 5, ao: 0.7, aoR: 7, win: 1.57 });
+  for (let i = 0; i < 210; i++) { const [x, y] = ort(-0.985 + r() * 1.97, 1), a = y + 1 + r() * 4; h.strich([[x, a, 0.7], [x + (r() - 0.5), a + 4 + r() * 5, 0.5]], stimme(REET, (r() - 0.4) * 1.5), { a: 0.8, ao: 0 }); }
+  // Fläche
+  const flaeche: Pt[] = [];
+  for (let i = 0; i <= 8; i++) flaeche.push([...ort(-1, i / 8), i % 8 ? 0 : 1] as Pt);
+  for (let i = 1; i < N; i++) flaeche.push([...ort(-1 + (2 * i) / N, 1)] as Pt);
+  for (let i = 8; i >= 0; i--) flaeche.push([...ort(1, i / 8), i % 8 ? 0 : 1] as Pt);
+  const moos = (x: number, y: number) => glatt(0.46, 0.6, fbm(x / 30 + 4, y / 15, 3, 8) + 0.1 * glatt(FIRST, TRAUFE, y));
+  h.form(kurve(flaeche, true, 4), { f: (x, y) => mix3(stimme(REET, (fbm(x / 4, y / 22, 3, 6) - 0.5) * 1.6 - 0.15), MOOS, 0.7 * moos(x, y)), rund: 9, ao: 0.6, aoR: 6, win: 1.57 }).neige(0, -0.32);
+  const halme = Array.from({ length: 1500 }, () => [r() * 2 - 1, Math.sqrt(r()) * 0.98]).sort((a, b) => a[1] - b[1]);
+  for (const [u, v] of halme) {
+    const [x, y] = ort(u * 0.985, v), [x1, y1] = ort(u * 0.985, Math.min(1.02, v + 0.1 + r() * 0.1)), stufe = (v * 4) % 1;
+    h.strich([[x, y, 0.8], [(x + x1) / 2, (y + y1) / 2, 1.15], [x1 + (r() - 0.5), y1, 0.4]], mix3(stimme(REET, (r() - 0.5) * 1.7 + (stufe < 0.2 ? -0.5 : 0.12)), mix3(MOOS, [0.58, 0.68, 0.28], 0.2 + r() * 0.7), 0.75 * moos(x, y) * (r() < 0.8 ? 1 : 0)), { rund: 1, ao: 0.16, aoR: 1.4 });
+  }
+}
+
+/** First: Rindenhaube, Bambusstangen und gekreuzte Reiter; an den Enden hohe Kreuzhölzer mit Eisenspitzen. */
+function first(h: Haus): void {
+  const l = X - HALB_FIRST - 5, r = X + HALB_FIRST + 5, y = FIRST;
+  h.form(kurve([[l, y + 8, 1], [l + 3, y - 6, 1], [X, y - 5], [r - 3, y - 6, 1], [r, y + 8, 1], [X, y + 9]], true, 6), { f: (a, c) => stimme(ZEDER, (fbm(a / 7, c / 2, 2, 12) - 0.5) * 1.6 - 0.5), rund: 5, ao: 0.7, aoR: 6, win: 0 });
+  for (const v of [6, -1]) rohr(h, l - 3, y + v, r + 3, y + v, 1.9, 70 + v, BAMBUS_ALT);
+  for (let i = 0; i <= 7; i++) { const x = l + 13 + ((r - l - 26) * i) / 7; for (const q of [-1, 1]) balken(h, [x - q * 6.5, y + 13, x + q * 4, y - 11], 1.8, 80 + i * 3 + q, ZEDER); h.strich([[x - 3, y - 4, 1.1], [x + 3, y - 4, 1.1]], SEIL, { ao: 0.4, aoR: 1.4 }); }
+  for (const q of [-1, 1]) {
+    const x = q < 0 ? l + 2 : r - 2;
+    for (const s of [-1, 1]) { balken(h, [x - s * 11, y + 15, x + s * 11, y - 25], 2.9, 110 + q + s * 2, LACK); h.form(glied([[x + s * 9.4, y - 22, 3], [x + s * 12.4, y - 28, 2]]), { f: stimme(STAHL, 0.2), rund: 2, glanz: 0.7, ao: 0.4, aoR: 2 }); }
+    for (const v of [-2, 1, 4]) h.strich([[x - 5, y - 4 + v, 1], [x + 5, y - 5 + v, 1]], SEIL, { ao: 0.5, aoR: 1.4 });
+  }
+}
+
+/** Schattenriss eines knienden Kriegers dicht hinter dem Papier, Kopf 21 hoch wie beim Ninja; unten schneidet die Wandkante ihn ab. Er hält sein neues Schwert prüfend vor sich. */
+function kniender(h: Haus, x: number, y: number, kante: number): void {
+  const k = 1.46, P = (p: Pt[]): Pt[] => p.map(([a, c, e]) => [x + a * k, Math.min(kante, y + c * k), e]), L = (p: Gl[]): Gl[] => p.map(([a, c, w]) => [x + a * k, y + c * k, w * k]);
+  const riss = (p: [number, number][]) => h.form(p, { f: [0.1, 0.04, 0.03], rund: 1, ao: 0, a: 0.97 }).leuchte([0.09, 0.03, 0.012]);
+  // Rumpf sitzt auf den Fersen, Knie nach vorn
+  riss(kurve(P([[-17, 0, 1], [-18, -6], [-13, -12], [-11, -16], [-12, -24], [-10.6, -30], [-5, -34], [-3, -37], [3.4, -37], [5, -33.6], [9.4, -29.6], [8.4, -20], [10, -13], [20, -10], [25, -4], [24, 0, 1]]), true, 5));
+  riss(glied(L([[0, -33, 3.7], [0.4, -39, 3.4]]), 3));
+  // Kopf im Profil: Stirn, Nase, Kinn; hinten der hochgebundene Zopf
+  riss(kurve(P([[-6, -41], [-6.6, -46.5], [-2.4, -51], [3.2, -50.6], [6, -47.6], [6.2, -45.4], [8, -43, 1], [6.2, -42.2], [6, -39], [3.4, -36.8], [-1, -37]]), true, 5));
+  riss(glied(L([[-3.4, -50, 1.3], [-6.6, -52.6, 1.7], [-10.4, -50, 0.5]]), 4));
+  // Beide Hände am Griff, die Klinge steigt schräg vor dem Gesicht auf
+  riss(glied(L([[3, -29, 3], [10, -25.5, 2.6], [17, -28.4, 2.1]]), 4));
+  riss(glied(L([[15, -24, 1.3], [20.8, -32.4, 1.3]]), 3));
+  riss(glied(L([[18.9, -33, 0.8], [23.1, -30.6, 0.8]]), 3));
+  riss(glied(L([[21, -32.6, 1.05], [26.2, -39, 1.05], [30, -45.4, 0.9], [32, -52, 0.15]]), 5));
+}
+
+/** Schiebewand aus Papier, tief bernsteinfarben durchleuchtet; Schatten liegen hinter dem Gitter. */
+function lichtwand(h: Haus, x0: number, x1: number, y: number, hoch: number, n: number): void {
+  const w = (x1 - x0) / n, lampe: [number, number] = [x0 + (x1 - x0) * 0.36, y - hoch * 0.5];
+  h.form([[x0, y], [x0, y - hoch], [x1, y - hoch], [x1, y]], { f: (a, c) => { const v = 0.5 + 0.2 * fbm(a / 7, c / 9, 2, 5); return [v, v * 0.68, v * 0.36]; }, rund: 1, ao: 0.4, aoR: 3, lk: 0.8, win: 0 });
+  h.leuchte((a, c) => { const d = Math.hypot((a - lampe[0]) / 92, (c - lampe[1]) / 44), v = 0.3 + 0.62 * Math.exp(-(d ** 1.7)) - 0.1 * fbm(a / 9, c / 12, 2, 7); return [v, v * (0.42 + 0.26 * Math.exp(-d)), v * (0.1 + 0.16 * Math.exp(-d * 1.4))]; });
+  kniender(h, x0 + 24, y + 30, y);
+  for (let i = 0; i < n; i++) {
+    const a = x0 + w * i, holz = stimme(LACK, 0.1);
+    for (let k = 1; k < 4; k++) h.strich([[a + (w * k) / 4, y, 0.6], [a + (w * k) / 4, y - hoch, 0.6]], holz);
+    for (let k = 1; k < 6; k++) h.strich([[a, y - (hoch * k) / 6, 0.6], [a + w, y - (hoch * k) / 6, 0.6]], holz);
+    for (const q of [a + 1.2, a + w - 1.2]) balken(h, [q, y, q, y - hoch], 1.5, 20 + i * 2 + q, LACK);
+  }
+  for (const v of [0, hoch]) balken(h, [x0 - 2, y - v, x1 + 2, y - v], 2, 30 + v, LACK);
+}
+
+/** Ein Katana, Griff rechts bei (x, y), `l` lang, Schneide nach oben auf der Außenseite der Krümmung; blank oder in der Scheide aus Lack. */
+function katana(h: Haus, x: number, y: number, l: number, griff: Ton, scheide?: Ton): void {
+  const bogen = (t: number) => y - l * 0.075 * (1 - (2 * t - 1) ** 2) - l * 0.02 * t, d = 2.5;
+  if (scheide) {
+    h.form(glied(Array.from({ length: 7 }, (_v, i): Gl => [x - (l * i) / 6, bogen(i / 6), d * (1 - i * 0.03)]), 4), { f: (a, c) => stimme(scheide, 0.1 + (bogen((x - a) / l) - c) * 0.35), rund: 2, ao: 0.75, aoR: 4, glanz: 0.7, win: 0 });
+    for (const t of [0.03, 0.34, 0.96]) h.strich([[x - l * t, bogen(t) - d, 1.2], [x - l * t, bogen(t) + d, 1.2]], GOLD.g, { glanz: 0.8 });
+  } else {
+    // Blanke Klinge: dunkler Rücken innen, Stahl, helle Schneide außen; vorn läuft sie spitz zu
+    const zug = (v: number, w: number): Gl[] => Array.from({ length: 11 }, (_v, i): Gl => { const t = i / 10; return [x - l * t, bogen(t) + v * (1 - t ** 6), w * (i > 9 ? 0.15 : i > 8 ? 0.75 : 1)]; });
+    h.form(glied(zug(0, 2.1), 4), { f: hex('#7f96b4'), rund: 1.4, ao: 0.85, aoR: 5, win: 0, lk: 0.6 });
+    h.strich(zug(1.1, 1.1), hex('#3c4d6c'), { lk: 0.4 }).strich(zug(-0.9, 1.2), hex('#e2ecf6'), { glanz: 1, lk: 0.8 });
+  }
+  const e: [number, number] = [x + 22, y + 3.4];
+  h.form(glied([[x + 2, y, 2.3], [x + 12, y + 1.4, 2], [e[0], e[1], 2.3]]), { f: stimme(griff, 0.1), rund: 1.8, ao: 0.6, aoR: 3 });
+  for (let k = 0; k < 4; k++) h.strich([[x + 5 + k * 4.2, y - 1.4 + k * 0.6, 0.8], [x + 7 + k * 4.2, y + 2.6 + k * 0.6, 0.8]], stimme(LEINEN, 0.5));
+  h.form(glied([[x + 0.6, y - 3.6, 1.5], [x + 0.3, y + 3.6, 1.5]]), { f: GOLD.h, rund: 1.2, glanz: 0.9, ao: 0.6, aoR: 2 });
+}
+
+/** Ständer auf der Veranda mit drei Katanas: Bodenbrett und zwei niedrige Pfosten mit Gabeln, bewusst ohne Querholz oben. Alle Griffe liegen vor der hellen Papierwand. */
+function schwertstaender(h: Haus, x: number, y: number, b: number): void {
+  const S: [Ton, Ton?][] = [[ZINNOBER], [GRIFF, ton('#a92c20', '#541410', '#e88468')], [INDIGO]], hoch = 52;
+  h.form(kurve([[x - b - 13, y, 1], [x - b - 10, y - 5], [x + b + 10, y - 5], [x + b + 13, y, 1]], true, 4), { f: stimme(LACK, 0.35), rund: 2, ao: 0.6, aoR: 4, glanz: 0.4 });
+  for (const q of [-1, 1]) balken(h, [x + q * b, y - 4, x + q * b, y - hoch], 2.1, 120 + q, LACK, { glanz: 0.3 });
+  for (const [i, [griff, scheide]] of S.entries()) {
+    const Y = y - 11 - i * 16.5;
+    for (const q of [-1, 1]) h.form(kurve([[x + q * b - 2.4, Y + 1.5, 1], [x + q * b + 2.4, Y + 1.5, 1], [x + q * b + 4, Y + 5], [x + q * b, Y + 7], [x + q * b - 4, Y + 5]], true, 4), { f: stimme(LACK, 0.5), rund: 1.6, ao: 0.4, aoR: 2 });
+    katana(h, x + b + 2, Y, 2 * b + 12, griff, scheide);
+  }
+}
+
+/** Schleifstein in einem Bock mit Kurbel, darunter der Wassertrog. */
+function schleifstein(h: Haus, x: number, y: number, r: number): void {
+  for (const q of [-1, 1]) balken(h, [x - q * 4, y - r - 9, x + q * 17, y + 1], 2.4, 140 + q, ZEDER);
+  h.form(kurve([[x - 17, y - 1, 1], [x - 19, y - 10, 1], [x + 19, y - 10, 1], [x + 17, y - 1, 1]], true, 3), { f: stimme(ZEDER, 0.1), rund: 3, ao: 0.6, aoR: 4 });
+  const m = y - r - 8;
+  h.form(Array.from({ length: 26 }, (_v, i): [number, number] => [x + Math.cos(i * 0.2417) * r * 0.94, m + Math.sin(i * 0.2417) * r]), { f: (a, c) => stimme(FELS, 0.25 + Math.sin(Math.hypot(a - x, c - m) * 1.5) * 0.18 + (fbm(a / 3, c / 3, 2, 3) - 0.5) * 1.1), rund: 4, ao: 0.7, aoR: 5, glanz: 0.35 });
+  for (const q of [-1, 1]) balken(h, [x + q * 1.5, m, x + q * 21, y + 2], 2.3, 144 + q, ZEDER);
+  h.form(glied([[x - 1, m, 3], [x + 1, m, 3]]), { f: stimme(STAHL, 0.2), rund: 2, glanz: 0.7, ao: 0.6, aoR: 2 });
+  h.strich([[x, m, 1.4], [x + 9, m + 7, 1.4], [x + 14, m + 6, 1.7]], stimme(STAHL, -0.1), { ao: 0.6, aoR: 2, glanz: 0.5 });
+}
+
+/** Glühende Klinge auf dem Amboss: leicht gekrümmt, vorn spitz, hinten die dunkle Angel in der Zange, deren Griffe auf einem Holzklotz ruhen. (x, y) = Ansatz der Klinge. */
+function gluehklinge(h: Haus, x: number, y: number): void {
+  h.form(kurve([[x - 25, 3, 1], [x - 24, y + 10, 1], [x - 13, y + 10, 1], [x - 12, 3, 1]], true, 3), { f: stimme(ZEDER, 0.1), rund: 4, ao: 0.6, aoR: 4, win: 1.57 });
+  // Zange: zwei Schenkel, ein Niet, vorn das Maul um die Angel
+  for (const q of [-1, 1]) h.form(glied([[x - 1, y + 0.6 + q * 1.7, 1], [x - 6, y + 1.6 + q * 1.5, 1.4], [x - 9, y + 2.6, 1.3], [x - 17, y + 6 - q * 2, 1.2], [x - 27, y + 9 - q * 3.2, 1.1]], 4), { f: stimme(STAHL, q * 0.2 - 0.1), rund: 1, ao: 0.5, aoR: 2, glanz: 0.6 });
+  h.strich([[x - 9, y + 2.6, 1.7], [x - 8.6, y + 2.6, 1.7]], stimme(STAHL, 0.7), { glanz: 0.8 });
+  h.strich([[x - 5, y + 1, 1], [x + 2, y + 0.4, 1.1]], [0.2, 0.08, 0.05], { ao: 0 }).leuchte([0.3, 0.07, 0.02], 0.7);
+  // Oben die gekrümmte Schneide, unten der Rücken: höchstens drei Punkte dick
+  const n = 9, l = 42, auf = (t: number) => y - 1.3 - 5.4 * t * t, dick = (t: number) => 3 * (1 - 0.18 * t) * (t > 0.84 ? 1 - ((t - 0.84) / 0.16) ** 1.4 : 1);
+  const rand = Array.from({ length: n + 1 }, (_v, i): [number, number] => { const t = i / n; return [x + l * t, auf(t)]; }), innen = Array.from({ length: n }, (_v, i): [number, number] => { const t = (n - 1 - i) / n; return [x + l * t, auf(t) + dick(t)]; });
+  h.form([...rand, ...innen], { f: [0.62, 0.26, 0.1], rund: 0.6, ao: 0.5, aoR: 3 }).leuchte((a) => reihe(FEUER, 0.4 + 0.42 * glatt(x - 2, x + 20, a) - 0.12 * glatt(x + 26, x + l, a)), 0.85);
+}
+
+/** Offene Schwertschmiede unter eigenem Ziegeldach: Lehmofen mit Glut, Amboss mit glühender Klinge. */
+function schmiede(h: Haus): void {
+  const x = 144, o = 183;
+  fachwand(h, 2, { x0: o - 14, x1: o + 14, oben: -126, unten: -74, n: 2, seed: 160, dick: 2 });
+  for (const v of [0, 7, 14]) { h.strich([[o - 9, -115 + v, 1.7], [o + 9, -115 + v, 1.7]], DUNKEL).waehle([[o - 9, -117 + v], [o + 9, -117 + v], [o + 9, -113.5 + v], [o - 9, -113.5 + v]]).leuchte([0.42, 0.17, 0.05]); }
+  dach(h, 2, { x: o, y: -124, h: 15, first: 9, traufe: 25, wand: 14, seed: 162, ecke: 4 });
+  halle(h, 2, { x0: 92, x1: 210, oben: -70, pfosten: [208], licht: 0.5, seed: 163 });
+  h.form(kurve([[o - 27, 3, 1], [o - 27, -30], [o - 15, -54], [o + 9, -56], [o + 23, -34], [o + 24, 3, 1]], true, 7), { f: (a, c) => stimme(ton('#9a7d5c', '#54402e', '#c0a47c'), Math.sin(a * 0.4 + c * 0.15) * 0.2 - 0.3 + (fbm(a / 6, c / 6, 2, 9) - 0.5)), rund: 14, ao: 0.6, aoR: 7 });
+  h.form(kurve([[o - 19, -10, 1], [o - 19, -27], [o - 5, -40], [o + 11, -27], [o + 11, -10, 1]], true, 7), { f: RUSS, rund: 4, lk: 0.5, ao: 0.7, aoR: 5 }).leuchte((a, c) => reihe(FEUER, 0.14 + 0.4 * Math.max(0, 1 - Math.hypot(a - o + 4, c + 14) / 30)), 0.6);
+  glutbett(h, o - 4, -11, 29, 12, 19);
+  h.licht(o - 4, -22, 122, 0.95, 'glut', [1, 0.44, 0.15]);
+  dach(h, 2, { x: x + 6, y: -70, h: 27, first: 42, traufe: 74, wand: 58, seed: 165, ecke: 7 });
+  amboss(h, 122, 3, 0.86, 51, STAHL);
+  gluehklinge(h, 112, -32);
+  hammer(h, [146, 3, 0.2, 0.55], 168);
+}
+
+/** Türvorhang mit eigenem Zeichen: Mondsichel und Klinge. */
+function mondvorhang(h: Haus, x0: number, x1: number, y: number, hoch: number): void {
+  const n = 3, w = (x1 - x0) / n, m = (x0 + x1) / 2, c = y + hoch * 0.56, weiss = stimme(PAPIER, 0.3);
+  for (let i = 0; i < n; i++) { const a = x0 + w * i; h.form(kurve([[a + 0.3, y, 1], [a + w - 0.3, y, 1], [a + w - 0.6, y + hoch, 1], [a + 0.8, y + hoch - (i % 2), 1]], true, 3), { f: (p, q) => stimme(INDIGO, Math.sin((p - a) * 0.6 + i) * 0.4 - 0.25 + (q > y + hoch - 2.6 ? 0.6 : 0)), rund: 3, ao: 0.5, aoR: 3 }); }
+  h.form(kurve([[m + 5, c - 9.5, 1], [m - 4, c - 8], [m - 9, c], [m - 4, c + 8], [m + 5, c + 9.5, 1], [m + 0.5, c + 5], [m - 1.5, c], [m + 0.5, c - 5]], true, 5), { f: weiss, rund: 1, ao: 0 });
+  balken(h, [x0 - 4, y - 1, x1 + 4, y - 1], 1.7, 170, BAMBUS_ALT);
+}
+
+/** Strohpfahl für Schlagübungen mit frischen Schnitten. */
+function uebungspfahl(h: Haus, x: number, y: number, hoch: number): void {
+  balken(h, [x, y + 2, x + 1, y - hoch], 2.4, 180, ZEDER);
+  h.form(glied([[x + 0.4, y - hoch * 0.34, 6.4], [x + 0.6, y - hoch * 0.66, 7], [x + 1, y - hoch + 1, 6]]), { f: (a, c) => stimme(ton('#b7995c', '#6d5530', '#e0c88c'), (fbm(a / 1.6, c / 14, 2, 4) - 0.5) * 2), rund: 5, ao: 0.6, aoR: 4, win: 1.57 });
+  for (const v of [0.4, 0.62, 0.86]) for (const q of [0, 2]) h.strich([[x - 6.4, y - hoch * v + q, 1], [x + 7.6, y - hoch * v + q - 0.8, 1]], SEIL, { ao: 0.5, aoR: 1.6 });
+  for (const v of [0.52, 0.75]) h.strich([[x - 6, y - hoch * v - 3, 0.3], [x + 1, y - hoch * v, 1.1], [x + 7, y - hoch * v + 3.4, 0.4]], [0.24, 0.16, 0.08], { ao: 0 });
+}
+
+export function dojo(): Haus {
+  const h = new Haus(580, 250), y = VERANDA;
+  bambushain(h, -236, -168, 8, 208, 21);
+  bambushain(h, 70, 112, 4, 190, 24);
+  standarte(h, 216, 3, 146, 74, 8, 40, INDIGO);
+  // Halle mit durchleuchteter Papierwand
+  fachwand(h, 4, { x0: X - W, x1: X + W, oben: TRAUFE + 6, unten: y, n: 1, seed: 11, dick: 3 });
+  lichtwand(h, X - W + 7, X + W - 46, y - 3, 63, 4);
+  h.form([[X + W - 38, y], [X + W - 38, y - 64], [X + W - 5, y - 64], [X + W - 5, y]], { f: DUNKEL, rund: 1, lk: 0.6, ao: 0.4, aoR: 3 }).leuchte((a, c) => { const v = 0.55 * Math.exp(-(((a - X - W + 24) / 20) ** 2) - ((c - y + 22) / 30) ** 2); return [v, v * 0.55, v * 0.22]; });
+  for (const q of [X + W - 41, X + W - 3]) balken(h, [q, y, q, TRAUFE + 8], 2.6, 14 + q, LACK);
+  mondvorhang(h, X + W - 38, X + W - 6, y - 64, 31);
+  // Veranda auf Steinen; das Licht der Wand liegt auf den Bohlen
+  h.form([[X - W - 6, 4], [X - W - 6, y + 2], [X + W + 6, y + 2], [X + W + 6, 4]], { f: DUNKEL, rund: 2, lk: 0.4 });
+  for (let x = X - W, i = 0; x <= X + W; x += 31, i++) { h.form(kurve([[x - 7, 5], [x - 6, -2], [x, -5], [x + 6, -2], [x + 7, 5]], true, 4), { f: stimme(FELS, (i % 3) * 0.3 - 0.3), rund: 3, ao: 0.5, aoR: 3 }); balken(h, [x, -3, x, y], 2.6, 50 + i, ZEDER); }
+  h.form([[X - W - 9, y + 4.5], [X - W - 7, y - 3], [X + W + 7, y - 3], [X + W + 9, y + 4.5]], { f: (a, c) => stimme(ZEDER, 0.25 + (fbm(a / 16, c, 2, 3) - 0.5) * 1.2), rund: 1.6, ao: 0.5, aoR: 4, win: 0 }).neige(0, -0.3).leuchte((a) => { const v = 0.3 * Math.exp(-(((a + 58) / 90) ** 2)); return [v, v * 0.5, v * 0.16]; });
+  for (const q of [-1, 1]) balken(h, [X + q * (W + 5), y, X + q * (W + 5), TRAUFE + 12], 3.2, 60 + q, LACK);
+  schmiede(h);
+  reetdach(h);
+  first(h);
+  // Vor dem Haus
+  h.form(kurve([[X + W - 44, 5, 1], [X + W - 40, -4], [X + W - 22, -6], [X + W - 3, -4], [X + W + 1, 5, 1]], true, 5), { f: (a, c) => stimme(FELS, 0.2 + (fbm(a / 6, c / 3, 2, 8) - 0.5) * 1.2), rund: 4, ao: 0.6, aoR: 4 });
+  schwertstaender(h, -11, y - 3, 22);
+  schleifstein(h, 242, 5, 17);
+  uebungspfahl(h, -204, 4, 62);
+  steinlampe(h, -177, 4, 42, 90);
+  h.licht(-60, -36, 130, 0.42, undefined, [1, 0.56, 0.2]);
+  // Die dunkle Bodenkante endet vor dem Schleifstein, dahinter läuft nur noch Gras aus
+  abschluss(h, 2, { gras: [-226, 214], seed: 95 });
+  fussgras(h, 206, 280, 46, 96, 10);
+  return h;
+}

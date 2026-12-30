@@ -1,0 +1,30 @@
+// Ein Eingang für alle Gegner: gegnerBild(wer, { art, phase, zeit, blick }) nimmt den neu gemalten Gegner, sobald seine Datei da ist
+// (gegner-gierling.ts, gegner-goblin.ts, gegner-schuetze.ts, gegner-wolf.ts mit figur(o), WEG, DAUER), sonst den Notnagel aus leute.ts.
+import { existsSync } from 'node:fs'; import { Bild, fbm, glatt, klemme, skaliere } from '../../lib'; import { px, UNIT } from '../mass'; import { gegner as alt } from './leute';
+export type Wer = 'gierling' | 'goblin' | 'schuetze' | 'wolf'; export type Zeit = 'abend' | 'nacht' | 'menue';
+export interface GegnerWahl { art: string; phase: number; zeit: Zeit; blick?: 1 | -1; koerper?: 0 | 1 | 2; gross?: number; licht?: unknown; [k: string]: unknown }
+export interface Figur { bild: Bild; fx: number; fy: number }
+interface Modul { figur: (o: GegnerWahl) => Figur; WEG?: Record<string, number>; DAUER?: Record<string, number> }
+const da = new Map<Wer, Modul | null>();
+function lade(wer: Wer): Modul | null {
+  if (da.has(wer)) return da.get(wer)!; let m: Modul | null = null; const p = `${import.meta.dir}/gegner-${wer}.ts`;
+  if (existsSync(p) && !process.env.GEGNER_NOTNAGEL) try { const q = require(p) as Modul; if (typeof q.figur === 'function') m = q; else console.error(`🐛 gegner-${wer}.ts hat kein figur(), Notnagel`); } catch (e) { console.error(`🐛 gegner-${wer}.ts lädt nicht, Notnagel: ${(e as Error).message}`); } da.set(wer, m); return m;
+}
+/** Ist der neue Gegner schon gemalt? */
+export const neuGemalt = (wer: Wer): boolean => !!lade(wer);
+const NOT: Record<Wer, { nr: 0 | 1 | 2; h: number; breit: number }> = { gierling: { nr: 2, h: px('gierling'), breit: 1 }, goblin: { nr: 1, h: px('goblin'), breit: 1.05 }, schuetze: { nr: 0, h: px('schuetze'), breit: 0.86 }, wolf: { nr: 2, h: px('wolf'), breit: 1.5 } };
+const mass = new Map<Wer, number>();
+function notnagel(wer: Wer, o: GegnerWahl): Figur {
+  const n = NOT[wer], tod = o.art === 'tod', ph = ((o.phase % 1) + 1) % 1, blick = o.blick ?? -1, s = alt(n.nr, { phase: tod ? 0.2 : ph, zeit: o.zeit, blick }); let k = mass.get(wer);
+  if (!k) { let oben = s.bild.h; for (let i = 0; i < s.bild.w * s.bild.h; i++) if (s.bild.d[i * 4 + 3] > 0.4) { oben = (i / s.bild.w) | 0; break; } k = n.h / Math.max(8, s.fy - oben); mass.set(wer, k); }
+  k *= o.gross ?? 1; const b = skaliere(s.bild, s.bild.w * k * n.breit, s.bild.h * k), hieb = o.art === 'angriff' ? glatt(0.25, 0.45, ph) * glatt(0.95, 0.6, ph) * 22 * blick : 0;
+  if (tod) { const f = glatt(0.15, 0.95, ph); for (let y = 0, i = 0; y < b.h; y++) for (let x = 0; x < b.w; x++, i += 4) { const a = klemme((fbm(x / 9, y / 9, 3, 4) * 0.8 + 0.25 * (y / b.h) - f * 1.05) * 6 + 0.4), rand = f > 0.02 ? (1 - a) * a * 4 * b.d[i + 3] : 0; for (let c = 0; c < 4; c++) b.d[i + c] *= a; b.d[i] += rand * 0.5; b.d[i + 1] += rand * 0.12; b.d[i + 2] += rand * 0.45; } }
+  return { bild: b, fx: s.fx * k * n.breit - hieb, fy: s.fy * k };
+}
+export function gegnerBild(wer: Wer, o: GegnerWahl): Figur {
+  const m = lade(wer), blick = o.blick ?? -1; if (m) { const art = !m.WEG || o.art in m.WEG || !('lauf' in m.WEG) ? o.art : 'lauf'; try { return m.figur({ ...o, art, blick }); } catch (e) { console.error(`🐛 ${wer}/${o.art}: ${(e as Error).message}, Notnagel`); da.set(wer, null); } } return notnagel(wer, { ...o, blick });
+}
+const TEMPO: Record<Wer, number> = { gierling: 3, goblin: 4, schuetze: 3, wolf: 5 }, NOTDAUER: Record<string, number> = { lauf: 0.7, schleichen: 1.2, flucht: 0.55, raub: 1.4, angriff: 1, heulen: 2.4, tod: 1.4 };
+/** Dauer eines Umlaufs in Sekunden und Weg je Umlauf in Punkten des großen Bilds. */
+export function gegnerTakt(wer: Wer, art: string): { dauer: number; weg: number } { const m = lade(wer), dauer = m?.DAUER?.[art] ?? NOTDAUER[art] ?? 1, weg = m?.WEG?.[art] ?? (['lauf', 'flucht', 'schleichen'].includes(art) ? TEMPO[wer] * UNIT * dauer * (art === 'schleichen' ? 0.4 : 1) : 0); return { dauer, weg }; }
+if (import.meta.main) { const { speichere, lege } = await import('../../lib'); const z = new Bild(1100, 620).fuelle(() => [0.16, 0.3, 0.38, 1]); let y = 130; for (const wer of ['gierling', 'goblin', 'schuetze', 'wolf'] as const) { console.log(wer, neuGemalt(wer) ? 'neu gemalt' : 'Notnagel', gegnerTakt(wer, 'lauf')); for (let i = 0; i < 4; i++) { const f = gegnerBild(wer, { art: ['lauf', 'lauf', 'angriff', 'tod'][i], phase: [0, 0.4, 0.45, 0.5][i], zeit: 'nacht' }); lege(z, f.bild, 140 + i * 260 - f.fx, y - f.fy); } y += 150; } speichere(`${import.meta.dir}/../z-b-gegner.png`, z); }

@@ -1,186 +1,194 @@
-// Großansicht: ein Stück mit seinen Fassungen, Raster, Zeitlupe und den Nadeln offener Wünsche.
+// Großansicht eines Platzes: links groß ein Bild, Film oder Klang, unten alles, was zu dem Platz gehört (weitere Bilder,
+// Bewegungen, Ausbaustufen), rechts Werte und Wünsche.
 
-import { $, age, el, kind, last, openWishes, pieces } from './data.js';
-import { drawGrid } from './grid.js';
-import { scrollToCard } from './gallery.js';
+import { $, age, el, kind, last, sourceOf, spotAt, spots, stillOf } from './data.js';
+import { valuesOf } from './details.js';
+import { table } from './drawer.js';
+import { clear, look, show, showPins } from './medium.js';
 import { hashOf, route } from './route.js';
+import { figure } from './sprite.js';
 
-const SLOW = 0.25;
-/** Kleine Bilder werden beim Vergrößern nicht weichgezeichnet. */
-const COARSE_BELOW = 400;
+/** `spot` ist der gezeigte Platz, `key` das gewählte Bild darin, `version` seine Fassung. */
+export const view = { spot: null, key: '', version: 0, onChange: () => {}, onClose: () => {} };
+/** Werte und Ausbaustufen des gezeigten Platzes, sobald sie da sind. */
+let detail = {};
 
-/** `current` ist {code, version} oder null, `mark` die gewählte Bildstelle. */
-export const view = { current: null, mark: null, grid: false, slow: false, sound: false, onChange: () => {} };
-
-export const currentPiece = () => pieces().find((p) => p.code === view.current?.code);
-const medium = () => $('#sheet').firstElementChild;
-export const film = () => (medium()?.tagName === 'VIDEO' ? medium() : null);
-export const isPicture = () => Boolean(medium()) && medium().tagName !== 'AUDIO';
-
-export function ratio() {
-  const node = medium();
-  const width = node?.naturalWidth || node?.videoWidth;
-  return width ? width / (node.naturalHeight || node.videoHeight) : 16 / 9;
+/** Alles zu einem Platz: Stücke, danach die Ausbaustufen oder das gemalte Ding. */
+function mediaOf({ page, tile }) {
+  const own = tile.pieces.map((piece) => ({ key: piece.code, code: piece.code, title: piece.title.replace(`${page.title}: `, ''), piece }));
+  const steps = (detail.steps ?? []).map((step) => ({ key: step.code, code: step.code, title: step.title, art: step.picture && [[step.picture]], backdrop: page.backdrop, facts: step.facts }));
+  if (steps.length > 0) return [...own, ...steps];
+  if (!tile.art && own.length > 0) return own;
+  return [...own, { key: 'gemalt', code: own.length > 0 ? undefined : tile.code, title: 'Im Spiel', art: tile.art, backdrop: page.backdrop }];
 }
 
-/** Quer eingepasst; Hochformate laufen in voller Breite und lassen sich rollen. */
-export function fit() {
-  if (!isPicture()) return;
-  const { clientWidth, clientHeight } = $('#stage');
-  const width = ratio() < 1 ? Math.min(clientWidth - 16, 1920) : Math.min(clientWidth, clientHeight * ratio());
-  Object.assign($('#sheet').style, { width: `${width}px`, height: `${width / ratio()}px` });
-  $('#sheet').classList.toggle('coarse', (medium().naturalWidth || Infinity) < COARSE_BELOW);
-  showGrid();
-  showPins();
-}
+const current = () => {
+  const media = mediaOf(view.spot);
+  return media.find((medium) => medium.key === view.key) ?? media[0];
+};
 
-function showGrid() {
-  $('#grid')?.remove();
-  if (view.grid && isPicture()) $('#sheet').append(drawGrid($('#sheet').clientWidth, $('#sheet').clientHeight, ratio()));
-}
+/** Name des Ortes vor einem Wunsch zu einem Gebäude: Sein Code gilt in jeder Welt. */
+export const wishPrefix = () => (look.shown?.code?.startsWith('G') && view.spot.page.key !== 'standard' ? `${view.spot.page.title}: ` : '');
 
-export function showPins() {
-  for (const pin of document.querySelectorAll('.pin')) pin.remove();
-  if (!view.current || !isPicture()) return;
-  const put = ({ x, y }, className, text) => {
-    const pin = el('span', className, text);
-    Object.assign(pin.style, { left: `${x * 100}%`, top: `${y * 100}%` });
-    $('#sheet').append(pin);
-  };
-  for (const wish of openWishes(view.current.code)) {
-    if (wish.x !== undefined && wish.version === view.current.version) put(wish, 'pin', wish.nr);
-  }
-  if (view.mark) put(view.mark, 'pin new');
-}
-
-function load(url) {
-  const sheet = $('#sheet');
-  if (sheet.dataset.url === url) return;
-  sheet.dataset.url = url;
-  const type = kind(url);
-  const node = el(type);
-  if (type === 'video') Object.assign(node, { muted: !view.sound, loop: true, playsInline: true, autoplay: true, preload: 'auto' });
-  if (type === 'audio') Object.assign(node, { controls: true, autoplay: true });
-  node.addEventListener(type === 'video' ? 'loadedmetadata' : 'load', () => medium() === node && fit(), { once: true });
-  node.src = url;
-  if (type === 'video') node.playbackRate = node.defaultPlaybackRate = view.slow ? SLOW : 1;
-  $('#pause').textContent = 'Pause';
-  sheet.removeAttribute('style');
-  sheet.classList.toggle('sound', type === 'audio');
-  sheet.replaceChildren(node);
-  $('#stage').scrollTop = 0;
-}
-
-function describe(piece, version) {
+function describe({ piece }, version) {
+  if (!piece) return '';
   const count = piece.versions.length > 1 ? ` von ${last(piece).nr}` : '';
   return [`Fassung ${version.nr}${count}`, age(version.time), version.note].filter(Boolean).join(', ');
 }
 
 /** Knöpfe nach der Lage der Fassung; „Neuere“ leuchtet, sobald eine neue eingetroffen ist. */
-export function showButtons() {
-  const piece = currentPiece();
+function showButtons({ piece }) {
+  $('#older').hidden = $('#newer').hidden = !piece || piece.versions.length < 2;
   if (!piece) return;
-  const i = piece.versions.findIndex((v) => v.nr === view.current.version);
+  const i = piece.versions.findIndex((v) => v.nr === view.version);
   $('#older').disabled = i <= 0;
   $('#newer').disabled = i >= piece.versions.length - 1;
   $('#newer').classList.toggle('on', i < piece.versions.length - 1);
 }
 
+function thumbOf(medium) {
+  const button = el('button', 'thumb');
+  const still = stillOf(medium.piece);
+  const url = medium.piece && (last(medium.piece).small ?? last(medium.piece).url);
+  const screen = el('span', 'screen');
+  if (medium.art) screen.append(figure(medium.art, medium.backdrop, 4 / 3, 20));
+  else if (still) screen.append(Object.assign(el('img'), { alt: '', src: still }));
+  else if (url && kind(url) === 'video') screen.append(Object.assign(el('video'), { muted: true, preload: 'metadata', src: `${url}#t=0.6` }));
+  else screen.append(el('span', 'reason', medium.piece ? '♪' : 'fehlt noch'));
+  button.append(screen, el('span', '', medium.title));
+  button.title = [medium.code, medium.title].filter(Boolean).join(' ');
+  button.onclick = () => pick(medium.key);
+  return button;
+}
+
+let strip = '';
+
+/** Leiste nur, wenn es mehr als ein Bild gibt; neu gezeichnet nur bei Änderung. */
+function showStrip(media, chosen) {
+  const text = JSON.stringify(media);
+  if (text !== strip) $('#strip').replaceChildren(...media.map(thumbOf));
+  strip = text;
+  $('#strip').hidden = media.length < 2;
+  [...$('#strip').children].forEach((thumb, i) => {
+    if (media[i] === chosen) thumb.setAttribute('aria-current', 'true');
+    else thumb.removeAttribute('aria-current');
+    if (media[i] === chosen) thumb.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  });
+}
+
+function showSide(medium) {
+  const { page, section, tile } = view.spot;
+  $('#where').textContent = `${page.title}, ${section.title}`;
+  $('#slot-title').textContent = tile.title;
+  $('#effect').textContent = detail.lead ?? tile.hint ?? '';
+  const parts = [...(medium.facts?.length > 0 ? [{ title: medium.title, facts: medium.facts }] : []), ...(detail.parts ?? [])].filter((part) => part.facts.length > 0);
+  $('#values').replaceChildren(...parts.flatMap((part) => [el('h3', '', part.title), table(part.facts)]));
+  const silent = !medium.code;
+  for (const id of ['#text', '#save']) $(id).disabled = silent;
+}
+
+const addressOf = ({ page, section, tile }) => hashOf({ page: page.id, section: section.id, rest: [tile.id] });
+
 function render() {
-  const piece = currentPiece();
-  if (!piece) return close();
-  const version = piece.versions.find((v) => v.nr === view.current.version) ?? last(piece);
-  view.current.version = version.nr;
-  const type = kind(version.url);
-  $('#bar .code').textContent = piece.code;
-  $('#title').textContent = `${piece.group}: ${piece.title}`;
-  $('#place').textContent = describe(piece, version);
-  $('#slow').hidden = $('#pause').hidden = $('#sound').hidden = type !== 'video';
-  $('#grid-toggle').hidden = type === 'audio';
-  load(version.url);
-  showButtons();
+  const { page, section, tile } = view.spot;
+  const media = mediaOf(view.spot);
+  const medium = current();
+  const version = medium.piece && (medium.piece.versions.find((v) => v.nr === view.version) ?? last(medium.piece));
+  Object.assign(view, { key: medium.key, version: version?.nr ?? 1 });
+  look.shown = { code: medium.code, version: view.version };
+  $('#bar .code').textContent = medium.code ?? '';
+  $('#medium-title').textContent = medium.title;
+  $('#place').textContent = describe(medium, version);
+  show(version?.url ?? `${page.id}/${section.id}/${tile.id}/${medium.key}`, version ? { url: version.url } : medium);
+  showButtons(medium);
+  showStrip(media, medium);
+  showSide(medium);
   showPins();
-  history.replaceState(null, '', `#${piece.code}`);
+  history.replaceState(null, '', medium.code ? `#${medium.code}` : addressOf(view.spot));
   view.onChange();
 }
 
 /** Knopf, von dem aus die Großansicht aufging; dorthin kehrt die Tastatur beim Schließen zurück. */
 let opener = null;
 
-/** Nach einem Neuzeichnen steht der Knopf vielleicht nicht mehr da: dann zählt der erste zum selben Stück. */
+/** Nach einem Neuzeichnen steht der Knopf vielleicht nicht mehr da: dann zählt die Kachel desselben Platzes. */
 function giveBackFocus(code) {
   const target = opener?.isConnected ? opener : $(`main [data-code="${code}"]`);
   const button = target?.matches('button, a, input') ? target : target?.querySelector('button');
   if (opener) button?.focus({ preventScroll: true });
   opener = null;
+  target?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
 }
 
-export function open(code) {
-  const piece = pieces().find((p) => p.code === code);
-  if (!piece) return false;
-  if (!view.current) opener = document.activeElement === document.body ? null : document.activeElement;
-  Object.assign(view, { current: { code, version: last(piece).nr }, mark: null });
+/** Lädt Werte und Stufen nach; inzwischen kann ein anderer Platz offen sein. */
+async function fetchDetail(spot, wanted) {
+  const found = await valuesOf(spot).catch(() => ({}));
+  if (view.spot !== spot) return;
+  detail = found;
+  if (wanted && mediaOf(spot).some((medium) => medium.key === wanted)) view.key = wanted;
+  render();
+}
+
+/** Öffnet einen Platz, auf Wunsch gleich bei einem Stück oder einer Ausbaustufe; ein gemeinsames Bild zeigt seinen eigenen Platz. */
+export async function open(place, key = '') {
+  const spot = sourceOf(place);
+  if (!view.spot) opener = document.activeElement === document.body ? null : document.activeElement;
+  detail = {};
+  Object.assign(view, { spot, key, version: 0 });
+  look.mark = null;
   document.body.classList.add('open');
   render();
   $('#viewer').focus({ preventScroll: true });
-  return true;
+  if (spot.tile.detail) await fetchDetail(spot, key);
 }
 
 export function close() {
-  const code = view.current?.code;
-  Object.assign(view, { current: null, mark: null });
+  const code = view.spot?.tile.code;
+  Object.assign(view, { spot: null, key: '', version: 0 });
   document.body.classList.remove('open');
-  delete $('#sheet').dataset.url;
-  $('#sheet').replaceChildren();
+  clear();
+  if (route.rest[0] && spotAt(`${route.page}/${route.section}/${route.rest[0]}`)) route.rest = [];
   history.replaceState(null, '', hashOf(route));
   view.onClose();
   giveBackFocus(code);
-  if (code) scrollToCard(code);
 }
 
-/** Blättert im selben Reiter. */
-export function step(offset) {
-  const here = currentPiece();
-  const list = pieces().filter((p) => p.page === here?.page && p.group === here.group);
-  const i = list.findIndex((p) => p.code === view.current.code);
-  if (i < 0) return;
-  const piece = list[(i + offset + list.length) % list.length];
-  Object.assign(view, { current: { code: piece.code, version: last(piece).nr }, mark: null });
+/** Der Server hat Neues: derselbe Platz mit frischem Inhalt. */
+export function renew() {
+  const { page, section, tile } = view.spot;
+  const fresh = spots().find((spot) => spot.page.id === page.id && spot.section.id === section.id && spot.tile.id === tile.id);
+  if (!fresh) return close();
+  view.spot = fresh;
+  showButtons(current());
+  showStrip(mediaOf(fresh), current());
+  showPins();
+}
+
+function pick(key) {
+  Object.assign(view, { key, version: 0 });
+  look.mark = null;
   render();
+}
+
+const opens = (tile) => tile.state !== 'shared' && tile.state !== 'absent' && Boolean(tile.code);
+
+/** Blättert durch die Bilder des Platzes und danach zum nächsten Platz des Abschnitts. */
+export function step(offset) {
+  const media = mediaOf(view.spot);
+  const next = media[media.findIndex((medium) => medium.key === view.key) + offset];
+  if (next) return pick(next.key);
+  const { page, section, tile } = view.spot;
+  const tiles = section.tiles.filter(opens);
+  const i = tiles.findIndex((own) => own.id === tile.id);
+  return void open({ page, section, tile: tiles[(i + offset + tiles.length) % tiles.length] ?? tile });
 }
 
 export function stepVersion(offset) {
-  const { versions } = currentPiece();
-  const next = versions[versions.findIndex((v) => v.nr === view.current.version) + offset];
+  const { piece } = current();
+  const next = piece?.versions[piece.versions.findIndex((v) => v.nr === view.version) + offset];
   if (!next) return;
-  Object.assign(view, { current: { ...view.current, version: next.nr }, mark: null });
+  view.version = next.nr;
+  look.mark = null;
   render();
 }
 
-export function togglePause() {
-  const video = film();
-  if (!video) return;
-  if (video.paused) video.play();
-  else video.pause();
-  $('#pause').textContent = video.paused ? 'Weiter' : 'Pause';
-}
-
-export function toggleSound() {
-  view.sound = !view.sound;
-  $('#sound').classList.toggle('on', view.sound);
-  const video = film();
-  if (video) video.muted = !view.sound;
-}
-
-export function toggleSlow() {
-  view.slow = !view.slow;
-  $('#slow').classList.toggle('on', view.slow);
-  const video = film();
-  if (video) video.playbackRate = video.defaultPlaybackRate = view.slow ? SLOW : 1;
-}
-
-export function toggleGrid() {
-  view.grid = !view.grid;
-  $('#grid-toggle').classList.toggle('on', view.grid);
-  showGrid();
-}

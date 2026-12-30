@@ -1,0 +1,64 @@
+// Messwerte zu Einschlag (Kontrast, Anstieg, Bänder, auch hinter einem Hochpass bei 120 Hz wie kleine Lautsprecher) und Donner.
+import { SR, band, fft, filter, mono, type Mono } from '../../../tools/soundpaint/dsp/field';
+import { einschlag, lies, miss } from '../../../tools/soundpaint/encode';
+import { flachheit } from './messen';
+
+const L = (e: number) => 10 * Math.log10(e + 1e-12);
+const pegel = (x: Mono, a: number, b: number): number => { let e = 0; const i0 = Math.round(a * SR), i1 = Math.min(x.length, Math.round(b * SR)); for (let i = i0; i < i1; i++) e += x[i] ** 2; return L(e / (i1 - i0)); };
+/** ms ab dem Einschlag, bis der 5-ms-Pegel 90 % seines Höchstwerts (Amplitude, erste 100 ms) erreicht. */
+const anstieg = (x: Mono, H: number): number => { const e: number[] = []; for (let t = 0; t < 100; t++) e.push(Math.sqrt(10 ** (pegel(x, H + t / 1000 - 0.0025, H + t / 1000 + 0.0025) / 10))); const m = Math.max(...e); return e.findIndex((v) => v >= 0.9 * m); };
+const scheitel = (x: Mono, a: number, b: number) => { let m = 0; for (let i = Math.round(a * SR); i < b * SR; i++) m = Math.max(m, Math.abs(x[i])); return 20 * Math.log10(m); };
+const mitte = (s: { l: Float32Array; r: Float32Array }): Mono => { const x = mono(s.l.length); for (let i = 0; i < x.length; i++) x[i] = (s.l[i] + s.r[i]) / 2; return x; };
+
+export function schlagwerte(name: string, datei: string, H: number): void {
+  const s = lies(datei), m = miss(datei), x = mitte(s), hp = filter(x, 'hp', 120, 0.707, false, 2);
+  const zeile = (y: Mono) => { const v = pegel(y, H - 0.05, H - 0.001), n = pegel(y, H, H + 0.05), k = pegel(y, H, H + 0.25); return `50 ms vor ${v.toFixed(1)}  nach ${n.toFixed(1)}  Sprung ${(n - v).toFixed(1)}  Anstieg ${anstieg(y, H)} ms  0–250 ms ${k.toFixed(1)}  Scheitel über Mittel ${(scheitel(y, H, H + 0.25) - k).toFixed(1)}`; };
+  let ende = 0; for (let i = x.length - 480; i < x.length; i++) ende = Math.max(ende, Math.abs(s.l[i]), Math.abs(s.r[i]));
+  const b = (u: number, o: number) => pegel(band(x, u, o, false, 2), H, H + 0.25).toFixed(1), h: string[] = []; for (let t = H - 0.2; t < x.length / SR - 0.04; t += 0.05) h.push(pegel(x, t, t + 0.05).toFixed(0));
+  console.log(`\n== ${name}: ${m.dauer.toFixed(2)} s  ${m.moment.toFixed(1)} LUFS  Spitze ${m.spitze} dBTP  Einschlag ${einschlag(s, H).toFixed(3)}  Ende ${ende.toExponential(1)}\nvoll:     ${zeile(x)}\nüber 120: ${zeile(hp)}\nerste 250 ms: <60 Hz ${b(20, 60)}  60–120 ${b(60, 120)}  120–300 ${b(120, 300)}  300–2000 ${b(300, 2000)}  2000–8000 ${b(2000, 8000)}\nHülle 50 ms ab −0,2 s: ${h.join(' ')}`);
+}
+
+/** Schläge nach dem Knall: Anstiege über 6 dB in 20 ms des 20-ms-Pegels (Schritt 5 ms), ab 80 ms nach dem Einschlag; nur wo es noch hörbar ist (−45 dB). */
+export function schlaege(x: Mono, H: number, w = 0.02): string {
+  const e: number[] = []; for (let t = H + 0.08; t < x.length / SR - w; t += 0.005) e.push(pegel(x, t, t + w));
+  const wo: string[] = []; for (let i = 4; i < e.length; i++) if (e[i] - e[i - 4] > 6 && e[i] > -45) { wo.push((0.08 + i * 0.005).toFixed(2)); i += 8; }
+  return `${wo.length}${wo.length > 0 ? ` (${wo.join(' ')})` : ''}`;
+}
+/** Größte Spitze des mittleren Spektrums (Welch, 5,9 Hz) über dem Terzmittel, 60–4000 Hz: hoch = schmale Resonanz. */
+function resonanz(x: Mono, a: number): string {
+  const n = 8192, p = new Float64Array(n / 2); for (let o = Math.round(a * SR); o + n <= x.length; o += n / 4) { const re = mono(n), im = mono(n); for (let i = 0; i < n; i++) re[i] = x[o + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)); fft(re, im); for (let i = 0; i < n / 2; i++) p[i] += re[i] ** 2 + im[i] ** 2; }
+  let best = 0, wo = 0; for (let i = Math.round((60 * n) / SR); i < (4000 * n) / SR; i++) { const u = Math.floor(i / 1.12), o = Math.ceil(i * 1.12); let s = 0; for (let k = u; k <= o; k++) s += p[k]; const d = L(p[i]) - L(s / (o - u + 1)); if (d > best) { best = d; wo = (i * SR) / n; } }
+  return `${best.toFixed(1)} dB bei ${wo.toFixed(0)} Hz`;
+}
+export function donnerwerte(datei: string, H: number): void {
+  const s = lies(datei), x = mitte(s), E = x.length / SR, hp = filter(x, 'hp', 120, 0.707, false, 2), mitten = band(x, 200, 1000, false, 2), ab = H + 0.1;
+  let lr = 0, ll = 0, rr = 0; for (let i = Math.round(ab * SR); i < x.length; i++) { lr += s.l[i] * s.r[i]; ll += s.l[i] ** 2; rr += s.r[i] ** 2; }
+  console.log(`Schläge nach dem Knall: voll ${schlaege(x, H)}, über 120 Hz ${schlaege(hp, H)}, 200–1000 Hz ${schlaege(mitten, H)}\nAnteil 200–1000 Hz ab +0,1 s: ${(100 * 10 ** ((pegel(mitten, ab, E) - pegel(x, ab, E)) / 10)).toFixed(1)} %, Pegel ${pegel(mitten, ab, E).toFixed(1)} dB (alles ${pegel(x, ab, E).toFixed(1)})  Flachheit ${flachheit(x, H).toFixed(3)}  Resonanz ${resonanz(x, ab)}  Gleichlauf links/rechts ${(lr / Math.sqrt(ll * rr)).toFixed(2)}`);
+}
+
+/** Töne: Spektrallinien ab `u` Hz, die mehr als 60 ms mindestens 10 dB über ihrer Umgebung (± eine Terz) stehen und höchstens 45 dB unter dem lautesten Augenblick liegen. */
+export function toene(datei: string, a: number, u = 300): string {
+  const x = mitte(lies(datei)), n = 2048, hop = 256, zeilen = new Map<number, number>(), aus = new Map<number, number>(); let max = 1e-12; const p: Float64Array[] = [];
+  for (let o = Math.round(a * SR); o + n <= x.length; o += hop) { const re = mono(n), im = mono(n); for (let i = 0; i < n; i++) re[i] = x[o + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)); fft(re, im); const q = new Float64Array(n / 2); for (let i = 0; i < n / 2; i++) { q[i] = re[i] ** 2 + im[i] ** 2; if (i * SR / n >= u) max = Math.max(max, q[i]); } p.push(q); }
+  for (const q of p) for (let i = Math.round((u * n) / SR); i < (8000 * n) / SR; i++) {
+    const r = Math.max(6, Math.round(i * 0.24)); let s = 0, k = 0; for (let j = Math.max(1, i - r); j <= i + r && j < n / 2; j++) if (Math.abs(j - i) > 2) { s += q[j]; k++; }
+    const an = q[i] >= 10 * (s / k) && q[i] > max * 10 ** -4.5, l = an ? (zeilen.get(i) ?? 0) + 1 : 0; zeilen.set(i, l); if (l * hop / SR > 0.06) aus.set(i, Math.max(aus.get(i) ?? 0, l * hop / SR));
+  }
+  const f = [...aus].sort((c, d) => d[1] - c[1]).filter(([i], k, alle) => !alle.slice(0, k).some(([j]) => Math.abs(i - j) <= 3));
+  return `${f.length}${f.length > 0 ? ` (${f.slice(0, 6).map(([i, t]) => `${((i * SR) / n).toFixed(0)} Hz ${(1000 * t).toFixed(0)} ms`).join(', ')})` : ''}`;
+}
+/** Hüllkurvenspitzen des 20-ms-Pegels: mindestens `tief` dB aus dem Tal herausragend, höchstens 30 dB unter dem Gipfel. */
+export function gipfel(datei: string, tief = 3): string {
+  const x = mitte(lies(datei)), e: number[] = []; for (let t = 0; t < x.length / SR - 0.02; t += 0.005) e.push(pegel(x, t, t + 0.02));
+  const m = Math.max(...e), wo: string[] = []; let tal = e[0], h = e[0], i0 = 0;
+  for (let i = 1; i <= e.length; i++) { const v = i < e.length ? e[i] : -120; if (v > h) { h = v; i0 = i; } if (h - tal >= tief && h - v >= tief) { if (h > m - 30) wo.push(`${(i0 * 0.005 + 0.01).toFixed(2)}s ${h.toFixed(0)}`); tal = v; h = v; i0 = i; } else if (v < tal && h - tal < tief) { tal = v; h = v; i0 = i; } }
+  return `${wo.length} (${wo.join(', ')})`;
+}
+/** Zeit vom letzten Augenblick über −3 dB bis −30 dB (ms), oberhalb u Hz. */
+export function nachklang(datei: string, u = 300): number {
+  const x = band(mitte(lies(datei)), u, 9000, false, 2), e: number[] = []; for (let t = 0; t < x.length / SR - 0.01; t += 0.005) e.push(pegel(x, t, t + 0.01));
+  const m = Math.max(...e); let a = 0; e.forEach((v, i) => { if (v > m - 3) a = i; }); return 5 * (e.findIndex((v, i) => i > a && v < m - 30) - a);
+}
+export const flach = (datei: string, H: number): string => flachheit(mitte(lies(datei)), H).toFixed(3);
+export const verlauf = (datei: string, u: number, a: number, b: number): string => { const x = band(mitte(lies(datei)), u, 9000, false, 2), h: string[] = []; for (let t = a; t < b; t += 0.02) h.push(pegel(x, t, t + 0.02).toFixed(0)); return h.join(' '); };
+export const schlaege40 = (datei: string, H: number): string => { const x = mitte(lies(datei)); return `voll ${schlaege(x, H, 0.04)}, über 120 Hz ${schlaege(filter(x, 'hp', 120, 0.707, false, 2), H, 0.04)}, 200–1000 Hz ${schlaege(band(x, 200, 1000, false, 2), H, 0.04)}`; };

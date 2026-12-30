@@ -1,0 +1,17 @@
+// Rissketten: Gleiten der Tonlage (Oktaven je Kette, Vorzeichen) und Streuung der Abstände (CV; 0 = Takt, 1 = Zufall), gemessen am Klang der Kette.
+// Aufruf: bun ketten.ts [./eis.vorher]
+import { SR, Zufall, fft, mono, type Mono } from '../../../tools/soundpaint/dsp/field';
+const quelle = process.argv[2] ?? './eis', alt = quelle.includes('vorher'), { risskette } = await import(quelle);
+/** Spektraler Schwerpunkt (log) der 2 ms ab `o`. */
+const lage = (x: Mono, o: number): number => { const n = 256, re = mono(n), im = mono(n); for (let i = 0; i < 96 && o + i < x.length; i++) re[i] = x[o + i]; fft(re, im); let s = 0, w = 0; for (let i = 3; i < n / 2; i++) { const p = re[i] ** 2 + im[i] ** 2; s += p; w += p * Math.log2((i * SR) / n); } return w / s; };
+function kette(x: Mono): { okt: number; cv: number; zahl: number; laengste: number } {
+  const w = 24, e: number[] = []; for (let o = 0; o + w <= x.length; o += w) { let s = 0; for (let i = 0; i < w; i++) s += x[o + i] ** 2; e.push(10 * Math.log10(s / w + 1e-7)); }
+  const an: number[] = []; for (let i = 1; i < e.length; i++) if (e[i] > (e[i - 1] + (e[i - 2] ?? -70)) / 2 + 8 && e[i] > -45 && i - (an.at(-1) ?? -9) >= 2) an.push(i);
+  const ab = an.slice(1).map((v, i) => ((v - an[i]) * w * 1000) / SR), m = ab.reduce((a, b) => a + b, 0) / ab.length, cv = Math.sqrt(ab.reduce((a, b) => a + (b - m) ** 2, 0) / ab.length) / m;
+  const f = an.slice(0, -1).map((v) => lage(x, v * w)), t = an.slice(0, -1), mt = t.reduce((a, b) => a + b, 0) / t.length, mf = f.reduce((a, b) => a + b, 0) / f.length;
+  const steig = t.reduce((a, v, i) => a + (v - mt) * (f[i] - mf), 0) / t.reduce((a, v) => a + (v - mt) ** 2, 0);
+  return { okt: steig * (t.at(-1)! - t[0]), cv, zahl: an.length, laengste: Math.max(...ab) };
+}
+const k = Array.from({ length: 200 }, (_, i) => { const z = new Zufall(`kette/${i}`), rand: [number, number] = i % 2 ? [6, 2.4] : [2.2, 6.5]; return kette(alt ? risskette(z, 13, rand, [z.von(2300, 3200), z.von(4200, 6400)], 0.4) : risskette(z, 13, rand, z.von(2900, 4600), 0.4)); });
+const mittel = (f: (q: (typeof k)[number]) => number) => k.reduce((a, q) => a + f(q), 0) / k.length;
+console.log(`${quelle}: 200 Ketten, steigend (> +0,2 Okt.) ${k.filter((q) => q.okt > 0.2).length}, fallend (< −0,2) ${k.filter((q) => q.okt < -0.2).length}, gleichbleibend ${k.filter((q) => Math.abs(q.okt) <= 0.2).length}; Gleiten im Mittel ${mittel((q) => q.okt).toFixed(2)} Okt.; Abstände CV ${mittel((q) => q.cv).toFixed(2)}; längste Lücke ${mittel((q) => q.laengste).toFixed(0)} ms`);

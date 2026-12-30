@@ -121,12 +121,12 @@ describe('Fassungen (AC-02)', () => {
   });
 
   it('Abgelegtes behält Code und Fassungen und lässt sich zurückholen', async () => {
-    const filled = () => listing(b.paths).pages.filter((page) => page.groups.length > 0).map((page) => [page.id, page.groups[0].pieces[0].title]);
+    const filled = () => listing(b.paths).pages.flatMap((page) => page.sections.flatMap((section) => section.tiles.flatMap((tile) => tile.pieces.map((piece) => [page.id, section.id, piece.title]))));
     await wolf(b.image('a.png'));
     expect(shelve(b.paths, ['f1', 'F9'], true)).toEqual(['F9']);
-    expect(filled()).toEqual([['werkbank', 'Wolf: Lauf']]);
+    expect(filled()).toEqual([['werkbank', 'abgelegt', 'Lauf']]);
     shelve(b.paths, ['F1'], false);
-    expect(filled()).toEqual([['gegner', 'Lauf']]);
+    expect(filled()).toEqual([['werkbank', 'ohne-platz', 'Lauf']]);
   });
 });
 

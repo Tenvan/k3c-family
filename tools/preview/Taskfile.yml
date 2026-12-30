@@ -15,6 +15,23 @@ tasks:
     cmds:
       - bun {{.PREVIEW}} server
 
+  # Baut nur, was sich geändert hat (Rezept, Spiel, Daten, Blätter). Die EXE und die gemalten Blätter entstehen vorher; beide
+  # Aufgaben arbeiten nur bei Änderungen.
+  bauen:
+    desc: "Bilder, Filme, Klänge und Skizzen aus den Rezepten neu erzeugen: task vorschau:bauen -- [<code|gruppe|teil> …] [--alles] [--spiele 1 bis 8]"
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: command -v bun
+        msg: Bun fehlt (requirements.md)
+      - sh: command -v ffmpeg
+        msg: ffmpeg fehlt (requirements.md)
+    cmds:
+      - task: ':rust:game:exe'
+      # Schalter gelten nur der eigenen Aufgabe, nicht dem Maler
+      - task: ':gen:gemalt'
+        vars: {CLI_ARGS: ''}
+      - bun {{.PREVIEW}} bauen {{.CLI_ARGS}}
+
   zeig:
     desc: "Stück einstellen, gleicher Name = neue Fassung: task vorschau:zeig -- --teil gegner --name wolf-lauf --titel \"Lauf\" --gruppe \"Wolf\" [--welt nil] <datei>"
     dir: '{{.USER_WORKING_DIR}}'
@@ -22,7 +39,7 @@ tasks:
       - bun {{.PREVIEW}} zeig {{.CLI_ARGS}}
 
   ablegen:
-    desc: "Nicht gewählte Stücke nach „Abgelegt“ verschieben (Code bleibt): task vorschau:ablegen -- [zurueck] K10 K13"
+    desc: "Nicht gewählte Stücke nach „Abgelegt“ verschieben (Code bleibt): task vorschau:ablegen -- [zurueck] [--grund \"…\"] K10 K13"
     dir: '{{.ROOT_DIR}}'
     cmds:
       - bun {{.PREVIEW}} ablegen {{.CLI_ARGS}}

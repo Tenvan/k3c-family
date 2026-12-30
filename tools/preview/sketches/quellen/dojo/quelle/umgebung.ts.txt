@@ -1,0 +1,51 @@
+// Entwurf: Zutaten der Hinterhalt-Szene. Versteckbüsche und Versteckkiefer in Originalgröße (nie hochgezogen), dazu Klingenbogen und aufgewirbeltes Laub, die flach über dem Bild liegen.
+import { Bild, glatt, hex, klemme, mix3, strich, weich, zufall, zug, type Ebenen, type RGB, type Stueck } from '../../../tools/paint/core';
+import { ballen } from '../../../tools/paint/assets/landscape/foliage';
+import { pm, Tonbild } from '../../../tools/paint/assets/landscape/toneImage';
+import { kiefer, type Kiefer } from '../../../tools/paint/assets/landscape-sengoku/pines';
+
+/** Lichtspur der Klinge: Sichel um die Schulter, vorn breit und hell, hinten dünn. Blick nach rechts, Fußpunkt = Fußpunkt des Ninjas. */
+function klingenbogen(): Ebenen {
+  const b = new Bild(220, 160), fx = 90, fy = 150, r = zufall(3), M: [number, number] = [fx + 14, fy - 62];
+  for (let i = 0; i < 5; i++) {
+    const R = 66 - i * 3.4, von = -2.5 + i * 0.3, bis = 0.17 - i * 0.03, a = 0.6 * (1 - i / 5) ** 1.2 + 0.05;
+    const p = Array.from({ length: 14 }, (_v, k): [number, number, number] => { const t = k / 13, w = von + (bis - von) * t; return [M[0] + Math.cos(w) * R * 1.02, M[1] + Math.sin(w) * R * 0.62 + 6 * t, 0.25 + (i ? 3 : 0.9) * t ** 1.3]; });
+    zug(b, p, (t) => mix3(hex('#5f86c8'), i < 2 ? hex('#ffffff') : hex('#bfe4f6'), klemme(t * 1.1)) as RGB, a);
+  }
+  const s = weich(b, 1);
+  for (let i = 0; i < 9; i++) { const w = -1.6 + r() * 1.7, R = 60 + r() * 12; strich(s, M[0] + Math.cos(w) * R, M[1] + Math.sin(w) * R * 0.62 + 4, w + 1.57, 3 + r() * 4, 0.5, hex('#e8f8ff'), 0.7, i, { form: 1, var: 0 }); }
+  return { farbe: s, fx, fy };
+}
+
+/** Laub und Halme, die der Lauf dicht am Boden mitreißt; die Spur zeigt nach hinten (links). */
+function laubspur(): Ebenen {
+  const b = new Bild(260, 90), fx = 220, fy = 78, r = zufall(17), f = [hex('#4d7a5c'), hex('#2f5648'), hex('#7d9468'), hex('#b07f9c')];
+  for (let i = 0; i < 8; i++) { const y = fy - 6 - i * 6.4 - r() * 3, l = 34 + r() * 74, x = fx - 20 - r() * 60; zug(b, [[x - l, y + 1, 0.2], [x - l * 0.4, y, 0.7], [x, y - 1, 0.2]], () => hex('#9fb8dc'), 0.3); }
+  for (let i = 0; i < 46; i++) { const t = r(), x = fx - t * 200, y = fy - 2 - r() ** 1.6 * (14 + 46 * Math.sin(Math.PI * klemme(0.2 + t * 0.8))); strich(b, x, y, (r() - 0.5) * 2.4, 2.4 + r() * 2.6, 1 + r() * 0.7, f[i % 9 === 0 ? 3 : i % 3], 0.95, i, { form: 1, var: 0.15 }); }
+  return { farbe: b, fx, fy };
+}
+/** Hoher Busch zum Verstecken: Bauweise der Azaleen der Welt, aber über 60 Punkte hoch, sodass vom Hockenden nur Haube und Griff herausschauen. Kugeln: Lage -1..1, Halbmesser als Anteil der Höhe. */
+interface Versteck { b: number; h: number; seed: number; kugeln: [number, number][] }
+const VERSTECKE: Versteck[] = [
+  { b: 122, h: 48, seed: 611, kugeln: [[-0.72, 0.72], [0.78, 0.76], [-0.2, 0.86], [0.36, 0.9], [0.06, 0.62]] },
+  { b: 104, h: 48, seed: 634, kugeln: [[0.7, 0.78], [-0.7, 0.8], [0, 0.84], [-0.34, 0.56]] },
+];
+function versteckbusch(q: Versteck): Ebenen {
+  const gerade = (v: number) => 2 * Math.ceil(v / 2), b = new Tonbild(gerade(q.b * 1.6) + 80, gerade(q.h * 1.4) + 64), fx = b.w / 2, fy = b.h - 24, blatt = 3.1;
+  for (const [i, [u, g]] of q.kugeln.entries()) { const s = q.h * g; ballen(b, [fx + u * q.b * 0.5, fy - s * 0.62, s * 1.08, s * 0.76], Math.round((s * s * 16.2) / blatt ** 2), blatt, q.seed + i, { hell: 1, haengt: -0.2, tiefen: 0.1, bis: fy + 4 }); }
+  return { farbe: b.ebene(), fx, fy };
+}
+
+/** Versteckkiefer: Krone der Welt-Kiefer, davor als eigenes Teil ein dicker, knorriger Stamm. Er wird nach dem Ninja gemalt und deckt ihn halb. */
+const ALT: Kiefer = { h: 250, neig: 34, polster: 6, seed: 5 };
+const stammX = (t: number) => ALT.neig * t ** 1.3 + Math.sin(t * 6.2 + ALT.seed) * ALT.h * 0.035 * Math.min(1, t * 3);
+function altstamm(): Ebenen {
+  const b = new Tonbild(160, 220), fx = 80, fy = 196, l = ALT.h * 0.92, bis = 0.7, r = zufall(77), dick = (t: number) => 13 * (1 - 0.66 * glatt(0.12, bis, t)) + 12 * Math.exp(-t * 15) + Math.sin(t * 30) * 0.7, X = (t: number) => fx + stammX(t), Y = (t: number) => fy + 3 - l * t;
+  b.zug(Array.from({ length: 22 }, (_v, i): [number, number, number] => { const t = (bis * i) / 21; return [X(t), Y(t), dick(t)]; }), () => [0.07, 0.5, 0.5]);
+  for (const s of [-1, 1]) b.zug([[fx + s * 6, fy - 7, 5], [fx + s * 20, fy + 1, 3.4], [fx + s * 34, fy + 5, 0.8]], () => [0.07, pm(s * 0.4), 0.42]);
+  // Borkenplatten: längliche Schuppen, zur Kante hin gedreht, dazwischen dunkle Risse
+  for (let i = 0; i < 620; i++) { const t = r() * bis, v = r() * 2 - 1, d = dick(t); b.strich(X(t) + v * d * 0.86, Y(t), 1.57 + v * 0.22 + (r() - 0.5) * 0.3, 2.4 + r() * 3.4, 0.9 + r() * 1.1, [r() < 0.24 ? 0.025 : klemme(0.1 + r() * 0.13), pm(v * 0.9), 0.5], 0.85, i, { sperre: true }); }
+  return { farbe: b.ebene(), fx, fy };
+}
+const eins = (id: string, male: () => Ebenen): Stueck => ({ id: `skizzen-sengoku/${id}`, bewegungen: { stand: { frames: 1, fps: 1, male } } });
+export const stuecke = (): Stueck[] => [eins('klingenbogen', klingenbogen), eins('laubspur', laubspur), ...VERSTECKE.map((q, i) => eins(`versteckbusch-${i + 1}`, () => versteckbusch(q))), eins('versteckkiefer', () => kiefer(ALT)), eins('versteckkiefer-stamm', altstamm)];

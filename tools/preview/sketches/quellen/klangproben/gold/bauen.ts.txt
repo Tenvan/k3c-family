@@ -1,0 +1,23 @@
+// Rechnet alle Münzklänge nach OGG und MP3: bun bauen.ts [Name …]
+import path from 'node:path';
+import { Zufall, sek } from '../../../tools/soundpaint/dsp/field';
+import { farbe } from '../../../tools/soundpaint/dsp/spectrum';
+import { lies, miss, schreibeMp3, schreibeOgg } from '../../../tools/soundpaint/encode';
+import { pegle } from '../../../tools/soundpaint/spells/recipes';
+import { STUECKE, type Stueck } from './stuecke2';
+
+const ANSATZ = 0.005; // s, wie in cues/recipes.ts
+/** wie baueSignal in tools/soundpaint/cues/recipes.ts */
+export function rechne(q: Stueck) {
+  const s = q.bau(new Zufall(`signal-${q.name}/${q.start ?? 2}`), q.dauer), an = sek(ANSATZ);
+  let spitze = 0; for (const x of [s.l, s.r]) for (let i = 0; i < an; i++) x[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / an);
+  const f = pegle(s, q.laut); for (const x of [f.l, f.r]) for (const v of x) spitze = Math.max(spitze, Math.abs(v));
+  return { klang: f, spitze: 20 * Math.log10(spitze) };
+}
+if (import.meta.main) for (const q of STUECKE) {
+  if (process.argv.length > 2 && !process.argv.includes(q.name)) continue;
+  const { klang, spitze } = rechne(q), d = path.join(import.meta.dirname, q.name);
+  schreibeOgg(`${d}.ogg`, klang, 4); schreibeMp3(`${d}.mp3`, klang);
+  const m = miss(`${d}.ogg`), f = farbe(lies(`${d}.ogg`));
+  console.log(q.name.padEnd(20), `${m.dauer.toFixed(2)} s  ${m.moment.toFixed(1)} LUFS  Spitze ${m.spitze} (vorher ${spitze.toFixed(1)}) dBTP  Mitte ${f.mitte.toFixed(0)} Hz  über 5 kHz ${(100 * f.hoch).toFixed(1)} %`);
+}

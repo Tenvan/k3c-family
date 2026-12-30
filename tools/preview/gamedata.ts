@@ -1,6 +1,6 @@
 // Datendateien des Spiels lesen (data/*.json); die Vorschau ändert sie nie.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { Paths } from './store';
 
@@ -14,11 +14,22 @@ export const depthPicture = (depth: number, world: string): string => `weltbilde
 
 export const dataDir = (paths: Paths): string => path.join(paths.root, 'data');
 
-/** Liest `data/<name>.json`; fehlt die Datei, ein leeres Objekt. */
-export function readData(paths: Paths, name: string): Json {
-  const file = path.join(dataDir(paths), `${name}.json`);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Json) : {};
+const parsed = new Map<string, { stamp: string; json: unknown }>();
+
+/** Inhalt einer JSON-Datei, neu gelesen nur nach einer Änderung (die Seite fragt alle drei Sekunden); undefined, wenn sie fehlt. Nie verändern. */
+export function readJson(file: string): unknown {
+  const info = statSync(file, { throwIfNoEntry: false });
+  if (!info?.isFile()) return undefined;
+  const stamp = `${info.mtimeMs}/${info.size}`;
+  const known = parsed.get(file);
+  if (known?.stamp === stamp) return known.json;
+  const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  parsed.set(file, { stamp, json });
+  return json;
 }
+
+/** Liest `data/<name>.json`; fehlt die Datei, ein leeres Objekt. */
+export const readData = (paths: Paths, name: string): Json => (readJson(path.join(dataDir(paths), `${name}.json`)) ?? {}) as Json;
 
 /** Kennungen aller Welten, die Standard-Welt zuerst. */
 export function worldIds(paths: Paths): string[] {

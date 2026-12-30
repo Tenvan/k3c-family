@@ -1,0 +1,56 @@
+// Messwerte für kurze Klänge: Hüllkurve, Bänder, Flachheit, Abklingen.
+import { SR, band, fft, mono, type Mono } from '../../../tools/soundpaint/dsp/field';
+import { momentan } from '../../../tools/soundpaint/dsp/loudness';
+import { einschlag, lies, miss } from '../../../tools/soundpaint/encode';
+
+const N = 2048, HOP = 512, fenster = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+const leistung = (x: ArrayLike<number>, ab: number, n = N): Float64Array => {
+  const re = mono(n), im = mono(n), p = new Float64Array(n / 2);
+  for (let i = 0; i < n; i++) re[i] = (x[ab + i] ?? 0) * (n === N ? fenster[i] : 1);
+  fft(re, im); for (let i = 0; i < n / 2; i++) p[i] = re[i] ** 2 + im[i] ** 2;
+  return p;
+};
+const L = (e: number) => 10 * Math.log10(e + 1e-12);
+/** Anteile < 120, 120–2000, > 2000 Hz in % (ein Rahmen über den Abschnitt). */
+function baender(x: Mono, a: number, b: number): string {
+  const s = x.slice(Math.round(a * SR), Math.round(b * SR)); let n = 1; while (n < s.length) n <<= 1;
+  const p = leistung(s, 0, n), e = [0, 0, 0]; for (let i = 1; i < n / 2; i++) { const f = (i * SR) / n; e[f < 120 ? 0 : f < 2000 ? 1 : 2] += p[i]; }
+  const g = e[0] + e[1] + e[2]; return e.map((v) => ((100 * v) / g).toFixed(0).padStart(3)).join('/');
+}
+/** Flachheit je Terzpaar 400–6400 Hz gemittelt (Neigung des Spektrums zählt nicht), nach Energie über die Zeit gewichtet. */
+export function flachheit(x: Mono, ab: number): number {
+  let S = 0, G = 0;
+  for (let o = Math.round(ab * SR); o + N < x.length; o += HOP) {
+    const p = leistung(x, o);
+    for (let f = 400; f < 6400; f *= 2) { const i0 = Math.round((f * N) / SR), i1 = Math.round((2 * f * N) / SR); let l = 0, m = 0; for (let i = i0; i < i1; i++) { l += Math.log(p[i] + 1e-14); m += p[i] + 1e-14; } const k = i1 - i0; S += m * (Math.exp(l / k) / (m / k)); G += m; }
+  }
+  return S / G;
+}
+/** Zeit vom lautesten Punkt (10-ms-Mittel) nach `ab`, bis der Pegel endgültig `tief` dB darunter liegt. */
+export function abkling(x: Mono, ab: number, tief: number): number {
+  const w = SR / 100, e: number[] = []; for (let o = Math.round(ab * SR); o + w <= x.length; o += w) { let s = 0; for (let i = 0; i < w; i++) s += x[o + i] ** 2; e.push(L(s / w)); }
+  const m = Math.max(...e), wo = e.indexOf(m); let last = wo; e.forEach((v, i) => { if (v > m - tief) last = i; }); return (last - wo) / 100;
+}
+/** Die fünf stärksten schmalen Teiltöne (400–6000 Hz) ab `ab`: Frequenz und Zeit bis −30 dB. */
+export function teiltoene(x: Mono, ab: number): string {
+  const o = Math.round(ab * SR), p = leistung(x.slice(o, o + 16384), 0, 16384), used: number[] = [], aus: string[] = [];
+  while (used.length < 5) { let b = 0, bi = 0; for (let i = Math.round((400 * 16384) / SR); i < (6000 * 16384) / SR; i++) { const f = (i * SR) / 16384; if (p[i] > b && !used.some((u) => Math.abs(u - f) < 0.06 * u)) { b = p[i]; bi = f; } } used.push(bi); aus.push(`${bi.toFixed(0)}:${abkling(band(x, bi * 0.97, bi * 1.03, false, 2), ab, 30).toFixed(2)}`); }
+  return aus.join(' ');
+}
+export function bericht(datei: string, H: number): void {
+  const s = lies(datei), m = miss(datei), n = s.l.length, x = mono(n); for (let i = 0; i < n; i++) x[i] = (s.l[i] + s.r[i]) / 2;
+  const huelle: string[] = []; for (let t = 0; t < n; t += SR / 20) { let e = 0; const k = Math.min(n - t, SR / 20); for (let i = 0; i < k; i++) e += x[t + i] ** 2; huelle.push(L(e / k).toFixed(0)); }
+  let ende = 0; for (let i = n - 480; i < n; i++) ende = Math.max(ende, Math.abs(s.l[i]), Math.abs(s.r[i]));
+  const ew = (f: (v: number) => boolean) => { let g = 1; while (g < n) g <<= 1; const p = leistung(x, 0, g); let e = 0; for (let i = 1; i < g / 2; i++) if (f((i * SR) / g)) e += p[i]; return L(e / g / n * 2); };
+  const E = n / SR;
+  console.log(`\n== ${datei}\nDauer ${m.dauer.toFixed(2)}  moment ${m.moment.toFixed(1)} LUFS  Spitze ${m.spitze} dBTP  Einschlag ${einschlag(s, H).toFixed(3)} (soll ${H})  letzte 10 ms max ${ende.toExponential(1)}`);
+  console.log(`Hülle 50 ms: ${huelle.join(' ')}`);
+  console.log(`Bänder <120/–2000/> %: vor ${baender(x, 0, H)} | +0–0,15 ${baender(x, H, H + 0.15)} | +0,15–0,6 ${baender(x, H + 0.15, H + 0.6)} | Rest ${baender(x, H + 0.6, E)} | ab Einschlag ${baender(x, H, E)}`);
+  console.log(`Pegel <120 Hz ${ew((f) => f < 120).toFixed(1)} dB, 35–70 Hz ${ew((f) => f >= 35 && f <= 70).toFixed(1)} dB  Flachheit ${flachheit(x, H).toFixed(3)}  Abkling −20/−40 dB ${abkling(x, H, 20)}/${abkling(x, H, 40)} s, über 500 Hz −30 dB ${abkling(band(x, 500, 9000), H, 30)} s`);
+  const teil = (a: number, b: number, u: number, o: number) => { const y = band(x, u, o), i0 = Math.round(a * SR), i1 = Math.round(b * SR); let e = 0; for (let i = i0; i < i1; i++) e += y[i] ** 2; return L(e / (i1 - i0)).toFixed(0); };
+  console.log(`Pegel dB <120 | 120–500 | 500–2000 | 2000–8000: vor ${[[20, 120], [120, 500], [500, 2000], [2000, 8000]].map(([u, o]) => teil(0, H, u, o)).join('|')}  +0–0,15 ${[[20, 120], [120, 500], [500, 2000], [2000, 8000]].map(([u, o]) => teil(H, H + 0.15, u, o)).join('|')}  danach ${[[20, 120], [120, 500], [500, 2000], [2000, 8000]].map(([u, o]) => teil(H + 0.15, E, u, o)).join('|')}`);
+  const w = huelle.map(Number), wellen: string[] = []; let tal = w[Math.round(H * 20)], hoch = -99, wo = 0; // Wellen: mindestens 4 dB aus dem Tal und wieder 4 dB herab
+  for (let i = Math.round(H * 20) + 1; i < w.length; i++) { if (w[i] > hoch) { hoch = w[i]; wo = i; } if (hoch - tal >= 4 && hoch - w[i] >= 4) { wellen.push(`${(wo / 20).toFixed(2)}s(${hoch})`); tal = w[i]; hoch = w[i]; } if (w[i] < tal) { tal = w[i]; hoch = w[i]; wo = i; } }
+  console.log(`Wellen nach dem Einschlag: ${wellen.length}  ${wellen.join(' ')}`);
+  console.log(`Teiltöne Hz:s bis −30 dB: ${teiltoene(x, H + 0.02)}`);
+}

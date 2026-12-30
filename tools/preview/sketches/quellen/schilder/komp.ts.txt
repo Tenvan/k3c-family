@@ -1,0 +1,19 @@
+// Legt die Popups über die Aufnahmen aus dem Spiel.
+import { Bild } from '../../tools/paint/core';
+import { speichere } from '../../tools/paint/core/png';
+import { lesePng } from './tafel/lesen';
+import { hoellenhund, schimmel, turm, zeichne } from './popup';
+import { tageszeile } from './tageszeile';
+export function lies(p: string): Bild { const q = lesePng(p), b = new Bild(q.w, q.h); for (let i = 0; i < b.d.length; i++) b.d[i] = q.d[i] / 255; for (let i = 3; i < b.d.length; i += 4) b.d[i] = 1; return b; }
+const R = '.work/schilder/', SCHILD_TURM = 553, SCHILD_EISEN = 529;
+if (import.meta.main) for (const was of process.argv.slice(2)) {
+  // Oberkante des Tuchs erst unter der Zeile des Tages (endet bei 186), Fransen noch über der Krone (ab 455)
+  if (was === 'turm') { const z = lies(`${R}s1/shot-02.png`); zeichne(z, turm(1, false, 366), 819, 194, SCHILD_TURM); speichere(`${R}f-turm.png`, z, true); }
+  if (was === 'hund') { const z = lies(`${R}s3/shot-140.png`); zeichne(z, hoellenhund(1, 130), 1190, 192, SCHILD_EISEN); speichere(`${R}f-hund.png`, z, true); }
+  if (was === 'teilung') {
+    const z = lies(`${R}s2/shot-02.png`);
+    zeichne(z, turm(1, true, 356), 762, 31, 262); tageszeile(z, 'Dämmerung', 'abend', 1580, 6, 520);
+    zeichne(z, schimmel(1, 90), 994, 571, 778); tageszeile(z, 'Dämmerung', 'abend', 1692, 546, 376);
+    speichere(`${R}f-teilung.png`, z, true);
+  }
+}

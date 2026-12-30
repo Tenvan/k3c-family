@@ -1,0 +1,6 @@
+// Tafel: Bauten nebeneinander unter dem Licht einer Szene, ohne Landschaft dahinter außer Himmel und Boden.
+import { baue, type Ding } from './szene';
+import { weltdatei } from './welt';
+const [welt, ton, aus, ...namen] = process.argv.slice(2);
+let x = 0; const dinge: Ding[] = namen.map((n) => { const [id, bew, px, s] = n.split(':'); x = Number(px); return { id, bew, x, s: s ? Number(s) : 1 }; });
+baue({ datei: await weltdatei(welt), ton, sonne: ton === 'day' ? [700, 60] : ton === 'morning' ? [500, 292] : [1250, 238], dinge, aus, wald: () => 0, vorn: false, feld: [0, 0, 1920, 760] });

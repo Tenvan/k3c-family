@@ -1,0 +1,89 @@
+// Pinsel-Maschine der Probe "gemalte Atmosphäre": Borstenstriche, Blätter, Halme, Übermalen. Wegwerfcode.
+import { Bild, type RGB, hash2, klemme, zufall, fbm, rausch, mix, glatt } from '../lib';
+
+const T = new Float32Array(4096); { const z = zufall(77); for (let i = 0; i < 4096; i++) T[i] = z(); }
+export interface Strichart { var?: number; trocken?: number; kr?: number; sperre?: boolean; form?: 0 | 1 | 2; plus?: boolean }
+
+/** Ein Borstenstrich: Mitte, Winkel, halbe Länge, halbe Breite. form 0 Pinsel, 1 Blatt (spitz an beiden Enden), 2 Tropfen. */
+export function strich(m: Bild, x: number, y: number, win: number, l: number, br: number, f: RGB, a: number, seed: number, o: Strichart = {}): void {
+  const c = Math.cos(win), s = Math.sin(win), kr = o.kr ?? 0, va = o.var ?? 0.16, tr = o.trocken ?? 0.5, form = o.form ?? 0;
+  const bb = br * (1 + Math.abs(kr)), ex = Math.abs(c) * l + Math.abs(s) * bb + 1, ey = Math.abs(s) * l + Math.abs(c) * bb + 1;
+  const x0 = Math.max(0, Math.floor(x - ex)), x1 = Math.min(m.w - 1, Math.ceil(x + ex)), y0 = Math.max(0, Math.floor(y - ey)), y1 = Math.min(m.h - 1, Math.ceil(y + ey));
+  const d = m.d, W = m.w, n = Math.max(2, Math.min(28, br * 1.4)), so = (seed * 131) & 4095, sperre = !!o.sperre, plus = !!o.plus;
+  for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+    const dx = px + 0.5 - x, dy = py + 0.5 - y; const u = (dx * c + dy * s) / l; if (u > 1 || u < -1) continue;
+    const v = (-dx * s + dy * c) / br - kr * (u * u - 0.33) * 2; const av = v < 0 ? -v : v;
+    let al: number, t = 0.5;
+    if (form === 0) {
+      if (av >= 1) continue;
+      const q = (v * 0.5 + 0.5) * n, qi = q | 0, qf = q - qi; t = T[(so + qi) & 4095] * (1 - qf) + T[(so + qi + 1) & 4095] * qf;
+      const e = 1 - (u < 0 ? -u : u); al = Math.min(1, (e - t * 0.38) * l * 0.35 + 0.15); if (al <= 0) continue;
+      al *= Math.min(1, (1 - av) * br * 0.9 + 0.12) * (1 - tr * t * (u * 0.5 + 0.5));
+    } else {
+      const p = form === 1 ? 1 - u * u : Math.sqrt(Math.max(0, 1 - u * u)) * (0.62 - 0.38 * u);
+      al = (p - av) * br + 0.5; if (al <= 0) continue; if (al > 1) al = 1; t = 0.5 + v * 0.5;
+    }
+    al *= a; const k = 1 + (t - 0.5) * va * 2, i = (py * W + px) * 4;
+    if (plus) { d[i] += f[0] * al; d[i + 1] += f[1] * al; d[i + 2] += f[2] * al; continue; }
+    if (sperre) { al *= 1; const A = d[i + 3]; if (A <= 0) continue; const r = 1 - al; d[i] = f[0] * k * al * A + d[i] * r; d[i + 1] = f[1] * k * al * A + d[i + 1] * r; d[i + 2] = f[2] * k * al * A + d[i + 2] * r; continue; }
+    const r = 1 - al; d[i] = f[0] * k * al + d[i] * r; d[i + 1] = f[1] * k * al + d[i + 1] * r; d[i + 2] = f[2] * k * al + d[i + 2] * r; d[i + 3] = al + d[i + 3] * r;
+  }
+}
+
+/** Spitz zulaufender Zug durch Punkte [x, y, halbe Breite]; Farbe je Lage t. */
+export function zug(m: Bild, p: [number, number, number][], f: (t: number) => RGB, a = 1, sperre = false): void {
+  const d = m.d, N = p.length - 1;
+  for (let i = 0; i < N; i++) {
+    const [ax, ay, aw] = p[i], [bx, by, bw] = p[i + 1], mw = Math.max(aw, bw) + 1, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1e-6;
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by) - mw)); y <= Math.min(m.h - 1, Math.max(ay, by) + mw); y++) for (let x = Math.max(0, Math.floor(Math.min(ax, bx) - mw)); x <= Math.min(m.w - 1, Math.max(ax, bx) + mw); x++) {
+      const qx = x + 0.5 - ax, qy = y + 0.5 - ay; let t = (qx * dx + qy * dy) / L; if (t < 0) { if (i) continue; t = 0; } if (t > 1) t = 1;
+      const ex = qx - t * dx, ey = qy - t * dy, w = mix(aw, bw, t); let al = w - Math.sqrt(ex * ex + ey * ey) + 0.5; if (al <= 0) continue;
+      if (al > 1) al = 1; al *= Math.min(1, w * 2) * a; const c = f((i + t) / N), k = (y * m.w + x) * 4, r = 1 - al;
+      if (sperre) { const A = d[k + 3]; d[k] = c[0] * al * A + d[k] * r; d[k + 1] = c[1] * al * A + d[k + 1] * r; d[k + 2] = c[2] * al * A + d[k + 2] * r; continue; }
+      d[k] = c[0] * al + d[k] * r; d[k + 1] = c[1] * al + d[k + 1] * r; d[k + 2] = c[2] * al + d[k + 2] * r; d[k + 3] = al + d[k + 3] * r;
+    }
+  }
+}
+/** Halm: quadratische Kurve von Fuß zu Spitze. */
+export function halm(m: Bild, x: number, y: number, h: number, neig: number, w: number, f: (t: number) => RGB, a = 1): void {
+  const p: [number, number, number][] = [], n = h > 40 ? 9 : 6;
+  for (let i = 0; i <= n; i++) { const t = i / n; p.push([x + neig * t * t, y - h * (t - 0.18 * t * t * Math.min(1.6, Math.abs(neig) / (Math.abs(h) + 1))), w * (1 - t) ** 0.7 + 0.12]); }
+  zug(m, p, f, a);
+}
+
+export interface Uebermal { abstand: number; l: number; b: number; winkel: (x: number, y: number) => number; var?: number; ton?: number; dreh?: number; seed?: number; deck?: number; sperre?: boolean; trocken?: number; kr?: number; wo?: (x: number, y: number) => boolean; x0?: number; y0?: number; x1?: number; y1?: number }
+/** Legt Pinselstriche über ein Bild, Farbe aus der Vorlage an der Strichmitte. */
+export function uebermale(q: Bild, o: Uebermal, ziel?: Bild): Bild {
+  const z = ziel ?? q.kopie(), r = zufall(o.seed ?? 1), A = o.abstand, ton = o.ton ?? 0.05;
+  const x0 = o.x0 ?? 0, y0 = o.y0 ?? 0, x1 = o.x1 ?? q.w, y1 = o.y1 ?? q.h, nx = Math.ceil((x1 - x0) / A), ny = Math.ceil((y1 - y0) / A), N = nx * ny;
+  const folge = new Uint32Array(N); for (let i = 0; i < N; i++) folge[i] = i; for (let i = N - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0, t = folge[i]; folge[i] = folge[j]; folge[j] = t; }
+  for (let i = 0; i < N; i++) {
+    const x = x0 + ((folge[i] % nx) + r()) * A, y = y0 + (Math.floor(folge[i] / nx) + r()) * A; const R1 = r(), R2 = r(), R3 = r(), R4 = r();
+    if (x >= q.w || y >= q.h || (o.wo && !o.wo(x, y))) continue; const k = ((y | 0) * q.w + (x | 0)) * 4, al = q.d[k + 3]; if (al < 0.45) continue;
+    const g = 1 + (R1 - 0.5) * 2 * ton, w = (R2 - 0.5) * ton; const f: RGB = [q.d[k] / al * (g + w), q.d[k + 1] / al * g, q.d[k + 2] / al * (g - w)];
+    strich(z, x, y, o.winkel(x, y) + (R3 - 0.5) * (o.dreh ?? 0.35), o.l * (0.6 + R4 * 0.8), o.b * (0.65 + R1 * 0.7), f, o.deck ?? 0.8, i, { var: o.var ?? 0.12, sperre: o.sperre, trocken: o.trocken ?? 0.6, kr: (R2 - 0.5) * (o.kr ?? 0.5) });
+  }
+  return z;
+}
+
+/** Farbreihe dunkel -> hell. */
+export function reihe(f: RGB[], t: number): RGB {
+  t = klemme(t) * (f.length - 1); const i = Math.min(f.length - 2, t | 0), k = t - i, a = f[i], b = f[i + 1];
+  return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+}
+export const mal = (a: RGB, b: RGB): RGB => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
+export const heller = (a: RGB, k: number): RGB => [a[0] * k, a[1] * k, a[2] * k];
+
+/** Laubballen: viele Blattstriche, unten/abgewandt dunkel, zum Licht hell, Rand franst aus. */
+export function laub(m: Bild, cx: number, cy: number, rx: number, ry: number, n: number, gr: number, lx: number, ly: number, f: RGB[], seed: number, o: { hell?: number; haengt?: number; deck?: number; pinsel?: boolean } = {}): void {
+  const r = zufall(seed), hell = o.hell ?? 1, hg = o.haengt ?? 0.5;
+  for (let i = 0; i < n; i++) {
+    const t = i / n, w = r() * 6.283, q = Math.sqrt(r()) * (0.72 + 0.5 * rausch(Math.cos(w) * 2.2 + seed, Math.sin(w) * 2.2, seed)); const ux = Math.cos(w) * q, uy = Math.sin(w) * q;
+    const x = cx + ux * rx, y = cy + uy * ry; const kern = gr > 3.4 && q < 0.68; if (kern && t > 0.3 && i % 3) continue; const G = kern ? gr * (2.7 - 1.2 * t) : gr, kl = fbm(x / (gr * 8), y / (gr * 6), 2, seed + 5);
+    const li = (ux * lx + uy * ly) * 0.55 + 0.34 + (kl - 0.5) * 1.1; const R = r(), hoehe = 0.12 + t * 0.88;
+    if (t > 0.45 && li < t * 0.62 - 0.12) continue;
+    const ton = klemme((kern ? li * 0.82 : li) * hoehe * hell + (R - 0.5) * (kern ? 0.05 : 0.15)); const wi = Math.atan2(uy + hg, ux + (r() - 0.5)) + (r() - 0.5) * 1.3;
+    strich(m, x, y, wi, G * (0.7 + r() * 0.7), G * (0.26 + r() * 0.2), reihe(f, ton), o.deck ?? 0.95, i + seed, { form: o.pinsel || kern ? 0 : 1, var: kern ? 0.12 : 0.2, trocken: 0.35 });
+  }
+}
+export { hash2, glatt };

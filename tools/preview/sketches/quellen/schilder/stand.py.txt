@@ -1,0 +1,24 @@
+# baut Spielstände für die Hintergründe
+import json,sys,copy
+Q=json.load(open('.work/spiel-saves/spiel-1.json',encoding='utf8'))
+def stand(name,bau,welt='standard',gold=14,zeit=None,hub=None,depth=0,players=1,vorrat=None):
+    d=copy.deepcopy(Q); d['campaignId']=name; d['world']=welt
+    if zeit is not None: d['time']=zeit
+    for dep,x,kind,lvl in bau:
+        for s in d['stages'][dep]['sites']:
+            if s['x']==x and s['kind']==kind: s.update(state='built',hp=[0,200.0,400.0,700.0,1100.0,1700.0][lvl],buildProgress=0.0,level=lvl); break
+        else: print('kein Platz',dep,x,kind)
+    if hub:
+        for dep,l in hub.items(): d['stages'][dep]['hubLevel']=l
+    if vorrat: d['stock'].update(vorrat); [st['stock'].update(vorrat) for st in d['stages']]
+    d['players']=[{'index':i,'gold':gold,'depth':depth} for i in range(players)]
+    json.dump(d,open(f'.work/schilder/saves/{name}.json','w',encoding='utf8'))
+stand('wald',[(0,436.0,'tower',1),(0,348.0,'tower',2)])
+stand('eisen',[(3,236.0,'tower',5)],depth=3)
+stand('t-wald',[(0,436.0,'tower',3)]); stand('t-hoehle',[(1,255.0,'tower',3)],depth=1); stand('t-mine',[(2,238.0,'tower',3)],depth=2); stand('t-eisen',[(3,236.0,'tower',3)],depth=3); stand('t-kristall',[(4,236.0,'tower',3)],depth=4)
+# Höhle und Mine: alle Turmplätze der Ebene bauen, das Schild steht am ersten auf dem Weg
+for name,dep in (('t-hoehle',1),('t-mine',2)):
+    p=f'.work/schilder/saves/{name}.json'; d=json.load(open(p,encoding='utf8'))
+    for s in d['stages'][dep]['sites']:
+        if s['kind']=='tower': s.update(state='built',hp=700.0,buildProgress=0.0,level=3)
+    json.dump(d,open(p,'w',encoding='utf8'))

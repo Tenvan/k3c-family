@@ -1,0 +1,119 @@
+// Legt gemalte Teile nach den Shaderformeln in das Bild.
+import { glatt, hell, klemme, mix, mix3, rauschen, type Licht, type RGB, type V2 } from './licht';
+import type { Teil } from './lesen';
+
+export const W = 1920, H = 1080, GEH = 626;
+export type Art = 'far' | 'cloud' | 'fog' | 'trunk' | 'leaf' | 'grass' | 'bank' | 'figure' | 'color' | 'front';
+export interface Lage { x: number; y: number; s?: number; sx?: number; ky?: number; flip?: boolean; ring?: number; reihe?: string; dunst?: number; hell?: number; deck?: number; stark?: number; imWald?: number; weich?: number; glut?: number; toenung?: RGB; unten?: boolean }
+type Px = [number, number, number, number];
+
+function lies(d: Float32Array, w: number, h: number, u: number, v: number, ring: boolean, o: Px): void {
+  const x0 = Math.floor(u - 0.5), y0 = Math.floor(v - 0.5), fx = u - 0.5 - x0, fy = v - 0.5 - y0;
+  o[0] = o[1] = o[2] = o[3] = 0;
+  for (let e = 0; e < 4; e++) {
+    let X = x0 + (e & 1); const Y = y0 + (e >> 1);
+    if (ring) X = ((X % w) + w) % w;
+    if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+    const g = (e & 1 ? fx : 1 - fx) * (e >> 1 ? fy : 1 - fy), k = (Y * w + X) * 4;
+    if (g) for (let c = 0; c < 4; c++) o[c] += d[k + c] * g;
+  }
+}
+
+export class Leinwand {
+  readonly d = new Float32Array(W * H * 3);
+  constructor(readonly l: Licht) {}
+  male(t: Teil, art: Art, q: Lage): void {
+    const s = q.s ?? 1, ky = (q.ky ?? 1) * s, kx = (q.sx ?? 1) * s, zu = q.flip ? -1 : 1, li = this.l;
+    const x0 = t.ring ? 0 : Math.max(0, Math.floor(q.x - (q.flip ? t.w - t.fx : t.fx) * kx - 1)), x1 = t.ring ? W : Math.min(W, Math.ceil(q.x + (q.flip ? t.fx : t.w - t.fx) * kx + 1));
+    const y0 = Math.max(0, Math.floor(q.y - t.fy * ky - 1)), y1 = Math.min(H, Math.ceil(q.y + (t.h - t.fy) * ky + 1)), p: Px = [0, 0, 0, 0], n: Px = [0, 0, 0, 0], g: Px = [0, 0, 0, 0], r: Px = [0, 0, 0, 0];
+    // Verkleinern mit 2x2 Proben
+    const proben = s < 0.8 ? 2 : 1;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const uv = (dx: number, dy: number): V2 => [t.ring ? x + dx + (q.ring ?? 0) : ((x + dx - q.x) / kx) * zu + t.fx, (y + dy - q.y) / ky + t.fy];
+      p[0] = p[1] = p[2] = p[3] = 0;
+      for (let a = 0; a < proben; a++) for (let b = 0; b < proben; b++) { const [u, v] = uv((a + 0.5) / proben, (b + 0.5) / proben); lies(t.d, t.w, t.h, u, v, t.ring, r); for (let c = 0; c < 4; c++) p[c] += r[c] / proben ** 2; }
+      if (p[3] < 0.004) continue;
+      const roh: Px = [p[0] / p[3], p[1] / p[3], p[2] / p[3], p[3]], i = (y * W + x) * 3, [u, v] = uv(0.5, 0.5);
+      let a = p[3] * (q.deck ?? 1), c: RGB;
+      if (art === 'fog') { a *= Math.min(1, li.t.fog * (q.imWald ? glatt(0.1, 0.5, li.wald(x)) : 1)); c = q.imWald ? li.waldlicht(x + 90, y) : li.dunst(x, y); }
+      else if (art === 'color') c = q.toenung ? [roh[0] * q.toenung[0], roh[1] * q.toenung[1], roh[2] * q.toenung[2]] : [roh[0], roh[1], roh[2]];
+      else if (art === 'figure') {
+        if (t.n) lies(t.n, t.w, t.h, u, v, t.ring, n); else { n[0] = n[1] = n[2] = 0.5; n[3] = 1; }
+        const kante = (lx: number, ly: number) => { lies(t.d, t.w, t.h, u + lx, v + ly, t.ring, r); return r[3]; }, zq = li.zurQuelle(x, 560), sx = (zq[0] * 1.2 * zu) / s, sy = (zq[1] * 1.2) / s;
+        const rim = kante(-sx, -sy) - kante(sx, sy);
+        c = this.figur(roh, n, zq, rim, x, y, zu, q);
+        if (t.g && q.glut !== 0) { lies(t.g, t.w, t.h, u, v, t.ring, g); const k = (q.glut ?? 1) * li.t.fire * 1.25; for (let e = 0; e < 3; e++) c[e] += (g[e] / Math.max(p[3], 0.3)) * k; }
+      } else c = this.flaeche(art, roh, x, y, zu, q);
+      for (let e = 0; e < 3; e++) this.d[i + e] = c[e] * a + this.d[i + e] * (1 - a);
+    }
+  }
+  private flaeche(art: Art, t: Px, x: number, y: number, zu: number, q: Lage): RGB {
+    const l = this.l, Q = l.q;
+    if (art === 'far') {
+      const flach = 1 - 0.65 * l.hoch, s = klemme((Q.x - x) / 90, -1, 1) * flach, nah = Math.exp(-((Math.abs(x - Q.x) / 430) ** 1.5)) * flach;
+      return mix3(l.ramp(q.reihe!, t[0] + 0.45 * (t[1] * 2 - 1) * s * zu + 0.2 * nah + 0.1 * l.hoch), l.dunst(x, y), klemme(t[2] * (q.dunst ?? 1) + nah * 0.12, 0, 0.97));
+    }
+    if (art === 'cloud') {
+      const dx = Q.x - x, dy = (Q.y - y) * 1.6, d = Math.hypot(dx, dy) || 1, nah = Math.exp(-((d / 620) ** 1.3));
+      const li = ((t[1] * 2 - 1) * zu * dx + (t[2] * 2 - 1) * dy) / d;
+      return l.ramp('cloud', t[0] + 0.42 * li + 0.34 * nah + 0.3 * nah * (1 - t[3]) + 0.14 * l.hoch);
+    }
+    const h = q.hell ?? 1, z = l.zurQuelle(x, y), st = l.strahl(x, y);
+    if (art === 'trunk') {
+      const seite = q.weich ? klemme((Q.x - x) / q.weich, -1, 1) : Math.sign(z[0]), n = (t[1] * 2 - 1) * zu * seite, k = q.stark ?? 1, rand = glatt(0.5, 0.96, n), stg = 0.6 * (1 - 0.6 * l.wald(x));
+      const ton = t[0] + 0.13 * n + rand * (0.2 + 0.24 * stg + 0.42 * st) * k + st * (0.3 + 0.2 * n) * k * 0.9;
+      let c = mix3(l.ramp('bark', ton), l.ramp('moss', ton * 0.95), t[2]).map((v) => v * h) as RGB;
+      c = mix3(c, l.waldlicht(x, y), q.dunst ?? 0);
+      return l.mitLicht(c, [(t[1] * 2 - 1) * zu, 0], x, y, 0.08);
+    }
+    if (art === 'leaf') {
+      const n: V2 = [(t[1] * 2 - 1) * zu, t[2] * 2 - 1], ton = t[0] + 0.55 * (n[0] * z[0] * 0.9 + n[1] * klemme(z[1], -0.6, 0.25)) + st * 0.16 * (q.stark ?? 1);
+      let c = l.ramp(q.reihe ?? 'leaf', ton).map((v) => v * h) as RGB;
+      c = mix3(c, l.waldlicht(x, y), q.dunst ?? 0);
+      return l.mitLicht(c, n, x, y, 0.1);
+    }
+    if (art === 'front') return l.mitLicht(l.ramp('front', t[0]), [0, 0], x, y, 0.02);
+    const ton = t[0] + t[1] * l.boden(x) * h;
+    if (art === 'grass') return l.mitLicht(mix3(mix3(l.ramp('grass', ton), l.ramp('moss', ton), t[2]), l.dunst(x, y), (q.dunst ?? 0) * (1 - glatt(586, 640, y))), [0, -0.4], x, y, 0.12);
+    return l.mitLicht(mix3(l.ramp('earth', ton), l.ramp('stone', ton), t[2]), [0, -0.5], x, y, 0.1);
+  }
+  private figur(t: Px, n4: Px, l: V2, kante: number, x: number, y: number, zu: number, q: Lage): RGB {
+    const li = this.l, a = Math.max(n4[3], 1e-3), n: V2 = [((n4[0] / a) * 2 - 1) * zu, (n4[1] / a) * 2 - 1], lk2 = (n4[2] / a) * 2, lk = Math.min(lk2, 1), g = hell([t[0], t[1], t[2]]), sat = li.t.figureSaturation;
+    const alb = [mix(g, t[0], sat), mix(g, t[1], sat), mix(g, t[2], sat)], u = klemme(0.5 - 0.62 * n[1]), h = q.hell ?? 1, w = li.wald(x), frei = mix(1, 0.2 + 0.9 * li.strahl(x, y), glatt(0.15, 0.7, w));
+    const key = glatt(0.42, 0.86, n[0] * l[0] + n[1] * l[1]) * li.t.keyK * lk2, rand = glatt(0.35, 0.85, kante * 1.25) * li.t.rimK * (0.35 + 0.65 * lk), c: RGB = [0, 0, 0];
+    const p = li.punkt(x, y), warm = (glatt(0.12, 0.85, n[0] * p.r[0] + n[1] * p.r[1]) * 0.95 + 0.26) * lk2;
+    for (let i = 0; i < 3; i++) c[i] = alb[i] * mix(li.f.below[i], li.f.above[i], u) * h * (0.45 + 0.55 * lk) + li.f.key[i] * (frei * key * (alb[i] * 1.15 + 0.05) + Math.max(frei, 0.55) * rand * (0.3 + alb[i] * 0.8)) + p.l[i] * warm * (alb[i] + 0.05);
+    const d = mix3(c, li.dunst(x, y), q.dunst ?? 0);
+    return mix3(d, li.ramp('grass', 0.2).map((v) => v * 0.8) as RGB, (1 - glatt(0, 15, q.y - y)) * 0.3 * (q.unten === false ? 0 : 1));
+  }
+  himmel(striche: Teil): void {
+    const l = this.l, Q = l.q;
+    for (let y = 0; y < 720; y++) for (let x = 0; x < W; x++) {
+      const k = ((y % 1024) * striche.w + (x % 1024)) * 4, d = striche.d, m = 128, hx = x + (d[k] - 0.5) * m, hy = y + (d[k + 1] - 0.5) * m, i = (y * W + x) * 3;
+      let c = l.himmelfarbe(hx, hy).map((v) => v * (0.5 + d[k + 2])) as RGB;
+      const dx = x - Q.x, dy = y - Q.y;
+      if (Math.abs(dx) < Q.r * 1.2 && Math.abs(dy) < Q.r * 1.2) c = mix3(c, Q.f, klemme((Q.r * (0.955 + 0.08 * rauschen(Math.atan2(dy, dx) * 81, 9, 32)) - Math.hypot(dx, dy)) * 0.55 + 0.5));
+      this.d.set(c, i);
+    }
+  }
+  /** Strahlen und Bahnen über das Tal. */
+  strahlen(deck: number, tal: number): void {
+    const l = this.l, Q = l.q;
+    for (let y = 0; y < 700; y++) for (let x = 0; x < W; x++) {
+      const d = Math.hypot(x - Q.x, y - Q.y), dichte = glatt(0.06, 0.55, l.wald(x)), aus = 1 - glatt(612, 690, y), k = l.strahl(x, y) * (1.05 - 0.28 * glatt(500, 1350, d)) * (0.7 + 0.55 * rauschen(x, y, 70, 50)), q = klemme(k * deck * dichte * aus);
+      const w = Math.atan2(y - Q.y, x - Q.x), bahn = glatt(0.44, 0.76, rauschen(w * 240 + 40, 0, 32)), T = bahn * glatt(30, 160, d) * Math.exp(-((d / 560) ** 2)) * glatt(Q.y + 10, Q.y + 150, y) * (1 - dichte) * (1 - 0.6 * glatt(560, 640, y)) * (1 - glatt(600, 690, y)) * l.t.valleyK * tal;
+      if (q <= 0 && T <= 0) continue;
+      const i = (y * W + x) * 3, rest = (1 - q * (0.6 * hell(l.f.ray) + 0.4)) * (1 - T * 0.7);
+      for (let e = 0; e < 3; e++) this.d[i + e] = this.d[i + e] * rest + mix(l.f.ray[e], l.f.glint[e], q * 0.45) * q + l.f.ray[e] * T;
+    }
+  }
+  waldgrund(deck: number): void {
+    const l = this.l;
+    for (let y = 0; y < 640; y++) for (let x = 0; x < W; x++) {
+      const n = rauschen(x + l.welt * 0.5, y, 90) - 0.5, b = (l.wald(x - 150) + l.wald(x - 60) + l.wald(x + 60) + l.wald(x + 150)) / 4;
+      if (b < 0.02) continue;
+      const a = glatt(0.08, 0.92, b + 0.32 * (1 - glatt(120, 420, y)) * b + n * 0.5 * b) * (1 - glatt(622, 640, y)) * deck, c = l.waldlicht(x, y), i = (y * W + x) * 3;
+      for (let e = 0; e < 3; e++) this.d[i + e] = c[e] * a + this.d[i + e] * (1 - a);
+    }
+  }
+}

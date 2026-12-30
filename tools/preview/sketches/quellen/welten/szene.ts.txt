@@ -1,0 +1,80 @@
+// Baut eine Spielszene aus einer Zeilendatei (Form wie data/painted/forest.json), Bäumen, Bauten und Figuren.
+import { readFileSync } from 'node:fs';
+import { zufall } from '../../tools/paint/core';
+import { klemme, Licht, type Punktlicht, type Ton } from './licht';
+import { gibt, teil } from './lesen';
+import { GEH, Leinwand, W, type Art } from './malen';
+import { abschluss, wasser } from './wasser';
+
+export interface Baum { row: 'deep' | 'mid' | 'front' | 'lone'; x: number; nr: number; s?: number; flip?: boolean }
+export interface Ding { id: string; bew?: string; bild?: number; x: number; y?: number; s?: number; flip?: boolean; hell?: number; dunst?: number; lage?: 'hinten' | 'weg' | 'vorn'; glut?: number; art?: Art; reihe?: string; licht?: number }
+export interface Aufbau { datei: string; ton: string; sonne: [number, number]; welt?: number; wald?: (x: number) => number; baeume?: Baum[]; dinge?: Ding[]; lichter?: Punktlicht[]; ohne?: string[]; wasser?: { ruhe?: number; glanz?: number; bahn?: number }; aus: string; feld?: [number, number, number, number]; massstab?: number; aender?: (d: any) => void; vorn?: boolean }
+
+const zahl = (v: any, r: () => number): number => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * r() : v);
+
+function zeile(z: Leinwand, d: any, a: Aufbau): void {
+  const welt = a.welt ?? 0, licht = (v: any) => (v === 'grund' || v === undefined ? (v === 'grund' ? 0.8 + 0.2 * (1 - (a.wald?.(960) ?? 0)) : 1) : v);
+  const q = { reihe: d.ramp, dunst: typeof d.haze === 'number' ? d.haze : 0, hell: licht(d.light), stark: d.strength ?? 1, deck: d.alpha ?? 1 };
+  if (d.kind === 'sky') return z.himmel(teil(d.piece));
+  if (a.ohne?.includes(d.kind)) return;
+  if (d.kind === 'depths') return z.waldgrund(d.alpha);
+  if (d.kind === 'rays') return z.strahlen(d.alpha, d.valley);
+  if (d.kind === 'strip') {
+    if (d.when === 'nacht' && a.ton !== 'night') return;
+    return z.male(teil(d.piece), d.art, { ...q, x: 0, y: d.y ?? GEH, ky: d.ky, ring: welt * (d.scroll ?? 1) + (d.offset ?? 0), imWald: d.haze === 1 && d.art === 'fog' ? 1 : 0, dunst: d.art === 'far' ? 1 : q.dunst });
+  }
+  if (d.kind === 'moon') { if (a.ton === 'night') z.male(teil(d.piece), 'color', { x: a.sonne[0], y: a.sonne[1] }); return; }
+  if (d.kind === 'clouds') return d.at.forEach(([x, y, f]: [number, number, boolean], i: number) => z.male(teil(`${d.family}-${i + 1}`), 'cloud', { x, y, flip: f, deck: z.l.t.cloud }));
+  if (d.kind === 'one') return z.male(teil(d.piece), d.art, { ...q, x: d.x - welt * d.scroll, y: GEH, dunst: 1 });
+  if (d.kind === 'scatter') return streue(z, d, a, q);
+  if (d.kind === 'stem' || d.kind === 'crown' || d.kind === 'lone') {
+    for (const b of (a.baeume ?? []).filter((v) => v.row === d.row)) {
+      const id = `${d.family}-${b.nr}`, da = gibt(id) ? id : `${d.family}-1`;
+      if (d.kind === 'crown') { for (const k of [0, 1]) z.male(teil(da), d.art, { ...q, x: b.x + (k ? 70 : -40), y: 60 + d.base + (k ? 60 : 0), flip: !!k, s: 1 }); continue; }
+      if (d.roots) z.male(teil(`${d.roots}-${Math.min(3, b.nr)}`), 'grass', { x: b.x, y: d.y + 2, hell: q.hell });
+      z.male(teil(da), d.art, { ...q, x: b.x, y: d.y, s: b.s, flip: b.flip });
+      if (d.kind === 'lone' && gibt(`${da}-stamm`)) z.male(teil(`${da}-stamm`), 'trunk', { ...q, x: b.x, y: d.y, s: b.s, flip: b.flip, weich: 40 });
+    }
+    return;
+  }
+  throw new Error(`Zeilenart ${d.kind}`);
+}
+
+function streue(z: Leinwand, d: any, a: Aufbau, q: any): void {
+  const welt = (a.welt ?? 0) * (d.scroll ?? 1), von = Math.floor((welt - d.margin) / d.step), bis = Math.ceil((welt + W + d.margin) / d.step);
+  for (let i = von; i <= bis; i++) {
+    const r = zufall((d.seed * 7919 + i * 104729) >>> 0), x0 = (i + r()) * d.step - welt, w = a.wald?.(x0) ?? 0, ch = Array.isArray(d.chance) ? d.chance[0] + (d.chance[1] - d.chance[0]) * w : (d.chance ?? 1), wurf = r();
+    if (wurf > ch || (d.over !== undefined && w < d.over) || (d.under !== undefined && w > d.under)) continue;
+    const n = d.group?.count ?? 1;
+    for (let g = 0; g < n; g++) {
+      let zahlen = 1; while (d.family && gibt(`${d.family}-${zahlen + 1}`)) zahlen++;
+      const id = d.piece ?? `${d.family}-${1 + Math.floor(r() * zahlen)}`, x = x0 + (g ? (g % 2 ? 1 : -1) * zahl(d.group.spread, r) * Math.ceil(g / 2) : 0), y = d.from === 'bottom' ? 1080 + d.y : d.from === 'top' ? d.y + 90 : zahl(d.y, r), s = d.size ? zahl(d.size, r) : 1, flip = r() < 0.5;
+      z.male(teil(id), d.art, { ...q, x: d.from === 'top' ? (flip ? 0 : W) : x, y, s, flip: d.from === 'top' ? flip : flip });
+      if (d.also) z.male(teil(d.also.piece), 'color', { x, y, s, flip, toenung: tint(z) });
+    }
+  }
+}
+const tint = (z: Leinwand) => z.l.f.above.map((v, i) => klemme(v * 0.55 + z.l.f.key[i] * 0.6, 0, 1.2)) as [number, number, number];
+
+function ding(z: Leinwand, d: Ding): void {
+  z.male(teil(d.id, d.bew, d.bild), d.art ?? 'figure', { x: d.x, y: d.y ?? 628, s: d.s, flip: d.flip, hell: d.hell, dunst: d.dunst, glut: d.glut, reihe: d.reihe });
+}
+
+export function baue(a: Aufbau): void {
+  const d = JSON.parse(readFileSync(a.datei, 'utf8'));
+  a.aender?.(d);
+  const l = new Licht(d.tones[a.ton] as Ton, a.sonne, a.wald ?? (() => 0), a.welt ?? 0, a.lichter ?? []), z = new Leinwand(l), t0 = performance.now(), dinge = a.dinge ?? [];
+  for (const q of [...d.far, ...d.rows.mid]) zeile(z, q, a);
+  for (const q of d.rows.near) zeile(z, q, a);
+  dinge.filter((q) => (q.lage ?? 'hinten') === 'hinten').forEach((q) => ding(z, q));
+  for (const q of d.rows.path) zeile(z, q, a);
+  dinge.filter((q) => q.lage === 'weg').forEach((q) => ding(z, q));
+  for (const q of d.rows.over) zeile(z, q, a);
+  for (const q of d.ground) zeile(z, q, a);
+  wasser(z, teil('landschaft/wasser-striche'), a.wasser);
+  for (const q of d.ground) zeile(z, q, a);
+  dinge.filter((q) => q.lage === 'vorn').forEach((q) => ding(z, q));
+  if (a.vorn !== false) for (const q of d.front) zeile(z, q, a);
+  abschluss(z, a.aus, a.feld, a.massstab);
+  console.log(`${a.aus} ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+}

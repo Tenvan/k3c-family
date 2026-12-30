@@ -1,0 +1,22 @@
+// Baut beide Fassungen und misst sie gegen den Klang im Spiel: bun bauen.ts [a|b] [--nur-neu]
+import path from 'node:path';
+import { Zufall } from '../../../tools/soundpaint/dsp/field';
+import { miss, schreibeMp3, schreibeOgg } from '../../../tools/soundpaint/encode';
+import { pegle, ZAUBER } from '../../../tools/soundpaint/spells/recipes';
+import { frost, schollen } from './fassungen';
+import { werte } from './messen';
+
+const hier = import.meta.dirname, { zeit, laut } = ZAUBER.iceWall, H = zeit[1];
+/** Derselbe Startwert wie baueZauber('iceWall'): Nach dem Einbau entsteht genau die geprüfte Fassung. */
+export const START = 'zauber-iceWall/1';
+export const FASSUNGEN = { a: { name: 'eiswall-frost', bau: frost, dauer: 2 }, b: { name: 'eiswall-schollen', bau: schollen, dauer: 1.9 } };
+if (import.meta.main) {
+  const wahl = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  if (!process.argv.includes('--nur-neu')) werte('heute im Spiel', path.resolve(hier, '../../../public/audio/selbst-erzeugt-zauber-ice-wall.ogg'), H);
+  for (const [id, q] of Object.entries(FASSUNGEN)) {
+    if (wahl.length > 0 && !wahl.includes(id)) continue;
+    const s = pegle(q.bau(new Zufall(START), ...zeit, q.dauer), laut), ziel = path.join(hier, q.name);
+    schreibeOgg(`${ziel}.ogg`, s, 4); schreibeMp3(`${ziel}.mp3`, s);
+    werte(q.name, `${ziel}.ogg`, H); console.log('MP3 Spitze', miss(`${ziel}.mp3`).spitze);
+  }
+}

@@ -27,6 +27,8 @@ export interface Piece {
   world?: string;
   /** nicht gewählt: steht unter „Abgelegt“, der Code bleibt */
   shelved?: boolean;
+  /** warum es abgelegt ist */
+  reason?: string;
 }
 
 export interface Version {
@@ -37,6 +39,8 @@ export interface Version {
   time: number;
   note?: string;
   sum: string;
+  /** aus dem Rezept gebaut: Schlüssel aus Rezept, Spiel, Daten und Blättern (build/) */
+  built?: string;
 }
 
 /** Arbeitsbild eines Malers: eigener Nummernkreis ab E501, nur der letzte Stand. */

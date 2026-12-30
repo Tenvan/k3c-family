@@ -1,0 +1,16 @@
+[
+  {"code": "Z32", "art": "film", "teile": ["zauber-zauberer-1@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z35", "art": "film", "teile": ["zauber-zauberer-2@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z55", "art": "film", "teile": ["zauber-zauberer-3@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z44", "art": "film", "teile": ["zauber-zauberer-4@1485-1645"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z72", "art": "film", "teile": ["zauber-tank-1@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z39", "art": "film", "teile": ["zauber-tank-2@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z52", "art": "film", "teile": ["zauber-tank-3@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z77", "art": "film", "teile": ["zauber-tank-4@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z43", "art": "film", "teile": ["zauber-heiler-2@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z42", "art": "film", "teile": ["zauber-heiler-3@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z76", "art": "film", "teile": ["zauber-dieb-1@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z73", "art": "film", "teile": ["zauber-dieb-2@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z33", "art": "film", "teile": ["heilung@1430-1590"], "fps": 30, "ausschnitt": [560, 240, 800, 450]},
+  {"code": "Z41", "art": "film", "teile": ["auferstehung@1390-1540"], "fps": 30, "ausschnitt": [560, 0, 800, 450]}
+]

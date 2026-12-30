@@ -1,0 +1,16 @@
+// Alle Bautafeln einer Welt: je Bau alle Stufen nebeneinander, zwei Rechner gleichzeitig; danach in die Vorschau.
+// bun tafeln.ts <welt> <Name> [nur,…]
+import { spawn } from 'node:child_process';
+const [welt, name, nur] = process.argv.slice(2), S = ['stand', 'stand.s2', 'stand.s3', 'stand.s4', 'stand.s5'], alle = (id: string, n = 5) => S.slice(0, n).map((s) => `${id}:${s}`);
+const T: [string, string, number, string[]][] = [
+  ['burg', 'Burg, Stufen 1 bis 3', 0.98, alle('burg', 3)], ['burg-2', 'Burg, Stufen 4 und 5', 1, ['burg:stand.s4', 'burg:stand.s5']], ['turm', 'Turm, fünf Stufen', 1.3, alle('turm')], ['mauer', 'Mauer, fünf Stufen', 2.2, alle('mauer')], ['mauer-hinten', 'Hintergrundmauer, Stufe 3', 1.7, ['hintergrundmauer:stand.s3']],
+  ['werkstatt', 'Werkstatt', 1.27, alle('werkstatt')], ['bogner', 'Bogner', 1.45, alle('bogner')], ['schmiede', 'Schmiede', 1.27, alle('schmiede')], ['taverne', 'Taverne', 1.27, alle('taverne')], ['lager', 'Lager', 1.27, alle('lager')],
+  ['kaserne', 'Kaserne', 1.27, alle('kaserne')], ['heilplatz', 'Heilplatz', 1.27, alle('heilplatz')], ['ruestkammer', 'Rüstkammer', 1.15, alle('ruestkammer')], ['farm', 'Baumschule', 1.45, alle('farm')],
+  ['lagerplatz', 'Lager der Landstreicher und Hafen', 1.35, [...alle('rekrutierungslager', 3), 'hafen']], ['schiff', 'Schiff im Bau', 1.03, alle('schiff', 3)],
+];
+const lauf = (a: string[]) => new Promise<string>((ok) => { let t = ''; const p = spawn('bun', a); p.stdout.on('data', (d) => (t += d)); p.stderr.on('data', (d) => (t += d)); p.on('close', () => ok(t.trim())); });
+const liste = T.filter(([k]) => !nur || nur.split(',').includes(k));
+let i = 0;
+const arbeiter = async () => { while (i < liste.length) { const [k, , m, ids] = liste[i++], t = await lauf(['.work/welten/reihe.ts', welt, `.work/welten/${welt}-${k}.png`, String(m), ...ids]); if (/rror|💥/.test(t)) console.log(k, t.slice(-300)); } };
+await Promise.all([arbeiter(), arbeiter()]);
+if (!process.env.OHNE) for (const [k, titel] of liste) console.log(await lauf(['tools/preview/main.ts', 'zeig', '--teil', 'bauten', '--name', `${welt}-${k}`, '--titel', `${name}: ${titel}`, '--gruppe', 'Eigene Welten', '--welt', welt, `.work/welten/${welt}-${k}.png`]));

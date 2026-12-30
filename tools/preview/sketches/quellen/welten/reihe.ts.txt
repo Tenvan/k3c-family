@@ -1,0 +1,6 @@
+// Große Tafel ohne Landschaft: Häuser in Zeilen, je Haus alle Stufen, Tageslicht. bun reihe.ts <welt> <aus> <massstab> id[:bew,bew]…
+import { baue, type Ding } from './szene';
+import { weltdatei } from './welt';
+const [welt, aus, m, ...ids] = process.argv.slice(2), k = Number(m), datei = await weltdatei(welt), w = 1920 / ids.length;
+const dinge: Ding[] = ids.map((q, i) => { const [id, bew] = q.split(':'); return { id: id.includes("/") ? id : `gebaeude-${welt}/${id}`, bew: bew ?? 'stand', x: w * (i + 0.5), s: k }; });
+baue({ datei, ton: 'day', sonne: [1000, 40], dinge, aus, vorn: false, feld: k < 1.1 ? [0, 0, 1920, 710] : [0, 100, 1920, 610] });

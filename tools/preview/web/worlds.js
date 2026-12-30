@@ -1,17 +1,13 @@
-// Seite „Welten“ (B-1402): Welt wählen, Insel auf der Route wählen, darunter der Querschnitt mit allen Ebenen. Nur Ansicht.
+// Eigene Ansicht „Inseln und Ebenen“ einer Welt (B-1402): Insel auf der Route wählen, darunter der Querschnitt mit allen
+// Ebenen und was in dieser Welt anders ist. Nur Ansicht.
 
 import { el, get } from './data.js';
 import { showDrawer } from './drawer.js';
-import { gallery } from './gallery.js';
-import { layered, sprite } from './sprite.js';
-import { openPart, showStrip } from './strip.js';
+import { sprite } from './sprite.js';
+import { forgetLevels, openPart, showStrip } from './strip.js';
 
-const PARALLAX_PX = [6, 14, 26];
 /** Antwort des Servers und die gewürfelte Beispiel-Partie. */
 const model = { text: '', worlds: [], depths: [], seed: 'k3c' };
-
-export const allWorlds = () => model.worlds;
-export const worldById = (id) => model.worlds.find((world) => world.id === id);
 
 /** Lädt die Welten; liefert true, wenn sich etwas geändert hat. */
 export async function loadWorlds() {
@@ -19,48 +15,8 @@ export async function loadWorlds() {
   const text = JSON.stringify(reply);
   if (text === model.text) return false;
   Object.assign(model, reply, { text });
+  forgetLevels();
   return true;
-}
-
-/** Umschalter der Welt für die Kopfzeile; `choose` bekommt die Kennung. */
-export function worldSwitch(current, choose) {
-  return model.worlds.map((world) => {
-    const button = el('button', 'world');
-    if (world.card) button.append(sprite(world.card, 30 / world.card.box[2]));
-    button.append(el('span', '', world.title));
-    button.setAttribute('aria-pressed', world.id === current);
-    button.onclick = () => choose(world.id);
-    return button;
-  });
-}
-
-function worldCard(world, chosen, go) {
-  const card = el('button', 'world-card');
-  if (world.card) card.append(sprite(world.card, 176 / world.card.box[2]));
-  card.append(el('span', '', world.title));
-  if (chosen) card.setAttribute('aria-current', 'true');
-  card.onclick = () => go([world.id]);
-  return card;
-}
-
-function hero(world, go) {
-  const box = layered(world.layers, 'hero');
-  const images = [...box.querySelectorAll('img')];
-  box.onpointermove = (event) => {
-    const shift = event.clientX / innerWidth - 0.5;
-    images.forEach((image, i) => { image.style.translate = `${-shift * (PARALLAX_PX[i] ?? 0)}px 0`; });
-  };
-  const title = el('div', 'hero-title');
-  const more = el('button', 'code', world.code);
-  more.title = 'Alle Werte dieser Welt';
-  more.onclick = () => showWorld(world);
-  const name = el('div', 'hero-name');
-  name.append(el('h2', '', world.title), more);
-  title.append(name, el('p', '', `${world.islands.length} Inseln am Wasser „${world.water || 'ohne Namen'}“`));
-  const cards = el('div', 'world-cards');
-  cards.append(...model.worlds.map((w) => worldCard(w, w.id === world.id, go)));
-  box.append(title, cards);
-  return box;
 }
 
 function showWorld(world) {
@@ -74,7 +30,7 @@ function route(world, chosen, go) {
     if (island.picture) stop.append(sprite(island.picture, (island === chosen ? 210 : 150) / island.picture.box[2]));
     stop.append(el('span', '', island.title), el('small', '', `Etappe ${island.leg}`));
     if (island === chosen) stop.setAttribute('aria-current', 'true');
-    stop.onclick = () => go([world.id, island.id]);
+    stop.onclick = () => go(island.id);
     return stop;
   }));
   return sea;
@@ -158,51 +114,40 @@ function specials(world, list) {
   return [box];
 }
 
-export const specialsOn = (world, page) => (world?.specials ?? []).filter((own) => own.page === page);
-
-/** Wesen, die es so nur in dieser Welt gibt. */
-export const subjectsOn = (world, page) => [...new Set(specialsOn(world, page).map((own) => own.subject).filter(Boolean))];
-
-/** Was auf einer Seite in dieser Welt anders ist: getauschte Bilder, Werte und eigene Stücke; mit `subject` nur ein Wesen. */
-export function showOwn(world, page, pieces, open, subject) {
-  if (subject) {
-    const own = pieces.filter((piece) => piece.title.startsWith(subject));
-    return [...specials(world, specialsOn(world, page).filter((s) => s.subject === subject)), ...(own.length > 0 ? [gallery(`${page}/${world.id}/${subject}`, own, true, open)] : [])];
-  }
-  // zu einem getauschten Bild gehört der Name schon dazu
-  const list = specialsOn(world, page);
-  const swapped = new Set(list.filter((own) => own.pictures?.[0]).map((own) => own.subject));
-  const news = list.filter((own) => !own.subject || own.pictures || !swapped.has(own.subject));
-  return [
-    ...(page === 'landschaft' && world.layers.length > 0 ? [layered(world.layers, 'hero')] : []),
-    ...specials(world, news),
-    ...(pieces.length > 0 ? [gallery(`${page}/${world.id}`, pieces, true, open)] : []),
-  ];
+/** Kopf der Ansicht: Name und Code der Welt, dahinter alle ihre Werte. */
+function head(world) {
+  const box = el('div', 'cross-head');
+  const code = el('button', 'code', world.code);
+  code.title = 'Alle Werte dieser Welt';
+  code.onclick = () => showWorld(world);
+  box.append(el('h2', '', 'Inseln und Ebenen'), code);
+  return box;
 }
 
-/** `rest` ist [Welt, Insel], `go` wechselt die Auswahl, `redraw` zeichnet neu. */
-export function showWorlds([worldId, islandId], go, redraw) {
-  const world = model.worlds.find((w) => w.id === worldId) ?? model.worlds[0];
-  if (!world) return [el('p', 'empty', 'Unter data/worlds liegt keine Welt.')];
-  if (world.error) return [hero(world, go), el('p', 'empty', `${world.file} ist fehlerhaft: ${world.error}`)];
+/** `go` wechselt die Insel, `redraw` zeichnet neu. */
+export function showWorldPlan(worldId, islandId, go, redraw) {
+  const world = model.worlds.find((w) => w.id === worldId);
+  if (!world) return [el('p', 'empty', 'Diese Welt gibt es nicht mehr.')];
+  if (world.error) return [head(world), el('p', 'empty', `${world.file} ist fehlerhaft: ${world.error}`)];
   const island = world.islands.find((i) => i.id === islandId) ?? world.islands[0];
   return [
-    hero(world, go), route(world, island, go), ...(island ? [crossSection(world, island, redraw)] : []),
-    ...(world.specials.length > 0 ? [el('h2', '', `Anders in ${world.title}`)] : []), ...specials(world, world.specials),
+    head(world), route(world, island, go), ...(island ? [crossSection(world, island, redraw)] : []),
+    ...(world.specials.length > 0 ? [el('h2', '', 'Anders als im Königswald')] : []), ...specials(world, world.specials),
   ];
 }
 
-/** Öffnet einen Ort nach seinem Code; liefert die Auswahl der Seite oder undefined. */
+/** Ort nach seinem Code: Welt, Insel und was sich dort öffnet. */
 export function findWorldPlace(code) {
   const [base, slot] = [code.match(/^W\d+/)?.[0], code.match(/[+-]\d+$/)?.[0]];
   for (const world of model.worlds) {
-    if (world.code === base) return { rest: [world.id], show: () => showWorld(world) };
-    if (world.specials.some((s) => s.code === base)) return { rest: [world.id], show: () => document.querySelector(`[data-code="${base}"]`)?.click() };
+    const spot = { world: world.id, rest: [] };
+    if (world.code === base) return { ...spot, show: () => showWorld(world) };
+    if (world.specials.some((s) => s.code === base)) return { ...spot, show: () => document.querySelector(`main [data-code="${base}"]`)?.click() };
     for (const island of world.islands) {
-      const rest = [world.id, island.id];
-      if (island.code === base) return { rest, show: () => document.querySelector('.cross-head .code')?.click() };
+      const rest = [island.id];
+      if (island.code === base) return { ...spot, rest, show: () => document.querySelector('.cross .cross-head .code')?.click() };
       const stage = island.stages.find((s) => s.code === base);
-      if (stage) return { rest, show: () => (slot ? openPart(base, Number(slot)) : stageInfo(world, island, stage)) };
+      if (stage) return { ...spot, rest, show: () => (slot ? openPart(base, Number(slot)) : stageInfo(world, island, stage)) };
     }
   }
   return undefined;

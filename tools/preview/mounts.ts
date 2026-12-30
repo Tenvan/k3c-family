@@ -69,6 +69,7 @@ const lasting = (own: Power, drain: number): Fact[] =>
   (drain > 0 && own.stamina > 0 ? [{ label: 'Ausdauer', value: `reicht für ${number(own.stamina / drain)} Sekunden Galopp`, path: 'staminaMax' }] : []);
 
 const PLACE = 'an einem Gatter im Wald, auf jeder Insel eines, abseits der Siedlung';
+const placeOf = (depth?: string): string => (depth === undefined ? PLACE : `an einem Gatter in Tiefe ${depth}, abseits der Siedlung`);
 
 interface Stall {
   paths: Paths;
@@ -84,6 +85,8 @@ interface Stall {
   catalog: Map<string, Json[]>;
   /** Welt auf Kennung im Katalog */
   worlds: [world: string, mount: string][];
+  /** Kennung im Katalog auf die Tiefe, in der es in jeder Welt steht */
+  depths: Map<string, string>;
   /** Name auf Code der sichtbaren Stücke */
   pieces: Map<string, string>;
 }
@@ -98,10 +101,10 @@ function catalogOf(paths: Paths, entries: Json[]): Map<string, Json[]> {
   return catalog;
 }
 
-/** Kennung des Reittiers im Katalog, das eine Welt-Datei nennt. */
-export const mountIn = (world: Json): string | undefined => {
-  const mount = record(world.features).mount;
-  return mount === undefined ? undefined : String(mount);
+/** Kennungen der Reittiere im Katalog, die eine Welt-Datei nennt (`features.mounts`, je Insel im Wechsel, B-1423). */
+export const mountsIn = (world: Json): string[] => {
+  const { mounts } = record(world.features);
+  return Array.isArray(mounts) ? mounts.map(String) : [];
 };
 
 function stallOf(paths: Paths, world: string): Stall {
@@ -110,6 +113,7 @@ function stallOf(paths: Paths, world: string): Stall {
   const standard = record(monarch.mount);
   const stamina = record(data.stamina);
   const { codes, state } = read(paths);
+  const depths = Object.entries(record(data.depthMounts)).map(([depth, id]): [string, string] => [String(id), depth]);
   return {
     paths,
     world,
@@ -118,10 +122,8 @@ function stallOf(paths: Paths, world: string): Stall {
     sprint: Number(monarch.sprintMultiplier ?? 1),
     drain: Number(stamina.drainPerSec ?? 0),
     catalog: catalogOf(paths, list(data.mounts)),
-    worlds: worldIds(paths).flatMap((id): [string, string][] => {
-      const mount = mountIn(worldTitle(paths, id).data);
-      return mount === undefined ? [] : [[id, mount]];
-    }),
+    worlds: worldIds(paths).flatMap((id) => [...mountsIn(worldTitle(paths, id).data), ...depths.map(([mount]) => mount)].map((mount): [string, string] => [id, mount])),
+    depths: new Map(depths),
     pieces: new Map(codes.pieces.filter((p) => !p.shelved && state.versions[p.code]?.length).map((p) => [p.name, p.code])),
   };
 }
@@ -136,8 +138,8 @@ const usualFacts = (s: Stall): Fact[] => [
 function entryOf(s: Stall, id: string, homes: string[]): Json | undefined {
   const entries = s.catalog.get(id) ?? [];
   const home = homes.includes(s.world) ? s.world : homes[0];
-  const wanted = s.worlds.find(([world]) => world === home)?.[1];
-  return entries.find((entry) => entry.id === wanted) ?? entries[0];
+  const wanted = s.worlds.filter(([world]) => world === home).map(([, mount]) => mount);
+  return entries.find((entry) => wanted.includes(String(entry.id))) ?? entries[0];
 }
 
 /** Wo ein Tier steht, was es kostet und was es kann; ohne Eintrag im Katalog ist all das noch offen. */
@@ -145,7 +147,7 @@ function factsOf(s: Stall, id: string, homes: string[]): Fact[] {
   if (id === s.first) return usualFacts(s);
   const entry = entryOf(s, id, homes);
   if (!entry) return [];
-  const where = [{ label: 'Welt', value: homes.map((home) => worldTitle(s.paths, home).title).join(' und '), path: 'features.mount' }, { label: 'Steht', value: PLACE, path: 'mountGate' }];
+  const where = [{ label: 'Welt', value: s.depths.has(String(entry.id)) ? 'in jeder Welt' : homes.map((home) => worldTitle(s.paths, home).title).join(' und '), path: 'features.mounts' }, { label: 'Steht', value: placeOf(s.depths.get(String(entry.id))), path: 'mountGate' }];
   return [
     ...(homes.length > 0 ? where : []),
     ...(entry.price === undefined ? [] : [{ label: 'Preis', value: `${text('', entry.price)} Gold, jeder Spieler kauft seines`, path: 'price' }]),

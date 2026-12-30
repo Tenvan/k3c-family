@@ -1,0 +1,16 @@
+// Zeilendatei einer Welt: die des Waldes mit eigenem Ordner und eigenen Farbreihen.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+const GEMEINSAM = ['himmel-striche', 'wasser-striche', 'sterne', 'mond', 'nebel', 'schatten'];
+export async function weltdatei(welt: string): Promise<string> {
+  const d = JSON.parse(readFileSync('data/painted/forest.json', 'utf8').replace(/landschaft\/([a-z-]+)/g, (g, n) => (GEMEINSAM.includes(n) ? g : `landschaft-${welt}/${n}`)));
+  const { TOENE, STRAHLEN, ZEILEN } = await import(`../../tools/paint/assets/landscape-${welt}/tones.ts`);
+  for (const z of Object.keys(TOENE)) { const { ramps, ...rest } = TOENE[z]; d.tones[z] = { ...d.tones[z], ...rest, ramps: { ...d.tones[z].ramps, ...ramps } }; }
+  const strahl = (q: any): void => { if (q && typeof q === "object") { if (q.kind === "rays") q.alpha *= STRAHLEN ?? 1; for (const v of Object.values(q)) strahl(v); } };
+  strahl(d);
+  const zeilen = (q: any): void => { if (q && typeof q === "object") { const n = q.family?.split("/")[1]; if (n && ZEILEN?.[n]) q.ramp = ZEILEN[n]; for (const v of Object.values(q)) zeilen(v); } };
+  zeilen(d);
+  const datei = `.work/welten/${welt}.json`;
+  writeFileSync(datei, JSON.stringify(d));
+  return datei;
+}
+void existsSync;

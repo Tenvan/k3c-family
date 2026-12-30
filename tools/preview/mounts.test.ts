@@ -1,11 +1,10 @@
 // Stall: alle Tiere mit Welt, Preis, Stärke und Stand; Entwürfe erscheinen von selbst.
 
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readData, record } from './gamedata';
-import { MOUNT_NAMES, mountIn, stable, type Mount } from './mounts';
+import { MOUNT_NAMES, mountsIn, stable, type Mount } from './mounts';
 import { shelve, show } from './show';
 import { pathsIn } from './store';
 import { box, type Box } from './testbox';
@@ -34,9 +33,9 @@ beforeEach(() => {
 });
 afterEach(() => b.remove());
 
-/** Die Welt nennt ihr Reittier selbst (`features.mount`). */
+/** Die Welt nennt ihr Reittier selbst (`features.mounts`). */
 const ride = (world: string, mount: string): void =>
-  put(b, `data/worlds/${world}.json`, { ...readData(b.paths, `worlds/${world}`), features: { mount } });
+  put(b, `data/worlds/${world}.json`, { ...readData(b.paths, `worlds/${world}`), features: { mounts: [mount] } });
 
 const animal = (id: string, world?: string): Mount => stable(b.paths, world).mounts.find((m) => m.id === id) as Mount;
 const words = (id: string): Record<string, string> => Object.fromEntries(animal(id).facts.map((fact) => [fact.label, fact.value]));
@@ -92,10 +91,15 @@ describe('Stall', () => {
   });
 
   it('AC-03: die echten Welten haben ihr Reittier', () => {
-    const homes = Object.fromEntries(stable(REPO).mounts.filter((m) => m.homes.length > 0).map((m) => [m.id, m.homes]));
-    const own = Object.fromEntries(['standard', 'britannien', 'sengoku', 'nil'].map((world) => [world, mountIn(readData(REPO, `worlds/${world}`))]));
-    expect(own).toEqual({ standard: undefined, britannien: undefined, sengoku: 'sengokuHorse', nil: 'camel' });
-    expect(Object.values(homes).flat().sort()).toEqual(['nil', 'sengoku']);
+    const homes = Object.fromEntries(stable(REPO).mounts.map((m) => [m.id, m.homes]));
+    for (const world of ['standard', 'britannien', 'sengoku', 'nil']) expect(mountsIn(readData(REPO, `worlds/${world}`)), world).not.toEqual([]);
+    expect(homes).toMatchObject({ rappe: ['sengoku'], kamel: ['nil'], pferd: [] });
+  });
+
+  it('Tiere der Tiefen stehen in jeder Welt (B-1423)', () => {
+    put(b, 'data/mounts.json', { mounts: [{ id: 'camel', sprite: 'camel', price: 30 }, { id: 'white', sprite: 'whiteWolf', price: 50 }], depthMounts: { 3: 'white' } });
+    expect(animal('weisser-wolf', 'nil').kind).toBe('here');
+    expect(words('weisser-wolf')).toMatchObject({ Welt: 'in jeder Welt', Steht: 'an einem Gatter in Tiefe 3, abseits der Siedlung' });
   });
 
   it('jedes echte Tier hat einen deutschen Namen, jedes Tier einer Welt seine Werte', () => {
@@ -112,21 +116,5 @@ describe('Stall', () => {
     expect(own).toMatchObject({ value: 'Kamel für 30 Gold', page: 'reittiere' });
     expect(own?.file).toBeUndefined();
     expect(own?.pictures?.[1]?.url).toContain('/bild/reittiere/kamel/');
-  });
-});
-
-describe('Adresse', () => {
-  it('ein Reiter, der umgezogen ist, führt auf seine neue Seite', async () => {
-    const { homeOf, state } = (await import(new URL('./web/data.js', import.meta.url).href)) as { homeOf: (target: object) => object; state: { pages: object[] } };
-    const group = (title: string) => ({ title, pieces: [] });
-    state.pages = [{ id: 'volk', groups: [group('Bauer'), group('Höhle')] }, { id: 'reittiere', groups: [group('Reittiere'), group('Höhle')] }];
-    expect(homeOf({ page: 'volk', tab: 'Reittiere', rest: [] })).toEqual({ page: 'reittiere', tab: 'Reittiere', rest: [] });
-    for (const target of [{ page: 'volk', tab: 'Höhle', rest: [] }, { page: 'volk', tab: 'Welt', rest: [] }, { page: 'volk', tab: '', rest: [] }]) expect(homeOf(target)).toEqual(target);
-    expect(homeOf({ page: 'gibtsnicht', tab: '', rest: [] })).toEqual({ page: 'start', tab: '', rest: [] });
-  });
-
-  it('die Seite nennt keine Tiere selbst: Namen stehen nur in mounts.ts', () => {
-    const web = readFileSync(new URL('./web/mounts.js', import.meta.url), 'utf8');
-    expect(Object.values(MOUNT_NAMES).filter((title) => web.includes(`'${title}'`))).toEqual([]);
   });
 });

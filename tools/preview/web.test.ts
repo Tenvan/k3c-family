@@ -1,81 +1,124 @@
 // @vitest-environment happy-dom
-// Verhalten der Seite selbst: Der Stall bleibt beim Nachladen stehen, die Tastatur findet nach der Großansicht zurück.
+// Verhalten der Seite selbst: Kacheln und Platzhalter, alte Adressen, Tastatur nach der Großansicht, Bauplan.
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-interface Data { state: { pages: object[]; wishes: object[] } }
-interface Stall { loadMounts: () => Promise<boolean>; showMounts: (open: (code: string) => void) => HTMLElement[] }
-interface Plan { loadBuildings: () => Promise<boolean>; showBuildings: (redraw: () => void) => HTMLElement[]; findBuilding: (code: string) => { show: () => void } | undefined }
-interface Viewer { open: (code: string) => boolean; close: () => void; view: { onClose: () => void } }
+type Tile = Record<string, unknown> & { id: string };
+interface Data { state: { pages: object[]; wishes: object[]; moved: Record<string, string> }; spotOf: (code: string) => { page: { id: string }; tile: Tile } | undefined }
+interface Page { showSection: (page: object, section: object, open: (spot: object) => void) => HTMLElement[] }
+interface Plan { loadBuildings: (world: string) => Promise<boolean>; showPlan: (depth: number, redraw: () => void) => HTMLElement[]; findBuilding: (code: string) => { show: () => void } | undefined }
+interface Viewer { open: (spot: object, key?: string) => Promise<void>; close: () => void; view: { onClose: () => void } }
+interface Route { homeOf: (target: object) => object; parse: (hash: string) => object }
 
 const load = async <T>(name: string): Promise<T> => (await import(`./web/${name}.js`)) as T;
-const mount = (id: string, more = {}) => ({ id, title: id, kind: 'free', state: 'Entwurf', homes: [], pictures: [], codes: ['F1', 'F2'], facts: [], ...more });
-const piece = (code: string, url = `/media/${code}/1.png`) => ({ code, title: code, versions: [{ nr: 1, url, time: 0 }] });
+const HTML = readFileSync(path.resolve('tools/preview/web/index.html'), 'utf8');
+const BODY = HTML.slice(HTML.indexOf('<body>') + 6, HTML.indexOf('<script'));
 
-let mounts: object[];
-let stall: Stall;
-let viewer: Viewer;
+const piece = (code: string) => ({ code, title: `Bild ${code}`, versions: [{ nr: 1, url: `/media/${code}/1.png`, time: 0 }] });
+const own = (id: string, code: string): Tile => ({ id, title: id, state: 'own', code, pieces: [piece(code)] });
+const section = (id: string, tiles: Tile[]) => ({ id, title: id, shape: 'thing', tiles });
+const page = (id: string, key: string, kind: string, tiles: Tile[]) => ({ id, key, title: id, kind, sections: [section('ueberblick', []), section('gebaeude', tiles), section('gegner', [])] });
+
 let data: Data;
+let viewer: Viewer;
+let pages: ReturnType<typeof page>[];
 
-/** Zeichnet den Stall so, wie main.js es tut. */
-async function draw(): Promise<HTMLElement> {
-  await stall.loadMounts();
+beforeEach(async () => {
+  document.body.innerHTML = BODY;
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} });
+  data = await load<Data>('data');
+  viewer = await load<Viewer>('viewer');
+  viewer.view.onClose = () => {};
+  pages = [
+    { id: 'start', key: 'start', title: 'Start', kind: 'start', sections: [section('neu', []), section('wuensche', [])] },
+    page('koenigswald', 'standard', 'world', [own('burg', 'B1'), own('turm', 'B2')]),
+    page('aegypten', 'nil', 'world', [
+      { id: 'burg', title: 'Burg', state: 'shared', reason: 'wie koenigswald', from: 'koenigswald/gebaeude/burg', code: 'B1', pieces: [] },
+      { id: 'turm', title: 'Turm', state: 'missing', reason: 'fehlt noch', pieces: [] },
+      { id: 'tor', title: 'Tor', state: 'absent', reason: 'gibt es hier nicht', pieces: [] },
+      { id: 'schrein', title: 'Schrein', state: 'missing', reason: 'fehlt noch, zeigt Sengoku', code: 'W9', pieces: [piece('B7')] },
+    ]),
+  ];
+  Object.assign(data.state, { pages, wishes: [], moved: { 'gegner/Wolf': 'koenigswald/gegner' } });
+});
+
+async function draw(at: number): Promise<HTMLElement> {
+  const { showSection } = await load<Page>('page');
   const main = document.querySelector('main') as HTMLElement;
-  main.replaceChildren(...stall.showMounts((code) => void viewer.open(code)));
+  main.replaceChildren(...showSection(pages[at], pages[at].sections[1], (spot) => void viewer.open(spot)));
   return main;
 }
 
-beforeEach(async () => {
-  document.body.innerHTML = `<main></main><section id="viewer" tabindex="-1"><div id="bar"><b class="code"></b><button id="slow"></button><button id="pause"></button>
-    <button id="sound"></button><button id="grid-toggle"></button><button id="older"></button><button id="newer"></button></div>
-    <h2 id="title"></h2><p id="place"></p><div id="stage"><div id="sheet"></div></div></section>`;
-  mounts = [mount('hirsch'), mount('wolf', { codes: [], state: 'wird noch gemalt' })];
-  vi.stubGlobal('fetch', () => Promise.resolve({ ok: true, json: () => Promise.resolve({ mounts }) }));
-  data = await load<Data>('data');
-  data.state.pages = [{ id: 'reittiere', groups: [{ title: 'Reittiere: Entwürfe', pieces: [piece('F1'), piece('F2')] }] }];
-  stall = await load<Stall>('mounts');
-  viewer = await load<Viewer>('viewer');
-  viewer.view.onClose = () => {};
-});
+describe('Kacheln', () => {
+  it('AC-02: ein leerer Platz hat dieselbe Kachel mit Namen und Grund', async () => {
+    const tiles = [...(await draw(2)).querySelectorAll('.tile')];
+    expect(tiles.map((tile) => [tile.querySelector('strong')?.textContent, tile.querySelector('.reason')?.textContent])).toEqual([
+      ['Burg', 'wie koenigswald'], ['Turm', 'fehlt noch'], ['Tor', 'gibt es hier nicht'], ['Schrein', 'fehlt noch, zeigt Sengoku'],
+    ]);
+    expect(tiles.map((tile) => tile.querySelectorAll('.screen').length)).toEqual([1, 1, 1, 1]);
+    // gemeinsame und fremde Bilder stehen blass dahinter, Leeres lässt sich nicht öffnen
+    expect(tiles.map((tile) => tile.querySelector('img')?.getAttribute('src') ?? '')).toEqual(['/media/B1/1.png', '', '', '/media/B7/1.png']);
+    expect(tiles.map((tile) => tile.querySelector('.face')?.tagName)).toEqual(['BUTTON', 'DIV', 'DIV', 'BUTTON']);
+  });
 
-describe('Stall', () => {
-  it('behält beim Nachladen jede Reihe, deren Inhalt gleich blieb', async () => {
-    const before = [...(await draw()).querySelectorAll('article')];
-    mounts = [mount('hirsch'), mount('wolf')];
-    const after = [...(await draw()).querySelectorAll('article')];
-    expect(before).toHaveLength(2);
+  it('bleiben beim Nachladen stehen, solange sich nichts ändert', async () => {
+    const before = [...(await draw(1)).querySelectorAll('.tile')];
+    pages[1].sections[1].tiles[1] = own('turm', 'B3');
+    const after = [...(await draw(1)).querySelectorAll('.tile')];
     expect(after[0]).toBe(before[0]);
     expect(after[1]).not.toBe(before[1]);
   });
 
-  it('zeigt eine neue Fassung sofort', async () => {
-    const [before] = (await draw()).querySelectorAll('article');
-    data.state.pages = [{ id: 'reittiere', groups: [{ title: 'Reittiere: Entwürfe', pieces: [piece('F1', '/media/F1/2.png'), piece('F2')] }] }];
-    const [after] = (await draw()).querySelectorAll('article');
-    expect(after).not.toBe(before);
-    expect(after.querySelector('img')?.getAttribute('src')).toBe('/media/F1/2.png');
+  it('ein Code führt zu seinem eigenen Platz, nicht zu dem, der nur sein Bild zeigt', () => {
+    expect(['B1', 'W9', 'B7', 'B99'].map((code) => data.spotOf(code)?.page.id)).toEqual(['koenigswald', 'aegypten', 'aegypten', undefined]);
+  });
+});
+
+describe('Adressen', () => {
+  it('AC-03: alte Adressen führen an die neue Stelle, Unbekanntes zum Start', async () => {
+    localStorage.setItem('k3c-welt', 'nil');
+    const { homeOf, parse } = await load<Route>('route');
+    const home = (hash: string) => homeOf(parse(hash));
+    expect(home('#/gegner/Wolf')).toEqual({ page: 'koenigswald', section: 'gegner', rest: [] });
+    expect(home('#/gegner/Unbekannt')).toEqual({ page: 'aegypten', section: 'gegner', rest: [] });
+    expect(home('#/gebaeude/Bauplan')).toEqual({ page: 'aegypten', section: 'gebaeude', rest: ['bauplan'] });
+    expect(home('#/welten/Aufbau/standard/island1')).toEqual({ page: 'koenigswald', section: 'ueberblick', rest: ['inseln', 'island1'] });
+    expect(home('#/start/Gemerkte%20%C3%84nderungen')).toEqual({ page: 'start', section: 'wuensche', rest: [] });
+    expect(home('#/aegypten/gebaeude/burg')).toEqual({ page: 'aegypten', section: 'gebaeude', rest: ['burg'] });
+    expect(home('#/gibtsnicht')).toEqual({ page: 'start', section: 'neu', rest: [] });
   });
 });
 
 describe('Großansicht', () => {
+  const button = (main: HTMLElement) => main.querySelector('[data-code="B2"] button') as HTMLElement;
+
   it('gibt die Tastatur beim Schließen dem Knopf zurück, von dem sie kam', async () => {
-    const button = (await draw()).querySelector('button.code[data-code="F2"]') as HTMLElement;
-    button.focus();
-    button.click();
+    const face = button(await draw(1));
+    face.focus();
+    face.click();
     expect(document.activeElement?.id).toBe('viewer');
+    expect(document.querySelector('#bar .code')?.textContent).toBe('B2');
     viewer.close();
-    expect(document.activeElement).toBe(button);
+    expect(document.activeElement).toBe(face);
   });
 
-  it('nimmt nach einem Neuzeichnen den Knopf desselben Stücks', async () => {
-    const button = (await draw()).querySelector('button.code[data-code="F2"]') as HTMLElement;
-    button.focus();
-    button.click();
-    mounts = [mount('hirsch', { state: 'im Spiel' })];
-    await draw();
+  it('nimmt nach einem Neuzeichnen die Kachel desselben Platzes', async () => {
+    const face = button(await draw(1));
+    face.focus();
+    face.click();
+    pages[1].sections[1].tiles[1] = { ...own('turm', 'B2'), hint: 'neu' };
+    const again = button(await draw(1));
     viewer.close();
-    expect(button.isConnected).toBe(false);
-    expect((document.activeElement as HTMLElement).dataset.code).toBe('F2');
+    expect(face.isConnected).toBe(false);
+    expect(document.activeElement).toBe(again);
+  });
+
+  it('öffnet bei einem gemeinsamen Bild den Platz, dem es gehört', async () => {
+    ((await draw(2)).querySelector('button.face') as HTMLElement).click();
+    expect(document.querySelector('#where')?.textContent).toBe('koenigswald, gebaeude');
+    viewer.close();
   });
 });
 
@@ -90,16 +133,14 @@ describe('Bauplan', () => {
       observe() { this.seen([{ contentRect: { width: 1000 } }]); }
     });
     const plan = await load<Plan>('buildings');
-    await plan.loadBuildings();
+    await plan.loadBuildings('standard');
     const main = document.querySelector('main') as HTMLElement;
-    const redraw = () => main.replaceChildren(...plan.showBuildings(redraw));
-    const sites = () => [...main.querySelectorAll('.site')].map((site) => [site.textContent, site.classList.contains('later')]);
-    redraw();
-    expect(sites()).toEqual([['Treppe runter', false]]);
-    [...main.querySelectorAll('button')].find((button) => button.textContent === 'Höhle')?.click();
-    expect(sites()).toEqual([['Treppe runter ab 2', true]]);
-
-    main.insertAdjacentHTML('afterend', '<aside id="drawer"></aside>');
+    const sites = (depth: number) => {
+      main.replaceChildren(...plan.showPlan(depth, () => {}));
+      return [...main.querySelectorAll('.site')].map((site) => [site.textContent, site.classList.contains('later')]);
+    };
+    expect(sites(0)).toEqual([['Treppe runter', false]]);
+    expect(sites(1)).toEqual([['Treppe runter ab 2', true]]);
     plan.findBuilding('G9')?.show();
     expect(document.querySelector('#drawer .facts dd')?.textContent).toBe('Wald 1, Höhle 2');
   });

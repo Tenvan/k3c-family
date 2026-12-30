@@ -6,6 +6,7 @@ import { at, facts, isObject, label, price, text, type Fact } from './facts';
 import { BIOMES, DEPTH_NAMES, depthPicture, list, name, readData, record, worldIds, type Json } from './gamedata';
 import { picture, type Picture } from './pictures';
 import { assign } from './places';
+import { slug } from './slots';
 import { pieceName } from './specials';
 import type { Paths } from './store';
 import { layersOf } from './worlds';
@@ -82,22 +83,22 @@ const PICTURES: Record<string, string> = {
   stairsUp: 'treppe-hoch', stairsDown: 'treppe-runter', tavern: 'taverne', healer: 'heilplatz', smithy: 'schmiede', armory: 'ruestkammer',
 };
 
-const EFFECTS: Record<string, string> = {
-  castle: 'Das Herz der Siedlung. Jede Hub-Stufe macht sie größer und schaltet neue Bauplätze frei.',
-  wall: 'Hält Gegner auf. Jede Ausbaustufe trägt mehr Lebenspunkte.',
-  tower: 'Hier stehen Bogenschützen und schießen weiter. Auf der höchsten Stufe wirkt der Turm selbst einen Zauber.',
-  workshop: 'Stellt Werkzeuggürtel her. Wer sich einen holt, wird Handwerker: Er baut, repariert, fällt Bäume und bricht Stein.',
-  bowyer: 'Macht aus Bauern Bogenschützen.',
-  storage: 'Nimmt Holz, Stein und Erz auf. Jede Ausbaustufe fasst mehr.',
-  nursery: 'Pflanzt neue Bäume, wo der Wald gerodet ist.',
-  barracks: 'Erhöht die Zahl der Truppen, die du halten kannst.',
-  stairsUp: 'Führt auf die Ebene darüber.',
-  stairsDown: 'Führt auf die Ebene darunter.',
-  tavern: 'Lockt jeden Morgen Landstreicher an, die du anheuern kannst.',
-  healer: 'Heilt deine Leute in der Nähe.',
-  smithy: 'Stellt Schwerter her. Wer sich eines holt, wird Krieger.',
-  armory: 'Stellt Rüstungen her. Mit einer Rüstung wird ein Krieger oder Bogenschütze zur Elite.',
-};
+/** Blattname eines Gebäudes; besondere Bauten der Welten heißen wie im Spiel. */
+export function leafOf(paths: Paths, id: string, title: string): string {
+  const leaf = PICTURES[id];
+  if (leaf) return leaf;
+  const plain = slug(title);
+  return [plain, plain.replaceAll('-', '')].find((name) => picture(paths, `gebaeude-paper/${name}`)) ?? plain;
+}
+
+/** Bauten der Tiefe und die Ebenen, auf denen sie stehen. */
+export function deepKinds(paths: Paths): Map<string, number[]> {
+  const deep = allSites(readData(paths, 'hub')).map((site): [string, number[]] => [String(site.kind), depthsOf(site).filter((depth) => depth > 0)]);
+  return new Map(deep.filter(([, depths]) => depths.length > 0));
+}
+
+/** Zweck eines Gebäudes, dieselben Sätze wie auf der Tafel im Spiel (`data/building-texts.json`). */
+const purposeOf = (texts: Json, id: string): string => String(record(record(texts[id]).purpose).de ?? '');
 
 const stepState = (nr: number): string => (nr === 1 ? 'stand' : `stand.s${nr}`);
 
@@ -212,11 +213,16 @@ export function settlement(paths: Paths, world = 'standard'): Settlement {
   const hub = merged(readData(paths, 'hub'), record(overrides.hub));
   const codes = assign(paths, 'G', keysOf(data, hub));
   const code = (key: string): string => codes.get(key) ?? '';
+  const texts = record(readData(paths, 'building-texts').buildings);
   const buildings = Object.entries(data).map(([id, value]) => {
     const building = record(value);
     const plain = pieceOf(id);
+    // besondere Bauten heißen auf der Platte nach ihrem Namen
+    const leafed = `gebaeude-paper/${leafOf(paths, id, name(building.name, id))}`;
     const skin = String(skins[plain] ?? plain);
     const steps = stepsOf(id, building, hub);
+    // Häuser im Stil der Welt liegen in ihrem Ordner, zum Beispiel `gebaeude-nil/burg`
+    const dress = `gebaeude-${world}/${PICTURES[id] ?? id}`;
     const home = only.get(id);
     const looks = looksOf(paths, id, worlds);
     const kind: Building['kind'] = home ? 'only' : world !== 'standard' && looks.length > 0 ? 'look' : 'same';
@@ -229,11 +235,11 @@ export function settlement(paths: Paths, world = 'standard'): Settlement {
       code: code(`gebaeude/${id}`),
       id,
       title: name(building.name, label(id)),
-      effect: EFFECTS[id] ?? '',
+      effect: purposeOf(texts, id),
       steps: steps.map((step, i) => ({
         code: code(`gebaeude/${id}/${i + 1}`),
         nr: i + 1,
-        picture: picture(paths, skin, stepState(i + 1)) ?? picture(paths, plain, stepState(i + 1)),
+        picture: [dress, skin, leafed].map((piece) => picture(paths, piece, stepState(i + 1))).find(Boolean),
         facts: id === 'castle' ? hubFacts(step) : facts(step),
       })),
       facts: withUsual(record(usual[id]), facts(building, ['name', 'levels', ...(id === 'castle' ? [] : shownIn(steps[0], building))])),

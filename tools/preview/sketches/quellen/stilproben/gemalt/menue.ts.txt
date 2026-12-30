@@ -1,0 +1,61 @@
+// Hauptmenü: eigene Breitfeder-Versalien (keine Schriftdatei), Gold auf dunklem Wald. Keine Kästen.
+import { Bild, type RGB, hex, klemme, glatt, mix, mix3, fbm, lege, weich, skaliere, helligkeit } from '../lib';
+import { strich } from './pinsel';
+type Z = ['l', number, number, number, number] | ['b', number, number, number, number, number, number, number, number];
+const S = (x: number, y: number, w = 0.1): Z => ['l', x - w, y, x + w, y]; // Serife
+const B: Record<string, [number, Z[], number[][]?]> = {
+  F: [0.52, [['l', 0.12, 0, 0.12, 1], ['l', 0.12, 0.02, 0.5, 0.02], ['l', 0.12, 0.47, 0.42, 0.47], S(0.12, 1, 0.12), ['l', 0, 0.02, 0.12, 0.02], ['l', 0.5, 0.0, 0.5, 0.13]]],
+  E: [0.56, [['l', 0.12, 0, 0.12, 1], ['l', 0, 0.02, 0.5, 0.02], ['l', 0.12, 0.47, 0.42, 0.47], ['l', 0, 0.99, 0.54, 0.99], ['l', 0.5, 0.0, 0.5, 0.12], ['l', 0.54, 0.87, 0.52, 0.99]]],
+  L: [0.54, [['l', 0.12, 0, 0.12, 1], S(0.12, 0, 0.12), ['l', 0, 0.99, 0.53, 0.99], ['l', 0.54, 0.86, 0.52, 0.99]]],
+  I: [0.24, [['l', 0.12, 0, 0.12, 1], S(0.12, 0, 0.12), S(0.12, 1, 0.12)]],
+  T: [0.72, [['l', 0.36, 0.02, 0.36, 1], ['l', 0.02, 0.02, 0.7, 0.02], S(0.36, 1, 0.13), ['l', 0.02, 0.0, 0.01, 0.13], ['l', 0.7, 0.0, 0.71, 0.13]]],
+  H: [0.82, [['l', 0.13, 0, 0.13, 1], ['l', 0.69, 0, 0.69, 1], ['l', 0.13, 0.48, 0.69, 0.48], S(0.13, 0), S(0.13, 1), S(0.69, 0), S(0.69, 1)]],
+  A: [0.8, [['l', 0.39, 0, 0.7, 1], ['l', 0.4, 0.02, 0.09, 1], ['l', 0.2, 0.66, 0.6, 0.66], S(0.09, 1, 0.09), S(0.7, 1, 0.1)]],
+  M: [0.98, [['l', 0.19, 0.02, 0.12, 1], ['l', 0.2, 0, 0.49, 0.93], ['l', 0.78, 0.02, 0.49, 0.93], ['l', 0.78, 0, 0.86, 1], S(0.12, 1, 0.1), S(0.86, 1, 0.1), ['l', 0.1, 0, 0.2, 0], ['l', 0.78, 0, 0.88, 0]]],
+  N: [0.86, [['l', 0.13, 0.02, 0.13, 1], ['l', 0.13, 0, 0.72, 1], ['l', 0.72, 0, 0.72, 0.98], S(0.13, 1, 0.1), S(0.72, 0, 0.1), ['l', 0.02, 0, 0.14, 0]]],
+  Y: [0.74, [['l', 0.08, 0, 0.37, 0.52], ['l', 0.68, 0, 0.37, 0.52], ['l', 0.37, 0.5, 0.37, 1], S(0.08, 0, 0.09), S(0.68, 0, 0.08), S(0.37, 1, 0.12)]],
+  W: [1.16, [['l', 0.08, 0, 0.35, 0.98], ['l', 0.6, 0.02, 0.35, 0.98], ['l', 0.56, 0, 0.83, 0.98], ['l', 1.09, 0, 0.83, 0.98], S(0.08, 0, 0.09), S(0.56, 0, 0.09), S(1.09, 0, 0.08)]],
+  R: [0.7, [['l', 0.13, 0, 0.13, 1], ['l', 0.01, 0.02, 0.28, 0.02], ['b', 0.28, 0.02, 0.62, 0.02, 0.62, 0.5, 0.28, 0.5], ['l', 0.13, 0.5, 0.3, 0.5], ['b', 0.3, 0.5, 0.44, 0.66, 0.52, 0.94, 0.72, 1], S(0.13, 1, 0.11)]],
+  P: [0.6, [['l', 0.13, 0, 0.13, 1], ['l', 0.01, 0.02, 0.26, 0.02], ['b', 0.26, 0.02, 0.63, 0.02, 0.63, 0.54, 0.26, 0.54], ['l', 0.13, 0.54, 0.26, 0.54], S(0.13, 1, 0.12)]],
+  B: [0.66, [['l', 0.13, 0, 0.13, 1], ['l', 0.01, 0.02, 0.25, 0.02], ['b', 0.25, 0.02, 0.56, 0.02, 0.56, 0.46, 0.25, 0.46], ['l', 0.13, 0.46, 0.28, 0.46], ['b', 0.28, 0.46, 0.7, 0.46, 0.7, 0.99, 0.25, 0.99], ['l', 0.01, 0.99, 0.25, 0.99]]],
+  D: [0.84, [['l', 0.13, 0, 0.13, 1], ['l', 0.01, 0.02, 0.28, 0.02], ['b', 0.28, 0.02, 0.93, 0.02, 0.93, 0.99, 0.26, 0.99], ['l', 0.01, 0.99, 0.26, 0.99]]],
+  C: [0.8, [['b', 0.72, 0.16, 0.52, -0.08, 0.07, -0.04, 0.07, 0.5], ['b', 0.07, 0.5, 0.07, 1.04, 0.52, 1.08, 0.74, 0.84], ['l', 0.72, 0.03, 0.73, 0.19]]],
+  O: [0.94, [['b', 0.47, -0.01, 0.2, -0.01, 0.07, 0.24, 0.07, 0.5], ['b', 0.07, 0.5, 0.07, 0.76, 0.2, 1.01, 0.47, 1.01], ['b', 0.47, 1.01, 0.74, 1.01, 0.87, 0.76, 0.87, 0.5], ['b', 0.87, 0.5, 0.87, 0.24, 0.74, -0.01, 0.47, -0.01]]],
+  S: [0.56, [['b', 0.47, 0.14, 0.36, -0.06, 0.07, -0.03, 0.08, 0.25], ['b', 0.08, 0.25, 0.1, 0.5, 0.5, 0.48, 0.5, 0.75], ['b', 0.5, 0.75, 0.5, 1.05, 0.16, 1.05, 0.06, 0.85], ['l', 0.47, 0.02, 0.48, 0.18], ['l', 0.05, 0.82, 0.06, 0.98]]],
+  U: [0.8, [['l', 0.13, 0, 0.13, 0.62], ['b', 0.13, 0.62, 0.13, 1.1, 0.67, 1.1, 0.67, 0.62], ['l', 0.67, 0, 0.67, 0.62], S(0.13, 0, 0.11), S(0.67, 0, 0.1)]],
+};
+/** Schreibt Versalien mit schräger Breitfeder; liefert Deckungsmaske (Alpha) in 1x. */
+export function schrift(text: string, h: number, feder = 0.115, sperr = 0.13): Bild {
+  const V = 4, H = h * V, rand = 0.3 * H; let br = 0; for (const c of text) br += (c === ' ' ? 0.36 : B[c][0] + sperr) * H; const m = new Bild(Math.ceil(br + rand * 2), Math.ceil(H + rand * 2));
+  const wi = -0.42, cw = Math.cos(wi), sw = Math.sin(wi), a = feder * H / 2, b = feder * H * 0.17; const st = (x: number, y: number, k = 1) => { const A = a * k; for (let j = Math.floor(y - A); j <= y + A; j++) for (let i = Math.floor(x - A - 1); i <= x + A + 1; i++) { if (i < 0 || j < 0 || i >= m.w || j >= m.h) continue; const dx = i - x, dy = j - y, u = (dx * cw + dy * sw) / A, v = (-dx * sw + dy * cw) / b; const q = Math.max(Math.abs(u), Math.abs(v)), e = klemme((1 - q) * b + 0.6), n = (j * m.w + i) * 4 + 3; if (e > m.d[n]) m.d[n] = e; } };
+  let X = rand; for (const c of text) { if (c === ' ') { X += 0.36 * H; continue; } const [w, z] = B[c]; for (const s of z) { const L = s[0] === 'l' ? Math.hypot(s[3] - s[1], s[4] - s[2]) : 1.2, N = Math.ceil(L * H / 1.6) + 2, serife = s[0] === 'l' && s[2] === s[4] && Math.abs(s[3] - s[1]) < 0.3; for (let i = 0; i <= N; i++) { const t = i / N; let x: number, y: number; if (s[0] === 'l') { x = mix(s[1], s[3], t); y = mix(s[2], s[4], t); if (!serife && Math.abs(s[4] - s[2]) > 0.6) x += Math.sin(t * Math.PI) * 0.004; } else { const u = 1 - t; x = u ** 3 * s[1] + 3 * u * u * t * s[3] + 3 * u * t * t * s[5] + t ** 3 * s[7]; y = u ** 3 * s[2] + 3 * u * u * t * s[4] + 3 * u * t * t * s[6] + t ** 3 * s[8]; } const taille = s[0] === 'l' && Math.abs(s[4] - s[2]) > 0.6 ? 0.86 + 0.14 * Math.abs(t * 2 - 1) ** 2 : 1; st(X + x * H, rand + y * H, serife ? 0.5 : taille); } } X += (w + sperr) * H; }
+  return skaliere(m, m.w / V, m.h / V);
+}
+function setzeText(z: Bild, text: string, x: number, y: number, h: number, f: (t: number, x: number, y: number) => RGB, o: { feder?: number; sperr?: number; schatten?: number; glut?: RGB; glutK?: number; deck?: number } = {}): number {
+  const m = schrift(text, h, o.feder, o.sperr), r = 0.3 * h, X = Math.round(x - r), Y = Math.round(y - r);
+  const gross = new Bild(m.w + 80, m.h + 80); lege(gross, m, 40, 40); const s1 = weich(gross, h * 0.09 + 1.5), s2 = weich(gross, h * 0.22 + 4);
+  for (let j = 0; j < gross.h; j++) for (let i = 0; i < gross.w; i++) { const k = (j * gross.w + i) * 4 + 3, a = klemme(s1.d[k] * 0.75 + s2.d[k] * 0.75) * (o.schatten ?? 0.8); if (a > 0.003) z.punkt(X - 40 + i + 1, Y - 40 + j + 2, hex('#04100f'), a); }
+  if (o.glut) for (let j = 0; j < gross.h; j++) for (let i = 0; i < gross.w; i++) { const a = s2.d[(j * gross.w + i) * 4 + 3] * (o.glutK ?? 0.5); if (a > 0.003) z.licht(X - 40 + i, Y - 40 + j, o.glut, a); }
+  for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) { const a = m.d[(j * m.w + i) * 4 + 3]; if (a > 0) z.punkt(X + i, Y + j, f((j - r) / h, X + i, Y + j), a * (o.deck ?? 1)); }
+  return m.w - r * 2;
+}
+function krone(z: Bild, x: number, y: number, s: number, f: (t: number) => RGB): void {
+  for (let j = 0; j < s; j++) for (let i = -s; i <= s; i++) { const u = i / s, v = j / s; const zack = 0.62 - 0.62 * Math.max(1 - Math.abs(u) * 3.4, 0.82 - Math.abs(Math.abs(u) - 0.72) * 3.6, 0); const b = 0.74 + 0.16 * (1 - v); if (Math.abs(u) > b) continue; let a = klemme((v - zack) * s + 0.5) * klemme((b - Math.abs(u)) * s); if (v > 0.8 && v < 0.88) a *= 0.15; if (a > 0) z.punkt(x + i, y + j, f(v), a); }
+  for (const [u, v] of [[0, -0.09], [-0.8, 0.1], [0.8, 0.1]]) strich(z, x + u * s, y + v * s, 0, s * 0.1 + 0.4, s * 0.1 + 0.4, f(0), 1, 1, { form: 2, var: 0 });
+}
+export function menue(z: Bild): Bild {
+  // Ruhe hinter der Schrift: Wald leicht verschwommen und nach links abgedunkelt, kein Kasten
+  const w = weich(z, 9), f = [0.2, 0.27, 0.29];
+  for (let y = 0; y < 760; y++) for (let x = 0; x < 900; x++) { const rx = glatt(760, 430, x), ry = glatt(760, 560, y) * glatt(-200, 60, y), k = rx * ry, i = (y * z.w + x) * 4; if (k <= 0) continue; const l = helligkeit(w.d[i], w.d[i + 1], w.d[i + 2]); for (let c = 0; c < 3; c++) { const v = mix(z.d[i + c], w.d[i + c], 0.62 * k); z.d[i + c] = mix(v, mix(l, v, 0.75) * f[c], 0.66 * k); } }
+  const gold = (t: number, x = 0, y = 0): RGB => { const c = mix3(mix3(hex('#fff2c4'), hex('#f3c768'), glatt(0, 0.6, t)), hex('#c98a3c'), glatt(0.55, 1.05, t)); const n = 1 + (fbm(x / 9, y / 2.4, 3, 3) - 0.5) * 0.24; return [c[0] * n, c[1] * n, c[2] * n]; };
+  const L = 112, H = 52, breite = (t: string, h: number, s: number) => (t.split('').reduce((q, c) => q + (c === ' ' ? 0.36 : B[c][0] + s), 0) - s) * h, BT = breite('THREE CROWNS', H, 0.13), M = L + BT / 2;
+  const linie = (x0: number, x1: number, y: number, a0: number, a1: number) => { for (let x = Math.round(x0); x < x1; x++) { const d = mix(a0, a1, (x - x0) / (x1 - x0)); z.punkt(x, y, gold(0.3), d); z.punkt(x, y + 1, gold(0.6), d * 0.5); } }, raute = (x: number, y: number, s: number) => strich(z, x, y, 0.785, s, s, gold(0.2), 1, 1, { form: 0, var: 0 });
+  // Drei Kronen als ein Emblem, FAMILY zwischen Linien, darunter die große Zeile
+  krone(z, M, 62, 30, (t) => gold(t * 0.8)); krone(z, M - 58, 76, 18, (t) => gold(t * 0.9)); krone(z, M + 58, 76, 18, (t) => gold(t * 0.9));
+  const BF = breite('FAMILY', 34, 0.62); setzeText(z, 'FAMILY', M - BF / 2, 124, 34, gold, { feder: 0.135, sperr: 0.62, schatten: 0.7, glut: hex('#ffb04a'), glutK: 0.1 }); linie(L, M - BF / 2 - 24, 141, 0, 0.95); linie(M + BF / 2 + 24, L + BT, 141, 0.95, 0); raute(M - BF / 2 - 20, 142, 4); raute(M + BF / 2 + 20, 142, 4);
+  setzeText(z, 'THREE CROWNS', L, 184, H, gold, { feder: 0.125, sperr: 0.13, schatten: 0.75, glut: hex('#ffb04a'), glutK: 0.14 });
+  linie(L, M, 264, 0, 0.8); linie(M, L + BT, 264, 0.8, 0); raute(M, 265, 5);
+  ['WEITER', 'NEUES SPIEL', 'LADEN', 'OPTIONEN', 'BEENDEN'].forEach((t, i) => { const y = 312 + i * 58, X = L + 58; if (i !== 1) { setzeText(z, t, X, y, 30, () => hex('#f2ead8'), { feder: 0.135, sperr: 0.2, deck: 0.94, schatten: 0.8 }); return; }
+    const b = setzeText(z, t, X, y - 4, 37, (q, x, yy) => mix3(gold(q, x, yy), hex('#fff0b8'), 0.35), { feder: 0.14, sperr: 0.2, schatten: 0.8, glut: hex('#ff9c30'), glutK: 0.34 }); krone(z, X - 34, y + 5, 16, (q) => gold(q * 0.7)); linie(X, X + b + 90, y + 42, 0.95, 0); });
+  return z;
+}

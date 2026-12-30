@@ -1,0 +1,127 @@
+// Der König vom Screen, beweglich. Formen, Farben und Wölbungen stammen Punkt für Punkt aus ../koenig.ts;
+// jede Form läuft durch die Abbildungen aus reiter-haltung.ts. In der Haltung 'screen' ist das Bild gleich dem Screen.
+// Aufruf: reiter({ gang: 'trab', phase: 0.25, zeit: 'abend' }) -> { bild, fx, fy }; Einheit Pixel des 1920x1080-Bilds.
+import { Bild, type RGB, hex, mix, mix3, fbm, zufall, klemme, glatt, helligkeit } from '../../lib';
+import { Blatt, kurve, glied, beleuchte, type Gl, type Pt, type Licht } from './reiter-maler';
+import { haltung, WEG_E, type Abb, type Bein, type Gang, type Haltung, type P2 } from './reiter-haltung';
+import { ABEND, NACHT, MORGEN, type Tag } from '../farben';
+
+export type Zeit = 'abend' | 'nacht' | 'menue'; export type { Gang };
+const FELL = hex('#8a5230'), FELL_D = hex('#5b3320'), FELL_H = hex('#b57442'), SCHWARZ = hex('#241a1c'), TUCH = hex('#33508a'), GOLD = hex('#e8b44a'), LEDER = hex('#4a2d1e'), PELZ: RGB = [1.02, 0.96, 0.86], HAUT: RGB = [1.34, 0.98, 0.74], BART = hex('#4d2f20'), STAHL = hex('#8d95a0');
+/** Umhang außen/Falte, Satteldecke hell/dunkel. 'rot' = Farben des bisherigen Screens. */
+const STOFF = { rot: { um: hex('#a3262c'), ui: hex('#5d1620'), d1: hex('#24386a'), d2: hex('#1a2850') }, blau: { um: hex('#1d3f94'), ui: hex('#0e1c4e'), d1: hex('#74202c'), d2: hex('#471019') } };
+const fell = (x: number, y: number, k = 1): RGB => { const n = fbm(x / 60, y / 60, 3, 4) - 0.5; const c = mix3(FELL, n > 0 ? FELL_H : FELL_D, Math.abs(n) * 0.9), u = glatt(760, 900, y); return mix3([c[0] * k, c[1] * k, c[2] * k], SCHWARZ, u * 0.85); };
+const f2 = (x: number, y: number): RGB => mix3(fell(x, y, 0.62), hex('#2a3038'), 0.35);
+const S = 0.85, FAKTOR = 0.17, RAND: [number, number, number, number] = [365, 160, 215, 25], ZRAND: [number, number, number, number] = [72, 31, 42, 4];
+
+const G = (p: Gl[], m: Abb): Gl[] => p.map(([x, y, w]) => { const q = m(x, y); return [q[0], q[1], w]; });
+const F = (p: Pt[], m: Abb): Pt[] => p.map(([x, y, e]) => { const q = m(x, y); return [q[0], q[1], e]; });
+function huf(b: Blatt, [x, y]: P2, w: number, dreh: number, lk: number): void { const c = Math.cos(dreh), s = Math.sin(dreh), p = ([[-19, -40], [13, -42], [33, 0, 1], [-23, 0, 1]] as Pt[]).map(([a, q, e]) => [x + (a * c - q * s) * w, y + (a * s + q * c) * w, e] as Pt); b.form(kurve(p), { f: hex('#2f2623'), rund: 14, lk, ao: 0.3, win: 1.3 }); }
+
+/** Hinterbein: Schenkel als Kontur, darunter Röhre und Fessel. Vierter Wert = Lage auf der Gelenkkette. */
+function hinterbein(b: Blatt, B: Bein, fern: boolean): void {
+  const P = (p: [number, number, number, number?][]): Pt[] => p.map(([x, y, k, e]) => { const q = B.kette.punkt(x, y, k); return [q[0], q[1], e]; }), L = (p: [number, number, number, number][]): Gl[] => p.map(([x, y, w, k]) => { const q = B.kette.punkt(x, y, k); return [q[0], q[1], w]; });
+  const farbe = (X: number, Y: number): RGB => { const [x, y] = B.kette.ruhe(X, Y); return fern ? f2(x, y) : fell(x, y); }, lk = fern ? 0.36 : 1;
+  b.form(kurve(P([[330, 430, 0], [420, 470, 0.4], [452, 560, 0.9], [432, 650, 1.4], [376, 706, 1.8], [318, 752, 2], [286, 790, 2.1], [278, 826, 2.5], [240, 832, 2.7], [214, 800, 2.6], [204, 762, 2.45, 1], [232, 724, 2], [246, 650, 1.5], [226, 560, 0.7], [246, 474, 0.1]])), { f: farbe, rund: fern ? 40 : 58, lk, ao: 0.38, aoR: 24, win: fern ? 1.4 : (_x, y) => 2.0 - (y - 600) / 900 });
+  b.wulst(glied(L([[300, 520, 46, 0.6], [340, 620, 52, 1.2], [380, 680, 26, 1.7]])), 0.65, 28, 0.12).wulst(glied(L([[258, 560, 10, 0.7], [270, 660, 14, 1.6], [262, 740, 9, 2]])), -0.5, 12, -0.18).wulst(glied(L([[232, 744, 7, 2.2], [214, 772, 7, 2.5], [232, 800, 7, 2.6]])), 0.6, 7, 0.1).wulst(glied(L([[262, 700, 7, 2], [236, 750, 6, 2.2]])), -0.6, 8, -0.2);
+  b.form(glied(L([[264, 742, 14, 2], [252, 796, 27, 2.4], [246, 832, 24, 2.7], [240, 872, 18, 3], [236, 916, 17, 3], [236, 942, 21, 3.5], [250, 966, 16, 4]])), { f: farbe, rund: 18, lk, ao: 0, win: 1.6 }).wulst(glied(L([[238, 830, 4, 2.7], [230, 910, 4, 3]])), 0.8, 6); huf(b, B.huf, 1.02, B.hw, lk);
+}
+function vorderbein(b: Blatt, B: Bein, fern: boolean): void {
+  const L = (p: [number, number, number, number][]): Gl[] => p.map(([x, y, w, k]) => { const q = B.kette.punkt(x, y, k); return [q[0], q[1], w]; }), farbe = (X: number, Y: number): RGB => { const [x, y] = B.kette.ruhe(X, Y); return fern ? f2(x, y) : fell(x, y); }, lk = fern ? 0.4 : 1;
+  b.form(glied(L([[752, 600, 70, 0], [786, 668, 54, 0], [836, 712, 38, 0], [884, 752, 29, 0.15], [900, 776, 30, 0.5], [892, 806, 20, 0.9], [874, 858, 17, 1], [862, 886, 22, 1.5], [838, 906, 17, 2]])), { f: farbe, rund: 30, lk, ao: fern ? 0.3 : 0.42, aoR: 20, win: (X, Y) => (B.kette.ruhe(X, Y)[1] < 770 ? 0.75 + B.kette.d[0] : 1.9 + B.kette.d[1]) });
+  b.wulst(glied(L([[770, 640, 26, 0], [838, 700, 20, 0], [870, 738, 10, 0]])), 0.7, 14, 0.1).wulst(glied(L([[894, 762, 14, 0.4], [896, 782, 12, 0.6]])), 0.6, 8, 0.1); huf(b, B.huf, 0.95, B.hw, lk);
+}
+
+/** Zeichnet das Farb- und Normalenblatt in der gegebenen Haltung. */
+export function zeichne(h: Haltung, umhang: 'blau' | 'rot' = 'blau'): Blatt {
+  const b = new Blatt(1130, 1085, S, 30, -60, h.gang === 'screen' ? [0, 0, 0, 0] : RAND), r = zufall(11), C = STOFF[umhang], { R, N, K, T, TK, Q, U, W, rR, rN, rK, rU, rT, rD } = h, sch: Abb = (x, y) => { const [X, Y] = R(x, y); return [X + h.schulter * 0.16 * glatt(440, 620, y), Y]; };
+  // ---- abgewandte Beine: kühler, dunkler, weniger Licht
+  const fest: Abb = (x, y) => { const [X, Y] = R(x, y), t = glatt(900, 640, y); return [mix(x, X, t), mix(y, Y, t)]; };
+  if (h.hf) hinterbein(b, h.hf, true); else { b.form(glied(G([[395, 600, 92], [430, 690, 62], [405, 762, 38], [368, 812, 32], [372, 862, 19], [392, 912, 20], [404, 930, 23], [424, 952, 17]], fest)), { f: f2, rund: 26, lk: 0.35, win: 1.4 }); huf(b, [440, 990], 0.95, 0.42, 0.35); }
+  if (h.vf) vorderbein(b, h.vf, true); else { b.form(glied(G([[735, 640, 66], [752, 730, 44], [764, 800, 28], [768, 832, 30], [768, 868, 18], [768, 920, 18], [770, 944, 22], [782, 968, 17]], fest)), { f: f2, rund: 24, lk: 0.4, win: 1.5 }); huf(b, [788, 1001], 0.95, 0, 0.4); }
+  // ---- Schweif
+  const schweif: Pt[] = [[262, 448], [212, 446], [170, 492], [144, 580], [126, 690], [92, 800], [56, 862], [110, 858], [150, 826], [140, 872], [186, 836], [214, 760], [226, 660], [236, 560], [262, 500]];
+  b.form(kurve(F(schweif, W)), { f: SCHWARZ, rund: 26, win: 1.75 }); for (let i = 0; i < 46; i++) { const t = r(), e = r(); b.strich(G([[250 - t * 20, 456 + t * 30, 5], [186 + t * 36, 540 + t * 20, 6 + r() * 5], [148 + t * 70, 690, 5 + r() * 5], [80 + t * 120 - e * 26, 838 - Math.abs(t - 0.5) * 60 + e * 40, 0.8]], W), mix3(SCHWARZ, hex('#6a4a3a'), r() * 0.75)); }
+  // ---- Rumpf mit Hals
+  const rumpf: Pt[] = [[918, 212], [868, 214], [806, 258], [752, 330], [700, 392], [630, 422], [545, 430], [455, 414], [372, 402], [296, 420], [248, 468], [230, 535], [240, 610], [300, 680], [410, 668], [500, 692], [600, 712], [700, 712], [790, 690], [842, 630], [862, 560], [858, 500], [868, 440], [894, 385], [925, 345], [948, 300], [950, 240]];
+  b.form(kurve(F(rumpf, N)), { f: (x, y) => fell(...rN(x, y)), rund: 78, win: (X, Y) => { const [x, y] = rN(X, Y); return x > 740 && y < 470 ? 2.2 : 0.25 + (y - 550) / 700; } });
+  // Muskeln: Schulter, Ellbogen, Rippenbogen, Halsstrang, Kruppe
+  b.wulst(glied(G([[742, 420, 30], [800, 520, 62], [800, 610, 52], [740, 668, 38]], sch)), 0.75, 26, 0.14).wulst(glied(G([[790, 330, 12], [840, 400, 26], [850, 480, 22]], N)), 0.5, 18, 0.1).wulst(glied(G([[880, 300, 10], [862, 380, 18], [832, 450, 14]], N)), -0.5, 12, -0.18).wulst(glied(G([[560, 520, 60], [640, 600, 60], [560, 640, 40]], R)), 0.35, 40, 0.05).wulst(glied(G([[430, 480, 14], [452, 600, 16], [430, 660, 12]], R)), -0.7, 18, -0.22).wulst(glied(G([[330, 460, 50], [330, 560, 60]], R)), 0.4, 34, 0.08).wulst(glied(G([[500, 690, 14], [640, 706, 16], [760, 692, 12]], R)), -0.5, 16, -0.3);
+  // ---- Kopf
+  const ohr = (x0: number, y0: number, w: number): Abb => (x, y) => { const c = Math.cos(w), s = Math.sin(w), dx = x - x0, dy = y - y0, t = glatt(8, -20, dy); return K(x0 + mix(dx, dx * c - dy * s, t), y0 + mix(dy, dx * s + dy * c, t)); }, O1 = ohr(944, 208, h.ohr[1]), O2 = ohr(916, 212, h.ohr[0]);
+  const kopf: Pt[] = [[902, 206], [936, 194], [972, 212], [998, 258], [1022, 308], [1050, 350], [1068, 382], [1072, 408], [1060, 428], [1034, 434], [1014, 428], [1006, 414], [974, 392], [944, 372], [914, 352], [896, 316], [888, 262]];
+  b.form(glied(G([[944, 208, 10], [950, 180, 11], [944, 148, 2]], O1)), { f: FELL_D, rund: 8, lk: 0.5 });
+  b.form(kurve(F(kopf, K)), { f: (x, y) => fell(...rK(x, y), 0.98), rund: 34, win: 0.95 }).wulst(glied(G([[918, 300, 28], [934, 336, 22]], K)), 0.7, 14, 0.12).wulst(glied(G([[968, 262, 10], [1010, 330, 9], [1040, 380, 8]], K)), 0.4, 8, 0.1).wulst(glied(G([[960, 330, 10], [1000, 380, 8]], K)), -0.5, 10, -0.2);
+  b.form(kurve(F([[1046, 360], [1066, 380], [1072, 408], [1060, 428], [1034, 434], [1014, 428], [1008, 414], [1030, 390]], K)), { f: hex('#3a2826'), rund: 16, ao: 0, a: 0.8, schnitt: false, nur: true, win: 0.9 });
+  const s = (p: Gl[], m: Abb, f: RGB, o = {}) => b.strich(G(p, m), f, o);
+  s([[1052, 392, 5], [1060, 398, 4]], K, hex('#120d10')); s([[1016, 418, 1.8], [1040, 420, 1.6], [1056, 418, 1]], K, hex('#1a1214')); s([[962, 262, 7], [976, 268, 6]], K, hex('#140e10')); s([[966, 259, 2.4], [969, 260, 2]], K, hex('#f4d8a8'), { glanz: 1 }); s([[952, 250, 3], [968, 248, 4], [984, 262, 2]], K, FELL_D);
+  b.form(glied(G([[916, 212, 12], [918, 178, 13], [908, 142, 2]], O2)), { f: FELL, rund: 9, ao: 0.4 }); s([[918, 204, 4], [919, 178, 5], [911, 154, 1]], O2, hex('#3a2320'));
+  // ---- zugewandte Beine
+  hinterbein(b, h.hn, false); vorderbein(b, h.vn, false);
+  // ---- Mähne: Kamm sitzt fest, Strähnenspitzen schwingen
+  const M = (p: [number, number, number, number][]): Gl[] => p.map(([x, y, w, k]) => { const q = h.maehne(x, y, k); return [q[0], q[1], w]; });
+  b.form(kurve(([[950, 214, 0], [922, 190, 0], [870, 196, 0], [806, 236, 0], [748, 306, 0], [702, 372, 0.3], [722, 420, 0.9], [752, 400, 0.5], [764, 440, 1], [792, 384, 0.5], [806, 410, 0.9], [826, 346, 0.4], [846, 366, 0.8], [862, 304, 0.3], [886, 316, 0.6], [898, 262, 0.2], [926, 244, 0]] as Gl[]).map(([x, y, k]) => h.maehne(x, y, k) as Pt)), { f: SCHWARZ, rund: 20, win: 2.0, ao: 0.4 });
+  for (let i = 0; i < 60; i++) { const t = r(), x = mix(925, 716, t), y = mix(196, 372, t ** 0.85) - 4, l = 60 + r() * 60; b.strich(M([[x + 8, y, 4, 0], [x + 6 - r() * 16, y + l * 0.45, 5 + r() * 3, 0.4], [x - 14 - r() * 26 + (1 - t) * 14, y + l, 0.7, 1.1]]), mix3(SCHWARZ, hex('#7a5542'), r() * 0.7)); }
+  s([[934, 200, 6], [966, 226, 7], [984, 262, 1]], K, SCHWARZ); s([[928, 198, 6], [958, 236, 6], [968, 276, 1]], K, hex('#4a342e'));
+  // ---- Zaumzeug, Brustgurt
+  s([[934, 206, 4], [944, 268, 4], [1000, 398, 4]], K, LEDER); s([[976, 352, 4], [1004, 330, 4], [1026, 316, 4]], K, LEDER); s([[898, 262, 4], [920, 238, 4], [964, 226, 4]], K, LEDER); s([[1002, 402, 6], [1008, 408, 6]], K, GOLD, { glanz: 1 });
+  s([[690, 470, 8], [780, 520, 8], [858, 540, 8]], N, hex('#6d1f24')); for (const [x, y] of [[738, 499], [784, 520], [826, 534]]) s([[x, y, 7], [x + 1, y + 1, 7]], N, GOLD, { glanz: 1 });
+  // ---- Schabracke mit Goldborte
+  const D = h.decke, decke: Pt[] = [[470, 404], [580, 420], [700, 388], [724, 470], [716, 560], [690, 628, 1], [600, 640], [486, 622, 1], [462, 520]];
+  b.form(kurve(F(decke, D)), { f: (X, Y) => { const [x, y] = rD(X, Y); return mix3(C.d1, C.d2, fbm(x / 50, y / 30, 3, 8)); }, rund: 26, ao: 0.4, win: 1.5 }).wulst(glied(G([[540, 430, 8], [530, 630, 14]], D)), 0.6, 10).wulst(glied(G([[660, 430, 8], [668, 630, 12]], D)), 0.6, 10); s([[480, 606, 9], [600, 624, 9], [696, 612, 9]], D, GOLD, { glanz: 0.6 }); s([[482, 588, 2.5], [600, 606, 2.5], [702, 594, 2.5]], D, GOLD);
+  for (let i = 0; i < 15; i++) { const x = 488 + i * 14, v = Math.sin(i / 14 * 3.1) * 14, fr = h.franse(i); s([[x, 622 + v, 3], [x - 1, 644 + v, 2]], (a, q) => { const [X, Y] = D(a, q); return [X - fr * glatt(622, 658, q), Y]; }, GOLD); }
+  b.form(kurve(F([[480, 392], [520, 414], [600, 420], [676, 392], [704, 352], [716, 372], [704, 420], [640, 446], [540, 448], [476, 430], [462, 380]], R)), { f: LEDER, rund: 14 });
+  // ---- Umhang über der Kruppe
+  const mantel: Pt[] = [[556, 176], [510, 200], [476, 262], [440, 330], [378, 384], [290, 420], [206, 470], [150, 540], [92, 588, 1], [128, 622], [170, 616], [196, 664], [254, 644], [292, 688], [350, 652], [392, 672], [436, 610], [500, 520], [548, 420], [586, 300], [596, 214]];
+  b.form(kurve(F(mantel, U)), { f: (X, Y) => { const [x, y] = rU(X, Y); return mix3(C.um, C.ui, klemme(fbm(x / 70, y / 50, 3, 9) * 0.9 - 0.12)); }, rund: 40, ao: 0.5, aoR: 22, win: (X, Y) => { const [x, y] = rU(X, Y), a = U(x, y), c = U(x - 20, y + 20); return 2.35 + (x < 400 ? 0.35 : 0) + (h.gang === 'screen' ? 0 : Math.atan2(c[1] - a[1], c[0] - a[0]) - 2.356); } });
+  let nr = 0; for (const [p, k] of [[[[540, 210, 5], [470, 340, 12], [330, 450, 18], [180, 580, 14]], 1], [[[556, 230, 5], [500, 380, 12], [380, 500, 18], [250, 640, 16]], 1], [[[570, 260, 5], [540, 390, 10], [450, 520, 16], [350, 650, 14]], 1], [[[548, 220, 4], [486, 360, 9], [356, 476, 12], [210, 620, 12]], -0.9], [[[564, 250, 4], [522, 390, 9], [420, 510, 12], [300, 660, 12]], -0.9], [[[580, 280, 4], [560, 400, 8], [490, 510, 10], [410, 640, 10]], -0.8]] as [Gl[], number][]) { const v = k * h.falte(nr++ % 3); b.wulst(glied(G(p, U)), v, 9, v * 0.22); }
+  s([[98, 592, 6], [130, 616, 6], [170, 612, 6], [198, 656, 6], [252, 638, 6], [294, 680, 6], [350, 645, 6], [390, 664, 6], [432, 606, 5]], U, GOLD, { glanz: 0.5 });
+  // ---- Bein mit Stiefel und Bügel: Hüfte am Reiter, Knie abwärts am Pferd
+  const Bn: Abb = (x, y) => { const a = T(x, y), c = R(x, y), t = glatt(560, 700, x); return [mix(a[0], c[0], t), mix(a[1], c[1], t)]; };
+  b.form(glied(G([[570, 396, 50], [640, 440, 48], [704, 500, 38]], Bn)), { f: hex('#6b5a48'), rund: 26, ao: 0.4, win: 0.7 });
+  b.form(glied(G([[708, 494, 38], [706, 560, 36], [690, 630, 30], [684, 680, 26]], R)), { f: hex('#33231f'), rund: 22, ao: 0.35, win: 1.6 }).wulst(glied(G([[716, 520, 10], [706, 620, 7]], R)), 0.7, 8, 0.1); b.form(kurve(F([[656, 664], [708, 660], [752, 688], [788, 706], [784, 724], [700, 726], [654, 718]], R)), { f: hex('#33231f'), rund: 14, ao: 0.2, win: 0.3 }); b.form(glied(G([[672, 500, 9], [708, 506, 10], [744, 496, 9]], R)), { f: hex('#7a5136'), rund: 8 });
+  s([[694, 520, 3.4], [716, 640, 3.4], [722, 668, 3]], R, hex('#2a1a14')); s([[704, 726, 5], [752, 728, 5]], R, STAHL, { glanz: 1 }); s([[722, 664, 3.5], [702, 700, 3.5], [704, 726, 4]], R, STAHL); s([[722, 664, 3.5], [750, 700, 3.5], [752, 728, 4]], R, STAHL);
+  // ---- Waffenrock und Rumpf
+  b.form(kurve(F([[520, 330], [650, 326], [676, 392], [716, 452], [690, 500], [622, 508], [548, 486], [498, 440], [500, 380]], Q)), { f: TUCH, rund: 26, ao: 0.4, win: 1.1 }).wulst(glied(G([[580, 350, 5], [600, 420, 9], [650, 490, 10]], Q)), 0.6, 10, 0.08).wulst(glied(G([[620, 350, 5], [650, 410, 8], [694, 460, 9]], Q)), 0.6, 10, 0.08).wulst(glied(G([[598, 350, 4], [626, 420, 7], [672, 490, 8]], Q)), -0.9, 7, -0.2).wulst(glied(G([[548, 350, 6], [540, 440, 10], [570, 484, 8]], Q)), -0.8, 9, -0.2); s([[546, 480, 5], [622, 500, 5], [690, 492, 5], [712, 456, 5]], Q, GOLD, { glanz: 0.5 });
+  b.form(kurve(F([[540, 180], [600, 172], [648, 190], [672, 240], [668, 300], [654, 348], [590, 362], [526, 352], [512, 280], [518, 220]], T)), { f: TUCH, rund: 40, ao: 0.4, win: 1.3 }).wulst(glied(G([[620, 210, 22], [650, 260, 20], [640, 320, 10]], T)), 0.7, 14, 0.1); s([[522, 344, 9], [590, 356, 9], [656, 342, 9]], T, LEDER); s([[616, 354, 9], [628, 352, 9]], T, GOLD, { glanz: 1 });
+  // ---- Zügel, dann Arm und Hand
+  const A = (p: [number, number, number, number][]): Gl[] => p.map(([x, y, w, k]) => { const q = h.arm.punkt(x, y, k); return [q[0], q[1], w]; }), H: Abb = (x, y) => { const q = h.arm.punkt(x, y, 1); return q; }, vH = H(738, 338), vG = K(1006, 408), Z: Abb = (x, y) => { const t = klemme((x - 738) / 268); return [x + mix(vH[0] - 738, vG[0] - 1006, t), y + mix(vH[1] - 338, vG[1] - 408, t)]; };
+  s([[1006, 408, 3], [900, 396, 3], [800, 366, 3], [742, 338, 3]], Z, hex('#2a1a14')); s([[738, 344, 3], [716, 400, 3], [742, 470, 2.6], [800, 430, 2.6], [880, 404, 2.4]], Z, hex('#2a1a14'), { a: 0.7 });
+  b.form(glied(A([[584, 220, 40, 0], [592, 276, 34, 0], [604, 326, 28, 0.3], [622, 340, 26, 0.7]])), { f: TUCH, rund: 24, ao: 0.5, win: 1.4 }); b.form(glied(A([[606, 334, 27, 1], [662, 338, 23, 1], [704, 334, 18, 1]])), { f: TUCH, rund: 16, ao: 0.3, win: 0.1 }).wulst(glied(A([[612, 318, 6, 1], [660, 326, 5, 1]])), 0.8, 6, 0.12); b.form(glied(A([[694, 332, 21, 1], [712, 332, 20, 1]])), { f: LEDER, rund: 10 }); b.form(kurve(F([[708, 316], [736, 314], [752, 326], [748, 346], [726, 354], [706, 348]], H)), { f: hex('#7a4f34'), rund: 10 });
+  // ---- Pelzkragen
+  b.form(kurve(F([[524, 178], [556, 152], [612, 146], [650, 168], [672, 204], [650, 232], [612, 238], [586, 262], [548, 250], [512, 262], [494, 224]], T)), { f: (X, Y) => { const [x, y] = rT(X, Y); return mix3(PELZ, hex('#8c7c68'), klemme(fbm(x / 13, y / 13, 3, 2) * 1.5 - 0.45)); }, rund: 24, ao: 0.5, win: 1.4 }); for (let i = 0; i < 34; i++) { const t = r(), x = mix(500, 664, t), y = 208 + r() * 40; s([[x, y, 4], [x - 3 + r() * 6, y + 14 + r() * 8, 0.8]], T, mix3(PELZ, hex('#6f604f'), r() * 0.8)); } for (const [x, y] of [[530, 212], [566, 226], [604, 206], [640, 206]]) s([[x, y, 4], [x + 1, y + 14, 1]], T, hex('#2a2020')); s([[640, 220, 9], [646, 224, 9]], T, GOLD, { glanz: 1 });
+  // ---- Kopf: Haar im Nacken, klares Profil, kurzer Vollbart. Das Haar liegt unten auf dem Kragen auf.
+  const HA = hex('#38231a'), TH: Abb = (x, y) => { const a = TK(x, y), c = T(x, y), t = glatt(130, 190, y); return [mix(a[0], c[0], t * 0.6), mix(a[1], c[1], t * 0.6)]; };
+  b.form(kurve(F([[546, 66], [590, 44], [618, 52], [597, 82], [588, 126], [584, 166], [566, 190], [534, 186], [516, 168], [534, 146], [532, 104]], TH)), { f: HA, rund: 22, ao: 0.5, win: 1.7 });
+  const n0 = TK(600, 100), dn = Math.atan2(TK(600, 200)[1] - n0[1], TK(600, 200)[0] - n0[0]) - Math.PI / 2, cn = Math.cos(dn), sn = Math.sin(dn), still = h.gang === 'screen', rTK: Abb = still ? (x, y) => [x, y] : (X, Y) => { const dx = X - n0[0], dy = Y - n0[1]; return [600 + dx * cn + dy * sn, 100 - dx * sn + dy * cn]; };
+  b.form(kurve(F([[590, 62], [636, 52], [660, 62], [664, 84], [663, 94], [684, 116, 1], [670, 124], [669, 134], [674, 142], [658, 168], [616, 168], [592, 134], [584, 92]], TK)), { f: (X, Y) => { const [x, y] = rTK(X, Y); return mix3(HAUT, hex('#b9704e'), 0.6 * glatt(96, 118, y) * glatt(612, 640, x) * glatt(140, 124, y)); }, glanz: 0.9, rund: 16, ao: 0.35, win: 1.3 });
+  b.form(kurve(F([[588, 100], [600, 110], [598, 126], [586, 120]], TK)), { f: [1.05, 0.72, 0.52], rund: 6, ao: 0.15, aoR: 4 }); s([[632, 86, 1.6], [648, 84, 2.6], [661, 86, 1.4]], TK, HA); s([[643, 97, 2.2], [652, 97, 2.2]], TK, hex('#2a1a16'));
+  b.form(kurve(F([[590, 128], [604, 154], [628, 152], [648, 136], [672, 133], [686, 140], [676, 160], [668, 190], [640, 208], [610, 198], [594, 170]], TK)), { f: (X, Y) => { const [x, y] = rTK(X, Y); return mix3(BART, hex('#8a5836'), klemme(fbm(x / 9, y / 26, 2, 3) - 0.2)); }, rund: 16, ao: 0.12, aoR: 6, win: 1.35 }); s([[642, 134, 5], [668, 134, 5], [682, 144, 1]], TK, hex('#7d5032')); s([[658, 150, 2.4], [674, 150, 1.6]], TK, hex('#6b3428'));
+  for (let i = 0; i < 14; i++) { const x = 602 + r() * 62; s([[x, 146 + r() * 18, 3], [x + 3, 176 + r() * 14, 2.5], [x + 8 - r() * 6, 200 + r() * 10, 0.7]], TK, mix3(BART, hex('#9a683f'), r() * 0.8)); } for (let i = 0; i < 16; i++) { const x = 540 + r() * 46; s([[x + 6, 70 + r() * 30, 4], [x - 2, 130, 4], [x - 14 + r() * 8, 178 + r() * 16, 0.7]], TH, mix3(HA, hex('#6b4530'), r() * 0.7)); }
+  // ---- Krone
+  b.form(kurve(F([[542, 78, 1], [534, 28, 1], [560, 50, 1], [575, 10, 1], [598, 44, 1], [620, 2, 1], [634, 43, 1], [662, 18, 1], [659, 70, 1], [602, 84]], TK), true, 5), { f: (X, Y) => { const [x, y] = rTK(X, Y); return mix3(GOLD, hex('#b97a28'), klemme((y - 30) / 90 + (590 - x) / 260)); }, rund: 12, ao: 0.15, aoR: 6, glanz: 0.9, win: 1.5 }); s([[543, 74, 5], [602, 80, 5], [658, 66, 5]], TK, hex('#f6d27a'), { glanz: 1 }); for (const [x, y] of [[534, 26], [575, 7], [620, -1], [663, 16]]) s([[x, y, 4.6], [x + 0.5, y, 4.6]], TK, hex('#ffe6a0'), { glanz: 1 }); s([[606, 60, 6], [607, 62, 6]], TK, hex('#b0202c'), { glanz: 1 });
+  return b;
+}
+
+const TAG: Record<Zeit, Tag> = { abend: ABEND, nacht: NACHT, menue: MORGEN }, mal = (a: RGB, k: number): RGB => [a[0] * k, a[1] * k, a[2] * k];
+/** Szenenlicht des Screens an der Stelle x = 800. hell = Anteil des direkten Lichts (0 = ganz im Schatten), feuer = Widerschein des Lagerfeuers (nur nachts). */
+export function szenenlicht(zeit: Zeit, hell = 1, feuer = 1): Licht {
+  const P = TAG[zeit], n = zeit === 'nacht', kx = klemme((n ? 1180 - 800 : 450) / (n ? 420 : 160), -1, 1), s = mix(0.68, 1, hell), h = (n ? 1 : 0.88) * s;
+  return { himmel: mal(P.amb, (n ? 0.78 : 0.92) * h), boden: mal(mix3(P.boden, P.amb, 0.25), (n ? 0.9 : 0.75) * h), key: P.saum, kx, ky: n ? -0.85 : -0.42, keyK: (n ? 0.8 : 1) * hell, lo: n ? 0.42 : 0.48, hi: n ? 0.86 : 0.92, saum: (n ? 0.95 : 1.25) * hell, saett: n ? 0.6 : 0.9, fuss: mal(P.gras[1], 0.8 * s), fussK: 0.3, ...(n && feuer > 0 ? { warm: hex('#ff9240'), warmK: 0.5 * feuer, wx: 1, wy: 0.05 } : {}) };
+}
+/** Farbabschluss des Screens je Bildpunkt (Sättigung, Kontrast, Glanzlichter) samt dem Schein der hellen Umgebung: [Zuschlag, Verstärkung], am Screen eingemessen. */
+export const HOF: Record<Zeit, [RGB, RGB]> = { abend: [[0.025, 0.02, 0.014], [1.042, 1.048, 1.032]], nacht: [[0.007, 0.003, 0.002], [1.082, 1.062, 1.031]], menue: [[0.024, 0.019, 0.021], [1.06, 0.967, 0.838]] };
+export function abschluss(b: Bild, zeit: Zeit): Bild {
+  const P = TAG[zeit], [H, V] = HOF[zeit]; for (let i = 0; i < b.d.length; i += 4) { const a = b.d[i + 3]; if (a <= 0) continue; const c = [0, 1, 2].map((k) => (b.d[i + k] / a) * V[k] + H[k]), l = helligkeit(c[0], c[1], c[2]); for (let k = 0; k < 3; k++) { let w = mix(l, c[k], P.saett); w = w > 0.8 ? 0.8 + 0.2 * (1 - Math.exp(-(w - 0.8) / 0.2)) : w; w = mix(w, w * w * (3 - 2 * w), (P.kontrast - 1) * 4); b.d[i + k] = Math.max(0, w) * a; } } return b;
+}
+export interface Reiter { bild: Bild; fx: number; fy: number }
+export interface Wahl { gang: Gang; phase: number; zeit: Zeit; hell?: number; umhang?: 'blau' | 'rot'; feuer?: number; /** true = ohne Farbabschluss, zum Einsetzen in die Szene VOR deren abschluss() */ roh?: boolean }
+/** Der König zu Pferd auf durchsichtigem Grund. (fx, fy) = Punkt am Boden unter der Sattelmitte. */
+export function reiter(o: Wahl): Reiter {
+  const h = haltung(o.gang, o.phase), b = zeichne(h, o.umhang), q = beleuchte(b, szenenlicht(o.zeit, o.hell ?? 1, o.feuer ?? 1), FAKTOR, h.gang === 'screen' ? [0, 0, 0, 0] : ZRAND);
+  return { bild: o.roh ? q.bild : abschluss(q.bild, o.zeit), fx: q.ax + 90, fy: q.ay + 180 };
+}
+/** Weg je Umlauf in Pixeln des 1920x1080-Bilds: So weit muss der König je Umlauf vorrücken, dann rutscht kein Huf. */
+export const WEG: Record<Gang, number> = { stand: 0, screen: 0, schritt: WEG_E.schritt * FAKTOR, trab: WEG_E.trab * FAKTOR, galopp: WEG_E.galopp * FAKTOR };
+/** Empfohlene Dauer eines Umlaufs in Sekunden. */
+export const DAUER: Record<Gang, number> = { stand: 3.84, screen: 0, schritt: 1.2, trab: 0.64, galopp: 0.56 };

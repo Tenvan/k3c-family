@@ -1,0 +1,11 @@
+// Merkt fertig gemalte Figuren auf der Platte (lager/fig-*), damit Teilprozesse dieselbe Haltung nicht noch einmal malen.
+// Der Schlüssel enthält den Stand der Malmodule, nach einer Änderung an ihnen wird neu gemalt.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'; import { Bild } from '../lib'; import { LAGER, lies, schreib } from './buehne-lager'; import type { Figur } from './buehne';
+const N = `${import.meta.dir}/neu`; const stand = (vorsatz: string): string => { let m = 0; for (const f of readdirSync(N)) if (f.startsWith(vorsatz) && f.endsWith('.ts')) m = Math.max(m, statSync(`${N}/${f}`).mtimeMs); return Math.round(m / 1000).toString(36); };
+const st = new Map<string, string>(), da = new Map<string, Figur>();
+/** vorsatz = Anfang der Moduldateien unter neu/ (z. B. 'reiter'), schluessel = Haltung und Licht. */
+export function merke(vorsatz: string, schluessel: string, male: () => Figur): Figur {
+  let v = st.get(vorsatz); if (!v) st.set(vorsatz, (v = stand(vorsatz))); const p = `${LAGER}/fig-${vorsatz}-${v}-${schluessel}`; let f = da.get(p); if (f) return f;
+  if (existsSync(`${p}.json`)) { const j = JSON.parse(readFileSync(`${p}.json`, 'utf8')); f = { bild: new Bild(j.w, j.h, lies(`${p}.roh`, Float32Array)), fx: j.fx, fy: j.fy }; }
+  else { const g = male(); schreib(`${p}.roh`, g.bild.d); schreib(`${p}.json`, JSON.stringify({ w: g.bild.w, h: g.bild.h, fx: g.fx, fy: g.fy })); f = { bild: g.bild, fx: g.fx, fy: g.fy }; } da.set(p, f); return f;
+}

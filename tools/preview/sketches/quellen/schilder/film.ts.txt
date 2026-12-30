@@ -1,0 +1,31 @@
+// Kurzer Film: Der König hält an, das Tuch geht hoch und rollt sich ab; er reitet weiter, es geht zu.
+import { spawn } from 'node:child_process';
+import { Bild } from '../../tools/paint/core';
+import { lesePng } from './tafel/lesen';
+import { turm, ueberzug } from './popup';
+const VON = 262, BIS = 452, AUF = 331, ZU = 425, DAUER = 13, WEG = 11, W = 1920, H = 1080, probe = process.argv[2] === 'probe';
+const bild = (r: string, t: number) => lesePng(`.work/schilder/${r}/shot-${String(t - VON + 1).padStart(Number(process.env.STELLEN ?? 2), '0')}.png`);
+// Kamera verfolgen: Fleck mit Dach und Laterne des Schilds von Bild zu Bild suchen
+const x: number[] = []; const PX = 34, Y0 = 548, Y1 = 580;
+{
+  let alt: Uint8Array | null = null, ort = 1185;
+  for (let t = 400; t >= VON; t--) { const b = bild('fa', t); if (alt) ort = suche(alt, b.d, ort); x[t] = ort; alt = b.d; }
+  alt = bild('fa', 400).d; ort = x[400];
+  for (let t = 401; t <= BIS; t++) { const b = bild('fa', t); ort = suche(alt, b.d, ort); x[t] = ort; alt = b.d; }
+}
+function suche(a: Uint8Array, b: Uint8Array, x0: number): number {
+  let best = 1e18, bei = 0;
+  for (let d = -14; d <= 14; d++) { let s = 0; for (let y = Y0; y < Y1; y += 2) for (let u = -PX; u <= PX; u += 2) { const X = x0 + u, Z = X + d; if (X < 0 || Z < 0 || X >= W || Z >= W) continue; for (let c = 0; c < 3; c++) s += Math.abs(a[(y * W + X) * 4 + c] - b[(y * W + Z) * 4 + c]); } s *= 1 + Math.abs(d) * 0.002; if (s < best) { best = s; bei = d; } }
+  return x0 + bei;
+}
+console.log('Schild', x[VON], x[300], x[AUF], x[330], x[400], x[BIS]);
+const p = turm(1, false, 366), lagen = new Map<string, Bild>(), hole = (t: number, X: number): Bild => { const s = `${t.toFixed(3)}|${X}`; let l = lagen.get(s); if (!l) { l = ueberzug(p, W, H, X - 366, 194, 553, t); lagen.set(s, l); if (lagen.size > 3) lagen.delete(lagen.keys().next().value!); } return l; };
+const liste = probe ? [330, 331, 333, 335, 337, 339, 341, 344, 420, 427, 430, 433] : Array.from({ length: BIS - VON + 1 }, (_v, i) => VON + i);
+const ff = spawn('ffmpeg', ['-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-r', '30', '-i', '-', ...(probe ? ['-vf', 'scale=640:-1,tile=3x4', '-frames:v', '1', '.work/schilder/film-probe.png'] : ['-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '.work/schilder/film.mp4'])], { stdio: ['pipe', 'ignore', 'ignore'] });
+for (const t of liste) {
+  const auf = t < AUF ? 0 : t < ZU ? Math.min(1, (t - AUF + 1) / DAUER) : Math.max(0, 1 - (t - ZU + 1) / WEG), q = bild(auf > 0.1 ? 'fb' : 'fa', t), o = Buffer.alloc(W * H * 3), l = auf > 0 ? hole(auf, x[t]) : null;
+  const dunkel = Math.min(1, (BIS - t) / 7 + 0.0);
+  for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) { let v = q.d[i * 4 + c]; if (l) { const a = l.d[i * 4 + 3]; if (a > 0) v = v * (1 - a) + l.d[i * 4 + c] * 255; } o[i * 3 + c] = Math.max(0, Math.min(255, Math.round(v * (probe ? 1 : dunkel)))); }
+  if (!ff.stdin.write(o)) await new Promise((r) => ff.stdin.once('drain', r));
+}
+ff.stdin.end(); await new Promise((r) => ff.on('close', r));

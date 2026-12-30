@@ -1,0 +1,17 @@
+// Szene "Nacht am Lager, bewegt": 6 s, läuft im Kreis. Der König wartet am Waldrand, am Feuer wird geatmet und gewärmt,
+// drei Gierlinge schleichen aus dem Portal, bis die Fackel am Zaun auflodert, dann weichen sie zurück.
+// bun szene-nacht-lebend.ts [bild 0.4]
+import { Bild, fbm, glatt, hex, klemme, mix, speichere } from '../lib'; import { rahmen, film, kreis, funken, bodendunst, type Figur, type Licht } from './buehne'; import { reiter, DAUER } from './neu/reiter'; import { gegnerBild, gegnerTakt } from './neu/gegner'; import { merke } from './szene-figuren'; import { PORTAL } from './buehne-lager';
+export const SEK = 6; const ST = Math.max(1, Math.round(SEK / DAUER.stand)), WARM = hex('#ff9240');
+/** Weg der drei: aus dem Portal hinaus, lauern, zurück; 0 = im Portal, 1 = ganz draußen. */
+const weg = (t: number, spaet: number) => { const u = t - spaet; return glatt(0.02, 0.4, u) * (1 - glatt(0.62, 0.86, u)); };
+/** Hinten der kleine im Tor, dann der große weit draußen, davor der mittlere. */
+const ROTTE = [{ k: 0 as const, ab: 0.05, dx: -14, y: 624 }, { k: 2 as const, ab: 0, dx: 90, y: 626 }, { k: 1 as const, ab: 0.03, dx: 36, y: 629 }];
+export function bild(t: number): Bild {
+  const pk = (t * ST) % 1, f = merke('reiter', `stand-nacht-${Math.round(pk * 1000)}`, () => reiter({ gang: 'stand', phase: pk, zeit: 'nacht', roh: true })), T = gegnerTakt('gierling', 'lauf'), licht: Licht[] = [], schreck = glatt(0.5, 0.57, t) * (1 - glatt(0.6, 0.84, t)); if (schreck > 0.01) licht.push({ x: 1656, y: 566, r: 300, farbe: WARM, k: 0.75 * schreck * (1 + 0.15 * kreis(t, 13, 0)) });
+  const rotte: { f: Figur; x: number; y: number; deck: number }[] = ROTTE.map((r) => { const w = weg(t, r.ab), x = PORTAL + 8 - r.dx * w, zit = 0.5 * kreis(t, 9, r.dx) * w; const ph = Math.round((((PORTAL - x) / T.weg + r.dx * 0.013 + 0.012 * kreis(t, 2, r.dx) + 10) % 1) * 48) % 48; return { f: merke('gegner-gierling', `lauf-nacht-${r.k}-${ph}`, () => gegnerBild('gierling', { art: 'lauf', phase: ph / 48, zeit: 'nacht', blick: -1, koerper: r.k }) as Figur), x: x + zit, y: r.y, deck: glatt(0.03, 0.22, w) }; });
+  return rahmen('nacht', t, { platz: 'lager', wolken: true, lichter: licht, figuren: [...rotte.filter((r) => r.deck > 0.01), { f, x: 800 }], vorn: (z) => { if (schreck > 0.02) funken(z, t, 1656, 560, 150, 44, 26, 21); }, hinten: (z) => { bodendunst(z, t, 860, 612, 330, 12, hex('#5f93a6'), 0.34, 61); bodendunst(z, t, 1180, 606, 260, 9, hex('#4b7a90'), 0.22, 71); } });
+}
+if (process.argv[2] === 'bild') { for (const a of process.argv.slice(3)) { const q = performance.now(); speichere(`${import.meta.dir}/z-b-nl-${a}.png`, bild(Number(a))); console.log(a, Math.round(performance.now() - q), 'ms'); } }
+else await film({ modul: import.meta.path, name: 'szene-nacht-lebend', sekunden: SEK, ziel: `${import.meta.dir}/szene-nacht-lebend.mp4`, bild });
+void Bild; void fbm; void klemme; void mix;

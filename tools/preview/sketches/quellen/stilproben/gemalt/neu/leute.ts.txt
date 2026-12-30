@@ -1,0 +1,251 @@
+// Leute und Gegner im gemalten Stil. Jede Figur entsteht aus einer Haltung (Gelenke + Phase), siehe leute-maler.ts.
+// person(...) / gegner(...) liefern fertige Einzelbilder in Zielpixeln (1920x1080-Raster), Fußpunkt = (fx, fy).
+import { Maler, fl, ro, zott, zus, knie, schritt, dreh, plus, misch, hex, mix, mix3, klemme, glatt, fbm, rausch, type Zeit, type Stueck, type P2, type P3, type Form, type Feuer, type Teil, type Fuss, type RGB } from './leute-maler';
+import { Bild } from '../../lib';
+export type { Zeit, Stueck, Feuer };
+export type Wer = 'landstreicher' | 'bauer' | 'bogenschuetze' | 'ritter';
+export interface PersonOpt { pose: 'steht' | 'geht'; phase: number; zeit: Zeit; blick: 1 | -1; feuer?: Feuer; skizze?: boolean }
+export interface GegnerOpt { phase: number; zeit: Zeit; blick?: 1 | -1; feuer?: Feuer; skizze?: boolean }
+/** Weg je Gangzyklus in px, damit der Standfuß nicht rutscht. */
+export const WEG: Record<Wer | 'gegner0' | 'gegner1' | 'gegner2', number> = { landstreicher: 26.7, bauer: 32, bogenschuetze: 35, ritter: 28.4, gegner0: 38, gegner1: 35, gegner2: 38 };
+
+const T2 = Math.PI * 2, H = hex;
+const HAUT = H('#d8a482'), HAUT_D = H('#8e5442'), STAHL = H('#aeb2b6'), GOLD = H('#f2bd4a'), HOLZ = H('#8a5c36');
+const lin = (a: P2, b: P2, r0: number, r1: number): P3[] => [[a[0], a[1], r0], [b[0], b[1], r1]];
+/** Kopf-Rahmen: lokale Punkte um K, gedreht um w. */
+const rahmen = (K: P2, w: number, s = 1) => { const q = (x: number, y: number): P2 => plus(K, dreh([x * s, y * s], w)); return { q, f: (p: (P2 | P3)[]): Form => fl(p.map((a) => { const b = q(a[0], a[1]); return a[2] ? [b[0], b[1], a[2]] as P3 : b; })), r: (p: P3[]): Form => ro(p.map((a) => [...q(a[0], a[1]), a[2] * s] as P3)) }; };
+type Rahmen = ReturnType<typeof rahmen>;
+
+/** Bein: Hüfte, Knöchel, Dicken; liefert Glied und Fußrahmen. */
+function bein(h: P2, f: Fuss, l1: number, l2: number, d: [number, number, number, number], vor = 1): { k: P2; a: P2; form: Form; fuss: Rahmen; mitte: P3[] } {
+  const a: P2 = [f.x, f.y], k = knie(h, a, l1, l2, vor), w = Math.atan2(a[1] - k[1], a[0] - k[0]); const wade = plus(misch(k, a, 0.32), [Math.sin(w) * -0.7 * vor, Math.cos(w) * 0.7 * -vor]);
+  const mitte: P3[] = [[h[0], h[1], d[0]], [...plus(misch(h, k, 0.55), [0.5 * vor, 0]), mix(d[0], d[1], 0.5)] as P3, [k[0], k[1], d[1]], [wade[0], wade[1], d[2]], [a[0], a[1], d[3]]];
+  return { k, a, form: ro(mitte), fuss: rahmen(a, f.w), mitte };
+}
+const stiefel = (r: Rahmen, l = 6.4, h = 2.4): Form => r.f([[-2.4, -h], [2, -h], [2.6, -0.4], [l * 0.72, 0.9], [l, 2.1], [l - 0.4, 3, 1], [-2.4, 3, 1], [-2.9, 1]]);
+/** Gesicht im Halbprofil: Schädel, Nase, Augenhöhle, Wange; die Lichtformen kommen aus Auflagen. */
+function gesicht(m: Maler, r: Rahmen, haut: RGB, o: { bart?: RGB; haar?: RGB; tief?: number } = {}): void {
+  const dk = mix3(haut, H('#5a2a30'), 0.55);
+  m.teil({ f: r.f([[-0.5, -6], [2.6, -5.2], [4, -3.2], [4.2, -1.9], [3.9, -1.2], [5.5, 0.75], [5.1, 1.3], [4.3, 1.4], [4.6, 2.2], [4.2, 3], [4.3, 4.2], [3.2, 5.4], [1, 5.4], [-1.6, 3.8], [-3.6, 2.6], [-4.6, -1], [-3.4, -4.8]]), farbe: haut, rund: 3.6, strich: [1.3, 0.42], ri: 1.2, schatten: 0.6, tief: o.tief ?? 1, hell: 1.1 * (o.tief ?? 1),
+    auf: [{ f: r.r([[0.9, -1.5, 0.35], [2.4, -1.9, 0.75], [3.9, -1.9, 0.4]]), farbe: dk, a: 0.85 }, { f: r.r([[2.5, -1.2, 0.35], [3.1, -1.1, 0.35]]), farbe: H('#1c1420') }, { f: r.r([[0, 1.6, 0.8], [1.4, 3.4, 0.6]]), farbe: dk, a: 0.4 }, { f: r.r([[3.2, 2.5, 0.22], [4.5, 2.4, 0.22]]), farbe: dk, a: 0.9 }, { f: r.r([[1.8, 0.4, 0.8], [2.6, 0.8, 0.5]]), farbe: mix3(haut, H('#d8705a'), 0.25), a: 0.5 }] });
+  if (o.bart) m.teil({ f: r.f([[-1.6, 0.6], [0.4, 2.2], [2.4, 1.6], [4.6, 1.5], [4.9, 3.2], [4.8, 5.6], [3.2, 8, 1], [1, 6.6], [-1.4, 4.4]]), farbe: o.bart, rund: 2, strich: [1.4, 0.3], ri: 1.3, fell: 1, ton: 0.2, schatten: 0.3 });
+}
+/** Hand als Fäustling mit Daumenkerbe. */
+const faust = (m: Maler, p: P2, w: number, haut: RGB, r = 1.75) => { const q = rahmen(p, w); m.teil({ f: q.f([[-1.5 * r / 1.75, -1.2], [0.6, -1.7], [1.9, -0.9], [2, 0.8], [0.8, 1.7], [-1.3, 1.2]]), farbe: haut, rund: 1.6, strich: [0.9, 0.3], ri: w, schatten: 0.5, auf: [{ f: q.r([[0.6, -0.5, 0.16], [1.9, -0.3, 0.16]]), farbe: HAUT_D, a: 0.7 }, { f: q.r([[0.5, 0.5, 0.16], [1.7, 0.6, 0.16]]), farbe: HAUT_D, a: 0.7 }] }); };
+/** Arm als weicher Zug Schulter-Ellbogen-Hand. */
+const arm = (s: P2, h: P2, l1: number, l2: number, vor: number, d: [number, number, number, number]): { e: P2; f: Form; w: number } => { const e = knie(s, h, l1, l2, vor); return { e, f: ro([[s[0], s[1], d[0]], [...misch(s, e, 0.55), mix(d[0], d[1], 0.55)] as P3, [e[0], e[1], d[1]], [...misch(e, h, 0.45), d[2]] as P3, [h[0], h[1], d[3]]]), w: Math.atan2(h[1] - e[1], h[0] - e[0]) }; };
+
+interface Gang { v: Fuss; h: Fuss; bob: number; sw: number; s2: number; geht: boolean; ph: number; atem: number }
+/** v = nahes Bein, h = fernes Bein; sw = Armschwung (-1..1, + = naher Arm vorn), s2 = nachlaufender Stoff. */
+function gang(o: { pose: string; phase: number }, A: number, hub: number, stand: [number, number], kn = 3): Gang {
+  const p = ((o.phase % 1) + 1) % 1, geht = o.pose === 'geht';
+  if (!geht) { const a = Math.sin(p * T2); return { v: { x: stand[0], y: -kn, w: 0, auf: 0 }, h: { x: stand[1], y: -kn, w: 0, auf: 0 }, bob: a * 0.3, sw: 0, s2: Math.sin(p * T2 - 0.8) * 0.35, geht, ph: p, atem: a }; }
+  return { v: schritt(p, A, hub, kn), h: schritt(p + 0.5, A, hub, kn), bob: Math.cos((p - 0.06) * 2 * T2) * 1.05, sw: -Math.cos(p * T2 - 0.15), s2: Math.sin(p * 2 * T2 - 0.9), geht, ph: p, atem: 0 };
+}
+
+// ------------------------------------------------------------------------------------------------------------ Bauer
+function bauer(m: Maler, o: PersonOpt): void {
+  const g = gang(o, 9.6, 2.6, [-6.5, 7]), LEIN = H('#e2d2ac'), HOSE = H('#6a5a48'), SCH = H('#80604a'), STI = H('#5a3a28'), STROH = H('#e9bd58');
+  const hx = 0, hy = -37 + g.bob, le = g.geht ? 1.4 : 0.2, N: P2 = [hx + le + 0.6, hy - 22], K: P2 = [N[0] + 2, N[1] - 6.2];
+  const at = (x: number, t: number): P2 => [hx + x + (le + 0.6) * t, hy - 22 * t];
+  // Sense: über der nahen Schulter, Blatt hinter dem Kopf
+  const wipp = g.geht ? g.s2 * 0.03 : g.atem * 0.008, SH: P2 = [N[0] - 5, N[1] + 0.6 - 2], stab = (d: number): P2 => plus(SH, dreh([d, 0], 0.66 + wipp)); const hand = stab(19.5), blatt = rahmen(stab(-25), 0.66 + wipp);
+  const klinge = (): void => { m.teil({ f: blatt.f([[1.6, -1], [-1.4, -1.2], [-5.6, 4], [-7.4, 12], [-4.6, 21], [3.4, 29, 1], [-1.4, 20], [-2.8, 12.5], [-1.2, 5.4], [1.4, 1.8]]), farbe: H('#8f989e'), rund: 1.5, glanz: 0.7, strich: [2.6, 0.4], ri: 2.2, schatten: 0 }); m.teil({ f: blatt.r([[0.4, -1, 1.2], [-1.4, 0.8, 1]]), farbe: H('#4b4a50'), rund: 1, schatten: 0 }); };
+  klinge();
+  // Fernes Bein und ferner Arm
+  const bH = bein([hx + 2, hy], g.h, 17.6, 17.6, [4.2, 3.1, 2.9, 2.1]); m.teil({ f: bH.form, farbe: HOSE, tief: 0.8, rund: 3, schatten: 0 }); m.teil({ f: stiefel(bH.fuss, 6.4, 5), farbe: STI, tief: 0.8, rund: 2.2, ri: 0.2 });
+  const aH: P2 = g.geht ? [hx + 7 + g.sw * -8, hy - 5 - Math.abs(g.sw) * 1.4 - (g.sw < 0 ? 2.5 : 0)] : [hx + 9.4, hy - 1.5], fa = arm([N[0] + 5, N[1] + 4], aH, 11.5, 10.5, -1, [3, 2.6, 2.2, 1.6]);
+  faust(m, plus(aH, [0.3, 0.9]), 1.4, HAUT); m.teil({ f: fa.f, farbe: LEIN, tief: 0.86, rund: 2.4, ri: fa.w });
+  // Nahes Bein
+  const bV = bein([hx - 1.6, hy], g.v, 17.6, 17.6, [4.6, 3.3, 3.1, 2.2]); m.teil({ f: bV.form, farbe: HOSE, rund: 3.2, falten: [{ p: [[bV.k[0] - 2, bV.k[1] - 1, 0.4], [bV.k[0] + 2.4, bV.k[1] + 0.6, 0.5]], k: -0.5 }] }); m.teil({ f: stiefel(bV.fuss, 6.8, 5.4), farbe: STI, rund: 2.4, ri: 0.2 });
+  // Hemd mit Schoß
+  const sch = g.s2 * 0.7, kn = Math.max(g.v.x, g.h.x) * 0.22;
+  m.teil({ f: fl([at(-2.6, 1.04), at(3, 1.04), at(6.6, 0.92), at(8, 0.66), at(6.9, 0.34), at(6.8, 0.06), [hx + 7.6 + sch + kn * 0.5, hy + 7.6], [hx + 1, hy + 9], [hx - 7.4 + sch, hy + 8], at(-6.6, 0.1), at(-6.6, 0.4), at(-8.2, 0.74), at(-7, 0.94)]), farbe: LEIN, rund: 6, ri: 1.45, falten: [{ p: [[...at(-4, 0.55), 0.6], [...at(-1, 0.3), 1], [...at(1, 0.12), 0.7]] as P3[], k: -0.9 }, { p: [[...at(5, 0.7), 0.5], [...at(5.4, 0.4), 0.9], [...at(4.4, 0.14), 0.5]] as P3[], k: -0.9 }] });
+  // Lederschürze: Latz und Schurz, schwingt mit dem vorderen Knie
+  m.teil({ f: fl([[...at(0.6, 0.78), 1], [...at(6.4, 0.76), 1], at(6.6, 0.4), at(7.3, 0.08), [hx + 9 + kn + sch, hy + 9], [hx + 8.6 + kn + sch * 1.5, hy + 19.5, 1], [hx + 2 + kn * 0.7 + sch, hy + 20.6], [hx - 3.6 + kn * 0.4 + sch, hy + 18.4, 1], [hx - 3.4, hy + 8], at(-3.2, 0.1), at(-1, 0.34)] as any), farbe: SCH, rund: 4.4, ri: 1.5, glanz: 0.12, schatten: 0.55,
+    falten: [{ p: [[hx + 1, hy + 2, 0.5], [hx + 1.4 + kn * 0.3, hy + 11, 1.1], [hx + 1 + kn * 0.6 + sch, hy + 20, 1.5]], k: -1.3 }], auf: [{ f: ro([[...at(-6.4, 0.07), 0.8], [...at(0, 0.03), 0.9], [...at(7, 0.1), 0.8]] as P3[]), farbe: H('#4a2c20') }] });
+  // Kopf mit Strohhut
+  const r = rahmen(K, 0.04 + g.bob * 0.01); m.teil({ f: ro([[N[0] + 0.4, N[1] + 2, 2.6], [K[0] - 0.6, K[1] + 2, 2.5]]), farbe: HAUT, rund: 2.4, tief: 0.8 });
+  m.teil({ f: zus(fl([at(-4.4, 1.0), at(0, 1.1), at(4.8, 1.02), at(3.4, 0.92), at(-1.6, 0.9)])), farbe: H('#b5452f'), rund: 1.6, ri: 0.1, schatten: 0.4 });
+  gesicht(m, r, HAUT, { bart: H('#7a4a2a') });
+  m.teil({ f: r.f([[-5, -1], [-4.8, -4], [-1, -4], [-0.8, -1.4], [-1.8, 1.4], [-4, 2.6]]), farbe: H('#6a3f24'), rund: 1.6, fell: 1, schatten: 0.2 });
+  m.teil({ f: r.f([[-13.6, 0.2], [-8, -3.8], [0, -5.4], [8, -4.8], [14, -1.4], [12.6, -0.2], [5.4, -1.5], [-1, -1.3], [-7.8, 0.7], [-12.6, 1.4]]), farbe: STROH, rund: 2, ri: 0.02, strich: [2.6, 0.34], ton: 0.17, schatten: 0.85, auf: [{ f: r.r([[-12, 0.7, 0.6], [-1, -1.9, 0.6], [11.4, -1, 0.5]]), farbe: H('#8a5a2c'), a: 0.6 }] });
+  m.teil({ f: r.f([[-5.4, -4], [-4.6, -8], [-1.6, -9.8], [2.4, -9.6], [4.8, -7.6], [5.6, -4.2], [0, -3.2]]), farbe: STROH, rund: 3.4, ri: 0.15, strich: [1.8, 0.34], ton: 0.17, schatten: 0.2, auf: [{ f: r.r([[-5.4, -4.5, 0.75], [0, -4, 0.85], [5.4, -4.7, 0.75]]), farbe: H('#7a2f2a') }] });
+  // Stiel und naher Arm
+  m.teil({ f: ro([[...stab(-26), 0.95], [...plus(stab(-4), [0, -0.6]), 0.95], [...stab(25), 0.9]] as P3[]), farbe: HOLZ, rund: 0.9, ri: 0.66, schatten: 0.45 });
+  const s: P2 = [N[0] - 5.6, N[1] + 4.6], na = arm(s, plus(hand, [-1.2, 0.6]), 12, 11.4, -1, [3.7, 3.1, 2.5, 1.7]);
+  m.teil({ f: na.f, farbe: LEIN, rund: 2.8, ri: na.w + 0.2, schatten: 0.6, falten: [{ p: [[na.e[0] - 2.6, na.e[1] - 3, 0.4], [na.e[0] + 0.6, na.e[1] - 1, 0.6]], k: -0.6 }, { p: [[na.e[0] - 1.6, na.e[1] + 1.2, 0.4], [na.e[0] + 1.6, na.e[1] - 1.6, 0.5]], k: -0.6 }] });
+  m.teil({ f: ro(lin(misch(na.e, hand, 0.55), plus(hand, [-1, 0.4]), 1.9, 1.5)), farbe: HAUT, rund: 1.6, ri: na.w, schatten: 0.2 }); faust(m, hand, 0.5, HAUT, 1.9);
+}
+
+// ----------------------------------------------------------------------------------------------------- Landstreicher
+function landstreicher(m: Maler, o: PersonOpt): void {
+  const g = gang(o, 7.5, 1.9, [-4, 4.5]), UM = H('#7f6450'), UM2 = H('#665044'), KUTTE = H('#5d5a4a'), LAPP = H('#a88f6a'), BUND = H('#c4a274');
+  const hx = -4, hy = -34 + g.bob * 0.8, nick = g.geht ? g.s2 * 0.35 : g.atem * 0.3, N: P2 = [hx + 9.4, hy - 18.6 + nick], K: P2 = [N[0] + 5.4, N[1] - 2.6 + nick], sch = g.s2 * 1.2, r = rahmen(K, 0.42 + (g.geht ? 0 : 0.05 * g.atem));
+  const R = plus(misch([hx, hy], N, 0.62), [-6.4, -2]); // höchster Punkt des krummen Rückens
+  const st = (d: number): P2 => plus([N[0] - 5.4, N[1] - 1.4], dreh([d, 0], 0.7 + (g.geht ? g.s2 * 0.025 : 0)));
+  // Bündel hinter dem Rücken
+  const b0 = st(-19), pend = g.geht ? Math.sin(g.ph * 2 * T2 - 1.6) * 0.16 : g.atem * 0.03, b = rahmen(b0, pend);
+  m.teil({ f: b.f([[-0.8, 0.4], [1.4, 0.6], [4.6, 3], [7.6, 8], [7, 13], [2.8, 16.2], [-3, 15.9], [-7, 12.4], [-7.2, 7.4], [-4.2, 3]]), farbe: BUND, rund: 6, schatten: 0, ri: (x, y) => Math.atan2(y - b0[1], x - b0[0]), falten: [{ p: [[...b.q(-0.4, 2), 0.4], [...b.q(-3.4, 7), 1], [...b.q(-4, 12), 0.6]] as P3[], k: -1 }, { p: [[...b.q(0.4, 2), 0.4], [...b.q(1.8, 7), 1], [...b.q(1.4, 13), 0.6]] as P3[], k: -1.1 }], auf: [{ f: b.f([[1.6, 9], [5.8, 8.4], [5.8, 12.4], [2, 13]]), farbe: H('#8b4a36'), a: 0.9 }] });
+  m.teil({ f: zus(b.f([[0, 0.6], [-2.4, -1.6], [-5.4, -2.2, 1], [-3.6, 0.8]]), b.f([[0, 0.8], [1.8, -2.2], [4.6, -3.4, 1], [3.4, 0.2]]), b.r([[-1, 0.8, 1.2], [1.4, 0.9, 1.2]])), farbe: BUND, rund: 1.4, schatten: 0.4 });
+  // Beine in Lappen gewickelt
+  const wick = (a: ReturnType<typeof bein>, tief: number) => { m.teil({ f: a.form, farbe: LAPP, rund: 2.4, tief, schatten: 0.3, auf: [0.3, 0.55, 0.8].map((t) => { const p = misch(a.k, a.a, t); return { f: ro([[p[0] - 3, p[1] + 0.9, 0.32], [p[0] + 3, p[1] - 0.9, 0.32]]), farbe: H('#54402f'), a: 0.8 }; }) }); m.teil({ f: a.fuss.f([[-2.2, -1.6], [1.8, -1.6], [4, 0.6], [6, 2], [5.6, 3, 1], [-2.2, 3, 1], [-2.7, 1]]), farbe: H('#5b4030'), rund: 1.9, tief, ri: 0.2 }); };
+  wick(bein([hx + 2, hy], g.h, 16.4, 16.2, [4, 2.8, 2.5, 1.8]), 0.75);
+  // Ferner Arm: im Stand die offene Hand für die Münze
+  const hF: P2 = g.geht ? [hx + 13 - g.sw * 5, hy - 0.5 - Math.abs(g.sw)] : [hx + 24.6, hy - 1.6 + g.atem * 0.3], fa = arm([N[0] + 1.4, N[1] + 5], hF, 10.5, 11, -1, [3, 2.8, 2.6, 1.5]);
+  { const h = rahmen(hF, g.geht ? 1.2 : -0.12); m.teil({ f: g.geht ? h.f([[-1.6, -1.2], [2, -1.2], [3, 0], [1.6, 1.4], [-1.4, 1.2]]) : zus(h.f([[-2, -1], [0.6, -0.5], [2.4, -0.6], [4.8, -1.2], [5, -0.4], [2.6, 0.9], [0, 1.3], [-2, 0.9]]), h.r([[0.2, -0.4, 0.7], [1.4, -2, 0.5]])), farbe: HAUT, rund: 1.3, schatten: 0.2, strich: [0.9, 0.3] }); }
+  m.teil({ f: zus(fa.f, zott([misch(fa.e, hF, 0.6), misch(fa.e, hF, 0.86)], 4, 1.5, 1.7, 5)), farbe: UM2, rund: 2.4, ri: fa.w, tief: 0.9 });
+  // Kutte unter dem Umhang
+  m.teil({ f: fl([[N[0] - 4, N[1] + 2], [N[0] + 3, N[1] + 4], [hx + 9.6, hy - 6], [hx + 8.4, hy + 4], [hx + 9 + sch * 0.5, hy + 14, 1], [hx + 6, hy + 12.6], [hx + 3.6, hy + 15, 1], [hx - 4, hy + 13], [hx - 6, hy]]), farbe: KUTTE, rund: 5, tief: 0.85, falten: [{ p: [[hx + 5.6, hy - 6, 0.5], [hx + 6, hy + 13, 1.1]], k: -1 }], auf: [{ f: ro([[hx - 5, hy - 1, 0.7], [hx + 8.6, hy - 2.6, 0.7]]), farbe: H('#c2a878') }, { f: ro([[hx + 6.4, hy - 2, 0.5], [hx + 7 + sch, hy + 6, 0.5]]), farbe: H('#c2a878') }] });
+  wick(bein([hx - 1, hy], g.v, 16.4, 16.2, [4.2, 3, 2.7, 1.9]), 1);
+  // Umhang: krummer Rücken, zerfetzter Saum, läuft dem Schritt nach
+  const saum: P2[] = [[hx - 13.5 - sch * 0.9 - (g.geht ? 2 : 0), hy + 17.5], [hx - 8 - sch, hy + 21], [hx - 2 - sch * 0.6, hy + 19.6], [hx + 3.4 - sch * 0.3, hy + 16]];
+  m.teil({ f: zus(fl([[N[0] + 2.6, N[1] - 4], [N[0] + 4.4, N[1] + 3], [hx + 9.6, hy - 9], [hx + 5.6, hy + 2], saum[3], saum[2], saum[1], saum[0], [hx - 10.6 - sch * 0.4, hy + 5], [hx - 8.4, hy - 6], [R[0] - 0.4, R[1] + 2], [N[0] - 6.6, N[1] - 4.6]]), zott([...saum].reverse(), 5.2, 2.3, 1.75, 11)), farbe: (x, y) => mix3(UM, UM2, klemme(fbm(x * 0.2, y * 0.12, 3, 7) * 2.2 - 0.7)), rund: 6.5, ri: (x, y) => 1.72 - (y - hy) * 0.004 + (x - hx) * 0.012, strich: [3.6, 0.66], ton: 0.13, schatten: 0.65,
+    falten: [{ p: [[N[0] - 3, N[1] + 3, 0.5], [hx + 0.6, hy - 4, 1.1], [hx - 3 - sch * 0.6, hy + 19, 1.8]], k: -1.5 }, { p: [[N[0] - 7, N[1] + 5, 0.4], [hx - 5, hy + 2, 1.1], [hx - 8.6 - sch, hy + 19, 1.8]], k: -1.1 }],
+    auf: [{ f: fl([[hx - 5.6, hy + 3.4, 1], [hx - 0.4, hy + 2.6, 1], [hx + 0.2, hy + 8.6, 1], [hx - 5.4, hy + 9.4, 1]]), farbe: H('#a5794a') }, { f: ro([[hx - 5.6, hy + 3.4, 0.24], [hx - 5.4, hy + 9.4, 0.24], [hx + 0.2, hy + 8.6, 0.24]]), farbe: H('#d8c094'), a: 0.8 }] });
+  // Gesicht im Schatten der Kapuze, Bart heraus
+  m.teil({ f: r.f([[-3, -5], [3.4, -5], [5, -1], [4.4, 4.4], [0, 6], [-4, 3]]), farbe: H('#2a1c1c'), rund: 3, schatten: 0.3, hell: 0.3 }); gesicht(m, rahmen(plus(K, dreh([1.7, 0.7], 0.42)), 0.42, 0.93), mix3(HAUT, HAUT_D, 0.45), { bart: H('#b9ada0'), tief: 0.75 });
+  // Stab und naher Arm
+  const hand = st(13.5);
+  const na = arm([N[0] - 4.4, N[1] + 4], plus(hand, [-1, 0.8]), 10.5, 11, -1, [3.8, 3.4, 3, 2]); m.teil({ f: zus(na.f, zott([misch(na.e, hand, 0.35), misch(na.e, hand, 0.8)], 4.4, 1.7, 1.75, 21)), farbe: UM, rund: 3, ri: na.w + 0.3, schatten: 0.65, falten: [{ p: [[na.e[0] - 2.4, na.e[1] - 2.4, 0.4], [na.e[0] + 1, na.e[1] + 0.4, 0.7]], k: -0.8 }] });
+  // Gugel: zerfranster Schulterkragen und Kapuze mit müdem Zipfel, Rand wirft Schatten aufs Gesicht
+  const GUG = H('#6e6a56'), kg: P2[] = [[N[0] + 5.4, N[1] + 5.4], [N[0] + 1, N[1] + 8.4], [N[0] - 5, N[1] + 9.4], [N[0] - 10.8, N[1] + 6.4]];
+  m.teil({ f: zus(fl([[N[0] + 3.4, N[1] - 1], kg[0], kg[1], kg[2], kg[3], [N[0] - 9.4, N[1] + 0.6], [N[0] - 4.4, N[1] - 5]]), zott(kg, 2.8, 3.4, 1.8, 31)), farbe: GUG, rund: 4.4, ri: (x) => 1.7 + (N[0] - x) * 0.05, strich: [2.2, 0.6], schatten: 0.7, falten: [{ p: [[N[0] + 1, N[1], 0.4], [N[0], N[1] + 9, 1]], k: -1.1 }, { p: [[N[0] - 4, N[1] - 1, 0.4], [N[0] - 6, N[1] + 8, 1]], k: -1.1 }] });
+  const rk = rahmen(K, 0.42 + (g.geht ? 0 : 0.05 * g.atem), 0.92);
+  m.teil({ f: rk.f([[8.2, -2.4], [6, -6.8], [1.2, -9.5], [-5, -10.4], [-10, -8.4], [-11, -3], [-11.4, 4], [-11, 9], [-6, 12], [-0.6, 12.4], [4.8, 9.6], [4.5, 6], [3.5, 2.8], [4, 0.2], [6, -1.2]]), farbe: GUG, rund: 4.6, ri: (x, y) => 0.75 + klemme((K[1] - y) / 14, -0.4, 0.4), strich: [2, 0.95], ton: 0.03, schatten: 0.3,
+    falten: [{ p: [[...rk.q(-9, 1), 0.4], [...rk.q(-5, 5.4), 0.9], [...rk.q(1.4, 6.4), 0.6]] as P3[], k: -0.9 }], auf: [{ f: rk.r([[8, -2.2, 0.55], [5.4, -0.9, 0.7], [3.6, 1, 0.75], [3.6, 3.4, 0.7], [4.6, 7, 0.5]]), farbe: H('#2e2624') }] });
+  m.teil({ f: ro([[...st(-21), 0.8], [...plus(st(-6), [0, -0.5]), 0.95], [...st(4), 0.85], [...st(18), 0.95]] as P3[]), farbe: H('#94683f'), rund: 0.9, ri: 0.6, schatten: 0.5 }); faust(m, hand, 0.4, HAUT, 1.8);
+}
+
+// ---------------------------------------------------------------------------------------------------- Bogenschütze
+function bogenschuetze(m: Maler, o: PersonOpt): void {
+  const g = gang(o, 10.5, 2.6, [-4.5, 4.4]), GR = H('#3d5c42'), GR2 = H('#9a8a4c'), WAMS = H('#96794f'), LED = H('#7a4a2c'), HOSE = H('#57503f'), STI = H('#6b4228');
+  const hx = -0.6, hy = -38.6 + g.bob, le = g.geht ? 2 : 0.4, N: P2 = [hx + le, hy - 22.4], K: P2 = [N[0] + 2, N[1] - 6.6], sch = g.s2, r = rahmen(K, -0.05), at = (x: number, t: number): P2 => [hx + x + le * t, hy - 22.4 * t];
+  // Köcher
+  const q = rahmen([N[0] - 8.6, N[1] + 8], 0.5 * -1 + 0.02 + g.s2 * 0.02);
+  for (const [x, l, i] of [[-3, -0.8, 0], [0, 1.8, 1], [3, -0.4, 2]] as const) { m.teil({ f: q.r([[x * 0.7, -6, 0.42], [x, -14 - l, 0.42]]), farbe: H('#c9a46c'), rund: 0.5, schatten: 0 }); m.teil({ f: q.f([[x - 0.95, -10.8 - l, 1], [x - 0.95, -15.4 - l], [x, -16.6 - l, 1], [x + 0.95, -15.4 - l], [x + 0.95, -10.8 - l, 1], [x, -9.8 - l]]), farbe: i === 1 ? H('#e8e0cc') : H('#c6503a'), rund: 0.9, schatten: 0.2, ri: 1.9 }); }
+  m.teil({ f: q.f([[-3, -8, 1], [3.2, -8, 1], [2.8, 4], [2, 13, 1], [-1.6, 13, 1], [-2.7, 4]]), farbe: LED, rund: 2.8, ri: 1.9, schatten: 0.2, auf: [{ f: q.r([[-3, -6.6, 0.7], [3.2, -6.6, 0.7]]), farbe: H('#d0a050') }, { f: q.r([[-2.6, 8, 0.5], [2.4, 8, 0.5]]), farbe: H('#d0a050') }] });
+  // Ferner Arm mit Langbogen
+  const hF: P2 = g.geht ? [hx + 12.4 - g.sw * 2.2, hy - 1.6 + g.bob * 0.4] : [hx + 12.8, hy - 4], bo = rahmen(hF, g.geht ? 0.3 + g.sw * 0.05 : 0.07), bH = bein([hx + 1.6, hy], g.h, 18.6, 18.2, [3.7, 2.6, 2.5, 1.7]);
+  const beinA = (b: ReturnType<typeof bein>, tief: number) => { m.teil({ f: b.form, farbe: HOSE, rund: 2.7, tief, schatten: 0.3 }); const s0 = misch(b.k, b.a, 0.1); m.teil({ f: ro([[...s0, 3], [...b.mitte[3].slice(0, 2), 2.95], [b.a[0], b.a[1], 2.1]] as P3[]), farbe: STI, rund: 2.4, tief, schatten: 0.2, glanz: 0.1, auf: [{ f: ro([[s0[0] - 3, s0[1] - 1, 1.1], [s0[0] + 3, s0[1] - 1.4, 1.1]]), farbe: H('#a87848') }] }); m.teil({ f: stiefel(b.fuss, 6.2, 2), farbe: STI, rund: 2.1, tief, ri: 0.2, schatten: 0 }); };
+  beinA(bH, 0.8);
+  const fa = arm([N[0] + 4.2, N[1] + 4], hF, 11.6, 10.8, -1, [2.6, 2.2, 1.9, 1.4]); m.teil({ f: fa.f, farbe: WAMS, tief: 0.85, rund: 2.2, ri: fa.w, schatten: 0.2 });
+  m.teil({ f: ro(lin(misch(fa.e, hF, 0.4), misch(fa.e, hF, 0.86), 2.2, 1.8)), farbe: LED, tief: 0.9, rund: 1.8, schatten: 0 });
+  m.teil({ f: bo.r([[-5.4, -37, 0.18], [-5.6, 0, 0.18], [-5, 33, 0.18]]), farbe: H('#efe6cc'), rund: 0.4, schatten: 0 });
+  m.teil({ f: bo.r([[-6.6, -39, 0.45], [-4.4, -35, 0.7], [-0.6, -20, 1.05], [0.7, 0, 1.25], [-0.4, 18, 1.05], [-4.2, 31.6, 0.7], [-6, 35, 0.45]]), farbe: H('#a5642f'), rund: 1, ri: 1.57, schatten: 0.3, glanz: 0.2, auf: [{ f: bo.r([[0.6, -2.6, 1.3], [0.6, 2.8, 1.3]]), farbe: H('#4a2c22') }] }); faust(m, plus(hF, [0.2, 0]), 0.1, HAUT, 1.6);
+  beinA(bein([hx - 1.2, hy], g.v, 18.6, 18.2, [3.9, 2.8, 2.6, 1.8]), 1);
+  // Wams, schmale Taille, kurzer Schoß
+  const kn = g.v.x * 0.16;
+  m.teil({ f: fl([at(-2.4, 1.02), at(2.6, 1.02), at(5.6, 0.9), at(6.4, 0.66), at(4.8, 0.3), at(4.9, 0.12), [hx + 6.6 + kn + sch * 0.4, hy + 5], [hx + 7.4 + kn + sch * 0.7, hy + 11, 1], [hx + 1, hy + 12.2], [hx - 6.8 + kn + sch * 0.7, hy + 11.4, 1], [hx - 5.8, hy + 4], at(-4.8, 0.14), at(-5, 0.34), at(-6.6, 0.7), at(-5.8, 0.92)] as any), farbe: WAMS, rund: 5, ri: 1.5, schatten: 0.5, falten: [{ p: [[hx - 2, hy, 0.4], [hx - 3 + kn, hy + 11, 1]], k: -1 }, { p: [[hx + 2, hy, 0.4], [hx + 2.6 + kn, hy + 11.6, 1.1]], k: -1.1 }, { p: [[...at(3, 0.7), 0.5], [...at(1, 0.24), 0.8]] as P3[], k: -0.7 }], auf: [{ f: ro([[...at(-5, 0.1), 0.95], [...at(5, 0.12), 0.95]] as P3[]), farbe: H('#4c2c20') }, { f: ro([[...at(-5, 0.84), 0.6], [...at(4.6, 0.2), 0.6]] as P3[]), farbe: H('#5b3524') }, { f: ro([[...at(2.4, 0.11), 0.75], [...at(3.2, 0.11), 0.75]] as P3[]), farbe: GOLD }] });
+  // Kopf, Kapuze, Schulterumhang
+  gesicht(m, r, HAUT, {}); m.teil({ f: r.f([[0.8, 3.4], [2.6, 2.6], [4.6, 3], [4.5, 4.4], [3.2, 5.8], [1, 5.4]]), farbe: H('#6d4426'), rund: 1.4, a: 0.7, schatten: 0, strich: [0.8, 0.3] } as any);
+  const zip = g.geht ? -1.4 + sch * 0.8 : 0.2 * sch;
+  m.teil({ f: zus(fl([[K[0] - 2, K[1] + 3.6], [K[0] + 2.8, K[1] + 5.4], at(5.4, 0.98), at(8.2, 0.78), [...at(8 + sch * 0.3, 0.56), 1], at(3, 0.5), at(-3, 0.5), [...at(-10 - sch * 0.5 + zip * 0.5, 0.5), 1], at(-9, 0.78), at(-5.8, 1)] as any)), farbe: GR, rund: 5, ri: (x) => 1.57 + (x - hx) * -0.05, schatten: 0.7, falten: [{ p: [[...at(-3, 1), 0.4], [...at(-5, 0.52), 1.1]] as P3[], k: -1.2 }, { p: [[...at(1, 0.98), 0.4], [...at(0.4, 0.5), 1.2]] as P3[], k: -1.3 }, { p: [[...at(4, 0.94), 0.4], [...at(5, 0.56), 0.8]] as P3[], k: -1 }], auf: [{ f: ro([[...at(-10, 0.53), 0.5], [...at(-2, 0.53), 0.5], [...at(8, 0.59), 0.5]] as P3[]), farbe: H('#b49a50'), a: 0.8 }] });
+  m.teil({ f: r.f([[4.4, -3.8], [3.4, -6.4], [0, -7.8], [-4, -7], [-7.2, -4], [-8.8 + zip * 0.4, 0.6], [-10 + zip, 6.4 - Math.abs(zip) * 0.5, 1], [-6.8 + zip * 0.3, 3.4], [-5.6, 4.6], [-2.4, 7.4], [2, 7.4], [0.6, 4.6], [-0.4, 1.4], [0.4, -1.6], [2.4, -3]]), farbe: GR, rund: 4, ri: (x, y) => Math.atan2(y - K[1], x - K[0]) + 1.57, schatten: 0.75, falten: [{ p: [[...r.q(-1.4, -5), 0.4], [...r.q(-3.2, 0), 0.8], [...r.q(-1.4, 6), 0.5]] as P3[], k: -0.9 }], auf: [{ f: r.r([[4.2, -3.6, 0.42], [0.9, -2, 0.42], [0, 1.4, 0.42], [1.4, 6, 0.42]]), farbe: GR2 }] });
+  // Naher Arm
+  const hN: P2 = g.geht ? [hx - 3 + g.sw * 7.6, hy + 4.6 - Math.abs(g.sw) * 1.4 - (g.sw > 0 ? 3.4 * g.sw : 0)] : [hx - 4.6, hy + 4.4], na = arm([N[0] - 4.8, N[1] + 5], hN, 11.6, 11, -1, [2.9, 2.4, 2.1, 1.5]);
+  faust(m, plus(hN, [Math.cos(na.w) * 1.2, Math.sin(na.w) * 1.2]), na.w, HAUT, 1.6); m.teil({ f: na.f, farbe: WAMS, rund: 2.5, ri: na.w, schatten: 0.6 }); m.teil({ f: ro(lin(misch(na.e, hN, 0.32), misch(na.e, hN, 0.9), 2.5, 1.9)), farbe: LED, rund: 2, schatten: 0.2, glanz: 0.15, auf: [{ f: ro(lin(misch(na.e, hN, 0.45), misch(na.e, hN, 0.5), 0.6, 0.6)), farbe: H('#d0a050') }] });
+  m.teil({ f: fl([[N[0] - 5, N[1] + 0.4], [N[0] - 1, N[1] + 3], at(-2.6, 0.62), [...at(-8.8 - sch * 0.4, 0.55), 1], at(-8.6, 0.84)] as any), farbe: GR, rund: 3.4, ri: 1.75, schatten: 0.5, falten: [{ p: [[...at(-5, 0.94), 0.3], [...at(-6, 0.58), 0.8]] as P3[], k: -0.8 }] });
+}
+
+// ----------------------------------------------------------------------------------------------------------- Ritter
+const krone = (r: Rahmen, s: number): Form => zus(r.f([[-3 * s, 2 * s, 1], [-3.6 * s, -2 * s, 1], [-1.5 * s, 0, 1], [0, -3 * s, 1], [1.5 * s, 0, 1], [3.6 * s, -2 * s, 1], [3 * s, 2 * s, 1]]));
+function ritter(m: Maler, o: PersonOpt): void {
+  const g = gang(o, 8.5, 2, [-5.4, 5.6]), BL = H('#345cb4'), BLD = H('#27407e'), KET = H('#85868a'), LED = H('#6a4028');
+  const hx = -0.5, hy = -37 + g.bob * 0.85, le = g.geht ? 1.2 : 0, N: P2 = [hx + le + 0.4, hy - 22], K: P2 = [N[0] + 1.8, N[1] - 6.4], sch = g.s2, r = rahmen(K, 0), at = (x: number, t: number): P2 => [hx + x + (le + 0.4) * t, hy - 22 * t];
+  const kn = Math.max(g.v.x, g.h.x) * 0.3, hi = Math.min(g.v.x, g.h.x) * 0.3;
+  // Kurzer Umhang hinten
+  m.teil({ f: fl([[N[0] - 4, N[1] + 1], [N[0] + 1, N[1] + 2], [hx - 2, hy], [hx - 5 + hi * 0.4, hy + 21, 1], [hx - 13 + hi * 0.5 - sch * 1.4, hy + 21.6, 1], [hx - 11 - sch * 0.8, hy + 4], at(-9.4, 0.7)] as any), farbe: H('#7e3236'), rund: 4.4, ri: 1.72, schatten: 0, falten: [{ p: [[N[0] - 6, N[1] + 6, 0.5], [hx - 7, hy + 4, 1], [hx - 9 + hi * 0.4 - sch, hy + 21, 1.2]], k: -1.4 }] });
+  // Speer lotrecht in der nahen Hand, fernes Bein
+  const beinR = (h: P2, f: Fuss, tief: number) => { const b = bein(h, f, 17.6, 17.4, [4.8, 3.5, 3.2, 2.3]); m.teil({ f: b.form, farbe: KET, rund: 3, tief, kette: true, strich: [0.9, 0.4], schatten: 0.3 }); m.teil({ f: ro([[b.k[0] + 0.4, b.k[1] - 1.4, 2.6], [b.k[0] + 0.6, b.k[1] + 1.2, 2.3]]), farbe: STAHL, rund: 2.6, tief, glanz: 0.7, schatten: 0.4 }); m.teil({ f: stiefel(b.fuss, 7, 3), farbe: LED, rund: 2.4, tief, ri: 0.2, schatten: 0.3 }); };
+  beinR([hx + 2.4, hy], g.h, 0.8); beinR([hx - 1.8, hy], g.v, 1);
+  // Ferner Arm mit Speer
+  { const hF: P2 = [hx + 14 + (g.geht ? -g.sw * 1.6 : 0), hy - 8.5 + (g.geht ? g.bob * 0.4 - 1 : 0)], sp = rahmen(hF, g.geht ? 0.09 - g.sw * 0.03 : 0.02), un = g.geht ? 36 : -hF[1] - 0.4;
+    m.teil({ f: sp.r([[0, un, 0.85], [0, 0, 0.95], [0, -46, 0.8]]), farbe: H('#9a6a3e'), rund: 0.9, ri: 1.57, schatten: 0.4 });
+    m.teil({ f: sp.f([[-0.9, -44, 1], [-1, -47.4], [-2.6, -50.6], [-1.7, -55], [0, -60, 1], [1.7, -55], [2.6, -50.6], [1, -47.4], [0.9, -44, 1]]), farbe: H('#b4bec8'), rund: 1.8, glanz: 0.7, strich: [1.6, 0.4], schatten: 0 });
+    m.teil({ f: sp.r([[-0.6, -42.8, 1.05], [0.6, -42.8, 1.05]]), farbe: GOLD, rund: 1, schatten: 0 });
+    const fa = arm([N[0] + 5, N[1] + 4.6], hF, 10.5, 10.5, -1, [3.6, 3, 2.7, 2]); m.teil({ f: fa.f, farbe: KET, rund: 3, kette: true, tief: 0.85, strich: [0.9, 0.4] }); faust(m, plus(hF, [0.3, 0]), 0, LED, 2); }
+  // Kettenhemd-Schoß, darüber Waffenrock
+  m.teil({ f: fl([at(-7.6, 0.1), at(7.4, 0.1), [hx + 9 + kn * 0.6, hy + 9.6, 1], [hx + 1, hy + 11.4], [hx - 8.6 + hi * 0.6, hy + 10, 1]] as any), farbe: KET, rund: 4, kette: true, strich: [0.9, 0.4] });
+  const rock: Teil = { f: fl([at(-3, 1.02), at(3.4, 1.02), at(7, 0.92), at(8.8, 0.66), at(7.4, 0.3), at(7.2, 0.08), [hx + 9.6 + kn * 0.7, hy + 9], [hx + 9.4 + kn + sch * 1, hy + 18.6, 1], [hx + 3 + kn * 0.6 + sch * 0.5, hy + 19.6], [hx + 0.6 + kn * 0.2, hy + 12, 1], [hx - 2.6 + hi * 0.5 + sch * 0.4, hy + 20], [hx - 9 + hi * 0.9 + sch * 0.6, hy + 18.8, 1], [hx - 8.4 + hi * 0.4, hy + 8], at(-7, 0.1), at(-7.4, 0.32), at(-9, 0.7), at(-7.4, 0.94)] as any), farbe: BL, rund: 6, ri: 1.52, strich: [3.4, 0.64], schatten: 0.5,
+    falten: [{ p: [[hx - 4.4, hy, 0.5], [hx - 5.6 + hi * 0.6, hy + 18, 1.3]], k: -1.5 }, { p: [[hx - 0.6, hy + 0.6, 0.5], [hx + 0.2, hy + 12, 1]], k: -1.4 }, { p: [[hx + 4, hy + 0.4, 0.5], [hx + 5.6 + kn * 0.7, hy + 18, 1.3]], k: -1.4 }, { p: [[...at(-4, 0.6), 0.6], [...at(-3, 0.2), 0.9]] as P3[], k: -0.8 }],
+    auf: [{ f: ro([[...at(-7, 0.06), 0.95], [...at(0, 0.02), 1], [...at(7.2, 0.08), 0.95]] as P3[]), farbe: H('#5c3522') }, { f: ro([[hx - 8.8 + hi * 0.9 + sch * 0.6, hy + 18, 0.5], [hx - 2.8 + hi * 0.5, hy + 19, 0.5]]), farbe: GOLD, a: 0.9 }, { f: ro([[hx + 3.2 + kn * 0.6, hy + 18.6, 0.5], [hx + 9.2 + kn + sch, hy + 17.8, 0.5]]), farbe: GOLD, a: 0.9 }] , hell: 0.85 }; m.teil(rock); m.teil({ f: krone(rahmen(at(3, 0.62), 0), 1.2), farbe: H('#ffcf52'), rund: 1.4, schatten: 0.7, strich: [0.8, 0.3], tief: 1.5, hell: 1.1 });
+  // Kopf: Kettenhaube, Nasalhelm
+  m.teil({ f: r.f([[-4.6, -3], [0, -4], [3.4, 0], [3.6, 4.6], [5.6, 8.6], [2, 11], [-4, 11], [-7.6, 9], [-5.8, 4]]), farbe: KET, rund: 4, kette: true, strich: [0.9, 0.4], schatten: 0.6 });
+  m.teil({ f: r.f([[0.4, -3], [3.6, -2.6], [4, -1.2], [4.3, 1.4], [4.4, 3], [3.4, 4.9], [1.2, 4.2], [0, 1]]), farbe: HAUT, rund: 1.8, strich: [0.8, 0.32], schatten: 0.4, auf: [{ f: r.r([[0.6, -1.4, 0.8], [3.8, -1.4, 0.7]]), farbe: H('#5b3230') }, { f: r.r([[1, 3, 0.7], [3.9, 2.8, 0.5]]), farbe: H('#a5673e'), a: 0.8 }] });
+  m.teil({ f: r.f([[-5.6, -1.4], [-5.2, -5.4], [-2.6, -8.8], [0.8, -10.4, 1], [3.6, -7.8], [5.2, -4.4], [5.5, -2, 1], [0, -1.6]]), farbe: STAHL, rund: 4.6, glanz: 0.8, ri: 1.3, strich: [1.6, 0.42], schatten: 0.7, auf: [{ f: r.r([[-5.6, -2, 0.75], [0, -2.2, 0.8], [5.5, -2.6, 0.75]]), farbe: H('#c79a48') }] });
+  m.teil({ f: r.f([[3.8, -3], [5.4, -2.8], [5.7, 1.2, 1], [4.4, 1.2, 1]]), farbe: STAHL, rund: 0.9, glanz: 0.7, schatten: 0.4 });
+  // Naher Arm mit Rundschild an der Seite
+  const c: P2 = [hx - 6.8 + g.sw * 1.6, hy - 1.6 + g.bob * 0.2], sd = rahmen(c, 0.08 + g.sw * 0.04), kreis = (a: number, b: number, y = 0): Form => sd.f(Array.from({ length: 12 }, (_, i) => [Math.cos(i / 12 * T2) * a, Math.sin(i / 12 * T2) * b + y] as P2));
+  const s: P2 = [N[0] - 6.4, N[1] + 4.6], na = arm(s, plus(c, [2, 0]), 11.5, 11, -1, [4.1, 3.3, 2.9, 2]); m.teil({ f: na.f, farbe: KET, rund: 3, kette: true, strich: [0.9, 0.4], schatten: 0.65 }); m.teil({ f: fl([[s[0] - 4.8, s[1] + 5.6], [s[0] - 4.6, s[1] - 0.6], [s[0] - 1.4, s[1] - 4.4], [s[0] + 3.2, s[1] - 4], [s[0] + 5, s[1] - 0.4], [s[0] + 3.6, s[1] + 4.6], [s[0] - 0.2, s[1] + 7.4]]), farbe: STAHL, rund: 3.6, glanz: 0.45, schatten: 0.6, ri: 0.35, strich: [1.6, 0.42], falten: [{ p: [[s[0] - 5, s[1] + 1.6, 0.4], [s[0], s[1] + 3, 0.5], [s[0] + 4.6, s[1] + 0.8, 0.4]], k: -1.1 }], auf: [{ f: ro([[s[0] - 4.8, s[1] + 5.6, 0.45], [s[0] - 0.2, s[1] + 7, 0.45], [s[0] + 3.6, s[1] + 4.4, 0.45]]), farbe: H('#c79a48') }] });
+  m.teil({ f: kreis(10, 11.4), farbe: H('#7d8794'), rund: 1.6, glanz: 0.6, ri: 1.4, schatten: 0.85 });
+  m.teil({ f: kreis(8.5, 9.9), farbe: (x) => (x - c[0] < 0 ? BL : H('#d8c8a4')), rund: 4.4, ri: 1.57, strich: [3, 0.7], schatten: 0.25, auf: [{ f: sd.r([[-3.2, -9.4, 0.14], [-3.2, 9.4, 0.14]]), farbe: BLD, a: 0.6 }, { f: sd.r([[3.4, -9.4, 0.14], [3.4, 9.4, 0.14]]), farbe: H('#7a6848'), a: 0.6 }] });
+  m.teil({ f: kreis(2.7, 3), farbe: GOLD, rund: 2.8, glanz: 0.8, schatten: 0.7, strich: [0.8, 0.3] });
+}
+
+export function person(wer: Wer, o: PersonOpt): Stueck {
+  const m = new Maler(o.zeit, o.blick, 60, 112, 120, 120, { mass: { landstreicher: 1.07, bauer: 1, bogenschuetze: 1, ritter: 1 }[wer], feuer: o.feuer, skizze: o.skizze }); ({ bauer, landstreicher, bogenschuetze, ritter })[wer](m, o); return m.fertig();
+}
+
+// ---------------------------------------------------------------------------------------------------------- Gegner
+const MAG = H('#ff36b4'), FELL = H('#6a5a58'), BALG = H('#5c4e5c'), KLAUE = H('#b8a89c');
+/** Goblinkopf: fliehende Stirn, Hakennase, vorstehender Kiefer, lange Ohren; schaut nach rechts. */
+function fratze(m: Maler, K: P2, w: number, s: number, ohr: number, art: number): Rahmen {
+  const r = rahmen(K, w, s), oh = (x: number, y: number, a: number, tief: number) => { const q = rahmen(r.q(x, y), w + a + ohr, s); m.teil({ f: zus(q.f([[2, 2], [1.4, -2.2], [-5, -3.8], [-12, -3], [-20, -3.6, 1], [-12.4, 0.6], [-8.6, 1, 1], [-9, 2.4, 1], [-3.6, 3]])), farbe: BALG, rund: 1.8, tief, ri: 0.2, schatten: 0.5, strich: [1.6, 0.4], falten: [{ p: [[...q.q(0, 0), 0.5], [...q.q(-10, -2.4), 0.6]] as P3[], k: -0.9 }], auf: [{ f: q.f([[-1, 0.6], [-5, -2.4], [-13, -2.2, 1], [-7, 0]]), farbe: H('#9a6a78'), a: 0.75 }] }); };
+  oh(0, -3.2, 0.42, 0.8);
+  const nase = art === 1 ? 6.8 : 7.8;
+  m.teil({ f: r.f([[-3, -5.8], [0.6, -6.2], [3.4, -5], [4.5, -3], [3.9, -1.5], [5.2, -0.6], [nase - 0.4, 1.4], [nase, 3.2], [nase - 1, 4], [5.2, 3.2], [4.6, 3], [4.9, 3.9], [3.6, 4.6], [4.9, 5.4], [6, 7.8], [5, 9], [2.2, 8.4], [-1.4, 6.2], [-5.2, 3], [-6, -2]]), farbe: BALG, rund: 3.4, strich: [1.3, 0.42], ri: 0.4 + w, ton: 0.16, schatten: 0.7,
+    auf: [{ f: r.f([[0.6, -3], [4.2, -1.8], [4, 0], [1.6, 0.4], [0.2, -1]]), farbe: H('#140c18'), a: 0.9 }, { f: r.r([[-2.4, 3, 0.25], [0.4, 4.9, 0.6], [4.4, 4.6, 0.55]]), farbe: H('#120810') }, { f: zus(r.f([[-0.6, 3.9, 1], [0.6, 4.2, 1], [0, 5.9, 1]]), r.f([[2.8, 4, 1], [3.9, 4, 1], [3.4, 5.8, 1]]), r.f([[1.2, 5.8, 1], [2.3, 5.8, 1], [1.8, 3.8, 1]])), farbe: H('#efe2cc') }], falten: [{ p: [[...r.q(0, -4), 0.5], [...r.q(4.4, -2.7), 0.6]] as P3[], k: 1.3 }, { p: [[...r.q(3.2, 1.6), 0.4], [...r.q(1.6, 4), 0.5]] as P3[], k: -0.8 }] });
+  oh(-1.8, -1.6, 0.1, 1);
+  return r;
+}
+const augen = (m: Maler, r: Rahmen, s: number) => { const p = r.q(2.5, -1.1); m.glut(p[0], p[1], 5.4 * s, MAG, 0.55); m.fest(r.f([[0.5, -2.2, 1], [2.6, -1.8], [4.2, -0.6, 1], [2.6, 0], [1.2, -0.7]]), H('#ff52c4')); m.fest(r.f([[1.6, -1.6], [3, -1.2], [3.6, -0.7], [2.4, -0.6]]), H('#ffe0f6')); };
+/** Klauenhand/-fuß: lange Finger ab p in Richtung w, spreiz = Fächer. */
+function klaue(m: Maler, p: P2, w: number, l: number, spreiz: number, tief = 1): void {
+  const q = rahmen(p, w), f: Form[] = [q.r([[-1, 0, 1.7], [1, 0, 1.6]])], n: Form[] = []; for (let i = 0; i < 4; i++) { const a = (i - 1.4) * spreiz, k = l * (i === 0 ? 0.72 : 1), z = rahmen(q.q(1, (i - 1.5) * 0.7), w + a); f.push(z.r([[0, 0, 0.8], [k * 0.5, -0.5, 0.75], [k * 0.86, 0.3, 0.5]])); n.push(z.r([[k * 0.82, 0.2, 0.5], [k * 1.24, 1, 0.14]])); }
+  m.teil({ f: zus(...n), farbe: KLAUE, rund: 0.6, tief, schatten: 0 }); m.teil({ f: zus(...f), farbe: BALG, rund: 1.2, tief, schatten: 0.4, ri: w, strich: [0.9, 0.3] });
+}
+const pranke = (m: Maler, b: ReturnType<typeof bein>, tief: number) => { m.teil({ f: b.form, farbe: BALG, rund: 2.8, tief, schatten: 0.45, ri: Math.atan2(b.a[1] - b.k[1], b.a[0] - b.k[0]) }); m.teil({ f: zus(...[0, 1, 2].map((i) => b.fuss.r([[5.4 - i * 0.5, 1.2 + i * 0.5, 0.6], [8.2 - i * 0.9, 2 + i * 0.4, 0.15]]))), farbe: KLAUE, rund: 0.6, tief, schatten: 0 }); m.teil({ f: b.fuss.f([[-2, -1.8], [1.6, -2], [5, 0.2], [6.6, 1.6], [6, 3, 1], [0.6, 2.6], [-2.8, 1.4]]), farbe: BALG, rund: 1.8, tief, ri: 0.2, schatten: 0.3 }); };
+const lauf = (ph: number, A: number, hub: number): Fuss => { const f = schritt(ph, A, hub); return { ...f, w: f.w * 0.8 + 0.1 }; };
+
+function goblinSack(m: Maler, ph: number): void {
+  const p = ph * T2, bob = Math.cos(2 * p - 0.7) * 1.2, sw = -Math.cos(p - 0.15), s2 = Math.sin(2 * p - 0.9), hx = -3, hy = -23 + bob, N: P2 = [hx + 11 + Math.sin(2 * p) * 0.9, hy - 20 + s2 * 0.9], K: P2 = [N[0] + 7, N[1] - 0.6 + s2 * 0.4], RU: P2 = [hx + 1, hy - 25];
+  const SACK = H('#a08560'), q = rahmen([hx - 12 + s2 * 0.5, hy - 19 + s2 * 0.8], 0.25 + s2 * 0.03);
+  m.teil({ f: zus(q.f([[8, -9.4], [3, -11.6], [-4, -11.4], [-10, -6.6], [-12, 1], [-9.6, 8.6], [-2.4, 12], [5.4, 10.6], [9.6, 5], [9.4, -3]]), q.r([[7, -8, 2.4], [12.6, -10, 1.8], [15, -11.4, 2.6]])), farbe: SACK, rund: 8, schatten: 0, ri: (x, y) => Math.atan2(y - hy + 32, x - hx - 2) , falten: [{ p: [[...q.q(9, -8.6), 0.4], [...q.q(0, -6), 1.1], [...q.q(-6, 2), 0.8]] as P3[], k: -1.4 }, { p: [[...q.q(10, -7), 0.4], [...q.q(4, 0), 1.1], [...q.q(0, 8), 0.8]] as P3[], k: -1.4 }], auf: [{ f: q.f([[-6.4, 0.4, 1], [-0.6, -0.4, 1], [0, 5.6, 1], [-5.6, 6.2, 1]]), farbe: H('#6d4c3a'), a: 0.9 }] });
+  pranke(m, bein([hx + 2, hy], lauf(ph + 0.5, 11.4, 4), 13, 13, [4, 2.8, 2.3, 1.6]), 0.75);
+  const hF: P2 = [hx + 14.6 - sw * 9, hy + 6.6 - Math.abs(sw) * 3], fa = arm([N[0] + 1, N[1] + 6], hF, 15, 15.5, -1, [2.8, 2.2, 2.1, 1.3]); klaue(m, hF, 1.2 - sw * 0.5, 5.6, 0.24, 0.8); m.teil({ f: fa.f, farbe: BALG, rund: 2, tief: 0.8, ri: fa.w });
+  pranke(m, bein([hx - 1, hy], lauf(ph, 11.4, 4), 13, 13, [4.4, 3, 2.5, 1.7]), 1);
+  m.teil({ f: fl([[N[0] + 1, N[1] - 3.6], [N[0] + 3, N[1] + 3], [hx + 11, hy - 9], [hx + 7.4, hy - 2], [hx + 4, hy + 4], [hx - 4, hy + 4.4], [hx - 7, hy - 3], [hx - 5.6, hy - 14], RU, [N[0] - 5, N[1] - 5]]), farbe: BALG, rund: 6, schatten: 0.5, ri: 1.2, falten: [{ p: [[hx + 9, hy - 14, 0.5], [hx + 5, hy - 12.6, 0.7]], k: -0.7 }, { p: [[hx + 9, hy - 11, 0.5], [hx + 4.6, hy - 9.6, 0.7]], k: -0.7 }] });
+  m.teil({ f: zus(fl([[hx - 7, hy - 3], [hx + 7.6, hy - 3.6], [hx + 7.4, hy + 5], [hx - 6.8, hy + 6]]), zott([[hx + 7.4, hy + 4], [hx + 1, hy + 5.6], [hx - 7, hy + 5]], 5.4, 2.2, 1.7 + s2 * 0.12, 3)), farbe: H('#7a5442'), rund: 3, fell: 1, ton: 0.18, ri: 1.7 });
+  const kr: P2[] = [[N[0] + 3.6, N[1] + 3.6], [N[0] - 2, N[1] + 7], [hx + 2, hy - 13], [hx - 5.4, hy - 13.4]]; m.teil({ f: zus(fl([[N[0] + 2, N[1] - 4.6], kr[0], kr[1], kr[2], kr[3], [hx - 4.8, hy - 20], [RU[0] - 0.6, RU[1] - 2]]), zott(kr, 6, 2.2, 1.9, 8), zott([[N[0] - 1, N[1] - 4.6], RU, [hx - 4.4, hy - 19]], 3.6, 2, 3.6, 4)), farbe: FELL, rund: 4.4, fell: 1, ton: 0.22, ri: (x) => 1.9 + (hx + 4 - x) * 0.04, strich: [2, 0.42], schatten: 0.7 });
+  const r = fratze(m, K, 0.12 + s2 * 0.03, 1, -0.05 + s2 * 0.06, 0), hN = q.q(16.4, -10.4), na = arm([N[0] - 5, N[1] + 5], hN, 13, 13, 1, [3.4, 2.6, 2.3, 1.5]); m.teil({ f: na.f, farbe: BALG, rund: 2.6, ri: na.w, schatten: 0.65 }); klaue(m, hN, 2.6, 3.4, 0.2); m.fertigAugen = () => augen(m, r, 1);
+}
+function goblinKeule(m: Maler, ph: number): void {
+  const p = ph * T2, bob = Math.cos(2 * p - 0.7) * 1.1, sw = -Math.cos(p - 0.15), s2 = Math.sin(2 * p - 0.9), hx = -4, hy = -25 + bob, N: P2 = [hx + 9.4 + Math.sin(2 * p) * 1, hy - 23 + s2 * 0.8], K: P2 = [N[0] + 6.6, N[1] - 2.4 + s2 * 0.4];
+  pranke(m, bein([hx + 2.4, hy], lauf(ph + 0.5, 10.5, 3.6), 14, 13.6, [4.8, 3.4, 2.8, 1.9]), 0.75);
+  const hF: P2 = [hx + 16 - sw * 7, hy + 5 - Math.abs(sw) * 3], fa = arm([N[0] + 1, N[1] + 7], hF, 15, 15, -1, [3.4, 2.7, 2.6, 1.6]); klaue(m, hF, 1.1 - sw * 0.4, 5.4, 0.26, 0.8); m.teil({ f: fa.f, farbe: BALG, rund: 2.4, tief: 0.8, ri: fa.w });
+  pranke(m, bein([hx - 1, hy], lauf(ph, 10.5, 3.6), 14, 13.6, [5.2, 3.6, 3, 2]), 1);
+  m.teil({ f: fl([[N[0] + 1.6, N[1] - 4], [N[0] + 4.6, N[1] + 4], [hx + 13, hy - 10], [hx + 11, hy - 2], [hx + 6, hy + 4.4], [hx - 4, hy + 5], [hx - 8.6, hy - 3], [hx - 8, hy - 15], [hx - 2.4, hy - 25], [N[0] - 5, N[1] - 5.6]]), farbe: BALG, rund: 7, ri: 1.2 });
+  m.teil({ f: zus(fl([[hx - 8.6, hy - 3], [hx + 11, hy - 4], [hx + 9.6, hy + 5], [hx - 8, hy + 6]]), zott([[hx + 9.6, hy + 4], [hx + 1, hy + 6], [hx - 8.4, hy + 5]], 6, 2.4, 1.7 + s2 * 0.12, 13)), farbe: H('#5e5148'), rund: 3.4, fell: 1, ton: 0.2, ri: 1.7, auf: [{ f: ro([[hx - 8.6, hy - 2.4, 0.9], [hx + 11, hy - 3.4, 0.9]]), farbe: H('#a07848') }] });
+  const kr: P2[] = [[N[0] + 5, N[1] + 5], [N[0] - 2, N[1] + 9], [hx + 0.6, hy - 11], [hx - 8, hy - 11]]; m.teil({ f: zus(fl([[N[0] + 2, N[1] - 5], kr[0], kr[1], kr[2], kr[3], [hx - 7.6, hy - 18], [hx - 2.6, hy - 26.6], [N[0] - 5, N[1] - 7]]), zott(kr, 7, 2.4, 1.9, 18), zott([[N[0] - 1, N[1] - 6], [hx - 2, hy - 26], [hx - 7.4, hy - 17]], 4.4, 2.2, 3.7, 14)), farbe: FELL, rund: 5, fell: 1, ton: 0.22, ri: (x) => 1.9 + (hx + 4 - x) * 0.04, strich: [2.2, 0.44], schatten: 0.7 });
+  const r = fratze(m, K, 0.05 + s2 * 0.03, 1.08, 0.02 + s2 * 0.06, 1);
+  // Keule zum Schlag erhoben
+  const hN: P2 = [N[0] - 11 + sw * 1.4, N[1] - 9.4 + s2 * 0.8], ke = rahmen(hN, -0.95 + s2 * 0.05 + sw * 0.05);
+  m.teil({ f: zus(...[[3.4, -15, 0.3], [-3.6, -18, 3.3], [3.6, -20.6, 0], [-2.8, -23.4, 3.6]].map(([x, y, a]) => rahmen(ke.q(x, y), -0.95 + a).f([[-0.6, -1.4, 1], [4, 0, 1], [-0.6, 1.4, 1]]))), farbe: H('#a8adb6'), rund: 1, glanz: 0.6, schatten: 0 });
+  m.teil({ f: ke.r([[0, 5.6, 1.5], [0, 0, 1.4], [0.2, -8, 2.2], [0, -16, 4], [-0.4, -22, 4.3], [-0.6, -25, 3]]), farbe: H('#7d5a40'), rund: 3.6, ri: 0.62, ton: 0.18, schatten: 0.5, auf: [{ f: ke.r([[-4, -13, 0.7], [4, -13, 0.7]]), farbe: H('#4a3c38') }] });
+  const na = arm([N[0] - 5.6, N[1] + 5], hN, 12.5, 12.5, -1, [4, 3.2, 2.9, 1.9]); m.teil({ f: na.f, farbe: BALG, rund: 3, ri: na.w, schatten: 0.6 }); klaue(m, hN, -0.2, 2.6, 0.12); m.fertigAugen = () => augen(m, r, 1.08);
+}
+function goblinSchleicher(m: Maler, ph: number): void {
+  const p = ph * T2, s2 = Math.sin(2 * p - 0.9), b1 = Math.cos(2 * p - 0.7), hx = -19, hy = -24 + b1 * 0.9, N: P2 = [10, -27 - b1 * 0.9], K: P2 = [N[0] + 10.5, N[1] + 2 + s2 * 0.6], BU: P2 = [-6, -41 + s2 * 0.6];
+  const vf = (o: number, dx: number, tief: number, s: P2) => { const f = schritt(ph + o, 10, 4.6), h: P2 = [N[0] + 4 + dx + f.x, f.y + 0.2], a = arm(s, h, 15.4, 15.4, -1, tief < 1 ? [3, 2.2, 2, 1.3] : [3.8, 2.7, 2.4, 1.5]); klaue(m, h, Math.min(0.1, f.w * 0.5), 5.6, 0.16, tief); m.teil({ f: a.f, farbe: BALG, rund: 2.6, tief, ri: a.w, schatten: tief < 1 ? 0.3 : 0.6 }); };
+  const hb = (o: number, tief: number, dx: number) => { const f = lauf(ph + o, 10, 3.6); pranke(m, bein([hx + dx, hy], { ...f, x: f.x + hx + 2 }, 14.4, 14.4, tief < 1 ? [4.4, 2.9, 2.4, 1.6] : [5.4, 3.3, 2.6, 1.7]), tief); };
+  hb(0.5, 0.75, 2.4); vf(0, 2, 0.8, [N[0] + 1.4, N[1] + 4]);
+  m.teil({ f: fl([[N[0] + 3, N[1] - 4], [N[0] + 4, N[1] + 5], [N[0] - 3, N[1] + 10], [-6, -21], [hx + 4, hy + 6], [hx - 5, hy + 5], [hx - 7, hy - 3], [hx - 1, hy - 11], BU, [N[0] - 5, N[1] - 8.6]]), farbe: BALG, rund: 6.5, ri: 0.3, falten: [{ p: [[-1, -34, 0.6], [-3, -24, 0.8]], k: -0.9 }, { p: [[3, -33, 0.6], [2, -23, 0.8]], k: -0.9 }, { p: [[-5, -34, 0.6], [-7.6, -25, 0.8]], k: -0.9 }] });
+  hb(0, 1, -0.4);
+  m.teil({ f: zus(fl([[hx - 6.6, hy - 4], [hx - 1, hy - 11], [-13, -32], [-13, -25], [hx + 4, hy + 2], [hx - 5, hy + 4]]), zott([[-13, -26], [hx + 3, hy + 2], [hx - 6, hy + 4]], 5, 2.2, 1.9, 23)), farbe: H('#6e4c40'), rund: 3.4, fell: 1, ton: 0.2, ri: 1.9 });
+  const kr: P2[] = [[N[0] + 5, N[1] + 2], [N[0] - 1, N[1] + 5], [-3, -28], [-12, -29]]; m.teil({ f: zus(fl([[N[0] + 4, N[1] - 5], kr[0], kr[1], kr[2], kr[3], [-13.6, -35], [BU[0], BU[1] - 1.4], [N[0] - 5, N[1] - 10]]), zott(kr, 6, 2.3, 2, 28), zott([[N[0] + 2, N[1] - 6], [N[0] - 6, N[1] - 10], BU, [-13.6, -35]], 6.4, 2.3, 3.9, 24)), farbe: FELL, rund: 4.6, fell: 1, ton: 0.22, ri: (x) => 2.6 + x * 0.03, strich: [2.2, 0.44], schatten: 0.7 });
+  const r = fratze(m, K, 0.2 + s2 * 0.04, 1.06, 0.42 + s2 * 0.05, 0); vf(0.5, -1.4, 1, [N[0] - 2.4, N[1] + 3]); m.fertigAugen = () => augen(m, r, 1.06);
+}
+export function gegner(nr: 0 | 1 | 2, o: GegnerOpt): Stueck {
+  const m = new Maler(o.zeit, o.blick ?? -1, 60, 92, 120, 100, { mass: [1, 1, 1.14][nr], saum: MAG, sk: 1, tief: { abend: 0.6, nacht: 0.85, menue: 0.46 }[o.zeit], key: { abend: 0.26, nacht: 0.55, menue: 0.3 }[o.zeit], keyFarbe: [0.95, 0.45, 0.85], feuer: o.feuer, skizze: o.skizze }); [goblinSack, goblinKeule, goblinSchleicher][nr](m, ((o.phase % 1) + 1) % 1); return m.fertig(() => m.fertigAugen?.());
+}

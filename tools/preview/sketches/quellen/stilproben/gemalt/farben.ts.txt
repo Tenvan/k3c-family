@@ -1,0 +1,44 @@
+// Tageszeiten: Dieselbe Bühne, nur andere Werte.
+import { hex, type RGB } from '../lib';
+const R = (s: string) => s.split(' ').map(hex) as RGB[];
+export interface Tag {
+  name: string; himmel: [number, RGB][]; sonne: { x: number; y: number; r: number; farbe: RGB; hof: RGB; hofR: number; kern: number }; lx: number; ly: number;
+  wolke: RGB[]; wolkeDeck: number; dunst: RGB; dunstSonne: RGB; dunstK: number;
+  fern1: RGB[]; fern2: RGB[]; wald1: RGB[]; wald2: RGB[]; tief: RGB[]; laub: RGB[]; rinde: RGB[]; moos: RGB[]; erde: RGB[]; gras: RGB[]; stein: RGB[]; holz: RGB[]; tuch: RGB[];
+  burg: RGB[]; fenster: RGB; saum: RGB; amb: RGB; boden: RGB; wasser: RGB; wasserK: number; glanz: RGB; strahl: RGB; strahlK: number; vorn: RGB[]; feuerK: number; nebelK: number;
+  kontrast: number; saett: number; vign: number;
+}
+export const ABEND: Tag = {
+  name: 'abend',
+  himmel: [[0, hex('#1f4256')], [0.2, hex('#44666f')], [0.42, hex('#9c958c')], [0.58, hex('#dcaa84')], [0.7, hex('#f4ab68')], [0.85, hex('#ee9350')], [1, hex('#d97a48')]],
+  sonne: { x: 1250, y: 238, r: 36, farbe: hex('#fff0c0'), hof: hex('#ffb662'), hofR: 320, kern: 0.9 }, lx: 1, ly: -0.55,
+  wolke: R('#5d6470 #857877 #c08a74 #ee9a66 #ffc27c #ffe6b0'), wolkeDeck: 0.92, dunst: hex('#c79a78'), dunstSonne: hex('#ffc678'), dunstK: 1,
+  fern1: R('#66798a #8b868f #cf9a80 #ffc487'), fern2: R('#3f5d6a #5f7178 #a38670 #eeb06e'), wald1: R('#2f4d4e #48605a #7c7a58 #d59c52'), wald2: R('#1d3a3c #2e4f48 #5d6b40 #c9953f #ffd070'),
+  tief: R('#3a5450 #5f7560 #a39a62 #e6b566'), laub: R('#0d1f22 #17332f #2a4a35 #5b6b34 #b48a35 #ffcb62'), rinde: R('#141a1d #2a2a28 #4a3c30 #8a5e38 #f0a650'), moos: R('#1c3329 #3c5430 #7e7c35 #e0b04a'),
+  erde: R('#17191b #2b2522 #48362a #7a5434 #c98a4a'), gras: R('#122825 #2b4430 #66692f #c79a40 #ffda76'), stein: R('#1f2a30 #3a4247 #665f55 #a3875f #f0b468'), holz: R('#17191b #30291f #55402c #8c6238 #eeb060'), tuch: R('#39393a #75604c #c39664 #f6c67c #fff0c0'),
+  burg: R('#3e5058 #5b6263 #9a7f68 #f2b372'), fenster: hex('#ffd57a'), saum: hex('#ffc56a'), amb: hex('#8d8a86'), boden: hex('#7a5a30'), wasser: hex('#1c4650'), wasserK: 0.24, glanz: hex('#ffd694'), strahl: hex('#ffb856'), strahlK: 0.86, vorn: R('#07130f #0b1a1a #12252a'), feuerK: 0.7, nebelK: 1,
+  kontrast: 1.06, saett: 1.06, vign: 0.42,
+};
+export const NACHT: Tag = {
+  name: 'nacht',
+  himmel: [[0, hex('#081427')], [0.25, hex('#0f2440')], [0.5, hex('#1b3d59')], [0.72, hex('#33617a')], [0.88, hex('#4a7c8c')], [1, hex('#507f8a')]],
+  sonne: { x: 1180, y: 178, r: 58, farbe: hex('#f2f5e4'), hof: hex('#5f94ae'), hofR: 250, kern: 0.45 }, lx: 0.7, ly: -0.9,
+  wolke: R('#0e1e33 #183149 #2c5069 #5c8799 #a6c6cb #e8f2e6'), wolkeDeck: 0.9, dunst: hex('#2f5a6e'), dunstSonne: hex('#5e90a0'), dunstK: 1,
+  fern1: R('#142c44 #22455d #41697e #8db1b9'), fern2: R('#0e2238 #193a50 #345a6c #789fa9'), wald1: R('#0b1c2c #14303f #264b57 #6b9499'), wald2: R('#071421 #0e2530 #1b3a43 #4d777d #a7cbc8'),
+  tief: R('#0a1a29 #143242 #285262 #5a8b98'), laub: R('#040c15 #081a24 #0f2c33 #254b4c #5b8886 #bcdcd0'), rinde: R('#050b13 #0d1a24 #1a2c36 #37535c #a3c8ca'), moos: R('#07161d #112b2f #2b5350 #86b0a4'),
+  erde: R('#060b12 #0e161e #1a252c #33434a #6f8a8d'), gras: R('#050f18 #0c2229 #1b3f42 #46716c #a6cdbd'), stein: R('#0a141e #162732 #2a3f4a #58747d #b0cccf'), holz: R('#060a10 #10171c #232c30 #475a60 #a0bcbe'), tuch: R('#141f2a #2a3c48 #54707a #92b2b6 #dcecE4'),
+  burg: R('#10243a #1c3a50 #3c6275 #a5c6ca'), fenster: hex('#ffb648'), saum: hex('#b4dadb'), amb: hex('#4d7088'), boden: hex('#14303a'), wasser: hex('#0d2c42'), wasserK: 0.26, glanz: hex('#d4ebe6'), strahl: hex('#7fb4c4'), strahlK: 0.42, vorn: R('#02060c #040c15 #081622'), feuerK: 1.5, nebelK: 1.05,
+  kontrast: 1.03, saett: 1.08, vign: 0.42,
+};
+// Morgen: kühler, nasser Dunst und blasses Gold, deutlich abgesetzt vom satten Orange des Abends.
+export const MORGEN: Tag = {
+  name: 'morgen',
+  himmel: [[0, hex('#5b8ba6')], [0.2, hex('#83abbc')], [0.38, hex('#a5bfc4')], [0.54, hex('#c0cdc4')], [0.68, hex('#d8d0b2')], [0.84, hex('#e6c999')], [1, hex('#cfb795')]],
+  sonne: { x: 1250, y: 266, r: 32, farbe: hex('#fffdf0'), hof: hex('#f0d596'), hofR: 230, kern: 0.62 }, lx: 1, ly: -0.55,
+  wolke: R('#86a5b8 #9db6c4 #bccace #dcd2c4 #f6dfb8 #fff4d8'), wolkeDeck: 0.85, dunst: hex('#a0b8c0'), dunstSonne: hex('#e6d2a0'), dunstK: 1,
+  fern1: R('#7d9db0 #98b0ba #bcc2ba #ecd6a6'), fern2: R('#648898 #87a4aa #b1bfb4 #ecdcb2'), wald1: R('#456a76 #638691 #8ea69a #d8cf9e'), wald2: R('#28505a #406b70 #6b8b72 #c3bd78 #f3e4a6'),
+  tief: R('#30525c #5b7f8b #9db7ae #ebe0b4'), laub: R('#0c2229 #17363d #2a524c #5a7a50 #aea560 #f4e09c'), rinde: R('#12191e #262c2f #433e39 #80705a #e8cf98'), moos: R('#1b3835 #395c42 #788a50 #d8cf7e'),
+  erde: R('#161b1e #28282a #42392f #705c44 #bda074'), gras: R('#143034 #2c5148 #62804e #b9b868 #f3eaa8'), stein: R('#26343c #49575e #7a7d7a #b0a88e #eedcb0'), holz: R('#191d20 #312e2b #554a3e #8a7252 #e8cc94'), tuch: R('#434648 #7f7768 #c6b590 #f4e2b4 #fffae0'),
+  burg: R('#6a8c9e #869fa9 #b9bfb8 #f8ebc6'), fenster: hex('#ffe6ae'), saum: hex('#ffeebc'), amb: hex('#94a6ae'), boden: hex('#62704f'), wasser: hex('#3f7280'), wasserK: 0.26, glanz: hex('#fffae0'), strahl: hex('#f8e0a0'), strahlK: 0.62, vorn: R('#0a1a20 #10262d #1c3b44'), feuerK: 0.5, nebelK: 1.6,
+  kontrast: 1.03, saett: 1.04, vign: 0.36,
+};

@@ -1,0 +1,91 @@
+// Ruhende Ebenen der Bühne: einmal rechnen, unter lager/ als Rohdaten ablegen, danach in Sekundenbruchteilen laden.
+// Aufruf zum Vorrechnen: bun .work/stilproben/gemalt/buehne-lager.ts [abend|nacht|menue] [lager|frei]
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { constants, setPriority } from 'node:os';
+import { Bild, type RGB, fbm, glatt, hash2, hex, klemme, lege, mix, rausch, zufall } from '../lib';
+import * as S from './szene'; import { strich } from './pinsel'; import { beleuchte } from './maler'; import * as B from './bauten'; import * as V from './leute';
+import { ABEND, NACHT, MORGEN, type Tag } from './farben'; import { licht, BUESCHEL, VORN_K, vornmaske } from './malen'; import { welt, stelle, FX, TURM } from './buehne-welt';
+export type Zeit = 'abend' | 'nacht' | 'menue'; export type Platz = 'lager' | 'frei';
+export const TAG: Record<Zeit, Tag> = { abend: ABEND, nacht: NACHT, menue: MORGEN }, LAGER = `${import.meta.dir}/lager`, W = 1920, H = 1080, WARM = hex('#ff9240'), PORTAL = 1786, TRAEGER = 1354, SCHUETZE = 1437;
+/** Phasen der vordersten Strahlen je Umlauf und Bereich ihrer Karte. */
+export const SP = 6, SW = 760, SH = 690, VY = 600, VH = 140, U0 = 668, WH = H - U0;
+export interface Ebenen {
+  /** Alles hinter den Figuren (RGBA float) und die Uferkante davor (Zeilen VY .. VY + VH). */ grund: Float32Array; ufer: Float32Array;
+  /** Nähe je Punkt 0..1. */ nah: Uint8Array; /** Strahlen je Phase und ihre Bereichsmaske; lies/frei: Lichtkarte halber Größe für x < 960, y < 720. */ strahl: Uint16Array; maske: Uint8Array; lies: Float32Array; frei: Float32Array;
+  /** Schilf und Ast vorn, vormultipliziert. */ schilf: Uint8Array; steine: Bild; info: { luken: [number, number][]; feuer: [number, number]; fenster: [number, number][]; steinX: number; steinY: number; bl: number[] };
+}
+const ROH = ['grund', 'ufer', 'nah', 'strahl', 'maske', 'lies', 'frei', 'schilf'] as const, ART = { grund: Float32Array, ufer: Float32Array, nah: Uint8Array, strahl: Uint16Array, maske: Uint8Array, lies: Float32Array, frei: Float32Array, schilf: Uint8Array };
+export function schreib(pfad: string, d: ArrayBufferView | string): void { const t = `${pfad}.${process.pid}.neu`; writeFileSync(t, d as Uint8Array); for (let i = 0; ; i++) try { renameSync(t, pfad); return; } catch (e) { if (i >= 80 || !['EBUSY', 'EPERM', 'EACCES'].includes((e as { code?: string }).code ?? '')) throw e; Bun.sleepSync(250); } }
+export function lies<T>(pfad: string, A: { new (b: ArrayBuffer, o: number, n: number): T; BYTES_PER_ELEMENT: number }): T { const b = readFileSync(pfad); if (b.byteOffset % 4) { const k = new Uint8Array(b); return new A(k.buffer as ArrayBuffer, 0, k.byteLength / A.BYTES_PER_ELEMENT); } return new A(b.buffer as ArrayBuffer, b.byteOffset, b.byteLength / A.BYTES_PER_ELEMENT); }
+
+/** Rechnet alle Ebenen für einen Tag und einen Platz (15 bis 25 s). */
+export function rechne(P: Tag, platz: Platz): Ebenen {
+  const n = P.name === 'nacht', w = welt(P, platz === 'frei'), z = w.z, sch = P.erde[0]; S.fern.b = null; S.schein(z, 830, 540, 330, n ? hex('#8fc0cc') : P.saum, n ? 0.4 : 0.14, 0.12);
+  const lager = platz === 'lager', st = beleuchte(B.portalsteine(3), { himmel: n ? [0.3, 0.42, 0.55] : [P.amb[0] * 0.7, P.amb[1] * 0.7, P.amb[2] * 0.7], boden: [0.2, 0.18, 0.3], key: P.saum, kx: -0.6, ky: -0.8, keyK: 0.4, lo: 0.45, hi: 0.9, saum: 0.35 }, 1);
+  const bs = B.portalsteine(3), steinX = Math.round(PORTAL + bs.ox), steinY = Math.round(626 + bs.oy);
+  if (lager) {
+    for (const [x, b] of [[1240, 22], [TRAEGER, 20], [SCHUETZE, 16]]) S.bodenschatten(z, x, 626, b, S.schattenzug(P, x, 95), 0.9, sch); S.bodenschatten(z, 1126, 624, 74, S.schattenzug(P, 1126, 120), 0.9, sch);
+    if (n) for (const [x, y, h] of [[958, 540, 86], [1470, 530, 96], [1656, 572, 0]]) stelle(z, B.fackelhalter(3, h), licht(P, x, { warm: WARM, warmK: 1, wx: 0, wy: -1 }), 1, x, 0, -h - 4, false, y);
+    stelle(z, B.feuerplatz(3), licht(P, FX, { warm: WARM, warmK: n ? 1.1 : 0.6, wx: 0, wy: 1 }), 0.92, FX, 0, 0, false, 625);
+    
+  }
+  const u = new Bild(W, H); S.ufer(P, u); for (const [x, b, h, k] of [[1070, 26, 120, 0.4], [1200, 40, 120, 0.35], [572, 30, 280, 0.45], [385, 46, 330, 0.45], [214, 34, 330, 0.4], [TRAEGER, 18, 90, 0.35], [SCHUETZE, 16, 90, 0.35], [TURM, 42, 260, 0.4]]) { if (!lager && x > 1000) continue; const l = S.schattenzug(P, x, h), s = Math.sign(l) || 1; for (const q of [z, u]) S.graslschatten(q, x - s * b, x + s * b * 0.6 + l, k * (n ? 0.7 : 1)); }
+  // Strahlen je Phase: q = Deckung wie in S.strahlen
+  const strahl = new Uint16Array(SW * SH * SP), maske = new Uint8Array(SW * SH), fr = new Float32Array(SW * SH); for (let y = 0; y < SH; y++) { const aus = 1 - glatt(612, 690, y); for (let x = 0; x < SW; x++) { const i = y * SW + x, d = Math.hypot(x - P.sonne.x, y - P.sonne.y); maske[i] = Math.round(vornmaske(x, y) * aus * 255); fr[i] = (1.05 - 0.28 * glatt(500, 1350, d)) * (0.7 + 0.55 * fbm(x / 70 + 3, y / 50, 3, 77)); } }
+  const LW = 480, LH = 360, li = new Float32Array(LW * LH), frei = new Float32Array(LW * LH);
+  for (let p = 0; p < SP; p++) { const L = S.strahlenVorn(P, p / SP); for (let y = 0; y < SH; y++) { const unten = glatt(500, 640, y); for (let x = 0; x < SW; x++) { const i = y * SW + x, m = maske[i] / 255; if (m <= 0.004) continue; let s = L.lies(x, y) + 0.13 * L.schatten(x, y); s = mix(s, 0.55 * s + 0.16, unten) * fr[i]; strahl[p * SW * SH + i] = Math.round(klemme(s * P.strahlK * VORN_K * m) * 65535); } } if (!p) for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { li[y * LW + x] = L.lies(x * 2 + 1, y * 2 + 1); frei[y * LW + x] = L.schatten(x * 2 + 1, y * 2 + 1); } }
+  const v = new Bild(W, H), schilf = new Uint8Array(W * H * 4); S.vordergrund(P, v); for (let i = 0; i < schilf.length; i++) schilf[i] = Math.round(klemme(v.d[i]) * 255);
+  const nah = new Uint8Array(W * H); for (let i = 0; i < nah.length; i++) nah[i] = Math.round(255 * (((i / W) | 0) > 598 ? 1 : w.T[i]));
+  return { grund: z.d, ufer: u.d.slice(VY * W * 4, (VY + VH) * W * 4), nah, strahl, maske, lies: li, frei, schilf, steine: st, info: { luken: lager ? w.luken : [], feuer: w.feuer, fenster: w.fenster, steinX, steinY, bl: BUESCHEL.map(([x]) => S.bodenlicht(x)) } };
+}
+/** Die drei Leute am Feuer als freigestellte Blätter; buehne-leute.ts lässt sie atmen. */
+export interface Mensch { bild: Bild; fx: number; fy: number; x: number }
+function maleLeute(P: Tag): Mensch[] {
+  const n = P.name === 'nacht', auf = (b: ReturnType<typeof V.wanderer>, L: ReturnType<typeof licht>, f: number, x: number, anker: number, sp: boolean): Mensch => { const g = beleuchte(b, L, f, sp); return { bild: g, fx: sp ? g.w - (anker - b.ox) * f : (anker - b.ox) * f, fy: (1000 - b.oy) * f, x }; };
+  return [auf(V.wanderer(0.5), licht(P, 1236), 0.098, 1238, 460, false), auf(V.traeger(0.5), licht(P, 1380), 0.098, TRAEGER, 480, true), auf(V.schuetze(0.5), licht(P, 1440, n ? { warm: WARM, warmK: 0.6, wx: 1, wy: -0.4 } : {}), 0.1, n ? 1434 : SCHUETZE, 430, !n)];
+}
+const mda = new Map<Zeit, Mensch[]>();
+export function leuteAmFeuer(zeit: Zeit): Mensch[] {
+  let m = mda.get(zeit); if (m) return m; const p = `${LAGER}/leute-${zeit}`; sperre(`leute-${zeit}`, () => existsSync(`${p}.json`), () => { const q = maleLeute(TAG[zeit]); q.forEach((a, i) => schreib(`${p}-${i}.roh`, a.bild.d)); schreib(`${p}.json`, JSON.stringify(q.map((a) => ({ w: a.bild.w, h: a.bild.h, fx: a.fx, fy: a.fy, x: a.x })))); });
+  m = (JSON.parse(readFileSync(`${p}.json`, 'utf8')) as { w: number; h: number; fx: number; fy: number; x: number }[]).map((a, i) => ({ bild: new Bild(a.w, a.h, lies(`${p}-${i}.roh`, Float32Array)), fx: a.fx, fy: a.fy, x: a.x })); mda.set(zeit, m); return m;
+}
+export function ablegen(name: string, e: Ebenen): void { for (const k of ROH) schreib(`${LAGER}/${name}-${k}.roh`, e[k]); schreib(`${LAGER}/${name}-steine.roh`, e.steine.d); schreib(`${LAGER}/${name}.json`, JSON.stringify({ ...e.info, sw: e.steine.w, sh: e.steine.h })); }
+export function holen(name: string): Ebenen { const j = JSON.parse(readFileSync(`${LAGER}/${name}.json`, 'utf8')), o: Record<string, unknown> = {}; for (const k of ROH) o[k] = lies(`${LAGER}/${name}-${k}.roh`, ART[k] as never); return { ...(o as unknown as Ebenen), steine: new Bild(j.sw, j.sh, lies(`${LAGER}/${name}-steine.roh`, Float32Array)), info: j }; }
+const da = new Map<string, Ebenen>();
+/** Wartet, falls ein anderer Prozess dieselbe Ebene gerade rechnet, sonst rechnet er sie selbst. */
+function sperre(name: string, fertig: () => boolean, tu: () => void): void {
+  mkdirSync(LAGER, { recursive: true }); const s = `${LAGER}/sperre-${name}`; const { rmdirSync, statSync } = require('node:fs');
+  while (!fertig()) { try { mkdirSync(s); } catch { try { if (Date.now() - statSync(s).mtimeMs > 240000) rmdirSync(s); } catch { /* schon frei */ } Bun.sleepSync(300); continue; } try { if (!fertig()) tu(); } finally { rmdirSync(s); } }
+}
+export function ebenen(zeit: Zeit, platz: Platz): Ebenen {
+  const name = `${zeit}-${platz === 'lager' ? 'lager2' : platz}`; let e = da.get(name); if (e) return e; const p = `${LAGER}/${name}.json`;
+  sperre(name, () => existsSync(p), () => { console.log(`⏳ Bühne ${name} wird einmalig gerechnet`); ablegen(name, rechne(TAG[zeit], platz)); }); e = holen(name); da.set(name, e); return e;
+}
+/** Eigenfarbe der Dinge = Morgenbild mit Uferkante, RGB float; a = Nähe. */
+const farben = new Map<Platz, Float32Array>();
+export function eigenfarbe(platz: Platz): Float32Array {
+  let f = farben.get(platz); if (f) return f; const e = ebenen('menue', platz); f = new Float32Array(W * 740 * 4);
+  for (let i = 0; i < W * 740; i++) { const k = i * 4, y = (i / W) | 0, j = (i - VY * W) * 4, a = y >= VY ? e.ufer[j + 3] : 0; for (let c = 0; c < 3; c++) f[k + c] = Math.max(0, e.grund[k + c] * (1 - a) + (a > 0 ? e.ufer[j + c] : 0)); f[k + 3] = e.nah[i] / 255; }
+  farben.set(platz, f); return f;
+}
+
+// ---------- Wasser: Wellenfelder, Spiegelachse und vorgemalte Striche, für alle Zeiten gleich ----------
+export interface Wasser { /** je Punkt: Weglängen dx, dy als Anteile von cos und sin, Spiegelzeile, Tiefe */ feld: Float32Array; tief: Float32Array; achse: Float32Array; strich: Float32Array; form: Uint8Array; funkel: Float32Array; kante: Float32Array }
+export const TAU = Math.PI * 2, STRICHE = 15000;
+function rechneWasser(): Wasser {
+  const L = S.LINIE, li = (x: number) => L[klemme(Math.round(x), 0, W - 1)], eben = L.map((_v, x) => { let q = 0; for (let i = -12; i <= 12; i++) q += L[klemme(x + i * 30, 0, W - 1)]; return q / 25; });
+  const qy = (x: number, y: number) => { const a = li(x), m = mix(a, eben[klemme(Math.round(x), 0, W - 1)], glatt(0, 70, y - a)); return Math.min(a - 1, m - (y - m) * (1.18 + 0.3 * klemme((y - m) / 378)) - 1); };
+  const N = W * WH, feld = new Float32Array(N * 4), tief = new Float32Array(N), achse = new Float32Array(N);
+  for (let j = 0; j < WH; j++) for (let x = 0; x < W; x++) { const y = j + U0, i = j * W + x, t = klemme((y - L[x]) / (H - S.UFER)); tief[i] = t; achse[i] = qy(x, y); if (y < L[x] - 1) continue; const f = (sx: number, sy: number, o: number, s: number) => fbm(x / sx, y / sy, o, s) - 0.5, A0 = f(40 + 90 * t, 3 + 9 * t, 3, 21), A1 = f(40 + 90 * t, 3 + 9 * t, 3, 61), B0 = f(60, 3 + 5 * t, 2, 22), B1 = f(60, 3 + 5 * t, 2, 62), a = TAU * y / (26 + 60 * t), b = TAU * y / (17 + 34 * t), ga = 6 + 46 * t, gb = 3 + 22 * t;
+    feld[i * 4] = ga * (Math.cos(a) * A0 - Math.sin(a) * A1); feld[i * 4 + 1] = ga * (Math.sin(a) * A0 + Math.cos(a) * A1); feld[i * 4 + 2] = gb * (Math.cos(b) * B0 - Math.sin(b) * B1); feld[i * 4 + 3] = gb * (Math.sin(b) * B0 + Math.cos(b) * B1); }
+  const r = zufall(303), s: number[] = [], form: Uint8Array[] = []; let off = 0;
+  for (let i = 0; i < STRICHE; i++) { const t = r() ** 1.15, x = r() * W, y = li(x) + 3 + t * (H - li(x)), l = (7 + 46 * t) * (0.5 + r()), b = 0.7 + 3.1 * t * (0.6 + r() * 0.6); if (y < li(x - l) + 1 || y < li(x + l) + 1) continue; const bx = x + (r() - 0.5) * (8 + 60 * t), by = qy(x, y) + (r() - 0.5) * (8 + 50 * t), g = 0.93 + r() * 0.16, x0 = Math.floor(x - l - 2), y0 = Math.floor(y - b - 3), w = Math.ceil(2 * l + 5), h = Math.ceil(2 * b + 6), m = new Bild(w, h); strich(m, x - x0, y - y0, (r() - 0.5) * 0.03, l, b, [1, 1, 1], 1, i, { form: r() < 0.7 ? 1 : 0, var: 0, trocken: 0.8 }); const a = new Uint8Array(w * h); for (let k = 0; k < a.length; k++) a[k] = Math.round(klemme(m.d[k * 4 + 3]) * 255); form.push(a); s.push(x0, y0, w, h, off, bx, by, t, g, i); off += a.length; }
+  const alle = new Uint8Array(off); let o = 0; for (const a of form) { alle.set(a, o); o += a.length; }
+  const fu: number[] = []; for (let i = 0; i < 520; i++) { const t = r() ** 1.2, x = r() * W, y = li(x) + 8 + t * (H - li(x)); if (fbm(x / 170, y / 22, 3, 44) < 0.55) continue; fu.push(x, y, t, qy(x, y), (5 + 24 * t) * (0.5 + r()), 0.3 + 0.2 * r(), i); }
+  const ka: number[] = []; for (let i = 0; i < 620; i++) { const x = r() * W, hell = r() < 0.4, nest = fbm(x / 46, 3, 2, 91), w = Math.atan2(li(x + 8) - li(x - 8), 16); if (hell && (nest < 0.57 || x < 520)) continue; ka.push(x, li(x) + (hell ? 1 + r() * 4 : (r() - 0.4) * 5), w, 4 + r() * (hell ? 10 : 20), 0.6 + r() * 1.1, hell ? 1 : 0, i); }
+  return { feld, tief, achse, strich: new Float32Array(s), form: alle, funkel: new Float32Array(fu), kante: new Float32Array(ka) };
+}
+let wa: Wasser | null = null; const WT = { feld: Float32Array, tief: Float32Array, achse: Float32Array, strich: Float32Array, form: Uint8Array, funkel: Float32Array, kante: Float32Array };
+export function wasserdaten(): Wasser { if (wa) return wa; const p = `${LAGER}/wasser-ok.json`; sperre('wasser', () => existsSync(p), () => { const w = rechneWasser(); for (const k of Object.keys(WT) as (keyof Wasser)[]) schreib(`${LAGER}/wasser-${k}.roh`, w[k]); schreib(p, '{}'); }); const o: Record<string, unknown> = {}; for (const k of Object.keys(WT) as (keyof Wasser)[]) o[k] = lies(`${LAGER}/wasser-${k}.roh`, WT[k] as never); return (wa = o as unknown as Wasser); }
+if (import.meta.main) { setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL); const [z, p] = process.argv.slice(2); for (const pl of (p ? [p] : ['lager', 'frei']) as Platz[]) for (const ze of (z ? [z] : ['menue', 'nacht', 'abend']) as Zeit[]) { const t = performance.now(); ebenen(ze, pl); leuteAmFeuer(ze); console.log(ze, pl, Math.round(performance.now() - t), 'ms'); da.clear(); } const t = performance.now(); wasserdaten(); console.log('wasser', Math.round(performance.now() - t), 'ms'); }
+void hash2; void rausch; void lege; export type { RGB };

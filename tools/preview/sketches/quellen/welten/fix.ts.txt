@@ -1,0 +1,1 @@
+export const t = async (f: string, r: [string, string][]) => { let s = await Bun.file(f).text(); for (const [a, b] of r) { if (!s.includes(a)) console.log('FEHLT', f, a.slice(0, 60)); s = s.replace(a, () => b); } await Bun.write(f, s); };

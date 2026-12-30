@@ -10,30 +10,50 @@ export function el(tag, className, text) {
 }
 
 /** Letzte Antwort des Servers. */
-export const state = { pages: [], wishes: [] };
+export const state = { menu: [], pages: [], wishes: [], moved: {} };
 
 export const pageById = (id) => state.pages.find((page) => page.id === id);
+export const sectionById = (page, id) => page?.sections.find((section) => section.id === id);
 
-/** Ziel einer Adresse: Ein Reiter, der auf eine andere Seite umgezogen ist, führt dorthin; Unbekanntes zum Start. */
-export function homeOf(target) {
-  const page = pageById(target.page);
-  if (!page) return { page: 'start', tab: '', rest: [] };
-  const holds = (own) => own.groups.some((group) => group.title === target.tab);
-  const moved = holds(page) ? undefined : state.pages.find(holds);
-  return moved ? { ...target, page: moved.id } : target;
+/** Alle Plätze: Seite, Abschnitt und Kachel. */
+export const spots = () => state.pages.flatMap((page) => page.sections.flatMap((section) => section.tiles.map((tile) => ({ page, section, tile }))));
+
+/** Platz zu einer Adresse wie `koenigswald/gebaeude/castle`. */
+export function spotAt(address) {
+  const [pageId, sectionId, slot] = address.split('/');
+  const page = pageById(pageId);
+  const section = sectionById(page, sectionId);
+  const tile = section?.tiles.find((t) => t.id === slot);
+  return tile && { page, section, tile };
 }
 
-/** Alle Stücke mit ihrem Platz: Seite und Reiter. */
-export const pieces = () => state.pages.flatMap((page) => page.groups.flatMap((group) =>
-  group.pieces.map((piece) => ({ ...piece, page: page.id, group: group.title }))));
+/** Platz, auf dem ein Stück steht oder dessen Kachel den Code trägt; wer nur ein gemeinsames Bild zeigt, zählt nicht. */
+export const spotOf = (code) => spots().find(({ tile }) => !tile.from && (tile.code === code || tile.place === code || tile.pieces.some((piece) => piece.code === code)));
+
+/** Zeigt ein Platz nur ein gemeinsames Bild, dessen eigener Platz. */
+export const sourceOf = (spot) => (spot.tile.from ? spotAt(spot.tile.from) ?? spot : spot);
+
+export const pieces = () => spots().flatMap(({ tile }) => tile.pieces);
 export const last = (piece) => piece.versions.at(-1);
 export const openChanges = () => state.wishes.filter((w) => w.status !== 'erledigt');
 export const openWishes = (code) => state.wishes.filter((w) => w.code === code && w.status !== 'erledigt');
+
+/** Wie viele Plätze einer Reihe von Kacheln belegt sind; was es dort nicht gibt, zählt nicht. */
+export function countOf(tiles) {
+  const of = (wanted) => tiles.filter((tile) => tile.state === wanted).length;
+  return { own: of('own'), shared: of('shared'), missing: of('missing'), all: tiles.length - of('absent') };
+}
 
 /** 'video', 'audio' oder 'img' nach der Endung der Adresse. */
 export function kind(url) {
   if (/\.mp4(\?|$)/i.test(url)) return 'video';
   return /\.mp3(\?|$)/i.test(url) ? 'audio' : 'img';
+}
+
+/** Adresse des Standbilds; Filme und Klänge ohne Standbild haben keins. */
+export function stillOf(piece) {
+  const version = piece && last(piece);
+  return version && [version.small, version.url].find((address) => address && kind(address) === 'img');
 }
 
 export function age(time) {
@@ -43,6 +63,15 @@ export function age(time) {
   const date = new Date(time);
   const clock = date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   return date.toDateString() === new Date().toDateString() ? clock : `${date.toLocaleDateString('de-DE')}, ${clock}`;
+}
+
+/** Tauscht Kinder nur aus, wenn sich die Reihe wirklich geändert hat; ein Feld, in dem jemand schreibt, behält die Tastatur. */
+export function arrange(parent, wanted) {
+  const same = parent.children.length === wanted.length && wanted.every((node, i) => parent.children[i] === node);
+  if (same) return;
+  const active = document.activeElement;
+  parent.replaceChildren(...wanted);
+  if (active !== document.activeElement && parent.contains(active)) active.focus({ preventScroll: true });
 }
 
 let text = '';

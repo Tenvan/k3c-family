@@ -1,0 +1,28 @@
+// Einzelspuren eines Entwurfs: baut ihn mit demselben Startwert noch einmal und lässt nur die gewünschten Aufrufe von `setze` durch.
+import { SR, Zufall, band, filter, mono, type Mono, type Stereo } from '../../../tools/soundpaint/dsp/field';
+import { Buehne } from '../../../tools/soundpaint/dsp/stage';
+import { pegle, ZAUBER } from '../../../tools/soundpaint/spells/recipes';
+
+export type Bau = (z: Zufall, L: number, H: number, dauer: number) => Stereo;
+export interface Ruf { nr: number; x: Mono; ab: number; g: number; pan: number }
+export const L = (e: number) => 10 * Math.log10(e + 1e-12);
+export const mitte = (s: { l: ArrayLike<number>; r: ArrayLike<number> }): Mono => { const x = mono(s.l.length); for (let i = 0; i < x.length; i++) x[i] = (s.l[i] + s.r[i]) / 2; return x; };
+export const pegel = (x: Mono, a: number, b: number): number => { let e = 0; const i0 = Math.max(0, Math.round(a * SR)), i1 = Math.min(x.length, Math.round(b * SR)); for (let i = i0; i < i1; i++) e += x[i] ** 2; return L(e / Math.max(1, i1 - i0)); };
+
+/** Baut mit `nur` als Sieb; liefert den rohen Klang und alle Aufrufe. */
+export function spur(bau: Bau, start: string, dauer: number, nur: (r: Ruf) => boolean = () => true): { roh: Stereo; rufe: Ruf[] } {
+  const alt = Buehne.prototype.setze, rufe: Ruf[] = [];
+  Buehne.prototype.setze = function (x, ab, o = {}) { const r = { nr: rufe.length, x, ab, g: o.g ?? 1, pan: o.pan ?? 0 }; rufe.push(r); if (nur(r)) alt.call(this, x, ab, o); };
+  try { return { roh: bau(new Zufall(start), ...ZAUBER.iceWall.zeit, dauer), rufe }; } finally { Buehne.prototype.setze = alt; }
+}
+/** Faktor, mit dem `pegle` den ganzen Klang verstärkt (kleinste Quadrate; die weiche Decke ändert ihn kaum). */
+export function faktor(bau: Bau, start: string, dauer: number): number {
+  const a = mitte(spur(bau, start, dauer).roh), b = mitte(pegle(spur(bau, start, dauer).roh, ZAUBER.iceWall.laut)); let ab = 0, aa = 0;
+  for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] ** 2; } return ab / aa;
+}
+/** Pegel in der Terz um `f` (zweistufig gefiltert). */
+export const terz = (x: Mono, f: number, a: number, b: number): number => pegel(band(x, f / 1.122, f * 1.122, false, 2), a, b);
+/** Lautheit eines Abschnitts nach K-Bewertung (vereinfacht: Hochpass 60 Hz, +4 dB ab 1,7 kHz), Summe beider Seiten. */
+export function lufs(s: { l: ArrayLike<number>; r: ArrayLike<number> }, a: number, b: number): number {
+  let e = 0; for (const q of [s.l, s.r]) { const x = filter(Float64Array.from(q), 'hp', 60, 0.5), h = filter(x, 'hp', 1700, 0.707); e += 10 ** (pegel(x.map((v, i) => v + 0.585 * h[i]), a, b) / 10); } return -0.7 + L(e);
+}

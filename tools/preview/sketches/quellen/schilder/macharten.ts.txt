@@ -1,0 +1,340 @@
+// Acht Macharten der Info-Schilder: je klein (Gebäude) und groß mit Preis (Gatter). Boden y = 0, nach oben negativ.
+import { fbm, glatt, glied, hash2, hex, klemme, kurve, mix3, zufall, type Gl, type Pt, type RGB } from '../../tools/paint/core';
+import { kristall, druse } from '../../tools/paint/assets/shared/build/crystals';
+import { fussgras } from '../../tools/paint/assets/shared/build/greenery';
+import { bemoost, EISEN, GOLD, HOLZ, HOLZ_FRISCH, maserung, quer, SEIL, SEIL_D, STEIN, stimme, type Ton } from '../../tools/paint/assets/shared/build/materials';
+import { balken, seilbund } from '../../tools/paint/assets/shared/build/timber';
+import { spiralzug } from '../../tools/paint/assets/things-worlds/carving';
+import { bodenschatten, flamme, fleck, geroell, lage, muenze, niete, preis, ring, rolle, Tafel, ton } from './blatt';
+
+const NACHT = ton('#1f3336', '#0e1719', '#3f5f60'), LEIN = ton('#cdb88e', '#8a7350', '#f0e2bf'), JADE = ton('#a9b795', '#66745a', '#dbe4c4'), LACK = ton('#a8382a', '#5a1a18', '#dd7050'), LAPIS = ton('#2b4f93', '#16264e', '#6f97d6'), BRONZE = ton('#a8713a', '#573318', '#e2ac66');
+const KALK = ton('#c9ad7c', '#7f6540', '#efdbb0'), PAPYRUS = ton('#d9bd84', '#8f7142', '#f4e2b4'), SCHWARZ = ton('#2b2422', '#120e0e', '#5a4c46'), LEDER = ton('#7a5233', '#3f281a', '#a87a50'), SACK = ton('#a58a5e', '#5f4c30', '#cdb486');
+const TROPF = ton('#8f9a90', '#4c5a56', '#c6cfbe'), FELS = ton('#4c5570', '#232a42', '#8691b4'), SILBER = ton('#7f93b8', '#3b4a72', '#cfe0f6'), GRAUSTEIN = ton('#7f847f', '#474c4c', '#b2b6aa'), ROST = ton('#5a4a44', '#2b2422', '#8d7467');
+const WAID: RGB = [0.36, 0.72, 1], TUERKIS: RGB = [0.3, 0.95, 0.86], GLUT: RGB = [1, 0.46, 0.12];
+const DUNKEL = hex('#120d0b');
+type P = [number, number];
+
+/** Hängende Laterne mit eisernem Gestell; (x, y) = Haken. */
+function laterne(b: Tafel, x: number, y: number, s: number, rahmen: Ton = EISEN, f: RGB = [1, 0.68, 0.28], r = 60, k = 0.75): void {
+  b.strich([[x, y, 0.6 * s], [x, y + 4 * s, 0.6 * s]], stimme(rahmen, 0.2));
+  b.form(kurve([[x - 3.6 * s, y + 6 * s, 1], [x - 4.2 * s, y + 14 * s, 1], [x + 4.2 * s, y + 14 * s, 1], [x + 3.6 * s, y + 6 * s, 1]]), { f: [f[0] * 0.8, f[1] * 0.75, f[2] * 0.6], rund: 2, ao: 0.4, aoR: 2 }).leuchte((X, Y) => { const q = 0.45 + 0.75 * Math.exp(-(((X - x) / (2.4 * s)) ** 2) - ((Y - y - 10.5 * s) / (3 * s)) ** 2); return [f[0] * q, f[1] * q, f[2] * q]; });
+  b.form(kurve([[x - 5.2 * s, y + 6.6 * s, 1], [x, y + 2.6 * s, 1], [x + 5.2 * s, y + 6.6 * s, 1]]), { f: stimme(rahmen, 0), rund: 1.2, glanz: 0.6, ao: 0.4, aoR: 1.4 });
+  ring(b, x, y + 14.4 * s, 4.6 * s, 0.9 * s, stimme(rahmen, 0.1), 0.6);
+  for (const q of [-1, 1]) b.strich([[x + q * 3.7 * s, y + 6.6 * s, 0.55 * s], [x + q * 4.2 * s, y + 14 * s, 0.55 * s]], stimme(rahmen, 0), { glanz: 0.5 });
+  b.licht(x, y + 11 * s, r, k, undefined, f);
+}
+/** Kleines Dach aus zwei Brettern, `ueber` steht über. */
+function giebel(b: Tafel, x: number, y: number, w: number, h: number, d: number, t: Ton, seed: number, schwung = 0): void {
+  for (const s of [-1, 1]) {
+    const p: Gl[] = [[x, y - h, d], [x + s * w * 0.55, y - h * (0.42 - schwung * 0.18), d], [x + s * w, y - schwung * h * 0.12, d * (1 - schwung * 0.25)]];
+    b.form(glied(p), { f: (X, Y) => stimme(t, (fbm(X / 12 + seed, Y / 2.4, 3, seed + s) - 0.5) * 2.2), rund: d * 0.8, ao: 0.6, aoR: 4, win: s * Math.atan2(h, w) }).neige(0, -0.35);
+    for (let i = 1; i < 4; i++) { const u = i / 4, X = x + s * w * u, Y = y - h * (1 - u); b.wulst(glied([[X, Y - d, 0.4], [X + s * 0.6, Y + d, 0.4]]), -0.7, 0.6, -0.4); }
+  }
+}
+
+// ---------------------------------------------------------------- Königswald: Pfahl mit Schindeldach, Tuchrolle, Laterne
+function wald(b: Tafel, g: boolean, zahl: string): void {
+  if (!g) {
+    balken(b, [0, 8], [0.6, -59], 3, 12); // Pfahl
+    balken(b, [-1, -52], [17, -53.5], 1.5, 4); // Arm der Laterne
+    rolle(b, { x: -1, y: -40, w: 14, r: 5.6, tuch: LEIN, vorn: NACHT, borte: GOLD.g, band: hex('#33508a'), stab: HOLZ.d, seed: 5, zipfel: 10 });
+    giebel(b, 0, -51, 20, 11, 2.1, HOLZ, 7);
+    laterne(b, 16.4, -52, 1.1, EISEN, [1, 0.68, 0.28], 84, 1.35);
+    b.dunkle([[-6, 0], [6, 0], [6, 8], [-6, 8]], 0.4, 3);
+    fussgras(b, -13, 13, 26, 3, 9);
+    return;
+  }
+  for (const s of [-1, 1]) balken(b, [s * 34, 9], [s * 33, -92], 3.8, 12 + s);
+  b.grund(kurve([[-40, -20, 1], [-40.6, -73, 1], [40, -74.4, 1], [40.8, -21, 1]], true, 4), { f: quer(5, HOLZ), rund: 2.4, ao: 0.55, aoR: 3, win: 0 });
+  for (const y of [-56, -38]) b.wulst(glied([[-40, y, 0.7], [40, y - 0.8, 0.7]]), -0.9, 0.9, -0.5);
+  // Dunkel gebeiztes Feld, darin Münze und Zahl
+  b.platte(kurve([[-35, -25, 1], [-35.5, -68, 1], [35.1, -69, 1], [35.5, -26, 1]], true, 4), { f: (x, y) => mix3(hex('#1d2a26'), hex('#30423a'), fbm(x / 14, y / 3, 3, 4)), hoch: -0.9, fuge: 0.5 });
+  preis(b, 0, -35, zahl, 34.6, hex('#fff0c4'), hex('#17100b'), 0.3);
+  rolle(b, { x: 0, y: -84, w: 26, r: 7, tuch: LEIN, vorn: NACHT, borte: GOLD.g, band: hex('#33508a'), stab: HOLZ.d, seed: 5, zipfel: 5.4 });
+  giebel(b, 0, -93, 46, 16, 2.8, HOLZ, 9);
+  for (const s of [-1, 1]) for (const y of [-26, -68]) niete(b, s * 38, y, 1.2, stimme(EISEN, 0.4));
+  laterne(b, 43, -91, 1.3, EISEN, [1, 0.68, 0.28], 130, 1.35);
+  fussgras(b, -44, -22, 24, 3, 12); fussgras(b, 22, 44, 22, 8, 12);
+}
+
+// ---------------------------------------------------------------- Ägypten: Sandsteinstele mit Hohlkehle, Papyrusrolle, Ölschale
+function kehle(b: Tafel, y: number, w: number, h: number, f: (x: number, y: number) => RGB): void {
+  b.form(kurve([[-w * 0.86, y, 1], [-w * 0.9, y - h * 0.5], [-w * 1.08, y - h, 1], [w * 1.08, y - h, 1], [w * 0.9, y - h * 0.5], [w * 0.86, y, 1]], true, 5), { f, rund: 2, ao: 0.45, aoR: 3 }).neige(0, 0.25);
+  const n = Math.round(w / 3.4);
+  for (let i = -n; i <= n; i++) { const x = (i / n) * w * 0.84; b.strich([[x, y - 0.6, 0.55], [x * 1.05, y - h * 0.5, 0.6], [x * 1.2, y - h * 0.94, 0.7]], i % 2 ? LAPIS.g : stimme(LACK, 0.1), { nur: true, a: 0.8 }); }
+  ring(b, 0, y, w * 0.9, 1.1, stimme(GOLD, 0.1), 0.6);
+}
+function sandfuss(b: Tafel, w: number, seed: number): void {
+  const SAND = ton('#cba768', '#8a6b3c', '#ecd29a'), r = zufall(seed);
+  bodenschatten(b, 0, w * 1.08, 5);
+  // Drei Verwehungen statt eines Ovals: ungleich hoch, unten mit welligem Auslauf
+  for (const [m, q, h] of [[-0.42, 0.62, 3.4], [0.5, 0.54, 2.2], [0.04, 0.6, 1.2]]) { const x = m * w, l = q * w; b.form(kurve([[x - l, 5.4], [x - l * 0.55, 1.6 - h * 0.4], [x - l * 0.05, -h], [x + l * 0.5, 0.8 - h * 0.3], [x + l, 5.2], [x + l * 0.62, 7.4], [x + l * 0.2, 6], [x - l * 0.3, 7.8], [x - l * 0.7, 6.2]], true, 5), { f: fleck(SAND, seed + m * 9, 4), rund: 3, ao: 0.3, aoR: 3 }); }
+  for (let i = 0; i < 4; i++) { const x = (r() - 0.5) * 1.3 * w; b.wulst(glied([[x - w * 0.16, 3.6 + r() * 1.6, 0.3], [x, 2.8 + r() * 1.6, 0.7], [x + w * 0.16, 3.8 + r() * 1.4, 0.3]]), -0.6, 0.8, -0.16); }
+  geroell(b, [[-0.8 * w, 5.4, 2.2], [0.72 * w, 5.8, 2.7], [0.86 * w, 6.4, 1.7]], ton('#b89a6a', '#70562f', '#e2c794'), seed);
+  // Halme am Rand und davor, in der Farbe der Uferwiese
+  for (let i = 0; i < Math.round(w * 0.95); i++) { const u = r() * 2 - 1, x = Math.sign(u) * Math.sqrt(Math.abs(u)) * 1.06 * w, h = 5 + r() * 8.5; b.strich([[x, 6.4 + r() * 1.6, 0.95], [x + (r() - 0.5) * h * 0.4, 4 - h * 0.6, 0.75], [x + (r() - 0.5) * h * 0.9, 4 - h, 0.15]], mix3(hex('#4f7424'), hex('#a9b84a'), r())); }
+}
+function nil(b: Tafel, g: boolean, zahl: string): void {
+  const stein = fleck(KALK, 5, 7), schale = (x: number, y: number, s: number, r: number, k: number) => {
+    b.form(kurve([[x - 8 * s, y - 6 * s, 1], [x - 5 * s, y - 1.6 * s], [x, y], [x + 5 * s, y - 1.6 * s], [x + 8 * s, y - 6 * s, 1]]), { f: fleck(BRONZE, 4), rund: 3, glanz: 0.8, ao: 0.5, aoR: 2 });
+    flamme(b, x, y - 5 * s, 13 * s, 0.95); ring(b, x, y - 5.8 * s, 8 * s, 0.9 * s, stimme(GOLD, 0.2), 0.8); b.licht(x, y - 11 * s, r, k);
+  };
+  if (!g) {
+    b.form(kurve([[-13, 7, 1], [-11, -34, 1], [11, -34, 1], [13, 7, 1]]), { f: stein, rund: 4, ao: 0.3 });
+    b.form([[-11.4, -8], [-11, -13], [11, -13], [11.4, -8]], { f: LAPIS.g, rund: 1, ao: 0.2, aoR: 1 });
+    for (const x of [-7, 0, 7]) b.strich([[x - 2.2, -9, 0.6], [x, -12, 0.75], [x + 2.2, -9, 0.6]], stimme(GOLD, 0.4), { glanz: 0.6 });
+    // Auge ohne Buchstaben: Sonnenscheibe
+    b.strich([[-0.2, -22.5, 4.4], [0.2, -22.5, 4.4]], stimme(LACK, 0.1), { rund: 2 }); b.strich([[-7.6, -19.6, 0.5], [-4, -17, 1], [0, -16.4, 1.1], [4, -17, 1], [7.6, -19.6, 0.5]], stimme(GOLD, 0.3), { glanz: 0.7 });
+    kehle(b, -34, 12.4, 8, stein);
+    for (const s of [-1, 1]) b.form(kurve([[s * 9, -42, 1], [s * 13.6, -42, 1], [s * 16, -51, 1], [s * 12.4, -47.4], [s * 9.6, -47]]), { f: stein, rund: 1.6, ao: 0.4, aoR: 2 });
+    rolle(b, { x: 0, y: -49.4, w: 13.4, r: 5.2, tuch: PAPYRUS, borte: stimme(PAPYRUS, 0.8), band: LACK.g, stab: HOLZ.d, knauf: stimme(GOLD, 0.1), seed: 8, zipfel: 0, weben: 2.6 });
+    sandfuss(b, 21, 6); schale(-21, 3, 0.9, 82, 1.3);
+    return;
+  }
+  b.form(kurve([[-42, 8, 1], [-38.5, -74, 1], [38.5, -74, 1], [42, 8, 1]]), { f: stein, rund: 5, ao: 0.3 });
+  b.grund(kurve([[-36.4, -25, 1], [-35, -66, 1], [35, -66, 1], [36.4, -25, 1]], true, 3), { f: (x, y) => mix3(hex('#4a3522'), hex('#6d4f30'), fbm(x / 6, y / 5, 3, 7)), rund: 2, flach: -0.8, ao: 0 });
+  preis(b, 0, -33.6, zahl, 34.6, hex('#ffe9b0'), hex('#1d120a'), 0.3);
+  b.form([[-40.6, -9], [-40, -18], [40, -18], [40.6, -9]], { f: LAPIS.g, rund: 1.4, ao: 0.2, aoR: 1 });
+  for (let i = -4; i <= 4; i++) b.strich([[i * 8 - 3, -10.6, 0.8], [i * 8, -16, 1], [i * 8 + 3, -10.6, 0.8]], stimme(GOLD, 0.4), { glanz: 0.6 });
+  kehle(b, -74, 41, 12, stein);
+  for (const s of [-1, 1]) b.form(kurve([[s * 28, -86, 1], [s * 35, -86, 1], [s * 40, -100, 1], [s * 33, -95], [s * 28, -94]]), { f: stein, rund: 2, ao: 0.4, aoR: 2 });
+  rolle(b, { x: 0, y: -96.5, w: 30, r: 7.4, tuch: PAPYRUS, borte: stimme(PAPYRUS, 0.8), band: LACK.g, stab: HOLZ.d, knauf: stimme(GOLD, 0.1), seed: 8, zipfel: 0, weben: 3 });
+  sandfuss(b, 48, 9); schale(-47, 4, 1.2, 128, 1.35);
+}
+
+// ---------------------------------------------------------------- Sengoku: Tafel unter geschwungenem Dach, Rollbild, Papierlaterne
+function lampion(b: Tafel, x: number, y: number, s: number, r: number, k: number): void {
+  b.strich([[x, y, 0.6], [x, y + 3 * s, 0.6]], SCHWARZ.g);
+  b.form(kurve([[x - 3.4 * s, y + 3.4 * s], [x - 6.4 * s, y + 8 * s], [x - 6 * s, y + 14 * s], [x - 3.4 * s, y + 18 * s], [x + 3.4 * s, y + 18 * s], [x + 6 * s, y + 14 * s], [x + 6.4 * s, y + 8 * s], [x + 3.4 * s, y + 3.4 * s]]), { f: hex('#c8482c'), rund: 4 * s, ao: 0.4, aoR: 2 }).leuchte((X, Y) => { const q = 0.3 + 0.75 * Math.exp(-(((X - x) / (4.4 * s)) ** 2) - ((Y - y - 11 * s) / (5.4 * s)) ** 2); return [q, q * 0.5, q * 0.18]; });
+  for (let i = 0; i < 4; i++) { const Y = y + (6 + i * 3.2) * s, w = (i === 0 || i === 3 ? 5.2 : 6.3) * s; b.strich([[x - w, Y, 0.35], [x, Y + 0.7, 0.4], [x + w, Y, 0.35]], hex('#5c1712'), { a: 0.7 }); }
+  for (const Y of [3.2, 18.4]) ring(b, x, y + Y * s, 3.6 * s, 0.9 * s, SCHWARZ.g, 0.5);
+  b.licht(x, y + 11 * s, r, k, undefined, [1, 0.55, 0.26]);
+}
+function bambus(b: Tafel, x: number, y: number, h: number, neig: number, seed: number): void {
+  const t = ton('#8f9450', '#4c552c', '#cfd08a');
+  b.form(glied([[x, y, 1.5], [x + neig * 0.5, y - h * 0.5, 1.4], [x + neig, y - h, 1.1]]), { f: fleck(t, seed, 5), rund: 1.2, ao: 0.4, aoR: 1.6, win: 1.5 });
+  for (const v of [0.3, 0.62]) b.strich([[x + neig * v - 1.8, y - h * v, 0.5], [x + neig * v + 1.8, y - h * v, 0.5]], stimme(t, 0.8));
+  const r = zufall(seed);
+  for (let i = 0; i < 6; i++) { const v = 0.45 + r() * 0.55, s = r() < 0.5 ? -1 : 1, l = 5 + r() * 5; b.strich([[x + neig * v, y - h * v, 0.5], [x + neig * v + s * l * 0.5, y - h * v - 1.4, 1.25], [x + neig * v + s * l, y - h * v + 2.5, 0.2]], mix3(hex('#48602c'), hex('#8fa04c'), r())); }
+}
+function sengoku(b: Tafel, g: boolean, zahl: string): void {
+  const dach = ton('#3a3532', '#1b1817', '#6d655e');
+  if (!g) {
+    balken(b, [0, 8], [0, -56], 2.7, 21, { ton: LACK });
+    ring(b, 0, -12, 3, 1.2, SCHWARZ.g, 0.5);
+    rolle(b, { x: 0, y: -39.6, w: 13.6, r: 5.2, tuch: JADE, vorn: ton('#33463f', '#18231f', '#5f7a6a'), borte: hex('#e6d3a4'), band: LACK.g, stab: SCHWARZ.g, knauf: SCHWARZ.h, seed: 15, zipfel: 10.5 });
+    giebel(b, 0, -49.6, 21, 10, 2, dach, 3, 1);
+    b.strich([[-2.4, -60.6, 1.5], [2.4, -60.6, 1.5]], stimme(LACK, 0.1), { ao: 0.4, aoR: 1.4 });
+    lampion(b, 18.4, -49.6, 0.96, 80, 1.4);
+    bambus(b, -11, 5, 21, -4, 5); fussgras(b, -12, 11, 12, 13, 7);
+    return;
+  }
+  for (const s of [-1, 1]) { balken(b, [s * 34, 9], [s * 34, -90], 3.4, 21 + s, { ton: LACK }); ring(b, s * 34, -12, 3.8, 1.5, SCHWARZ.g, 0.5); }
+  b.grund(kurve([[-39.4, -19, 1], [-39.4, -72, 1], [39.4, -72, 1], [39.4, -19, 1]], true, 3), { f: (x, y) => stimme(SCHWARZ, (fbm(x / 18, y / 5, 3, 8) - 0.5) * 1.4), rund: 2.4, ao: 0.6, aoR: 3, glanz: 0.45, win: 0 });
+  for (const q of [[[-36.6, -22, 0.8], [36.6, -22, 0.8]], [[-36.6, -69, 0.8], [36.6, -69, 0.8]], [[-36.6, -22, 0.8], [-36.6, -69, 0.8]], [[36.6, -22, 0.8], [36.6, -69, 0.8]]] as Gl[][]) b.strich(q, stimme(LACK, 0.2), { glanz: 0.4 });
+  preis(b, 0, -33.2, zahl, 34.6, hex('#ffdf8e'), hex('#0c0808'), 0.32);
+  rolle(b, { x: 0, y: -83, w: 25, r: 6.6, tuch: JADE, vorn: ton('#33463f', '#18231f', '#5f7a6a'), borte: hex('#e6d3a4'), band: LACK.g, stab: SCHWARZ.g, knauf: SCHWARZ.h, seed: 15, zipfel: 5 });
+  giebel(b, 0, -91.5, 49, 15, 2.9, dach, 3, 1);
+  b.strich([[-5, -107.4, 2], [5, -107.4, 2]], stimme(LACK, 0.1), { ao: 0.4, aoR: 1.4 });
+  lampion(b, 45, -90, 1.2, 130, 1.45);
+  bambus(b, -46, 6, 40, -5, 5); bambus(b, -41.5, 7, 27, -8, 6); fussgras(b, -44, -20, 14, 13, 9); fussgras(b, 20, 42, 14, 14, 9);
+}
+
+// ---------------------------------------------------------------- Britannien: bemooster Menhir, Bronzereif, Lederrolle, Runenlicht
+function britannien(b: Tafel, g: boolean, zahl: string): void {
+  const moos = (s: number, y0: number, y1: number, k = 0.75) => bemoost(fleck(GRAUSTEIN, s, 6), s, y0, y1, k), rune = (x: number, y: number, r: number, d: number, l: number) => {
+    const z = spiralzug({ x, y, r, d, n: 2 }); b.strich(z.map(([X, Y, D]): Gl => [X - 0.4, Y - 0.5, D * 1.5]), hex('#1a2430'), { a: 0.85 }); b.form(glied(z), { f: hex('#7fc4ff'), rund: 0.6, ao: 0 }).leuchte([WAID[0] * l, WAID[1] * l, WAID[2] * l]);
+  };
+  const flechten = (n: number, w: number, h: number, seed: number) => { const r = zufall(seed); for (let i = 0; i < n; i++) { const x = (r() - 0.5) * 2 * w, y = -r() * h; b.strich([[x, y, 1.6], [x + (r() - 0.5) * 3, y + 2.2 + r() * 2, 0.6]], mix3(hex('#4d6130'), hex('#93a052'), r()), { nur: true, a: 0.8 }); } };
+  if (!g) {
+    b.form(kurve([[-18, 8, 1], [-18.6, -10], [-17, -34], [-16, -47, 1], [-9, -53, 1], [2, -56, 1], [11, -61, 1], [16, -54, 1], [17.4, -34], [18.6, -10], [18, 8, 1]], true, 6), { f: moos(3, -26, 4), rund: 9, ao: 0.3 });
+    b.wulst(glied([[-15, -46, 0.6], [-7, -49, 1], [10, -56, 0.6]]), 0.8, 1.4, 0.2);
+    b.wulst(glied([[-8, -52, 1], [-5, -40, 1.6], [-8, -24, 1]]), -0.7, 1.4, -0.3);
+    flechten(30, 15, 56, 4); rune(0.4, -15.4, 7.6, 1, 0.9);
+    rolle(b, { x: 0, y: -39, w: 13.4, r: 5.2, tuch: LEDER, borte: stimme(BRONZE, 0.3), band: stimme(BRONZE, 0), stab: HOLZ.d, knauf: stimme(BRONZE, 0.2), seed: 31, zipfel: 6 }); b.licht(0, -16, 62, 1.1, undefined, WAID);
+    fussgras(b, -20, 20, 34, 23, 11);
+    return;
+  }
+  b.form(kurve([[-41, 9, 1], [-42, -20], [-38.6, -62], [-34, -88], [-18, -101], [4, -105.6], [24, -98.4], [35.6, -84], [39.4, -58], [42, -18], [41, 9, 1]]), { f: moos(3, -40, 4), rund: 14, ao: 0.3 });
+  b.wulst(glied([[-30, -90, 1.4], [-34, -60, 2.2], [-31, -22, 1.4]]), -0.7, 2, -0.3).wulst(glied([[28, -92, 1], [33, -70, 1.6], [31, -56, 1]]), -0.6, 1.6, -0.25);
+  b.grund(kurve([[-35.4, -24], [-36, -62], [-32, -67], [32, -68], [35.8, -63], [36, -25], [32, -21], [-32, -20]], true, 5), { f: (x, y) => mix3(hex('#2c3336'), hex('#475055'), fbm(x / 7, y / 6, 3, 7)), rund: 3, flach: -1, ao: 0 });
+  b.strich([[-35.4, -62, 1], [-32, -67, 1], [32, -68, 1], [35.6, -63, 1]], stimme(BRONZE, 0.1), { glanz: 0.7 }); b.strich([[-35.4, -24, 1], [-32, -20.4, 1], [32, -21, 1], [35.8, -25, 1]], stimme(BRONZE, -0.1), { glanz: 0.7 });
+  flechten(70, 36, 98, 4);
+  preis(b, 0, -32.2, zahl, 34.6, hex('#ffe6b4'), hex('#10151a'), 0.3);
+  rolle(b, { x: 0, y: -80, w: 27, r: 7, tuch: LEDER, borte: stimme(BRONZE, 0.3), band: stimme(BRONZE, 0), stab: HOLZ.d, knauf: stimme(BRONZE, 0.2), seed: 31, zipfel: 4.6 });
+  rune(-25, -9, 6.6, 1, 0.9); rune(25, -9, 6.6, 1, 0.9); rune(0, -8.6, 6.6, 1, 0.9);
+  b.licht(0, -8, 104, 1.1, undefined, WAID); b.licht(0, -46, 66, 0.35);
+  fussgras(b, -50, 50, 60, 23, 13);
+}
+
+// ---------------------------------------------------------------- Höhle: Tropfstein, Fellrolle mit Knochen, Leuchtpilze
+function pilz(b: Tafel, x: number, y: number, h: number, r: number, w: number): void {
+  b.form(glied([[x, y, r * 0.2], [x + w * h * 0.5, y - h * 0.5, r * 0.17], [x + w * h, y - h, r * 0.16]]), { f: hex('#a9d8cc'), rund: 1, ao: 0.4, aoR: 1.6 }).leuchte([0.08, 0.28, 0.26]);
+  const X = x + w * h, Y = y - h;
+  b.form(kurve([[X - r, Y + r * 0.16, 1], [X - r * 0.74, Y - r * 0.5], [X, Y - r * 0.82], [X + r * 0.74, Y - r * 0.5], [X + r, Y + r * 0.16, 1], [X, Y + r * 0.3]]), { f: hex('#4fb8ab'), rund: r * 0.5, ao: 0.4, aoR: 2, glanz: 0.4 }).leuchte((_u, v) => { const k = 0.3 + 0.75 * klemme((v - Y + r * 0.7) / r); return [TUERKIS[0] * k, TUERKIS[1] * k, TUERKIS[2] * k]; });
+}
+const HOEHLENSTEIN = ton('#6d6350', '#35302a', '#a59a7f'), HOEHLENGRAS: [RGB, RGB] = [hex('#3d4527'), hex('#7d8046')];
+const KNOCHEN = ton('#d8c9a4', '#8d7a56', '#f6ecd0');
+function knochen(b: Tafel, p0: P, p1: P, d: number): void {
+  b.form(glied([[...p0, d * 0.9], [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, d * 0.7], [...p1, d * 0.9]]), { f: fleck(KNOCHEN, 6, 5), rund: d * 0.8, ao: 0.5, aoR: 2 });
+  for (const [q, s] of [[p0, -1], [p1, 1]] as [P, number][]) { const w = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); for (const e of [-1, 1]) niete(b, q[0] + Math.cos(w) * s * d * 0.5 - Math.sin(w) * e * d, q[1] + Math.sin(w) * s * d * 0.5 + Math.cos(w) * e * d, d * 0.95, stimme(KNOCHEN, 0.2), 0.2); }
+}
+function tropf(b: Tafel, x: number, w: number, h: number, seed: number): void {
+  const p: Pt[] = [], q: Pt[] = [], z = (n: number) => hash2(n, seed, 5);
+  for (let i = 0; i <= 6; i++) { const v = i / 6, br = w * (1 - 0.93 * v ** 0.75) * (1 + 0.1 * Math.sin(i * 2.6 + seed)); p.push([x - br + (hash2(i, seed) - 0.5) * 1.6, -h * v]); q.unshift([x + br + (hash2(i, seed + 1) - 0.5) * 1.6, -h * v]); }
+  // Der Fuß läuft breit und ungleich in den Boden aus
+  const fuss: Pt[] = [[x + w * 1.24, 2.4 + 2 * z(1)], [x + w * 0.7, 5 + 2.4 * z(2)], [x + w * 0.1, 3.6 + 2 * z(3)], [x - w * 0.55, 5.4 + 2.2 * z(4)], [x - w * 1.22, 2 + 2 * z(5)]];
+  b.form(kurve([...p, ...q, ...fuss], true, 5), { f: (X, Y) => { const c = fleck(TROPF, seed, 5)(X, Y), n = glatt(-9, 5, Y + 3 * hash2(X | 0, seed)); return mix3(c, hex('#4a4232'), 0.8 * n); }, rund: w * 0.7, ao: 0.4, aoR: 4 });
+  for (let i = 1; i < 6; i++) { const y = (-h * i) / 6.4 + 2, br = w * (1 - 0.93 * (i / 6.4) ** 0.75); b.wulst(glied([[x - br, y - 1, 0.8], [x, y + 2, 1.4], [x + br, y - 1, 0.8]]), i % 2 ? 0.9 : -0.8, 1.3, i % 2 ? 0.12 : -0.26); }
+}
+function hoehle(b: Tafel, g: boolean, zahl: string): void {
+  const FELL = ton('#7d6248', '#3f2e22', '#b0906a'), haare = (x: number, y: number, w: number, r: number, n: number, seed: number) => { const z = zufall(seed); for (let i = 0; i < n; i++) { const X = x + (z() - 0.5) * 2 * w, Y = y + (z() - 0.5) * 1.7 * r; b.strich([[X, Y, 0.5], [X + (z() - 0.5) * 2, Y + 2.6, 0.2]], stimme(FELL, (z() - 0.4) * 2)); } };
+  if (!g) {
+    const bein = fleck(KNOCHEN, 6, 5);
+    for (const q of [-1, 1]) b.form(glied([[0, -20, 2.6], [q * 7, -30, 2.4], [q * 12.4, -44, 2], [q * 11, -56, 1.4], [q * 7.4, -63, 0.4]]), { f: bein, rund: 2, ao: 0.4, aoR: 2, win: 1.4 });
+    for (const q of [-1, 1]) b.form(glied([[q * 12.2, -46, 1.6], [q * 17, -53, 1.1], [q * 18.4, -60, 0.3]]), { f: bein, rund: 1.4, ao: 0.4, aoR: 1.6 });
+    b.form(glied([[-1, 6, 4], [0.6, -10, 3.4], [0, -23, 3.3]]), { f: bein, rund: 3, ao: 0.4, aoR: 2, win: 1.5 });
+    for (const y of [-19, -21.4, -23.8]) b.strich([[-3.6, y, 0.9], [0, y + 1, 1.1], [3.6, y - 0.4, 0.9]], SEIL, { ao: 0.4, aoR: 1 });
+    bodenschatten(b, 0, 23, 4.5); tropf(b, -10, 7, 15, 3); tropf(b, 9, 8, 11, 7);
+    rolle(b, { x: 0, y: -36.5, w: 14, r: 5.8, tuch: FELL, band: SEIL, stab: KNOCHEN.d, knauf: stimme(KNOCHEN, 0.3), borte: stimme(FELL, 0.8), seed: 41, zipfel: 8, glanz: 0.2 });
+    haare(0, -36.5, 13, 5.4, 60, 3); haare(0, -27, 12, 4, 34, 5);
+    for (const s of [-0.46, 0.46]) b.strich([[s * 14 - 0.5, -42.4, 1], [s * 14 + 0.8, -36.5, 1.25], [s * 14 - 0.5, -30.6, 1]], SEIL, { ao: 0.5, aoR: 1.4 });
+    pilz(b, -14, 4, 14, 6.6, -0.12); pilz(b, 14.6, 4.4, 9.4, 5, 0.2);
+    geroell(b, [[-18.6, 4.4, 3.2], [-8, 5.6, 3.6], [2.6, 5, 4.2], [11, 6, 3], [18.8, 4.6, 2.8], [-1.6, 7, 2]], HOEHLENSTEIN, 11, { von: -23, bis: 23, n: 30, f: HOEHLENGRAS, h: 9 });
+    pilz(b, -5, 5, 6.4, 3.6, 0.1);
+    b.licht(-15, -12, 76, 1.3, undefined, TUERKIS); b.licht(14, -6, 50, 1, undefined, TUERKIS);
+    return;
+  }
+  for (const x of [-40, 41]) bodenschatten(b, x, 21, 4.5);
+  tropf(b, -39, 12, 104, 4); tropf(b, 40, 11.4, 97, 9); tropf(b, -49, 6.4, 30, 3); tropf(b, 50, 6.4, 38, 6);
+  b.grund(kurve([[-35, -18, 1], [-26, -21], [-10, -17.4], [6, -20.4], [22, -17], [36, -19.6, 1], [34.4, -40], [36.6, -72, 1], [14, -69.6], [-8, -72.4], [-36.4, -70, 1], [-34.4, -46]], true, 4), { f: (x, y) => mix3(hex('#6a4c34'), hex('#3a281c'), klemme(fbm(x / 9, y / 9, 3, 5) * 0.9 + 0.3 * Math.hypot(x / 34, (y + 45) / 28))), rund: 3, ao: 0.6, aoR: 4 });
+  for (const [x, y, X, Y] of [[-35.2, -69, -39, -73], [35.4, -71, 39, -75], [-33.6, -19.4, -41, -16], [34.8, -20.6, 42, -17]]) b.strich([[x, y, 1], [X, Y, 1.1]], SEIL, { ao: 0.4, aoR: 1.2 });
+  preis(b, 0, -32.6, zahl, 34.6, hex('#f4e6c0'), hex('#1a100a'), 0.3, [0.95, 0.9, 0.66]);
+  rolle(b, { x: 0, y: -82, w: 27, r: 7.4, tuch: FELL, band: SEIL, stab: KNOCHEN.d, knauf: stimme(KNOCHEN, 0.3), borte: stimme(FELL, 0.8), seed: 41, zipfel: 3, glanz: 0.2 });
+  haare(0, -82, 26, 7, 120, 3);
+  knochen(b, [-41, -93], [42, -95], 2.4);
+  for (const s of [-1, 1]) b.strich([[s * 15 - 0.5, -96, 1.1], [s * 15 + 0.8, -84, 1.4], [s * 15 - 0.5, -74.6, 1.1]], SEIL, { ao: 0.5, aoR: 1.4 });
+  pilz(b, -45, 4, 23, 9.6, -0.1); pilz(b, 46, 4.4, 16, 7.6, 0.12);
+  geroell(b, [[-54, 4.6, 3.6], [-46, 6, 4.6], [-35, 5.4, 5], [-27, 6.2, 3], [28, 5.6, 3.6], [37, 6, 5.2], [47, 5.6, 4.4], [55, 4.6, 3]], HOEHLENSTEIN, 21);
+  for (const [v, h, n] of [[-59, -20, 28], [22, 60, 28]]) geroell(b, [], HOEHLENSTEIN, n + h, { von: v, bis: h, n, f: HOEHLENGRAS, h: 11 });
+  pilz(b, -31, 5.4, 11.6, 6, 0.12); pilz(b, 34, 5.6, 8.4, 4.8, -0.1);
+  b.licht(-44, -20, 120, 1.3, undefined, TUERKIS); b.licht(44, -12, 100, 1.2, undefined, TUERKIS);
+}
+
+// ---------------------------------------------------------------- Mine: Stempel und Kappe mit Eisenband, Sackleinen, Grubenlampe
+function mine(b: Tafel, g: boolean, zahl: string): void {
+  const alt = ton('#7a5636', '#3c281a', '#b08455'), eisenband = (x: number, y: number, w: number) => { b.form([[x - w, y - 2.2], [x + w, y - 2.2], [x + w, y + 2.2], [x - w, y + 2.2]], { f: fleck(EISEN, 9, 4), rund: 1.4, glanz: 0.6, ao: 0.5, aoR: 1.6 }); niete(b, x, y, 1.1, stimme(EISEN, 0.7)); };
+  if (!g) {
+    balken(b, [-1, 8], [0, -59], 4.4, 33, { ton: alt });
+    b.form(kurve([[-4.4, -58, 1], [-3, -62.6, 1], [4, -61.6, 1], [4.4, -58, 1]]), { f: stimme(HOLZ_FRISCH, 0.1), rund: 1.6, ao: 0 });
+    eisenband(-0.6, -9, 5.4); eisenband(0, -53.6, 5.2);
+    rolle(b, { x: 0, y: -37.4, w: 14.6, r: 5.8, tuch: SACK, band: SEIL_D, stab: EISEN.g, knauf: stimme(EISEN, 0.5), borte: hex('#c94f2c'), seed: 51, zipfel: 9.6, weben: 1.6 });
+    balken(b, [2, -50], [18, -54.6], 1.3, 5, { ton: EISEN });
+    laterne(b, 17, -54, 1.12, BRONZE, [1, 0.72, 0.3], 84, 1.35);
+    for (const [x, r, s] of [[-9, 4.6, 1], [7, 5.4, 2], [12.6, 3, 3], [-14, 2.8, 4]]) b.form(kurve([[x - r, 7], [x - r * 0.8, 2 - r * 0.6], [x, 3 - r * 1.3, 1], [x + r * 0.8, 2 - r * 0.4], [x + r, 7]]), { f: fleck(ton('#5d5048', '#2c2420', '#97826e'), s, 3), rund: 2.4, ao: 0.4, aoR: 2 });
+    return;
+  }
+  for (const s of [-1, 1]) balken(b, [s * 35, 9], [s * 33, -92], 5, 33 + s, { ton: alt });
+  for (const s of [-1, 1]) balken(b, [s * 33, -72], [s * 20, -90], 2.6, 38 + s, { ton: alt, lk: 0.8 });
+  b.grund(kurve([[-41, -18, 1], [-41, -70, 1], [41, -71, 1], [41, -19, 1]], true, 4), { f: quer(17, alt), rund: 2.4, ao: 0.6, aoR: 3, win: 0 });
+  for (const y of [-53, -36]) b.wulst(glied([[-41, y, 0.7], [41, y - 0.6, 0.7]]), -0.9, 0.9, -0.5);
+  b.platte(kurve([[-35.6, -23, 1], [-35.6, -65, 1], [35.6, -66, 1], [35.6, -24, 1]], true, 4), { f: (x, y) => mix3(hex('#231a14'), hex('#40322a'), fbm(x / 12, y / 4, 3, 4)), hoch: -0.7, fuge: 0.5 });
+  preis(b, 0, -32.8, zahl, 34.6, hex('#ffe2a6'), hex('#0f0a07'), 0.32);
+  rolle(b, { x: 0, y: -80.4, w: 25, r: 6.8, tuch: SACK, band: SEIL_D, stab: EISEN.g, knauf: stimme(EISEN, 0.5), borte: hex('#c94f2c'), seed: 51, zipfel: 4, weben: 1.8 });
+  balken(b, [-46, -95], [47, -96.4], 5.4, 44, { ton: alt });
+  for (const s of [-1, 1]) { eisenband(s * 33, -95.6, 6.4); eisenband(s * 34.6, -9, 6.2); }
+  laterne(b, 45, -91, 1.36, BRONZE, [1, 0.72, 0.3], 130, 1.35);
+  for (const [x, r, s] of [[-46, 7, 1], [-28, 5, 2], [29, 6, 3], [46, 8, 4], [40, 4, 5]]) b.form(kurve([[x - r, 8], [x - r * 0.8, 2 - r * 0.6], [x, 3 - r * 1.2, 1], [x + r * 0.8, 2 - r * 0.4], [x + r, 8]]), { f: fleck(ton('#5d5048', '#2c2420', '#97826e'), s, 3), rund: 3, ao: 0.4, aoR: 2 });
+}
+
+// ---------------------------------------------------------------- Eisenstollen: genietetes Eisen, Rolle aus Lamellen, Glut dahinter
+function lamellen(b: Tafel, x: number, y: number, w: number, r: number): void {
+  if (lage.offen) return;
+  // Rolltor: Walze aus Eisenlatten, unten hängt die erste Latte heraus
+  b.form([[x - w * 0.95, y], [x + w * 0.95, y], [x + w * 0.95, y + r + 4.6], [x - w * 0.95, y + r + 4.6]], { f: fleck(EISEN, 7, 4), rund: 1.6, ao: 0.4, aoR: 2, glanz: 0.5 });
+  b.strich([[x - w * 0.93, y + r + 3.8, 0.7], [x + w * 0.93, y + r + 3.8, 0.7]], hex('#ff8a34')).leuchte([0, 0, 0], 0);
+  b.form(glied([[x - w * 0.9, y + r + 3.9, 0.6], [x + w * 0.9, y + r + 3.9, 0.6]]), { f: hex('#ff9a3c'), rund: 0.6, ao: 0 }).leuchte([0.95, 0.42, 0.1]);
+  b.form(glied([[x - w, y, r], [x + w, y, r]]), { f: fleck(EISEN, 3, 5, 1.6), rund: r * 0.95, ao: 0.6, aoR: 3, glanz: 0.75, win: 0 });
+  for (const v of [-0.62, -0.2, 0.24, 0.66]) b.wulst(glied([[x - w, y + r * v, 0.5], [x + w, y + r * v, 0.5]]), -1, 0.7, -0.7);
+  for (const s of [-1, 1]) { b.form(kurve(Array.from({ length: 12 }, (_v, i): Pt => [x + s * (w + 0.8) + Math.cos((i / 12) * 6.283) * r * 0.42, y + Math.sin((i / 12) * 6.283) * r * 1.16])), { f: fleck(ROST, 4, 4), rund: 1.4, glanz: 0.6, ao: 0.5, aoR: 2 }); niete(b, x + s * (w + 1.2), y, r * 0.3, stimme(EISEN, 0.8)); }
+}
+function kette(b: Tafel, p0: P, p1: P, durch: number, n: number): void {
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = p0[0] + (p1[0] - p0[0]) * t, y = p0[1] + (p1[1] - p0[1]) * t + durch * 4 * t * (1 - t), w = Math.atan2(p1[1] - p0[1] + durch * 4 * (1 - 2 * t), p1[0] - p0[0]), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / n * 0.62, c = Math.cos(w) * l, s = Math.sin(w) * l;
+    if (i % 2) b.strich([[x - c, y - s, 0.85], [x + c, y + s, 0.85]], stimme(EISEN, 0.35), { glanz: 0.8, ao: 0.4, aoR: 1 });
+    else { const nx = -s / l * 1.7, ny = c / l * 1.7; for (const q of [-1, 1]) b.strich([[x - c, y - s, 0.6], [x + nx * q, y + ny * q, 0.7], [x + c, y + s, 0.6]], stimme(EISEN, q < 0 ? 0.5 : -0.1), { glanz: 0.8, ao: 0.3, aoR: 1 }); }
+  }
+}
+function eisen(b: Tafel, g: boolean, zahl: string): void {
+  const blech = fleck(EISEN, 11, 9, 1.7), rost = (x: number, y: number): RGB => mix3(blech(x, y), hex('#6b4030'), 0.55 * glatt(0.52, 0.72, fbm(x / 9, y / 13, 3, 8)));
+  if (!g) {
+    b.form(kurve([[-11, 8, 1], [-9, -2, 1], [9, -2, 1], [11, 8, 1]]), { f: rost, rund: 2, glanz: 0.5, ao: 0.4 });
+    b.form([[-4, 2], [-3.6, -57], [3.6, -57], [4, 2]], { f: rost, rund: 2, glanz: 0.55, ao: 0.4, aoR: 3 });
+    for (const y of [-51, -25, -15]) niete(b, 0, y, 1.1, stimme(EISEN, 0.8));
+    b.form([[-14, -52.4], [14, -52.4], [14, -56], [-14, -56]], { f: blech, rund: 1.4, glanz: 0.7, ao: 0.5, aoR: 2 });
+    for (const q of [-1, 1]) b.form([[q * 13 - 1.6, -53], [q * 13 + 1.6, -53], [q * 13 + 1.2, -40], [q * 13 - 1.2, -40]], { f: rost, rund: 1, glanz: 0.6, ao: 0.3, aoR: 1.4 });
+    b.form(kurve([[-3.4, -56, 1], [0, -64, 1], [3.4, -56, 1]]), { f: blech, rund: 1.4, glanz: 0.8, ao: 0.3 });
+    lamellen(b, 0, -40, 14, 6);
+    kette(b, [15, -40], [15.6, -12], 0, 9); b.form(kurve([[12.8, -12, 1], [18.4, -12, 1], [17.6, -4, 1], [13.6, -4, 1]]), { f: blech, rund: 1.4, glanz: 0.7, ao: 0.4, aoR: 1.4 });
+    // Glut im Fuß
+    b.form([[-6.4, 1.4], [-6, -0.6], [6, -0.6], [6.4, 1.4]], { f: hex('#ff8a30'), rund: 0.8, ao: 0 }).leuchte([1, 0.44, 0.1]);
+    b.licht(0, -27, 56, 1.7, undefined, GLUT); b.licht(0, 1, 44, 1.4, undefined, GLUT);
+    return;
+  }
+  for (const s of [-1, 1]) { b.form(kurve([[s * 33 - 9, 9, 1], [s * 33 - 7, 0, 1], [s * 33 + 7, 0, 1], [s * 33 + 9, 9, 1]]), { f: rost, rund: 2, glanz: 0.5, ao: 0.4 }); b.form([[s * 33 - 4.6, 3], [s * 33 - 4.2, -98], [s * 33 + 4.2, -98], [s * 33 + 4.6, 3]], { f: rost, rund: 2.2, glanz: 0.55, ao: 0.4, aoR: 3 }); }
+  b.grund([[-38, -17], [-39.4, -19], [-39.4, -70], [-38, -72], [38, -72], [39.4, -70], [39.4, -19], [38, -17]], { f: rost, rund: 2.6, glanz: 0.5, ao: 0.6, aoR: 4, win: 0.2 });
+  b.form([[-35.2, -23], [-35.2, -66], [35.2, -66], [35.2, -23]], { f: fleck(ton('#2c2a2e', '#141216', '#4c464a'), 6, 7), rund: 1.6, flach: -0.8, ao: 0, glanz: 0.35 });
+  for (const s of [-1, 1]) for (const y of [-20, -34, -55, -69]) niete(b, s * 37.3, y, 1.25, stimme(EISEN, 0.8));
+  for (const x of [-22, -7.4, 7.4, 22]) for (const y of [-20, -69]) niete(b, x, y, 1.1, stimme(EISEN, 0.7));
+  // Zahl aus dem Blech geschnitten, dahinter Glut
+  preis(b, 0, -32, zahl, 34.6, hex('#ffc468'), hex('#0a0606'), 0.95, [1, 0.6, 0.2], -1);
+  lamellen(b, 0, -85, 27, 7.4);
+  b.form([[-41, -96.4], [-41, -102], [41, -102], [41, -96.4]], { f: rost, rund: 2, glanz: 0.6, ao: 0.6, aoR: 3 });
+  for (const s of [-1, 1]) { niete(b, s * 33, -99.2, 1.7, stimme(EISEN, 0.8)); b.form(kurve([[s * 33 - 5, -102, 1], [s * 33, -110, 1], [s * 33 + 5, -102, 1]]), { f: blech, rund: 2, glanz: 0.8, ao: 0.3 }); }
+  kette(b, [-41, -99], [-43, -40], 0, 15); kette(b, [41, -99], [43, -34], 0, 16);
+  for (const s of [-1, 1]) b.form(kurve([[s * 43 - 3.4, s < 0 ? -40 : -34, 1], [s * 43 + 3.4, s < 0 ? -40 : -34, 1], [s * 43 + 2.6, s < 0 ? -30 : -24, 1], [s * 43 - 2.6, s < 0 ? -30 : -24, 1]]), { f: blech, rund: 1.6, glanz: 0.7, ao: 0.4, aoR: 1.4 });
+  b.licht(8, -46, 66, 1.0, undefined, GLUT); b.licht(-26, -74, 46, 1.1, undefined, GLUT); b.licht(26, -74, 46, 1.1, undefined, GLUT); b.licht(-33, 2, 46, 0.7, undefined, GLUT); b.licht(33, 2, 46, 0.7, undefined, GLUT);
+}
+
+// ---------------------------------------------------------------- Kristallhöhle: geschliffene Platte im Fels, Silbertuch, eigenes Licht
+function fels(b: Tafel, x: number, y: number, w: number, h: number, seed: number): void {
+  const r = zufall(seed), p: P[] = [[x - w, y]], n = 6;
+  for (let i = 0; i <= n; i++) p.push([x - w * 0.92 + (i / n) * w * 1.84 + (r() - 0.5) * w * 0.16, y - h * (0.45 + 0.6 * Math.sin((i / n) * 2.9 + 0.12)) * (0.8 + r() * 0.35)]);
+  p.push([x + w, y]);
+  b.form(p, { f: fleck(FELS, seed, 6), rund: 3, ao: 0.4, aoR: 4 });
+  for (let i = 1; i < n; i++) b.wulst(glied([[p[i + 1][0], p[i + 1][1], 0.5], [p[i + 1][0] + (r() - 0.5) * 8, y, 1]]), i % 2 ? -0.9 : 0.8, 1.4, i % 2 ? -0.35 : 0.2);
+}
+function kristallhoehle(b: Tafel, g: boolean, zahl: string): void {
+  const TUCH = ton('#4a5c94', '#232c56', '#95acdc'), C: RGB = [0.36, 0.82, 1];
+  const platte = (p: P[], hell: number) => {
+    b.form(p, { f: (x, y) => mix3(hex('#1d5c92'), hex('#8fe4f6'), klemme(fbm(x / 10 + y / 16, y / 30, 3, 6) * 1.1 - 0.12)), rund: 3, glanz: 0.9, ao: 0.4, aoR: 4, win: 1.2 }).leuchte((x, y) => { const k = hell * (0.4 + 0.9 * fbm(x / 9 + y / 14, y / 22, 3, 6)); return [C[0] * k, C[1] * k, C[2] * k]; });
+  };
+  if (!g) {
+    kristall(b, { x: -1, y: 4, h: 64, b: 9.4, seed: 3, neig: 0.03, k: 0.8 });
+    rolle(b, { x: 0, y: -36, w: 14.4, r: 5.6, tuch: TUCH, borte: stimme(SILBER, 0.9), band: stimme(SILBER, 0.6), stab: SILBER.g, knauf: stimme(SILBER, 0.9), seed: 61, zipfel: 9.6 });
+    fels(b, 0, 9, 17, 14, 4);
+    kristall(b, { x: 14, y: 5, h: 19, b: 3.4, seed: 5, neig: 0.3, k: 0.9 }); kristall(b, { x: -14, y: 6, h: 14, b: 2.8, seed: 8, neig: -0.34, k: 0.9 });
+    geroell(b, [[-16, 7, 3], [-8, 8, 3.8], [1.6, 7.6, 3], [9.6, 8.2, 4], [17.4, 7, 2.8]], FELS, 6);
+    b.licht(0, -54, 46, 0.7, undefined, C); b.licht(0, -8, 44, 0.5, undefined, C);
+    return;
+  }
+  kristall(b, { x: -39, y: 5, h: 104, b: 8, seed: 13, neig: -0.06, k: 0.75 }); kristall(b, { x: 40, y: 5, h: 90, b: 7.4, seed: 17, neig: 0.07, k: 0.75 });
+  platte([[-36, -12], [-40.4, -26], [-38.6, -66], [-32, -73], [32, -74], [39.4, -65], [40.4, -24], [35, -12]], 0.3);
+  b.grund([[-33.6, -20], [-35.6, -28], [-34.6, -62], [-31, -67], [31, -67.6], [35, -61], [35.6, -26], [32.4, -20]], { f: (x, y) => mix3(hex('#0e2450'), hex('#1f4a84'), fbm(x / 9, y / 12, 3, 9)), rund: 2, flach: -0.8, ao: 0, glanz: 0.6 });
+  preis(b, 0, -31.6, zahl, 34.6, hex('#e9fdff'), hex('#071430'), 0.75, [0.72, 0.95, 1]);
+  rolle(b, { x: 0, y: -86, w: 27, r: 7, tuch: TUCH, borte: stimme(SILBER, 0.9), band: stimme(SILBER, 0.6), stab: SILBER.g, knauf: stimme(SILBER, 0.9), seed: 61, zipfel: 5.4 });
+  fels(b, 0, 10, 48, 21, 4);
+  kristall(b, { x: 45, y: 7, h: 34, b: 5, seed: 5, neig: 0.3, k: 0.9 }); kristall(b, { x: -46, y: 7, h: 27, b: 4.4, seed: 8, neig: -0.34, k: 0.9 }); kristall(b, { x: -39, y: 8, h: 16, b: 3, seed: 9, neig: -0.2, k: 0.9 });
+  geroell(b, [[-47, 8, 4], [-36, 9, 5], [-24, 8.6, 3.6], [-10, 9.4, 5], [4, 8.8, 3.4], [16, 9.4, 4.8], [29, 8.8, 4], [40, 9.2, 5], [50, 8, 3]], FELS, 9);
+  b.licht(0, -46, 74, 0.5, undefined, C); b.licht(0, -96, 56, 0.5, undefined, C); b.licht(0, -6, 60, 0.5, undefined, C);
+}
+
+export type Art = 'wald' | 'nil' | 'sengoku' | 'britannien' | 'hoehle' | 'mine' | 'eisen' | 'kristall';
+const MALER: Record<Art, (b: Tafel, g: boolean, zahl: string) => void> = { wald, nil, sengoku, britannien, hoehle, mine, eisen, kristall: kristallhoehle };
+export const ARTEN = Object.keys(MALER) as Art[];
+export function schild(art: Art, gross: boolean, zahl = '40', fein = 3): Tafel {
+  const b = gross ? new Tafel(124, 122, 14, fein) : new Tafel(66, 72, 12, fein);
+  MALER[art](b, gross, zahl);
+  return b;
+}
+void seilbund; void druse; void muenze; void STEIN;

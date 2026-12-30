@@ -1,0 +1,168 @@
+// Figurenmaler: Formen aus einer Haltung -> Höhenfeld -> Licht -> Pinselzüge -> Zielgröße. Für alle Figuren nutzbar.
+// Koordinaten in Zielpixeln, Ursprung = Fußpunkt, y nach oben negativ, Figur blickt nach rechts; die Spiegelung geschieht
+// beim Rastern, das Licht bleibt dadurch in jeder Blickrichtung auf derselben Bildseite.
+import { Bild, type RGB, klemme, mix, mix3, glatt, hex, fbm, rausch, skaliere, weich } from '../../lib';
+import { uebermale } from '../pinsel';
+
+export type Zeit = 'abend' | 'nacht' | 'menue';
+export interface Stueck { bild: Bild; fx: number; fy: number }
+export type P2 = [number, number]; export type P3 = [number, number, number];
+/** Form = Liste von Vielecken (Vereinigung) in Figurkoordinaten. */
+export type Form = P2[][];
+export const S = 8;
+export const dreh = (p: P2, w: number): P2 => [p[0] * Math.cos(w) - p[1] * Math.sin(w), p[0] * Math.sin(w) + p[1] * Math.cos(w)];
+export const plus = (a: P2, b: P2): P2 => [a[0] + b[0], a[1] + b[1]];
+export const misch = (a: P2, b: P2, t: number): P2 => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+const cr = (a: number, b: number, c: number, d: number, t: number) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+
+/** Geschlossene weiche Fläche; dritter Wert 1 = Ecke. */
+export function fl(p: (P2 | P3)[]): Form {
+  const n = p.length, o: P2[] = [];
+  for (let i = 0; i < n; i++) {
+    const b = p[i], c = p[(i + 1) % n]; let a = p[(i + n - 1) % n], d = p[(i + 2) % n];
+    if (b[2]) a = [2 * b[0] - c[0], 2 * b[1] - c[1]]; if (c[2]) d = [2 * c[0] - b[0], 2 * c[1] - b[1]];
+    for (let k = 0; k < 8; k++) { const t = k / 8; o.push([cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t)]); }
+  }
+  return [o];
+}
+/** Offene weiche Kurve als Punktliste [x, y, r]. */
+export function bahn(p: P3[], n = 7): P3[] {
+  const o: P3[] = [];
+  for (let i = 0; i < p.length - 1; i++) { const b = p[i], c = p[i + 1], a = p[i - 1] ?? [2 * b[0] - c[0], 2 * b[1] - c[1], b[2]], d = p[i + 2] ?? [2 * c[0] - b[0], 2 * c[1] - b[1], c[2]];
+    for (let k = 0; k < n; k++) { const t = k / n; o.push([cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), Math.max(0.05, cr(a[2], b[2], c[2], d[2], t))]); } }
+  o.push(p[p.length - 1]); return o;
+}
+/** Runder Zug mit wechselnder Dicke (Glied, Stab, Falte). */
+export function ro(p: P3[], n = 7): Form {
+  const q = bahn(p, n), f: Form = [];
+  for (let i = 0; i < q.length; i++) { const [x, y, r] = q[i], k: P2[] = []; const m = r < 0.5 ? 6 : 14; for (let j = 0; j < m; j++) { const w = j / m * 6.2832; k.push([x + Math.cos(w) * r, y + Math.sin(w) * r]); } f.push(k);
+    if (i) { const [a, b, s] = q[i - 1], dx = x - a, dy = y - b, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; f.push([[a + nx * s, b + ny * s], [x + nx * r, y + ny * r], [x - nx * r, y - ny * r], [a - nx * s, b - ny * s]]); } }
+  return f;
+}
+/** Zotteln entlang einer Linie: spitze Büschel, die in Richtung w fallen. */
+export function zott(linie: P2[], lang: number, breit: number, w: number, seed: number, dichte = 1): Form {
+  const f: Form = []; let j = 0;
+  for (let i = 0; i < linie.length - 1; i++) { const L = Math.hypot(linie[i + 1][0] - linie[i][0], linie[i + 1][1] - linie[i][1]), n = Math.max(1, Math.round(L / breit * dichte));
+    for (let k = 0; k < n; k++, j++) { const p = misch(linie[i], linie[i + 1], (k + 0.5) / n), R = rausch(j * 7.3, seed, seed), l = lang * (0.45 + R * 0.95), a = w + (rausch(j * 3.1, seed + 9, 3) - 0.5) * 0.9, d: P2 = [Math.cos(a), Math.sin(a)], q: P2 = [-d[1], d[0]], b = breit * 0.62;
+      f.push(fl([[p[0] - d[0] * b + q[0] * b, p[1] - d[1] * b + q[1] * b], [p[0] + d[0] * l * 0.5 + q[0] * b * 0.55, p[1] + d[1] * l * 0.5 + q[1] * b * 0.55], [p[0] + d[0] * l, p[1] + d[1] * l, 1], [p[0] + d[0] * l * 0.45 - q[0] * b * 0.7, p[1] + d[1] * l * 0.45 - q[1] * b * 0.7], [p[0] - d[0] * b - q[0] * b, p[1] - d[1] * b - q[1] * b]])[0]); } }
+  return f;
+}
+export const zus = (...f: Form[]): Form => f.flat();
+
+/** Zwei-Glied-Kette: Lage des Knies/Ellenbogens; vor = +1 beugt nach vorn (rechts). */
+export function knie(a: P2, b: P2, l1: number, l2: number, vor: number): P2 {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.02) || 0.01, c = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - c * c)), D = Math.hypot(dx, dy) || 1;
+  const ux = dx / D, uy = dy / D; return [a[0] + ux * c + uy * h * vor, a[1] + uy * c - ux * h * vor];
+}
+export interface Fuss { x: number; y: number; w: number; auf: number }
+/** Schritt: Fußknöchel samt Sohlenwinkel. A = halbe Schrittlänge, Standanteil 0.6. */
+export function schritt(ph: number, A: number, hub: number, kn = 3): Fuss {
+  const u = ((ph % 1) + 1) % 1, D = 0.6; let x: number, w = 0, y = -kn, auf = 0;
+  if (u < D) { x = A * (1 - 2 * u / D); w = -0.34 * (1 - glatt(0, 0.1, u)); const a = glatt(0.36, D, u); w += a * 0.85; x += a * 1.8; y -= a * 3.6; }
+  else { const t = (u - D) / (1 - D), g = t * t * (3 - 2 * t); x = mix(-A + 1.8, A, g); w = mix(0.85, -0.34, glatt(0.05, 0.85, t)); y = -kn - 3.6 * (1 - glatt(0, 0.7, t)) - hub * Math.sin(Math.PI * t) ** 1.2; auf = Math.sin(Math.PI * t); }
+  return { x, y, w, auf };
+}
+
+// ------------------------------------------------------------------------------------------------------------- Licht
+interface Licht { key: [number, number, number]; kf: RGB; schatten: RGB; himmel: RGB; boden: RGB; saum: RGB; sk: number; sb: number; dunst: RGB; dk: number; hart: [number, number] }
+const n3 = (x: number, y: number, z: number): [number, number, number] => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+export const LICHT: Record<Zeit, Licht> = {
+  abend: { key: n3(0.8, -0.5, 0.34), kf: [1.42, 0.98, 0.5], schatten: [0.36, 0.3, 0.36], himmel: [0.06, 0.1, 0.18], boden: [0.32, 0.18, 0.05], saum: hex('#ffc064'), sk: 1.2, sb: 1.55, dunst: hex('#c79a78'), dk: 0.03, hart: [0.48, 0.66] },
+  nacht: { key: n3(0.62, -0.7, 0.32), kf: [0.42, 0.6, 0.72], schatten: [0.17, 0.22, 0.34], himmel: [0.05, 0.1, 0.17], boden: [0.02, 0.05, 0.06], saum: hex('#a9d3d8'), sk: 0.9, sb: 0.95, dunst: hex('#2f5a6e'), dk: 0.05, hart: [0.36, 0.6] },
+  menue: { key: n3(0.78, -0.5, 0.38), kf: [0.9, 0.77, 0.56], schatten: [0.56, 0.56, 0.64], himmel: [0.14, 0.18, 0.24], boden: [0.2, 0.17, 0.08], saum: hex('#fff0c4'), sk: 0.75, sb: 1, dunst: hex('#c4cabd'), dk: 0.19, hart: [0.3, 0.62] },
+};
+export interface Feuer { seite: 1 | -1; k: number }
+export interface Teil {
+  f: Form; farbe: RGB | ((x: number, y: number) => RGB); rund?: number; glanz?: number; falten?: { p: P3[]; k: number }[]; auf?: { f: Form; farbe: RGB; a?: number }[];
+  ri?: number | ((x: number, y: number) => number); strich?: [number, number]; ton?: number; schatten?: number; hell?: number; tief?: number; kette?: boolean; fell?: number;
+}
+export class Maler {
+  readonly k: number; readonly z: Bild; readonly W: number; readonly H: number; n = 0; fertigAugen?: () => void;
+  constructor(readonly zeit: Zeit, readonly blick: 1 | -1, readonly fx: number, readonly fy: number, w: number, h: number, readonly o: { feuer?: Feuer; saum?: RGB; sk?: number; key?: number; keyFarbe?: RGB; tief?: number; skizze?: boolean; mass?: number } = {}) { this.k = o.mass ?? 1; this.W = w * S; this.H = h * S; this.z = new Bild(this.W, this.H); }
+  private X(x: number) { return (this.fx + x * this.blick * this.k) * S; }
+  private Y(y: number) { return (this.fy + y * this.k) * S; }
+  /** Maske einer Form im Ausschnitt b (x0,y0,w,h). */
+  private maske(f: Form, b: number[], wert = 1, m = new Float32Array(b[2] * b[3])): Float32Array {
+    for (const p of f) { let y0 = 1e9, y1 = -1e9; const n = p.length, xs = p.map((q) => this.X(q[0]) - b[0]), ys = p.map((q) => this.Y(q[1]) - b[1]); for (const y of ys) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      for (let y = Math.max(0, Math.ceil(y0 - 0.5)); y <= Math.min(b[3] - 1, Math.floor(y1 - 0.5)); y++) { const c = y + 0.5, s: [number, number][] = [];
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n; if ((ys[i] <= c) !== (ys[j] <= c)) s.push([xs[i] + (c - ys[i]) / (ys[j] - ys[i]) * (xs[j] - xs[i]), ys[i] < ys[j] ? 1 : -1]); }
+        s.sort((a, d) => a[0] - d[0]); let w = 0; for (let i = 0; i < s.length - 1; i++) { w += s[i][1]; if (!w) continue; for (let x = Math.max(0, Math.ceil(s[i][0] - 0.5)); x <= Math.min(b[2] - 1, Math.floor(s[i + 1][0] - 0.5)); x++) m[y * b[2] + x] = wert; } } }
+    return m;
+  }
+  private kasten(f: Form, rand: number): number[] {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of f) for (const q of p) { const x = this.X(q[0]), y = this.Y(q[1]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    x0 = Math.max(0, Math.floor(x0 - rand)); y0 = Math.max(0, Math.floor(y0 - rand)); return [x0, y0, Math.max(1, Math.min(this.W, Math.ceil(x1 + rand)) - x0), Math.max(1, Math.min(this.H, Math.ceil(y1 + rand)) - y0)];
+  }
+  teil(t: Teil): void {
+    const L = LICHT[this.zeit], b = this.kasten(t.f, 14), [bx, by, w, h] = b, m = this.maske(t.f, b), nr = ++this.n;
+    if (this.o.skizze) { for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (m[i]) this.z.punkt(x + bx, y + by, [0, 0, 0]); return; }
+    // Höhenfeld: gewölbt vom Rand, geglättet, Falten eingedrückt
+    const d = abstand(m, w, h), R = (t.rund ?? 4) * S; let hf = new Float32Array(w * h);
+    for (let i = 0; i < hf.length; i++) { const q = 1 - Math.min(d[i], R) / R; hf[i] = R * Math.sqrt(1 - q * q); }
+    hf = kasten2(hf, w, h, Math.max(1, Math.round(R * 0.12)));
+    for (const f of t.falten ?? []) this.falte(hf, b, f.p, f.k * S);
+    // Farbe der Oberfläche mit Auflagen
+    const alb = new Float32Array(w * h * 3), fest = Array.isArray(t.farbe) ? t.farbe : null;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (m[i]) { const c = fest ?? (t.farbe as any)(((x + bx) / S - this.fx) * this.blick / this.k, ((y + by) / S - this.fy) / this.k); alb[i * 3] = c[0]; alb[i * 3 + 1] = c[1]; alb[i * 3 + 2] = c[2]; }
+    for (const u of t.auf ?? []) { const q = this.maske(u.f, b), a = u.a ?? 1; for (let i = 0; i < q.length; i++) if (q[i]) for (let c = 0; c < 3; c++) alb[i * 3 + c] = mix(alb[i * 3 + c], u.farbe[c], a); }
+    if (this.zeit === 'nacht') for (let i = 0; i < alb.length; i += 3) { const g = alb[i] * 0.34 + alb[i + 1] * 0.5 + alb[i + 2] * 0.16; for (let c = 0; c < 3; c++) alb[i + c] = mix(alb[i + c], g, 0.3); } // nachts verblassen Farben
+    // Licht
+    const e = new Bild(w, h), F = this.o.feuer, kk = this.o.key ?? 1, kf = this.o.keyFarbe ?? L.kf, hell = t.hell ?? 1, tief = (t.tief ?? 1) * (this.o.tief ?? 1);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { if (!m[i]) continue;
+      const gx = ((hf[i + (x < w - 1 ? 1 : 0)] - hf[i - (x ? 1 : 0)]) * 0.5) * 0.85, gy = ((hf[i + (y < h - 1 ? w : 0)] - hf[i - (y ? w : 0)]) * 0.5) * 0.85, l = 1 / Math.sqrt(gx * gx + gy * gy + 1), nx = -gx * l, ny = -gy * l, nz = l;
+      const px = (x + bx) / S, py = (y + by) / S, ra = fbm(px * 0.32, py * 0.22, 2, 40 + nr) - 0.5; let kd = nx * L.key[0] + ny * L.key[1] + nz * L.key[2];
+      if (t.kette) kd += ((Math.sin(px * 5.2) * Math.sin(py * 5.6 + Math.round(px * 1.65) * 3.14)) * 0.5) * 0.42;
+      const K = glatt(L.hart[0], L.hart[1], kd + ra * 0.24) * (0.72 + 0.4 * klemme(kd)) * kk * hell, U = klemme(-ny * 0.6 - nx * 0.5 + 0.25), B = klemme(ny * 0.8 - nx * 0.15 + 0.05), hoch = glatt(-2, -46, (y + by) / S - this.fy), kern = 0.84 + 0.22 * glatt(-0.75, 0.3, kd);
+      let fr = 0; if (F) { const fd = nx * F.seite * 0.86 + ny * -0.05 + nz * 0.42; fr = glatt(0.3, 0.72, fd + ra * 0.2) * F.k; }
+      const sp = t.glanz ? t.glanz * (glatt(0.86, 0.97, kd + ra * 0.12) + 0.35 * glatt(0.5, 0.8, -nx * 0.6 - ny * 0.6 + nz * 0.2)) : 0;
+      for (let c = 0; c < 3; c++) { const s = (L.schatten[c] * (1 + ra * (c === 0 ? 0.7 : c === 1 ? -0.1 : -0.5)) * kern * (0.72 + 0.28 * hoch) + L.himmel[c] * U + L.boden[c] * B) * tief; const a = alb[i * 3 + c]; e.d[i * 4 + c] = a * (s + kf[c] * K) + fr * a * [1.35, 0.68, 0.26][c] + sp * L.kf[c] * 0.55 + (L.himmel[c] * 0.14 * U); }
+      e.d[i * 4 + 3] = 1;
+    }
+    // Pinselzüge entlang der Form
+    const ri = t.ri ?? Math.PI / 2, [sl, sb] = t.strich ?? [2.6, 0.62], wi = (x: number, y: number) => { const a = typeof ri === 'number' ? ri : ri(((x + bx) / S - this.fx) * this.blick / this.k, ((y + by) / S - this.fy) / this.k); return this.blick < 0 ? Math.PI - a : a; };
+    const p1 = uebermale(e, { abstand: S * sb * 1.05, l: sl * S, b: sb * S, winkel: wi, dreh: t.fell ? 0.7 : 0.32, seed: nr, deck: 0.8, ton: t.ton ?? 0.1, sperre: true, trocken: 0.5, var: 0.16 });
+    const p2 = uebermale(p1, { abstand: S * 0.5, l: sl * S * 0.6, b: sb * S * 0.5, winkel: wi, dreh: t.fell ? 0.9 : 0.3, seed: nr + 99, deck: 0.5, ton: (t.ton ?? 0.1) * (t.fell ? 2.4 : 1.3), sperre: true, trocken: 0.7, var: 0.2 });
+    // Verdeckungsschatten auf dem, was darunter liegt
+    const sk = t.schatten ?? 0.5; if (sk > 0) { const g = kasten2(kasten2(m.slice(), w, h, 6), w, h, 6), ox = -Math.round(4), oy = 6; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const qx = x - ox, qy = y - oy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue; const k = g[qy * w + qx] * sk; if (k <= 0) continue; const i = ((y + by) * this.W + x + bx) * 4, D = this.z.d; D[i] *= 1 - k * 0.8; D[i + 1] *= 1 - k * 0.78; D[i + 2] *= 1 - k * 0.6; } }
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (m[i]) { const k = ((y + by) * this.W + x + bx) * 4; for (let c = 0; c < 4; c++) this.z.d[k + c] = p2.d[i * 4 + c]; }
+  }
+  private falte(hf: Float32Array, b: number[], p: P3[], k: number): void {
+    const q = bahn(p, 5), w = b[2], h = b[3], N = q.length - 1; const best = new Map<number, number>();
+    for (let i = 0; i < N; i++) { const ax = this.X(q[i][0]) - b[0], ay = this.Y(q[i][1]) - b[1], ar = q[i][2] * S, cx = this.X(q[i + 1][0]) - b[0], cy = this.Y(q[i + 1][1]) - b[1], cr2 = q[i + 1][2] * S, r = Math.max(ar, cr2) * 2, dx = cx - ax, dy = cy - ay, L = dx * dx + dy * dy || 1;
+      for (let y = Math.max(0, Math.floor(Math.min(ay, cy) - r)); y < Math.min(h, Math.max(ay, cy) + r); y++) for (let x = Math.max(0, Math.floor(Math.min(ax, cx) - r)); x < Math.min(w, Math.max(ax, cx) + r); x++) { const t = klemme(((x - ax) * dx + (y - ay) * dy) / L), e = Math.hypot(x - ax - t * dx, y - ay - t * dy), rr = mix(ar, cr2, t); const g = Math.exp(-((e / rr) ** 2)) * Math.min(1, rr / S); if (g < 0.02) continue; const j = y * w + x; if (g > (best.get(j) ?? 0)) best.set(j, g); } }
+    for (const [j, g] of best) hf[j] += g * k;
+  }
+  /** Leuchten (Augen): additiv, unabhängig vom Licht. */
+  glut(x: number, y: number, r: number, f: RGB, k: number): void { const cx = this.X(x), cy = this.Y(y), R = r * S; for (let j = Math.floor(cy - R); j < cy + R; j++) for (let i = Math.floor(cx - R); i < cx + R; i++) { const d = Math.hypot(i - cx, j - cy) / R; if (d < 1) this.z.licht(i, j, f, k * (1 - d) ** 2); } }
+  fest(f: Form, c: RGB, a = 1): void { const b = this.kasten(f, 2), m = this.maske(f, b); for (let y = 0, i = 0; y < b[3]; y++) for (let x = 0; x < b[2]; x++, i++) if (m[i]) this.z.punkt(x + b[0], y + b[1], c, a); }
+  /** Randlicht über die ganze Gestalt, Luft, Verkleinern, leichtes Schärfen. */
+  fertig(nach?: (m: Maler) => void): Stueck {
+    const L = LICHT[this.zeit], { W, H } = this, z = this.z; if (!this.o.skizze) {
+      const m = new Float32Array(W * H); for (let i = 0; i < m.length; i++) m[i] = z.d[i * 4 + 3] > 0.5 ? 1 : 0; const d = abstand(m, W, H), g = kasten2(kasten2(m.slice(), W, H, 5), W, H, 5), saum = this.o.saum ?? L.saum, sk = this.o.sk ?? L.sk, F = this.o.feuer, ll = Math.hypot(L.key[0], L.key[1]);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!m[i]) continue; const k = i * 4; if (d[i] < L.sb * S * 1.5) { const gx = g[i - 1] - g[i + 1], gy = g[i - W] - g[i + W], l = Math.hypot(gx, gy) || 1, q = (gx * L.key[0] + gy * L.key[1]) / l / ll, br = L.sb * S * (0.7 + 0.6 * rausch(x / 26, y / 26, 5)), hoch = 0.45 + 0.55 * glatt(-4, -40, y / S - this.fy);
+          const r = glatt(0.1, 0.65, q) * glatt(br, br * 0.55, d[i]) * sk * hoch; if (r > 0) for (let c = 0; c < 3; c++) z.d[k + c] = mix(z.d[k + c], saum[c] * (0.62 + 0.3 * klemme(d[i] / br < 0.5 ? 1 : 0.4)) + z.d[k + c] * 0.42, klemme(r));
+          if (F) { const r2 = glatt(0.2, 0.8, gx * F.seite / l) * glatt(br, br * 0.4, d[i]) * F.k * 0.8; for (let c = 0; c < 3; c++) z.d[k + c] = mix(z.d[k + c], [1, 0.6, 0.24][c], klemme(r2)); } }
+        for (let c = 0; c < 3; c++) z.d[k + c] = mix(z.d[k + c], L.dunst[c], L.dk); }
+      nach?.(this);
+    }
+    let b = skaliere(z, W / S, H / S); if (!this.o.skizze) { const u = weich(b, 1); for (let i = 0; i < b.d.length; i += 4) { const a = b.d[i + 3], ua = u.d[i + 3]; if (a < 0.02 || ua < 0.02) continue; for (let c = 0; c < 3; c++) b.d[i + c] = Math.max(0, b.d[i + c] + 0.4 * (b.d[i + c] - u.d[i + c] / ua * a)); } }
+    return { bild: b, fx: this.fx, fy: this.fy };
+  }
+}
+export function kasten2(a: Float32Array, w: number, h: number, r: number): Float32Array {
+  const b = new Float32Array(a.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) { let s = 0; const o = y * w; for (let i = -r; i <= r; i++) s += a[o + klemme(i, 0, w - 1)]; for (let x = 0; x < w; x++) { b[o + x] = s / n; s += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; } }
+  for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += b[klemme(i, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { a[y * w + x] = s / n; s += b[Math.min(h - 1, y + r + 1) * w + x] - b[Math.max(0, y - r) * w + x]; } }
+  return a;
+}
+/** Genauer Abstand zum Rand der Maske (Felzenszwalb). */
+export function abstand(m: Float32Array, w: number, h: number): Float32Array {
+  const INF = 1e9, g = new Float32Array(w * h), n = Math.max(w, h), v = new Int32Array(n), z = new Float64Array(n + 1), f = new Float64Array(n);
+  const eins = (len: number, get: (i: number) => number, set: (i: number, w: number) => void) => { for (let i = 0; i < len; i++) f[i] = get(i); let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < len; q++) { let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); } k++; v[k] = q; z[k] = s; z[k + 1] = INF; }
+    k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const e = q - v[k]; set(q, e * e + f[v[k]]); } };
+  for (let x = 0; x < w; x++) eins(h, (i) => (m[i * w + x] > 0 ? 1e7 : 0), (i, q) => { g[i * w + x] = q; });
+  for (let y = 0; y < h; y++) { const o = y * w; eins(w, (i) => g[o + i], (i, q) => { g[o + i] = q; }); }
+  for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(Math.min(g[i], 1e7)); return g;
+}
+export { mix, mix3, hex, klemme, glatt, fbm, rausch, type RGB };

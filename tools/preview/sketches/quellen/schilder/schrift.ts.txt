@@ -1,0 +1,69 @@
+// Liest die Spielschrift (TrueType) und gibt Umrisse in Punkten zurück; dazu ein Raster mit Windungsregel für fertige Schrift.
+import { readFileSync } from 'node:fs';
+export type Zug = [number, number][];
+export class Schrift {
+  private b: Buffer; private t: Record<string, number> = {}; readonly upm: number; private lang: boolean; private hm: number; private karte = new Map<number, number>(); private paar = new Map<number, number>();
+  readonly auf: number;
+  constructor(datei: string) {
+    const b = (this.b = readFileSync(datei)), n = b.readUInt16BE(4);
+    for (let i = 0; i < n; i++) this.t[b.toString('latin1', 12 + i * 16, 16 + i * 16)] = b.readUInt32BE(20 + i * 16);
+    this.upm = b.readUInt16BE(this.t.head + 18); this.lang = b.readInt16BE(this.t.head + 50) === 1; this.hm = b.readUInt16BE(this.t.hhea + 34); this.auf = b.readInt16BE(this.t.hhea + 4);
+    const c = this.t.cmap, m = b.readUInt16BE(c + 2);
+    for (let i = 0; i < m; i++) { const o = c + b.readUInt32BE(c + 8 + i * 8); if (b.readUInt16BE(o) === 4) this.cmap4(o); }
+    if (this.t.kern) { const k = this.t.kern + 4, p = b.readUInt16BE(k + 6); for (let i = 0; i < p; i++) { const o = k + 14 + i * 6; this.paar.set(b.readUInt32BE(o), b.readInt16BE(o + 4)); } }
+  }
+  private cmap4(o: number): void {
+    const b = this.b, s = b.readUInt16BE(o + 6) / 2;
+    for (let i = 0; i < s; i++) {
+      const e = b.readUInt16BE(o + 14 + i * 2), a = b.readUInt16BE(o + 16 + s * 2 + i * 2), d = b.readInt16BE(o + 16 + s * 4 + i * 2), q = o + 16 + s * 6 + i * 2, r = b.readUInt16BE(q);
+      for (let c = a; c <= e && c !== 0xffff; c++) { let g = r ? b.readUInt16BE(q + r + (c - a) * 2) : c; if (g || !r) g = (g + d) & 0xffff; this.karte.set(c, g); }
+    }
+  }
+  private glyphe(g: number): Zug[] {
+    const b = this.b, l = this.t.loca, von = this.lang ? b.readUInt32BE(l + g * 4) : b.readUInt16BE(l + g * 2) * 2, bis = this.lang ? b.readUInt32BE(l + g * 4 + 4) : b.readUInt16BE(l + g * 2 + 2) * 2;
+    if (bis <= von) return [];
+    let p = this.t.glyf + von; const n = b.readInt16BE(p); if (n < 0) throw new Error('zusammengesetzte Glyphe'); p += 10;
+    const enden: number[] = []; for (let i = 0; i < n; i++) enden.push(b.readUInt16BE(p + i * 2)); p += n * 2; p += 2 + b.readUInt16BE(p);
+    const z = enden[n - 1] + 1, f: number[] = []; while (f.length < z) { const q = b[p++]; f.push(q); if (q & 8) for (let r = b[p++]; r > 0; r--) f.push(q); }
+    const lies = (kurz: number, gleich: number) => { const o: number[] = []; let v = 0; for (const q of f) { if (q & kurz) { const d = b[p++]; v += q & gleich ? d : -d; } else if (!(q & gleich)) { v += b.readInt16BE(p); p += 2; } o.push(v); } return o; };
+    const x = lies(2, 16), y = lies(4, 32), aus: Zug[] = []; let a = 0;
+    for (const e of enden) {
+      const k: [number, number, boolean][] = []; for (let i = a; i <= e; i++) k.push([x[i], y[i], (f[i] & 1) === 1]); a = e + 1;
+      const voll: [number, number, boolean][] = []; k.forEach((q, i) => { voll.push(q); const r = k[(i + 1) % k.length]; if (!q[2] && !r[2]) voll.push([(q[0] + r[0]) / 2, (q[1] + r[1]) / 2, true]); });
+      const s = voll.findIndex((q) => q[2]), v = [...voll.slice(s), ...voll.slice(0, s)], o: Zug = [];
+      for (let i = 0; i < v.length; i++) { const q = v[i], r = v[(i + 1) % v.length]; if (q[2]) o.push([q[0], q[1]]); else { const pr = v[(i - 1 + v.length) % v.length]; for (let t = 0.2; t < 0.99; t += 0.2) o.push([(1 - t) ** 2 * pr[0] + 2 * t * (1 - t) * q[0] + t * t * r[0], (1 - t) ** 2 * pr[1] + 2 * t * (1 - t) * q[1] + t * t * r[1]]); } }
+      aus.push(o);
+    }
+    return aus;
+  }
+  breite(s: string, px: number): number { return this.lauf(s).w * (px / this.upm); }
+  private lauf(s: string): { g: [number, number][]; w: number } {
+    const g: [number, number][] = []; let x = 0, vor = 0;
+    for (const c of s) { const i = this.karte.get(c.codePointAt(0)!) ?? 0; x += this.paar.get((vor << 16) | i) ?? 0; g.push([i, x]); x += this.b.readUInt16BE(this.t.hmtx + Math.min(i, this.hm - 1) * 4); vor = i; }
+    return { g, w: x };
+  }
+  /** Umrisse je Zeichen, Grundlinie bei (x, y). */
+  umriss(s: string, x: number, y: number, px: number, mitte = false): Zug[][] {
+    const k = px / this.upm, { g, w } = this.lauf(s), x0 = mitte ? x - (w * k) / 2 : x;
+    return g.map(([i, dx]) => this.glyphe(i).map((z) => z.map(([u, v]): [number, number] => [x0 + (u + dx) * k, y - v * k]))).filter((q) => q.length);
+  }
+}
+const W = 'public/schrift/';
+export const TITEL = new Schrift(`${W}k3c-feder-titel.ttf`), FEDER = new Schrift(`${W}k3c-feder.ttf`);
+
+/** Deckung mehrerer Umrisse (Windungsregel) auf einem Feld w × h. */
+export function raster(z: Zug[], w: number, h: number, UNTER = 5): Float32Array {
+  const d = new Float32Array(w * h);
+  const s: [number, number, number][][] = Array.from({ length: h * UNTER }, () => []) as any;
+  for (const q of z) for (let i = 0; i < q.length; i++) {
+    const a = q[i], b = q[(i + 1) % q.length]; if (a[1] === b[1]) continue;
+    const [o, u, r] = a[1] < b[1] ? [a, b, 1] : [b, a, -1];
+    for (let k = Math.max(0, Math.ceil(o[1] * UNTER - 0.5)); k < Math.min(h * UNTER, u[1] * UNTER - 0.5); k++) { const Y = (k + 0.5) / UNTER; s[k].push([o[0] + ((u[0] - o[0]) * (Y - o[1])) / (u[1] - o[1]), r, 0]); }
+  }
+  for (let k = 0; k < s.length; k++) {
+    const l = s[k].sort((a, b) => a[0] - b[0]), y = Math.floor(k / UNTER); let v = 0;
+    for (let i = 0; i < l.length - 1; i++) { v += l[i][1]; if (!v) continue; const a = l[i][0], b = l[i + 1][0]; for (let x = Math.max(0, Math.floor(a)); x < Math.min(w, Math.ceil(b)); x++) d[y * w + x] += Math.max(0, Math.min(b, x + 1) - Math.max(a, x)) / UNTER; }
+  }
+  for (let i = 0; i < d.length; i++) if (d[i] > 1) d[i] = 1;
+  return d;
+}
