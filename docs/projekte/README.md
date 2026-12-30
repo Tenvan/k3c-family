@@ -17,6 +17,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 |---|---|---|
 | GRJ · Grafik-Justierung | – | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
 | KOP · Couch-Koop zu dritt: Begleiter der Monarchen | – | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
+| RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Erledigt
 
