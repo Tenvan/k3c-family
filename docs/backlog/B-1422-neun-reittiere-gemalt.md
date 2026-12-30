@@ -68,4 +68,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: Neun Reittiere gemalt und im Spiel. Reittiere laden bei Bedarf, der Elefant als größtes in 0,33 bis 0,53 s (Release, ohne echte Grafikkarte gemessen). Review abgearbeitet. Offen: Abnahme durch 🧑, dabei auf Ruckler beim Umsteigen achten.

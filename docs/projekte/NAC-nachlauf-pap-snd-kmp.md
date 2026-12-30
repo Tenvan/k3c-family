@@ -48,6 +48,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW20 | Projektstatus folgt der Arbeit | erledigt |
 | NW21 | Eine frische Insel beginnt klein | aktiv |
 | NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | aktiv |
+| NW23 | Vorschau baut sich auf jedem Rechner selbst aus dem Repo | aktiv |
 
 ## Nicht-Ziele
 

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>K3C Abnahmeliste</title>
+<meta name="claude:search" content="Abnahmeliste für das Spiel Family Three Crowns: 73 Prüfpunkte in der Reihenfolge, in der sie im Spiel drankommen, vom Startbild über die erste Nacht bis zu den vier Welten. Jeder Punkt lässt sich mit Passt oder Passt nicht beantworten und mit einer Notiz versehen. Checkliste, Testprotokoll, Spieltest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d211d);--ink:light-dark(#14231f,#e9f1ec);--leise:light-dark(#52635d,#9fb5ac);--linie:light-dark(#d5deda,#26433b);--feld:light-dark(#eef3f0,#163029);--wald:#12332c;--ja:light-dark(#1d7253,#5cc79a);--nein:light-dark(#b8322c,#ff8d80);--blau:light-dark(#2b52b3,#9db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:128px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.5vw,40px)}h3{font-size:20px;line-height:1.25;margin:0;font-weight:700}
+p{margin:0;max-width:68ch}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--linie);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:500}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.innen{max-width:1080px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.bild{position:relative;background:var(--wald) center 38%/cover;color:#fff;display:flex;align-items:flex-end;min-height:clamp(230px,38vw,430px)}
+.bild::before{content:"";position:absolute;inset:0;background:linear-gradient(#0a1f1a00 25%,#0a1f1ae8)}
+.bild>div{position:relative;width:100%;padding-block:22px;text-shadow:0 1px 10px #000a}
+.bild p{margin-top:8px}
+header .bild{min-height:clamp(320px,50vw,540px)}
+nav{position:sticky;top:0;z-index:2;background:var(--wald);color:#fff}
+.stand{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding-block:10px 4px}
+.stand b{font-size:20px}.stand button{margin-left:auto;background:transparent;border-color:#ffffff66;color:#fff}
+.balken{display:flex;height:6px;background:#ffffff2e}.balken i{width:0;transition:width .2s}.balken i:first-child{background:#5cc79a}.balken i:last-child{background:#ff8d80}
+.wege{display:flex;overflow-x:auto;gap:4px;padding-block:4px;scrollbar-width:none}
+.wege a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}.wege a:hover{background:#ffffff1f}.wege .voll{color:#8fe0ba}
+ol{list-style:none;margin:0;padding:0 0 40px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;padding-block:20px;border-bottom:1px solid var(--linie)}
+li p{margin-top:5px}li .tun{color:var(--leise)}li small{display:block;margin-top:6px;font-size:14px;color:var(--leise)}
+.wahl{display:flex;gap:8px;align-self:center}
+[aria-pressed=true].ja{background:var(--ja);border-color:var(--ja);color:light-dark(#fff,#08201a)}
+[aria-pressed=true].nein{background:var(--nein);border-color:var(--nein);color:light-dark(#fff,#2b0805)}
+textarea{grid-column:1/-1;width:100%;min-height:52px;padding:12px;border:1.5px solid var(--linie);border-radius:8px;background:var(--feld);font-size:16px;resize:vertical}
+body.offen li.fertig{display:none}
+.texte{background:var(--feld);padding-block:44px}.texte .innen{display:grid;gap:18px}
+details{border-bottom:1px solid var(--linie)}summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:19px}
+dl{margin:0 0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px}dt,dd{margin:0}dd{color:var(--leise)}
+.rest ul{padding-left:20px;margin:0}.rest li{display:list-item;border:0;padding:5px 0}
+@media(max-width:640px){li{grid-template-columns:minmax(0,1fr)}.wahl button{flex:1}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="bild" style="background-image:url(bilder/titel.jpg)"><div class="innen"><h1>Einmal durchs ganze Spiel</h1>
+<p>Von oben nach unten spielen und je Punkt antippen, ob es passt. Was nicht passt, kurz in die Notiz schreiben.</p></div></div></header>
+<nav aria-label="Kapitel"><div class="innen"><div class="stand"><span><b id="gut">0</b> passt</span><span><b id="schlecht">0</b> passt nicht</span><span><b id="rest">0</b> offen</span><button id="filter" aria-pressed="false">Nur offene zeigen</button></div><div class="wege" id="wege"></div></div><div class="balken"><i id="b1"></i><i id="b2"></i></div></nav>
+<main id="liste"></main>
+<section class="texte"><div class="innen"><h2>Deine Rückmeldung</h2><p id="speicher">Deine Antworten bleiben in diesem Browser gespeichert.</p><div><button id="kopieren">Rückmeldung kopieren</button> <span id="meldung" role="status"></span></div></div></section>
+<section class="innen" style="padding-block:44px"><h2>Alle Intro-Texte</h2><p style="margin-block:10px 8px">Neu geschrieben und gesprochen, links Deutsch, rechts Englisch.</p><div id="texte"></div></section>
+<section class="texte rest"><div class="innen"><h2>Das bleibt bewusst offen</h2><ul>
+<li>Alle Simulations- und Balancing-Läufe. Sie sind auf deinen Wunsch gesperrt, die Zahlen der neuen Bauten und Reittiere sind deshalb vorläufig.</li>
+<li>Die Vorwarnung der Endbosse im Nahkampf (B-1465). Dazu brauche ich deine Entscheidung.</li>
+<li>Heilen im Cheat-Menü. Das kann das Spiel bisher nicht auf Knopfdruck.</li>
+</ul></div></section>
+<script src="abnahme-2026-12-30.js"></script>
+<script src="abnahme-texte.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), SCHLUESSEL = 'k3c-abnahme-2026-12-30';
+const alle = KAPITEL.flatMap((k) => k.punkte.map((p) => p[0]));
+let antworten = {}, db = null;
+try { antworten = JSON.parse(localStorage.getItem(SCHLUESSEL)) || {}; } catch {}
+$('liste').innerHTML = KAPITEL.map((k) => `<section id="${k.id}"><div class="bild" style="background-image:url(bilder/${k.bild}.jpg)"><div class="innen"><h2>${k.name}</h2><p>${k.wo}</p></div></div><ol class="innen">${k.punkte.map(([id, titel, tun, soll, tickets]) => `<li data-id="${id}"><div><h3>${titel}</h3><p class="tun">${tun}</p><p>${soll}</p><small>${tickets.split(' · ').map((t) => 'B-' + t).join(', ')}</small></div><div class="wahl"><button class="ja" aria-pressed="false">Passt</button><button class="nein" aria-pressed="false">Passt nicht</button></div><textarea id="n-${id}" aria-label="Notiz zu ${titel}" placeholder="Was stimmt nicht?" hidden></textarea></li>`).join('')}</ol></section>`).join('');
+$('wege').innerHTML = KAPITEL.map((k) => `<a href="#${k.id}">${k.name}</a>`).join('');
+$('texte').innerHTML = TEXTE.map((t) => `<details><summary>${t.name}</summary><dl>${t.saetze.map(([de, en]) => `<dt>${de}</dt><dd lang="en">${en}</dd>`).join('')}</dl></details>`).join('');
+const zeile = (id) => document.querySelector(`li[data-id="${id}"]`);
+function zeige(id) {
+  const li = zeile(id), a = antworten[id] || {}, feld = $('n-' + id);
+  li.querySelector('.ja').setAttribute('aria-pressed', a.wahl === 'ja');
+  li.querySelector('.nein').setAttribute('aria-pressed', a.wahl === 'nein');
+  li.classList.toggle('fertig', !!a.wahl);
+  feld.hidden = a.wahl !== 'nein' && !a.notiz;
+  if (document.activeElement !== feld) feld.value = a.notiz || '';
+}
+function zaehle() {
+  const n = (w) => alle.filter((id) => antworten[id]?.wahl === w).length, g = n('ja'), s = n('nein');
+  $('gut').textContent = g; $('schlecht').textContent = s; $('rest').textContent = alle.length - g - s;
+  $('b1').style.width = g / alle.length * 100 + '%'; $('b2').style.width = s / alle.length * 100 + '%';
+  KAPITEL.forEach((k, i) => $('wege').children[i].classList.toggle('voll', k.punkte.every((p) => antworten[p[0]]?.wahl)));
+}
+const reihe = {};
+function sichere(id) {
+  antworten[id].zeit = Date.now();
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(antworten)); } catch {}
+  if (db) reihe[id] = (reihe[id] || Promise.resolve()).then(() => db.doc('abnahme/' + id).set({ ...antworten[id] })).catch(() => { $('speicher').textContent = 'Eine Antwort ließ sich nicht online sichern. Sie ist in diesem Browser gespeichert, bitte am Ende „Rückmeldung kopieren“ nutzen.'; });
+}
+$('liste').addEventListener('click', (e) => {
+  const b = e.target.closest('.wahl button'); if (!b) return;
+  const id = b.closest('li').dataset.id, w = b.className, a = antworten[id] || {};
+  antworten[id] = { ...a, wahl: a.wahl === w ? '' : w };
+  zeige(id); zaehle(); sichere(id);
+  if (antworten[id].wahl === 'nein') $('n-' + id).focus({ preventScroll: true });
+});
+let warte;
+$('liste').addEventListener('input', (e) => {
+  const id = e.target.id.slice(2); antworten[id] = { ...antworten[id], notiz: e.target.value };
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(antworten)); } catch {}
+  clearTimeout(warte); warte = setTimeout(() => sichere(id), 600);
+});
+$('liste').addEventListener('focusout', (e) => { if (e.target.id?.startsWith('n-') && antworten[e.target.id.slice(2)]) { clearTimeout(warte); sichere(e.target.id.slice(2)); } });
+$('filter').addEventListener('click', () => { const an = document.body.classList.toggle('offen'); $('filter').setAttribute('aria-pressed', an); $('filter').textContent = an ? 'Alle zeigen' : 'Nur offene zeigen'; });
+$('kopieren').addEventListener('click', async () => {
+  const zeilen = KAPITEL.flatMap((k) => k.punkte.filter((p) => antworten[p[0]]?.wahl || antworten[p[0]]?.notiz).map((p) => { const a = antworten[p[0]]; return `${a.wahl === 'ja' ? 'Passt' : a.wahl === 'nein' ? 'PASST NICHT' : 'offen'}: ${k.name} / ${p[1]} (B-${p[4].split(' · ').join(', B-')})${a.notiz ? ' – ' + a.notiz : ''}`; }));
+  try { await navigator.clipboard.writeText(zeilen.join('\n') || 'Noch nichts beantwortet.'); $('meldung').textContent = 'Kopiert.'; } catch { $('meldung').textContent = 'Kopieren ging nicht.'; }
+});
+alle.forEach(zeige); zaehle();
+window.claude?.use?.('db').then((d) => {
+  if (!d) return;
+  db = d;
+  $('speicher').textContent = 'Deine Antworten werden laufend gespeichert, auf jedem Gerät. Claude kann sie direkt lesen.';
+  d.collection('abnahme').limit(500).onSnapshot((s) => {
+    for (const x of s.docs) { const neu = x.data(); if (zeile(x.id) && (neu.zeit || 0) > (antworten[x.id]?.zeit || 0)) { antworten[x.id] = { ...neu }; zeige(x.id); } }
+    zaehle();
+    if (!s.metadata?.fromCache) { const da = new Set(s.docs.map((x) => x.id)); for (const id of alle) if (antworten[id]?.zeit && !da.has(id) && !reihe[id]) sichere(id); }
+  }, () => {});
+}).catch(() => {});
+}
+</script></body></html>

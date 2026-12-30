@@ -67,11 +67,4 @@ keine
 
 ## Notizen
 
-Bestand am 2026-12-24: Das Gatter zeigt ein Preisschild „Reittier“ nur mit Münzen, ohne Namen und Stärken des Tieres (`rust/crates/k3c-game/src/props/plan_sites_gate.rs`). Preis, Reichweite und Tier stehen in `World::mount_gate` aus `data/mounts.json`, der Kauf in `rust/crates/k3c-sim/src/mounts/buy.rs`.
-
-Skizzen vom 2026-12-25 (Fassung 2, Ralf sieht sie noch an): B656 große Schilder mit Preis, B660 Tafel am Höllenhund, B661 unten Schimmel. Malquellen `.work/schilder/{macharten,popup,gatter,tiere}.ts` (nicht eingecheckt).
-
-- Großes Schild rund 110 Pixel hoch, der Preis leuchtet auch nachts. Im Eisenstollen steht ein eisernes Gatter mit Kohlentrog statt des Holzgatters.
-- Balken für Tempo und Ausdauer, ein Hufeisen markiert das eigene Pferd. `data/mounts.json` hat für die neuen Tiere noch keine Werte, die Skizze zeigt Platzhalter.
-- Preis über der Größe des Beutels: Das Schild sagt dann, dass der Beutel zu klein ist. Mit 100 Gold Startbeutel (B-1391 ff., NW9) betrifft das nur noch künftige höhere Preise.
-- In der Mine steht kein Gatter, das Schild dort in B656 ist nur ein Beispiel.
+Stand 2026-12-30: Jedes Reittier-Gatter hat ein Schild mit Preis, die Tafel zeigt Bild, Vorteil, Tempo und Ausdauer im Vergleich zum eigenen Pferd (AC-01, AC-02 mit Tests). Sieben Macharten: vier Welten, Höhle, Eisenstollen, Kristallhöhle. Review abgearbeitet. Offen: AC-03 durch 🧑.

@@ -68,4 +68,4 @@ keine
 
 ## Notizen
 
-Vorschau, Gruppe „Eigene Welten“: Ägypten S509, L510, L511, S532, B513 bis B528. Sengoku S533, L534, L535, S558, B536 bis B551. Britannien S561, L562, L563, S564, B568 bis B583. Entwürfe der Landschaftsdaten und Übergabe: `.work/welten/` (nicht eingecheckt). Offen: Kiefern in Britannien haben grüne Stämme (die Baumreihe „tanne“ kennt keinen eigenen Stamm), die Tannenreihe verdeckt teils die ferne Burg.
+Stand 2026-12-30: Ägypten, Sengoku und Britannien haben eigene gemalte Landschaft und Siedlung im Spiel (AC-01), Review abgearbeitet. Grafikspeicher (AC-02) in MiB: je Ebene ohne Siedlung 132 bis 165 (Grenze 200), Siedlung 28 bis 49 (Grenze 60), Gemeinsames 179 (Grenze 360, vorher 420 samt Siedlung), zwei Spieler mit Seekarte höchstens 873 (Grenze 1050). Offen: AC-03, Abnahme durch 🧑 je Welt am Tag, in der Dämmerung und in der Nacht, auch zu zweit.

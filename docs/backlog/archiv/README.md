@@ -1385,3 +1385,68 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1469](B-1469-frische-insel-ohne-burg.md) | SIM | Idee | hoch | erledigt | NW21 | Eine frische Insel beginnt nur mit Bauschild, Münzhaufen und drei Landstreichern |
 | [B-1527](B-1527-beauftragte-siedler-laufen.md) | SIM | Problem | mittel | verworfen | NW21 | Beauftragte Siedler gehen gemütlich, sie sollen im Laufschritt kommen |
 | [B-1528](B-1528-zeichen-ueber-kopf-beim-holen.md) | CLI | Idee | mittel | verworfen | NW21 | Über dem Kopf eines Bürgers steht, ob er Bogen oder Hammer holen geht |
+| [B-1480](B-1480-muenzwurf-setzt-kurz-aus.md) | SIM | Problem | mittel | erledigt | NW21 | Der Münzwurf auf den Boden setzt trotz vollem Beutel kurz aus |
+| [B-1483](B-1483-berufe-wechseln-von-selbst.md) | SIM | Idee | hoch | erledigt | NW21 | Bürger holen sich Werkzeug selbst und wechseln je nach Bedarf zwischen den Berufen |
+| [B-1484](B-1484-baumreihe-bis-zur-grossen-lichtung.md) | SIM | Problem | hoch | erledigt | NW21 | Eine Baumreihe reicht bis zur nächsten größeren Lichtung |
+| [B-1487](B-1487-tor-wehrt-sich-gegen-den-monarchen.md) | SIM | Idee | mittel | erledigt | NW21 | Ein Tor wird aggressiv, wenn der Monarch davor herumläuft |
+| [B-1495](B-1495-monarch-nimmt-kein-gold-vom-haufen.md) | SIM | Problem | hoch | erledigt | NW21 | Der Monarch kann das Startgold nicht vom Haufen nehmen |
+| [B-1497](B-1497-werkstatt-schild-nennt-falschen-preis.md) | CLI | Problem | hoch | erledigt | NW22 | Das Schild an der Werkstatt nennt einen anderen Preis als den verlangten |
+| [B-1498](B-1498-lager-ist-baumfrei.md) | SIM | Problem | hoch | erledigt | NW21 | Rund um ein Lager stehen keine Bäume |
+| [B-1499](B-1499-schiff-preis-als-muenzen.md) | CLI | Problem | mittel | erledigt | NW22 | Am Schiff und überall steht der Preis als Münzreihen |
+| [B-1500](B-1500-hammer-ohne-stein-und-volles-regal-ohne-schild.md) | SIM | Problem | hoch | erledigt | NW21 | Hammer kostet keinen Stein, volles Regal zeigt kein Einzahlsymbol |
+| [B-1501](B-1501-lager-waechter-nach-dem-laden.md) | SIM | Problem | mittel | erledigt | NW21 | Nach dem Laden hat ein Lager wieder volle Wächter-Bäume |
+| [B-1502](B-1502-beutel-skill-doppelt-und-dreifach.md) | SIM | Idee | mittel | erledigt | NW21 | Der Beutel-Skill verdoppelt und verdreifacht die Grundgröße |
+| [B-1503](B-1503-landstreicher-gieriger.md) | SIM | Idee | mittel | erledigt | NW21 | Landstreicher laufen Münzen aus größerer Entfernung entgegen |
+| [B-1505](B-1505-nur-randbaeume-markieren.md) | SIM | Problem | hoch | erledigt | NW21 | Nur die äußersten 3 Bäume vom Waldrand aus sind markierbar |
+| [B-1507](B-1507-skillbaum-raeumlich-navigieren.md) | CLI | Idee | mittel | erledigt | NW22 | Im Skillbaum mit dem Steuerkreuz räumlich navigieren |
+| [B-1513](B-1513-mauer-ruine-halber-preis.md) | SIM | Idee | hoch | erledigt | NW21 | Eingerissene Mauern sollen als Ruine bleiben und zum halben Preis repariert werden |
+| [B-1514](B-1514-mauerausbau-muenzen-und-geruest.md) | CLI | Problem | hoch | erledigt | NW22 | Beim Mauerausbau fehlen Münzsymbole und Gerüst |
+| [B-1515](B-1515-pferd-grast-ausdauer.md) | SIM | Idee | mittel | erledigt | NW21 | Pferd grast im Stand auf Gras und holt dreimal so schnell Ausdauer |
+| [B-1516](B-1516-ressourcenfenster-bei-bedarf.md) | CLI | Idee | mittel | erledigt | NW22 | Ressourcenfenster soll in der Stadt aufgehen, wenn Material fehlt |
+| [B-1520](B-1520-intro-text-gesprochen.md) | CLI | Idee | mittel | erledigt | NW22 | Der Text der Intro-Szenen soll auf Deutsch gesprochen werden |
+| [B-1529](B-1529-hingeworfene-muenze-wird-wieder-aufgesammelt.md) | SIM | Problem | hoch | erledigt | NW21 | Eine hingeworfene Münze sammelt der Monarch gleich wieder auf |
+| [B-1532](B-1532-untere-ebenen-starten-ohne-soldaten.md) | SIM | Problem | hoch | erledigt | NW21 | Auf den unteren Ebenen stehen schon Soldaten und Einrichtungen, das war nicht so besprochen |
+| [B-1533](B-1533-verteidiger-gleichmaessig-auf-alle-mauern.md) | SIM | Idee | hoch | erledigt | NW21 | Soldaten und Bogenschützen verteilen sich gleichmäßig auf alle Mauern aller Ebenen |
+| [B-1534](B-1534-muenzwurf-fehlt-beim-turm.md) | CLI | Problem | mittel | erledigt | NW21 | Beim Turm ist beim Bezahlen kein Münzwurf zu sehen |
+| [B-1535](B-1535-abgebrochene-zahlung-muenzen-fallen.md) | SIM | Idee | mittel | erledigt | NW21 | Wer beim Einwerfen loslässt, dem fallen die eingezahlten Münzen auf den Boden |
+| [B-1538](B-1538-angriffsinfo-zeigt-trupp.md) | CLI | Idee | mittel | erledigt | NW21 | Beim Angriff steht darüber, welcher Trupp losgeschickt würde |
+| [B-1539](B-1539-bauzeit-nach-groesse-mehrere-handwerker.md) | SIM | Idee | mittel | erledigt | NW21 | Große Bauten dauern länger, dafür helfen bis zu drei Handwerker |
+| [B-1540](B-1540-manuelles-speichern.md) | CLI | Idee | mittel | erledigt | NW21 | Im Spiel fehlt eine Funktion zum manuellen Speichern |
+| [B-1541](B-1541-laden-setzt-monarch-in-die-mitte.md) | SIM | Problem | hoch | erledigt | NW21 | Nach dem Laden startet der Monarch in der Mitte statt an der gespeicherten Stelle |
+| [B-1542](B-1542-soldaten-an-mauern-blicken-falsch.md) | CLI | Problem | mittel | erledigt | NW21 | Soldaten an den Mauern schauen in die falsche Richtung |
+| [B-1544](B-1544-waldhaeuptling-wehrt-sich-nicht.md) | SIM | Problem | hoch | erledigt | NW21 | Der Waldhäuptling steht nur da und lässt sich schlagen |
+| [B-1545](B-1545-schnellreiseportale-an-portalplaetzen.md) | SIM | Idee | mittel | erledigt | NW21 | Wo ein Dämonenportal zerstört ist, baut man ein Schnellreiseportal |
+| [B-1546](B-1546-burgen-nach-stufe-benennen.md) | CLI | Idee | niedrig | erledigt | NW21 | Die Burgen heißen nach ihrer Stufe, etwa Eisenburg oder Kristallburg |
+| [B-1547](B-1547-fuenf-sekunden-grasen-fuellt-ausdauer.md) | SIM | Idee | mittel | erledigt | NW21 | Nach 5 Sekunden Grasen am Stück ist die Ausdauer sofort voll |
+| [B-1548](B-1548-bauende-handwerker-ohne-zeichen.md) | CLI | Problem | mittel | erledigt | NW21 | Handwerker auf dem Weg zum Bau haben kein Zeichen über dem Kopf |
+| [B-1549](B-1549-animation-holzfaellen-und-bauen.md) | CLI | Idee | mittel | erledigt | NW21 | Holzfäller hacken und Bauleute hämmern sichtbar |
+| [B-1550](B-1550-fuenf-markierungen.md) | SIM | Idee | mittel | erledigt | NW21 | Man kann 5 statt 3 Markierungen setzen |
+| [B-1551](B-1551-info-wirkung-militaergebaeude.md) | CLI | Idee | mittel | erledigt | NW21 | Militärgebäude zeigen, was sie jetzt bewirken und was die nächste Stufe bringt |
+| [B-1552](B-1552-haendler-verkaufen-mit-materialeinwurf.md) | CLI | Idee | mittel | erledigt | NW21 | Beim Verkaufen am Händler wirft man sichtbar Material ein |
+| [B-1553](B-1553-banner-innerhalb-der-mauer-freigeben.md) | SIM | Problem | mittel | erledigt | NW21 | Innerhalb der Mauer gibt das Banner die Truppen nicht wieder frei |
+| [B-1555](B-1555-angriffsruf-geht-zeitweise-nicht.md) | SIM | Problem | hoch | erledigt | NW21 | Der Angriffsruf geht zeitweise nicht |
+| [B-1556](B-1556-befreite-seite-truppen-wechseln.md) | SIM | Idee | hoch | erledigt | NW21 | Ist eine Seite befreit, unterstützen alle Soldaten die andere |
+| [B-1557](B-1557-kaserne-und-taverne-manuell-ausbauen.md) | SIM | Idee | mittel | erledigt | NW21 | Kaserne und Taverne baut man selbst aus, sie wachsen nicht mit der Burg |
+| [B-1558](B-1558-landstreicher-in-der-taverne-nach-lagerende.md) | SIM | Idee | mittel | erledigt | NW21 | Ist ein Lager zerstört, erscheinen die Landstreicher in der Taverne |
+| [B-1559](B-1559-ein-handwerker-je-erzader.md) | SIM | Idee | mittel | erledigt | NW21 | An einer Erzader arbeitet nur ein Handwerker |
+| [B-1562](B-1562-cheats-uebersteuern-alle-limits.md) | CLI | Problem | niedrig | erledigt | NW21 | Cheats übersteuern immer alle Limits |
+| [B-1563](B-1563-volles-lager-ressourcen-auf-den-boden.md) | SIM | Idee | mittel | erledigt | NW21 | Bei vollem Lager landet Abgeworfenes als Haufen auf dem Boden |
+| [B-1566](B-1566-seekarte-vollbild-einer-entscheidet.md) | CLI | Idee | mittel | erledigt | NW21 | Die Seekarte erscheint als Vollbild, einer entscheidet für alle |
+| [B-1372](B-1372-reittiere-eigener-welten-sind-gemalt.md) | PAP | Idee | niedrig | erledigt | TI5 | Die Reittiere der eigenen Welten sind gemalt |
+| [B-1452](B-1452-werkzeuge-bleiben-liegen.md) | SIM | Problem | hoch | erledigt | NW21 | Niemand holt den Hammer aus der Werkstatt, Landstreicher mit Münze bleiben ohne Beruf |
+| [B-1479](B-1479-startvorrat-je-insel.md) | SIM | Idee | mittel | erledigt | NW21 | Der Startvorrat ist je Insel in der Welten-Datei einstellbar, Gebäude entstehen leer |
+| [B-1482](B-1482-baumeister-arbeiten-beim-angriff.md) | SIM | Problem | hoch | erledigt | NW21 | Baumeister arbeiten beim Angriff weiter, solange kein Feind nah ist |
+| [B-1506](B-1506-zauber-wirken-erst-beim-einschlag.md) | SIM | Problem | hoch | erledigt | NW21 | Feuerball und Eisball wirken schon beim Zaubern statt beim Einschlag |
+| [B-1508](B-1508-nachtbau-innerhalb-der-mauern.md) | SIM | Idee | hoch | erledigt | NW21 | Nachts alles innerhalb der Mauern bauen, in der Dämmerung auch draußen sammeln |
+| [B-1509](B-1509-buerger-holen-keine-boegen.md) | SIM | Problem | hoch | erledigt | NW21 | Freie Bürger holen nach der ersten Nacht keine Bögen mehr |
+| [B-1524](B-1524-zwei-lager-auf-einer-seite.md) | SIM | Problem | mittel | erledigt | NW21 | Manchmal erscheinen zwei Lager auf derselben Seite |
+| [B-1525](B-1525-lager-fester-bereich-in-der-welt.md) | SIM | Idee | mittel | erledigt | NW21 | Lager bekommen einen festen, in der Welt definierten Platz |
+| [B-1537](B-1537-angriffstrupp-mit-bogenschuetzen.md) | SIM | Idee | hoch | erledigt | NW21 | Ein Angriffstrupp nimmt Bogenschützen mit |
+| [B-1518](B-1518-intro-musik-wechselt-beim-angriff.md) | CLI | Idee | mittel | erledigt | NW22 | Die Musik im Intro wechselt beim Angriff nicht |
+| [B-1519](B-1519-haemmer-im-regal-schlecht-sichtbar.md) | CLI | Problem | mittel | erledigt | NW22 | Die Hämmer im Regal sind schlecht zu sehen und zu zählen |
+| [B-1523](B-1523-intro-meteor-monarch-ruecken-zum-haeuptling.md) | CLI | Problem | mittel | erledigt | NW21 | Beim Meteorangriff im Intro steht der Monarch mit dem Rücken zum Häuptling |
+| [B-1463](B-1463-handwerker-wechselt-werkzeug.md) | CLI | Idee | mittel | erledigt | NW22 | Der Handwerker trägt Hammer oder Axt je nach Tätigkeit, Bürger tragen keine Waffe |
+| [B-1543](B-1543-banner-ueber-dem-monarchen.md) | CLI | Idee | niedrig | erledigt | NW21 | Das Banner steht über dem Monarchen, später trägt er es in der Hand |
+| [B-1571](B-1571-vorschau-aufgeraeumt.md) | DEV | Idee | hoch | erledigt | NW23 | Überholte Bilder, Fassungen und Skizzen der Vorschau sind gelöscht |
+| [B-1569](B-1569-vorschau-aus-rezepten.md) | DEV | Idee | hoch | erledigt | NW23 | Jedes Bild und jeder Film der Vorschau entsteht per Rezept neu aus dem Spiel |
+| [B-1570](B-1570-skizzen-eingecheckt.md) | DEV | Idee | hoch | erledigt | NW23 | Wichtige Skizzen und ihre Mal-Quellen liegen im Repo |

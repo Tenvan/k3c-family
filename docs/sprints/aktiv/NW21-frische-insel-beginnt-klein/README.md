@@ -59,7 +59,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW21.1 | `NW21.1-muenzen-und-lager.md` | Umsetzung | autonom | fertig |
-| NW21.2 | `NW21.2-hammer-bleibt-liegen.md` | Umsetzung | autonom | offen |
+| NW21.2 | `NW21.2-hammer-bleibt-liegen.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

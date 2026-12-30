@@ -68,4 +68,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: Alle acht Bauten haben Regeln, Bild, Zustände, Wirkungen und Tafeln im Spiel, beide Reviews abgearbeitet. Der misslungene Schwertzug ist deutlich zu sehen, das Schwert fehlt oben auch, wenn ein König es unter Tage führt. Auf zwei Mauern je Seite fehlen von 50 Inseln: Nilpegel 3, Sonnentempel 5, Teehaus 4, Tafelrunde 7, alle anderen nie. Frage an 🧑: Der Sonnentempel trifft nur bis 8 Units vor dem Tor, Goblin-Schützen (der übliche Elite-Gegner im Wald) bleiben aber bei gut 10 Units stehen, er trifft darum meist nur Bosse. Vorschlag: Reichweite 12. Offen: Abnahme durch 🧑.

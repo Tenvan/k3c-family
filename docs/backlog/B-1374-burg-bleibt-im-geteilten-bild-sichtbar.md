@@ -8,9 +8,9 @@
 - **Sprint:** TI2
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 

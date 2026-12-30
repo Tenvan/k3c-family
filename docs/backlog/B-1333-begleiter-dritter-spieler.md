@@ -8,9 +8,9 @@
 - **Sprint:** KO1
 - **Projekt:** KOP
 - **Erstellt:** 2026-12-23
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude (Fähigkeiten 🧑 im Dialog)
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -41,13 +41,13 @@ Dritter Monarch; mehr als zwei Bildhälften; Handy als zweiter Bildschirm.
 
 ## Regeln und Einschränkungen
 
-Logik in `k3c-sim`, deterministisch; keine Sprünge der Figur im Sinne von Hüpfen, gemeint ist der Ortswechsel.
+Nur mit `native_rules`, Werte vorläufig in `data/`. Zwei Teile: Simulation und Raum, danach das Spiel.
 
-- **Bereich:** `rust/crates/k3c-sim/**`, `rust/crates/k3c-game/src/input/**`, `rust/crates/k3c-game/src/view/**`
+- **Bereich:** `rust/crates/k3c-sim/**`, `rust/crates/k3c-room/**`, `rust/crates/k3c-game/src/input/**`, `rust/crates/k3c-game/src/view/**`, `rust/crates/k3c-game/src/actors/**`
 - **Abhängig von:** –
-- **Braucht 🧑:** Entscheidung
-- **Größe:** L
-- **Sperre:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** M
+- **Sperre:** spielstand
 
 ## Beispiele
 
@@ -67,10 +67,10 @@ Nur ein Monarch im Spiel: kein Wechsel möglich, Verhalten an der Grenze offen. 
 
 ## Offene Fragen
 
-Was kann der Begleiter (schießen, bauen, heilen, Münzen tragen)? Braucht der Wechsel eine Wartezeit? Wie weit darf sich das Bild aufziehen? Was passiert an der Grenze, wenn es nur einen Monarchen gibt? Bleibt die Taste neben dem automatischen Wechsel? Entscheidet 🧑 vor der Freigabe.
+keine
 
 ## Notizen
 
-Herkunft: Sprachnachricht 🧑 2026-12-23: „Begleiter und springen zwischen den beiden Monarchen hin und her per Tastendruck. Ziel ist es, über einen PC am Fernseher mit drei Controllern zu spielen.“
+Stand 2026-12-30: Regeln, Steuerung, Kamera und Figur sind im Spiel, beide Reviews abgearbeitet. Beitreten mit A (erst zweiter Monarch, dann Begleiter) oder X (sofort Begleiter), LB heilt, RB wechselt den Monarchen, Abmelden im Pause-Menü. Er bezahlt jeden Bau mit, benutzen darf sie nur der Monarch. Nach einem Controller-Ausfall holt X (oder A, wenn beide Monarchen spielen) den wartenden Begleiter samt Beutel zurück; von selbst geht es nicht, weil der PC jedem Pad bei jeder Verbindung eine neue Nummer gibt. Offen: Abnahme durch 🧑 mit drei Controllern.
 
-Ergänzung, Sprachnachricht 🧑 2026-12-23: „Bildschirm zieht sich dann, wenn der Helfer weitergeht vom Monarchen, zieht sich das 'n bisschen in gewissen Rahmen auseinander. Und wenn er dann weiterläuft, dann springt er automatisch zum nächsten Monarchen und hilft bei dem weiter.“
+Ablauf-Referenz `testdata/rust/e2e/flow.json` mit diesem Ticket neu aufgenommen: Alle 14 Stationen fallen auf denselben Takt wie vorher, nur die Welt-Hashes ab `spielstart` sind neu. Darin stecken die neuen Felder der Begleiter und die übrigen Sim-Änderungen dieses Stands (unter anderem B-1418, B-1431).

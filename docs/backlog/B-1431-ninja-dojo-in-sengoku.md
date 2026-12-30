@@ -70,9 +70,4 @@ keine
 
 ## Notizen
 
-Skizzen vom 2026-12-25 (Fassung 2): B650 Dojo, B651 Ninja, B652 Hinterhalt. Malquellen `.work/dojo/quelle/{dojo,ninja,umgebung,malen}.ts` (nicht eingecheckt).
-
-- Dojo samt Bambus und Schmiede rund 11,7 × 4,8 Units, eine Stufe; Baustelle und Schadensbild fehlen.
-- Ninja: sechs Standbilder, Bewegungen für Lauf, Schlag, Treffer und Tod fehlen. Das Glimmen der Augen geht mit der Tageszeit.
-- Für das Versteck hinter dem Baum zeichnet das Spiel den Stamm als eigenes Teil nach der Figur.
-- Der Goblin braucht eine Trefferbewegung, seine Keule reicht sonst bis an den Ninja.
+Stand 2026-12-30: Dojo, Ninja, Versteck und Hinterhalt sind mit Bild und Klang im Spiel, Reviews abgearbeitet. Verliert ein Ninja seine Ausrüstung, zuckt er, Maske und Klinge verblassen, der Busch vergeht langsam (mit Tests, noch nicht im laufenden Spiel gesehen). In Arbeit: Der Versteckbusch leuchtet nachts zu grün (Laubfarben, B-1393). Danach Abnahme durch 🧑.

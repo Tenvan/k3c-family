@@ -59,7 +59,7 @@ keine
 | Nr. | Datei | Typ | Agent | Status |
 |---|---|---|---|---|
 | NW22.1 | `NW22.1-muenzwurf-intro-lager-musik.md` | Umsetzung | autonom | fertig |
-| NW22.2 | `NW22.2-werkzeug-in-der-hand.md` | Umsetzung | autonom | offen |
+| NW22.2 | `NW22.2-werkzeug-in-der-hand.md` | Umsetzung | autonom | fertig |
 
 Bei `Reife: Entwurf` genügen Stichpunkte mit den Kriterien in Klammern statt Session-Dateien. Vor dem Aktivieren
 wird jede Session als eigene Datei nach `docs/vorlagen/session.md` geschrieben. Keine eigenen Sim- oder

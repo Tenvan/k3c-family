@@ -8,9 +8,9 @@
 - **Sprint:** TI3
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -64,4 +64,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: 27 Gegenden sind im Spiel: Wald 3, Höhle, Mine, Eisenstollen und Kristallhöhle je 4, Ägypten 3, Sengoku 4, Britannien 4 (einschließlich Reisterrassen und Klippen an der Siedlung). Lage fest aus dem Seed, weiche Übergänge, jede Bildhälfte zeigt ihre Gegend (AC-01, Tests). Landschaft je Ebene 60 bis 78 MiB, die Grenze 80 blieb. Offen: Review, danach AC-02 durch 🧑, dabei auf Ruckler zu zweit achten.

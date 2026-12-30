@@ -3,14 +3,14 @@
 - **Domäne:** CLI
 - **Typ:** Idee
 - **Prio:** niedrig
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-28
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,35 +24,33 @@ Das stehende Pferd senkt den Kopf und grast am Boden. Beim Grasen liegt ein leic
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Ralf und seine Mitspieler am PC und Fernseher.
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Gilt für alle Reittiere, für jeden Spieler einzeln.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Andere Werte für die Ausdauer.
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Entscheidung 015.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `tools/paint/assets/king/**`, `tools/paint/assets/mounts-worlds/**`, `rust/crates/k3c-game/src/actors/**`
+- **Abhängig von:** B-1422
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+Der König hält auf der Wiese an: Das Pferd grast und flimmert leicht, bei voller Ausdauer blitzt es einmal.
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Fehlt einem Tier die Bewegung, steht es still.
 
 ## Akzeptanzkriterien
 
@@ -62,10 +60,8 @@ Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht 
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
-🧑 2026-12-28: gilt für alle Reittiere, nicht nur das Pferd (Grasen oder passendes Ruhen, Flimmern, Aufblitzen).
-
-Grafik-Arbeit: Lane `zweit` (Second Worker), nicht auf dem Hauptrechner bauen. Die Anbindung im Spiel folgt, wenn die Animation vorliegt.
+Stand 2026-12-30: Pferd und alle neuen Reittiere grasen oder ruhen sichtbar. Offen: Abnahme durch 🧑.

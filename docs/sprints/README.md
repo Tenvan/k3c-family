@@ -11,6 +11,7 @@ Die Reihenfolge der Arbeit ist allein der Projekt-Rang: [`../projekte/README.md`
 |---|---|---|---|---|---|
 | NW21 | SIM | NAC | Eine frische Insel beginnt klein | – | `aktiv/NW21-frische-insel-beginnt-klein/` |
 | NW22 | CLI | NAC | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | – | `aktiv/NW22-muenzwurf-intro-werkzeug/` |
+| NW23 | DEV | NAC | Vorschau baut sich auf jedem Rechner selbst aus dem Repo | – | `aktiv/NW23-vorschau-aus-dem-repo/` |
 
 ## Offen am Gerät
 

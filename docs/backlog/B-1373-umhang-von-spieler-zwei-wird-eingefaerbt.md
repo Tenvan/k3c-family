@@ -8,9 +8,9 @@
 - **Sprint:** TI2
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -64,4 +64,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: Der Umhang wird beim Zeichnen eingefärbt, vorher und nachher sind nicht zu unterscheiden. Das gemeinsame Paket sinkt von 552 auf 306 MiB (Grenze 420), weil Zauber und Begleiter erst bei Bedarf laden. Offen: Code in der Vorschau, Review, Abnahme durch 🧑.

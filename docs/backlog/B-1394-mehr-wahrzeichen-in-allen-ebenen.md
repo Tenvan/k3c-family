@@ -8,9 +8,9 @@
 - **Sprint:** TI3
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -66,4 +66,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: Jede Ebene und jede Welt hat vier Wahrzeichen in mindestens zwei Fassungen, Nachbarn sind verschieden, keines steht auf Bauplatz, Portal oder Ader (AC-01, AC-02, Tests). Offen: Review, danach AC-03 durch 🧑.

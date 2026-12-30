@@ -8,9 +8,9 @@
 - **Sprint:** TI2
 - **Projekt:** TIE
 - **Erstellt:** 2026-12-24
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -63,4 +63,4 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+Stand 2026-12-30: Zaubergeste in jeder Gangart im Spiel. Zauberblätter laden bei Bedarf in 0,14 bis 0,24 s (Release, ohne echte Grafikkarte gemessen), auch während eines Ebenenwechsels; Startfilm und Wiedergabe laden ihre Zauber vorab. Review abgearbeitet. Offen: Abnahme durch 🧑.

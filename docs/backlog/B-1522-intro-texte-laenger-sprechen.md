@@ -3,14 +3,14 @@
 - **Domäne:** CLI
 - **Typ:** Idee
 - **Prio:** mittel
-- **Umgebung:** ?
+- **Umgebung:** offline
 - **Status:** eingeplant
 - **Sprint:** NW21
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-28
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 2026-12-30 autonom, Claude (Stimme und Texte 🧑 im Dialog)
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -24,44 +24,50 @@ Die Intro-Texte sind längere, flüssig erzählte Sätze, mit derselben Stimme n
 
 ## Beteiligte und Zielgruppen
 
-Wer spielt, entwickelt, betreibt oder entscheidet (🧑)? Keine Verantwortlichen erfinden.
+Spieler am PC. 🧑 hat die Stimme gewählt und nimmt ab.
 
 ## Anforderungen
 
-- Was das Ergebnis können muss, auch Qualität (deterministisch, 2+ Spieler, Leistung).
+- Alle zehn Sätze sind neu geschrieben, zusammenhängend erzählt und neu gesprochen, deutsch und englisch.
+- Es klingt die Sprache, die in den Optionen gewählt ist.
+- Die Einstellungen sind lang genug für den Ton beider Sprachen.
+- Die Töne lassen sich mit einem Skript im Repo neu erzeugen, ohne Kosten und ohne Konto.
 
 ## Nicht-Ziele
 
-Was ausdrücklich nicht dazugehört, mit Ticket-Nummer, falls es später kommt.
+Intros der anderen Welten (B-1572).
 
 ## Regeln und Einschränkungen
 
-Regeln aus `CLAUDE.md`, Entscheidungen (`docs/decisions/`), Domäne, Komplexitäts-Budget, Verträge (Protokoll, Spielstand).
+Nur Anzeige und Ton, keine Spielregeln. Töne und Stimme liegen fertig im Repo, das Spiel braucht kein Sprachprogramm.
 
-Planungsangaben für die Arbeitswellen (`docs/arbeitsweise.md` › Parallelität und Wellen), je eine Zeile, Werte ohne Freitext; Pflicht ab `Spec: freigegeben`:
-
-- **Bereich:** `pfad/**`, `pfad/datei.go` (alle Dateien, die das Ticket anfasst; Sammeldateien wie `docs/backlog/README.md` nicht nennen)
-- **Abhängig von:** – (nur IDs: B-000, SP00, SP00.1; der andere Stand muss erledigt und gemergt sein)
-- **Braucht 🧑:** – (oder Freigabe | Entscheidung | Abnahme | Gerät; `–` heißt vollständig autonom)
-- **Größe:** S (S = eine Session, M = zwei bis drei, L = vor der Freigabe in Tickets je Teil zerlegen)
-- **Sperre:** – (oder golden | protokoll | spielstand | deps | taskfile | exe)
+- **Bereich:** `rust/crates/k3c-game/src/game/film/**`, `rust/crates/k3c-game/src/audio/voice.rs`, `public/audio/stimme/**`, `tools/tts/**`
+- **Abhängig von:** –
+- **Braucht 🧑:** Abnahme
+- **Größe:** S
+- **Sperre:** –
 
 ## Beispiele
 
-Typische Situation → erwartetes Ergebnis. Passt nichts: `nicht relevant` mit Grund.
+„Ein Wald. Ein Fluss. Eine Krone.“ → „Tief im Wald, wo der Fluss am leisesten fließt, reitet ein König und sucht eine neue Heimat.“
 
 ## Ausnahme- und Fehlerfälle
 
-Ungültige oder seltene Situation → gewolltes Verhalten. Passt nichts: `nicht relevant` mit Grund.
+Fehlt eine Tondatei → der Text steht trotzdem im Bild.
 
 ## Akzeptanzkriterien
 
 - **AC-01** Die Texte sind überarbeitet und neu vertont; 🧑 hört sie ab.
+- **AC-02** Mit Sprache Englisch spricht das Intro englisch, mit Deutsch deutsch (Test).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`.
+keine
 
 ## Notizen
 
 Zuruf während der Abnahme am 2026-12-28. Zu beachten: Die Szenen müssen lang genug für die Sätze sein.
+
+🧑 2026-12-30: Piper überzeugt klanglich nicht, nur freie Lösungen ohne Kosten. Nach Hörproben gewählt: Märchenerzähler (Qwen3-TTS 1.7B, Apache 2.0, lokal). Texte dürfen neu geschrieben werden.
+
+🧑 2026-12-30 (Sprachanruf): Die Vertonung gibt es auch auf Englisch.

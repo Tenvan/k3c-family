@@ -70,17 +70,4 @@ keine
 
 ## Notizen
 
-Bestand am 2026-12-24 (Pfade unter `rust/crates/k3c-game/src`):
-
-- Heute zeigt ein Bauplatz unter 6 Units Entfernung ein Preisschild mit Münzen, Name und Material (`props/plan_sites.rs`, `props/plan_cost.rs`, `props/sites.rs`). Ein fertiges Gebäude zeigt nur seinen Namen, die Burg dazu ihre Ausbaustufe (`props/plan_castle.rs`).
-- Ist die Hub-Stufe zu niedrig, erscheint gar nichts (`props/buildings.rs`). Das Schild muss auch dort stehen und die fehlende Stufe nennen (zusammen mit B-1251).
-- Zweck-Sätze für Spieler gibt es bisher nur auf Deutsch in `tools/preview/buildings.ts` (`EFFECTS`). Sie wandern in eine gemeinsame Quelle, die Vorschau liest dann von dort; Englisch fehlt ganz. `notes` in `data/buildings.json` sind Entwicklernotizen.
-- Namen weichen ab: Die Weltschilder nehmen `name` aus `data/buildings.json`, das HUD eigene Texte `site.*` (`hud/texts_de.rs`), zum Beispiel „Handwerksmeister“ und „Werkstatt“. Mit der Tafel gilt überall ein Name.
-- Schriftgröße zu zweit nach `docs/rules/bedienung.md`: Pflichtangaben mindestens 28 Punkte, Nebenangaben 24 Punkte.
-
-Skizzen vom 2026-12-25 (Fassung 2, Ralf sieht sie noch an): B656 Schilder aller acht Umgebungen, B657 bei Nacht, B658 aus der Nähe, B659 Tafel am Turm, B661 geteilter Bildschirm, B662 Film. Malquellen `.work/schilder/{macharten,popup,behang,blatt,schrift}.ts` (nicht eingecheckt).
-
-- Kleines Schild rund 75 Pixel hoch. Die Tafel hängt an einem Mast, der aus dem Schild wächst: auf in 0,43 s, zu in 0,37 s, erst wenn der König steht.
-- Links steht die Stufe heute, rechts die nächste mit Bild, Preis und dem, was fehlt. Was fehlt, ist nur einmal rot.
-- Geteilter Bildschirm: Pflichttext mindestens 28 px, Nebentext 24 px, die Tafel endet über der Krone. Die Zeile des Tages rückt bei offener Tafel zur breiteren freien Seite, so wie heute neben dem Bossbalken (`hud/leanplace.rs`).
-- Die heutige Anzeige über dem Bauplatz weicht der Tafel, sonst steht beides übereinander.
+Stand 2026-12-30: Jedes Gebäude, jeder Bauplatz und die Burg haben ein Schild; hält der König davor, klappt die Tafel mit Aufgabe, Zustand und nächstem Schritt auf. Besondere Bauten und Dojo nennen Handlung und Stand, die Kaserne das neue Kämpfer-Limit, das Schiff den Bauabschnitt. Nach einer Zahlung klappt die Tafel mindestens 3 s zu. Beide Reviews abgearbeitet, auch die Verwechslung der Tafeln auf verschiedenen Ebenen. Offen: Abnahme durch 🧑, auch zu zweit auf zwei Ebenen.
