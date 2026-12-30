@@ -2,8 +2,7 @@
 import { glied, halm, weich, zufall, type Ebenen, type RGB, type Stueck } from '../../core';
 import { familie, HALB } from './common';
 import { gitter, kette, niete, zahnrad } from './iron';
-import { block } from './masonry';
-import { Blech } from './sheet';
+import { Blech, type P2 } from './sheet';
 import { alsTon } from './strokes';
 
 const EISEN: RGB = [0.4, 0.43, 0.48], STEIN: RGB = [0.35, 0.36, 0.39];
@@ -25,9 +24,31 @@ function umriss([x, y, w, h]: readonly [number, number, number, number], male: (
   return { farbe: weich(t, 1), fx: -x * S, fy: -y * S };
 }
 
+/**
+ * Gestürzte Steine als Haufen: Mitte, halbe Breite, Höhe. Er läuft zu den Seiten aus; eine stehende Mauer stünde im
+ * geteilten Bild als Rechteck mit harten Kanten am unteren Rand.
+ */
+function haufen(b: Blech, mx: number, breit: number, hoch: number, seed: number): void {
+  const r = zufall(seed);
+  for (const [n, lage] of [[5, 0.62], [7, 0.12]]) for (let i = 0; i < n; i++) {
+    const s = ((i + 0.5) / n) * 2 - 1 + (r() - 0.5) * 0.16, x = mx + s * breit * (lage > 0.3 ? 0.62 : 1), y = 6 - hoch * lage * (1 - s * s * 0.6);
+    const g = hoch * (0.44 - 0.2 * Math.abs(s)) * (0.85 + r() * 0.3), dreh = (r() - 0.5) * 0.9 + s * 0.5;
+    b.form(brocken(x, y - g * 0.4, g * 1.25, g, dreh, r), { f: STEIN, rund: 12 });
+  }
+}
+
+/** Kantiger Stein: sechs ungleiche Ecken um die Mitte. */
+function brocken(x: number, y: number, a: number, h: number, dreh: number, r: () => number): P2[] {
+  const c = Math.cos(dreh), s = Math.sin(dreh);
+  return [[-1, -0.35], [-0.6, -0.95], [0.5, -1], [1, -0.3], [0.85, 0.8], [-0.8, 0.9]].map(([u, v]) => {
+    const p = u * a * (0.85 + r() * 0.25), q = v * h * (0.85 + r() * 0.25);
+    return [x + p * c - q * s, y + p * s + q * c];
+  });
+}
+
 const rad = () => umriss([-260, -290, 520, 296], (b) => {
   zahnrad(b, -30, -50, 200, 18, 0.12, 5, EISEN);
-  b.form(block(20, -92, 240, 20, 7, 6), { f: STEIN, rund: 14 });
+  haufen(b, 95, 125, 96, 7);
 }, [[-160, 90, 180, 24], [190, 60, 120, 18]]);
 
 const gelaender = () => umriss([-330, -330, 660, 336], (b) => {
@@ -38,12 +59,11 @@ const gelaender = () => umriss([-330, -330, 660, 336], (b) => {
   }
   b.form(glied([[300, -262, 8], [154, -234, 8], [44, -172, 7], [-6, -90, 5]]), { f: EISEN, rund: 7 });
   kette(b, [[44, -168], [-56, -64], [-186, -34], [-310, -4]], 17);
-  b.form(block(-160, -36, 20, 20, 9, 5), { f: STEIN, rund: 12 });
+  haufen(b, -70, 120, 48, 9);
 }, [[-190, 120, 100, 34], [190, 100, 210, 28]]);
 
 const truemmer = () => umriss([-280, -150, 560, 156], (b) => {
-  b.form(block(-170, -60, 0, 20, 8, 5), { f: STEIN, rund: 12 });
-  b.form(block(-40, -96, 110, 20, 11, 6), { f: STEIN, rund: 12 });
+  haufen(b, -10, 200, 100, 11);
   b.form(glied([[-230, 6, 9], [-40, -104, 9], [150, -128, 8]]), { f: EISEN, rund: 8 });
 }, [[-200, 70, 110, 30], [170, 90, 130, 34]]);
 

@@ -2,7 +2,7 @@
 import { fbm, glatt, klemme, mix, mix3, zug, type Gl, type Pt, type RGB } from '../../core';
 import type { Abb } from '../king/chain';
 import type { Figurenblatt } from '../king/sheet';
-import type { Leuchten } from './beast';
+import type { Leuchten } from '../mounts-worlds/glow';
 import { GENICK, type Hund } from './caninePose';
 import { bueschel, type Pelz } from './coat';
 

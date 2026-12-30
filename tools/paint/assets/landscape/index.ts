@@ -1,5 +1,6 @@
 // Alle Stücke der gemalten Landschaft. Farben fehlen mit Absicht: Die Bilder tragen Tonwerte und Normalen, Licht und Tageszeit rechnet das Spiel.
 import type { Stueck } from '../../core';
+import { verkleinere } from '../shared/shrink';
 import { ufer } from './bank';
 import { buesche } from './bushes';
 import { burg, burghain } from './castle';
@@ -23,7 +24,7 @@ import { grasnarbe } from './sward';
 import { graeser } from './tufts';
 import { wasserStriche } from './waterStrokes';
 
-export const stuecke: Stueck[] = [
+export const stuecke: Stueck[] = verkleinere(verkleinere([
   ruhend('himmel-striche', himmelStriche, true),
   { ...ruhend('wasser-striche', wasserStriche, true), roh: true },
   ...wolken,
@@ -53,4 +54,4 @@ export const stuecke: Stueck[] = [
   ruhend('wiese', wiese, true),
   ruhend('ufer', ufer, true),
   ruhend('grasnarbe', grasnarbe, true),
-];
+], /\/(berge-fern|berge-nah|wald-fern|wald-nah|burg|himmel-striche|nebel|wolke-.*|vorn-.*|krone-tief-.*)$/), /\/wiese$/, 0.7);

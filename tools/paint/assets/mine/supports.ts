@@ -2,7 +2,7 @@
 // Die Flamme sitzt in jeder Fassung an derselben Stelle (`FLAMME`).
 import { zufall, type Ebenen, type Stueck } from '../../core';
 import { Bau } from '../shared/build/sheet';
-import { alsStamm, familie, ruhend } from './common';
+import { alsStamm, familie, halbiert, HALB, ruhend } from './common';
 import { FLAMME, GALGEN, laterne } from './lantern';
 import { rubble } from './rubble';
 import { balken, bund, kette, leiter, reif, seil, splitter } from './timber';
@@ -107,4 +107,4 @@ function tief(q: Tief): Ebenen {
   return alsStamm(b.fertig(), 0.96);
 }
 
-export const stuetzen: Stueck[] = [...familie('stuetzwerk', [halle, bruch], (f) => f()), ruhend('galgen', galgen), ...familie('stuetzwerk-tief', TIEF, tief)];
+export const stuetzen: Stueck[] = [...familie('stuetzwerk', [halle, bruch], (f) => f()), ruhend('galgen', galgen), ...familie('stuetzwerk-tief', TIEF, (q) => halbiert(tief(q)), { masstab: HALB })];

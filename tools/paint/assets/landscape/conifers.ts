@@ -7,7 +7,7 @@ import { pm, Tonbild } from './toneImage';
 interface Tanne { h: number; schlank: number; luecken: number; seed: number }
 
 /** Ein Ast nach der Seite s: hängt leicht durch, die Spitze hebt sich. */
-function ast(b: Tonbild, x: number, y: number, s: number, w: number, gr: number, r: () => number): void {
+export function ast(b: Tonbild, x: number, y: number, s: number, w: number, gr: number, r: () => number): void {
   const n = Math.max(4, Math.round(w / (gr * 0.5))), neig = 0.2 + r() * 0.26, hell = r() * 0.07;
   const lage = (u: number): [number, number] => [x + s * w * u, y + w * (u * neig - u ** 3 * 0.14)];
   const nadel = (u: number, tief: number, wi: number, ton: number, ny: number) => {

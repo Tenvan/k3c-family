@@ -49,7 +49,7 @@ const KRONE: Pt[] = [[-50, 34, 1], [-58, -34, 1], [-30, -8, 1], [-17, -54, 1], [
 const NAEGEL: [number, number][] = [[-80, -104], [80, -104], [-86, -10], [86, -10], [-54, 84], [54, 84]];
 
 function schild(b: Figurenblatt, hand: P2, p: number): void {
-  const dreh = spur(DREHUNG, p), V = schildAbb(hand, p), cy = mitte(hand)[1], [hell, dunkel] = STOFFE.schild[0];
+  const dreh = spur(DREHUNG, p), V = schildAbb(hand, p), cy = mitte(hand)[1], [hell, dunkel] = STOFFE.schild;
   if (dreh < 0.03) return;
   b.teil('geraet').flaeche(umrissmal(1), schildAbb(hand, p, -11 * (1 - dreh * 0.6)), { f: hex('#4a3320'), rund: 14, ao: 0.55, aoR: 22 });
   b.flaeche(umrissmal(1), V, { f: (x, y) => mix3(GOLD, hex('#a8712a'), fbm(x / 22, y / 22, 2, 6) * 0.7), rund: 15, ao: 0.2, aoR: 6, glanz: 0.9, win: 1.5 });

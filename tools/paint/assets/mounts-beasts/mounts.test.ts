@@ -1,10 +1,10 @@
 // Entwürfe Reitwolf, Weißer Wolf, Höllenhund und Albtraum: Sie stehen auf dem Boden, und ihre Farben halten sie auseinander.
 import { describe, expect, it } from 'vitest';
-import type { RGB } from '../../core';
+import { Bild, type RGB } from '../../core';
 import { haltung } from '../king/pose';
 import { Farbblatt } from '../mounts-worlds/tintSheet';
 import { TIERE } from './all';
-import { teilAuf } from './beast';
+import { reittier, teilAuf } from './beast';
 import { GEISTTON, GLUTTON } from './flame';
 
 type Ausschnitt = [number, number, number, number];
@@ -12,7 +12,7 @@ const GANZ: Ausschnitt = [160, 180, 130, 20];
 const FUESSE: Ausschnitt = [160, 8, 130, 20];
 function gemalt(wer: string, gang: 'stand' | 'trab', phase: number, aus: Ausschnitt): Farbblatt {
   const b = new Farbblatt(aus);
-  TIERE[wer].stall(haltung(gang, phase)).male(b);
+  TIERE[wer](haltung(gang, phase)).male(b);
   return b;
 }
 const hell = ([r, g, b]: RGB) => 0.3 * r + 0.59 * g + 0.11 * b;
@@ -40,6 +40,15 @@ describe('Tiere der Nacht', () => {
     const weiss = fellhelle(gemalt('weisser-wolf', 'stand', 0, GANZ));
     expect(weiss).toBeGreaterThan(0.6);
     for (const wer of ['wolf', 'hoellenhund', 'albtraum']) expect(weiss, wer).toBeGreaterThan(1.7 * fellhelle(gemalt(wer, 'stand', 0, GANZ)));
+  });
+
+  it.each(Object.keys(TIERE))('was am %s leuchtet, reißt keine Löcher ins Fell', { timeout: 30_000 }, (wer) => {
+    const farbe = new Bild(260, 200), t = reittier(TIERE[wer])(haltung('stand', 0));
+    farbe.d.fill(1);
+    t.leuchten?.({ farbe, glut: new Bild(260, 200), imBild: (x, y) => [x * 0.18, y * 0.18], mass: 0.18, teil: () => 'rumpf' }, 0);
+    let dicht = 1;
+    for (let i = 3; i < farbe.d.length; i += 4) dicht = Math.min(dicht, farbe.d[i]);
+    expect(dicht).toBeGreaterThan(0.99);
   });
 
   it('das Geisterfeuer ist türkisweiß, weder blau wie der Umhang noch warm wie die Glut', () => {

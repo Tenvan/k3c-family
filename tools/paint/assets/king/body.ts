@@ -1,12 +1,13 @@
 // Bewegung des Körpers je Gang und die Abbildungen von Pferderumpf, Hals und Oberkörper des Reiters.
-import { glatt, klemme } from '../../core';
+import { glatt, klemme, mix } from '../../core';
 import { um, type Abb, type P2 } from './chain';
 import { TAU } from './measures';
 
 export type Gang = 'stand' | 'schritt' | 'trab' | 'galopp';
 
-/** Winkel in rad, + = nach vorn unten; dy + = tiefer. bieg = Rücken, lehn und nick = Oberkörper und Kopf des Reiters, sy = Reiter im Sattel. */
-export interface Koerper { dx: number; dy: number; neig: number; bieg: number; hals: number; kopf: number; lehn: number; sy: number; nick: number }
+/** Winkel in rad, + = nach vorn unten; dy + = tiefer. bieg = Rücken, lehn und nick = Oberkörper und Kopf des Reiters, sy = Reiter im Sattel, tief 0..1 = Hals zum Boden gestreckt: Er knickt
+ * schon an der Schulter und wird länger. */
+export interface Koerper { dx: number; dy: number; neig: number; bieg: number; hals: number; kopf: number; lehn: number; sy: number; nick: number; tief: number }
 /** Hufstellung im Stand: Versatz, Höhe, Hufwinkel, Beugung des Beins 0..1. */
 export interface Hufstellung { x: number; y: number; w: number; s: number }
 /** Zusatz einer Geste über der Haltung `stand`: Körper, Wind in Umhang, Schweif und Mähne, Hand, Hufe, Ohren. */
@@ -35,7 +36,7 @@ const KOERPER: Record<Gang, Partial<Record<keyof Koerper, Welle>>> = {
 };
 
 export function koerper(gang: Gang, p: number, geste?: Zusatz): Koerper {
-  const k: Koerper = { dx: 0, dy: 0, neig: 0, bieg: 0, hals: 0, kopf: 0, lehn: 0, sy: 0, nick: 0 }, dazu = geste?.koerper(p) ?? {};
+  const k: Koerper = { dx: 0, dy: 0, neig: 0, bieg: 0, hals: 0, kopf: 0, lehn: 0, sy: 0, nick: 0, tief: 0 }, dazu = geste?.koerper(p) ?? {};
   for (const n of Object.keys(k) as (keyof Koerper)[]) {
     const [m, a, takt, lage] = KOERPER[gang][n] ?? [0, 0, 1, 0];
     k[n] = m + a * Math.cos(TAU * (takt * p - lage)) + (dazu[n] ?? 0);
@@ -56,7 +57,16 @@ const HALSWURZEL: P2 = [775, 430];
 const SITZ: P2 = [600, 430];
 /** 0 im Rumpf, 1 am Genick. */
 const halsLage = (x: number, y: number) => glatt(-0.18, 1.04, ((x - 770) * 140 - (y - 440) * 190) / 55700);
-export const halsAbb = (k: Koerper, R: Abb): Abb => (x, y) => R(...um(x, y, HALSWURZEL, HALSWURZEL, k.hals * halsLage(x, y)));
+/** Lage längs des Halses in Halslängen: 0 an der Wurzel, 1 am Genick. */
+const halsweit = (x: number, y: number) => ((x - 770) * 140 - (y - 440) * 190) / 55700;
+/** So viel länger ist der ganz gestreckte Hals. */
+const STRECKUNG = 0.42;
+/** Der gesenkte Hals dreht sich weiter unten und streckt sich in seiner Richtung. */
+function gestreckt(k: Koerper, x: number, y: number): P2 {
+  const t = halsweit(x, y), lage = mix(halsLage(x, y), glatt(-0.3, 0.62, t), k.tief), lang = STRECKUNG * k.tief * klemme(t, 0, 1.2) ** 1.3;
+  return um(x + 140 * lang, y - 190 * lang, HALSWURZEL, HALSWURZEL, k.hals * lage);
+}
+export const halsAbb = (k: Koerper, R: Abb): Abb => (x, y) => R(...(k.tief ? gestreckt(k, x, y) : um(x, y, HALSWURZEL, HALSWURZEL, k.hals * halsLage(x, y))));
 export const reiterAbb = (k: Koerper, R: Abb): Abb => {
   const [sx, sy] = R(...SITZ);
   return (x, y) => um(x, y, SITZ, [sx, sy + k.sy], k.lehn + k.neig * 0.4);

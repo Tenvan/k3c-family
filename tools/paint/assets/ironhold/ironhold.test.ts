@@ -105,7 +105,7 @@ describe('gemalter Eisenstollen', () => {
   });
 
   it('malt nur im vollen oder halben Maßstab', () => {
-    expect(stuecke.filter((s) => ![MASSSTAB, MASSSTAB / 2].includes(s.masstab ?? MASSSTAB)).map((s) => s.id)).toEqual([]);
+    expect(stuecke.filter((s) => ![MASSSTAB, MASSSTAB / 2, MASSSTAB / 4].includes(s.masstab ?? MASSSTAB)).map((s) => s.id)).toEqual([]);
   });
 
   it('malt alles, was das Spiel nennt, und nichts umsonst', () => {

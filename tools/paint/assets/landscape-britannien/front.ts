@@ -1,6 +1,7 @@
 // Ganz vorn, unscharf, Art „vorn“: Disteln und Gräser vom unteren Bildrand, Eichenzweige von der Seite.
 import { Bild, halm, strich, weich, zufall, zug, type Ebenen, type RGB, type Stueck } from '../../core';
 import type { Knoten } from '../landscape/bark';
+import { BOGEN, bogen } from '../landscape/foreground';
 import { reihe, type Macher } from '../landscape-nil/kit/world';
 import { ast, type Bluete } from '../landscape-sengoku/front';
 
@@ -35,7 +36,8 @@ function eichenblatt(b: Bild, x: number, y: number, g: number, hell: number, r: 
 type Zweig = [number, number, number, number, number];
 
 function randast(zweige: Zweig[]): Ebenen {
-  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.4) + 90, b = new Bild(w, Math.ceil(lang * 1.6) + 80), fy = Math.round(b.h * 0.4), blaetter: Bluete[] = [];
+  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.4) + 90, b = new Bild(w + BOGEN, Math.ceil(lang * 1.6) + 80), fy = Math.round(b.h * 0.4), blaetter: Bluete[] = [];
+  for (const [y, win, , dick] of zweige) bogen(b, w + 6, fy + y, fy, win, dick + 0.8, 0);
   for (const [y, win, l, dick, seed] of zweige) ast(b, blaetter, w + 6, fy + y, win, l, dick, seed, 2);
   const r = zufall(zweige[0][4]);
   for (const [x, y, g] of blaetter) if (r() < 0.8) eichenblatt(b, x, y, g * 0.95, 0.24 + r() * 0.42, r);

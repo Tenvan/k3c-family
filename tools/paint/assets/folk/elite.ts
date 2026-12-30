@@ -4,7 +4,7 @@ import { schuetzenstueck, schuetzenzeichner } from './archer';
 import { brustplatte, haube, helm, schulterplatte, ZIER } from './armor';
 import { LEDER, type Paar } from './cloth';
 import { ELITE } from './figure';
-import { kettenstoff, kriegerstueck, kriegszeichner } from './warrior';
+import { type Ausruestung, kettenstoff, kriegerstueck, kriegszeichner } from './warrior';
 
 const BLANK: Paar = [hex('#c6d0d8'), hex('#66727f')];
 const WEINROT: Paar = [hex('#a83a42'), hex('#4c1820')];
@@ -12,13 +12,13 @@ const TANNE: Paar = [hex('#2f7a4c'), hex('#153626')];
 const SCHIENEN = { hose: kettenstoff, stiefel: hex('#8b96a1'), stulpe: ZIER, schaft: 0.5, glanz: 0.55 };
 const platten = { stahl: BLANK, rand: ZIER };
 
-const kriegerZeichner = kriegszeichner({
+export const ELITERUESTUNG: Ausruestung = {
   rock: WEINROT, saum: ZIER, zier: ZIER, bein: SCHIENEN, platten,
   schild: { feld: [WEINROT[0], hex('#e2d3a8')], rand: [hex('#e0b558'), hex('#8a6428')], buckel: hex('#f0cf7c'), krone: ZIER },
   helm: { stahl: BLANK, band: ZIER, busch: WEINROT },
   umhang: { stoff: WEINROT, saum: ZIER, bis: 850, breit: 128, seed: 9 },
-});
-export const eliteKrieger = kriegerstueck('truppen/elite-krieger', ELITE, kriegerZeichner, [-104, -152, 90, 18], [-118, -186, 126, 18]);
+};
+export const eliteKrieger = kriegerstueck('truppen/elite-krieger', ELITE, kriegszeichner(ELITERUESTUNG), [-104, -152, 90, 18], [-118, -186, 126, 18]);
 
 const FEDERN: [RGB, RGB] = [hex('#e6dcc2'), hex('#2f7a4c')];
 const schuetzenZeichner = schuetzenzeichner({

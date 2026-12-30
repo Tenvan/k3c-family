@@ -25,7 +25,10 @@ describe('registry', () => {
     const falsch: string[] = [];
     for (const s of stuecke) for (const [name, b] of Object.entries(s.bewegungen)) {
       const grund = name.split(/[+@]/)[0];
-      if (grund !== name && s.bewegungen[grund]?.frames !== b.frames) falsch.push(`${s.id} ${name}`);
+      // Ein Stück nur aus Varianten (Banner je Spieler) hat keine Bewegung darunter: Dann zählt die erste Variante
+      const nurVarianten = Object.keys(s.bewegungen).every((n) => n.startsWith(`${grund}@`));
+      const soll = nurVarianten ? Object.values(s.bewegungen)[0] : s.bewegungen[grund];
+      if (grund !== name && soll?.frames !== b.frames) falsch.push(`${s.id} ${name}`);
     }
     expect(falsch).toEqual([]);
   });

@@ -1,4 +1,4 @@
-// Stücke eigener Welten: Bauten und Lichter für Sengoku, Nil und Britannien, dazu kleine Zeichen, Büsche und Wetter.
+// Stücke eigener Welten: Lichter, Portal und Schäden für Sengoku, Nil und Britannien (ihre Bauten: houses-<welt>/), dazu kleine Zeichen, Büsche und Wetter.
 import type { Stueck } from '../../core';
 import { buesche } from './bushes';
 import { getragenes } from './carried';
@@ -9,9 +9,8 @@ import { steinkreisWirbel } from './hengeWhirl';
 import { lichter } from './lamps';
 import { marken } from './marks';
 import { obelisken } from './obelisk';
-import { pagodenturm } from './pagoda';
 import { pagodenschaden } from './pagodaDamage';
-import { rundhausStueck } from './roundhouse';
+import { taifunbank } from './stormBank';
 import { wetter } from './weather';
 
-export const stuecke: Stueck[] = [pagodenturm, ...pagodenschaden, rundhausStueck, steinkreis, steinkreisWirbel, ...obelisken, ...lichter, decktruppen, ...getragenes, ...marken, ...buesche, ...flut, ...wetter];
+export const stuecke: Stueck[] = [...pagodenschaden, steinkreis, steinkreisWirbel, ...obelisken, ...lichter, decktruppen, ...getragenes, ...marken, ...buesche, ...flut, taifunbank, ...wetter];

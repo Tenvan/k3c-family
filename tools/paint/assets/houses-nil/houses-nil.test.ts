@@ -1,4 +1,4 @@
 import { pruefeBauten } from '../landscape-nil/kit/checks';
 import { stuecke } from './index';
 
-pruefeBauten('nil', stuecke);
+pruefeBauten('nil', stuecke, ['burg-ausbau']);

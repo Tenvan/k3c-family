@@ -1,6 +1,7 @@
 // Ganz vorn, unscharf, Art „vorn“: Papyrus vom unteren Bildrand und Palmwedel von der Seite.
 import { Bild, strich, weich, zufall, zug, type Ebenen, type RGB, type Stueck } from '../../core';
 import type { Knoten } from '../landscape/bark';
+import { BOGEN, bogen } from '../landscape/foreground';
 import { reihe, type Macher } from './kit/world';
 
 const grau = (t: number): RGB => [t, t, t];
@@ -47,7 +48,8 @@ function wedel(b: Bild, x: number, y: number, [dy, win, l, fall]: Wedel, seed: n
 }
 
 function randwedel(zweige: Wedel[]): Ebenen {
-  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.2) + 110, b = new Bild(w, Math.ceil(lang * 1.5) + 120), fy = Math.round(b.h * 0.34);
+  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.2) + 110, b = new Bild(w + BOGEN, Math.ceil(lang * 1.5) + 120), fy = Math.round(b.h * 0.34);
+  for (const [dy, win] of zweige) bogen(b, w + 8, fy + dy, fy, win, 5.6, 0.2);
   zweige.forEach((z, i) => wedel(b, w + 8, fy, z, 40 + i * 9));
   return { farbe: weich(b, 2), fx: w - 40, fy };
 }

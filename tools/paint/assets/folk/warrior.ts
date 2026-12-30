@@ -17,6 +17,8 @@ const KETTENARM = { oben: kettenstoff, hand: hex('#5c4030'), glanz: 0.2 };
 export interface Ausruestung {
   rock: Paar; streif?: RGB; saum?: RGB; schild: Schildart; helm: Omit<Helm, 'weh'>; zier: RGB; bein: Beinkleid;
   umhang?: Umhang;
+  /** Malt den Schild an seine Mitte; ohne Angabe der Rundschild. */
+  schildform?: typeof schild;
   /** Brust- und Schulterplatten mit Zierrand. */
   platten?: { stahl: Paar; rand: RGB };
 }
@@ -31,7 +33,7 @@ export const kriegszeichner = (o: Ausruestung): Zeichner => (b, g) => {
   if (h.wz > 200) klinge();
   bein(b, g.nahBein, o.bein, 1, 16);
   kettenschoss(b, g);
-  schild(b, m, h.sd, o.schild);
+  (o.schildform ?? schild)(b, m, h.sd, o.schild);
   waffenrock(b, g, o.rock, { streif: o.streif, saum: o.saum });
   if (o.platten) brustplatte(b, g, o.platten.stahl, o.platten.rand);
   if (o.umhang) umhang(b, g, o.umhang);
@@ -42,11 +44,12 @@ export const kriegszeichner = (o: Ausruestung): Zeichner => (b, g) => {
   if (o.platten) schulterplatte(b, g.nahArm, o.platten.stahl, o.platten.rand);
 };
 
+export const KRIEGERBEIN: Beinkleid = { hose: kettenstoff, stiefel: hex('#3f342e'), stulpe: hex('#7d8792'), schaft: 0.5, glanz: 0.2 };
 const zeichne = kriegszeichner({
   rock: [hex('#34569c'), hex('#1b2d5c')], streif: hex('#d6c69f'), zier: hex('#b98f45'),
   schild: { feld: [hex('#34569c'), hex('#d6c69f')], rand: [hex('#9aa4ae'), hex('#4c545f')], buckel: hex('#c89a45') },
   helm: { stahl: STAHL, band: hex('#6d5a3c') },
-  bein: { hose: kettenstoff, stiefel: hex('#3f342e'), stulpe: hex('#7d8792'), schaft: 0.5, glanz: 0.2 },
+  bein: KRIEGERBEIN,
 });
 
 const RUHE = { sx: 172, sy: -540, sd: 0.04, wz: 204 };

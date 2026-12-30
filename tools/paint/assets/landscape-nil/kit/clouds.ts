@@ -54,7 +54,8 @@ export function wolke(q: Bank): Ebenen {
   });
   const winkel = (x: number, y: number) => {
     const i = klemme(Math.floor(y), 2, h - 3) * w + klemme(Math.floor(x), 2, w - 3), gx = f[i + 2] - f[i - 2], gy = f[i + 2 * w] - f[i - 2 * w];
-    return Math.hypot(gx, gy) < 0.4 ? 0 : Math.atan2(gx, -gy);
+    // An dünnen Enden stünden die Striche sonst quer und sähen aus wie Gekritzel
+    return Math.hypot(gx, gy) < 0.4 ? 0 : Math.atan2(gx, -gy) * glatt(3, 9, f[i]);
   };
   b.uebermale({ abstand: 6, l: 15, b: 3.4, winkel, dreh: 0.4, seed: q.seed, deck: 0.62, ton: 0.2, kr: 0.9, var: 0.38 });
   b.uebermale({ abstand: 5, l: 9, b: 1.7, winkel, dreh: 0.6, seed: q.seed + 1, deck: 0.5, ton: 0.28, kr: 0.9, var: 0.42 });

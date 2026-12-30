@@ -16,7 +16,7 @@ describe('Reittiere der Wälder', () => {
       for (const b of BEINE) {
         if (a[b].heb > 0 || z[b].heb > 0) continue;
         fest++;
-        expect(a[b].fuss[0] - z[b].fuss[0], `${b} ${i}`).toBeCloseTo((0.01 * WEG) / 0.17, 3);
+        expect(a[b].fuss[0] - z[b].fuss[0], `${b} ${i}`).toBeCloseTo((0.01 * WEG.schritt) / 0.17, 3);
       }
     }
     expect(fest).toBeGreaterThan(60);

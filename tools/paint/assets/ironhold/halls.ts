@@ -1,6 +1,7 @@
 // Die Hallen der Schmiedestadt als Panoramen, Art „fern“: ganz hinten Felswand mit Arkaden, davor zwei Reihen gemauerter Gewölbe.
 // Was unter den Bögen frei bleibt, zeigt den Lavasee und den Hochofen.
 import { Bild, fbm, glatt, kurve, mix, mix3, strich, zufall, type Ebenen, type Pt, type Stueck } from '../../core';
+import { halbiert } from '../mine/common';
 import { BREITE, familie, GEH, GL, HALB, OBEN, ruhend, STOFF } from './common';
 import { schein } from './glow';
 import { fleckig, kiste, quader } from './masonry';
@@ -118,4 +119,4 @@ function stadt(t: Terrasse): Ebenen {
 }
 
 const halb = { masstab: HALB, ring: true };
-export const hallen: Stueck[] = [ruhend('fels', fels, halb), ...familie('stadt', STADT, stadt, { masstab: HALB }), ruhend('halle-fern', () => halle(FERN), halb), ruhend('halle-nah', () => halle(NAH), { ring: true })];
+export const hallen: Stueck[] = [ruhend('fels', fels, halb), ...familie('stadt', STADT, stadt, { masstab: HALB }), ruhend('halle-fern', () => halle(FERN), halb), ruhend('halle-nah', () => halbiert(halle(NAH)), halb)];

@@ -4,7 +4,8 @@ import { schein } from '../king/cast';
 import type { P2 } from '../king/chain';
 import { TAU } from '../king/measures';
 import { standbeinAbb, type Haltung } from '../king/pose';
-import type { Lampe, Leuchten } from './beast';
+import type { Leuchten } from '../mounts-worlds/glow';
+import type { Lampe } from './beast';
 import { feuer, funken, GEISTTON, type Zunge } from './flame';
 
 const LICHT: RGB = [0.55, 0.95, 0.93];

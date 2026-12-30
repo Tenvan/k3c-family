@@ -6,8 +6,8 @@ import { beritten, reiterlos } from './mount';
 import { rappe } from './stallion';
 
 export const stuecke: Stueck[] = [
-  { id: 'figuren/monarch-rappe', bewegungen: beritten(rappe, 'rappe') },
-  { id: 'figuren/monarch-kamel', bewegungen: beritten(dromedar, 'kamel', 146) },
+  { id: 'figuren/monarch-rappe', bewegungen: beritten(rappe) },
+  { id: 'figuren/monarch-kamel', bewegungen: beritten(dromedar, { vorn: 146 }) },
   { id: 'reittiere/rappe', bewegungen: reiterlos(rappe) },
-  { id: 'reittiere/kamel', bewegungen: reiterlos(dromedar, 122) },
+  { id: 'reittiere/kamel', bewegungen: reiterlos(dromedar, 122, 14) },
 ];

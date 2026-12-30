@@ -117,5 +117,6 @@ export const einhorn: Stall = (h) => {
       schweif: feld(h.W, KASTEN.schweif, [0, 400, 290, 880]), rumpf: h.N, pferdekopf: K, hinterbeinFern: h.hf?.kette.stelle ?? steht, vorderbeinFern: h.vf?.kette.stelle ?? steht,
       hinterbein: h.hn.kette.stelle, vorderbein: h.vn.kette.stelle, maehne: (x, y) => h.maehne(x, y, glatt(260, 460, y) * 0.8), schabracke: h.D,
     },
+    leuchten: (l) => hornlicht(h).malen(l.glut, l.imBild, 1),
   };
 };

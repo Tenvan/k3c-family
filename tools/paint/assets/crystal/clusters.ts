@@ -98,7 +98,7 @@ const quer: Prisma[][] = [
 const HANG: Malweise = { ...MITTE, dritte: 0.6 };
 export const saeulen = [
   ...familie('prisma-tief', tief, (q) => halbiert(gruppe(q, TIEF)), { masstab: HALB }), // steht fern im Dunst
-  ...familie('prisma-mitte', mitte, (q) => gruppe(q, MITTE)),
+  ...familie('prisma-mitte', mitte, (q) => halbiert(gruppe(q, MITTE)), { masstab: HALB }),
   ...familie('tor', tore, (q) => gruppe(q, NAH, GEH, OBEN, true)),
   ...familie('prisma-vorn', nah, (q) => gruppe(q, NAH, GEH, OBEN, true)),
 ];

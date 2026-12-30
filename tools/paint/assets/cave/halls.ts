@@ -1,6 +1,7 @@
 // Die beiden Hallen im Grund, Art „fern“: ganz hinten eine blasse mit dünnen Säulen, davor die mittlere, in deren Decke das Loch sitzt.
 // Die hintere ist im halben Maßstab gemalt, der Dunst verzeiht es. Dazu die Decke der Spielebene, Art „stamm“.
 import { glatt, klemme, mix, zufall, type Ebenen, type Stueck } from '../../core';
+import { halbiert } from '../mine/common';
 import { BREITE, GEH, linie, OBEN, ruhend, type Buckel } from './common';
 import { haenger, saeule, stehreihe } from './dripstone';
 import { alsFerne, alsStamm, maleFels } from './limestone';
@@ -55,4 +56,4 @@ function decke(): Ebenen {
   return { farbe: b.ebene(), fx: 0, fy: ueber };
 }
 
-export const hallen: Stueck[] = [ruhend('decke', decke, { ring: true }), ruhend('wand-fern', () => male(FERN), { masstab: 22.65, ring: true }), ruhend('wand-nah', () => male(NAH), { ring: true })];
+export const hallen: Stueck[] = [ruhend('decke', decke, { ring: true }), ruhend('wand-fern', () => male(FERN), { masstab: 22.65, ring: true }), ruhend('wand-nah', () => halbiert(male(NAH)), { masstab: 22.65, ring: true })];
