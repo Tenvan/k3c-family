@@ -1,36 +1,10 @@
-// Häufige kleine Klänge im Spiel: Münzen im Lederbeutel, Bau fertig, Pfeil. Gleiche Farben wie die Menüs: Holz, Harfe, Leder.
-import { eins, filter, plus, rosa, sek, type Mono, type Stereo, type Zufall } from '../dsp/field';
+// Häufige kleine Klänge im Spiel: Bau fertig, Pfeil, Vorbote. Gleiche Farben wie die Menüs: Holz und Harfe. Münzen: `coins.ts`.
+import { eins, filter, plus, rosa, sek, type Stereo, type Zufall } from '../dsp/field';
 import { nah } from '../dsp/stage';
 import { balken } from '../instruments/deep';
 import { harfe } from '../instruments/orchestra';
-import { bauch, bums, gleite, hauch, lege, schlage, szene } from '../spells/parts';
-import { runde, stab } from './menu';
-
-/** Kleine Goldmünze: weiches Metall, zwischen Fingern und Leder sofort gedämpft. */
-function muenze(z: Zufall, f: number, t60 = 0.26): Mono {
-  const y = schlage(z, 0.5, [{ f, t60, a: 1 }, { f: f * 1.48, t60: t60 * 0.8, a: 0.6 }, { f: f * 2.13, t60: t60 * 0.5, a: 0.25 }]);
-  return runde(filter(filter(y, 'hp', f * 0.6), 'tp', 3400, 0.6), 4);
-}
-
-/** Leder: ein kurzer, dumpfer Griff in den Beutel. */
-function leder(z: Zufall, dauer: number): Mono {
-  const n = sek(dauer), x = eins(filter(filter(rosa(n, z), 'tp', 750, 0.6, false, 2), 'hp', 130));
-  return x.map((v, i) => 0.3 * v * Math.sin(Math.PI * (i / n) ** 0.45) ** 2);
-}
-
-/** Münze aufheben: zwei Münzen fallen nacheinander in den Beutel. */
-export const aufheben = (nr: number) => (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
-  const f = [1568, 1480, 1661][nr], abstand = [0.07, 0.085, 0.06][nr];
-  b.setze(leder(z, 0.13), 0, { g: 0.2, hall: 0.12 });
-  b.setze(muenze(z, f), sek(0.004), { g: 0.7, pan: -0.1, hall: 0.25 });
-  b.setze(muenze(z, f * 1.335), sek(abstand), { g: 0.5, pan: 0.12, hall: 0.3 });
-});
-
-/** Münze geben: eine Münze auf Holz gelegt. */
-export const geben = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
-  b.setze(stab(z, 392, 0.08, 2200), 0, { g: 0.6, hall: 0.2 });
-  b.setze(muenze(z, 1397, 0.2), sek(0.006), { g: 0.5, pan: 0.08, hall: 0.25 });
-});
+import { bauch, bums, gleite, hauch, lege, szene } from '../spells/parts';
+import { stab } from './menu';
 
 /** Bau fertig: zwei Schläge mit dem Holzhammer, das Gebälk sitzt, darüber eine offene Quinte der Harfe. */
 export const fertig = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {

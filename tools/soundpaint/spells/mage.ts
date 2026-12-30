@@ -1,9 +1,8 @@
-// Zauberer: Feuerball, Eiswall, Gewitter, Meteor. L = der Zauber verlässt die Hand, H = er trifft (Sekunden, siehe `times`).
+// Zauberer: Feuerball, Gewitter, Meteor; der Eiswall steht in `ice.ts`. L = der Zauber verlässt die Hand, H = er trifft (Sekunden, siehe `times`).
 import { sek, type Stereo, type Zufall } from '../dsp/field';
 import { tal, wald } from '../dsp/stage';
-import { knarren } from '../nature/weather';
 import { brocken, druck, knall, risse } from './impact';
-import { bauch, bums, flamme, glas, gleite, hauch, klang, knistern, schwelle, splitter, szene } from './parts';
+import { bauch, bums, flamme, gleite, hauch, klang, knistern, schwelle, szene } from './parts';
 import { FALL, breit, glaette, grollen, rausch, woge } from './rumble';
 
 /** Ansaugen, Wurf mit flatternder Flamme, dumpfer Einschlag, danach verknistert die Glut. */
@@ -39,17 +38,6 @@ export const meteor = (z: Zufall, L: number, H: number, dauer: number): Stereo =
   b.setze(risse(z, danach - 0.35, (u) => 130 * (1 - u) ** 2 + 6, (u) => Math.min(1, u / 0.08) * Math.exp(-2.6 * u), { ms: [1, 6], tp: gleite(3000, 1100), hp: 260 }), sek(H + 0.3), { g: 0.4, pan: 0.15, hall: 0.3 });
   b.setze(grollen(z, danach, woge(0.34, 0.2, 0.5, FALL.stetig), (t) => 120 + 330 * Math.exp(-t / 0.4)), sek(H), { g: 1, hall: 0.35 });
   b.setze(knistern(z, danach - 0.2, (u) => 40 * Math.exp(-2 * u)), sek(H + 0.18), { g: 0.14 });
-});
-
-/** Kalter Atem, Frost schießt knackend hoch, schließt sich mit einem Schlag und klingt gläsern nach. */
-export const eiswall = (z: Zufall, L: number, H: number, dauer: number): Stereo => szene(dauer, wald(z), (b) => {
-  b.setze(hauch(z, H, gleite(700, 1500), schwelle(1.6)), 0, { g: 0.2 });
-  for (let k = 0; k < 13; k++) { const u = (k + z.roh()) / 13; b.setze(splitter(z, z.von(1100, 2600)), sek(L + (H - L) * Math.sqrt(u)), { g: 0.12 + 0.22 * u, pan: z.von(-0.6, 0.6) }); }
-  b.setze(bums(z, 98, 0.24, 0.8), sek(H), { g: 0.85, hall: 0.3 });
-  for (const [f, g] of [[620, 0.5], [980, 0.5], [1480, 0.4], [2150, 0.28]]) b.setze(splitter(z, f), sek(H + z.von(0, 0.008)), { g, pan: z.von(-0.4, 0.4), hall: 0.35 });
-  for (const [f, g] of [[1174.7, 0.13], [1760, 0.1], [2489, 0.05]]) b.setze(glas(z, f, 1.1, 0.02), sek(H + 0.02), { g, pan: z.von(-0.5, 0.5), hall: 0.4 });
-  b.setze(knarren(z, 0.5, { von: 45, bis: 110, tief: 1.5 }), sek(H + 0.12), { g: 0.16, pan: -0.2, hall: 0.3 });
-  for (let k = 0; k < 15; k++) b.setze(splitter(z, z.von(900, 2900)), sek(H + 0.08 + 1.05 * z.roh() ** 1.6), { g: 0.3 * z.roh() ** 1.7 + 0.03, pan: z.von(-0.8, 0.8), hall: 0.3 });
 });
 
 /** Stärke des Donners über die Zeit: eine Woge nach dem Knall, dann je sichtbarem Folgeblitz eine schwächere (`next_bolt` in fx/spells.rs). */

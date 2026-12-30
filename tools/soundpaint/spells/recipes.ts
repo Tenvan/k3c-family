@@ -7,7 +7,8 @@ import { decke } from '../nature/recipes';
 import { ankunft, type Ankunft } from './arrival';
 import { bossfall } from './fall';
 import { auferstehung, goettlich, gruppenheilung, heilung } from './healer';
-import { eiswall, feuerball, gewitter, meteor } from './mage';
+import { eiswall } from './ice';
+import { feuerball, gewitter, meteor } from './mage';
 import { eisenwall, gefecht, schildstoss, spott } from './tank';
 import { rauch, stich } from './thief';
 
@@ -32,7 +33,7 @@ const zauber = (zeit: [number, number], dauer: number, bau: Zauber['bau'], laut 
 
 export const ZAUBER: Record<string, Zauber> = {
   fireball: zauber([0.3, 0.62], 1.9, feuerball), meteor: { ...zauber([0.35, 1.35], 3, meteor, WUCHT), fassung: 2, decke: { ...KANTE, knie: 4 } },
-  iceWall: zauber([0.3, 0.45], 1.9, eiswall), lightningStorm: { ...zauber([0.3, 0.6], 3, gewitter, -15.6), fassung: 3, decke: { ...KANTE, knie: 4, spitze: -4.4 } },
+  iceWall: zauber([0.3, 0.45], 2, eiswall), lightningStorm: { ...zauber([0.3, 0.6], 3, gewitter, -15.6), fassung: 3, decke: { ...KANTE, knie: 4, spitze: -4.4 } },
   taunt: zauber([0.3, 0.35], 1.6, spott), shieldBash: zauber([0.18, 0.22], 0.9, schildstoss),
   ironWall: { ...zauber([0.25, 0.25], 1.7, eisenwall), fassung: 4, decke: KANTE }, lastStand: zauber([0.25, 0.25], 2.7, gefecht),
   heal: zauber([0.25, 0.25], 2, heilung), groupHeal: zauber([0.3, 0.35], 2.6, gruppenheilung),

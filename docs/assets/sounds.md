@@ -8,10 +8,19 @@ Katalog Ereignis → Sound → Quelle → Lizenz (B-167, SO2). Die Zuordnung ste
 |---|---|---|---|---|---|---|
 | Treffer | `sfx:hit` | `audio/kandidaten/kenney-impact-sounds-impactpunch-medium.ogg` (+2) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | zugeordnet |
 | Gegner-Tod | `sfx:kill` | `audio/kandidaten/kenney-impact-sounds-impactsoft-medium-0.ogg` (+2) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | Klangbild B-935: ersetzt digital-audio, Default Claude 2026-11-15 |
-| Münze aufheben | `sfx:coin` | `audio/selbst-erzeugt-muenze-1.ogg` (+3) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Münze aufheben | `sfx:coin` | `audio/selbst-erzeugt-muenze-1.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
 | Münze aufheben, Fassung 2 | `sfx:coin:2` | `audio/selbst-erzeugt-muenze-2.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (reihum mit dem Grund-Klang), Urteil 🧑 offen |
 | Münze aufheben, Fassung 3 | `sfx:coin:3` | `audio/selbst-erzeugt-muenze-3.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (reihum mit dem Grund-Klang), Urteil 🧑 offen |
 | Münze geben | `sfx:coinGive` | `audio/selbst-erzeugt-muenze-geben.ogg` (+1) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
+| Münze in den Bau werfen (3 Fassungen) | `sfx:coinPay` | `audio/selbst-erzeugt-muenze-bezahlen-1.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1430), Urteil 🧑 offen |
+| Anwerben | `sfx:coinRecruit` | `audio/selbst-erzeugt-muenze-anwerben.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1430), Urteil 🧑 offen |
+| Münze auf den Boden werfen (2 Fassungen) | `sfx:coinDrop` | `audio/selbst-erzeugt-muenze-wurf-1.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1485), Urteil 🧑 offen |
+| Viele Münzen (Reittier, Einsiedler) | `sfx:coinPile` | `audio/selbst-erzeugt-muenzen-beutel.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1430), Urteil 🧑 offen |
+| Banner aufnehmen | `sfx:bannerTaken` | `audio/selbst-erzeugt-banner-auf.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1554), Urteil 🧑 offen |
+| Banner ablegen | `sfx:bannerBack` | `audio/selbst-erzeugt-banner-ab.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1554), Urteil 🧑 offen |
+| Angriffsruf am Tor | `sfx:attackCall` | `audio/selbst-erzeugt-angriffsruf.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1554), Urteil 🧑 offen |
+| Galopp auf der Treppe hinunter | `sfx:stairsDown` | `audio/selbst-erzeugt-treppe-ab.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1561), Urteil 🧑 offen |
+| Galopp auf der Treppe hinauf | `sfx:stairsUp` | `audio/selbst-erzeugt-treppe-auf.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-1561), Urteil 🧑 offen |
 | Pfeil | `sfx:arrow` | `audio/selbst-erzeugt-pfeil.ogg` (+3) | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | ersetzt 2026-12-24 (Wunsch 🧑: weicher), Urteil 🧑 offen |
 | Schlag | `sfx:strike` | `audio/kandidaten/kenney-rpg-audio-chop.ogg` (+2) | https://kenney.nl/assets/rpg-audio | Kenney | CC0 | zugeordnet |
 | Bau-Fortschritt | `sfx:buildProgress` | `audio/kandidaten/kenney-impact-sounds-impactmining-000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | gewählt (Default Claude 2026-10-22, B-558), eingebaut SO6.4 (`buildProgress`) |
@@ -75,7 +84,10 @@ Die Lücken Münze geben, Bau-Fortschritt, `revived`, Hub-Ausbau und Boss-Auftri
 | Tiefe: Kristallhöhle | `music:tiefe:crystal` | `audio/selbst-erzeugt-musik-kristall.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1352), Urteil 🧑 offen |
 | Boss | `music:boss` | `audio/selbst-erzeugt-musik-boss.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut (B-1338), Abnahme nach Gehör durch 🧑 offen |
 | Niederlage | `music:niederlage` | `audio/kandidaten/selbst-erzeugt-niederlage.ogg` | selbst erzeugt (Rezept `public/audio/README.md`) | Claude (selbst erzeugt) | CC0 | eingebaut (B-573): spielt bei `castleFallen`, sanftes a-Moll, bis die Lobby läuft; Ersatz durch ein Stück aus der Kandidatensuche möglich (Auswahl 🧑) |
-| Sieg | `music:ende` | `audio/kandidaten/8-bit-victory-loop.ogg` | https://opengameart.org/content/8-bit-victory-loop | Wolfgang_ | CC0 | zugeordnet für Sieg (Zustand `ending`, noch kein Auslöser); läuft nicht bei Niederlage (B-573) |
+| Sieg | `music:ende` | `audio/selbst-erzeugt-musik-sieg.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-936), Urteil 🧑 offen |
+| Fest nach dem Sieg | `music:fest` | `audio/selbst-erzeugt-musik-fest.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-936), Urteil 🧑 offen |
+| Fest in Sengoku | `music:fest:sengoku` | `audio/selbst-erzeugt-musik-fest-sengoku.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-936), Urteil 🧑 offen |
+| Fest am Nil | `music:fest:nil` | `audio/selbst-erzeugt-musik-fest-nil.ogg` | selbst erzeugt (`task gen:soundpaint`) | Claude (selbst erzeugt) | wie das Spiel | eingebaut 2026-12-30 (B-936), Urteil 🧑 offen |
 
 ## Umgebung (B-1338)
 

@@ -2,13 +2,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SIGNALE, baueSignal } from './cues/recipes';
+import { METALL, SIGNALE, WARM, baueSignal } from './cues/recipes';
 import { mischeSpur } from './dayTrack';
 import { drehe, schliesse } from './desk';
 import { SR, stereo } from './dsp/core';
 import { momentan } from './dsp/loudness';
+import { Zufall, filter } from './dsp/field';
 import { farbe } from './dsp/spectrum';
 import { einschlag, naht } from './encode';
+import { trittTief } from './nature/grounds';
 import { klaenge } from './registry';
 import { EREIGNISSE, ZAUBER, baueZauber } from './spells/recipes';
 
@@ -132,6 +134,14 @@ describe('Zauber', () => {
     }
   });
 
+  // B-1430/AC-01: Vor dem Umbau lag der Schwerpunkt bei 540 Hz (dumpfer Schlag mit Glocken); Knistern braucht Höhen und viele Einsätze
+  it('lassen den Eiswall knistern: hell und in vielen kleinen Rissen', () => {
+    const s = baueZauber('iceWall'), w = farbe(s), h = SR / 200, pegel: number[] = [];
+    for (let i = 0; i + h <= s.l.length; i += h) { let p = 0; for (let j = i; j < i + h; j++) p += s.l[j] ** 2 + s.r[j] ** 2; pegel.push(10 * Math.log10(p / h / 2 + 1e-9)); }
+    expect(w.mitte).toBeGreaterThan(1200);
+    expect(pegel.filter((p, i) => i > 1 && p > -45 && p - Math.max(pegel[i - 1], pegel[i - 2]) > 5).length).toBeGreaterThan(25);
+  });
+
   it('einschlag findet den Schlag auf 2 ms genau', () => {
     const s = stereo(SR);
     for (let i = SR * 0.4; i < SR; i++) s.l[i] = s.r[i] = Math.sin((2 * Math.PI * 900 * i) / SR) * Math.exp((-8 * (i - SR * 0.4)) / SR);
@@ -145,16 +155,20 @@ describe('Signale', () => {
 
   it('stehen in ihrem Slot, Fassungen lückenlos ab 2', () => {
     for (const [name, q] of Object.entries(SIGNALE)) expect(slots.find((s) => s.id === q.slot)?.wahl[0].datei, name).toBe(`audio/selbst-erzeugt-${name}.ogg`);
-    for (const [slot, zahl] of [['sfx:uiSelect', 5], ['sfx:coin', 3]] as const) {
+    for (const [slot, zahl] of [['sfx:uiSelect', 5], ['sfx:coin', 3], ['sfx:coinPay', 3], ['sfx:coinDrop', 2]] as const) {
       const alle = Object.values(SIGNALE).map((q) => q.slot).filter((s) => s === slot || s.startsWith(`${slot}:`));
       expect(alle).toEqual([slot, ...Array.from({ length: zahl - 1 }, (_, i) => `${slot}:${i + 2}`)]);
     }
   });
 
-  it.each(Object.keys(SIGNALE).filter((n) => !/-[2-9]$/.test(n)))('%s ist warm, beginnt und endet ohne Knacken', (name) => {
+  it.each(Object.keys(SIGNALE).filter((n) => !/-[2-9]$/.test(n)))('%s hält seine Klangfarbe, beginnt und endet ohne Knacken', (name) => {
     const q = SIGNALE[name], s = baueSignal(name), w = farbe(s), n = s.l.length;
-    expect(w.mitte).toBeLessThan(1800);
-    expect(w.hoch).toBeLessThan(0.01);
+    // Nur Münzen dürfen hell sein (B-1430): Metall klingt über 3 kHz, darunter klänge es nach Glöckchen
+    const g = q.farbe ?? WARM;
+    expect(q.farbe).toBe(name.startsWith('muenze') ? METALL : undefined);
+    expect(w.mitte).toBeGreaterThanOrEqual(g.von);
+    expect(w.mitte).toBeLessThan(g.bis);
+    expect(w.hoch).toBeLessThan(g.hoch);
     expect(Math.abs(momentan(s) - q.laut)).toBeLessThan(0.5);
     if (name.startsWith('ui-')) expect(q.laut).toBeLessThanOrEqual(menue - 4);
     for (const x of [s.l, s.r]) {
@@ -162,6 +176,14 @@ describe('Signale', () => {
       for (const v of x.subarray(n - 48)) expect(Math.abs(v)).toBeLessThan(1e-4);
     }
   }, 30_000);
+});
+
+// B-1560/AC-01: Hufe auf hartem Boden klacken. Die alte Fassung hatte 88 % ihrer Energie unter 300 Hz und klang nach Trommel.
+describe('Hufe', () => {
+  it.each(['fels', 'eisen', 'kristall', 'bohlen'] as const)('klacken auf %s statt zu trommeln', (boden) => {
+    const x = trittTief(new Zufall(`test/${boden}`), boden, 1, 1), tief = filter(x, 'tp', 300, 0.7, false, 2), e = (y: ArrayLike<number>) => Array.from(y).reduce((s, v) => s + v * v, 0);
+    expect(e(tief) / e(x)).toBeLessThan(0.4);
+  });
 });
 
 describe('Mitschnitt', () => {

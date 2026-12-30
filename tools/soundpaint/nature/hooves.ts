@@ -16,9 +16,9 @@ function broesel(z: Zufall, dauer: number, zahl: number, f: [number, number], ms
 /** Ein Huftritt. huf 0..3 gibt jedem Bein eine eigene Färbung, kraft etwa 0.6..1.2 */
 export function tritt(z: Zufall, boden: Boden, huf = 0, kraft = 1): Mono {
   const eig = new Zufall(`huf${huf}`), h = eig.von(0.92, 1.09) * z.mal(1.025), x = mono(sek(0.42)), gras = boden === 'gras';
-  const kontakt = (gras ? 6.2 : 3.6) * z.mal(1.12) / kraft ** 0.35;
-  // Boden gibt nach: tiefe, stark gedämpfte Schwingungen
-  const ms = [{ f: 78, t60: 0.1, a: 0.5 }, { f: 121, t60: 0.09, a: 0.85 }, { f: 187, t60: 0.07, a: 1.15 }, { f: 296, t60: 0.05, a: gras ? 1.0 : 1.3 }, { f: 455, t60: 0.034, a: gras ? 0.8 : 1.25 }, { f: 720, t60: 0.022, a: gras ? 0.45 : 0.95 }, { f: 1080, t60: 0.014, a: gras ? 0.2 : 0.5 }];
+  const kontakt = (gras ? 2 : 1.5) * z.mal(1.12) / kraft ** 0.35;
+  // Der hohle Huf klackt zwischen 500 und 1300 Hz, der weiche Boden schluckt Ton und Tiefe rasch: ohne das Klacken klingt es nach Sandsäcken (B-1560)
+  const ms = [{ f: 121, t60: 0.04, a: 0.3 }, { f: 205, t60: 0.045, a: 0.6 }, { f: 330, t60: 0.04, a: 0.7 }, { f: 540, t60: 0.04, a: 1 }, { f: 820, t60: 0.036, a: gras ? 0.95 : 1.1 }, { f: 1250, t60: 0.022, a: gras ? 0.5 : 0.75 }, { f: 1900, t60: 0.012, a: gras ? 0.2 : 0.35 }];
   plus(x, auf(moden(stoss(kontakt, z, 0.25), ms.map((m) => ({ f: m.f * h * z.mal(1.04), t60: m.t60 * z.mal(1.12), a: m.a * z.mal(1.2) })), sek(0.25))), sek(0.03), kraft);
   // Erde wird gedrückt: kurzer, dunkler Rauschstoß; die Rauigkeit klingt schneller aus als das Tiefe
   const druck = auf(filter(mal(weiss(sek(0.16), z), huelle(sek(0.16), 0.004, gras ? 0.13 : 0.1)), 'bp', (gras ? 330 : 430) * h * z.mal(1.1), 0.6));
@@ -28,9 +28,9 @@ export function tritt(z: Zufall, boden: Boden, huf = 0, kraft = 1): Mono {
   } else plus(x, auf(broesel(z, 0.15, 26, [700, 2300], [1, 5])), sek(0.034), 0.17 * z.mal(1.35) * kraft);
   // Abrollen über die Zehe, weicher und später
   const ab = z.von(0.085, 0.125);
-  plus(x, auf(moden(stoss(9, z, 0.4), [{ f: 112 * h, t60: 0.07, a: 1 }, { f: 210 * h, t60: 0.045, a: 0.6 }], sek(0.2))), sek(ab), 0.17 * z.mal(1.3));
+  plus(x, auf(moden(stoss(9, z, 0.4), [{ f: 112 * h, t60: 0.07, a: 1 }, { f: 210 * h, t60: 0.045, a: 0.6 }], sek(0.2))), sek(ab), 0.1 * z.mal(1.3));
   plus(x, auf(filter(mal(weiss(sek(0.09), z), huelle(sek(0.09), 0.015, 0.07)), 'bp', 600 * h, 0.6)), sek(ab), (gras ? 0.12 : 0.1) * z.mal(1.3));
-  return filter(filter(x, 'tp', gras ? 3000 : 3800, 0.6), 'hp', 45, 0.7);
+  return filter(filter(x, 'tp', gras ? 3000 : 3800, 0.6), 'hp', 85, 0.7);
 }
 /** Leder: viele kleine Haft-Gleit-Rucke in weichem, stark gedämpftem Material */
 export function leder(z: Zufall, dauer = z.von(0.28, 0.6)): Mono {
@@ -55,14 +55,14 @@ const GANG = {
   trab: { dauer: 0.76, zahl: 22, tritte: [[0, 0, 0.75], [0.016, 3, 0.95], [0.5, 2, 0.78], [0.517, 1, 1]], streu: 0.005 }, // Zweitakt, Diagonalpaare fast zugleich
   galopp: { dauer: 0.62, zahl: 26, tritte: [[0, 0, 0.75], [0.26, 2, 0.8], [0.282, 1, 0.95], [0.5, 3, 1.15]], streu: 0.006 }, // Dreitakt, danach Schwebe
 } as const;
-/** Unter Tage nur halb so viele Schritte (jede Ebene hat drei Gangarten, alle liegen entpackt im Speicher); harte Tritte halten Abstand zur Naht. */
+/** Unter Tage nur halb so viele Schritte (jede Ebene hat drei Gangarten, alle liegen entpackt im Speicher). Die Tritte halten Abstand zur Naht. */
 export function gang(art: keyof typeof GANG, boden: Boden | Tiefe) {
   return (z: Zufall): Stereo => {
     const oben = boden === 'gras' || boden === 'erde', g = { ...GANG[art], zahl: oben ? GANG[art].zahl : GANG[art].zahl / 2 }, hall = oben ? 0.16 : 0.05;
     const huf = (nr: number, kraft: number) => (oben ? tritt(z, boden, nr, kraft) : trittTief(z, boden, nr, kraft));
     const n = sek(g.dauer * g.zahl), b = new Buehne(n, true), last = kurve(n, z, 0.5, true);
     for (let s = 0; s < g.zahl; s++) {
-      const t0 = (s + (oben ? 0 : 0.12)) * g.dauer, m = 1 + 0.07 * last[sek(s * g.dauer)]!;
+      const t0 = (s + 0.12) * g.dauer, m = 1 + 0.07 * last[sek(s * g.dauer)]!;
       for (const [p, nr, k] of g.tritte) b.setze(huf(nr, k * m * z.mal(1.09)), sek(t0 + p * g.dauer + z.gauss() * g.streu - 0.03), { pan: (nr % 2 ? 0.1 : -0.1) + (nr > 1 ? 0.05 : -0.05), g: k * m, hall });
       if (z.roh() < 0.5) b.setze(leder(z, z.von(0.14, 0.32)), sek(t0 + z.von(0.1, 0.3) * g.dauer), { pan: 0.05, g: 0.05 * z.mal(1.5), hall: 0.12 });
       if (z.roh() < 0.4) b.setze(zaum(z, z.ganz(2, 4), 0.12), sek(t0 + z.von(0.3, 0.7) * g.dauer), { pan: 0.3, g: 0.02 * z.mal(1.6), hall: 0.12 });

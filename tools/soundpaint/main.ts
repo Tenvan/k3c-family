@@ -3,6 +3,7 @@
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { mische } from './desk';
+import { SIGNALE, WARM } from './cues/recipes';
 import { farbe } from './dsp/spectrum';
 import { einschlag, lies, miss, schreibeOgg } from './encode';
 import { feierabend, natur, signal, zauber } from './pool';
@@ -15,9 +16,6 @@ const datei = (k: Klang): string => path.join(ZIEL, `selbst-erzeugt-${k.name}.og
 /** Weiter darf ein Einschlag nicht neben der Zeittafel liegen (Sekunden, ein Bild bei 60 Hz ist 0,017). */
 const TREFFER = 0.02;
 
-/** Ein Signal klingt warm: Schwerpunkt höchstens hier (Hz), kaum Energie über 5 kHz. */
-const WARM = 1800, HOEHEN = 0.01;
-
 /** Lautheit, die für diesen Klang zählt: bei Zaubern und Signalen der lauteste Moment, sonst das Mittel. */
 const laut = (k: Klang, m: ReturnType<typeof miss>): number => ('zauber' in k || 'signal' in k ? m.moment : m.lufs);
 
@@ -28,7 +26,7 @@ function maengel(k: Klang, m: ReturnType<typeof miss>): string[] {
   if (m.spitze > -1) f.push(`Spitze ${m.spitze} dBTP`);
   if (k.schleife && m.naht > 1) f.push(`Naht ${m.naht.toFixed(2)}`);
   if ('zauber' in k) { const soll = (ZAUBER[k.zauber] ?? EREIGNISSE[k.zauber]).zeit[1], ist = einschlag(lies(datei(k)), soll); if (Math.abs(ist - soll) > TREFFER) f.push(`Einschlag bei ${ist} statt ${soll} s`); }
-  if ('signal' in k) { const w = farbe(lies(datei(k))); if (w.mitte > WARM || w.hoch > HOEHEN) f.push(`zu hell: Schwerpunkt ${w.mitte.toFixed(0)} Hz, ${(100 * w.hoch).toFixed(1)} % über 5 kHz`); }
+  if ('signal' in k) { const w = farbe(lies(datei(k))), g = SIGNALE[k.signal].farbe ?? WARM; if (w.mitte < g.von || w.mitte > g.bis || w.hoch > g.hoch) f.push(`Klangfarbe: Schwerpunkt ${w.mitte.toFixed(0)} Hz, ${(100 * w.hoch).toFixed(1)} % über 5 kHz`); }
   return f;
 }
 
