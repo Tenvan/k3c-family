@@ -147,7 +147,7 @@ impl<'a> Kit<'a> {
 
     /// Gemalte Stücke, mit `art` für eine Art.
     fn piece(&self, fs: &str, target: Target, art: Option<Art>) -> wgpu::RenderPipeline {
-        let attrs = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4];
+        let attrs = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4, 6 => Float32x4];
         let spec = Spec {
             module: &self.paint,
             layouts: &[&self.l.scene, &self.l.pair, &self.l.light],
@@ -233,4 +233,4 @@ pub fn build(
 }
 
 /// Größe der Instanzen bleibt zu den Attributen passend (sonst liest die GPU daneben).
-const _: () = assert!(PAINT_BYTES == 6 * 16 && LAMP_BYTES == 2 * 16 && INST_BYTES == 64 && VERT_BYTES == 32);
+const _: () = assert!(PAINT_BYTES == 7 * 16 && LAMP_BYTES == 2 * 16 && INST_BYTES == 64 && VERT_BYTES == 32);

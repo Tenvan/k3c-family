@@ -15,7 +15,9 @@ use super::values_room::new_skill_table;
 use crate::state::WorldValues;
 use crate::state::data::check_waves;
 use crate::state::folk::read_folk;
+use crate::state::ninja::{add_own_sites, read_ambush};
 use crate::state::node_mark::read_max_marked_stones;
+use crate::state::special::read_special;
 use crate::unit::arrivals::read_per_day;
 
 /// Die Quelle einer Datei unter data/ (Name wie `buildings.json`, `biomes/cave.json`).
@@ -72,6 +74,7 @@ pub fn values_from(read: ReadFn) -> Result<WorldValues, String> {
         }
     }
     v.hub = load_one(&mut errs, hub::FILE, hub::load, read);
+    ninja_values(&mut errs, &mut v, read);
     v.monarch = load_one(&mut errs, monarch::FILE, monarch::load, read);
     v.enemies = load_one(&mut errs, enemies::FILE, enemies::load, read);
     v.waves = load_one(&mut errs, waves::FILE, waves::load, read);
@@ -101,6 +104,23 @@ pub fn values_from(read: ReadFn) -> Result<WorldValues, String> {
     v.bosses = base()?.data.bosses.clone();
     check_world_hub_sites(&v.hub, &v.economy, &v.buildings, &base()?.data.biomes)?;
     Ok(v)
+}
+
+/// B-1431: die Werte des Ninjas und die Hub-Plätze der Häuser, die nur diese Welt hat.
+fn ninja_values(errs: &mut Vec<String>, v: &mut WorldValues, read: ReadFn) {
+    if let Ok(raw) = read(buildings::FILE) {
+        errs.extend(add_own_sites(&mut v.hub, &raw).err());
+        match read_special(&raw) {
+            Ok(s) => v.special = s, // B-1418
+            Err(e) => errs.push(e),
+        }
+    }
+    if let Ok(raw) = read(troops::FILE) {
+        match read_ambush(&raw) {
+            Ok(a) => v.ambush = a,
+            Err(e) => errs.push(e),
+        }
+    }
 }
 
 /// Go: `checkPools`: prüft die Gegner-Pools aller Biome gegen `enemies` (`check_pool`); die Biome sind für alle Welten

@@ -1,10 +1,27 @@
 {
   "version": 1,
-  "notes": "Welt-Reittiere (RU62.8, B-970, docs/rules/monarch.md § 7). Alles vorläufig (Balancing später). `sprite` ist der Schlüssel unter `reittiere` in data/paper.json. Faktoren und Preis gelten absolut (nicht auf das Standard-Pferd aufgeschlagen); Faktoren >= 1, Preis > 0. Welches Reittier eine Welt hat, steht in ihrer Welt-Datei (`features.mount`). Ausdauer (AU1, B-1228): `stamina` ist die Vorgabe (Galopp leert 300 in 12 s, ohne Galopp 15 je s, nach dem Leerlaufen erst ab 30 wieder; Maximum seit B-1388 verdreifacht, gilt in jeder Welt); `staminaMax` je Reittier überschreibt das Maximum (Pferd 390, Kamel nutzt die Vorgabe). Das Kamel sprintet nicht länger (der Sprint kennt keine Dauer), es sprintet schneller.",
+  "notes": "Welt-Reittiere (RU62.8, B-970, docs/rules/monarch.md § 7). Alles vorläufig (Balancing später). `sprite` ist der Schlüssel unter `reittiere` in data/paper.json. Faktoren und Preis gelten absolut (nicht auf das Standard-Pferd aufgeschlagen); Faktoren >= 1, Preis > 0. Welche Reittiere eine Welt an der Oberfläche hat, steht in ihrer Welt-Datei (`features.mounts`, je Insel im Wechsel); `depthMounts` nennt die Tiere der Tiefen (Tiefe → ID) für alle Welten (B-1423). `ability` ist die eine Fähigkeit eines Tiers (`type` und Werte, Einheiten in Units und Sekunden); ohne `ability` liegt die Stärke in `sprintFactor` oder `staminaMax`. `sprite` trägt immer einen Schlüssel aus paper.json. Ausdauer (AU1, B-1228): `stamina` ist die Vorgabe (Galopp leert 300 in 12 s, ohne Galopp 15 je s, nach dem Leerlaufen erst ab 30 wieder; Maximum seit B-1388 verdreifacht, gilt in jeder Welt); `staminaMax` je Reittier überschreibt das Maximum (Pferd 390, Kamel nutzt die Vorgabe). Das Kamel sprintet nicht länger (der Sprint kennt keine Dauer), es sprintet schneller.",
   "mounts": [
-    { "id": "sengokuHorse", "sprite": "sengokuHorse", "speedFactor": 1.0, "sprintFactor": 1.3, "price": 30, "staminaMax": 780 },
-    { "id": "camel", "sprite": "camel", "speedFactor": 1.0, "sprintFactor": 1.5, "price": 30 }
+    { "id": "sengokuHorse", "sprite": "sengokuHorse", "speedFactor": 1.0, "sprintFactor": 1.3, "price": 40, "staminaMax": 780 },
+    { "id": "camel", "sprite": "camel", "speedFactor": 1.0, "sprintFactor": 1.5, "price": 40 },
+    { "id": "pegasus", "sprite": "pegasus", "speedFactor": 1.0, "sprintFactor": 1.7, "price": 40 },
+    { "id": "whiteHorse", "sprite": "whiteHorse", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40, "staminaMax": 1200 },
+    { "id": "stag", "sprite": "stag", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40,
+      "ability": { "type": "forestRest", "factor": 2 } },
+    { "id": "unicorn", "sprite": "unicorn", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40,
+      "ability": { "type": "heal", "perSecond": 1, "range": 6 } },
+    { "id": "elephant", "sprite": "elephant", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40,
+      "ability": { "type": "trample", "damage": 25, "stunSeconds": 1.5, "range": 1.4 } },
+    { "id": "whiteWolf", "sprite": "whiteWolf", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40,
+      "ability": { "type": "chill", "factor": 0.6, "seconds": 1, "range": 5 } },
+    { "id": "wolf", "sprite": "wolf", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,
+      "ability": { "type": "scent" } },
+    { "id": "hellhound", "sprite": "hellhound", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,
+      "ability": { "type": "embers", "damagePerSecond": 10, "seconds": 4, "radius": 0.8 } },
+    { "id": "nightmare", "sprite": "nightmare", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,
+      "ability": { "type": "tirelessNight" } }
   ],
+  "depthMounts": { "1": "wolf", "3": "hellhound", "4": "nightmare" },
   "mountGate": {
     "minHubDistanceUnits": 40,
     "rangeUnits": 2.5

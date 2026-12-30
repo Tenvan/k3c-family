@@ -19,19 +19,38 @@ const fn cue(slot: &'static str, global: bool) -> SoundCue {
 /// Ein Spieler kommt auf einer anderen Ebene an.
 pub const ARRIVED_EVENT: &str = "arrived";
 
+/// Ein Spieler reitet über die Treppe auf eine andere Ebene (`game::loading_beside`); die Stufe des Ereignisses ist die
+/// tiefere der beiden, in ihrem Raum hallt der Galopp.
+pub const STAIRS_DOWN_EVENT: &str = "stairsDown";
+pub const STAIRS_UP_EVENT: &str = "stairsUp";
+
+/// Eine Münze verlässt den Beutel; `to` nennt, wofür.
+pub const COIN_GIVE_EVENT: &str = "coinGive";
+
 /// Zuordnung Ereignis → Klang wie src/audio/events.ts › CUES; Warnungen (global) senken die Musik.
-pub const EVENT_CUES: [(&str, SoundCue); 18] = [
+pub const EVENT_CUES: [(&str, SoundCue); 42] = [
     ("coinPickup", cue("sfx:coin", false)),
     ("hit", cue("sfx:hit", false)),
     ("kill", cue("sfx:kill", false)),
     ("arrow", cue("sfx:arrow", false)),
     ("strike", cue("sfx:strike", false)),
+    // B-1431: der Hieb des Ninjas aus dem Versteck klingt wie der des Monarchen
+    ("ambush", cue("sfx:strike", false)),
     ("built", cue("sfx:build", false)),
     ("crownFallen", cue("sfx:death", false)),
     ("skillPoint", cue("sfx:skill", false)),
     // an der Oberfläche; unter Tage hat jede Ebene ihren Klang (`depths::LEVELS`)
     (ARRIVED_EVENT, cue("sfx:arrived", false)),
-    ("coinGive", cue("sfx:coinGive", false)),
+    // Schild, Markierung, Händler; Bau und Anwerben haben ihren eigenen Klang (`give_slot`)
+    (COIN_GIVE_EVENT, cue("sfx:coinGive", false)),
+    ("coinDrop", cue("sfx:coinDrop", false)),
+    ("mountBought", cue("sfx:coinPile", false)),
+    ("hermitPaid", cue("sfx:coinPile", false)),
+    ("bannerTaken", cue("sfx:bannerTaken", false)),
+    ("bannerReturned", cue("sfx:bannerBack", false)),
+    ("attackOrdered", cue("sfx:attackCall", false)),
+    (STAIRS_DOWN_EVENT, cue("sfx:stairsDown", false)),
+    (STAIRS_UP_EVENT, cue("sfx:stairsUp", false)),
     ("buildProgress", cue("sfx:buildProgress", false)),
     ("bossSpawned", cue("sfx:boss", true)),
     ("bossDefeated", cue("sfx:bossFallen", false)),
@@ -42,11 +61,48 @@ pub const EVENT_CUES: [(&str, SoundCue); 18] = [
     ("castleFallen", cue("sfx:warn", true)),
     // RU62.2: abgelehnter Einwurf bei vollem Schiff, nur beim Zuhörer in der Nähe
     ("cargoFull", cue(SLOT_UI_DENIED, false)),
+    // B-1333: Begleiter kommt oder springt, heilt, darf nicht wechseln
+    ("companionArrived", cue("sfx:arrived", false)),
+    ("companionHeal", cue("sfx:skill:groupHeal", false)),
+    ("companionSwapDenied", cue(SLOT_UI_DENIED, false)),
+    // B-1418: die besonderen Bauten, alle aus vorhandenen Klängen; das Königsschwert unterscheidet `pull_slot`
+    ("sphinxRoar", cue("sfx:skill:taunt", false)),
+    ("sunBeam", cue("sfx:skill:fireball", false)),
+    ("drumCall", cue("sfx:attackCall", false)),
+    ("drumEnded", cue("sfx:bannerBack", false)),
+    ("nileGauge", cue("sfx:skill:heal", false)),
+    ("masterArrived", cue("sfx:arrived", false)),
+    ("heroJoined", cue("sfx:bannerTaken", false)),
+    ("heroFell", cue("sfx:death", false)),
+    (SWORD_PULL_EVENT, cue("sfx:skill:divineShield", false)),
+    ("omen", cue("sfx:skill:mage", false)),
+    ("specialUsed", cue("sfx:coinPay", false)),
+    ("specialRejected", cue(SLOT_UI_DENIED, false)),
 ];
 
 /// Der Klang des Ereignisses `name` (None = still).
 pub fn event_cue(name: &str) -> Option<SoundCue> {
     EVENT_CUES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
+}
+
+/// Klang einer gegebenen Münze nach ihrem Ziel (B-1430): in den Bau, zum Landstreicher, sonst hingelegt.
+pub fn give_slot(e: &Event) -> &'static str {
+    match e.data.get("to").and_then(|v| v.as_str()) {
+        Some("site") => "sfx:coinPay",
+        Some("recruit") => "sfx:coinRecruit",
+        _ => "sfx:coinGive",
+    }
+}
+
+/// Ein König zieht am Schwert im Stein; `won` sagt, ob es sich löst.
+pub const SWORD_PULL_EVENT: &str = "swordPull";
+
+/// Klang des Versuchs: Das Schwert löst sich hell, oder es schlägt dumpf im Stein an.
+pub fn pull_slot(e: &Event) -> &'static str {
+    match e.data.get("won").and_then(|v| v.as_bool()) {
+        Some(true) => "sfx:skill:divineShield",
+        _ => "sfx:skill:shieldBash",
+    }
 }
 
 /// Ereignis eines gewirkten Skills; sein Slot kommt aus `Register::skill_slot` (skills.ts).
@@ -89,7 +145,9 @@ pub fn cue_slot(k: CueKind) -> &'static str {
         | CueKind::Error
         | CueKind::DeviceConnected
         | CueKind::DeviceLost
-        | CueKind::Rebound => "",
+        | CueKind::Rebound
+        | CueKind::CompanionJoined
+        | CueKind::CompanionLeft => "",
     }
 }
 

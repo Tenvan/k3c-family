@@ -326,7 +326,7 @@ impl SeatState {
         let dt = l.tick(f);
         // Allein ist unter dem Balken Platz, in einer Hälfte liegen dort die Preisschilder
         let split = f.seats.len() > 1;
-        l.make_room(split && (self.boss.ok || !l.boss.fade.gone()));
+        l.make_room(split && (self.boss.ok || !l.boss.fade.gone() || self.board.shows()));
         l.times(lang, f, (stage, w), dt);
         l.night(lang, w, dt);
         l.report(lang, f, (stage, w), self.monarch);

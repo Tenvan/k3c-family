@@ -1,12 +1,14 @@
 //! Package art lädt die Grafik des Spiels: die gemalten Ebenen (`public/grafik/gemalt`, `packs`), einzelne Bilder (`stills`) und
 //! die Schriften. Fachmodule holen hier ihre Bilder; kein Fachmodul liest Dateien selbst.
 
+pub mod arms;
 #[cfg(test)]
 pub mod asked;
 mod background;
 pub mod boss_ground;
 pub mod brush;
 pub mod chartpack;
+pub mod cloak;
 pub(crate) mod complete;
 mod datafile;
 #[cfg(test)]
@@ -18,10 +20,12 @@ mod font;
 mod font_tests;
 pub mod gauge;
 pub mod gilt;
+pub mod ink;
 mod library;
 mod outline;
 #[cfg(test)]
 mod outline_tests;
+mod pack_dress;
 mod pack_homes;
 mod pack_load;
 mod pack_need;
@@ -35,6 +39,7 @@ mod png;
 pub mod pngio;
 #[cfg(test)]
 pub mod record;
+mod regrid;
 mod riders;
 pub mod skins;
 pub mod spelltime;
@@ -63,7 +68,9 @@ pub use library::{
 pub use outline::{OUTLINE4, OUTLINE8, OutlineCache, outline_pad, outline_stroke, scale_alpha};
 pub use painted::{Clip, Painted, STILL};
 pub use png::read_png;
-pub use riders::{HOME, HORSE, Rider, SHEETS as RIDER_SHEETS, rider_sheet};
+#[cfg(test)]
+pub use riders::trail_of;
+pub use riders::{HORSE, rider_sheet, rider_sheets};
 pub use stills::Stills;
 pub use voyage::voyage_seconds;
 pub use worldview::{

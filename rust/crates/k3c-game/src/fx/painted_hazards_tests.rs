@@ -26,7 +26,7 @@ fn clip(half: f32) -> Clip {
     }
 }
 
-fn art() -> Painted {
+pub(in crate::fx) fn art() -> Painted {
     Painted::of([
         (GLOW, IDLE, clip(1.0)),
         // Halbmesser des gemalten Rings in Punkten wie `RING_R`
@@ -48,7 +48,7 @@ fn cell() -> Cell {
 }
 
 /// Zeichnet mit `f` und liefert je gemaltem Stück die linke und rechte Kante als Welt-x, dazu die Zahl der Lichter.
-fn drawn(art: &Painted, f: impl FnOnce(&mut Show)) -> (Vec<(f64, f64)>, usize) {
+pub(in crate::fx) fn drawn(art: &Painted, f: impl FnOnce(&mut Show)) -> (Vec<(f64, f64)>, usize) {
     let c = cell();
     let mut dst = Sheet::new();
     dst.set_scene_support(true);

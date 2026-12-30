@@ -38,10 +38,84 @@ pub struct Look {
     pub split_scale: f64,
     /// Mindestgröße des Monarchen in px (0 = aus); der Maßstab fällt nie darunter.
     pub min_figure_px: f64,
+    /// Herauszoomen einer Hälfte vor der eigenen Burg (B-1374).
+    pub split_castle: SplitCastle,
+    /// Weiten des Bilds für entfernte Begleiter (B-1333).
+    pub companion: CompanionView,
     /// Tönung je Nacht-Event (RU55.4).
     pub tint: Tint,
     /// Plätze der Fackeln in der Darstellung (LA1.8).
     pub glow: Glow,
+}
+
+/// Herauszoomen einer Bildhälfte (`.profiles.*.splitCastle`, B-1374): Passt die Burg der Stufe nicht in die Hälfte,
+/// wird ihr Maßstab kleiner, je näher der Monarch kommt. Eine Ansicht bleibt, wie sie ist.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SplitCastle {
+    /// Bis zu diesem Abstand Monarch–Burgmitte (Units) ist ganz herausgezoomt.
+    pub full_units: f64,
+    /// Ab diesem Abstand gilt der normale Maßstab; dazwischen weich.
+    pub none_units: f64,
+    /// Luft über der Spitze in Units; darin liegt die Anzeige oben.
+    pub margin_units: f64,
+    /// Größte Änderung des Zoom-Faktors je Takt (30 Hz), z. B. beim Ausbau vor den Augen.
+    pub max_step: f64,
+    /// Höhe der Burg über der Gehlinie samt Baugerüst je Welt und Hub-Stufe 1 bis 5 in Units.
+    pub height_units: CastleHeights,
+}
+
+/// Höhen der gemalten Burg; ein Test hält sie an den Bildern.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CastleHeights {
+    pub standard: [f64; 5],
+    pub britannien: [f64; 5],
+    pub nil: [f64; 5],
+    pub sengoku: [f64; 5],
+}
+
+impl Default for SplitCastle {
+    fn default() -> Self {
+        BUILTIN_LOOK.split_castle
+    }
+}
+
+impl Default for CastleHeights {
+    fn default() -> Self {
+        BUILTIN_LOOK.split_castle.height_units
+    }
+}
+
+impl CastleHeights {
+    /// Höhe der Burg der Hub-Stufe `level` in der Welt `world` (leer oder unbekannt: standard).
+    pub fn of(&self, world: &str, level: i64) -> f64 {
+        let row = match world {
+            "britannien" => &self.britannien,
+            "nil" => &self.nil,
+            "sengoku" => &self.sengoku,
+            _ => &self.standard,
+        };
+        row[usize::try_from(level.clamp(1, 5) - 1).unwrap_or(0)]
+    }
+}
+
+/// Weiten des Bilds für entfernte Begleiter (`.profiles.*.companion`, B-1333).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CompanionView {
+    /// Kleinster Faktor auf den normalen Maßstab; darüber hinaus rückt die Kamera.
+    pub min_factor: f64,
+    /// Dasselbe ohne Teilung: Weiter draußen sähe man die Baumkronen von oben.
+    pub solo_min_factor: f64,
+    /// So weit (Units) bleibt der Monarch dabei vom Bildrand weg.
+    pub lord_margin_units: f64,
+}
+
+impl Default for CompanionView {
+    fn default() -> Self {
+        BUILTIN_LOOK.companion
+    }
 }
 
 /// Eine Multiply-Farbe und ihre Stärke (0 = keine Wirkung, 1 = die Farbe voll).
@@ -118,6 +192,23 @@ const BUILTIN_LOOK: Look = Look {
     view_units: 13.828_125,
     split_scale: 0.7,
     min_figure_px: 40.0,
+    split_castle: SplitCastle {
+        full_units: 24.0,
+        none_units: 40.0,
+        margin_units: 1.0,
+        max_step: 0.008,
+        height_units: CastleHeights {
+            standard: [9.5, 10.9, 11.8, 12.5, 13.3],
+            britannien: [9.5, 11.1, 11.9, 12.6, 12.7],
+            nil: [9.5, 10.4, 11.3, 12.0, 12.9],
+            sengoku: [9.5, 10.1, 11.5, 12.2, 12.9],
+        },
+    },
+    companion: CompanionView {
+        min_factor: 0.68,
+        solo_min_factor: 0.88,
+        lord_margin_units: 5.0,
+    },
     tint: Tint {
         full_moon: tone([0.78, 0.86, 1.0], 0.5),
         blood_moon: tone([1.0, 0.35, 0.3], 0.8),

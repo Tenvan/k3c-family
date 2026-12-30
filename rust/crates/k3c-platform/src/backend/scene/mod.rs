@@ -253,4 +253,6 @@ mod tests {
 }
 
 #[cfg(test)]
+mod cloth_tests;
+#[cfg(test)]
 mod gpu_tests;

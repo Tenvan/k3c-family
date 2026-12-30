@@ -5,7 +5,7 @@ use k3c_sim::state::hermit_view::{HermitHut, HermitPhase, HermitState};
 use k3c_sim::state::{Site, World};
 
 use super::listen::SiteFlags;
-use super::plan::{Item, Planner, Shape};
+use super::plan::{Item, Planner, Shape, Sheets};
 use super::plan_hermit::{HUT_ASSET, building_asset, figure_asset};
 use super::testutil::{StubSheets, camera};
 
@@ -126,4 +126,40 @@ fn huette_figuren_und_bauwerke_sind_gemalt() {
         let a = a.expect("Zuordnung");
         assert!(pieces.contains(a), "{a} fehlt in der Stückliste");
     }
+}
+
+/// Blätter einer Welt ohne eigenes Gerüst für den Schrein.
+struct Elsewhere;
+
+impl Sheets for Elsewhere {
+    fn size_of(&self, asset: &str, _anim: &str) -> Option<(f64, f64)> {
+        (asset != "gebaeude-paper/geruest-schrein").then_some((1.0, 1.0))
+    }
+}
+
+/// B-1574: Der Schrein wächst in Ägypten in seinem eigenen Gerüst, wo es nicht geladen ist, im gemeinsamen.
+#[test]
+fn schrein_hat_sein_geruest_nur_wo_es_geladen_ist() {
+    let plan = |sheets: std::rc::Rc<dyn Sheets>| {
+        let site = Site {
+            kind: "hermitHall".to_string(),
+            state: "hermitBuilding".to_string(),
+            ..Default::default()
+        };
+        let w = World {
+            hermit: Some(HermitState {
+                hermit: "priestess".to_string(),
+                building: "shrine".to_string(),
+                ..hermit(HermitPhase::Walking, false)
+            }),
+            ..Default::default()
+        };
+        let mut p = Planner::new(Some(sheets));
+        p.hall_site(&w, &site, None, SiteFlags::default());
+        assets(&p.body)
+    };
+    let own = plan(StubSheets::rc());
+    assert_eq!(own, ["gebaeude-paper/geruest-schrein", "figuren/priesterin"]);
+    let common = plan(std::rc::Rc::new(Elsewhere));
+    assert_eq!(common, ["gebaeude-paper/geruest-6", "figuren/priesterin"]);
 }

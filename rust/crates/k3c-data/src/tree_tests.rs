@@ -68,6 +68,13 @@ fn buildings_wie_go() {
     let got = buildings::load(&raw(buildings::FILE)).expect("laden");
     let mut got = serde_json::to_value(got).expect("Wert");
     got.as_object_mut().expect("Objekt").remove("foundation");
+    // B-1431: das Ninja-Dojo von Sengoku kennt Go nicht
+    assert!(got.as_object_mut().expect("Objekt").remove("ninjaDojo").is_some());
+    // B-1418: die besonderen Bauten je Welt kennt Go nicht
+    let special = "sphinx nileGauge sunTemple drumTower teaHouse swordStone roundTable wizardTower";
+    for kind in special.split(' ') {
+        assert!(got.as_object_mut().expect("Objekt").remove(kind).is_some(), "{kind}");
+    }
     // B-1558: Preis der Gäste der Taverne
     if let Some(v) = got.pointer_mut("/tavern/Vagrants").and_then(|v| v.as_object_mut()) {
         assert_eq!(v.remove("Cost"), Some(5.into()));

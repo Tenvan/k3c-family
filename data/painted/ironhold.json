@@ -6,6 +6,26 @@
   ],
   "light": { "kind": "fern", "x": 1235, "y": 505, "scroll": 0.3, "every": 2400, "strength": 1, "fire": 1.5 },
   "shade": { "from": "openings", "base": 0.6, "dx": 0, "radius": [420, 1100], "glow": [0.9, 0.35] },
+  "landmarks": {
+    "basalt": [
+      { "kind": "place", "list": "near", "family": "gegend-eisen/basalt", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "tiegel": [
+      { "kind": "place", "list": "near", "family": "gegend-eisen/tiegel", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "eisenkopf": [
+      { "kind": "place", "list": "near", "family": "gegend-eisen/eisenkopf", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "schlot": [
+      { "kind": "place", "list": "near", "family": "gegend-eisen/schlot", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ]
+  },
+  "regions": [
+    { "name": "halle" },
+    { "name": "hochoefen", "mood": {"sky": [1.3, 1.25, 0.8], "far": [1.15, 1.1, 0.75], "near": [1.1, 1.05, 0.8], "air": [1.3, 1.2, 0.7], "light": [1.0, 1.0, 1.0], "fog": 1.0} },
+    { "name": "kalteswerk", "mood": {"sky": [0.4, 0.7, 1.05], "far": [0.62, 0.9, 1.15], "near": [0.62, 0.88, 1.12], "air": [0.5, 0.8, 1.08], "light": [0.7, 0.9, 1.2], "water": [0.5, 0.9, 1.4], "fog": 0.9, "source": 0.1} },
+    { "name": "schlucht", "mood": {"sky": [0.7, 0.4, 0.42], "far": [0.8, 0.52, 0.52], "near": [0.85, 0.66, 0.64], "air": [0.85, 0.42, 0.36], "light": [1.2, 0.8, 0.7], "water": [1.2, 0.7, 0.6], "fog": 0.9} }
+  ],
   "trees": false,
   "water": "landschaft/wasser-striche",
   "river": {
@@ -19,25 +39,34 @@
   },
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
-    { "kind": "strip", "piece": "eisen/fels", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.16, "y": 626 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/fels", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.16, "y": 626 },
+    { "kind": "strip", "regions": ["hochoefen"], "piece": "gegend-eisen/ofen-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.12, "y": 626 },
+    { "kind": "strip", "regions": ["hochoefen"], "piece": "gegend-eisen/ofen-fern-glut", "art": "color", "haze": 1, "scroll": 0.12, "y": 626, "alpha": 1.0 },
+    { "kind": "strip", "regions": ["kalteswerk"], "piece": "gegend-eisen/werk-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.12, "y": 626 },
+    { "kind": "strip", "regions": ["schlucht"], "piece": "gegend-eisen/schlucht-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.12, "y": 626 },
+    { "kind": "strip", "regions": ["schlucht"], "piece": "gegend-eisen/schlucht-lava", "art": "color", "haze": 1, "scroll": 0.12, "y": 626, "alpha": 1.0 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.18, "speed": 3, "y": 552, "ky": 0.55, "alpha": 0.5 },
-    { "kind": "scatter", "family": "eisen/stadt", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.2, "seed": 5, "step": 760, "y": 558, "chance": 0.85 },
-    { "kind": "light", "family": "eisen/ofen", "art": "color" },
-    { "kind": "light", "family": "eisen/ofen-maul", "art": "color" },
-    { "kind": "light", "family": "eisen/ofen-lippe", "art": "color" },
-    { "kind": "light", "family": "eisen/lavafall-links", "art": "color" },
-    { "kind": "light", "family": "eisen/lavafall-rechts", "art": "color" },
-    { "kind": "strip", "piece": "eisen/see-fern", "art": "color", "scroll": 0.3, "y": 553 },
-    { "kind": "strip", "piece": "eisen/see-kruste", "art": "color", "scroll": 0.3, "speed": -5, "y": 555, "alpha": 0.8 },
-    { "kind": "strip", "piece": "eisen/glutdunst", "art": "color", "haze": 1, "scroll": 0.3, "speed": 4, "y": 560, "alpha": 0.45 },
-    { "kind": "light", "family": "eisen/ofenschein", "art": "color", "haze": 1 },
-    { "kind": "light", "piece": "eisen/schlotrauch", "art": "color", "dx": -85, "dy": -304, "alpha": 0.8 },
-    { "kind": "strip", "piece": "eisen/halle-fern", "art": "far", "ramp": "far2", "haze": 0.95, "scroll": 0.42, "y": 626 },
-    { "kind": "strip", "piece": "eisen/see-nah", "art": "color", "scroll": 0.5, "y": 576 },
-    { "kind": "light", "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.37 },
-    { "kind": "light", "piece": "eisen/funken-1", "art": "color", "haze": 1, "dy": 50 },
-    { "kind": "light", "piece": "eisen/funken-2", "art": "color", "haze": 1, "dx": -310, "dy": 50 },
-    { "kind": "strip", "piece": "eisen/halle-nah", "art": "far", "ramp": "far2", "haze": 0.6, "scroll": 0.62, "y": 626 }
+    { "kind": "scatter", "regions": ["halle"], "family": "eisen/stadt", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.2, "seed": 5, "step": 760, "y": 558, "chance": 0.85 },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/ofen", "art": "color" },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/ofen-maul", "art": "color" },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/ofen-lippe", "art": "color" },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/lavafall-links", "art": "color" },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/lavafall-rechts", "art": "color" },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/see-fern", "art": "color", "scroll": 0.3, "y": 553 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/see-kruste", "art": "color", "scroll": 0.3, "speed": -5, "y": 555, "alpha": 0.8 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/glutdunst", "art": "color", "haze": 1, "scroll": 0.3, "speed": 4, "y": 560, "alpha": 0.45 },
+    { "kind": "light", "regions": ["halle"], "family": "eisen/ofenschein", "art": "color", "haze": 1 },
+    { "kind": "light", "regions": ["halle"], "piece": "eisen/schlotrauch", "art": "color", "dx": -85, "dy": -304, "alpha": 0.8 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/halle-fern", "art": "far", "ramp": "far2", "haze": 0.95, "scroll": 0.36, "y": 626 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/see-nah", "art": "color", "scroll": 0.38, "y": 576 },
+    { "kind": "light", "regions": ["halle"], "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.37 },
+    { "kind": "light", "regions": ["halle"], "piece": "eisen/funken-1", "art": "color", "haze": 1, "dy": 50 },
+    { "kind": "light", "regions": ["halle"], "piece": "eisen/funken-2", "art": "color", "haze": 1, "dx": -310, "dy": 50 },
+    { "kind": "strip", "regions": ["halle"], "piece": "eisen/halle-nah", "art": "far", "ramp": "far2", "haze": 0.6, "scroll": 0.4, "y": 626 },
+    { "kind": "strip", "regions": ["hochoefen"], "piece": "gegend-eisen/ofen-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.32, "y": 626 },
+    { "kind": "strip", "regions": ["hochoefen"], "piece": "gegend-eisen/ofen-nah-glut", "art": "color", "haze": 1, "scroll": 0.32, "y": 626, "alpha": 1.0 },
+    { "kind": "strip", "regions": ["kalteswerk"], "piece": "gegend-eisen/werk-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.32, "y": 626 },
+    { "kind": "strip", "regions": ["schlucht"], "piece": "gegend-eisen/schlucht-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.32, "y": 626 }
   ],
   "rows": {
     "mid": [
@@ -58,7 +87,7 @@
       { "kind": "scatter", "piece": "eisen/esse-kalt", "art": "body", "seed": 24, "step": 3100, "y": 622, "chance": 0.6, "clear": 6 }
     ],
     "over": [
-      { "kind": "light", "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.09 }
+      { "kind": "light", "regions": ["halle"], "piece": "eisen/lichtbahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.09 }
     ]
   },
   "ground": [

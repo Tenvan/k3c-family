@@ -2,12 +2,13 @@
 
 use k3c_sim::state::{Coin, Pickup, Player, Site, World};
 
+use super::building_texts::site_name;
 use super::buildings::DAMAGE_SHADE;
-use super::data::site_name;
 use super::listen::{HubState, Opening, SiteFlags, StageInfo};
 use super::plan::{Item, POOR_RED, Planner, Shape};
 use super::sites::Candidate;
 use super::testutil::{StubSheets, camera, wall_at};
+use super::words::Lang;
 
 fn has_text(items: &[Item], part: &str) -> bool {
     items.iter().any(|it| it.shape == Shape::Text && it.text.contains(part))
@@ -76,13 +77,13 @@ fn baustelle_mit_preis_und_geruest() {
     let mut w = world(open_site("unpaid", "tower"));
     let info = info_for(vec![flags], vec![7]);
     let p = planned(&w, Some(&info));
-    assert!(has_text(&p.top, &site_name("tower")), "Preis-Anzeige fehlt");
+    assert!(has_text(&p.top, site_name(Lang::De, "tower")), "Preis-Anzeige fehlt");
     assert_eq!(
         p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count(),
         4,
         "4 Münz-Plätze"
     );
-    assert!(assets_of(&p.body).contains("bauschild"), "Bauschild fehlt");
+    assert!(!assets_of(&p.body).contains("geruest"), "vor dem Bezahlen kein Gerüst");
     w.sites[0].state = "waitingWorker".to_string();
     w.sites[0].build_progress = 0.5;
     let p = planned(&w, Some(&info));
@@ -110,7 +111,7 @@ fn preis_nennt_material_und_wird_rot() {
     let name = |info: &StageInfo| {
         let p = planned(&w, Some(info));
         assert!(assets_of(&p.top).contains("icons/icon-"), "Zeichen des Rohstoffs");
-        let label = p.top.iter().find(|it| it.text == site_name("tower"));
+        let label = p.top.iter().find(|it| it.text == site_name(Lang::De, "tower"));
         label.expect("Name").clr
     };
     assert_eq!(name(&info), super::plan::GOLD);
@@ -138,7 +139,7 @@ fn erst_roden_statt_preis() {
 fn baustelle_nennt_den_wartegrund() {
     let p = planned(&world(open_site("waitingMaterial", "tower")), None);
     assert!(assets_of(&p.body).contains("geruest"));
-    assert!(has_text(&p.top, &site_name("tower")), "Wartegrund-Text fehlt");
+    assert!(has_text(&p.top, site_name(Lang::De, "tower")), "Wartegrund-Text fehlt");
     assert!(assets_of(&p.top).contains("icons/icon-"), "Zeichen des Materials fehlt");
 }
 
@@ -177,7 +178,7 @@ fn ruinen_haus_ist_kulisse() {
         ("gebaeude-paper/kaserne", DAMAGE_SHADE[3])
     );
     assert!(assets_of(&p.body).ends_with("objekte/schutt:idle"));
-    assert!(gauges(&p).is_empty() && !has_text(&p.top, &site_name("barracks")));
+    assert!(gauges(&p).is_empty() && !has_text(&p.top, site_name(Lang::De, "barracks")));
 }
 
 #[test]
@@ -263,12 +264,19 @@ fn regal_zeigt_je_stueck_ein_icon() {
         };
         let mut p = Planner::new(Some(StubSheets::rc()));
         p.sites(&w, None, &camera(10.0));
-        let got = p
-            .top
-            .iter()
-            .filter(|it| it.shape == Shape::Sprite && it.look.asset == icon)
-            .count();
-        assert_eq!(got as i64, n, "{kind}: Icons im Regal");
+        // B-1519: in der Ebene des Baus (hinter den Figuren), nach dem Gebäude, mit Abstand zum Zählen
+        let house = p.body.iter().position(|it| it.look.asset != icon).expect("Gebäude");
+        let ware: Vec<(usize, &Item)> = p.body.iter().enumerate().filter(|i| i.1.look.asset == icon).collect();
+        assert_eq!(ware.len() as i64, n, "{kind}: Icons im Regal");
+        assert!(ware.iter().all(|(at, _)| *at > house), "{kind}: vor dem Gebäude");
+        assert!(
+            ware.windows(2).all(|w| w[1].1.x - w[0].1.x >= w[0].1.w),
+            "{kind}: zählbar"
+        );
+        assert!(
+            !p.top.iter().any(|it| it.look.asset == icon),
+            "{kind}: nicht über den Figuren"
+        );
         site.hammers = 0;
         site.bows = 0;
         site.swords = 0;

@@ -325,6 +325,47 @@ fn handwerker_hat_eine_eigene_figur() {
     );
 }
 
+/// B-1536: Der Gruppenführer trägt den Setzschild, sein Trupp nicht; beide Figuren stehen im Katalog.
+#[test]
+fn gruppenfuehrer_hat_seine_eigene_figur() {
+    let d = new_test_drawer();
+    let cat = d.cat.as_ref().unwrap();
+    for (kind, own) in LEADERS {
+        let mut t = Troop {
+            kind: kind.to_string(),
+            ..Troop::default()
+        };
+        assert_eq!(look_kind(&t, true), kind, "ohne Gruppe");
+        t.leader = true;
+        assert_eq!(look_kind(&t, true), own);
+        assert!(cat.troops.contains_key(own), "{own} fehlt in data/paper.json");
+    }
+}
+
+/// B-1463: Die Axt nur für Bäume, auch schon auf dem Weg; für Stein und ohne Auftrag nicht.
+#[test]
+fn axt_nur_fuer_baeume() {
+    let node = |id, kind: &str| k3c_sim::state::ResourceNode {
+        id,
+        kind: kind.to_string(),
+        ..Default::default()
+    };
+    let w = SimWorld {
+        nodes: vec![node(1, "tree"), node(2, "rock")],
+        ..SimWorld::default()
+    };
+    let gathers = |node_id| Troop {
+        job: Some(k3c_sim::state::Job {
+            r#type: "gather".into(),
+            node_id,
+            ..Default::default()
+        }),
+        ..Troop::default()
+    };
+    assert!(fells(&w, &gathers(1)));
+    assert!(!fells(&w, &gathers(2)) && !fells(&w, &gathers(9)) && !fells(&w, &Troop::default()));
+}
+
 /// B-994 (WN2.5), B-1383: Der Drawer löst die Skin-Tabelle der laufenden Welt im Takt auf, ohne dass jemand die Asset-Listen
 /// fragt: Der Wolf erscheint als Skorpion, nach dem Weltwechsel als Mumie. Eine nicht aufgelöste Tabelle zeigt den Wolf.
 #[test]

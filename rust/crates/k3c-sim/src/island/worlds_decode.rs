@@ -20,7 +20,7 @@ use super::keys::Keys;
 use crate::state::links::decode_island_story;
 
 /// Erlaubte Felder einer Insel (`strictDecode` in `decodeIslands`).
-const ISLAND_FIELDS: [&str; 12] = [
+const ISLAND_FIELDS: [&str; 14] = [
     "id",
     "name",
     "etappe",
@@ -33,6 +33,8 @@ const ISLAND_FIELDS: [&str; 12] = [
     "natureByDepth",
     "story",
     "startHammers",
+    "startGold",
+    "startWood",
 ];
 
 /// Go: `rawIsland`: `Option` erkennt fehlende Pflichtfelder; ein Feld mit `null` zählt wie in Go als nicht gesetzt (Karten,
@@ -58,6 +60,10 @@ struct RawIsland {
     story: Option<Value>,
     #[serde(rename = "startHammers")]
     start_hammers: Option<i64>,
+    #[serde(rename = "startGold")]
+    start_gold: Option<i64>,
+    #[serde(rename = "startWood")]
+    start_wood: Option<i64>,
 }
 
 /// Go: `rawScaling`.
@@ -253,10 +259,11 @@ impl RawIsland {
             depth_scaling: WavesDataDepthScaling { hp, damage, speed },
             ..IslandDef::default()
         };
-        if self.start_hammers.is_some_and(|n| n < 0) {
-            return Err("startHammers darf nicht negativ sein".to_string());
+        let start = [self.start_hammers, self.start_gold, self.start_wood];
+        if start.iter().any(|n| n.is_some_and(|n| n < 0)) {
+            return Err("startHammers, startGold und startWood dürfen nicht negativ sein".to_string());
         }
-        d.start_hammers = self.start_hammers;
+        (d.start_hammers, d.start_gold, d.start_wood) = (self.start_hammers, self.start_gold, self.start_wood);
         d.nature = decode_nature(self.nature.as_ref(), keys.child("nature"), "nature")?;
         let by_depth = keys.child("natureByDepth");
         for (key, raw) in self.nature_by_depth.iter().flatten() {

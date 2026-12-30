@@ -116,9 +116,7 @@ fn objects(out: &mut Vec<Look>) {
     out.extend(["wood", "stone", "copper", "iron", "crystal"].map(|r| Look::new(resource_icon(r), IDLE)));
     out.extend(["workshop", "bowyer", "smithy", "armory"].map(|k| Look::new(item_icon(k), IDLE)));
     out.extend([IDLE, "voll"].map(|a| Look::new("icons/muenze-platz", a)));
-    for id in ["bauschild-wehr", "bauschild-treppe", "bauschild-siedlung", "schutt"] {
-        out.push(object(id));
-    }
+    out.push(object("schutt"));
     for vein in ["ader-stein", "ader-kupfer", "ader-eisen", "ader-kristall"] {
         out.push(Look::new(object(vein).asset, super::veins::MARKED));
     }
@@ -127,9 +125,27 @@ fn objects(out: &mut Vec<Look>) {
     }
 }
 
+/// Schilder an Gebäuden und Gattern samt Zeichen der Bauart und Ziffern, je Welt und Tiefe.
+fn signs(out: &mut Vec<Look>) {
+    for world in ["standard", "nil", "sengoku", "britannien"] {
+        for biome in ["forest", "cave", "mine", "ironhold", "crystal"] {
+            let a = super::signs::sign_asset(world, biome);
+            out.extend(["idle", "offen"].map(|n| Look::new(a, n)));
+            for kind in ["tower", "workshop", "stairsDown"] {
+                out.extend([false, true].map(|p| Look::new(a, super::buildings::trade_mark(kind, p))));
+            }
+            let g = super::signs_gate::gate_sign_asset(world, biome);
+            out.extend(["idle", "offen", "hufeisen"].map(|n| Look::new(g, n)));
+            let digits = super::signs_gate::price_marks(1_234_567_890);
+            out.extend(digits.into_iter().map(|(n, _)| Look::new(g, n)));
+        }
+    }
+}
+
 #[test]
 fn jedes_gewaehlte_bild_ist_gemalt() {
     let mut out = Vec::new();
+    signs(&mut out);
     buildings(&mut out);
     for biome in ["forest", "cave", "mine", "ironhold", "crystal"] {
         nature(&mut out, biome);

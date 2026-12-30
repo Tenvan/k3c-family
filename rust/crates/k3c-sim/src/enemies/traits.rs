@@ -77,6 +77,7 @@ pub(crate) fn aoe_targets(w: &World, v: &WorldValues, x: f64, radius: f64) -> Ve
             });
         }
     }
+    out.extend(crate::companion::targets(w).filter(|t| within(t.x, 0.0)));
     for t in &w.troops {
         if !t.is_wild() && !is_on_tower(w, t) && within(t.x, 0.0) {
             out.push(Target {
@@ -169,7 +170,8 @@ fn nearest_threat(w: &World, e: &Enemy) -> Option<f64> {
     for p in w.players.iter().filter(|p| crowned(p)) {
         closer(p.x);
     }
-    for t in w.troops.iter().filter(|t| !t.is_wild()) {
+    crate::companion::targets(w).for_each(|t| closer(t.x));
+    for t in w.troops.iter().filter(|t| !t.is_wild() && !t.hidden) {
         closer(t.x);
     }
     best

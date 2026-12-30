@@ -1,23 +1,15 @@
 //! Prüft ein gemaltes Stück beim Start: Manifest lesbar, jede Datei da und nicht leer. Pixel liest erst das Paket.
 
-use super::super::riders::{SHEETS, colors};
 use super::{Files, Job};
 
 impl Files {
-    /// Was dem Stück `id` fehlt; `None`, wenn alles da liegt. Ein Reiter braucht dazu beide Spielerfarben.
+    /// Was dem Stück `id` fehlt; `None`, wenn alles da liegt.
     pub fn flaw(&self, id: &str) -> Option<String> {
-        let own = match self.pieces.get(id) {
-            None => return Some("fehlt".to_string()),
-            Some(Err(e)) => return Some(e.clone()),
+        match self.pieces.get(id) {
+            None => Some("fehlt".to_string()),
+            Some(Err(e)) => Some(e.clone()),
             Some(Ok(jobs)) => jobs.iter().find_map(|j| j.lost_file()),
-        };
-        let mut both = SHEETS.contains(&id).then(|| colors(id)).into_iter().flatten();
-        own.or_else(|| {
-            both.find_map(|c| match self.jobs(&c) {
-                Ok(jobs) => jobs.iter().find_map(|j| j.lost_file()),
-                Err(e) => Some(e),
-            })
-        })
+        }
     }
 }
 

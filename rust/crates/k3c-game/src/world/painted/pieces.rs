@@ -15,7 +15,7 @@ pub struct Drawn {
     pub row: Row,
     /// Spielarten; genau eine, wenn die Zeile ein einzelnes Stück nennt.
     pub clips: Vec<Clip>,
-    /// Zweites Bild je Spielart: Holz der einzelnen Bäume, Gras am Fuß der Stämme.
+    /// Zweites Bild je Spielart: Holz der Bäume, Gras am Fuß der Stämme.
     pub second: Vec<Clip>,
     pub also: Option<Box<Drawn>>,
     /// Rand der Streuung in Punkten.
@@ -47,6 +47,10 @@ impl Drawn {
                 .map(|i| one(art, &format!("{}-{i}-stamm", row.family)))
                 .collect::<Result<_, _>>()?,
             Kind::Stem if !row.roots.is_empty() => family(art, &row.roots)?,
+            // Holz einer Streuung hat nur, wer es malt (Kiefern in Britannien, B-1417)
+            Kind::Scatter if !row.family.is_empty() => (1..=clips.len())
+                .map_while(|i| art.still(&format!("{}-{i}-stamm", row.family)))
+                .collect(),
             _ => Vec::new(),
         };
         let also = row
@@ -98,6 +102,8 @@ pub struct Pieces {
     pub lava: Vec<Drawn>,
     /// Alle anderen Orte je Chunk-Art; Arten ohne Zeilen fehlen.
     pub places: Vec<Site>,
+    /// Wahrzeichen der Spielebene, jedes ein Ort.
+    pub landmarks: Vec<Site>,
     pub water: Clip,
 }
 
@@ -123,6 +129,7 @@ impl Pieces {
             lamps: list(&r.lamps)?,
             lava: list(table.places.get(LAVA).map_or(&[], Vec::as_slice))?,
             places: own.map(site).collect::<Result<_, _>>()?,
+            landmarks: table.landmarks.iter().map(site).collect::<Result<_, _>>()?,
             water: one(art, &table.water)?,
         })
     }

@@ -92,7 +92,7 @@ fn zeilen_auf_deutsch() {
             "Zeit: Tag 1  ·  Dämmerung in 1:40".to_string(),
             "Ort: Oberwelt (Wald)".to_string(),
             "Grad: Hart".to_string(),
-            "Burg: Hub-Stufe 1, Ausbau 1 von 3: 1/4 Gold, 25 Stein".to_string(),
+            "Burg: Stufe 1, Ausbau 1 von 3: 1/4 Gold, 25 Stein".to_string(),
             "Kämpfer: 10 von 10, Limit erreicht".to_string(),
             "Händler: Eisen, bis Tag 5".to_string(),
             "Berufe: Bergmann 2, Baumeister 1".to_string(),
@@ -109,7 +109,7 @@ fn zeilen_auf_deutsch() {
 fn zeilen_auf_englisch_ohne_deutschen_rest() {
     let rows = text(&rows_with(&island(), 1, "en", &Hub));
     assert_eq!(rows[0], "Time: Day 1  ·  Dusk in 1:40");
-    assert_eq!(rows[3], "Castle: Hub level 1, step 1 of 3: 1/4 gold, 25 Stone");
+    assert_eq!(rows[3], "Castle: Level 1, step 1 of 3: 1/4 gold, 25 Stone");
     assert!(
         rows.iter()
             .all(|r| !r.contains("isle.") && !r.contains(['ä', 'ö', 'ü'])),

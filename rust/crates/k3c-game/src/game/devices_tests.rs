@@ -44,7 +44,7 @@ fn devices_in(ds: &[DeviceID], confirm: &[DeviceID]) -> Input {
 fn rebinds_regel() {
     for (name, seats, input, fresh, want) in rebind_cases() {
         let mut got = Vec::new();
-        rebinds(&mut got, &seats, &input, &fresh);
+        rebinds(&mut got, (&seats, &[]), &input, &fresh);
         assert_eq!(got, want, "{name}");
     }
 }
@@ -121,7 +121,7 @@ fn rebinds_zwei_spieler_behalten_ihr_geraet() {
     let seats = [seat(0, PAD3), seat(1, PAD9)];
     let input = devices_in(&[PAD9, PAD5], &[]);
     let mut got = vec![rb(7, PAD6)]; // dst wird angehängt, nicht ersetzt
-    rebinds(&mut got, &seats, &input, &[PAD5]);
+    rebinds(&mut got, (&seats, &[]), &input, &[PAD5]);
     assert_eq!(got, vec![rb(7, PAD6), rb(0, PAD5)]);
     assert!(got.iter().all(|r| r.player != 1), "Spieler 1 behält PAD9");
 }
@@ -155,7 +155,10 @@ fn devices_observe_decorate() {
 
     cues.clear();
     d.observe(&devices_in(&[KEYS1, PAD5], &[]), &seats, &mut cues);
-    assert!(cues.is_empty() && d.fresh.is_empty(), "ohne Änderung: {cues:?}");
+    assert!(cues.is_empty(), "ohne Änderung: {cues:?}");
+    assert_eq!(d.fresh, vec![PAD5], "gemerkt, bis das Spiel läuft");
+    d.observe(&devices_in(&[KEYS1], &[]), &seats, &mut cues);
+    assert!(d.fresh.is_empty(), "wieder weg");
 
     let mut f = Frame {
         seats: vec![seat(0, PAD3), seat(1, KEYS1)],

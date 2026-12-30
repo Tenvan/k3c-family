@@ -94,6 +94,9 @@ pub struct IslandSave {
     pub skill_pool: i64,
     #[serde(rename = "players")]
     pub players: Vec<IslandPlayerSave>,
+    /// Begleiter der Spieler 3 und 4 (B-1333); fehlt ohne sie.
+    #[serde(rename = "companions", skip_serializing_if = "Vec::is_empty")]
+    pub companions: Vec<crate::companion::save::CompanionSave>,
     /// Version 5: besiegte Bosse, Münzzähler und ob der Sieg schon gemeldet ist (die aktuelle Insel stand bis Version 7
     /// als Index in `island`).
     #[serde(rename = "defeatedBosses", skip_serializing_if = "Vec::is_empty")]
@@ -162,6 +165,11 @@ pub struct IslandPlayerSave {
     /// B-1541: Standort des Monarchen; fehlt in alten Ständen (er steht an der Burg).
     #[serde(default, rename = "x", skip_serializing_if = "Option::is_none")]
     pub x: Option<f64>,
+    /// B-1418: Nacht des letzten Versuchs am Schwert im Stein und ob er gelang.
+    #[serde(rename = "swordNight", skip_serializing_if = "is_zero_i64")]
+    pub sword_night: i64,
+    #[serde(rename = "kingSword", skip_serializing_if = "is_false")]
+    pub king_sword: bool,
 }
 
 impl Island {
@@ -200,6 +208,7 @@ impl Island {
             chosen: self.chosen.clone(),
             cargo: crate::cargo::save::to_save(&self.cargo),
             hermit_paid: self.hermit.paid,
+            companions: crate::companion::save::to_save(self),
             chronicle: self.chronicle.clone(),
             ..IslandSave::default()
         };
@@ -223,6 +232,8 @@ impl Island {
                 exhausted: p.exhausted,
                 crown_x: p.crown.as_ref().map(resting_x),
                 x: native.then_some(p.x),
+                sword_night: p.sword_night,
+                king_sword: p.king_sword,
             });
         }
         Ok(s)

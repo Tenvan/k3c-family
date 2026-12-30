@@ -12,16 +12,17 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use k3c_platform::{Canvas, Rect};
+use k3c_platform::Canvas;
 
 use self::cheatmenu::{CheatState, Toggles};
 use self::help::draw_help;
+use self::look::Fonts;
 use crate::art::Library;
 use crate::view::MAX_PLAYERS;
 use crate::view::cell::Cell;
 use crate::view::devkeys::{DEBUG_OFF, DevSession};
 use crate::view::frame::{Cue, Frame};
-use crate::view::input::Input;
+use crate::view::input::{DeviceKind, Input};
 use crate::view::layer::{Drawer, Layer};
 use crate::view::roles::{Overlay, OverlayStep};
 use crate::view::session::Session;
@@ -34,8 +35,9 @@ pub mod chronicle_stage;
 pub mod debuggeo;
 pub mod debugstands;
 pub mod drawcheats;
-mod drawdebug;
+pub(crate) mod drawdebug;
 pub mod help;
+pub mod look;
 pub mod report;
 pub mod values;
 
@@ -50,23 +52,14 @@ mod help_tests;
 #[cfg(test)]
 mod values_tests;
 
-/// Farbe als RGBA (Go: `color.RGBA`, vormultipliziert).
-pub type Rgba = [u8; 4];
-
-// Farben der Entwickler-Anzeigen (vormultipliziert).
-pub const PANEL_COLOR: Rgba = [10, 12, 18, 220];
-pub const TEXT_COLOR: Rgba = [240, 236, 220, 255];
-pub const KEY_COLOR: Rgba = [250, 200, 90, 255];
-pub const DIM_COLOR: Rgba = [150, 150, 150, 255];
-pub const BAD_COLOR: Rgba = [240, 110, 90, 255];
-pub const SEL_COLOR: Rgba = [70, 60, 20, 230];
-
 /// DevOverlay ist der gemeinsame Zustand des Pakets: Cheat-Menüs, Schalter und Puffer.
 pub struct DevOverlay {
     pub(crate) lib: Option<Rc<RefCell<Library>>>,
     pub(crate) menus: [CheatState; MAX_PLAYERS],
     pub(crate) toggles: Toggles,
     pub(crate) cues: Vec<Cue>,
+    /// ausgelöste Skill-Aktion, die `Session` direkt ausführt (Spieler, Skill; leer = zurücksetzen)
+    pub(crate) skill: Option<(usize, String)>,
     /// Puffer der Debug-Formen (`drawdebug`)
     pub(crate) shapes: Vec<debuggeo::Shape>,
     /// Puffer der Werte-Zeilen (`values`)
@@ -86,6 +79,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> DevParts {
         menus: Default::default(),
         toggles: Toggles::new(),
         cues: Vec::new(),
+        skill: None,
         shapes: Vec::new(),
         lines: Vec::new(),
     }));
@@ -113,22 +107,43 @@ impl Drawer for DevDrawer {
         }
         let lib = self.0.borrow().lib.clone();
         let mut guard = lib.as_ref().map(|l| l.borrow_mut());
-        let mut font = guard.as_mut().map(|g| &mut g.font);
+        let (mut fonts, art) = match guard.as_deref_mut() {
+            Some(g) => {
+                let art = g.painted.clone();
+                let fonts = Fonts {
+                    text: Some(&mut g.font),
+                    title: Some(&mut g.title),
+                };
+                (fonts, art)
+            }
+            None => (
+                Fonts {
+                    text: None,
+                    title: None,
+                },
+                None,
+            ),
+        };
+        let art = art.as_deref();
         let o = &mut *self.0.borrow_mut();
         for cell in &f.cells {
             if f.dev.debug != DEBUG_OFF {
-                o.draw_debug(dst, font.as_deref_mut(), f, cell);
+                o.draw_debug(dst, &mut fonts, art, f, cell);
             }
             let open = usize::try_from(cell.player)
                 .ok()
                 .and_then(|p| o.menus.get(p))
                 .filter(|m| m.open);
             if let Some(m) = open {
-                o.draw_cheats(dst, font.as_deref_mut(), cell, m);
+                let pad = f
+                    .seats
+                    .iter()
+                    .any(|s| s.player == cell.player && s.device.kind == DeviceKind::Gamepad);
+                o.draw_cheats(dst, &mut fonts, art, (cell, m, pad));
             }
         }
         if f.dev.help {
-            draw_help(dst, font, c);
+            draw_help(dst, &mut fonts, art, c);
         }
     }
 }
@@ -141,28 +156,9 @@ pub fn dev_of(s: &mut dyn Session) -> Option<&mut dyn DevSession> {
 
 impl Overlay for DevOverlayRole {
     fn update(&mut self, input: &Input, f: &Frame, s: &mut dyn Session) -> OverlayStep {
-        let mut dev = dev_of(s);
-        self.0.borrow_mut().update_with(input, f, &mut dev)
+        let mut o = self.0.borrow_mut();
+        let mut step = o.update_with(input, f, &mut dev_of(s));
+        o.run_skill(s, &mut step);
+        step
     }
-}
-
-/// straight rechnet eine vormultiplizierte Farbe (Go) in die gerade Farbe der Canvas um.
-pub fn straight(c: Rgba) -> [f32; 4] {
-    if c[3] == 0 {
-        return [0.0; 4];
-    }
-    let a = f32::from(c[3]);
-    let ch = |v: u8| (f32::from(v) / a).min(1.0);
-    [ch(c[0]), ch(c[1]), ch(c[2]), a / 255.0]
-}
-
-/// fill zeichnet eine Fläche.
-#[allow(clippy::cast_possible_truncation)]
-pub fn fill(dst: &mut dyn Canvas, x: f64, y: f64, w: f64, h: f64, clr: Rgba) {
-    dst.rect(Rect::new(x as f32, y as f32, w as f32, h as f32), straight(clr));
-}
-
-/// boxed zeichnet eine dunkle Fläche (Go: `box`).
-pub fn boxed(dst: &mut dyn Canvas, x: f64, y: f64, w: f64, h: f64) {
-    fill(dst, x, y, w, h, PANEL_COLOR);
 }

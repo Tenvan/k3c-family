@@ -47,7 +47,7 @@ fn mine_bleibt_unter_der_grenze_der_punktlichter() {
                 };
                 batch.begin();
                 levels
-                    .get("mine", &art)
+                    .get("mine", "", &art)
                     .expect("Ebene offen")
                     .draw(Part::Far, &mut batch, &e);
                 batch.finish();

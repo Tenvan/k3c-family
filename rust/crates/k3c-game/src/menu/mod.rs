@@ -87,6 +87,7 @@ use self::keys::Note;
 use self::padtest_read::{NoPads, PadSource};
 use crate::art::{Font, Library, WorldViews, load_font};
 use crate::view::MAX_PLAYERS;
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::Seat;
 use crate::view::input::DeviceID;
 use crate::view::keys::KeyTable;
@@ -105,6 +106,8 @@ pub struct Menus {
     /// Plätze aus `Session::seats` beim letzten Update des Pause-Menüs
     pub seats: [Seat; MAX_PLAYERS],
     pub n_seats: usize,
+    /// Begleiter des laufenden Spiels (B-1333)
+    pub companions: Vec<CompanionSeat>,
     /// zeigt das nächste Hauptmenü (Fehler beim Verlassen)
     pub notice: Note,
     /// Versatz der Ortszeit zu UTC in Minuten für die Zeit der Spielstand-Zeilen (Standard 0; der Client setzt ihn)
@@ -144,6 +147,7 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         isle: None,
         seats: [Seat::default(); MAX_PLAYERS],
         n_seats: 0,
+        companions: Vec::new(),
         notice: Note::default(),
         utc_offset_min: 0,
         views: WorldViews::shared().clone(),
@@ -241,6 +245,7 @@ impl Menus {
     /// Übernimmt die Plätze des laufenden Spiels aus der Session (ohne Listen zu halten).
     pub fn sync(&mut self, s: &dyn Session) {
         self.n_seats = 0;
+        self.companions = s.companion_seats();
         for st in s.seats() {
             if self.n_seats < MAX_PLAYERS {
                 self.seats[self.n_seats] = st;
@@ -263,5 +268,11 @@ impl Menus {
             }
         }
         -1
+    }
+
+    /// Der Begleiter, den das Gerät `d` steuert (sein Spieler-Index).
+    pub fn companion_of(&self, d: DeviceID) -> Option<i64> {
+        let mut led = self.companions.iter().filter(|s| !s.lost);
+        led.find(|s| s.device == d).map(|s| s.index)
     }
 }

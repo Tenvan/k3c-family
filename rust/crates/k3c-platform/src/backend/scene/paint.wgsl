@@ -19,6 +19,7 @@ struct In {
   @location(3) uv: vec4<f32>,
   @location(4) p: vec4<f32>,
   @location(5) q: vec4<f32>,
+  @location(6) f: vec4<f32>, // Spielerfarbe; w: 0 ohne Maske, 1 wie gemalt, 2 gefärbt
 };
 struct Out {
   @builtin(position) pos: vec4<f32>,
@@ -27,6 +28,7 @@ struct Out {
   @location(2) @interpolate(flat) p: vec4<f32>,
   @location(3) @interpolate(flat) q: vec4<f32>,
   @location(4) @interpolate(flat) dreh: vec4<f32>, // Achsen des Bildes auf dem Schirm (für die Normalen)
+  @location(5) @interpolate(flat) f: vec4<f32>,
 };
 
 @vertex
@@ -41,6 +43,7 @@ fn vs(@builtin(vertex_index) v: u32, i: In) -> Out {
   o.c = i.c;
   o.p = i.p;
   o.q = i.q;
+  o.f = i.f;
   let ax = normalize(vec2(i.m.x, i.m.z) + vec2(1e-6, 0.0));
   let ay = normalize(vec2(i.m.y, i.m.w) + vec2(0.0, 1e-6));
   o.dreh = vec4(ax, ay);
@@ -146,12 +149,25 @@ fn male_ufer(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
 }
 
 /// Figur oder Bau: Farbe mal Umgebungslicht, Hauptlicht, Lichtkante, Punktlichter, Dunst, Farbe des Bodens am Fuß.
+/// Blau des Umhangs im Licht, so malt es tools/paint/assets/king.
+const STOFFBLAU = vec3(0.114, 0.247, 0.58);
+/// Stoff in der Spielerfarbe `f`: `m` ist die Maske aus der Deckkraft der Normalen (tools/paint/assets/king/mask.ts). Sie tauscht das
+/// Blau gegen `f`, so hell, wie der Blauton des Bilds ist; bis 0,7 wächst der Anteil, darüber wird die Farbe dunkler.
+fn faerbe(c: vec3<f32>, m: f32, f: vec3<f32>) -> vec3<f32> {
+  let neu = f * (1.0 - 0.6 * max(m - 0.7, 0.0)) - STOFFBLAU;
+  return clamp(c + min(m / 0.7, 1.0) * c.b / STOFFBLAU.b * neu, vec3(0.0), vec3(1.0));
+}
+
 fn male_figur(o: Out, t: vec4<f32>, g: vec2<f32>, s: vec2<f32>) -> vec4<f32> {
   let n4 = textureSample(normalen, klemme, o.uv);
-  let n = normale(n4.rg / max(n4.a, 1e-3), o.dreh);
-  let lk2 = n4.b / max(n4.a, 1e-3) * 2.0;
+  // Mit Maske sind die Normalen gerade, sonst mit ihrer Deckkraft vormultipliziert
+  let na = select(1.0 / max(n4.a, 1e-3), 1.0, o.f.w > 0.5);
+  let n = normale(n4.rg * na, o.dreh);
+  let lk2 = n4.b * na * 2.0;
   let lk = min(lk2, 1.0);
-  let alb = mix(vec3(hell(t.rgb)), t.rgb, z.saum.w) * o.c.rgb;
+  var stoff = t.rgb;
+  if (o.f.w > 1.5 && n4.a > 0.012) { stoff = faerbe(t.rgb, n4.a, o.f.rgb); }
+  let alb = mix(vec3(hell(stoff)), stoff, z.saum.w) * o.c.rgb;
   let l = zur_quelle(vec2(g.x, 560.0));
   let umgebung = mix(z.unten.rgb, z.oben.rgb, clamp(0.5 - 0.62 * n.y, 0.0, 1.0)) * o.p.z;
   // Im Wald erreicht die Quelle nur, wer in einem Strahl steht

@@ -191,11 +191,12 @@ pub fn create_island_at(
     if b.world.features.coop {
         isl.enable_coop(b.data); // RU62.3: Doppel-Truhe nur in Welten mit `features.coop`
     }
-    isl.enable_mounts(b.data); // RU62.8: Welt-Reittier und Gatter nur in Welten mit `features.mount`
+    isl.enable_mounts(b.data); // RU62.8: Reittiere und Gatter, nur mit nativen Regeln (B-1423)
+    crate::companion::enable(&mut isl, b.data); // B-1333: Begleiter, nur mit nativen Regeln
     isl.enable_weather(b.data); // RU62.5: Wetter nur in Welten mit `features.weather`
     isl.enable_festival(b.data); // RU62.12: Frieden und Fest nur in Welten mit `features.festival`
     isl.enable_hermit(b.data)?; // RU62.10: Einsiedler, Hütte und Hub-Platz nur in Welten mit `features.hermit`
-    isl.clear_mount_gate(b.data); // B-1391: Am Gatter kauft die Zahltaste das Reittier, dort steht kein Zahlziel
+    isl.clear_mount_gates(b.data); // B-1391: Am Gatter kauft die Zahltaste das Reittier, dort steht kein Zahlziel
     isl.stages.iter_mut().for_each(|w| {
         w.world_id.clone_from(&b.world.id);
         super::house_move::ruins_to_scenery(w);
@@ -241,7 +242,7 @@ fn create_stage(
     finish_stage(&mut w, vals);
     w.no_travel = true;
     // Go: `w.Stock = isl.Stock`: Der Vorrat liegt in `Island::stock`, die Stufe bekommt ihn nur im Schritt (Entscheidung 5).
-    w.start_hammers = b.first.start_hammers;
+    w.start = crate::island::founding::StartGear::of(b.first);
     Ok(w)
 }
 

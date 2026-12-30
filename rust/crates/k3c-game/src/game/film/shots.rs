@@ -3,7 +3,7 @@
 
 use k3c_sim::state::PlayerCommand;
 
-use super::duels::{BOSS_FIGHT, BOSS_LAIR, HEALER, MAGE, TANK, THIEF};
+use super::duels::{BOSS_FIGHT, BOSS_LAIR, HEALER, MAGE, STRIKE, TANK, THIEF};
 use super::set::{Set, camp_x, portal_x, wall_x};
 use crate::view::frame::Tone;
 
@@ -19,6 +19,10 @@ pub enum Anchor {
     Glade(f64),
     /// Lichtung des Endbosses (`set::lair_x`)
     Lair(f64),
+    /// das Tor rechts (`set::gate_x`)
+    Gate(f64),
+    /// Bauplatz einer Art (`set::site_x`)
+    Site(&'static str, f64),
 }
 
 /// Eine Einstellung.
@@ -65,7 +69,10 @@ const RIDE: Shot = Shot {
     cam: [Anchor::King(9.0), Anchor::King(3.0)],
     zoom: [1.0, 1.3],
     tone: Tone::World,
-    line: ["Ein Wald. Ein Fluss. Eine Krone.", "A forest. A river. A crown."],
+    line: [
+        "Tief im Wald, wo der Fluss am leisesten fließt, reitet ein König und sucht eine neue Heimat.",
+        "Deep in the forest, where the river runs quietest, a king rides out to find a new home.",
+    ],
     set: |s| {
         s.quiet();
         let x = s.hub() - 150.0;
@@ -76,13 +83,16 @@ const RIDE: Shot = Shot {
 
 /// Am Lager heuert er die ersten Leute an.
 const CAMP: Shot = Shot {
-    ticks: 270,
+    ticks: 300,
     prerun: 60,
     hours: [0.95, 1.12],
     cam: [Anchor::Camp(-7.0), Anchor::Camp(1.0)],
     zoom: [1.25, 1.69],
     tone: Tone::World,
-    line: ["Ein Feuer und ein paar Münzen.", "A fire and a few coins."],
+    line: [
+        "An einem kleinen Feuer findet er Menschen, die nichts mehr haben als Hoffnung. Ein paar Münzen genügen, und sie folgen ihm.",
+        "By a small fire he finds people who have nothing left but hope. A few coins are enough, and they follow him.",
+    ],
     set: |s| {
         s.quiet();
         let camp = camp_x(s.world());
@@ -110,7 +120,10 @@ const GROWTH: Shot = Shot {
     cam: [Anchor::Hub(-13.0), Anchor::Hub(9.0)],
     zoom: [1.0, 1.0],
     tone: Tone::World,
-    line: ["Aus einem Feuer wird eine Burg.", "A fire becomes a castle."],
+    line: [
+        "Stein um Stein, Winter um Winter, wird aus dem Feuer eine Burg.",
+        "Stone by stone, winter by winter, the fire becomes a castle.",
+    ],
     set: |s| {
         s.quiet();
         let hub = s.hub();
@@ -137,7 +150,10 @@ const SUNSET: Shot = Shot {
     cam: [Anchor::King(10.0), Anchor::King(5.0)],
     zoom: [1.49, 1.0],
     tone: Tone::World,
-    line: ["Dann sinkt die Sonne.", "Then the sun goes down."],
+    line: [
+        "Doch jeden Abend, wenn die Sonne hinter den Bäumen versinkt, treibt er sein Pferd nach Hause.",
+        "But every evening, when the sun sinks behind the trees, he spurs his horse for home.",
+    ],
     set: |s| {
         s.quiet();
         s.build(4);
@@ -149,13 +165,16 @@ const SUNSET: Shot = Shot {
 
 /// Das Portal öffnet sich.
 const PORTAL: Shot = Shot {
-    ticks: 165,
+    ticks: 225,
     prerun: 20,
     hours: [3.05, 3.12],
     cam: [Anchor::Portal(-3.0), Anchor::Portal(-9.0)],
     zoom: [1.1, 1.69],
     tone: Tone::World,
-    line: ["Mit der Nacht kommt die Gier.", "With the night comes the greed."],
+    line: [
+        "Denn mit der Nacht kommt die Gier. Und sie will nur eines: die Krone.",
+        "For with the night comes the greed. And it wants only one thing: the crown.",
+    ],
     set: |s| {
         s.quiet();
         let p = portal_x(s.world());
@@ -178,7 +197,8 @@ const WALL: Shot = Shot {
     hours: [3.25, 3.42],
     cam: [Anchor::Wall(-4.0), Anchor::Wall(-1.8)],
     zoom: [1.25, 1.72],
-    tone: Tone::World,
+    // B-1518: Hier trifft der Angriff auf die Mauer: die Kampfmusik setzt mit dem Bild ein.
+    tone: Tone::Duel,
     line: ["", ""],
     set: |s| {
         s.quiet();
@@ -200,7 +220,7 @@ const WALL: Shot = Shot {
             s.foes("wolf", &[wall + 24.0, wall + 27.0]);
         }
         PlayerCommand {
-            attack: t > 200 && t % 30 == 0,
+            attack: t > 200 && t % 30 == 0 && s.foe_ahead(STRIKE),
             ..still()
         }
     },

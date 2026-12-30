@@ -21,7 +21,6 @@ use super::types_things::{Castle, ResourceNode, Site};
 #[serde(default)]
 pub struct World {
     /// Seed der Stufe.
-    #[serde(rename = "seed")]
     pub seed: String,
     /// Biom der Stufe; ohne JSON.
     #[serde(skip)]
@@ -36,7 +35,6 @@ pub struct World {
     #[serde(skip)]
     pub rng: Rng,
     /// Simulierte Sekunden seit Start.
-    #[serde(rename = "time")]
     pub time: f64,
     /// Faktor für den Tag/Nacht-Zyklus.
     #[serde(rename = "cycleSpeed")]
@@ -85,20 +83,17 @@ pub struct World {
     /// Wertesatz der Welt dieser Stufe (Vorentscheidung 6), nie je Tick neu.
     #[serde(skip)]
     pub vals: Option<Arc<WorldValues>>,
-    #[serde(rename = "cycle")]
     pub cycle: CycleInfo,
     /// Nur unter Tage (0..100), sonst `None` (null).
     #[serde(rename = "aggression")]
     pub aggression: Option<f64>,
-    #[serde(rename = "wave")]
     pub wave: i64,
-    #[serde(rename = "players")]
     pub players: Vec<Player>,
-    #[serde(rename = "coins")]
+    #[serde(skip_serializing_if = "crate::companion::Companions::is_empty")]
+    pub companions: crate::companion::Companions, // Begleiter der Spieler 3 und 4 (B-1333)
     pub coins: Vec<Coin>,
     #[serde(rename = "troops", with = "super::types::go_troops")]
     pub troops: Vec<Troop>,
-    #[serde(rename = "nodes")]
     pub nodes: Vec<ResourceNode>,
     #[serde(rename = "sites")]
     pub sites: Vec<Site>,
@@ -115,18 +110,13 @@ pub struct World {
     #[serde(skip)]
     pub camps_gone: Vec<f64>,
     #[serde(skip)]
-    pub start_hammers: Option<i64>,
+    pub start: crate::island::founding::StartGear,
     #[serde(rename = "castle")]
     pub castle: Castle,
-    #[serde(rename = "enemies")]
     pub enemies: Vec<Enemy>,
-    #[serde(rename = "projectiles")]
     pub projectiles: Vec<Projectile>,
-    #[serde(rename = "pickups")]
     pub pickups: Vec<Pickup>,
-    #[serde(rename = "camps")]
     pub camps: Vec<Camp>,
-    #[serde(rename = "portals")]
     pub portals: Vec<f64>,
     /// Lebenspunkte je stehendem Portal (gleicher Index wie `portals`).
     #[serde(rename = "portalHp")]
@@ -166,9 +156,8 @@ pub struct World {
     /// Ausrüstung am Boden.
     #[serde(rename = "drops", skip_serializing_if = "Vec::is_empty")]
     pub drops: Vec<ItemDrop>,
-    /// Wird bei jedem Step geleert (Vorentscheidung 12).
     #[serde(rename = "events")]
-    pub events: Vec<Event>,
+    pub events: Vec<Event>, // wird bei jedem Step geleert (Vorentscheidung 12)
     /// Spiegel für das Protokoll; fehlt, wenn es sie nicht gibt.
     #[serde(rename = "nightEvents", skip_serializing_if = "Vec::is_empty")]
     pub night_events: Vec<ActiveEvent>,
@@ -195,10 +184,15 @@ pub struct World {
     /// Mindestens zwei gesteuerte Monarchen auf der Insel (RU62.3, die Insel setzt es je Takt); ohne JSON.
     #[serde(skip)]
     pub coop_active: bool,
-    /// Das Reittier-Gatter der Insel (RU62.8, B-970); nur in der Oberflächen-Stufe einer Welt mit Welt-Reittier.
+    /// Das Reittier-Gatter der Stufe (RU62.8, B-1423).
     #[serde(rename = "mountGate", skip_serializing_if = "Option::is_none")]
     pub mount_gate: Option<super::mount_view::MountGate>,
-    /// Der Reittier-Katalog der Welt (RU62.8); `None` = Welt ohne Welt-Reittier; ohne JSON.
+    /// Glutspur des Höllenhunds (B-1423).
+    #[serde(rename = "embers", skip_serializing_if = "Vec::is_empty")]
+    pub embers: Vec<super::mount_view::Ember>,
+    #[serde(skip)]
+    pub ember_in: f64, // Sekunden bis zum nächsten Schaden der Glut
+    /// Der Reittier-Katalog (RU62.8); `None` ohne native Regeln; ohne JSON.
     #[serde(skip)]
     pub mounts_cfg: Option<std::sync::Arc<k3c_data::mounts::MountsFile>>,
     /// Ausdauer des Galopps aus mounts.json, in jeder Welt (B-1388); beim Bau der Insel gesetzt; ohne JSON.
@@ -282,6 +276,9 @@ pub struct World {
     /// EQ1.4: Limit-Zuschlag der Kasernen aller anderen Stufen (ohne Basis, die zählt einmal je Insel); ohne JSON.
     #[serde(skip)]
     pub limit_elsewhere: i64,
+    /// Zustand der besonderen Bauten (B-1418); nur an der Oberfläche einer Welt, die welche hat.
+    #[serde(skip_serializing_if = "super::special::SpecialState::is_empty")]
+    pub special: super::special::SpecialState,
 }
 
 impl Default for World {
@@ -317,6 +314,7 @@ impl Default for World {
             aggression: Default::default(),
             wave: Default::default(),
             players: Default::default(),
+            companions: Default::default(),
             coins: Default::default(),
             troops: Default::default(),
             nodes: Default::default(),
@@ -325,7 +323,7 @@ impl Default for World {
             scenery: Vec::new(),
             fallen: Vec::new(),
             camps_gone: Vec::new(),
-            start_hammers: None,
+            start: Default::default(),
             castle: Default::default(),
             enemies: Default::default(),
             projectiles: Default::default(),
@@ -357,6 +355,8 @@ impl Default for World {
             coop_cfg: None,
             coop_active: false,
             mount_gate: None,
+            embers: Vec::new(),
+            ember_in: 0.0,
             mounts_cfg: None,
             stamina: Default::default(),
             hermit: None,
@@ -385,6 +385,7 @@ impl Default for World {
             island_view: None,
             fighters_elsewhere: 0,
             limit_elsewhere: 0,
+            special: Default::default(),
         }
     }
 }

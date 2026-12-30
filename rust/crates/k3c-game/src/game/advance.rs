@@ -62,9 +62,12 @@ impl Game {
     /// Zellen, Fenster und Listener. Mit Startfilm oder Kulisse hören HUD und Chronik den leeren Frame, danach bekommt er
     /// die Welt des Films für alle übrigen.
     fn stage_and_listen(&mut self) {
-        let film = self.film.is_some() && !self.sim.active() && self.frame.stages.is_empty();
+        let tale = self.tale_rolls();
+        let film = tale || self.film.is_some() && !self.sim.active() && self.frame.stages.is_empty();
         if film {
+            self.frame.loading |= tale; // die Einblendungen des Spiels warten, bis es zu sehen ist
             self.listen(Some(false));
+            self.frame.loading = self.loading;
         }
         self.raise_set();
         self.place_cells();
@@ -106,6 +109,7 @@ impl Game {
         self.voy.note(&self.frame);
         self.cells = take(&mut self.frame.cells); // der Puffer überlebt den neuen Frame
         self.frame = self.sim.step();
+        self.begin_tale();
         if self.stress.is_some() {
             self.stress_step();
         }

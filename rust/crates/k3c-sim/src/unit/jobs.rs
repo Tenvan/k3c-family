@@ -262,7 +262,7 @@ pub(super) fn helper_leaves(w: &World, v: &WorldValues, ti: usize, site: &Site) 
 }
 
 /// Bauzeit des Platzes: beim Ausbau die der nächsten Stufe (der Dev-Preis `cheap` ändert sie nicht).
-pub(super) fn build_time(w: &World, v: &WorldValues, site: &Site) -> f64 {
+pub(crate) fn build_time(w: &World, v: &WorldValues, site: &Site) -> f64 {
     if site.upgrade == "waitingWorker" {
         return next_level(w, None, site).map_or(0.0, |l| l.build_seconds);
     }
@@ -314,7 +314,8 @@ pub(crate) fn weaker_side(w: &World, kind: &str, except: Option<usize>) -> f64 {
 /// dieser Figur gleich stark besetzt sind (Krieger zählen für sich, Q38).
 pub fn make_fighter(w: &mut World, ti: usize, kind: &str) {
     let side = weaker_side(w, kind, Some(ti));
-    let hp = armored_hp(w, kind); // mit der Rüstung des Hubs (building_upgrades.go)
+    let hero = crate::building::round_table::hp_factor(&crate::state::links::values(w), &w.troops[ti]); // B-1418
+    let hp = armored_hp(w, kind) * hero; // mit der Rüstung des Hubs (building_upgrades.go)
     let anchor = w.hub_x + side;
     let t = &mut w.troops[ti];
     t.kind = kind.to_string();

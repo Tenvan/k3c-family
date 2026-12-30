@@ -116,7 +116,18 @@ pub fn start_wave(w: &mut World, isl: Option<&mut IslandRef>) {
     w.last_wave_at = w.time;
     // nur Inseln skalieren nach Spieleranzahl und Grad
     let (size, hp, damage) = isl.as_deref().map_or((1.0, 1.0, 1.0), IslandRef::wave_factors);
+    let count = fill_queue(w, (size, hp, damage));
+    w.events
+        .push(event(json!({"type": "wave", "wave": w.wave, "count": count})));
+    trigger_boss(w, isl);
+}
+
+/// Würfelt die Welle `w.wave` und stellt sie in die Warteschlange; liefert ihre Größe ohne Überfall. Mit Zauberturm kommen
+/// die Würfe aus dessen Strom (B-1418), damit er die Welle am Abend kennt.
+pub fn fill_queue(w: &mut World, (size, hp, damage): (f64, f64, f64)) -> usize {
     let v = values(w);
+    let own = crate::building::wizard_tower::wave_rng(w, &v);
+    let stage_rng = own.map(|r| std::mem::replace(&mut w.rng, r));
     let night = w.cycle.phase == "night";
     let mut plan = plan_wave(&v, &w.biome, w.wave, &mut w.rng, &w.portals, night, size);
     let wave_size = plan.len(); // Überfall-Anteil bezieht sich auf die Welle, nicht auf Vollmond-Zusatz (B-991)
@@ -124,9 +135,10 @@ pub fn start_wave(w: &mut World, isl: Option<&mut IslandRef>) {
     plan.extend(extra);
     queue_wave(w, &plan, hp, damage);
     crate::events::storm::queue_raid(w, wave_size, hp, damage); // Überfall (B-991), nur an der Oberfläche
-    w.events
-        .push(event(json!({"type": "wave", "wave": w.wave, "count": plan.len()})));
-    trigger_boss(w, isl);
+    if let Some(r) = stage_rng {
+        w.rng = r;
+    }
+    plan.len()
 }
 
 /// Go: `queueWave`: stellt die Plätze einer Welle mit den Faktoren der Insel in die Warteschlange (`start_wave`,
@@ -151,6 +163,9 @@ pub fn target_x(w: &World, id: i64) -> Option<f64> {
     }
     if let Some(p) = w.players.iter().find(|p| p.id == id) {
         return Some(p.x);
+    }
+    if let Some(c) = w.companions.by_id(id) {
+        return Some(c.x);
     }
     if let Some(t) = w.troop(id) {
         return Some(t.x);

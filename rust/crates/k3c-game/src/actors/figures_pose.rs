@@ -16,7 +16,7 @@ impl Actors {
     pub fn figure(&mut self, k: Key, look: Look) -> Figure {
         let mut fg = match self.figs.remove(&k) {
             Some(f) if f.look == look => f,
-            _ => Figure {
+            old => Figure {
                 alpha: look.alpha,
                 look,
                 pose: Pose::default(),
@@ -29,14 +29,18 @@ impl Actors {
                 x: 0.0,
                 cd: 0.0,
                 phase: 0.0,
-                second: false,
+                cloth: k3c_platform::Cloth::Plain,
+                axe: false,
+                rest: super::graze::Rest::default(),
                 extra: "",
+                arm: None,
                 entry: None,
                 wind: None,
                 side: 0.0,
                 swarm: None,
                 caller: Caller::default(),
                 turn: None,
+                lurk: old.map(|f| f.lurk).unwrap_or_default(), // sein Busch vergeht noch
                 walk: super::walk::Walk::default(),
             },
         };

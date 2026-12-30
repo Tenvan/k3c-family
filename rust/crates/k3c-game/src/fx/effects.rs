@@ -24,6 +24,8 @@ pub enum Kind {
     Skill,
     Damage,
     CoinLoss,
+    /// Der erste Schlag eines Ninjas aus dem Versteck (`painted_ambush.rs`)
+    Ambush,
 }
 
 /// `Look` ist das Aussehen eines Effekts: Ring plus Partikel in Farbe, Größe (Welt-px), Dauer (s), Zahl und Bewegung.
@@ -68,7 +70,7 @@ const fn cfg(look: Look, flash: bool) -> Config {
 }
 
 /// `CONFIG`: Aussehen und Grenzen aller Effekte (EFFECT_CONFIG), in der Reihenfolge von `Kind`; Zugriff über `config`.
-pub const CONFIG: [Config; 12] = [
+pub const CONFIG: [Config; 13] = [
     cfg(look(0xffffff, 22.0, 0.16, 0, Motion::Burst), true),  // Hit
     cfg(look(0xff5533, 34.0, 0.38, 6, Motion::Burst), false), // Kill
     cfg(look(0xffd23c, 10.0, 0.3, 3, Motion::Burst), false),  // Coin
@@ -83,6 +85,7 @@ pub const CONFIG: [Config; 12] = [
     // Münzen springen aus dem Geldsack, wenn ein Treffer den Monarchen Gold kostet (kampf.md § 5); gezeichnet in
     // `painted_shots.rs`.
     cfg(look(0xffd23c, 14.0, 0.7, 4, Motion::Rise), false), // CoinLoss
+    cfg(look(0xbfe4f6, 0.0, 0.7, 0, Motion::Burst), false), // Ambush
 ];
 
 /// `config` liefert Aussehen und Grenzen der Art k.
@@ -205,6 +208,7 @@ pub fn effect_for(lang: &str, d: &Event, typ: &str, px: &PlayerX, spots: &mut BT
             at(Kind::Down, x, has_x, BODY_PX)
         }
         "strike" => swing(d, x, has_x),
+        "ambush" => at(Kind::Ambush, x, has_x, 0.0),
         "castFailed" => {
             let (mut e, ok) = at(Kind::NoTarget, x, has_x, NO_TARGET_PX);
             e.text = no_target_text(lang).to_string();

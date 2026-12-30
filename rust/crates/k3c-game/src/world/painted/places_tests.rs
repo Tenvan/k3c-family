@@ -183,7 +183,10 @@ fn drawn(wd: &SimWorld, places: &serde_json::Value, parts: &[Part], cell: &Cell)
         batch.begin();
         k3c_data::look::with_profile("k2c", || {
             for p in parts {
-                levels.get("mine", &art).expect("Ebene offen").draw(*p, &mut batch, &e);
+                levels
+                    .get("mine", "", &art)
+                    .expect("Ebene offen")
+                    .draw(*p, &mut batch, &e);
             }
         });
         batch.finish();
@@ -259,4 +262,51 @@ fn schichten_lampen_und_streuung_folgen_der_chunk_art() {
         count(&away, Part::Ground).0 + count(&away, Part::Mid).1 + count(&away, Part::Near).2,
         0
     );
+}
+
+/// Ein Ort mit `regions` steht und leuchtet nur in seinen Gegenden, auch im Übergang ganz oder gar nicht.
+#[test]
+fn orte_folgen_ihrer_gegend() {
+    let names: Vec<String> = table("mine")
+        .expect("Mine")
+        .regions
+        .iter()
+        .map(|r| r.name.clone())
+        .collect();
+    let wd = world(&["shaft"; 12]);
+    let mut regions = crate::world::painted::regions::Regions::default();
+    regions.update(&wd, &table("mine").expect("Mine").regions);
+    let row = |list: &[String]| {
+        serde_json::json!({ "shaft": [{ "kind": "place", "list": "mid", "piece": "mine/probe", "art": "body", "y": 620, "alpha": 0.32,
+            "size": 0.2, "regions": list, "lamp": { "color": "#ffffff", "radius": 100, "k": 0.5 } }] })
+    };
+    let seen = |list: &[String], x: f64| {
+        let (paints, lamps) = drawn(&wd, &row(list), &[Part::Far, Part::Mid], &cell(x));
+        (
+            paints.iter().filter(|p| (p.rows[4][3] - 0.32).abs() < 1e-6).count(),
+            lamps,
+        )
+    };
+    let mut hidden = 0;
+    for x in (0..12).map(|i| f64::from(i) * 50.0 + 25.0) {
+        let all = seen(&names, x);
+        assert_eq!(all.0, 1, "in jeder Gegend erlaubt, bei {x}");
+        let each: Vec<_> = names.iter().map(|n| seen(std::slice::from_ref(n), x)).collect();
+        assert_eq!(
+            each.iter().map(|e| e.0).sum::<usize>(),
+            1,
+            "bei {x} genau eine Gegend: {each:?}"
+        );
+        for (k, e) in each.iter().enumerate() {
+            assert_eq!(e.1 + 1 - e.0, all.1, "die Lampe folgt dem Stück, bei {x}");
+            let share = regions.share(1 << k, x);
+            assert!(
+                (e.0 == 1) == (share > 0.5) || (0.01..0.99).contains(&share),
+                "{x}: {} {share}",
+                names[k]
+            );
+            hidden += usize::from(e.0 == 0);
+        }
+    }
+    assert!(hidden > 0);
 }

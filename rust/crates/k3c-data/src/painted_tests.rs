@@ -83,10 +83,10 @@ fn fehler_nennen_datei_und_feld() {
             &["rows.near[1].kind", "reihe"],
         ),
         (|v| v["ground"][0]["hoehe"] = json!(3), &["ground[0]", "hoehe"]),
-        (|v| v["rows"]["path"][2]["step"] = json!(0), &["rows.path[2].step"]),
+        (|v| v["rows"]["path"][5]["step"] = json!(0), &["rows.path[5].step"]),
         (
-            |v| v["rows"]["path"][2]["family"] = json!("farn"),
-            &["rows.path[2]", "gruppe/name"],
+            |v| v["rows"]["path"][5]["family"] = json!("farn"),
+            &["rows.path[5]", "gruppe/name"],
         ),
         (|v| v["light"]["kind"] = json!("sonne"), &["light.kind", "sonne"]),
         (|v| v["light"]["kind"] = json!("loch"), &["light.sun"]),
@@ -209,7 +209,7 @@ fn stuecke_stehen_mit_vollem_namen_in_der_liste() {
     assert!(l.is_sorted());
 }
 
-/// Jede Ebene, die es als Datei gibt, lädt, ist eingebettet und steht in der Liste der Ebenen; die Oberwelt ist die erste.
+/// Jede Ebene und Welt, die es als Datei gibt, lädt, ist eingebettet und steht in ihrer Liste; die Oberwelt ist die erste.
 #[test]
 fn alle_ebenen_laden() {
     let mut found = Vec::new();
@@ -221,12 +221,34 @@ fn alle_ebenen_laden() {
         assert_eq!(inside.expect("eingebettet"), raw(&super::file(level)));
         found.push(level.to_string());
     }
-    let mut listed = PAINTED_LEVELS.map(String::from).to_vec();
+    let mut listed: Vec<String> = PAINTED_LEVELS
+        .iter()
+        .chain(&WORLD_SURFACES)
+        .map(|l| (*l).to_string())
+        .collect();
     found.sort();
     listed.sort();
-    assert_eq!(found, listed, "Dateien unter data/painted und PAINTED_LEVELS");
+    assert_eq!(
+        found, listed,
+        "Dateien unter data/painted, PAINTED_LEVELS und WORLD_SURFACES"
+    );
     assert_eq!(PAINTED_LEVELS[0], FOREST);
-    assert!(is_level("cave") && !is_level("mond"));
+    assert!(is_level("cave") && !is_level("mond") && !is_level("nil"));
+}
+
+/// B-1417: Nur die Oberwelt einer Welt mit eigener Landschaft hat ihre Tabelle; darunter und im Königswald gilt die der Ebene.
+#[test]
+fn eigene_oberwelt_gilt_nur_oben() {
+    for w in WORLD_SURFACES {
+        assert_eq!([sheet_of(FOREST, w), sheet_of("cave", w)], [w, "cave"]);
+        let own = load(w, &raw(&super::file(w))).unwrap_or_else(|e| panic!("{e}"));
+        assert!(
+            own.trees && own.light == file().light,
+            "{w}: gleiche Sonne, eigene Farben"
+        );
+        assert_ne!(own.at(1.5), file().at(1.5), "{w}");
+    }
+    assert_eq!([sheet_of(FOREST, "standard"), sheet_of(FOREST, "")], [FOREST; 2]);
 }
 
 /// Die Farbtafeln und Bahnen des Walds sind seit der Teilung in Ebenen unverändert (B-1346): Prüfsumme vom Stand davor.
@@ -250,7 +272,7 @@ fn tafeln_des_walds_sind_unveraendert() {
 /// Bild (Kristallhöhle, S388); die blaueste Stunde des Walds bleibt gerade darüber.
 #[test]
 fn figurenlicht_laesst_fell_und_mantel_lesen() {
-    for level in ["forest", "cave", "mine", "ironhold", "crystal"] {
+    for level in PAINTED_LEVELS.into_iter().chain(WORLD_SURFACES) {
         let p = load(level, &raw(&super::file(level))).unwrap_or_else(|e| panic!("{e}"));
         for i in 0..=100 {
             let c = p.at(f64::from(i) / 25.0);

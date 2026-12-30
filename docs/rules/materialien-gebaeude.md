@@ -128,6 +128,15 @@ Der Block zeigt die Rohdaten. Mit nativen Regeln gilt von den Häusern nur die H
 | Taverne | Stufe 1 bis 5 | 60 Stein / 90 Stein / 120 Kupfer / 150 Eisen / 180 Kristall | 6 / 8 / 12 / 20 / 30 | 150 / 300 / 525 / 825 / 1275 | 12 s / 18 s / 24 s / 32 s / 40 s |
 | Heilplatz | Stufe 1 bis 5 | 50 Kupfer / 75 Stein / 100 Kupfer / 125 Eisen / 150 Kristall | 6 / 8 / 12 / 20 / 30 | 150 / 300 / 525 / 825 / 1275 | 12 s / 18 s / 24 s / 32 s / 40 s |
 | Schmiede | – | 80 Kupfer | 10 | 250 | 16 s |
+| Ninja-Dojo | – | 100 Holz | 8 | 250 | 16 s |
+| Sphinx | – | – | – | 250 | 16 s |
+| Nilpegel | – | – | – | 250 | 16 s |
+| Sonnentempel | – | – | – | 250 | 16 s |
+| Trommelturm | – | – | – | 250 | 16 s |
+| Teehaus | – | – | – | 250 | 16 s |
+| Schwert im Stein | – | – | – | 250 | 16 s |
+| Tafelrunde | – | – | – | 250 | 16 s |
+| Zauberturm | – | – | – | 250 | 16 s |
 | Rüstkammer | – | 100 Eisen | 15 | 350 | 16 s |
 <!-- rules:building-costs:end -->
 
@@ -155,6 +164,7 @@ Zielkorridor: Erste Mauer vor Ende Tag 1 in ≥ 90 %; erster Turm vor Ende Tag 2
 | **Taverne** | bei jedem `dawn` ein Landstreicher an der Taverne, solange dort weniger als 2 stehen; Wanderradius 6; eigene Werte in `data/` (Q30, 2026-10-04). **Native Regel:** Wo ein Camp fällt (seine 2 bis 3 Bäume sind gefällt oder es liegt innerhalb einer fertigen Mauer, `buerger.md` § 1), bleibt nichts zurück: Die Taverne entsteht als Haus im Hub (B-1448, ersetzt B-1187) |
 | **Heilplatz** | heilt Truppen (Kämpfer) und Spieler in Reichweite, **immer** (auch im Kampf); Startwerte 5 HP/s, Radius 6 um den Platz (Q32, 2026-10-04) |
 | **Schmiede** (Waffenschmied, FG1.2/B-1200) | **Native Regel:** stellt **Schwerter** her (bis 3 im Regal, 10 s; Zahlziel als Anhang `dx +4`); ein Bürger holt sich das Schwert selbst und wird Soldat (Krieger). Das Elite-Angebot entfällt. Ohne native Regeln (Go-Parität): Elite-Upgrades wie bisher (Werte in `buerger.md`) |
+| **Ninja-Dojo** (Code `ninjaDojo`, nur Sengoku, native Regel, B-1431) | schmiedet **Katanas** gegen Gold und Holz (bis 3 im Regal, 10 s, Zahlziel am Haus); ein freier Krieger holt sich das Katana selbst und wird Ninja, sein Schwert geht ins Regal der Schmiede (`buerger.md` § 1). Es entsteht wie jedes Haus mit seiner Hub-Stufe (3), nur an der Oberfläche. Den Platz gibt ihm die Welt: `overrides.buildings.ninjaDojo.hubSite` in `data/worlds/sengoku.json`; ohne `hubSite` gibt es das Haus nicht. Nicht das Dojo des Schwertschmieds (`dojo`, siehe „Bauwerk der Welt“) |
 | **Rüstkammer** (Rüstungsschmied, FG1.2/B-1200) | **Native Regel:** stellt **Rüstungen** her (bis 3 im Regal, 30 s, Preis 30 Eisen + 8 Gold); Soldat oder Bogenschütze nimmt sie und wird Elite-Soldat bzw. Elite-Bogenschütze (nächste Figur zum Gebäude, ohne Kandidat bleibt sie im Regal). **Der Hub-HP-Bonus der Rüstungsstufen entfällt.** Ohne native Regeln (Go-Parität): Rüstungsstufen wie bisher |
 | **Bauwerk der Welt** (B-972, Code je Figur `building`; vorläufig) | Gebäude der besonderen Figur (`buerger.md` § 1), **einmalig je Insel**, ohne Ausbau (keine `levels`). Fester Hub-Platz `hermitHall` an der Oberfläche (Tiefe 0; `data/hermits.json` › `hubSite`, ab Hub-Stufe 2, Versatz 48 Units, rechts neben der Rüstkammer, weil links neben dem Heilplatz kein Platz ist, B-1371; er steht nicht in `data/hub.json` und besteht dessen Prüfung, `k3c-sim/src/hermit/validate.rs`). Gebaut wird nach der Zahlung an der Hütte, ohne Bauer und Material: nur die Bauzeit zählt (Zustand `hermitBuilding`). **Dauerbonus für die ganze Insel (alle Stufen), solange es steht:** **Dojo** (Sengoku, `swordsmith`): Schaden der Krieger und Schützen × `damageFactor` (vorläufig 1,15); **Schrein** (Nil, `priestess`): heilt bei Tagesanbruch jede stehende Mauer um `wallHealFraction` ihrer vollen HP (vorläufig 0,25), höchstens bis zur vollen HP; **Tranhütte** (Polar, `whaler`): Fackeln und Sicht reichen weiter, **geplant** mit der Polar-Welt samt Sichtregel. Ist es zerstört, **ruht der Bonus** bis zur Reparatur. Preis (Münzen an der Hütte) 20, Bauzeit 20 s, HP je Figur in `data/hermits.json` (vorläufig) |
 | **Treppen** | Verbindung zur Stufe darüber/darunter, je 1 je Hub, ab Hub-Stufe 2 (runter auf Tiefe 0: ab Hub-Stufe 1); eine fertige Treppe setzt die Gegentreppe ohne Kosten (B-1385) |
@@ -188,6 +198,42 @@ Protokoll und Spielstand ändern sich nicht.
 | **Filter:** ganzzahlige Vergrößerung (×1, ×2 …) bleibt Pixel-scharf (Nearest), Verkleinern und krumme Faktoren werden weich skaliert (Linear). Maßstab und Filter stehen nach dem Laden je Grafik fest, nicht je Frame. | Pixelgrafik bleibt scharf, wo sie es kann. | – |
 | Fehlt das Zielmaß oder ist eine Seite 0, gilt das heutige Maß der Datei. Die Vorbelegung entspricht den heutigen 32-px-Dateien (z. B. Burg 8 × 9, Turm 3 × 8, Mauer 1 × 5, Hub-Gebäude 6 × 4); beim Laden prüft das Register jede Seite auf 0 bis 100 Units. | Ohne Änderung bleibt die Darstellung gleich. | `tools/assetkit/target.go` |
 | Gerüste, Hintergrundmauer, Figuren, Umgebung und HUD haben noch kein Zielmaß (eigenes Ticket). | Umfang zuerst nur Gebäude je Stufe. | – |
+
+### 3.5 Besondere Bauten je Welt (B-1418)
+
+Auswahl 🧑 am 2026-12-24 (Dialog): Ägypten und Britannien je drei Bauten, Sengoku Trommelturm und Teehaus, dazu das
+Ninja-Dojo (§ 3.2). Das große Torii und besondere Bauten im Königswald gibt es nicht. Nur native Regeln. Alle Zahlen und die
+mit „Vorschlag“ markierten Punkte sind vorläufig (Claude, 2026-12-30) und stehen in `data/buildings.json` › `<bau>.special`.
+
+Gemeinsam gilt: Jeder Bau ist ein Haus im Hub (§ 3, „Häuser im Hub“), nur an der Oberfläche, einmal je Insel, ohne eigene
+Ausbaustufen. Er entsteht mit seiner Hub-Stufe und kostet nichts (B-1448, Vorschlag). Den Platz gibt ihm nur seine Welt:
+`overrides.buildings.<bau>.hubSite` in `data/worlds/<welt>.json`. Jeder Bau wirkt für alle Monarchen; bedienen kann ihn jeder
+von ihnen mit einem Druck der Zahltaste am Haus, der ganze Preis geht auf einmal ab. „Am Tor“ heißt: höchstens `nearUnits`
+vor der äußersten Mauer der Seite, ohne Mauer vor der Burg.
+
+**Platz:** Wie jedes Haus steht er nur innerhalb der äußersten Mauer. Die Grundhäuser bekommen ihren Platz zuerst: Wird es
+eng, fehlt ein besonderer Bau, bis eine weitere Mauer außen steht (Vorschlag). Bei zwei Mauern je Seite passen nicht immer alle.
+
+| Bau | Welt, ab Hub-Stufe | Wirkung |
+|---|---|---|
+| **Sphinx** (`sphinx`) | Ägypten, 3 | Einmal je Nacht: Steht der erste Gegner einer Welle am Tor (4 Units), fliehen er und alle bis 12 Units hinter ihm auf dieser Seite zurück in ihr Portal. Bosse und Portal-Verteidiger bleiben. Die Geflohenen lassen kein Gold da. |
+| **Nilpegel** (`nileGauge`) | Ägypten, 2 | Zeigt, in wie vielen Nächten die nächste Flut kommt (0 = heute Nacht). Am Tag nach der Flut, vom Morgengrauen bis zum Abend, bringt jeder gefällte Baum der Baumschule das Doppelte. |
+| **Sonnentempel** (`sunTemple`) | Ägypten, 4 | Lädt sich am Tag auf (240 s bis voll) und behält die Ladung. Nachts verbrennt er den ersten starken Gegner am Tor (8 Units) und ist danach leer: ein Elite-Gegner verliert den Anteil seiner Lebenspunkte, der der Ladung entspricht, bei voller Ladung alle; ein Boss verliert höchstens 300. |
+| **Trommelturm** (`drumTower`) | Sengoku, 2 | 2 Münzen, solange ein Gegner höchstens 30 Units vor einem Tor steht: Alle Kämpfer, auch die auf den Türmen, laufen 20 s lang auf die Seite mit den meisten Gegner-Lebenspunkten am Tor und sind dabei 1,5-mal so schnell. Danach gehen sie auf ihre Seite zurück; 40 s Pause. Gruppen im Angriff und ein Gefolge, das ausgerückt ist, laufen im eigenen Tempo weiter. Der Spieler trommelt selbst (Vorschlag), denn die andere Seite steht so lange leer. |
+| **Teehaus** (`teaHouse`) | Sengoku, 4 | Wer am Heilplatz rastet, heilt doppelt so schnell. Am Morgen kommt ein wandernder **Meister** und wartet am Haus; für 8 Münzen bleibt er als Held. Der nächste kommt frühestens 3 Tage später, solange weniger als 3 Meister leben. |
+| **Schwert im Stein** (`swordStone`) | Britannien, 2 | Nur in der Blutmond-Nacht (`bosse.md` § 2): Jeder Monarch hat einen Versuch, kostenlos, Aussicht 50 %. Gelingt er, führt er bis zum Morgengrauen das **Königsschwert**, sein Schlag trifft sechsfach. Beide Monarchen können es in derselben Nacht führen. Der Ausgang hängt nur an Insel, Nacht und Monarch; neu laden ändert ihn nicht. |
+| **Tafelrunde** (`roundTable`) | Britannien, 4 | 4 Plätze. Für 6 Münzen setzt sich der freie Krieger, der der Burg am nächsten ist, und wird Held. Jeder Held der Runde gibt jedem anderen in seiner Ebene +15 % Schaden, solange er lebt. Fällt einer, ist sein Platz wieder frei. |
+| **Zauberturm** (`wizardTower`) | Britannien, 3 | Zeigt in der Dämmerung die Seite, von der in der kommenden Nacht die stärkste Welle kommt (Summe der Lebenspunkte, samt Vollmond und Überfall). Kommt oder geht am Abend ein Monarch, rechnet er neu. Die Angabe stimmt immer: Mit dem Turm steht die Welle schon am Abend fest. Nicht der Zaubertum (Turm ab Stufe 5, § 3.1). |
+
+**Held** (Vorschlag): ein Krieger mit eigenem Titel. Ein Meister hat doppelte Lebenspunkte und 1,75-fachen Schaden, ein Held
+der Tafelrunde 1,5-fache Lebenspunkte und 1,25-fachen Schaden. Er kämpft, rastet und trägt Rüstung wie jeder Krieger und zählt
+zum Truppen-Limit, das ihn aber nicht aufhält. Fällt er, ist er wieder Bürger und kein Held mehr.
+Held bleibt er auch auf der Treppe und auf dem Schiff (Vorschlag): Er behält seine Lebenspunkte und seinen Platz, solange er
+unter Tage oder an Bord ist. Auf der neuen Insel zählt er dort als einer der 4 Helden der Tafel oder der 3 Meister, auf der
+alten ist sein Platz frei.
+
+Der Spielstand hält die Nacht der Sphinx, Ladung, Ruf und Pause der Trommel, den wartenden Meister, die Helden sowie Versuch
+und Königsschwert je Monarch.
 
 ## 4. Bau-Ablauf, Zerstörung, Reparatur
 

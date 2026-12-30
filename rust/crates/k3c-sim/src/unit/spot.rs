@@ -44,6 +44,8 @@ pub enum Duty {
     Sally,
     /// Am Heilplatz (NW10.4)
     Rest,
+    /// Hinter einem Baum vor der Mauer (B-1431)
+    Hide,
     Boss,
     Halt,
     Squad,
@@ -125,6 +127,12 @@ pub(crate) fn restore(w: &mut World, ti: usize) {
         front: t.x,
         ..Spot::default()
     };
+}
+
+/// Belegt genau den Ort `x`; ob er frei ist, prüft der Aufrufer.
+pub(super) fn stand(t: &mut Troop, key: Key, x: f64) {
+    t.spot = Spot::default();
+    (t.spot.key, t.spot.base, t.spot.x, t.spot.front, t.spot.live) = (key, x, x, x, true);
 }
 
 /// Gibt den Platz frei, den die Truppe in diesem Takt nicht gebraucht hat.

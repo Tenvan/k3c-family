@@ -15,6 +15,7 @@ use super::painted_shots::Flights;
 use super::slams::{self, Running};
 use super::spells::Spells;
 use super::status::{AuraCache, Mark};
+use super::wonders;
 use crate::art::Painted;
 use crate::art::flashes::Flashes;
 use crate::art::spelltime::Seen;
@@ -41,6 +42,8 @@ pub struct StageFx {
     pub spells: Spells,
     /// Laufende Flächenschläge
     pub slams: Vec<Running>,
+    /// Wirkungen der besonderen Bauten (B-1418)
+    pub wonders: Vec<wonders::Running>,
     /// Ausbaustufe je Platz im letzten Bild: Das Ereignis `upgraded` nennt keinen Ort
     levels: Vec<(i64, i64)>,
     /// Ort des letzten Treffers in diesem Takt (Ziel eines Rückenstichs)
@@ -64,6 +67,7 @@ impl StageFx {
             flights: Flights::default(),
             spells: Spells::default(),
             slams: Vec::new(),
+            wonders: Vec::new(),
             levels: Vec::new(),
             aim: None,
             seen: None,
@@ -76,6 +80,7 @@ impl StageFx {
         self.pieces = 0;
         self.spells = Spells::default();
         self.slams.clear();
+        self.wonders.clear();
         self.flights = Flights::default();
         self.levels.clear(); // der alte Stand sagt nichts über Ausbauten
     }
@@ -105,6 +110,7 @@ impl StageFx {
         self.pieces = keep.iter().filter(|e| !e.waits()).map(Effect::pieces).sum();
         self.effects = keep;
         slams::expire(&mut self.slams, now);
+        wonders::expire(&mut self.wonders, now);
     }
 
     /// `event` legt die Effekte eines Ereignisses an: Zuordnung aus `effect_for`, dazu Splitter und Skill-Wirkung.
@@ -149,7 +155,7 @@ impl StageFx {
                 let slam = slams::slam_of(typ, &e.data, w);
                 self.slams.extend(slam.map(|slam| Running { slam, at: now }));
             }
-            _ => {}
+            _ => wonders::hear(&mut self.wonders, typ, &e.data, now),
         }
     }
 

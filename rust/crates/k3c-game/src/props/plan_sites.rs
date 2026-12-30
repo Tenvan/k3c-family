@@ -1,22 +1,22 @@
-//! Zeichenliste der Bauplätze (Gebäude, Gerüst, Bauschild, Preis) und der Hintergrundmauer. Wartegrund, Risse und Schutt
+//! Zeichenliste der Bauplätze (Gebäude, Gerüst, Preis) und der Hintergrundmauer. Wartegrund, Risse und Schutt
 //! stehen in `plan_sites_marks.rs`.
 
 use k3c_sim::hub::{next_level, site_cost};
 use k3c_sim::state::{Site, World};
 
+use super::building_texts::site_name;
 use super::buildings::{
-    DAMAGE_SHADE, Look, Marker, back_wall_look, back_walls, damage_stage, scaffold_look, show_rubble, sign_variant,
-    site_look, site_marker, site_stage, stairs_gate, wall_height,
+    DAMAGE_SHADE, Look, back_wall_look, back_walls, damage_stage, scaffold_look, scaffolded, show_rubble, site_look,
+    site_stage, stairs_gate, wall_height,
 };
-use super::data::{build_cost, cost_of, site_name, values};
+use super::data::{build_cost, cost_of, values};
 use super::listen::{SiteFlags, StageInfo, info_flag};
 use super::nature::ship_drop;
 use super::plan::{GOLD, HP_GREEN, Item, Planner, Shape, px, visible};
 use super::plan_board::Kind;
 use super::plan_cost::{Offer, price_clr};
-use super::sites::{
-    TextKey, TextWhat, WaitReason, can_afford, shelf_count, shelf_of, shelf_rack, site_text, site_wait,
-};
+use super::sites::{TextKey, TextWhat, WaitReason, can_afford, shelf_count, shelf_of, shelf_rack, site_text, wait_at};
+use super::words::Lang;
 use crate::view::cell::Camera;
 
 /// `SITE_SIZE`: Größe der Baustelle je Platzart in Spiel-Pixeln (Breite, Höhe).
@@ -51,8 +51,8 @@ pub fn placeholder(kind: &str) -> (f64, f64) {
 impl Planner {
     /// `with_text`: Text aus dem Puffer `texts`, während `f` den Planer verändert (der Puffer liegt dafür kurz außerhalb).
     pub fn with_text<R>(&mut self, key: TextKey, f: impl FnOnce(&mut Planner, &str) -> R) -> R {
-        let mut texts = std::mem::take(&mut self.texts);
-        let r = f(self, texts.get(&key, site_text));
+        let (mut texts, lang) = (std::mem::take(&mut self.texts), self.lang);
+        let r = f(self, texts.get(&key, |k| site_text(lang, k)));
         self.texts = texts;
         r
     }
@@ -162,18 +162,19 @@ impl Planner {
             ..Default::default()
         });
         self.damage(s, l, stage);
+        self.katanas(s);
+        self.wonders(w, s, info);
         self.wall_upgrade(w, s, info, fl);
         if show_rubble(s.ruin, &s.state, s.hp, s.max_hp) {
             self.rubble(s.x, full);
         }
         let labeled = self.built_signs(s, info, fl, h);
-        let (r, st) = site_wait(&s.state, &s.upgrade, s.build_progress, info.is_some_and(|i| i.danger));
+        let (r, st) = wait_at(w, s, info.is_some_and(|i| i.danger));
         if r != WaitReason::None && !labeled {
             self.site_status(s, r, st, s.level);
         }
         if self.king_before(s.x, full) {
-            self.sized_board(s.x, Kind::Name, &site_name(&s.kind), GOLD);
-            self.effect_note(s.x, &s.kind, s.level);
+            self.sized_board(s.x, Kind::Name, site_name(self.lang, &s.kind), GOLD);
         }
     }
 
@@ -207,7 +208,7 @@ impl Planner {
             kind: s.kind.clone(),
             ..TextKey::new(TextWhat::Bow)
         };
-        let note = full.map(army_text);
+        let note = full.map(|f| army_text(self.lang, f));
         self.with_text(key, |p, name| {
             let offer = Offer {
                 coins: (total, s.bow_paid_gold),
@@ -234,25 +235,22 @@ impl Planner {
             ..TextKey::new(TextWhat::Status)
         };
         let mut texts = std::mem::take(&mut self.texts);
-        let text = texts.get_or_insert_with(key, || army_text((have, limit)));
+        let lang = self.lang;
+        let text = texts.get_or_insert_with(key, || army_text(lang, (have, limit)));
         self.sized_board(x, Kind::Note, text, GOLD);
         self.texts = texts;
         true
     }
 
-    /// `open_site`: Bauschild oder Gerüst, Fortschritt, Preis bzw. „erst roden“ am nächsten Platz, Wartegrund.
+    /// `open_site`: Gerüst (das Zeichen der Bauart trägt das Schild, `signs.rs`), Fortschritt, Preis bzw. „erst roden“ am nächsten Platz, Wartegrund.
     pub fn open_site(&mut self, w: &World, s: &Site, info: Option<&StageInfo>, fl: SiteFlags) {
         let mut top = placeholder(&s.kind).1;
-        // B-1469: Das Bauschild der Burg steht immer da, sonst wäre der Anfang leer
-        let founds = s.kind == k3c_sim::island::founding::FOUNDATION;
         if s.fallen > 0 {
             let full = placeholder(&s.kind).1;
             self.rubble(s.x, full); // B-1513: die Trümmer der eingerissenen Mauer
         }
-        match site_marker(&s.state, fl.payable || founds) {
-            Marker::Sign => self.build_sign(s.x, sign_variant(&s.kind)),
-            Marker::Scaffold => top = self.scaffold(&s.kind, s.x),
-            Marker::None => {}
+        if scaffolded(&s.state) {
+            top = self.scaffold(&s.kind, s.x);
         }
         if s.build_progress > 0.0 {
             self.bar(s.x, top + px(4.0), px(80.0), s.build_progress, [221, 161, 94, 255]);
@@ -263,7 +261,7 @@ impl Planner {
         {
             self.site_price(w, s, info, fl);
         }
-        let (r, st) = site_wait(&s.state, &s.upgrade, s.build_progress, info.is_some_and(|i| i.danger));
+        let (r, st) = wait_at(w, s, info.is_some_and(|i| i.danger));
         if r != WaitReason::None {
             self.site_status(s, r, st, w.biome.depth);
         }
@@ -274,16 +272,6 @@ impl Planner {
         let l = scaffold_look(kind);
         self.piece(l, x, 0.0, 0);
         self.size(l).map_or_else(|| placeholder(kind).1, |(_, h)| h)
-    }
-
-    /// `build_sign`: Brett am Stock ohne Text (B-584), Fuß bei x.
-    pub fn build_sign(&mut self, x: f64, variant: i64) {
-        let id = match variant {
-            1 => "objekte/bauschild-wehr",
-            2 => "objekte/bauschild-treppe",
-            _ => "objekte/bauschild-siedlung",
-        };
-        self.piece(Look::new(id, "idle"), x, 0.0, 0);
     }
 
     /// `site_price`: Preis am unbezahlten Platz; stehen Bäume oder Felsen im Freiraum, „erst roden“ (B-636, B-652).
@@ -356,8 +344,9 @@ impl Planner {
     }
 }
 
-fn army_text((have, limit): (i64, i64)) -> String {
-    format!("Soldatenlimit {have}/{limit}: Kaserne bauen")
+fn army_text(lang: Lang, (have, limit): (i64, i64)) -> String {
+    let (what, tip) = (lang.say("Soldatenlimit"), lang.say("Kaserne bauen"));
+    format!("{what} {have}/{limit}: {tip}")
 }
 
 /// Waffen liegen im Regal, aber das Limit der Insel ist voll.

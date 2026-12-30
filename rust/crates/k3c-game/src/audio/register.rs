@@ -225,9 +225,6 @@ pub fn load_register(read: &dyn Fn(&str) -> Result<Vec<u8>, String>) -> Result<R
     let sounds = read("sounds.json").map_err(|e| format!("❌ Slot-Register data/sounds.json: {e}"))?;
     let monarch = read("monarch.json").map_err(|e| format!("❌ Skills data/monarch.json: {e}"))?;
     let mut r = parse_register(&sounds, &monarch)?;
-    // B-1520: die gesprochenen Intro-Sätze stehen im Code, nicht in sounds.json
-    let voice = super::voice::VOICE.iter().map(|v| (v.1.to_string(), v.2.to_string()));
-    r.effects.extend(voice);
     r.torches = read_torches(read);
     Ok(r)
 }

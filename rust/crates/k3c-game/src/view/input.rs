@@ -51,6 +51,8 @@ pub struct Command {
     pub attack: bool,
     /// aktiver Skill-Slot 1 bis 4, 0 = keiner
     pub skill: i64,
+    /// Taste des zweiten Skills (RB) gehalten, auch neben einer anderen Skill-Taste: Wechsel des Begleiters (B-1333)
+    pub swap: bool,
 }
 
 impl Command {

@@ -1,4 +1,4 @@
-//! Zeichenliste des Reittier-Gatters (RU62.9, B-1000): das Gatter mit dem Welt-Reittier und dem Preis, solange mindestens
+//! Zeichenliste des Reittier-Gatters (RU62.9, B-1000): das Gatter mit dem Welt-Reittier, solange mindestens
 //! ein gesteuerter Monarch das Tier noch nicht hat, sonst leer. Das Spiel zeichnet nur: Ort, Preis und Tier kommen aus
 //! `World::mount_gate` (Sim, RU62.8), der Besitz aus `Player::mount`. Das Tier steht als Bild (Animation `schritt` des
 //! Reittier-Sheets, B-1325).
@@ -11,8 +11,7 @@ use k3c_sim::state::World;
 
 use super::buildings::Look;
 use super::nature::object;
-use super::plan::{GOLD, Planner, visible};
-use super::plan_cost::Offer;
+use super::plan::{Planner, visible};
 use crate::view::cell::Camera;
 
 /// Animation des Reittiers am Gatter.
@@ -50,7 +49,7 @@ pub fn gate_open(w: &World, mount: &str) -> bool {
 }
 
 impl Planner {
-    /// `mount_gate`: Gatter, Tier und Preis. Ohne Gatter im Zustand (Welt ohne Welt-Reittier, Unterwelt) nichts.
+    /// `mount_gate`: Gatter und Tier, den Preis nennt sein Schild (`signs_gate.rs`). Ohne Gatter im Zustand (Welt ohne Welt-Reittier, Unterwelt) nichts.
     pub fn mount_gate(&mut self, w: &World, k: &Camera) {
         let Some(g) = w.mount_gate.as_ref() else {
             return;
@@ -63,6 +62,5 @@ impl Planner {
             return;
         }
         self.piece(mount_look(&g.mount).unwrap_or(NO_MOUNT), g.x, 0.0, 0);
-        self.offer(g.x, &Offer::coins((g.price, 0), "Reittier", GOLD));
     }
 }

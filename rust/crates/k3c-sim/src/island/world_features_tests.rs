@@ -18,10 +18,9 @@ type Row = (
     Option<&'static str>,
 );
 
-const NONE: Row = (false, false, None, None, None, None);
 const WORLDS: [(&str, Row); 4] = [
-    ("standard", NONE),
-    ("britannien", NONE),
+    ("standard", (false, false, None, None, Some("stag"), None)),
+    ("britannien", (false, false, None, None, Some("unicorn"), None)),
     (
         "sengoku",
         (
@@ -84,7 +83,7 @@ fn jede_welt_hat_ihre_funktionen() {
                 assert_eq!(w.cargo_hold, cargo, "{id}: Laderaum");
                 assert_eq!(w.coop_cfg.is_some(), coop, "{id}: Koop");
                 assert_eq!(w.hermit.as_ref().map(|h| h.hermit.as_str()), hermit, "{id}: Einsiedler");
-                assert_eq!(w.mounts_cfg.is_some(), mount.is_some(), "{id}: Reittier");
+                assert!(w.mounts_cfg.is_some(), "{id}: Reittier-Katalog");
                 let kind = w.weather_cfg.as_ref().map(|p| format!("{:?}", p.kind));
                 assert_eq!(kind.as_deref(), weather, "{id}: Wetter");
             }
@@ -100,7 +99,7 @@ fn unbekannte_funktion_wird_abgelehnt() {
     for (old, new, want) in [
         ("torches", "feuerwerk", "features.festival: \"feuerwerk\""),
         ("priestess", "druide", "features.hermit: \"druide\""),
-        ("camel", "drache", "features.mount: \"drache\""),
+        ("camel", "drache", "features.mounts: \"drache\""),
         ("flut", "hagel", "features.weather: \"hagel\""),
         ("hermit", "eremit", "eremit"),
     ] {
@@ -111,12 +110,12 @@ fn unbekannte_funktion_wird_abgelehnt() {
     }
 }
 
-/// Die Standard-Welt hat weder Fest noch Einsiedler noch Reittier.
+/// Die Standard-Welt hat weder Fest noch Einsiedler.
 #[test]
 fn standard_welt_lehnt_funktionen_ab() {
     let (src, data, rules) = game();
     let raw = src.read("worlds/standard.json").expect("standard.json");
-    let bad = raw.replacen('{', "{ \"features\": { \"mount\": \"camel\" },", 1);
+    let bad = raw.replacen("\"features\": {", "\"features\": { \"festival\": \"torches\",", 1);
     let e = parse_world(&bad, "standard", &data, &rules).expect_err("standard");
     assert!(e.contains("data/worlds/standard.json: features"), "{e}");
 }

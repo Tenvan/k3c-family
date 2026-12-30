@@ -22,6 +22,7 @@ gemeinsamem Material-Vorrat und rechnet sie im selben Takt.
 | `island` | Insel mit Stufen, Optionen, Spielstand v2 bis v12, Welt-Dateien, Sieg, Niederlage, Wechsel |
 | `unit` | Bürger und Truppen: Aufträge, Berufe, Krieger, Bogenschützen, Hammer, Rüstung, Lager |
 | `monarch`, `skills` | Fund-Pool, Schlag, Passive; aktive Skill-Linien (Zauberer, Heiler, Tank, Dieb) |
+| `companion` | Begleiter der Spieler 3 und 4 (B-1333) |
 | `merchant`, `mounts`, `hermit` | Händler, Welt-Reittier am Gatter, Einsiedler mit Bauwerk |
 | `portal`, `weather`, `festival` | Portale mit Verteidigern, Wetternächte samt Flut und Taifun, Frieden nach dem Endboss |
 | `hub`, `story` | Hub-Ausbau und Prüfung der hub.json; Geschichte je Welt und Insel |

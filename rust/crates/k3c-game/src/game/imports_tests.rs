@@ -12,8 +12,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Die Fachmodule laut B-792; jedes hat einen Eintrag in `packages()`.
-pub const FACHMODULE: [&str; 9] = [
-    "actors", "audio", "devtools", "fx", "hud", "input", "menu", "props", "world",
+pub const FACHMODULE: [&str; 10] = [
+    "actors",
+    "audio",
+    "companion",
+    "devtools",
+    "fx",
+    "hud",
+    "input",
+    "menu",
+    "props",
+    "world",
 ];
 
 /// Ordner von `src/` mit eigener Regel: Zusammenbau und Werkzeuge (dürfen alles), `art` (eigene Grafik-Schicht);

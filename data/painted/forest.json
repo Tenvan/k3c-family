@@ -35,21 +35,45 @@
     ]
   },
   "shade": { "from": "trees" },
+  "landmarks": {
+    "wurzelbogen": [
+      { "kind": "place", "list": "mid", "family": "gegend-wald/wurzelbogen", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "baumriese": [
+      { "kind": "place", "list": "mid", "family": "gegend-wald/baumriese", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "wachturm": [
+      { "kind": "place", "list": "mid", "family": "gegend-wald/wachturm", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "findlinge": [
+      { "kind": "place", "list": "mid", "family": "gegend-wald/findlinge", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ]
+  },
+  "regions": [
+    { "name": "laubwald" },
+    { "name": "birken", "mood": {"sky": [1.12, 1.06, 0.92], "far": [0.98, 1.0, 0.8], "near": [1.1, 1.04, 0.86], "crown": [3.6, 1.45, 0.32], "air": [1.16, 1.08, 0.84], "light": [1.05, 1, 0.9], "fog": 0.8} },
+    { "name": "bergwald", "mood": {"sky": [0.9, 0.98, 1.12], "far": [0.88, 0.98, 1.16], "near": [0.9, 0.96, 1.08], "crown": [0.7, 0.86, 1.0], "air": [0.88, 0.98, 1.14], "light": [0.95, 1, 1.05], "fog": 1.05} }
+  ],
   "trees": true,
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
     { "kind": "strip", "piece": "landschaft/sterne", "art": "color", "haze": 1, "when": "nacht", "scroll": 0.006, "y": 0 },
     { "kind": "moon", "piece": "landschaft/mond", "art": "color" },
     { "kind": "clouds", "family": "landschaft/wolke", "art": "cloud", "at": [[1560, 110, false], [860, 165, false], [1150, 285, false], [1700, 290, true], [1390, 350, false], [780, 325, false]] },
-    { "kind": "strip", "piece": "landschaft/berge-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.03, "offset": 300 },
+    { "kind": "strip", "regions": ["laubwald"], "piece": "landschaft/berge-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.03, "offset": 300 },
+    { "kind": "strip", "regions": ["birken"], "piece": "gegend-wald/birken-fern", "art": "far", "ramp": "far1", "haze": 0.6, "scroll": 0.05, "y": 626 },
+    { "kind": "strip", "regions": ["bergwald"], "piece": "gegend-wald/gipfel-fern", "art": "far", "ramp": "far1", "haze": 0.55, "scroll": 0.04, "y": 626 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.036000002, "offset": 0, "speed": 3, "y": 508, "ky": 0.6, "alpha": 0.5 },
-    { "kind": "one", "piece": "landschaft/burg", "art": "far", "ramp": "castle", "haze": 1, "x": 1018, "scroll": 0.05, "glow": "abend" },
-    { "kind": "one", "piece": "landschaft/burg-hain", "art": "far", "ramp": "forest1", "haze": 1, "x": 1018, "scroll": 0.05 },
-    { "kind": "strip", "piece": "landschaft/berge-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.08, "offset": 300 },
+    { "kind": "one", "regions": ["laubwald"], "piece": "landschaft/burg", "art": "far", "ramp": "castle", "haze": 1, "x": 1018, "scroll": 0.05, "glow": "abend" },
+    { "kind": "one", "regions": ["laubwald"], "piece": "landschaft/burg-hain", "art": "far", "ramp": "forest1", "haze": 1, "x": 1018, "scroll": 0.05 },
+    { "kind": "strip", "regions": ["laubwald"], "piece": "landschaft/berge-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.08, "offset": 300 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.096, "offset": 640, "speed": -4, "y": 552, "ky": 0.55, "alpha": 0.6 },
-    { "kind": "strip", "piece": "landschaft/wald-fern", "art": "far", "ramp": "forest1", "haze": 1, "scroll": 0.18, "offset": 300 },
+    { "kind": "strip", "regions": ["laubwald"], "piece": "landschaft/wald-fern", "art": "far", "ramp": "forest1", "haze": 1, "scroll": 0.18, "offset": 300 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.21600002, "offset": 1280, "speed": 5, "y": 596, "ky": 0.5, "alpha": 0.75 },
-    { "kind": "strip", "piece": "landschaft/wald-nah", "art": "far", "ramp": "forest2", "haze": 1, "scroll": 0.32, "offset": 300 },
+    { "kind": "strip", "regions": ["laubwald"], "piece": "landschaft/wald-nah", "art": "far", "ramp": "forest2", "haze": 1, "scroll": 0.32, "offset": 300 },
+    { "kind": "strip", "regions": ["birken"], "piece": "gegend-wald/birken-staemme", "art": "far", "ramp": "castle", "haze": 1, "scroll": 0.26, "y": 626 },
+    { "kind": "strip", "regions": ["birken"], "piece": "gegend-wald/birken-nah", "art": "far", "ramp": "forest2", "haze": 1, "scroll": 0.26, "y": 626 },
+    { "kind": "strip", "regions": ["bergwald"], "piece": "gegend-wald/gipfel-nah", "art": "far", "ramp": "forest1", "haze": 1, "scroll": 0.24, "y": 626 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.384, "offset": 1920, "speed": -7, "y": 626, "ky": 1, "alpha": 0.5 }
   ],
   "rows": {
@@ -60,8 +84,10 @@
       { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.9, "offset": 0, "speed": 4, "y": 680, "ky": 1.6, "alpha": 0.5, "haze": 1 },
       { "kind": "rays", "alpha": 1, "dark": 0.1, "valley": 0 },
       { "kind": "scatter", "family": "landschaft/busch", "art": "leaf", "seed": 31, "step": 84, "margin": 120, "over": 0.4, "y": 608, "size": [0.8, 1.1], "haze": 0.45, "light": 0.8 },
-      { "kind": "stem", "row": "mid", "family": "landschaft/stamm-mitte", "art": "trunk", "y": 612, "haze": 0.32, "strength": 0.9, "cover": 1 },
-      { "kind": "crown", "row": "mid", "family": "landschaft/krone", "art": "leaf", "y": 612, "base": -8, "haze": 0.28, "light": "grund", "cover": 0.5 },
+      { "kind": "stem", "regions": ["laubwald", "bergwald"], "row": "mid", "family": "landschaft/stamm-mitte", "art": "trunk", "y": 612, "haze": 0.32, "strength": 0.9, "cover": 1 },
+      { "kind": "stem", "regions": ["birken"], "row": "mid", "family": "gegend-wald/birke-duenn", "art": "trunk", "y": 612, "haze": 0.32, "strength": 0.9, "cover": 1 },
+      { "kind": "crown", "regions": ["laubwald", "birken"], "row": "mid", "family": "landschaft/krone", "art": "leaf", "y": 612, "base": -8, "haze": 0.28, "light": "grund", "cover": 0.5 },
+      { "kind": "crown", "regions": ["bergwald"], "row": "mid", "family": "gegend-wald/fichtenkrone", "art": "leaf", "y": 612, "base": -8, "haze": 0.28, "light": "grund", "cover": 0.5 },
       { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 1, "offset": 900, "speed": -6, "y": 650, "ky": 1.1, "alpha": 0.45, "haze": 1 },
       { "kind": "rays", "alpha": 0.7, "dark": 0.1, "valley": 1 }
     ],
@@ -69,11 +95,15 @@
       { "kind": "strip", "piece": "landschaft/wiese", "art": "grass", "haze": 0.4 },
       { "kind": "scatter", "family": "landschaft/tanne", "art": "leaf", "seed": 57, "step": 900, "margin": 260, "under": 0.12, "chance": 0.5, "group": {"count": 3, "spread": [44, 80]}, "y": 624, "size": [0.62, 0.95], "light": 0.92, "cover": 0.6 },
       { "kind": "scatter", "family": "landschaft/busch", "art": "leaf", "seed": 61, "step": 270, "margin": 120, "chance": [0.16, 0.5], "y": 627, "light": "grund" },
+      { "kind": "stem", "regions": ["laubwald"], "family": "gegend-wald/geaest", "art": "trunk", "y": 630, "row": "front", "cover": 1 },
       { "kind": "lone", "row": "lone", "family": "landschaft/laubbaum", "art": "leaf", "y": 627, "cover": 0.8 }
     ],
     "path": [
-      { "kind": "stem", "row": "front", "family": "landschaft/stamm-vorn", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras" },
-      { "kind": "crown", "row": "front", "family": "landschaft/krone", "art": "leaf", "y": 630, "base": -14, "light": "grund", "cover": 0.8 },
+      { "kind": "stem", "regions": ["laubwald"], "row": "front", "family": "landschaft/stamm-vorn", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras" },
+      { "kind": "stem", "regions": ["bergwald"], "row": "front", "family": "gegend-wald/fichte", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras" },
+      { "kind": "stem", "regions": ["birken"], "row": "front", "family": "gegend-wald/birke", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras" },
+      { "kind": "crown", "regions": ["laubwald", "birken"], "row": "front", "family": "landschaft/krone", "art": "leaf", "y": 630, "base": -14, "light": "grund", "cover": 0.8 },
+      { "kind": "crown", "regions": ["bergwald"], "row": "front", "family": "gegend-wald/fichtenkrone", "art": "leaf", "y": 630, "base": -14, "light": "grund", "cover": 0.8 },
       { "kind": "scatter", "family": "landschaft/farn", "art": "leaf", "ramp": "grass", "seed": 67, "step": 138, "margin": 80, "over": 0.3, "chance": 0.6, "y": 632, "light": "grund" },
       { "kind": "scatter", "piece": "landschaft/blumen", "art": "grass", "seed": 71, "step": 1500, "margin": 500, "under": 0.1, "chance": 0.6, "y": 630, "also": {"piece": "landschaft/blumen-blueten", "art": "color", "tint": "umgebung"} }
     ],

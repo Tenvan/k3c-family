@@ -1,7 +1,7 @@
 //! Gemalte Figuren (Entscheidung 015): Jeder Look hat sein Blatt unter `gemalt/`; fehlt es, bleibt die Stelle leer. Licht, Lichtkante und Farbe der Tageszeit rechnet die Szene. Gangarten laufen
 //! nach der zurückgelegten Strecke, darum rutschen Hufe und Füße nicht; alles andere läuft nach der Zeit der Pose.
 
-use k3c_platform::{Art, Canvas, Paint};
+use k3c_platform::{Art, Canvas, Cloth, Paint};
 use k3c_sim::state::Troop;
 
 use super::Actors;
@@ -10,18 +10,20 @@ use super::catalog::UNIT_PX;
 use super::figures::Figure;
 use super::foes::shadow_of;
 use super::gestures::STRIKE;
+use super::graze::{GRAZE, graze_frame};
+use crate::art::arms::TROT_FROM;
 use crate::art::brush::{Brush, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
 
-/// Zusätze über dem Grundbild und Spielart des zweiten Monarchen (Namen in `tools/paint`).
+/// Zusätze über dem Grundbild (Namen in `tools/paint`).
 pub const CROWN: &str = "+krone";
 pub const LOAD: &str = "+last";
-const SECOND: &str = "@spieler2";
+/// Spielart des Handwerkers auf dem Weg zum Baum (B-1463).
+const AXE: &str = "@axt";
 const BUILD: &str = "bauen";
 pub(super) const SIT: &str = "sitzt";
-/// Ab diesen Tempi (Units je Sekunde) trabt und galoppiert das gemalte Pferd; der Ritt (5) ist ein Trab, Shift ein Galopp.
-pub(super) const TROT_FROM: f64 = 2.3;
+/// Ab diesem Tempo (Units je Sekunde) galoppiert das gemalte Pferd; der Ritt (5) ist ein Trab, Shift ein Galopp.
 const GALLOP_FROM: f64 = 6.5;
 /// Weiter springt eine Figur nur beim Stufenwechsel oder Laden: Das zählt nicht als Schritt.
 pub(super) const JUMP: f64 = 2.0;
@@ -36,7 +38,7 @@ pub(super) fn lead(asset: &str, anim: &str) -> f64 {
         0.0
     } else if asset.ends_with("bogenschuetze") {
         0.45
-    } else if asset.ends_with("krieger") {
+    } else if asset.ends_with("krieger") || asset.ends_with("ninja") {
         0.22
     } else if asset.ends_with("haeuptling") {
         0.25
@@ -63,12 +65,14 @@ pub fn painted_gait(vx: f64) -> Want {
 }
 
 /// Bewegung einer gemalten Truppe: Bauen und Hacken sind zweierlei, Landstreicher sitzen zur Hälfte am Feuer.
-pub fn painted_want(mut want: Want, t: &Troop) -> Want {
+pub fn painted_want(mut want: Want, t: &Troop, fells: bool) -> Want {
     let builds = t
         .job
         .as_ref()
         .is_some_and(|j| matches!(j.r#type.as_str(), "build" | "repair" | "upgrade"));
-    if want.anim == ANIM_ATTACK && !want.once && builds {
+    // B-1463: Die Axt ist für Bäume; Stein und Erz schlägt der Handwerker mit dem Hammer
+    let hammers = builds || (t.hammer && !fells);
+    if want.anim == ANIM_ATTACK && !want.once && hammers {
         want.anim = BUILD.to_string();
     }
     if want.anim == ANIM_IDLE && t.data_kind() == "vagrant" && t.id % 2 == 0 {
@@ -84,15 +88,11 @@ fn special<'a>(art: &'a Painted, id: &str, anim: &str, suffix: &str) -> Option<&
 }
 
 /// Grundbild der Pose: die Spielart, sonst die Bewegung selbst, sonst die Ruhe.
-fn base<'a>(art: &'a Painted, fg: &Figure) -> Option<&'a Clip> {
+pub(super) fn base<'a>(art: &'a Painted, fg: &Figure) -> Option<&'a Clip> {
     let id = &fg.look.asset;
     let own = |anim: &str| {
-        let second = if fg.second {
-            special(art, id, anim, SECOND)
-        } else {
-            None
-        };
-        second.or_else(|| art.clip(id, anim))
+        let own = fg.axe.then(|| special(art, id, anim, AXE)).flatten();
+        own.or_else(|| art.clip(id, anim))
     };
     own(&fg.pose.anim)
         .or_else(|| own(ANIM_IDLE))
@@ -100,10 +100,22 @@ fn base<'a>(art: &'a Painted, fg: &Figure) -> Option<&'a Clip> {
 }
 
 impl Figure {
+    /// `body` mit dem Stoff des Spielers, wenn das Bild eine Maske dafür hat.
+    pub(super) fn dressed(&self, art: &Painted, clip: &Clip, body: &Paint) -> Paint {
+        let masked = art.has_cloth(&self.look.asset, clip);
+        Paint {
+            cloth: if masked { self.cloth } else { Cloth::None },
+            ..*body
+        }
+    }
+
     /// Bild der Bewegung `c` zur Zeit `now` beim Welt-x `x`.
     pub(super) fn frame_of(&self, c: &Clip, now: f64, x: f64) -> i64 {
         if c.stride > 0.0 {
             return self.step_of(c, x);
+        }
+        if self.pose.anim == GRAZE {
+            return graze_frame(c, now - self.pose.start);
         }
         let shift = if self.walk.fresh && self.pose.anim == ANIM_IDLE {
             0.0
@@ -139,7 +151,7 @@ impl Brush<'_> {
             shear: Figure::shear(clip, slip),
             ..at
         };
-        self.stamp(clip, i, at, body);
+        self.stamp(clip, i, at, &fg.dressed(art, clip, body));
         if !fg.extra.is_empty()
             && let Some(over) = special(art, &fg.look.asset, anim, fg.extra)
         {

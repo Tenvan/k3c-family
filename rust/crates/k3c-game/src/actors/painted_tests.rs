@@ -29,13 +29,17 @@ fn bauen_und_sitzen() {
         }),
         ..Troop::default()
     };
-    assert_eq!(painted_want(want(ANIM_ATTACK), &t).anim, BUILD);
+    assert_eq!(painted_want(want(ANIM_ATTACK), &t, false).anim, BUILD);
     t.job = None;
     assert_eq!(
-        painted_want(want(ANIM_ATTACK), &t).anim,
+        painted_want(want(ANIM_ATTACK), &t, false).anim,
         ANIM_ATTACK,
         "Hacken bleibt Hacken"
     );
+    t.hammer = true;
+    let craft = |fells| painted_want(want(ANIM_ATTACK), &t, fells).anim;
+    assert_eq!(craft(true), ANIM_ATTACK, "Bäume fällt der Handwerker mit der Axt");
+    assert_eq!(craft(false), BUILD, "Stein und Erz schlägt er mit dem Hammer");
 }
 
 #[test]

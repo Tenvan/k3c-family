@@ -11,7 +11,7 @@ use crate::view::frame::Tone;
 /// Der Endboss der Oberwelt.
 const CHIEF: &str = "forestChieftain";
 /// B-1521: So nah (Units) muss ein Gegner stehen, damit der König zuschlägt.
-const STRIKE: f64 = 2.0;
+pub(super) const STRIKE: f64 = 2.0;
 
 /// Befehl: Fertigkeit im Platz `slot` (1 … 4).
 fn cast(slot: i64) -> PlayerCommand {
@@ -37,7 +37,10 @@ pub(super) const TANK: Shot = Shot {
     cam: [Anchor::Glade(1.0), Anchor::Glade(3.0)],
     zoom: [1.35, 1.7],
     tone: Tone::Duel,
-    line: ["Der Tank hält stand.", "The tank stands firm."],
+    line: [
+        "Da stellt sich der Tank vor die Seinen und weicht keinen Schritt.",
+        "Then the tank steps in front of his people, and does not yield an inch.",
+    ],
     set: |s| {
         let x = glade(s, ["ironWall", "taunt", "shieldBash", "lastStand"]);
         s.foes("goblin", &[x + 9.0, x + 11.0, x + 13.5]);
@@ -53,7 +56,7 @@ pub(super) const TANK: Shot = Shot {
             // Der Stoß reicht nur zwei Units weit
             150..=186 if s.foe_within(1.9) => cast(3),
             _ => PlayerCommand {
-                attack: t > 186 && t % 24 == 0 && s.foe_within(STRIKE),
+                attack: t > 186 && t % 24 == 0 && s.foe_ahead(STRIKE),
                 ..still()
             },
         }
@@ -69,8 +72,8 @@ pub(super) const MAGE: Shot = Shot {
     zoom: [1.5, 1.05],
     tone: Tone::Duel,
     line: [
-        "Der Zauberer ruft Feuer, Eis und Sturm.",
-        "The mage calls fire, ice and storm.",
+        "Der Zauberer ruft Feuer, Eis und Sturm, bis die Nacht taghell wird.",
+        "The mage calls fire, ice and storm, until the night is bright as day.",
     ],
     set: |s| {
         let x = glade(s, ["fireball", "iceWall", "lightningStorm", "meteor"]);
@@ -104,7 +107,10 @@ pub(super) const HEALER: Shot = Shot {
     cam: [Anchor::Wall(-4.5), Anchor::Wall(-3.0)],
     zoom: [1.4, 1.65],
     tone: Tone::Duel,
-    line: ["Der Heiler schützt, was lebt.", "The healer guards all that lives."],
+    line: [
+        "Der Heiler hält seine Hand über alles, was lebt.",
+        "The healer holds a hand over everything that lives.",
+    ],
     set: |s| {
         s.quiet();
         s.build(4);
@@ -133,13 +139,16 @@ pub(super) const HEALER: Shot = Shot {
 
 /// Dieb: Er verschwindet im Rauch, die Goblins laufen an ihm vorbei, dann sticht er von hinten zu.
 pub(super) const THIEF: Shot = Shot {
-    ticks: 160,
+    ticks: 210,
     prerun: 10,
     hours: [3.52, 3.55],
     cam: [Anchor::Glade(3.0), Anchor::Glade(-0.5)],
     zoom: [1.4, 1.75],
     tone: Tone::Duel,
-    line: ["Der Dieb kommt aus dem Schatten.", "The thief comes from the shadows."],
+    line: [
+        "Und der Dieb? Den sieht man erst, wenn es zu spät ist.",
+        "And the thief? You only see him when it is too late.",
+    ],
     set: |s| {
         let x = glade(s, ["smokeBomb", "backstab", "", ""]);
         s.foes("goblin", &[x + 17.5, x + 20.5]); // so nah, dass der Stich deutlich vor der Abblende trifft
@@ -163,15 +172,15 @@ pub(super) const THIEF: Shot = Shot {
 
 /// Tief im Wald: Der König kommt von der Burg her und steht vor dem Häuptling.
 pub(super) const BOSS_LAIR: Shot = Shot {
-    ticks: 220,
+    ticks: 240,
     prerun: 4,
     hours: [3.55, 3.57],
     cam: [Anchor::Lair(13.0), Anchor::Lair(3.0)],
     zoom: [1.0, 1.35],
     tone: Tone::Boss,
     line: [
-        "Und tief im Wald wartet der Häuptling.",
-        "And deep in the woods waits the chieftain.",
+        "Nur einer fürchtet sie nicht. Tief im Wald wartet der Häuptling.",
+        "Only one does not fear them. Deep in the forest, the chieftain is waiting.",
     ],
     set: |s| {
         s.quiet();
@@ -229,7 +238,7 @@ pub(super) const BOSS_FIGHT: Shot = Shot {
             170..=172 => cast(3),
             300..=302 => cast(4),
             _ => PlayerCommand {
-                attack: t > 210 && t < 280 && t % 26 == 0 && s.foe_within(STRIKE),
+                attack: t > 210 && t < 280 && t % 26 == 0 && s.foe_ahead(STRIKE),
                 ..still()
             },
         }

@@ -8,8 +8,10 @@ use std::rc::Rc;
 
 use k3c_data::painted::{FOREST, is_level};
 use k3c_platform::{Canvas, Rect};
+use k3c_sim::state::Event as SimEvent;
 
 use crate::art::packs::{LEVELS, Lair, Need, Pack, ROOM};
+use crate::audio::events::{STAIRS_DOWN_EVENT, STAIRS_UP_EVENT};
 use crate::game::Game;
 use crate::game::fault::level_fault;
 use crate::game::levels::stage_skins;
@@ -17,6 +19,7 @@ use crate::game::loading::exits::Exits;
 use crate::game::loading::riders::Wanted;
 use crate::local::worlds::game_data;
 use crate::view::MAX_PLAYERS;
+use crate::view::frame::Event;
 use crate::view::screen::Z_VEIL;
 use crate::world::camera::fade_alpha;
 
@@ -48,6 +51,8 @@ pub struct Beside {
     near: Vec<Need>,
     exits: Exits,
     pub(super) riders: Wanted,
+    /// Wessen Skill-Seite offen ist (`OverlayStep::skills`)
+    pub(in crate::game) pages: [bool; MAX_PLAYERS],
     /// Ein Spiel oder eine Insel beginnt: Bis alle Reiter liegen, bleiben die Hälften dunkel. Danach steigt jeder ohne Blende um.
     saddling: bool,
     skins: Rc<BTreeMap<String, String>>,
@@ -113,9 +118,9 @@ impl Game {
             if moved {
                 p.forget(&b.here);
             }
-            p.ride(b.riders.list());
+            p.ride(b.riders.all());
             if tight {
-                p.unsaddle(b.riders.list());
+                p.unsaddle(b.riders.all());
             }
             b.saddling = (moved || b.saddling) && !p.seated(b.riders.list());
             p.want(&b.here, &b.near);
@@ -205,6 +210,7 @@ impl Game {
     pub(super) fn sync_veils(&mut self) {
         let clock = self.frame.clock;
         let mut veils = [Veil::Open; MAX_PLAYERS];
+        let mut rides = Vec::new();
         for s in &self.frame.seats {
             let Some(p) = usize::try_from(s.player).ok().filter(|p| *p < MAX_PLAYERS) else {
                 continue;
@@ -212,7 +218,10 @@ impl Game {
             let level = self.frame.stage(s.stage).map(|st| st.level.as_str());
             let until = match self.load.beside.stairs[p] {
                 Some((stage, until)) if stage == s.stage => until,
-                Some(_) if !self.load.beside.skip_stairs => clock + STAIR_SECONDS,
+                Some((from, _)) if !self.load.beside.skip_stairs => {
+                    rides.push((from, s.stage, s.player));
+                    clock + STAIR_SECONDS
+                }
                 Some(_) => clock,
                 None => clock,
             };
@@ -230,6 +239,22 @@ impl Game {
         }
         self.frame.dark = veils.map(|v| v == Veil::Held);
         self.load.beside.veils = veils;
+        for (from, to, player) in rides {
+            self.gallop(from, to, player);
+        }
+    }
+
+    /// Hinter dem Ladebild galoppiert das Pferd über die Treppe (B-1561): ein Ereignis für den Ton, noch in diesem Takt.
+    fn gallop(&mut self, from: i64, to: i64, player: i64) {
+        let name = if to > from { STAIRS_DOWN_EVENT } else { STAIRS_UP_EVENT };
+        let mut data = SimEvent::default();
+        data.insert("type".into(), name.into());
+        data.insert("player".into(), player.into());
+        self.frame.events.push(Event {
+            stage: from.max(to),
+            tick: self.frame.tick,
+            data,
+        });
     }
 
     /// Ob keine Hälfte etwas zeigen könnte.

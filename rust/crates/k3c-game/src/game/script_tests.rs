@@ -82,7 +82,7 @@ fn commands_at_haelt_letzten_eintrag() {
     assert!(c[0].move_ == 1.0 && c[1] == attack, "Takt 7: {c:?}");
     let c = commands_at(&script, 10);
     assert_eq!(c[0], Command::default(), "Takt 10, späterer Eintrag gewinnt");
-    assert_eq!(commands_at(&[], 3), [Command::default(); MAX_PLAYERS], "ohne Folge");
+    assert_eq!(commands_at(&[], 3), [Command::default(); MAX_SLOTS], "ohne Folge");
 }
 
 /// Die Quelle der festen Folge liefert je Poll einen Takt, gleich für gleiche Szenen.

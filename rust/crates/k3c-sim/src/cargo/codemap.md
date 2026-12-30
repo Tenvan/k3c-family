@@ -13,7 +13,7 @@ am Steg (Münzen, Truppen, Material), Fracht fährt mit zur nächsten Insel. Neu
 - `load.rs`: `check` (ohne Abzug: Laderaum voll, Vorrat unter einer Kiste, keine Truppe), `perform`, `Refusal`,
   `largest_stock`, `nearest_fighter`.
 - `orders.rs`: `step_orders` (Träger-Aufträge: Träger suchen, `eta` herunterzählen, Ankunft belegt Platz), `cancel_order`.
-- `arrive.rs`: `release_for_departure`, `board_next`, `unload`, `landing`, `spawn_troop`, `emit_arrival` (Ereignis `cargoArrived`).
+- `arrive.rs`: `release_for_departure`, `board_next`, `unload`, `landing`, `emit_arrival` (Ereignis `cargoArrived`).
 - `step.rs`: `step_cargo` (Takt), `Ship`, `slots_of`, `refund_pay`; `view.rs`: `build_state`/`publish` (`World::cargo`, `cargo_bays`).
 - `save.rs`: `CargoSave`, `to_save`, `restore` (`ISLAND_SAVE_VERSION` 10); laufende Einwürfe werden nicht gespeichert.
 

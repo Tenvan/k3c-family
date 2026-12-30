@@ -103,6 +103,8 @@ pub enum TextKey {
     IsleGoods,
     Keys,
     KeysHint,
+    /// Belegung der Begleiter und zurück (B-1333)
+    KeysCompanion,
     KeyAction,
     PadColumn,
     KeyMove,
@@ -160,7 +162,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 147;
+pub const TEXT_COUNT: usize = 148;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

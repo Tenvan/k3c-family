@@ -16,6 +16,7 @@ Lebensbalken, Markierungen und Kampfzeichen, alles aus gemalten Blättern (Entsc
   `riders.rs`: Reiterblatt des Monarchen, bis zum Laden das bisherige, ohne eigenes Blatt das Pferd.
 - `painted.rs`: das Blatt der Figur zeichnen (`draw_painted`), Gangart nach Tempo (`painted_gait`) und Strecke (`stride`),
   Krone, Last, zweiter Spieler, Glut.
+- `lurk.rs`: Ninja von Sengoku (B-1431): Hocke hinter dem Busch, der mit ihm kommt und vergeht, Glut der Augen nach Dunkelheit, Treffer; verliert er die Ausrüstung, zuckt er und verblasst über dem Bauern.
 - `jobmarks.rs`: Zeichen der Handwerker: Goldpunkte für Wartende und das Icon, das einer holt.
 - `gestures.rs`: Schwerthieb des Königs aus `strike`, Gesten der Zauber und Schilde aus `skillCast` (Höhepunkt nach
   `art/spelltime.rs`), eigene Blätter und Blick der Bosse. `fallen.rs`: Sturz gefallener Gegner und Bosse aus `kill` und

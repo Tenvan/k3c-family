@@ -1,7 +1,7 @@
 //! Packung der Szene und Verhalten des Bildes bei gemalten Stücken (ohne GPU).
 
 use super::*;
-use crate::{Canvas, Frame, Kind};
+use crate::{Affine, Canvas, Frame, Kind};
 
 #[test]
 fn zeilen_liegen_wie_im_shader() {

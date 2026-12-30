@@ -219,6 +219,7 @@ impl<'a> Show<'a> {
                 self.shine(NO_TARGET, 0, self.at(e.x, up + 0.35 * p).sized(1.25), [1.0; 3], k);
             }
             Kind::CoinLoss => self.coins(e, t),
+            Kind::Ambush => self.ambush(e, w, t),
             _ => {}
         }
     }
@@ -321,6 +322,7 @@ impl Fx {
             s.fire_lamps(w);
             s.front_flames(w);
             s.slams_front(&o.slams, o.no_flash);
+            s.wonders(&o.wonders, w, o.no_flash);
             s.effects(&o.effects, w);
             s.marks((&o.marks, w), false, o.no_flash);
             let texts = o

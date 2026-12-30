@@ -9,6 +9,8 @@
 #![allow(clippy::expect_used)]
 
 use k3c_game::runs::{self, gojson, stop::Stop};
+use k3c_sim::building::special::SPECIALS;
+use k3c_sim::unit::ninja::{DOJO, NINJA};
 use serde_json::Value;
 
 fn root() -> String {
@@ -295,10 +297,29 @@ fn without_craft_notes(line: &str) -> String {
     out
 }
 
+/// Der Ninja und die Häuser, die nur eine Welt hat (B-1431, B-1418): Das Orakel kennt sie nicht, weder als Art noch als Änderung der Welt.
+fn without_world_houses(l: &str) -> String {
+    let mut out = l.to_string();
+    for kind in [DOJO, NINJA].into_iter().chain(SPECIALS) {
+        let key = format!("\"{kind}\":{{");
+        while let Some(at) = out.find(&key) {
+            let mut depth = 0;
+            let close = out[at..].find(|c| {
+                depth += i32::from(c == '{') - i32::from(c == '}');
+                c == '}' && depth == 0
+            });
+            let end = at + close.expect("Klammer zu") + 1;
+            let end = end + usize::from(out[end..].starts_with(','));
+            out.replace_range(at..end, "");
+        }
+    }
+    out.replace("\"buildings\":{},", "")
+}
+
 /// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
 fn without_world_edits(name: &str, l: &str) -> String {
     let l = without_top_hub_level(&without_folk(&without_marked_limit(&without_welt_events(l))));
-    let l = without_craft_notes(&without_hub_notes(&l));
+    let l = without_craft_notes(&without_hub_notes(&without_world_houses(&l)));
     without_ship_costs(&match name {
         "world-values-standard.json" => without_per_day(&l),
         "world-values-nil.json" => without_nil_edits(&l),

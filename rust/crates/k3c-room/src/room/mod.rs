@@ -18,6 +18,7 @@ mod autosave_tests;
 mod closeroom;
 #[cfg(test)]
 mod closeroom_tests;
+mod companions;
 mod deletesave;
 #[cfg(test)]
 mod deletesave_tests;
@@ -196,6 +197,7 @@ impl Room {
             switched: None,
             monarchs,
             devices: BTreeMap::new(),
+            companions: BTreeMap::new(),
             tick: 0,
             empty_since: None,
             closed: false,
@@ -235,10 +237,7 @@ impl Room {
             }
         }
         let released = old_slots.as_ref().map_or(0, |o| o.len() - keep.len());
-        let spare = (self.count(MonarchState::Free) + released + MAX_MONARCHS) as i64 - self.monarchs.len() as i64;
-        if (slots.len() - keep.len()) as i64 > spare {
-            return Err(Fehler::RoomFull);
-        }
+        self.monarchs_open(id, slots, slots.len() - keep.len(), released)?;
         if let Some(old) = self.devices.get_mut(id)
             && old.connected
             && old.peer.conn_id() != peer.conn_id()

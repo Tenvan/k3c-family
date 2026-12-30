@@ -2,10 +2,10 @@
 
 use std::collections::BTreeSet;
 
-use super::levels_painted_tests::{files, mib, need, riders, two_players, world_levels, worlds};
+use super::levels_painted_tests::{files, guests, mib, most_riders, need, two_players, world_levels, worlds};
 use super::*;
+use crate::art::WorldViews;
 use crate::art::packs::shared;
-use crate::art::{HORSE, Rider, WorldViews, rider_sheet};
 
 /// Neben zwei Ebenen mit Bau liegt höchstens ein großes Bild: die Seekarte oder ein Ladebild (`loading_view.rs`, `chart.rs`).
 /// Solange es liegt, lädt am Gatter niemand vor (`loading_riders.rs`); im schlimmsten Fall reitet jeder ein anderes Tier.
@@ -27,9 +27,7 @@ fn seekarte_oder_ladebild_passen_neben_zwei_ebenen() {
     let chart = mib(&files, &chart);
     let mut wrong = Vec::new();
     for (world, skins) in worlds() {
-        let own = planner.mount_of(&world).and_then(|m| rider_sheet(m));
-        let mixed = [(HORSE, false), (own.unwrap_or(HORSE), true)].map(|(sheet, second)| Rider { sheet, second });
-        let common = &shared(&files) | &riders(&files, &mixed);
+        let common = &(&shared(&files) | &most_riders(&files, &planner, &world, 2)) | &guests(&files);
         let levels = world_levels(&files, &planner, (world.as_str(), &skins));
         let most = two_players(&files, &common, &levels);
         let views = planner
@@ -51,26 +49,37 @@ fn seekarte_oder_ladebild_passen_neben_zwei_ebenen() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// Das Gattertier lädt nur die Oberfläche der Welt, die es laut `data/mounts.json` hat; Reiter kommen nie mit einer Ebene.
+/// Oben laden beide Tiere der Welt (jede Insel zeigt eines), in der Tiefe das Tier aus `depthMounts` samt Gatter; in Ebenen ohne
+/// Gatter keines. Reiter kommen nie mit einer Ebene (B-1422).
 #[test]
 fn gattertier_nur_an_der_oberflaeche_seiner_welt() {
     let planner = Planner::of_repo();
-    let mounts = |world: &str, level: &str| {
+    let mounts = |world: Option<&str>, level: &str| {
         let mut n = need(level, Lair::None);
-        n.world = Some(world.into());
+        n.world = world.map(Into::into);
         let ids = planner.pieces(&n).unwrap();
         let animal = |id: &&String| id.starts_with("figuren/monarch") || id.starts_with("reittiere/");
-        ids.iter().filter(animal).cloned().collect::<Vec<_>>()
+        let gate = ids.iter().any(|id| id == "objekte/gatter");
+        let animals: Vec<String> = ids.iter().filter(animal).cloned().collect();
+        assert!(animals.is_empty() || gate, "{world:?} {level}: Tier ohne Gatter");
+        animals
     };
-    assert_eq!(mounts("sengoku", "forest"), ["reittiere/rappe"]);
-    assert_eq!(mounts("nil", "forest"), ["reittiere/kamel"]);
-    let none = [
-        ("standard", "forest"),
-        ("britannien", "forest"),
-        ("nil", "cave"),
-        ("sengoku", "mine"),
-    ];
-    assert!(none.iter().all(|(w, l)| mounts(w, l).is_empty()));
+    for (world, own) in [
+        ("standard", ["reittiere/hirsch", "reittiere/schimmel"]),
+        ("britannien", ["reittiere/einhorn", "reittiere/pegasus"]),
+        ("nil", ["reittiere/kamel", "reittiere/elefant"]),
+        ("sengoku", ["reittiere/rappe", "reittiere/weisser-wolf"]),
+    ] {
+        assert_eq!(mounts(Some(world), "forest"), own, "{world}");
+        assert_eq!(mounts(Some(world), "cave"), ["reittiere/wolf"], "{world}");
+        assert!(mounts(Some(world), "mine").is_empty(), "{world}");
+        assert_eq!(mounts(Some(world), "ironhold"), ["reittiere/hoellenhund"], "{world}");
+        assert_eq!(mounts(Some(world), "crystal"), ["reittiere/albtraum"], "{world}");
+    }
+    assert!(
+        mounts(None, "forest").is_empty() && mounts(None, "cave").is_empty(),
+        "Menü"
+    );
 }
 
 /// Was laut Daten niemand sieht, lädt nicht, und jeder Eintrag nennt ein gemaltes Blatt.

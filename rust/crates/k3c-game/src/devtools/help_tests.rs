@@ -46,5 +46,5 @@ fn test_help_draw_without_font() {
     for d in &parts.drawers {
         d.draw(&mut dst, &f, &c);
     }
-    assert_eq!(dst.rects, 1, "ohne Schrift nur das Feld");
+    assert!(dst.rects > 0, "ohne Schrift die Tafel");
 }

@@ -38,7 +38,10 @@ pub fn step(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&mut Isla
     step_spawns(w, &v, isl.as_deref());
     step_players(w, commands, isl.as_deref_mut(), dt);
     step_crowns(w, &v, dt);
+    crate::companion::step(w, &v, isl.as_deref_mut(), dt); // B-1333: nach den Monarchen, sie sammeln zuerst
     step_passives(w, isl.as_deref(), dt);
+    crate::mounts::ability::step(w, &v, dt);
+    crate::building::special::step(w, &v, isl.as_deref(), dt); // B-1418
     step_camps(w, &v, dt);
     step_sites(w, isl.as_deref_mut());
     step_plantations(w, dt);

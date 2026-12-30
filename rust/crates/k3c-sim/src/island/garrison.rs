@@ -5,7 +5,7 @@
 use super::Island;
 use super::crew::{MOVE_DOWN, MOVE_UP, reachable, target};
 use super::watch::is_free;
-use crate::combat::{is_soldier, troop_side};
+use crate::combat::{home_side, is_soldier};
 use crate::state::common::{is_dangerous, outer_wall};
 use crate::state::{Job, Troop, World};
 
@@ -39,7 +39,7 @@ fn manned(isl: &Island, posts: &[Post], warrior: bool) -> Vec<i64> {
             .iter()
             .filter(|t| counts_as(w, t, warrior) && target(t).is_none())
         {
-            if let Some(k) = posts.iter().position(|p| *p == (i, troop_side(w, t))) {
+            if let Some(k) = posts.iter().position(|p| *p == (i, home_side(w, t))) {
                 n[k] += 1;
             }
         }
@@ -59,14 +59,14 @@ fn manned(isl: &Island, posts: &[Post], warrior: bool) -> Vec<i64> {
 /// die Lücke; unter Tage geht er, sobald die Stufe irgendwo eine Mauer hat (sonst bliebe die Wache bei den Arbeitern).
 fn spare(isl: &Island, posts: &[Post], i: usize, t: &Troop) -> bool {
     let w = &isl.stages[i];
-    let side = troop_side(w, t);
+    let side = home_side(w, t);
     let gate = w.portals.iter().any(|x| (x - w.hub_x) * side > 0.0);
     !gate || (i > 0 && posts.iter().any(|p| p.0 == i))
 }
 
 /// Wer gehen kann: zuerst, wer an keiner Mauer gebraucht wird, sonst einer von der vollsten; `to` ist die leerste.
 fn pick(isl: &Island, posts: &[Post], n: &[i64], to: usize, warrior: bool) -> Option<(usize, usize)> {
-    let at = |i: usize, t: &Troop| posts.iter().position(|p| *p == (i, troop_side(&isl.stages[i], t)));
+    let at = |i: usize, t: &Troop| posts.iter().position(|p| *p == (i, home_side(&isl.stages[i], t)));
     let mut best: Option<(i64, usize, usize)> = None;
     for (i, w) in isl.stages.iter().enumerate() {
         if is_dangerous(w) {

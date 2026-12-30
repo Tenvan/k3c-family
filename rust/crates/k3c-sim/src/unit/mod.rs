@@ -19,6 +19,7 @@ pub mod flee;
 pub mod hammer;
 pub mod jobs;
 pub mod melee;
+pub mod ninja;
 mod post;
 pub mod professions;
 mod rest;
@@ -61,6 +62,8 @@ mod fetch_tests;
 mod flee_tests;
 #[cfg(test)]
 mod hammer_tests;
+#[cfg(test)]
+mod hire_tests;
 #[cfg(test)]
 mod job_choice_tests;
 #[cfg(test)]
@@ -179,6 +182,7 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
                 }
             }
             "warrior" | "eliteWarrior" => step_warrior(w, v, isl.as_deref(), ti, dt),
+            ninja::NINJA => ninja::step_ninja(w, v, isl.as_deref(), ti, dt),
             _ => step_archer(w, v, isl.as_deref(), ti, dt),
         }
         spot::release(&mut w.troops[ti]);
@@ -354,7 +358,7 @@ fn gather(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     w.troops[ti].job = Some(Job {
         r#type: "carry".into(),
         resource: g.resource.clone(), // einmal je gefälltem Baum oder Stein
-        amount: g.amount,
+        amount: crate::building::nile_gauge::harvest(w, v, node.plant, g.amount),
         ..Job::default()
     });
 }

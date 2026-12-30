@@ -4,19 +4,6 @@ use k3c_sim::state::Crown;
 
 use super::*;
 
-/// Der Wimpel zeigt im Bild nach rechts; gespiegelt, wenn der Stock links der Mitte steht.
-#[test]
-fn banner_flag_points_away_from_back() {
-    for left in [false, true] {
-        let flip = banner_flip(left);
-        assert_eq!(
-            flip,
-            load_offset(left) * BANNER_OFFSET < 0.0,
-            "left={left}: Wimpel zeigt zum Monarchen hin (flip={flip})"
-        );
-    }
-}
-
 /// Ohne Beute sitzt die geraubte Krone dicht über dem Kopf des Diebs, mit Beute über dem Goldkreis.
 #[test]
 fn geraubte_krone_schwebt_nicht() {

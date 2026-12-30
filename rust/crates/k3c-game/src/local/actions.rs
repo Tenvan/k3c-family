@@ -37,6 +37,7 @@ impl Session {
         if let Some((p, _)) = self.devs.iter().find(|&(&p, &dv)| dv == d && p != player) {
             return Err(user_err(format!("{d} steuert schon Spieler {}", p + 1), None));
         }
+        self.not_helping(d)?;
         if self.devs.get(&player) == Some(&d) {
             return Ok(());
         }

@@ -4,7 +4,7 @@
 use k3c_platform::InputState;
 
 use super::scene::{Hold, MAX_TICK, Scene};
-use crate::view::MAX_PLAYERS;
+use crate::view::companion::MAX_SLOTS;
 use crate::view::input::{Action, Command, DeviceID, DeviceInput, Input, Source};
 
 /// Die Menü-Aktionen der Eingabe-Folge („a:<name>“), Go: `actionNames`.
@@ -25,7 +25,7 @@ const ACTION_NAMES: [(&str, Action); 13] = [
 ];
 
 /// Liest die Eingabe-Folge „spieler@takt=befehl,…“. Befehl (gehalten ab dem Takt) aus L (links), R (rechts), S
-/// (Sprint), P (zahlen), A (Schlag), 1–4 (Skill) oder „-“ (nichts); oder „a:<aktion>“: Menü-Aktion genau in diesem
+/// (Sprint), P (zahlen), A (Schlag), 1–4 (Skill; 1 heilt der Begleiter), W (Wechsel des Begleiters) oder „-“ (nichts); oder „a:<aktion>“: Menü-Aktion genau in diesem
 /// Takt (up, down, left, right, confirm, back, menu, view, prev, next, home, skillmenu, fullscreen), der gehaltene
 /// Befehl bleibt. Mehrere Aktionen im selben Takt kommen in der Reihenfolge der Folge.
 /// Beispiel: „0@0=R,1@0=LS,0@90=-,0@95=a:skillmenu,0@100=a:right“.
@@ -45,7 +45,7 @@ pub fn parse_hold(s: &str) -> Result<Hold, String> {
     let (ps, ts) = who.split_once('@').ok_or_else(bad)?;
     let p: i64 = ps.parse().map_err(|_| bad())?;
     let t: i64 = ts.parse().map_err(|_| bad())?;
-    if p < 0 || p >= MAX_PLAYERS as i64 || !(0..=MAX_TICK).contains(&t) {
+    if p < 0 || p >= MAX_SLOTS as i64 || !(0..=MAX_TICK).contains(&t) {
         return Err(bad());
     }
     let mut h = Hold {
@@ -85,20 +85,21 @@ pub fn apply(c: &mut Command, r: char) -> Result<(), String> {
         'S' => c.sprint = true,
         'P' => c.pay = true,
         'A' => c.attack = true,
+        'W' => c.swap = true,
         '1'..='4' => c.skill = i64::from(r as u8 - b'0'),
-        _ => return Err(format!("unbekannter Befehl {r:?} (L R S P A 1–4 - oder a:aktion)")),
+        _ => return Err(format!("unbekannter Befehl {r:?} (L R S P A W 1–4 - oder a:aktion)")),
     }
     Ok(())
 }
 
 /// Die gehaltenen Befehle aller Spieler im Takt `tick`: je Spieler der letzte Befehls-Eintrag mit Tick ≤ `tick` (bei
 /// gleichem Takt der spätere in der Folge); Aktionen zählen nicht.
-pub fn commands_at(script: &[Hold], tick: i64) -> [Command; MAX_PLAYERS] {
-    let mut out = [Command::default(); MAX_PLAYERS];
-    let mut best = [-1_i64; MAX_PLAYERS];
+pub fn commands_at(script: &[Hold], tick: i64) -> [Command; MAX_SLOTS] {
+    let mut out = [Command::default(); MAX_SLOTS];
+    let mut best = [-1_i64; MAX_SLOTS];
     for h in script {
         let Ok(p) = usize::try_from(h.player) else { continue };
-        if p < MAX_PLAYERS && !h.press && h.tick <= tick && h.tick >= best[p] {
+        if p < MAX_SLOTS && !h.press && h.tick <= tick && h.tick >= best[p] {
             out[p] = h.cmd;
             best[p] = h.tick;
         }
@@ -120,7 +121,8 @@ pub fn actions_at(dst: &mut Vec<Action>, script: &[Hold], player: i64, tick: i64
 /// `Scene::devices`. Die Plattform-Eingabe bleibt unbeachtet.
 pub struct Scripted {
     script: Vec<Hold>,
-    devs: Vec<DeviceID>,
+    /// Spieler der Folge und sein Gerät
+    devs: Vec<(i64, DeviceID)>,
     tick: i64,
 }
 
@@ -128,7 +130,7 @@ pub struct Scripted {
 pub fn scripted(s: &Scene) -> Box<dyn Source> {
     Box::new(Scripted {
         script: s.script.clone(),
-        devs: s.devices(),
+        devs: (0..).zip(s.devices()).chain(s.companion_devices()).collect(),
         tick: 0,
     })
 }
@@ -137,12 +139,16 @@ impl Source for Scripted {
     fn poll(&mut self, _raw: &InputState) -> Input {
         let cmds = commands_at(&self.script, self.tick);
         let mut devices = Vec::with_capacity(self.devs.len());
-        for (i, d) in self.devs.iter().enumerate() {
+        for (p, d) in &self.devs {
             let mut actions = Vec::new();
-            actions_at(&mut actions, &self.script, i as i64, self.tick);
+            actions_at(&mut actions, &self.script, *p, self.tick);
             devices.push(DeviceInput {
                 device: *d,
-                command: cmds.get(i).copied().unwrap_or_default(),
+                command: usize::try_from(*p)
+                    .ok()
+                    .and_then(|p| cmds.get(p))
+                    .copied()
+                    .unwrap_or_default(),
                 actions,
             });
         }

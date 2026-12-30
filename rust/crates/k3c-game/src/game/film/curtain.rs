@@ -12,6 +12,10 @@ use crate::view::screen::Z_VEIL;
 const FOOT: f64 = 0.04;
 /// Schriftgrößen als Anteil der Bildhöhe.
 const LINE_SIZE: f64 = 0.032;
+/// Ab dieser Breite (Anteil des Bilds) bricht die Zeile in zwei um.
+const LINE_WIDTH: f64 = 0.7;
+/// Zeilenabstand als Vielfaches der Schriftgröße.
+const LEADING: f64 = 1.3;
 /// Tinte: warmes Weiß.
 const PALE: [f64; 3] = [236.0, 226.0, 204.0];
 
@@ -34,16 +38,31 @@ fn centered(c: &mut dyn Canvas, font: &mut Font, text: &str, y: f64, size: f64, 
     font.draw(c, text, x, y, size, ink(color, k));
 }
 
-/// Zeichnet Zeile, Titel und Blende über das fertige Bild.
-pub fn draw(film: &Film, c: &mut dyn Canvas, lib: Option<&mut Library>, lang: &str) {
+/// Teilt eine zu lange Zeile an der Lücke, die der Mitte am nächsten liegt.
+pub(super) fn halves(text: &str) -> [&str; 2] {
+    let gap = text
+        .match_indices(' ')
+        .map(|(i, _)| i)
+        .min_by_key(|i| (i * 2).abs_diff(text.len()));
+    gap.map_or([text, ""], |i| [&text[..i], &text[i + 1..]])
+}
+
+/// Zeichnet Zeile, Titel und die Blende `veil` (0 … 1) über das fertige Bild.
+pub fn draw(film: &Film, veil: f64, c: &mut dyn Canvas, lib: Option<&mut Library>, lang: &str) {
     let (w, h) = c.size();
     #[allow(clippy::cast_possible_truncation)]
-    let veil = (film.veil() - film.cover()) as f32;
+    let veil = veil as f32;
     if let Some(lib) = lib.filter(|l| !l.font.fallback) {
         let hh = f64::from(h);
         if let Some((text, k)) = film.line(lang) {
-            let y = hh * (1.0 - FOOT - LINE_SIZE);
-            centered(c, &mut lib.font, text, y, hh * LINE_SIZE, (PALE, k));
+            let (size, y) = (hh * LINE_SIZE, hh * (1.0 - FOOT - LINE_SIZE));
+            if lib.font.measure(text, size).0 > f64::from(w) * LINE_WIDTH {
+                let [upper, lower] = halves(text);
+                centered(c, &mut lib.font, upper, y - size * LEADING, size, (PALE, k));
+                centered(c, &mut lib.font, lower, y, size, (PALE, k));
+            } else {
+                centered(c, &mut lib.font, text, y, size, (PALE, k));
+            }
         }
         let k = film.title();
         if k > 0.0 {

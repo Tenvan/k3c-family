@@ -23,6 +23,8 @@ mod pay_tests;
 #[cfg(test)]
 mod players_tests;
 #[cfg(test)]
+mod quote_tests;
+#[cfg(test)]
 mod view_tests;
 
 pub use dawn::{dawn_gold, pay_dawn_income};

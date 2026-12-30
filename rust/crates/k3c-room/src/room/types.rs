@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use k3c_level::types::Layout;
+use k3c_sim::companion::CompanionCommand;
 use k3c_sim::island::Island;
 use k3c_sim::state::PlayerCommand;
 use serde::Serialize;
@@ -116,6 +117,14 @@ pub struct Monarch {
     pub input: PlayerCommand,
 }
 
+/// Der Platz eines Begleiters (B-1333): kein Monarch, darum steht er nicht in `Device::slots` und bekommt keinen `Seat`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CompanionSeat {
+    pub device: String,
+    pub slot: i64,
+    pub input: CompanionCommand,
+}
+
 /// Ein Gerät im Raum (Go `device`).
 pub struct Device {
     pub peer: Box<dyn Peer>,
@@ -163,6 +172,8 @@ pub struct Room {
     pub switched: Option<k3c_sim::state::Event>,
     pub monarchs: Vec<Monarch>,
     pub devices: BTreeMap<String, Device>,
+    /// Gesteuerte Begleiter (B-1333): Spieler-Index (2, 3) -> Gerät, Slot und Eingabe.
+    pub companions: BTreeMap<i64, CompanionSeat>,
     pub tick: i64,
     pub empty_since: Option<Stamp>,
     pub closed: bool,

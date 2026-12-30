@@ -148,6 +148,6 @@ fn sengoku_je_bildhaelfte_die_eigene_stufe() {
     f.seats[1].stage = 1;
     let mut h = hud();
     h.listen(&f);
-    assert_eq!(h.seats[0].lean.tonight.text, "Gegner der Nacht: Ninja");
+    assert_eq!(h.seats[0].lean.tonight.text, "Gegner der Nacht: Schattenkrieger");
     assert_eq!(h.seats[1].lean.tonight.text, "Gegner der Nacht: Samurai");
 }

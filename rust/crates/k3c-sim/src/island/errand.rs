@@ -8,6 +8,8 @@
 //! deterministisch: Stufen und Truppen in Index-Reihenfolge, je Stufe höchstens ein Bürger zugleich unterwegs nach oben.
 
 use super::Island;
+use crate::building::king_sword::carriers;
+use crate::building::round_table::{HERO_KINDS, heroes_here};
 use crate::state::common::event;
 use crate::state::links::{barracks_bonus, fighters, troop_limit, weapons_in_flight};
 use crate::state::{Troop, World};
@@ -70,6 +72,21 @@ pub fn share_limit(isl: &mut Island, i: usize) {
     let (own_f, own_b) = (committed(w), barracks_bonus(w));
     w.fighters_elsewhere = if native { all - own_f } else { 0 };
     w.limit_elsewhere = if native { bonus - own_b } else { 0 };
+    if native && i == 0 {
+        // B-1418: Helden unter Tage und an Bord behalten ihren Platz an Tafel und im Teehaus, die beide oben stehen
+        let below = |kind| isl.stages.iter().skip(1).map(|w| heroes_here(w, kind)).sum::<i64>();
+        let aboard = |kind| isl.cargo.load.iter().filter(|c| c.hero == kind).count() as i64;
+        isl.stages[0].special.heroes_elsewhere = HERO_KINDS.map(|kind| below(kind) + aboard(kind));
+    }
+}
+
+/// Setzt `swords_elsewhere` jeder Stufe. Läuft nach den Wechseln: Reitet der König mit dem Königsschwert die Treppe hinab, steckt
+/// es oben auch für einen Takt nicht im Stein (B-1418).
+pub fn share_swords(isl: &mut Island) {
+    let all: i64 = isl.stages.iter().map(carriers).sum();
+    for w in &mut isl.stages {
+        w.special.swords_elsewhere = all - carriers(w);
+    }
 }
 
 /// `IslandRef::gear_above` der Stufe `i`: Oben liegt mehr, als schon Bürger holen, in den Regalen der Stufe liegt nichts und
@@ -131,15 +148,15 @@ pub fn step_errands(isl: &mut Island, dt: f64) {
         }
     }
     let mut up: Vec<Troop> = Vec::new();
-    for i in 1..stages {
+    for (i, stage) in isl.stages.iter_mut().enumerate().take(stages).skip(1) {
         let mut ti = 0;
-        while ti < isl.stages[i].troops.len() {
-            let arrived = isl.stages[i].troops[ti]
+        while ti < stage.troops.len() {
+            let arrived = stage.troops[ti]
                 .job
                 .as_ref()
                 .is_some_and(|j| j.r#type == ASCEND && j.amount == 1);
             if arrived {
-                let mut t = take(&mut isl.stages[i], ti);
+                let mut t = take(stage, ti);
                 t.errand_from = i as i64 + 1;
                 up.push(t);
             } else {
@@ -174,7 +191,7 @@ pub(super) fn take(w: &mut World, ti: usize) -> Troop {
     t
 }
 
-/// Stellt die Truppe als neue Truppe der Stufe an die Treppe `x`: neue ID, ohne Auftrag; Art, Leben und Beruf bleiben.
+/// Stellt die Truppe als neue Truppe der Stufe an die Treppe `x`: neue ID, ohne Auftrag; Art, Leben, Beruf und Heldentitel bleiben.
 pub(super) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
     let id = w.new_id();
     // Kämpfer: Seite (`anchor_x` links oder rechts der Burg) der schwächer besetzten Seite der Stufe, nicht der Treppe
@@ -207,6 +224,7 @@ pub(super) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
         target_x: x,
         profession: old.profession,
         hammer: old.hammer,
+        hero: old.hero,
         errand_from,
         ..Troop::default()
     });

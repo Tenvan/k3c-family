@@ -52,6 +52,7 @@ fn wrong_values_name_their_key() {
         ("landschaft/tiefe/gleiten", json!(0), "tiefe.gleiten"),
         ("uebergaenge/ebene/ein", json!(-1), "ebene"),
         ("raeume/mine/anteil", json!(2), "mine: anteil"),
+        ("raeume/cave/hufe", json!(1.5), "cave: hufe"),
         ("raeume/crystal/nachhall", json!(0), "crystal: nachhall"),
         // fehlende Schlüssel und Abschnitte
         ("kampf/folge", Value::Null, "folge"),
@@ -59,6 +60,7 @@ fn wrong_values_name_their_key() {
         ("uebergaenge", Value::Null, "uebergaenge"),
         ("landschaft/kauz", Value::Null, "kauz"),
         ("raeume/cave", Value::Null, "cave fehlt"),
+        ("raeume/mine/hufe", Value::Null, "hufe"),
         ("uebergaenge/menue/pause", Value::Null, "pause"),
     ];
     for (path, value, want) in cases {
@@ -85,9 +87,12 @@ fn missing_fade_out_means_to_the_end() {
 #[test]
 fn gaits_match_the_painted_horse() {
     let l = real_register().landscape.expect("Abschnitt landschaft");
-    let painted = include_str!("../actors/painted.rs");
+    let painted = concat!(include_str!("../actors/painted.rs"), include_str!("../art/arms.rs"));
     for (name, from) in [("TROT_FROM", l.trot.from), ("GALLOP_FROM", l.gallop.from)] {
         let line = format!("const {name}: f64 = {from:?};");
-        assert!(painted.contains(&line), "actors/painted.rs ohne `{line}`");
+        assert!(
+            painted.contains(&line),
+            "actors/painted.rs und art/arms.rs ohne `{line}`"
+        );
     }
 }

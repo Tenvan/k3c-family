@@ -17,6 +17,7 @@ use super::events::is_ui;
 use super::mix::{Mix, Request};
 use super::music::MusicState;
 use super::register::Register;
+use super::speech::Speech;
 use super::store::Store;
 use super::takes::Takes;
 use super::tracks::{Track, Want, follow};
@@ -78,6 +79,7 @@ pub struct Device {
     voices: Vec<Voice>,
     pub tracks: Vec<Track>,
     pub loops: Vec<Track>,
+    speech: Speech,
     /// Musik, Umgebung und lange Effekte, geladen im eigenen Faden
     pub store: Store,
     /// zuletzt angewandte Effekt-Lautstärke
@@ -102,6 +104,7 @@ pub fn new_device(dir: impl Into<PathBuf>, reg: Arc<Register>) -> Device {
         voices: Vec::new(),
         tracks: Vec::new(),
         loops: Vec::new(),
+        speech: Speech::default(),
         bus: -1.0,
         paused: false,
         notes: Vec::new(),
@@ -141,7 +144,7 @@ pub fn audible(m: &Mix) -> bool {
     let music = m.music_bus > 0.0 && m.music.iter().any(|v| v.gain > 0.0);
     music
         || (m.ambient_bus > 0.0 && !m.loops.is_empty())
-        || (m.effect_bus > 0.0 && (!m.effects.is_empty() || m.bell.is_some()))
+        || (m.effect_bus > 0.0 && (!m.effects.is_empty() || m.bell.is_some() || m.voice.is_some()))
 }
 
 /// Lautstärke für die Plattform (0 … 1 als `f32`).
@@ -160,9 +163,9 @@ fn room(e: &Echoes) -> Room {
 }
 
 /// Der Anteil, den ein Klang der Ebene `room` in seinen Raum schickt.
-fn echo(reg: &Register, room: Option<usize>) -> Option<Echo> {
+fn echo(reg: &Register, room: Option<usize>, share: fn(&Echoes) -> f64) -> Option<Echo> {
     let room = room?;
-    let share = f32v(reg.rooms.get(room)?.share);
+    let share = f32v(share(reg.rooms.get(room)?));
     Some(Echo { room, share })
 }
 
@@ -204,6 +207,7 @@ impl Device {
             for p in self.loops.iter().chain(&self.tracks).filter_map(|t| t.p) {
                 ctx.stop(p);
             }
+            self.speech.hush(ctx);
         }
         self.voices.clear();
         self.loops.clear();
@@ -286,7 +290,7 @@ impl Device {
         let Some(ctx) = self.ctx.as_deref_mut() else {
             return;
         };
-        let Some(p) = ctx.play_in(sound, f32v(vol), false, echo(&self.reg, r.room)) else {
+        let Some(p) = ctx.play_in(sound, f32v(vol), false, echo(&self.reg, r.room, |e| e.share)) else {
             return;
         };
         self.voices.push(Voice {
@@ -343,6 +347,10 @@ impl Device {
             return;
         };
         self.store.collect(ctx, &mut self.notes);
+        self.speech.follow(m.voice, m.effect_bus, &mut self.store, ctx);
+        for file in &m.script {
+            self.store.get(file); // vor der Musik: Der erste Satz kommt gleich
+        }
         let reg = &self.reg;
         let music = m.music.iter().filter_map(|v| {
             Some(Want {
@@ -360,7 +368,8 @@ impl Device {
                 file: reg.ambient.get(l.slot)?,
                 volume: m.ambient_volume(l.gain),
                 once: false,
-                echo: echo(reg, l.room),
+                // unter den Schleifen nennt nur der Hufschlag einen Raum
+                echo: echo(reg, l.room, |e| e.hooves),
             })
         });
         follow(&mut self.loops, ambient, &mut self.store, ctx);

@@ -129,6 +129,10 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Vorrat", "Supplies"],                                       // IsleGoods
     ["Tasten", "Keys"],                                           // Keys
     ["B / Esc zurück", "B / Esc back"],                           // KeysHint
+    [
+        "Begleiter (Spieler 3 und 4): Skill 1 heilt, Skill 2 wechselt den Monarchen · B / Esc zurück",
+        "Companions (players 3 and 4): Skill 1 heals, Skill 2 switches monarch · B / Esc back",
+    ], // KeysCompanion
     ["Aktion", "Action"],                                         // KeyAction
     ["Gamepad", "Gamepad"],                                       // PadColumn
     ["Laufen", "Walk"],                                           // KeyMove

@@ -1,5 +1,6 @@
 //! Wo die Lager stehen (B-1524, B-1525). Mit den nativen Regeln und `hub.json › campOffsetUnits` steht oben je genau
 //! ein Lager links und rechts der Burg, in jedem Spiel an derselben Stelle; sonst dort, wo das Level es würfelt.
+//! Ursache von B-1524: Der Generator wählt 1 bis 2 Camp-Chunks ohne Blick auf die Seite (`level_gen.rs › place_events`).
 
 use k3c_level::types::Entity;
 

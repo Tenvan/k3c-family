@@ -71,6 +71,9 @@ impl Actors {
                 class: Class::Troop,
                 id: t.id,
             };
+            if let Some(fg) = self.figs.get(&k) {
+                self.draw_hero_flag(dst, c, fg, t);
+            }
             if self.draw_figure(dst, c, k, t.x)
                 && marks
                 && let Some(fg) = self.figs.get(&k)
@@ -123,11 +126,19 @@ impl Actors {
             };
             if marks && let Some(fg) = self.figs.get(&k) {
                 self.player_marker(dst, c, fg, p);
+                self.draw_rest(dst, c, fg, p.x, false);
             }
-            if self.draw_figure(dst, c, k, p.x)
+            let shown = self.draw_figure(dst, c, k, p.x);
+            if shown && let Some(fg) = self.figs.get(&k) {
+                self.draw_king_sword(dst, c, (fg, p.x), (w, p));
+            }
+            if shown
                 && marks
                 && let Some(fg) = self.figs.get(&k)
             {
+                self.draw_banner(dst, c, (fg, p.x), p);
+                self.draw_arm(dst, c, fg, p.x);
+                self.draw_rest(dst, c, fg, p.x, true);
                 dst.layer(SIGNS);
                 self.player_marks(dst, c, fg, p, w);
                 dst.layer(0);
@@ -138,9 +149,13 @@ impl Actors {
     /// drawFigure zeichnet die Figur k mit Fußpunkt bei Welt-x x. Rückgabe: `true`, wenn sie zeichenbar ist (für ihre
     /// Anzeigen, auch außerhalb der Zelle), sonst `false` (unbekannt oder ihr Blatt fehlt).
     pub fn draw_figure(&self, dst: &mut dyn Canvas, c: &Cell, k: Key, x: f64) -> bool {
-        self.figs
-            .get(&k)
-            .is_some_and(|fg| self.draw_painted(dst, c, fg, x, 1.0))
+        self.figs.get(&k).is_some_and(|fg| {
+            let glow = Actors::ember(dst, fg);
+            let drawn = self.draw_painted(dst, c, fg, x, glow);
+            self.draw_shed(dst, c, fg, x);
+            self.draw_bush(dst, c, k);
+            drawn
+        })
     }
 }
 

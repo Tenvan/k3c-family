@@ -99,6 +99,8 @@ pub struct CargoItem {
     pub amount: i64,
     /// Lebenspunkte der Truppe beim Verladen (sonst 0).
     pub hp: f64,
+    /// Held (B-1418): der Bau, der ihn dazu gemacht hat, wie `Troop::hero`; sonst leer.
+    pub hero: String,
 }
 
 /// Ein Bauer trägt eine Kiste zum Steg; das Material ist ab Auftrag aus dem Vorrat genommen (reserviert).

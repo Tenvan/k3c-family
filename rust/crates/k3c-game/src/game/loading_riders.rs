@@ -1,66 +1,116 @@
-//! Welche Reiter geladen sein müssen: das Reittier jedes Monarchen in seiner Farbe und vor dem Gatter schon das neue, damit beim
-//! Umsteigen keine Lücke entsteht.
+//! Welche Reiter geladen sein müssen: das Reittier jedes Monarchen und vor dem Gatter schon das neue, damit beim
+//! Umsteigen keine Lücke entsteht. Dazu die Zauber, die ein Monarch gelernt hat, ein Film zeigt oder die offene Skill-Seite zum
+//! Lernen anbietet, und das Blatt des Begleiters, sobald einer da ist.
 
+use k3c_sim::monarch::can_learn;
 use k3c_sim::state::World;
+use k3c_sim::world::vals;
 
 use super::beside::Beside;
-use crate::art::{HOME, HORSE, Rider, rider_sheet};
+use crate::art::{HORSE, rider_sheet};
+use crate::companion;
+use crate::fx::spells::{RECIPES, Recipe};
 use crate::game::Game;
 
 /// Ab dieser Entfernung (Units) zum Gatter lädt sein Tier: Auch im Galopp bleiben mehrere Sekunden, das Blatt liegt nach 0,3 s.
 const NEAR: f64 = 30.0;
-/// Jeder Spieler auf seinem Tier und vor dem Gatter das neue dazu.
-const MOST: usize = 4;
+/// Jeder Spieler auf seinem Tier und vor einem Gatter das neue dazu. Stehen beide an verschiedenen Gattern, wartet das zweite
+/// Tier bis zum Kauf: Ein viertes Blatt sprengte den Grafikspeicher (B-1422).
+const MOST: usize = 3;
+/// So viele Könige zeigt das Spiel; bis alle da sind, steht das übliche Pferd bereit.
+const PLAYERS: usize = 2;
 
 /// Die gewünschten Reiter eines Takts, jeder einmal.
 #[derive(Default)]
 pub(crate) struct Wanted {
-    list: Vec<Rider>,
+    list: Vec<&'static str>,
+    /// Reiter, dahinter Zauber und Begleiter; auf die wartet niemand
+    all: Vec<&'static str>,
 }
 
 impl Wanted {
-    fn add(&mut self, sheet: &'static str, second: bool) {
-        let r = Rider { sheet, second };
-        if !self.list.contains(&r) && self.list.len() < MOST {
-            self.list.push(r);
+    fn add(&mut self, sheet: &'static str) {
+        if !self.list.contains(&sheet) && self.list.len() < MOST {
+            self.list.push(sheet);
         }
     }
 
-    pub(crate) fn list(&self) -> &[Rider] {
+    /// Die Reiter allein: Auf sie wartet das Bild.
+    pub(crate) fn list(&self) -> &[&'static str] {
         &self.list
     }
 
-    /// Schreibt die Liste neu. Wer nicht mitspielt, behält das übliche Pferd: Dann steht er beim Beitreten sofort im Bild. Mit
+    /// Alles, was laden soll.
+    pub(crate) fn all(&self) -> &[&'static str] {
+        &self.all
+    }
+
+    /// Lädt `sheets` dazu; niemand wartet auf sie.
+    pub(crate) fn also(&mut self, sheets: impl IntoIterator<Item = &'static str>) {
+        for sheet in sheets {
+            if !self.all.contains(&sheet) {
+                self.all.push(sheet);
+            }
+        }
+    }
+
+    /// Schreibt `all` neu: die Reiter, die gelernten Zauber und den Begleiter.
+    fn invite<'a>(&mut self, worlds: impl Iterator<Item = &'a World>) {
+        self.all.clone_from(&self.list);
+        for w in worlds {
+            let spells = w.players.iter().flat_map(|p| &p.skills);
+            let spells = spells.filter_map(|s| Recipe::of(s)).map(|r| r.sheet);
+            let guest = (!w.companions.list.is_empty()).then_some(companion::SHEET);
+            self.also(spells.chain(guest));
+        }
+    }
+
+    /// Schreibt beide Listen neu. Wer nicht mitspielt, behält das übliche Pferd: Dann steht er beim Beitreten sofort im Bild. Mit
     /// `tight` ist kein Platz zum Vorladen: Beim Umsteigen bleibt das alte Tier etwas länger im Bild.
     pub(crate) fn fill<'a>(&mut self, worlds: impl Iterator<Item = &'a World> + Clone, tight: bool) {
         self.list.clear();
         for w in worlds.clone() {
             for p in &w.players {
-                self.add(rider_sheet(&p.mount).unwrap_or(HORSE), p.index % 2 == 1);
+                self.add(rider_sheet(&p.mount).unwrap_or(HORSE));
             }
         }
-        for r in HOME {
-            if self.list.iter().all(|have| have.second != r.second) {
-                self.add(r.sheet, r.second);
-            }
+        if worlds.clone().map(|w| w.players.len()).max().unwrap_or(0) < PLAYERS {
+            self.add(HORSE);
         }
-        for w in worlds.filter(|_| !tight) {
+        for w in worlds.clone().filter(|_| !tight) {
             let Some(g) = w.mount_gate.as_ref() else { continue };
             let buys = |p: &&k3c_sim::state::Player| p.mount != g.mount && (p.x - g.x).abs() < NEAR;
-            for p in w.players.iter().filter(buys) {
-                if let Some(sheet) = rider_sheet(&g.mount) {
-                    self.add(sheet, p.index % 2 == 1);
-                }
+            if let Some(sheet) = rider_sheet(&g.mount).filter(|_| w.players.iter().any(|p| buys(&p))) {
+                self.add(sheet);
             }
         }
+        self.invite(worlds);
     }
+}
+
+/// Die Zauber, die der Spieler mit der Nummer `monarch` in seiner Welt gerade lernen kann.
+fn learnable(w: &World, monarch: i64) -> impl Iterator<Item = &'static str> {
+    let who = w.players.iter().position(|p| p.index == monarch);
+    let at = who.map(|pi| (pi, vals(w)));
+    let can = move |skill: &str| at.as_ref().is_some_and(|(pi, v)| can_learn(w, v, *pi, skill).is_ok());
+    RECIPES.iter().filter(move |r| can(r.skill)).map(|r| r.sheet)
 }
 
 impl Game {
     /// Blickt sich nach den Reitern um; `tight`: Ein großes Bild belegt den Platz zum Vorladen.
     pub(super) fn look_at_riders(&self, b: &mut Beside, tight: bool) {
         let worlds = self.frame.stages.iter().filter_map(|s| s.world.as_deref());
+        let tale = self.tale_world(); // sein König reitet das Tier der Welt
+        let worlds = worlds.chain(tale);
         b.riders.fill(worlds, tight);
+        b.riders.also(self.film_spells().iter().copied());
+        for s in self.frame.seats.iter().filter(|_| !tight) {
+            let open = usize::try_from(s.player).ok().and_then(|p| b.pages.get(p));
+            let stage = self.frame.stage(s.stage).filter(|_| open == Some(&true));
+            if let Some(w) = stage.and_then(|st| st.world.as_deref()) {
+                b.riders.also(learnable(w, s.monarch));
+            }
+        }
     }
 }
 

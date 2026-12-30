@@ -1,10 +1,10 @@
-//! Blatt des Monarchen: sein Reittier in seiner Farbe. Solange es noch lädt, bleibt das bisherige Bild stehen.
+//! Blatt des Monarchen: sein Reittier. Solange es noch lädt, bleibt das bisherige Bild stehen.
 
 use k3c_sim::state::Player;
 
 use super::Actors;
 use super::figures::Key;
-use crate::art::{HORSE, RIDER_SHEETS, rider_sheet};
+use crate::art::{HORSE, rider_sheet, rider_sheets};
 
 impl Actors {
     /// Das Reiterblatt von `p` in der gerade abgeglichenen Stufe; ein Reittier ohne eigenes Blatt ist das gemalte Pferd.
@@ -14,9 +14,9 @@ impl Actors {
             return own;
         };
         let l = lib.borrow();
-        let there = |sheet: &&str| l.painted.as_ref().is_some_and(|a| a.has_rider(sheet, p.index % 2 == 1));
+        let there = |sheet: &&str| l.painted.as_ref().is_some_and(|a| a.has(sheet));
         let before = self.figs.get(k).map(|fg| fg.look.asset.as_str());
-        let before = RIDER_SHEETS.iter().copied().find(|s| Some(*s) == before);
+        let before = rider_sheets().find(|s| Some(*s) == before);
         [Some(own), before].into_iter().flatten().find(there).unwrap_or(HORSE)
     }
 }

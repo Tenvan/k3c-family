@@ -5,44 +5,108 @@
 
 use k3c_platform::{Canvas, Rect};
 
+use super::DevOverlay;
 use super::debuggeo::{
     GEO_CAMERA, GEO_CHUNK, GEO_COIN, GEO_EDGE, GEO_ENEMY, GEO_KINDS, GEO_MONARCH, GEO_SITE, GEO_STAND, GEO_STAND_TREE,
     GEO_TROOP, geometry,
 };
 use super::debugstands::{HATCH_GAP, hatch};
+use super::look::{Area, Fonts, Measure, Sheet, Tone, measure_with};
 use super::values::value_lines;
-use super::{DevOverlay, Rgba, TEXT_COLOR, boxed, straight};
-use crate::art::Font;
+use crate::art::gilt::{BALM, EMBER, GILT, SILVER, STEEL};
+use crate::art::ink::{rgb, straight};
+use crate::art::{LINE_SPACING, Painted};
 use crate::view::cell::{Cell, stats_rect};
 use crate::view::devkeys::DEBUG_VALUES;
 use crate::view::frame::Frame;
 
-/// GEO_COLORS sind die Farben je Art (vormultipliziert wie in Go).
-const GEO_COLORS: [Rgba; GEO_KINDS] = {
-    let mut c = [[0u8; 4]; GEO_KINDS];
-    c[GEO_MONARCH] = [250, 210, 60, 255];
-    c[GEO_TROOP] = [90, 200, 250, 255];
-    c[GEO_ENEMY] = [250, 80, 70, 255];
-    c[GEO_COIN] = [250, 240, 140, 255];
-    c[GEO_SITE] = [140, 250, 140, 255];
-    c[GEO_CHUNK] = [200, 120, 250, 200];
-    c[GEO_EDGE] = [250, 250, 250, 255];
-    c[GEO_CAMERA] = [80, 160, 255, 160];
-    c[GEO_STAND] = [70, 190, 90, 150];
-    c[GEO_STAND_TREE] = [150, 250, 120, 255];
+/// GEO_TONES sind die Farben je Art, aus den Verläufen der gemalten Anzeige: (Farbton, Deckkraft).
+const GEO_TONES: [(u32, f64); GEO_KINDS] = {
+    let mut c = [(0, 0.0); GEO_KINDS];
+    c[GEO_MONARCH] = (GILT[3], 1.0);
+    c[GEO_TROOP] = (STEEL[2], 1.0);
+    c[GEO_ENEMY] = (EMBER[3], 1.0);
+    c[GEO_COIN] = (GILT[1], 1.0);
+    c[GEO_SITE] = (BALM[4], 1.0);
+    c[GEO_CHUNK] = (STEEL[4], 0.8);
+    c[GEO_EDGE] = (SILVER[0], 1.0);
+    c[GEO_CAMERA] = (STEEL[3], 0.65);
+    c[GEO_STAND] = (BALM[5], 0.6);
+    c[GEO_STAND_TREE] = (BALM[3], 1.0);
     c
 };
+
+/// debug_px ist die Schriftgröße der Debug-Tafeln in einer Zelle der Höhe `dy`.
+pub fn debug_px(dy: f64) -> f64 {
+    (dy / 40.0).max(12.0)
+}
+
+/// camera_sheet ist die Zeile der Kamera unten links.
+pub fn camera_sheet(c: &Cell, text: String, m: Measure) -> Sheet {
+    let px = debug_px(c.rect.dy() as f64);
+    let (tw, th) = m(&text, px, false);
+    let plate = Area {
+        x: c.rect.min.x as f64 + px / 2.0,
+        y: c.rect.max.y as f64 - th - 1.5 * px,
+        w: tw + px,
+        h: th + px / 2.0,
+    };
+    let mut s = Sheet {
+        plate,
+        ..Sheet::default()
+    };
+    s.text(text, (plate.x + px / 2.0, plate.y + px / 4.0), px, Tone::Ink);
+    s
+}
+
+/// values_sheet ist die Werte-Tafel oben rechts (unter der Anzeige oben rechts); passt sie nicht in die Zelle, wird die
+/// Schrift kleiner.
+pub fn values_sheet(c: &Cell, lines: &[String], m: Measure) -> Sheet {
+    let r = c.rect;
+    // unter der Uhr oben rechts
+    let top = (stats_rect(r).dy() as f64).max(0.21 * r.dy() as f64);
+    let mut px = debug_px(r.dy() as f64);
+    let wide = |px: f64| lines.iter().map(|l| m(l, px, false).0).fold(0.0, f64::max);
+    let n = lines.len() as f64;
+    px = px.min((r.dy() as f64 - top) / (n * LINE_SPACING + 3.0));
+    let fit = (r.dx() as f64 - 3.0 * px) / wide(px).max(1.0);
+    px *= fit.min(1.0);
+    let (w, line) = (wide(px) + px, px * LINE_SPACING);
+    let plate = Area {
+        x: r.max.x as f64 - w - px,
+        y: r.min.y as f64 + top + px / 2.0,
+        w,
+        h: n * line + px,
+    };
+    let mut s = Sheet {
+        plate,
+        ..Sheet::default()
+    };
+    for (i, l) in lines.iter().enumerate() {
+        let at = (plate.x + px / 2.0, plate.y + px / 2.0 + i as f64 * line);
+        s.text(l.as_str(), at, px, Tone::Ink);
+    }
+    s
+}
 
 impl DevOverlay {
     /// draw_debug zeichnet die Geometrie der Zelle `c`.
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-    pub(super) fn draw_debug(&mut self, dst: &mut dyn Canvas, font: Option<&mut Font>, f: &Frame, c: &Cell) {
+    pub(super) fn draw_debug(
+        &mut self,
+        dst: &mut dyn Canvas,
+        fonts: &mut Fonts,
+        art: Option<&Painted>,
+        f: &Frame,
+        c: &Cell,
+    ) {
         let Some(w) = f.world(c) else { return };
         self.shapes.clear();
         geometry(&mut self.shapes, w, c);
         dst.clip(Some(c.rect.to_rect()));
         for s in &self.shapes {
-            let clr = straight(GEO_COLORS[s.kind.min(GEO_KINDS - 1)]);
+            let (tone, a) = GEO_TONES[s.kind.min(GEO_KINDS - 1)];
+            let clr = straight(rgb(tone, a));
             if s.x0 == s.x1 {
                 dst.stroke_line(s.x0 as f32, s.y0 as f32, s.x1 as f32, s.y1 as f32, 1.0, clr);
                 continue;
@@ -55,37 +119,27 @@ impl DevOverlay {
             let r = Rect::new(s.x0 as f32, s.y0 as f32, (s.x1 - s.x0) as f32, (s.y1 - s.y0) as f32);
             dst.stroke_rect(r, 1.5, clr);
         }
-        if let Some(font) = font {
+        if fonts.text.is_some() {
             let (l, r) = c.camera.span();
-            let px = (c.rect.dy() as f64 / 40.0).max(12.0);
             let text = format!(
                 "Kamera x {:.1} · {:.0} px/Unit · sichtbar {:.1}–{:.1} · Welt {:.0} Units",
                 c.camera.x, c.camera.scale, l, r, w.width_units
             );
-            let (tw, th) = font.measure(&text, px);
-            let (ax, ay) = (
-                c.rect.min.x as f64 + f64::from(px as i32),
-                c.rect.max.y as f64 - f64::from((th + px) as i32),
-            );
-            boxed(dst, ax - px / 2.0, ay - px / 4.0, tw + px, th + px / 2.0);
-            font.draw(dst, &text, ax, ay, px, TEXT_COLOR);
-            if f.dev.debug == DEBUG_VALUES {
-                self.draw_values(dst, font, f, c, px);
+            let (camera, values) = {
+                let measure = measure_with(fonts.text.as_deref(), None);
+                let camera = camera_sheet(c, text, &measure);
+                let values = (f.dev.debug == DEBUG_VALUES).then(|| {
+                    self.lines.clear();
+                    value_lines(&mut self.lines, f, c);
+                    values_sheet(c, &self.lines, &measure)
+                });
+                (camera, values)
+            };
+            camera.draw(dst, fonts, art);
+            if let Some(v) = values {
+                v.draw(dst, fonts, art);
             }
         }
         dst.clip(None);
-    }
-
-    /// draw_values zeichnet die Werte-Tafel oben rechts in die Zelle `c` (unter der Anzeige oben rechts).
-    #[allow(clippy::cast_precision_loss)]
-    fn draw_values(&mut self, dst: &mut dyn Canvas, font: &mut Font, f: &Frame, c: &Cell, px: f64) {
-        self.lines.clear();
-        value_lines(&mut self.lines, f, c);
-        let text = self.lines.join("\n");
-        let (tw, th) = font.measure(&text, px);
-        let x = c.rect.max.x as f64 - tw - 2.0 * px;
-        let y = c.rect.min.y as f64 + stats_rect(c.rect).dy() as f64 + px;
-        boxed(dst, x - px / 2.0, y - px / 2.0, tw + px, th + px);
-        font.draw(dst, &text, x, y, px, TEXT_COLOR);
     }
 }

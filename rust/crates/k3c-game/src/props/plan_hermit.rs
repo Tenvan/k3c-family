@@ -37,6 +37,11 @@ pub fn figure_asset(id: &str) -> Option<&'static str> {
     }
 }
 
+/// Eigenes Gerüst eines Bauwerks; es lädt nur in seiner Welt (B-1574: der Schrein in Ägypten).
+fn building_scaffold(name: &str) -> Option<Look> {
+    (name == "shrine").then(|| Look::new("gebaeude-paper/geruest-schrein", "stand"))
+}
+
 impl Planner {
     /// `hermit_hut`: Hütte mit Figur und Preis, solange der Einsiedler wartet; danach die leere Hütte.
     pub fn hermit_hut(&mut self, w: &World, k: &Camera) {
@@ -91,11 +96,21 @@ impl Planner {
         }
         let (bw, _) = placeholder(&s.kind);
         if h.phase == HermitPhase::Walking {
-            let top = self.scaffold(&s.kind, s.x);
+            let top = self.hall_scaffold(&h.building, s);
             self.bar(s.x, top + px(4.0), px(80.0), h.progress, [221, 161, 94, 255]);
             self.hermit_figure(&h.hermit, s.x + bw / 2.0 + px(30.0));
         } else if h.phase == HermitPhase::Fallen {
             self.rubble(s.x, bw);
         }
+    }
+
+    /// Gerüst des Bauwerks, sein eigenes, wo es geladen ist; liefert die Höhe.
+    fn hall_scaffold(&mut self, building: &str, s: &Site) -> f64 {
+        let own = building_scaffold(building).and_then(|l| Some((l, self.size(l)?.1)));
+        let Some((look, top)) = own else {
+            return self.scaffold(&s.kind, s.x);
+        };
+        self.piece(look, s.x, 0.0, 0);
+        top
     }
 }

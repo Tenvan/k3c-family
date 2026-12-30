@@ -4,6 +4,7 @@
 
 pub mod actions;
 pub mod campaign;
+pub mod companions;
 pub mod config;
 pub mod dev;
 pub mod error;
@@ -11,6 +12,7 @@ pub mod peer;
 pub mod route;
 pub mod saves;
 pub mod savethread;
+pub mod seats;
 pub mod session;
 pub mod settings;
 pub mod step;

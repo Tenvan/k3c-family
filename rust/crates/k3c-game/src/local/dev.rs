@@ -106,7 +106,7 @@ impl Session {
 /// B-1460: warum ein Cheat abgelehnt wurde, ohne interne Namen.
 fn refusal(action: &str) -> &'static str {
     match action {
-        "shieldPlus" => "Schild +1 geht erst ab Hub-Stufe 2 und nur bis 5 Schilde im Gestell",
+        "shieldPlus" => "Schild +1 geht erst ab Burg Stufe 2 und nur bis 5 Schilde im Gestell",
         _ => "Dieser Cheat geht gerade nicht",
     }
 }

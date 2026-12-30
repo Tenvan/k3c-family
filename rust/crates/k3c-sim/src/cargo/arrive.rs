@@ -7,6 +7,7 @@ use serde_json::json;
 use super::orders::cancel_order;
 use super::step::refund_pay;
 use super::{CargoItem, KIND_COINS, KIND_CRATE, KIND_TROOP};
+use crate::building::round_table::hp_factor;
 use crate::economy::sites::scatter_coins;
 use crate::island::Island;
 use crate::island::storage::stock_field;
@@ -32,20 +33,23 @@ pub fn release_for_departure(isl: &mut Island) {
     isl.sync_stock();
 }
 
-/// Stellt eine Truppe der Art `kind` mit `hp` bei `x` in die Stufe (am Hafen, ohne Auftrag).
-pub fn spawn_troop(w: &mut World, kind: &str, hp: f64, x: f64) {
-    let max_hp = vals(w).troops.get(kind).map_or(hp, |t| t.hp.max(hp));
+/// Stellt die Truppe `item` bei `x` in die Stufe (am Hafen, ohne Auftrag). Ein Held bleibt Held (B-1418).
+fn spawn_troop(w: &mut World, item: &CargoItem, x: f64) {
+    let v = vals(w);
     let id = w.new_id();
-    w.troops.push(Troop {
+    let mut t = Troop {
         id,
-        kind: kind.to_string(),
+        kind: item.id.clone(),
+        hero: item.hero.clone(),
         x,
-        hp,
-        max_hp,
+        hp: item.hp,
         anchor_x: x,
         target_x: x,
         ..Troop::default()
-    });
+    };
+    let base = v.troops.get(&t.kind).map_or(0.0, |d| d.hp);
+    t.max_hp = (base * hp_factor(&v, &t)).max(t.hp);
+    w.troops.push(t);
 }
 
 /// Gibt eine Ladung an Land: Material in den Vorrat, Truppe bei `x`, Münzen bei `x` auf den Boden. Der Vorrat der Insel
@@ -57,7 +61,7 @@ pub fn unload(isl: &mut Island, wi: usize, x: f64, item: &CargoItem) {
                 *f += item.amount;
             }
         }
-        KIND_TROOP => spawn_troop(&mut isl.stages[wi], &item.id, item.hp, x),
+        KIND_TROOP => spawn_troop(&mut isl.stages[wi], item, x),
         KIND_COINS => scatter_coins(&mut isl.stages[wi], x, item.amount),
         _ => {}
     }

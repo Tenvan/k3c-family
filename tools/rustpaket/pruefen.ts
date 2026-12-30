@@ -4,6 +4,7 @@
 import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { repoDaten } from './daten';
+import { readRessourcen, ressourcenMangel, type Ressourcen } from './ressourcen';
 
 /** Entry ist eine Datei oder ein Ordner, `path` relativ zum Paketordner mit `/`. */
 export interface Entry {
@@ -15,8 +16,8 @@ export interface Entry {
 // Pflichtdateien des Rust-Pakets (relativ zum Paketordner).
 const REQUIRED_FILES = [
   'k3c-game.exe', 'README.txt', 'LICENSE', 'LICENSE-ASSETS', 'LIZENZEN.txt', 'public/schrift/LICENSE',
-  // gemalter Look (Entscheidung 015): je Ebene ihre Datei, dazu die Zuordnung der Stücke zu den Ebenenpaketen
-  ...['forest', 'cave', 'mine', 'ironhold', 'crystal'].map((ebene) => `data/painted/${ebene}.json`), 'data/painted-packs.json',
+  // gemalter Look (Entscheidung 015): je Ebene und eigener Oberwelt ihre Datei, dazu die Zuordnung der Stücke zu den Ebenenpaketen
+  ...['forest', 'cave', 'mine', 'ironhold', 'crystal', 'britannien', 'nil', 'sengoku'].map((ebene) => `data/painted/${ebene}.json`), 'data/painted-packs.json',
   // gemalte Szenen: Gebiete der Endbosse und Seekarte
   'data/painted-scenes/boss-grounds.json', 'data/painted-scenes/sea-chart.json',
 ];
@@ -28,7 +29,9 @@ const REQUIRED_FILES = [
 // das Spiel nicht. Der Test gleicht die Liste mit `tools/paint` ab.
 export const PAINTED_DIRS = [
   'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', // die fünf Ebenen
+  ...['wald', 'hoehle', 'mine', 'eisen', 'kristall', 'britannien', 'nil', 'sengoku'].map((ort) => `gegend-${ort}`), // Gegenden je Landschaft (B-1393)
   'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall', // eigener Fluss je Tiefe
+  ...['britannien', 'nil', 'sengoku'].flatMap((welt) => [`landschaft-${welt}`, `gebaeude-${welt}`]), // eigene Welten (B-1417)
   'figuren', 'reittiere', 'truppen', 'gegner', 'bosse', 'bossplatz',
   'gebaeude-paper', 'objekte', 'icons', 'effekte', 'zauber', // `gebaeude-paper` heißt auch die gemalte Gruppe
   'anzeige', 'seekarte', 'weltbilder',
@@ -113,6 +116,8 @@ export interface Check {
   lizenzen: () => string | undefined;
   /** Feld Subsystem aus dem Kopf von k3c-game.exe, undefined wenn nicht lesbar. */
   subsystem: () => number | undefined;
+  /** Symbol und Manifest von k3c-game.exe (B-1118), undefined wenn nicht lesbar. */
+  ressourcen: () => Ressourcen | undefined;
   /** Dateien unter `data/` im Repo; andere im Paket sind fremd (B-1443). */
   daten?: ReadonlySet<string>;
 }
@@ -157,7 +162,7 @@ export function pruefe(entries: Entry[], check: Check): { mangel: string[]; n: n
   }
   mangel.push(...missing(files, check.maxExeBytes));
   if (files.has('LIZENZEN.txt')) mangel.push(...licenseGaps(check.lizenzen() ?? ''));
-  if (files.has('k3c-game.exe')) mangel.push(...consoleWindow(check.subsystem()));
+  if (files.has('k3c-game.exe')) mangel.push(...consoleWindow(check.subsystem()), ...ressourcenMangel(check.ressourcen()));
   return { mangel, n: files.size };
 }
 
@@ -216,7 +221,8 @@ function checkDir(dir: string, maxExeBytes: number, lokal: boolean, daten: Reado
   try {
     const lizenzen = () => readText(path.join(dir, 'LIZENZEN.txt'));
     const subsystem = () => readSubsystem(path.join(dir, 'k3c-game.exe'));
-    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen, subsystem, daten });
+    const ressourcen = () => readRessourcen(path.join(dir, 'k3c-game.exe'));
+    return pruefe(listEntries(dir, lokal), { maxExeBytes, lokal, lizenzen, subsystem, ressourcen, daten });
   } catch (e) {
     return { mangel: [`Paketordner nicht lesbar: ${e instanceof Error ? e.message : String(e)}`], n: 0 };
   }

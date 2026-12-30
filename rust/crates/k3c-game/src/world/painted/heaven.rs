@@ -3,7 +3,7 @@
 
 use std::sync::OnceLock;
 
-use k3c_data::painted::{From, Light, LightKind, Painted as Table, Palette, Rgb};
+use k3c_data::painted::{From, Light, LightKind, Mood, Painted as Table, Palette, Rgb};
 use k3c_platform::{Source, Tones};
 use k3c_sim::state::CycleInfo;
 
@@ -197,6 +197,13 @@ impl Heaven {
             dark: if open { night } else { 1.0 },
             fire: if open { palette.k.fire } else { l.fire },
         }
+    }
+
+    /// Legt die Stimmung der Gegend über Farben und Quelle (B-1393).
+    pub fn mood(&mut self, m: &Mood) {
+        m.after_dark(self.night).grade(&mut self.palette);
+        (self.source.color, self.source.halo) = (self.palette.source.1, self.palette.source.2);
+        self.source.strength *= m.source;
     }
 
     /// Tönt, was durch ein Loch in der Decke hereinkommt (Blutmond, Sandsturm): Himmel, Quelle, Strahlen.

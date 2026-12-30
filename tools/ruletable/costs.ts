@@ -49,7 +49,9 @@ function row(id: string, b: Json): string {
   const tiers = levels.length > 0 ? levels : [b];
   // Eine Tiefe ohne Eintrag hat diesen Bau nicht (Treppe hoch an der Oberfläche)
   const byDepth = depths.map((cost, depth) => ({ cost, depth })).filter(({ cost }) => Object.keys(cost).length > 0);
-  const costs = byDepth.length > 0 ? byDepth.map(({ cost }) => cost) : tiers.map((t) => obj(t.cost, `${id}.cost`));
+  // Besondere Bauten der Welten (`special`) entstehen mit ihrer Hub-Stufe, ohne Preis
+  const free = b.special === undefined ? undefined : {};
+  const costs = byDepth.length > 0 ? byDepth.map(({ cost }) => cost) : tiers.map((t) => obj(t.cost ?? free, `${id}.cost`));
   let scope = '–';
   if (levels.length > 0) scope = `Stufe 1 bis ${levels.length}`;
   if (byDepth.length > 0) scope = `Tiefe ${byDepth[0].depth} bis ${byDepth[byDepth.length - 1].depth}`;

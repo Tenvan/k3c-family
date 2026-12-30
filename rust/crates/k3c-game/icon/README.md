@@ -1,4 +1,4 @@
 # Icon des Spiels
-Goldene Krone auf nachtblauem Grund (`appicon.png` 256 px, `icon.ico` 16, 32, 48, 256 px), erzeugt von
-`tools/icons/gen_icons.py`. Noch nicht in `k3c-game.exe` eingebettet: das braucht eine Windows-Ressource (Crate
-`winresource` im Build-Skript, neue Abhängigkeit, Entscheidung offen) oder das Fenster-Icon zur Laufzeit.
+Gemalte Krone der Anzeige auf nachtblauem Grund (`appicon.png` 256 px, `icon.ico` 16 bis 256 px), erzeugt von
+`make_icon.py` in diesem Ordner. `../build.rs` bettet `icon.ico` mit dem Manifest unter Windows in `k3c-game.exe` ein.
+`tools/icons/gen_icons.py` (flaches Vorläufer-Symbol) darf diesen Ordner nicht mehr überschreiben.

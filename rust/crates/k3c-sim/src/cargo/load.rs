@@ -108,6 +108,7 @@ pub fn perform(isl: &mut Island, wi: usize, cfg: &CargoFile, bay: Bay, x: f64) -
                 id: t.kind,
                 amount: 1,
                 hp: t.hp,
+                hero: t.hero,
             };
             isl.cargo.load.push(item.clone());
             Some(item)
@@ -129,7 +130,7 @@ pub fn perform(isl: &mut Island, wi: usize, cfg: &CargoFile, bay: Bay, x: f64) -
                 kind: KIND_CRATE.to_string(),
                 id: res.to_string(),
                 amount: cfg.crate_units,
-                hp: 0.0,
+                ..CargoItem::default()
             })
         }
     }

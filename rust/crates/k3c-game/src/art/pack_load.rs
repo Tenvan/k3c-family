@@ -9,8 +9,7 @@ use k3c_platform::{Canvas, Pixels, Strip, TexId};
 use super::background::{Background, Next};
 use super::packs::free;
 use super::painted::{Light, Piece};
-use super::painted_files::{Files, Images, Job, Part as Loads};
-use super::riders::light_of;
+use super::painted_files::{Files, Images, Job};
 
 /// Ein Bild auf dem Weg zur Grafikkarte, von der größten Stufe zur kleinsten.
 struct Part {
@@ -59,8 +58,6 @@ pub struct Load {
     waiting: Vec<(usize, Images)>,
     /// gelesene Blätter
     read: usize,
-    /// schon geladenes Licht der Reiter, deren Farbe dieses Laden bringt
-    lights: BTreeMap<String, Rc<Piece>>,
 }
 
 impl Load {
@@ -86,20 +83,17 @@ impl Load {
             errs,
             waiting: Vec::new(),
             read: 0,
-            lights: BTreeMap::new(),
         }
-    }
-
-    /// Leiht den Farben der Reiter das Licht aus `have`.
-    pub fn lit_by(mut self, have: &BTreeMap<String, Rc<Piece>>) -> Load {
-        let lights = self.ids.iter().filter_map(|id| have.get_key_value(light_of(id)?));
-        self.lights = lights.map(|(id, p)| (id.clone(), Rc::clone(p))).collect();
-        self
     }
 
     /// Ob mit diesem Laden alles aus `ids` da ist.
     pub fn covers(&self, ids: &BTreeSet<String>, have: &BTreeMap<String, Rc<Piece>>) -> bool {
         ids.iter().all(|id| have.contains_key(id) || self.ids.contains(id))
+    }
+
+    /// Ob das Stück `id` zu diesem Laden gehört.
+    pub fn brings(&self, id: &str) -> bool {
+        self.ids.contains(id)
     }
 
     /// Wie viel schon da ist (0 … 1): Das nächste Blatt kommt erst, wenn das vorige ganz oben liegt.
@@ -152,12 +146,15 @@ impl Load {
                 return;
             }
         };
-        if lender(&job).is_some_and(|(id, anim)| self.light(id, anim).is_none()) {
+        if job.shares().is_some_and(|anim| self.light(&job.id, anim).is_none()) {
             self.waiting.push((i, images));
             return;
         }
         self.take(&job, images, c);
-        let ready = |(i, _): &mut (usize, Images)| lender(&self.jobs[*i]) == Some((job.id.as_str(), job.anim.as_str()));
+        let ready = |(i, _): &mut (usize, Images)| {
+            let twin = &self.jobs[*i];
+            twin.id == job.id && twin.shares() == Some(&job.anim)
+        };
         let twins: Vec<_> = self.waiting.extract_if(.., ready).collect();
         for (i, images) in twins {
             let twin = Arc::clone(&self.jobs[i]);
@@ -165,10 +162,9 @@ impl Load {
         }
     }
 
-    /// Normalen und Glut der Bewegung, aus diesem Laden oder schon da.
+    /// Normalen und Glut der Bewegung, wenn sie schon da sind.
     fn light(&self, id: &str, anim: &str) -> Option<Light> {
-        let piece = self.pieces.get(id).or_else(|| self.lights.get(id).map(Rc::as_ref));
-        piece?.lights.get(anim).copied()
+        self.pieces.get(id)?.lights.get(anim).copied()
     }
 
     /// Legt die Texturen eines gelesenen Blatts an; der Inhalt folgt in Streifen.
@@ -181,13 +177,13 @@ impl Load {
             fresh.push((tex, pixels));
             Some(tex)
         };
-        let lent = lender(job).and_then(|(id, anim)| self.light(id, anim));
+        let lent = job.shares().and_then(|anim| self.light(&job.id, anim));
         let own = Light {
             normal: space(images.normal, None),
             glow: space(images.glow, None),
         };
         let light = lent.unwrap_or(own);
-        let tex = space(images.color, light.normal);
+        let tex = space(Some(images.color), light.normal);
         let piece = self.pieces.entry(job.id.clone()).or_default();
         piece.bytes += bytes;
         if lent.is_none() {
@@ -195,6 +191,7 @@ impl Load {
         }
         if let Some(tex) = tex {
             piece.clips.insert(job.anim.clone(), job.clip(tex, light.glow));
+            piece.cloth.extend(job.has_cloth().then_some(tex));
         }
         if !job.points().is_empty() {
             piece.points.insert(job.anim.clone(), job.points().clone());
@@ -214,11 +211,6 @@ impl Load {
 
     /// Ebene, vollständige Stücke und die Fehler je Stück; halbe Stücke gibt es frei.
     pub fn done(mut self, c: &mut dyn Canvas) -> (String, BTreeMap<String, Piece>, BTreeMap<String, String>) {
-        // Ohne sein Licht ist auch die Farbe eines Reiters verloren
-        let dark = |id: &&String| light_of(id).is_some_and(|light| self.errs.contains_key(light));
-        let dark: Vec<String> = self.pieces.keys().filter(dark).cloned().collect();
-        self.errs
-            .extend(dark.into_iter().map(|id| (id, "Normalen und Glut fehlen".to_string())));
         for id in self.errs.keys() {
             if let Some(p) = self.pieces.remove(id) {
                 free(&p, c);
@@ -230,13 +222,5 @@ impl Load {
     /// Bricht ab und gibt frei, was schon angelegt ist.
     pub fn abort(self, c: &mut dyn Canvas) {
         self.pieces.values().for_each(|p| free(p, c));
-    }
-}
-
-/// Stück und Bewegung, deren Normalen und Glut der Job mitnutzt.
-fn lender(job: &Job) -> Option<(&str, &str)> {
-    match job.part {
-        Loads::Color => Some((light_of(&job.id)?, job.anim.split('@').next()?)),
-        Loads::Whole | Loads::Light => Some((&job.id, job.shares()?)),
     }
 }

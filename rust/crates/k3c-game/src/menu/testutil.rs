@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use super::{Menus, Shared, new_shared};
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::{Cue, CueKind, Seat};
 use crate::view::input::{Action, DeviceID, DeviceInput, DeviceKind, Input};
 use crate::view::screen::{Screen, Step};
@@ -29,6 +30,9 @@ pub struct FakeSession {
     pub conts: i64,
     pub deleted: Vec<String>,
     pub left: Vec<i64>,
+    /// Begleiter und die abgemeldeten
+    pub companions: Vec<CompanionSeat>,
+    pub companions_left: Vec<i64>,
     pub closed: i64,
     pub settings: Vec<Settings>,
     /// aktuelle Einstellungen; `None` = Standard
@@ -46,6 +50,15 @@ pub fn err_fake() -> Fehler {
 }
 
 impl Session for FakeSession {
+    fn leave_companion(&mut self, index: i64) -> Result<(), Fehler> {
+        self.companions_left.push(index);
+        Ok(())
+    }
+
+    fn companion_seats(&self) -> Vec<CompanionSeat> {
+        self.companions.clone()
+    }
+
     fn new_game(&mut self, g: NewGame) -> Result<(), Fehler> {
         self.news.push(g);
         match &self.new_err {

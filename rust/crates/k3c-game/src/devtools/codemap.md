@@ -8,10 +8,11 @@ dazu Chronik und Bericht. Nichts davon erscheint im Aufnahme-Modus.
 ## Design
 
 - `mod.rs`: `DevOverlay` hinter `Rc<RefCell<..>>`, getrennte Hüllen für `Drawer` (`Layer::OVERLAY`, `&self`) und `Overlay`
-  (`update`, `&mut self`); Farbkonstanten (`PANEL_COLOR`, `TEXT_COLOR`, `KEY_COLOR`, ...).
-- Cheats: `cheatlist.rs` (Gruppen `CheatGroup`/`CheatEntry`: Ressourcen, Phasen, Grade, Ereignisse, Bosse, Ausbau),
+  (`update`, `&mut self`); gemalter Look
+  in `look.rs` (B-1399: `Sheet` wird gerechnet, dann gezeichnet; Farben aus `art::gilt` und `art::ink`, Tasten aus `anzeige/taste*`).
+- Cheats: `cheatlist.rs` (Gruppen `CheatGroup`/`CheatEntry`: Ressourcen, Phasen, Grade, Ereignisse, Bosse, Ausbau, Skills),
   `cheatmenu.rs` (`CheatState`, `step`, `CheatResult`), `cheats.rs` (`update_with`, `actions_of`, `keyboard_seat`,
-  `ERR_NO_DEV`), `drawcheats.rs` (Fenster). Hilfe: `help.rs` (`help_rows` aus `view::devkeys::DEV_KEYS`, `draw_help`).
+  `ERR_NO_DEV`), `drawcheats.rs` (Tafel; Skills laufen über `Session::learn`/`respec`, `run_skill`). Hilfe: `help.rs` (`help_rows` aus `view::devkeys::DEV_KEYS`, `draw_help`).
 - Debug: `debuggeo.rs` (Geometrie-Formen für Monarch, Truppe, Gegner, Münze, Platz, Chunk, Kamera), `drawdebug.rs`,
   `values.rs` (Wertezeilen, `select_at`).
 - Chronik und Bericht: `chronicle.rs` (`Chronicle`, `LogSink`, `PlatformSink`, `NativeValues`), `chronicle_stage.rs`

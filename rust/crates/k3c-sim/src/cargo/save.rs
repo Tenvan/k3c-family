@@ -22,6 +22,8 @@ pub struct CargoItemSave {
     pub amount: i64,
     #[serde(rename = "hp", skip_serializing_if = "is_zero_f64")]
     pub hp: f64,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub hero: String,
 }
 
 /// Ein offener Träger-Auftrag im Spielstand.
@@ -64,6 +66,7 @@ pub fn to_save(c: &Cargo) -> Option<CargoSave> {
                 id: i.id.clone(),
                 amount: i.amount,
                 hp: i.hp,
+                hero: i.hero.clone(),
             })
             .collect(),
         orders: c
@@ -106,6 +109,7 @@ pub fn restore(c: &mut Cargo, s: &CargoSave, data: &Data) -> Result<(), Fehler> 
             id: i.id.clone(),
             amount: i.amount,
             hp: i.hp,
+            hero: i.hero.clone(),
         });
     }
     let mut orders = Vec::new();

@@ -8,6 +8,7 @@
 //! Puffer nach dem ersten Durchlauf nicht mehr wachsen. `Frame::unseated` ist selbst der Puffer (Go: `d.unseat`).
 
 use crate::view::MAX_PLAYERS;
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
 use crate::view::input::{Action, DeviceID, DeviceInput, Input};
 
@@ -20,14 +21,23 @@ pub struct Rebind {
 
 /// Zuordnungs-Regel: Verwaiste Plätze (Gerät nicht in `input`), nach Spieler aufsteigend, bekommen der Reihe nach je ein
 /// freies Gerät (in `input`, ohne Platz), das in diesem Update neu verbunden ist (`fresh`) oder Bestätigen gedrückt hat;
-/// Kandidaten in Input-Reihenfolge. Die Neuzuordnungen hängt `rebinds` an `dst`.
-pub fn rebinds(dst: &mut Vec<Rebind>, seats: &[Seat], input: &Input, fresh: &[DeviceID]) {
+/// Kandidaten in Input-Reihenfolge. Ein Gerät, das einen Begleiter steuert (`helpers`), ist nicht frei (B-1333). Die Neuzuordnungen hängt `rebinds` an `dst`.
+pub fn rebinds(
+    dst: &mut Vec<Rebind>,
+    (seats, helpers): (&[Seat], &[CompanionSeat]),
+    input: &Input,
+    fresh: &[DeviceID],
+) {
+    let leads = |d: DeviceID| helpers.iter().any(|h| !h.lost && h.device == d);
     let mut used = 0; // Zahl der schon vergebenen Kandidaten
     for p in 0..MAX_PLAYERS as i64 {
         if !orphaned(seats, p, input) {
             continue;
         }
-        let candidates = input.devices.iter().filter(|di| candidate(di, seats, fresh));
+        let candidates = input
+            .devices
+            .iter()
+            .filter(|di| !leads(di.device) && candidate(di, seats, fresh));
         if let Some(di) = candidates.into_iter().nth(used) {
             dst.push(Rebind {
                 player: p,
@@ -70,17 +80,17 @@ pub struct Devices {
     started: bool,
     /// verbunden im vorigen Update
     known: Vec<DeviceID>,
-    /// in diesem Update neu verbunden
+    /// neu verbunden, seit das Spiel zuletzt lief: Ein in der Pause angestecktes Pad zählt danach noch (`play` leert)
     pub fresh: Vec<DeviceID>,
     pub rebinds: Vec<Rebind>,
 }
 
 impl Devices {
-    /// observe vergleicht die Geräte in `input` mit dem vorigen Update: `fresh` sind die neu verbundenen; für jedes neue
+    /// observe vergleicht die Geräte in `input` mit dem vorigen Update: `fresh` bekommt die neu verbundenen dazu; für jedes neue
     /// und jedes getrennte Gerät hängt es einen Cue an `cues` (player = sein Platz in `seats`). Das erste Update meldet
     /// nichts.
     pub fn observe(&mut self, input: &Input, seats: &[Seat], cues: &mut Vec<Cue>) {
-        self.fresh.clear();
+        self.fresh.retain(|d| connected(input, *d));
         for di in &input.devices {
             if self.started && !self.known.contains(&di.device) {
                 self.fresh.push(di.device);
@@ -101,7 +111,7 @@ impl Devices {
     pub fn decorate(&mut self, f: &mut Frame, input: &Input) {
         f.unseated.clear();
         for di in &input.devices {
-            if seat_of(&f.seats, di.device) < 0 {
+            if seat_of(&f.seats, di.device) < 0 && !f.leads_companion(di.device) {
                 f.unseated.push(di.device);
             }
         }

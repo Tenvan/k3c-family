@@ -52,6 +52,19 @@ fn jede_taetigkeit_hat_ihr_symbol() {
     assert_eq!(sign(Some(carry)), Some(Sign::Icon("icons/icon-stein")));
 }
 
+/// B-1431: Der Krieger, der ein Katana holt, trägt das Schwert über dem Kopf; ohne Auftrag trägt er nichts.
+#[test]
+fn krieger_zum_dojo_zeigt_das_schwert() {
+    let w = SimWorld::default();
+    let warrior = |job: Option<Job>| Troop {
+        kind: "warrior".into(),
+        job,
+        ..Troop::default()
+    };
+    assert_eq!(job_sign(&w, &warrior(job(FETCH_KATANA))), Some(Sign::Icon(SWORD_ICON)));
+    assert_eq!(job_sign(&w, &warrior(None)), None);
+}
+
 /// AC-05: Beim Sammeln zeigt das Symbol den Rohstoff des Knotens (Holz fällen, Stein, Kupferader).
 #[test]
 fn sammeln_zeigt_den_rohstoff() {

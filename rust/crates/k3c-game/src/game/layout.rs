@@ -5,6 +5,11 @@ use crate::view::cell::{Camera, Cell, Rectangle, new_camera, rect};
 use crate::view::frame::Frame;
 use crate::view::roles::CameraRule;
 
+#[path = "layout_castle.rs"]
+mod castle;
+#[path = "layout_companion.rs"]
+mod companion;
+
 /// Lage der Zelle `i` von `n` im Fenster `win`: eine Zelle füllt das Fenster, zwei liegen übereinander (wie der
 /// Browser, `src/scenes/layout.ts`); die untere bekommt bei ungerader Höhe den Rest.
 pub fn cell_rect(win: Rectangle, n: usize, i: usize) -> Rectangle {
@@ -68,8 +73,9 @@ pub fn place(cells: &mut [Cell], win: Rectangle) {
     for (i, c) in cells.iter_mut().enumerate() {
         let r = cell_rect(win, n, i);
         if r != c.rect {
+            let zoom = c.camera.scale / scale_n(c, n); // der Burg-Zoom (B-1374) bleibt
             c.rect = r;
-            c.camera = new_camera(r, c.camera.x, scale_n(c, n));
+            c.camera = new_camera(r, c.camera.x, scale_n(c, n) * if zoom > 0.0 { zoom } else { 1.0 });
         }
     }
 }
@@ -83,6 +89,8 @@ pub struct Cameras {
     /// Welt-x je Zelle, NaN = Regel
     pub fixed: Vec<f64>,
     prev: [Camera; MAX_PLAYERS],
+    zoom: [castle::Zoom; MAX_PLAYERS],
+    pull: [companion::Pull; MAX_PLAYERS],
 }
 
 impl Cameras {
@@ -91,11 +99,17 @@ impl Cameras {
     /// Kamera (beim nächsten Auftauchen springt die Regel).
     pub fn follow(&mut self, cells: &mut [Cell], f: &Frame) {
         let mut next = [Camera::default(); MAX_PLAYERS];
+        let n = cells.len();
+        let mut zoomed = [false; MAX_PLAYERS];
         for c in cells.iter_mut() {
             let Some(p) = usize::try_from(c.player).ok().filter(|p| *p < MAX_PLAYERS) else {
                 continue;
             };
-            let prev = self.prev[p];
+            let prev = self.pull[p].undo(self.prev[p]);
+            // Vor der Regel: ihre Grenzen der Stufe hängen am Maßstab
+            let z = self.zoom[p].update(f, c, n);
+            c.camera.scale *= z.factor;
+            zoomed[p] = true;
             c.camera.x = prev.x;
             match self.rule.as_mut() {
                 None => c.camera.x = default_x(f, c),
@@ -106,6 +120,7 @@ impl Cameras {
                     }
                 }
             }
+            self.pull[p].apply(f, c, z.cut);
             if let Some(&x) = usize::try_from(c.index).ok().and_then(|i| self.fixed.get(i))
                 && !x.is_nan()
             {
@@ -114,6 +129,11 @@ impl Cameras {
             next[p] = c.camera;
         }
         self.prev = next;
+        for (z, kept) in self.zoom.iter_mut().zip(zoomed) {
+            if !kept {
+                z.forget();
+            }
+        }
     }
 }
 

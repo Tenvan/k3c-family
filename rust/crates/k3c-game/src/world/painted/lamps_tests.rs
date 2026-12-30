@@ -61,15 +61,9 @@ fn fehlendes_fackelblatt_meldet_sich() {
     dst.begin();
     let v = View::new(&c);
     asked::take();
-    torches(
-        &mut Brush { dst: &mut dst, v },
-        &Painted::default(),
-        &wd,
-        &light,
-        (1.0, ""),
-    );
+    torches(&mut Brush { dst: &mut dst, v }, &Painted::default(), &wd, &light, 1.0);
     dst.finish();
-    let want = format!("{} › idle fehlt", light_asset("", "wall"));
+    let want = format!("{} › idle fehlt", light_asset("wall"));
     assert_eq!(asked::take().into_keys().collect::<Vec<_>>(), [want]);
     assert!(dst.runs().is_empty(), "nichts an ihrer Stelle");
 }

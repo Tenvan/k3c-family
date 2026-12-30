@@ -5,6 +5,7 @@ use k3c_sim::state::{ResourceNode, World};
 
 use super::buildings::Look;
 use super::data::values;
+use super::dojo::{LYING_KATANA, NINJA};
 use super::listen::{StageInfo, open_alpha};
 use super::nature::{
     PLOT_TOLERANCE, anim_phase, chest_open_look, object, painted_tree_look, pickup_look, plot_x, seedling_look,
@@ -137,6 +138,10 @@ impl Planner {
     /// `gear`: verlorenes und bereitgelegtes Werkzeug am Boden, je Stück sein Icon (B-1492).
     pub fn gear(&mut self, w: &World, k: &Camera) {
         for d in w.drops.iter().filter(|d| visible(k, d.x, 1.0)) {
+            if d.kind == NINJA {
+                self.piece(LYING_KATANA, d.x, 0.0, 0);
+                continue;
+            }
             let look = Look::new(gear_icon(&d.kind), ICON_ANIM);
             self.top_icon(look, d.x, 0.0, GEAR_ICON);
         }

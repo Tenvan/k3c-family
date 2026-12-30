@@ -3,10 +3,10 @@
 
 use std::collections::BTreeSet;
 
-use k3c_platform::TexId;
+use k3c_platform::{Cloth, TexId};
 
 use super::*;
-use crate::art::HOME;
+use crate::art::HORSE;
 use crate::art::packs::Pack;
 use crate::art::record::Record;
 use crate::game::Libs;
@@ -36,12 +36,10 @@ impl Surface for Reel {
     }
 }
 
-/// Texturen des Königs auf dem Pferd in der Farbe des Spielers.
-fn king(libs: &Libs, second: bool) -> BTreeSet<TexId> {
+/// Texturen des Königs auf dem Pferd.
+fn king(libs: &Libs) -> BTreeSet<TexId> {
     let art = libs.shared.as_ref().unwrap().borrow().packs.as_ref().unwrap().art();
-    let ids = HOME[usize::from(second)].ids();
-    let clips = ids.iter().filter_map(|id| art.clips(id));
-    clips.flat_map(|c| c.values().map(|c| c.tex)).collect()
+    art.clips(HORSE).unwrap().values().map(|c| c.tex).collect()
 }
 
 /// Texturen des Beutels, neben dem die Goldzahl steht.
@@ -93,8 +91,11 @@ fn first_image(libs: &Libs, reel: &mut Reel, (extra, levels, titles): Case) {
     for cell in &g.frame.cells {
         let half = cell.rect.to_rect();
         let inside = |x: f32, y: f32| x >= half.x && x < half.x + half.w && y >= half.y && y < half.y + half.h;
-        let king = king(libs, cell.player == 1);
-        let mut stamps = shot.stamps.iter().filter(|s| king.contains(&s.tex));
+        let king = king(libs);
+        // Beide teilen das Blatt, die Farbe kommt aus der Maske (B-1373)
+        let own = |c: Cloth| matches!(c, Cloth::Dyed(_)) == (cell.player == 1) && c != Cloth::None;
+        let worn = |s: &&crate::art::record::Stamp| s.paint.is_some_and(|p| own(p.cloth));
+        let mut stamps = shot.stamps.iter().filter(|s| king.contains(&s.tex)).filter(worn);
         let who = format!("{extra:?}, Spieler {}", cell.player + 1);
         assert!(
             stamps.any(|s| inside(s.at.x + s.at.w / 2.0, s.at.y + s.at.h / 2.0)),

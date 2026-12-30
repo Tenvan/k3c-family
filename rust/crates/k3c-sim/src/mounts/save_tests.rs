@@ -76,3 +76,26 @@ fn staende_der_version_10_bleiben_lesbar() {
     assert_eq!(s.version, ISLAND_SAVE_VERSION);
     assert_eq!(s.players[0].mount, "");
 }
+
+/// B-1423 AC-03: Zwei verschiedene Tiere überstehen den Ebenenwechsel, dann Speichern und Laden; die Gatter stehen wieder gleich.
+#[test]
+fn zwei_tiere_ueberstehen_ebenenwechsel_und_laden() {
+    let data = mounts_data();
+    let (world, mut isl, _) = mounts_island(&data, 2);
+    for (pi, id) in [(0, "nightmare"), (1, "elephant")] {
+        isl.stages[0].players[pi].mount = id.into();
+    }
+    let press = serde_json::json!({"type": "stairsUse", "player": 0, "toDepth": 1});
+    isl.stages[0].events.push(crate::state::common::event(press));
+    crate::island::travel::step_island_travel(&mut isl, crate::island::testutil::DT);
+    let rides = |isl: &Island| {
+        let of = |w: &crate::state::World| w.players.iter().map(|p| (p.index, p.mount.clone())).collect::<Vec<_>>();
+        isl.stages.iter().map(of).collect::<Vec<_>>()
+    };
+    let want = [vec![(1, "elephant".to_string())], vec![(0, "nightmare".to_string())]];
+    assert_eq!(rides(&isl), want);
+    let loaded = reload(&data, &world, &isl);
+    assert_eq!(rides(&loaded), want);
+    let gates = |isl: &Island| isl.stages.iter().map(|w| w.mount_gate.clone()).collect::<Vec<_>>();
+    assert_eq!(gates(&loaded), gates(&isl));
+}

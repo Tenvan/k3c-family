@@ -81,6 +81,9 @@ pub fn apply(w: &mut World, dt: f64) {
             p.vx = 0.0;
         }
     }
+    for c in &mut w.companions.list {
+        push_out(&mut c.x, &zones, step);
+    }
     for t in &mut w.troops {
         push_out(&mut t.x, &zones, step);
     }

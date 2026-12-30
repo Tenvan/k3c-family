@@ -1,4 +1,4 @@
-//! Gemalte Zeichen: je Spieler eine eigene Marke; Krone, Banner, Schild, Beute und Last einer Figur sind gemalte Blätter,
+//! Gemalte Zeichen: je Spieler eine eigene Marke; Krone, Banner, Beute und Last einer Figur sind gemalte Blätter,
 //! nie eine Farbform.
 
 use std::rc::Rc;
@@ -8,7 +8,8 @@ use k3c_platform::{Affine, Canvas, Filter, FontId, Frame as Sheet, Paint, Rect, 
 use k3c_sim::state::shared::{CROWN_ENEMY, CROWN_PLAYER};
 use k3c_sim::state::{Crown, Enemy, Job, Player, Troop, World};
 
-use super::super::combatmarks::{BANNER_ASSET, CROWN_ASSET, SHIELD_ASSET};
+use super::super::banner::BANNER_ASSET;
+use super::super::combatmarks::CROWN_ASSET;
 use super::super::gestures::gestures_tests::{actors, frame};
 use super::*;
 use crate::art::{Clip, Painted, asked};
@@ -18,7 +19,6 @@ use crate::view::frame::{Scenery, Seat};
 /// Texturen der gemalten Zeichen im Test; im Lauf hochgeladene Texturen zählen ab [`OWN`].
 const CROWN: TexId = TexId(1);
 const BANNER: TexId = TexId(2);
-const SHIELD: TexId = TexId(3);
 const GROUP: TexId = TexId(4);
 const LOOT: TexId = TexId(5);
 const LOAD: TexId = TexId(6);
@@ -56,6 +56,8 @@ fn cell() -> Cell {
 struct Seen {
     signs: Vec<(TexId, Affine)>,
     order: Vec<(TexId, u32)>,
+    /// Lage der Blätter, die in der Szene liegen
+    stamps: Vec<(TexId, Affine)>,
     layer: u32,
     forms: usize,
     made: u32,
@@ -76,7 +78,8 @@ impl Canvas for Seen {
     fn layer(&mut self, z: u32) {
         self.layer = z;
     }
-    fn paint(&mut self, t: Option<TexId>, _: Rect, _: Affine, _: &Paint) {
+    fn paint(&mut self, t: Option<TexId>, _: Rect, tf: Affine, _: &Paint) {
+        self.stamps.extend(t.map(|t| (t, tf)));
         self.order.extend(t.map(|t| (t, self.layer)));
     }
     fn sprite(&mut self, t: TexId, _: Rect, _: Rect, _: [f32; 4]) {
@@ -117,7 +120,6 @@ fn painted(signs: bool) -> Painted {
     if signs {
         art.add(CROWN_ASSET, "idle", of(CROWN));
         art.add(BANNER_ASSET, "idle@spieler1", of(BANNER));
-        art.add(SHIELD_ASSET, "idle", of(SHIELD));
         art.add(GROUP_SIGN, "idle", of(GROUP));
         art.add(LOOT_SIGN, "idle", of(LOOT));
         art.add(LOAD_SIGN, "idle", of(LOAD));
@@ -208,13 +210,17 @@ fn draw_in(art: Painted, facing: i64, scenery: Scenery) -> Seen {
     })
 }
 
-/// B-1383: Krone beim Dieb und beim Träger, Angriffsbanner, Schild, Marke, Beute und Last kommen aus dem gemalten Paket.
+/// B-1383: Krone beim Dieb und beim Träger, Angriffsbanner, Marke, Beute und Last kommen aus dem gemalten Paket.
 #[test]
 fn jedes_zeichen_nimmt_sein_gemaltes_blatt() {
     let seen = draw_all(painted(true), 1);
     let mut got: Vec<TexId> = seen.signs.iter().map(|s| s.0).collect();
     got.sort_unstable();
-    assert_eq!(got, [CROWN, CROWN, BANNER, SHIELD, GROUP, LOOT, LOAD]);
+    assert_eq!(got, [CROWN, CROWN, GROUP, LOOT, LOAD]);
+    assert!(
+        seen.stamps.iter().any(|s| s.0 == BANNER),
+        "das Banner liegt in der Szene"
+    );
     assert_eq!(seen.forms, 0, "keine Farbform");
 }
 
@@ -265,29 +271,24 @@ fn ohne_gemaltes_blatt_bleibt_die_stelle_leer() {
     let seen = draw_all(painted(false), 1);
     assert_eq!((seen.signs, seen.forms), (Vec::new(), 0));
     let missing = format!("{:?}", asked::take());
-    for id in [
-        CROWN_ASSET,
-        BANNER_ASSET,
-        SHIELD_ASSET,
-        GROUP_SIGN,
-        LOOT_SIGN,
-        LOAD_SIGN,
-    ] {
+    for id in [CROWN_ASSET, BANNER_ASSET, GROUP_SIGN, LOOT_SIGN, LOAD_SIGN] {
         assert!(missing.contains(id), "{id}: {missing}");
     }
 }
 
-/// Der Wimpel weht vom König weg, auch gemalt.
+/// B-1543: Gemalt ist das Banner für einen Reiter, der nach links schaut; der Stab lehnt nach hinten.
 #[test]
 fn gemaltes_banner_spiegelt_mit_der_blickrichtung() {
     let banner = |facing| {
-        let all = draw_all(painted(true), facing).signs;
+        let all = draw_all(painted(true), facing).stamps;
         all.into_iter().find(|s| s.0 == BANNER).expect("Banner").1
     };
     let (right, left) = (banner(1), banner(-1));
     assert!(right.a < 0.0 && left.a > 0.0, "{right:?} {left:?}");
-    let pole = |t: Affine| t.tx + t.a * clip().foot.0;
-    assert!(pole(right) < pole(left), "der Stock steht hinter dem Rücken");
+    assert!(
+        right.b * left.b < 0.0,
+        "es lehnt je nach Blickrichtung zur anderen Seite"
+    );
 }
 
 /// Wie viele Stücke `ground_sign` auf einer echten Zeichenfläche zeichnet.

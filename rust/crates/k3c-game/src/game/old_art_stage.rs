@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use k3c_data::Data;
 use k3c_sim::dev::{dev_build_all, dev_ready_to_sail};
 use k3c_sim::island::Island;
+use k3c_sim::island::houses::is_world_house;
 use k3c_sim::state::cargo_view::{CargoBayState, CargoEntry};
 use k3c_sim::state::common::event;
 use k3c_sim::state::coop_view::CoopChest;
@@ -95,12 +96,17 @@ pub fn spread(w: &World, i: usize, n: usize) -> f64 {
     w.width_units * (0.04 + 0.92 * i as f64 / n.max(2) as f64)
 }
 
-/// Stellt jede Gebäudeart auf, für die der Bauplan der Stufe keinen Platz hat.
+/// Stellt jede Gebäudeart auf, für die der Bauplan der Stufe keinen Platz hat. Die Häuser einer anderen Welt fehlen: Ihre Bilder lädt
+/// nur diese (B-1431); in den Tiefen fehlen die Bauten, die nach den Regeln nur oben stehen (`topOnly`, Baumschule).
 fn complete(w: &mut World, data: &Data) {
+    let top = |k: &str| k == "nursery" || data.hub.sites.iter().any(|s| s.top_only && s.kind == k);
+    let deep = w.biome.depth > 0;
     let missing: Vec<&String> = data
         .buildings
         .keys()
         // das Bauschild der Gründung (B-1469) ist nie gebaut oder im Ausbau
+        .filter(|k| !is_world_house(k) || w.parked.iter().any(|s| s.kind == **k))
+        .filter(|k| !deep || !top(k))
         .filter(|k| *k != "castle" && *k != "foundation" && w.sites.iter().all(|s| s.kind != **k))
         .collect();
     for (i, kind) in missing.iter().enumerate() {
@@ -282,8 +288,8 @@ fn cargo(w: &mut World, full: bool, data: &Data) {
     (c.slots, c.used, c.hold) = (10, 4, full);
 }
 
-/// Einsiedler in jeder Phase, Fest, gefallene Portale und jedes Wetter.
-pub fn seasons(w: &World, data: &Data) -> Vec<Take> {
+/// Einsiedler in jeder Phase, Fest, gefallene Portale und das Wetter `own` der Welt; die Bilder eines fremden sind nicht geladen.
+pub fn seasons(w: &World, own: Option<&str>, data: &Data) -> Vec<Take> {
     let mut out = Vec::new();
     for phase in [
         HermitPhase::Hut,
@@ -302,7 +308,8 @@ pub fn seasons(w: &World, data: &Data) -> Vec<Take> {
         feast.festival = Some(FestivalState { effect: effect.into() });
         out.push(Take::new(format!("Fest {effect}"), feast.clone()));
     }
-    for kind in [WeatherKind::Taifun, WeatherKind::Flut] {
+    let kinds = [("taifun", WeatherKind::Taifun), ("flut", WeatherKind::Flut)];
+    for (_, kind) in kinds.into_iter().filter(|(id, _)| own == Some(*id)) {
         for phase in [WeatherPhase::Forecast, WeatherPhase::Active] {
             let mut w = w.clone();
             w.weather = Some(WeatherState { kind, phase });

@@ -3,8 +3,8 @@
 use k3c_level::types::Entity;
 use k3c_sim::state::{Player, ResourceNode, Site, World};
 
+use super::building_texts::site_name;
 use super::buildings::{DAMAGE_SHADE, site_look};
-use super::data::site_name;
 use super::listen::{HubState, StageInfo};
 use super::listen_tests::island;
 use super::nature::{entity_look, object};
@@ -12,6 +12,7 @@ use super::plan::{Item, Planner, Shape, px};
 use super::plan_castle::bits_arr;
 use super::sites::Candidate;
 use super::testutil::{FixedSimView, StubSheets, camera};
+use super::words::Lang;
 
 fn assets_of(items: &[Item]) -> Vec<String> {
     items
@@ -132,7 +133,10 @@ fn plan_baustelle_mit_preis_und_geruest() {
     let (x, kind) = (w.sites[i].x, w.sites[i].kind.clone());
     w.players = king(x);
     p.plan(Some(&w), Some(&info), &camera(x), 0.0, &v);
-    assert!(has_text(&p.top, &site_name(&kind)), "Preis-Anzeige von {kind} fehlt");
+    assert!(
+        has_text(&p.top, site_name(Lang::De, &kind)),
+        "Preis-Anzeige von {kind} fehlt"
+    );
     w.sites[i].state = "waitingWorker".to_string();
     w.sites[i].build_progress = 0.5;
     info.update(&w, 0.0, &v);

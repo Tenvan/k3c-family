@@ -100,9 +100,10 @@ fn guard_foe(w: &World, e: &Enemy) -> Option<Target> {
             });
         }
     }
+    crate::companion::targets(w).for_each(&mut consider);
     let ranged = e.has("ranged");
     for t in &w.troops {
-        if !t.is_wild() && (ranged || !is_on_tower(w, t)) {
+        if !t.is_wild() && !t.hidden && (ranged || !is_on_tower(w, t)) {
             consider(Target {
                 id: t.id,
                 x: t.x,

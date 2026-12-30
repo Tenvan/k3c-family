@@ -7,8 +7,8 @@ use super::escort::{escort_post_at, escorts};
 use super::sally::sally;
 use super::spot::{Duty, GAP, Key, LOOSE, Row, in_row};
 use super::walk::pace_to;
-use super::{ARRIVE, cover, rest, walk_to};
-use crate::combat::{is_soldier, squad_stance};
+use super::{ARRIVE, cover, ninja, rest, walk_to};
+use crate::combat::{is_soldier, squad_stance, troop_side};
 use crate::enemies::BODY;
 use crate::state::common::outer_wall;
 use crate::state::island_ref::IslandRef;
@@ -28,7 +28,7 @@ pub(super) fn go(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: us
         pace_to(w, v, ti, x, factor, dt);
         return;
     }
-    let x = if let Some(x) = rest::place(w, v, ti) {
+    let x = if let Some(x) = rest::place(w, v, ti).or_else(|| ninja::hide(w, v, isl, ti)) {
         x
     } else {
         match row(w, v, isl, ti) {
@@ -59,7 +59,7 @@ fn row(w: &World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize) -> Option
 
 /// Die Reihe hinter der äußersten Mauer der eigenen Seite; sie wächst nach innen, über die Burg hinaus.
 fn gate(w: &World, t: &Troop) -> Row {
-    let side = if t.anchor_x < w.hub_x { -1.0 } else { 1.0 };
+    let side = troop_side(w, t);
     let start = if is_soldier(t) { SOLDIERS } else { ARCHERS };
     let (base, front) = match outer_wall(w, side) {
         Some(wall) if is_soldier(t) => (wall.x, wall.x),

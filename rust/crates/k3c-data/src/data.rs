@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::source::{EMBEDDED, Source};
 use crate::{
-    Fehler, balance_hints, balance_targets, biome, bosses, buildings, cargo, coop, difficulty, economy, enemies,
-    events, festival, goals, guards, hermits, hub, island_sizes, light, monarch, mounts, native, paper, ruins, ship,
-    sounds, story, stresstests, troops, waves, weather, world,
+    Fehler, balance_hints, balance_targets, biome, bosses, buildings, cargo, companion, coop, difficulty, economy,
+    enemies, events, festival, goals, guards, hermits, hub, island_sizes, light, monarch, mounts, native, paper, ruins,
+    ship, sounds, story, stresstests, troops, waves, weather, world,
 };
 
 /// `Data` hält jede Spiel-Daten-Datei in ihrer Struktur.
@@ -35,6 +35,8 @@ pub struct Data {
     pub paper: paper::Paper,
     pub ruins: ruins::RuinRules,
     pub cargo: cargo::CargoFile,
+    /// Begleiter der Spieler 3 und 4 (B-1333).
+    pub companion: companion::CompanionData,
     pub coop: coop::CoopFile,
     pub ship: ship::ShipFile,
     pub sounds: sounds::Sounds,
@@ -125,6 +127,7 @@ pub fn load_all(src: &Source) -> Result<Data, Fehler> {
         native: native::load(&read(native::FILE)?)?,
         paper: paper::load(&read(paper::FILE)?)?,
         cargo: cargo::load(&read(cargo::FILE)?)?,
+        companion: companion::load(&read(companion::FILE)?)?,
         coop: coop::load(&read(coop::FILE)?)?,
         ship: ship::load(&read(ship::FILE)?)?,
         sounds: sounds::load(&read(sounds::FILE)?)?,

@@ -14,7 +14,7 @@ des Fests (Laternen, Fackeln, Blüten). Ohne geladene Blätter rechnet `fx` nur;
   `looks.rs` (Skill-Looks, `Piece`), `status.rs` (`StatusKind`, `Mark`, Farben und Höhen), `stage.rs` (`StageFx`: laufende
   Effekte und Marken einer Stufe; `event`, `expire`, `spawn`; `land` zeigt, was mit einem Zauber einschlägt; `enter` räumt bei anderer Welt auf), `texts.rs`, `pending.rs` (`aura_of` als Platzhalter).
 - Zeichnen (Entscheidung 015): `painted.rs` (`Show`: Pinsel, Licht, Punktlichter; `leaf_of` holt ein Blatt und meldet ein
-  fehlendes an `art::asked`; `Fx::draw_painted`; `luck_of` streut fest aus Takt und Stelle), `painted_leaves.rs` (`leaves`: Ereignis → Blatt unter
+  fehlendes an `art::asked`; `Fx::draw_painted`; `luck_of` streut fest aus Takt und Stelle), `painted_ambush.rs` (Laub und Klinge beim Hinterhalt des Ninjas, B-1431), `painted_leaves.rs` (`leaves`: Ereignis → Blatt unter
   `gemalt/effekte`; `dress`: Dauer aus dem Blatt, Grenze je Stelle), `painted_marks.rs` (Warnring, Zauber, Status als
   Lichtschein), `painted_shots.rs` (`Flights`: Pfeile im Bogen vom Schützen, Münzen aus dem Geldsack, Fest). Statt einer
   Schadenszahl fliegen Splitter, „kein Ziel“ ist ein Zeichen. Die Blätter malt `tools/paint/assets/effects`. Welche es

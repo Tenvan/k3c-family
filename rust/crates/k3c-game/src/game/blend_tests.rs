@@ -242,3 +242,20 @@ fn blend_no_alloc() {
         "Welt je Bild geklont"
     );
 }
+
+/// B-1374: Der Zoom vor der Burg gleitet zwischen den Takten, ein neuer Maßstab (Fenster, Split) springt.
+#[test]
+fn blend_scale_glides() {
+    let mut b = Blend::new(true);
+    let (f, mut cells) = blend_frame(10.0, 5.0);
+    cells[0].camera.scale = 20.0;
+    b.capture(&f, &cells);
+    let (mut f, mut cells) = blend_frame(10.2, 5.1);
+    for (now, shown) in [(19.8, 19.9), (28.0, 28.0)] {
+        cells[0].camera.scale = now;
+        b.apply(&mut f, &mut cells, 0.5);
+        assert!(near(cells[0].camera.scale, shown), "{now}: {}", cells[0].camera.scale);
+        b.restore(&mut f, &mut cells);
+        assert_eq!(cells[0].camera.scale, now);
+    }
+}

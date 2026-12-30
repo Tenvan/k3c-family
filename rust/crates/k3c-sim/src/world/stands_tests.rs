@@ -40,8 +40,8 @@ fn erst_eine_groessere_lichtung_trennt_den_wald() {
     let mut w = with_trees(&xs);
     let v = vals(&w);
     assert_eq!(stands(&w, &v).len(), 2);
-    for i in 0..OUTER {
-        w.nodes[i].marked = true;
+    for node in w.nodes.iter_mut().take(OUTER) {
+        node.marked = true;
     }
     assert!(!markable(&w, 3), "mittendrin, auch wenn links nichts mehr frei ist");
     assert!(markable(&w, 7), "rechter Rand");
@@ -101,8 +101,8 @@ fn zwei_spieler_teilen_das_limit_der_kleinen_gruppen() {
             ..ResourceNode::default()
         });
     }
-    for i in 0..OUTER {
-        w.nodes[i].marked = true;
+    for node in w.nodes.iter_mut().take(OUTER) {
+        node.marked = true;
     }
     let v = vals(&w);
     let at = base + 4.0 * OUTER as f64 + 2.0;

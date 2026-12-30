@@ -11,6 +11,7 @@ use k3c_sim::state::World;
 use super::late_loot::LateLoot;
 use super::plan_combat::SPOTS_EVERY;
 use super::sites::{Candidate, offers_hub_upgrade, offers_price, shelf_of};
+use super::sword_pull::Pulls;
 use crate::art::spelltime::ShowClock;
 use crate::view::frame::Frame;
 use crate::view::simview::{CombatSpot, SimView};
@@ -66,6 +67,8 @@ pub struct StageInfo {
     pub spots_set: bool,
     /// Beute, die erst mit dem Einschlag eines Zaubers erscheint
     pub loot: LateLoot,
+    /// Vergebliche Züge am Schwert im Stein
+    pub pulls: Pulls,
     /// Darstellungszeit für Beute und Truhen, steht in der Pause
     pub time: ShowClock,
 }
@@ -103,6 +106,7 @@ impl Infos {
             info.index = st.index;
             info.time = self.time;
             info.update(w, f.clock, view);
+            info.pulls.update(info.time.now(), f.events_of(st.index));
             info.loot.update(w, info.time.now(), f.events_of(st.index));
             self.next.push(i);
         }

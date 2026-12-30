@@ -48,13 +48,22 @@ pub fn player_by_id(w: &World, id: i64) -> Option<&Player> {
     w.players.iter().find(|p| p.id == id)
 }
 
-/// Go: `isSoldier`: Krieger oder Elite-Krieger (Gruppen nehmen nur Soldaten).
+/// Go: `isSoldier`: Krieger, Elite-Krieger oder Ninja (Nahkämpfer).
 pub fn is_soldier(t: &Troop) -> bool {
-    t.kind == "warrior" || t.kind == "eliteWarrior"
+    matches!(t.kind.as_str(), "warrior" | "eliteWarrior" | crate::unit::ninja::NINJA)
 }
 
-/// Go: `troopSide`: Seite (-1 links, 1 rechts) der Truppe, nach ihrem Anker.
+/// Go: `troopSide`: Seite (-1 links, 1 rechts), auf der die Truppe gerade steht oder kämpft: ihre eigene, solange die Trommel
+/// ruft, die bedrohte (B-1418). Ein Führer im Angriff gehört zu dem Tor, an dem er ausgerückt ist, sonst fände das Horn ihn nicht.
 pub fn troop_side(w: &World, t: &Troop) -> f64 {
+    if t.sortie != 0.0 {
+        return t.sortie;
+    }
+    crate::building::drum_tower::called_side(w, t).unwrap_or_else(|| home_side(w, t))
+}
+
+/// Die eigene Seite der Truppe, nach ihrem Anker; der Ruf der Trommel ändert sie nicht.
+pub fn home_side(w: &World, t: &Troop) -> f64 {
     if t.anchor_x < w.hub_x { -1.0 } else { 1.0 }
 }
 

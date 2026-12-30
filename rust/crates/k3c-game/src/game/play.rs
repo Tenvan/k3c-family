@@ -33,6 +33,7 @@ impl Game {
             self.mode = Mode::Menu;
             return;
         }
+        self.rest_companions(input);
         self.rebind(input);
         for i in 0..self.frame.seats.len() {
             let s = self.frame.seats[i];
@@ -45,6 +46,7 @@ impl Game {
                 log::warn("🚫 Befehl abgelehnt", &[("player", &s.player), ("err", &e)]);
             }
         }
+        self.lead_companions(input);
         if !seatless {
             self.join(input);
         }
@@ -84,6 +86,7 @@ impl Game {
     fn overlays(&mut self, input: &Input) -> ([bool; MAX_PLAYERS], bool) {
         let mut consumed = [false; MAX_PLAYERS];
         let mut seatless = false;
+        let mut pages = [false; MAX_PLAYERS];
         let mut os = take(&mut self.parts.overlays);
         self.solo = None;
         for o in &mut os {
@@ -101,7 +104,11 @@ impl Game {
             for (c, n) in consumed.iter_mut().zip(st.consumed) {
                 *c = *c || n;
             }
+            for (p, open) in pages.iter_mut().zip(st.skills) {
+                *p = *p || open;
+            }
         }
+        self.load.beside.pages = pages;
         self.parts.overlays = os;
         (consumed, seatless)
     }
@@ -131,7 +138,9 @@ impl Game {
     /// Gibt verwaisten Plätzen ein freies Gerät (Neuzuordnung) über die Session.
     fn rebind(&mut self, input: &Input) {
         self.devs.rebinds.clear();
-        rebinds(&mut self.devs.rebinds, &self.frame.seats, input, &self.devs.fresh);
+        let who = (&self.frame.seats[..], &self.frame.companions[..]);
+        rebinds(&mut self.devs.rebinds, who, input, &self.devs.fresh);
+        self.devs.fresh.clear();
         for i in 0..self.devs.rebinds.len() {
             let r = self.devs.rebinds[i];
             if let Err(e) = self.sim.rebind(r.player, r.device) {
@@ -150,9 +159,16 @@ impl Game {
     fn join(&mut self, input: &Input) {
         for di in &input.devices {
             if seat_of(&self.frame.seats, di.device) >= 0
-                || !di.actions.contains(&Action::Confirm)
+                || self.frame.leads_companion(di.device)
                 || self.rebound(di.device)
             {
+                continue;
+            }
+            if self.wants_companion(di) {
+                self.join_companion(di.device);
+                continue;
+            }
+            if !di.actions.contains(&Action::Confirm) {
                 continue;
             }
             match self.sim.join(di.device) {

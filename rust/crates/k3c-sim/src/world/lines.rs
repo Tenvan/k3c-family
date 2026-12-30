@@ -34,6 +34,10 @@ pub fn world_site_specs(w: &World) -> Result<Vec<SiteSpec>, String> {
         if native && s.top_only && w.biome.depth > 0 {
             continue; // ECO1.6: Produktion nur ganz oben, unten bauen nur Kampfgebäude
         }
+        let own = s.kind == crate::unit::ninja::DOJO || crate::building::special::is_special(&s.kind);
+        if !native && own {
+            continue; // B-1431, B-1418
+        }
         out.push(SiteSpec {
             kind: s.kind.clone(),
             x: w.hub_x + s.offset_units,

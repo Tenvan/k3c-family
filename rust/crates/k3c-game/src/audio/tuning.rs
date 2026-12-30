@@ -119,15 +119,23 @@ pub struct Echoes {
     /// Oberhalb dieser Frequenz in Hz schlucken die Wände
     #[serde(rename = "hoehen")]
     pub tone: f64,
-    /// Anteil der Effekte und Hufe, der in den Raum geht
+    /// Anteil der Effekte, der in den Raum geht
     #[serde(rename = "anteil")]
     pub share: f64,
+    /// Anteil des Hufschlags; mehr als bei den Effekten, am Hall hört man die Höhle (B-1560)
+    #[serde(rename = "hufe")]
+    pub hooves: f64,
 }
 
 impl Echoes {
     pub fn check(&self, biome: &str) -> Result<(), String> {
         let section = format!("raeume › {biome}");
-        each(&section, &[("anteil", self.share)], level, "nicht in [0, 1]")?;
+        each(
+            &section,
+            &[("anteil", self.share), ("hufe", self.hooves)],
+            level,
+            "nicht in [0, 1]",
+        )?;
         let sizes = [
             ("nachhall", self.seconds),
             ("vorlauf", self.before),

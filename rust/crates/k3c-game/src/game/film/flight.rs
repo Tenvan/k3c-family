@@ -4,14 +4,27 @@
 use k3c_sim::state::{PlayerCommand, World};
 
 use super::set::{self, Set};
-use super::shots::{Anchor, SHOTS, ride};
+use super::shots::{Anchor, ride};
 use super::{Film, smooth};
 
-/// Kürzester und längster Flug in Takten (30 = 1 s).
-const MIN_TICKS: i64 = 60;
-const MAX_TICKS: i64 = 150;
-/// Takte je Unit Strecke.
-const PER_UNIT: f64 = 0.55;
+/// Dauer eines Flugs: kürzester und längster in Takten (30 = 1 s) und Takte je Unit Strecke.
+struct Pace {
+    min: i64,
+    max: i64,
+    per_unit: f64,
+}
+
+const FILM: Pace = Pace {
+    min: 60,
+    max: 150,
+    per_unit: 0.55,
+};
+/// Die Intros der Welten sind kurz, ihre Sätze folgen dichter aufeinander.
+const TALE: Pace = Pace {
+    min: 36,
+    max: 75,
+    per_unit: 0.45,
+};
 /// Bis zu diesem Abstand reitet der König selbst zum nächsten Platz, weiter weg steht er außer Sicht schon dort.
 const WALK: f64 = 20.0;
 
@@ -37,13 +50,15 @@ pub(super) fn anchor_x(w: &World, king: f64, a: Anchor) -> f64 {
         Anchor::Wall(dx) => set::wall_x(w) + dx,
         Anchor::Glade(dx) => set::glade_x(w) + dx,
         Anchor::Lair(dx) => set::lair_x(w) + dx,
+        Anchor::Gate(dx) => set::gate_x(w) + dx,
+        Anchor::Site(kind, dx) => set::site_x(w, kind) + dx,
     }
 }
 
 impl Film {
     /// Hebt am Ende der Einstellung ab. Das Ziel zeigt ein Probeaufbau auf einer Kopie der Welt.
     pub(super) fn take_off(&mut self) {
-        let next = &SHOTS[self.shot + 1];
+        let next = &self.script[self.shot + 1];
         let king = Set::new(&mut self.isl, &self.data, self.king).king_x();
         let from = anchor_x(&self.isl.stages[0], king, self.shot().cam[1]);
         let mut trial = self.isl.clone();
@@ -51,8 +66,9 @@ impl Film {
         (next.set)(&mut set);
         let at = set.king_x();
         let to = anchor_x(&trial.stages[0], at, next.cam[0]);
+        let pace = if self.tale { TALE } else { FILM };
         #[allow(clippy::cast_possible_truncation)]
-        let ticks = (((to - from).abs() * PER_UNIT) as i64).clamp(MIN_TICKS, MAX_TICKS);
+        let ticks = (((to - from).abs() * pace.per_unit) as i64).clamp(pace.min, pace.max);
         self.flight = Some(Flight {
             from,
             zoom: self.shot().zoom[1],
@@ -114,7 +130,7 @@ impl Film {
         let p = smooth((f.done as f64 - 1.0 + alpha) / f.ticks as f64);
         let shot = self.shot();
         let (to, near) = if f.done < f.ticks / 2 {
-            (f.to, SHOTS[self.shot + 1].zoom[0])
+            (f.to, self.script[self.shot + 1].zoom[0])
         } else {
             (live(shot.cam[0]), shot.zoom[0])
         };
@@ -125,7 +141,7 @@ impl Film {
     pub(super) fn flight_hour(&self) -> Option<f64> {
         let f = self.flight.as_ref()?;
         let next = if f.done < f.ticks / 2 {
-            SHOTS[self.shot + 1].hours[0]
+            self.script[self.shot + 1].hours[0]
         } else {
             self.shot().hours[0]
         };

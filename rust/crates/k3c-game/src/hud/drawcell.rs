@@ -3,6 +3,7 @@
 use k3c_platform::Canvas;
 
 use super::Hud;
+use super::boardplace::Spot;
 use super::draw::rect_of;
 use super::fonts::scale_of;
 use super::lean::Lean;
@@ -30,6 +31,16 @@ impl Hud {
         self.paint.stencils(dst);
         let k = scale_of(c, self.cells as i64);
         let icons = self.lean_icons(&st);
+        st.board.span = Some(c.camera.span());
+        let board = st
+            .board
+            .sign
+            .filter(|_| st.board.shows())
+            .map(|s| Spot::of(c, (&s, st.board.king), k, self.cells > 1));
+        if let Some(at) = &board {
+            st.board.spot = Some(at.rect());
+        }
+        let hung = board.map(|at| (at, self.find_board_art(&st.board.board)));
         let skills = st.menu.open.then(|| self.find_skill_art(&st.entries));
         let trophy = st.sea.open.then(|| {
             let memo = st.sea.rows.iter().flat_map(|r| &r.nodes).any(|n| n.pointed);
@@ -46,6 +57,9 @@ impl Hud {
         };
         // Unter Skill-Seite und Karte bleibt es still: Goldschrift läge sonst über der Karte (eigene Ausschnitte)
         if trophy.is_none() && skills.is_none() && st.gate.map.is_none() {
+            if let Some((at, art)) = &hung {
+                self.draw_board(dst, &mut st, *at, art, (font.as_deref_mut(), title.as_deref_mut()));
+            }
             self.draw_lean(dst, &st, c, k, (font.as_deref_mut(), title.as_deref_mut()), &icons);
             if !st.lean.dark {
                 super::dayclock::draw(dst, c, k, st.lean.dial);

@@ -9,6 +9,7 @@ pub mod alert;
 pub mod blend;
 pub mod chart;
 pub mod clock;
+mod companions;
 pub mod devices;
 pub mod devkeys;
 pub mod devshot;
@@ -60,6 +61,17 @@ pub mod voyage;
 pub mod voyage_testutil;
 pub mod window;
 pub mod workdir;
+
+#[cfg(test)]
+mod boards_tests;
+
+#[cfg(test)]
+mod mount_boards_tests;
+#[cfg(test)]
+mod special_boards_tests;
+
+#[cfg(test)]
+mod devlook_tests;
 
 #[cfg(test)]
 #[path = "draw_tests.rs"]
@@ -173,6 +185,8 @@ pub struct Game {
     win: Rectangle,
     cams: Cameras,
     devs: Devices,
+    /// Kampf-Taste freier Geräte (Beitritt als Begleiter)
+    pressed: companions::Pressed,
     dev: DevView,
     /// Eingabe des Takts (Go: `pressed`), Takte je Sekunde der Seite Werte, Fehler im Messmodus (beendet das Programm)
     raw_input: InputState,
@@ -205,6 +219,8 @@ pub struct Game {
     stress_env: StressEnv,
     /// Startfilm und Landschaft hinter dem Hauptmenü; `None` = Menü auf dunklem Grund
     film: Option<film::Film>,
+    /// Intro der Welt vor einem neuen Spiel (B-1572), sonst `None`
+    tale: Option<film::premiere::Premiere>,
 }
 
 impl Game {
@@ -236,6 +252,7 @@ impl Game {
             win: rect(0, 0, 1920, 1080),
             cams,
             devs: Devices::default(),
+            pressed: companions::Pressed::default(),
             dev: DevView::default(),
             raw_input: InputState::new(),
             tps: TpsMeter::default(),
@@ -256,6 +273,7 @@ impl Game {
             stress: None,
             stress_env: StressEnv::default(),
             film: None,
+            tale: None,
             args: a,
         };
         g.start()?;

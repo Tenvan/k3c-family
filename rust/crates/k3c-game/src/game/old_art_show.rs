@@ -8,13 +8,13 @@ use std::rc::Rc;
 use k3c_platform::{Canvas as _, Frame as Screen};
 use k3c_sim::state::World;
 
-use super::super::levels_painted_tests::{files, riders};
+use super::super::levels_painted_tests::{files, guests, riders};
 use super::super::*;
 use super::stage::Take;
 use crate::art::dry::Dry;
 use crate::art::packs::shared;
 use crate::art::painted_files::Files;
-use crate::art::{Config, HOME, Library, Painted, Rider, WorldViews, asked, rider_sheet};
+use crate::art::{Config, HORSE, Library, Painted, WorldViews, asked, rider_sheet};
 use crate::game::film::{Film, curtain};
 use crate::game::loadscreen::LoadScreen;
 use crate::game::testutil::FakeSim;
@@ -68,7 +68,7 @@ impl Show {
         let dry = Dry::read(&files);
         let mut lib = library();
         lib.lay_dry(&dry, self::files()?, Box::new(Planner::of_repo()));
-        let first = dry.painted(&BTreeSet::new(), "", 0);
+        let first = dry.painted(&files, &BTreeSet::new(), "", 0);
         lib.painted = Some(Rc::clone(&first));
         let mut world = library();
         world.shelf = Some(Rc::new(RefCell::new(first)));
@@ -108,24 +108,34 @@ impl Show {
     /// Lädt genau das Paket `need`.
     pub fn pack(&mut self, need: &Need) {
         let world = need.world.as_deref().unwrap_or_default();
-        let mount = self.planner.mount_of(world);
-        let mount = mount.and_then(|m| rider_sheet(m));
-        let own = mount.map(|sheet| [false, true].map(|second| Rider { sheet, second }));
+        let depth = self
+            .planner
+            .data
+            .biomes
+            .iter()
+            .find(|b| b.id == need.level)
+            .unwrap()
+            .depth;
+        let mounts = self.planner.mounts_at(world, depth).iter();
         let mut ids = shared(&self.files);
-        ids.extend(riders(
-            &self.files,
-            &[&HOME[..], own.as_ref().map_or(&[], |o| &o[..])].concat(),
-        ));
+        let sheets: Vec<&str> = [HORSE]
+            .into_iter()
+            .chain(mounts.filter_map(|m| rider_sheet(m)))
+            .collect();
+        ids.extend(riders(&self.files, &sheets));
+        ids.extend(guests(&self.files));
         ids.extend(self.files.matching(&self.planner.pieces(need).unwrap()));
         ids.extend(self.files.at_home(&need.level).map(String::from));
-        ids.extend(self.files.of_world(world));
+        ids.extend(self.files.of_level(world, &need.level));
+        ids.extend(self.files.dressed_in(&need.level));
         self.files.drop_replaced(&mut ids, &need.skins);
-        if let Some(r) = self.planner.river(&need.level) {
+        if let Some(r) = self.planner.river(need) {
             r.settle(&mut ids, &self.files, false);
         }
+        ids = self.files.dress(&ids, need.world.as_deref(), &BTreeSet::new());
         self.epoch += 1;
-        let art = self.dry.painted(&ids, &need.level, self.epoch);
-        self.planner.check(&need.level, &art).unwrap();
+        let art = self.dry.painted(&self.files, &ids, &need.level, self.epoch);
+        self.planner.check(need, &art).unwrap();
         self.lay(art);
     }
 
@@ -168,7 +178,7 @@ impl Show {
 
     /// Nimmt das Paket der Stufe weg.
     pub fn strip(&mut self) {
-        self.lay(self.dry.painted(&BTreeSet::new(), "", 0));
+        self.lay(self.dry.painted(&self.files, &BTreeSet::new(), "", 0));
     }
 
     fn lay(&mut self, art: Rc<Painted>) {
@@ -266,6 +276,10 @@ impl Show {
             ..Frame::default()
         };
         film.fill(&mut f);
+        f.route = vec![RouteIsland {
+            world: film.world().world_id.clone(),
+            ..RouteIsland::default()
+        }];
         let mut cells = Vec::new();
         layout::cells(&mut cells, window(), &f);
         cells.iter_mut().for_each(|c| c.camera = film.camera(&f, c, 1.0));
@@ -275,6 +289,7 @@ impl Show {
             self.layers(&f);
             curtain::draw(
                 film,
+                film.veil(),
                 &mut self.screen,
                 Some(&mut self.lib.borrow_mut()),
                 LANGUAGE_ENGLISH,

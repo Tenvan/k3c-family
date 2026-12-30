@@ -49,6 +49,8 @@ pub fn step_island_travel(isl: &mut Island, dt: f64) {
         isl.travel.remove(&m.index);
         move_to_stage(isl, &m);
     }
+    crate::companion::follow(isl); // B-1333: Begleiter kommen mit oder springen zum anderen Monarchen
+    super::errand::share_swords(isl);
 }
 
 /// Die Wechsel aus den Treppen-Drücken dieses Takts (B-1385). Kostet derselbe Takt den Monarchen die Krone, bleibt er: Sie

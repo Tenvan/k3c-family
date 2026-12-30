@@ -1,4 +1,4 @@
-//! Tests zum Reittier-Gatter (RU62.9, B-1000): Gatter mit Tier und Preis, leer wenn alle Monarchen das Tier haben.
+//! Tests zum Reittier-Gatter (RU62.9, B-1000): Gatter mit Tier, leer wenn alle Monarchen das Tier haben.
 
 use k3c_sim::state::mount_view::MountGate;
 use k3c_sim::state::{Player, World};
@@ -39,18 +39,6 @@ fn plan(w: &World) -> Planner {
     p
 }
 
-fn price(p: &Planner) -> Option<String> {
-    p.top
-        .iter()
-        .find(|it| it.shape == Shape::Text)
-        .map(|it| it.text.clone())
-}
-
-/// Die Münz-Plätze des Schilds (B-1499: jeder Preis steht als Münzen da).
-fn coins(p: &Planner) -> usize {
-    p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count()
-}
-
 #[test]
 fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
     let mut p = Planner::new(Some(StubSheets::rc()));
@@ -59,18 +47,17 @@ fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
 }
 
 #[test]
-fn fehlt_einem_monarchen_das_tier_steht_es_mit_preis_am_gatter() {
+fn fehlt_einem_monarchen_das_tier_steht_es_am_gatter() {
     for mounts in [vec![""], vec!["camel", ""], vec!["sengokuHorse", "camel"]] {
         let p = plan(&world(&mounts));
-        assert_eq!(coins(&p), 30, "Preis bei {mounts:?}");
-        assert!(p.body.len() >= 2, "Gatter und Tier bei {mounts:?}");
+        assert_eq!(p.body.len(), 2, "Gatter und Tier bei {mounts:?}");
+        assert!(p.top.is_empty(), "den Preis nennt das Schild (B-1433)");
     }
 }
 
 #[test]
 fn haben_alle_das_tier_bleibt_das_gatter_leer() {
     let p = plan(&world(&["camel", "camel"]));
-    assert_eq!(price(&p), None);
     assert_eq!(p.body.len(), 1, "nur das Gatter");
     assert!(!gate_open(&world(&["camel"]), "camel"));
 }

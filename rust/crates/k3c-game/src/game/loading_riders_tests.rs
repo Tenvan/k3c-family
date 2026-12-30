@@ -1,4 +1,4 @@
-//! Gewünschte Reiter: eigenes Tier in eigener Farbe, Vorladen am Gatter, Platzhalter für den fehlenden Spieler.
+//! Gewünschte Reiter: eigenes Tier, jedes einmal, Vorladen am Gatter, Platzhalter für den fehlenden Spieler.
 
 use k3c_sim::state::mount_view::MountGate;
 use k3c_sim::state::{Player, World};
@@ -28,41 +28,96 @@ fn world(players: &[(&str, f64)]) -> World {
     }
 }
 
-fn wanted(worlds: &[World]) -> Vec<(&'static str, bool)> {
+fn wanted(worlds: &[World]) -> Vec<&'static str> {
     let mut w = Wanted::default();
     w.fill(worlds.iter(), false);
-    w.list().iter().map(|r| (r.sheet, r.second)).collect()
+    w.list().to_vec()
 }
 
 #[test]
-fn ohne_spiel_und_allein_liegt_das_pferd_beider_farben() {
-    let home = [(HORSE, false), (HORSE, true)];
-    assert_eq!(wanted(&[]), home);
-    assert_eq!(wanted(&[world(&[("", 0.0)])]), home);
-}
-
-#[test]
-fn jeder_reitet_nur_seine_farbe() {
+fn ohne_spiel_und_allein_liegt_das_pferd() {
+    assert_eq!(wanted(&[]), [HORSE]);
+    assert_eq!(wanted(&[world(&[("", 0.0)])]), [HORSE]);
     assert_eq!(
-        wanted(&[world(&[("", 0.0), ("camel", 0.0)])]),
-        [(HORSE, false), (CAMEL, true)]
+        wanted(&[world(&[("camel", 0.0)])]),
+        [CAMEL, HORSE],
+        "für den zweiten Spieler"
     );
-    assert_eq!(wanted(&[world(&[("camel", 0.0)])]), [(CAMEL, false), (HORSE, true)]);
+}
+
+/// B-1373: Zwei auf demselben Tier brauchen ein Blatt, zwei auf verschiedenen ihre beiden.
+#[test]
+fn jedes_gerittene_tier_liegt_einmal() {
+    assert_eq!(wanted(&[world(&[("", 0.0), ("camel", 0.0)])]), [HORSE, CAMEL]);
+    assert_eq!(wanted(&[world(&[("camel", 0.0), ("camel", 0.0)])]), [CAMEL]);
 }
 
 #[test]
 fn am_gatter_laedt_das_neue_tier_vor() {
     let near = 100.0 - NEAR + 1.0;
-    assert_eq!(
-        wanted(&[world(&[("", near), ("", 0.0)])]),
-        [(HORSE, false), (HORSE, true), (CAMEL, false)]
-    );
-    let owns = [(CAMEL, false), (HORSE, true)];
-    assert_eq!(wanted(&[world(&[("camel", near), ("", 0.0)])]), owns, "hat es schon");
-    assert_eq!(wanted(&[world(&[("", near), ("", near)])]).len(), MOST);
+    assert_eq!(wanted(&[world(&[("", 0.0), ("", 0.0)])]), [HORSE], "noch weit weg");
+    assert_eq!(wanted(&[world(&[("", near), ("", 0.0)])]), [HORSE, CAMEL]);
     let mut w = Wanted::default();
     w.fill([world(&[("", near), ("", near)])].iter(), true);
-    assert_eq!(w.list(), HOME, "neben einem großen Bild wird nichts vorgeladen");
+    assert_eq!(w.list(), [HORSE], "neben einem großen Bild wird nichts vorgeladen");
+}
+
+/// B-1373: Zauber laden mit dem König, der sie gelernt hat, der Begleiter mit seinem Spieler; auf beide wartet kein Reiter.
+#[test]
+fn gelernte_zauber_und_begleiter_kommen_auf_zuruf() {
+    let mut wd = world(&[("", 0.0), ("", 0.0)]);
+    let all = |wd: &World| {
+        let mut w = Wanted::default();
+        w.fill([wd].into_iter(), false);
+        assert_eq!(w.list(), [HORSE]);
+        w.all().to_vec()
+    };
+    assert_eq!(all(&wd), [HORSE]);
+    wd.players[0].skills = ["meteor", "arcanePower"].map(String::from).into();
+    wd.players[1].skills = ["heal", "meteor"].map(String::from).into();
+    assert_eq!(all(&wd), [HORSE, "zauber/meteor", "zauber/heilung"]);
+    wd.companions.list.push(k3c_sim::companion::Companion::default());
+    assert_eq!(all(&wd)[3..], [companion::SHEET]);
+}
+
+/// Auf der offenen Skill-Seite lädt, was der Spieler lernen kann, nur für ihn und nur solange sie offen ist.
+#[test]
+fn offene_skill_seite_laedt_lernbare_zauber_vor() {
+    k3c_data::look::with_profile("k2c", || {
+        let c = &mut k3c_platform::Frame::new();
+        let mut g = cave_from(grafik("reiter-skillseite"), c, &[0.0, 0.0]);
+        let w = g.frame.stages[0].world.as_mut().unwrap();
+        let w = std::rc::Rc::make_mut(w);
+        w.skill_points += 1;
+        let spells = |g: &mut Game, pages: [bool; 2]| {
+            g.load.beside.pages[..2].copy_from_slice(&pages);
+            g.sync_levels();
+            let all = g.load.beside.riders.all().iter();
+            all.filter(|s| s.starts_with("zauber/")).count()
+        };
+        assert_eq!(spells(&mut g, [false, false]), 0);
+        assert!(spells(&mut g, [false, true]) > 0, "der zweite blättert");
+        assert_eq!(spells(&mut g, [false, false]), 0);
+    });
+}
+
+/// B-1422: Zwei Tiere und zwei Gatter in zwei Ebenen: Die gerittenen gehen vor, vorgeladen wird nur eines.
+#[test]
+fn hoechstens_drei_reiter_liegen_zugleich() {
+    let at = |mount: &str, gate: &str| {
+        let mut w = world(&[(mount, 100.0)]);
+        w.mount_gate.as_mut().unwrap().mount = gate.into();
+        w
+    };
+    let mut both = [at("pegasus", "camel"), at("elephant", "wolf")];
+    both[0].players.push(Player {
+        index: 1,
+        x: -500.0,
+        mount: "elephant".into(),
+        ..Player::default()
+    });
+    let list = wanted(&both);
+    assert_eq!(list, ["figuren/monarch-pegasus", "figuren/monarch-elefant", CAMEL]);
 }
 
 /// Ein Spielstand auf dem Kamel beginnt hinter der Blende, bis es liegt; danach steigt der Spieler ohne Blende um.
@@ -87,7 +142,7 @@ fn beginn_wartet_auf_das_reittier_umsteigen_nicht() {
         for _ in 0..IDLE + 1 {
             run(&mut g, c, 1);
         }
-        assert!(!has(&g, HORSE), "das Pferd dieser Farbe ist frei");
+        assert!(has(&g, HORSE), "das Pferd wartet auf den zweiten Spieler");
         ride(&mut g, "");
         g.sync_levels();
         assert!(
@@ -105,5 +160,5 @@ fn ride(g: &mut Game, mount: &str) {
 
 fn has(g: &Game, sheet: &str) -> bool {
     let lib = g.parts.art.as_ref().unwrap().borrow();
-    lib.packs.as_ref().unwrap().art().has_rider(sheet, false)
+    lib.packs.as_ref().unwrap().art().has(sheet)
 }

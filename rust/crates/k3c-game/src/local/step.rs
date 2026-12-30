@@ -55,6 +55,10 @@ impl Sim for Session {
         self.send_command(player, &c).map_err(Fehler::from)
     }
 
+    fn command_companion(&mut self, index: i64, c: Command) -> Result<(), Fehler> {
+        self.companion_send(index, &c).map_err(Fehler::from)
+    }
+
     /// Rechnet einen Takt (1/30 s), außer ohne Spiel, in der Pause und im Halt (außer Einzelschritt), und liefert den
     /// Frame. Die Schleife ruft `step` einmal je Update bei 30 Updates je Sekunde.
     fn step(&mut self) -> Frame {
@@ -120,6 +124,7 @@ impl Session {
             self.seat_buf.clear();
             fill_seats(&mut self.seat_buf, &d.seats, &self.devs);
             f.seats.extend_from_slice(&self.seat_buf);
+            f.companions.extend(self.helpers.seats());
             f.events.append(&mut self.stages.events);
         }
         f.route = self.route_list().to_vec();

@@ -4,6 +4,7 @@ use k3c_sim::state::Site;
 
 use super::buildings::Look;
 use super::data::{materials, ruin_cost, upgrade_cost};
+use super::dojo::{DOJO, DOJO_CRACKS};
 use super::plan::{GOLD, Item, POOR_RED, Planner, Shape};
 use super::plan_board::{Kind, OVER_KING};
 use super::plan_cost::{TEXT, resource_icon};
@@ -12,31 +13,35 @@ use super::sites::{TextKey, TextWhat, WaitReason};
 /// Schäden je Schadensstufe, auf Mauerwerk (2 × 2,6 Units) und auf Holz (2 × 1,5 Units).
 const STONE_CRACKS: [&str; 3] = ["objekte/riss-1", "objekte/riss-2", "objekte/riss-3"];
 const WOOD_CRACKS: [&str; 3] = ["objekte/riss-holz-1", "objekte/riss-holz-2", "objekte/riss-holz-3"];
-/// Die Pagode (Turm in Sengoku) hat eigene Schadensblätter, deckungsgleich auf ihrem Fußpunkt.
-const PAGODA: &str = "gebaeude-paper/pagode";
-const PAGODA_CRACKS: [&str; 3] = [
-    "objekte/riss-pagode-1",
-    "objekte/riss-pagode-2",
-    "objekte/riss-pagode-3",
-];
+/// Ein Turm mit eigenen Schadensblättern (die Pagode in Sengoku), deckungsgleich auf seinem Fußpunkt; geladen sind sie nur in
+/// seiner Welt.
+const TOWER_CRACKS: [&str; 3] = ["objekte/riss-turm-1", "objekte/riss-turm-2", "objekte/riss-turm-3"];
 
-/// Blatt und Lage des Schadens der Stufe `stage` (1 … 3) am Bau mit Bild `asset`, `anim`.
-fn crack_of(kind: &str, asset: &str, anim: &str, stage: i64) -> Option<(Look, Wound)> {
+/// Blatt und Lage des Schadens der Stufe `stage` (1 … 3) am Bau mit Bild `anim`; `own`: Seine Welt hat dafür eigene Blätter.
+fn crack_of(kind: &str, own: bool, anim: &str, stage: i64) -> Option<(Look, Wound)> {
     let i = usize::try_from(stage - 1).ok().filter(|i| *i < 3)?;
-    if asset == PAGODA {
+    if kind == DOJO {
+        return Some((Look::new(DOJO_CRACKS[i], "idle"), WHOLE));
+    }
+    if let Some(s) = super::wonders::sheets(kind) {
+        return Some((Look::new(s.cracks[i], "idle"), WHOLE));
+    }
+    if own {
         let pose = if anim == "stand" { "stand" } else { "idle" };
-        let whole = Wound {
-            x: 0.0,
-            y: 0.0,
-            k: 1.0,
-            wood: false,
-        };
-        return Some((Look::new(PAGODA_CRACKS[i], pose), whole));
+        return Some((Look::new(TOWER_CRACKS[i], pose), WHOLE));
     }
     let w = wound(kind, anim)?;
     let sheets = if w.wood { WOOD_CRACKS } else { STONE_CRACKS };
     Some((Look::new(sheets[i], "idle"), w))
 }
+
+/// Ein eigenes Schadensblatt liegt deckungsgleich auf dem Bau.
+const WHOLE: Wound = Wound {
+    x: 0.0,
+    y: 0.0,
+    k: 1.0,
+    wood: false,
+};
 
 /// Freie Wandfläche eines Baus für den Schaden (die Treppe hinab hat keine): Mitte und Fuß in Units ab Fußpunkt, Größe, Holz oder Stein.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -128,14 +133,15 @@ impl Planner {
     /// `damage`: Schaden der Stufe `stage` am Gebäude mit Bild `l`. Er liegt auf der Wand des Baus (`wound`), hinter den Figuren
     /// und im Licht der Szene.
     pub(super) fn damage(&mut self, s: &Site, l: Look, stage: i64) {
-        let Some((crack, w)) = crack_of(&s.kind, self.skin(l).asset, l.anim, stage) else {
+        let own = s.kind == "tower" && self.size(Look::new(TOWER_CRACKS[0], "idle")).is_some();
+        let Some((crack, w)) = crack_of(&s.kind, own, l.anim, stage) else {
             return;
         };
         self.wall_mark(crack, s.x + w.x, w.y, w.k);
     }
 
     /// Ein Stück auf der Wand; knapp über dem Boden, damit es keinen eigenen Schatten wirft.
-    fn wall_mark(&mut self, look: Look, x: f64, y: f64, k: f64) {
+    pub(super) fn wall_mark(&mut self, look: Look, x: f64, y: f64, k: f64) {
         if self.size(look).is_some() {
             self.body.push(Item {
                 shape: Shape::Sprite,

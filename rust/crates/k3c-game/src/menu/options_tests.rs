@@ -2,8 +2,8 @@
 
 use super::keys::Key;
 use super::options::{
-    OPT_BACK, OPT_CONTROLS, OPT_EFFECTS, OPT_FLASHES, OPT_GUIDE, OPT_LANGUAGE, OPT_MUSIC, OPT_WINDOW, apply_option,
-    new_options, option_value,
+    OPT_BACK, OPT_CONTROLS, OPT_EFFECTS, OPT_FLASHES, OPT_GUIDE, OPT_LANGUAGE, OPT_MUSIC, OPT_MUSIC_PACE, OPT_WINDOW,
+    apply_option, new_options, option_value,
 };
 use super::testutil::{FakeSession, KEYS1, PAD1, err_fake, has_cue, new_menus, press, step_through};
 use crate::view::frame::CueKind;
@@ -339,4 +339,32 @@ fn options_open_controls() {
         "A auf Steuerung: {:?}",
         step.kind
     );
+}
+
+/// B-1477 AC-03: Die Zeile der Musik-Häufigkeit ändert `music_pace` in beide Richtungen und zeigt jede Stufe anders.
+#[test]
+fn musik_haeufigkeit_im_menue() {
+    let mut s = default_settings();
+    let mut seen = vec![option_value("de", &s, OPT_MUSIC_PACE)];
+    let mut paces = vec![s.music_pace];
+    for _ in 0..2 {
+        s = apply_option(&s, OPT_MUSIC_PACE, Key::Right);
+        seen.push(option_value("de", &s, OPT_MUSIC_PACE));
+        paces.push(s.music_pace);
+    }
+    assert_eq!(
+        apply_option(&s, OPT_MUSIC_PACE, Key::Right).music_pace,
+        paces[0],
+        "im Kreis"
+    );
+    assert_eq!(
+        apply_option(&s, OPT_MUSIC_PACE, Key::Left).music_pace,
+        paces[1],
+        "zurück"
+    );
+    paces.sort_unstable();
+    assert_eq!(paces, [0, 1, 2]);
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), 3, "{seen:?}");
 }

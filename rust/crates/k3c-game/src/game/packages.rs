@@ -11,10 +11,11 @@ use crate::art::Library;
 use crate::art::flashes::Flashes;
 use crate::audio::Sound;
 use crate::devtools::chronicle::{ChronicleHandle, new_chronicle};
+use crate::view::board::Readings;
 use crate::view::keys::KeyTable;
 use crate::view::roles::REPORTS_DIR;
 use crate::view::screen::Menus;
-use crate::{fx, hud, input, menu, props, world};
+use crate::{companion, fx, hud, input, menu, props, world};
 
 /// Grafik-Bibliotheken der Module. Go reicht eine `*art.Library` an alle; in Rust liest `world` sie nur (`Rc`), die
 /// übrigen Module schreiben hinein (`Rc<RefCell>`). `Libs::default()` (ohne Grafik) gilt für Tests.
@@ -29,14 +30,15 @@ pub struct Libs {
 /// für das Menü (Go: `KeyRows`).
 pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
     let lib = || libs.shared.clone();
-    let flashes = Flashes::default();
+    let (flashes, readings) = (Flashes::default(), Readings::default());
     vec![
         world_part(libs),
-        props_part(lib()),
+        props_part(lib(), &readings),
         actors_part(lib(), &flashes),
+        companion_part(lib()),
         fx_part(lib(), &flashes),
         devtools_part(lib()),
-        hud_part(lib()),
+        hud_part(lib(), &readings),
         input_part(),
         menu_part(lib(), keys),
         Part {
@@ -80,8 +82,9 @@ fn world_part(libs: &Libs) -> Part {
 
 type SharedLib = Option<Rc<RefCell<Library>>>;
 
-fn props_part(lib: SharedLib) -> Part {
-    let p = Shared(Rc::new(RefCell::new(props::new_pending(lib))));
+fn props_part(lib: SharedLib, readings: &Readings) -> Part {
+    let p = props::new_pending(lib).with_readings(readings.clone());
+    let p = Shared(Rc::new(RefCell::new(p)));
     Part {
         // Das Vordere der Boss-Gebiete über den Figuren (NW8.4)
         drawers: vec![Box::new(p.share()), Box::new(props::front(&p.0))],
@@ -98,6 +101,16 @@ fn actors_part(lib: SharedLib, flashes: &Flashes) -> Part {
         drawers: vec![Box::new(drawer())],
         drawer_listeners: vec![Box::new(drawer())],
         ..Part::named("actors")
+    }
+}
+
+/// Die Begleiter der Spieler 3 und 4 (B-1333): nach den übrigen Figuren, also davor.
+fn companion_part(lib: SharedLib) -> Part {
+    let (drawers, ear) = companion::new(lib);
+    Part {
+        drawers,
+        listener: Some(ear),
+        ..Part::named("companion")
     }
 }
 
@@ -130,8 +143,11 @@ fn devtools_part(lib: SharedLib) -> Part {
     }
 }
 
-fn hud_part(lib: SharedLib) -> Part {
-    let h = Shared(Rc::new(RefCell::new(hud::new_pending(lib))));
+fn hud_part(lib: SharedLib, readings: &Readings) -> Part {
+    let readings = readings.clone();
+    let h = Shared(Rc::new(RefCell::new(
+        hud::new_pending(lib).with_boards(Box::new(props::board::SiteBoards { readings })),
+    )));
     Part {
         drawers: vec![Box::new(h.share())],
         drawer_listeners: vec![Box::new(h.share())],

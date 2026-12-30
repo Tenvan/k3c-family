@@ -44,6 +44,9 @@ pub const REPEAT_EVERY: i64 = 4;
 /// Menu kurz: losgelassen nach höchstens 600 ms
 pub const MENU_SHORT: i64 = 18;
 
+/// Skill-Taste, mit der ein Begleiter den Monarchen wechselt (Index in den Skill-Plätzen).
+const SWAP_SLOT: usize = 1;
+
 /// Tracker ist der Zustand eines Geräts über die Updates.
 #[derive(Clone, Debug, Default)]
 pub struct Tracker {
@@ -127,6 +130,7 @@ impl Tracker {
                 break;
             }
         }
+        c.swap = b[PAD_SKILLS[SWAP_SLOT] as usize];
         c
     }
 
@@ -250,6 +254,7 @@ pub fn key_command(layout: i64, k: &KeyState) -> Command {
             break;
         }
     }
+    c.swap = any_key(k, &l.skills[SWAP_SLOT]);
     c
 }
 

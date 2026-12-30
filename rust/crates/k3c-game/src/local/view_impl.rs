@@ -5,6 +5,7 @@ use k3c_room::room::Options;
 
 use super::error::user_err;
 use super::session::Session;
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::Seat;
 use crate::view::input::{DeviceID, DeviceKind};
 use crate::view::session::{Fehler, NewGame, SaveInfo, Session as ViewSession, WorldInfo};
@@ -76,7 +77,14 @@ impl ViewSession for Session {
         self.pause_game(on);
     }
 
+    fn still(&mut self, on: bool) {
+        let before = self.cues.len();
+        self.pause_game(on);
+        self.cues.truncate(before);
+    }
+
     fn join(&mut self, d: DeviceID) -> Result<i64, Fehler> {
+        self.not_helping(d)?;
         self.join_device(d).map_err(Fehler::from)
     }
 
@@ -86,6 +94,22 @@ impl ViewSession for Session {
 
     fn rebind(&mut self, player: i64, d: DeviceID) -> Result<(), Fehler> {
         self.actions_rebind(player, d).map_err(Fehler::from)
+    }
+
+    fn join_companion(&mut self, d: DeviceID) -> Result<i64, Fehler> {
+        self.companion_join(d).map_err(Fehler::from)
+    }
+
+    fn leave_companion(&mut self, index: i64) -> Result<(), Fehler> {
+        self.companion_leave(index).map_err(Fehler::from)
+    }
+
+    fn rest_companion(&mut self, index: i64) {
+        self.companion_rest(index);
+    }
+
+    fn companion_seats(&self) -> Vec<CompanionSeat> {
+        self.helpers.seats().collect()
     }
 
     fn travel_map(&mut self, player: i64, opening: bool) -> Option<k3c_sim::island::gate_travel::GateMap> {

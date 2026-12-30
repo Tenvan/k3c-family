@@ -167,6 +167,7 @@ pub fn troops_save(w: &World) -> Vec<TroopSave> {
             leader: t.leader,
             hammer: t.hammer,
             errand_from: t.errand_from,
+            hero: t.hero.clone(),
             ..Default::default()
         };
         let mut sites = w.sites.iter().chain(&w.parked);
@@ -245,6 +246,7 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
             }
             continue;
         }
+        w.troops[ti].hero.clone_from(&t.hero); // B-1418: vor der Figur, seine Lebenspunkte hängen daran
         make_fighter(w, ti, &t.kind);
         w.troops[ti].anchor_x = t.anchor_x;
         if t.leader && is_soldier(&w.troops[ti]) {

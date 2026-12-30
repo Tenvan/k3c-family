@@ -33,6 +33,8 @@ pub fn skin_rules(probe: &dyn Probe) -> Rules<'_> {
 }
 
 pub mod anim;
+pub mod arm;
+pub mod banner;
 pub mod call;
 pub mod catalog;
 pub mod combatmarks;
@@ -44,8 +46,13 @@ pub mod figures_pose;
 pub mod foes;
 mod footing;
 pub mod gestures;
+pub mod graze;
 mod halt;
+pub mod heroes;
 pub mod jobmarks;
+pub mod king_sword;
+mod livery;
+pub mod lurk;
 pub mod markdraw;
 pub mod marks;
 pub mod painted;

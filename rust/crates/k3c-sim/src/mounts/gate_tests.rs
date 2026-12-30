@@ -1,24 +1,26 @@
-//! Das Gatter (RU62.8, AC-04): genau eines je Insel an der Oberfläche, Mindestabstand zum Hub, gleicher Seed gleiche
-//! Stelle; Welten ohne Reittier bleiben unverändert.
+//! Das Gatter (RU62.8, AC-04; B-1423): höchstens eines je Stufe, Mindestabstand zum Hub, gleicher Seed gleiche Stelle; ohne
+//! native Regeln keines.
 
+use super::gate::{EDGE_MARGIN_UNITS, gate_x};
 use super::testutil::{gate, mounts_data, mounts_island};
-use super::{EDGE_MARGIN_UNITS, gate_x};
 use crate::island::switch_testutil::{gate_island, test_islands};
-use crate::island::testutil::test_data;
+use crate::island::testutil::{test_data, without_native};
 
 #[test]
-fn gatter_genau_eines_an_der_oberflaeche() {
+fn gatter_eines_je_stufe() {
     let data = mounts_data();
     let (_, isl, _) = mounts_island(&data, 1);
-    let gates: Vec<_> = isl
+    let gates = isl
         .stages
         .iter()
-        .filter(|w| w.mount_gate.is_some())
-        .map(|w| w.biome.depth)
-        .collect();
-    assert_eq!(gates, vec![0], "ein Gatter, in der Stufe der Tiefe 0");
+        .map(|w| w.mount_gate.as_ref().map(|g| g.mount.as_str()));
+    assert_eq!(
+        gates.collect::<Vec<_>>(),
+        [Some("camel"), Some("wolf")],
+        "Tiefe 0 und 1"
+    );
     let g = gate(&isl);
-    assert_eq!((g.mount.as_str(), g.sprite.as_str(), g.price), ("camel", "camel", 30));
+    assert_eq!((g.mount.as_str(), g.sprite.as_str(), g.price), ("camel", "camel", 40));
     assert!(g.range > 0.0);
     assert!(
         isl.stages.iter().all(|w| w.mounts_cfg.is_some()),
@@ -84,23 +86,66 @@ fn gatter_gleicher_seed_gleiche_stelle() {
 #[test]
 fn gatter_x_ohne_platz_steht_am_fernen_rand() {
     // Welt 100 breit, Hub in der Mitte, Mindestabstand 60: links und rechts passt nichts
-    let x = gate_x("s", 0, 100.0, 50.0, 60.0);
+    let x = gate_x("s", 0, (10.0, 90.0), 50.0, 60.0);
     assert!(x == EDGE_MARGIN_UNITS || x == 100.0 - EDGE_MARGIN_UNITS, "{x}");
     // Hub nahe links: nur rechts ist Platz
-    let x = gate_x("s", 0, 400.0, 20.0, 40.0);
+    let x = gate_x("s", 0, (10.0, 390.0), 20.0, 40.0);
     assert!((60.0..=390.0).contains(&x), "{x}");
     // gleiche Eingabe, gleiches Ergebnis
-    assert_eq!(gate_x("t", 0, 300.0, 150.0, 40.0), gate_x("t", 0, 300.0, 150.0, 40.0));
+    let again = || gate_x("t", 0, (10.0, 290.0), 150.0, 40.0);
+    assert_eq!(again(), again());
 }
 
 #[test]
-fn welt_ohne_reittier_hat_kein_gatter() {
+fn ohne_tier_der_welt_kein_gatter_oben_und_ohne_native_regeln_gar_keins() {
     let data = test_data(); // `test` nennt kein Reittier
     let (world, _) = test_islands(&data);
     let isl = gate_island(&data, &world, 1);
+    assert!(isl.stages[0].mount_gate.is_none());
+    let isl = gate_island(&data, &without_native(world), 1);
     assert!(
         isl.stages
             .iter()
             .all(|w| w.mount_gate.is_none() && w.mounts_cfg.is_none())
     );
+}
+
+/// Eine Insel mit zwei Spielern, dazu Bauplätze an den Stellen `at`; danach sucht das Gatter seinen Platz.
+fn crowded(at: impl Fn(&crate::state::World) -> Vec<f64>) -> crate::island::Island {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 2);
+    let w = &mut isl.stages[0];
+    for x in at(w) {
+        let site = crate::world::empty_site(w, "tower", x);
+        w.sites.push(site);
+    }
+    isl.clear_mount_gates(&data);
+    isl
+}
+
+/// B-1423: Steht am Gatter ein Zahlziel, rückt es gerade so weit weg, dass sich die Reichweiten nicht berühren.
+#[test]
+fn gatter_rueckt_zum_naechsten_freien_platz() {
+    let data = mounts_data();
+    let before = gate(&mounts_island(&data, 2).1).x;
+    let isl = crowded(|_| vec![before]);
+    let (w, x) = (&isl.stages[0], gate(&isl).x);
+    let reach = gate(&isl).range + crate::world::vals(w).economy.pay_range_units;
+    assert!(
+        (x - before).abs() >= reach - 1e-9 && (x - before).abs() < 40.0,
+        "{before} -> {x}"
+    );
+    let near = |s: &&crate::state::Site| (s.x - x).abs() < reach - 1e-9;
+    assert!(w.sites.iter().find(near).is_none());
+}
+
+/// B-1423: Ohne freien Platz gibt es kein Gatter, und die Zahltaste kauft nirgends ein Reittier, auch nicht zu zweit.
+#[test]
+fn ohne_freien_platz_kein_gatter() {
+    let mut isl = crowded(|w| (0..w.width_units as i64 / 4).map(|i| i as f64 * 4.0).collect());
+    assert!(isl.stages[0].mount_gate.is_none());
+    assert!(isl.stages[1].mount_gate.is_some(), "die Höhle behält ihres");
+    let data = mounts_data();
+    super::testutil::tick(&mut isl, &data, &[0, 1]);
+    assert!(isl.stages[0].players.iter().all(|p| p.mount.is_empty()));
 }

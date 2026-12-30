@@ -9,6 +9,7 @@ use super::buildings::Look;
 use super::nature::{SHIP_DROP, anim_phase, object};
 use super::plan::{GOLD, Planner, px, visible};
 use super::plan_cost::Offer;
+use super::words::Lang;
 use crate::view::cell::Camera;
 
 /// Breite des Ladedecks in Units (Rumpf des Schiffs, Frame 200 Spiel-Pixel breit).
@@ -29,11 +30,11 @@ pub fn bay_asset(kind: &str) -> Option<&'static str> {
 }
 
 /// `bay_name`: was der Ladeplatz verlädt, für das Preisschild.
-fn bay_name(kind: &str) -> &'static str {
+fn bay_name(lang: Lang, kind: &str) -> &'static str {
     match kind {
-        "coins" => "Münzen laden",
-        "troops" => "Truppe laden",
-        _ => "Material laden",
+        "coins" => lang.say("Münzen laden"),
+        "troops" => lang.say("Truppe laden"),
+        _ => lang.say("Material laden"),
     }
 }
 
@@ -76,9 +77,9 @@ impl Planner {
             let Some(id) = bay_asset(&b.kind) else { continue };
             self.piece(object(id), b.x, 0.0, anim_phase(b.x, 4));
             let (name, clr) = if b.state == "full" {
-                ("Schiff voll", FULL_CLR)
+                (self.lang.say("Schiff voll"), FULL_CLR)
             } else {
-                (bay_name(&b.kind), GOLD)
+                (bay_name(self.lang, &b.kind), GOLD)
             };
             self.offer(b.x, &Offer::coins((b.price, 0), name, clr));
         }

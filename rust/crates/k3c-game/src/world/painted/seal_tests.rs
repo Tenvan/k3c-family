@@ -1,6 +1,6 @@
 //! Siegel des Walds: Prüfsumme aller Zeichenbefehle (Art, Stück, Reihe, Lage, Deckkraft, Szene, Lampen) zu vier Stunden an
 //! zwei Orten, ein und zwei Spieler, mit fallenden Bäumen. Entstanden auf dem Stand vor der Teilung in Ebenen (B-1346);
-//! Zahlen nur ändern, wenn sich der Wald sichtbar ändern soll (zuletzt B-1390: Schleier am Waldrand).
+//! Zahlen nur ändern, wenn sich der Wald sichtbar ändern soll (zuletzt B-1531: breiterer Schleier am Waldrand).
 
 use std::fmt::Write as _;
 use std::rc::Rc;
@@ -16,10 +16,10 @@ use crate::world::testutil::cycle;
 
 /// Prüfsummen je Stunde (Morgen, Mittag, Abend, Nacht mit Blutmond): Wald allein, Hub allein, Wald und Hub zu zweit.
 const SEALS: [[u64; 3]; 4] = [
-    [0x5429_9a75_15e5_3f5e, 0xa73d_361d_aa9d_eb30, 0x3521_ec11_fd7b_48b2],
-    [0xf2b2_499a_4526_b10d, 0xd511_0b1f_8e4f_a4da, 0xe921_8cb1_2b0b_847b],
-    [0x5855_93fa_9613_09a8, 0xe966_9164_f922_aa10, 0x9567_2905_3a28_e423],
-    [0x9b2f_ff48_485b_9c7f, 0xe11f_e7ea_c3d4_36bb, 0x22d9_26b1_b270_58c1],
+    [0x8fe1_7fe1_a1d1_f1b2, 0x0592_4e90_b36a_5837, 0xa455_3f53_204f_0d9d],
+    [0x0ee1_1453_712f_63f1, 0x7f4b_ebc3_0782_2129, 0x1584_fec5_4fc7_1948],
+    [0x573e_1a9a_34a5_ffcc, 0xc96b_a491_bc4d_5aed, 0xdeb2_fe27_893d_69ba],
+    [0x6b91_5675_59cd_5f5b, 0x8b59_2465_45e5_c582, 0x35ec_e8c0_4127_f5ce],
 ];
 
 /// Stücke des Walds mit der Zahl ihrer Spielarten (0 = ein Stück ohne Nummer).
@@ -195,7 +195,10 @@ fn protocol(batch: &Batch, names: &[String], out: &mut String) {
         if let Kind::Paint(_) = r.kind {
             let at = r.first as usize..(r.first + r.count) as usize;
             for p in &batch.paint_calls()[at] {
-                p.rows.iter().flatten().for_each(|v| n(out, *v));
+                // Die letzte Reihe ist der Umhang (B-1373); im Wald trägt niemand einen
+                let [drawn @ .., cloth] = &p.rows;
+                assert_eq!(*cloth, [0.0; 4]);
+                drawn.iter().flatten().for_each(|v| n(out, *v));
             }
         }
         out.push('\n');
@@ -264,7 +267,9 @@ fn wald_zeichnet_genau_wie_vor_der_teilung() {
     let mut got = [[0; 3]; 4];
     for (h, (row, wd)) in got.iter_mut().zip(&hours).enumerate() {
         for (i, xs) in [&[28.0][..], &[66.0], &[28.0, 66.0]].into_iter().enumerate() {
-            let (sum, text) = seal(wd, xs);
+            // Gegenden und Wahrzeichen (B-1393, B-1394) liegen über dem Wald; ihr Siegel ist der Vergleich in `regions_tests.rs`
+            let forest = k3c_data::painted_tables::with_table;
+            let (sum, text) = forest("forest", Ok(super::regions_testutil::plain("forest")), || seal(wd, xs));
             row[i] = sum;
             assert!(
                 text.contains("landschaft/ufer") && text.len() > 20_000,

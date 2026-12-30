@@ -11,7 +11,7 @@ use crate::economy::nearest;
 use crate::enemies::BODY;
 use crate::state::common::{apply_damage, outer_wall};
 use crate::state::island_ref::IslandRef;
-use crate::state::{World, WorldValues};
+use crate::state::{Troop, World, WorldValues};
 
 /// Go: `warriorPost`: innen vor der äußersten gebauten Mauer der Seite (das Tor, B-652); ohne Mauer wie ein
 /// Bogenschütze ohne Mauer. `front` ist der Ort, von dem aus der Krieger am Posten zuschlägt: die Sperre selbst, damit
@@ -47,6 +47,9 @@ fn old_post(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, 
 /// Position. Mit nativen Regeln steht er neben den anderen (`post`): Er schlägt zu, wen er selbst erreicht, sonst wen er
 /// von der Front der Reihe aus erreicht.
 pub fn step_warrior(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti: usize, dt: f64) {
+    if v.native_rules && super::ninja::fetch_katana(w, v, isl, ti, dt) {
+        return;
+    }
     let from = if v.native_rules {
         post::go(w, v, isl, ti, dt);
         [w.troops[ti].x, effect_x(&w.troops[ti])]
@@ -58,11 +61,37 @@ pub fn step_warrior(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti:
     if t.cooldown > 0.0 {
         return;
     }
+    hit(w, v, ti, from);
+}
+
+/// Reichweite, Schaden und Pause eines Nahkämpfers.
+pub(super) struct Blow {
+    pub reach: f64,
+    pub damage: f64,
+    pub pause: f64,
+}
+
+pub(super) fn blow(w: &World, v: &WorldValues, t: &Troop) -> Blow {
     let fallback = TroopData::default();
     let d = v.troops.get(t.data_kind()).unwrap_or(&fallback);
-    let (range, damage, rate) = (d.range, d.damage, d.attacks_per_second);
-    let damage = damage * crate::hermit::bonus::damage_factor(w); // RU62.10: Dojo
-    let reach = range + BODY + 0.1;
+    Blow {
+        reach: d.range + BODY + 0.1,
+        // RU62.10: Dojo des Einsiedlers, B-1418: Helden
+        damage: d.damage
+            * crate::hermit::bonus::damage_factor(w)
+            * crate::building::round_table::damage_factor(w, v, t),
+        pause: 1.0 / d.attacks_per_second,
+    }
+}
+
+/// Schlägt mit nativen Regeln zu, von sich aus oder von der Front der Reihe.
+pub(super) fn slash(w: &mut World, v: &WorldValues, ti: usize) {
+    let from = [w.troops[ti].x, effect_x(&w.troops[ti])];
+    hit(w, v, ti, from);
+}
+
+fn hit(w: &mut World, v: &WorldValues, ti: usize, from: [f64; 2]) {
+    let Blow { reach, damage, pause } = blow(w, v, &w.troops[ti]);
     let target = if v.native_rules {
         strike(w, v, from, reach)
     } else {
@@ -72,5 +101,5 @@ pub fn step_warrior(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, ti:
         return;
     };
     apply_damage(w, id, damage);
-    w.troops[ti].cooldown = 1.0 / rate;
+    w.troops[ti].cooldown = pause;
 }

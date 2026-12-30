@@ -7,7 +7,6 @@ use k3c_platform::{Affine, Canvas, TexId};
 use super::Hud;
 use super::draw::screen_at;
 use super::drawsign::BarLook;
-use super::fonts::{PAPER_C, Rgba};
 use super::icons::ICON_ANIM;
 use super::layout::*;
 use super::leanplace::*;
@@ -21,8 +20,7 @@ use crate::art::gilt::{self, EMBER, GILT, Tones};
 use crate::art::{Font, LINE_SPACING};
 use crate::view::cell::Cell;
 
-/// Farbe längerer Texte: warmes Papierweiß; Zahlen und Titel tragen Metall.
-pub const INK: Rgba = PAPER_C;
+pub use crate::art::ink::INK;
 /// Der ganze Beutel als Bild, wenn das Blatt der Anzeige fehlt.
 const PURSE_ASSET: &str = "icons/geldsack";
 /// Gemalte Rohstoffe in der Reihenfolge von `RESOURCE_ORDER`.
@@ -169,6 +167,7 @@ impl Hud {
             tip.map_or(Rect::default(), |s| s.at),
             king_rect(c, king, k),
             radar_rect(c, k),
+            st.board.spot.filter(|_| st.board.shows()).unwrap_or_default(),
         ];
         let (pl, px) = self.lean_place(st, c, k, (f.as_deref(), title.as_deref()), &rows, &taken);
         let lag = st.lean.lag(self.now);

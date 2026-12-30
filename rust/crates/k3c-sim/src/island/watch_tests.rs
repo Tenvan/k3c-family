@@ -97,7 +97,7 @@ fn sides(w: &World, warrior: bool) -> [usize; 2] {
     [-1.0, 1.0].map(|s| {
         w.troops
             .iter()
-            .filter(|t| is_kind(t, warrior) && troop_side(w, t) == s)
+            .filter(|t| is_kind(t, warrior) && home_side(w, t) == s)
             .count()
     })
 }

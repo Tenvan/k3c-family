@@ -1,0 +1,52 @@
+{
+  "notes": "B-1432: Namen und kurze Zwecke der Gebäude und Bauplätze, deutsch und englisch, einzige Quelle für die Tafel und die Meldungen des Spiels (k3c-game/src/props/building_texts.rs) und die Vorschau (tools/preview/buildings.ts). `purpose` muss auf der Tafel in zwei Zeilen passen, `gain` (was der Bau bringt) in eine; {n} ist der Wert aus buildings.json (Leben der Stufe, Kämpfer je Kaserne, Heilung je Sekunde, Gäste je Morgen, Bäume), Zahlen gehören dorthin. Der deutsche Name gleicht buildings.json › name. `castle` nennt die Burg je Hub-Stufe. `mounts` nennt die Reittiere nach ihrer Kennung in mounts.json; ihre Fähigkeit beschreibt das Spiel aus den Werten dort (props/board_mount.rs, B-1433). `dojo` und `shrine` sind die Bauwerke der Einsiedler (hermits.json › building).",
+  "buildings": {
+    "foundation": { "name": { "de": "Burg gründen", "en": "Found a castle" }, "purpose": { "de": "Hier beginnt deine Siedlung auf dieser Insel.", "en": "Your settlement on this island begins here." }, "gain": { "de": "erstes Lagerfeuer", "en": "first campfire" } },
+    "castle": { "name": { "de": "Burg", "en": "Castle" }, "purpose": { "de": "Herz der Siedlung. Schaltet neue Bauplätze frei.", "en": "Heart of your town. Unlocks new building sites." }, "gain": { "de": "neue Bauplätze", "en": "new building sites" } },
+    "wall": { "name": { "de": "Mauer", "en": "Wall" }, "purpose": { "de": "Hält Gegner auf. Jede Stufe hält mehr aus.", "en": "Stops enemies. Every level is tougher." }, "gain": { "de": "hält {n} aus", "en": "{n} hit points" } },
+    "tower": { "name": { "de": "Turm", "en": "Tower" }, "purpose": { "de": "Platz für Bogenschützen mit mehr Reichweite.", "en": "Room for archers, with a longer range." }, "gain": { "de": "hält {n} aus", "en": "{n} hit points" } },
+    "workshop": { "name": { "de": "Werkstatt", "en": "Workshop" }, "purpose": { "de": "Werkzeuggürtel machen Bürger zu Handwerkern.", "en": "Tool belts turn citizens into craftsmen." }, "gain": { "de": "fertigt Gürtel", "en": "makes tool belts" } },
+    "bowyer": { "name": { "de": "Bogner", "en": "Bowyer" }, "purpose": { "de": "Bögen machen Bürger zu Bogenschützen.", "en": "Bows turn citizens into archers." }, "gain": { "de": "fertigt Bögen", "en": "makes bows" } },
+    "storage": { "name": { "de": "Lager", "en": "Storage" }, "purpose": { "de": "Lagert Holz, Stein und Erz für alle Bauten.", "en": "Keeps wood, stone and ore for all buildings." }, "gain": { "de": "mehr Vorrat", "en": "more supplies" } },
+    "nursery": { "name": { "de": "Baumschule", "en": "Tree nursery" }, "purpose": { "de": "Pflanzt neue Bäume, wo der Wald gerodet ist.", "en": "Plants new trees where the forest was cleared." }, "gain": { "de": "{n} neue Bäume", "en": "{n} new trees" } },
+    "barracks": { "name": { "de": "Kaserne", "en": "Barracks" }, "purpose": { "de": "Hier wohnen Kämpfer, du kannst mehr halten.", "en": "Houses fighters, so you can keep more of them." }, "gain": { "de": "{n} Kämpfer mehr", "en": "{n} more fighters" } },
+    "stairsUp": { "name": { "de": "Treppe hoch", "en": "Stairs up" }, "purpose": { "de": "Führt auf die Ebene darüber.", "en": "Leads to the level above." }, "gain": { "de": "Weg nach oben", "en": "a way up" } },
+    "stairsDown": { "name": { "de": "Treppe runter", "en": "Stairs down" }, "purpose": { "de": "Führt auf die Ebene darunter.", "en": "Leads to the level below." }, "gain": { "de": "Weg in die Tiefe", "en": "a way down" } },
+    "tavern": { "name": { "de": "Taverne", "en": "Tavern" }, "purpose": { "de": "Lockt Landstreicher an, die du anheuern kannst.", "en": "Draws in vagrants that you can hire." }, "gain": { "de": "jeden Morgen {n} Gast", "en": "{n} guest a morning" } },
+    "healer": { "name": { "de": "Heilplatz", "en": "Healer" }, "purpose": { "de": "Heilt dich und deine Leute in der Nähe.", "en": "Heals you and your people nearby." }, "gain": { "de": "heilt {n} je Sekunde", "en": "heals {n} a second" } },
+    "smithy": { "name": { "de": "Schmiede", "en": "Smithy" }, "purpose": { "de": "Schwerter machen Bürger zu Kriegern.", "en": "Swords turn citizens into warriors." }, "gain": { "de": "fertigt Schwerter", "en": "makes swords" } },
+    "sphinx": { "name": { "de": "Sphinx", "en": "Sphinx" }, "purpose": { "de": "Jagt einmal je Nacht die vorderste Welle zurück.", "en": "Drives back the front wave once a night." }, "gain": { "de": "einmal je Nacht", "en": "once a night" } },
+    "nileGauge": { "name": { "de": "Nilpegel", "en": "Nile gauge" }, "purpose": { "de": "Zeigt die Tage bis zur Flut. Danach trägt die Baumschule doppelt.", "en": "Shows the days to the flood. After it the nursery yields double." }, "gain": { "de": "doppelte Ernte nach der Flut", "en": "double harvest after a flood" } },
+    "sunTemple": { "name": { "de": "Sonnentempel", "en": "Sun temple" }, "purpose": { "de": "Lädt am Tag und verbrennt nachts den ersten starken Gegner.", "en": "Charges by day and burns the first strong enemy at night." }, "gain": { "de": "ein Strahl je Nacht", "en": "one beam per night" } },
+    "drumTower": { "name": { "de": "Trommelturm", "en": "Drum tower" }, "purpose": { "de": "Ruft alle Truppen im Laufschritt zur bedrohten Seite.", "en": "Calls all troops to the threatened side at a run." }, "gain": { "de": "alle auf eine Seite", "en": "everyone to one side" } },
+    "teaHouse": { "name": { "de": "Teehaus", "en": "Tea house" }, "purpose": { "de": "Rastende heilen schneller. Ab und zu kommt ein Meister.", "en": "Resting troops heal faster. Now and then a master visits." }, "gain": { "de": "Meister als Held", "en": "a master as hero" } },
+    "swordStone": { "name": { "de": "Schwert im Stein", "en": "Sword in the stone" }, "purpose": { "de": "Im Blutmond hat jeder Monarch einen Versuch.", "en": "Each monarch may try once per blood moon." }, "gain": { "de": "Königsschwert für eine Nacht", "en": "king's sword for a night" } },
+    "roundTable": { "name": { "de": "Tafelrunde", "en": "Round table" }, "purpose": { "de": "Macht Krieger zu Helden. Jeder stärkt die anderen.", "en": "Turns warriors into heroes. Each strengthens the others." }, "gain": { "de": "starke Helden", "en": "strong heroes" } },
+    "wizardTower": { "name": { "de": "Zauberturm", "en": "Wizard tower" }, "purpose": { "de": "Zeigt am Abend, von wo die stärkste Welle kommt.", "en": "Shows at dusk where the strongest wave comes from." }, "gain": { "de": "Richtung der Welle", "en": "direction of the wave" } },
+    "ninjaDojo": { "name": { "de": "Ninja-Dojo", "en": "Ninja dojo" }, "purpose": { "de": "Katanas machen Krieger zu Ninjas.", "en": "Katanas turn warriors into ninjas." }, "gain": { "de": "fertigt Katanas", "en": "makes katanas" } },
+    "armory": { "name": { "de": "Rüstkammer", "en": "Armory" }, "purpose": { "de": "Rüstungen machen Kämpfer zur Elite.", "en": "Armor turns fighters into elites." }, "gain": { "de": "fertigt Rüstungen", "en": "makes armor" } },
+    "ship": { "name": { "de": "Schiff", "en": "Ship" }, "purpose": { "de": "Bringt dich und deine Leute zur nächsten Insel.", "en": "Takes you and your people to the next island." }, "gain": { "de": "bereit zur Fahrt", "en": "ready to sail" } },
+    "dojo": { "name": { "de": "Dojo", "en": "Dojo" }, "purpose": { "de": "Der Schwertschmied macht deine Kämpfer stärker.", "en": "The swordsmith makes your fighters stronger." }, "gain": { "de": "mehr Schaden", "en": "more damage" } },
+    "shrine": { "name": { "de": "Schrein", "en": "Shrine" }, "purpose": { "de": "Die Priesterin heilt morgens deine Mauern.", "en": "The priestess mends your walls at dawn." }, "gain": { "de": "heilt Mauern", "en": "mends walls" } }
+  },
+  "castle": [
+    { "de": "Holzburg", "en": "Wooden castle" },
+    { "de": "Steinburg", "en": "Stone castle" },
+    { "de": "Kupferburg", "en": "Copper castle" },
+    { "de": "Eisenburg", "en": "Iron castle" },
+    { "de": "Kristallburg", "en": "Crystal castle" }
+  ],
+  "mounts": {
+    "sengokuHorse": { "de": "Rappe", "en": "Black Horse" },
+    "camel": { "de": "Kamel", "en": "Camel" },
+    "pegasus": { "de": "Pegasus", "en": "Pegasus" },
+    "whiteHorse": { "de": "Schimmel", "en": "White Horse" },
+    "stag": { "de": "Hirsch", "en": "Stag" },
+    "unicorn": { "de": "Einhorn", "en": "Unicorn" },
+    "elephant": { "de": "Elefant", "en": "Elephant" },
+    "whiteWolf": { "de": "Weißer Wolf", "en": "White Wolf" },
+    "wolf": { "de": "Reitwolf", "en": "Riding Wolf" },
+    "hellhound": { "de": "Höllenhund", "en": "Hellhound" },
+    "nightmare": { "de": "Albtraum", "en": "Nightmare" }
+  }
+}

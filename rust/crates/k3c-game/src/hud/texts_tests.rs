@@ -9,8 +9,8 @@ use crate::view::settings::{DEFAULT_LANGUAGE, LANGUAGE_ENGLISH};
 fn tabellen_sind_sortiert_und_gleich_gross() {
     use super::texts_de::TEXTS_DE;
     use super::texts_en::TEXTS_EN;
-    assert_eq!(TEXTS_DE.len(), 242);
-    assert_eq!(TEXTS_EN.len(), 242);
+    assert_eq!(TEXTS_DE.len(), 200);
+    assert_eq!(TEXTS_EN.len(), 200);
     for t in [TEXTS_DE, TEXTS_EN] {
         assert!(t.windows(2).all(|w| w[0].0 < w[1].0), "Schlüssel nicht aufsteigend");
     }
@@ -18,10 +18,10 @@ fn tabellen_sind_sortiert_und_gleich_gross() {
 
 #[test]
 fn tr_deutsch_englisch_und_rueckfall() {
-    assert_eq!(tr(DEFAULT_LANGUAGE, "site.wall"), "Mauer");
-    assert_eq!(tr(LANGUAGE_ENGLISH, "site.wall"), "Wall");
+    assert_eq!(tr(DEFAULT_LANGUAGE, "event.raid"), "Überfall");
+    assert_eq!(tr(LANGUAGE_ENGLISH, "event.raid"), "Raid");
     // jede andere Sprache: Deutsch
-    assert_eq!(tr("fr", "site.wall"), "Mauer");
+    assert_eq!(tr("fr", "event.raid"), "Überfall");
     // fehlender Schlüssel: der Schlüssel selbst
     assert_eq!(tr(DEFAULT_LANGUAGE, "gibt.es.nicht"), "gibt.es.nicht");
     assert_eq!(tr(LANGUAGE_ENGLISH, "gibt.es.nicht"), "gibt.es.nicht");
@@ -33,10 +33,10 @@ fn tr_deutsch_englisch_und_rueckfall() {
 
 #[test]
 fn has_und_name_of() {
-    assert!(has("site.wall"));
-    assert!(!has("site.nichts"));
-    assert_eq!(name_of(LANGUAGE_ENGLISH, "site", "tower", "x"), "Tower");
-    assert_eq!(name_of(DEFAULT_LANGUAGE, "site", "nichts", "Rückfall"), "Rückfall");
+    assert!(has("event.raid"));
+    assert!(!has("event.nichts"));
+    assert_eq!(name_of(LANGUAGE_ENGLISH, "prof", "craftsman", "x"), "Craftsman");
+    assert_eq!(name_of(DEFAULT_LANGUAGE, "prof", "nichts", "Rückfall"), "Rückfall");
 }
 
 #[test]

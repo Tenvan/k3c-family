@@ -71,6 +71,25 @@ fn eine_befreite_seite_gibt_ihre_leute_ab() {
     assert!(n.iter().max() <= n.iter().min().map(|m| m + 1).as_ref(), "{n:?}");
 }
 
+/// B-1418: Der Ruf der Trommel verlegt niemanden auf Dauer: Die Verteilung zählt weiter nach der eigenen Seite.
+#[test]
+fn die_trommel_aendert_die_verteilung_nicht() {
+    let mut isl = island();
+    run(&mut isl, 150);
+    let homes = |isl: &Island| -> Vec<(i64, f64)> {
+        isl.stages
+            .iter()
+            .flat_map(|w| w.troops.iter().map(|t| (t.id, t.anchor_x)))
+            .collect()
+    };
+    let before = homes(&isl);
+    for w in &mut isl.stages {
+        (w.special.drum_side, w.special.drum_left) = (1.0, 20.0);
+    }
+    run(&mut isl, 20);
+    assert_eq!(homes(&isl), before);
+}
+
 /// Unter Tage mit nur einer Mauer bleibt niemand auf der offenen Seite hängen.
 #[test]
 fn unten_zieht_die_offene_seite_zur_mauer() {
@@ -84,5 +103,5 @@ fn unten_zieht_die_offene_seite_zur_mauer() {
     w.troops.push(t);
     run(&mut isl, 150);
     let w = &isl.stages[1];
-    assert!(w.troops.iter().all(|t| troop_side(w, t) < 0.0));
+    assert!(w.troops.iter().all(|t| home_side(w, t) < 0.0));
 }

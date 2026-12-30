@@ -30,14 +30,12 @@ pub const SAVE_VERSION: i64 = 1;
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SaveGame {
-    #[serde(rename = "version")]
     pub version: i64,
     /// Gleiche ID = gleiches Spiel.
     #[serde(rename = "campaignId")]
     pub campaign_id: String,
     #[serde(rename = "savedAt")]
     pub saved_at: String,
-    #[serde(rename = "seed")]
     pub seed: String,
     #[serde(rename = "depth")]
     pub depth: i64,
@@ -47,9 +45,7 @@ pub struct SaveGame {
     pub time: f64,
     #[serde(rename = "skillPoints")]
     pub skill_points: i64,
-    #[serde(rename = "players")]
     pub players: Vec<PlayerSave>,
-    #[serde(rename = "hubs")]
     pub hubs: Vec<HubSave>,
 }
 
@@ -61,13 +57,10 @@ pub struct HubSave {
     pub depth: i64,
     #[serde(rename = "castleHp")]
     pub castle_hp: f64,
-    #[serde(rename = "stock")]
     pub stock: Stock,
-    #[serde(rename = "wave")]
     pub wave: i64,
     #[serde(rename = "aggression")]
     pub aggression: Option<f64>,
-    #[serde(rename = "sites")]
     pub sites: Vec<SiteSave>,
     /// Hub-Stufe (0 = 1) und ein laufender Hub-Ausbau an der Burg, beide optional.
     #[serde(rename = "hubLevel", skip_serializing_if = "is_zero_i64")]
@@ -128,6 +121,9 @@ pub struct HubSave {
     /// B-1501: Lager, die schon Wächter-Bäume verloren haben, mit den stehenden.
     #[serde(rename = "campGuards", default, skip_serializing_if = "Vec::is_empty")]
     pub camp_guards: Vec<crate::unit::camp_guard::CampGuards>,
+    /// B-1418: Zustand der besonderen Bauten.
+    #[serde(skip_serializing_if = "super::special::SpecialState::is_empty")]
+    pub special: super::special::SpecialState,
 }
 
 /// Go: `PlayerSave`, das Gold eines Spielerplatzes.
@@ -162,6 +158,9 @@ pub struct TroopSave {
     /// Auf Besorgung an der Oberfläche (B-1392): Index der Herkunftsstufe + 1 wie `Troop::errand_from`.
     #[serde(rename = "errandFrom", skip_serializing_if = "is_zero_i64")]
     pub errand_from: i64,
+    /// B-1418: Held, Art seines Baus.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub hero: String,
 }
 
 /// B-1469: Anfang ohne Burg (`unfounded`, `paid` Münzen am Schild) und das Startkapital am Platz.
@@ -344,6 +343,7 @@ pub fn hub_save(w: &World, base: &Fresh) -> HubSave {
     (h.fallen, h.camps_gone) = (w.fallen.clone(), w.camps_gone.clone());
     h.camp_guards = crate::unit::camp_guard::save_guards(w);
     h.shields = w.combat.shields + count_fetching(w);
+    h.special = w.special.saved();
     h
 }
 

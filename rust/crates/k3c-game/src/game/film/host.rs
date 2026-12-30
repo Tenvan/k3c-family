@@ -5,6 +5,7 @@ use k3c_platform::{Canvas, InputState, Key, PadButton, Rect, log};
 
 use super::{Film, Phase, curtain};
 use crate::game::{Game, layout};
+use crate::view::cell::Camera;
 use crate::view::frame::{Scenery, Stage, Tone};
 use crate::view::screen::{Ground, Z_VEIL};
 
@@ -32,6 +33,10 @@ impl Game {
 
     /// Meldet, ob der Film das Bild und die Eingabe hat (das Menü wartet); eine Taste beendet ihn.
     pub(in crate::game) fn film_rolls(&mut self) -> bool {
+        if self.tale.is_some() {
+            let pressed = any_pressed(&self.raw_input);
+            return self.hear_tale(pressed);
+        }
         if self.sim.active() {
             return false;
         }
@@ -48,6 +53,11 @@ impl Game {
         true
     }
 
+    /// Der Film im Bild: das Intro der Welt, sonst Startfilm und Kulisse.
+    fn shown_film(&self) -> Option<&Film> {
+        self.tale.as_ref().map(|p| &p.film).or(self.film.as_ref())
+    }
+
     /// Räumt die Welt des Films aus dem Frame (Anfang des Takts).
     pub(in crate::game) fn strike_set(&mut self) {
         if self.frame.scenery != Scenery::None {
@@ -55,11 +65,14 @@ impl Game {
             self.frame.stages.clear();
             self.frame.seats.clear();
             self.frame.events.clear();
+            self.frame.voice = None;
+            self.strike_tale();
         }
     }
 
     /// Rechnet den Takt des Films und trägt seine Welt in den Frame ein; mit laufendem Spiel ruht er.
     pub(in crate::game) fn raise_set(&mut self) {
+        self.raise_tale();
         let missing = self.film_set_missing();
         let Some(film) = self.film.as_mut() else {
             return;
@@ -85,14 +98,19 @@ impl Game {
         if self.frame.scenery == Scenery::None {
             return;
         }
-        let Some(film) = self.film.as_ref() else {
+        let Some(film) = self.shown_film() else {
             return;
         };
         let n = self.frame.cells.len();
-        for i in 0..n {
-            let mut c = self.frame.cells[i];
-            c.camera.scale = layout::scale_n(&c, n);
-            self.frame.cells[i].camera = film.camera(&self.frame, &c, alpha);
+        let views: Vec<Camera> = (self.frame.cells.iter())
+            .map(|c| {
+                let mut c = *c;
+                c.camera.scale = layout::scale_n(&c, n);
+                film.camera(&self.frame, &c, alpha)
+            })
+            .collect();
+        for (c, view) in self.frame.cells.iter_mut().zip(views) {
+            c.camera = view;
         }
     }
 
@@ -122,10 +140,16 @@ impl Game {
         !self.frame.stages.is_empty() && self.frame.stages.iter().all(shown)
     }
 
+    /// Ob die Blende über Menü bzw. Spiel liegt (`draw_cover`) statt nur über dem Filmbild.
+    fn covers(&self) -> bool {
+        let opens = self.frame.scenery == Scenery::None && self.tale.is_some(); // das Spiel nach dem Intro der Welt
+        opens || self.frame.scenery == Scenery::Menu
+    }
+
     /// Zeichnet die Blende der Kulisse über das Menü.
     pub(in crate::game) fn draw_cover(&self, c: &mut dyn Canvas) {
-        let veil = self.film.as_ref().map_or(0.0, Film::cover);
-        if self.frame.scenery == Scenery::Menu && veil > 0.0 {
+        let veil = self.shown_film().map_or(0.0, Film::cover);
+        if self.covers() && veil > 0.0 {
             let (w, h) = c.size();
             c.layer(Z_VEIL);
             #[allow(clippy::cast_possible_truncation)]
@@ -143,9 +167,11 @@ impl Game {
         if self.frame.scenery == Scenery::None {
             return;
         }
-        if let Some(film) = self.film.as_ref() {
+        if let Some(film) = self.shown_film() {
+            // im letzten Takt eines Intros steht noch der Film im Bild: Dann ist die ganze Blende seine
+            let veil = film.veil() - if self.covers() { film.cover() } else { 0.0 };
             let mut lib = self.parts.art.as_ref().map(|l| l.borrow_mut());
-            curtain::draw(film, c, lib.as_deref_mut(), &self.frame.settings.language);
+            curtain::draw(film, veil, c, lib.as_deref_mut(), &self.frame.settings.language);
         }
     }
 }

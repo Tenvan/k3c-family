@@ -59,7 +59,8 @@ pub fn step_attack(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     let ev = json!({"from": pid, "x": unit_x(px), "hit": target.is_some()});
     emit(w, "strike", event(ev));
     if let Some(id) = target {
-        let damage = a.damage * damage_mult_of(w, v, pi, false);
+        let sword = crate::building::king_sword::strike_factor(w, v, &w.players[pi]); // B-1418
+        let damage = a.damage * damage_mult_of(w, v, pi, false) * sword;
         apply_damage(w, id, damage);
     }
 }

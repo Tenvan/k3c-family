@@ -42,6 +42,7 @@ impl Room {
             })
             .collect();
         self.sync_free();
+        self.sync_companions();
         self.pause_tick(env);
         if let Some(f) = &mut self.before_step {
             f();

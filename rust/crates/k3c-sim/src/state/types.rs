@@ -85,6 +85,9 @@ pub struct Player {
     /// Sekunden, die das Reittier am Stück grast (B-1547); nur im Lauf, nicht im Spielstand.
     #[serde(skip)]
     pub graze_for: f64,
+    /// Er galoppiert in diesem Takt (B-1423, nur native Regeln); ohne JSON.
+    #[serde(skip)]
+    pub galloping: bool,
     /// Galopp gesperrt, bis die Ausdauer wieder `resumeAt` erreicht (AU1).
     #[serde(rename = "exhausted", skip_serializing_if = "is_false")]
     pub exhausted: bool,
@@ -122,6 +125,11 @@ pub struct Player {
     /// Er war seither hinter dem Tor; ohne JSON.
     #[serde(skip)]
     pub banner_out: bool,
+    /// Nacht des letzten Versuchs am Schwert im Stein (B-1418) und ob er gelang; ob er es noch führt, sagt `king_sword::is_held`.
+    #[serde(rename = "swordNight", skip_serializing_if = "is_zero_i64")]
+    pub sword_night: i64,
+    #[serde(rename = "kingSword", skip_serializing_if = "is_false")]
+    pub king_sword: bool,
 }
 
 /// Eine Münze am Boden.
@@ -139,6 +147,9 @@ pub struct Coin {
     /// Münze aus einem Treffer auf den Monarchen.
     #[serde(rename = "loot", skip_serializing_if = "is_false")]
     pub loot: bool,
+    /// Zurückgegebene Anzahlung (B-1333): kein Wurf für andere, ein Begleiter lässt sie seinem Monarchen; ohne JSON.
+    #[serde(skip)]
+    pub returned: bool,
     /// Fontäne: Die Münze startet bei `launch_at` an `from_x`, fliegt im Bogen nach `x`, aufsammelbar ab `lands_at`.
     #[serde(rename = "fromX", skip_serializing_if = "is_zero_f64")]
     pub from_x: f64,
@@ -258,6 +269,12 @@ pub struct Troop {
     /// Platz, an dem die Figur steht oder stehen wird (B-1396, `unit::spot`, nur native Regeln); ohne JSON.
     #[serde(skip)]
     pub spot: crate::unit::spot::Spot,
+    /// Ninja im Versteck (B-1431, `unit::ninja`): Gegner bemerken ihn nicht. Nach dem Laden stellt ihn der erste Takt wieder her.
+    #[serde(rename = "hidden", skip_serializing_if = "is_false")]
+    pub hidden: bool,
+    /// Held (B-1418): die Art des Baus, der ihn dazu gemacht hat (`building::round_table`), leer = keiner.
+    #[serde(rename = "hero", skip_serializing_if = "String::is_empty")]
+    pub hero: String,
 }
 
 /// Die Grundfigur (FG1.1/B-1199): Landstreicher und Bauer sind beide `citizen`; `Troop::wild` trennt sie.

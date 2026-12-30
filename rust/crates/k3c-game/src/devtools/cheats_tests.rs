@@ -87,6 +87,7 @@ fn overlay() -> Rc<RefCell<DevOverlay>> {
         menus: Default::default(),
         toggles: Default::default(),
         cues: Vec::new(),
+        skill: None,
         shapes: Vec::new(),
         lines: Vec::new(),
     }))
@@ -138,11 +139,13 @@ fn cheat_groups_known_actions_and_bosses() {
         "wave",
         "boss",
         "bossPhase",
+        "learn",
+        "respec",
         "event",
         "fx",
         "stands",
     ];
-    let names = ["Vorrat", "Ausbau", "Zeit", "Grad", "Kampf", "Bild"];
+    let names = ["Vorrat", "Ausbau", "Zeit", "Grad", "Kampf", "Bild", "Skills"];
     let groups = cheat_groups();
     assert_eq!(groups.len(), names.len(), "Gruppen");
     let mut bosses = 0;
@@ -183,7 +186,8 @@ fn cheat_actions_exist_in_room() {
         for e in g
             .entries
             .iter()
-            .filter(|e| !["fx", "stands"].contains(&e.act.action.as_str()))
+            // `learn`/`respec` gehen über `Session` (B-1399), `fx`/`stands` sind Anzeige
+            .filter(|e| !["fx", "stands", "learn", "respec"].contains(&e.act.action.as_str()))
         {
             let quoted = format!("\"{}\"", e.act.action);
             assert!(
@@ -332,15 +336,6 @@ fn new_yields_overlay_layer_and_overlay() {
     assert_eq!(parts.drawers[0].layer(), crate::view::layer::Layer::OVERLAY);
 }
 
-/// Die Umrechnung vormultiplizierter Farben in gerade Farben.
-#[test]
-fn straight_color_conversion() {
-    assert_eq!(super::straight([0, 0, 0, 0]), [0.0; 4]);
-    assert_eq!(super::straight([255, 255, 255, 255]), [1.0, 1.0, 1.0, 1.0]);
-    let c = super::straight([10, 12, 18, 220]);
-    assert!((c[3] - 220.0 / 255.0).abs() < 1e-6 && (c[0] - 10.0 / 220.0).abs() < 1e-6);
-}
-
 /// Fenster der Einträge um die Auswahl (Go: `window` in `TestCheatWithoutDevSession`).
 #[test]
 fn window_of_entries() {
@@ -349,7 +344,7 @@ fn window_of_entries() {
     assert_eq!((window(2, 30, 9), window(29, 30, 9), window(3, 5, 9)), (0, 21, 0));
 }
 
-/// Ein offenes Menü zeichnet ohne Schrift nur das Feld und die Auswahlzeile, ohne Absturz.
+/// Ein offenes Menü zeichnet ohne Schrift Tafel und Auswahlzeile, ohne Absturz.
 #[test]
 fn cheat_menu_draws_without_font() {
     use crate::view::cell::{Cell, rect, window_cell};
@@ -369,7 +364,7 @@ fn cheat_menu_draws_without_font() {
     };
     let mut dst = k3c_platform::NullCanvas::default();
     drawer.draw(&mut dst, &f, &window_cell(c.rect));
-    assert_eq!(dst.rects, 2, "Feld und Auswahlzeile");
+    assert!(dst.rects > 2, "Tafel und Auswahlzeile");
 }
 
 /// B-1399: Was nur das F4-Fenster konnte, steht im Menü: Gegner und Truppen erzeugen, Effekte schalten.

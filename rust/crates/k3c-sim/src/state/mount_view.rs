@@ -1,8 +1,8 @@
 //! Zustand des Reittier-Gatters für die Anzeige (RU62.8, B-970; Quelle `mounts/`). `World::mount_gate` trägt das Gatter
-//! nur in der Oberflächen-Stufe einer Welt mit Welt-Reittier (data/mounts.json); sonst fehlt das Feld.
+//! der Stufe (Oberfläche: Tier der Welt, Tiefen: `depthMounts` in data/mounts.json); sonst fehlt das Feld.
 use serde::{Deserialize, Serialize};
 
-/// Das Gatter einer Insel: hier kauft ein Monarch das Welt-Reittier.
+/// Das Gatter einer Stufe: hier kauft ein Monarch das Welt-Reittier.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MountGate {
@@ -21,4 +21,14 @@ pub struct MountGate {
     /// Schlüssel der Grafik (`mounts` in data/paper.json).
     #[serde(rename = "sprite")]
     pub sprite: String,
+}
+
+/// Ein Stück Glut aus der Spur des Höllenhunds (B-1423); verbrennt nur Gegner. Steht in keinem Spielstand.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Ember {
+    pub x: f64,
+    pub radius: f64,
+    pub damage_per_second: f64,
+    pub seconds_left: f64,
 }

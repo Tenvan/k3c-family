@@ -6,6 +6,7 @@ use k3c_sim::island::chronicle::ChronicleEntry;
 use k3c_sim::state::{Event as SimEvent, Player, World};
 
 use super::cell::Cell;
+use super::companion::CompanionSeat;
 use super::devkeys::DevView;
 use super::input::DeviceID;
 use super::settings::Settings;
@@ -29,12 +30,16 @@ pub struct Frame {
     pub stages: Vec<Stage>,
     /// Plätze der lokalen Spieler, nach Player; Zelle i zeigt `seats[i]`
     pub seats: Vec<Seat>,
+    /// Begleiter der Spieler 3 und 4 mit ihrem Gerät (B-1333); sie haben keine Zelle
+    pub companions: Vec<CompanionSeat>,
     /// Ereignisse der Simulation seit dem letzten Frame, je genau einmal
     pub events: Vec<Event>,
     /// Ereignisse außerhalb der Simulation seit dem letzten Frame (Menü, Session, Geräte)
     pub cues: Vec<Cue>,
-    /// Der Satz, den das Intro gerade zeigt (B-1520); der Ton spricht ihn beim Wechsel einmal
+    /// Der Satz, den das Intro gerade zeigt (B-1520); der Ton spricht ihn beim Wechsel einmal und verstummt ohne ihn
     pub voice: Option<&'static str>,
+    /// Die Sätze, die der laufende Film noch spricht: Der Ton lädt sie vorher
+    pub script: Vec<&'static str>,
     /// Einstellungen (Session.SetSettings), auch ohne laufendes Spiel
     pub settings: Settings,
     /// verbundene Geräte ohne Platz, Reihenfolge wie Input (Beitritts-Hinweis im HUD)
@@ -80,6 +85,8 @@ pub enum Tone {
     Boss,
     /// Entwarnung, danach das Menüstück
     Ending,
+    /// das Fest der Welt mit eigenem Stück und Himmel (Intro einer Welt)
+    Feast,
 }
 
 /// Woher die Welt im Frame kommt (`game::film`).
@@ -216,6 +223,10 @@ pub enum CueKind {
     DeviceLost,
     /// Spieler steuert jetzt ein anderes Gerät (player und device gesetzt)
     Rebound,
+    /// Begleiter dazugekommen (player = sein Index 2 oder 3, device gesetzt)
+    CompanionJoined,
+    /// Begleiter gegangen oder sein Controller fehlt (player = sein Index, device gesetzt)
+    CompanionLeft,
 }
 
 /// Cue ist ein Ereignis außerhalb der Simulation, für Ton und Hinweise.

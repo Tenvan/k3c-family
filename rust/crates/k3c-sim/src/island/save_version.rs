@@ -13,7 +13,7 @@ pub const NATIVE_SAVE_VERSION: i64 = 16;
 /// Minor-Version: Jede Anpassung hebt den Stand um genau eine.
 pub const NATIVE_SAVE_MINOR: i64 = MINOR_STEPS.len() as i64;
 /// Patch-Version, ohne Wirkung auf das Laden.
-pub const NATIVE_SAVE_PATCH: i64 = 2;
+pub const NATIVE_SAVE_PATCH: i64 = 3;
 
 /// Passt die Felder eines Stands der Minor-Version `i` an die Version `i + 1` an (`i`: Stelle in der Liste).
 type MinorStep = fn(&mut Map<String, Value>);

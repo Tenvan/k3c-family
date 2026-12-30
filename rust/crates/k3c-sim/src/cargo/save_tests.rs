@@ -42,6 +42,7 @@ fn speichern_und_laden_mitten_im_beladen_erhaelt_fracht_und_auftraege() {
         id: "warrior".into(),
         amount: 1,
         hp: 9.0,
+        hero: "teaHouse".into(),
     });
     isl.cargo.orders.push(CrateOrder {
         resource: "wood".into(),

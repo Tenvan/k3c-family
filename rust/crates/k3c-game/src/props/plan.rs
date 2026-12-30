@@ -15,6 +15,7 @@ use super::decor_glow::Shine;
 use super::listen::StageInfo;
 use super::plan_board::Boards;
 use super::sites::Texts;
+use super::words::Lang;
 use crate::art::Painted;
 use crate::art::UNIT_PX;
 use crate::art::skins::{Skins, world_skins};
@@ -123,6 +124,12 @@ pub struct Planner {
     pub late: Vec<i64>,
     /// Lichter der Adern im Bild
     pub shine: Vec<Shine>,
+    /// Sprache der Schilder
+    pub lang: Lang,
+    /// Ort des Schilds, dessen Tafel für diesen König offen ist (`signs.rs`)
+    pub reading: Option<i64>,
+    /// Film oder Kulisse: Info-, Gatter- und Abbau-Schilder und Zahlstellen bleiben weg
+    pub bare: bool,
 }
 
 impl Planner {
@@ -143,6 +150,17 @@ impl Planner {
             boards: Boards::default(),
             late: Vec::new(),
             shine: Vec::new(),
+            lang: Lang::De,
+            reading: None,
+            bare: false,
+        }
+    }
+
+    /// Setzt die Sprache der Schilder.
+    pub fn speak(&mut self, lang: Lang) {
+        if self.lang != lang {
+            self.lang = lang;
+            self.texts.clear();
         }
     }
 
@@ -284,6 +302,9 @@ impl Planner {
         self.pickups(w, info, k, clock);
         self.gear(w, k);
         self.heaped_coins(w, k);
+        if !self.bare {
+            self.signs(w, info, k);
+        }
         self.combat(w, info, k, view);
         self.quote(w);
         self.dim(k);

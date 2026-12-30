@@ -12,12 +12,12 @@ use k3c_data::buildings::{BuildingData, Cost};
 use k3c_data::{Source, buildings, troops};
 use serde::Deserialize;
 
+use super::words::Lang;
+
 /// Die gelesenen Anzeige-Werte (Go: die Paket-Variablen `buildings`, `archerCost`, `rootsByBiom`, `depths`).
 #[derive(Default)]
 pub struct Values {
     pub buildings: BTreeMap<String, BuildingData>,
-    /// `name` je Platzart (`k3c_data::buildings::BuildingData` kennt das Feld nicht).
-    pub names: BTreeMap<String, String>,
     pub archer_cost: Cost,
     pub roots_by_biom: BTreeMap<String, i64>,
     pub depths: BTreeSet<i64>,
@@ -26,14 +26,14 @@ pub struct Values {
 /// `RESOURCE_ORDER` ist die feste Reihenfolge der Rohstoffe.
 pub const RESOURCE_ORDER: [&str; 5] = ["wood", "stone", "copper", "iron", "crystal"];
 
-/// `resource_name`: deutscher Name eines Rohstoffs (texts.de.ts › res.*).
-pub fn resource_name(r: &str) -> Option<&'static str> {
+/// `resource_name`: Name eines Rohstoffs (texts.de.ts › res.*).
+pub fn resource_name(lang: Lang, r: &str) -> Option<&'static str> {
     Some(match r {
-        "wood" => "Holz",
-        "stone" => "Stein",
-        "copper" => "Kupfer",
-        "iron" => "Eisen",
-        "crystal" => "Kristall",
+        "wood" => lang.say("Holz"),
+        "stone" => lang.say("Stein"),
+        "copper" => lang.say("Kupfer"),
+        "iron" => lang.say("Eisen"),
+        "crystal" => lang.say("Kristall"),
         _ => return None,
     })
 }
@@ -50,27 +50,12 @@ fn load(src: &Source) -> Values {
         .and_then(|t| t.get("archer").map(|a| a.cost.clone()))
         .unwrap_or_default();
     let (roots_by_biom, depths) = read_biomes(src);
-    let names = read(src, "buildings.json", |raw| {
-        serde_json::from_str::<BTreeMap<String, NameOnly>>(raw)
-            .map_err(|e| k3c_data::Fehler::Json(format!("data/buildings.json: {e}")))
-    })
-    .map(|m| m.into_iter().map(|(k, v)| (k, v.name)).collect())
-    .unwrap_or_default();
     Values {
         buildings,
-        names,
         archer_cost,
         roots_by_biom,
         depths,
     }
-}
-
-/// Nur der Anzeigename eines Eintrags aus data/buildings.json.
-#[derive(Deserialize, Default)]
-#[serde(default)]
-struct NameOnly {
-    #[serde(rename = "name", alias = "Name")]
-    name: String,
 }
 
 /// `read` liest eine Datei aus data/; Fehler landen im Log, das Ergebnis bleibt dann leer.
@@ -127,17 +112,6 @@ pub fn read_biomes(src: &Source) -> (BTreeMap<String, i64>, BTreeSet<i64>) {
 /// `building_level_count` ist die Zahl der `levels` eines Gebäudes in den Daten (0 ohne Eintrag).
 pub fn building_level_count(kind: &str) -> usize {
     values().buildings.get(kind).map_or(0, |b| b.levels.len())
-}
-
-/// `site_name` ist der Anzeigename einer Platzart (data/buildings.json › name; das Schiff steht dort nicht).
-pub fn site_name(kind: &str) -> String {
-    if let Some(n) = values().names.get(kind).filter(|n| !n.is_empty()) {
-        return n.clone();
-    }
-    if kind == "ship" {
-        return "Schiff".to_string();
-    }
-    kind.to_string()
 }
 
 /// `is_empty_cost`: Go prüft `len(cost) > 0` (Schlüssel vorhanden); die Struktur kennt nur Werte, ein Eintrag mit

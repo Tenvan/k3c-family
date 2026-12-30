@@ -16,7 +16,7 @@ impl Book for OnlyPieces {
         self.0.pieces(need)
     }
 
-    fn check(&self, _level: &str, _art: &Painted) -> Result<(), String> {
+    fn check(&self, _need: &Need, _art: &Painted) -> Result<(), String> {
         Ok(())
     }
 }

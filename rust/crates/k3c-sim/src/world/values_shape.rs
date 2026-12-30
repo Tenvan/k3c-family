@@ -162,7 +162,19 @@ const TROOP: &[Field] = &[
     ("UpgradeFrom", text),
     ("FetchEnemyDistance", float),
     ("FleeSpeedFactor", float),
+    ("Ambush", ambush),
 ];
+
+/// B-1431: liest nur die Sim (`state/ninja.rs`).
+fn ambush() -> Shape {
+    Shape::Struct(&[
+        ("StrikeFactor", float),
+        ("MinUnits", float),
+        ("MaxUnits", float),
+        ("QuietUnits", float),
+        ("HurtBelow", float),
+    ])
+}
 
 fn troop() -> Shape {
     Shape::Struct(TROOP)

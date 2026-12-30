@@ -22,21 +22,28 @@ use self::boss_ground::Pass;
 use self::listen::Infos;
 use self::painted::Works;
 use self::plan::Planner;
+use self::words::Lang;
 use crate::art::Library;
 use crate::art::brush::SIGNS;
 use crate::art::skins::{Probe, Rules, is_figure};
+use crate::view::board::Readings;
 use crate::view::cell::Cell;
-use crate::view::frame::Frame;
+use crate::view::frame::{Frame, Seat};
 use crate::view::layer::{Drawer, Layer, Listener};
 use crate::view::simview::{LiveSimView, SimView};
 
+pub mod board;
+mod board_mount;
+mod board_next;
+mod board_special;
 pub mod boss_ground;
+pub mod building_texts;
 pub mod buildings;
 pub mod coin_fountain;
 pub mod coin_heap;
 pub mod data;
 pub mod decor_glow;
-pub mod effects;
+pub mod dojo;
 pub mod late_loot;
 pub mod listen;
 pub mod nature;
@@ -58,9 +65,14 @@ pub mod plan_sites_cargo;
 pub mod plan_sites_gate;
 pub mod plan_sites_marks;
 mod rim;
+pub mod signs;
+pub mod signs_gate;
 pub mod sites;
+pub mod sword_pull;
 pub mod veins;
 mod waterline;
+pub mod wonders;
+pub mod words;
 
 #[cfg(test)]
 mod buildings_tests;
@@ -126,6 +138,7 @@ mod walls_tests;
 struct State {
     plan: Planner,
     infos: Infos,
+    readers: signs::Readers,
 }
 
 /// `Props` ist der Beitrag des Pakets: Drawer (`Layer::BUILDINGS`) und Listener.
@@ -133,6 +146,8 @@ pub struct Props {
     lib: Option<Rc<RefCell<Library>>>,
     view: Box<dyn SimView>,
     state: RefCell<State>,
+    /// Welches Schild jeder König liest; das HUD schreibt es fort (`board::SiteBoards`).
+    readings: Readings,
     /// Ein `Front`-Drawer ist angemeldet: Er zeichnet das Vordere des Boss-Gebiets über die Figuren.
     fronted: Flag<bool>,
 }
@@ -145,8 +160,26 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>, view: Box<dyn SimView>) -> Props {
         state: RefCell::new(State {
             plan: Planner::new(None),
             infos: Infos::default(),
+            readers: signs::Readers::default(),
         }),
         fronted: Flag::new(false),
+        readings: Readings::default(),
+    }
+}
+
+impl Props {
+    /// Dieselben Bauten, deren Schilder den Lesern in `readings` folgen.
+    pub fn with_readings(mut self, readings: Readings) -> Props {
+        self.readings = readings;
+        self
+    }
+
+    /// Für wen `plan` zeichnet: Platz seines Monarchen in `w.players` und das Schild, das er liest. Die Lesungen stehen unter
+    /// `Player::index`; auf verschiedenen Ebenen ist das nicht sein Platz in `w.players`.
+    fn face(&self, plan: &mut Planner, readers: &mut signs::Readers, (w, seat): (&World, Seat), clock: f64) {
+        plan.viewer = viewer_of(w, seat.monarch);
+        let sign = self.readings.of(seat.monarch);
+        plan.reading = readers.step(seat.player, sign, clock);
     }
 }
 
@@ -176,11 +209,13 @@ impl Drawer for Props {
             return;
         };
         let mut st = self.state.borrow_mut();
-        let State { plan, infos } = &mut *st;
+        let State { plan, infos, readers } = &mut *st;
         plan.ground = boss_ground::covers(Some(&art), &w.biome.id);
         plan.art = Some(art.clone());
-        plan.viewer = viewer_of(w, seat.monarch);
         plan.boards.grow = board_scale(c, f.seats.len());
+        plan.bare = f.scenery.on();
+        plan.speak(Lang::of(&f.settings.language));
+        self.face(plan, readers, (w, seat), f.clock);
         plan.plan(Some(w), infos.info(stage.index), &c.camera, f.clock, self.view.as_ref());
         let pass = if self.fronted.get() { Pass::Behind } else { Pass::All };
         boss_ground::draw(dst, &art, w, c, f.clock, pass); // hinter Bauten und Figuren

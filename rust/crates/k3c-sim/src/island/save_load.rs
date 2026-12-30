@@ -88,6 +88,7 @@ pub fn from_island_save_in(
     crate::cargo::save::restore_opt(&mut isl.cargo, s.cargo.as_ref(), t.data)?; // RU62.1: Fracht und Aufträge
     isl.restore_hermit(s.hermit_paid).map_err(fail)?; // RU62.10: Einsiedler bezahlt?
     place_players(&mut isl, s)?;
+    crate::companion::save::restore(&mut isl, &s.companions)?;
     Ok(isl)
 }
 
@@ -125,6 +126,7 @@ fn place_players(isl: &mut Island, s: &IslandSave) -> Result<(), Fehler> {
         q.skill_base = p.skill_base;
         q.stamina_used = p.stamina_used;
         q.exhausted = p.exhausted;
+        (q.sword_night, q.king_sword) = (p.sword_night, p.king_sword);
         q.mount.clone_from(&p.mount); // RU62.8: schon gegen den Katalog geprüft (validate_mounts)
         if let Some(x) = p.x.filter(|x| x.is_finite()) {
             q.x = x.clamp(0.0, width);

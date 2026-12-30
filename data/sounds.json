@@ -130,25 +130,29 @@
         "nachhall": 3.2,
         "vorlauf": 0.045,
         "hoehen": 4500,
-        "anteil": 0.3
+        "anteil": 0.3,
+        "hufe": 0.45
       },
       "mine": {
         "nachhall": 0.9,
         "vorlauf": 0.01,
         "hoehen": 2200,
-        "anteil": 0.2
+        "anteil": 0.2,
+        "hufe": 0.32
       },
       "ironhold": {
         "nachhall": 4.2,
         "vorlauf": 0.06,
         "hoehen": 3000,
-        "anteil": 0.28
+        "anteil": 0.28,
+        "hufe": 0.38
       },
       "crystal": {
         "nachhall": 5.0,
         "vorlauf": 0.035,
         "hoehen": 9000,
-        "anteil": 0.3
+        "anteil": 0.3,
+        "hufe": 0.4
       }
     }
   },
@@ -317,7 +321,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/8-bit-victory-loop.ogg"
+          "datei": "audio/selbst-erzeugt-musik-sieg.ogg"
         }
       ]
     },
@@ -325,11 +329,11 @@
       "id": "music:fest",
       "art": "sound",
       "kategorie": "musik",
-      "beschreibung": "Fest (Rückfall)",
+      "beschreibung": "Fest nach dem Sieg über den Endboss",
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/8-bit-victory-loop.ogg"
+          "datei": "audio/selbst-erzeugt-musik-fest.ogg"
         }
       ]
     },
@@ -341,7 +345,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/chiptune-medieval-the-old-tower-inn.ogg"
+          "datei": "audio/selbst-erzeugt-musik-fest-sengoku.ogg"
         }
       ]
     },
@@ -353,7 +357,7 @@
       "bus": "music",
       "wahl": [
         {
-          "datei": "audio/kandidaten/happy-adventure-loop.ogg"
+          "datei": "audio/selbst-erzeugt-musik-fest-nil.ogg"
         }
       ]
     },
@@ -409,20 +413,11 @@
       "id": "sfx:coin",
       "art": "sound",
       "kategorie": "sfx",
-      "beschreibung": "Münze",
+      "beschreibung": "Münze aufheben",
       "bus": "sfx",
       "wahl": [
         {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
-        },
-        {
           "datei": "audio/selbst-erzeugt-muenze-1.ogg"
-        },
-        {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
-        },
-        {
-          "datei": "audio/kandidaten/kenney-digital-audio-pepsound3.ogg"
         }
       ]
     },
@@ -430,12 +425,9 @@
       "id": "sfx:coin:2",
       "art": "sound",
       "kategorie": "sfx",
-      "beschreibung": "Münze, Fassung 2",
+      "beschreibung": "Münze aufheben, Fassung 2",
       "bus": "sfx",
       "wahl": [
-        {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
-        },
         {
           "datei": "audio/selbst-erzeugt-muenze-2.ogg"
         }
@@ -445,12 +437,9 @@
       "id": "sfx:coin:3",
       "art": "sound",
       "kategorie": "sfx",
-      "beschreibung": "Münze, Fassung 3",
+      "beschreibung": "Münze aufheben, Fassung 3",
       "bus": "sfx",
       "wahl": [
-        {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins.ogg"
-        },
         {
           "datei": "audio/selbst-erzeugt-muenze-3.ogg"
         }
@@ -920,10 +909,151 @@
       "bus": "sfx",
       "wahl": [
         {
-          "datei": "audio/kandidaten/kenney-rpg-audio-handlecoins2.ogg"
-        },
-        {
           "datei": "audio/selbst-erzeugt-muenze-geben.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinPay",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze in den Bau werfen",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-bezahlen-1.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinPay:2",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze in den Bau werfen, Fassung 2",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-bezahlen-2.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinPay:3",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze in den Bau werfen, Fassung 3",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-bezahlen-3.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinRecruit",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Anwerben mit einer Münze",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-anwerben.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinDrop",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze auf den Boden werfen",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-wurf-1.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinDrop:2",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Münze auf den Boden werfen, Fassung 2",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenze-wurf-2.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:coinPile",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Viele Münzen auf einmal (Reittier, Einsiedler)",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-muenzen-beutel.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:bannerTaken",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Banner aufnehmen",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-banner-auf.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:bannerBack",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Banner ablegen",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-banner-ab.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:attackCall",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Angriffsruf am Tor",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-angriffsruf.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:stairsDown",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Galopp auf der Treppe hinunter",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-treppe-ab.ogg"
+        }
+      ]
+    },
+    {
+      "id": "sfx:stairsUp",
+      "art": "sound",
+      "kategorie": "sfx",
+      "beschreibung": "Galopp auf der Treppe hinauf",
+      "bus": "sfx",
+      "wahl": [
+        {
+          "datei": "audio/selbst-erzeugt-treppe-auf.ogg"
         }
       ]
     },

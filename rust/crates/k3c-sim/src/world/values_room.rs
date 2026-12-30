@@ -25,7 +25,9 @@ use crate::island::WorldDef;
 use crate::island::worlds::load_world;
 pub use crate::monarch::new_skill_table; // Von RU18.4 portiert (monarch_data.go)
 use crate::state::folk::{FolkValues, read_folk};
+use crate::state::ninja::{AmbushValues, read_ambush};
 use crate::state::node_mark::read_max_marked_stones;
+use crate::state::special::{SpecialValues, read_special};
 use crate::state::{World, WorldValues};
 
 /// Go: `defaultValues` für die Daten `data`: der Basis-Wertesatz (Gebäude samt Platz `ship`, Skill-Katalog, Bosse).
@@ -47,6 +49,8 @@ pub fn default_values_from(data: &Data) -> Result<WorldValues, String> {
         native_rules: true,
         max_marked_stones: max_marked_stones(&Source::Embedded)?,
         folk: folk(&Source::Embedded)?,
+        ambush: ambush(&Source::Embedded)?,
+        special: special(&Source::Embedded)?,
         ..WorldValues::default()
     })
 }
@@ -61,6 +65,18 @@ fn max_marked_stones(src: &Source) -> Result<i64, String> {
 fn folk(src: &Source) -> Result<FolkValues, String> {
     let raw = src.read(k3c_data::economy::FILE).map_err(|e| e.to_string())?;
     read_folk(&raw)
+}
+
+/// B-1431: `ninja.ambush` aus troops.json in `src`; `TroopData` kennt das Objekt nicht.
+fn ambush(src: &Source) -> Result<AmbushValues, String> {
+    let raw = src.read(k3c_data::troops::FILE).map_err(|e| e.to_string())?;
+    read_ambush(&raw)
+}
+
+/// B-1418: `special` der Gebäude aus buildings.json in `src`; `BuildingData` kennt das Objekt nicht.
+fn special(src: &Source) -> Result<SpecialValues, String> {
+    let raw = src.read(k3c_data::buildings::FILE).map_err(|e| e.to_string())?;
+    read_special(&raw)
 }
 
 /// Go: `defaultValues`: der Basis-Wertesatz der eingebetteten Daten, einmal gebaut. Scheitern die eingebetteten Daten
@@ -95,6 +111,8 @@ pub fn resolve_world(
     let mut defaults = default_values_from(data)?;
     defaults.max_marked_stones = max_marked_stones(src)?;
     defaults.folk = folk(src)?;
+    defaults.ambush = ambush(src)?;
+    defaults.special = special(src)?;
     let defaults = Arc::new(defaults);
     resolve_world_with(world, &|name| src.read(name), defaults, data, rules, lookup)
 }

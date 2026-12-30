@@ -17,19 +17,19 @@ impl Book for Riverside {
         Shelfmark::default().pieces(need)
     }
 
-    fn river(&self, level: &str) -> Option<River> {
+    fn river(&self, need: &Need) -> Option<River> {
         let list = |s: &str| s.split(' ').map(String::from).collect();
-        (level == "cave").then(|| River {
+        (need.level == "cave").then(|| River {
             own: list("fluss/ufer fluss/insel- licht/schein"),
             old: list("hoehle/fels licht/schein"),
         })
     }
 
-    fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
+    fn check(&self, need: &Need, art: &Painted) -> Result<(), String> {
         let has = |id| art.clip(id, "ruhe").is_some();
         let river = has("fluss/ufer") && has("fluss/insel-1");
         let whole = has("licht/schein") && (river || has("hoehle/fels"));
-        (level != "cave" || whole)
+        (need.level != "cave" || whole)
             .then_some(())
             .ok_or("unvollständig".to_string())
     }

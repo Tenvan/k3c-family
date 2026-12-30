@@ -20,6 +20,7 @@ const GOOD: &[&[&str]] = &[
     &["--depth", "2"],
     &["--players", "1"],
     &["--players", "2"],
+    &["--players", "2", "--companions", "1"],
     &["--cam", "10"],
     &["--cam", "10,20"],
     &["--tick", "5"],

@@ -36,4 +36,10 @@ describe('costBlock', () => {
     expect(() => rows({ hut: { ...hut, levels: {} } })).toThrow('hut.levels');
     expect(() => rows({ hut: { ...hut, levels: [hut], costByDepth: [{ wood: 1 }] } })).toThrow('levels und costByDepth');
   });
+
+  it('ein besonderer Bau der Welt ohne Preis steht mit Strich da, ein vergessener Preis bleibt ein Fehler', () => {
+    const { cost: _, ...free } = hut;
+    expect(rows({ sphinx: { ...free, name: 'Sphinx', special: { nearUnits: 4 } } })).toEqual(['| Sphinx | – | – | – | 100 | 8 s |']);
+    expect(() => rows({ hut: free })).toThrow('hut.cost ist kein Objekt');
+  });
 });

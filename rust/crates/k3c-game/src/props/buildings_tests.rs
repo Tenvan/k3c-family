@@ -3,9 +3,11 @@
 
 use k3c_sim::state::Site;
 
+use super::building_texts::site_name;
 use super::buildings::*;
 use super::data::building_level_count;
 use super::testutil::wall_at;
+use super::words::Lang;
 
 #[test]
 fn site_look_baustellen_ohne_grafik() {
@@ -247,7 +249,7 @@ fn damage_stage_und_ruine() {
 }
 
 #[test]
-fn geruest_und_bauschild() {
+fn geruest_und_zeichen_der_bauart() {
     let want = [
         ("wall", "1"),
         ("tower", "3"),
@@ -269,18 +271,16 @@ fn geruest_und_bauschild() {
     }
     assert_eq!(scaffold_look("unbekannt").asset, "gebaeude-paper/geruest-6");
     for state in ["waitingMaterial", "waitingWorker"] {
-        assert_eq!(site_marker(state, true), Marker::Scaffold, "{state}: Gerüst");
+        assert!(scaffolded(state), "{state}: Gerüst");
     }
-    assert!(
-        site_marker("unpaid", true) == Marker::Sign
-            && site_marker("unpaid", false) == Marker::None
-            && site_marker("built", true) == Marker::None,
-        "Bauschild nur am bezahlbaren ungebauten Platz"
-    );
-    assert!(
-        sign_variant("wall") == 1 && sign_variant("stairsDown") == 2 && sign_variant("tavern") == 0,
-        "Varianten des Bauschilds"
-    );
+    assert!(!scaffolded("unpaid") && !scaffolded("built"));
+    let marks = ["wall", "stairsDown", "tavern"].map(|k| [true, false].map(|p| trade_mark(k, p)));
+    let want = [
+        ["wehr-hell", "wehr"],
+        ["treppe-hell", "treppe"],
+        ["siedlung-hell", "siedlung"],
+    ];
+    assert_eq!(marks, want, "hell nur am bezahlbaren Platz");
 }
 
 #[test]
@@ -300,10 +300,10 @@ fn stage_anim_begrenzt() {
 /// `data.rs` hat in Go keinen Test; Stichprobe, dass die Daten über k3c-data ankommen.
 #[test]
 fn data_werte_kommen_an() {
-    use super::data::{build_cost, materials, site_name, values};
-    assert_eq!(site_name("ship"), "Schiff");
-    assert_eq!(site_name("bowyer"), "Bogner");
-    assert_eq!(site_name("unbekannt"), "unbekannt");
+    use super::data::{build_cost, materials, values};
+    assert_eq!(site_name(Lang::De, "ship"), "Schiff");
+    assert_eq!(site_name(Lang::De, "bowyer"), "Bogner");
+    assert_eq!(site_name(Lang::De, "unbekannt"), "unbekannt");
     assert!(build_cost("bowyer", 0).wood > 0 && materials(&build_cost("bowyer", 0)) == vec!["wood"]);
     assert!(!values().depths.is_empty() && values().roots_by_biom.values().all(|r| *r >= 1));
 }

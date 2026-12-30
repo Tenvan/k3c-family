@@ -1,0 +1,21 @@
+{
+  "notes": "Begleiter der Spieler 3 und 4 (B-1333, docs/rules/koop.md § 3); alle Werte vorläufig, nur native Regeln. max = Begleiter je Insel; purseMax = Münzen im eigenen Beutel; speed (Units/s), sprintFactor und acceleration wie beim Monarchen. besideUnits = Abstand zum Monarchen nach Sprung und Ankunft (der zweite Begleiter doppelt so weit). Ohne Eingabe läuft er nach followAfterSeconds bis auf followUnits an seinen Monarchen heran. limitUnits = feste Bildgrenze ab dem Monarchen; ist der Monarch auf einmal mehr als snapUnits weiter weg (Burgfall, Schnellreise), steht der Begleiter gleich neben ihm. viewMarginUnits = Rand hinter dem Begleiter im Bild. swapWaitSeconds = Wartezeit nach einem Wechsel (🧑 3 s). melee und bow teilen eine Taste: Gegner in melee.range bekommen den Schlag, sonst fliegt ein Pfeil. heal.amount = HP je Truppe im radiusUnits. build.rangeUnits = Abstand zur Baustelle, workerUnits = so nah muss ihr Arbeiter stehen, factor = Bautempo zusätzlich zum Arbeiter (1 = wie ein zweiter Bürger). hit.coins = Münzen je Treffer, danach dazeSeconds benommen und safeSeconds kein Ziel (auch nach einem Wechsel).",
+  "provisional": true,
+  "max": 2,
+  "purseMax": 20,
+  "speed": 5.5,
+  "sprintFactor": 1.8,
+  "acceleration": 8,
+  "besideUnits": 1.5,
+  "followUnits": 4,
+  "followAfterSeconds": 4,
+  "limitUnits": 36,
+  "snapUnits": 10,
+  "viewMarginUnits": 4,
+  "swapWaitSeconds": 3,
+  "melee": { "damage": 8, "range": 1.5, "cooldown": 0.7 },
+  "bow": { "damage": 8, "range": 9, "cooldown": 1.2, "arrowSpeed": 20 },
+  "heal": { "amount": 20, "radiusUnits": 5, "cooldown": 8 },
+  "build": { "rangeUnits": 2, "workerUnits": 4, "factor": 1 },
+  "hit": { "coins": 2, "dazeSeconds": 1.5, "safeSeconds": 1.5 }
+}

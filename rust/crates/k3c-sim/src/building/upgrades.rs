@@ -17,6 +17,7 @@ use crate::economy::{can_afford, nearest, spend};
 use crate::state::island_ref::{IslandRef, cheap};
 use crate::state::{Site, World, WorldValues};
 use crate::unit::hammer::place_product;
+use crate::unit::ninja::DOJO;
 use crate::unit::professions::{OfferTarget, bows_crafting, craft_seconds, find_offer, pay_offer};
 use crate::unit::warrior::is_fighter;
 use crate::world::values_room::values;
@@ -28,7 +29,7 @@ pub fn place_payable(w: &World, v: &WorldValues, isl: Option<&IslandRef>, s: &Si
             let p = place_product(v, s);
             p.product.have(s) + bows_crafting(s) < p.rack && s.bow_paid_gold < cheap(isl, &p.cost).gold
         }
-        "smithy" if v.native_rules => false, // FG1.2: das Schwert hat ein eigenes Zahlziel
+        "smithy" | DOJO if v.native_rules => false, // FG1.2: das Schwert hat ein eigenes Zahlziel
         "armory" if v.native_rules => {
             let p = place_product(v, s);
             p.product.have(s) + bows_crafting(s) < p.rack && s.bow_paid_gold < cheap(isl, &p.cost).gold
@@ -133,7 +134,7 @@ pub fn step_crafts(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>) {
             continue;
         }
         match w.sites[si].kind.as_str() {
-            "smithy" if v.native_rules => {} // FG1.2: der Waffenschmied macht Schwerter (`step_sword_craft`)
+            "smithy" | DOJO if v.native_rules => {} // FG1.2: der Waffenschmied macht Schwerter (`step_sword_craft`)
             "armory" if v.native_rules => crate::unit::armor::assign(w, si), // EQ1.1: Kämpfer holen die Rüstung ab
             "smithy" => {
                 step_elite(w, v, isl, si, Slot::Main, "eliteArcher");

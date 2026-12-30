@@ -21,6 +21,7 @@ pub fn apply_hub(w: &mut World, h: &HubSave) {
         w.aggression = h.aggression;
     }
     w.armor_level = h.armor_level;
+    w.special.clone_from(&h.special);
     unpark_all(w); // B-1437: Jedes gespeicherte Haus findet seinen Platz, danach verteilt `settle` sie neu
     w.fallen.clone_from(&h.fallen);
     restore_fallen(w, h);

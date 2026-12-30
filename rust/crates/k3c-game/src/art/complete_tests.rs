@@ -59,21 +59,17 @@ fn leeres_bild_und_kaputtes_manifest_nennen_den_grund() {
 
 /// Normalen und Glut zählen wie die Farbe.
 #[test]
-fn reiter_zaehlt_beide_farben() {
+fn reiter_zaehlt_farbe_normalen_und_glut() {
     let root = root("vollstaendig-reiter");
     let id = "figuren/monarch";
     rider(&root, id);
     assert_eq!(found(&root, &[id]), []);
-    for file in ["a.png", "b.png", "g.png"] {
+    for file in ["a.png", "n.png", "g.png"] {
         std::fs::write(of(&root, id).join(file), []).unwrap();
         let gap = found(&root, &[id]).pop().unwrap();
         assert_eq!(gap.why, format!("{file} fehlt oder ist leer"));
         png(&of(&root, id).join(file), 64, 64);
     }
-    // ein Blatt mit nur einer Farbe
-    piece(&root, id);
-    let gap = found(&root, &[id]).pop().unwrap();
-    assert!(gap.why.contains("@spieler1 fehlt"), "{}", gap.why);
 }
 
 #[test]

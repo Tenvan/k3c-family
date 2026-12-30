@@ -7,11 +7,14 @@
 mod cover;
 mod flood;
 mod heaven;
+mod keep;
 mod lamps;
+mod landmarks;
 mod lava;
 mod pieces;
 mod places;
 mod ready;
+mod regions;
 mod scatter;
 mod scenery;
 mod tide;
@@ -21,8 +24,7 @@ mod woods;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use k3c_data::painted::{LightKind, Painted as Table, Stage};
-use k3c_data::painted_tables::table;
+use k3c_data::painted::{LightKind, Painted as Table, Stage, sheet_of};
 use k3c_platform::{Canvas, Flow, Scene, log};
 use k3c_sim::state::World as SimWorld;
 
@@ -40,10 +42,12 @@ use crate::view::frame::Frame;
 use cover::Cover;
 use flood::Flood;
 use heaven::{Heaven, Seat, hour, hub_points};
+use keep::Keep;
 use lamps::Nearest;
 use pieces::Pieces;
 use places::Places;
 pub use ready::{painted_pieces, painted_ready, painted_river};
+use regions::Regions;
 use scenery::Scenery;
 use woods::Woods;
 
@@ -64,45 +68,6 @@ struct Env<'a> {
     flood: Option<Flood<'a>>,
 }
 
-/// Orte einer Welt, an denen keine Deko steht. Sie wachsen nur: Verschwindet ein Baum oder Portal, soll dort nicht plötzlich
-/// eine Säule stehen.
-#[derive(Debug, Default)]
-struct Keep {
-    seed: String,
-    seen: usize,
-    /// Ob die Welt das gemalte Gebiet ihres Endbosses zeigt; dort steht keine Deko (NW8.4).
-    ground: bool,
-    /// Ob `places` das Gebiet schon enthält.
-    with_ground: bool,
-    places: Vec<f64>,
-}
-
-impl Keep {
-    fn update(&mut self, wd: &SimWorld) {
-        let seen = wd.sites.len() + wd.nodes.len() + wd.portals.len() + wd.level.entities.len();
-        if self.seed == wd.seed && self.seen == seen && self.with_ground == self.ground && !self.places.is_empty() {
-            return;
-        }
-        if self.seed != wd.seed || self.with_ground != self.ground {
-            self.places.clear();
-            self.seed.clone_from(&wd.seed);
-        }
-        self.seen = seen;
-        let sites = wd.sites.iter().map(|s| s.x);
-        let things = wd.nodes.iter().map(|n| n.x).chain(wd.portals.iter().copied());
-        let ways = wd.level.entities.iter().map(|e| e.x).chain([wd.castle.x]);
-        self.places.extend(sites.chain(things).chain(ways));
-        self.with_ground = self.ground;
-        if let Some((from, to)) = boss_ground::span(wd).filter(|_| self.ground) {
-            // Dicht genug für jede Zeile mit `clear`
-            let steps = (0..).map(|i| from + f64::from(i));
-            self.places.extend(steps.take_while(|x| *x <= to));
-        }
-        self.places.sort_unstable_by(f64::total_cmp);
-        self.places.dedup();
-    }
-}
-
 /// Eine offene Ebene: Tabelle, Bilder und der Bestand je Spieler.
 #[derive(Debug)]
 struct LevelArt {
@@ -111,27 +76,44 @@ struct LevelArt {
     woods: [Woods; SLOTS],
     keep: Keep,
     places: Places,
+    /// Wahrzeichen und Gegenden der Welt (B-1394, B-1393).
+    landmarks: Places,
+    regions: Regions,
     epoch: u64,
     /// Die Ebene hat die Blätter des Endboss-Gebiets; sie laden nur mit dem Bau.
     ground: bool,
 }
 
 impl LevelArt {
-    fn open(level: &str, art: &Painted) -> Result<LevelArt, String> {
-        let (table, pieces) = ready::flowing(level, table(level)?, art)?;
+    fn open(level: &str, world: &str, art: &Painted) -> Result<LevelArt, String> {
+        let (table, pieces) = ready::flowing(level, ready::table_in(level, world)?, art)?;
         Ok(LevelArt {
             pieces,
             table,
             woods: std::array::from_fn(|_| Woods::default()),
             keep: Keep::default(),
             places: Places::default(),
+            landmarks: Places::default(),
+            regions: Regions::default(),
             epoch: epoch(art, level),
             ground: boss_ground::covers(Some(art), level),
         })
     }
 
+    /// Legt fest, was frei bleibt und wo Orte und Wahrzeichen der Welt stehen.
+    fn settle(&mut self, wd: &SimWorld) {
+        self.keep.ground = self.ground;
+        self.keep.update(wd);
+        self.places.update(wd, &self.pieces.places, &self.keep.places);
+        let taken = || self.places.beside(&self.pieces.places, &self.keep.fixed);
+        self.landmarks.landmarks(wd, &self.pieces.landmarks, taken);
+    }
+
     #[allow(clippy::cast_possible_truncation)]
     fn draw(&mut self, part: Part, dst: &mut dyn Canvas, e: &Env) {
+        if part == Part::Far {
+            self.settle(e.wd);
+        }
         let v = View::new(e.cell);
         let seat = Seat {
             v,
@@ -139,7 +121,10 @@ impl LevelArt {
             clock: e.clock,
         };
         let table = &*self.table;
+        self.regions.update(e.wd, &table.regions);
         let mut sky = Heaven::at(table, hour(&e.wd.cycle, e.clock), &seat);
+        let mood = self.regions.mood(&table.regions, e.cell.camera.x);
+        mood.iter().for_each(|m| sky.mood(m));
         let tint = event_tint(&k3c_data::look::current().tint, e.wd).map(|c| c as f32);
         // Ein Ereignis tönt den Himmel und alles darunter; unter Tage nur, was durch das Loch hereinkommt
         let open = table.light.kind == LightKind::Sky;
@@ -147,13 +132,8 @@ impl LevelArt {
             sky.stain(tint);
         }
         let slot = usize::try_from(e.cell.player).unwrap_or(0).min(SLOTS - 1);
-        if part == Part::Far {
-            self.keep.ground = self.ground;
-            self.keep.update(e.wd);
-            self.places.update(e.wd, &self.pieces.places, &self.keep.places);
-            if table.trees {
-                self.woods[slot].update(e.wd, e.clock, &v, sky.source.x);
-            }
+        if part == Part::Far && table.trees {
+            self.woods[slot].update(e.wd, e.clock, &v, sky.source.x);
         }
         let mut scenery = Scenery {
             cover: Cover {
@@ -168,6 +148,8 @@ impl LevelArt {
             wd: e.wd,
             keep: &self.keep.places,
             places: &self.places,
+            landmarks: &self.landmarks,
+            regions: &self.regions,
             sites: &self.pieces.places,
             clock: e.clock as f32,
             ambient: [0, 1, 2].map(|i| sky.palette.above[i] * 0.9 + sky.palette.key[i] * 0.35 * sky.source.strength),
@@ -175,20 +157,24 @@ impl LevelArt {
             shown: 1.0,
         };
         if part == Part::Far {
-            let w = table.water_look;
-            let flow = Flow {
-                calm: w.calm,
-                sparkle: w.sparkle,
-                path: w.path,
-                rings: w.rings,
-                clear: w.clear,
-            };
             let tint = if open { tint } else { [1.0; 3] };
-            dst.scene(&scene(&scenery, e, tint, flow));
+            dst.scene(&scene(&scenery, e, tint, flow(table)));
             lamps::draw(dst, &v, e.wd, e.light, e.clock, (sky.fire, sky.dark), e.wid);
         }
         let b = &mut Brush { dst, v };
         rows(&self.pieces, &mut scenery, e.flood.as_ref(), part, b);
+    }
+}
+
+/// So zeigt sich das Wasser dieser Ebene.
+fn flow(table: &Table) -> Flow {
+    let w = table.water_look;
+    Flow {
+        calm: w.calm,
+        sparkle: w.sparkle,
+        path: w.path,
+        rings: w.rings,
+        clear: w.clear,
     }
 }
 
@@ -201,14 +187,17 @@ fn rows(p: &Pieces, scenery: &mut Scenery, flood: Option<&Flood>, part: Part, b:
         }
         Part::Mid => {
             scenery.draw(b, &p.mid);
-            places::draw(b, scenery, &p.places, Stage::Mid);
+            places::draw(b, scenery, (scenery.places, &p.places), Stage::Mid);
+            places::draw(b, scenery, (scenery.landmarks, &p.landmarks), Stage::Mid);
         }
         Part::Near => {
             scenery.draw(b, &p.near);
-            places::draw(b, scenery, &p.places, Stage::Near);
+            places::draw(b, scenery, (scenery.places, &p.places), Stage::Near);
+            places::draw(b, scenery, (scenery.landmarks, &p.landmarks), Stage::Near);
         }
         Part::Ground => {
-            places::draw(b, scenery, &p.places, Stage::Path);
+            places::draw(b, scenery, (scenery.places, &p.places), Stage::Path);
+            places::draw(b, scenery, (scenery.landmarks, &p.landmarks), Stage::Path);
             scenery.draw(b, &p.path);
             lava::path(b, scenery, &p.lava);
             if let Some(f) = flood {
@@ -241,7 +230,8 @@ fn rows(p: &Pieces, scenery: &mut Scenery, flood: Option<&Flood>, part: Part, b:
 fn lamp_rows(b: &mut Brush, scenery: &Scenery, p: &Pieces) {
     let mut near = Nearest::default();
     p.lit().for_each(|d| scenery.lights(b, d, &mut near));
-    places::lights(b, scenery, &p.places, &mut near);
+    places::lights(b, scenery, (scenery.places, &p.places), &mut near);
+    places::lights(b, scenery, (scenery.landmarks, &p.landmarks), &mut near);
     lava::lights(b, scenery, &p.lava, &mut near);
     near.list().for_each(|l| b.dst.lamp(l));
 }
@@ -286,20 +276,20 @@ enum Level {
     Broken(u64),
 }
 
-/// Zustand der gemalten Welt in [`World`]: jede Ebene öffnet beim ersten Bild.
+/// Zustand der gemalten Welt in [`World`] je Tabelle: jede Ebene öffnet beim ersten Bild.
 #[derive(Debug, Default)]
 pub struct Levels(BTreeMap<String, Level>);
 
 impl Levels {
-    fn get(&mut self, level: &str, art: &Painted) -> Option<&mut LevelArt> {
-        let now = epoch(art, level);
-        let known = self.0.get(level).is_some_and(|l| match l {
+    fn get(&mut self, level: &str, world: &str, art: &Painted) -> Option<&mut LevelArt> {
+        let (now, sheet) = (epoch(art, level), sheet_of(level, world));
+        let known = self.0.get(sheet).is_some_and(|l| match l {
             Level::Open(a) => a.epoch == now,
             Level::Broken(at) => *at == now,
         });
         if !known {
-            let old = self.0.remove(level);
-            let state = match LevelArt::open(level, art) {
+            let old = self.0.remove(sheet);
+            let state = match LevelArt::open(level, world, art) {
                 Ok(mut a) => {
                     if let Some(Level::Open(o)) = old {
                         // Die Orte hängen an der Breite der Stücke, sie werden neu gesucht
@@ -310,14 +300,14 @@ impl Levels {
                 Err(e) => {
                     log::error(
                         "❌ Gemalte Ebene lässt sich nicht zeichnen",
-                        &[("ebene", &level), ("err", &e)],
+                        &[("ebene", &sheet), ("err", &e)],
                     );
                     Level::Broken(now)
                 }
             };
-            self.0.insert(level.to_string(), state);
+            self.0.insert(sheet.to_string(), state);
         }
-        match self.0.get_mut(level) {
+        match self.0.get_mut(sheet) {
             Some(Level::Open(a)) => Some(a),
             _ => None,
         }
@@ -332,7 +322,7 @@ impl World {
             return;
         };
         let art = lib.painted_for(&st.level, dst);
-        let level = art.as_deref().and_then(|a| self.painted.get(&st.level, a));
+        let level = art.as_deref().and_then(|a| self.painted.get(&st.level, world_of(f), a));
         let (Some(art), Some(level)) = (&art, level) else {
             #[cfg(test)]
             crate::art::asked::lack(&st.level, "Ebene");
@@ -340,7 +330,7 @@ impl World {
         };
         if part == Part::Torches {
             let b = &mut Brush { dst, v: View::new(c) };
-            lamps::torches(b, art, wd, &self.light, (f.clock, world_of(f)));
+            lamps::torches(b, art, wd, &self.light, f.clock);
             return;
         }
         let e = Env {
@@ -354,7 +344,7 @@ impl World {
         };
         level.draw(part, dst, &e);
         match part {
-            Part::Far => draw_weather_sky(dst, f, c),
+            Part::Far => draw_weather_sky(dst, f, c, art),
             Part::Front => {
                 let dusty = covers(lib, &st.level, dst);
                 draw_painted_veil(dst, f, c, dusty);
@@ -387,3 +377,6 @@ mod lamp_budget_tests;
 #[cfg(test)]
 #[path = "river_tests.rs"]
 mod river_tests;
+
+#[cfg(test)]
+mod regions_testutil;

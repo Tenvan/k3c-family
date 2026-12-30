@@ -28,16 +28,10 @@ use show::Show;
 use stage::Take;
 
 /// Was ohne gemaltes Bild erscheinen darf (Asset oder Form) und warum. Wer ein Stück malt, streicht hier seine Zeile.
-const ALLOWED: [(&str, &str); 2] = [
-    (
-        "Form Vorlage aus hud/drawskills.rs",
-        "gewollt: gesperrte Medaillons sind abgedunkelt",
-    ),
-    (
-        "Form Taifun-Himmel aus world/water_weather.rs",
-        "nicht gemalt: Wolkenbank des Taifuns",
-    ),
-];
+const ALLOWED: [(&str, &str); 1] = [(
+    "Form Vorlage aus hud/drawskills.rs",
+    "gewollt: gesperrte Medaillons sind abgedunkelt",
+)];
 
 const DAWN: f64 = 0.5;
 const DAY: f64 = 1.5;
@@ -110,7 +104,7 @@ fn takes(show: &Show, isl: &Island, at: usize) -> Vec<Take> {
     let mut out = stage::buildings(&isl, at, data);
     out.extend(folk::figures(&isl, at, data, &kinds));
     out.extend(stage::goods(&grown, data));
-    out.extend(stage::seasons(&grown, data));
+    out.extend(stage::seasons(&grown, isl.world.features.weather.as_deref(), data));
     out.extend(stage::happenings(&grown, data));
     out
 }

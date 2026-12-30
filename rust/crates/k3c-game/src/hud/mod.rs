@@ -18,6 +18,7 @@ use self::story::TaleState;
 use self::voyage::VoyageView;
 use crate::art::{Font, Library};
 use crate::view::MAX_PLAYERS;
+use crate::view::board::{Boards, NoBoards};
 use crate::view::cell::Cell;
 use crate::view::frame::{Cue, Frame};
 use crate::view::layer::{Drawer, Layer, Listener};
@@ -25,12 +26,18 @@ use crate::view::settings::DEFAULT_LANGUAGE;
 use crate::view::simview::{LiveSimView, SimView};
 
 pub mod banner;
+mod boardart;
+mod boardplace;
+pub(crate) mod boardsheet;
+mod boardstate;
+mod boardsteed;
 mod city;
 pub mod coins;
 pub mod data;
 mod dayclock;
 mod depth;
 pub mod draw;
+mod drawboard;
 mod drawcell;
 mod draweyes;
 mod drawgatemap;
@@ -170,6 +177,8 @@ mod voyage_tests;
 pub struct Hud {
     lib: Option<Rc<RefCell<Library>>>,
     view: Box<dyn SimView>,
+    /// Schilder und Tafeln der Gebäude; `game` reicht sie herein (`HudDrawer::with_boards`)
+    boards: Box<dyn Boards>,
     pub seats: [SeatState; MAX_PLAYERS],
     /// gesehene Hinweise der ersten Nacht: `Settings::guide_seen` und `pending`
     seen: GuideSeen,
@@ -203,6 +212,7 @@ impl Hud {
         Hud {
             lib,
             view,
+            boards: Box::new(NoBoards),
             seats: Default::default(),
             seen: GuideSeen::default(),
             guide: false,
@@ -257,6 +267,12 @@ pub fn new_pending(lib: Option<Rc<RefCell<Library>>>) -> HudDrawer {
 }
 
 impl HudDrawer {
+    /// Dieselbe Anzeige mit den Tafeln aus `boards` (B-1432).
+    pub fn with_boards(mut self, boards: Box<dyn Boards>) -> HudDrawer {
+        self.hud.get_mut().boards = boards;
+        self
+    }
+
     /// hud gibt den Zustand zum Lesen frei (Tests, Overlay).
     pub fn hud(&self) -> &RefCell<Hud> {
         &self.hud

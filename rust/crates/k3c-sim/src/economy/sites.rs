@@ -63,8 +63,8 @@ pub fn step_sites(w: &mut World, isl: Option<&mut IslandRef>) {
         }
         if v.native_rules && built {
             match kind.as_str() {
-                "smithy" => step_sword_craft(w, &v, isl, si), // FG1.2: Waffenschmied
-                "armory" => step_bow_craft(w, &v, isl, si),   // FG1.2: Rüstungsschmied (Produkt Rüstung)
+                "smithy" | crate::unit::ninja::DOJO => step_sword_craft(w, &v, isl, si), // FG1.2: Waffenschmied
+                "armory" => step_bow_craft(w, &v, isl, si), // FG1.2: Rüstungsschmied (Produkt Rüstung)
                 _ => {}
             }
         }
@@ -79,4 +79,5 @@ pub fn step_sites(w: &mut World, isl: Option<&mut IslandRef>) {
     }
     step_offers(w, &v, isl);
     step_crafts(w, &v, isl);
+    crate::unit::ninja::call_warrior(w, &v, isl);
 }

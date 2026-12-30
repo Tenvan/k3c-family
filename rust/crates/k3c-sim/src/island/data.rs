@@ -45,6 +45,9 @@ pub struct IslandDef {
     pub story: IslandStory,
     /// B-1479: Hämmer, die bei der Gründung vor der Burg liegen; `None` = der Vorgabewert.
     pub start_hammers: Option<i64>,
+    /// B-1510: Startgold (Münzhaufen) und Startholz (Stapel), nur native Regeln; `None` = 0.
+    pub start_gold: Option<i64>,
+    pub start_wood: Option<i64>,
 }
 
 /// Go: `biomeForDepth` (campaign.go): das Biom der Tiefe. Go bricht bei einer unbekannten Tiefe mit `panic` ab; die

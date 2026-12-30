@@ -97,44 +97,13 @@ impl LightData {
     }
 }
 
-/// LIGHT_ASSETS sind die Licht-Assets (LA2.3) je Welt (Standard, Sengoku, Nil, Britannien) und Art (Fackel, Laterne,
-/// Feuerschale).
-const LIGHT_ASSETS: [[&str; 3]; 4] = [
-    [
-        "objekte/licht-fackel-standard",
-        "objekte/licht-laterne-standard",
-        "objekte/licht-schale-standard",
-    ],
-    [
-        "objekte/licht-fackel-sengoku",
-        "objekte/licht-laterne-sengoku",
-        "objekte/licht-schale-sengoku",
-    ],
-    [
-        "objekte/licht-fackel-nil",
-        "objekte/licht-laterne-nil",
-        "objekte/licht-schale-nil",
-    ],
-    [
-        "objekte/licht-fackel-britannien",
-        "objekte/licht-laterne-britannien",
-        "objekte/licht-schale-britannien",
-    ],
-];
-
-/// light_asset wählt das Bild: Die Burg trägt Feuerschalen, Taverne und Heilplatz Laternen, alles andere Fackeln; unbekannte
-/// Welten zeigen die der Standard-Welt.
-pub(super) fn light_asset(wid: &str, kind: &str) -> &'static str {
-    let w = match wid {
-        "sengoku" => 1,
-        "nil" => 2,
-        "britannien" => 3,
-        _ => 0,
-    };
+/// Das Bild eines Lichts: Die Burg trägt Feuerschalen, Taverne und Heilplatz Laternen, alles andere Fackeln. Eigene Welten
+/// legen ihr Bild unter denselben Namen (`data/painted-packs.json › dress`).
+pub(super) fn light_asset(kind: &str) -> &'static str {
     match kind {
-        "castle" => LIGHT_ASSETS[w][2],
-        "tavern" | "healer" => LIGHT_ASSETS[w][1],
-        _ => LIGHT_ASSETS[w][0],
+        "castle" => "objekte/licht-schale-standard",
+        "tavern" | "healer" => "objekte/licht-laterne-standard",
+        _ => "objekte/licht-fackel-standard",
     }
 }
 

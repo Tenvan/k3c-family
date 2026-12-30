@@ -74,7 +74,6 @@ impl Actors {
         if carrying(t.job.as_ref()) && !self.shows_extra(fg) {
             self.ground_sign(dst, (c, fg, t.x), Badge::new(LOAD_SIGN, load_at(top, fg.left)), fg.ui);
         }
-        self.leader_shield(dst, (c, fg), t, top);
         if bar_visible(t.hp, t.max_hp) {
             life(dst, a, TROOP_BAR, top, (bar_fraction(t.hp, t.max_hp), fg.ui));
         }

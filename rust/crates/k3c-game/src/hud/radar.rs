@@ -22,6 +22,8 @@ pub enum RadarKind {
     Enemy,
     Boss,
     Player,
+    /// B-1333: Figur von Spieler 3 oder 4
+    Companion,
     /// B-1476: Lager der Landstreicher
     Camp,
 }
@@ -108,6 +110,13 @@ pub fn radar_markers(out: &mut Vec<RadarMarker>, w: &World, self_index: i64) {
             index: p.index,
             own: p.index == self_index,
             down: p.crown.is_some(),
+        });
+    }
+    // Begleiter der Spieler 3 und 4 (B-1333)
+    for c in w.companions.list.iter().filter(|c| !c.free) {
+        out.push(RadarMarker {
+            index: c.index,
+            ..marker(RadarKind::Companion, c.x)
         });
     }
 }

@@ -10,6 +10,7 @@ fn item(kind: &str, id: &str, amount: i64) -> CargoItem {
         id: id.to_string(),
         amount,
         hp: if kind == KIND_TROOP { 7.0 } else { 0.0 },
+        ..CargoItem::default()
     }
 }
 

@@ -14,12 +14,15 @@ use crate::local::worlds::{game_data, worlds_fs, worlds_source};
 use crate::props::boss_ground;
 use crate::world::{painted_pieces, painted_ready, painted_river};
 
+/// Das Gatter der Reittiere: im Wald ohnehin da, in den Tiefen kommt es mit seinem Tier.
+const GATE: &str = "objekte/gatter";
+
 /// Kennt die Arten je Tiefe und ihre Blätter.
 pub struct Planner {
     cat: Catalog,
     data: Arc<Data>,
-    /// Reittier je Welt (`features.mount` der Welt-Dateien).
-    mounts: BTreeMap<String, String>,
+    /// Reittiere der Oberfläche je Welt (`features.mounts` der Welt-Dateien).
+    mounts: BTreeMap<String, Vec<String>>,
 }
 
 impl Planner {
@@ -44,9 +47,17 @@ impl Planner {
         Planner::open_in(Some(&dir)).unwrap()
     }
 
-    /// Das eigene Reittier der Welt `world`.
-    pub fn mount_of(&self, world: &str) -> Option<&String> {
-        self.mounts.get(world)
+    /// Reittiere, die in der Welt `world` auf der Tiefe `depth` im Gatter stehen können: oben die eigenen der Welt (jede Insel
+    /// zeigt eines davon), in der Tiefe das Tier aus `depthMounts` (B-1422).
+    pub fn mounts_at(&self, world: &str, depth: i64) -> &[String] {
+        if depth == 0 {
+            return self.mounts.get(world).map_or(&[], Vec::as_slice);
+        }
+        self.data
+            .mounts
+            .depth_mounts
+            .get(&depth)
+            .map_or(&[], std::slice::from_ref)
     }
 
     /// Gegner der Ebene samt denen, die ihre Bosse rufen.
@@ -99,32 +110,42 @@ impl Planner {
     }
 }
 
+/// Welt, deren Oberwelt gemalt wird; leer ohne laufende Insel (Menü, Startfilm).
+fn world_of(need: &Need) -> &str {
+    need.world.as_deref().unwrap_or_default()
+}
+
 impl Book for Planner {
     fn pieces(&self, need: &Need) -> Result<Vec<String>, String> {
-        let mut out = painted_pieces(&need.level)?;
+        let mut out = painted_pieces(&need.level, world_of(need))?;
         out.extend(self.creatures(need)?);
         if matches!(need.lair, Lair::Boss(_) | Lair::Usual) {
             out.extend(boss_ground::sheets(&need.level)); // NW8.4: das Gebiet nur mit Bau
         }
-        // Das Gatter mit dem Tier der Welt steht nur an der Oberfläche; ihre Reiter laden mit den Spielern
-        let surface = self.data.biomes.iter().any(|b| b.id == need.level && b.depth == 0);
-        let world = need.world.as_deref().filter(|_| surface);
-        let mount = world.and_then(|w| self.mount_of(w));
-        out.extend(mount.and_then(|id| self.cat.world_mounts.get(id)).cloned());
+        // Das Gatter mit seinem Tier; der Reiter darauf lädt mit den Spielern (`loading_riders.rs`)
+        let depth = self.data.biomes.iter().find(|b| b.id == need.level).map(|b| b.depth);
+        if let (Some(world), Some(depth)) = (need.world.as_deref(), depth) {
+            let animals = self.mounts_at(world, depth).iter();
+            let animals: Vec<String> = animals
+                .filter_map(|id| self.cat.world_mounts.get(id).cloned())
+                .collect();
+            out.extend((!animals.is_empty()).then(|| GATE.to_string()));
+            out.extend(animals);
+        }
         Ok(out)
     }
 
-    fn river(&self, level: &str) -> Option<River> {
-        painted_river(level)
+    fn river(&self, need: &Need) -> Option<River> {
+        painted_river(&need.level, world_of(need))
     }
 
-    fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
-        painted_ready(level, art)
+    fn check(&self, need: &Need, art: &Painted) -> Result<(), String> {
+        painted_ready(&need.level, world_of(need), art)
     }
 }
 
-/// Reittier je Welt aus den Dateien in `dir`. Eine unlesbare Welt fehlt hier; spielbar ist sie ohnehin nicht.
-fn mounts_in(dir: &Path) -> BTreeMap<String, String> {
+/// Reittiere je Welt aus den Dateien in `dir`. Eine unlesbare Welt fehlt hier; spielbar ist sie ohnehin nicht.
+fn mounts_in(dir: &Path) -> BTreeMap<String, Vec<String>> {
     let (Some(src), Ok(files)) = (worlds_source(Some(dir)), std::fs::read_dir(dir)) else {
         return BTreeMap::new();
     };
@@ -132,8 +153,8 @@ fn mounts_in(dir: &Path) -> BTreeMap<String, String> {
         .filter_map(|e| {
             let id = e.ok()?.file_name().to_str()?.strip_suffix(".json")?.to_string();
             let raw = src.read(&format!("worlds/{id}.json")).ok()?;
-            let mount = k3c_data::world::parse(&raw, &id).ok()?.features.mount?;
-            Some((id, mount))
+            let mounts = k3c_data::world::parse(&raw, &id).ok()?.features.mounts;
+            Some((id, mounts))
         })
         .collect()
 }
@@ -169,6 +190,10 @@ mod levels_painted_tests;
 #[cfg(test)]
 #[path = "levels_painted_spare_tests.rs"]
 mod levels_painted_spare_tests;
+
+#[cfg(test)]
+#[path = "levels_worlds_tests.rs"]
+mod levels_worlds_tests;
 
 #[cfg(test)]
 #[path = "old_art_tests.rs"]

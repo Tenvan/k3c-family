@@ -113,3 +113,19 @@ fn losgelassene_muenzen_bleiben_liegen() {
         "im Stehen bleiben sie liegen"
     );
 }
+
+/// B-1485: Jeder Münzwurf auf den Boden meldet `coinDrop` (und kein `coinGive`), je Spieler einmal.
+#[test]
+fn der_wurf_auf_den_boden_meldet_coin_drop() {
+    let mut w = quiet_world();
+    let v = values(&w);
+    assert!(v.native_rules);
+    let players = [add_player(&mut w), add_player(&mut w)];
+    w.events.clear();
+    for pi in players {
+        w.players[pi].gold = 1;
+        drop_coin(&mut w, &v, pi);
+    }
+    let types: Vec<_> = w.events.iter().filter_map(|e| e.get("type")?.as_str()).collect();
+    assert_eq!(types, ["coinDrop", "coinDrop"]);
+}

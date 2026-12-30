@@ -77,7 +77,8 @@ impl Book for Shelfmark {
     }
 
     /// Jede Ebene braucht ihre Landschaft, wie im Spiel.
-    fn check(&self, level: &str, art: &Painted) -> Result<(), String> {
+    fn check(&self, need: &Need, art: &Painted) -> Result<(), String> {
+        let level = need.level.as_str();
         if self.bad.contains(&level) {
             return Err("gewollt".to_string());
         }
@@ -100,22 +101,16 @@ pub fn need(level: &str) -> Need {
     }
 }
 
-/// Legt den Reiter `id` mit einer Bewegung in zwei Farben an.
+/// Legt den Reiter `id` mit einer Bewegung samt Maske an.
 pub fn rider(root: &Path, id: &str) {
     let dir = root.join("gemalt").join(id);
     std::fs::create_dir_all(&dir).unwrap();
-    for f in ["a.png", "b.png", "n.png", "g.png"] {
+    for f in ["a.png", "n.png", "g.png"] {
         png(&dir.join(f), SIDE, SIDE);
     }
-    let row = |file: &str| {
-        format!(
-            r#"{{"datei":"{file}","normalen":"n.png","glut":"g.png","rahmen":[0,0,32,32],"frameW":{SIDE},"frameH":{SIDE},"treffer":0.5}}"#
-        )
-    };
-    let text = format!(
-        r#"{{"animationen":{{"hieb":{},"hieb@spieler2":{}}}}}"#,
-        row("a.png"),
-        row("b.png")
+    let row = format!(
+        r#"{{"datei":"a.png","normalen":"n.png","glut":"g.png","maske":true,"rahmen":[0,0,32,32],"frameW":{SIDE},"frameH":{SIDE},"treffer":0.5}}"#
     );
+    let text = format!(r#"{{"animationen":{{"hieb":{row}}}}}"#);
     std::fs::write(dir.join("manifest.json"), text).unwrap();
 }

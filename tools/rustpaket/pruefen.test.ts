@@ -8,25 +8,54 @@ import { sandbox } from '../checkdiff/testrepo';
 import { gruppen, lade, UNWIRED } from '../paint/registry';
 import { main } from './app';
 import { PAINTED_DIRS, pruefe, readSubsystem, type Entry } from './pruefen';
+import { readRessourcen, ressourcenMangel } from './ressourcen';
 
 const MIB = 1 << 20;
 const LIZENZEN = 'Kopf\n\n==== a 1.0.0 (MIT) ====\n\n-- LICENSE --\ntext';
 
-/** Kleinste EXE für die Prüfung: nur der Kopf mit dem Feld Subsystem (2 Fenster, 3 Konsole). */
-function exe(subsystem: number): Buffer {
-  const bytes = Buffer.alloc(0x40 + 94);
-  bytes.writeUInt32LE(0x40, 0x3c);
-  bytes.write('PE', 0x40);
-  bytes.writeUInt16LE(subsystem, 0x40 + 92);
+const MANIFEST = '<assemblyIdentity name="K3C.Game"/><dpiAwareness>permonitorv2</dpiAwareness><longPathAware>true</longPathAware>';
+const RESSOURCEN = { symbol: true, manifest: MANIFEST };
+
+/** Kleinste EXE für die Prüfung: Kopf mit Subsystem (2 Fenster, 3 Konsole) und, wenn `manifest`, ein Abschnitt `.rsrc`
+ * mit Symbolgruppe und Manifest. */
+function exe(subsystem: number, manifest = MANIFEST): Buffer {
+  const pe = 0x40;
+  const raw = 0x200;
+  const bytes = Buffer.alloc(raw + 0x100 + manifest.length);
+  bytes.writeUInt32LE(pe, 0x3c);
+  bytes.write('PE', pe);
+  bytes.writeUInt16LE(1, pe + 6); // ein Abschnitt
+  bytes.writeUInt16LE(96, pe + 20); // Größe des optionalen Kopfs
+  bytes.writeUInt16LE(subsystem, pe + 92);
+  const section = pe + 24 + 96;
+  bytes.write('.rsrc', section);
+  bytes.writeUInt32LE(0x1000, section + 12);
+  bytes.writeUInt32LE(raw, section + 20);
+  const dir = (at: number, entries: [number, number][]) => {
+    bytes.writeUInt16LE(entries.length, raw + at + 14);
+    entries.forEach(([id, to], i) => {
+      bytes.writeUInt32LE(id, raw + at + 16 + i * 8);
+      bytes.writeUInt32LE(to >>> 0, raw + at + 20 + i * 8);
+    });
+  };
+  const sub = (at: number) => 0x80000000 + at;
+  dir(0, [[14, sub(0x40)], [24, sub(0x40)]]);
+  dir(0x40, [[1, sub(0x60)]]);
+  dir(0x60, [[0x409, 0x80]]);
+  bytes.writeUInt32LE(0x1000 + 0x100, raw + 0x80);
+  bytes.writeUInt32LE(manifest.length, raw + 0x84);
+  bytes.write(manifest, raw + 0x100);
   return bytes;
 }
 
 const PAINTED = [
+  ...['wald', 'hoehle', 'mine', 'eisen', 'kristall', 'britannien', 'nil', 'sengoku'].map((ort) => `gegend-${ort}`),
   'landschaft', 'hoehle', 'mine', 'eisen', 'kristall', 'gegner', 'bosse', 'bossplatz', 'objekte', 'weltbilder',
   'fluss-hoehle', 'fluss-mine', 'fluss-eisen', 'fluss-kristall',
   'anzeige', 'effekte', 'figuren', 'gebaeude-paper', 'icons', 'reittiere', 'seekarte', 'truppen', 'zauber',
+  ...['britannien', 'nil', 'sengoku'].flatMap((w) => [`landschaft-${w}`, `gebaeude-${w}`]),
 ];
-const LEVELS = ['forest', 'cave', 'mine', 'ironhold', 'crystal'];
+const LEVELS = ['forest', 'cave', 'mine', 'ironhold', 'crystal', 'britannien', 'nil', 'sengoku'];
 const SCENES = ['data/painted-scenes/boss-grounds.json', 'data/painted-scenes/sea-chart.json'];
 
 // Ein vollständiges Paket: Datei → Größe.
@@ -54,11 +83,11 @@ function entries(files: Map<string, number>): Entry[] {
 }
 
 const check = (files: Map<string, number>, maxExeBytes = 40 * MIB, lokal = false, lizenzen = LIZENZEN) =>
-  pruefe(entries(files), { maxExeBytes, lokal, lizenzen: () => lizenzen, subsystem: () => 2 });
+  pruefe(entries(files), { maxExeBytes, lokal, lizenzen: () => lizenzen, subsystem: () => 2, ressourcen: () => RESSOURCEN });
 
 describe('pruefe', () => {
   it('nimmt ein vollständiges Paket an', () => {
-    expect(check(fullPackage())).toEqual({ mangel: [], n: 40 });
+    expect(check(fullPackage())).toEqual({ mangel: [], n: 57 });
   });
 
   it('meldet fehlende Pflichtdateien und -ordner', () => {
@@ -72,10 +101,30 @@ describe('pruefe', () => {
 
   it('verlangt ein Spiel ohne Konsolenfenster', () => {
     const mangel = (subsystem: number | undefined) =>
-      pruefe(entries(fullPackage()), { maxExeBytes: 0, lokal: false, lizenzen: () => LIZENZEN, subsystem: () => subsystem }).mangel;
+      pruefe(entries(fullPackage()), {
+        maxExeBytes: 0, lokal: false, lizenzen: () => LIZENZEN, subsystem: () => subsystem, ressourcen: () => RESSOURCEN,
+      }).mangel;
     expect(mangel(2)).toEqual([]);
     expect(mangel(3)).toEqual(['k3c-game.exe öffnet ein Konsolenfenster']);
     expect(mangel(undefined)).toEqual(['k3c-game.exe ist kein lesbares Windows-Programm']);
+  });
+
+  it('verlangt Symbol und Manifest in der Spiel-EXE', () => {
+    const box = sandbox('rustpaket-exe');
+    try {
+      const file = path.join(box.root, 'k3c-game.exe');
+      writeFileSync(file, exe(2));
+      expect(readRessourcen(file)).toEqual(RESSOURCEN);
+      expect(ressourcenMangel(readRessourcen(file))).toEqual([]);
+      writeFileSync(file, exe(2, '<assemblyIdentity name="K3C.Game"/>'));
+      expect(ressourcenMangel(readRessourcen(file))).toEqual([
+        'k3c-game.exe: Manifest ohne permonitorv2', 'k3c-game.exe: Manifest ohne longPathAware',
+      ]);
+      writeFileSync(file, 'x');
+      expect(ressourcenMangel(readRessourcen(file))).toContain('k3c-game.exe ohne Spiel-Symbol');
+    } finally {
+      box.remove();
+    }
   });
 
   it.each(SCENES)('verlangt die gemalte Szene %s', (name) => {
@@ -120,7 +169,7 @@ describe('pruefe', () => {
         'verbotene Datei: public/schrift/go.mod (Entwickler-Datei)',
         'verbotener Ordner: saves',
       ],
-      n: 45,
+      n: 62,
     });
   });
 
@@ -202,7 +251,7 @@ describe('main pruefen', () => {
         writeFileSync(game, exe(subsystem));
         expect(readSubsystem(game)).toBe(subsystem);
       }
-      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (40 Dateien)\n`, err: '' });
+      expect(run(['pruefen', '-data', data, dir])).toEqual({ code: 0, out: `✅ Paket ${dir} vollständig (57 Dateien)\n`, err: '' });
       mkdirSync(path.join(dir, 'reports')); // auch ein leerer verbotener Ordner zählt
       expect(run(['pruefen', '-data', data, dir]).out).toBe('❌ verbotener Ordner: reports\n');
       expect(run(['pruefen', '-lokal', '-data', data, dir]).code).toBe(0);

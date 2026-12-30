@@ -50,7 +50,7 @@ fn painted_width(world: &str, look: Look) -> f64 {
 }
 
 /// Die Bilder, die an einem Platz der Art stehen: ein Haus nur fertig, Turm und Mauer auch als Gerüst.
-fn looks_of(world: &str, kind: &str) -> Vec<Look> {
+fn looks_of(kind: &str) -> Vec<Look> {
     let whole = |ids: [&'static str; 2]| ids.map(|a| Look::new(a, "")).to_vec();
     match kind {
         "hermitHall" => return whole(["gebaeude-paper/dojo", "gebaeude-paper/schrein"]),
@@ -67,9 +67,6 @@ fn looks_of(world: &str, kind: &str) -> Vec<Look> {
             .filter_map(|b| stairs_gate(kind, b))
             .map(|l| Look::new(l.asset, "")),
     );
-    if kind == "tower" && world == "sengoku" {
-        out.push(Look::new("gebaeude-paper/pagode", ""));
-    }
     out
 }
 
@@ -105,7 +102,7 @@ fn breiten_der_haeuser_stimmen_mit_den_bildern() {
     assert_eq!(table.widths.len(), WORLDS.len());
     for world in WORLDS {
         for (kind, width) in &table.widths[world] {
-            fits(format!("{world} {kind}"), *width, &looks_of(world, kind), world);
+            fits(format!("{world} {kind}"), *width, &looks_of(kind), world);
         }
         for (level, width) in (1..).zip(&table.castle[world]) {
             fits(format!("{world} Burg {level}"), *width, &castle_looks(level), world);

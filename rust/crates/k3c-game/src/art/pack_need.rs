@@ -6,7 +6,7 @@ use std::rc::Rc;
 use super::pack_river::River;
 use super::painted::Painted;
 use super::painted_files::Files;
-use super::riders::RIDERS;
+use super::riders::on_demand;
 
 /// Gruppen, die jede Ebene braucht; Quellgruppen aus `data/painted-packs.json` gehören stattdessen ihren Ebenen.
 const SHARED_GROUPS: [&str; 8] = [
@@ -61,11 +61,11 @@ pub trait Book {
     /// es nicht gibt, überspringt das Laden; dass keines fehlt, prüft der Start (`complete.rs`).
     fn pieces(&self, need: &Need) -> Result<Vec<String>, String>;
     /// Die Stücke mit und ohne eigenen Fluss; `None`, wenn die Ebene keinen hat.
-    fn river(&self, _level: &str) -> Option<River> {
+    fn river(&self, _need: &Need) -> Option<River> {
         None
     }
     /// Prüft das geladene Paket; der Fehler nennt, was fehlt.
-    fn check(&self, level: &str, art: &Painted) -> Result<(), String>;
+    fn check(&self, need: &Need, art: &Painted) -> Result<(), String>;
 }
 
 /// Wie weit das Paket einer Ebene ist.
@@ -79,12 +79,15 @@ pub enum Pack {
     Broken,
 }
 
-/// Die gemeinsamen Stücke unter allen vorhandenen; die Reiter kommen mit ihren Spielern.
+/// Die gemeinsamen Stücke unter allen vorhandenen; Reiter, Begleiter und Zauber kommen mit ihren Spielern, was eine Welt durch ein eigenes Bild
+/// ersetzt, mit der Ebene.
 pub(crate) fn shared(files: &Files) -> BTreeSet<String> {
     let mut out = files.matching(&SHARED_PIECES.map(String::from));
     let group = |id: &&str| SHARED_GROUPS.iter().any(|g| id.starts_with(g));
     out.extend(files.ids().filter(group).map(String::from));
-    let bound = files.world_bound();
-    out.retain(|id| files.homes(id).is_none() && !bound.contains(id) && !id.starts_with(RIDERS));
+    let bound = &files.world_bound() | &files.dressed();
+    out.retain(|id| {
+        files.homes(id).is_none() && !bound.contains(id) && !on_demand(id) && files.stands_for(id).is_none()
+    });
     out
 }

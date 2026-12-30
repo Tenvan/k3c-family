@@ -230,4 +230,8 @@ pub struct WorldValues {
     pub max_marked_stones: i64,
     /// NW10: Werte der eigenen Leute, aus economy.json › folk; nur mit nativen Regeln gelesen.
     pub folk: super::folk::FolkValues,
+    /// B-1431: Hinterhalt des Ninjas, aus troops.json › ninja.ambush; nur mit nativen Regeln gelesen.
+    pub ambush: super::ninja::AmbushValues,
+    /// B-1418: Werte der besonderen Bauten, aus buildings.json › `special`; nur mit nativen Regeln gelesen.
+    pub special: super::special::SpecialValues,
 }

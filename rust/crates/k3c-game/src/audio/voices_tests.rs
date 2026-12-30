@@ -325,6 +325,10 @@ fn sounds_below_ring_in_the_room_of_their_depth() {
         assert_eq!(s.rooms, 4);
         let echo = s.players.iter().rfind(|p| p.sound == BELL.0).expect("Schlag").echo;
         assert_eq!(echo.map(|e| e.room), room);
+        assert!(
+            echo.is_none_or(|e| (e.share - 0.2).abs() < 1e-6),
+            "Effekte wie bisher: {echo:?}"
+        );
     }
     let s = st.borrow();
     let fire = s
@@ -332,5 +336,6 @@ fn sounds_below_ring_in_the_room_of_their_depth() {
         .iter()
         .find(|p| p.looped && p.echo.is_some())
         .expect("Schleife im Raum");
-    assert!(fire.echo.is_some_and(|e| e.share > 0.0));
+    let hooves = fire.echo.expect("Hall").share;
+    assert!((hooves - 0.32).abs() < 1e-6, "Hufe mit ihrem eigenen Anteil: {hooves}");
 }

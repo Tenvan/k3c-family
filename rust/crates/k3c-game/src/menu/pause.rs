@@ -59,10 +59,10 @@ pub fn new_pause(m: &Shared) -> PauseScreen {
 }
 
 impl PauseScreen {
-    /// Meldet ausgegraute Einträge: Abmelden braucht zwei Spieler, die Lage der Insel ihre Quelle.
+    /// Meldet ausgegraute Einträge: Abmelden braucht einen zweiten Spieler oder einen Begleiter, die Lage der Insel ihre Quelle.
     pub fn off(&self, i: i64) -> bool {
         let m = self.m.borrow();
-        (i == PAUSE_REMOVE && m.n_seats < 2) || (i == PAUSE_ISLE && m.isle.is_none())
+        (i == PAUSE_REMOVE && m.n_seats < 2 && m.companions.is_empty()) || (i == PAUSE_ISLE && m.isle.is_none())
     }
 
     /// Löst den gewählten Eintrag aus.
@@ -103,12 +103,18 @@ impl PauseScreen {
 
     /// Meldet den Spieler des Geräts `d` ab und setzt das Spiel fort.
     fn remove(&mut self, d: DeviceID, s: &mut dyn Session) -> (StepKind, Option<Box<dyn Screen>>) {
-        let p = self.m.borrow().seat_of(d);
+        let companion = self.m.borrow().companion_of(d);
+        let p = companion.unwrap_or_else(|| self.m.borrow().seat_of(d));
         if p < 0 {
             self.base.deny(TextKey::NoSeat, "");
             return (StepKind::Stay, None);
         }
-        if let Err(e) = s.leave(p) {
+        let gone = if companion.is_some() {
+            s.leave_companion(p)
+        } else {
+            s.leave(p)
+        };
+        if let Err(e) = gone {
             self.base.fail(&e);
             return (StepKind::Stay, None);
         }
@@ -149,7 +155,8 @@ impl PauseScreen {
             });
         }
         let m = self.m.borrow();
-        let pl = m.seat_of(self.base.by);
+        let by = self.base.by;
+        let pl = m.companion_of(by).unwrap_or_else(|| m.seat_of(by));
         if self.base.by_ok && pl >= 0 {
             p.rows[PAUSE_REMOVE as usize].value =
                 tr1(lang, TextKey::Player, &(pl + 1).to_string()) + " · " + &device_name(lang, self.base.by);
@@ -196,9 +203,10 @@ impl Handler for PauseScreen {
 impl Screen for PauseScreen {
     /// Übernimmt die Plätze aus der Session (Abmelden) und bedient die Tasten.
     fn update(&mut self, input: &Input, s: &mut dyn Session) -> Step {
-        let n = self.m.borrow().n_seats;
+        let count = |m: &Shared| (m.borrow().n_seats, m.borrow().companions.len());
+        let n = count(&self.m);
         self.m.borrow_mut().sync(&*s);
-        if n != self.m.borrow().n_seats {
+        if n != count(&self.m) {
             self.base.ver += 1;
         }
         run(self, input, s)

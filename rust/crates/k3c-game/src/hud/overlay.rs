@@ -29,6 +29,7 @@ impl Overlay for Hud {
             let menu = gate || !chart && self.update_seat(input, f, s, seat);
             // Seekarte am Hafen: Bestätigen wird verbraucht, danach bis zum Loslassen von A (B-1006)
             out.consumed[p] = self.update_sea(input, f, s, seat, menu) || menu;
+            out.skills[p] = self.seats.get(p).is_some_and(|st| st.menu.open);
         }
         for (p, st) in self.seats.iter_mut().enumerate() {
             if !seated[p] {

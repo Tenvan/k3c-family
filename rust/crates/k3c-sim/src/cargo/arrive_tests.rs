@@ -11,6 +11,7 @@ fn item(kind: &str, id: &str, amount: i64, hp: f64) -> CargoItem {
         id: id.to_string(),
         amount,
         hp,
+        ..CargoItem::default()
     }
 }
 

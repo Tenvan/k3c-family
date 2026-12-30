@@ -3,6 +3,7 @@
 //! Anker liegen so, dass sich im Normalfall nichts verschiebt, wenn etwas dazukommt; sonst weicht `layout_by` aus.
 
 use super::Hud;
+use super::boardplace::beside;
 use super::draw::{fit_px, rect_of};
 use super::draweyes::eyes_size;
 use super::drawsign::look_of;
@@ -63,6 +64,8 @@ pub(super) const BAR_W: f64 = 520.0;
 /// (B-1388); bei zwei Ansichten ist er kleiner.
 const SIDE: f64 = 216.0;
 const SIDE_SPLIT: f64 = 200.0;
+/// Rand rechts für die Uhr.
+const CLOCK_SIDE: f64 = 124.0;
 /// Abstand der Zeilen über der Hinweiszeile zum unteren Rand (`drawtip.rs`: Radar und Höhe der Taste); Meldungen stehen
 /// noch eine Geschichte höher. So rückt nichts, wenn ein Hinweis kommt.
 const OVER_TIP: f64 = TIP_UP + KEY_H + 10.0;
@@ -212,7 +215,7 @@ impl Hud {
         let (p, cell_w, l) = (c.player, c.rect.dx() as f64, &st.lean);
         let mut inp = Items::default();
         let mut px = [0.0; 4];
-        let aside = self.beside_boss(st, title_font, p, k, cell_w);
+        let aside = self.day_aside(st, title_font, (p, k), rect_of(c.rect));
         for (r, px) in rows.iter().zip(&mut px).filter(|(r, _)| r.alpha > 0.0) {
             let f = if r.tones.is_some() { title_font } else { f };
             (inp[r.id], *px) = self.row_size(r, f, p, k, cell_w, aside);
@@ -249,21 +252,29 @@ impl Hud {
         }
         self.story_size(st, f, p, k, cell_w, &mut inp);
         let mut anchors = if self.cells > 1 { SPLIT_ANCHORS } else { LEAN_ANCHORS };
-        if let Some(gap) = aside {
-            // mittig zwischen Beutel und Balken
+        if let Some((left, gap)) = aside {
+            // mittig im freien Streifen
             anchors[ITEM_CLOCK].h = Align::Start;
-            anchors[ITEM_CLOCK].dx = SIDE_SPLIT + (gap - inp[ITEM_CLOCK].w) / (2.0 * k);
+            anchors[ITEM_CLOCK].dx = (left + (gap - inp[ITEM_CLOCK].w) / 2.0) / k;
         }
         (layout_by(&anchors, &inp, rect_of(c.rect), taken, k), px)
     }
 
-    /// Größe und Schriftgröße einer Zeile; `aside` = Platz neben dem Bossbalken für die Zeile des Tages, reicht er nicht,
+    /// Größe und Schriftgröße einer Zeile; `aside` = Platz neben Bossbalken oder Tafel für die Zeile des Tages, reicht er nicht,
     /// entfällt sie.
-    fn row_size(&mut self, r: &Row, f: Option<&Font>, p: i64, k: f64, cell_w: f64, aside: Option<f64>) -> (Size, f64) {
+    fn row_size(
+        &mut self,
+        r: &Row,
+        f: Option<&Font>,
+        p: i64,
+        k: f64,
+        cell_w: f64,
+        aside: Option<(f64, f64)>,
+    ) -> (Size, f64) {
         let base = r.px * k;
         let (w, h) = self.paint.measure_text(f, p, r.slot, r.text, base);
         let room = cell_w - 2.0 * if r.gems { side(self.cells) } else { MARGIN } * k;
-        let gap = aside.filter(|_| r.id == ITEM_CLOCK);
+        let gap = aside.filter(|_| r.id == ITEM_CLOCK).map(|(_, gap)| gap);
         let most = gap.map_or(room, |g| g - DAY_FRAME * k);
         let px = fit_px(base, w, most);
         if gap.is_some() && (most <= 0.0 || px < DAY_LEAST * k) {
@@ -277,14 +288,21 @@ impl Hud {
         (text, px)
     }
 
-    /// Breite zwischen Beutel und Bossbalken, wenn die Zeile des Tages dort steht (`Lean::aside`).
-    fn beside_boss(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64, cell_w: f64) -> Option<f64> {
+    /// Beginn und Breite des freien Streifens, wenn die Zeile des Tages neben Bossbalken oder Tafel steht (`Lean::aside`):
+    /// beim Balken zwischen ihm und dem Beutel, bei der Tafel auf ihrer breiteren Seite.
+    fn day_aside(&mut self, st: &SeatState, f: Option<&Font>, (p, k): (i64, f64), cell: Rect) -> Option<(f64, f64)> {
         if self.cells < 2 || !st.lean.aside {
             return None;
         }
+        let left = SIDE_SPLIT * k;
+        if let Some(board) = st.board.spot.filter(|_| st.lean.boss.fade.gone()) {
+            return Some(beside(cell, board, (left, CLOCK_SIDE * k, GAP * k)));
+        }
+        let cell_w = cell.w;
         let (s, px) = (title(&st.lean.boss.text), boss_px(self.cells) * k);
         let (w, _) = self.paint.measure_text(f, p, TextSlot::BOSS, s, px);
-        Some((cell_w - w.max(bar_width(self.cells, cell_w, k))) / 2.0 - (SIDE_SPLIT + GAP) * k)
+        let gap = (cell_w - w.max(bar_width(self.cells, cell_w, k))) / 2.0 - (SIDE_SPLIT + GAP) * k;
+        Some((left, gap))
     }
 
     fn lean_stock_size(&mut self, st: &SeatState, f: Option<&Font>, p: i64, k: f64) -> Size {

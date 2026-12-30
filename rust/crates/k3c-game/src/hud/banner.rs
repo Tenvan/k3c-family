@@ -6,10 +6,11 @@
 //! Abweichung von Go: `numOf`/`strOf` lesen das Ereignis (`serde_json`-Map) wie `fx::effects`; sie sind hier nachgebaut,
 //! nicht importiert (RU20.3).
 
-use super::data::building_info;
+use super::data::building_names;
 use super::texts::{name_of, tf, tr};
 use super::values::res_name;
 use crate::view::frame::Event;
+use crate::view::settings::LANGUAGE_ENGLISH;
 use k3c_sim::state::Event as SimEvent;
 
 /// Dauer einer Meldung in Sekunden; bei mehr als zwei wartenden die Hälfte.
@@ -76,13 +77,12 @@ pub fn fall_text(lang: &str, d: &SimEvent, monarch: i64) -> String {
     format!("{fell}: {}", lost.join(", "))
 }
 
-/// site_name ist der Name einer Bauart aus den Texten, sonst aus den Daten, sonst die ID.
+/// site_name ist der Name einer Bauart aus `data/building-texts.json` (B-1432), sonst die ID.
 pub fn site_name(lang: &str, kind: &str) -> String {
-    let mut name = building_info().get(kind).map(|b| b.name.clone()).unwrap_or_default();
-    if name.is_empty() {
-        name = kind.to_string();
-    }
-    name_of(lang, "site", kind, &name)
+    let names = building_names().get(kind);
+    names
+        .map_or(kind, |n| if lang == LANGUAGE_ENGLISH { &n.en } else { &n.de })
+        .to_string()
 }
 
 /// num_of liest eine Zahl aus einem Ereignis (ganze Zahl oder `f64`; fehlt: 0).

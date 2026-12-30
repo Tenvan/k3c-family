@@ -157,7 +157,7 @@ fn grafik_folgt_ebene_und_reittier() {
         assert!(art.shared.borrow().painted_level(level).is_some(), "{level}");
         assert!(art.world.painted_level(level).is_some(), "{level}: die Welt liest mit");
         let lib = art.shared.borrow();
-        let camel = lib.painted.as_ref().unwrap().has_rider("figuren/monarch-kamel", false);
+        let camel = lib.painted.as_ref().unwrap().has("figuren/monarch-kamel");
         (c.textures, c.textures - c.freed, camel)
     };
     let first = go("forest", &w, &mut c);
@@ -186,4 +186,23 @@ fn flaeche_ohne_szenen_ist_eine_meldung() {
     app.draw(&mut NullCanvas::default(), 0.0);
     let notes = &app.scene().unwrap().notes;
     assert!(notes.len() == 1 && notes[0].contains("Zeichenfläche"), "{notes:?}");
+}
+
+/// Gelernte Zauber und der Begleiter laden auch in der Wiedergabe.
+#[test]
+fn grafik_folgt_zaubern_und_begleiter() {
+    let Some(cfg) = grafik() else { return };
+    let mut w = load(file()).unwrap().rows.swap_remove(0).zustand;
+    w.players[0].skills.clear();
+    let mut c = NullCanvas::painting();
+    let mut art = SceneArt::open(&cfg, "forest", &w, &mut c, &mut Vec::new()).unwrap();
+    let mut has = |w: &World, sheet: &str| {
+        assert_eq!(art.follow("forest", w, &mut c), None);
+        art.shared.borrow().painted.as_ref().unwrap().has(sheet)
+    };
+    assert!(!has(&w, "zauber/meteor") && !has(&w, "figuren/begleiter"));
+    w.players[0].skills.push("meteor".to_string());
+    assert!(has(&w, "zauber/meteor"), "der Meteor lädt");
+    w.companions.list.push(k3c_sim::companion::Companion::default());
+    assert!(has(&w, "figuren/begleiter"), "der Begleiter lädt");
 }

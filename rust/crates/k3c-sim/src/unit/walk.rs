@@ -50,6 +50,7 @@ pub fn walk_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, dt: f64) -> bo
 /// `walk_to` mit dem Tempo mal `factor` (Flucht, `flee.rs`).
 pub(super) fn pace_to(w: &mut World, v: &WorldValues, ti: usize, x: f64, factor: f64, dt: f64) -> bool {
     let weather = w.weather_speed; // RU62.5: Taifun bremst (sonst 1.0)
+    let factor = factor * crate::building::drum_tower::pace(w, v, &w.troops[ti]); // B-1418
     let t = &mut w.troops[ti];
     t.x = approach(
         t.x,
