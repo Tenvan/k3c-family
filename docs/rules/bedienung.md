@@ -70,12 +70,13 @@ Ansage 🧑 2026-12-24 (B-1387): Das Radar liegt unten im Fluss, in jeder Bildh�
 
 ## 7. Gamepad-Tasten
 
-Ansage 🧑 2026-12-31 (B-1575, B-1580).
+Ansage 🧑 2026-12-31 (B-1575, B-1580, B-1583).
 
 | Regel | Begründung | Verweis |
 |---|---|---|
 | **Aufschrift zählt:** Am Switch Pro Controller wirkt die Taste mit dem Buchstaben, den das Spiel nennt. | Der Hinweis „A“ meint die Taste A. | `k3c-platform` › `backend/switchpad.rs` |
 | **Tauschen:** Optionen › Steuerung › „A/B und X/Y vertauscht“ tauscht A mit B und X mit Y auf jedem Gamepad, in Menü und Spiel, sofort und dauerhaft. Standard aus; die Hinweise nennen weiter die Taste der Grundbelegung. | Wer die Lage vom Xbox-Controller gewohnt ist, stellt sie sich ein. | `input/source.rs` › `swap_faces`, `menu/controls.rs` |
+| **Controller-Info:** Optionen › Controller-Info zeigt je Gamepad Bauart, gedrückte Tasten, Sticks und die ausgelöste Aktion, bis zu vier zugleich. Tasten ohne Xbox-Namen stehen darunter mit der Nummer, die Windows nennt. B leuchtet kurz und geht dann zurück, jede andere Taste zeigt die Seite nur an. | So lässt sich jede Taste prüfen, und B geht trotzdem in jedem Menü zurück. | `menu/padinfo.rs` (B-1583) |
 | **Umlegen:** Beim Umschalten gehaltene Tasten wirken erst nach dem Loslassen. | A wird im selben Moment zu B und schlösse sonst die Seite. | `input/source.rs` |
 
 ## 8. Tageszeit: Uhr und Licht

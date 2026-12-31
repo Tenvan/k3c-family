@@ -3,7 +3,7 @@
 
 use super::Game;
 use super::play_testutil::{play_game, press};
-use super::testutil::pad;
+use super::testutil::{keys1, pad};
 use super::window::{toggled_window, window_rect};
 use crate::view::input::{Action, Command, Input};
 use crate::view::settings::{LANGUAGE_ENGLISH, Settings, WINDOW_BORDERLESS, WINDOW_FRAMED, WINDOW_FULLSCREEN};
@@ -42,6 +42,23 @@ fn fullscreen_toggles() {
     g.args.shots = "reports/x".to_string();
     g.toggle_window(&input);
     assert_eq!(probe.set.borrow().len(), 1, "im Aufnahme-Modus umgeschaltet");
+}
+
+/// B-1583: Auf der Controller-Info zeigt der Stick-Klick nur sich selbst; F11 an der Tastatur schaltet weiter um.
+#[test]
+fn controller_info_schaltet_kein_vollbild() {
+    let (mut g, probe) = play_game(Vec::new());
+    g.frame.settings.language = LANGUAGE_ENGLISH.to_string();
+    g.stack.push(Box::new(crate::menu::padinfo::new_pad_info(
+        &crate::menu::testutil::new_menus(),
+    )));
+    for (device, changes) in [(pad(1), 0), (keys1(), 1)] {
+        let input = Input {
+            devices: vec![press(device, Command::default(), &[Action::Fullscreen])],
+        };
+        g.toggle_window(&input);
+        assert_eq!(probe.set.borrow().len(), changes, "{device:?}");
+    }
 }
 
 /// Rahmenlos füllt den Monitor; das Fenster behält die Startgröße (höchstens 90 % Monitorgröße) und steht mittig.

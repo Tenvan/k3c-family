@@ -154,8 +154,15 @@ pub enum TextKey {
     TstNoRunner,
     DevMode,
     TstStart,
-    TstPads,
-    PadTestHint,
+    PadInfo,
+    PadInfoHint,
+    PadInfoSub,
+    PadNone,
+    PadHelpXbox,
+    PadHelpSwitch,
+    PadActs,
+    PadExtra,
+    PadSwapped,
     SavesDay,
     SavesDays,
     SavesMonarch,
@@ -163,7 +170,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 149;
+pub const TEXT_COUNT: usize = 156;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

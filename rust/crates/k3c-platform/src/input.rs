@@ -196,11 +196,22 @@ impl KeyState {
     }
 }
 
+/// Bauart eines Gamepads.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PadKind {
+    #[default]
+    Xbox,
+    SwitchPro,
+}
+
 /// Ein verbundenes Gamepad.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PadState {
     /// Neu je Verbindung (wie `ebiten.GamepadID`).
     pub id: u32,
+    pub kind: PadKind,
+    /// Gehaltene Tasten ohne Xbox-Namen, je Bit die Nummer, die Windows meldet (ab 0).
+    pub extra: u32,
     held: u32,
     pressed: u32,
     axes: [f64; 6],
@@ -210,6 +221,8 @@ impl PadState {
     pub fn new(id: u32) -> Self {
         Self {
             id,
+            kind: PadKind::default(),
+            extra: 0,
             held: 0,
             pressed: 0,
             axes: [0.0; 6],

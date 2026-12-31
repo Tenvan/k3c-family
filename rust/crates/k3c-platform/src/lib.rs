@@ -33,7 +33,9 @@ pub use batch::{Frame, INST_BYTES, Inst, Kind, Run, SceneCall, VERT_BYTES, Verte
 pub use clock::{Clock, MAX_STEPS, STEP};
 pub use cut::{Cut, Grid};
 pub use headless::{NullCanvas, run_headless, run_headless_on};
-pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
+pub use input::{
+    InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadKind, PadState, ScriptEntry, ScriptPad,
+};
 pub use measure::{Measure, Summary};
 pub use mouse::MouseState;
 pub use pixels::{Pixels, Strip};

@@ -3,7 +3,7 @@
 //! wenn es bei Nintendo rechts sitzt statt unten. So passt jede Taste zu den Xbox-Symbolen im Bild.
 
 use crate::input::clamp_axis;
-use crate::{InputState, PadAxis, PadButton};
+use crate::{InputState, PadAxis, PadButton, PadKind};
 
 /// Nintendo, Switch Pro Controller.
 const PRO: (u16, u16) = (0x057E, 0x2009);
@@ -44,6 +44,8 @@ pub struct Report {
 /// Überträgt den ganzen Stand auf das Pad `id`.
 pub fn apply(input: &mut InputState, id: u32, r: &Reading) {
     let pad = input.pad_mut(id);
+    pad.kind = PadKind::SwitchPro;
+    pad.extra = r.buttons >> BUTTONS.len() << BUTTONS.len();
     for (axis, raw) in STICKS.into_iter().zip(r.axes) {
         pad.set_axis(axis, clamp_axis(axis, (f64::from(raw) - CENTER) / CENTER));
     }
@@ -229,6 +231,11 @@ mod tests {
             ..REST
         });
         assert!(PadButton::ALL.iter().all(|b| !p.held(*b)), "Aufnahme-Taste bleibt frei");
+        assert_eq!(
+            (p.kind, p.extra),
+            (PadKind::SwitchPro, 1 << 13),
+            "sie zählt als Zusatztaste"
+        );
     }
 
     #[test]

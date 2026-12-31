@@ -19,3 +19,15 @@ fn vorderes_der_boss_gebiete_zeichnet_nach_den_figuren() {
         "unter den Anzeigen"
     );
 }
+
+/// B-1583/AC-02: Jeder Takt legt die Pads der Plattform für die Controller-Info ab.
+#[test]
+fn eingabe_reicht_die_pads_weiter() {
+    use crate::menu::padinfo::PadSource;
+    let (pads, mut raw, mut got) = (InputPads::default(), InputState::new(), Vec::new());
+    raw.pad_mut(7);
+    let mut source = input_part(pads.clone()).source.expect("Eingabe-Quelle");
+    source.poll(&raw);
+    pads.read(&mut got);
+    assert_eq!(got, raw.pads());
+}

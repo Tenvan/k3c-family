@@ -55,7 +55,9 @@ pub struct Scene {
 
 /// Die Werte von --menu: main, saves, lobby und licenses ohne Spiel (ein Spiel der Szene endet nach dem Vorlauf mit
 /// Speichern), options und keys über dem Hauptmenü bzw. mit Szene über der Pause, pause über dem stehenden Spiel.
-pub const MENUS: [&str; 8] = ["main", "saves", "options", "lobby", "pause", "isle", "keys", "licenses"];
+pub const MENUS: [&str; 9] = [
+    "main", "saves", "options", "pads", "lobby", "pause", "isle", "keys", "licenses",
+];
 
 /// Args sind die Schalter des Programms.
 #[derive(Clone, Debug, Default)]

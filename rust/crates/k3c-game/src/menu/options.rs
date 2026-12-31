@@ -1,7 +1,7 @@
 //! Port von `native/k3c-game/menu/options.go`: Optionen (Entscheidung 🧑 2026-11-11, B-800, dazu Blitze und Anleitung,
 //! B-809; Vorbild `src/scenes/optionsLogic.ts`): Lautstärke Musik und Effekte in Schritten von 10 %, Anzeige (Fenster,
 //! rahmenlos, Vollbild, B-826), Sprache, Blitze, Anleitung, Startfilm, Entwicklermodus (B-896), dazu die Unterseiten
-//! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
+//! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`), Controller-Info (B-1583, `padinfo.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
 //! Links/Rechts ändert, A legt Schalter, Anzeige und Sprache um, Hoch/Runter springt am Ende zum Anfang. Jede Änderung
 //! geht sofort über `Session::set_settings` (local speichert sie); ein Fehler betrifft nur das Speichern und erscheint
 //! als Meldung. Grundlage jeder Änderung ist der aktuelle Stand der Session, nicht der beim Öffnen: F2 (`stats`)
@@ -17,6 +17,7 @@ use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, move_sel, run, window};
 use super::layout::MAX_ROWS;
 use super::main_screen::{by_hint, dev_build};
+use super::padinfo::new_pad_info;
 use super::table::new_licenses;
 use super::testing::new_testing;
 use super::texts::{TextKey, tr};
@@ -38,13 +39,14 @@ pub const OPT_FLASHES: usize = 5;
 pub const OPT_GUIDE: usize = 6;
 pub const OPT_FILM: usize = 7;
 pub const OPT_CONTROLS: usize = 8;
-pub const OPT_DEV_MODE: usize = 9;
+pub const OPT_PADS: usize = 9;
+pub const OPT_DEV_MODE: usize = 10;
 /// nur im Hauptmenü und mit Entwicklermodus
-pub const OPT_TESTING: usize = 10;
+pub const OPT_TESTING: usize = 11;
 /// nur im Hauptmenü
-pub const OPT_LICENSES: usize = 11;
-pub const OPT_BACK: usize = 12;
-pub const OPT_ROWS: usize = 13;
+pub const OPT_LICENSES: usize = 12;
+pub const OPT_BACK: usize = 13;
+pub const OPT_ROWS: usize = 14;
 
 /// Der Schritt der Lautstärke-Regler (0 … 1).
 const VOLUME_STEP: f64 = 0.1;
@@ -59,6 +61,7 @@ const OPT_LABELS: [TextKey; OPT_ROWS] = [
     TextKey::Guide,
     TextKey::Film,
     TextKey::Controls,
+    TextKey::PadInfo,
     TextKey::DevMode,
     TextKey::Testing,
     TextKey::Licenses,
@@ -122,6 +125,7 @@ impl OptionsScreen {
     fn subpage(&self) -> Option<Box<dyn Screen>> {
         Some(match self.sel {
             OPT_CONTROLS => Box::new(new_controls(&self.m)),
+            OPT_PADS => Box::new(new_pad_info(&self.m)),
             OPT_TESTING => Box::new(new_testing(&self.m)),
             OPT_LICENSES => Box::new(new_licenses(&self.m)),
             _ => return None,

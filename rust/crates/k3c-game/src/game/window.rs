@@ -3,7 +3,7 @@
 //! `apply_window` macht daraus im nächsten Schritt den Wunsch an die Plattform (`App::window`).
 
 use super::Game;
-use crate::view::input::{Action, Input};
+use crate::view::input::{Action, DeviceKind, Input};
 use crate::view::settings::{WINDOW_BORDERLESS, WINDOW_FRAMED, WINDOW_FULLSCREEN};
 use k3c_platform::{WindowMode, log};
 
@@ -38,7 +38,12 @@ impl Game {
         if !self.args.shots.is_empty() || self.frame.settings.language.is_empty() {
             return;
         }
-        if !input.has(Action::Fullscreen).1 {
+        let held = self.stack.top().is_some_and(|s| s.holds_pads());
+        let asked = input
+            .devices
+            .iter()
+            .any(|d| d.actions.contains(&Action::Fullscreen) && !(held && d.device.kind == DeviceKind::Gamepad));
+        if !asked {
             return;
         }
         let mut s = self.frame.settings.clone();

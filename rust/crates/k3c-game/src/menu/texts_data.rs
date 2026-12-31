@@ -191,8 +191,27 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Stresstest hier nicht verfügbar", "Stress test not available here"], // TstNoRunner
     ["Entwicklermodus", "Developer mode"],                        // DevMode
     ["Test starten", "Start test"],                               // TstStart
-    ["Tasten-Test", "Button test"],                               // TstPads
-    ["Tasten drücken · B zurück", "Press buttons · B back"],      // PadTestHint
+    ["Controller-Info", "Controller info"],                       // PadInfo
+    [
+        "Drück jede Taste und beweg die Sticks · B zurück",
+        "Press every button and move the sticks · B back",
+    ], // PadInfoHint
+    ["Was dein Controller gerade sendet", "What your controller is sending"], // PadInfoSub
+    ["Kein Controller verbunden", "No controller connected"],     // PadNone
+    [
+        "Xbox-Controller: Drück die leuchtende Taste in der Mitte.",
+        "Xbox controller: press the glowing button in the middle.",
+    ], // PadHelpXbox
+    [
+        "Switch Pro Controller: Drück die Taste mit dem Haus.",
+        "Switch Pro Controller: press the button with the house.",
+    ], // PadHelpSwitch
+    ["löst aus: {}", "triggers: {}"],                             // PadActs
+    ["Zusatztasten", "Extra buttons"],                            // PadExtra
+    [
+        "A/B und X/Y sind in der Steuerung vertauscht",
+        "A/B and X/Y are swapped in the controls",
+    ], // PadSwapped
     ["{} Tag", "{} day"],                                         // SavesDay
     ["{} Tage", "{} days"],                                       // SavesDays
     ["{} Monarch", "{} monarch"],                                 // SavesMonarch

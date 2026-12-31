@@ -17,4 +17,4 @@ Liest Tastatur und Gamepads und liefert `view::input::Input` je Takt (Port von `
 ## Integration
 
 - Abhängigkeiten: `view` (Input, Command, Action, Profile), `k3c_platform`.
-- Konsumenten: `game` (Schleife, `devices`, `keytable`), `menu` (`padtest_read`: `InputPads`).
+- Konsumenten: `game` (Schleife, `devices`, `keytable`), `menu` (`padinfo`: `InputPads`).

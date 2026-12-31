@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/menu/testing.go`: Testing (B-896), Stresstest einstellen und starten. Zeilen: Vorgabe,
 //! Spieler, Stufe, Seed, Gegner je Welle, Anstieg, Faktor, Ausbau, Truppen, Zeitraffer, Wellen, Dauer, Modus (normal
-//! oder rein, B-921), Starten, Tasten-Test, Zurück (rollt wie die Spielstände, `MAX_ROWS` sichtbar). Links/Rechts ändert
+//! oder rein, B-921), Starten, Controller-Info, Zurück (rollt wie die Spielstände, `MAX_ROWS` sichtbar). Links/Rechts ändert
 //! am Rand begrenzt, A im Kreis; eine geänderte Zeile macht aus der Vorgabe „eigene Werte“. Starten merkt die Werte in den
 //! Einstellungen (`Settings::stress`) und startet über `view::stress::StressStarter` (`Menus::starter`).
 //!
@@ -16,7 +16,7 @@ use super::draw::{Page, Row};
 use super::keys::{Base, Handler, Key, Note, cycle, move_sel, run, window};
 use super::layout::MAX_ROWS;
 use super::main_screen::by_hint;
-use super::padtest::new_pad_test;
+use super::padinfo::new_pad_info;
 use super::stress_presets::{StressPreset, load_stress_presets};
 use super::texts::{TextKey, tr};
 use crate::view::MAX_PLAYERS;
@@ -65,7 +65,7 @@ const TST_LABELS: [TextKey; TST_ROWS] = [
     TextKey::TstMinutes,
     TextKey::TstMode,
     TextKey::TstStart,
-    TextKey::TstPads,
+    TextKey::PadInfo,
     TextKey::Back,
 ];
 
@@ -251,7 +251,7 @@ impl Handler for TestingScreen {
                 TST_START if k == Key::OK => return self.start(d, s),
                 TST_PADS if k == Key::OK => {
                     self.base.cue(CueKind::Confirm, -1, "");
-                    return (StepKind::Push, Some(Box::new(new_pad_test(&self.m))));
+                    return (StepKind::Push, Some(Box::new(new_pad_info(&self.m))));
                 }
                 TST_BACK if k == Key::OK => {
                     self.base.cue(CueKind::Back, -1, "");

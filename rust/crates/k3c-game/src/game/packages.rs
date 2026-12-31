@@ -3,6 +3,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use k3c_platform::InputState;
+
 use super::isletable::isle_rows;
 use super::parts::Part;
 use super::shared::{HudEnd, HudOverlay, HudVoyage, Shared};
@@ -11,7 +13,9 @@ use crate::art::Library;
 use crate::art::flashes::Flashes;
 use crate::audio::Sound;
 use crate::devtools::chronicle::{ChronicleHandle, new_chronicle};
+use crate::menu::padinfo::InputPads;
 use crate::view::board::Readings;
+use crate::view::input::{Input, Source};
 use crate::view::keys::KeyTable;
 use crate::view::roles::REPORTS_DIR;
 use crate::view::screen::Menus;
@@ -31,6 +35,7 @@ pub struct Libs {
 pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
     let lib = || libs.shared.clone();
     let (flashes, readings) = (Flashes::default(), Readings::default());
+    let pads = InputPads::default();
     vec![
         world_part(libs),
         props_part(lib(), &readings),
@@ -39,8 +44,8 @@ pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
         fx_part(lib(), &flashes),
         devtools_part(lib()),
         hud_part(lib(), &readings),
-        input_part(),
-        menu_part(lib(), keys),
+        input_part(pads.clone()),
+        menu_part(lib(), keys, pads),
         Part {
             listener: Some(Box::new(Sound::new())),
             ..Part::named("audio")
@@ -48,9 +53,23 @@ pub fn packages(libs: &Libs, keys: Option<KeyTable>) -> Vec<Part> {
     ]
 }
 
+/// Die Eingabe-Quelle samt Kopie der Pads für die Controller-Info.
+struct Watched<S> {
+    inner: S,
+    pads: InputPads,
+}
+
+impl<S: Source> Source for Watched<S> {
+    fn poll(&mut self, raw: &InputState) -> Input {
+        self.pads.snapshot(raw);
+        self.inner.poll(raw)
+    }
+}
+
 /// Das Menü hinter zwei Rollen: `Menus` (Hauptmenü, Pause) und `MenuPages` (Untermenüs für `--menu`).
-fn menu_part(lib: SharedLib, keys: Option<KeyTable>) -> Part {
+fn menu_part(lib: SharedLib, keys: Option<KeyTable>, pads: InputPads) -> Part {
     let mut set = menu::new_set(lib, keys);
+    set.set_pad_source(Box::new(pads));
     Menus::set_isle(&mut set, Box::new(isle_rows));
     let m = Shared(Rc::new(RefCell::new(set)));
     Part {
@@ -62,10 +81,10 @@ fn menu_part(lib: SharedLib, keys: Option<KeyTable>) -> Part {
 
 /// Die Eingabe-Quelle hinter zwei Rollen: `Source` (Poll) und `KeyboardSource` (Belegung der Tastatur, `game` stellt
 /// sie vor jedem Poll).
-fn input_part() -> Part {
+fn input_part(pads: InputPads) -> Part {
     let i = Shared(Rc::new(RefCell::new(input::new())));
     Part {
-        source: Some(Box::new(i.share())),
+        source: Some(Box::new(Watched { inner: i.share(), pads })),
         keyboard: Some(Box::new(i)),
         ..Part::named("input")
     }
