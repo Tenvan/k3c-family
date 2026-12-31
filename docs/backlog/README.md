@@ -86,6 +86,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1575](B-1575-switch-pro-controller.md) | CLI | Idee | hoch | eingeplant | NW22 | Switch Pro Controller steuert das Spiel |
 | [B-1576](B-1576-tageszeit-uhr-gemalt.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Tageszeit-Uhr wird gemalt |
 | [B-1577](B-1577-schild-und-muenzeinwurf.md) | CLI | Problem | hoch | eingeplant | NW22 | Die Tafel am Schild verdeckt den Münzeinwurf nicht mehr |
+| [B-1578](B-1578-mauerschild-erst-nach-dem-roden.md) | CLI | Problem | hoch | eingeplant | NW22 | Mauer- und Turmschilder erst nach dem Roden |
 
 ## Archiv
 

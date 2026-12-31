@@ -177,3 +177,41 @@ fn jedes_schild_laesst_sich_lesen() {
     }
     assert!(tight.is_empty(), "{} zu eng: {tight:#?}", tight.len());
 }
+
+/// B-1578: Im Wald steht kein Schild für Mauer oder Turm, bis um den Platz gerodet ist; eine Ruine sieht man immer.
+#[test]
+fn mauer_und_turm_erst_nach_dem_roden() {
+    let mut hidden = 0;
+    for mut w in WORLDS.into_iter().flat_map(|id| island(id).stages) {
+        w.hub_level = 5;
+        let plots: Vec<usize> = (0..w.sites.len())
+            .filter(|i| w.sites[*i].state == "unpaid" && matches!(w.sites[*i].kind.as_str(), "wall" | "tower"))
+            .collect();
+        let near = |w: &World, x: f64| {
+            w.nodes
+                .iter()
+                .any(|n| matches!(n.kind.as_str(), "tree" | "rock") && (n.x - x).abs() < 6.0)
+        };
+        for i in &plots {
+            let s = w.sites[*i].clone();
+            let wood = near(&w, s.x);
+            assert_eq!(
+                LiveSimView.site_visible(&w, &s),
+                !wood,
+                "{} {} bei {}",
+                w.world_id,
+                s.kind,
+                s.x
+            );
+            let ruin = Site { fallen: 2, ..s };
+            assert!(LiveSimView.site_visible(&w, &ruin), "Ruine");
+            hidden += usize::from(wood);
+        }
+        w.nodes.clear();
+        assert!(
+            plots.iter().all(|i| LiveSimView.site_visible(&w, &w.sites[*i])),
+            "nach dem Roden"
+        );
+    }
+    assert!(hidden > 20, "{hidden}");
+}
