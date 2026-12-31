@@ -76,6 +76,7 @@ pub enum TextKey {
     Gamepad,
     Controls,
     ControlsHint,
+    SwapFaces,
     Pad,
     GradeEasy,
     GradeNormal,
@@ -162,7 +163,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 148;
+pub const TEXT_COUNT: usize = 149;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

@@ -159,6 +159,8 @@ pub trait Source {
 /// sie vor jedem Poll auf Settings.KeyboardProfile.
 pub trait KeyboardSource {
     fn set_keyboard(&mut self, profile: &str);
+    /// Tauscht auf jedem Gamepad A mit B und X mit Y (Settings.swap_faces, B-1580).
+    fn swap_faces(&mut self, on: bool);
     /// SetMenu meldet, ob ein Menü offen ist: dann gelten Pfeile, Enter, Leertaste, Esc zusätzlich (B-945).
     fn set_menu(&mut self, open: bool);
 }

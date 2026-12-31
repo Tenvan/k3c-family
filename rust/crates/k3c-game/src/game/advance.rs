@@ -29,6 +29,7 @@ impl Game {
         {
             // Belegung der Tastatur nach Eingabe-Profil (B-893)
             k.set_keyboard(self.frame.settings.keyboard_profile());
+            k.swap_faces(self.frame.settings.swap_faces);
             k.set_menu(self.stack.top().is_some() && !busy);
         }
         let input = self.poll(raw);

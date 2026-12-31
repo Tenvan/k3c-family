@@ -67,3 +67,13 @@ Ansage 🧑 2026-12-24 (B-1387): Das Radar liegt unten im Fluss, in jeder Bildh�
 | **Turm und Mauer:** Sperrt die Hub-Stufe den nächsten Ausbau, steht dort „Nächster Ausbau ab Hub-Stufe n“. Auf der höchsten Stufe und während eines Ausbaus steht nichts. | Man weiß, dass zuerst die Burg dran ist. | `hub/level.rs` › `locked_by_hub` |
 | **Schiff:** Tippen öffnet die Seekarte, Halten (ab rund 0,27 s) bezahlt den Laderaum. Der Hinweis nennt beide Wege, solange der Laderaum zu bezahlen ist; sonst öffnet jeder Druck sofort. | Karte und Laderaum teilen sich eine Taste. | `hud/seekarte_input.rs` › `hold_open` |
 | **Fehlender Schritt:** Er erscheint nur im Stand und in Zahl-Reichweite. Gibt es mehrere Orte, gilt der nächste. Welche Schritte das Horn nennt, steht in `kampf.md` § 3.5. | Beim Vorbeireiten blitzt nichts auf. | `hud/sitehints.rs` |
+
+## 7. Gamepad-Tasten
+
+Ansage 🧑 2026-12-31 (B-1575, B-1580).
+
+| Regel | Begründung | Verweis |
+|---|---|---|
+| **Aufschrift zählt:** Am Switch Pro Controller wirkt die Taste mit dem Buchstaben, den das Spiel nennt. | Der Hinweis „A“ meint die Taste A. | `k3c-platform` › `backend/switchpad.rs` |
+| **Tauschen:** Optionen › Steuerung › „A/B und X/Y vertauscht“ tauscht A mit B und X mit Y auf jedem Gamepad, in Menü und Spiel, sofort und dauerhaft. Standard aus; die Hinweise nennen weiter die Taste der Grundbelegung. | Wer die Lage vom Xbox-Controller gewohnt ist, stellt sie sich ein. | `input/source.rs` › `swap_faces`, `menu/controls.rs` |
+| **Umlegen:** Beim Umschalten gehaltene Tasten wirken erst nach dem Loslassen. | A wird im selben Moment zu B und schlösse sonst die Seite. | `input/source.rs` |

@@ -28,6 +28,8 @@ pub struct InputSource {
     pub layout: i64,
     /// ein Menü ist offen: MENU_KEYS gelten zusätzlich (set_menu)
     pub menu: bool,
+    /// A und B sowie X und Y sind an jedem Pad vertauscht (`swap_faces`)
+    pub swapped: bool,
     pub pads: Vec<PadSlot>,
     /// Pads ohne Standard-Belegung, schon gemeldet
     pub warned: Vec<u32>,
@@ -49,6 +51,17 @@ impl KeyboardSource for InputSource {
         if l != self.layout {
             self.layout = l;
             self.kb = Tracker::default();
+        }
+    }
+
+    /// Beim Umschalten beginnen die Pads neu: Wer den Schalter mit A umlegt, hält danach B und verließe sonst sofort das Menü.
+    fn swap_faces(&mut self, on: bool) {
+        if on == self.swapped {
+            return;
+        }
+        self.swapped = on;
+        for ps in &mut self.pads {
+            ps.t = quiet_tracker();
         }
     }
 
@@ -83,7 +96,7 @@ impl Source for InputSource {
         self.raw.clear();
         for p in raw.pads() {
             let mut ps = PadState::default();
-            read_pad(p, &mut ps);
+            read_pad(p, self.swapped, &mut ps);
             self.raw.push(ps);
         }
         let keys = self.keys;
@@ -95,8 +108,9 @@ impl Source for InputSource {
 }
 
 /// ReadPad liest den Rohzustand des Gamepads p nach ps. Das Plattform-Pad hat immer Standard-Belegung (Go:
-/// `IsStandardGamepadLayoutAvailable`); der Zweig ohne sie bleibt erhalten, greift aber nie.
-fn read_pad(p: &k3c_platform::PadState, ps: &mut PadState) {
+/// `IsStandardGamepadLayoutAvailable`); der Zweig ohne sie bleibt erhalten, greift aber nie. Mit
+/// `swapped` tauschen A und B sowie X und Y die Plätze.
+fn read_pad(p: &k3c_platform::PadState, swapped: bool, ps: &mut PadState) {
     *ps = PadState {
         id: p.id,
         standard: true,
@@ -107,6 +121,10 @@ fn read_pad(p: &k3c_platform::PadState, ps: &mut PadState) {
     }
     for b in PadButton::ALL {
         ps.buttons[b as usize] = p.held(b);
+    }
+    if swapped {
+        ps.buttons.swap(PadButton::A as usize, PadButton::B as usize);
+        ps.buttons.swap(PadButton::X as usize, PadButton::Y as usize);
     }
     ps.x = p.axis(PadAxis::LX);
     ps.y = p.axis(PadAxis::LY);

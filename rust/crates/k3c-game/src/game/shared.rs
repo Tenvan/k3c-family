@@ -55,6 +55,10 @@ impl<T: KeyboardSource> KeyboardSource for Shared<T> {
         self.0.borrow_mut().set_keyboard(profile);
     }
 
+    fn swap_faces(&mut self, on: bool) {
+        self.0.borrow_mut().swap_faces(on);
+    }
+
     fn set_menu(&mut self, open: bool) {
         self.0.borrow_mut().set_menu(open);
     }

@@ -102,6 +102,7 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
         "Hoch/Runter wählen · Links/Rechts Gerät · die Tastatur hat höchstens ein Spieler · B zurück",
         "Up/Down select · Left/Right device · only one player may use the keyboard · B back",
     ], // ControlsHint
+    ["A/B und X/Y vertauscht", "Swap A/B and X/Y"],               // SwapFaces
     ["Pad {}", "Pad {}"],                                         // Pad
     ["Leicht", "Easy"],                                           // GradeEasy
     ["Normal", "Normal"],                                         // GradeNormal
