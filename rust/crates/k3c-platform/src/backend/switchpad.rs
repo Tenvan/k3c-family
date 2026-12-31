@@ -1,17 +1,18 @@
 //! Switch Pro Controller über Bluetooth (B-1575): Er spricht kein XInput, darum liest ihn ein eigener Thread über die
-//! Joystick-Schnittstelle von Windows. Die Belegung folgt der Lage der Tasten: unten ist A, wie bei jedem Pad im Spiel.
+//! Joystick-Schnittstelle von Windows. Die Belegung folgt der Aufschrift: A ist A, auch
+//! wenn es bei Nintendo rechts sitzt statt unten. So passt jede Taste zu den Xbox-Symbolen im Bild.
 
 use crate::input::clamp_axis;
 use crate::{InputState, PadAxis, PadButton};
 
 /// Nintendo, Switch Pro Controller.
 const PRO: (u16, u16) = (0x057E, 0x2009);
-/// Tasten in der Reihenfolge der Bits: unten, rechts, links, oben, L, R, ZL, ZR, −, +, Sticks, Home.
+/// Tasten in der Reihenfolge der Bits: unten (B), rechts (A), links (Y), oben (X), L, R, ZL, ZR, −, +, Sticks, Home.
 const BUTTONS: [PadButton; 13] = [
-    PadButton::A,
     PadButton::B,
-    PadButton::X,
+    PadButton::A,
     PadButton::Y,
+    PadButton::X,
     PadButton::LB,
     PadButton::RB,
     PadButton::LT,
@@ -203,7 +204,18 @@ mod tests {
     }
 
     #[test]
-    fn tasten_nach_lage_und_jede_nur_einmal() {
+    fn tasten_nach_aufschrift_und_jede_nur_einmal() {
+        // Lage am Controller und was dort aufgedruckt ist
+        let printed = [
+            ("unten", PadButton::B),
+            ("rechts", PadButton::A),
+            ("links", PadButton::Y),
+            ("oben", PadButton::X),
+        ];
+        for (bit, (place, want)) in printed.into_iter().enumerate() {
+            let buttons = 1 << bit;
+            assert!(pad(Reading { buttons, ..REST }).held(want), "{place}");
+        }
         for (bit, want) in BUTTONS.into_iter().enumerate() {
             let p = pad(Reading {
                 buttons: 1 << bit,
@@ -261,7 +273,7 @@ mod tests {
         apply(&mut i, 0, &REST);
         let p = i.pad(0).unwrap();
         assert!(
-            !p.held(PadButton::A) && p.just_pressed(PadButton::A),
+            !p.held(PadButton::B) && p.just_pressed(PadButton::B),
             "kurzer Tipp geht nicht verloren"
         );
     }

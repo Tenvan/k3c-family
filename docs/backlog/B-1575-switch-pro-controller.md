@@ -29,7 +29,7 @@ Alle Spieler mit einem Switch Pro Controller.
 ## Anforderungen
 
 - Erkennen beim Start und beim späteren Einschalten, Trennen und Wiederverbinden.
-- Alle Tasten, Steuerkreuz und beide Sticks; Belegung nach Lage der Tasten (unten ist A), Anzeige weiter mit Xbox-Symbolen.
+- Alle Tasten, Steuerkreuz und beide Sticks; Belegung nach Aufschrift der Tasten (A ist A, B ist B, X ist X, Y ist Y), passend zu den Xbox-Symbolen im Bild.
 - Xbox-Controller bleiben unverändert und gehen gleichzeitig.
 
 ## Nicht-Ziele
@@ -64,4 +64,6 @@ keine
 
 ## Notizen
 
-2026-12-31, Auftrag 🧑 im Gespräch. Umgesetzt über die Joystick-Schnittstelle von Windows (winmm) in `k3c-winconsole/src/joystick.rs` und `k3c-platform/src/backend/switchpad.rs`. Am Gerät erkannt; Tasten und Sticks sind nur gegen die SDL-Datenbank belegt und noch nicht am Gerät gedrückt. Abfrage im Mittel 0,02 ms, Neusuche rund 25 ms im eigenen Thread.
+2026-12-31, Auftrag 🧑 im Gespräch. Umgesetzt über die Joystick-Schnittstelle von Windows (winmm) in `k3c-winconsole/src/joystick.rs` und `k3c-platform/src/backend/switchpad.rs`. Abfrage im Mittel 0,02 ms, Neusuche rund 25 ms im eigenen Thread.
+
+2026-12-31, Befund 🧑 am Gerät: „A und B und X und Y sind jeweils vertauscht.“ Die erste Fassung belegte nach Lage (unten war A); jetzt zählt die Aufschrift.
