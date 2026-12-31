@@ -34,6 +34,8 @@ const FRONT: f64 = PAY_REACH;
 const GATE_FRONT: f64 = 2.5;
 /// Abstand des Schilds zum Rand des Bilds in Units: Zwischen zwei Häusern sind 0,5 frei.
 const BESIDE: f64 = 0.35;
+/// Rand eines Hauses in Units, an dem noch das Schild des Nachbarn zählt.
+const EDGE: f64 = 0.5;
 /// Breite eines Bauplatzes ohne gemessenes Bild.
 const PLAIN_WIDTH: f64 = 4.0;
 /// Das Schiff ist länger als der Steg: Das Schild steht am Steg.
@@ -45,6 +47,11 @@ impl Sign {
     /// Ob `x` auf der Seite des Gebäudes liegt.
     fn inward(&self, x: f64) -> bool {
         (x - self.x) * (self.at - self.x) > 0.0
+    }
+
+    /// Ob der König bei `x` vor dem Bild des Gebäudes steht, zu dem das Schild gehört; am Rand bleibt ein halber Schritt.
+    fn faces(&self, x: f64) -> bool {
+        (x - self.at).abs() <= (self.x - self.at).abs() - BESIDE - EDGE
     }
 
     /// Reihenfolge bei mehreren Schildern in Reichweite: Zwischen zwei Häusern stecken beide dicht beieinander, dann gilt
@@ -156,7 +163,14 @@ pub fn read(w: &World, p: &Player, seen: (f64, f64), view: &dyn SimView) -> Opti
     let all = sites.chain(others.map(|c| (c, None)));
     let special = |s: &Site| s.state == "built" && is_special(&s.kind);
     let shown = |s: Option<&Site>| s.is_none_or(|s| view.site_visible(w, s));
-    let near = all.filter(|(c, s)| c.holds(p.x, s.is_some_and(special)) && shown(*s));
+    // Vor einem anderen Haus schweigt das Schild: Dort sucht der König die Münzplätze dieses Hauses. Mauern und Türme sind
+    // schmaler als die Reichweite der Münze, für sie genügt `pays`
+    let house = |s: &Site| !matches!(s.kind.as_str(), "wall" | "tower");
+    let other = |id: i64| {
+        let near = |s: &Site| s.id != id && house(s) && has_sign(w, s) && view.site_visible(w, s);
+        w.sites.iter().any(|s| near(s) && sign_of(w, s).faces(p.x))
+    };
+    let near = all.filter(|(c, s)| c.holds(p.x, s.is_some_and(special)) && shown(*s) && !other(c.id));
     let (sign, _) = near.min_by(|(a, _), (b, _)| a.away(p.x).total_cmp(&b.away(p.x)))?;
     (!pays(w, p)).then_some(sign)
 }

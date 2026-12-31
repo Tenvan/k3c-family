@@ -256,7 +256,7 @@ pub fn site_text(lang: Lang, k: &TextKey) -> String {
         // HB1.1: die Kosten zeichnet `offer` als Icons, der Text ist nur noch der Name
         TextWhat::Price => name,
         TextWhat::Bow => if k.kind == "workshop" {
-            lang.say("Hammer")
+            lang.say("Gürtel")
         } else {
             lang.say("Bogen")
         }

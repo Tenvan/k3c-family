@@ -94,7 +94,7 @@ fn preis_verdraengt_den_gebaeudenamen() {
     let (w, mut info) = world(&[10.0], vec![site(1, "workshop", 10.0, "built")]);
     let mut p = planner(0);
     hung(&mut p, &w, &info);
-    assert_eq!(texts(&p), ["Hammer"]);
+    assert_eq!(texts(&p), ["Gürtel"]);
     info.cands.clear();
     hung(&mut p, &w, &info);
     assert_eq!(texts(&p), ["Werkstatt"]);

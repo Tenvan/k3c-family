@@ -98,6 +98,38 @@ fn wo_eine_muenze_zahlt_ist_keine_tafel() {
     assert!(paid > 1000, "zu wenig Zahlstellen geprüft: {paid}");
 }
 
+/// AC-01: Steht der König irgendwo vor einem Haus, liest er nie das Schild eines Nachbarn (Werkstatt neben dem Bogner).
+#[test]
+fn vor_einem_haus_schweigen_die_nachbarn() {
+    let mut seen = 0;
+    for w in towns() {
+        let house = |s: &Sign| {
+            w.sites
+                .iter()
+                .any(|t| t.id == s.id && !matches!(t.kind.as_str(), "wall" | "tower"))
+        };
+        let houses: Vec<Sign> = signs(&w).into_iter().filter(house).collect();
+        for h in &houses {
+            let half = (h.x - h.at).abs() - 0.35 - 0.5;
+            for x in [
+                h.at - half + 0.01,
+                h.at - half / 2.0,
+                h.at,
+                h.at + half / 2.0,
+                h.at + half - 0.01,
+            ] {
+                let read = reads(&w, x);
+                let overlap = |o: &&Sign| o.id != h.id && (x - o.at).abs() <= (o.x - o.at).abs() - 0.35;
+                let alone = !houses.iter().any(|o| overlap(&o));
+                let at = format!("{} {} vor {} bei {x:.1}", w.world_id, w.biome.id, h.id);
+                assert!(!alone || read.is_none_or(|id| id == h.id), "{at}: liest {read:?}");
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 1000, "{seen}");
+}
+
 /// AC-02: Fertige besondere Bauten ohne Preis liest der König auch von vorn; ein offener Turmplatz daneben geht vor.
 #[test]
 fn besondere_bauten_ohne_preis_liest_man_von_vorn() {
@@ -130,7 +162,10 @@ fn jedes_schild_laesst_sich_lesen() {
             // Nur ein Zahlplatz direkt nebenan, der hier wirklich Münzen nimmt, darf den Platz kosten
             let near = |id: i64| w.sites.iter().any(|t| t.id == id && (t.x - s.at).abs() <= TOUCHING);
             let taken = |i: i32| matches!(target(&w, s.x + f64::from(i) * STEP), Some(PayTarget::Site(id)) if id != s.id && near(id));
-            if room < ROOM && !(-20..=20).any(taken) {
+            // Mauer und Turm zwischen zwei Häusern: Ihren Preis nennen die Münzplätze, dem Schild genügt ein schmaler Streifen
+            let plot = |t: &Site| t.id == s.id && matches!(t.kind.as_str(), "wall" | "tower");
+            let least = if w.sites.iter().any(plot) { STEP } else { ROOM };
+            if room < least && !(-20..=20).any(taken) {
                 let kind = w.sites.iter().find(|t| t.id == s.id).map_or("burg", |t| &t.kind);
                 let state = w.sites.first().map_or("", |t| &t.state);
                 tight.push(format!(
