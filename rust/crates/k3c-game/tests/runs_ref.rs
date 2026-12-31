@@ -112,6 +112,7 @@ fn without_folk(line: &str) -> String {
 fn without_nil_edits(line: &str) -> String {
     let line = line
         .replacen("\"children\":[\"sengoku\"]", "\"children\":[]", 1)
+        .replacen("\"economy\":{\"recruitCamp\":{\"perDay\":2}},", "", 1)
         .replacen(
             ",\"welt-events\":{\"events\":{\"sandstorm\":{\"everyNights\":6}}}",
             "",
