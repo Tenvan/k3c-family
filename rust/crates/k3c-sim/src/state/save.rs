@@ -163,6 +163,8 @@ pub struct TroopSave {
     /// B-1418: Held, Art seines Baus.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub hero: String,
+    #[serde(skip_serializing_if = "is_zero_i64")]
+    pub purse: i64,
 }
 
 /// B-1469: Anfang ohne Burg (`unfounded`, `paid` Münzen am Schild) und das Startkapital am Platz.

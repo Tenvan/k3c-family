@@ -43,6 +43,7 @@ fn speichern_und_laden_mitten_im_beladen_erhaelt_fracht_und_auftraege() {
         amount: 1,
         hp: 9.0,
         hero: "teaHouse".into(),
+        purse: 4,
     });
     isl.cargo.orders.push(CrateOrder {
         resource: "wood".into(),
@@ -54,7 +55,17 @@ fn speichern_und_laden_mitten_im_beladen_erhaelt_fracht_und_auftraege() {
     let s = isl.to_save("x").expect("Spielstand");
     assert_eq!(s.version, 14);
     assert!(s.cargo.is_some());
+    for t in isl
+        .stages
+        .iter_mut()
+        .flat_map(|w| &mut w.troops)
+        .filter(|t| !t.is_wild())
+    {
+        t.purse = 5; // B-1585
+    }
+    let purses = |i: &Island| i.stages.iter().flat_map(|w| &w.troops).map(|t| t.purse).sum::<i64>();
     let mut loaded = reload(&data, &world, &isl);
+    assert!(purses(&isl) > 0 && purses(&loaded) == purses(&isl), "Beutel der Leute");
     assert_eq!(loaded.cargo.load, isl.cargo.load);
     assert_eq!(loaded.cargo.orders.len(), 1);
     assert_eq!(

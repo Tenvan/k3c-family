@@ -56,11 +56,21 @@ impl Watch {
             let s = self.still.entry(t.id).or_insert((t.x, 0));
             *s = (t.x, if s.0 == t.x { s.1 + 1 } else { 0 });
         }
-        let at = ground()
-            .filter_map(|t| self.still.get(&t.id))
-            .filter(|s| s.1 >= REST)
-            .map(|s| s.0);
-        self.close += gaps(at.collect()).into_iter().filter(|g| *g < MIN).count();
+        let stands = |t: &&crate::state::Troop| self.still.get(&t.id).is_some_and(|s| s.1 >= REST);
+        let mut at: Vec<_> = ground().filter(stands).map(|t| (t.x, t.spot.key.duty)).collect();
+        at.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // Stehen die Bäume dicht, arbeiten zwei nebeneinander auf halbem Abstand (`spot.rs › PASSES`)
+        let least = |a: Duty, b: Duty| {
+            if (a, b) == (Duty::Work, Duty::Work) {
+                MIN / 2.0
+            } else {
+                MIN
+            }
+        };
+        self.close += at
+            .windows(2)
+            .filter(|p| p[1].0 - p[0].0 < least(p[0].1, p[1].1))
+            .count();
         for t in ground().filter(|t| t.spot.key.duty == Duty::Gate) {
             let old = self.place.insert(t.id, t.spot.x);
             self.swaps += usize::from(old.is_some_and(|x| x != t.spot.x));

@@ -109,6 +109,7 @@ pub fn perform(isl: &mut Island, wi: usize, cfg: &CargoFile, bay: Bay, x: f64) -
                 amount: 1,
                 hp: t.hp,
                 hero: t.hero,
+                purse: t.purse,
             };
             isl.cargo.load.push(item.clone());
             Some(item)

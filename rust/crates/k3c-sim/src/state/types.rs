@@ -263,6 +263,9 @@ pub struct Troop {
     /// (`island::crew`, B-1392); ohne JSON.
     #[serde(skip)]
     pub errand_wait: f64,
+    /// Münzen von unterwegs (B-1585, `unit::coin_pickup`), höchstens 20; ohne JSON, der Spielstand führt sie (`TroopSave::purse`).
+    #[serde(skip)]
+    pub purse: i64,
     /// Ruht am Heilplatz oder ist auf dem Weg dorthin (NW10.4, `unit::rest`, nur native Regeln); ohne JSON.
     #[serde(skip)]
     pub resting: bool,

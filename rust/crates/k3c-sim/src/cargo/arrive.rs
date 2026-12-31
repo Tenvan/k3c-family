@@ -41,6 +41,7 @@ fn spawn_troop(w: &mut World, item: &CargoItem, x: f64) {
         id,
         kind: item.id.clone(),
         hero: item.hero.clone(),
+        purse: item.purse,
         x,
         hp: item.hp,
         anchor_x: x,

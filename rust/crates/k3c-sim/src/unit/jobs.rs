@@ -10,7 +10,9 @@ use crate::island::errand::{ASCEND, built_stairs};
 use crate::island::storage::resource_full;
 use crate::state::common::{danger_for, is_worker, outer_wall, sign, way_blocked, way_clear};
 use crate::state::island_ref::IslandRef;
-use crate::state::links::{armored_hp, each_site, gather_of, is_vein, node_free, outpost, repair_job};
+use crate::state::links::{
+    armored_hp, each_site, gather_of, is_vein, node_free, outpost, outpost_job, repair_job, upgrade_job,
+};
 use crate::state::{Job, Site, World, WorldValues};
 use crate::world::vein::vein_blocked;
 
@@ -154,7 +156,7 @@ pub(crate) fn work_blocked(w: &World, ti: usize, x: f64) -> bool {
 
 /// Lässt die Truppe `ti` bei Gefahr ihren Auftrag liegen?
 pub(super) fn must_leave(w: &World, v: &WorldValues, ti: usize) -> bool {
-    let drops = super::leave_on_danger(w, w.troops[ti].job.as_ref()) && !stays_at_work(w, ti);
+    let drops = leave_on_danger(w, w.troops[ti].job.as_ref()) && !stays_at_work(w, ti);
     drops || leave_build(w, v, ti)
 }
 
@@ -326,4 +328,19 @@ pub fn make_fighter(w: &mut World, ti: usize, kind: &str) {
     t.anchor_x = anchor;
     t.profession.clear();
     t.work_site = 0;
+}
+
+/// Go: `leaveOnDanger`: Sammeln, Reparatur, Ausbau, der Weg zur Treppe und jeder Auftrag an einem Vorposten (building_outpost.go) bleiben bei
+/// Gefahr liegen.
+pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
+    j.is_some_and(|j| {
+        let typ = j.r#type.as_str();
+        typ == "gather"
+            || typ == "repair"
+            || typ == "haulWood"
+            || typ == "haulGold"
+            || stairs_of(typ).is_some()
+            || upgrade_job(w, j)
+            || outpost_job(w, j)
+    })
 }

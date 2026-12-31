@@ -191,8 +191,8 @@ pub(super) fn take(w: &mut World, ti: usize) -> Troop {
     t
 }
 
-/// Stellt die Truppe als neue Truppe der Stufe an die Treppe `x`: neue ID, ohne Auftrag; Art, Leben, Beruf und Heldentitel bleiben.
-pub(super) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
+/// Stellt die Truppe als neue Truppe der Stufe an die Treppe `x`: neue ID, ohne Auftrag; Art, Leben, Beruf, Heldentitel und Münzen bleiben.
+pub(crate) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
     let id = w.new_id();
     // Kämpfer: Seite (`anchor_x` links oder rechts der Burg) der schwächer besetzten Seite der Stufe, nicht der Treppe
     let anchor_x = if old.serving() {
@@ -225,6 +225,7 @@ pub(super) fn place(w: &mut World, old: Troop, x: f64, errand_from: i64) {
         profession: old.profession,
         hammer: old.hammer,
         hero: old.hero,
+        purse: old.purse,
         errand_from,
         ..Troop::default()
     });

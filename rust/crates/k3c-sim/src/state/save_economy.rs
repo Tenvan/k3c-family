@@ -169,6 +169,7 @@ pub fn troops_save(w: &World) -> Vec<TroopSave> {
             hammer: t.hammer,
             errand_from: t.errand_from,
             hero: t.hero.clone(),
+            purse: t.purse,
             ..Default::default()
         };
         let mut sites = w.sites.iter().chain(&w.parked);
@@ -230,6 +231,7 @@ pub fn apply_troops(w: &mut World, h: &HubSave) {
         let hub_x = w.hub_x;
         let ti = spawn_vagrant(w, hub_x, t.x);
         restore(w, ti);
+        w.troops[ti].purse = t.purse.clamp(0, crate::unit::coin_pickup::PURSE_MAX);
         if t.serving() {
             let hp = values(w).troops.get("peasant").map_or(0.0, |d| d.hp);
             let work_site = site_by_key(w, &t.work_site).map(|si| w.sites[si].id);

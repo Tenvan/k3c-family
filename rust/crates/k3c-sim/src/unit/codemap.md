@@ -10,6 +10,7 @@ dazu Flucht, Begleitschutz, Rüstung und Lager.
 - `mod.rs`: `ARRIVE`, `ARROW_SPEED`, `spawn_vagrant`, `step_camps`, `step_troops`.
 - Stehen und Gehen (nativ, B-1396): `spot.rs` vergibt Standplätze (`in_row` für Reihen, `beside` neben einem Ort, `effect_x` = Front der Reihe),
   `post.rs` nennt je Kämpfer die Reihe (Mauer, Trupp, Endboss, Halt auf dem Weg dorthin, B-1397), `walk.rs`: `wander`, `walk_to`, `shelter_x`.
+- `coin_pickup.rs`: Leute heben Münzen auf (`collect`, Beutel `Troop::purse`) und werfen sie dem Monarchen zu, der vor ihnen steht (`toss`, B-1585).
 - `jobs.rs`: `find_job`, `site_job`, `build_job`, `release_job`, `ascend_job`/`ascend`. `professions.rs`: `OfferTarget`, Berufe an Angebots-Zahlzielen.
 - Kämpfer: `warrior.rs` (Schwert, Verlust, `pay_sword`, `is_fighter`), `melee.rs` (`warrior_post`, `step_warrior`), `archer.rs` (`step_archer`, Turm), `armor.rs` (`fetchArmor`, `assign`,
   `step_errand`), `escort.rs` (Begleitschutz im Endboss-Kampf).

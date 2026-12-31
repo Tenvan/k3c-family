@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::{Cargo, CargoItem, CrateOrder, KIND_COINS, KIND_CRATE, KIND_TROOP};
 use crate::island::storage::stock_field;
 use crate::state::Fehler;
+use crate::unit::coin_pickup::PURSE_MAX;
 use k3c_data::Data;
 use k3c_data::hub::Stock;
 
@@ -24,6 +25,8 @@ pub struct CargoItemSave {
     pub hp: f64,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub hero: String,
+    #[serde(skip_serializing_if = "is_zero_i64")]
+    pub purse: i64,
 }
 
 /// Ein offener Träger-Auftrag im Spielstand.
@@ -48,6 +51,10 @@ pub struct CargoSave {
     pub orders: Vec<CrateOrderSave>,
 }
 
+fn is_zero_i64(v: &i64) -> bool {
+    *v == 0
+}
+
 fn is_zero_f64(v: &f64) -> bool {
     *v == 0.0
 }
@@ -67,6 +74,7 @@ pub fn to_save(c: &Cargo) -> Option<CargoSave> {
                 amount: i.amount,
                 hp: i.hp,
                 hero: i.hero.clone(),
+                purse: i.purse,
             })
             .collect(),
         orders: c
@@ -110,6 +118,7 @@ pub fn restore(c: &mut Cargo, s: &CargoSave, data: &Data) -> Result<(), Fehler> 
             amount: i.amount,
             hp: i.hp,
             hero: i.hero.clone(),
+            purse: i.purse.clamp(0, PURSE_MAX),
         });
     }
     let mut orders = Vec::new();

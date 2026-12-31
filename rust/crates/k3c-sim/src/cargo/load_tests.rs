@@ -47,6 +47,20 @@ fn truppen_platz_ruft_die_naechste_truppe_an_bord() {
     assert_eq!(isl.stages[0].players[0].gold, 25, "troopCoins");
 }
 
+/// B-1585: Der Beutel der Truppe fährt mit und geht mit ihr wieder an Land.
+#[test]
+fn beutel_der_truppe_faehrt_mit() {
+    let data = cargo_data();
+    let (_, mut isl, steg) = cargo_island(&data, 1);
+    let id = add_troop(&mut isl, "archer", steg + 5.0);
+    isl.stages[0].troop_mut(id).expect("Schütze").purse = 7;
+    let cfg = isl.cargo.cfg.clone().expect("Regeln der Fracht");
+    let item = super::load::perform(&mut isl, 0, &cfg, Bay::Troops, steg).expect("an Bord");
+    assert_eq!(item.purse, 7);
+    super::arrive::unload(&mut isl, 0, steg, &item);
+    assert_eq!(isl.stages[0].troops.last().expect("an Land").purse, 7);
+}
+
 #[test]
 fn material_platz_reserviert_ab_auftrag_und_belegt_erst_bei_ankunft() {
     let data = cargo_data();
