@@ -155,6 +155,30 @@ fn am_gebaeude_steht_genau_ein_schild() {
     }
 }
 
+/// B-1586: Burg und Haus daneben teilen sich ein Schild. Es öffnet für beide, je nachdem, zu wem hin der König steht.
+#[test]
+fn burg_und_nachbar_teilen_sich_ein_schild() {
+    for level in 1..=5 {
+        let mut w = world(&[0.0]);
+        (w.unfounded, w.hub_level, w.hub_x, w.castle.x, w.castle.id) = (false, level, 0.0, 0.0, 99);
+        let width = |w: &World| widths().castle(&w.world_id, level) / 2.0;
+        w.sites[0].x = -width(&w) - 0.5 - widths().width(&w.world_id, "workshop").expect("Breite") / 2.0;
+        let (house, castle) = (sign_of(&w, &w.sites[0]), castle_sign_of(&w).expect("Burg"));
+        assert_eq!(house.x, castle.x, "Stufe {level}");
+        for (reading, want) in [(None, "idle"), (Some(1), "offen"), (Some(99), "offen")] {
+            let mut p = Planner::new(Some(StubSheets::rc()));
+            p.reading = reading;
+            p.signs(&w, None, &camera(castle.x));
+            let got: Vec<_> = p.body.iter().map(|i| i.look.anim).collect();
+            assert_eq!(got, [want], "Stufe {level}: genau ein Schild");
+        }
+        assert_eq!(reads(&w, &king(castle.x + 0.3)), Some(99), "zur Burg hin");
+        assert_eq!(reads(&w, &king(castle.x - 0.3)), Some(1), "zur Werkstatt hin");
+        w.sites.clear();
+        assert_eq!(castle_sign_of(&w).expect("Burg").x, -width(&w) - BESIDE, "ohne Nachbar");
+    }
+}
+
 /// AC-01: Name, Zweck und Wirkung stehen in beiden Sprachen da, der Name ist der aus `data/buildings.json`.
 #[test]
 fn texte_vollstaendig_und_namen_wie_in_den_daten() {

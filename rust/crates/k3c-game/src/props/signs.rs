@@ -36,6 +36,8 @@ const GATE_FRONT: f64 = 2.5;
 const BESIDE: f64 = 0.35;
 /// Rand eines Hauses in Units, an dem noch das Schild des Nachbarn zählt.
 const EDGE: f64 = 0.5;
+/// Näher beieinander (Units) wären zwei Schilder eins.
+const SHARED: f64 = 1.0;
 /// Breite eines Bauplatzes ohne gemessenes Bild.
 const PLAIN_WIDTH: f64 = 4.0;
 /// Das Schiff ist länger als der Steg: Das Schild steht am Steg.
@@ -96,13 +98,17 @@ pub fn sign_of(w: &World, s: &Site) -> Sign {
     beside(w, s.id, s.x, width)
 }
 
-/// Schild der Burg, links vor ihr; vor der Gründung steht dort nur der Bauplatz.
+/// Schild der Burg, links vor ihr; vor der Gründung steht dort nur der Bauplatz. Das Haus daneben hat sein Schild in derselben
+/// Lücke: Beide teilen sich eins (B-1586), und es gilt für das Gebäude, zu dem hin der König steht.
 pub fn castle_sign_of(w: &World) -> Option<Sign> {
     (!w.unfounded).then(|| {
         let width = widths().castle(&w.world_id, w.hub_level.max(1));
+        let own = w.castle.x - width / 2.0 - BESIDE;
+        let house = |s: &&Site| s.state == "built" && !matches!(s.kind.as_str(), "wall" | "tower");
+        let next = w.sites.iter().filter(house).map(|s| sign_of(w, s).x);
         Sign {
             id: w.castle.id,
-            x: w.castle.x - width / 2.0 - BESIDE,
+            x: next.into_iter().find(|x| (x - own).abs() < SHARED).unwrap_or(own),
             at: w.castle.x,
             top: TOP,
         }
@@ -204,11 +210,17 @@ impl Planner {
             (s.state != "built" && !scaffolded(&s.state)).then(|| trade_mark(&s.kind, pays))
         };
         let all = sites.map(|(i, s)| (sign_of(w, s), mark(i, s)));
-        for (sign, mark) in all.chain(castle_sign_of(w).map(|c| (c, None))) {
-            if !visible(k, sign.x, 2.0) {
+        let castle = castle_sign_of(w);
+        let mut shared = false;
+        for (sign, mark) in all.chain(castle.map(|c| (c, None))) {
+            let with = castle.filter(|c| c.x == sign.x);
+            if !visible(k, sign.x, 2.0) || (shared && with.is_some()) {
                 continue;
             }
-            let open = self.reading == Some(sign.id);
+            shared |= with.is_some();
+            let open = self
+                .reading
+                .is_some_and(|id| id == sign.id || with.is_some_and(|c| c.id == id));
             self.piece(Look::new(asset, if open { "offen" } else { "idle" }), sign.x, 0.0, 0);
             if let Some(m) = mark {
                 self.piece(Look::new(asset, m), sign.x, 0.0, 0);
