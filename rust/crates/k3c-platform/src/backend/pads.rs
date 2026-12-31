@@ -1,4 +1,5 @@
 //! Gamepads über gilrs: Ereignisse je Bild abholen und in [`InputState`] pflegen. Einziger Ort mit `gilrs`.
+//! Den Switch Pro Controller liefert [`super::switchpad`] (B-1575).
 //!
 //! Jede neue Verbindung bekommt eine neue `id` (auch dasselbe Pad nach dem Wiederverbinden), wie eine neue
 //! `ebiten.GamepadID`. Belegung nur mit Xbox-Namen; Trigger sind Achsen 0 … 1 und gelten als Taste über der
@@ -6,6 +7,8 @@
 
 use gilrs::{Axis, Button, EventType, GamepadId, Gilrs};
 
+#[cfg(windows)]
+use super::switchpad;
 use crate::input::clamp_axis;
 use crate::log;
 use crate::{InputState, PadAxis, PadButton};
@@ -15,10 +18,20 @@ pub const TRIGGER_PRESSED: f64 = 30.0 / 255.0;
 /// Steuerkreuz als Achse (manche Treiber): ab diesem Betrag gedrückt.
 const DPAD_PRESSED: f64 = 0.5;
 
+/// Woher ein Pad kommt.
+#[derive(Clone, Copy, PartialEq)]
+enum Source {
+    Xbox(GamepadId),
+    #[cfg(windows)]
+    Switch(u32),
+}
+
 /// Verbundene Gamepads und ihre Spiel-IDs.
 pub struct Pads {
     gilrs: Option<Gilrs>,
-    ids: Vec<(GamepadId, u32)>,
+    #[cfg(windows)]
+    switch: Option<switchpad::Watch>,
+    ids: Vec<(Source, u32)>,
     next: u32,
     /// Die beim Start schon verbundenen Pads sind übernommen.
     started: bool,
@@ -40,6 +53,8 @@ impl Pads {
         };
         Self {
             gilrs,
+            #[cfg(windows)]
+            switch: switchpad::Watch::start(),
             ids: Vec::new(),
             next: 0,
             started: false,
@@ -48,6 +63,8 @@ impl Pads {
 
     /// Holt alle Ereignisse seit dem letzten Bild ab; beim ersten Aufruf auch die schon verbundenen Pads.
     pub fn poll(&mut self, input: &mut InputState) {
+        #[cfg(windows)]
+        self.poll_switch(input);
         let Some(g) = self.gilrs.as_mut() else {
             return;
         };
@@ -59,20 +76,20 @@ impl Pads {
                 .map(|(id, _)| id)
                 .collect();
             for id in present {
-                connect(&mut self.ids, &mut self.next, input, id);
+                connect(&mut self.ids, &mut self.next, input, Source::Xbox(id));
             }
         }
         while let Some(ev) = g.next_event() {
             if matches!(ev.event, EventType::Connected) {
-                connect(&mut self.ids, &mut self.next, input, ev.id);
+                connect(&mut self.ids, &mut self.next, input, Source::Xbox(ev.id));
                 continue;
             }
             // B-1212: Ein Pad, das nach dem Start erst eingeschaltet wird, meldet Tasten manchmal vor (oder ganz ohne) das
             // Connected-Ereignis: Jedes Ereignis eines unbekannten, verbundenen Pads meldet es an.
             if !matches!(ev.event, EventType::Disconnected) {
-                connect(&mut self.ids, &mut self.next, input, ev.id);
+                connect(&mut self.ids, &mut self.next, input, Source::Xbox(ev.id));
             }
-            let Some(pos) = self.ids.iter().position(|(gid, _)| *gid == ev.id) else {
+            let Some(pos) = self.ids.iter().position(|(gid, _)| *gid == Source::Xbox(ev.id)) else {
                 continue;
             };
             let id = self.ids[pos].1;
@@ -80,6 +97,24 @@ impl Pads {
                 disconnect(&mut self.ids, input, pos);
             } else if let Some(e) = PadEv::from_gilrs(ev.event) {
                 apply(input, id, e);
+            }
+        }
+    }
+
+    /// Holt die Meldungen der Switch-Controller ab.
+    #[cfg(windows)]
+    fn poll_switch(&mut self, input: &mut InputState) {
+        while let Some(report) = self.switch.as_ref().and_then(switchpad::Watch::next) {
+            let source = Source::Switch(report.slot);
+            if report.reading.is_some() {
+                connect(&mut self.ids, &mut self.next, input, source);
+            }
+            let Some(pos) = self.ids.iter().position(|(s, _)| *s == source) else {
+                continue;
+            };
+            match report.reading {
+                Some(r) => switchpad::apply(input, self.ids[pos].1, &r),
+                None => disconnect(&mut self.ids, input, pos),
             }
         }
     }

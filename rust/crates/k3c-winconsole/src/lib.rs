@@ -3,6 +3,8 @@
 #![cfg(windows)]
 #![allow(unsafe_code)]
 
+pub mod joystick;
+
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Console::{
     ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_ERROR_HANDLE, STD_HANDLE, STD_OUTPUT_HANDLE, SetStdHandle,

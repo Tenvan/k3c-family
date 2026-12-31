@@ -7,6 +7,8 @@ mod scene;
 mod setup;
 mod sound;
 mod surface;
+#[cfg(windows)]
+mod switchpad;
 mod window;
 
 pub(crate) use sound::open as open_sound;

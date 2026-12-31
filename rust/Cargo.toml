@@ -25,6 +25,7 @@ rodio = { version = "=0.23.0", default-features = false, features = ["playback",
 # `windows` braucht nur noch `k3c-winconsole` (`unsafe` nur dort, NW5.7). 0.62.2 ist die aktuelle stabile Version.
 windows = { version = "=0.62.2", default-features = false, features = [
     "Win32_Foundation",
+    "Win32_Media_Multimedia", # B-1575: Switch Pro Controller
     "Win32_UI_WindowsAndMessaging",
     "Win32_System_Console",
     "Win32_Security",

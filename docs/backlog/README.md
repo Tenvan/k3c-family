@@ -83,6 +83,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1572](B-1572-intro-je-welt.md) | CLI | Idee | hoch | eingeplant | TI4 | Jede Welt hat ihr eigenes Intro beim Start eines neuen Spiels |
 | [B-1573](B-1573-vorschau-gleicher-aufbau.md) | DEV | Idee | hoch | eingeplant | NW23 | Jede Seite der Vorschau hat denselben Aufbau, Lücken stehen als Platzhalter |
 | [B-1574](B-1574-aegyptischer-schrein.md) | SIM | Problem | mittel | eingeplant | TI6 | Das Haus der Priesterin sieht in Ägypten ägyptisch aus |
+| [B-1575](B-1575-switch-pro-controller.md) | CLI | Idee | hoch | eingeplant | NW22 | Switch Pro Controller steuert das Spiel |
 
 ## Archiv
 

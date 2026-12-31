@@ -947,6 +947,7 @@ version = "0.1.0"
 dependencies = [
  "fontdue",
  "gilrs",
+ "k3c-winconsole",
  "pollster",
  "rodio",
  "serde",
