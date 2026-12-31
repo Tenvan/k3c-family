@@ -7,7 +7,7 @@ use std::rc::Rc;
 use super::*;
 use crate::art::packs::shared;
 use crate::art::painted_files::Files;
-use crate::art::{HORSE, rider_sheet, trail_of};
+use crate::art::{HORSE, Monarch, QUEEN, trail_of};
 
 /// Heutige Überschreitungen (MiB, aufgerundet auf Zehntel). Wer ein Blatt verkleinert, senkt hier den Wert oder streicht die
 /// Zeile; neue Zeilen gibt es nicht.
@@ -61,13 +61,11 @@ pub(super) fn worlds() -> Vec<(String, Rc<BTreeMap<String, String>>)> {
         .collect()
 }
 
-/// Die Blätter der Reiter `riders`.
-pub(super) fn riders(files: &Files, riders: &[&str]) -> BTreeSet<String> {
+/// Die Namen der Reiterblätter samt dem, was mit ihnen lädt; welches Bild darunter liegt, sagt die Welt (`Files::dress`).
+pub(super) fn riders(riders: &[&str]) -> BTreeSet<String> {
     let trails = riders.iter().flat_map(|r| trail_of(r));
-    let names: Vec<String> = riders.iter().chain(trails).map(|r| (*r).to_string()).collect();
-    let out = files.matching(&names);
-    assert!(riders.iter().all(|r| out.contains(*r)));
-    out
+    let own = riders.iter().map(|r| (*r).to_string());
+    own.chain(trails.map(String::from)).collect()
 }
 
 /// Alle Zauber und das Blatt des Begleiters: Sie laden mit ihren Spielern (`loading_riders.rs`).
@@ -78,24 +76,30 @@ pub(super) fn guests(files: &Files) -> BTreeSet<String> {
     out
 }
 
-/// Die `most` schwersten Reiter, die in der Welt zugleich liegen können: Zwei Spieler reiten verschiedene Tiere, vor
-/// einem Gatter lädt das dritte vor (`loading_riders.rs`).
+/// Die `most` schwersten Reiter, die in der Welt zugleich liegen können, in ihrem Kleid: König und Königin auf ihren schwersten
+/// Tieren, vor einem Gatter lädt das dritte vor (`loading_riders.rs`).
 pub(super) fn most_riders(files: &Files, planner: &Planner, world: &str, most: usize) -> BTreeSet<String> {
-    let animals = planner
+    let animals: Vec<&String> = planner
         .data
         .biomes
         .iter()
-        .flat_map(|b| planner.mounts_at(world, b.depth));
-    let sheets: BTreeSet<&str> = [HORSE]
-        .into_iter()
-        .chain(animals.filter_map(|m| rider_sheet(m)))
+        .flat_map(|b| planner.mounts_at(world, b.depth))
         .collect();
-    let mut heavy: Vec<(f64, &str)> = sheets
-        .into_iter()
-        .map(|s| (mib(files, &riders(files, &[s])), s))
-        .collect();
-    heavy.sort_by(|a, b| b.0.total_cmp(&a.0));
-    riders(files, &heavy.iter().take(most).map(|(_, s)| *s).collect::<Vec<_>>())
+    let worn = |sheet: &str| files.dress(&riders(&[sheet]), Some(world), &BTreeSet::new());
+    let sorted = |who: Monarch| {
+        let sheets = animals.iter().filter_map(|m| who.sheet(m));
+        let sheets: BTreeSet<&str> = sheets.chain([who.horse()]).collect();
+        let mut heavy: Vec<BTreeSet<String>> = sheets.into_iter().map(worn).collect();
+        heavy.sort_by(|a, b| mib(files, b).total_cmp(&mib(files, a)));
+        heavy
+    };
+    let (king, queen) = (sorted(Monarch::King), sorted(Monarch::Queen));
+    assert!(
+        king.iter().chain(&queen).all(|ids| ids.len() > 1),
+        "{world}: Ein Reiter fehlt"
+    );
+    let turns = king.into_iter().zip(queen).flat_map(|(k, q)| [k, q]);
+    turns.take(most).flatten().collect()
 }
 
 /// Ein gemalter Ersatz der Welt verdrängt seinen Grundgegner aus dem Paket.
@@ -268,8 +272,8 @@ fn pakete_halten_ihre_obergrenzen() {
     let Some(files) = files() else { return };
     let planner = Planner::of_repo();
     let mut s = Scale::default();
-    // Zum Gemeinsamen zählt das übliche Pferd: Es liegt, solange niemand ein anderes Tier reitet
-    let common: BTreeSet<String> = &shared(&files) | &riders(&files, &[HORSE]);
+    // Zum Gemeinsamen zählen die üblichen Pferde beider Monarchen: Sie liegen, solange niemand ein anderes Tier reitet
+    let common: BTreeSet<String> = &shared(&files) | &riders(&[HORSE, QUEEN]);
     let base = mib(&files, &common);
     eprintln!("Gemeinsames: {base:.1} MiB");
     s.weigh("Gemeinsames", base, 360.0); // B-1373; ohne Siedlung, siehe `split_town`

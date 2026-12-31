@@ -97,6 +97,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1586](B-1586-ein-schild-zwischen-burg-und-werkstatt.md) | CLI | Problem | hoch | eingeplant | NW22 | Burg und Werkstatt teilen sich ein Schild |
 | [B-1587](B-1587-zwei-landstreicher-je-tag-in-jeder-welt.md) | SIM | Problem | hoch | eingeplant | NW22 | Zwei Landstreicher je Lager und Tag in jeder Welt |
 | [B-1588](B-1588-cheat-menue-skills-frei-lernen-und-stand-zeigen.md) | DEV | Idee | hoch | eingeplant | NW22 | Cheat-Menü lernt Skills ohne Punkte und zeigt Tempo und Tageszeit |
+| [B-1589](B-1589-monarchin-zweiter-monarch.md) | PAP | Idee | hoch | eingeplant | NW22 | Monarchin als zweiter Monarch |
+| [B-1590](B-1590-monarchen-je-welt.md) | PAP | Idee | hoch | eingeplant | NW22 | Eigene Monarchen für jede Welt |
 
 ## Archiv
 

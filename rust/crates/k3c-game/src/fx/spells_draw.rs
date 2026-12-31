@@ -10,10 +10,10 @@ use super::painted::{Show, light};
 use super::spells::{Act, BOLT_SECONDS, BOLTS, Bolt, Cast, FADE, Hold, Spells};
 use super::spells_light::{ease, glows};
 use crate::art::Clip;
-use crate::art::arms::{ARMS, TROT_FROM, only_arm};
+use crate::art::Monarch;
+use crate::art::arms::{TROT_FROM, arms_of, only_arm};
 use crate::art::brush::{Luck, Place, UNIT, WALK};
 use crate::art::spelltime::gesture_peak;
-use crate::art::{HORSE, rider_sheet};
 
 /// Diese Flammen gehören hinter König und Pferd.
 const HIND: Hold = Hold::LastStand;
@@ -104,10 +104,11 @@ impl Show<'_> {
         let p = w.players.iter().find(|p| p.id == c.by);
         let (x, dir) = p.map_or((c.x, c.dir), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
         let (anim, peak) = gesture_peak(c.recipe.skill);
-        let own = p.and_then(|p| rider_sheet(&p.mount));
-        let king = own.filter(|r| self.art.clip(r, anim).is_some()).unwrap_or(HORSE);
+        let who = Monarch::of(p.map_or(0, |p| p.index), self.queen_first);
+        let own = p.and_then(|p| who.sheet(&p.mount));
+        let king = own.filter(|r| self.art.clip(r, anim).is_some()).unwrap_or(who.horse());
         let arm = p.is_some_and(only_arm);
-        let sheet = if arm { ARMS } else { king };
+        let sheet = if arm { arms_of(king) } else { king };
         let i = self
             .art
             .clip(sheet, anim)

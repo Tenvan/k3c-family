@@ -3,10 +3,8 @@ import type { Stueck } from '../../core';
 import { beritten, reiterlos } from '../mounts-worlds/mount';
 import { TIERE } from './all';
 import { reittier } from './beast';
-
-/** Raum für Rute, Fang und Feuer; was frei bleibt, schneidet der Packer weg. */
-const PLATZ = { hinten: 190, vorn: 160, oben: 230 };
+import { RITTE } from './rides';
 
 export const stuecke: Stueck[] = Object.entries(TIERE).flatMap(([name, stall]) => [
-  { id: `figuren/monarch-${name}`, bewegungen: beritten(reittier(stall), PLATZ) }, { id: `reittiere/${name}`, bewegungen: reiterlos(reittier(stall), 140, 14, [140, 190]) },
+  { id: `figuren/monarch-${name}`, bewegungen: beritten(RITTE[name as keyof typeof RITTE]) }, { id: `reittiere/${name}`, bewegungen: reiterlos(reittier(stall), 140, 14, [140, 190]) },
 ]);

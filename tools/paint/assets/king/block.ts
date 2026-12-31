@@ -56,6 +56,11 @@ function schild(b: Figurenblatt, hand: P2, p: number): void {
   b.flaeche(umrissmal(0.87), V, { stoff: 'schild', f: (x, y) => mix3(hell, dunkel, klemme(fbm(x / 46, y / 60, 3, 12) * 1.1 - 0.15)), rund: 52, ao: 0.4, aoR: 5, win: 1.45, glanz: 0.35 });
   b.falte([[0, -104, 10], [0, 20, 12], [0, 120, 4]], V, 0.55, 24, 0.1);
   if (dreh <= 0.15) return;
+  if (b.tracht.wappen) {
+    b.tracht.wappen(b, V);
+    for (const [u, v] of NAEGEL) b.knopf(u, v, 5, V, GOLD_HELL);
+    return;
+  }
   // Krone als Wappen
   b.flaeche(KRONE, V, { f: (_x, y) => mix3(GOLD_HELL, hex('#c98a30'), klemme((y - cy + 50) / 110)), rund: 10, ao: 0.45, aoR: 7, glanz: 1, win: 1.4 }, 5);
   b.zug([[-46, 22, 5], [0, 31, 5], [46, 22, 5]], V, hex('#ffe6a0'), { glanz: 1 });

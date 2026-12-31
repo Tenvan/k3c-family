@@ -39,7 +39,7 @@ export const TREFFER: Record<string, Record<string, number>> = {
 };
 
 /** Reiter und ihre Gesten, Begleiter (B-1333); die Krone hat keinen Stoff. */
-const maskiert = (id: string, bewegung: string) => /^figuren\/(monarch|gesten|begleiter)/.test(id) && !bewegung.includes('+');
+const maskiert = (id: string, bewegung: string) => /^figuren\/((nil|sengoku|britannien)-)?(monarch|gesten|begleiter)/.test(id) && !bewegung.includes('+');
 
 interface Bewegung { frames: number; fps: number; treffer?: number; maske?: boolean }
 interface Manifest { quelle?: string; animationen: Record<string, Bewegung> }

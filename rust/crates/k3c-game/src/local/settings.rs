@@ -39,6 +39,9 @@ pub struct SettingsJson {
     /// A/B und X/Y am Gamepad vertauscht (B-1580); fehlt: aus
     #[serde(rename = "swapFaces", skip_serializing_if = "Option::is_none")]
     pub swap_faces: Option<bool>,
+    /// Spieler 1 ist die Königin (B-1589); fehlt: der König
+    #[serde(rename = "queenFirst", skip_serializing_if = "Option::is_none")]
+    pub queen_first: Option<bool>,
     /// Häufigkeit der Musik; fehlt: manchmal
     #[serde(rename = "musicPace", skip_serializing_if = "Option::is_none")]
     pub music_pace: Option<u8>,
@@ -106,6 +109,9 @@ pub fn apply_guide(s: &mut Settings, j: SettingsJson) {
     if let Some(v) = j.swap_faces {
         s.swap_faces = v;
     }
+    if let Some(v) = j.queen_first {
+        s.queen_first = v;
+    }
     if let Some(v) = j.film {
         s.film_off = !v;
     }
@@ -132,6 +138,7 @@ pub fn settings_json(s: &Settings) -> SettingsJson {
         guide_seen: Some(s.guide_seen),
         controls: Some(controls.to_vec()),
         swap_faces: s.swap_faces.then_some(true),
+        queen_first: s.queen_first.then_some(true),
         film: s.film_off.then_some(false),
         dev_mode: s.dev_mode.then_some(true),
         stress: Some(s.stress.clone()),

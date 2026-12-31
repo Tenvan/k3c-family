@@ -4,9 +4,10 @@ import type { Zusatz } from './body';
 import { schein } from './cast';
 import { frac, type Abb, type P2 } from './chain';
 import { freierArm, schulterpelz } from './rider';
+import { hand as handfarbe } from './attire';
 import { blende, handbahn, zuegelLos, type Geste } from './gesture';
 import { spur, type Bahn, type Spur } from './keys';
-import { FAKTOR, GOLD, GOLD_HELL, HANDSCHUH, LEDER, STIEFEL } from './measures';
+import { FAKTOR, GOLD, GOLD_HELL, LEDER, STIEFEL } from './measures';
 import { handort, haltung } from './pose';
 import type { Figurenblatt } from './sheet';
 
@@ -58,6 +59,7 @@ const STAHL: RGB = [0.78, 0.84, 0.92];
 function schwert(b: Figurenblatt, k: Schwert): void {
   const m = amSchwert(k), L = k.lang, win = Math.atan2(k.dir[1], k.dir[0]);
   b.teil('geraet');
+  if (b.tracht.klinge) return b.tracht.klinge(b, m, L, L / KLINGE, win);
   if (L > 26) {
     const spitze: Pt[] = L > KLINGE * 0.93 ? [[L - 36, -10], [L, 0, 1], [L - 36, 10]] : [[L, -11, 1], [L, 11, 1]];
     b.flaeche([[18, -13, 1], ...spitze, [18, 13, 1]], m, { f: STAHL, rund: 9, ao: 0.45, aoR: 9, glanz: 1, win }, 6);
@@ -68,7 +70,7 @@ function schwert(b: Figurenblatt, k: Schwert): void {
 }
 function faust(b: Figurenblatt, k: Schwert): void {
   const m = amSchwert(k), form: Pt[] = [[-19, -15], [12, -16], [15, 0], [11, 17], [-17, 17], [-22, 0]];
-  b.teil('geraet').form(kurve(form.map(([l, q]) => m(l, q))), { f: HANDSCHUH, rund: 10, ao: 0.35, aoR: 6 });
+  b.teil('geraet').form(kurve(form.map(([l, q]) => m(l, q))), { f: handfarbe(b), rund: 10, ao: 0.35, aoR: 6 });
   for (const l of [-9, 1]) b.zug([[l, -13, 1.8], [l, 13, 1.8]], m, LEDER);
 }
 

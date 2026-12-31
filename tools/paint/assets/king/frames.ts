@@ -1,6 +1,7 @@
 // Bewegungen des Königs auf jedem Reittier: Jede Haltung wird einmal gemalt; die Krone ist ein eigenes Bild, Spielerfarben legt das Spiel auf (mask.ts).
 import { Bild, type Bewegung, type Ebenen } from '../../core';
 import type { Gang } from './body';
+import type { Tracht } from './attire';
 import type { Abb, P2 } from './chain';
 import { maleFigur, maleKrone, type Beiwerk } from './figure';
 import type { Geste } from './gesture';
@@ -18,16 +19,16 @@ export interface Szene {
   glut?: (g: Bild, imBild: Abb) => void;
 }
 /** Malt den König ohne Krone auf seinem Tier; `glut` nimmt auf, was am Tier selbst leuchtet. */
-export type Malt = (h: Haltung, aus: Ausschnitt, bei: Beiwerk, glut: () => Bild) => Gemalt & { reiter?: Haltung };
+export type Malt = (h: Haltung, aus: Ausschnitt, bei: Beiwerk, glut: () => Bild, tracht?: Tracht) => Gemalt & { reiter?: Haltung };
 /** Wer da reitet: wie gemalt wird und wie viel Platz (Bildpunkte) das Tier um den Fußpunkt braucht; was frei bleibt, schneidet der Packer weg. */
 export interface Ritt {
-  malt: Malt; vorn?: number; hinten?: number; oben?: number;
+  malt: Malt; /** Was der Reiter trägt; ohne Angabe der König des Königswalds. */ tracht?: Tracht; vorn?: number; hinten?: number; oben?: number;
   /** Haltung je Gang, wenn das Tier eigene Beine und einen eigenen Weg hat; `weg` in Bildpunkten je Umlauf. */
   gaenge?: Partial<Record<Gang, { szene: (p: number) => Szene; frames: number; sekunden: number; weg: number }>>;
   /** Haltung des Reiters, wenn er anders sitzt als auf dem Pferd (Merkpunkte). */
   sitz?: (h: Haltung) => Haltung;
 }
-export const PFERD: Ritt = { malt: maleFigur };
+export const PFERD: Ritt = { malt: (h, aus, bei, _glut, tracht) => maleFigur(h, aus, bei, tracht) };
 
 interface Vorrat { koenig: Ebenen; krone: Ebenen }
 /** Fertige Bilder der Bewegung, die gerade gemalt wird; bei der nächsten wird geräumt. */
@@ -60,7 +61,7 @@ function versetzt(bei: Beiwerk, [dx, dy]: P2): Beiwerk {
 function male(r: Ritt, { h, bei: eigen = {}, glut }: Szene, aus: Ausschnitt): Vorrat {
   const d = versatz(r, h), bei = r.sitz ? versetzt(eigen, d) : eigen, im = imAusschnitt(aus);
   let licht: Bild | undefined;
-  const leuchte = () => (licht ??= new Bild(aus[0] + aus[2], aus[1] + aus[3])), g = r.malt(h, aus, bei, leuchte), k = maleKrone(g.reiter ?? h, bei);
+  const leuchte = () => (licht ??= new Bild(aus[0] + aus[2], aus[1] + aus[3])), g = r.malt(h, aus, bei, leuchte, r.tracht), k = maleKrone(g.reiter ?? h, bei, r.tracht);
   glut?.(leuchte(), (x, y) => im(x + d[0], y + d[1]));
   const koenig: Ebenen = { farbe: g.farbe, normal: g.normal, ...(licht ? { glut: licht } : {}), fx: aus[0], fy: aus[1] };
   return { koenig, krone: { farbe: k.bild.farbe, normal: k.bild.normal, fx: k.aus[0], fy: k.aus[1] } };

@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use super::painted::Piece;
 use super::painted_files::Files;
+use super::riders::on_demand;
 
 /// Von der Landschaft liegen nur die Jungbäume in jeder Ebene (`pack_need.rs`); alles andere nennt die Ebene, die es zeichnet.
 const LANDSCAPE: &str = "landschaft/";
@@ -28,12 +29,12 @@ impl Files {
     }
 
     /// Die sonst gemeinsamen Stücke, die irgendeine Welt ersetzt: Sie kommen mit der Ebene, damit nie beide Fassungen liegen.
-    /// Dabei sind auch Namen, für die es nur das eigene Bild einer Welt gibt; [`Files::dress`] streicht sie in den anderen.
+    /// Monarchen kommen stattdessen mit ihrem Spieler. Dabei sind auch Namen, für die es nur das eigene Bild einer Welt gibt; [`Files::dress`] streicht sie in den anderen.
     pub(crate) fn dressed(&self) -> BTreeSet<String> {
         let bases = self.ids().filter_map(|id| self.stands_for(id));
         let common = |id: &String| {
             let land = id.starts_with(LANDSCAPE) && !id.starts_with(SAPLINGS);
-            !land && self.homes(id).is_none()
+            !land && self.homes(id).is_none() && !on_demand(id)
         };
         bases.filter(common).collect()
     }

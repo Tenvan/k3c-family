@@ -4,9 +4,19 @@
 use k3c_sim::state::Player;
 
 use super::Painted;
+use super::riders::Monarch;
 
-/// Blatt der Arme mit den Bewegungen der Gesten, eines für alle Reittiere (`tools/paint/assets/king/arms.ts`).
+/// Blatt der Arme mit den Bewegungen der Gesten, eines je Monarch für alle Reittiere (`tools/paint/assets/king/arms.ts`).
 pub const ARMS: &str = "figuren/gesten";
+const QUEEN_ARMS: &str = "figuren/gesten-monarchin";
+
+/// Das Blatt der Arme zum Reiterblatt `sheet`.
+pub fn arms_of(sheet: &str) -> &'static str {
+    match Monarch::on(sheet) {
+        Monarch::King => ARMS,
+        Monarch::Queen => QUEEN_ARMS,
+    }
+}
 /// Ab diesem Tempo (Units je Sekunde) trabt das Tier; langsamer spielt der König die ganze Geste mit stehenden Beinen.
 pub const TROT_FROM: f64 = 2.3;
 const SHOULDER: &str = "schulter";
@@ -49,7 +59,7 @@ impl Painted {
         let of = |id: &str, (anim, i): (&str, i64)| {
             Some([self.point(id, anim, SHOULDER, i)?, self.point(id, anim, BELT, i)?])
         };
-        Some(Joint::of(of(sheet, ride)?, of(ARMS, arm)?))
+        Some(Joint::of(of(sheet, ride)?, of(arms_of(sheet), arm)?))
     }
 }
 

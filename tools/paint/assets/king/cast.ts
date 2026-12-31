@@ -3,9 +3,10 @@ import { glied, klemme, kurve, mix, mix3, strich, zufall, type Bild, type Gl, ty
 import type { Zusatz } from './body';
 import { frac, type P2 } from './chain';
 import { freierArm, schulterpelz } from './rider';
+import { aermel, hand as handfarbe } from './attire';
 import { blende, handbahn, zuegelLos, type Geste } from './gesture';
 import { spur, type Bahn, type Spur } from './keys';
-import { GOLD, HANDSCHUH, LEDER, TAU } from './measures';
+import { GOLD, TAU } from './measures';
 import { handort, haltung, type Haltung } from './pose';
 import type { Figurenblatt } from './sheet';
 
@@ -44,7 +45,7 @@ function zusatz(p: number): Zusatz {
 /** Hand zum Stoß: `beug` biegt das Handgelenk zurück (Handteller zum Ziel), `offen` streckt und spreizt die Finger, `ring` = Goldrand der Stulpe. */
 function hand(b: Figurenblatt, h: Haltung, offen: number, beug: number, ring: number): void {
   const w = -1.12 * beug, c = Math.cos(w), s = Math.sin(w), an = (u: number, n: number): P2 => h.arm.punkt(714 + c * u - s * n, 332 + s * u + c * n, 1);
-  const L = (p: Gl[]) => glied(p.map(([u, n, r]): Gl => [...an(u, n), r])), o = { f: HANDSCHUH, rund: 7, ao: 0.3, aoR: 5, win: 0.4 + w + h.arm.d[1] };
+  const L = (p: Gl[]) => glied(p.map(([u, n, r]): Gl => [...an(u, n), r])), o = { f: handfarbe(b), rund: 7, ao: 0.3, aoR: 5, win: 0.4 + w + h.arm.d[1] };
   const finger = (n: number, wi: number, lang: number, r: number) => {
     const a = wi * mix(0.35, 1, offen), g = (lang * mix(0.2, 1, offen)) / 2, k = a + mix(1.3, -0.16, offen), u1 = 30 + Math.cos(a) * g, n1 = n + Math.sin(a) * g;
     b.form(L([[30, n, r], [u1, n1, r * 0.94], [u1 + Math.cos(k) * g, n1 + Math.sin(k) * g, r * 0.6]]), o);
@@ -58,7 +59,7 @@ function hand(b: Figurenblatt, h: Haltung, offen: number, beug: number, ring: nu
   finger(12, 0.5, 38, 7.6);
   b.form(L([[8, 13, 8.5], [18, 13 + 17 * mix(0.3, 1, offen), 7.6], [mix(20, 34, offen), 13 + 30 * mix(0.2, 1, offen), mix(6.5, 4.6, offen)]]), { ...o, win: 1.2 + w });
   const stulpe = (x: number, y: number) => h.arm.punkt(x, y, 1);
-  b.glied([[690, 332, 24], [710, 332, 23]], stulpe, { f: LEDER, rund: 10, ao: 0.2 });
+  b.glied([[690, 332, 24], [710, 332, 23]], stulpe, { f: aermel(b).stulpe, rund: 10, ao: 0.2 });
   if (ring > 0.02) b.zug([[698, 311, 3], [699, 353, 3]], stulpe, GOLD, { glanz: 0.8, a: ring });
 }
 

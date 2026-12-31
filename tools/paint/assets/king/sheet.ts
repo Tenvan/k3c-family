@@ -1,5 +1,6 @@
 // Malblatt, das je Punkt merkt, zu welchem Körperteil er gehört und welcher Stoff in Spielerfarbe dort liegt.
 import { Blatt, glied, kurve, type Form, type Gl, type Pt, type RGB } from '../../core';
+import type { Tracht } from './attire';
 import type { Abb } from './chain';
 import { FAKTOR, FEIN, FUSS, STOFFE, type Stoff } from './measures';
 
@@ -22,9 +23,12 @@ export class Figurenblatt extends Blatt {
   /** Anteil des Stoffs in Spielerfarbe an der Farbe des Punkts und seine Art. */
   readonly stoff: Float32Array;
   readonly stoffart: Uint8Array;
+  /** Der Reiter thront im Tragsitz: Nichts hängt am Tier herab. */
+  thront = false;
   private nr = 0;
 
-  constructor(readonly aus: Ausschnitt) {
+  /** `tracht`: was der Reiter trägt; ohne Angabe ist es der König des Königswalds. */
+  constructor(readonly aus: Ausschnitt, readonly tracht: Tracht = {}) {
     const [l, o, r, u] = aus;
     super((l + r) / FAKTOR - 1e-6, (o + u) / FAKTOR - 1e-6, FAKTOR * FEIN, FUSS[0] - l / FAKTOR, FUSS[1] - o / FAKTOR);
     const n = this.w * this.h;

@@ -50,7 +50,12 @@ fn jeder_verlangte_name_steht_in_der_liste() {
     let list: BTreeSet<String> = wanted();
     let there = |n: &String| match n.ends_with('-') {
         true => list.iter().any(|id| id.starts_with(n.as_str())),
-        false => list.contains(n),
+        // Manchen Monarchen gibt es nur im Kleid seiner Welt (`sengoku-monarchin-rappe`)
+        false => {
+            list.contains(n)
+                || n.strip_prefix("figuren/")
+                    .is_some_and(|m| list.iter().any(|id| id.ends_with(&format!("-{m}"))))
+        }
     };
     let all = &asked(&Planner::open().unwrap()) | &named();
     assert!(all.len() > 200, "{}", all.len());

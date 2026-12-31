@@ -10,6 +10,7 @@ const BARTFORM: Pt[] = [[590, 128], [604, 154], [628, 152], [648, 136], [672, 13
 const HELLES_HAAR = hex('#6b4530');
 
 export function kopf(b: Figurenblatt, h: Haltung, r: () => number): void {
+  if (b.tracht.kopf) return b.tracht.kopf(b, h, r);
   const { TK, rTK } = h, TH = haarAbb(h);
   // Nacken
   b.teil('kopf').flaeche([[546, 66], [590, 44], [618, 52], [597, 82], [588, 126], [584, 166], [566, 190], [534, 186], [516, 168], [534, 146], [532, 104]], TH, { f: HAAR, rund: 22, ao: 0.5, win: 1.7 });
@@ -58,6 +59,7 @@ function scheitel(b: Figurenblatt, h: Haltung, r: () => number): void {
 const KRONE: Pt[] = [[542, 78, 1], [534, 28, 1], [560, 50, 1], [575, 10, 1], [598, 44, 1], [620, 2, 1], [634, 43, 1], [662, 18, 1], [659, 70, 1], [602, 84]];
 /** Krone samt ihrem Schatten auf Haar und Stirn. */
 export function krone(b: Figurenblatt, h: Haltung): void {
+  if (b.tracht.krone) return b.tracht.krone(b, h);
   const { TK, rTK } = h;
   b.teil('krone').zug([[541, 80, 3.5], [602, 86, 4], [660, 72, 3.5]], TK, hex('#1a0f0c'), { a: 0.45 });
   b.flaeche(KRONE, TK, {

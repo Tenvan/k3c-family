@@ -184,11 +184,16 @@ function enemySlots(g: Ground): Slot[] {
   return [...here.map(([id, enemy]) => enemySlot(g, id, record(enemy))), ...bossSlots(g), ...deepSlot(g, enemies)];
 }
 
-/** Der König auf dem Tier samt Krone, sonst das Tier allein. */
-function rider(paths: Paths, animal: string, first: boolean): Pick<Slot, 'art'> {
-  const piece = first ? 'figuren/monarch' : `figuren/monarch-${animal}`;
-  const body = picture(paths, piece, 'stand');
-  return art(body ? [body, picture(paths, piece, 'stand+krone')] : [picture(paths, `reittiere/${animal}`)]);
+/** König und Königin der Welt auf dem Tier samt Krone, sonst das Tier allein. */
+function rider(g: Ground, animal: string, first: boolean): Pick<Slot, 'art'> {
+  const mounted = ['monarch', 'monarchin'].map((who) => {
+    const piece = first ? who : `${who}-${animal}`;
+    const own = `figuren/${g.world}-${piece}`;
+    const shown = picture(g.paths, own, 'stand') ? own : `figuren/${piece}`;
+    const body = picture(g.paths, shown, 'stand');
+    return body ? [body, picture(g.paths, shown, 'stand+krone')] : [];
+  });
+  return art(...(mounted.some((layers) => layers.length > 0) ? mounted : [[picture(g.paths, `reittiere/${animal}`)]]));
 }
 
 /** Das Pferd, danach die eigenen Tiere; so viele Plätze, wie die reichste Welt hat. */
@@ -204,9 +209,9 @@ function mountSlots(g: Ground): Slot[] {
     id, title: mountName(animal), names: [`koenig-${animal}`, `reittier-${animal}`, ...(enemies.has(animal) ? [] : [animal])], detail: { mount: animal },
   });
   return [
-    { ...slot('pferd', first), hint: 'von Beginn an dabei', ...(usual(g) ? rider(g.paths, first, true) : shared(g, 'reittiere', 'pferd')) },
+    { ...slot('pferd', first), hint: 'von Beginn an dabei', ...rider(g, first, true) },
     ...Array.from({ length: most }, (_, i): Slot => (own[i]
-      ? { ...slot(`eigen-${i + 1}`, own[i]), ...rider(g.paths, own[i], false) }
+      ? { ...slot(`eigen-${i + 1}`, own[i]), ...rider(g, own[i], false) }
       : { id: `eigen-${i + 1}`, title: 'Eigenes Reittier', names: [], absent: true })),
   ];
 }

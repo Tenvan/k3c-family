@@ -7,7 +7,7 @@ use k3c_sim::state::World;
 use k3c_sim::world::vals;
 
 use super::beside::Beside;
-use crate::art::{HORSE, rider_sheet};
+use crate::art::Monarch;
 use crate::companion;
 use crate::fx::spells::{RECIPES, Recipe};
 use crate::game::Game;
@@ -18,8 +18,8 @@ const NEAR: f64 = 30.0;
 /// Jeder Spieler auf seinem Tier und vor einem Gatter das neue dazu. Stehen beide an verschiedenen Gattern, wartet das zweite
 /// Tier bis zum Kauf: Ein viertes Blatt sprengte den Grafikspeicher (B-1422).
 const MOST: usize = 3;
-/// So viele Könige zeigt das Spiel; bis alle da sind, steht das übliche Pferd bereit.
-const PLAYERS: usize = 2;
+/// So viele Monarchen zeigt das Spiel; wer noch fehlt, dessen Pferd steht bereit.
+const PLAYERS: i64 = 2;
 
 /// Die gewünschten Reiter eines Takts, jeder einmal.
 #[derive(Default)]
@@ -27,6 +27,8 @@ pub(crate) struct Wanted {
     list: Vec<&'static str>,
     /// Reiter, dahinter Zauber und Begleiter; auf die wartet niemand
     all: Vec<&'static str>,
+    /// Der erste Spieler ist die Königin (`Settings::queen_first`)
+    pub(crate) queen_first: bool,
 }
 
 impl Wanted {
@@ -76,18 +78,21 @@ impl Wanted {
     /// `tight` ist kein Platz zum Vorladen: Beim Umsteigen bleibt das alte Tier etwas länger im Bild.
     pub(crate) fn fill<'a>(&mut self, worlds: impl Iterator<Item = &'a World> + Clone, tight: bool) {
         self.list.clear();
+        let queen_first = self.queen_first;
+        let who = |index: i64| Monarch::of(index, queen_first);
+        let sheet = |index: i64, mount: &str| who(index).sheet(mount).unwrap_or(who(index).horse());
         for w in worlds.clone() {
             for p in &w.players {
-                self.add(rider_sheet(&p.mount).unwrap_or(HORSE));
+                self.add(sheet(p.index, &p.mount));
             }
         }
-        if worlds.clone().map(|w| w.players.len()).max().unwrap_or(0) < PLAYERS {
-            self.add(HORSE);
+        for i in (0..PLAYERS).filter(|i| !worlds.clone().any(|w| w.players.iter().any(|p| p.index == *i))) {
+            self.add(who(i).horse());
         }
         for w in worlds.clone().filter(|_| !tight) {
             let Some(g) = w.mount_gate.as_ref() else { continue };
             for p in w.players.iter().filter(|p| (p.x - g.x).abs() < NEAR) {
-                self.add(rider_sheet(g.stands_for(p.index).0).unwrap_or(HORSE));
+                self.add(sheet(p.index, g.stands_for(p.index).0));
             }
         }
         self.invite(worlds);
@@ -108,6 +113,7 @@ impl Game {
         let worlds = self.frame.stages.iter().filter_map(|s| s.world.as_deref());
         let tale = self.tale_world(); // sein König reitet das Tier der Welt
         let worlds = worlds.chain(tale);
+        b.riders.queen_first = self.frame.settings.queen_first;
         b.riders.fill(worlds, tight);
         b.riders.also(self.film_spells().iter().copied());
         for s in self.frame.seats.iter().filter(|_| !tight) {

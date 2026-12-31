@@ -237,7 +237,7 @@ fn welt_reittier_nimmt_den_gemalten_reiter() {
         assert_eq!(
             look(&a, 2),
             "figuren/monarch",
-            "Kamel noch nicht geladen: Das Pferd bleibt"
+            "Königin noch nicht geladen: Das Pferd bleibt"
         );
     });
 }

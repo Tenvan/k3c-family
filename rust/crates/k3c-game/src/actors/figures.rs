@@ -14,8 +14,9 @@ use super::call::Caller;
 use super::catalog::{Look, UNIT_PX};
 use super::marks::carrying;
 use super::painted::{CROWN, LOAD, painted_want};
+use crate::art::Monarch;
 use crate::art::skins::world_skins;
-use crate::view::frame::{Event, Frame};
+use crate::view::frame::Frame;
 
 /// class unterscheidet die Listen der Welt; IDs sind nur je Liste und Stufe eindeutig.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -123,7 +124,7 @@ impl Actors {
             if self.lib.as_ref().is_some_and(|l| l.borrow().loads(&st.level)) {
                 continue; // dort zeichnet niemand
             }
-            self.listen_players(w, st.index, &f.events);
+            self.listen_players(w, st.index, f);
             self.scout(w);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
@@ -139,7 +140,7 @@ impl Actors {
         self.figs.retain(|_, fg| fg.generation == generation); // Reihenfolge egal: entfernt nur
     }
 
-    fn listen_players(&mut self, w: &SimWorld, stage: i64, events: &[Event]) {
+    fn listen_players(&mut self, w: &SimWorld, stage: i64, f: &Frame) {
         for p in &w.players {
             let Some(mut look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
                 return;
@@ -150,9 +151,10 @@ impl Actors {
                 id: p.id,
             };
             look.asset.clear();
-            look.asset.push_str(self.rider_of(&k, p));
+            look.asset
+                .push_str(self.rider_of(&k, p, Monarch::of(p.index, f.settings.queen_first)));
             let mut fg = self.figure(k, look);
-            let want = self.king_want(&mut fg, p, stage, events);
+            let want = self.king_want(&mut fg, p, stage, &f.events);
             self.apply(&mut fg, &want);
             self.stride(&mut fg, p.x);
             fg.cloth = super::livery::livery(p.index);

@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 
 use k3c_platform::{Canvas, Frame};
 
-use crate::art::packs::{IDLE, Pack, Packs};
+use crate::art::packs::{IDLE, Need, Pack, Packs};
 use crate::art::packs_testutil::{SHEET, Shelfmark, grafik, need, piece, rider};
 use crate::art::painted_files::Files;
-use crate::art::riders::HORSE;
+use crate::art::riders::{HORSE, QUEEN};
 
 const CAMEL: &str = "figuren/monarch-kamel";
 /// Farbe ganz, Normalen und Glut in halber Auflösung.
@@ -95,6 +95,74 @@ fn umsteigen_behaelt_das_alte_bild() {
     assert_eq!(c.memory(), before, "das alte Tier ist frei");
     ticks(&mut p, c, IDLE, &[], None);
     assert_eq!(c.memory(), 4 * SHEET, "alles frei");
+}
+
+/// B-1590: In Ägypten reitet der Pharao unter dem Namen des Königs; beim Wechsel der Welt bleibt das alte Bild, bis das neue liegt.
+/// Ist seines kaputt, reitet der König.
+#[test]
+fn jede_welt_kleidet_den_monarchen() {
+    const PHARAOH: &str = "figuren/nil-monarch";
+    let nile = Need {
+        world: Some("nil".into()),
+        ..need("forest")
+    };
+    for torn in [false, true] {
+        let root = stable(&format!("reiter-welt-{torn}"));
+        piece(&root, "mine/stollen");
+        rider(&root, PHARAOH);
+        if torn {
+            std::fs::write(root.join("gemalt").join(PHARAOH).join("a.png"), "kein Bild").unwrap();
+        }
+        let c = &mut Frame::new();
+        let mut p = open(&root, c);
+        assert!(p.pieces.contains_key(HORSE) && !p.pieces.contains_key(PHARAOH));
+        let mut frames = 0;
+        while frames < 3 || !p.seated(&[HORSE]) || !p.stable.former.is_empty() {
+            p.ride(&[HORSE]);
+            p.want(std::slice::from_ref(&nile), &[]);
+            p.run(c, Some(&mut 4096));
+            assert!(p.art().has(HORSE), "nie ohne Bild");
+            frames += 1;
+            assert!(frames < IDLE, "wird nie fertig");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        p.run(c, None);
+        assert_eq!(
+            (p.pieces.contains_key(PHARAOH), p.pieces.contains_key(HORSE)),
+            (!torn, torn)
+        );
+        ticks(&mut p, c, 2, &[HORSE], None);
+        assert!(
+            p.pieces.contains_key(HORSE) && !p.pieces.contains_key(PHARAOH),
+            "wieder daheim"
+        );
+    }
+}
+
+/// B-1589: Das Kamel der Königin gibt es nur in Ägypten. Ist es kaputt, reitet sie ihr Pferd, auch wenn niemand sonst eines hält.
+#[test]
+fn koenigin_ohne_ihr_tier_nimmt_das_pferd() {
+    const HERS: &str = "figuren/monarchin-kamel";
+    const NILE: &str = "figuren/nil-monarchin-kamel";
+    let root = stable("reiter-koenigin");
+    rider(&root, QUEEN);
+    rider(&root, NILE);
+    std::fs::write(root.join("gemalt").join(NILE).join("a.png"), "kein Bild").unwrap();
+    let nile = Need {
+        world: Some("nil".into()),
+        ..need("forest")
+    };
+    let c = &mut Frame::new();
+    let mut p = open(&root, c);
+    for _ in 0..IDLE + 5 {
+        p.ride(&[CAMEL, HERS]);
+        p.want(std::slice::from_ref(&nile), &[]);
+        p.run(c, None);
+    }
+    assert!(p.seated(&[CAMEL, HERS]), "wartet für immer");
+    let art = p.art();
+    assert!(art.has(CAMEL) && art.has(QUEEN) && !art.has(HERS));
+    assert!(!art.has(HORSE), "das Pferd des Königs ist frei");
 }
 
 /// Neben einem großen Bild geht das alte Tier sofort, aber erst, wenn das neue ganz liegt.

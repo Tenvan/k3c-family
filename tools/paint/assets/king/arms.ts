@@ -1,6 +1,7 @@
 // Der gehobene Arm der Gesten allein (B-1375): Im Ritt legt ihn das Spiel über die laufende Gangart (art/arms.rs), das Tier darunter läuft weiter und die
 // Zügelhand hält Zügel und Banner. Ein Blatt für alle Reittiere, mit denselben Bildern und Zeiten wie die ganzen Gesten.
 import { Bild, klemme, zufall, type Bewegung, type Ebenen } from '../../core';
+import type { Tracht } from './attire';
 import { imAusschnitt, inUnits, oberkoerper, rund } from './frames';
 import { blende, type Geste } from './gesture';
 import { GESTEN } from './gestures';
@@ -17,7 +18,7 @@ const DA: Record<string, [number, number, number, number]> = { zauber: [0.08, 0.
 
 /** Schneidet den Kopf aus: Er liegt im Ritt schon unter dem Blatt und gehört vor Arm und Pelz. */
 function hinterKopf(b: Figurenblatt, h: Haltung): void {
-  const davor = new Figurenblatt(PLATZ);
+  const davor = new Figurenblatt(PLATZ, b.tracht);
   kopf(davor, h, zufall(11));
   for (let i = 0; i < b.a.length; i++) {
     const frei = 1 - davor.a[i];
@@ -36,8 +37,8 @@ function begrenzt(g: Bild, [hinten, vorn]: [number, number]): Bild {
   return g;
 }
 
-function arm(name: string, g: Geste, p: number): Ebenen {
-  const { h, bei = {}, glut } = g.szene(p), da = blende(p, ...DA[name]), b = new Figurenblatt(PLATZ);
+function arm(name: string, g: Geste, p: number, tracht?: Tracht): Ebenen {
+  const { h, bei = {}, glut } = g.szene(p), da = blende(p, ...DA[name]), b = new Figurenblatt(PLATZ, tracht);
   if (da > 0) {
     bei.hinterArm?.(b);
     if (bei.ueberKragen) bei.ueberKragen(b);
@@ -55,7 +56,7 @@ function arm(name: string, g: Geste, p: number): Ebenen {
   return { farbe, normal, ...(licht ? { glut: begrenzt(licht, SCHEIN[name]) } : {}), fx: PLATZ[0], fy: PLATZ[1] };
 }
 
-export const arme = (): Record<string, Bewegung> => Object.fromEntries(Object.entries(GESTEN).map(([name, g]) => [name, {
-  frames: g.frames, fps: rund(g.frames / g.sekunden, 100), male: (i: number, n: number) => arm(name, g, i / n),
+export const arme = (tracht?: Tracht): Record<string, Bewegung> => Object.fromEntries(Object.entries(GESTEN).map(([name, g]) => [name, {
+  frames: g.frames, fps: rund(g.frames / g.sekunden, 100), male: (i: number, n: number) => arm(name, g, i / n, tracht),
   punkte: (i: number, n: number) => Object.fromEntries(Object.entries({ ...oberkoerper(g.szene(i / n).h), ...g.punkte(i / n) }).map(([was, q]) => [was, inUnits(q)])),
 }]));

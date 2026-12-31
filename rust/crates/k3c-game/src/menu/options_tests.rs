@@ -234,6 +234,7 @@ fn option_value_texts() {
         "an",
         "an",
         "an",
+        "< König >",
         "",
         "",
         "aus",

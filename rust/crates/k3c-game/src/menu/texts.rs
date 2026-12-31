@@ -77,6 +77,9 @@ pub enum TextKey {
     Controls,
     ControlsHint,
     SwapFaces,
+    FirstMonarch,
+    King,
+    Queen,
     Pad,
     GradeEasy,
     GradeNormal,
@@ -170,7 +173,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 156;
+pub const TEXT_COUNT: usize = 159;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

@@ -28,6 +28,7 @@ TypeScript unter bun, nur Node-APIs, keine fremde Bibliothek. Zufall nur aus See
 | `assets/regions-<ebene>/`, `regions-<welt>/` | Gegenden (je Datei ein Panorama aus fern und nah, dazu eigene Bäume) und `landmarks.ts` (Wahrzeichen der Spielebene) nach `gegend-*/`, B-1393, B-1394. Bausteine in `shared/region/` (Panorama, Berge, Wasser, Formen), halbe und viertel Auflösung über `shared/shrink.ts` |
 | `assets/mounts-noble`, `-forest`, `-beasts` | Schimmel, Einhorn, Pegasus; Hirsch, Elefant; Wolf, weißer Wolf, Höllenhund, Albtraum: je `figuren/monarch-<tier>` und `reittiere/<tier>` (B-1422) |
 | `assets/king/mask.ts`, `arms.ts` | Stoffmaske in der Deckkraft der Normalen (Spielerfarbe legt das Spiel auf, B-1373); Arme für Gesten im Ritt, `figuren/gesten` (B-1375) |
+| `assets/king/attire.ts`, `assets/monarchs/`, `assets/monarchs-<welt>/` | Tracht: was der Reiter trägt, Haltung und Tier bleiben gleich. `monarchs/` hält die sieben Trachten, ihre Bausteine (`parts.ts`) und den Stall aller Tiere (`stable.ts`, `reitet(…)`); malt die Königin. Die Gruppen je Welt malen `figuren/<welt>-monarch…`, `-monarchin…`, `-gesten…` (B-1589, B-1590). Neue Welt: zwei Trachten, eine Gruppe, zwei Zeilen in `painted-packs.json › dress` |
 | Ordner ohne `index.ts` | gemeinsame Bauteile: `shared/build`, `river`, `bossground` (Risse, Schwärme, Schädel) |
 
 Die Kennung eines Stücks (`<gruppe>/<id>`, z. B. `landschaft/wiese`) ist der Zielordner, nicht der Quellordner.

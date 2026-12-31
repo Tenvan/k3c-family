@@ -6,15 +6,15 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use k3c_platform::{Affine, Art, Canvas, Lamp, Paint, Rgb};
-use k3c_sim::state::World;
+use k3c_sim::state::{Player, World};
 
 use super::Fx;
 use super::effects::{Effect, Kind, UNIT_PX};
 use super::painted_leaves::{IDLE, Part, SPARK_SECONDS, SWING, leaves};
 use super::texts::is_no_target;
+use crate::art::Monarch;
 use crate::art::brush::{Brush, Luck, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
-use crate::art::{HORSE, rider_sheet};
 use crate::view::cell::Cell;
 use crate::view::frame::Frame;
 use crate::view::layer::{Drawer, Layer};
@@ -41,6 +41,8 @@ pub struct Show<'a> {
     pub lag: f64,
     /// Punktlichter, die Zauber in dieser Bildhälfte noch werfen dürfen
     pub lamps_left: usize,
+    /// Der erste Spieler ist die Königin (`Settings::queen_first`)
+    pub queen_first: bool,
 }
 
 /// Licht der Farbe `tint`, addiert mit der Stärke `k`.
@@ -80,6 +82,7 @@ impl<'a> Show<'a> {
             dust,
             lag: 0.0,
             lamps_left: 0,
+            queen_first: false,
         }
     }
 
@@ -243,12 +246,13 @@ impl<'a> Show<'a> {
         }
     }
 
-    /// Ob der König auf `mount` selbst schlägt: auf dem Pferd des Katalogs oder als gemalter Reiter.
-    fn strikes_itself(&self, mount: &str) -> bool {
-        let sheet = if mount.is_empty() {
-            Some(HORSE)
+    /// Ob der Monarch von `p` selbst schlägt: auf dem Pferd des Katalogs oder als gemalter Reiter.
+    fn strikes_itself(&self, p: &Player) -> bool {
+        let who = Monarch::of(p.index, self.queen_first);
+        let sheet = if p.mount.is_empty() {
+            Some(who.horse())
         } else {
-            rider_sheet(mount)
+            who.sheet(&p.mount)
         };
         sheet.is_some_and(|r| self.art.clip(r, "hieb").is_some())
     }
@@ -256,7 +260,7 @@ impl<'a> Show<'a> {
     /// Schwungbogen in Blickrichtung des Königs; im Stand schlägt die Figur selbst (`actors::gestures`).
     fn swing(&mut self, e: &Effect, w: &World, t: f64) {
         let p = w.players.iter().find(|p| p.id == e.by);
-        if p.is_some_and(|p| p.vx.abs() < 0.05 && self.strikes_itself(&p.mount)) {
+        if p.is_some_and(|p| p.vx.abs() < 0.05 && self.strikes_itself(p)) {
             return;
         }
         let (x, dir) = p.map_or((e.x, 1.0), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
@@ -278,6 +282,7 @@ impl Fx {
         let art = art_for(&lib.borrow(), &st.level).filter(|_| dst.can_paint());
         if let (Some(art), Some(own)) = (art, self.stage(st.index)) {
             let mut s = Show::new(&art, dst, c, self.time.at(f.clock));
+            s.queen_first = f.settings.queen_first;
             s.lag = self.lag(f);
             s.weather_behind(w);
             s.burning_ground(w);
@@ -302,6 +307,7 @@ impl Fx {
         let own = self.stage(st.index);
         let now = self.time.at(f.clock);
         let mut s = Show::new(&art, dst, c, now);
+        s.queen_first = f.settings.queen_first;
         s.lag = self.lag(f);
         s.festival(w);
         if !self.behind {

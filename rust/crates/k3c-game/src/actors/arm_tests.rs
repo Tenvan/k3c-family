@@ -14,6 +14,7 @@ use crate::actors::figures::{Class, Key};
 use crate::actors::gestures::gestures_tests::{clip, frame, world};
 use crate::actors::gestures::{BLOCK, CAST};
 use crate::art::HORSE;
+use crate::art::arms::ARMS;
 use crate::art::record::Record;
 use crate::art::spelltime::{gesture_peak, spell_time};
 use crate::view::cell::{Cell, new_camera, rect};

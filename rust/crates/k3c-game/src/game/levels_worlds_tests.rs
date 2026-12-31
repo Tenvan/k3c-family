@@ -6,11 +6,12 @@ use std::rc::Rc;
 
 use k3c_data::painted::WORLD_SURFACES;
 
-use super::levels_painted_tests::{files, need, world_levels, worlds};
+use super::levels_painted_tests::{files, need, riders, world_levels, worlds};
 use super::*;
 use crate::art::complete::wanted;
 use crate::art::packs::shared;
 use crate::art::painted_files::Files;
+use crate::art::rider_sheets;
 
 /// Bauten, die jede Welt selbst zeigt; Treppen, Gerüste, Feuer und die besonderen Bauten bleiben gemeinsam.
 const TOWN: [&str; 16] = [
@@ -121,7 +122,7 @@ fn nur_oben_moegliches_laedt_nicht_in_den_tiefen() {
     );
 }
 
-/// Jedes eigene Bild einer Welt lädt in ihr mit mindestens einer Ebene, auch wenn es kein gemeinsames ersetzt (Risse der Pagode).
+/// Jedes eigene Bild einer Welt lädt in ihr mit mindestens einer Ebene oder einem Monarchen, auch wenn es kein gemeinsames ersetzt (Risse der Pagode).
 /// Ausgenommen ist nur, was auch im Königswald nie lädt, weil das Spiel nicht danach fragt.
 #[test]
 fn jedes_eigene_bild_laedt_mit_seiner_welt() {
@@ -136,7 +137,9 @@ fn jedes_eigene_bild_laedt_mit_seiner_welt() {
     };
     for (world, skins) in worlds() {
         let levels = world_levels(&files, &planner, (world.as_str(), &skins));
-        let loaded: BTreeSet<&String> = levels.values().flatten().collect();
+        let ridden = riders(&rider_sheets().collect::<Vec<_>>());
+        let ridden = files.dress(&ridden, Some(&world), &BTreeSet::new());
+        let loaded: BTreeSet<&String> = levels.values().flatten().chain(&ridden).collect();
         let looks = files.homes.dress.get(&world).into_iter().flat_map(|d| d.values());
         let looks: Vec<&String> = looks.collect();
         let own = files

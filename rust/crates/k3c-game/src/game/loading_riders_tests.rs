@@ -6,9 +6,11 @@ use k3c_sim::state::{Player, World};
 use super::*;
 use crate::art::packs::IDLE;
 use crate::art::packs_testutil::{grafik, rider};
+use crate::art::{HORSE, QUEEN};
 use crate::game::loading::beside::loading_beside_tests::{cave_from, run};
 
 const CAMEL: &str = "figuren/monarch-kamel";
+const QUEEN_CAMEL: &str = "figuren/monarchin-kamel";
 
 fn world(players: &[(&str, f64)]) -> World {
     let player = |(i, (mount, x)): (usize, &(&str, f64))| Player {
@@ -35,31 +37,53 @@ fn wanted(worlds: &[World]) -> Vec<&'static str> {
 }
 
 #[test]
-fn ohne_spiel_und_allein_liegt_das_pferd() {
-    assert_eq!(wanted(&[]), [HORSE]);
-    assert_eq!(wanted(&[world(&[("", 0.0)])]), [HORSE]);
+fn ohne_spiel_und_allein_liegen_beide_pferde() {
+    assert_eq!(wanted(&[]), [HORSE, QUEEN]);
+    assert_eq!(wanted(&[world(&[("", 0.0)])]), [HORSE, QUEEN]);
     assert_eq!(
         wanted(&[world(&[("camel", 0.0)])]),
-        [CAMEL, HORSE],
+        [CAMEL, QUEEN],
         "für den zweiten Spieler"
     );
 }
 
-/// B-1373: Zwei auf demselben Tier brauchen ein Blatt, zwei auf verschiedenen ihre beiden.
+/// B-1589: Mit der Einstellung reitet der erste Spieler als Königin.
 #[test]
-fn jedes_gerittene_tier_liegt_einmal() {
-    assert_eq!(wanted(&[world(&[("", 0.0), ("camel", 0.0)])]), [HORSE, CAMEL]);
-    assert_eq!(wanted(&[world(&[("camel", 0.0), ("camel", 0.0)])]), [CAMEL]);
+fn getauscht_reitet_der_erste_als_koenigin() {
+    let mut w = Wanted {
+        queen_first: true,
+        ..Wanted::default()
+    };
+    w.fill([world(&[("camel", 0.0)])].iter(), false);
+    assert_eq!(w.list(), [QUEEN_CAMEL, HORSE]);
+}
+
+/// Jeder Monarch braucht sein eigenes Blatt, auch auf demselben Tier (B-1589).
+#[test]
+fn jeder_monarch_hat_sein_blatt() {
+    assert_eq!(wanted(&[world(&[("", 0.0), ("camel", 0.0)])]), [HORSE, QUEEN_CAMEL]);
+    assert_eq!(
+        wanted(&[world(&[("camel", 0.0), ("camel", 0.0)])]),
+        [CAMEL, QUEEN_CAMEL]
+    );
 }
 
 #[test]
 fn am_gatter_laedt_das_neue_tier_vor() {
     let near = 100.0 - NEAR + 1.0;
-    assert_eq!(wanted(&[world(&[("", 0.0), ("", 0.0)])]), [HORSE], "noch weit weg");
-    assert_eq!(wanted(&[world(&[("", near), ("", 0.0)])]), [HORSE, CAMEL]);
+    assert_eq!(
+        wanted(&[world(&[("", 0.0), ("", 0.0)])]),
+        [HORSE, QUEEN],
+        "noch weit weg"
+    );
+    assert_eq!(wanted(&[world(&[("", near), ("", 0.0)])]), [HORSE, QUEEN, CAMEL]);
     let mut w = Wanted::default();
     w.fill([world(&[("", near), ("", near)])].iter(), true);
-    assert_eq!(w.list(), [HORSE], "neben einem großen Bild wird nichts vorgeladen");
+    assert_eq!(
+        w.list(),
+        [HORSE, QUEEN],
+        "neben einem großen Bild wird nichts vorgeladen"
+    );
 }
 
 /// B-1373: Zauber laden mit dem König, der sie gelernt hat, der Begleiter mit seinem Spieler; auf beide wartet kein Reiter.
@@ -69,15 +93,15 @@ fn gelernte_zauber_und_begleiter_kommen_auf_zuruf() {
     let all = |wd: &World| {
         let mut w = Wanted::default();
         w.fill([wd].into_iter(), false);
-        assert_eq!(w.list(), [HORSE]);
+        assert_eq!(w.list(), [HORSE, QUEEN]);
         w.all().to_vec()
     };
-    assert_eq!(all(&wd), [HORSE]);
+    assert_eq!(all(&wd), [HORSE, QUEEN]);
     wd.players[0].skills = ["meteor", "arcanePower"].map(String::from).into();
     wd.players[1].skills = ["heal", "meteor"].map(String::from).into();
-    assert_eq!(all(&wd), [HORSE, "zauber/meteor", "zauber/heilung"]);
+    assert_eq!(all(&wd), [HORSE, QUEEN, "zauber/meteor", "zauber/heilung"]);
     wd.companions.list.push(k3c_sim::companion::Companion::default());
-    assert_eq!(all(&wd)[3..], [companion::SHEET]);
+    assert_eq!(all(&wd)[4..], [companion::SHEET]);
 }
 
 /// Auf der offenen Skill-Seite lädt, was der Spieler lernen kann, nur für ihn und nur solange sie offen ist.
@@ -116,8 +140,9 @@ fn hoechstens_drei_reiter_liegen_zugleich() {
         mount: "elephant".into(),
         ..Player::default()
     });
+    both[1].players[0].index = 1;
     let list = wanted(&both);
-    assert_eq!(list, ["figuren/monarch-pegasus", "figuren/monarch-elefant", CAMEL]);
+    assert_eq!(list, ["figuren/monarch-pegasus", "figuren/monarchin-elefant", CAMEL]);
 }
 
 /// Ein Spielstand auf dem Kamel beginnt hinter der Blende, bis es liegt; danach steigt der Spieler ohne Blende um.
@@ -126,7 +151,7 @@ fn beginn_wartet_auf_das_reittier_umsteigen_nicht() {
     k3c_data::look::with_profile("k2c", || {
         let c = &mut k3c_platform::Frame::new();
         let root = grafik("reiter-beginn");
-        [HORSE, CAMEL].iter().for_each(|id| rider(&root, id));
+        [HORSE, QUEEN, CAMEL].iter().for_each(|id| rider(&root, id));
         let mut g = cave_from(root, c, &[0.0]);
         ride(&mut g, "camel");
         g.sync_levels();
@@ -142,7 +167,7 @@ fn beginn_wartet_auf_das_reittier_umsteigen_nicht() {
         for _ in 0..IDLE + 1 {
             run(&mut g, c, 1);
         }
-        assert!(has(&g, HORSE), "das Pferd wartet auf den zweiten Spieler");
+        assert!(has(&g, QUEEN), "ihr Pferd wartet auf den zweiten Spieler");
         ride(&mut g, "");
         g.sync_levels();
         assert!(
@@ -167,11 +192,11 @@ fn has(g: &Game, sheet: &str) -> bool {
 #[test]
 fn das_zurueckgelassene_tier_laedt_vor() {
     let mut w = world(&[("camel", 100.0), ("camel", 0.0)]);
-    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL]);
+    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL, QUEEN_CAMEL]);
     if let Some(g) = &mut w.mount_gate {
         g.left.insert(0, String::new());
     }
-    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL, HORSE]);
+    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL, QUEEN_CAMEL, HORSE]);
     // auch ohne Reiter fürs Gatter: vor dem Kauf das eigene, danach das zurückgelassene
     let steeds = |w: &World| {
         let mut l = Wanted::default();

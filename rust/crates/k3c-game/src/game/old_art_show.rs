@@ -14,7 +14,7 @@ use super::stage::Take;
 use crate::art::dry::Dry;
 use crate::art::packs::shared;
 use crate::art::painted_files::Files;
-use crate::art::{Config, HORSE, Library, Painted, WorldViews, asked, rider_sheet};
+use crate::art::{Config, Library, Monarch, Painted, WorldViews, asked};
 use crate::game::film::{Film, curtain};
 use crate::game::loadscreen::LoadScreen;
 use crate::game::testutil::FakeSim;
@@ -118,11 +118,10 @@ impl Show {
             .depth;
         let mounts = self.planner.mounts_at(world, depth).iter();
         let mut ids = shared(&self.files);
-        let sheets: Vec<&str> = [HORSE]
-            .into_iter()
-            .chain(mounts.filter_map(|m| rider_sheet(m)))
-            .collect();
-        ids.extend(riders(&self.files, &sheets));
+        let couple = [Monarch::King, Monarch::Queen];
+        let sheets = mounts.flat_map(|m| couple.iter().filter_map(|w| w.sheet(m)));
+        let sheets: Vec<&str> = couple.iter().map(|w| w.horse()).chain(sheets).collect();
+        ids.extend(riders(&sheets));
         ids.extend(guests(&self.files));
         ids.extend(self.files.matching(&self.planner.pieces(need).unwrap()));
         ids.extend(self.files.at_home(&need.level).map(String::from));

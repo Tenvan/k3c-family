@@ -1,6 +1,6 @@
 //! Port von `native/k3c-game/menu/options.go`: Optionen (Entscheidung 🧑 2026-11-11, B-800, dazu Blitze und Anleitung,
 //! B-809; Vorbild `src/scenes/optionsLogic.ts`): Lautstärke Musik und Effekte in Schritten von 10 %, Anzeige (Fenster,
-//! rahmenlos, Vollbild, B-826), Sprache, Blitze, Anleitung, Startfilm, Entwicklermodus (B-896), dazu die Unterseiten
+//! rahmenlos, Vollbild, B-826), Sprache, Blitze, Anleitung, Startfilm, Monarch von Spieler 1 (B-1589), Entwicklermodus (B-896), dazu die Unterseiten
 //! Steuerung (Eingabe-Profile je Spieler, B-893, `controls.rs`), Controller-Info (B-1583, `padinfo.rs`) und im Hauptmenü Testing und Lizenzen. Mehr als `MAX_ROWS` Zeilen rollen mit der Auswahl.
 //! Links/Rechts ändert, A legt Schalter, Anzeige und Sprache um, Hoch/Runter springt am Ende zum Anfang. Jede Änderung
 //! geht sofort über `Session::set_settings` (local speichert sie); ein Fehler betrifft nur das Speichern und erscheint
@@ -38,15 +38,17 @@ pub const OPT_LANGUAGE: usize = 4;
 pub const OPT_FLASHES: usize = 5;
 pub const OPT_GUIDE: usize = 6;
 pub const OPT_FILM: usize = 7;
-pub const OPT_CONTROLS: usize = 8;
-pub const OPT_PADS: usize = 9;
-pub const OPT_DEV_MODE: usize = 10;
+/// Wen Spieler 1 spielt (B-1589)
+pub const OPT_MONARCH: usize = 8;
+pub const OPT_CONTROLS: usize = 9;
+pub const OPT_PADS: usize = 10;
+pub const OPT_DEV_MODE: usize = 11;
 /// nur im Hauptmenü und mit Entwicklermodus
-pub const OPT_TESTING: usize = 11;
+pub const OPT_TESTING: usize = 12;
 /// nur im Hauptmenü
-pub const OPT_LICENSES: usize = 12;
-pub const OPT_BACK: usize = 13;
-pub const OPT_ROWS: usize = 14;
+pub const OPT_LICENSES: usize = 13;
+pub const OPT_BACK: usize = 14;
+pub const OPT_ROWS: usize = 15;
 
 /// Der Schritt der Lautstärke-Regler (0 … 1).
 const VOLUME_STEP: f64 = 0.1;
@@ -60,6 +62,7 @@ const OPT_LABELS: [TextKey; OPT_ROWS] = [
     TextKey::Flashes,
     TextKey::Guide,
     TextKey::Film,
+    TextKey::FirstMonarch,
     TextKey::Controls,
     TextKey::PadInfo,
     TextKey::DevMode,
@@ -241,6 +244,7 @@ pub fn apply_option(s: &Settings, opt: usize, k: Key) -> Settings {
             }
         }
         OPT_FILM => s.film_off = !s.film_off,
+        OPT_MONARCH => s.queen_first = !s.queen_first,
         OPT_DEV_MODE => s.dev_mode = !s.dev_mode,
         _ => {}
     }
@@ -301,6 +305,10 @@ pub fn option_value(lang: &str, s: &Settings, opt: usize) -> String {
         OPT_FLASHES => on_off(!s.flashes_off),
         OPT_GUIDE => on_off(!s.guide_off),
         OPT_FILM => on_off(!s.film_off),
+        OPT_MONARCH => {
+            let who = if s.queen_first { TextKey::Queen } else { TextKey::King };
+            format!("< {} >", tr(lang, who))
+        }
         OPT_DEV_MODE => on_off(s.dev_mode),
         _ => String::new(),
     }

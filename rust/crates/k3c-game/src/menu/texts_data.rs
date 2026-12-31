@@ -103,6 +103,9 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
         "Up/Down select · Left/Right device · only one player may use the keyboard · B back",
     ], // ControlsHint
     ["A/B und X/Y vertauscht", "Swap A/B and X/Y"],               // SwapFaces
+    ["Spieler 1 spielt", "Player 1 plays"],                       // FirstMonarch
+    ["König", "King"],                                            // King
+    ["Königin", "Queen"],                                         // Queen
     ["Pad {}", "Pad {}"],                                         // Pad
     ["Leicht", "Easy"],                                           // GradeEasy
     ["Normal", "Normal"],                                         // GradeNormal

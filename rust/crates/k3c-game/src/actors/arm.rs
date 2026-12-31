@@ -7,7 +7,7 @@ use super::Actors;
 use super::figures::Figure;
 use super::gestures::gesture_name;
 use super::painted::{base, lead};
-use crate::art::arms::ARMS;
+use crate::art::arms::arms_of;
 use crate::art::brush::{Brush, Place, UNIT, View, WALK};
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
@@ -31,9 +31,9 @@ impl Arm {
         })
     }
 
-    /// Blatt und Bild zur Zeit `now`; `None`, wenn die Geste vorbei ist oder ihr Blatt fehlt.
-    fn shown<'a>(&self, art: &'a Painted, now: f64) -> Option<(&'a Clip, i64)> {
-        let clip = art.clip(ARMS, self.anim)?;
+    /// Bild auf dem Blatt `arms` zur Zeit `now`; `None`, wenn die Geste vorbei ist oder ihr Blatt fehlt.
+    fn shown<'a>(&self, art: &'a Painted, arms: &str, now: f64) -> Option<(&'a Clip, i64)> {
+        let clip = art.clip(arms, self.anim)?;
         let t = now - self.start + self.entry;
         (t < clip.seconds()).then(|| (clip, clip.once(t)))
     }
@@ -48,7 +48,8 @@ impl Actors {
         };
         let l = lib.borrow();
         let Some(art) = l.painted.as_deref() else { return };
-        let (Some((clip, i)), Some(ride)) = (arm.shown(art, self.now), base(art, fg)) else {
+        let arms = arms_of(&fg.look.asset);
+        let (Some((clip, i)), Some(ride)) = (arm.shown(art, arms, self.now), base(art, fg)) else {
             return;
         };
         let step = fg.frame_of(ride, self.now, x);
@@ -67,7 +68,7 @@ impl Actors {
         let body = Paint {
             alpha: fg.alpha as f32,
             foot: (foot, 1.0),
-            cloth: if art.has_cloth(ARMS, clip) {
+            cloth: if art.has_cloth(arms, clip) {
                 fg.cloth
             } else {
                 k3c_platform::Cloth::None

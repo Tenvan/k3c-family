@@ -70,7 +70,7 @@ pub use painted::{Clip, Painted, STILL};
 pub use png::read_png;
 #[cfg(test)]
 pub use riders::trail_of;
-pub use riders::{HORSE, rider_sheet, rider_sheets};
+pub use riders::{HORSE, Monarch, QUEEN, rider_sheets};
 pub use stills::Stills;
 pub use voyage::voyage_seconds;
 pub use worldview::{

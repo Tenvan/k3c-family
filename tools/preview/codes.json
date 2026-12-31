@@ -1,5 +1,5 @@
 {
-  "next": 962,
+  "next": 966,
   "pieces": [
     {"code":"S1","name":"szene-abend","title":"Abend","part":"szenen"},
     {"code":"S2","name":"szene-nacht","title":"Nacht","part":"szenen"},
@@ -922,6 +922,10 @@
     {"code":"S958","name":"eisen-kampf-gegend","title":"Eisenstollen: Kampf vor den Hochöfen","part":"spiel","group":"Gegenden und Wahrzeichen"},
     {"code":"S959","name":"kristall-kampf-gegend","title":"Kristallhöhle: Kampf in der Druse","part":"spiel","group":"Gegenden und Wahrzeichen"},
     {"code":"S960","name":"wald-zu-zweit-gegenden","title":"Zu zweit in zwei Gegenden: Bergwald und Birken","part":"spiel","group":"Gegenden und Wahrzeichen"},
-    {"code":"S961","name":"wald-ritt-uebergang","title":"Übergang: vom Bergwald in die Birken","part":"spiel","group":"Gegenden und Wahrzeichen"}
+    {"code":"S961","name":"wald-ritt-uebergang","title":"Übergang: vom Bergwald in die Birken","part":"spiel","group":"Gegenden und Wahrzeichen"},
+    {"code":"F962","name":"monarchen-koenigswald","title":"Königswald: König und Königin","part":"koenig","group":"Monarchen der Welten"},
+    {"code":"F963","name":"monarchen-aegypten","title":"Ägypten: Pharao und Königin vom Nil","part":"koenig","group":"Monarchen der Welten"},
+    {"code":"F964","name":"monarchen-sengoku","title":"Sengoku: Shogun und Fürstin","part":"koenig","group":"Monarchen der Welten"},
+    {"code":"F965","name":"monarchen-britannien","title":"Britannien: König und Kriegerkönigin","part":"koenig","group":"Monarchen der Welten"}
   ]
 }

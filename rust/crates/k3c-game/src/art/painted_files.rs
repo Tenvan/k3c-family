@@ -9,12 +9,11 @@ use std::sync::Arc;
 use k3c_platform::{Pixels, TexId};
 use serde::Deserialize;
 
-use super::arms::ARMS;
 use super::pack_homes::Homes;
 use super::painted::{Clip, Points};
 use super::png::{Rgba, read_png, read_png_raw};
 use super::regrid::regrid;
-use super::riders::RIDERS;
+use super::riders::of_monarch;
 use cut::shrink;
 
 #[path = "painted_files_check.rs"]
@@ -143,7 +142,7 @@ impl Job {
     fn halves(&self) -> (bool, bool) {
         let of = |groups: &[&str]| groups.iter().any(|g| self.id.starts_with(g));
         let fine = self.density() >= FINE;
-        let soft = of(&[RIDERS, ARMS]) || of(&SOFT);
+        let soft = of_monarch(&self.id) || of(&SOFT);
         (fine && (soft || of(&FIGURES)), fine && soft)
     }
 

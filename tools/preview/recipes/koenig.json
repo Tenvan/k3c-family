@@ -41,5 +41,9 @@
   {"code": "F809", "art": "aufnahme", "bilder": ["begleiter-nacht@335"]},
   {"code": "F810", "art": "aufnahme", "bilder": ["begleiter-allein@330"]},
   {"code": "F811", "art": "film", "teile": ["begleiter-wechsel@310-430/2"], "fps": 15},
-  {"code": "F812", "art": "film", "teile": ["begleiter-grenze@320-560/2"], "fps": 15}
+  {"code": "F812", "art": "film", "teile": ["begleiter-grenze@320-560/2"], "fps": 15},
+  {"code": "F962", "art": "blatt", "form": "film", "was": ["figuren/monarch:stand", "figuren/monarchin:stand", "figuren/monarch:hieb", "figuren/monarchin:zauber", "figuren/monarch-hirsch:galopp", "figuren/monarchin-schimmel:galopp"], "licht": "abend", "zeilen": ["steht", "steht", "Schlag", "Zauber", "Galopp", "Galopp"], "spalten": 2},
+  {"code": "F963", "art": "blatt", "form": "film", "was": ["figuren/nil-monarch:stand", "figuren/nil-monarchin:stand", "figuren/nil-monarch:hieb", "figuren/nil-monarchin:zauber", "figuren/nil-monarch-kamel:galopp", "figuren/nil-monarchin-elefant:galopp"], "licht": "abend", "zeilen": ["steht", "steht", "Schlag", "Zauber", "Galopp", "Galopp"], "spalten": 2},
+  {"code": "F964", "art": "blatt", "form": "film", "was": ["figuren/sengoku-monarch:stand", "figuren/sengoku-monarchin:stand", "figuren/sengoku-monarch:hieb", "figuren/sengoku-monarchin:zauber", "figuren/sengoku-monarch-rappe:galopp", "figuren/sengoku-monarchin-weisser-wolf:galopp"], "licht": "abend", "zeilen": ["steht", "steht", "Schlag", "Zauber", "Galopp", "Galopp"], "spalten": 2},
+  {"code": "F965", "art": "blatt", "form": "film", "was": ["figuren/britannien-monarch:stand", "figuren/britannien-monarchin:stand", "figuren/britannien-monarch:hieb", "figuren/britannien-monarchin:zauber", "figuren/britannien-monarch-einhorn:galopp", "figuren/britannien-monarchin-pegasus:galopp"], "licht": "abend", "zeilen": ["steht", "steht", "Schlag", "Zauber", "Galopp", "Galopp"], "spalten": 2}
 ]

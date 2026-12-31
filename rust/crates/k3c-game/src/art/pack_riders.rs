@@ -10,14 +10,18 @@ use k3c_platform::{Canvas, log};
 use super::{IDLE, Packs, free};
 use crate::art::pack_load::Load;
 use crate::art::painted::Piece;
-use crate::art::riders::{HORSE, rider_sheets, trail_of};
+use crate::art::riders::{HORSE, Monarch, on_demand, rider_sheets, trail_of};
 
 /// Was die Pakete über Reiter wissen.
 #[derive(Default)]
 pub(super) struct Stable {
     held: Vec<Held>,
-    /// Kennungen der gehaltenen Reiter samt ihrer Spur, die es auf der Platte gibt
+    /// Kennungen der gehaltenen Reiter samt ihrer Spur, die es auf der Platte gibt, im Kleid der Welt
     pub ids: BTreeSet<String>,
+    /// die der vorigen Welt, bis die neuen liegen: So steht nie jemand ohne Bild da
+    pub former: BTreeSet<String>,
+    /// Welt der Ebenen (`Need::world`)
+    world: Option<Rc<str>>,
     /// Blätter, die nicht laden: Ihr Reiter bleibt auf dem üblichen Pferd, das darum geladen bleibt
     lame: Vec<&'static str>,
     /// Stücke, deren Laden scheiterte; niemand versucht es noch einmal
@@ -34,8 +38,10 @@ struct Held {
 
 /// Was für die gewünschten Reiter wirklich lädt, wenn die Blätter von `lame` kaputt sind.
 fn mounts(lame: &[&'static str], wanted: &[&'static str]) -> impl Iterator<Item = &'static str> {
-    let own = wanted.iter().map(|r| if lame.contains(r) { HORSE } else { *r });
-    own.filter(|r| !lame.contains(r))
+    let well = |r: &&'static str| !lame.contains(r);
+    wanted
+        .iter()
+        .filter_map(move |r| [*r, Monarch::on(r).horse(), HORSE].into_iter().find(well))
 }
 
 impl Packs {
@@ -63,13 +69,37 @@ impl Packs {
     /// Schreibt die Kennungen der gehaltenen Reiter neu.
     fn count_riders(&mut self) {
         let held = self.stable.held.iter().map(|h| h.sheet);
-        let names: Vec<String> = held
-            .clone()
-            .chain(held.flat_map(trail_of).copied())
-            .map(String::from)
-            .collect();
-        self.stable.ids = self.files.matching(&names);
+        let names = held.clone().chain(held.flat_map(trail_of));
+        self.stable.ids = self.worn(names);
         self.dirty = true;
+    }
+
+    /// Die vorhandenen Bilder zu den Namen `names`: das eigene der Welt, sonst das gemeinsame.
+    fn worn<'a>(&self, names: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
+        let s = &self.stable;
+        self.files
+            .dress(&names.map(String::from).collect(), s.world.as_deref(), &s.lost)
+    }
+
+    /// Kleidet die Reiter für die Welt `world` ein.
+    pub(super) fn visit(&mut self, world: Option<&Rc<str>>) {
+        if self.stable.world.as_ref() == world {
+            return;
+        }
+        self.stable.world = world.cloned();
+        let old = std::mem::take(&mut self.stable.ids);
+        self.stable.former.extend(old);
+        self.count_riders();
+    }
+
+    /// Gibt die Kleider der vorigen Welt frei, sobald die neuen liegen.
+    fn undress(&mut self) {
+        let s = &mut self.stable;
+        let there = |id: &String| self.pieces.contains_key(id) || s.lost.contains(id);
+        if !s.former.is_empty() && s.ids.iter().all(there) {
+            s.former.clear();
+            self.dirty = true;
+        }
     }
 
     /// Lädt die Wünsche und gibt ihnen den Platz `room` vor dem Ebenen-Paket: Sie sind klein, und ihr Spieler steht schon im Bild.
@@ -77,6 +107,7 @@ impl Packs {
     pub(super) fn run_wishes(&mut self, threads: usize, c: &mut dyn Canvas, mut room: Option<&mut u64>) -> bool {
         let mut changed = false;
         loop {
+            self.undress();
             self.begin_wish(threads);
             let done = |l: &mut Load| l.step(c, room.as_deref_mut());
             let Some(at) = self.stable.loads.iter_mut().position(done) else {
@@ -118,7 +149,9 @@ impl Packs {
 
     /// Ob jeder gewünschte Reiter geladen ist oder nie laden wird.
     pub fn seated(&self, wanted: &[&'static str]) -> bool {
-        let there = |r: &'static str| self.pieces.contains_key(r) || self.files.jobs(r).is_err();
+        // Fehlt ein Blatt ganz, wartet niemand darauf
+        let laid = |id: &String| self.pieces.contains_key(id) || self.files.jobs(id).is_err();
+        let there = |r: &'static str| self.worn(std::iter::once(r)).iter().all(laid);
         mounts(&self.stable.lame, wanted).all(there)
     }
 
@@ -138,7 +171,19 @@ impl Packs {
         for (id, e) in errs {
             let s = &mut self.stable;
             s.lost.insert(id.clone());
-            let Some(bad) = rider_sheets().find(|r| r == id && !s.lame.contains(r)) else {
+            let base = self.files.stands_for(id).filter(|base| on_demand(base));
+            let whole = |b: &String| !s.lost.contains(b) && self.files.jobs(b).is_ok();
+            if base.as_ref().is_some_and(whole) {
+                log::warn(
+                    "🤒 Bild der Welt fehlt, das gemeinsame bleibt",
+                    &[("bild", id), ("err", e)],
+                );
+                self.count_riders();
+                continue;
+            }
+            // Ein Tier, das nur diese Welt kennt, hat kein gemeinsames Bild: Dann gilt sein Reiter als kaputt
+            let name = base.as_ref().unwrap_or(id);
+            let Some(bad) = rider_sheets().find(|r| r == name && !s.lame.contains(r)) else {
                 continue;
             };
             s.held.retain(|h| h.sheet != bad);
@@ -153,9 +198,13 @@ impl Packs {
 
     /// Was beim Start da sein muss: Gemeinsames und das übliche Pferd.
     pub(super) fn first_missing(&self) -> Option<String> {
-        let home = self.files.matching(&[HORSE.to_string()]);
-        let mut all = self.shared.iter().chain(&home);
-        all.find(|id| !self.pieces.contains_key(*id)).cloned()
+        let there = |id: &&String| !self.pieces.contains_key(*id);
+        if let Some(id) = self.shared.iter().find(there) {
+            return Some(id.clone());
+        }
+        let known = !self.files.matching(&[HORSE.to_string()]).is_empty();
+        let home = self.worn(std::iter::once(HORSE));
+        (known && !home.iter().any(|id| self.pieces.contains_key(id))).then(|| HORSE.to_string())
     }
 }
 

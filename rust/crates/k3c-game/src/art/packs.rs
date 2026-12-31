@@ -137,6 +137,9 @@ impl Packs {
     /// zuerst. Verlassene bleiben [`IDLE`] Takte, weichen aber sofort einer dritten Ebene.
     pub fn want(&mut self, here: &[Need], near: &[Need]) {
         self.levels.iter_mut().for_each(|l| l.idle = l.idle.saturating_add(1));
+        if let Some(n) = here.first() {
+            self.visit(n.world.as_ref());
+        }
         let is = |list: &[Need], l: &Level| list.iter().any(|n| n.level == l.need.level);
         here.iter().take(LEVELS).for_each(|n| self.hold(n));
         // Was schon liegt, geht vor: Zwischen zwei Reisepunkten lüde sonst jeder Schritt um
@@ -350,7 +353,9 @@ impl Packs {
             load.abort(c);
         }
         let used: BTreeSet<&String> = self.levels.iter().flat_map(|l| &l.ids).collect();
-        let used = |id: &String| used.contains(id) || self.shared.contains(id) || self.stable.ids.contains(id);
+        let s = &self.stable;
+        let ridden = |id: &String| s.ids.contains(id) || s.former.contains(id);
+        let used = |id: &String| used.contains(id) || self.shared.contains(id) || ridden(id);
         self.pieces.retain(|id, p| {
             let keep = used(id);
             if !keep {

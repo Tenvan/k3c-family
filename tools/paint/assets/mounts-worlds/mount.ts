@@ -1,5 +1,6 @@
 // Ein Reittier unter dem König: Das Tier malt sich in drei Lagen, der Reiter samt Umhang, Gesten und Krone kommt unverändert aus der Gruppe `king`.
 import { Bild, zufall, type Bewegung } from '../../core';
+import type { Tracht } from '../king/attire';
 import type { Abb } from '../king/chain';
 import { umhang } from '../king/cloak';
 import type { Beiwerk } from '../king/figure';
@@ -34,8 +35,8 @@ const reiterAbb = (h: Haltung, bei: Beiwerk): Partial<Record<Teil, Abb>> => ({
 });
 
 /** König ohne Krone auf seinem Tier; Reihenfolge wie beim Standardpferd. */
-export function reiter(stall: Stall, h: Haltung, aus: Ausschnitt, bei: Beiwerk, glut: () => Bild): Gemalt {
-  const b = new Farbblatt(aus), r = zufall(11), t = stall(h), m = t.mantel ?? h, eigen = t.bei?.(bei.los ?? 0);
+export function reiter(stall: Stall, h: Haltung, aus: Ausschnitt, bei: Beiwerk, glut: () => Bild, tracht?: Tracht): Gemalt {
+  const b = new Farbblatt(aus, tracht), r = zufall(11), t = stall(h), m = t.mantel ?? h, eigen = t.bei?.(bei.los ?? 0);
   t.male(b, bei, false);
   umhang(b, m);
   bein(b, h);
@@ -54,7 +55,8 @@ export function reiter(stall: Stall, h: Haltung, aus: Ausschnitt, bei: Beiwerk, 
 }
 
 /** Alle Bewegungen des Königs auf dem Tier `stall`, Namen und Zeiten wie `figuren/monarch`; `platz` = Raum um den Fußpunkt, wenn das Tier größer ist. */
-export const beritten = (stall: Stall, platz: Omit<Ritt, 'malt'> = {}): Record<string, Bewegung> => aufTier({ ...platz, malt: (h, aus, bei, glut) => reiter(stall, h, aus, bei, glut) }, GESTEN);
+export const ritt = (stall: Stall, platz: Omit<Ritt, 'malt'> = {}): Ritt => ({ ...platz, malt: (h, aus, bei, glut, tracht) => reiter(stall, h, aus, bei, glut, tracht) });
+export const beritten = (r: Ritt): Record<string, Bewegung> => aufTier(r, GESTEN);
 
 /** Sekunden, in denen das reiterlose Tier einmal atmet. */
 const RUHE = 3.84;
