@@ -24,6 +24,7 @@ use std::cell::OnceCell;
 use std::sync::Arc;
 
 use k3c_data::Data;
+use k3c_level::level::HARBOR_KIND;
 use k3c_platform::log;
 use k3c_sim::island::{CreateOptions, Island, WorldDef, add_island_player, create_island_in, step_island};
 use k3c_sim::state::PlayerCommand;
@@ -35,6 +36,9 @@ use crate::local::worlds::game_data;
 
 /// Der Film zeigt immer dieselbe Insel.
 const SEED: &str = "drei-kronen";
+/// Der Platz des Hafens im Film (B-1584): Auf dieser Karte sind Bühne und Kamera eingerichtet; im Spiel steht er, wo es die
+/// Insel sagt.
+const HARBOR_SLOT: i64 = -2;
 /// Sekunden je Takt.
 const DT: f64 = 1.0 / 30.0;
 /// Takte einer Blende am Schnitt.
@@ -110,7 +114,12 @@ impl Film {
 
     /// Die erste Insel der Welt mit einem König, noch ohne aufgestellte Einstellung.
     fn on(data: Arc<Data>, world: &WorldDef, seed: &str, script: &'static [Shot]) -> Result<Film, String> {
-        let mut bare = create_island_in(&data, world, seed, &[0], 1.0, CreateOptions::default())?;
+        let mut world = world.clone();
+        let plans = world.islands.iter_mut().flat_map(|i| i.planned_chunks.values_mut());
+        for c in plans.flatten().filter(|c| c.kind == HARBOR_KIND) {
+            c.slot = HARBOR_SLOT;
+        }
+        let mut bare = create_island_in(&data, &world, seed, &[0], 1.0, CreateOptions::default())?;
         let pi = add_island_player(&mut bare, 0);
         let king = bare.stages[0].players[pi].index;
         Ok(Film {

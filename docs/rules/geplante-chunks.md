@@ -113,7 +113,8 @@ Insel verlassen (`stufen.md` § 1).
 
 | Regel | Begründung | Daten |
 |---|---|---|
-| Jede Insel hat in **Tiefe 0** (Stufe 1, Wald) genau **einen** geplanten Chunk der Art `harbor`, in der Standard-Welt auf Platz **−7** (äußerster planbarer Wald-Platz links). Andere Tiefen haben keinen Hafen. | Das Langzeitziel ist ab dem ersten Tag sichtbar; links außen stört der Hafen keine Mauerlinie. | `data/worlds/<id>.json` › `islands[]` › `plannedChunks` › `"0"` |
+| Jede Insel hat in **Tiefe 0** (Stufe 1, Wald) genau **einen** geplanten Chunk der Art `harbor`, auf allen Inseln der vier Welten auf Platz **−1** (Mitte 75 Units links der Burg). Er steht in jedem Spiel genau dort, nichts verschiebt ihn (🧑 2026-12-31, B-1584). Andere Tiefen haben keinen Hafen. | Der König startet am Steg und ist gleich an der Burg; das Langzeitziel ist ab dem ersten Tag sichtbar. | `data/worlds/<id>.json` › `islands[]` › `plannedChunks` › `"0"` |
 | Der Hafen-Chunk trägt einen **Steg** an der Wasserkante mit dem **Schiffs-Bauplatz**; er hat keine Ressourcen, Adern, Portale, Truhen oder Camps. Eine Objektliste ist nicht erlaubt (der Inhalt ist fest). | Der Hafen ist ein Bauort, kein Sammelort. | – |
+| **Abstand zum Lager der Landstreicher** (B-1584): Zwischen Hafen-Chunk und Lager (`campOffsetUnits` ±135, B-1525) liegen mindestens 30 Units. | Auf Platz −2 stand das Lager direkt am Steg. | `data/worlds/<id>.json`; Test `hafen_und_lager_getrennt_auf_jeder_insel` |
 | Der Hafen-Chunk ist ein geplanter Chunk wie andere (§ 1–5): Er reserviert seinen Platz vor den Würfen; ohne Hafen in der Planung ändert sich am Level nichts. | Determinismus; Golden ohne Hafen bleiben byte-gleich. | `engine/level` |
 | Fehlt der Hafen auf einer Insel, die nicht die letzte der Welt ist, lehnt die Prüfung (`-check-data`) die Welt ab. | Ohne Hafen gäbe es keinen Inselwechsel. | – |

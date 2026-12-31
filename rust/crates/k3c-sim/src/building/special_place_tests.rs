@@ -33,8 +33,8 @@ fn missing(id: &str) -> BTreeMap<String, usize> {
 
 #[test]
 fn bei_zwei_mauern_je_seite_fehlt_selten_ein_bau() {
-    // Höchstens so oft wie gemessen; wer ein Bild verbreitert, sieht es hier
-    let most = [("nileGauge", 3), ("sunTemple", 5), ("teaHouse", 4), ("roundTable", 7)];
+    // Höchstens so oft wie gemessen (B-1584: der Hafen steht immer auf Platz −1 und nimmt dort Platz); wer ein Bild verbreitert, sieht es hier
+    let most = [("nileGauge", 4), ("sunTemple", 7), ("teaHouse", 4), ("roundTable", 8)];
     let mut wrong = Vec::new();
     for id in ["nil", "sengoku", "britannien"] {
         let got = missing(id);

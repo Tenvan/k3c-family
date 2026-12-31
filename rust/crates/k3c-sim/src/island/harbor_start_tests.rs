@@ -1,7 +1,11 @@
-//! HB1.5 (B-1188): Hafen nah am Lager (1 bis 2 Chunks, nach Seed), Start am Steg, Hafen bewachsen.
+//! HB1.5 (B-1188), B-1584: Hafen fest je Insel mit Abstand zum Lager, Start am Steg, Hafen bewachsen.
 
+use k3c_level::level::HARBOR_KIND;
+
+use super::endboss::lair_place_tests::{data_dir, game, world_ids};
+use super::harbor_start::harbor_x;
 use super::testutil::*;
-use super::{CreateOptions, add_island_player, create_island};
+use super::{CreateOptions, add_island_player, create_island, create_island_in, load_world};
 
 fn island(seed: &str) -> super::Island {
     let data = test_data();
@@ -16,23 +20,40 @@ fn island(seed: &str) -> super::Island {
     .expect("Insel")
 }
 
-/// Abstand Hafen-Mitte zur Burg in Chunks (Breite 50): 1 bis 2 Chunks zwischen Rand der Burg und Hafen-Mitte.
-fn dist_chunks(w: &crate::state::World) -> f64 {
-    let hx = super::harbor_start::harbor_x(w).expect("Hafen");
-    (w.hub_x - hx).abs() / w.biome.chunk_width_units
-}
-
+/// B-1584 AC-01, AC-02: Auf jeder Insel jeder Welt steht der Hafen bei jedem Seed auf dem Platz aus der Welt-Datei und
+/// hält Abstand zu den Lagern der Landstreicher.
 #[test]
-fn hafen_liegt_je_seed_ein_oder_zwei_chunks_vom_lager() {
-    let mut seen = std::collections::BTreeSet::new();
-    for i in 0..40 {
-        let isl = island(&format!("hafen-{i}"));
-        let w = &isl.stages[0];
-        let d = (dist_chunks(w) * 2.0).round() as i64; // Halbchunks, um 1,5 und 2,5 zu trennen
-        seen.insert(d);
-        assert!((3..=5).contains(&d), "Seed {i}: Abstand {d} Halbchunks");
+fn hafen_und_lager_getrennt_auf_jeder_insel() {
+    let (src, data, rules) = game();
+    let mut harbors = 0;
+    for id in world_ids(&data_dir()) {
+        let world = load_world(&src, &id, &data, &rules).expect("Welt");
+        for (i, def) in world.islands.iter().enumerate() {
+            let opts = def.create_options(&data.biomes);
+            let plan = def.planned_at(0);
+            let Some(slot) = plan.iter().find(|c| c.kind == HARBOR_KIND).map(|c| c.slot) else {
+                assert_eq!(i + 1, world.islands.len(), "{id} {}: kein Hafen", def.id);
+                continue;
+            };
+            harbors += 1;
+            for seed in ["a", "b", "c"] {
+                let mut one = world.clone();
+                one.islands = vec![def.clone()];
+                let isl = create_island_in(&data, &one, seed, &[0], ISLAND_SPEED, opts.clone()).expect("Insel");
+                let w = &isl.stages[0];
+                let cw = w.biome.chunk_width_units;
+                let hx = harbor_x(w).expect("Hafen");
+                let want = w.hub_x + slot.signum() as f64 * (50.0 + (slot.abs() as f64 - 0.5) * cw);
+                assert_eq!(hx, want, "{id} {} Seed {seed}", def.id);
+                assert_eq!(w.camps.len(), 2, "{id} {}", def.id);
+                for c in &w.camps {
+                    let gap = (c.x - hx).abs() - cw / 2.0;
+                    assert!(gap >= 30.0, "{id} {}: Lager {gap} Units am Hafen-Chunk", def.id);
+                }
+            }
+        }
     }
-    assert!(seen.len() > 1, "der Seed bestimmt den Abstand: {seen:?}");
+    assert!(harbors > 15, "nur {harbors} Häfen geprüft");
 }
 
 #[test]

@@ -1,5 +1,5 @@
 {
-  "script": "0@2=a:confirm,0@3=a:confirm,1@4=a:confirm,0@6=a:right,0@8=a:right,0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=R,1@21=RS,0@298=P,0@700=-,1@1148=-,1@1168=a:skillmenu,1@1173=a:confirm,1@1178=a:skillmenu,1@1183=LS,1@1697=-,0@16500=a:menu,0@16502=a:down,0@16504=a:down,0@16506=a:down,0@16508=a:down,0@16510=a:down,0@16512=a:down,0@16514=a:confirm,0@16516=a:confirm,1@16520=a:confirm,1@16525=RS,1@17039=-",
+  "script": "0@2=a:confirm,0@3=a:confirm,1@4=a:confirm,0@6=a:right,0@8=a:right,0@10=a:down,0@12=a:down,0@14=a:down,0@16=a:down,0@18=a:down,0@20=a:confirm,0@21=R,1@21=RS,0@133=P,0@145=R,0@504=P,0@700=-,1@1148=-,1@1168=a:skillmenu,1@1173=a:confirm,1@1178=a:skillmenu,1@1183=LS,1@1697=-,0@16500=a:menu,0@16502=a:down,0@16504=a:down,0@16506=a:down,0@16508=a:down,0@16510=a:down,0@16512=a:down,0@16514=a:confirm,0@16516=a:confirm,1@16520=a:confirm,1@16525=RS,1@17039=-",
   "found": 1148,
   "stations": [
     {
@@ -15,37 +15,37 @@
     {
       "name": "spielstart",
       "tick": 21,
-      "hash": "583e6d3841f5b320"
+      "hash": "99da6b3aeac735d6"
     },
     {
       "name": "muenzen",
-      "tick": 299,
-      "hash": "44ed186120dd1d99"
+      "tick": 134,
+      "hash": "f30a96b190d240b2"
     },
     {
       "name": "skillpunkt",
-      "tick": 920,
-      "hash": "210374891afaa91e"
+      "tick": 700,
+      "hash": "ba60b60b1b3f5819"
     },
     {
       "name": "skillmenue",
       "tick": 1172,
-      "hash": "c4dff6881d6c63d6"
+      "hash": "5c15b1600199b567"
     },
     {
       "name": "gesammelt",
-      "tick": 2095,
-      "hash": "f70b260ca3cfa8ab"
+      "tick": 1523,
+      "hash": "87e443d22808b32a"
     },
     {
       "name": "nacht",
-      "tick": 15870,
-      "hash": "d590f6311c201b5d"
+      "tick": 15391,
+      "hash": "033c52e3ff3e775e"
     },
     {
       "name": "pause",
       "tick": 16501,
-      "hash": "e4bc457641550b6d"
+      "hash": "5f5d5de1edcb618e"
     },
     {
       "name": "verlassen",
@@ -55,21 +55,21 @@
     {
       "name": "weiter",
       "tick": 16517,
-      "hash": "8e700a0557f17464"
+      "hash": "aba7edf438651a71"
     },
     {
       "name": "zu-zweit",
       "tick": 16521,
-      "hash": "2145f3a291b09e09"
+      "hash": "22b652d1f5a2fc29"
     },
     {
       "name": "niederlage",
-      "tick": 17850,
-      "hash": "5969868ccd0b88da"
+      "tick": 17496,
+      "hash": "97568361068a47c0"
     },
     {
       "name": "ende",
-      "tick": 17942,
+      "tick": 17588,
       "hash": "-"
     }
   ],

@@ -165,8 +165,12 @@ fn first_diff(got: &str, want: &str) -> String {
     format!("ab Zeichen {at}\n  Rust: {}\n  Go:   {}", cut(got), cut(want))
 }
 
+/// B-1584: Der Hafen der ersten Insel steht heute näher an der Burg als im Orakel.
+const HARBOR_NOW: &str = r#"{ "kind": "harbor", "slot": -1 }"#;
+const HARBOR_ORACLE: &str = r#"{ "kind": "harbor", "slot": -6 }"#;
+
 /// B-1388 (Ansage 🧑 2026-12-24): Startgold und Beutel stehen auf 100, das Orakel rechnet mit 14 und 30. Die Läufe lesen
-/// darum eine Kopie der Daten unter `tmp`, in der nur diese beiden Werte und ihre Erklärung zurückgesetzt sind. `sim run`
+/// darum eine Kopie der Daten unter `tmp`, in der nur diese beiden Werte, ihre Erklärung und der Hafen zurückgesetzt sind. `sim run`
 /// nimmt seine Werte immer aus den eingebetteten Daten, siehe `with_new_gold`.
 fn oracle_data(tmp: &str) {
     fn copy(from: &std::path::Path, to: &std::path::Path) {
@@ -182,22 +186,24 @@ fn oracle_data(tmp: &str) {
     }
     let dir = std::path::Path::new(tmp).join("data");
     copy(&std::path::Path::new(&root()).join("data"), &dir);
-    let file = dir.join("economy.json");
-    let mut text = std::fs::read_to_string(&file).expect("economy.json");
-    for (now, old) in [
+    for (file, now, old) in [
         (
+            "economy.json",
             "Startgold 100, Beutel 100 (B-1388, außerhalb der Skala)",
             "Startgold 14, Beutel 30",
         ),
         (
+            "economy.json",
             "\"startGold\": 100, \"maxGold\": 100",
             "\"startGold\": 14, \"maxGold\": 30",
         ),
+        ("worlds/standard.json", HARBOR_NOW, HARBOR_ORACLE),
     ] {
-        assert!(text.contains(now), "economy.json ohne {now}");
-        text = text.replacen(now, old, 1);
+        let path = dir.join(file);
+        let text = std::fs::read_to_string(&path).expect(file);
+        assert!(text.contains(now), "{file} ohne {now}");
+        std::fs::write(&path, text.replacen(now, old, 1)).expect(file);
     }
-    std::fs::write(&file, text).expect("economy.json");
 }
 
 /// B-1388: Das Gold am Ende von `sim run` mit Startgold 100 statt 14: Wer nichts zahlt, behält alles; wer im Fall

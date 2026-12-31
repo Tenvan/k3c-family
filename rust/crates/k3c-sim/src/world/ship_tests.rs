@@ -197,7 +197,7 @@ fn schiff_spielstand_rundlauf() {
 
 #[test]
 fn hafen_chunk_auf_insel_eins() {
-    // BS5.1/AC-01 (B-637/AC-02): Insel 1, Tiefe 0 hat genau einen Hafen am geplanten Platz (−7), andere Tiefen keinen.
+    // BS5.1/AC-01 (B-637/AC-02): Insel 1, Tiefe 0 hat genau einen Hafen am geplanten Platz (−1), andere Tiefen keinen.
     let data = test_data();
     let isl = create_island(
         &data,
@@ -216,14 +216,10 @@ fn hafen_chunk_auf_insel_eins() {
         }
         assert_eq!(harbors.len(), 1, "Tiefe 0: {} Häfen, erwartet 1", harbors.len());
         let cw = w.level.width_units / w.level.chunks.len() as f64;
-        // HB1.5: Der Hafen liegt 1 bis 2 Chunks links vom Lager (Platz −1 oder −2, nach Seed)
-        let near = w.level.hub_center_units - 25.0 - cw;
-        let x = harbors[0].x;
-        assert!(
-            x >= near - cw && x <= near + cw,
-            "Hafen bei {x}, Platz −1 oder −2 liegt in {}…{}",
-            near - cw,
-            near + cw
+        assert_eq!(
+            harbors[0].x,
+            w.level.hub_center_units - 50.0 - cw / 2.0,
+            "Mitte von Platz −1"
         );
     }
 }

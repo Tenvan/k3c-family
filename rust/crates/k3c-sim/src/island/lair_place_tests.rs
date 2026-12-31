@@ -30,7 +30,7 @@ fn wall_near(w: &World, x: f64, sleep_units: f64) -> Option<String> {
 }
 
 /// Kennungen aller Welten aus `data/worlds`.
-fn world_ids(dir: &Path) -> Vec<String> {
+pub(in crate::island) fn world_ids(dir: &Path) -> Vec<String> {
     std::fs::read_dir(dir.join("worlds"))
         .expect("data/worlds")
         .filter_map(|e| e.ok()?.file_name().to_str()?.strip_suffix(".json").map(String::from))
@@ -38,14 +38,14 @@ fn world_ids(dir: &Path) -> Vec<String> {
 }
 
 /// Quelle, Daten und Regeln des Spiels aus `data/`.
-fn game() -> (Source, Data, Rules) {
+pub(in crate::island) fn game() -> (Source, Data, Rules) {
     let src = Source::Dir(data_dir());
     let data = load_game(&src).expect("Daten");
     let rules = Rules::from_data(&data, &src.read("hub.json").expect("hub.json")).expect("Regeln");
     (src, data, rules)
 }
 
-fn data_dir() -> PathBuf {
+pub(in crate::island) fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data")
 }
 

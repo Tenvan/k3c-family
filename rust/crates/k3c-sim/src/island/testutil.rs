@@ -31,10 +31,10 @@ pub fn test_data() -> Data {
 }
 
 /// Die Standard-Welt hat seit der Fünf-Inseln-Änderung (data/worlds/standard.json) mehrere Inseln mit eigener Größe. Die
-/// Tests der Insel- und Sieglogik gehen von der früheren Welt aus: genau eine Insel, Hafen auf Platz -7, Größe nach Biom.
+/// Tests der Insel- und Sieglogik gehen von der früheren Welt aus: genau eine Insel, Größe nach Biom; der Hafen steht wie in den Welten auf Platz -1 (B-1584).
 pub fn one_island_standard(d: &mut Data) {
     let one: serde_json::Value = serde_json::from_str(
-        r#"{"id":"island1","name":"Insel 1","startGold":100,"startWood":90,"depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}"#,
+        r#"{"id":"island1","name":"Insel 1","startGold":100,"startWood":90,"depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-1,"kind":"harbor"}]}}"#,
     )
     .expect("Insel");
     d.standard_world.islands = Some(vec![one]);

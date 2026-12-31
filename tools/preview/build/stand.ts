@@ -38,7 +38,7 @@ function level(stand: Stand, depth: number, stock: object): object {
     ...(own.ungegruendet ? { founding } : { hubLevel: own.hub ?? stand.hub ?? 5 }),
     troops: people(own.leute ?? [['peasant', CENTRES[depth] - 6, 2]]),
     ...(own.bauten ? { sites: buildings(own.bauten) } : {}),
-    ...(depth === 0 ? { planned: [{ slot: -2, kind: 'harbor' }] } : {}),
+    ...(depth === 0 ? { planned: [{ slot: -1, kind: 'harbor' }] } : {}),
   };
 }
 

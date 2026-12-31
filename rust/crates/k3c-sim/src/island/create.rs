@@ -228,7 +228,7 @@ fn create_stage(
     let wo = WorldOptions {
         cycle_speed,
         time: start_time,
-        planned: super::harbor_start::near_harbor(opts.planned_for(d, b.first), seed, vals),
+        planned: opts.planned_for(d, b.first),
         chunk_count: count,
         nature: opts.nature_for(d, b.first, &data.biomes),
         lair,

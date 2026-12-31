@@ -78,14 +78,14 @@ fn eingebettete_welten_gueltig() {
 /// data/islands.json vor WZ18.2 (Hash von damals, Zeilenenden auf LF normiert) plus dem Hafen auf Insel 1 Tiefe 0 (BS5.1,
 /// B-637) und der Geschichte der Insel 1 (GS1.5, B-976). Der Hash gilt seit WL2 (B-1215: fünf Inseln, PR #821) neu und ist
 /// bewusst geändert; die frühere Welt hält `testdata/rust/worlds/standard-vor-wl2.json` fest. Seit B-1510 stehen
-/// `startWood` je Insel und `startGold` auf der ersten dazu.
+/// `startWood` je Insel und `startGold` auf der ersten dazu, seit B-1584 steht jeder Hafen auf Platz −1.
 #[test]
 fn standard_welt_gleich_bisherigen_inseln() {
     let raw = Source::Embedded.read("worlds/standard.json").expect("standard.json");
     let islands = islands_bytes(raw.as_bytes()).replace(b"\r\n", b"\n");
     assert_eq!(
         sha256_hex(&islands),
-        "3bbe9b690f42888f0edc1a2cdc05a6249065a57cad9b27bad22c52801efa76ca",
+        "f48e1f875007f254de18f678c0cb7d295728e6e082f9cfafffec269ab8e7b5fb",
         "islands geändert"
     );
 }

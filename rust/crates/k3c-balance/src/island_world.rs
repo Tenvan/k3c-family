@@ -6,6 +6,7 @@ use std::sync::{Arc, OnceLock};
 
 use k3c_data::source::EMBEDDED;
 use k3c_data::{Data, Source, load_all};
+use k3c_level::level::HARBOR_KIND;
 use k3c_level::rules::Rules;
 use k3c_sim::island::{
     CreateOptions, Island, WorldDef, create_island as sim_create_island, create_island_in,
@@ -110,14 +111,17 @@ fn create_in_with(world: &WorldDef, seed: &str, legacy: bool) -> Result<Island, 
     let sh = shared()?;
     let lookup = |id: &str| load_world(id).map_err(|e| e.to_string());
     let world = resolve_world(world, &sh.source, &sh.data, &sh.rules, &lookup).map_err(Fehler::Sim)?;
+    let world = legacy_if(&world, legacy)?;
     let first = world
         .islands
         .first()
         .ok_or_else(|| Fehler::Sim(format!("welt {:?} hat keine Insel", world.id)))?;
     let opts = first.create_options(&sh.data.biomes);
-    let world = legacy_if(&world, legacy)?;
     create_island_in(&sh.data, &world, seed, &first.depths, 1.0, opts).map_err(Fehler::Sim)
 }
+
+/// Der Hafen der Standard-Welt im Go-Orakel; heute steht er näher an der Burg (B-1584).
+const ORACLE_HARBOR_SLOT: i64 = -6;
 
 /// Mit `legacy` rechnet die Welt ohne die nativen Regeln des Rust-Spiels (`WorldValues::native_rules`: Hafenstart,
 /// Wächter-Bäume, Besorgung, Rüstung, …); nur so lässt sich ein Lauf mit Go vergleichen (`rustref_tests.rs`).
@@ -131,6 +135,11 @@ fn legacy_if(world: &WorldDef, legacy: bool) -> Result<WorldDef, Fehler> {
         let mut v = (*values).clone();
         v.native_rules = false;
         world.values = Some(Arc::new(v));
+        let first = world.islands.first_mut().filter(|_| world.id == "standard");
+        let plans = first.into_iter().flat_map(|i| i.planned_chunks.values_mut()).flatten();
+        for c in plans.filter(|c| c.kind == HARBOR_KIND) {
+            c.slot = ORACLE_HARBOR_SLOT;
+        }
     }
     Ok(world)
 }
