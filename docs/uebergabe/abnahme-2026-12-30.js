@@ -1,5 +1,19 @@
 // Abnahmepunkte in Spielreihenfolge. Je Punkt: [id, Titel, so geht es, so soll es sein, Tickets]. Die ids bleiben fest, daran hängen die Antworten.
 const KAPITEL = [
+  { id: 'neu', name: 'Neu seit deiner ersten Runde', bild: 'monarchen', wo: 'Neues Spiel in der neuen Fassung, Controller verbunden', punkte: [
+    ['monarchin', 'Monarchin als zweiter Monarch', 'Zu zweit starten und nebeneinander reiten, zaubern, zuschlagen. Allein: Optionen, „Spieler 1 spielt“ auf Königin.', 'König und Königin sind auf einen Blick zu unterscheiden, der Tausch wirkt sofort.', '1589'],
+    ['pad', 'Switch Pro Controller', 'Reiten, zahlen, schlagen, ins Menü und mit B zurück.', 'Alles reagiert. In den Optionen lassen sich A und B sowie X und Y tauschen.', '1575 · 1580'],
+    ['pad-info', 'Controller-Info', 'Optionen, Controller-Info öffnen und alle Tasten drücken, auch Capture und Home.', 'Jede gedrückte Taste leuchtet auf.', '1583'],
+    ['pad-zusatz', 'Zusatztasten', 'Mehr als vier Fähigkeiten lernen und eine Zusatztaste drücken.', 'Die fünfte Fähigkeit löst aus.', '1582'],
+    ['uhr-neu', 'Gemalte Uhr und fließendes Licht', 'Einen Abend und einen Morgen abwarten.', 'Der Edelstein wandert, das Licht wird langsam dunkler und heller, ohne Sprung.', '1576 · 1581'],
+    ['zahlen', 'Bezahlen vor Gebäuden', 'Vor Burg und Werkstatt Münzen einwerfen.', 'Jede Münze ist zu sehen, die Tafel verdeckt nichts. Neben der Burg steht nur noch ein Schild.', '1577 · 1586'],
+    ['wald-schilder', 'Keine Schilder im Wald', 'Durch den ungerodeten Wald reiten.', 'Schilder für Mauern und Türme erscheinen erst nach dem Roden.', '1578'],
+    ['gatter', 'Altes Reittier im Gatter', 'Am Gatter tauschen, dann zurücktauschen.', 'Das alte Tier bleibt dort stehen. Der Rücktausch kostet nichts.', '1579'],
+    ['hafen-fest', 'Hafen und Lager', 'Ein neues Spiel anfangen und zum Hafen reiten.', 'Der Hafen steht immer an derselben Stelle, nie im Lager.', '1584'],
+    ['leute-muenzen', 'Leute sammeln Münzen', 'Münzen im Dorf liegen lassen, später zu den Leuten reiten und anhalten.', 'Sie heben sie auf, höchstens 20 je Person, und werfen sie dir zu.', '1585'],
+    ['lager-tag2', 'Landstreicher am zweiten Tag', 'Nach dem Tageswechsel zum Lager reiten.', 'Dort steht höchstens „0 von 2“, nicht mehr „6 von 6“.', '1587'],
+    ['cheat-neu', 'Cheat-Menü mit Anzeige', 'F9, einen Skill lernen, Tempo und Tageszeit umstellen.', 'Skills kosten keine Punkte, Tempo und Tageszeit stehen in der Zeile.', '1588'],
+  ] },
   { id: 'start', name: 'Startbild und Intro', bild: 'start', wo: 'Spiel starten, noch kein neues Spiel anlegen', punkte: [
     ['symbol', 'Symbol der EXE', 'Im Explorer auf k3c-game.exe schauen, danach auf die Taskleiste.', 'Das Spiel hat sein eigenes Symbol, scharf in beiden Größen.', '1118'],
     ['intro-stimme', 'Intro mit der Stimme „Märchenerzähler“', 'Im Hauptmenü „Intro“ wählen, einmal auf Deutsch, einmal auf Englisch.', 'Klingt wie ein ruhiger Erzähler, kein Satz abgehackt, Stimme gut über der Musik zu hören.', '1522'],
@@ -56,6 +70,7 @@ const KAPITEL = [
     ['fahrt', 'Fahrt über die Seekarte', 'Segel setzen und die nächste Insel wählen.', 'Die Fahrt ist jedes Mal zu sehen.', '1567'],
   ] },
   { id: 'aegypten', name: 'Ägypten', bild: 'aegypten', wo: 'Neues Spiel in Ägypten. Besondere Bauten brauchen Platz und kommen meist erst ab der zweiten Mauer', punkte: [
+    ['nil-monarch', 'Pharao und Königin vom Nil', 'Losreiten, zuschlagen, den Schild heben. Danach Optionen, „Spieler 1 spielt“ auf Königin.', 'Der Pharao trägt Doppelkrone und Sichelschwert, die Königin die hohe blaue Krone. Beide passen zu Ägypten.', '1590'],
     ['nil-intro', 'Intro Ägypten', 'Neues Spiel starten.', 'Bild, Text und Stimme passen. Satz 3 und 5 sind neu geschrieben.', '1572'],
     ['nil-welt', 'Landschaft und Siedlung', 'Bei Tag, Abend und Nacht durchreiten: Oase, Pyramiden, Schlucht.', 'Sieht ganz nach Ägypten aus, nichts wirkt aus dem Königswald geliehen.', '1417 · 1393'],
     ['nilpegel', 'Nilpegel, ab Burgstufe 2', 'Den Pegel ansehen, die Flut abwarten.', 'Die Nächte bis zur Flut sind ablesbar. Am Tag danach bringt jeder Baum der Baumschule das Doppelte.', '1418'],
@@ -65,6 +80,7 @@ const KAPITEL = [
     ['nil-tiere', 'Kamel und Elefant', 'Beide reiten.', 'Der Elefant trampelt Gegner nieder.', '1422'],
   ] },
   { id: 'sengoku', name: 'Sengoku', bild: 'sengoku', wo: 'Neues Spiel in Sengoku', punkte: [
+    ['sen-monarch', 'Shogun und Fürstin', 'Losreiten, zuschlagen, den Schild heben. Danach in den Optionen tauschen.', 'Der Shogun trägt Helm mit Mondsichel und Katana, die Fürstin Kimono und Kirschblüten.', '1590'],
     ['sen-intro', 'Intro Sengoku', 'Neues Spiel starten.', 'Der König reitet vor den Reisterrassen an. Bild, Text und Stimme passen.', '1572'],
     ['sen-welt', 'Landschaft und Siedlung', 'Kirschhain, Bambus, Ahorn und Reisterrassen durchreiten, auch bei Taifun.', 'Eigene Welt zu jeder Tageszeit. Die Burg steht vor den Reisterrassen.', '1417 · 1393'],
     ['dojo', 'Ninja-Dojo', 'Katanas bezahlen und warten, bis Krieger sie holen.', 'Krieger werden Ninjas. Davor drängen sich nicht zu viele Schilder.', '1431'],
@@ -73,6 +89,7 @@ const KAPITEL = [
     ['teehaus', 'Teehaus, ab Burgstufe 4', 'Morgens zum Haus reiten, den Meister für 8 Münzen anwerben.', 'Du erkennst ihn an seinem Banner. Er bleibt als Held und fährt auf dem Schiff mit.', '1418'],
   ] },
   { id: 'britannien', name: 'Britannien', bild: 'britannien', wo: 'Neues Spiel in Britannien', punkte: [
+    ['bri-monarch', 'König und Kriegerkönigin', 'Losreiten, zuschlagen, den Schild heben. Danach in den Optionen tauschen.', 'Er trägt Kettenhemd und goldenen Drachen, sie rote Mähne und blaue Kriegsbemalung.', '1590'],
     ['bri-intro', 'Intro Britannien', 'Neues Spiel starten.', 'Der König kommt aus dem Nebel vor die weißen Klippen. Bild, Text und Stimme passen.', '1572'],
     ['bri-welt', 'Landschaft und Siedlung', 'Hügelland, Moor, Hochland und Klippen durchreiten.', 'Eigene Welt zu jeder Tageszeit. Die Burg steht vor den Klippen.', '1417 · 1393'],
     ['schwert', 'Schwert im Stein, ab Burgstufe 2', 'In einer Nacht mit rotem Mond ziehen. Jeder König hat einen Versuch.', 'Gelingt es, trägt er das Königsschwert bis zum Morgen und trifft sechsfach. Misslingt es, fällt das Schwert klirrend zurück.', '1418'],
