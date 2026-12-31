@@ -90,6 +90,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1579](B-1579-altes-reittier-bleibt-im-gatter.md) | SIM | Idee | hoch | eingeplant | NW22 | Altes Reittier bleibt im Gatter stehen |
 | [B-1580](B-1580-tasten-tauschen-im-menue.md) | CLI | Idee | hoch | eingeplant | NW22 | A/B und X/Y lassen sich im Menü tauschen |
 | [B-1581](B-1581-licht-wandert-mit-der-uhr.md) | CLI | Idee | mittel | eingeplant | NW22 | Das Licht wandert fließend mit der Tageszeit-Uhr |
+| [B-1582](B-1582-zusatztasten-fuer-faehigkeiten.md) | CLI | Idee | mittel | eingeplant | NW22 | Zusatztasten am Controller lösen weitere Fähigkeiten aus |
 
 ## Archiv
 
