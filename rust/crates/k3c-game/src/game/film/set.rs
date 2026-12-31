@@ -11,14 +11,16 @@ use k3c_sim::state::{CycleInfo, Event, Player, Site, World};
 use k3c_sim::world::base::base;
 use k3c_sim::world::cycle::{cycle_at, cycle_phases};
 
+use crate::world::painted::dayflow::day_hour;
+
 /// Die Phasen der Stundenachse der gemalten Welt: Morgengrauen 0 … 1, Tag 1 … 2, Dämmerung 2 … 3, Nacht 3 … 4.
 const AXIS: [&str; 4] = ["dawn", "day", "dusk", "night"];
 
-/// Zyklus-Sekunden zur Stunde `hour` am zweiten Tag.
+/// Zyklus-Sekunden am zweiten Tag, zu denen das Licht der Stunde `hour` herrscht.
 fn seconds_of(hour: f64) -> Option<f64> {
     let day_night = &base().ok()?.day_night;
     let (phases, length) = cycle_phases(day_night);
-    let h = hour.rem_euclid(4.0);
+    let h = day_hour(hour);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let name = AXIS[(h.floor() as usize).min(3)];
     let p = phases.iter().find(|p| p.name == name)?;

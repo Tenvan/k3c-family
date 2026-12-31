@@ -258,12 +258,12 @@ fn seal(wd: &SimWorld, xs: &[f64]) -> (u64, String) {
 fn wald_zeichnet_genau_wie_vor_der_teilung() {
     // Die Lage der Gehlinie gilt für den ganzen Prozess; ohne diese Zeile hinge sie von der Reihenfolge der Tests ab
     crate::view::cell::set_world_share_source(|| k3c_data::look::current().world_share);
-    let hours = [
-        world("dawn", 0.6, None),
-        world("day", 0.5, None),
-        world("dusk", 0.34, None),
-        world("night", 0.55, Some("bloodMoon")),
-    ];
+    // Die Siegel gelten für diese Stunden der Farbtafeln; wann das Spiel sie erreicht, sagt `dayflow`
+    let hours = [(0.6, None), (1.5, None), (2.34, None), (3.55, Some("bloodMoon"))].map(|(light, event)| {
+        let day = super::dayflow::day_hour(light);
+        let phase = ["dawn", "day", "dusk", "night"][day as usize];
+        world(phase, day.fract(), event)
+    });
     let mut got = [[0; 3]; 4];
     for (h, (row, wd)) in got.iter_mut().zip(&hours).enumerate() {
         for (i, xs) in [&[28.0][..], &[66.0], &[28.0, 66.0]].into_iter().enumerate() {

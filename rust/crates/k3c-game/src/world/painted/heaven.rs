@@ -7,6 +7,7 @@ use k3c_data::painted::{From, Light, LightKind, Mood, Painted as Table, Palette,
 use k3c_platform::{Source, Tones};
 use k3c_sim::state::CycleInfo;
 
+use super::dayflow::light_hour;
 use crate::art::brush::{MID, UNIT, View, WALK, smooth as soft};
 
 /// Platz der Reihe `cloud`: Sie malt den Himmel im Lichtloch.
@@ -37,7 +38,8 @@ pub struct Seat {
     pub clock: f64,
 }
 
-/// Zeitachse der Tafeln: Morgengrauen 0 … 1, Tag 1 … 2, Dämmerung 2 … 3, Nacht 3 … 4.
+/// Stunde der Farbtafeln zum Stand des Tages: Morgengrauen 0 … 1, Tag 1 … 2, Dämmerung 2 … 3, Nacht 3 … 4, mit weichen
+/// Übergängen (`dayflow`).
 pub fn hour(c: &CycleInfo, clock: f64) -> f64 {
     if let Some((from, speed)) = fixed_hour() {
         return (from + speed * clock).rem_euclid(4.0);
@@ -48,7 +50,7 @@ pub fn hour(c: &CycleInfo, clock: f64) -> f64 {
         "dusk" => 2.0,
         _ => 3.0,
     };
-    base + c.progress.clamp(0.0, 1.0)
+    light_hour(base + c.progress.clamp(0.0, 1.0))
 }
 
 /// Stunde für Bildproben (`K3C_HOUR=2.34`, mit Lauf je Sekunde `K3C_HOUR=1.6+0.1`): Nur Himmel, Farben und Licht der

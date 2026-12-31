@@ -77,3 +77,13 @@ Ansage 🧑 2026-12-31 (B-1575, B-1580).
 | **Aufschrift zählt:** Am Switch Pro Controller wirkt die Taste mit dem Buchstaben, den das Spiel nennt. | Der Hinweis „A“ meint die Taste A. | `k3c-platform` › `backend/switchpad.rs` |
 | **Tauschen:** Optionen › Steuerung › „A/B und X/Y vertauscht“ tauscht A mit B und X mit Y auf jedem Gamepad, in Menü und Spiel, sofort und dauerhaft. Standard aus; die Hinweise nennen weiter die Taste der Grundbelegung. | Wer die Lage vom Xbox-Controller gewohnt ist, stellt sie sich ein. | `input/source.rs` › `swap_faces`, `menu/controls.rs` |
 | **Umlegen:** Beim Umschalten gehaltene Tasten wirken erst nach dem Loslassen. | A wird im selben Moment zu B und schlösse sonst die Seite. | `input/source.rs` |
+
+## 8. Tageszeit: Uhr und Licht
+
+Ansage 🧑 2026-12-31 (B-1576, B-1581).
+
+| Regel | Begründung | Verweis |
+|---|---|---|
+| **Uhr:** Oben rechts steht ein Himmelskreis, Mittag oben, Abend rechts, Mitternacht unten, Morgen links. Ein Edelstein wandert im Uhrzeigersinn auf dem Reif. | Ein Blick zeigt, wie viel Zeit bleibt. | `hud/dayclock.rs` |
+| **Licht:** Die Helligkeit wandert mit dem Edelstein. Es wird schon am späten Tag dunkler und schon vor dem Morgengrauen heller; am Wechsel selbst springt nichts. | Der Abend kommt, statt umzuschlagen. | `world/painted/dayflow.rs` |
+| **Wechsel:** Meldung, Wellen und alle Regeln hängen weiter am Beginn der Tageszeit, nicht am Licht. | Das Licht kündigt an, die Meldung gilt. | `k3c-sim` › `world/cycle.rs` |
