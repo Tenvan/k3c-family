@@ -6,7 +6,7 @@ use k3c_data::buildings::Cost;
 use k3c_sim::building::barracks::island_limit;
 use k3c_sim::hub::{locked_by_hub, next_level};
 use k3c_sim::island::founding::FOUNDATION;
-use k3c_sim::island::{CreateOptions, add_island_player, create_island_in};
+use k3c_sim::island::{CreateOptions, Island, add_island_player, create_island_in};
 use k3c_sim::state::{Player, Site, World};
 use k3c_sim::world::ship::ship_base_stages;
 
@@ -22,6 +22,11 @@ pub(super) const LANGS: [&str; 2] = ["de", "en"];
 
 /// Alle Ebenen der ersten Insel der Welt `id`, in jeder ein König.
 pub(super) fn stages(id: &str) -> Vec<World> {
+    island(id).stages
+}
+
+/// Die erste Insel der Welt `id`, in jeder Ebene ein König.
+pub(super) fn island(id: &str) -> Island {
     let data = k3c_data::load_all(&k3c_data::Source::Embedded).expect("Daten");
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/worlds");
     let def = load_world_def(Some(&dir), id).expect("Welt");
@@ -30,7 +35,7 @@ pub(super) fn stages(id: &str) -> Vec<World> {
     for at in 0..isl.stages.len() {
         add_island_player(&mut isl, at);
     }
-    isl.stages
+    isl
 }
 
 pub(super) fn board(lang: &str, w: &World, id: i64) -> Board {

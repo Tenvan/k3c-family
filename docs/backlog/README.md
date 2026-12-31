@@ -84,6 +84,8 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1573](B-1573-vorschau-gleicher-aufbau.md) | DEV | Idee | hoch | eingeplant | NW23 | Jede Seite der Vorschau hat denselben Aufbau, Lücken stehen als Platzhalter |
 | [B-1574](B-1574-aegyptischer-schrein.md) | SIM | Problem | mittel | eingeplant | TI6 | Das Haus der Priesterin sieht in Ägypten ägyptisch aus |
 | [B-1575](B-1575-switch-pro-controller.md) | CLI | Idee | hoch | eingeplant | NW22 | Switch Pro Controller steuert das Spiel |
+| [B-1576](B-1576-tageszeit-uhr-gemalt.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Tageszeit-Uhr wird gemalt |
+| [B-1577](B-1577-schild-und-muenzeinwurf.md) | CLI | Problem | hoch | eingeplant | NW22 | Die Tafel am Schild verdeckt den Münzeinwurf nicht mehr |
 
 ## Archiv
 

@@ -52,7 +52,7 @@ const DIGIT: f64 = 0.3 * TEXT / 0.55;
 /// Abstand zweier Münzplätze im Bogen.
 const COIN_STEP: f64 = 0.8;
 /// So nah am Ziel (Units, `data/economy.json › payRangeUnits`) nimmt es die nächste Münze.
-const PAY_REACH: f64 = 2.0;
+pub(super) const PAY_REACH: f64 = 2.0;
 
 /// Ein Preisschild: Münzen (Summe, bezahlt), Name, Material, Farbe und die Ware fürs Icon („“ = keine).
 pub(super) struct Offer<'a> {

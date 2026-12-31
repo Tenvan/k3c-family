@@ -63,6 +63,8 @@ pub mod window;
 pub mod workdir;
 
 #[cfg(test)]
+mod boards_stand_tests;
+#[cfg(test)]
 mod boards_tests;
 
 #[cfg(test)]

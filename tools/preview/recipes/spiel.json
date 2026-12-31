@@ -245,7 +245,7 @@
   {"code": "S890", "art": "aufnahme", "bilder": ["tafel-sphinx@240"], "ausschnitt": [640, 80, 1200, 675]},
   {"code": "S891", "art": "aufnahme", "bilder": ["tafel-trommelturm@240"], "ausschnitt": [640, 80, 1200, 675]},
   {"code": "S892", "art": "aufnahme", "bilder": ["tafel-ninja-dojo@240"], "ausschnitt": [160, 80, 1200, 675]},
-  {"code": "S893", "art": "aufnahme", "bilder": ["tafel-teehaus@240"], "ausschnitt": [160, 80, 1200, 675]},
+  {"code": "S893", "art": "aufnahme", "bilder": ["tafel-teehaus@340"], "ausschnitt": [160, 80, 1200, 675]},
   {"code": "S894", "art": "aufnahme", "bilder": ["tafel-schwertimstein@240"], "ausschnitt": [160, 80, 1200, 675]},
   {"code": "S895", "art": "aufnahme", "bilder": ["tafel-zauberturm@240"], "ausschnitt": [640, 80, 1200, 675]},
   {"code": "S896", "art": "aufnahme", "bilder": ["tafel-tafelrunde@240"], "ausschnitt": [160, 80, 1200, 675]},

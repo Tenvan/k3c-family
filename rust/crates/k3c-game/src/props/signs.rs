@@ -1,30 +1,37 @@
 //! Schilder neben Gebäuden und Bauplätzen (B-1432): ein kleines gemaltes Schild im Boden, passend zu Welt und Tiefe. Steht
-//! der König davor, klappt daraus die Tafel auf (`board.rs`). Wo ein Schild steht und welches der König liest, steht
-//! nur hier; Bauten und Anzeige fragen dieselbe Regel.
+//! der König am Schild, klappt daraus die Tafel auf (`board.rs`); vor dem Gebäude zahlt er und sieht die Münzplätze, nie
+//! beides zugleich (B-1577). Wo ein Schild steht und welches der König liest, steht nur hier; Bauten und Anzeige fragen
+//! dieselbe Regel.
 
 use std::sync::OnceLock;
 
 use k3c_data::Source;
 use k3c_data::sizes::{self, PaintedWidths};
-use k3c_sim::combat::combat_target;
-use k3c_sim::economy::quote::{QuoteKind, hidden_quote};
+use k3c_sim::building::special::is_special;
+use k3c_sim::economy::find_pay_target;
+use k3c_sim::economy::quote::hidden_quote;
 use k3c_sim::island::founding::FOUNDATION;
 use k3c_sim::state::{Enemy, Player, Site, World};
 
 use super::buildings::{Look, scaffolded, trade_mark};
 use super::listen::{StageInfo, info_flag};
 use super::plan::{Planner, visible};
-use super::signs_gate::gate_sign_of;
+use super::plan_cost::PAY_REACH;
+use super::signs_gate::{GATE, gate_sign_of};
 use crate::view::board::{CLOSING, Sign};
 use crate::view::cell::Camera;
 use crate::view::simview::SimView;
 
 /// Langsamer als so viele Units je Sekunde steht der König.
 pub const HALT_SPEED: f64 = 0.5;
-/// So weit vor dem Schild (Units) liest es der König: Der Kopf des Pferds reicht heran.
-const BEFORE: f64 = 5.0;
-/// So weit liest er es noch über das Gebäude hinaus.
-const BEYOND: f64 = 2.5;
+/// So nah am Schild (Units) liest es der König.
+const NEAR: f64 = 2.2;
+/// Zum Gebäude hin etwas weiter: Vor der breiten Burg ist Platz, neben ihr steht gleich das nächste Haus.
+const INWARD: f64 = 4.0;
+/// So nah vor einem Gebäude zahlt er: Dort stehen die Münzplätze, die Tafel bleibt zu.
+const FRONT: f64 = PAY_REACH;
+/// Am Gatter der Reittiere steht der Preis immer auf dem Schild; dort liest er auch vor dem Tier.
+const GATE_FRONT: f64 = 2.5;
 /// Abstand des Schilds zum Rand des Bilds in Units: Zwischen zwei Häusern sind 0,5 frei.
 const BESIDE: f64 = 0.35;
 /// Breite eines Bauplatzes ohne gemessenes Bild.
@@ -35,16 +42,24 @@ const SHIP_WIDTH: f64 = 8.0;
 const TOP: f64 = 1.74;
 
 impl Sign {
-    /// Abstand des Königs bei `x` zum Schild oder zum Gebäude, je nachdem, was näher ist.
-    fn away(&self, x: f64) -> f64 {
-        (x - self.x).abs().min((x - self.at).abs())
+    /// Ob `x` auf der Seite des Gebäudes liegt.
+    fn inward(&self, x: f64) -> bool {
+        (x - self.x) * (self.at - self.x) > 0.0
     }
 
-    /// Ob der König bei `x` davor steht: vor dem Schild, zwischen Schild und Gebäude oder knapp dahinter.
-    fn holds(&self, x: f64) -> bool {
-        let (far, half) = (x - self.at, self.x - self.at);
-        let reach = if far * half > 0.0 { BEFORE } else { BEYOND };
-        far.abs() <= half.abs() + reach
+    /// Reihenfolge bei mehreren Schildern in Reichweite: Zwischen zwei Häusern stecken beide dicht beieinander, dann gilt
+    /// das, zu dessen Gebäude hin der König steht, sonst das nähere.
+    fn away(&self, x: f64) -> f64 {
+        (x - self.x).abs() + if self.inward(x) { 0.0 } else { INWARD }
+    }
+
+    /// Ob der König bei `x` am Schild steht und nicht schon vor dem Gebäude. `special`: Ein fertiger besonderer Bau liest
+    /// sich auch von vorn, denn die meisten nehmen keine Münze, und ihr Schild steht oft dicht am nächsten Turmplatz.
+    fn holds(&self, x: f64, special: bool) -> bool {
+        let front = (x - self.at).abs();
+        let gate = self.id == GATE && front <= GATE_FRONT;
+        let reach = if self.inward(x) { INWARD } else { NEAR };
+        gate || (special && front <= FRONT) || ((x - self.x).abs() <= reach && front > FRONT)
     }
 }
 
@@ -116,24 +131,18 @@ fn fight(w: &World, seen: (f64, f64)) -> bool {
     w.enemies.iter().any(threat)
 }
 
-/// Ob dem König etwas anderes mit eigenem Preis näher steht als `sign`: Horn und Banner, Baum und Stein, Ausbildung,
-/// Händler, Ladeplatz.
-fn beaten(w: &World, p: &Player, sign: &Sign) -> bool {
-    let away = sign.away(p.x);
-    let near = |x: f64| (x - p.x).abs() < away;
-    if w.cargo.iter().flat_map(|c| &c.bays).any(|b| near(b.x)) {
+/// Ob eine Münze des Königs hier etwas bezahlt: Dann braucht er den Platz über der Krone für die Münzen.
+fn pays(w: &World, p: &Player) -> bool {
+    let bay = w.cargo.iter().flat_map(|c| &c.bays);
+    if bay.into_iter().any(|b| (b.x - p.x).abs() <= PAY_REACH) {
         return true;
     }
-    let Some(v) = w.vals.as_ref() else {
-        return false;
-    };
-    // Das Schwert der Schmiede nennt ihre eigene Tafel
-    combat_target(w, v, p).is_some_and(|c| near(c.x))
-        || hidden_quote(w, v, None, p).is_some_and(|q| q.what != QuoteKind::Sword && near(q.x))
+    let vals = w.vals.as_ref();
+    vals.is_some_and(|v| find_pay_target(w, v, None, p).is_some() || hidden_quote(w, v, None, p).is_some())
 }
 
-/// Das Schild, das der König `p` liest: Er steht davor, trägt seine Krone, und kein anderes ist näher. `seen` ist der Teil
-/// der Welt, den seine Bildhälfte zeigt.
+/// Das Schild, das der König `p` liest: Er steht daran, trägt seine Krone, zahlt hier nichts, und kein anderes ist näher.
+/// `seen` ist der Teil der Welt, den seine Bildhälfte zeigt.
 pub fn read(w: &World, p: &Player, seen: (f64, f64), view: &dyn SimView) -> Option<Sign> {
     if p.crown.is_some() || p.vx.abs() >= HALT_SPEED || fight(w, seen) {
         return None;
@@ -145,9 +154,11 @@ pub fn read(w: &World, p: &Player, seen: (f64, f64), view: &dyn SimView) -> Opti
         .map(|s| (sign_of(w, s), Some(s)));
     let others = castle_sign_of(w).into_iter().chain(gate_sign_of(w));
     let all = sites.chain(others.map(|c| (c, None)));
-    let near = all.filter(|(c, s)| c.holds(p.x) && s.is_none_or(|s| view.site_visible(w, s)));
+    let special = |s: &Site| s.state == "built" && is_special(&s.kind);
+    let shown = |s: Option<&Site>| s.is_none_or(|s| view.site_visible(w, s));
+    let near = all.filter(|(c, s)| c.holds(p.x, s.is_some_and(special)) && shown(*s));
     let (sign, _) = near.min_by(|(a, _), (b, _)| a.away(p.x).total_cmp(&b.away(p.x)))?;
-    (!beaten(w, p, &sign)).then_some(sign)
+    (!pays(w, p)).then_some(sign)
 }
 
 /// Welche Tafel je Spieler offen ist und wann sie es zuletzt war.

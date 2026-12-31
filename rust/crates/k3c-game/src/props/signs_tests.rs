@@ -27,29 +27,42 @@ fn king(x: f64) -> Player {
     Player { x, ..Player::default() }
 }
 
+/// Der König am Schild des Platzes `i`.
+fn at_sign(w: &World, i: usize) -> Player {
+    king(sign_of(w, &w.sites[i]).x)
+}
+
 fn reads(w: &World, p: &Player) -> Option<i64> {
     read(w, p, ALL, &FixedSimView::default()).map(|s| s.id)
 }
 
+/// B-1577: am Schild die Tafel, vor dem Gebäude die Münzen.
 #[test]
-fn nur_im_stehen_und_mit_krone() {
+fn nur_im_stehen_und_am_schild() {
     let w = world(&[10.0]);
-    assert_eq!(reads(&w, &king(10.0)), Some(1));
+    let king_there = at_sign(&w, 0);
+    assert_eq!(reads(&w, &king_there), Some(1), "am Schild");
+    for x in [8.5, 10.0, 11.5] {
+        assert_eq!(reads(&w, &king(x)), None, "vor dem Gebäude bei {x}");
+    }
     assert_eq!(
-        reads(&w, &king(sign_of(&w, &w.sites[0]).x)),
-        Some(1),
-        "am Schild selbst"
+        reads(&w, &king(king_there.x - NEAR - 0.1)),
+        None,
+        "noch nicht am Schild"
     );
-    let riding = Player { vx: 3.0, ..king(10.0) };
+    let riding = Player { vx: 3.0, ..king_there };
     assert_eq!(reads(&w, &riding), None, "im Vorbeireiten");
-    assert_eq!(reads(&w, &king(20.0)), None, "weit weg");
 }
 
 #[test]
-fn bei_zwei_gebaeuden_gilt_das_naehere() {
-    let w = world(&[10.0, 22.0]);
-    assert_eq!(reads(&w, &king(12.0)), Some(1));
-    assert_eq!(reads(&w, &king(20.0)), Some(2));
+fn bei_zwei_schildern_gilt_das_naehere() {
+    let w = world(&[10.0, 20.0]);
+    let (a, b) = (at_sign(&w, 0), at_sign(&w, 1));
+    assert_eq!((reads(&w, &a), reads(&w, &b)), (Some(1), Some(2)));
+    let w = world(&[10.0, 12.6]);
+    let a = at_sign(&w, 0).x;
+    assert_eq!(reads(&w, &king(a)), Some(1));
+    assert_eq!(reads(&w, &king(12.1)), None, "vor dem zweiten Haus zahlt er");
 }
 
 #[test]
@@ -61,13 +74,13 @@ fn nachts_mit_gegnern_im_bild_bleibt_sie_zu() {
         ..Enemy::default()
     }];
     w.cycle.phase = "day".into();
-    assert_eq!(reads(&w, &king(10.0)), Some(1), "am Tag offen");
+    assert_eq!(reads(&w, &at_sign(&w, 0)), Some(1), "am Tag offen");
     w.cycle.phase = "night".into();
-    assert_eq!(reads(&w, &king(10.0)), None);
-    let near = read(&w, &king(10.0), (0.0, 20.0), &FixedSimView::default());
+    assert_eq!(reads(&w, &at_sign(&w, 0)), None);
+    let near = read(&w, &at_sign(&w, 0), (0.0, 20.0), &FixedSimView::default());
     assert!(near.is_some(), "Gegner außerhalb dieser Bildhälfte");
     w.enemies[0].hp = 0.0;
-    assert_eq!(reads(&w, &king(10.0)), Some(1), "besiegt");
+    assert_eq!(reads(&w, &at_sign(&w, 0)), Some(1), "besiegt");
 }
 
 /// In Mine, Eisenstollen und Kristallhöhle kommen Wellen zu jeder Zeit.
@@ -81,11 +94,11 @@ fn mit_aggressionspool_zaehlt_jeder_gegner_der_nicht_flieht() {
         hp: 5.0,
         ..Enemy::default()
     }];
-    assert_eq!(reads(&w, &king(10.0)), None, "Kampf am Tag");
+    assert_eq!(reads(&w, &at_sign(&w, 0)), None, "Kampf am Tag");
     w.enemies[0].fleeing = true;
-    assert_eq!(reads(&w, &king(10.0)), Some(1), "er flieht");
+    assert_eq!(reads(&w, &at_sign(&w, 0)), Some(1), "er flieht");
     (w.enemies[0].fleeing, w.enemies[0].x) = (false, 300.0);
-    assert_eq!(reads(&w, &king(10.0)), Some(1), "außerhalb des Bilds");
+    assert_eq!(reads(&w, &at_sign(&w, 0)), Some(1), "außerhalb des Bilds");
 }
 
 /// Am leeren Platz hängt das Zeichen der Bauart; es leuchtet, wenn der Platz Münzen nimmt, am Gründungsplatz immer.
