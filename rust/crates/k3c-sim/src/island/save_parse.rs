@@ -217,6 +217,10 @@ pub fn validate_progress(s: &IslandSave, t: &SaveTables) -> Result<(), Fehler> {
             )));
         }
     }
+    let mut left = s.stages.iter().flat_map(|h| h.mounts_left.values());
+    if let Some(m) = left.find(|m| !m.is_empty() && t.data.mounts.entry(m).is_none()) {
+        return Err(fail(format!("spielstand: unbekanntes Reittier {m:?} im Gatter")));
+    }
     Ok(())
 }
 

@@ -40,6 +40,7 @@ fn gate(mount: &str) -> World {
         price,
         mount: mount.into(),
         sprite: mount.into(),
+        ..MountGate::default()
     });
     w
 }
@@ -135,4 +136,27 @@ fn zwei_koenige_vergleichen_je_mit_ihrem_tier() {
     );
     assert_eq!(steed(&own).owned, "Gehört dir");
     assert!(own.next.price.is_empty() && steed(&horse).owned.is_empty());
+}
+
+/// B-1579: Nach dem Tausch zeigt die Tafel das zurückgelassene Tier und dass der Rücktausch nichts kostet.
+#[test]
+fn das_zurueckgelassene_tier_steht_auf_der_tafel() {
+    for left in ["", "camel"] {
+        let mut w = gate("stag");
+        if let Some(g) = &mut w.mount_gate {
+            g.left.insert(0, left.into());
+        }
+        for lang in LANGS {
+            let b = board(lang, &w, &rider("stag", 0));
+            assert!(b.next.price.is_empty() && b.next.note.is_empty(), "nichts in Rot");
+            assert!(!b.purpose.is_empty() && !steed(&b).owned.is_empty());
+            assert_eq!(faults(&b), Vec::<String>::new(), "{left} {lang}");
+        }
+        let b = board("de", &w, &rider("stag", 0));
+        let title = if left.is_empty() { "Pferd" } else { "Kamel" };
+        assert_eq!(
+            (b.title.as_str(), steed(&b).owned.as_str()),
+            (title, "Tausch kostet nichts")
+        );
+    }
 }

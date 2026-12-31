@@ -36,7 +36,7 @@ pub(super) fn steed_sheet(b: &Board, st: &Steed, flat: bool, m: Measure) -> Shee
     s
 }
 
-/// Was unten links steht: was fehlt, oder dass er es schon hat.
+/// Was unten links steht: was fehlt, dass er es schon hat oder dass der Tausch frei ist.
 fn verdict<'a>(b: &'a Board, st: &'a Steed) -> (&'a str, Tones) {
     if st.owned.is_empty() {
         (&b.next.note, LACKING)

@@ -13,7 +13,7 @@ pub enum Lang {
 }
 
 /// Deutsch → Englisch.
-pub(super) const WORDS: [(&str, &str); 130] = [
+pub(super) const WORDS: [(&str, &str); 132] = [
     (",", "."),
     ("Alle zum bedrohten Tor", "All to the threatened gate"),
     ("Alle {n} Meister sind da", "All {n} masters are here"),
@@ -131,6 +131,8 @@ pub(super) const WORDS: [(&str, &str); 130] = [
     ("alle hierher", "everyone here"),
     ("ausbauen", "upgrade"),
     ("bringt", "earns"),
+    ("Treu, ohne besondere Stärke", "Loyal, no special strength"),
+    ("Tausch kostet nichts", "Swap is free"),
     ("dein Pferd", "your horse"),
     ("dein Tier", "your mount"),
     ("erst roden", "clear first"),

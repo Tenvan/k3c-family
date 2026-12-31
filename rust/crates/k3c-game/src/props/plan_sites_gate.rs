@@ -1,5 +1,6 @@
 //! Zeichenliste des Reittier-Gatters (RU62.9, B-1000): das Gatter mit dem Welt-Reittier, solange mindestens
-//! ein gesteuerter Monarch das Tier noch nicht hat, sonst leer. Das Spiel zeichnet nur: Ort, Preis und Tier kommen aus
+//! ein gesteuerter Monarch das Tier noch nicht hat, sonst leer. Wer hier getauscht hat, sieht in seiner Bildhälfte das Tier,
+//! das er zurückgelassen hat (B-1579). Das Spiel zeichnet nur: Ort, Preis und Tier kommen aus
 //! `World::mount_gate` (Sim, RU62.8), der Besitz aus `Player::mount`. Das Tier steht als Bild (Animation `schritt` des
 //! Reittier-Sheets, B-1325).
 
@@ -43,6 +44,11 @@ pub fn mount_look(mount: &str) -> Option<Look> {
     look
 }
 
+/// Das Bild eines Tiers im Gatter; ohne ID das Standard-Pferd.
+pub fn steed_look(mount: &str) -> Look {
+    mount_look(if mount.is_empty() { "horse" } else { mount }).unwrap_or(NO_MOUNT)
+}
+
 /// `gate_open`: Hat noch ein gesteuerter Monarch das Welt-Reittier nicht? Ohne Monarchen (Menü, Vorschau) gilt es als offen.
 pub fn gate_open(w: &World, mount: &str) -> bool {
     w.players.is_empty() || w.players.iter().any(|p| p.mount != mount)
@@ -58,9 +64,12 @@ impl Planner {
             return;
         }
         self.piece(object("gatter"), g.x, 0.0, 0);
-        if !gate_open(w, &g.mount) {
-            return;
-        }
-        self.piece(mount_look(&g.mount).unwrap_or(NO_MOUNT), g.x, 0.0, 0);
+        let king = self.viewer.and_then(|i| w.players.get(i));
+        let mount = match king.and_then(|p| g.left.get(&p.index)) {
+            Some(left) => left,
+            None if gate_open(w, &g.mount) => &g.mount,
+            None => return,
+        };
+        self.piece(steed_look(mount), g.x, 0.0, 0);
     }
 }

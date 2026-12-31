@@ -14,6 +14,7 @@ fn gate() -> MountGate {
         price: 30,
         mount: "camel".to_string(),
         sprite: "camel".to_string(),
+        ..MountGate::default()
     }
 }
 
@@ -81,4 +82,22 @@ fn das_gatter_zeichnet_das_reittier_der_welt() {
         .collect();
     assert_eq!(sprites, ["objekte/gatter", "reittiere/kamel"]);
     assert_eq!(p.body.len(), 2);
+}
+
+/// B-1579: Wer getauscht hat, sieht sein altes Tier, der andere König weiter das der Welt.
+#[test]
+fn das_alte_tier_steht_im_gatter() {
+    let mut w = world(&["camel", "camel"]);
+    if let Some(g) = &mut w.mount_gate {
+        g.left.insert(0, String::new());
+    }
+    w.players[1].index = 1;
+    let seen = |viewer: usize| {
+        let mut p = Planner::new(Some(StubSheets::rc()));
+        p.viewer = Some(viewer);
+        p.mount_gate(&w, &camera(20.0));
+        p.body.iter().map(|i| i.look.asset).collect::<Vec<_>>()
+    };
+    assert_eq!(seen(0)[1..], ["reittiere/pferd"]);
+    assert_eq!(seen(1).len(), 1, "der zweite hat das Tier von anderswo: leer");
 }

@@ -13,6 +13,7 @@ fn world(mounts: &[&str]) -> World {
             price: 80,
             mount: "hellhound".into(),
             sprite: "hellhound".into(),
+            ..MountGate::default()
         }),
         players: mounts
             .iter()
@@ -63,4 +64,16 @@ fn der_preis_steht_mittig_und_ohne_ueberlappung() {
         assert!(right < 0.8, "{price} ragt über das Brett");
         assert!(m.windows(2).all(|p| p[1].1 - p[0].1 >= DIGIT - 1e-9), "{price}");
     }
+}
+
+/// B-1579: Wer sein Tier zurücktauschen kann, sieht das Hufeisen, der andere König weiter den Preis.
+#[test]
+fn nach_dem_tausch_steht_das_hufeisen() {
+    let mut w = world(&["", ""]);
+    w.players[1].index = 1;
+    if let Some(g) = &mut w.mount_gate {
+        g.left.insert(0, "hellhound".into());
+    }
+    assert_eq!(drawn(&w, 0, None), [(IRON, "idle"), (IRON, "hufeisen")]);
+    assert_eq!(drawn(&w, 1, None).len(), 4, "Brett, Münze und zwei Ziffern");
 }

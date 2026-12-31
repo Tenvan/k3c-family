@@ -87,6 +87,7 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1576](B-1576-tageszeit-uhr-gemalt.md) | CLI | Idee | mittel | eingeplant | NW22 | Die Tageszeit-Uhr wird gemalt |
 | [B-1577](B-1577-schild-und-muenzeinwurf.md) | CLI | Problem | hoch | eingeplant | NW22 | Die Tafel am Schild verdeckt den Münzeinwurf nicht mehr |
 | [B-1578](B-1578-mauerschild-erst-nach-dem-roden.md) | CLI | Problem | hoch | eingeplant | NW22 | Mauer- und Turmschilder erst nach dem Roden |
+| [B-1579](B-1579-altes-reittier-bleibt-im-gatter.md) | SIM | Idee | hoch | eingeplant | NW22 | Altes Reittier bleibt im Gatter stehen |
 
 ## Archiv
 

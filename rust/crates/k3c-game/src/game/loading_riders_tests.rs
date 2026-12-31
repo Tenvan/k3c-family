@@ -162,3 +162,24 @@ fn has(g: &Game, sheet: &str) -> bool {
     let lib = g.parts.art.as_ref().unwrap().borrow();
     lib.packs.as_ref().unwrap().art().has(sheet)
 }
+
+/// B-1579: Am Gatter lädt das zurückgelassene Tier vor, damit es nach dem Rücktausch sofort im Bild steht.
+#[test]
+fn das_zurueckgelassene_tier_laedt_vor() {
+    let mut w = world(&[("camel", 100.0), ("camel", 0.0)]);
+    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL]);
+    if let Some(g) = &mut w.mount_gate {
+        g.left.insert(0, String::new());
+    }
+    assert_eq!(wanted(std::slice::from_ref(&w)), [CAMEL, HORSE]);
+    // auch ohne Reiter fürs Gatter: vor dem Kauf das eigene, danach das zurückgelassene
+    let steeds = |w: &World| {
+        let mut l = Wanted::default();
+        l.fill([w].into_iter(), true);
+        let all = l.all().iter().copied();
+        all.filter(|s| s.starts_with("reittiere/")).collect::<Vec<_>>()
+    };
+    assert_eq!(steeds(&w), ["reittiere/kamel", "reittiere/pferd"]);
+    w.players[0].x = 0.0;
+    assert!(steeds(&w).is_empty(), "weit weg lädt nichts");
+}

@@ -28,7 +28,7 @@ pub const STAIRS_UP_EVENT: &str = "stairsUp";
 pub const COIN_GIVE_EVENT: &str = "coinGive";
 
 /// Zuordnung Ereignis → Klang wie src/audio/events.ts › CUES; Warnungen (global) senken die Musik.
-pub const EVENT_CUES: [(&str, SoundCue); 42] = [
+pub const EVENT_CUES: [(&str, SoundCue); 43] = [
     ("coinPickup", cue("sfx:coin", false)),
     ("hit", cue("sfx:hit", false)),
     ("kill", cue("sfx:kill", false)),
@@ -45,6 +45,8 @@ pub const EVENT_CUES: [(&str, SoundCue); 42] = [
     (COIN_GIVE_EVENT, cue("sfx:coinGive", false)),
     ("coinDrop", cue("sfx:coinDrop", false)),
     ("mountBought", cue("sfx:coinPile", false)),
+    // B-1579: Rücktausch ohne Münzen
+    ("mountSwapped", cue("sfx:uiConfirm", false)),
     ("hermitPaid", cue("sfx:coinPile", false)),
     ("bannerTaken", cue("sfx:bannerTaken", false)),
     ("bannerReturned", cue("sfx:bannerBack", false)),

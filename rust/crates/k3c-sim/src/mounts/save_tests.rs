@@ -48,7 +48,8 @@ fn reittier_uebersteht_speichern_und_laden() {
     );
     let v = vals(w);
     assert!(mount_factors(w, &v, 0).1 > mount_factors(w, &v, 1).1);
-    // das Gatter kommt aus dem Seed an dieselbe Stelle
+    assert_eq!(json["stages"][0]["mountsLeft"], serde_json::json!({"0": ""}), "B-1579");
+    // das Gatter kommt aus dem Seed an dieselbe Stelle, samt dem zurückgelassenen Tier
     assert_eq!(w.mount_gate, isl.stages[0].mount_gate);
 }
 
@@ -62,6 +63,19 @@ fn unbekanntes_reittier_im_spielstand_scheitert() {
     let t = tables(&data, &world, &defaults);
     let e = parse_island_save(&json, &t).expect_err("unbekannt").to_string();
     assert!(e.starts_with("spielstand:") && e.contains("drache"), "{e}");
+}
+
+/// B-1579: Auch das Tier im Gatter muss im Katalog stehen.
+#[test]
+fn unbekanntes_reittier_im_gatter_scheitert() {
+    let data = mounts_data();
+    let (world, mut isl, _) = mounts_island(&data, 1);
+    let g = isl.stages[0].mount_gate.as_mut().expect("Gatter");
+    g.left.insert(0, "drache".into());
+    let json = serde_json::to_string(&isl.to_save("x").expect("Spielstand")).expect("json");
+    let defaults = values_of(&world).expect("Wertesatz");
+    let e = parse_island_save(&json, &tables(&data, &world, &defaults)).expect_err("unbekannt");
+    assert!(e.to_string().contains("drache"), "{e}");
 }
 
 #[test]

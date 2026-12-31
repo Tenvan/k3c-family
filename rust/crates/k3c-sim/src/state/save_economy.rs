@@ -10,6 +10,7 @@ use super::fehler::Fehler;
 use super::links::{is_fighter, is_soldier, make_fighter, plot_x, profession_of, spawn_vagrant, values};
 use super::omit::{is_zero_f64, is_zero_i64};
 use super::save::{HubSave, TroopSave, key};
+use super::types::CITIZEN;
 use super::{Plot, ResourceNode, Site, World, WorldValues};
 use crate::unit::arrivals::per_day;
 use crate::unit::spot::restore;
@@ -282,4 +283,11 @@ pub fn validate_economy(v: &WorldValues, h: &HubSave) -> Result<(), Fehler> {
         ));
     }
     Ok(())
+}
+
+impl TroopSave {
+    /// Bürger im Dienst: im Stand `peasant` (Go-Format) oder `citizen`.
+    pub fn serving(&self) -> bool {
+        self.kind == "peasant" || self.kind == CITIZEN
+    }
 }

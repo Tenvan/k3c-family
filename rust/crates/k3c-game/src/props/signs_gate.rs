@@ -1,5 +1,5 @@
 //! Das große Schild vor dem Gatter der Reittiere (B-1433): Machart nach Welt und Tiefe, darauf der Preis so groß, dass man
-//! ihn im Vorbeireiten liest; die Ziffern leuchten nachts. Wem das Tier schon gehört, der sieht statt des Preises ein Hufeisen.
+//! ihn im Vorbeireiten liest; die Ziffern leuchten nachts. Wem das Tier darin schon gehört, der sieht statt des Preises ein Hufeisen.
 
 use k3c_sim::state::World;
 
@@ -67,7 +67,7 @@ impl Planner {
         let open = self.reading == Some(GATE);
         self.piece(Look::new(asset, if open { "offen" } else { "idle" }), sign.x, 0.0, 0);
         let king = self.viewer.and_then(|i| w.players.get(i));
-        if king.is_some_and(|p| p.mount == g.mount) {
+        if king.is_some_and(|p| p.mount == g.mount || g.left.contains_key(&p.index)) {
             return self.piece(Look::new(asset, "hufeisen"), sign.x, 0.0, 0);
         }
         for (anim, dx) in price_marks(g.price) {

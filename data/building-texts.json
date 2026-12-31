@@ -37,6 +37,7 @@
     { "de": "Kristallburg", "en": "Crystal castle" }
   ],
   "mounts": {
+    "horse": { "de": "Pferd", "en": "Horse" },
     "sengokuHorse": { "de": "Rappe", "en": "Black Horse" },
     "camel": { "de": "Kamel", "en": "Camel" },
     "pegasus": { "de": "Pegasus", "en": "Pegasus" },

@@ -179,6 +179,7 @@ impl Island {
                 price: entry.price,
                 mount: entry.id.clone(),
                 sprite: entry.sprite.clone(),
+                ..MountGate::default()
             });
         }
     }

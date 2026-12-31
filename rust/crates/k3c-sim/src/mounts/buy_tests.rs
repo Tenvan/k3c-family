@@ -55,8 +55,8 @@ fn schon_gekauft_wird_abgelehnt() {
     let data = mounts_data();
     let (_, mut isl, _) = mounts_island(&data, 1);
     stand_at_gate(&mut isl, 0);
-    tick(&mut isl, &data, &[0]);
-    tick(&mut isl, &data, &[]);
+    // Das Kamel stammt aus einem anderen Gatter: Hier blieb nichts zurück
+    (isl.stages[0].players[0].mount, isl.stages[0].players[0].gold) = ("camel".into(), 60);
     let ev = tick(&mut isl, &data, &[0]);
     let p = &isl.stages[0].players[0];
     assert_eq!((p.gold, p.mount.as_str()), (60, "camel"), "kein zweiter Abzug");
@@ -174,4 +174,42 @@ fn gehaltene_taste_beim_hineinlaufen_kauft_nicht() {
     tick(&mut isl, &data, &[]);
     tick(&mut isl, &data, &[0]);
     assert_eq!(isl.stages[0].players[0].mount, "camel");
+}
+
+/// B-1579: Das alte Tier bleibt im Gatter; der Rücktausch kostet nichts, auch mit leerem Beutel, und geht immer wieder.
+#[test]
+fn altes_tier_bleibt_und_der_ruecktausch_ist_frei() {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 2);
+    stand_at_gate(&mut isl, 0);
+    stand_at_gate(&mut isl, 1);
+    isl.stages[0].players[0].gold = 40;
+    let mut rides = Vec::new();
+    for _ in 0..3 {
+        let ev = tick(&mut isl, &data, &[0]);
+        tick(&mut isl, &data, &[]);
+        let g = gate(&isl);
+        let p = &isl.stages[0].players[0];
+        rides.push((
+            p.mount.clone(),
+            g.stands_for(0).0.to_string(),
+            count(&ev, "mountSwapped"),
+        ));
+        assert_eq!((p.gold, g.stands_for(0).1), (0, 0));
+        assert_eq!(g.stands_for(1), ("camel", 40), "der andere Monarch kauft wie bisher");
+    }
+    let want = [("camel", "", 0), ("", "camel", 1), ("camel", "", 1)];
+    assert_eq!(rides, want.map(|(a, b, n)| (a.to_string(), b.to_string(), n)));
+}
+
+/// Wer schon auf einem fremden Tier kommt, lässt genau dieses zurück.
+#[test]
+fn das_mitgebrachte_tier_bleibt_im_gatter() {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 1);
+    stand_at_gate(&mut isl, 0);
+    isl.stages[0].players[0].mount = "stag".into();
+    tick(&mut isl, &data, &[0]);
+    assert_eq!(isl.stages[0].players[0].mount, "camel");
+    assert_eq!(gate(&isl).stands_for(0), ("stag", 0));
 }

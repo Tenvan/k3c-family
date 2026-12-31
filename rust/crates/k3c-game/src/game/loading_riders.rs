@@ -11,6 +11,7 @@ use crate::art::{HORSE, rider_sheet};
 use crate::companion;
 use crate::fx::spells::{RECIPES, Recipe};
 use crate::game::Game;
+use crate::props::plan_sites_gate::steed_look;
 
 /// Ab dieser Entfernung (Units) zum Gatter lädt sein Tier: Auch im Galopp bleiben mehrere Sekunden, das Blatt liegt nach 0,3 s.
 const NEAR: f64 = 30.0;
@@ -54,7 +55,7 @@ impl Wanted {
         }
     }
 
-    /// Schreibt `all` neu: die Reiter, die gelernten Zauber und den Begleiter.
+    /// Schreibt `all` neu: die Reiter, die gelernten Zauber, den Begleiter und die Tiere am nahen Gatter.
     fn invite<'a>(&mut self, worlds: impl Iterator<Item = &'a World>) {
         self.all.clone_from(&self.list);
         for w in worlds {
@@ -62,6 +63,12 @@ impl Wanted {
             let spells = spells.filter_map(|s| Recipe::of(s)).map(|r| r.sheet);
             let guest = (!w.companions.list.is_empty()).then_some(companion::SHEET);
             self.also(spells.chain(guest));
+            // B-1579: das Tier, das im Gatter steht oder gleich dort bleibt
+            if let Some(g) = &w.mount_gate {
+                for p in w.players.iter().filter(|p| (p.x - g.x).abs() < NEAR) {
+                    self.also([steed_look(&p.mount).asset, steed_look(g.stands_for(p.index).0).asset]);
+                }
+            }
         }
     }
 
@@ -79,9 +86,8 @@ impl Wanted {
         }
         for w in worlds.clone().filter(|_| !tight) {
             let Some(g) = w.mount_gate.as_ref() else { continue };
-            let buys = |p: &&k3c_sim::state::Player| p.mount != g.mount && (p.x - g.x).abs() < NEAR;
-            if let Some(sheet) = rider_sheet(&g.mount).filter(|_| w.players.iter().any(|p| buys(&p))) {
-                self.add(sheet);
+            for p in w.players.iter().filter(|p| (p.x - g.x).abs() < NEAR) {
+                self.add(rider_sheet(g.stands_for(p.index).0).unwrap_or(HORSE));
             }
         }
         self.invite(worlds);

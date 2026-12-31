@@ -10,7 +10,7 @@ use k3c_sim::world::vals;
 
 use super::board::{Reader, fill};
 use super::building_texts::mount_name;
-use super::plan_sites_gate::mount_look;
+use super::plan_sites_gate::steed_look;
 use crate::view::board::{Board, Gauge, Next, Steed};
 
 /// Die Balken reichen bis zum Doppelten des Pferds: Sein Hufeisen sitzt in der Mitte.
@@ -48,26 +48,34 @@ impl Power {
 /// Die Tafel des Gatters `g` für den König `r.p`; `None`, wenn der Katalog das Tier nicht kennt.
 pub(super) fn mount_board(r: &Reader, g: &MountGate) -> Option<Board> {
     let catalog = r.w.mounts_cfg.as_ref()?;
-    let entry = catalog.entry(&g.mount)?;
+    let (mount, price) = g.stands_for(r.p.index);
+    let entry = catalog.entry(mount);
+    if entry.is_none() && !mount.is_empty() {
+        return None;
+    }
     let horse = Power::horse(r);
     let own = catalog.entry(&r.p.mount).map_or(horse, |e| Power::of(e, horse));
-    let power = Power::of(entry, horse);
+    let power = entry.map_or(horse, |e| Power::of(e, horse));
     let gauge = |label: &str, value: f64, own: f64, horse: f64| Gauge {
         label: r.say(label).to_string(),
         value: (value / (FULL * horse)).clamp(0.0, 1.0),
         own: (own / (FULL * horse)).clamp(0.0, 1.0),
     };
-    let owns = r.p.mount == g.mount;
-    let look = mount_look(&g.mount).unwrap_or_default();
+    let owns = r.p.mount == mount;
+    let free = !owns && price == 0; // hier zurückgelassen (B-1579)
+    let look = steed_look(mount);
     let riding = if r.p.mount.is_empty() {
         r.say("dein Pferd")
     } else {
         r.say("dein Tier")
     };
     Some(Board {
-        title: mount_name(r.words, &g.mount).to_string(),
-        purpose: strength(r, entry, power, horse),
-        next: if owns { Next::default() } else { offer(r, g.price) },
+        title: mount_name(r.words, if mount.is_empty() { "horse" } else { mount }).to_string(),
+        purpose: match entry {
+            Some(e) => strength(r, e, power, horse),
+            None => r.say("Treu, ohne besondere Stärke").to_string(),
+        },
+        next: if owns || free { Next::default() } else { offer(r, price) },
         steed: Some(Steed {
             picture: r.picture(look),
             gauges: [
@@ -75,7 +83,9 @@ pub(super) fn mount_board(r: &Reader, g: &MountGate) -> Option<Board> {
                 gauge("Ausdauer", power.stamina, own.stamina, horse.stamina),
             ],
             legend: riding.to_string(),
-            owned: if owns {
+            owned: if free {
+                r.say("Tausch kostet nichts").to_string()
+            } else if owns {
                 r.say("Gehört dir").to_string()
             } else {
                 String::new()

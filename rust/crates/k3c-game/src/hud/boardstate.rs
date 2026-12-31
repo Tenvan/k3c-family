@@ -21,7 +21,7 @@ const PAYING: f64 = 2.0;
 /// Ab diesem Tempo (Units je Sekunde) reitet der König wieder.
 const RIDES: f64 = 0.5;
 /// Ereignisse, die einen Bau etwas tun lassen.
-const HAPPENS: [&str; 4] = ["specialUsed", "mountBought", "sphinxRoar", "sunBeam"];
+const HAPPENS: [&str; 5] = ["specialUsed", "mountBought", "mountSwapped", "sphinxRoar", "sunBeam"];
 
 /// Pause nach einem Kauf: seit wann, und ob der König inzwischen weitergeritten ist.
 #[derive(Clone, Copy, Debug, PartialEq)]
