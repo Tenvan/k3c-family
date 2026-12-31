@@ -34,7 +34,7 @@ function spiegel(z: Bild, fx: number, fy: number, breit: number, f: RGB): void {
 }
 
 /** Lässt die Pinselstriche an den Kanten entlanglaufen, damit kleine Zeichen glatt bleiben und nicht ausfransen. */
-function kaemme(b: Blatt): void {
+export function kaemme(b: Blatt): void {
   for (let i = 0; i < b.a.length; i++) if (Math.hypot(b.nx[i], b.ny[i]) > 0.12) b.dir[i] = Math.atan2(b.nx[i], -b.ny[i]);
 }
 

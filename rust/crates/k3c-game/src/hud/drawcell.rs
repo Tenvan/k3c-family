@@ -31,6 +31,7 @@ impl Hud {
         self.paint.stencils(dst);
         let k = scale_of(c, self.cells as i64);
         let icons = self.lean_icons(&st);
+        let clock = self.find_clock_art();
         st.board.span = Some(c.camera.span());
         let board = st
             .board
@@ -62,7 +63,7 @@ impl Hud {
             }
             self.draw_lean(dst, &st, c, k, (font.as_deref_mut(), title.as_deref_mut()), &icons);
             if !st.lean.dark {
-                super::dayclock::draw(dst, c, k, st.lean.dial);
+                super::dayclock::draw(dst, c, k, st.lean.dial, &clock);
             }
         }
         if let Some(trophy) = trophy {

@@ -1,10 +1,14 @@
-//! B-1517, B-1530: Die Tageszeit-Uhr oben rechts: eine Scheibe mit vier Feldern (Tag oben, Abend, Nacht unten, Morgen),
-//! im Uhrzeigersinn, je Feld ein Symbol. Das laufende Feld leuchtet, der Zeiger zeigt den Stand.
+//! B-1517, B-1530, B-1576: Die Tageszeit-Uhr oben rechts: ein gemalter Himmelskreis (`anzeige/uhr`, Tag oben, Abend, Nacht
+//! unten, Morgen), auf dessen Reif ein Edelstein im Uhrzeigersinn wandert. Fehlt das Blatt, steht hier eine Scheibe mit vier
+//! Feldern und Zeiger.
 
 use std::f32::consts::TAU;
 
 use k3c_platform::Canvas;
 
+use super::Hud;
+use super::leanart::{Lay, lay};
+use crate::art::Clip;
 use crate::view::cell::Cell;
 
 const PHASES: [&str; 4] = ["day", "dusk", "night", "dawn"];
@@ -86,8 +90,38 @@ fn symbol(dst: &mut dyn Canvas, i: usize, c: [f32; 2], unit: f32, alpha: f32) {
     }
 }
 
+/// Himmelskreis und Edelstein.
+pub(super) type ClockArt = Option<[Clip; 2]>;
+
+impl Hud {
+    /// Sucht die Blätter der Uhr; vor dem Ausleihen der Bibliothek für die Schrift.
+    pub(super) fn find_clock_art(&self) -> ClockArt {
+        let lib = self.lib.as_ref()?.try_borrow().ok()?;
+        let p = lib.painted.as_ref()?;
+        Some([*p.clip("anzeige/uhr", "himmel")?, *p.clip("anzeige/uhr", "spitze")?])
+    }
+}
+
+/// Lage von Himmelskreis und Edelstein der Zelle `c` beim Anteil `turn` des Tages.
+fn place(c: &Cell, k: f64, turn: f64) -> [Lay; 2] {
+    let inset = f64::from(INSET) * k;
+    let sky = Lay::at(c.rect.max.x as f64 - inset, c.rect.min.y as f64 + inset, k, 1.0);
+    let turn = (turn + f64::from(TILT)) * std::f64::consts::TAU;
+    [sky, Lay { turn, ..sky }]
+}
+
+/// Zeichnet die Uhr oben rechts in die Zelle `c`.
+pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64, art: &ClockArt) {
+    let Some(clips) = art else {
+        return draw_plain(dst, c, k, turn);
+    };
+    for (clip, at) in clips.iter().zip(place(c, k, turn)) {
+        lay(dst, clip, 0, at);
+    }
+}
+
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
+fn draw_plain(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
     let (k, turn) = (k as f32, turn as f32);
     let mid = [c.rect.max.x as f32 - INSET * k, c.rect.min.y as f32 + INSET * k];
     let now = ((turn * 4.0) as usize).min(PHASES.len() - 1);
@@ -111,14 +145,5 @@ pub(super) fn draw(dst: &mut dyn Canvas, c: &Cell, k: f64, turn: f64) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::turn;
-
-    #[test]
-    fn jede_tageszeit_ist_ein_viertel_der_uhr() {
-        assert_eq!(turn("day", 0.0), 0.0);
-        assert_eq!(turn("dusk", 0.0), 0.25);
-        assert_eq!(turn("night", 0.5), 0.625);
-        assert_eq!(turn("dawn", 1.0), 1.0);
-    }
-}
+#[path = "dayclock_tests.rs"]
+mod dayclock_tests;

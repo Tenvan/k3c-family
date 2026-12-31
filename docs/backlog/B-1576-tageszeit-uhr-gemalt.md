@@ -8,9 +8,9 @@
 - **Sprint:** NW22
 - **Projekt:** NAC
 - **Erstellt:** 2026-12-31
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** 🧑 2026-12-31, im Gespräch
 - **Duplikat von:** –
 - **Ersetzt:** –
 
@@ -60,8 +60,10 @@ Fehlt das gemalte Bild, zeichnet das Spiel die bisherige Scheibe.
 
 ## Offene Fragen
 
-- 🧑 Welcher Entwurf wird eingebaut?
+keine
 
 ## Notizen
 
 2026-12-31, Rückmeldung 🧑 bei der Abnahme: „die können wir natürlich jetzt grafisch ein bisschen schicker gestalten“.
+
+2026-12-31, Entscheidung 🧑 zwischen zwei Entwürfen: „B gefällt mir am besten“ (Himmelskreis mit Burg, ein Edelstein wandert auf dem Goldreif). Gegenüber dem Entwurf ist der Stein größer und heller, damit man ihn in Spielgröße sieht. Eingebaut in `hud/dayclock.rs`; AC-01 und AC-02 belegt durch `hud/dayclock_tests.rs` und Bilder allein und zu zweit.
