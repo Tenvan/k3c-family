@@ -8,7 +8,7 @@ use k3c_platform::Canvas;
 
 use super::DevOverlay;
 use super::cheatlist::{CheatEntry, cheat_groups};
-use super::cheatmenu::{CheatState, Toggles, label};
+use super::cheatmenu::{CheatState, Now, Toggles, label};
 use super::look::{Area, Fonts, Item, Measure, Round, Sheet, Tone, cap_width, measure_with};
 use crate::art::{LINE_SPACING, Painted};
 use crate::view::cell::Cell;
@@ -95,6 +95,7 @@ pub struct CheatView<'a> {
     pub cell: &'a Cell,
     pub state: &'a CheatState,
     pub toggles: &'a Toggles,
+    pub now: &'a Now,
     /// Der Spieler spielt am Gamepad (Hinweise mit Controller-Tasten)
     pub pad: bool,
 }
@@ -120,7 +121,8 @@ fn entry_rows(s: &mut Sheet, v: &CheatView, entries: &[CheatEntry], (x0, y, w): 
             });
         }
         let tone = if chosen { Tone::Gold } else { Tone::Ink };
-        s.text(label(v.toggles, e), (left + 1.6 * px, ry), px, tone);
+        let text = label(v.toggles, e) + &v.now.note(&e.act);
+        s.text(text, (left + 1.6 * px, ry), px, tone);
     }
 }
 
@@ -135,7 +137,7 @@ pub fn cheat_sheet(v: &CheatView, m: Measure) -> Sheet {
     let mut s = Sheet::default();
     let mut y = y0 + 0.5 * gap;
     s.text(
-        format!("Cheats · Spieler {}", v.cell.player + 1),
+        format!("Cheats · Spieler {} · Zeit {}×", v.cell.player + 1, v.now.timescale),
         (left, y),
         1.05 * px,
         Tone::Gold,
@@ -188,12 +190,13 @@ impl DevOverlay {
         dst: &mut dyn Canvas,
         fonts: &mut Fonts,
         art: Option<&Painted>,
-        (c, st, pad): (&Cell, &CheatState, bool),
+        (c, st, pad, now): (&Cell, &CheatState, bool, &Now),
     ) {
         let v = CheatView {
             cell: c,
             state: st,
             toggles: &self.toggles,
+            now,
             pad,
         };
         let sheet = cheat_sheet(&v, &measure_with(fonts.text.as_deref(), fonts.title.as_deref()));

@@ -252,9 +252,17 @@ fn effect_entries() -> Vec<CheatEntry> {
     v
 }
 
-/// Skills zurücksetzen und lernen (B-1399): `unit` trägt die Skill-ID, leer = zurücksetzen; ausgeführt über `Session`.
+/// Skills zurücksetzen (über `Session`) und lernen (B-1399, B-1588): `unit` trägt die Skill-ID, `all` = alle.
 fn skill_entries(skills: &[String]) -> Vec<CheatEntry> {
-    let mut v = vec![entry("Skills zurücksetzen", act("respec"))];
+    let all = DevAction {
+        action: "learn".to_string(),
+        unit: "all".to_string(),
+        ..Default::default()
+    };
+    let mut v = vec![
+        entry("Skills zurücksetzen", act("respec")),
+        entry("Alle Skills lernen", all),
+    ];
     for id in skills {
         let a = DevAction {
             action: "learn".to_string(),

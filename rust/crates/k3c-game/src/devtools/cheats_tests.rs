@@ -87,7 +87,7 @@ fn overlay() -> Rc<RefCell<DevOverlay>> {
         menus: Default::default(),
         toggles: Default::default(),
         cues: Vec::new(),
-        skill: None,
+        respec: None,
         shapes: Vec::new(),
         lines: Vec::new(),
     }))
@@ -186,8 +186,8 @@ fn cheat_actions_exist_in_room() {
         for e in g
             .entries
             .iter()
-            // `learn`/`respec` gehen über `Session` (B-1399), `fx`/`stands` sind Anzeige
-            .filter(|e| !["fx", "stands", "learn", "respec"].contains(&e.act.action.as_str()))
+            // `respec` geht über `Session` (B-1399), `fx`/`stands` sind Anzeige
+            .filter(|e| !["fx", "stands", "respec"].contains(&e.act.action.as_str()))
         {
             let quoted = format!("\"{}\"", e.act.action);
             assert!(

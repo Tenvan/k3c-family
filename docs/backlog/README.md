@@ -92,6 +92,11 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1581](B-1581-licht-wandert-mit-der-uhr.md) | CLI | Idee | mittel | eingeplant | NW22 | Das Licht wandert fließend mit der Tageszeit-Uhr |
 | [B-1582](B-1582-zusatztasten-fuer-faehigkeiten.md) | CLI | Idee | mittel | eingeplant | NW22 | Zusatztasten am Controller lösen weitere Fähigkeiten aus |
 | [B-1583](B-1583-controller-info-in-den-optionen.md) | CLI | Idee | mittel | eingeplant | NW22 | Controller-Info in den Optionen zeigt gedrückte Tasten |
+| [B-1584](B-1584-hafen-fest-je-insel.md) | SIM | Problem | hoch | eingeplant | NW22 | Der Hafen steht fest je Insel und nie am Lager |
+| [B-1585](B-1585-leute-sammeln-muenzen.md) | SIM | Idee | hoch | eingeplant | NW22 | Siedler und Soldaten sammeln Münzen und legen sie im Dorf ab |
+| [B-1586](B-1586-ein-schild-zwischen-burg-und-werkstatt.md) | CLI | Problem | hoch | eingeplant | NW22 | Burg und Werkstatt teilen sich ein Schild |
+| [B-1587](B-1587-zwei-landstreicher-je-tag-in-jeder-welt.md) | SIM | Problem | hoch | eingeplant | NW22 | Zwei Landstreicher je Lager und Tag in jeder Welt |
+| [B-1588](B-1588-cheat-menue-skills-frei-lernen-und-stand-zeigen.md) | DEV | Idee | hoch | eingeplant | NW22 | Cheat-Menü lernt Skills ohne Punkte und zeigt Tempo und Tageszeit |
 
 ## Archiv
 

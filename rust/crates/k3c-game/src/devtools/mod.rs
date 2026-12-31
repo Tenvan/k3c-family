@@ -14,7 +14,7 @@ use std::rc::Rc;
 
 use k3c_platform::Canvas;
 
-use self::cheatmenu::{CheatState, Toggles};
+use self::cheatmenu::{CheatState, Now, Toggles};
 use self::help::draw_help;
 use self::look::Fonts;
 use crate::art::Library;
@@ -42,6 +42,8 @@ pub mod report;
 pub mod values;
 
 #[cfg(test)]
+mod cheatmenu_tests;
+#[cfg(test)]
 mod cheats_tests;
 #[cfg(test)]
 mod chronicle_tests;
@@ -58,8 +60,8 @@ pub struct DevOverlay {
     pub(crate) menus: [CheatState; MAX_PLAYERS],
     pub(crate) toggles: Toggles,
     pub(crate) cues: Vec<Cue>,
-    /// ausgelöste Skill-Aktion, die `Session` direkt ausführt (Spieler, Skill; leer = zurücksetzen)
-    pub(crate) skill: Option<(usize, String)>,
+    /// Spieler, dessen Skills `Session` gleich zurücksetzt
+    pub(crate) respec: Option<usize>,
     /// Puffer der Debug-Formen (`drawdebug`)
     pub(crate) shapes: Vec<debuggeo::Shape>,
     /// Puffer der Werte-Zeilen (`values`)
@@ -79,7 +81,7 @@ pub fn new(lib: Option<Rc<RefCell<Library>>>) -> DevParts {
         menus: Default::default(),
         toggles: Toggles::new(),
         cues: Vec::new(),
-        skill: None,
+        respec: None,
         shapes: Vec::new(),
         lines: Vec::new(),
     }));
@@ -139,7 +141,8 @@ impl Drawer for DevDrawer {
                     .seats
                     .iter()
                     .any(|s| s.player == cell.player && s.device.kind == DeviceKind::Gamepad);
-                o.draw_cheats(dst, &mut fonts, art, (cell, m, pad));
+                let now = Now::of(f);
+                o.draw_cheats(dst, &mut fonts, art, (cell, m, pad, &now));
             }
         }
         if f.dev.help {
@@ -158,7 +161,7 @@ impl Overlay for DevOverlayRole {
     fn update(&mut self, input: &Input, f: &Frame, s: &mut dyn Session) -> OverlayStep {
         let mut o = self.0.borrow_mut();
         let mut step = o.update_with(input, f, &mut dev_of(s));
-        o.run_skill(s, &mut step);
+        o.run_respec(s, &mut step);
         step
     }
 }

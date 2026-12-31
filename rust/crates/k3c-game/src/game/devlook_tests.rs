@@ -3,7 +3,7 @@
 
 use crate::devtools::DevOverlay;
 use crate::devtools::cheatlist::cheat_groups;
-use crate::devtools::cheatmenu::{CheatState, Toggles};
+use crate::devtools::cheatmenu::{CheatState, Now, Toggles};
 use crate::devtools::drawcheats::{CheatView, cheat_px, cheat_sheet};
 use crate::devtools::drawdebug::{camera_sheet, values_sheet};
 use crate::devtools::help::help_sheet;
@@ -53,6 +53,10 @@ fn cheat_plate_fits_under_a_third() {
     let f = font();
     let m = measure_with(Some(&f), Some(&f));
     let toggles = Toggles::new();
+    let now = Now {
+        timescale: 16,
+        phase: "dawn".to_string(),
+    };
     let reason = "Schild +1 geht erst ab Burg Stufe 2 und nur bis 5 Schilde im Gestell".to_string();
     for c in halves() {
         for (group, g) in cheat_groups().iter().enumerate() {
@@ -69,6 +73,7 @@ fn cheat_plate_fits_under_a_third() {
                         cell: &c,
                         state: &state,
                         toggles: &toggles,
+                        now: &now,
                         pad,
                     };
                     let s = cheat_sheet(&v, &m);
@@ -107,9 +112,9 @@ fn help_and_debug_plates_fit() {
     }
 }
 
-/// AC-02: „Skills zurücksetzen“ und „Lernen“ rufen die Session auf; die Ablehnung steht mit Grund im Menü.
+/// AC-02: „Skills zurücksetzen“ ruft die Session auf; die Ablehnung steht mit Grund im Menü. „Lernen“ geht an den Raum.
 #[test]
-fn skill_entries_reach_the_session() {
+fn respec_reaches_the_session() {
     let skills = &cheat_groups().last().expect("Gruppe Skills").entries;
     assert_eq!(skills[0].act.action, "respec");
     assert!(
@@ -123,21 +128,18 @@ fn skill_entries_reach_the_session() {
         menus: Default::default(),
         toggles: Toggles::new(),
         cues: Vec::new(),
-        skill: Some((1, String::new())),
+        respec: Some(1),
         shapes: Vec::new(),
         lines: Vec::new(),
     };
     let mut s = HudSession::default();
     let mut out = OverlayStep::default();
-    o.run_skill(&mut s, &mut out);
-    o.skill = Some((0, skills[1].act.unit.clone()));
-    s.fail = Some(Fehler::Session("keine Punkte frei".to_string()));
-    o.run_skill(&mut s, &mut out);
-    assert_eq!(
-        s.sent,
-        vec!["respec".to_string(), format!("learn {}", skills[1].act.unit)]
-    );
-    assert!(!o.menus[1].bad && o.menus[0].bad && o.menus[0].status.contains("Punkte"));
+    o.run_respec(&mut s, &mut out);
+    o.respec = Some(0);
+    s.fail = Some(Fehler::Session("nur am Tag".to_string()));
+    o.run_respec(&mut s, &mut out);
+    assert_eq!(s.sent, vec!["respec".to_string(), "respec".to_string()]);
+    assert!(!o.menus[1].bad && o.menus[0].bad && o.menus[0].status.contains("nur am Tag"));
     assert_eq!(out.cues.len(), 2);
 }
 

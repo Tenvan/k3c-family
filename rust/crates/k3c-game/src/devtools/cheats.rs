@@ -94,8 +94,8 @@ impl DevOverlay {
             self.cue(CueKind::Confirm, player, "");
             return;
         }
-        if a.action == "learn" || a.action == "respec" {
-            self.skill = Some((player, a.unit));
+        if a.action == "respec" {
+            self.respec = Some(player);
             return;
         }
         let res = match dev {
@@ -118,20 +118,14 @@ impl DevOverlay {
 }
 
 impl DevOverlay {
-    /// run_skill führt die ausgelöste Skill-Aktion über die Session aus (leerer Skill: zurücksetzen) und meldet das
-    /// Ergebnis im Menü; die Ablehnung nennt den Grund.
-    pub fn run_skill(&mut self, s: &mut dyn Session, out: &mut OverlayStep) {
-        let Some((player, skill)) = self.skill.take() else {
+    /// run_respec setzt die Skills über die Session zurück und meldet das Ergebnis im Menü; die Ablehnung nennt den Grund.
+    pub fn run_respec(&mut self, s: &mut dyn Session, out: &mut OverlayStep) {
+        let Some(player) = self.respec.take() else {
             return;
         };
         let p = i64::try_from(player).unwrap_or(-1);
-        let res = if skill.is_empty() {
-            s.respec(p)
-        } else {
-            s.learn(p, &skill)
-        };
-        let (status, bad, kind) = match res {
-            Ok(()) => ("Erledigt: Skills".to_string(), false, CueKind::Confirm),
+        let (status, bad, kind) = match s.respec(p) {
+            Ok(()) => ("Erledigt: Skills zurückgesetzt".to_string(), false, CueKind::Confirm),
             Err(e) => (e.to_string(), true, CueKind::Denied),
         };
         out.cues.push(Cue {

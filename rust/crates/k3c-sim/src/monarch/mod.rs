@@ -157,18 +157,39 @@ pub fn learnable_skills(w: &World, v: &WorldValues, pi: usize) -> Vec<String> {
 /// Slot bleibt der Skill gelernt ohne Slot.
 pub fn learn_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) -> Result<(), String> {
     can_learn(w, v, pi, id)?;
+    take_skill(w, v, pi, id);
+    Ok(())
+}
+
+/// Cheat (B-1588): gibt dem Spieler den Skill ohne Punkte und Voraussetzungen. Er steht bei den mitgebrachten am Anfang der
+/// Liste (`skill_base`): Er kostet keinen Punkt, und das Laden prüft seine Reihenfolge nicht. Ein gelernter bleibt, wie er ist.
+pub fn grant_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) -> Result<(), String> {
+    if skill_ref(v, id).is_none() {
+        return Err(format!("skill {id:?} unbekannt"));
+    }
+    if !w.players[pi].skills.iter().any(|k| k == id) {
+        take_skill(w, v, pi, id);
+        let p = &mut w.players[pi];
+        let from = (p.skill_base.max(0) as usize).min(p.skills.len() - 1);
+        p.skills[from..].rotate_right(1);
+        p.skill_base += 1;
+    }
+    Ok(())
+}
+
+/// Trägt den Skill ein; ein aktiver kommt in den ersten freien Slot.
+fn take_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) {
     let active = skill_ref(v, id).is_some_and(|s| s.kind == "active");
     let p = &mut w.players[pi];
     p.skills.push(id.to_string());
     if !active {
-        return Ok(());
+        return;
     }
     if let Some(slot) = p.slots.iter_mut().find(|s| s.is_empty()) {
         *slot = id.to_string();
     } else if p.slots.len() < 4 {
         p.slots.push(id.to_string());
     }
-    Ok(())
 }
 
 /// Go: `CanRespec`: prüft Tag und Burg-Nähe, ohne etwas zu ändern (B-270). Ohne gelernte Skills ist Respec erlaubt, ohne Wirkung.

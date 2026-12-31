@@ -268,7 +268,8 @@ fn validate_learned(v: &WorldValues, gating: bool, p: &IslandPlayerSave) -> Resu
         if p.skills[..i].contains(id) {
             return Err(fail(format!("spielstand: Spieler {}: Skill {id:?} doppelt", p.index)));
         }
-        if gating {
+        // Mitgebrachte (und im Cheat-Menü gegebene, B-1588) Skills stehen vorn und haben ihre Prüfung hinter sich
+        if gating && i as i64 >= p.skill_base {
             // Go: `lineCount(v, &Player{Skills: p.Skills[:i]}, sk.Line)`
             let lines = p.skills[..i]
                 .iter()
