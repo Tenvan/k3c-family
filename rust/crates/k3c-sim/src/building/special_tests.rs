@@ -296,7 +296,7 @@ fn ein_held_trifft_haerter() {
     assert_eq!(hurt(ROUND_TABLE), 1.25 * plain);
 }
 
-fn blood_moon(chance: f64) -> World {
+pub(super) fn blood_moon(chance: f64) -> World {
     let mut w = court(&[SWORD_STONE]);
     w.island_events = Some(IslandEvents {
         first_stage: true,

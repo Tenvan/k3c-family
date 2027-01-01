@@ -34,7 +34,7 @@ stehen in `abnahme-2026-12-30.js`. Die ältere Liste [abnahme-2026-12-29.md](abn
 
 - **Gesperrt:** Simulationen und Balancing (🧑, 2026-12-30 bestätigt). Darum bleiben die Abnahme-Läufe der Sprints und Projekte offen.
 - **Zurückgestellt:** kürzere Dämmerungen (🧑, 30.12.). Switch-Pads gingen nur ohne „Gamepad reagiert ohne Fensterfokus“ (B-1458) oder mit einer zusätzlichen Bibliothek.
-- **Wartet auf 🧑:** die Vorwarnung der Endbosse (B-1465) und alle Punkte der Abnahmeliste.
+- **Wartet auf 🧑:** alle Punkte der Abnahmeliste, die Freigabe der Präsentationsseite (B-908) und die Aufhebung der Balancing-Sperre (B-1174, B-1285).
 
 ## Intro-Stimme
 

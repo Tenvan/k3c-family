@@ -2,6 +2,8 @@
 //! Restzeit, bei „bereit“ blitzt es auf. Sind alle wieder bereit, blendet die Reihe aus. Nur Rechnung, gezeichnet wird in
 //! `drawsign.rs`.
 
+use k3c_sim::skills::SLOTS;
+
 use super::fade::Fade;
 use super::skillmenu::SlotView;
 use super::state::put;
@@ -57,16 +59,16 @@ impl Medal {
     }
 }
 
-/// Medals sind die vier Plätze eines Spielers.
+/// Medals sind die Plätze eines Spielers.
 #[derive(Debug, Default)]
 pub struct Medals {
-    pub list: [Medal; 4],
+    pub list: [Medal; SLOTS],
     hold: f64,
     pub fade: Fade,
 }
 
 impl Medals {
-    pub fn step(&mut self, slots: &[SlotView; 4], dt: f64) {
+    pub fn step(&mut self, slots: &[SlotView; SLOTS], dt: f64) {
         let mut busy = false;
         for (m, s) in self.list.iter_mut().zip(slots) {
             busy |= m.step(s, dt);

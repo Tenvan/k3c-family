@@ -39,7 +39,7 @@ mod testutil;
 /// Standard-Reittiers aus den Daten der Welt. Ein unbekanntes Reittier zählt nicht.
 pub fn mount_factors(w: &World, v: &WorldValues, pi: usize) -> (f64, f64) {
     if let Some(e) = ability::powers(w, pi) {
-        return (e.speed_factor, e.sprint_factor);
+        return (e.speed_factor * ability::night_run(w, pi), e.sprint_factor);
     }
     let m = crate::monarch::mount_of(v, pi);
     (m.speed_factor, m.sprint_factor)

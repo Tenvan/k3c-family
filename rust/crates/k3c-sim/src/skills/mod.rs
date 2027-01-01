@@ -66,6 +66,11 @@ pub fn cast_effect(w: &mut World, pi: usize, e: &SkillEffect) -> Option<bool> {
     })
 }
 
+/// Plätze für aktive Fähigkeiten: vier mit fester Taste, sechs für die Zusatztasten eines Controllers (B-1582).
+pub const SLOTS: usize = 10;
+/// Plätze mit fester Taste; ohne native Regeln gibt es nur sie.
+pub const MAIN_SLOTS: usize = 4;
+
 /// Go: `stepSkills` senkt Abklingzeiten und Skill-Effekte des Spielers `pi` und löst den Slot aus `cmd.skill` aus. Nur für
 /// lebende Monarchen aufgerufen.
 pub fn step_skills(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerCommand, dt: f64) {
@@ -80,7 +85,7 @@ pub fn step_skills(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     p.last_stand_for = (p.last_stand_for - dt).max(0.0);
     p.stealth_for = (p.stealth_for - dt).max(0.0);
     p.arrival_shield_for = (p.arrival_shield_for - dt).max(0.0);
-    if (1..=4).contains(&cmd.skill) {
+    if (1..=SLOTS as i64).contains(&cmd.skill) {
         // Der Versuch läuft jeden Tick, nur das Ereignis castFailed kommt je Tastendruck (B-378).
         let announce = p.skill_held != cmd.skill;
         cast_skill(w, v, pi, (cmd.skill - 1) as usize, announce);
@@ -88,7 +93,7 @@ pub fn step_skills(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     w.players[pi].skill_held = cmd.skill;
 }
 
-/// Go: `castSkill` wirkt den Skill in Slot `slot` (0 bis 3): Slot belegt, Skill gelernt und Abklingzeit 0, sonst nichts.
+/// Go: `castSkill` wirkt den Skill in Slot `slot` (ab 0): Slot belegt, Skill gelernt und Abklingzeit 0, sonst nichts.
 /// `announce`: Bei fehlendem Ziel castFailed melden (nur beim ersten Tick des Tastendrucks).
 fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: bool) {
     let p = &w.players[pi];
@@ -147,8 +152,9 @@ fn cast_skill(w: &mut World, v: &WorldValues, pi: usize, slot: usize, announce: 
     } else if echo {
         let _ = cast_effect(w, pi, &e); // zweite Wirkung: Ergebnis zählt nicht
     }
-    if w.players[pi].cooldowns.is_empty() {
-        w.players[pi].cooldowns = vec![0.0; 4];
+    let all = &mut w.players[pi].cooldowns;
+    if all.len() <= slot {
+        all.resize(MAIN_SLOTS.max(slot + 1), 0.0);
     }
-    w.players[pi].cooldowns[slot] = cd;
+    all[slot] = cd;
 }

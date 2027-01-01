@@ -1,12 +1,14 @@
-//! B-1418: Wie oft die besonderen Bauten auf 50 Inseln Platz finden, wenn je Seite die beiden inneren Mauern stehen und die
+//! B-1418: Vorrang des Schwerts im Stein vor einem nahen Bauplatz; wie oft die besonderen Bauten auf 50 Inseln Platz finden, wenn je Seite die beiden inneren Mauern stehen und die
 //! Burg voll ausgebaut ist. Die Breiten kommen aus data/sizes.json, gemessen an den Bildern.
 
 use std::collections::BTreeMap;
 
 use super::special::*;
+use super::special_tests::blood_moon;
 use crate::island::house_move::settle;
 use crate::island::house_testutil::{build, game_island, game_world, plots};
 use crate::island::houses::missing_houses;
+use crate::state::World;
 
 const ISLANDS: usize = 50;
 
@@ -47,4 +49,31 @@ fn bei_zwei_mauern_je_seite_fehlt_selten_ein_bau() {
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Ein freier Turmplatz liegt näher am König als der Stein: Im Blutmond zieht er trotzdem das Schwert, erst der nächste
+/// Druck gilt dem Turm.
+#[test]
+fn das_schwert_geht_dem_nahen_bauplatz_vor() {
+    let mut w = blood_moon(1.0);
+    let stone = w.sites.iter().find(|s| s.kind == SWORD_STONE).expect("Stein").x;
+    let si = super::testutil::built_site(&mut w, "tower", stone + 0.2);
+    w.sites[si].state = "unpaid".into();
+    for s in w.sites.iter_mut().filter(|s| s.kind == SWORD_STONE) {
+        s.x = stone + 0.8;
+    }
+    let (spot, purse) = (w.sites[si].x, w.players[0].gold);
+    let push = |w: &mut World| {
+        for pay in [true, false] {
+            (w.players[0].x, w.players[0].vx) = (spot, 0.0);
+            let mut cmds = vec![crate::state::PlayerCommand::default(); w.players.len()];
+            cmds[0].pay = pay;
+            crate::world::step(w, &cmds, None, crate::enemies::testutil::DT);
+        }
+    };
+    push(&mut w);
+    assert!(w.players[0].king_sword, "das Schwert zuerst");
+    assert_eq!((w.players[0].gold, w.sites[si].paid_gold), (purse, 0));
+    push(&mut w);
+    assert_eq!(w.players[0].gold, purse - 1, "danach der Turm");
 }

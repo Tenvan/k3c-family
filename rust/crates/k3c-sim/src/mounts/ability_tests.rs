@@ -1,6 +1,6 @@
 //! B-1423 AC-05: Jede Fähigkeit wirkt nur beim Reiter dieses Tiers und nur mit nativen Regeln; Spieler 2 reitet das Pferd.
 
-use super::ability::{in_forest, scents_whole_level, step};
+use super::ability::{in_forest, night_run, step};
 use super::testutil::{mounts_data, mounts_island};
 use super::{mount_factors, stamina_of, step_stamina};
 use crate::enemies::spawn_enemy;
@@ -170,11 +170,15 @@ fn schimmel_haelt_doppelt_so_lange_und_pegasus_ist_am_schnellsten() {
 }
 
 #[test]
-fn reitwolf_kennt_die_gegner_der_ganzen_ebene() {
+fn reitwolf_laeuft_nachts_schneller() {
     let mut w = riders("wolf");
-    assert_eq!([0, 1].map(|pi| scents_whole_level(&w, pi)), [true, false]);
+    let speed = |w: &World| [0, 1].map(|pi| mount_factors(w, &vals(w), pi).0);
+    w.cycle.phase = "day".into();
+    assert_eq!(speed(&w), [1.0, 1.0], "am Tag wie das Pferd");
+    w.cycle.phase = "night".into();
+    assert_eq!(speed(&w), [1.25, 1.0], "nur der Reiter des Wolfs");
     go_rules(&mut w);
-    assert!(!scents_whole_level(&w, 0), "nur native Regeln");
+    assert_eq!(speed(&w)[0], 1.0, "nur native Regeln");
 }
 
 #[test]
@@ -256,9 +260,10 @@ fn hirsch_und_albtraum_ermueden_ohne_krone_wie_das_pferd() {
         }
     }
     let mut w = riders("wolf");
-    assert!(scents_whole_level(&w, 0));
+    w.cycle.phase = "night".into();
+    assert_eq!(night_run(&w, 0), 1.25);
     crate::island::switch_testutil::fell(&mut w, 0);
-    assert!(!scents_whole_level(&w, 0), "Wittern ohne Krone");
+    assert_eq!(night_run(&w, 0), 1.0, "ohne Krone");
 }
 
 /// Tempo, Galopp und Ausdauer bleiben nach dem Verlust der Krone gleich; ohne native Regeln reitet jedes Tier wie das Pferd.

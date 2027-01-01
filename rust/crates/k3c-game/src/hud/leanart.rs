@@ -3,6 +3,7 @@
 //! die Stelle leer oder zeigt das alte Zeichen.
 
 use k3c_platform::{Affine, Canvas, Rect as PRect};
+use k3c_sim::skills::SLOTS;
 
 use super::Hud;
 use super::data::purse_max_gold;
@@ -42,7 +43,7 @@ pub(super) struct LeanArt {
     pub sign: Option<Clip>,
     pub moon: Option<Clip>,
     pub eye: Option<Clip>,
-    pub medals: [Option<Clip>; 4],
+    pub medals: [Option<Clip>; SLOTS],
     pub ring: Option<Clip>,
     pub hand: Option<Clip>,
     pub bar: Option<Clip>,

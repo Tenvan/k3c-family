@@ -166,6 +166,7 @@ pub static TEXTS_DE: &[(&str, &str)] = &[
     ("sea.monarchs", "{n} Monarchen"),
     ("skill.closed", "gesperrt"),
     ("skill.cooldown", "Abklingzeit"),
+    ("skill.extra", "Zusatztaste {n}"),
     ("skill.hint", "{move} wählen · {ok} bestätigen · {menu} schließen"),
     ("skill.key", "Taste"),
     ("skill.learnable", "lernen"),

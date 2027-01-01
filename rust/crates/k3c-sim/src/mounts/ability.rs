@@ -1,5 +1,5 @@
 //! Fähigkeiten der Reittiere (B-1423): Jede wirkt nur beim Reiter dieses Tiers und nur mit nativen Regeln, Werte aus
-//! data/mounts.json › `ability`. Erholung und Ausdauer rechnet `step_stamina`; hier steht, was auf andere wirkt. Kein Zufall.
+//! data/mounts.json › `ability`. Erholung und Ausdauer rechnet `step_stamina`, das Tempo `mount_factors`; hier steht, was auf andere wirkt. Kein Zufall.
 use k3c_data::mounts::{MountAbility, MountEntry};
 
 use crate::crown::crowned;
@@ -27,9 +27,12 @@ pub fn of(w: &World, pi: usize) -> Option<&MountAbility> {
     powers(w, pi).filter(|_| crowned(&w.players[pi]))?.ability.as_ref()
 }
 
-/// Kennt Monarch `pi` die Gegner der ganzen Ebene (Reitwolf)? Abfrage für das Radar.
-pub fn scents_whole_level(w: &World, pi: usize) -> bool {
-    matches!(of(w, pi), Some(MountAbility::Scent {}))
+/// Um so viel schneller läuft das Tier von Monarch `pi` gerade (Reitwolf in der Nacht), sonst 1.
+pub fn night_run(w: &World, pi: usize) -> f64 {
+    match of(w, pi) {
+        Some(MountAbility::NightRun { factor }) if w.cycle.phase == "night" => *factor,
+        _ => 1.0,
+    }
 }
 
 /// Steht `x` zwischen den Bäumen der Oberfläche?

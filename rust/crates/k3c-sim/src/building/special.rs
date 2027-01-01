@@ -100,7 +100,8 @@ fn is_open(w: &World, v: &WorldValues, kind: &str, d: &SpecialData, p: &Player) 
     }
 }
 
-/// Der Bau, an dem `p` gerade etwas auslösen kann: Index in `w.sites` und Preis. Liegt ein freier Bauplatz näher, gilt der.
+/// Der Bau, an dem `p` gerade etwas auslösen kann: Index in `w.sites` und Preis. Liegt ein freier Bauplatz näher, gilt
+/// der; nur das Schwert im Stein geht vor, denn es wartet bloß eine Nacht (B-1418).
 fn offer_at(w: &World, v: &WorldValues, p: &Player) -> Option<(usize, i64)> {
     if !v.native_rules || w.biome.depth > 0 {
         return None;
@@ -111,7 +112,7 @@ fn offer_at(w: &World, v: &WorldValues, p: &Player) -> Option<(usize, i64)> {
     let si = w.sites.iter().position(own)?;
     let s = &w.sites[si];
     let d = v.special.get(&s.kind)?;
-    let nearer = |o: &Site| o.state == "unpaid" && away(o.x) < away(s.x);
+    let nearer = |o: &Site| s.kind != SWORD_STONE && o.state == "unpaid" && away(o.x) < away(s.x);
     (is_open(w, v, &s.kind, d, p) && !w.sites.iter().any(nearer)).then_some((si, d.price))
 }
 

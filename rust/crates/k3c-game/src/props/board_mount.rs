@@ -144,7 +144,7 @@ fn strength(r: &Reader, e: &MountEntry, p: Power, horse: Power) -> String {
         MountAbility::Heal { .. } => r.say("Heilt Leute in seiner Nähe").to_string(),
         MountAbility::Trample { .. } => r.say("Rennt Gegner im Galopp um").to_string(),
         MountAbility::Chill { .. } => r.say("Gegner vor ihm werden langsamer").to_string(),
-        MountAbility::Scent {} => r.say("Wittert alle Gegner der Ebene").to_string(),
+        MountAbility::NightRun { factor } => fill(r.say("Läuft nachts {n} % schneller"), more(*factor, 1.0)),
         MountAbility::Embers { .. } => r.say("Zieht eine Glutspur").to_string(),
         MountAbility::TirelessNight {} => r.say("Galoppiert nachts, ohne zu ermüden").to_string(),
     }

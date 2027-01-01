@@ -111,15 +111,15 @@ fn mirror_endboss_phase_und_warnkreis() {
     let ok = boss
         .warn
         .as_ref()
-        .is_some_and(|z| z.r == 5.0 && z.x == (boss.x * 10.0).round() / 10.0 && z.r#in == 0.7);
+        .is_some_and(|z| z.r == 5.0 && z.x == (boss.x * 10.0).round() / 10.0 && z.r#in == 1.2);
     assert!(ok, "Warn {:?}", boss.warn);
     mirror_steps(&mut isl, 0.3);
     let boss = &isl.stages[0].enemies[0];
     let now = boss.warn.as_ref().map_or(0.0, |z| z.r#in);
-    assert!(now > 0.0 && now < 0.7, "Warn.in sinkt nicht: {now}");
+    assert!(now > 0.0 && now < 1.2, "Warn.in sinkt nicht: {now}");
     let s = mirror_json(boss);
     assert!(s.contains(r#""phase":2"#) && s.contains(r#""warn":{"x":"#), "JSON: {s}");
-    mirror_steps(&mut isl, 0.5);
+    mirror_steps(&mut isl, 1.0);
     assert!(isl.stages[0].enemies[0].warn.is_none(), "nach dem Schlag zurückgesetzt");
 }
 

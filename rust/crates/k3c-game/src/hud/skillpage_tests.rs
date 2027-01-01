@@ -71,3 +71,20 @@ fn werte_und_taste_der_auswahl() {
     let p = page("de", PROFILE_WASD, RESPEC_ID);
     assert_eq!(p.name, p.respec);
 }
+
+/// B-1582: Ab der fünften Fähigkeit steht am Controller die Nummer der Zusatztaste, an der Tastatur keine Taste.
+#[test]
+fn zusatztaste_der_fuenften_faehigkeit() {
+    let es = menu_entries(Vec::new(), &["fireball".to_string()], 2, &|_| false, true);
+    let at = es.iter().position(|e| e.id == "fireball").expect("Eintrag") as i64;
+    let mut slots = vec![String::new(); 4];
+    slots.push("fireball".into());
+    let key = |profile| {
+        let k = new_menu_key("de", profile, at, 2, &es, &slot_views(&slots, &[]));
+        build_page(&k, &es).key.label
+    };
+    assert_eq!(
+        (key(PROFILE_GAMEPAD).as_str(), key(PROFILE_WASD).as_str()),
+        ("Zusatztaste 15", "")
+    );
+}

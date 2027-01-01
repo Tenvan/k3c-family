@@ -221,7 +221,7 @@ fn endboss_phasen() {
     isl.stages[0].enemies.retain(|e| e.id == id);
     let e = &mut isl.stages[0].enemies[0];
     e.hp = (e.max_hp * 0.59).floor();
-    let (times, phases, outside) = strikes_of(&mut isl, &data, id, 25.0);
+    let (times, phases, outside) = strikes_of(&mut isl, &data, id, 25.5); // vier Schläge alle 6 s, jeder nach 1,2 s Ausholen
     let spiders = count_kind(&isl.stages[0], "crystalSpider");
     assert!(
         phases == 1 && gaps(&times) == [6.0, 6.0, 6.0] && spiders == 0,

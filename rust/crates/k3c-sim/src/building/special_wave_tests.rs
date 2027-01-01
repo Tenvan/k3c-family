@@ -56,11 +56,11 @@ fn sonnentempel_laedt_am_tag_und_verbrennt_den_ersten_starken() {
     assert_eq!(w.special.sun, 1.0);
     at(&mut w, 1, "night");
     let goblin = foe(&mut w, "goblin", 1.0, 2.0);
-    let far = foe(&mut w, "caveTroll", -1.0, 12.0);
+    let far = foe(&mut w, "caveTroll", -1.0, 16.0);
     run(&mut w, DT);
     assert_eq!(w.special.sun, 1.0, "schwache und ferne verbrennt er nicht");
-    let first = foe(&mut w, "caveTroll", 1.0, 5.0);
-    let second = foe(&mut w, "caveTroll", -1.0, 6.0);
+    let first = foe(&mut w, "goblinArcher", 1.0, 10.5); // Schützen halten Abstand
+    let second = foe(&mut w, "caveTroll", -1.0, 11.5);
     run(&mut w, DT);
     let left: Vec<i64> = w.enemies.iter().map(|e| e.id).collect();
     assert_eq!(left, [goblin, far, second], "nur {first} verbrennt");

@@ -1,6 +1,8 @@
 //! Texte der Skill-Seite und der Medaillons (Port von `native/k3c-game/hud/skilltext.go`, B-755): Namen, Stufen,
 //! Überschrift, Bedienhinweis und der Schlüssel, von dem sie abhängen.
 
+use k3c_sim::skills::SLOTS;
+
 use super::glyphs::glyph_of;
 use super::keyline::{KeyLine, arg, new_key_line, text_part};
 use super::skillmenu::{MenuEntry, RESPEC_ID, SlotView};
@@ -38,7 +40,7 @@ pub struct MenuKey {
     pub learned: u64,
     pub learnable: u64,
     pub respec: bool,
-    pub slots: [String; 4],
+    pub slots: [String; SLOTS],
     /// Obergrenze des gewählten Geldsack-Skills in dieser Welt (`learned_purse` der Sim); 0 bei jedem anderen Eintrag
     pub gold: i64,
 }
@@ -50,7 +52,7 @@ pub fn new_menu_key(
     cursor: i64,
     points: i64,
     entries: &[MenuEntry],
-    slots: &[SlotView; 4],
+    slots: &[SlotView; SLOTS],
 ) -> MenuKey {
     let mut k = MenuKey {
         lang: lang.to_string(),

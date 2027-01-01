@@ -287,7 +287,7 @@ fn validate_learned(v: &WorldValues, gating: bool, p: &IslandPlayerSave) -> Resu
 }
 
 fn validate_slots(v: &WorldValues, p: &IslandPlayerSave) -> Result<(), Fehler> {
-    if p.slots.len() > 4 {
+    if p.slots.len() > crate::skills::SLOTS {
         return Err(fail(format!(
             "spielstand: Spieler {} hat {} Slots",
             p.index,

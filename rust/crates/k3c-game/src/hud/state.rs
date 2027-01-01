@@ -19,6 +19,7 @@ use crate::view::MAX_PLAYERS;
 use crate::view::frame::{CueKind, Event, Frame, Seat, Stage};
 use crate::view::settings::Settings;
 use crate::view::simview::SimView;
+use k3c_sim::skills::SLOTS;
 use k3c_sim::state::purse::purse_max_of;
 use k3c_sim::state::{Player, World};
 
@@ -64,7 +65,7 @@ pub struct SeatState {
     pub menu_line: KeyLine,
     /// Texte der Skill-Seite (`drawskills.rs`)
     pub page: SkillPage,
-    pub slots: [SlotView; 4],
+    pub slots: [SlotView; SLOTS],
     /// Seekarte am Hafen (seekarte.go)
     pub sea: SeaView,
     /// Die Hälfte des Spielers ist dunkel (`Frame::dark`) oder ihre gemalte Ebene lädt noch (`Library::loads`)

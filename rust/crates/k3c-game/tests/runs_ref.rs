@@ -127,6 +127,7 @@ fn without_nil_edits(line: &str) -> String {
 /// Orakel kennt sie nicht.
 fn without_new_fields(line: &str) -> String {
     line.replace(",\"windupSeconds\":0.7", "")
+        .replace(",\"windupSeconds\":1.2", "")
         .replace(",\"fleeSpeedFactor\":1.25", "")
         // Abnahme 2026-12-28: Randbäume (B-1550), ein Handwerker je Ader (B-1559)
         .replace(",\"markableEdgeTrees\":5", "")

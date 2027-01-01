@@ -185,3 +185,25 @@ fn own_unbekannter_effekt_wirkt_nicht() {
     assert_eq!(super::cast_effect(&mut w, pi, &e), Some(true));
     assert_eq!(w.players[pi].last_stand_for, 3.0);
 }
+
+/// B-1582: Mit den nativen Regeln füllt die fünfte und sechste aktive Fähigkeit weitere Plätze, jede mit eigener
+/// Abklingzeit, bei beiden Spielern.
+#[test]
+fn fuenfte_faehigkeit_hat_ihren_eigenen_platz() {
+    for native in [false, true] {
+        let mut w = crate::world::testutil::quiet_world();
+        let mut v = (*crate::world::vals(&w)).clone();
+        v.native_rules = native;
+        w.vals = Some(std::sync::Arc::new(v.clone()));
+        for _ in 0..2 {
+            let pi = crate::world::add_player(&mut w);
+            for id in ["taunt", "shieldBash", "ironWall", "fireball", "lastStand"] {
+                crate::monarch::grant_skill(&mut w, &v, pi, id).expect("lernen");
+            }
+            assert_eq!(w.players[pi].slots.len(), if native { 5 } else { 4 });
+            super::testutil::skills_tick(&mut w, pi, &super::testutil::skill_cmd(5));
+            assert_eq!(w.players[pi].last_stand_for > 0.0, native);
+            assert_eq!(w.players[pi].cooldowns.get(4).is_some_and(|c| *c > 0.0), native);
+        }
+    }
+}

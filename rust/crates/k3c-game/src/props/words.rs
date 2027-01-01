@@ -124,7 +124,7 @@ pub(super) const WORDS: [(&str, &str); 132] = [
     ("Wartet auf Bauer", "Waiting for a worker"),
     ("Wartet auf Material", "Waiting for material"),
     ("Wird gerade gebaut", "Being built"),
-    ("Wittert alle Gegner der Ebene", "Scents every enemy of the level"),
+    ("Läuft nachts {n} % schneller", "Runs {n} % faster at night"),
     ("Zeigt sich am Abend", "Shows at dusk"),
     ("Zieht eine Glutspur", "Leaves a trail of embers"),
     ("Zu {n} % geladen", "{n} % charged"),

@@ -38,7 +38,7 @@ Zielkorridore gelten im Standardszenario **Normal, Wald-Start, 2 Spieler, Bot �
 
 ### 1.2 Vorwarnung der Flächenangriffe (B-1370, Entscheidung 🧑 2026-12-24)
 
-**Regel:** Jeder Flächenangriff holt `windupSeconds` (überall 0,7 s) aus und trifft dann genau die angekündigte Fläche (nur mit den nativen Regeln, `WorldValues::native_rules`; fehlt das Feld oder ist es 0, trifft er sofort). **Begründung:** Spieler sehen den Schlag kommen und können weichen; vorher traf er im selben Takt, in dem ein Ziel in den Umkreis kam. **Daten:** `data/bosses.json` › `ability.windupSeconds`, `data/enemies.json` › `aoe.windupSeconds`, jeweils ≥ 0 und kleiner als `intervalSeconds`.
+**Regel:** Jeder Flächenangriff holt `windupSeconds` (0,7 s, bei den Endbossen 1,2 s, Entscheidung 🧑 2026-12-31, B-1465) aus und trifft dann genau die angekündigte Fläche (nur mit den nativen Regeln, `WorldValues::native_rules`; fehlt das Feld oder ist es 0, trifft er sofort). **Begründung:** Spieler sehen den Schlag kommen und können weichen; vorher traf er im selben Takt, in dem ein Ziel in den Umkreis kam. **Daten:** `data/bosses.json` › `ability.windupSeconds`, `data/enemies.json` › `aoe.windupSeconds`, jeweils ≥ 0 und kleiner als `intervalSeconds`, bei der Flammenspur kleiner als `durationSeconds`.
 
 - Beim Beginn stehen Ort, Radius und Zeit fest. Wer ausholt, steht: kein Schritt, kein Angriff, kein Raub. Der Abstand zweier Schläge bleibt `intervalSeconds`, das Tempo der Phasen verkürzt die Ausholzeit nicht.
 - Betäubung hält die Ausholzeit an. Tod, Flucht, Frieden, Burgfall und ein Phasenwechsel mit neuer Fähigkeit verwerfen den Schlag.

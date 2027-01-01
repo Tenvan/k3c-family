@@ -11,6 +11,7 @@ use serde_json::json;
 
 use crate::economy::nearest;
 use crate::links::{emit, unit_x};
+use crate::skills::{MAIN_SLOTS, SLOTS};
 use crate::state::common::{apply_damage, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::{PlayerCommand, World, WorldValues};
@@ -180,6 +181,7 @@ pub fn grant_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) -> Resul
 /// Trägt den Skill ein; ein aktiver kommt in den ersten freien Slot.
 fn take_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) {
     let active = skill_ref(v, id).is_some_and(|s| s.kind == "active");
+    let most = if v.native_rules { SLOTS } else { MAIN_SLOTS };
     let p = &mut w.players[pi];
     p.skills.push(id.to_string());
     if !active {
@@ -187,7 +189,7 @@ fn take_skill(w: &mut World, v: &WorldValues, pi: usize, id: &str) {
     }
     if let Some(slot) = p.slots.iter_mut().find(|s| s.is_empty()) {
         *slot = id.to_string();
-    } else if p.slots.len() < 4 {
+    } else if p.slots.len() < most {
         p.slots.push(id.to_string());
     }
 }

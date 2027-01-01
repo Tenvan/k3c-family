@@ -2,13 +2,13 @@
 //! Joystick-Schnittstelle von Windows. Die Belegung folgt der Aufschrift: A ist A, auch
 //! wenn es bei Nintendo rechts sitzt statt unten. So passt jede Taste zu den Xbox-Symbolen im Bild.
 
-use crate::input::clamp_axis;
+use crate::input::{FIRST_EXTRA, clamp_axis};
 use crate::{InputState, PadAxis, PadButton, PadKind};
 
 /// Nintendo, Switch Pro Controller.
 const PRO: (u16, u16) = (0x057E, 0x2009);
 /// Tasten in der Reihenfolge der Bits: unten (B), rechts (A), links (Y), oben (X), L, R, ZL, ZR, −, +, Sticks, Home.
-const BUTTONS: [PadButton; 13] = [
+const BUTTONS: [PadButton; FIRST_EXTRA as usize] = [
     PadButton::B,
     PadButton::A,
     PadButton::Y,
@@ -45,7 +45,7 @@ pub struct Report {
 pub fn apply(input: &mut InputState, id: u32, r: &Reading) {
     let pad = input.pad_mut(id);
     pad.kind = PadKind::SwitchPro;
-    pad.extra = r.buttons >> BUTTONS.len() << BUTTONS.len();
+    pad.extra = r.buttons >> FIRST_EXTRA << FIRST_EXTRA;
     for (axis, raw) in STICKS.into_iter().zip(r.axes) {
         pad.set_axis(axis, clamp_axis(axis, (f64::from(raw) - CENTER) / CENTER));
     }

@@ -114,6 +114,7 @@ fn read_pad(p: &k3c_platform::PadState, swapped: bool, ps: &mut PadState) {
     *ps = PadState {
         id: p.id,
         standard: true,
+        extra: p.extra,
         ..Default::default()
     };
     if !ps.standard {

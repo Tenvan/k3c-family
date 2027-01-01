@@ -35,7 +35,7 @@ fn command_sim_clamps() {
             Command {
                 move_: -7.0,
                 attack: true,
-                skill: 5,
+                skill: 11,
                 ..Default::default()
             },
             PlayerCommand {

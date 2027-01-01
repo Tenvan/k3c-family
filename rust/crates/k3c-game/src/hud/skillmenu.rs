@@ -6,6 +6,8 @@
 
 use std::sync::OnceLock;
 
+use k3c_sim::skills::SLOTS;
+
 use super::data::{SkillInfo, line_index, skill_catalog};
 use super::skillplace::neighbour;
 use crate::view::input::Action;
@@ -159,8 +161,8 @@ pub struct SlotView {
     pub cooldown: f64,
 }
 
-/// slot_views liest die Slots 1 bis 4 (fehlende Felder: frei bzw. bereit).
-pub fn slot_views(slots: &[String], cooldowns: &[f64]) -> [SlotView; 4] {
+/// slot_views liest alle Slots (fehlende Felder: frei bzw. bereit).
+pub fn slot_views(slots: &[String], cooldowns: &[f64]) -> [SlotView; SLOTS] {
     std::array::from_fn(|i| SlotView {
         skill: slots.get(i).cloned().unwrap_or_default(),
         cooldown: cooldowns.get(i).map_or(0.0, |c| c.max(0.0)),

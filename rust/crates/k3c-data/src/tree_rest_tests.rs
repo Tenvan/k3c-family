@@ -195,6 +195,11 @@ fn standard_welt_wie_go() {
                 i + 1
             );
         }
+        // B-1584: Der Hafen steht in Rust auf jeder Insel am festen Platz -1, Go kannte -6 und -7
+        if let Some(slot) = island.get_mut("plannedChunks").and_then(|c| c.pointer_mut("/0/0/slot")) {
+            assert_eq!(*slot, -1, "Insel {}", i + 1);
+            *slot = if i == 0 { (-6).into() } else { (-7).into() };
+        }
     }
     // B-1389: Die Flaschenpost gibt es nicht mehr, die eingefrorenen Daten nennen ihre Texte noch.
     same_as_go_ohne("worlds/standard.json", &w, &["/story/bottles"]);

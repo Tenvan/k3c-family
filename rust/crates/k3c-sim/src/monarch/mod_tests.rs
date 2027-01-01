@@ -150,7 +150,11 @@ fn monarch_tier_gating() {
             "{bad}: schon gelernt bzw. unbekannt, trotzdem gelernt"
         );
     }
-    assert_eq!(w.players[pi].slots, ["taunt", "fireball", "shieldBash", "ironWall"]);
+    // B-1582: Der fünfte aktive Skill bekommt seinen eigenen Platz
+    assert_eq!(
+        w.players[pi].slots,
+        ["taunt", "fireball", "shieldBash", "ironWall", "lastStand"]
+    );
 }
 
 #[test]

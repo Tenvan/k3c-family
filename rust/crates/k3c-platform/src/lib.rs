@@ -34,7 +34,7 @@ pub use clock::{Clock, MAX_STEPS, STEP};
 pub use cut::{Cut, Grid};
 pub use headless::{NullCanvas, run_headless, run_headless_on};
 pub use input::{
-    InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadKind, PadState, ScriptEntry, ScriptPad,
+    FIRST_FREE, InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadKind, PadState, ScriptEntry, ScriptPad,
 };
 pub use measure::{Measure, Summary};
 pub use mouse::MouseState;

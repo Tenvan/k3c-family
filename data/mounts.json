@@ -15,7 +15,7 @@
     { "id": "whiteWolf", "sprite": "whiteWolf", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 40,
       "ability": { "type": "chill", "factor": 0.6, "seconds": 1, "range": 5 } },
     { "id": "wolf", "sprite": "wolf", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,
-      "ability": { "type": "scent" } },
+      "ability": { "type": "nightRun", "factor": 1.25 } },
     { "id": "hellhound", "sprite": "hellhound", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,
       "ability": { "type": "embers", "damagePerSecond": 10, "seconds": 4, "radius": 0.8 } },
     { "id": "nightmare", "sprite": "nightmare", "speedFactor": 1.0, "sprintFactor": 1.0, "price": 80,

@@ -102,8 +102,8 @@ pub enum MountAbility {
     Trample { damage: f64, stun_seconds: f64, range: f64 },
     /// Weißer Wolf: Gegner vor ihm laufen mit `factor` ihres Tempos.
     Chill { factor: f64, seconds: f64, range: f64 },
-    /// Reitwolf: Der Reiter kennt die Gegner der ganzen Ebene.
-    Scent {},
+    /// Reitwolf: Nachts läuft er `factor`-mal so schnell, im Schritt wie im Galopp.
+    NightRun { factor: f64 },
     /// Höllenhund: Der Galopp hinterlässt Glut, die nur Gegner verbrennt.
     Embers {
         damage_per_second: f64,
@@ -118,7 +118,7 @@ impl MountAbility {
     /// Sind die Werte brauchbar? Alle größer 0, das Bremsen unter 1, die Erholung mindestens 1.
     fn valid(&self) -> bool {
         match *self {
-            Self::ForestRest { factor } => at_least_one(factor),
+            Self::ForestRest { factor } | Self::NightRun { factor } => at_least_one(factor),
             Self::Heal { per_second, range } => positive(per_second) && positive(range),
             Self::Trample {
                 damage,
@@ -133,7 +133,7 @@ impl MountAbility {
                 seconds,
                 radius,
             } => [damage_per_second, seconds, radius].into_iter().all(positive),
-            Self::Scent {} | Self::TirelessNight {} => true,
+            Self::TirelessNight {} => true,
         }
     }
 }
@@ -259,7 +259,11 @@ mod tests {
                 "\"type\": \"chill\", \"factor\": 0.6",
                 "\"type\": \"chill\", \"factor\": 1",
             ),
-            ("\"type\": \"scent\"", "\"type\": \"gestank\""),
+            (
+                "\"type\": \"nightRun\", \"factor\": 1.25",
+                "\"type\": \"nightRun\", \"factor\": 0.9",
+            ),
+            ("\"type\": \"nightRun\"", "\"type\": \"gestank\""),
             ("\"perSecond\": 1", "\"perSecond\": 0"),
             ("\"1\": \"wolf\"", "\"1\": \"drache\""),
         ] {

@@ -11,6 +11,8 @@ use crate::state::{AreaStrike, Site, World};
 use crate::unit::archer::is_on_tower;
 
 const TICKS: i64 = 21;
+/// Endbosse holen 1,2 s aus (B-1465).
+const END_TICKS: i64 = 36;
 
 /// Miniboss der Tiefe `depth` bei 300, Fähigkeit sofort fällig.
 fn boss(w: &mut World, depth: i64) {
@@ -209,7 +211,7 @@ fn tempo_der_phase_verkuerzt_das_ausholen_nicht_und_neue_faehigkeit_verwirft_es(
     w.enemies[ei].hp = (w.enemies[ei].max_hp * 0.59).floor();
     endboss_phase(&mut w, &v, &mut fight, DT);
     assert!(w.enemies[ei].windup.is_none(), "neue Fähigkeit");
-    // Phase 3 (Tempo 1,5): das Ausholen dauert weiter 0,7 s.
+    // Phase 3 (Tempo 1,5): das Ausholen dauert weiter 1,2 s.
     w.enemies[ei].hp = (w.enemies[ei].max_hp * 0.24).floor();
     endboss_phase(&mut w, &v, &mut fight, DT);
     w.enemies[ei].aoe_in = 0.0;
@@ -220,7 +222,7 @@ fn tempo_der_phase_verkuerzt_das_ausholen_nicht_und_neue_faehigkeit_verwirft_es(
     isl.endboss = Some(fight.clone());
     assert_eq!(boss_ability_of(b, Some(&isl)).r#type, "aoe");
     let mut seen = [None, None];
-    for n in 0..40 {
+    for n in 0..60 {
         w.events.clear();
         w.time += DT;
         endboss_phase(&mut w, &v, &mut fight, DT);
@@ -231,5 +233,46 @@ fn tempo_der_phase_verkuerzt_das_ausholen_nicht_und_neue_faehigkeit_verwirft_es(
             }
         }
     }
-    assert_eq!(seen[1].zip(seen[0]).map(|(s, a)| s - a), Some(TICKS));
+    assert_eq!(seen[1].zip(seen[0]).map(|(s, a)| s - a), Some(END_TICKS));
+}
+
+/// B-1465: Beide Könige stehen im Nahkampf am Endboss, sehen das Ausholen nach 0,25 s und reiten im Galopp davon, einer
+/// links, einer rechts. Beide entkommen jeder Fläche jedes Endbosses.
+#[test]
+fn aus_dem_nahkampf_entkommt_man_jedem_endboss() {
+    use crate::state::PlayerCommand;
+    let v = native();
+    let ends: Vec<_> = v.bosses.end_bosses.iter().collect();
+    assert_eq!(ends.len(), 5);
+    for b in ends {
+        for a in b
+            .phases
+            .iter()
+            .filter_map(|p| p.ability.as_ref())
+            .filter(|a| a.radius > 0.0)
+        {
+            let mut w = crate::building::testutil::day_world();
+            while w.players.len() < 2 {
+                crate::building::testutil::add_player(&mut w);
+            }
+            let mut values = (*crate::world::vals(&w)).clone();
+            values.native_rules = true;
+            w.vals = Some(std::sync::Arc::new(values));
+            let boss = w.hub_x;
+            (w.players[0].x, w.players[1].x) = (boss - 1.5, boss + 1.5);
+            let steps = (a.windup_seconds / DT).round() as i64;
+            for n in 0..steps {
+                let run = |to: f64| PlayerCommand {
+                    move_x: if n as f64 * DT < 0.25 { 0.0 } else { to },
+                    sprint: true,
+                    ..PlayerCommand::default()
+                };
+                crate::world::step(&mut w, &[run(-1.0), run(1.0)], None, DT);
+            }
+            for p in &w.players {
+                let away = (p.x - boss).abs();
+                assert!(away > a.radius, "{}: nur {away:.2} von {} Units", b.id, a.radius);
+            }
+        }
+    }
 }

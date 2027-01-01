@@ -1,5 +1,7 @@
 //! Port von `native/k3c-game/hud/skillmenu_test.go` (Menü-Logik; Texte: `skillname_tests.rs`, `skillpage_tests.rs`).
 
+use k3c_sim::skills::SLOTS;
+
 use super::skillmenu::{MenuState, RESPEC_ID, SlotView, menu_entries, slot_views};
 use crate::view::input::Action::{self, Back, Confirm, Down, Left, Right, SkillMenu};
 
@@ -54,7 +56,7 @@ fn menu_learnable_only_per_simulation() {
 fn slot_views_fill_missing() {
     assert_eq!(
         slot_views(&[], &[]),
-        <[SlotView; 4]>::default(),
+        <[SlotView; SLOTS]>::default(),
         "fehlende Felder: frei und bereit"
     );
     let got = slot_views(&learned(&["taunt", "", "", ""]), &[12.5, -1.0]);

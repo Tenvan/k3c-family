@@ -63,7 +63,11 @@ impl Command {
         } else {
             self.move_.clamp(-1.0, 1.0)
         };
-        let skill = if (0..=4).contains(&self.skill) { self.skill } else { 0 };
+        let skill = if (0..=k3c_sim::skills::SLOTS as i64).contains(&self.skill) {
+            self.skill
+        } else {
+            0
+        };
         PlayerCommand {
             move_x: m,
             sprint: self.sprint,
