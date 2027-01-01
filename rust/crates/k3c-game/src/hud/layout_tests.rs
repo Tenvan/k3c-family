@@ -153,8 +153,8 @@ fn layout_nicht_gezeigt_bleibt_leer() {
     let mut inp: Items = [Size::default(); ITEM_COUNT];
     inp[ITEM_PLAYER] = Size { w: 100.0, h: 20.0 };
     let out = layout_by(&LEAN_ANCHORS, &inp, Rect::new(0.0, 0.0, 800.0, 600.0), &[], 1.0);
-    for id in 0..ITEM_COUNT {
-        assert!(id == ITEM_PLAYER || !out.ok[id], "Element {id} ohne Größe gezeigt");
+    for (id, shown) in out.ok.iter().enumerate() {
+        assert!(id == ITEM_PLAYER || !shown, "Element {id} ohne Größe gezeigt");
     }
 }
 

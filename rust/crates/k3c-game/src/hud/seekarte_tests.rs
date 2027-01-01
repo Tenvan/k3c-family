@@ -108,9 +108,9 @@ fn sea_input_two_players() {
     w.island_switch = Some(open_switch("c")); // die Simulation hat die Wahl übernommen: beide sehen c
     set_world(&mut f, &w);
     h.listen(&f);
-    for p in 0..2 {
+    for (p, seat) in h.seats[..2].iter().enumerate() {
         assert!(
-            h.seats[p].sea.rows[1].nodes[1].chosen && h.seats[p].sea.cursor == 1,
+            seat.sea.rows[1].nodes[1].chosen && seat.sea.cursor == 1,
             "Spieler {} sieht Wahl c",
             p + 1
         );

@@ -162,7 +162,7 @@ fn mean_of(nights: &[NightFigures], from: i64, pick: impl Fn(&NightFigures) -> f
         sum += pick(n) * n.runs as f64;
         runs += n.runs;
     }
-    (runs > 0).then(|| sum / runs as f64)
+    (runs > 0).then_some(sum / runs as f64)
 }
 
 /// Größter Abfall des Überlebens von einer Nacht zur nächsten in Prozentpunkten (vor Nacht 1: 100 %).

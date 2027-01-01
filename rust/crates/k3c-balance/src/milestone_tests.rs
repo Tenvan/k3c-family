@@ -110,8 +110,8 @@ fn diagnose_coop2() {
 /// Die Lage der beiden tiefsten Stufen: Gegner (Boss mit HP), Kämpfer, Monarchen mit Gold (Go: `logTitan`).
 fn log_titan(isl: &k3c_sim::island::Island, tick: i64) {
     let mut line = format!("t{}s", tick / TICK_HZ);
-    for i in isl.stages.len().saturating_sub(2)..isl.stages.len() {
-        let w = &isl.stages[i];
+    let deepest = isl.stages.len().saturating_sub(2);
+    for (i, w) in isl.stages.iter().enumerate().skip(deepest) {
         line += &format!(
             " | S{i} Tag {} K{} Gegner {}",
             w.cycle.day,

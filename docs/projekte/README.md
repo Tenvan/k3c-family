@@ -9,7 +9,6 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | Rang | Projekt | Ziel | Datei |
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
-| 2 | RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Ruht
 
@@ -40,6 +39,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | REL · Release & Betrieb | [REL-release-betrieb.md](REL-release-betrieb.md) |
 | RST · Rust-Engine | [RST-rust-engine.md](RST-rust-engine.md) |
 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
+| RUP · Rust aktuell halten | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 | SKL · Monarch & Skills | [SKL-monarch-skills.md](SKL-monarch-skills.md) |
 | SND · Sound | [SND-sound.md](SND-sound.md) |
 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
