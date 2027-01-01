@@ -1,6 +1,6 @@
 # KOP · Couch-Koop zu dritt: Begleiter der Monarchen
 
-- **Status:** ruht
+- **Status:** erledigt
 - **Rang:** –
 - **Ziel-Tickets:** –
 
@@ -14,7 +14,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 
 | Sprint | Thema | Status |
 |---|---|---|
-| KO1 | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | geplant |
+| KO1 | Begleiter für Spieler 3 und 4: mitreiten und zum anderen Monarchen springen | erledigt |
 
 ## Nicht-Ziele
 

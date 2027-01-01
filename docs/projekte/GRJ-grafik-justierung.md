@@ -1,6 +1,6 @@
 # GRJ · Grafik-Justierung
 
-- **Status:** ruht
+- **Status:** erledigt
 - **Rang:** –
 - **Ziel-Tickets:** B-453
 

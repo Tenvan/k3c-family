@@ -10,14 +10,12 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
 | 2 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | – | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
+| 3 | RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Ruht
 
 | Projekt | Grund | Datei |
 |---|---|---|
-| GRJ · Grafik-Justierung | – | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
-| KOP · Couch-Koop zu dritt: Begleiter der Monarchen | – | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
-| RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Erledigt
 
@@ -30,7 +28,9 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | GEB · Gebäude-Grafik | [GEB-gebaeude-grafik.md](GEB-gebaeude-grafik.md) |
 | GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | [GML-gemalter-look.md](GML-gemalter-look.md) |
 | GRA · Grafik | [GRA-grafik.md](GRA-grafik.md) |
+| GRJ · Grafik-Justierung | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
 | KMP · Kampf, Bosse, Events | [KMP-kampf-bosse-events.md](KMP-kampf-bosse-events.md) |
+| KOP · Couch-Koop zu dritt: Begleiter der Monarchen | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
 | KRT · Kritische Fragen | [KRT-kritische-fragen.md](KRT-kritische-fragen.md) |
 | KSY · Kampfsystem: Portale, aktiver Angriff, Ausrüstung statt Tod, Krone statt HP | [KSY-kampfsystem.md](KSY-kampfsystem.md) |
 | LOK · Lokale Modelle im Studio | [LOK-lokale-modelle-studio.md](LOK-lokale-modelle-studio.md) |
