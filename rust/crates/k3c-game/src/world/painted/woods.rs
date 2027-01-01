@@ -99,8 +99,9 @@ impl Woods {
         self.density.resize(n, 0.0);
         for t in wd.nodes.iter().filter(|t| is_tree(t)) {
             let from = (t.x - REACH).floor().max(0.0) as usize;
-            for i in from..((t.x + REACH).ceil().max(0.0) as usize).min(n) {
-                self.target[i] += (1.0 - (i as f64 + 0.5 - t.x).abs() / REACH).max(0.0) as f32;
+            let to = (t.x + REACH).ceil().max(0.0) as usize;
+            for (i, d) in self.target.iter_mut().enumerate().take(to).skip(from) {
+                *d += (1.0 - (i as f64 + 0.5 - t.x).abs() / REACH).max(0.0) as f32;
             }
         }
         self.target.iter_mut().for_each(|d| *d = (*d / FULL).min(1.0));

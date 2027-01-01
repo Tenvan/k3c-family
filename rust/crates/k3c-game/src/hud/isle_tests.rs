@@ -217,9 +217,9 @@ fn entfallen_gold_vorrat_und_burg() {
 #[test]
 fn entfallen_radar() {
     let (f, h) = night();
-    for p in 0..2 {
+    for (p, seat) in h.seats[..2].iter().enumerate() {
         let marks = island_marks(&f, p);
-        assert_eq!(marks, h.seats[p].radar);
+        assert_eq!(marks, seat.radar);
         use super::super::radar::RadarKind::{Castle, Enemy, Player, Portal};
         let count = |k| marks.iter().filter(|m| m.kind == k).count();
         assert_eq!([Castle, Portal, Enemy, Player].map(count), [1, 2, 4, 2]);

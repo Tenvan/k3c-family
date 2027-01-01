@@ -80,10 +80,10 @@ impl ControlsScreen {
     pub fn fill(&self, lang: &str) {
         let mut p = self.pg.borrow_mut();
         p.reset(&tr(lang, TextKey::Controls));
-        for i in 0..MAX_PLAYERS {
+        for (i, profile) in self.cur.controls.iter().enumerate() {
             p.add(Row {
                 label: tr1(lang, TextKey::Player, &(i + 1).to_string()),
-                value: format!("< {} >", profile_text(lang, &self.cur.controls[i])),
+                value: format!("< {} >", profile_text(lang, profile)),
                 ..Row::default()
             });
         }

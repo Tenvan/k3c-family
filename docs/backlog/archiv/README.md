@@ -1537,3 +1537,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1510](B-1510-regale-nicht-leer-beim-neustart.md) | SIM | Problem | hoch | erledigt | NW21 | Werkstatt hat beim Neustart schon Hämmer im Regal |
 | [B-1582](B-1582-zusatztasten-fuer-faehigkeiten.md) | CLI | Idee | mittel | erledigt | NW22 | Zusatztasten am Controller lösen weitere Fähigkeiten aus |
 | [B-1591](B-1591-eigene-gegner-je-welt.md) | PAP | Idee | hoch | erledigt | TI7 | Eigene Gegner je Welt |
+| [B-1568](B-1568-rust-von-1-99-auf-1-101.md) | INF | Schuld | niedrig | erledigt | RUP1 | Spiel und Werkzeuge bauen mit Rust 1.101 |

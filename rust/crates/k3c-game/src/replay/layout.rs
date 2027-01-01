@@ -32,10 +32,10 @@ pub fn scale(c: &Cell) -> f64 {
 pub fn cells(dst: &mut Vec<Cell>, win: Rectangle, f: &Frame) {
     dst.clear();
     let n = f.seats.len().min(MAX_PLAYERS);
-    for i in 0..n {
+    for (i, seat) in f.seats.iter().enumerate().take(n) {
         let mut c = Cell {
             index: i as i64,
-            player: f.seats[i].player,
+            player: seat.player,
             rect: cell_rect(win, n, i),
             ..Cell::default()
         };

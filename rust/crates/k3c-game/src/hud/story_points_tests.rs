@@ -234,8 +234,8 @@ fn story_events_during_run() {
     f.events = vec![boss(0, "bossSpawned"), boss(1, "bossSpawned")];
     at(&mut h, &mut f, 105.0, LINE_ARR_A, 0.0); // der zweite Eintrag folgt, die Boss-Zeile hängt dahinter, einmal
     f.events.clear();
-    for p in 0..2 {
-        assert_eq!(h.seats[p].story.queue, [entry(LINE_BOSS_A, "")], "Spieler {}", p + 1);
+    for (p, seat) in h.seats[..2].iter().enumerate() {
+        assert_eq!(seat.story.queue, [entry(LINE_BOSS_A, "")], "Spieler {}", p + 1);
     }
     at(&mut h, &mut f, 110.0, LINE_BOSS_A, 0.0);
     at(&mut h, &mut f, 112.5, LINE_BOSS_A, 1.0);

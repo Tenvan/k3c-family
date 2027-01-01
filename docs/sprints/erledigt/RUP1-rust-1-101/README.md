@@ -1,6 +1,6 @@
 # RUP1 · INF · Umstellung auf Rust 1.101
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** RUP
 - **Domäne:** INF
 - **Reife:** Entwurf
@@ -59,6 +59,4 @@ keine
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2027-01-01: AC-01 erfüllt, Nachweis in B-1568 (archiviert). Sim und Balance: nicht nötig, keine Verhaltensänderung.
