@@ -33,7 +33,7 @@ fn frische_insel_hat_nur_schild_haufen_und_drei_landstreicher() {
     let near = w.troops.iter().filter(|t| (t.x - w.hub_x).abs() <= 13.0);
     assert_eq!(near.count(), VAGRANTS.len());
     assert!(w.players.iter().all(|p| p.gold == 0));
-    assert_eq!((w.gold_pile, w.wood_pile), (100, 100));
+    assert_eq!((w.gold_pile, w.wood_pile), (100, 90));
     assert_eq!(w.stock.wood, 0);
     // auch nach einer Weile keine weiteren Plätze und keine Gegner
     run_island(
@@ -114,7 +114,7 @@ fn stand_behaelt_den_anfang() {
     let w = &loaded.stages[0];
     assert!(w.unfounded && w.hub_site.is_none());
     assert_eq!((w.sites.len(), w.sites[0].paid_gold), (1, 1));
-    assert_eq!((w.gold_pile, w.wood_pile, w.heap_left), (100, 100, ALLOWANCE));
+    assert_eq!((w.gold_pile, w.wood_pile, w.heap_left), (100, 90, ALLOWANCE));
 }
 
 #[test]
@@ -243,7 +243,7 @@ fn start_haemmer_je_insel() {
     let mut w = crate::world::testutil::quiet_world();
     w.drops.clear();
     w.unfounded = true;
-    w.start_hammers = Some(0);
+    w.start.hammers = Some(0);
     crate::island::founding::found(&mut w);
     assert!(w.drops.is_empty());
     let v = crate::world::vals(&w);
@@ -290,4 +290,44 @@ fn lager_stehen_fest_je_seite() {
         assert!(w.level.entities.iter().any(|e| e.kind == "recruitCamp" && e.x == c.x));
     }
     assert_eq!(at(&start()), at(&isl));
+}
+
+/// B-1479 AC-02: Ohne Start-Hammer führt der Weg von der Gründung bis zum ersten Hammer in der Werkstatt, gespielt
+/// allein mit Eingaben.
+#[test]
+fn ohne_start_hammer_bis_zur_werkstatt_mit_hammer() {
+    let (data, mut isl) = fresh();
+    isl.stages[0].start.hammers = Some(0);
+    let idle = [PlayerCommand::default(), PlayerCommand::default()];
+    let mut press = idle.clone();
+    press[0].pay = true;
+    let hub = isl.stages[0].hub_x;
+    isl.stages[0].players[0].x = hub + HEAP_OFFSET;
+    run_island(&mut isl, &data, &idle, 5.0);
+    let gold = isl.stages[0].players[0].gold;
+    assert!(gold >= ALLOWANCE, "{gold} Gold vom Haufen");
+    isl.stages[0].players[0].x = hub;
+    for _ in 0..100 {
+        if !isl.stages[0].unfounded {
+            break;
+        }
+        run_island(&mut isl, &data, &press, 0.05);
+    }
+    run_island(&mut isl, &data, &idle, 1.0);
+    let w = &mut isl.stages[0];
+    assert!(!w.unfounded && w.drops.is_empty());
+    let shop = w.sites.iter().position(|s| s.kind == "workshop" && s.state == "built");
+    let shop = shop.expect("Werkstatt steht nach der Gründung");
+    w.players[0].x = w.sites[shop].x;
+    for _ in 0..200 {
+        let s = &isl.stages[0].sites[shop];
+        if s.craft_done > 0.0 || s.hammers > 0 {
+            break;
+        }
+        run_island(&mut isl, &data, &press, 0.05);
+    }
+    run_island(&mut isl, &data, &idle, 60.0);
+    let w = &isl.stages[0];
+    let held = w.troops.iter().filter(|t| t.hammer).count() as i64;
+    assert_eq!(w.sites[shop].hammers + held, 1, "kein Hammer hergestellt");
 }

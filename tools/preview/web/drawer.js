@@ -1,7 +1,6 @@
 // Einzelheiten zu einem Ort oder Gebäude: Code, alle Werte, Fundstelle und ein Feld für Wünsche. Werte sind nur zu sehen.
 
-import { $, el, sendWish } from './data.js';
-import { arrange } from './gallery.js';
+import { $, arrange, el, sendWish } from './data.js';
 import { wishRows } from './wishrow.js';
 
 /** `code` des gezeigten Ortes oder ''. */

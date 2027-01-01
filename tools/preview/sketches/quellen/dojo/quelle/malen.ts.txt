@@ -1,0 +1,13 @@
+// Malt die Entwürfe nach .work/dojo/gemalt: K3C_PAINT_OUT=… bun .work/dojo/quelle/malen.ts [id …]
+import type { Haus } from '../../../tools/paint/assets/houses/sheet';
+import type { Bewegung, Stueck } from '../../../tools/paint/core';
+import { male } from '../../../tools/paint/make';
+if (!process.env.K3C_PAINT_OUT?.includes('.work/dojo')) throw new Error('K3C_PAINT_OUT muss auf .work/dojo zeigen');
+const ruhend = (f: () => Haus): Bewegung => ({ frames: 1, fps: 1, male: () => f().fertig() });
+const bau = (id: string, f: () => Haus): Stueck => ({ id: `skizzen-sengoku/${id}`, bewegungen: { stand: ruhend(f) } });
+const wahl = process.argv.slice(2), alle: Record<string, () => Promise<Stueck[]>> = {
+  dojo: async () => [bau('ninja-dojo', (await import('./dojo')).dojo)],
+  ninja: async () => (await import('./ninja')).stuecke,
+  szene: async () => (await import('./umgebung')).stuecke(),
+};
+for (const k of wahl) for (const st of await alle[k]()) { const t = performance.now(); male('houses-sengoku', st); console.log(st.id, ((performance.now() - t) / 1000).toFixed(1), 's'); }

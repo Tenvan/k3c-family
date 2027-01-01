@@ -41,10 +41,18 @@ impl Packs {
                 self.lost.insert(id.clone());
             }
         }
+        // Fehlt das eigene Bild einer Welt, lädt jede Ebene das gemeinsame nach
+        let worn = |id: &String| self.lost.contains(id) && self.files.stands_for(id).is_some();
+        let bare = self
+            .levels
+            .iter()
+            .filter(|l| l.need.level != level && l.ids.iter().any(worn));
+        let bare: Vec<String> = bare.map(|l| l.need.level.clone()).collect();
         for l in &mut self.levels {
             l.ids.retain(|id| !self.lost.contains(id));
         }
         self.recast(level);
+        bare.iter().for_each(|l| self.recast(l));
         true
     }
 

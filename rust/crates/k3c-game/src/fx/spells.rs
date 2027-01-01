@@ -8,7 +8,7 @@ use k3c_sim::state::{Event as SimEvent, Player, World};
 use super::effects::{num_of, str_of};
 use super::looks::skills;
 use super::spells_light::glows;
-pub use super::spells_recipes::{Act, BOLTS, Hold, Recipe};
+pub use super::spells_recipes::{Act, BOLTS, Hold, RECIPES, Recipe};
 use super::status::{Carrier, Mark, StatusKind};
 use crate::art::spelltime::{Blasts, SpellTime, spell_time};
 use crate::art::{Clip, Painted};

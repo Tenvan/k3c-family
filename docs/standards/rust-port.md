@@ -107,9 +107,9 @@ Fremde Crates stehen mit fester Version (`=`) in `rust/Cargo.toml` › `[workspa
 
 | Crate | Version | Zweck | Freigabe |
 |---|---|---|---|
-| `windows` (Microsoft) | `=0.62.2` (stabil, crates.io 2025-10-06), `default-features = false` (Features je Crate in dessen `Cargo.toml`) | Konsole des Aufrufers und Meldungsfenster `k3c-winconsole` (NW5.7, B-1141) | Ralf, 2026-11-19 (Auftrag RU56; das Cheat-Fenster selbst ist seit B-1400 entfernt) |
+| `windows` (Microsoft) | `=0.62.2` (stabil, crates.io 2025-10-06), `default-features = false` (Features je Crate in dessen `Cargo.toml`) | Konsole des Aufrufers und Meldungsfenster `k3c-winconsole` (NW5.7, B-1141), Joystick-Schnittstelle (B-1575) | Ralf, 2026-11-19 (Auftrag RU56; das Cheat-Fenster selbst ist seit B-1400 entfernt) |
 
-- **Eine Ausnahme für `unsafe`:** `rust/crates/k3c-winconsole/src/` (`attach_parent`: die Konsole des Aufrufers für die Release-EXE, NW5.7; `show_error`: Meldungsfenster bei einem Startfehler, B-1445). Das Crate setzt eigene `[lints]` (`unsafe_code = "deny"`, die clippy-Lints des Workspace), `lib.rs` `#![allow(unsafe_code)]`, jeder `unsafe`-Block trägt einen `// SAFETY:`-Kommentar. Ein Test in `k3c-winconsole/tests/no_unsafe.rs` hält `unsafe` aus dem restlichen Rust-Workspace heraus (bekannte Ausnahmen: die zählenden Test-Allocatoren in `k3c-alloc-probe` und `k3c-platform/tests/alloc.rs`) und verlangt je `unsafe` in diesem Ordner einen `// SAFETY:`-Kommentar in den drei Zeilen davor.
+- **Eine Ausnahme für `unsafe`:** `rust/crates/k3c-winconsole/src/` (`attach_parent`: die Konsole des Aufrufers für die Release-EXE, NW5.7; `show_error`: Meldungsfenster bei einem Startfehler, B-1445; `joystick`: Switch Pro Controller über winmm, B-1575). Das Crate setzt eigene `[lints]` (`unsafe_code = "deny"`, die clippy-Lints des Workspace), `lib.rs` `#![allow(unsafe_code)]`, jeder `unsafe`-Block trägt einen `// SAFETY:`-Kommentar. Ein Test in `k3c-winconsole/tests/no_unsafe.rs` hält `unsafe` aus dem restlichen Rust-Workspace heraus (bekannte Ausnahmen: die zählenden Test-Allocatoren in `k3c-alloc-probe` und `k3c-platform/tests/alloc.rs`) und verlangt je `unsafe` in diesem Ordner einen `// SAFETY:`-Kommentar in den drei Zeilen davor.
 - `k3c-game` bleibt `forbid`; die Konsole des Aufrufers holt es sich über `k3c-winconsole`.
 
 ### § 13 Spielstand-Version

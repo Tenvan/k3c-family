@@ -347,11 +347,26 @@ fn treppe_haelt_die_haelfte_zwei_sekunden() {
         g.frame.seats = seats(&[0, 1]);
         g.sync_levels();
         assert_eq!([g.held(0), g.held(1)], [false, true]);
+        // AC-03: ein Galopp hinab, im Raum der tieferen Ebene
+        let rides = |g: &Game| -> Vec<(i64, String)> {
+            let e = g.frame.events.iter();
+            e.map(|e| (e.stage, e.type_().to_string())).collect()
+        };
+        assert_eq!(rides(&g), [(1, "stairsDown".to_string())]);
+        assert_eq!(g.frame.events[0].data["player"], 1);
         g.frame.clock += STAIR_SECONDS - 0.1;
         g.sync_levels();
         assert!(g.held(1), "vor Ablauf");
         g.frame.clock += 0.2;
         g.sync_levels();
         assert!(!g.held(1), "danach geht sie auf");
+        assert_eq!(rides(&g).len(), 1, "genau einmal je Treppe");
+        g.frame.seats = seats(&[0, 0]);
+        g.sync_levels();
+        assert_eq!(rides(&g)[1..], [(1, "stairsUp".to_string())]);
+        g.load.beside.skip_stairs = true;
+        g.frame.seats = seats(&[0, 1]);
+        g.sync_levels();
+        assert_eq!(rides(&g).len(), 2, "ohne Treppe kein Galopp");
     });
 }

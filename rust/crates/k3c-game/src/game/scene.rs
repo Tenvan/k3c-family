@@ -5,6 +5,7 @@ use super::flags::{FlagSet, Kind, Spec, spec};
 use super::modes::{MODE_FLAGS, Measure};
 use super::script::parse_script;
 use crate::view::MAX_PLAYERS;
+use crate::view::companion::MAX_COMPANIONS;
 use crate::view::input::{Action, Command, DeviceID, DeviceKind};
 use k3c_platform::log;
 
@@ -40,6 +41,8 @@ pub struct Scene {
     pub load: String,
     /// 1 oder 2 (Geräte keys1, pad1)
     pub players: i64,
+    /// Begleiter 0 bis 2 (Spieler 2 und 3 der Eingabe-Folge) an den nächsten Pads (B-1333)
+    pub companions: i64,
     /// Kamera-x je Zelle in Units, NaN = folgt dem Monarchen
     pub cams: Vec<f64>,
     /// Takte, die die Simulation vor dem ersten Bild vorläuft
@@ -52,7 +55,9 @@ pub struct Scene {
 
 /// Die Werte von --menu: main, saves, lobby und licenses ohne Spiel (ein Spiel der Szene endet nach dem Vorlauf mit
 /// Speichern), options und keys über dem Hauptmenü bzw. mit Szene über der Pause, pause über dem stehenden Spiel.
-pub const MENUS: [&str; 8] = ["main", "saves", "options", "lobby", "pause", "isle", "keys", "licenses"];
+pub const MENUS: [&str; 9] = [
+    "main", "saves", "options", "pads", "lobby", "pause", "isle", "keys", "licenses",
+];
 
 /// Args sind die Schalter des Programms.
 #[derive(Clone, Debug, Default)]
@@ -115,15 +120,27 @@ impl Scene {
             })
             .collect()
     }
+
+    /// Die Pads der Begleiter mit ihrem Spieler in der Eingabe-Folge.
+    pub fn companion_devices(&self) -> impl Iterator<Item = (i64, DeviceID)> + use<> {
+        let first = self.players - 1;
+        (0..self.companions).map(move |i| (MAX_PLAYERS as i64 + i, DeviceID::new(DeviceKind::Gamepad, first + i)))
+    }
+
+    /// Ob die Szene einen Spieler `p` hat.
+    fn has_player(&self, p: i64) -> bool {
+        let max = MAX_PLAYERS as i64;
+        p < self.players || (max..max + self.companions).contains(&p)
+    }
 }
 
 /// Nennt die Schalter.
 pub const USAGE: &str = concat!(
-    "k3c-game [--saves <ordner>] [--seed <s> | --load <name> | --flow] [--depth <n>] [--players 1|2] [--cam <x>[,<x>]] ",
-    "[--tick <n>] [--input <p@t=LRSPA1234-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
+    "k3c-game [--saves <ordner>] [--seed <s> | --load <name> | --flow] [--depth <n>] [--players 1|2] [--companions 0|1|2] [--cam <x>[,<x>]] ",
+    "[--tick <n>] [--input <p@t=LRSPA1234W-|a:aktion,…>] [--menu main|saves|options|lobby|pause|isle|keys|licenses] [--size <B>x<H>] ",
     "[--shots <ordner> [--count <n>] [--every <takte>] [--at <t>,…] [--gpu]] ",
     "[--measure <s> [--warmup <s>] [--report <datei>] [--novsync]] ",
-    "[--grafik <ordner>] [--stats] [--stall] [--film an|aus|kulisse]"
+    "[--grafik <ordner>] [--stats] [--stall] [--film an|aus|kulisse|<welt>]"
 );
 
 /// Die Schalter der Szene (Go: `newFlagSet`; `saves` bekommt `def_saves` als Standard).
@@ -137,6 +154,7 @@ const BASE_FLAGS: &[Spec] = &[
     spec("depth", Kind::Int, "0"),
     spec("load", Kind::Str, ""),
     spec("players", Kind::Int, "2"),
+    spec("companions", Kind::Int, "0"),
     spec("cam", Kind::Str, ""),
     spec("tick", Kind::Int, "0"),
     spec("input", Kind::Str, ""),
@@ -181,6 +199,7 @@ fn collect(fs: &FlagSet) -> (Args, RawArgs) {
             depth: fs.int("depth"),
             load: fs.str("load").to_string(),
             players: fs.int("players"),
+            companions: fs.int("companions"),
             tick: fs.int("tick"),
             menu: fs.str("menu").to_string(),
             ..Scene::default()
@@ -242,7 +261,7 @@ impl Args {
         if !self.scene.direct()
             && !self.flow
             && !film
-            && ((shots && menu.is_empty()) || menu == "pause" || menu == "isle")
+            && ((shots && menu.is_empty()) || self.film.world().is_some() || menu == "pause" || menu == "isle")
         {
             self.scene.seed = "k3c".to_string(); // Aufnahme einer Szene bzw. der Pause braucht ein Spiel
         }
@@ -258,6 +277,11 @@ impl Args {
         let max = MAX_PLAYERS as i64;
         if s.players < 1 || s.players > max {
             Err(format!("🚫 --players 1 bis {max}, nicht {}", s.players))
+        } else if !(0..=MAX_COMPANIONS as i64).contains(&s.companions) {
+            Err(format!(
+                "🚫 --companions 0 bis {MAX_COMPANIONS}, nicht {}",
+                s.companions
+            ))
         } else if !s.seed.is_empty() && !s.load.is_empty() {
             Err("🚫 --seed und --load schließen sich aus".to_string())
         } else if !s.load.is_empty() && !is_save_name(&s.load) {
@@ -282,7 +306,7 @@ impl Args {
             return Err(format!("🚫 --count 1 bis {MAX_SHOTS}, --every ab 1"));
         }
         for h in &self.scene.script {
-            if h.player >= self.scene.players {
+            if !self.scene.has_player(h.player) {
                 return Err(format!(
                     "🚫 --input: Spieler {} bei {} Spielern",
                     h.player, self.scene.players

@@ -9,6 +9,7 @@ use super::save_tests::{Env, fixture};
 use super::save_v3::{parse_island_v2, restore_pool};
 use super::testutil::*;
 use super::{Island, IslandSave, add_island_player, step_island};
+use crate::monarch::{available_points, can_learn, grant_skill};
 use crate::state::World;
 use crate::state::save::HubSave;
 
@@ -243,4 +244,31 @@ fn island_save_v3_spaeter_beitritt() {
         p.skills.len() as i64 + available_points(&isl.stages[0], pi),
         isl.skill_pool
     );
+}
+
+/// B-1588: Ein Skill aus dem Cheat-Menü braucht weder Punkte noch Voraussetzungen, kostet keinen Punkt, und der Spielstand
+/// lädt danach weiter, auch wenn schon einer gelernt ist.
+#[test]
+fn geschenkte_skills_kosten_nichts_und_laden() {
+    let data = test_data();
+    let mut isl = must_island(&data, "geschenkt", &[0]);
+    let pi = add_island_player(&mut isl, 0);
+    add_island_pool(&mut isl, 0, 1);
+    must_learn(&mut isl.stages[0], pi, &["taunt"]);
+    let v = isl.values().clone();
+    let w = &mut isl.stages[0];
+    assert!(can_learn(w, &v, pi, "ironWall").is_err(), "sonst gesperrt");
+    for id in ["ironWall", "taunt", "ironWall"] {
+        assert_eq!(grant_skill(w, &v, pi, id), Ok(()), "{id}");
+    }
+    assert!(grant_skill(w, &v, pi, "gibtEsNicht").is_err());
+    assert_eq!(w.players[pi].skills, ["ironWall", "taunt"]);
+    assert_eq!(available_points(w, pi), 0, "nur „taunt“ zählt");
+    for s in &v.skills.list {
+        grant_skill(w, &v, pi, &s.id).expect("alle Skills");
+    }
+    let skills = w.players[pi].skills.clone();
+    assert_eq!(skills.len(), v.skills.list.len());
+    let back = load_island(&data, &save_json(&isl, "2026-12-31T00:00:00Z"));
+    assert_eq!(back.stages[0].players[0].skills, skills);
 }

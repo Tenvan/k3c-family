@@ -1,0 +1,7 @@
+import { baue } from './szene';
+import { weltdatei } from './welt';
+const datei = await weltdatei('nil');
+baue({ datei, ton: 'evening', sonne: [905, 250], wald: (x) => Math.max(0, Math.min(1, (x - 1430) / 260)),
+  baeume: [{ row: 'front', x: 1850, nr: 1 }, { row: 'front', x: 1640, nr: 2 }, { row: 'mid', x: 1740, nr: 1 }, { row: 'mid', x: 1530, nr: 3 }, { row: 'deep', x: 1450, nr: 1 }, { row: 'deep', x: 1690, nr: 3 }, { row: 'lone', x: 28, nr: 1 }],
+  dinge: [{ id: 'gebaeude-nil/burg', bew: 'stand.s3', x: 440, lage: 'hinten' }, { id: 'gebaeude-nil/turm', bew: 'stand.s3', x: 1330, lage: 'hinten' }, { id: 'gebaeude-nil/mauer', bew: 'stand.s3', x: 1445, lage: 'hinten' }, { id: 'figuren/monarch-kamel', x: 1010, lage: 'weg', y: 632 }],
+  aus: '.work/welten/nil-zielbild.png' });

@@ -5,7 +5,8 @@ import type { Abb, P2 } from '../king/chain';
 import { TAU } from '../king/measures';
 import { zuegelAbb, type Haltung } from '../king/pose';
 import type { Teil } from '../king/sheet';
-import type { Lampe, Leuchten } from './beast';
+import type { Leuchten } from '../mounts-worlds/glow';
+import type { Lampe } from './beast';
 import type { Hund } from './caninePose';
 import { feuer, funken, GLUTTON, type Zunge } from './flame';
 import { kopfAbb } from './wolfHead';
@@ -68,14 +69,14 @@ export function glutrisse(l: Leuchten, k: Hund): void {
   }
   augen(l, k);
 }
-/** Ein Bildpunkt: verkohlter Rand, Rotglut, heller Kern je nach Hitze, warmer Hof. */
+/** Ein Bildpunkt, über das Fell gelegt: verkohlter Rand, Rotglut, heller Kern je nach Hitze, warmer Hof. */
 function fugenpunkt(f: Float32Array, g: Float32Array, i: number, d: number, h: number): void {
   const b = 1.4 + 6.6 * h, innen = glatt(b, b * 0.35, d), rand = glatt(b * 2, b, d) * 0.6, a = Math.max(innen, rand), c = mix3([0.05, 0.02, 0.02], mix3(ROT, mix3(GLUT, KERN, klemme(h * 2.1 - 0.75)), glatt(0.25, 0.95, innen * (0.55 + h))), innen), hof = glatt(b * 4.5, 0, d) * h;
   for (let e = 0; e < 3; e++) {
-    f[i + e] = c[e] * a;
+    f[i + e] = c[e] * a + f[i + e] * (1 - a);
     g[i + e] += GLUT[e] * hof * 0.42;
   }
-  f[i + 3] = a;
+  f[i + 3] = a + f[i + 3] * (1 - a);
 }
 function augen(l: Leuchten, k: Hund): void {
   const { farbe, glut, imBild, mass } = l, H = kopfAbb(k, ...KOPFMASS), s = puls(k, 0), [mx, my] = imBild(...H(140, 66));
@@ -114,8 +115,8 @@ export function umglut(l: Leuchten, k: Hund): void {
   });
 }
 /** Zügel über den Fugen: Der Riemen liegt vor der Glut und bekommt von ihr eine warme Kante. */
-export function glutzuegel(l: Leuchten, h: Haltung): void {
-  const Z = zuegelAbb(h, 0), linie = (d: number, w: number): Gl[] => ([[1006, 408], [900, 396], [800, 366], [742, 338]] as P2[]).map(([x, y]): Gl => { const [X, Y] = l.imBild(...Z(x, y + d)); return [X, Y, w * l.mass]; });
+export function glutzuegel(l: Leuchten, h: Haltung, los: number): void {
+  const Z = zuegelAbb(h, los), linie = (d: number, w: number): Gl[] => ([[1006, 408], [900, 396], [800, 366], [742, 338]] as P2[]).map(([x, y]): Gl => { const [X, Y] = l.imBild(...Z(x, y + d)); return [X, Y, w * l.mass]; });
   zug(l.farbe, linie(1.6, 4.6), () => [0.62, 0.24, 0.07]);
   zug(l.farbe, linie(-0.6, 3.6), () => [0.07, 0.045, 0.04]);
 }

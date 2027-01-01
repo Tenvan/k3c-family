@@ -111,6 +111,10 @@ pub struct Row {
     /// Chunk-Art, in der allein die Zeile gilt; leer = überall. Setzt der Leser aus `places`.
     #[serde(skip)]
     pub chunk: String,
+    /// Gegenden, in denen die Zeile gilt; leer = überall. `mask` hält sie als Bits in der Folge von `regions` der Ebene.
+    pub regions: Vec<String>,
+    #[serde(skip)]
+    pub mask: u32,
 }
 
 impl Default for Row {
@@ -164,6 +168,8 @@ impl Default for Row {
             roots: String::new(),
             list: None,
             chunk: String::new(),
+            regions: Vec::new(),
+            mask: 0,
         }
     }
 }
@@ -300,6 +306,22 @@ pub(crate) fn place_rows(chunk: &str, raw: Vec<Value>) -> Result<Vec<Row>, Strin
     for (i, r) in out.iter_mut().enumerate().filter(|_| chunk != "lava") {
         r.check_place().map_err(|e| format!("{name}[{i}].{e}"))?;
         chunk.clone_into(&mut r.chunk);
+    }
+    Ok(out)
+}
+
+/// Liest die Zeilen eines Wahrzeichens (B-1394): nur Orte, jede hält Abstand (`clear`).
+pub(crate) fn landmark_rows(name: &str, raw: Vec<Value>) -> Result<Vec<Row>, String> {
+    let name = format!("landmarks.{name}");
+    let out = rows(&name, raw, false)?;
+    if out.is_empty() {
+        return Err(format!("{name}: die Liste ist leer"));
+    }
+    for (i, r) in out.iter().enumerate() {
+        r.check_place().map_err(|e| format!("{name}[{i}].{e}"))?;
+        if r.kind != Kind::Place {
+            return Err(format!("{name}[{i}].kind: hier geht nur place"));
+        }
     }
     Ok(out)
 }

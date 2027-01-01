@@ -9,8 +9,10 @@ use serde_json::Value;
 
 use crate::painted_light::rising;
 pub use crate::painted_light::{Light, LightKind, Shade, ShadeFrom, WaterLook};
+pub use crate::painted_regions::{BACKDROP, Mood, Region};
+use crate::painted_regions::{assign, check as check_regions};
 pub use crate::painted_rows::{Art, From, Glow, Kind, Light as RowLight, Row, Shine, Span, Stage, Stand, Tint, When};
-use crate::painted_rows::{place_rows, rows};
+use crate::painted_rows::{landmark_rows, place_rows, rows};
 pub use crate::painted_tones::{Palette, RAMP_LEN, RAMP_NAMES, RAMPS, Rgb, SKY, Strengths};
 use crate::painted_tones::{ToneRow, palette};
 use crate::{Fehler, decode};
@@ -32,7 +34,17 @@ pub fn is_level(level: &str) -> bool {
     PAINTED_LEVELS.contains(&level)
 }
 
-/// Name der Datei einer Ebene unter data/.
+/// Welten mit eigener Oberwelt: Ihre Tabelle `data/painted/<welt>.json` gilt dort statt der des Walds (B-1417).
+pub const WORLD_SURFACES: [&str; 3] = ["britannien", "nil", "sengoku"];
+
+/// Name der Tabelle, nach der die Ebene `level` in der Welt `world` gemalt wird: die der Ebene oder an der Oberfläche die der
+/// Welt.
+pub fn sheet_of<'a>(level: &'a str, world: &str) -> &'a str {
+    let own = WORLD_SURFACES.iter().find(|w| **w == world);
+    own.filter(|_| level == FOREST).map_or(level, |w| *w)
+}
+
+/// Name der Datei einer Ebene oder Welt unter data/.
 pub fn file(level: &str) -> String {
     format!("painted/{level}.json")
 }
@@ -73,6 +85,10 @@ struct FileRow {
     lamps: Vec<Value>,
     #[serde(default)]
     places: BTreeMap<String, Vec<Value>>,
+    #[serde(default)]
+    regions: Vec<Region>,
+    #[serde(default)]
+    landmarks: BTreeMap<String, Vec<Value>>,
 }
 
 /// Striche des Wassers, wenn die Ebene keine eigenen nennt.
@@ -116,6 +132,10 @@ pub struct Painted {
     pub rows: Rows,
     /// Orte je Chunk-Art; eine leere Liste heißt: bewusst ohne.
     pub places: BTreeMap<String, Vec<Row>>,
+    /// Gegenden (B-1393); leer = überall gleich.
+    pub regions: Vec<Region>,
+    /// Wahrzeichen der Spielebene (B-1394) nach Namen.
+    pub landmarks: BTreeMap<String, Vec<Row>>,
 }
 
 /// Prüft, ob die Arten einer Liste zu Hauptlicht und Bäumen der Ebene passen; der Fehler nennt die Zeile.
@@ -185,6 +205,32 @@ fn lists(f: &mut FileRow) -> Result<(Rows, BTreeMap<String, Vec<Row>>), String> 
     Ok((out, places))
 }
 
+/// Liest die Wahrzeichen.
+fn landmarks(f: &mut FileRow) -> Result<BTreeMap<String, Vec<Row>>, String> {
+    let all = std::mem::take(&mut f.landmarks).into_iter();
+    all.map(|(k, l)| landmark_rows(&k, l).map(|l| (k, l))).collect()
+}
+
+/// Prüft die Gegenden und trägt sie in die Zeilen ein; Ufer und Fluss gelten überall.
+fn regions(all: &[Region], rows: &mut Rows, places: &mut BTreeMap<String, Vec<Row>>) -> Result<(), String> {
+    check_regions(all)?;
+    for (name, l) in [
+        ("far", &mut rows.far),
+        ("rows.mid", &mut rows.mid),
+        ("rows.near", &mut rows.near),
+        ("rows.path", &mut rows.path),
+        ("rows.over", &mut rows.over),
+        ("ground", &mut rows.ground),
+        ("front", &mut rows.front),
+        ("lamps", &mut rows.lamps),
+    ] {
+        assign(name, l, all)?;
+    }
+    places
+        .iter_mut()
+        .try_for_each(|(k, l)| assign(&format!("places.{k}"), l, all))
+}
+
 impl Rows {
     /// Alle Listen mit ihrem Ort in der Datei.
     pub fn lists(&self) -> [(&'static str, &Vec<Row>); 8] {
@@ -229,7 +275,9 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
         ));
     }
     let river = river(&mut f).map_err(fail)?;
-    let (rows, places) = lists(&mut f).map_err(fail)?;
+    let (mut rows, mut places) = lists(&mut f).map_err(fail)?;
+    let landmarks = landmarks(&mut f).map_err(fail)?;
+    regions(&f.regions, &mut rows, &mut places).map_err(fail)?;
     Ok(Painted {
         keys,
         light: f.light,
@@ -240,6 +288,8 @@ pub fn load(level: &str, raw: &str) -> Result<Painted, Fehler> {
         river,
         rows,
         places,
+        regions: f.regions,
+        landmarks,
     })
 }
 
@@ -281,7 +331,8 @@ impl Painted {
         let all = lists
             .iter()
             .flat_map(|(_, l)| l.iter())
-            .chain(self.places.values().flatten());
+            .chain(self.places.values().flatten())
+            .chain(self.landmarks.values().flatten());
         let mut out: Vec<String> = all
             .chain(&self.rows.under)
             .flat_map(Row::names)

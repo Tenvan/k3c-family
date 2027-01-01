@@ -51,6 +51,10 @@ pub trait Screen {
     fn update(&mut self, input: &Input, s: &mut dyn Session) -> Step;
     /// `c` = Fenster-Zelle
     fn draw(&self, dst: &mut dyn Canvas, f: &Frame, c: &Cell);
+    /// Die Seite zeigt jede Controller-Taste nur an (Controller-Info): dann schaltet der Stick-Klick kein Vollbild um.
+    fn holds_pads(&self) -> bool {
+        false
+    }
 }
 
 /// Eine Zeile der Seite „Lage der Insel“; `goods` = Vorrat (rechte Hälfte), sonst Insel.

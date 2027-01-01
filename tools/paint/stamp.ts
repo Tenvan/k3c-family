@@ -2,6 +2,7 @@
 // - `quelle`: die Quellgruppe (Ordner unter assets/); daraus schnürt das Spiel die Pakete je Ebene.
 // - `treffer` je Bewegung, Sekunden ab Bild 0: wann ein Schlag trifft, ein Geschoss die Hand verlässt oder ein Ruf seinen Höhepunkt
 //   hat; das Spiel steigt passend in die Bewegung ein. Unten steht das Bild (ab 0).
+// - `maske` je Bewegung: Die Deckkraft der Normalen trägt den Stoff in Spielerfarbe (assets/king/mask.ts, B-1373).
 // Das steht bewusst nicht in make.ts: Die Datei geht in den Mal-Schlüssel ein, eine Änderung malte alle Blätter neu.
 // Der Maler (`main.ts`) trägt sie bei jedem Lauf auch auf aktuellen Blättern nach. Nur nachtragen, ohne zu malen: `bun tools/paint/stamp.ts [gruppe | gruppe/id] …`
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,9 +36,36 @@ export const TREFFER: Record<string, Record<string, number>> = {
   'gegner/moorgeist': { angriff: 7 },
   'gegner/skorpion': { angriff: 5 },
   'gegner/mumie': { angriff: 7 },
+  'gegner/kappa': { angriff: 5 },
+  'gegner/ronin': { angriff: 5 },
+  'gegner/tengu': { angriff: 8 },
+  'gegner/schattenkrieger': { angriff: 5 },
+  'gegner/schattenmeister': { angriff: 5 },
+  'gegner/knochensamurai': { angriff: 6 },
+  'gegner/laternengeist': { angriff: 7 },
+  'gegner/oni': { angriff: 7 },
+  'gegner/yurei': { angriff: 7 },
+  'gegner/wegelagerer': { angriff: 5 },
+  'gegner/sachsenkrieger': { angriff: 5 },
+  'gegner/wildeber': { angriff: 5 },
+  'gegner/schwarzer-hund': { angriff: 5 },
+  'gegner/huegelgrabkrieger': { angriff: 6 },
+  'gegner/schlachtenrabe': { angriff: 7 },
+  'gegner/gruener-ritter': { angriff: 7 },
+  'gegner/grabraeuber': { angriff: 5 },
+  'gegner/schakalkrieger': { angriff: 5 },
+  'gegner/krokodilschuetze': { angriff: 8 },
+  'gegner/koenigsskorpion': { angriff: 5 },
+  'gegner/grabwaechter': { angriff: 6 },
+  'gegner/seelenvogel': { angriff: 7 },
+  'gegner/steinwaechter': { angriff: 7 },
+  'gegner/skarabaeen': { angriff: 6 },
 };
 
-interface Bewegung { frames: number; fps: number; treffer?: number }
+/** Reiter und ihre Gesten, Begleiter (B-1333); die Krone hat keinen Stoff. */
+const maskiert = (id: string, bewegung: string) => /^figuren\/((nil|sengoku|britannien)-)?(monarch|gesten|begleiter)/.test(id) && !bewegung.includes('+');
+
+interface Bewegung { frames: number; fps: number; treffer?: number; maske?: boolean }
 interface Manifest { quelle?: string; animationen: Record<string, Bewegung> }
 
 /** Stempelt das Manifest von `id` aus der Quellgruppe `quelle`. `false`: nichts zu tun, auch wenn das Stück noch nicht gemalt ist. */
@@ -50,6 +78,8 @@ export function stemple(quelle: string, id: string): boolean {
     const bild = TREFFER[id]?.[name];
     if (bild === undefined) delete b.treffer;
     else b.treffer = Math.round((bild / b.fps) * 1000) / 1000;
+    if (maskiert(id, name)) b.maske = true;
+    else delete b.maske;
   }
   const neu = `${JSON.stringify(m, null, 1)}\n`, neben = `${datei}.neu-${process.pid}`;
   if (neu === alt) return false;

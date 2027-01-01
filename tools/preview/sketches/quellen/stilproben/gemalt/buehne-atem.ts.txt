@@ -1,0 +1,12 @@
+// Die drei Leute am Lagerfeuer: gemalte Blätter, die atmen und ihr Gewicht verlagern. Verschoben wird zeilenweise, die Füße stehen fest.
+import { Bild, glatt } from '../lib'; import type { Mensch } from './buehne-lager'; import { kreis } from './buehne-leben'; import type { Stand } from './buehne-licht';
+/** Neigung (Punkte am Scheitel), Atem (Anteil der Höhe), Umläufe je 6 s, Phase, ab welcher Höhe sich etwas bewegt. */
+const ART = [{ neig: 2.2, atem: 0.013, n: 1, ph: 0, ab: 0.08 }, { neig: 1.7, atem: 0.012, n: 1, ph: 0.35, ab: 0.3 }, { neig: 1.3, atem: 0.012, n: 1, ph: 0.62, ab: 0.34 }];
+/** Catmull-Rom statt linear, damit der Pinselstrich scharf bleibt. */
+const g = (f: number): [number, number, number, number] => [((-0.5 * f + 1) * f - 0.5) * f, (1.5 * f - 2.5) * f * f + 1, ((-1.5 * f + 2) * f + 0.5) * f, (0.5 * f - 0.5) * f * f];
+export function verforme(b: Bild, fy: number, weg: (x: number, h: number) => [number, number], rand = 4): Bild {
+  const W = b.w + rand * 2, o = new Bild(W, b.h), Q = b.d; for (let y = 0; y < b.h; y++) { const h = Math.max(0, (fy - y) / fy); for (let x = 0; x < W; x++) { const [dx, dy] = weg(x - rand, h), sx = x - rand - dx, sy = y - dy, x0 = Math.floor(sx), y0 = Math.floor(sy); if (x0 < -2 || x0 > b.w || y0 < -2 || y0 > b.h) continue; const gx = g(sx - x0), gy = g(sy - y0); let r = 0, gr = 0, u = 0, a = 0; for (let j = 0; j < 4; j++) { const Y = y0 + j - 1; if (Y < 0 || Y >= b.h || !gy[j]) continue; for (let i = 0; i < 4; i++) { const X = x0 + i - 1; if (X < 0 || X >= b.w) continue; const k = (Y * b.w + X) * 4, w = gx[i] * gy[j]; r += Q[k] * w; gr += Q[k + 1] * w; u += Q[k + 2] * w; a += Q[k + 3] * w; } } if (a <= 0.003) continue; const i = (y * W + x) * 4; a = Math.min(1, a); o.d[i] = Math.max(0, r); o.d[i + 1] = Math.max(0, gr); o.d[i + 2] = Math.max(0, u); o.d[i + 3] = a; } } return o;
+}
+export function leuteStaende(leute: Mensch[], t: number, feuer: number): Stand[] {
+  return leute.map((m, i) => { const A = ART[i], s = kreis(t, A.n, A.ph) * 0.75 + kreis(t, A.n * 2, A.ph + 0.2) * 0.25, at = 0.5 + 0.5 * kreis(t, 2, A.ph + 0.1), b = verforme(m.bild, m.fy, (_x, h) => { const k = glatt(A.ab, 1, h); return [A.neig * k * s, -m.fy * A.atem * k * at]; }); if (feuer !== 1) for (let k = 0; k < b.d.length; k += 4) { b.d[k] *= 1 + (feuer - 1) * 0.5; b.d[k + 1] *= 1 + (feuer - 1) * 0.38; b.d[k + 2] *= 1 + (feuer - 1) * 0.2; } return { f: { bild: b, fx: m.fx + 4, fy: m.fy }, x: m.x, y: 626, spiegel: false }; });
+}

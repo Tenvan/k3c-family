@@ -106,6 +106,67 @@ fn menu_sounds_are_the_painted_ones() {
     assert_eq!(seen, 10, "sechs Klänge, der Zeiger in fünf Fassungen");
 }
 
+/// Klang eines Ereignisses beim Planer, ohne Gerät.
+fn heard(data: serde_json::Value) -> Vec<String> {
+    let e = Event {
+        data: data.as_object().unwrap().clone(),
+        ..Event::default()
+    };
+    let f = crate::view::frame::Frame {
+        events: vec![e],
+        ..Default::default()
+    };
+    let mut p = super::mix::Planner::new(std::sync::Arc::new(real_register()));
+    p.plan(&f).effects.iter().map(|r| r.slot.to_string()).collect()
+}
+
+// B-1430/AC-02, B-1485: Jede Handlung mit Münzen klingt anders, auch der Wurf auf den Boden; alle Klänge sind da.
+#[test]
+fn every_coin_action_has_its_own_sound() {
+    let cases = [
+        (json!({"type": "coinPickup", "player": 0}), "sfx:coin"),
+        (json!({"type": "coinDrop", "player": 0, "x": 3.0}), "sfx:coinDrop"),
+        (json!({"type": "coinGive", "player": 0, "to": "site"}), "sfx:coinPay"),
+        (
+            json!({"type": "coinGive", "player": 0, "to": "recruit"}),
+            "sfx:coinRecruit",
+        ),
+        (json!({"type": "coinGive", "player": 0, "to": "offer"}), "sfx:coinGive"),
+        (
+            json!({"type": "coinGive", "player": 0, "to": "merchant"}),
+            "sfx:coinGive",
+        ),
+        (json!({"type": "mountBought", "player": 0}), "sfx:coinPile"),
+    ];
+    let files = real_register().effects;
+    for (data, slot) in cases {
+        assert_eq!(heard(data.clone()), [slot], "{data}");
+        assert!(files[slot].starts_with("audio/selbst-erzeugt-muenze"), "{slot}");
+    }
+}
+
+// B-1554: Banner aufnehmen, Banner ablegen und der Angriffsruf klingen, jedes für sich.
+#[test]
+fn banner_and_attack_call_are_heard() {
+    let events = [
+        (
+            json!({"type": "bannerTaken", "player": 0, "side": 1}),
+            "sfx:bannerTaken",
+        ),
+        (json!({"type": "bannerReturned", "player": 0}), "sfx:bannerBack"),
+        (
+            json!({"type": "attackOrdered", "side": 1, "groups": 2}),
+            "sfx:attackCall",
+        ),
+    ];
+    let files = real_register().effects;
+    let mut own = std::collections::BTreeSet::new();
+    for (data, slot) in events {
+        assert_eq!(heard(data), [slot]);
+        assert!(own.insert(files[slot].clone()), "{slot} teilt sich seine Datei");
+    }
+}
+
 // Volles Schiff: das Klopfen „Abgelehnt“ statt der Warnglocke, nur in der Nähe zu hören.
 #[test]
 fn a_full_ship_knocks_like_a_refusal() {
@@ -244,4 +305,20 @@ fn duck_gain_ramps_and_extends() {
     assert_eq!(w2.start, w.start, "laufende Absenkung wird verlängert");
     assert!(w2.end > w.end);
     assert_eq!(duck_gain(w2.end + DEFAULT_DUCK.release + 0.1, &w2), 1.0);
+}
+
+// B-1418: Der Versuch am Schwert im Stein klingt je nach Ausgang, beide Klänge haben eine Datei.
+#[test]
+fn schwertzug_klingt_nach_seinem_ausgang() {
+    let pull = |won: bool| {
+        let data = serde_json::json!({"type": "swordPull", "won": won, "x": 1});
+        let data = data.as_object().unwrap().clone();
+        pull_slot(&Event {
+            data,
+            ..Event::default()
+        })
+    };
+    assert_ne!(pull(true), pull(false));
+    let files = real_register().effects;
+    assert!(files.contains_key(pull(true)) && files.contains_key(pull(false)));
 }

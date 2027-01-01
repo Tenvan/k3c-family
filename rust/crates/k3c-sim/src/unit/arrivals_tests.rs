@@ -205,13 +205,14 @@ fn wild_places(w: &World) -> Vec<(f64, f64)> {
         .collect()
 }
 
+/// B-1587: In keiner Welt kommt über den Tag jemand nach, erst am Morgen sind es wieder zwei.
 #[test]
-fn andere_welten_behalten_den_nachwuchs_je_lager() {
+fn jede_welt_schickt_zwei_landstreicher_am_tag() {
     let data = data();
     let rules = test_rules(&data);
     let dir = Source::Dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"));
     let lookup = |id: &str| load_world(&dir, id, &data, &rules);
-    for id in ["britannien", "nil", "sengoku"] {
+    for id in ["standard", "britannien", "nil", "sengoku"] {
         let world = lookup(id).expect("Welt");
         let world = resolve_world(&world, &dir, &data, &rules, &lookup).expect("Werte");
         let v = world.values.expect("Wertesatz");
@@ -222,6 +223,8 @@ fn andere_welten_behalten_den_nachwuchs_je_lager() {
         };
         spawn_vagrant(&mut w, 0.0, 0.0);
         step_camps(&mut w, &v, v.economy.recruit_camp.respawn_seconds + 1.0);
-        assert_eq!(waiting(&w), 2, "{id}: Nachwuchs nach Zeit");
+        assert_eq!(waiting(&w), 1, "{id}: kein Nachwuchs nach Zeit");
+        crate::unit::arrivals::arrive_at_dawn(&mut w, &v);
+        assert_eq!(waiting(&w), 2, "{id}: am Morgen");
     }
 }

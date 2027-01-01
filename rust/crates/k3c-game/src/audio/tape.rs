@@ -265,9 +265,10 @@ pub fn loaded(reg: &Arc<Register>, reel: &Rc<RefCell<Reel>>) -> Device {
         ..Mix::default()
     });
     let long = reg.effects.iter().filter(|(s, _)| super::bank::in_background(s));
-    let mut files: Vec<(&String, usize)> = long.map(|(_, f)| (f, 0)).collect();
-    files.extend(reg.music.values().map(|f| (f, 1)));
-    files.extend(reg.ambient.values().map(|f| (f, 2)));
+    let mut files: Vec<(&str, usize)> = long.map(|(_, f)| (f.as_str(), 0)).collect();
+    files.extend(super::voice::all().map(|v| (v.2, 0)));
+    files.extend(reg.music.values().map(|f| (f.as_str(), 1)));
+    files.extend(reg.ambient.values().map(|f| (f.as_str(), 2)));
     for (file, track) in files {
         d.store.keep(file);
         let mut wait = 0;

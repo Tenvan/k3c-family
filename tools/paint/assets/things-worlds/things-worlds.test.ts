@@ -7,6 +7,7 @@ import { stuecke as feste } from '../stronghold';
 import { stuecke as dinge } from '../things';
 import { TON } from './flood';
 import { stuecke } from './index';
+import { pagodenturm } from './pagoda';
 import { NEIGUNG } from './weather';
 
 const alle = [...haeuser, ...feste, ...dinge], finde = (liste: Stueck[], id: string): Stueck => {
@@ -16,7 +17,7 @@ const alle = [...haeuser, ...feste, ...dinge], finde = (liste: Stueck[], id: str
 };
 const LICHTER = ['fackel', 'laterne', 'schale'].flatMap((art) => ['sengoku', 'nil', 'britannien'].map((welt): [string, string] => [`objekte/licht-${art}-${welt}`, `objekte/licht-${art}-standard`]));
 /** Gegenstück und gemaltes Vorbild. */
-const PAARE: [string, string][] = [['gebaeude-paper/pagode', 'gebaeude-paper/turm'], ['gebaeude-paper/rundhaus', 'gebaeude-paper/farm'], ['objekte/steinkreis', 'objekte/portal'], ['objekte/steinkreis-wirbel', 'objekte/portal-wirbel'], ...LICHTER];
+const PAARE: [string, string][] = [['objekte/steinkreis', 'objekte/portal'], ['objekte/steinkreis-wirbel', 'objekte/portal-wirbel'], ...LICHTER];
 
 /** Größter Sprung der Deckkraft zwischen Spalte (oder Zeile) `a` und `b`. */
 function sprung(m: Bild, a: number, b: number, quer: boolean): number {
@@ -54,7 +55,7 @@ describe('Bauten und Lichter der eigenen Welten', () => {
 
 describe('Schaden an der Pagode', () => {
   it('liegt in jeder Ausbaustufe ganz auf dem Bau', () => {
-    const bau = finde(stuecke, 'gebaeude-paper/pagode').bewegungen, risse = finde(stuecke, 'objekte/riss-pagode-3').bewegungen, stufen = ['stand', 'stand.s2', 'stand.s3', 'stand.s4', 'stand.s5'];
+    const bau = pagodenturm.bewegungen, risse = finde(stuecke, 'objekte/riss-pagode-3').bewegungen, stufen = ['stand', 'stand.s2', 'stand.s3', 'stand.s4', 'stand.s5'];
     expect(stufen.map((n) => daneben(risse[n === 'stand' ? n : 'idle'].male(0, 1), bau[n].male(0, 1)))).toEqual([0, 0, 0, 0, 0]);
   }, 120_000);
 });

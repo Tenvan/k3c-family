@@ -72,7 +72,9 @@
 //! Eingabe-Verträge (input, profile, settings, devkeys), RU7.4 cell, crown, keys und stress, RU7.5 den Frame-Vertrag mit
 //! Sim-Typen (frame, layer, roles, screen, session, story, voyage) und `Command::sim`.
 
+pub mod board;
 pub mod cell;
+pub mod companion;
 pub mod crown;
 pub mod devkeys;
 pub mod effects;
@@ -88,6 +90,7 @@ pub mod seal;
 pub mod session;
 pub mod settings;
 pub mod simview;
+pub mod skillnames;
 pub mod story;
 pub mod stress;
 pub mod stress_limits;

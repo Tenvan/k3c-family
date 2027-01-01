@@ -9,10 +9,14 @@ import { kristall } from './music/crystal';
 import { tag } from './music/day';
 import { abend } from './music/evening';
 import { eisen } from './music/iron';
+import { fest } from './music/feast';
+import { festNil } from './music/feastNile';
+import { festSengoku } from './music/feastSengoku';
 import { menue } from './music/menu';
 import { mine } from './music/mine';
 import { morgen } from './music/morning';
 import { nacht } from './music/night';
+import { sieg } from './music/victory';
 import { warnung } from './music/warning';
 import { ZIEL } from './nature/recipes';
 import { EREIGNISSE, ZAUBER, zauberDatei } from './spells/recipes';
@@ -29,7 +33,7 @@ const ereignis = (id: string): Klang => ({ name: id, lufs: EREIGNISSE[id].laut, 
 const signal = (id: string): Klang => ({ name: id, lufs: SIGNALE[id].laut, schleife: false, guete: SIGNAL_GUETE, signal: id });
 
 export const klaenge = (): Klang[] => [
-  ...[morgen, tag, abend, nacht, menue, warnung, kampf, boss, entwarnung, hoehle, mine, eisen, kristall].map(musik),
+  ...[morgen, tag, abend, nacht, menue, warnung, kampf, boss, entwarnung, hoehle, mine, eisen, kristall, sieg, fest, festSengoku, festNil].map(musik),
   natur('wind-wald'), natur('voegel-morgen'), natur('voegel-tag'), natur('grillen', 'grillen-nacht'), natur('kauz'), natur('fluss'), natur('feuer'),
   natur('sturm'), natur('flut'), natur('huf-schritt', 'schritt-gras'), natur('huf-trab', 'trab-gras'), natur('huf-galopp', 'galopp-gras'),
   natur('tiefe-hoehle', 'hoehle'), natur('tiefe-mine', 'mine'), natur('tiefe-eisen', 'eisenstollen'), natur('tiefe-kristall', 'kristallhoehle'),

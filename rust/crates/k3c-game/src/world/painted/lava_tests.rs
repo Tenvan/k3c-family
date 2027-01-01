@@ -138,5 +138,5 @@ fn lader_verlangt_die_stuecke_des_streifens() {
     for id in ["eisen/lava-weg", "eisen/lava-ufer", "eisen/lava-rand"] {
         assert!(names.iter().any(|n| n == id), "{id} fehlt in {names:?}");
     }
-    assert!(painted_ready("ironhold", &Painted::of([])).is_err());
+    assert!(painted_ready("ironhold", "", &Painted::of([])).is_err());
 }

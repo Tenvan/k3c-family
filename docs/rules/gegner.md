@@ -17,6 +17,8 @@ Je Stufe 2 Standard-Gegner und 1 Elite (Wald hat 3 Standard, 1 Elite, Höhle 2 S
 | **Eisenstollen** (neu) | Lavaschleim, Eisenkäfer | Feuergeist | – |
 | **Kristallhöhle** (neu) | Kristallspinne, Splitterwicht | Kristallwächter | – |
 
+In Nil, Sengoku und Britannien tragen die Arten aus Wald, Höhle und Mine eigene Bilder und Namen, die Werte bleiben gleich: [`welten.md`](welten.md) § 2.3.
+
 Werte der **neuen** Gegner (Startwerte; bestehende Gegner wie in `data/enemies.json`):
 
 | Gegner | HP | Schaden | Tempo | Reichweite | Gold | Fähigkeit |

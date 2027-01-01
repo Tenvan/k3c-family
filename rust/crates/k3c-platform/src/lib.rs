@@ -11,6 +11,7 @@ mod audio;
 mod backend;
 mod batch;
 mod clock;
+mod cut;
 mod font;
 mod frame_canvas;
 mod headless;
@@ -30,15 +31,18 @@ pub use audio::{AudioOut, Echo, Hall, Limiter, NullAudio, Pcm, Room, SoundId, Vo
 pub use backend::{Config, MAX_VOICES as AUDIO_VOICES, Offscreen, decode_sound as decode_audio, run_window};
 pub use batch::{Frame, INST_BYTES, Inst, Kind, Run, SceneCall, VERT_BYTES, Vertex};
 pub use clock::{Clock, MAX_STEPS, STEP};
+pub use cut::{Cut, Grid};
 pub use headless::{NullCanvas, run_headless, run_headless_on};
-pub use input::{InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadState, ScriptEntry, ScriptPad};
+pub use input::{
+    FIRST_FREE, InputScript, InputState, Key, KeyState, PadAxis, PadButton, PadKind, PadState, ScriptEntry, ScriptPad,
+};
 pub use measure::{Measure, Summary};
 pub use mouse::MouseState;
 pub use pixels::{Pixels, Strip};
 pub use runner::Runner;
 pub use scene::{
-    Art, CURTAINS, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, SURGE, SURGE_STEPS, Scene, Sky,
-    Source, Surge, Tones,
+    Art, CURTAINS, Cloth, Curtain, FIELD, Flow, Lamp, Paint, PaintInst, RAMP_LEN, RAMPS, Rgb, SURGE, SURGE_STEPS,
+    Scene, Sky, Source, Surge, Tones,
 };
 pub use ttf::FontId;
 pub use window::WindowMode;

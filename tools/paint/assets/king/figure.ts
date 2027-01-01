@@ -1,5 +1,6 @@
 // Der ganze König zu Pferd von hinten nach vorn auf einem Blatt; Gesten hängen ihr Beiwerk an festen Stellen ein.
 import { zufall } from '../../core';
+import type { Tracht } from './attire';
 import type { Abb } from './chain';
 import { schabracke, umhang } from './cloak';
 import { kopf, krone } from './head';
@@ -30,8 +31,8 @@ function abbildungen(h: Haltung, bei: Beiwerk): Partial<Record<Teil, Abb>> {
 }
 
 /** König ohne Krone. */
-export function maleFigur(h: Haltung, aus: Ausschnitt, bei: Beiwerk = {}): Gemalt {
-  const b = new Figurenblatt(aus), r = zufall(11);
+export function maleFigur(h: Haltung, aus: Ausschnitt, bei: Beiwerk = {}, tracht: Tracht = {}): Gemalt {
+  const b = new Figurenblatt(aus, tracht), r = zufall(11);
   ferneBeine(b, h);
   schweif(b, h, r);
   rumpf(b, h);
@@ -57,12 +58,12 @@ export function maleFigur(h: Haltung, aus: Ausschnitt, bei: Beiwerk = {}): Gemal
 /** Halbe Kantenlänge des Kronenbilds in Bildpunkten. */
 const KRONENRAUM = 22;
 /** Nur die Krone, mit eigenem Ausschnitt; was vor ihr liegt (Arm, Klinge), schneidet sie aus. */
-export function maleKrone(h: Haltung, bei: Beiwerk = {}): { bild: Gemalt; aus: Ausschnitt } {
+export function maleKrone(h: Haltung, bei: Beiwerk = {}, tracht: Tracht = {}): { bild: Gemalt; aus: Ausschnitt } {
   const [x, y] = h.TK(598, 40), cx = Math.round((x - FUSS[0]) * FAKTOR), cy = Math.round((y - FUSS[1]) * FAKTOR);
-  const aus: Ausschnitt = [KRONENRAUM - cx, KRONENRAUM - cy, KRONENRAUM + cx, KRONENRAUM + cy], b = new Figurenblatt(aus);
+  const aus: Ausschnitt = [KRONENRAUM - cx, KRONENRAUM - cy, KRONENRAUM + cx, KRONENRAUM + cy], b = new Figurenblatt(aus, tracht);
   krone(b, h);
   if (bei.vorn) {
-    const davor = new Figurenblatt(aus);
+    const davor = new Figurenblatt(aus, tracht);
     bei.vorn(davor);
     for (let i = 0; i < b.a.length; i++) {
       const frei = 1 - davor.a[i];

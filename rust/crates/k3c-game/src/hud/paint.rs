@@ -102,16 +102,7 @@ impl Default for Painter {
     }
 }
 
-/// straight rechnet die vormultiplizierte Farbe clr (Go: `color.RGBA`) in die gerade Farbe, die `Canvas` für Rechtecke
-/// und Tönungen erwartet (Go: `ColorScale.ScaleWithColor`).
-pub fn straight(clr: Rgba) -> [f32; 4] {
-    let a0 = f32::from(clr[3]) / 255.0;
-    if a0 <= 0.0 {
-        return [0.0; 4];
-    }
-    let [r, g, b, _] = clr.map(|v| (f32::from(v) / 255.0 / a0).min(1.0));
-    [r, g, b, a0]
-}
+pub use crate::art::ink::straight;
 
 /// coverage macht aus einem Abstand zur Kante (Pixel, innen positiv) die Deckung eines Pixels (geglättet).
 fn coverage(d: f64) -> f64 {

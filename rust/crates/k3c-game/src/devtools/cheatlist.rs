@@ -106,6 +106,7 @@ pub fn build_groups(bosses: &[(String, String)]) -> Vec<CheatGroup> {
         group("Grad", grade_entries()),
         group("Kampf", fight_entries(bosses)),
         group("Bild", effect_entries()),
+        group("Skills", skill_entries(&load_skills())),
     ]
 }
 
@@ -249,6 +250,50 @@ fn effect_entries() -> Vec<CheatEntry> {
         .collect();
     v.push(entry("Waldstücke im Debug: umschalten", stands));
     v
+}
+
+/// Skills zurücksetzen (über `Session`) und lernen (B-1399, B-1588): `unit` trägt die Skill-ID, `all` = alle.
+fn skill_entries(skills: &[String]) -> Vec<CheatEntry> {
+    let all = DevAction {
+        action: "learn".to_string(),
+        unit: "all".to_string(),
+        ..Default::default()
+    };
+    let mut v = vec![
+        entry("Skills zurücksetzen", act("respec")),
+        entry("Alle Skills lernen", all),
+    ];
+    for id in skills {
+        let a = DevAction {
+            action: "learn".to_string(),
+            unit: id.clone(),
+            ..Default::default()
+        };
+        let name = crate::view::skillnames::skill_name("de", id);
+        v.push(entry(format!("Lernen: {name}"), a));
+    }
+    v
+}
+
+#[derive(Default, Deserialize)]
+struct MonarchFile {
+    #[serde(rename = "Skills", alias = "skills", default)]
+    skills: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
+}
+
+/// load_skills liest die Skill-IDs aus data/monarch.json (Fehler: keine, Log).
+fn load_skills() -> Vec<String> {
+    let res = Source::from_env()
+        .read("monarch.json")
+        .map_err(|e| e.to_string())
+        .and_then(|raw| serde_json::from_str::<MonarchFile>(&raw).map_err(|e| e.to_string()));
+    match res {
+        Ok(v) => v.skills.into_keys().collect(),
+        Err(e) => {
+            k3c_platform::log::warn("💥 Skills für das Cheat-Menü nicht lesbar", &[("err", &e)]);
+            Vec::new()
+        }
+    }
 }
 
 #[derive(Default, Deserialize)]

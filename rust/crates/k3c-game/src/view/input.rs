@@ -51,6 +51,8 @@ pub struct Command {
     pub attack: bool,
     /// aktiver Skill-Slot 1 bis 4, 0 = keiner
     pub skill: i64,
+    /// Taste des zweiten Skills (RB) gehalten, auch neben einer anderen Skill-Taste: Wechsel des Begleiters (B-1333)
+    pub swap: bool,
 }
 
 impl Command {
@@ -61,7 +63,11 @@ impl Command {
         } else {
             self.move_.clamp(-1.0, 1.0)
         };
-        let skill = if (0..=4).contains(&self.skill) { self.skill } else { 0 };
+        let skill = if (0..=k3c_sim::skills::SLOTS as i64).contains(&self.skill) {
+            self.skill
+        } else {
+            0
+        };
         PlayerCommand {
             move_x: m,
             sprint: self.sprint,
@@ -157,6 +163,8 @@ pub trait Source {
 /// sie vor jedem Poll auf Settings.KeyboardProfile.
 pub trait KeyboardSource {
     fn set_keyboard(&mut self, profile: &str);
+    /// Tauscht auf jedem Gamepad A mit B und X mit Y (Settings.swap_faces, B-1580).
+    fn swap_faces(&mut self, on: bool);
     /// SetMenu meldet, ob ein Menü offen ist: dann gelten Pfeile, Enter, Leertaste, Esc zusätzlich (B-945).
     fn set_menu(&mut self, open: bool);
 }

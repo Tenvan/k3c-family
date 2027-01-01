@@ -32,3 +32,31 @@ fn settings_controls_persist() {
         "ohne Feld"
     );
 }
+
+/// B-1589: Wen Spieler 1 spielt, überlebt einen Neustart; ohne Angabe ist es der König.
+#[test]
+fn monarch_von_spieler_1_bleibt_gespeichert() {
+    let dir = TempDir::new();
+    let mut want = default_settings();
+    assert!(!want.queen_first);
+    for on in [true, false] {
+        want.queen_first = on;
+        test_session(&dir).set_settings(want.clone()).expect("speichern");
+        assert_eq!(test_session(&dir).settings().queen_first, on);
+    }
+}
+
+/// B-1580: Der Tastentausch überlebt einen Neustart; ohne ihn steht nichts in der Datei, und alte Dateien haben ihn aus.
+#[test]
+fn tastentausch_bleibt_gespeichert() {
+    let dir = TempDir::new();
+    let mut want = default_settings();
+    let file = dir.path().join(SETTINGS_FILE);
+    for on in [true, false] {
+        want.swap_faces = on;
+        test_session(&dir).set_settings(want.clone()).expect("speichern");
+        assert_eq!(test_session(&dir).settings().swap_faces, on);
+        let text = std::fs::read_to_string(&file).expect("lesen");
+        assert_eq!(text.contains("\"swapFaces\": true"), on, "{text}");
+    }
+}

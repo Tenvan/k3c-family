@@ -1,7 +1,7 @@
 //! Tests aus `native/k3c-game/menu/controls_test.go` (`TestOptionsOpenControls` steht in `options_tests.rs`), dazu B
 //! und Esc.
 
-use super::controls::{CTL_BACK, new_controls, profile_text};
+use super::controls::{CTL_BACK, CTL_SWAP, new_controls, profile_text};
 use super::testutil::{FakeSession, KEYS1, PAD1, has_cue, new_menus, press};
 use crate::view::frame::CueKind;
 use crate::view::input::{Action, DeviceInput, Input};
@@ -80,6 +80,30 @@ fn controls_back_and_esc_close_also_from_pause() {
             step.kind == StepKind::Pop && has_cue(&step, CueKind::Back),
             "zurück: {:?}",
             step.kind
+        );
+    }
+}
+
+/// B-1580: Die Zeile unter den Spielern legt den Tausch mit A um, die Profile bleiben, die Seite bleibt offen.
+#[test]
+fn tastentausch_umlegen() {
+    let mut sc = new_controls(&new_menus());
+    let mut s = FakeSession::default();
+    sc.update(&press(PAD1, &[Action::Up]), &mut s);
+    sc.update(&press(PAD1, &[Action::Up]), &mut s);
+    assert_eq!(sc.sel, CTL_SWAP);
+    let before = sc.cur.controls.clone();
+    for (n, on) in [true, false].into_iter().enumerate() {
+        let step = sc.update(&press(PAD1, &[Action::Confirm]), &mut s);
+        assert_eq!(step.kind, StepKind::Stay);
+        assert_eq!((s.settings.len(), s.settings[n].swap_faces), (n + 1, on));
+        assert_eq!(s.settings[n].controls, before);
+        sc.fill("de");
+        let page = sc.pg.borrow();
+        let row = &page.rows[CTL_SWAP];
+        assert_eq!(
+            (row.label.as_str(), row.value.as_str()),
+            ("A/B und X/Y vertauscht", if on { "an" } else { "aus" })
         );
     }
 }

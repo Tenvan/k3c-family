@@ -27,7 +27,7 @@ pub fn new_glyph(key: &str, label: &str) -> Glyph {
 }
 
 /// Text-Rückfall: nur Beschriftung, kein Bild.
-fn text_glyph(label: &str) -> Glyph {
+pub(super) fn text_glyph(label: &str) -> Glyph {
     Glyph {
         label: label.to_string(),
         ..Glyph::default()

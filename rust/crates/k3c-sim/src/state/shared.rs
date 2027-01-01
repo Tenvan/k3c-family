@@ -219,7 +219,7 @@ pub struct WorldValues {
     pub skills: SkillTable,
     /// Go: die Paket-Variablen `bosses` und `endBosses` (boss_data.go); RU14 füllt sie beim Aufbau des Wertesatzes.
     pub bosses: BossesFile,
-    /// HB1.4/HB1.5: native Regeln (Wächter-Bäume der Lager `unit/camp_guard.rs`, Hafen nah am Lager mit Start dort und Bäumen `island/harbor_start.rs`). Nur die native Regel,
+    /// HB1.4/HB1.5: native Regeln (Wächter-Bäume der Lager `unit/camp_guard.rs`, Start am Hafen und Bäume dort `island/harbor_start.rs`). Nur die native Regel,
     /// ohne Daten-Datei; die Go-Golden-Läufe schalten es ab, weil Go sie nicht kennt.
     pub native_rules: bool,
     /// B-1246: Landstreicher je Tag und Stufe (`unit/arrivals.rs`), aus economy.json › recruitCamp.perDay; 0 = Nachwuchs
@@ -230,4 +230,8 @@ pub struct WorldValues {
     pub max_marked_stones: i64,
     /// NW10: Werte der eigenen Leute, aus economy.json › folk; nur mit nativen Regeln gelesen.
     pub folk: super::folk::FolkValues,
+    /// B-1431: Hinterhalt des Ninjas, aus troops.json › ninja.ambush; nur mit nativen Regeln gelesen.
+    pub ambush: super::ninja::AmbushValues,
+    /// B-1418: Werte der besonderen Bauten, aus buildings.json › `special`; nur mit nativen Regeln gelesen.
+    pub special: super::special::SpecialValues,
 }

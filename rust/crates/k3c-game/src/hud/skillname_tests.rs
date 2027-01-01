@@ -11,9 +11,8 @@ use crate::hud::layout::Rect;
 use crate::hud::skillmenu::{menu_entries, slot_views};
 use crate::hud::skillpage::{Fact, build_page};
 use crate::hud::skillplace::{FULL, HALF, place};
-use crate::hud::texts_de::TEXTS_DE;
-use crate::hud::texts_en::TEXTS_EN;
 use crate::view::profile::PROFILE_WASD;
+use crate::view::skillnames::SKILL_NAMES;
 
 const LANGS: [&str; 2] = ["de", "en"];
 
@@ -28,21 +27,20 @@ fn font(path: &str) -> Option<Font> {
 #[test]
 fn jeder_skill_hat_in_beiden_sprachen_einen_namen() {
     assert!(skill_catalog().len() > 20, "Katalog fehlt");
-    for table in [TEXTS_DE, TEXTS_EN] {
-        let names: Vec<_> = table.iter().filter(|(k, _)| k.starts_with("skill.name.")).collect();
-        assert_eq!(names.len(), skill_catalog().len(), "ein Name je Skill, keiner zu viel");
-        for s in skill_catalog() {
-            let key = format!("skill.name.{}", s.id);
-            let found = names.iter().find(|(k, _)| *k == key);
-            assert!(
-                found.is_some_and(|(_, v)| !v.is_empty() && v.trim() == *v),
-                "{key} fehlt"
-            );
-        }
-        let mut seen: Vec<&str> = names.iter().map(|(_, v)| *v).collect();
+    assert_eq!(
+        SKILL_NAMES.len(),
+        skill_catalog().len(),
+        "ein Name je Skill, keiner zu viel"
+    );
+    for s in skill_catalog() {
+        assert!(SKILL_NAMES.iter().any(|(id, ..)| *id == s.id), "{} fehlt", s.id);
+    }
+    for lang in LANGS {
+        let mut seen: Vec<String> = SKILL_NAMES.iter().map(|(id, ..)| skill_name(lang, id)).collect();
+        assert!(seen.iter().all(|v| !v.is_empty() && v.trim() == v));
         seen.sort_unstable();
         seen.dedup();
-        assert_eq!(seen.len(), names.len(), "zwei Skills heißen gleich");
+        assert_eq!(seen.len(), SKILL_NAMES.len(), "zwei Skills heißen gleich");
     }
     assert_eq!(skill_name("en", "shieldBash"), "Shield Bash");
     assert_eq!(skill_name("de", "neuerSkill"), "Neuer Skill", "ohne Text aus der ID");

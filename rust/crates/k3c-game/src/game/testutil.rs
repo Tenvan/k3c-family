@@ -31,6 +31,8 @@ pub struct Probe {
     /// Welt-x der Monarchen (Index = Spieler)
     pub xs: Rc<Counter<[f64; 2]>>,
     pub closed: Rc<Counter<bool>>,
+    /// Aufrufe von `pause`; `still` hält ohne Ton an und zählt nicht
+    pub pause_tones: Rc<Counter<u32>>,
     pub paused: Rc<Counter<bool>>,
     pub active: Rc<Counter<bool>>,
     /// Takte der Simulation
@@ -41,6 +43,8 @@ pub struct Probe {
     pub cmds: Rc<RefCell<Vec<(i64, Command)>>>,
     /// Geräte, die `join` aufnahm
     pub joins: Rc<RefCell<Vec<DeviceID>>>,
+    /// Geräte, die `join_companion` aufnahm
+    pub helpers: Rc<RefCell<Vec<DeviceID>>>,
     /// Neuzuordnungen: (Spieler, Gerät)
     pub rebinds: Rc<RefCell<Vec<(i64, DeviceID)>>>,
     /// gelernte Skills
@@ -214,6 +218,11 @@ impl Session for FakeSim {
 
     fn pause(&mut self, on: bool) {
         self.probe.paused.set(on);
+        self.probe.pause_tones.set(self.probe.pause_tones.get() + 1);
+    }
+
+    fn still(&mut self, on: bool) {
+        self.probe.paused.set(on);
     }
 
     fn join(&mut self, d: DeviceID) -> Result<i64, Fehler> {
@@ -228,6 +237,11 @@ impl Session for FakeSim {
             });
         }
         Ok(player)
+    }
+
+    fn join_companion(&mut self, d: DeviceID) -> Result<i64, Fehler> {
+        self.probe.helpers.borrow_mut().push(d);
+        Ok(2)
     }
 
     fn leave(&mut self, _player: i64) -> Result<(), Fehler> {

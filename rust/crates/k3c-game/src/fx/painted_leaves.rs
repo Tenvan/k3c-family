@@ -1,6 +1,7 @@
 //! Welche Blätter ein Effekt in gemalten Stufen zeigt, wie lange und wie viele davon dicht beieinander; reine Rechnung.
 
 use super::effects::{Effect, Kind};
+use super::painted_ambush::TRAIL;
 use crate::art::{Clip, Painted};
 
 pub const IDLE: &str = "idle";
@@ -75,7 +76,7 @@ pub fn leaves(k: Kind) -> &'static [Leaf] {
         Kind::Built => &DONE,
         Kind::Coin => &COIN,
         Kind::CoinGive => &GIVE,
-        Kind::Swing | Kind::NoTarget | Kind::Skill | Kind::CoinLoss => &[],
+        Kind::Swing | Kind::NoTarget | Kind::Skill | Kind::CoinLoss | Kind::Ambush => &[],
     }
 }
 
@@ -108,6 +109,7 @@ pub fn dress(mut e: Effect, art: &Painted, living: &[Effect]) -> Option<Effect> 
     e.look.duration = match e.kind {
         Kind::Built => sheet.max(SPARK_SECONDS),
         Kind::CoinLoss => COIN_SECONDS,
+        Kind::Ambush => art.clip(TRAIL, IDLE).map_or(e.look.duration, Clip::seconds),
         Kind::Swing => art.clip(SWING, IDLE).map_or(e.look.duration, Clip::seconds),
         _ if sheet > 0.0 => sheet,
         _ => e.look.duration,

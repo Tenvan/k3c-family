@@ -1,4 +1,5 @@
-// Bauer: Strohhut, rotes Halstuch, Leinenkittel mit Gürteltasche; Axt über der Schulter, Holz auf dem Rücken wie im Vorbild.
+// Bürger ohne Beruf (Bauer): Strohhut, rotes Halstuch, Leinenkittel mit Gürteltasche, leere Hände (B-1463), Holz auf dem Rücken wie im Vorbild. Axt und
+// Schlegel hat er nur in den Welten in der Hand, in denen er selbst fällt und baut.
 import { type Blatt, glied, hex, kurve, type Stueck } from '../../core';
 import { falten, LEDER, type Paar, riemen, stoff } from './cloth';
 import { bewegung, gangart, jeUnit, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
@@ -40,7 +41,7 @@ function kopf(b: Blatt, g: Gerippe): void {
 const AERMEL = { oben: LEINEN, bund: hex('#8a7452') };
 const DUNKEL_AERMEL = { oben: [hex('#8d7a5b'), hex('#5d4d3a')] as Paar };
 
-/** Axt geschultert; mit `last` liegt das Reisigbündel auf dem Rücken. */
+/** Unterwegs mit leeren Händen; mit `last` liegt das Reisigbündel auf dem Rücken. */
 const traegt = (last: boolean): Zeichner => (b: Lagenblatt, g) => {
   bein(b, g.fernBein, KLEID, 0.5, 12);
   arm(b, g.fernArm, DUNKEL_AERMEL, 0.62, 3);
@@ -57,7 +58,6 @@ const traegt = (last: boolean): Zeichner => (b: Lagenblatt, g) => {
     b.zusatz = false;
   }
   kopf(b, g);
-  axt(b, g.nahArm.hand, g.h.wz, { seite: -1, lang: 330, unten: 70 });
   arm(b, g.nahArm, AERMEL, 1, 4);
 };
 
@@ -94,21 +94,18 @@ const JE_UNIT = jeUnit(MENSCH);
 export const GANG: Schrittmass = { weg: 1.38 * JE_UNIT, stand: 0.6, vorn: 164, hub: 24, ab: 46, auf: 18 };
 export const EILIG: Schrittmass = { weg: 2 * JE_UNIT, stand: 0.52, vorn: 196, hub: 38, ab: 56, auf: 20 };
 export const LAUF: Schrittmass = { weg: 2.1 * JE_UNIT, stand: 0.35, vorn: 138, hub: 104, ab: 64, auf: 6, zug: 0.85 };
-const SCHULTER = 224;
-/** Die nahe Hand hält den Stiel vor der Brust; `s` = Federn der Axt, `k` = Schwung der Schulter. */
-const schultert = (h: Haltung, s: number, k: number): Haltung => mitHand(h, (g) => g.rumpf(506 + 4 * k, 396 + s));
 
-/** Bummelt: aufrecht, der freie Arm baumelt. */
-const bummelt = (t: number): Haltung => schultert({ ...gang(t, GANG), dreh: -6 * welle(t, 1, 0.04), wz: SCHULTER + 1.2 * welle(t, 2, 0.36) }, 2.5 * welle(t, 2, 0.32), welle(t, 1, 0.04));
-/** Hat etwas vor: weiter Schritt, der freie Arm zieht mit. */
-const eilt = (t: number): Haltung => schultert({ ...eilig(t, EILIG), dreh: -8 * welle(t, 1, 0.03), wz: SCHULTER + 1.6 * welle(t, 2, 0.36) }, 4 * welle(t, 2, 0.32), welle(t, 1, 0.03));
+/** Bummelt: aufrecht, beide Arme baumeln. */
+const bummelt = (t: number): Haltung => gang(t, GANG);
+/** Hat etwas vor: weiter Schritt, die Arme ziehen mit. */
+const eilt = (t: number): Haltung => eilig(t, EILIG);
 /** Rennt um sein Leben. */
-const rennt = (t: number): Haltung => schultert({ ...lauf(t, LAUF), dreh: -9 * welle(t, 1, 0.02), wz: SCHULTER + 2.4 * welle(t, 2, 0.36) }, 6 * welle(t, 2, 0.32), welle(t, 1, 0.02));
+const rennt = (t: number): Haltung => lauf(t, LAUF);
 
-/** Ruhe: atmet, verlagert das Gewicht, schaut sich um. */
+/** Ruhe: atmet, verlagert das Gewicht, schaut sich um, eine Hand am Gürtel. */
 function ruht(t: number): Haltung {
-  const a = welle(t, 1, 0.3), h = { ...STAND, hy: 3 - 2 * a, dehn: 1 + 0.008 * a, neig: 1 + 0.6 * a, rund: 4 - a, kopf: 2 + 3 * welle(t, 1, 0.62), heb: 2 * a, hx: 4 * welle(t, 1, 0.8), fo: 12 + 2 * a, fu: 24, weh: 3 * welle(t, 1, 0.5), schw: welle(t, 1, 0.45), wz: SCHULTER + a };
-  return mitHand(h, (g) => g.rumpf(506, 396 - 3 * a));
+  const a = welle(t, 1, 0.3), h = { ...STAND, hy: 3 - 2 * a, dehn: 1 + 0.008 * a, neig: 1 + 0.6 * a, rund: 4 - a, kopf: 2 + 3 * welle(t, 1, 0.62), heb: 2 * a, hx: 4 * welle(t, 1, 0.8), fo: 12 + 2 * a, fu: 24, weh: 3 * welle(t, 1, 0.5), schw: welle(t, 1, 0.45) };
+  return mitHand(h, (g) => g.rumpf(478, 546 - 2 * a));
 }
 
 const art = (feld: Feld, nurZusatz = false) => ({ faktor: MENSCH, feld, nurZusatz });

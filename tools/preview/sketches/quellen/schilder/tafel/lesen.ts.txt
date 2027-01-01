@@ -1,0 +1,57 @@
+// Liest gemalte Blätter (PNG + Manifest) aus dem Probeordner oder dem Spielordner.
+import { existsSync, readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+
+export interface Teil { w: number; h: number; d: Float32Array; n?: Float32Array; g?: Float32Array; fx: number; fy: number; ring: boolean; punkte: Record<string, [number, number]> }
+const WURZELN = ['.work/schilder/gemalt', '.work/welten/gemalt', 'public/grafik/gemalt'];
+
+export function lesePng(datei: string): { w: number; h: number; d: Uint8Array } {
+  const b = readFileSync(datei), teile: Buffer[] = [];
+  let w = 0, h = 0, art = 6, i = 8;
+  while (i < b.length) {
+    const l = b.readUInt32BE(i), t = b.toString('latin1', i + 4, i + 8);
+    if (t === 'IHDR') { w = b.readUInt32BE(i + 8); h = b.readUInt32BE(i + 12); art = b[i + 17]; }
+    if (t === 'IDAT') teile.push(b.subarray(i + 8, i + 8 + l));
+    i += l + 12;
+  }
+  const q = inflateSync(Buffer.concat(teile)), bpp = art === 6 ? 4 : art === 2 ? 3 : 1, z = w * bpp, r = new Uint8Array(z * h), o = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const f = q[y * (z + 1)];
+    for (let x = 0; x < z; x++) {
+      const a = x >= bpp ? r[y * z + x - bpp] : 0, u = y ? r[(y - 1) * z + x] : 0, c = x >= bpp && y ? r[(y - 1) * z + x - bpp] : 0;
+      let v = q[y * (z + 1) + 1 + x];
+      if (f === 1) v += a; else if (f === 2) v += u; else if (f === 3) v += (a + u) >> 1;
+      else if (f === 4) { const p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? u : c; }
+      r[y * z + x] = v;
+    }
+  }
+  for (let k = 0; k < w * h; k++) for (let c = 0; c < 4; c++) o[k * 4 + c] = c < bpp ? r[k * bpp + c] : 255;
+  return { w, h, d: o };
+}
+
+/** Schneidet Bild `nr` aus dem Blatt, vormultipliziert (roh: unverändert). */
+function rahmen(datei: string, W: number, H: number, sp: number, nr: number, roh = false): Float32Array {
+  const b = lesePng(datei), o = new Float32Array(W * H * 4), x0 = (nr % sp) * W, y0 = Math.floor(nr / sp) * H;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = ((y + y0) * b.w + x + x0) * 4, i = (y * W + x) * 4, a = b.d[k + 3] / 255;
+    for (let c = 0; c < 3; c++) o[i + c] = (b.d[k + c] / 255) * (roh ? 1 : a);
+    o[i + 3] = a;
+  }
+  return o;
+}
+
+const merk = new Map<string, Teil>();
+export const gibt = (id: string) => WURZELN.some((w) => existsSync(`${w}/${id}/manifest.json`));
+export function teil(id: string, bew?: string, nr = 0): Teil {
+  const s = `${id}|${bew}|${nr}`, da = merk.get(s);
+  if (da) return da;
+  const w = WURZELN.find((v) => existsSync(`${v}/${id}/manifest.json`));
+  if (!w) throw new Error(`kein Bild ${id}`);
+  const m = JSON.parse(readFileSync(`${w}/${id}/manifest.json`, 'utf8')), a = m.animationen[bew ?? Object.keys(m.animationen)[0]];
+  if (!a) throw new Error(`keine Bewegung ${bew} in ${id}`);
+  const k = a.frameW / a.rahmen[2], roh = id.includes('wasser-striche'), lies = (n?: string, r = roh) => (n ? rahmen(`${w}/${id}/${n}`, a.frameW, a.frameH, a.spalten, nr, r) : undefined);
+  const t: Teil = { w: a.frameW, h: a.frameH, d: lies(a.datei)!, n: lies(a.normalen, false), g: lies(a.glut, true), fx: -a.rahmen[0] * k, fy: -a.rahmen[1] * k, ring: !!m.ring,
+    punkte: Object.fromEntries(Object.entries(a.punkte ?? {}).map(([n, p]) => [n, (p as [number, number][])[nr] ?? (p as [number, number][])[0]])) };
+  merk.set(s, t);
+  return t;
+}

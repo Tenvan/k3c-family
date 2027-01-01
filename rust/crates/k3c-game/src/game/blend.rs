@@ -23,6 +23,9 @@ use crate::view::frame::Frame;
 /// Größter Weg in Units je Takt, der noch gleitet; weiter weg (Stufenwechsel, Zeitraffer) springt das Bild.
 pub const JUMP_UNITS: f64 = 6.0;
 
+/// Größte Änderung des Maßstabs je Takt (Anteil), die noch gleitet (B-1374); mehr (Fenstergröße, Split) springt.
+const JUMP_SCALE: f64 = 0.03;
+
 /// Arten der Einheiten im Schlüssel von `Blend::prev` (wie `kind*` in Go).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SlotArt {
@@ -31,14 +34,17 @@ pub enum SlotArt {
     Enemy,
     Projectile,
     Coin,
+    /// Begleiter; nach jedem Sprung hat er eine neue ID und steht darum sofort am neuen Ort (B-1333)
+    Companion,
 }
 
-const ARTEN: [SlotArt; 5] = [
+const ARTEN: [SlotArt; 6] = [
     SlotArt::Player,
     SlotArt::Troop,
     SlotArt::Enemy,
     SlotArt::Projectile,
     SlotArt::Coin,
+    SlotArt::Companion,
 ];
 
 /// Eine verschobene Einheit: Art, Stufe, Listenindex und x der Simulation.
@@ -60,6 +66,15 @@ pub fn glide(prev: f64, cur: f64, a: f64) -> f64 {
     }
 }
 
+/// Maßstab zwischen `prev` und `cur` beim Anteil `a`; ein großer Sprung bleibt ein Sprung.
+fn glide_scale(prev: f64, cur: f64, a: f64) -> f64 {
+    if (cur - prev).abs() > prev * JUMP_SCALE {
+        cur
+    } else {
+        prev + (cur - prev) * a
+    }
+}
+
 /// Zahl der Einheiten der Art `art` in `w`.
 fn slot_len(w: &World, art: SlotArt) -> usize {
     match art {
@@ -68,6 +83,7 @@ fn slot_len(w: &World, art: SlotArt) -> usize {
         SlotArt::Enemy => w.enemies.len(),
         SlotArt::Projectile => w.projectiles.len(),
         SlotArt::Coin => w.coins.len(),
+        SlotArt::Companion => w.companions.list.len(),
     }
 }
 
@@ -79,6 +95,7 @@ fn slot(w: &World, art: SlotArt, i: usize) -> Option<(i64, f64)> {
         SlotArt::Enemy => w.enemies.get(i).map(|u| (u.id, u.x)),
         SlotArt::Projectile => w.projectiles.get(i).map(|u| (u.id, u.x)),
         SlotArt::Coin => w.coins.get(i).map(|u| (u.id, u.x)),
+        SlotArt::Companion => w.companions.list.get(i).map(|u| (u.id, u.x)),
     }
 }
 
@@ -90,6 +107,7 @@ fn slot_x(w: &mut World, art: SlotArt, i: usize) -> Option<&mut f64> {
         SlotArt::Enemy => w.enemies.get_mut(i).map(|u| &mut u.x),
         SlotArt::Projectile => w.projectiles.get_mut(i).map(|u| &mut u.x),
         SlotArt::Coin => w.coins.get_mut(i).map(|u| &mut u.x),
+        SlotArt::Companion => w.companions.list.get_mut(i).map(|u| &mut u.x),
     }
 }
 
@@ -104,10 +122,12 @@ pub struct Blend {
     /// Schlüssel → x beim Takt davor, nach Schlüssel sortiert
     prev: Vec<(u64, f64)>,
     cam: [f64; MAX_PLAYERS],
+    cam_scale: [f64; MAX_PLAYERS],
     cam_known: [bool; MAX_PLAYERS],
     clock: f64,
     saved: Vec<Saved>,
     saved_cam: [f64; MAX_PLAYERS],
+    saved_scale: [f64; MAX_PLAYERS],
     saved_clock: f64,
     cam_active: bool,
 }
@@ -118,10 +138,12 @@ impl Blend {
             on,
             prev: Vec::with_capacity(256),
             cam: [0.0; MAX_PLAYERS],
+            cam_scale: [0.0; MAX_PLAYERS],
             cam_known: [false; MAX_PLAYERS],
             clock: 0.0,
             saved: Vec::with_capacity(256),
             saved_cam: [0.0; MAX_PLAYERS],
+            saved_scale: [0.0; MAX_PLAYERS],
             saved_clock: 0.0,
             cam_active: false,
         }
@@ -155,6 +177,7 @@ impl Blend {
         for c in cells {
             if let Some(i) = cam_slot(c) {
                 self.cam[i] = c.camera.x;
+                self.cam_scale[i] = c.camera.scale;
                 self.cam_known[i] = true;
             }
         }
@@ -182,7 +205,9 @@ impl Blend {
         for c in cells.iter_mut() {
             if let Some(i) = cam_slot(c).filter(|i| self.cam_known[*i]) {
                 self.saved_cam[i] = c.camera.x;
+                self.saved_scale[i] = c.camera.scale;
                 c.camera.x = glide(self.cam[i], c.camera.x, a);
+                c.camera.scale = glide_scale(self.cam_scale[i], c.camera.scale, a);
             }
         }
         self.cam_active = true;
@@ -233,6 +258,7 @@ impl Blend {
         for c in cells.iter_mut() {
             if let Some(i) = cam_slot(c).filter(|i| self.cam_known[*i]) {
                 c.camera.x = self.saved_cam[i];
+                c.camera.scale = self.saved_scale[i];
             }
         }
         f.clock = self.saved_clock;

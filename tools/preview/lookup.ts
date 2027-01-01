@@ -3,6 +3,7 @@
 import { label } from './facts';
 import { DEPTH_NAMES, list, name, readData, record, worldIds, type Json } from './gamedata';
 import { PLACE_CODE, keyOf } from './places';
+import { allPages } from './pages';
 import { read, type Paths } from './store';
 
 export interface Found {
@@ -20,7 +21,19 @@ export function worldTitle(paths: Paths, id: string): { data: Json; title: strin
   }
 }
 
+/** Platz der Vorschau, der kein Stück hat, nur ein gemaltes Bild des Spiels (B-1573). */
+function slotPlace(paths: Paths, key: string): Omit<Found, 'code'> {
+  const [, pageKey, sectionId, id] = key.split('/');
+  const page = allPages(paths).find((own) => own.key === pageKey);
+  const section = page?.sections.find((own) => own.id === sectionId);
+  const slot = section?.slots.find((own) => own.id === id);
+  if (!slot) return { title: `${key.slice('kachel/'.length)} (entfallen)`, file: 'tools/preview/slots.ts' };
+  const [folder, leaf] = (slot.art?.[0][0].url ?? '').replace(/^\/bild\//, '').split('/');
+  return { title: `${page?.title}, ${section?.title}: ${slot.title}`, file: leaf ? `public/grafik/gemalt/${folder}/${leaf}/` : 'public/grafik/gemalt/' };
+}
+
 function worldPlace(paths: Paths, key: string, slot: string | undefined): Omit<Found, 'code'> {
+  if (key.startsWith('kachel/')) return slotPlace(paths, key);
   const [world, second, ...rest] = key.split('/');
   const { data, title } = worldTitle(paths, world);
   const file = `data/worlds/${world}.json`;

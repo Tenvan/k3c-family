@@ -1,0 +1,3 @@
+import { baue } from './szene';
+const [aus, ...d] = process.argv.slice(2);
+baue({ datei: 'data/painted/forest.json', ton: 'day', sonne: [1000, 40], dinge: d.map((q) => { const [id, bew, x, s] = q.split(':'); return { id, bew, x: Number(x), s: Number(s) }; }), aus, vorn: false, feld: [0, 100, 1920, 620] });

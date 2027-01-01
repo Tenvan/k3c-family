@@ -3,11 +3,9 @@
 //! Raum), Spielstände über `k3c_room::store`. Je laufendem Spiel gibt es einen eigenen `Manager` mit genau einem Raum;
 //! stürzt der Takt ab, wird er verworfen, ohne zu speichern.
 //!
-//! Abweichungen von Go: Der Raum liegt im Manager (`Session::code` ist sein Schlüssel); der Manager kennt weder `new_code`
-//! (der Code ist zufällig, nicht `LOCL`) noch einen `fs.FS` für Welten (`worlds_source`). Takt (`step.rs`), Kampagne
-//! (`campaign.rs`), Spielstände (`saves.rs`), Aktionen (`actions.rs`) und Entwickler-Rolle (`dev.rs`) stehen daneben.
-//! Gespeichert wird im Takt (`InlineWriter` des Raums), im echten Spiel in einem Thread (`savethread.rs`). Aufgeteilt (≤ 400 Zeilen): `config.rs`
-//! (Config, Log, Uhr), `error.rs` (UserError, describe), `view_impl.rs` (`impl view::session::Session`).
+//! Der Raum liegt im Manager (`Session::code` ist sein Schlüssel). Takt (`step.rs`), Kampagne (`campaign.rs`), Spielstände
+//! (`saves.rs`), Aktionen (`actions.rs`), Begleiter (`companions.rs`) und Entwickler-Rolle (`dev.rs`) stehen daneben.
+//! Gespeichert wird im Takt, im echten Spiel in einem Thread (`savethread.rs`).
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -19,6 +17,7 @@ use k3c_room::store::Saves;
 use k3c_sim::state::{PlayerCommand, World};
 
 use super::campaign::Campaign;
+use super::companions::Helpers;
 use super::config::{Config, LogHandle, Zeit, clock, default_saves_dir, wall_clock};
 use super::error::{UserError, describe, err_no_game, user_err};
 use super::peer::{LocalPeer, PeerData, SharedPeer, StageState};
@@ -31,9 +30,8 @@ use crate::view::frame::{Cue, CueKind, Outcome, Seat};
 use crate::view::input::DeviceID;
 use crate::view::settings::Settings;
 
-/// Das eine Gerät des Prozesses im Raum.
+/// Das eine Gerät des Prozesses im Raum und seine Verbindung (je Spiel ein neuer Manager, also genügt eine feste Zahl).
 pub const DEVICE_ID: &str = "local";
-/// Verbindungs-Kennung des Geräts im Raum (je Spiel ein neuer Manager, also genügt eine feste Zahl).
 pub const CONN: u64 = 1;
 
 /// Der Manager eines Spiels.
@@ -46,8 +44,7 @@ pub struct Started {
     pub peer: SharedPeer,
 }
 
-/// Session erfüllt `view::session::Session` und `Sim` (Takt in `step.rs`). Alle Methoden laufen in der Schleife. Die Felder
-/// von `saves` und `dev` (RU50.1, Halt) stehen schon hier, damit die Struktur nur einmal entsteht.
+/// Session erfüllt `view::session::Session` und `Sim` (Takt in `step.rs`). Alle Methoden laufen in der Schleife.
 pub struct Session {
     pub(super) dir: PathBuf,
     pub(super) saves: Saves,
@@ -70,6 +67,7 @@ pub struct Session {
     pub(super) route: RouteCache,
     /// Slot (= lokaler Spieler) → Gerät
     pub(super) devs: BTreeMap<i64, DeviceID>,
+    pub(super) helpers: Helpers,
     /// Geräte des letzten Spiels, für `load` und `continue_game`
     pub(super) last: Vec<DeviceID>,
     pub(super) paused: bool,
@@ -95,9 +93,8 @@ pub struct Session {
     castle_start: bool,
     pub(super) settings: Settings,
     pub(super) settings_path: PathBuf,
-    /// Puffer von `command`, je Aufruf geleert
     pub(super) cmd: BTreeMap<i64, PlayerCommand>,
-    /// Puffer von `Frame::seats`
+    /// Puffer von `cmd` (je Aufruf geleert) und von `Frame::seats`
     pub(super) seat_buf: Vec<Seat>,
     /// Die Stufen des letzten Takts (Welten, Ereignisse, Zeiten; Go: der `peer`)
     pub(super) stages: StageState,
@@ -150,6 +147,7 @@ impl Session {
             worlds_repo: worlds.repo,
             route: RouteCache::default(),
             devs: BTreeMap::new(),
+            helpers: Helpers::default(),
             last: Vec::new(),
             paused: false,
             halt: false,
@@ -259,6 +257,7 @@ impl Session {
                 .unwrap_or_default()
         };
         self.devs = (0..).zip(devices.iter().copied()).collect();
+        self.helpers = Helpers::default();
         (self.m, self.code, self.peer, self.name) = (Some(st.m), st.code, Some(st.peer), name.to_string());
         (self.paused, self.ended, self.world) = (false, Outcome::None, world);
         self.stages = StageState::default();
@@ -291,6 +290,7 @@ impl Session {
         self.code.clear();
         self.name.clear();
         self.devs.clear();
+        self.helpers = Helpers::default();
         self.stages = StageState::default();
     }
 
@@ -323,70 +323,6 @@ impl Session {
         }
         self.cue(if on { CueKind::Pause } else { CueKind::Resume }, -1, "");
         self.log.info("🚦 Pause", &[("an", &on)]);
-    }
-
-    /// Nimmt das Gerät `d` als weiteren Spieler auf; spielt es schon, liefert es seinen Spieler.
-    pub(super) fn join_device(&mut self, d: DeviceID) -> Result<i64, UserError> {
-        if self.m.is_none() {
-            return Err(err_no_game());
-        }
-        if let Some((slot, _)) = self.devs.iter().find(|(_, dv)| **dv == d) {
-            return Ok(*slot);
-        }
-        let Some(slot) = (0..MAX_PLAYERS as i64).find(|s| !self.devs.contains_key(s)) else {
-            return Err(user_err(format!("Höchstens {MAX_PLAYERS} Spieler"), None));
-        };
-        let name = self.name.clone();
-        let code = self.code.clone();
-        let res = self
-            .m
-            .as_mut()
-            .and_then(|m| m.rooms.get_mut(&code))
-            .map(|r| r.add_slot(DEVICE_ID, CONN, slot));
-        res.unwrap_or(Err(RoomFehler::RoomNotFound))
-            .map_err(|e| describe(&e, &name))?;
-        self.devs.insert(slot, d);
-        self.sync_stages();
-        self.last = self.devices();
-        self.cue(CueKind::Joined, slot, "");
-        self.log
-            .info("👑 Spieler kommt", &[("player", &slot), ("device", &d.to_string())]);
-        Ok(slot)
-    }
-
-    /// Lässt den Spieler gehen; sein Monarch ist frei. Der letzte Spieler bleibt (Spiel über `close` beenden).
-    pub(super) fn leave_player(&mut self, player: i64) -> Result<(), UserError> {
-        if self.m.is_none() {
-            return Err(err_no_game());
-        }
-        if !self.devs.contains_key(&player) {
-            return Err(user_err(format!("Spieler {} spielt nicht", player + 1), None));
-        }
-        if self.devs.len() == 1 {
-            return Err(user_err(
-                "Der letzte Spieler kann nicht gehen, das Spiel über das Menü beenden",
-                None,
-            ));
-        }
-        let name = self.name.clone();
-        match self.with_room(|r, env| r.remove_slot(env, DEVICE_ID, CONN, player)) {
-            Some(Ok(_)) => {}
-            Some(Err(e)) => return Err(describe(&e, &name)),
-            None => return Err(describe(&RoomFehler::RoomNotFound, &name)),
-        }
-        self.devs.remove(&player);
-        self.sync_stages();
-        self.last = self.devices();
-        self.cue(CueKind::Left, player, "");
-        self.log.info("👋 Spieler geht", &[("player", &player)]);
-        Ok(())
-    }
-
-    /// Die Geräte der Spieler nach Slot.
-    pub(super) fn devices(&self) -> Vec<DeviceID> {
-        (0..MAX_PLAYERS as i64)
-            .filter_map(|s| self.devs.get(&s).copied())
-            .collect()
     }
 
     pub(super) fn cue(&mut self, kind: CueKind, player: i64, text: &str) {

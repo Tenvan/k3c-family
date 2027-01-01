@@ -123,6 +123,9 @@ impl Planner {
     /// `spot`: Icon der Zahlstelle (Schild an der Burg, Auslöser und Banner am Tor) und, steht ein Monarch mit Krone in
     /// Reichweite, der Preis als Münz-Plätze (gefüllt = bezahlt).
     pub fn spot(&mut self, w: &World, s: &CombatSpot, view: &dyn SimView) {
+        if self.bare && matches!(s.kind.as_str(), "trigger" | "banner") {
+            return; // Horn und Banner sind Zahlstellen, im Film stünden sie grundlos vor dem Tor
+        }
         match s.kind.as_str() {
             "shield" => self.shield_rack(w, view),
             "trigger" => self.piece(TRIGGER_LOOK, s.x, 0.0, 0),
@@ -143,21 +146,23 @@ impl Planner {
             && s.kind == "trigger"
             && let Some(reason) = view.horn_reason(w, s)
         {
-            self.sized_board(s.x, Kind::Note, reason, GOLD);
+            self.sized_board(s.x, Kind::Note, self.lang.say(reason), GOLD);
         }
         if st.payable {
+            let lang = self.lang;
             let name = match s.kind.as_str() {
-                "shield" => "Schild",
-                "gate" => "Schnellreiseportal",
-                "trigger" if st.recall => "Rückzug",
-                "trigger" => "Angriff",
-                _ => "Banner",
+                "shield" => lang.say("Schild"),
+                "gate" => lang.say("Schnellreiseportal"),
+                "trigger" if st.recall => lang.say("Rückzug"),
+                "trigger" => lang.say("Angriff"),
+                _ => lang.say("Banner"),
             };
             // B-1538: über dem Angriff steht, wer losginge
             let force = (s.kind == "trigger" && !st.recall).then(|| view.horn_force(w, s.side));
             let named = match force {
                 Some((soldiers, archers)) if soldiers + archers > 0 => {
-                    format!("{name}: {soldiers} Krieger, {archers} Schützen")
+                    let (w, a) = (lang.say("Krieger"), lang.say("Schützen"));
+                    format!("{name}: {soldiers} {w}, {archers} {a}")
                 }
                 _ => name.to_string(),
             };
@@ -173,7 +178,7 @@ impl Planner {
             return;
         };
         if let Some(goal) = view.gate_goal(w, p).filter(|_| (p.x - x).abs() <= 2.0) {
-            self.sized_board(x, Kind::Note, goal, GOLD);
+            self.sized_board(x, Kind::Note, self.lang.say(goal), GOLD);
         }
     }
 

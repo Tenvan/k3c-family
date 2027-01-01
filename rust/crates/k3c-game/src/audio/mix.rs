@@ -17,11 +17,13 @@ use super::depths::{LEVELS, ahead, level_index, level_of};
 use super::duck::{DuckWindow, duck_gain, extend_duck};
 use super::ears::ears_in;
 use super::events::{
-    ARRIVED_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, attenuation, cue_slot, event_cue, event_x, is_ui, night_gain,
+    ARRIVED_EVENT, COIN_GIVE_EVENT, Ear, SKILL_CAST_EVENT, SLOT_HUB, SWORD_PULL_EVENT, attenuation, cue_slot,
+    event_cue, event_x, give_slot, is_ui, night_gain, pull_slot,
 };
 use super::music::{MusicState, Score, TPS, change, festival_slot};
 use super::omen::{Omen, WINDUP_EVENT};
 use super::register::Register;
+use super::speech::{Line, Speaker};
 pub use super::view::{phase_of, view_of};
 use crate::view::frame::{Event, Frame, Scenery};
 
@@ -57,6 +59,10 @@ pub struct Mix {
     pub loops: Vec<Loop>,
     /// Slots, die gleich gebraucht werden (`depths::ahead`): Die Wiedergabe lädt sie schon
     pub soon: Vec<&'static str>,
+    /// Der Satz des Erzählers mit seinem Pegel
+    pub voice: Option<Line>,
+    /// Dateien der Sätze, die der laufende Film noch spricht: Die Wiedergabe lädt sie schon
+    pub script: Vec<&'static str>,
     /// Das Spiel steht: Laufende Effekte halten an und klingen danach weiter; neue (Menü) klingen
     pub paused: bool,
     /// kein Spiel mehr: Angehaltenes endet
@@ -118,8 +124,7 @@ pub struct Planner {
     hubs: Vec<HubMark>,
     next: Vec<HubMark>,
     ears: Vec<Ear>,
-    /// zuletzt gesprochener Intro-Satz (B-1520)
-    voice: Option<&'static str>,
+    speaker: Speaker,
 }
 
 /// Ein trockener Klang.
@@ -155,7 +160,7 @@ impl Planner {
             hubs: Vec::new(),
             next: Vec::new(),
             ears: Vec::new(),
-            voice: None,
+            speaker: Speaker::default(),
         }
     }
 
@@ -175,12 +180,11 @@ impl Planner {
         self.mix.effect_bus = volume(f.settings.effects) * mx.effects;
         self.mix.music_bus = volume(f.settings.music) * mx.music;
         self.mix.ambient_bus = volume(f.settings.effects) * mx.ambient;
-        if f.voice != self.voice {
-            self.voice = f.voice;
-            if let Some(slot) = f.voice.and_then(super::voice::slot_of) {
-                self.add(sound(slot, 1.0));
-            }
-        }
+        self.mix.voice = self.speaker.say(f.voice);
+        self.mix.script.clear();
+        self.mix
+            .script
+            .extend(f.script.iter().filter_map(|s| super::voice::file_of(s)));
         for c in &f.cues {
             let slot = cue_slot(c.kind);
             if !slot.is_empty() {
@@ -243,6 +247,10 @@ impl Planner {
             self.reg.skill_slot(skill).map(|s| (Cow::Owned(s), false))
         } else if let Some(i) = level.filter(|_| typ == ARRIVED_EVENT) {
             Some((Cow::Borrowed(LEVELS[i].arrival), false))
+        } else if typ == COIN_GIVE_EVENT {
+            Some((Cow::Borrowed(give_slot(e)), false))
+        } else if typ == SWORD_PULL_EVENT {
+            Some((Cow::Borrowed(pull_slot(e)), false))
         } else {
             event_cue(typ).map(|c| (Cow::Borrowed(c.slot), c.global))
         };

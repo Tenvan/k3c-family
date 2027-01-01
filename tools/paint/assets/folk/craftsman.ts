@@ -1,4 +1,5 @@
-// Handwerker: blaugraues Hemd mit gekrempelten Ärmeln, helle Lederschürze, Filzkappe, Vollbart und Eisenhammer. Baut mit derselben Bewegung wie der Bauer.
+// Handwerker: blaugraues Hemd mit gekrempelten Ärmeln, helle Lederschürze, Filzkappe, Vollbart. Das Werkzeug folgt der Arbeit (B-1463): Hammer beim Bauen und
+// ohne Auftrag, Axt beim Fällen; unterwegs zum Baum ersetzt die Spielart `@axt` das Bild mit dem Hammer. Baut und hackt mit derselben Bewegung wie der Bauer.
 import { type Blatt, glied, hex, kurve, mix3, type Stueck } from '../../core';
 import { EISEN, falten, HAAR, HAUT, HAUT_D, HOLZ, LEDER, type Paar, riemen, stoff } from './cloth';
 import { bewegung, gangart, MENSCH, type Feld, type Lagenblatt, type Zeichner } from './figure';
@@ -8,8 +9,8 @@ import { arm, bein, hand } from './limbs';
 import { kraxe, kraxengurt } from './loads';
 import { F, G, griff, mitHand, plus, STAND, strecke, type Gerippe, type Haltung, type P2 } from './pose';
 import { EILIG, GANG, LAUF, TEMPO } from './peasant';
-import { haemmern, PFLOCK } from './work';
-import { hammer, pflock } from './workTools';
+import { hacken, haemmern, PFLOCK } from './work';
+import { axt, hammer, pflock, stielkreuz } from './workTools';
 
 const HEMD: Paar = [hex('#6f8796'), hex('#37454f')];
 const SCHUERZE: Paar = [hex('#a8713f'), hex('#5a3823')];
@@ -69,12 +70,19 @@ function koerper(b: Lagenblatt, g: Gerippe, last = false): void {
   kopf(b, g);
 }
 
-/** Unterwegs mit dem Hammer in der Faust. */
-const traegt = (last: boolean): Zeichner => (b, g) => {
+type Geraet = 'hammer' | 'axt';
+/** Werkzeug in der nahen Faust; die Axt ist kurz gefasst, damit sie wie der Hammer vor den Bauch passt. */
+function geraet(b: Blatt, g: Gerippe, art: Geraet): void {
+  if (art === 'axt') axt(b, g.nahArm.hand, g.h.wz, { lang: 214, unten: 128 });
+  else hammer(b, g.nahArm.hand, g.h.wz, { eisen: true });
+}
+
+/** Unterwegs mit dem Werkzeug in der Faust. */
+const traegt = (last: boolean, art: Geraet = 'hammer'): Zeichner => (b, g) => {
   bein(b, g.fernBein, KLEID, 0.5, 12);
   arm(b, g.fernArm, FERN, 0.62, 3);
   koerper(b, g, last);
-  hammer(b, g.nahArm.hand, g.h.wz, { eisen: true });
+  geraet(b, g, art);
   arm(b, g.nahArm, AERMEL, 1, 4);
 };
 
@@ -85,7 +93,7 @@ const wartet = (last: boolean): Zeichner => (b, g) => {
   arm(b, fern, FERN, 0.66, 3, 'keine');
   koerper(b, g, last);
   hand(b, fern.hand, strecke(fern.ellbogen, fern.hand) + 0.3, 0.8, 'offen');
-  hammer(b, g.nahArm.hand, g.h.wz, { eisen: true });
+  geraet(b, g, 'hammer');
   arm(b, g.nahArm, AERMEL, 1, 4);
 };
 
@@ -97,6 +105,18 @@ const haemmert: Zeichner = (b, g) => {
   koerper(b, g);
   hammer(b, g.nahArm.hand, g.h.wz, { eisen: true });
   arm(b, g.nahArm, AERMEL, 1, 4);
+};
+
+/** Fällt beidhändig: Die ferne Hand greift das Stielende. */
+const hackt: Zeichner = (b, g) => {
+  const { nahArm: n, h } = g, A = stielkreuz(n.hand, h.wz), fern = griff(g.fernArm.schulter, A(0, h.ende)), schlag = () => axt(b, n.hand, h.wz, { lang: h.lang, unten: h.ende + 26 });
+  bein(b, g.fernBein, KLEID, 0.5, 12);
+  arm(b, fern, FERN, 0.62, 3, 'keine');
+  if (h.wz > 200) schlag();
+  koerper(b, g);
+  if (h.wz <= 200) schlag();
+  hand(b, fern.hand, strecke(fern.ellbogen, fern.hand), 0.75, 'faust');
+  arm(b, n, AERMEL, 1, 4);
 };
 
 const BREIT = { nx: -66, fx: 62 };
@@ -126,11 +146,12 @@ function rennt(t: number): Haltung {
 const WEITE: Feld = [-76, -124, 80, 16];
 const art = (feld: Feld, nurZusatz = false) => ({ faktor: MENSCH, feld, nurZusatz });
 const steht = (last: boolean) => bewegung({ frames: 24, fps: 9, haltung: ruht, zeichne: wartet(last), art: art(WEITE, last) });
-const gangarten = (plus: string, last: boolean) => {
-  const je = (mass: Schrittmass, tempo: number, haltung: (t: number) => Haltung) => gangart({ mass, tempo, haltung, zeichne: traegt(last), art: art(WEITE, last) });
+const gangarten = (plus: string, last: boolean, geraet?: Geraet) => {
+  const je = (mass: Schrittmass, tempo: number, haltung: (t: number) => Haltung) => gangart({ mass, tempo, haltung, zeichne: traegt(last, geraet), art: art(WEITE, last) });
   return { [`gang${plus}`]: je(GANG, TEMPO / 2, bummelt), [`eilig${plus}`]: je(EILIG, TEMPO, eilt), [`lauf${plus}`]: je(LAUF, TEMPO, rennt) };
 };
-const schlag = bewegung({ frames: 14, fps: 18, haltung: haemmern, zeichne: haemmert, art: art([-86, -140, 94, 16]), merk: () => ({ spitze: [PFLOCK[0], -PFLOCK[1]] }) });
+/** Mit der Axt geht er nur zum Baum; läuft er davon, gilt wieder das Bild mit dem Hammer. */
+const { 'lauf@axt': _flucht, ...zumBaum } = gangarten('@axt', false, 'axt');
 
 export const handwerker: Stueck = {
   id: 'truppen/handwerker',
@@ -139,7 +160,8 @@ export const handwerker: Stueck = {
     'idle+last': steht(true),
     ...gangarten('', false),
     ...gangarten('+last', true),
-    bauen: schlag,
-    angriff: schlag,
+    ...zumBaum,
+    bauen: bewegung({ frames: 14, fps: 18, haltung: haemmern, zeichne: haemmert, art: art([-86, -140, 94, 16]), merk: () => ({ spitze: [PFLOCK[0], -PFLOCK[1]] }) }),
+    angriff: bewegung({ frames: 18, fps: 18, haltung: hacken, zeichne: hackt, art: art([-86, -156, 104, 16]), merk: (g) => ({ spitze: stielkreuz(g.nahArm.hand, g.h.wz)(110, -g.h.lang) }) }),
   },
 };

@@ -98,12 +98,12 @@ pub fn draw(
     }
 }
 
-/// Zeichnet Fackeln, Laternen und Schalen der Welt `wid` mit lebendiger Flamme.
-pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, (clock, wid): (f64, &str)) {
+/// Zeichnet Fackeln, Laternen und Schalen mit lebendiger Flamme.
+pub fn torches(b: &mut Brush, art: &Painted, wd: &SimWorld, light: &LightData, clock: f64) {
     light.for_each_torch_at(wd, |n, x, kind| {
-        let Some(clip) = art.clip(light_asset(wid, kind), "idle") else {
+        let Some(clip) = art.clip(light_asset(kind), "idle") else {
             #[cfg(test)]
-            crate::art::asked::lack(light_asset(wid, kind), "idle");
+            crate::art::asked::lack(light_asset(kind), "idle");
             return;
         };
         let i = clip.at(clock + n as f64 * 0.3);

@@ -15,6 +15,7 @@ use super::flee::{enemy_within, hears_foe};
 use super::hammer::{HAMMER_KIND, drop_hammer};
 use super::jobs::{make_fighter, release_job};
 pub use super::melee::{step_warrior, warrior_post};
+use super::ninja::{DOJO, NINJA, blade_of};
 use super::professions::{craft_seconds, near_offer};
 use super::walk_to;
 use crate::combat::{combat_spot_near, leave_squad};
@@ -35,7 +36,7 @@ pub fn sword_spot(w: &World, v: &WorldValues, si: usize) -> Option<f64> {
     let s = &w.sites[si];
     if v.native_rules {
         // FG1.2: Schwerter stellt der Waffenschmied her; das Zahlziel liegt am Haus (B-1437), sonst ragte es ins nächste
-        return (s.kind == "smithy").then_some(s.x);
+        return matches!(s.kind.as_str(), "smithy" | DOJO).then_some(s.x);
     }
     let b = v.buildings.get(&s.kind)?;
     b.offers.iter().find(|o| o.kind == "sword").map(|o| s.x + o.dx)
@@ -62,7 +63,10 @@ pub fn sword_payable(w: &World, v: &WorldValues, isl: Option<&IslandRef>, si: us
     } else {
         v.buildings.get(&s.kind).map_or(0, |b| b.sword_rack)
     };
-    let gold = v.troops.get("warrior").map_or(0, |t| cheap(isl, &t.cost).gold);
+    let gold = v
+        .troops
+        .get(blade_of(&s.kind).0)
+        .map_or(0, |t| cheap(isl, &t.cost).gold);
     s.swords + in_work < rack && s.sword_paid_gold < gold
 }
 
@@ -100,11 +104,12 @@ pub fn step_sword_craft(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>,
         w.sites[si].swords += 1;
         w.sites[si].sword_done = 0.0;
     }
-    let cost = v.troops.get("warrior").map(|t| cheap(isl, &t.cost)).unwrap_or_default();
+    let (kind, product) = blade_of(&w.sites[si].kind);
+    let cost = v.troops.get(kind).map(|t| cheap(isl, &t.cost)).unwrap_or_default();
     if w.sites[si].sword_done == 0.0 && w.sites[si].sword_paid_gold >= cost.gold && can_afford(&w.stock, &cost) {
         spend(&mut w.stock, &cost);
         w.sites[si].sword_paid_gold = 0;
-        w.sites[si].sword_done = w.time + craft_seconds(w, v, si, "sword");
+        w.sites[si].sword_done = w.time + craft_seconds(w, v, si, product);
     }
 }
 
@@ -141,7 +146,7 @@ pub fn weapon_to_fetch(w: &World, v: &WorldValues, ti: usize) -> Option<Job> {
             });
         }
     };
-    for d in &w.drops {
+    for d in w.drops.iter().filter(|d| d.kind != NINJA) {
         if (!full || !is_fighter(&v.troops, &d.kind)) && fetching(w, ti, "pickup", d.id) == 0 {
             consider("pickup", 0, d.id, d.x);
         }
@@ -184,7 +189,7 @@ pub fn shelf_stocked(w: &World) -> bool {
     w.sites.iter().any(|s| has_shelf(s) && stocked(s))
 }
 
-/// Ein gebautes Haus mit einem Regal, aus dem sich Bürger Hammer, Schwert oder Bogen holen.
+/// Ein gebautes Haus mit einem Regal, aus dem sich Bürger Hammer, Schwert oder Bogen holen. Das Katana im Ninja-Dojo holt nur ein Krieger (B-1431).
 pub(crate) fn has_shelf(s: &Site) -> bool {
     s.state == "built" && matches!(s.kind.as_str(), "workshop" | "bowyer" | "smithy")
 }
@@ -341,7 +346,13 @@ pub fn lose_layer(w: &mut World, v: &WorldValues, ti: usize) {
     }
     leave_squad(w, ti);
     let t = &mut w.troops[ti];
+    t.hidden = false;
+    let hero = std::mem::take(&mut t.hero);
     t.fleeing = t.serving();
     t.hp = v.troops.get(t.data_kind()).map_or(0.0, |d| d.hp);
     t.max_hp = t.hp;
+    if !hero.is_empty() {
+        let ev = json!({"troop": t.id, "hero": hero, "x": unit_x(t.x)});
+        emit(w, "heroFell", event(ev)); // B-1418
+    }
 }

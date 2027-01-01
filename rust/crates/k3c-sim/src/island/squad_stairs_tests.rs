@@ -6,6 +6,8 @@ use super::testutil::{DT, new_island, test_data};
 use super::{Island, add_island_player, step_island};
 use crate::enemies::testutil::{build_site, warrior_at};
 use crate::state::{Player, PlayerCommand, Troop};
+use crate::world::base::base;
+use crate::world::cycle::cycle_phases;
 
 const DOWN: &str = "stairsDown";
 const UP: &str = "stairsUp";
@@ -106,6 +108,61 @@ fn das_gefolge_geht_mit_der_andere_trupp_bleibt() {
     let (stage, mine) = followers(&isl, 0);
     assert_eq!((stage, mine.len()), (1, 3));
     assert!(mine.iter().all(|t| (t.x - far).abs() < 15.0), "folgt ihm");
+}
+
+/// B-1418: Ein Held bleibt über die Treppe Held, mit denselben Lebenspunkten; sein Platz oben bleibt besetzt.
+#[test]
+fn ein_held_bleibt_ueber_die_treppe_held() {
+    use crate::building::special::{ROUND_TABLE, TEA_HOUSE};
+    let (data, mut isl) = island();
+    retinue(&mut isl, 0, &[-2.0]);
+    retinue(&mut isl, 1, &[2.0]);
+    for (t, hero) in isl.stages[0].troops.iter_mut().zip([ROUND_TABLE, TEA_HOUSE]) {
+        t.hero = hero.into();
+        (t.hp, t.max_hp) = (90.0, 150.0);
+    }
+    take_stairs(&mut isl, &data, 0, DOWN);
+    take_stairs(&mut isl, &data, 1, DOWN);
+    let below: Vec<_> = isl.stages[1]
+        .troops
+        .iter()
+        .map(|t| (t.hero.as_str(), t.hp, t.max_hp))
+        .collect();
+    assert_eq!(below, [(ROUND_TABLE, 90.0, 150.0), (TEA_HOUSE, 90.0, 150.0)]);
+    tick(&mut isl, &data, None);
+    assert_eq!(isl.stages[0].special.heroes_elsewhere, [1, 1]);
+    take_stairs(&mut isl, &data, 0, UP);
+    tick(&mut isl, &data, None);
+    assert_eq!(isl.stages[0].troops[0].hero, ROUND_TABLE);
+    assert_eq!(isl.stages[0].special.heroes_elsewhere, [1, 0]);
+}
+
+/// B-1418: Reitet ein König mit dem Königsschwert die Treppe hinab, fehlt es oben weiter im Stein; auch wenn beide es führen.
+#[test]
+fn das_koenigsschwert_fehlt_oben_auch_unter_tage() {
+    use crate::building::king_sword::is_out;
+    let (data, mut isl) = island();
+    let (phases, _) = cycle_phases(&base().expect("Basis").day_night);
+    let night = phases.iter().find(|p| p.name == "night").expect("Nacht");
+    for w in &mut isl.stages {
+        (w.cycle_speed, w.time) = (1.0, night.start + 0.5);
+    }
+    tick(&mut isl, &data, None);
+    let day = isl.stages[0].cycle.day;
+    for p in &mut isl.stages[0].players {
+        (p.king_sword, p.sword_night) = (true, day);
+    }
+    let away = |isl: &Island| (isl.stages[0].special.swords_elsewhere, is_out(&isl.stages[0]));
+    tick(&mut isl, &data, None);
+    assert_eq!(away(&isl), (0, true));
+    take_stairs(&mut isl, &data, 0, DOWN);
+    assert_eq!(away(&isl), (1, true), "einer unten, einer oben");
+    isl.stages[0].players[0].king_sword = false;
+    tick(&mut isl, &data, None);
+    assert_eq!(away(&isl), (1, true), "nur der untere führt es");
+    isl.stages[1].players[0].king_sword = false;
+    tick(&mut isl, &data, None);
+    assert_eq!(away(&isl), (0, false));
 }
 
 #[test]

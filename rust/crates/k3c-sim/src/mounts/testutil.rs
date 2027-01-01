@@ -12,7 +12,7 @@ use crate::world::ship::harbor;
 /// Die Daten mit der Test-Welt `test` unter den Welten mit Reittier (Kamel).
 pub fn mounts_data() -> TestGame {
     TestGame::new(WorldFeatures {
-        mount: Some("camel".into()),
+        mounts: vec!["camel".into()],
         ..WorldFeatures::default()
     })
 }

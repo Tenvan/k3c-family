@@ -54,6 +54,26 @@
   },
   "light": { "kind": "fern", "x": 1195, "y": 205, "from": "top", "scroll": 0.005, "strength": 1, "pulse": [0.28, 7], "fire": 0.9 },
   "shade": { "from": "openings", "base": 0.6, "dx": -90, "radius": [380, 1050], "glow": [0.85, 0.3] },
+  "landmarks": {
+    "kristallbogen": [
+      { "kind": "place", "list": "near", "family": "gegend-kristall/kristallbogen", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "faecher": [
+      { "kind": "place", "list": "near", "family": "gegend-kristall/faecher", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "ammonit": [
+      { "kind": "place", "list": "near", "family": "gegend-kristall/ammonit", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "steinbaum": [
+      { "kind": "place", "list": "near", "family": "gegend-kristall/steinbaum", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ]
+  },
+  "regions": [
+    { "name": "prismen" },
+    { "name": "druse", "mood": {"sky": [4.0, 0.8, 0.36], "far": [3.6, 0.84, 0.34], "near": [1.8, 0.98, 0.62], "air": [3.8, 0.8, 0.34], "light": [1.5, 1.1, 0.7], "water": [1.8, 1.1, 0.6], "fog": 0.8, "source": 0.3} },
+    { "name": "eis", "mood": {"sky": [1.7, 1.3, 1.05], "far": [2.2, 1.36, 1.06], "near": [1.6, 1.24, 1.06], "air": [2.0, 1.3, 1.05], "light": [1.3, 1.15, 1.05], "fog": 0.8, "source": 0.5} },
+    { "name": "balken", "mood": {"sky": [0.9, 1.1, 0.66], "far": [1.3, 1.26, 0.74], "near": [1.05, 1.12, 0.78], "air": [1.2, 1.14, 0.68], "light": [0.9, 1.2, 0.8], "water": [0.8, 1.3, 0.8], "fog": 0.8, "source": 0.4} }
+  ],
   "trees": false,
   "water": "landschaft/wasser-striche",
   "waterLook": { "calm": 0.8, "sparkle": 1, "path": 1 },
@@ -72,19 +92,26 @@
   },
   "far": [
     { "kind": "sky", "piece": "landschaft/himmel-striche" },
-    { "kind": "strip", "piece": "kristall/wand-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.04, "y": 626 },
+    { "kind": "strip", "regions": ["prismen"], "piece": "kristall/wand-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.04, "y": 626 },
+    { "kind": "strip", "regions": ["druse"], "piece": "gegend-kristall/druse-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.05, "y": 626 },
+    { "kind": "strip", "regions": ["druse"], "piece": "gegend-kristall/druse-schein", "art": "color", "haze": 1, "scroll": 0.05, "y": 626, "alpha": 0.8 },
+    { "kind": "strip", "regions": ["eis"], "piece": "gegend-kristall/eis-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.06, "y": 626 },
+    { "kind": "strip", "regions": ["balken"], "piece": "gegend-kristall/balken-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.06, "y": 626 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.05, "speed": 3, "y": 560, "ky": 0.6, "alpha": 0.55 },
-    { "kind": "strip", "piece": "kristall/wand-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.1, "y": 626 },
-    { "kind": "light", "piece": "kristall/herz-hof", "art": "color", "haze": 1, "alpha": 0.9, "when": "quelle" },
-    { "kind": "light", "piece": "kristall/fernsee", "art": "color", "haze": 1, "tint": "strahl", "dy": 398, "alpha": 0.8 },
-    { "kind": "light", "piece": "kristall/herz-sockel", "art": "far", "ramp": "far1", "haze": 1 },
-    { "kind": "light", "piece": "kristall/herz", "art": "color", "glow": "puls" },
-    { "kind": "light", "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.6 },
+    { "kind": "strip", "regions": ["prismen"], "piece": "kristall/wand-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.1, "y": 626 },
+    { "kind": "strip", "regions": ["druse"], "piece": "gegend-kristall/druse-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.2, "y": 626 },
+    { "kind": "strip", "regions": ["eis"], "piece": "gegend-kristall/eis-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.22, "y": 626 },
+    { "kind": "strip", "regions": ["balken"], "piece": "gegend-kristall/balken-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.22, "y": 626 },
+    { "kind": "light", "regions": ["prismen"], "piece": "kristall/herz-hof", "art": "color", "haze": 1, "alpha": 0.9, "when": "quelle" },
+    { "kind": "light", "regions": ["prismen"], "piece": "kristall/fernsee", "art": "color", "haze": 1, "tint": "strahl", "dy": 398, "alpha": 0.8 },
+    { "kind": "light", "regions": ["prismen"], "piece": "kristall/herz-sockel", "art": "far", "ramp": "far1", "haze": 1 },
+    { "kind": "light", "regions": ["prismen"], "piece": "kristall/herz", "art": "color", "glow": "puls" },
+    { "kind": "light", "regions": ["prismen"], "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.6 },
     { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.14, "speed": -4, "y": 604, "ky": 0.45, "alpha": 0.5, "offset": 900 }
   ],
   "rows": {
     "mid": [
-      { "kind": "scatter", "family": "kristall/prisma-tief", "art": "trunk", "soft": 160, "haze": 0.42, "strength": 0.7, "cover": 0.5, "glow": "welle", "scroll": 0.3, "seed": 11, "step": 520, "y": 612, "size": [0.85, 1.15], "chance": 0.75 },
+      { "kind": "scatter", "regions": ["prismen"], "family": "kristall/prisma-tief", "art": "trunk", "soft": 160, "haze": 0.42, "strength": 0.7, "cover": 0.5, "glow": "welle", "scroll": 0.3, "seed": 11, "step": 520, "y": 612, "size": [0.85, 1.15], "chance": 0.75 },
       { "kind": "strip", "piece": "kristall/staub", "art": "color", "haze": 1, "scroll": 0.35, "speed": 5, "y": 640, "alpha": 0.6 },
       { "kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.4, "speed": 5, "y": 612, "ky": 0.35, "alpha": 0.4, "offset": 1700 }
     ],
@@ -103,7 +130,7 @@
         "lamp": { "dy": -18, "color": "#3fb8dd", "radius": 120, "k": 0.3, "flicker": 0 } }
     ],
     "over": [
-      { "kind": "light", "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.08 }
+      { "kind": "light", "regions": ["prismen"], "piece": "kristall/herz-bahnen", "art": "color", "haze": 1, "tint": "strahl", "alpha": 0.08 }
     ]
   },
   "ground": [

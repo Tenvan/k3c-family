@@ -9,6 +9,8 @@
 #![allow(clippy::expect_used)]
 
 use k3c_game::runs::{self, gojson, stop::Stop};
+use k3c_sim::building::special::SPECIALS;
+use k3c_sim::unit::ninja::{DOJO, NINJA};
 use serde_json::Value;
 
 fn root() -> String {
@@ -82,39 +84,41 @@ fn without_top_hub_level(line: &str) -> String {
 /// B-1252: `economy.json` kennt `maxMarkedStones`, Go die Markier-Grenze nicht. Aus den Zeilen `world values` fällt nur
 /// dieses Feld (mit beliebiger Zahl).
 fn without_marked_limit(line: &str) -> String {
-    let key = "\"maxMarkedStones\":";
-    let Some((head, rest)) = line.split_once(key) else {
-        return line.to_string();
-    };
-    match rest.trim_start_matches(|c: char| c.is_ascii_digit()).strip_prefix(',') {
-        Some(after) => format!("{head}{after}"),
-        None => line.to_string(),
-    }
+    let cut = line.split_once("\"maxMarkedStones\":").and_then(|(head, rest)| {
+        let after = rest
+            .trim_start_matches(|c: char| c.is_ascii_digit())
+            .strip_prefix(',')?;
+        Some(format!("{head}{after}"))
+    });
+    cut.unwrap_or_else(|| line.to_string())
 }
 
 /// NW10: `economy.json` führt mit `folk` die Werte der eigenen Leute, Go kennt sie nicht. Nur dieses Objekt fällt weg; es
 /// ist flach und steht als Letztes in der Datei.
 fn without_folk(line: &str) -> String {
-    let Some((head, rest)) = line.split_once(",\"folk\":{") else {
-        return line.to_string();
-    };
-    match rest.split_once('}') {
-        Some((_, after)) => format!("{head}{after}"),
-        None => line.to_string(),
-    }
+    let parts = line.split_once(",\"folk\":{");
+    let cut = parts.and_then(|(head, rest)| Some(format!("{head}{}", rest.split_once('}')?.1)));
+    cut.unwrap_or_else(|| line.to_string())
 }
 
 /// WN2.3: Die Welt-Daten sind seit dem Orakel geändert: Sengoku erbt nicht mehr von Nil, die Gegner-Namen in Nil stehen
-/// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. Aus `world values` der Welt Nil fallen genau diese
-/// Unterschiede.
+/// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. B-1591 benennt acht weitere Gegner. Aus
+/// `world values` der Welt Nil fallen genau diese Unterschiede.
 fn without_nil_edits(line: &str) -> String {
     let line = line
         .replacen("\"children\":[\"sengoku\"]", "\"children\":[]", 1)
+        .replacen("\"economy\":{\"recruitCamp\":{\"perDay\":2}},", "", 1)
         .replacen(
             ",\"welt-events\":{\"events\":{\"sandstorm\":{\"everyNights\":6}}}",
             "",
             1,
         );
+    // Die neuen Namen stehen vor Skorpion und Mumie, die das Orakel schon kennt
+    let ends = ["\"greed\":{\"name\":\"Grabräuber\"", "\"wolf\":{\"name\":\"Skorpion\""].map(|e| line.rfind(e));
+    let line = match ends {
+        [Some(from), Some(to)] => [&line[..from], &line[to..]].concat(),
+        _ => line,
+    };
     ["Skorpion", "Mumie"].iter().fold(line, |l, name| {
         l.replace(&format!("\"name\":\"\\\"{name}\\\"\""), &format!("\"name\":\"{name}\""))
     })
@@ -124,6 +128,7 @@ fn without_nil_edits(line: &str) -> String {
 /// Orakel kennt sie nicht.
 fn without_new_fields(line: &str) -> String {
     line.replace(",\"windupSeconds\":0.7", "")
+        .replace(",\"windupSeconds\":1.2", "")
         .replace(",\"fleeSpeedFactor\":1.25", "")
         // Abnahme 2026-12-28: Randbäume (B-1550), ein Handwerker je Ader (B-1559)
         .replace(",\"markableEdgeTrees\":5", "")
@@ -163,8 +168,12 @@ fn first_diff(got: &str, want: &str) -> String {
     format!("ab Zeichen {at}\n  Rust: {}\n  Go:   {}", cut(got), cut(want))
 }
 
+/// B-1584: Der Hafen der ersten Insel steht heute näher an der Burg als im Orakel.
+const HARBOR_NOW: &str = r#"{ "kind": "harbor", "slot": -1 }"#;
+const HARBOR_ORACLE: &str = r#"{ "kind": "harbor", "slot": -6 }"#;
+
 /// B-1388 (Ansage 🧑 2026-12-24): Startgold und Beutel stehen auf 100, das Orakel rechnet mit 14 und 30. Die Läufe lesen
-/// darum eine Kopie der Daten unter `tmp`, in der nur diese beiden Werte und ihre Erklärung zurückgesetzt sind. `sim run`
+/// darum eine Kopie der Daten unter `tmp`, in der nur diese beiden Werte, ihre Erklärung und der Hafen zurückgesetzt sind. `sim run`
 /// nimmt seine Werte immer aus den eingebetteten Daten, siehe `with_new_gold`.
 fn oracle_data(tmp: &str) {
     fn copy(from: &std::path::Path, to: &std::path::Path) {
@@ -180,22 +189,24 @@ fn oracle_data(tmp: &str) {
     }
     let dir = std::path::Path::new(tmp).join("data");
     copy(&std::path::Path::new(&root()).join("data"), &dir);
-    let file = dir.join("economy.json");
-    let mut text = std::fs::read_to_string(&file).expect("economy.json");
-    for (now, old) in [
+    for (file, now, old) in [
         (
+            "economy.json",
             "Startgold 100, Beutel 100 (B-1388, außerhalb der Skala)",
             "Startgold 14, Beutel 30",
         ),
         (
+            "economy.json",
             "\"startGold\": 100, \"maxGold\": 100",
             "\"startGold\": 14, \"maxGold\": 30",
         ),
+        ("worlds/standard.json", HARBOR_NOW, HARBOR_ORACLE),
     ] {
-        assert!(text.contains(now), "economy.json ohne {now}");
-        text = text.replacen(now, old, 1);
+        let path = dir.join(file);
+        let text = std::fs::read_to_string(&path).expect(file);
+        assert!(text.contains(now), "{file} ohne {now}");
+        std::fs::write(&path, text.replacen(now, old, 1)).expect(file);
     }
-    std::fs::write(&file, text).expect("economy.json");
 }
 
 /// B-1388: Das Gold am Ende von `sim run` mit Startgold 100 statt 14: Wer nichts zahlt, behält alles; wer im Fall
@@ -295,10 +306,29 @@ fn without_craft_notes(line: &str) -> String {
     out
 }
 
+/// Der Ninja und die Häuser, die nur eine Welt hat (B-1431, B-1418): Das Orakel kennt sie nicht, weder als Art noch als Änderung der Welt.
+fn without_world_houses(l: &str) -> String {
+    let mut out = l.to_string();
+    for kind in [DOJO, NINJA].into_iter().chain(SPECIALS) {
+        let key = format!("\"{kind}\":{{");
+        while let Some(at) = out.find(&key) {
+            let mut depth = 0;
+            let close = out[at..].find(|c| {
+                depth += i32::from(c == '{') - i32::from(c == '}');
+                c == '}' && depth == 0
+            });
+            let end = at + close.expect("Klammer zu") + 1;
+            let end = end + usize::from(out[end..].starts_with(','));
+            out.replace_range(at..end, "");
+        }
+    }
+    out.replace("\"buildings\":{},", "")
+}
+
 /// Alle Unterschiede einer `world values`-Zeile zum Orakel, die aus späteren Änderungen der Daten kommen.
 fn without_world_edits(name: &str, l: &str) -> String {
     let l = without_top_hub_level(&without_folk(&without_marked_limit(&without_welt_events(l))));
-    let l = without_craft_notes(&without_hub_notes(&l));
+    let l = without_craft_notes(&without_hub_notes(&without_world_houses(&l)));
     without_ship_costs(&match name {
         "world-values-standard.json" => without_per_day(&l),
         "world-values-nil.json" => without_nil_edits(&l),

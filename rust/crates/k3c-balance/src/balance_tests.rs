@@ -107,11 +107,12 @@ fn kennzahlen_gefuellt() {
         "Tag 1 ohne Dämmerungsstand: {:?}",
         m.days
     );
+    // B-1585: Die Leute bringen die Münzen der Nacht zurück; am Morgen ist der Beutel voll und das Morgengold fällt zu Boden
     assert!(
-        m.days[0].expense != 0 && m.days[1].income != 0,
-        "Gold-Fluss leer: Ausgaben Tag 1 {}, Einnahmen Tag 2 {}",
+        m.days[0].expense != 0 && m.days[0].income != 0,
+        "Gold-Fluss leer: Ausgaben Tag 1 {}, Einnahmen Tag 1 {}",
         m.days[0].expense,
-        m.days[1].income
+        m.days[0].income
     );
     assert!(
         m.waves.len() == 1

@@ -50,13 +50,12 @@ fn voller_galopp_haelt_zwoelf_sekunden_und_sperrt() {
     }
 }
 
-/// B-1388: Auch eine Welt ohne eigenes Reittier (Standard, Britannien) nimmt die Ausdauer aus mounts.json, in jeder Stufe.
+/// B-1388: Auch die Standard-Welt nimmt die Ausdauer aus mounts.json, in jeder Stufe.
 #[test]
-fn ausdauer_aus_daten_auch_ohne_welt_reittier() {
+fn ausdauer_aus_daten_in_der_standard_welt() {
     let mut data = test_data();
     let mut isl = new_island(&data, "ausdauer", &[0, 1]);
     add_island_player(&mut isl, 0);
-    assert!(isl.stages.iter().all(|w| w.mounts_cfg.is_none()), "ohne Welt-Reittier");
     let secs = full_gallop(&mut isl.stages[0], 0);
     assert!((secs - 24.0).abs() < 0.1, "Galopp dauert {secs} s");
     data.mounts.stamina.max = 50.0;

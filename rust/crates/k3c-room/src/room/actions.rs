@@ -8,7 +8,7 @@ use k3c_sim::state::PlayerCommand;
 
 use super::env::Env;
 use super::log::{Level, short};
-use super::types::{MAX_MONARCHS, MAX_SLOTS, MonarchState, Room, WAIT_FOR_SECS};
+use super::types::{MAX_SLOTS, MonarchState, Room, WAIT_FOR_SECS};
 use crate::fehler::Fehler;
 
 impl Room {
@@ -33,7 +33,10 @@ impl Room {
         if self.devices.get(id).is_some_and(|d| d.slots.contains_key(&slot)) {
             return Err(Fehler::BadRequest);
         }
-        if self.count(MonarchState::Free) == 0 && self.monarchs.len() >= MAX_MONARCHS {
+        if self.companion_of(id, slot).is_some() {
+            return Err(Fehler::BadRequest);
+        }
+        if self.spare_monarchs() == 0 {
             return Err(Fehler::RoomFull);
         }
         let stage = self.device_stage(id);
@@ -116,6 +119,7 @@ impl Room {
         for idx in idxs {
             self.release(idx);
         }
+        self.drop_companions(id, true);
         self.devices.remove(id);
         let (device, devices) = (short(id), self.connected());
         self.log(
@@ -149,6 +153,7 @@ impl Room {
             mo.since = Some(now);
             mo.input = PlayerCommand::default();
         }
+        self.drop_companions(id, false);
         if let Some(d) = self.devices.get_mut(id) {
             // die Pause endet mit der Verbindung (B-214)
             (d.connected, d.paused, d.protect) = (false, false, 0);

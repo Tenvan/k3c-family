@@ -1,4 +1,4 @@
-//! Tests aus `native/k3c-game/menu/testing_test.go` (B-896). `TestTestingOpensPadTest` steht in `padtest_tests.rs`,
+//! Tests aus `native/k3c-game/menu/testing_test.go` (B-896). `TestTestingOpensPadTest` steht in `padinfo_tests.rs`,
 //! `TestMainTestingOnlyForDevelopers` steht hier (Go: ebenfalls in `testing_test.go`).
 
 use std::cell::RefCell;
@@ -82,7 +82,7 @@ fn testing_shows_all_rows() {
         "Ende nach Minuten",
         "Modus",
         "Test starten",
-        "Tasten-Test",
+        "Controller-Info",
         "Zurück",
     ];
     assert_eq!(labels, want, "Zeilen");

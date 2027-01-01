@@ -83,7 +83,7 @@ impl Args {
         } else if m.seconds > 0.0 && !self.shots.is_empty() {
             err("🚫 --measure und --shots schließen sich aus")
         } else if self.film == FilmWish::Unknown {
-            err("🚫 --film: an, aus oder kulisse")
+            err("🚫 --film: an, aus, kulisse oder eine Welt mit Intro")
         } else if self.stall && self.shots.is_empty() {
             err("🚫 --stall nur mit --shots")
         } else {

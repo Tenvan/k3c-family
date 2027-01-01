@@ -28,7 +28,32 @@ Je Regel: **Regel · Begründung · Verweis auf `data/` · Zielkorridor**. Alle 
 | **Schwankende Spielerzahl:** Geht ein Spieler, während Doppel-Truhen ungeöffnet sind, verhalten sie sich wie normale Truhen und öffnen sich für den verbliebenen Monarchen allein; kommt wieder ein zweiter Spieler, sind sie wieder Doppel-Truhen. | Kein Spieler wird durch das Gehen des anderen ausgesperrt. | – | – |
 | **Stufe ohne Truhe** hat keine Doppel-Truhe. | Kennzeichen hängt an einer Truhe. | – | – |
 
-## 3. Offen und Annahmen
+## 3. Begleiter der Spieler 3 und 4
+
+Beschlossen von 🧑 am 2026-12-23 und 2026-12-30 (B-1333, Sprint KO1): Fähigkeiten, Wechsel per Taste mit 3 s Wartezeit, automatischer Wechsel an der Bildgrenze. Nur mit nativen Regeln. Alle Werte stehen in `data/companion.json` und sind **vorläufig**. „Annahme“ heißt: nach dem Spielgefühl von Kingdom Two Crowns entschieden, 🧑 prüft im Spiel.
+
+| Regel | Begründung | Daten | Herkunft |
+|---|---|---|---|
+| Spieler 3 und 4 steuern je einen **Begleiter**. Er ist immer bei einem der zwei Monarchen, auf derselben Insel und Ebene. Es gibt keinen dritten Monarchen und keine dritte Bildhälfte. | Koop am selben Fernseher ohne kleineres Bild. | `max` | 🧑 |
+| Wer dazukommt, landet beim gesteuerten Monarchen mit den wenigsten Begleitern, sonst beim ersten. | Beide Seiten bekommen Hilfe. | – | Annahme |
+| **Wechsel per Taste:** Er steht sofort neben dem anderen Monarchen, danach wartet er `swapWaitSeconds` bis zum nächsten Wechsel. | Schnell helfen, wo es brennt. | `swapWaitSeconds` | 🧑 |
+| **Bildgrenze:** Weiter als `limitUnits` kommt er nicht von seinem Monarchen weg. Läuft er dort weiter nach außen, springt er zum anderen Monarchen; während der Wartezeit bleibt er an der Grenze stehen. | Das Bild zieht sich nur in festem Rahmen auf. | `limitUnits`, `viewMarginUnits` | 🧑 |
+| **Nur ein gesteuerter Monarch:** kein Wechsel, er bleibt an der Grenze stehen. | Solo mit Helfer funktioniert. | – | 🧑 |
+| Zieht der Monarch davon, zieht er den Begleiter an der Grenze mit. Ohne Eingabe läuft der Begleiter nach kurzer Zeit von selbst zu ihm, außer er hilft gerade beim Bauen. | Niemand geht verloren, das Bild zieht sich wieder zusammen. | `followAfterSeconds`, `followUnits`, `snapUnits` | Annahme |
+| Wechselt der Monarch Ebene oder Insel, kommt der Begleiter mit. Geht der Spieler seines Monarchen, wechselt er zum anderen. | Er gehört zum Monarchen. | – | 🧑, zweiter Satz Annahme |
+| Verliert der Monarch die Krone, hilft der Begleiter weiter bei ihm. Die Krone selbst hebt er nicht auf. | Gerade dann braucht es Schutz; die Krone bleibt Sache der Monarchen. | – | 🧑, zweiter Satz Annahme |
+| **Kämpfen:** eine Taste. Steht ein Gegner nah, schlägt er zu, sonst schießt er auf den nächsten in Bogenreichweite. | Eine Taste reicht für Mitspieler ohne Übung. | `melee`, `bow` | Annahme |
+| **Münzen:** eigener kleiner Beutel, anfangs leer. Er sammelt, was am Boden liegt; steht ein Monarch dabei, sammelt der zuerst. Er zahlt jeden Bau und Ausbau mit, auch Treppe, Schiff und Schnellreiseportal; besondere Bauten entstehen mit dem Hub-Ausbau, den er mitbezahlt. Dazu Bäume, Berufe, Waffen und Schilde. | Er hilft, wo Münzen fehlen. | `purseMax` | 🧑 |
+| **Benutzen und Auslösen** bleibt den Monarchen: Treppe gehen, ablegen und beladen, Trommel schlagen, Meister anwerben, Schwert im Stein ziehen, Platz an der Tafelrunde, Reittier, Händler, Einsiedler, Horn und Banner. Auch Truhen und Skill-Punkte sammeln nur sie. Seine Münze fällt dort zu Boden. | Er führt nicht. | – | Annahme |
+| **Gold des Monarchen:** Was er durch einen Treffer verliert oder als Anzahlung zurückbekommt, lässt der Begleiter liegen, solange der Monarch es noch nicht wieder nehmen darf. Hingeworfenes Gold ist eine Übergabe und geht sofort. | Helfen ist kein Klauen. | – | Annahme |
+| **Übergabe:** Ohne Zahlziel fällt die Münze zu Boden, der andere hebt sie auf. | Wie zwischen zwei Monarchen. | – | Annahme |
+| **Heilen:** Ein Druck heilt eigene Leute im Umkreis und weckt einen benommenen Mitbegleiter. Ist niemand verletzt, geschieht nichts und die Wartezeit läuft nicht. | Der Monarch hat keine HP. | `heal` | Annahme |
+| **Bauen:** Steht er still an einer Baustelle, an der gerade gearbeitet wird, geht es schneller. Allein baut er nicht. | Bürger bleiben nötig. | `build` | Annahme |
+| **Treffer:** Er hat keine Krone und stirbt nicht. Ein Treffer kostet Münzen, die zu Boden fallen; danach ist er kurz benommen (keine Eingabe) und noch etwas länger kein Ziel. | Fehler kosten, beenden aber nie das Spiel. | `hit` | Annahme |
+| Begleiter zählen nicht als Spieler: Wellengröße, Tageseinkommen, Koop-Aktionen und das Ablegen des Schiffs richten sich nach den Monarchen. | Mitspielen macht es nicht schwerer. | – | Annahme |
+| Verlässt er das Spiel, fallen seine Münzen zu Boden. Bricht nur die Verbindung ab oder wird geladen, wartet er mit seinem Beutel unsichtbar bei seinem Monarchen, bis er wieder gesteuert wird. | Nichts geht verloren. | – | Annahme |
+
+## 4. Offen und Annahmen
 
 - **Vorläufige Defaults (🧑 2026-11-15 bestätigt):** `doubleChest.goldFactor` 3, `doubleChest.everyNth` 4 (RU62.3); Balancing später. Die Felder stehen in `data/coop.json` ; die Doppel-Truhe gibt es nur in Welten mit `features.coop` in der Welt-Datei (heute `sengoku` und `nil`).
 - Zwei Monarchen genügen bei mehr als zwei Spielern; Monarch ohne Krone zählt mit; Kennzeichen bleibt bei Spielerwechsel, wirkt nur bei zwei gesteuerten Monarchen.

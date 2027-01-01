@@ -10,9 +10,10 @@ use super::painted::{Show, light};
 use super::spells::{Act, BOLT_SECONDS, BOLTS, Bolt, Cast, FADE, Hold, Spells};
 use super::spells_light::{ease, glows};
 use crate::art::Clip;
+use crate::art::Monarch;
+use crate::art::arms::{TROT_FROM, arms_of, only_arm};
 use crate::art::brush::{Luck, Place, UNIT, WALK};
 use crate::art::spelltime::gesture_peak;
-use crate::art::{HORSE, rider_sheet};
 
 /// Diese Flammen gehören hinter König und Pferd.
 const HIND: Hold = Hold::LastStand;
@@ -22,8 +23,6 @@ const VEIL: f32 = 0.6;
 pub const LAMPS: usize = 6;
 /// Hand am Zügel, in Units neben und über dem Fußpunkt des Königs.
 const REIN: (f64, f64) = (0.74, 2.5);
-/// Ab diesem Tempo reitet er die Gangart statt der Geste (wie `actors::painted`).
-const TROT: f64 = 2.3;
 /// Lichtfäden, die in die Hand ziehen.
 const THREADS: i64 = 12;
 /// Der Meteor kommt aus dieser Höhe und so weit von der Seite (Units).
@@ -100,19 +99,33 @@ impl Show<'_> {
         }
     }
 
-    /// Hand des Wirkenden zur Zeit `t`: im Stand der Merkpunkt seiner Geste, im Ritt die Hand am Zügel.
+    /// Hand des Wirkenden zur Zeit `t`: der Merkpunkt seiner Geste oder des gehobenen Arms im Ritt; ohne Blatt die Hand am Zügel.
     fn hand(&self, c: &Cast, w: &World, t: f64) -> Place {
         let p = w.players.iter().find(|p| p.id == c.by);
         let (x, dir) = p.map_or((c.x, c.dir), |p| (p.x, if p.facing < 0 { -1.0 } else { 1.0 }));
         let (anim, peak) = gesture_peak(c.recipe.skill);
-        let own = p.and_then(|p| rider_sheet(&p.mount));
-        let king = own.filter(|r| self.art.clip(r, anim).is_some()).unwrap_or(HORSE);
-        let clip = self
+        let who = Monarch::of(p.map_or(0, |p| p.index), self.queen_first);
+        let own = p.and_then(|p| who.sheet(&p.mount));
+        let king = own.filter(|r| self.art.clip(r, anim).is_some()).unwrap_or(who.horse());
+        let arm = p.is_some_and(only_arm);
+        let sheet = if arm { arms_of(king) } else { king };
+        let i = self
             .art
-            .clip(king, anim)
-            .filter(|_| p.is_some_and(|p| p.vx.abs() < TROT));
-        let i = clip.map(|g| g.once((peak - c.time.loose).max(0.0) + t));
-        let point = i.and_then(|i| self.art.point(king, anim, "hand", i));
+            .clip(sheet, anim)
+            .map(|g| g.once((peak - c.time.loose).max(0.0) + t));
+        let point = i.and_then(|i| {
+            let hand = self.art.point(sheet, anim, "hand", i)?;
+            if !arm {
+                return Some(hand);
+            }
+            // Das Bild der Gangart kennt nur die Figur; die Schulter wippt um weniger als die Hand breit ist
+            let gait = if p.is_some_and(|p| p.vx.abs() >= TROT_FROM) {
+                "trab"
+            } else {
+                "stand"
+            };
+            Some(self.art.joint(king, (gait, 0), (anim, i))?.map(hand))
+        });
         let (side, up) = point.map_or(REIN, |[x, y]| (x, -y));
         self.at(x + dir * side, up as f32)
     }

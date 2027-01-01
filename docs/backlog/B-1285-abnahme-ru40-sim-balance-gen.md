@@ -72,3 +72,5 @@ Ergebnisse RU40.2 bis RU40.4 nennen die Befehle im Einzelnen.
 2026-12-24, NAC aufgeräumt: Die Studio-Punkte (Anforderungen 2 und 3) entfallen mit dem Studio (B-1405).
 
 2026-12-24, AB1/BAL11 aufgeräumt: Fasst die gesperrten Läufe aller Abnahme-Tickets der Rust-Umstellung zusammen.
+
+2027-01-01: Hier sind auch die Läufe aus B-1378, B-1379, B-1436, B-1438, B-1441, B-1446, B-1450, B-1466, B-1467 und B-1470 gesammelt. Besonders ansehen: Gold und Bautempo allein und zu zweit, langsameres Wachstum in Ägypten, Sengoku und Britannien, Endbosse mit 1,2 s Vorwarnung, Sonnentempel mit 12 Units, Reitwolf bei Nacht.

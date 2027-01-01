@@ -20,6 +20,9 @@ pub fn free_warriors(w: &World) -> Vec<usize> {
 
 fn is_free_warrior(w: &World, ti: usize) -> bool {
     let t = &w.troops[ti];
+    if t.kind == crate::unit::ninja::NINJA {
+        return false; // B-1431: Er kämpft allein, ohne Schild und Gruppe
+    }
     is_soldier(t) && t.group == 0 && !t.shield_fetch && t.job.is_none() // EQ1.1: Rüstungsholer bleibt frei von Gruppen
 }
 
@@ -48,9 +51,11 @@ pub fn nearest_troop(w: &World, ts: impl IntoIterator<Item = usize>, x: f64) -> 
 }
 
 /// B-1537: Schützen, die mit dem Horn ausrücken: freie Schützen der Seite (nicht im Turm), die nächsten zuerst, je Führer
-/// bis zur Gruppengröße. Sie gehören nur für den Angriff dazu.
+/// bis zur Gruppengröße (schon zugeordnete zählen mit). Sie gehören nur für den Angriff dazu.
 fn call_archers(w: &mut World, v: &WorldValues, li: usize, side: f64) {
-    for _ in 0..group_size(v) {
+    let id = w.troops[li].id;
+    let along = w.troops.iter().filter(|t| t.group == id && !is_soldier(t)).count() as i64;
+    for _ in along..group_size(v) {
         let free = (0..w.troops.len()).filter(|&ti| {
             let t = &w.troops[ti];
             is_fighter(&v.troops, &t.kind)
@@ -122,9 +127,11 @@ pub fn step_groups(w: &mut World, v: &WorldValues) {
 }
 
 /// Go: `fillGroup`: holt einen freien Soldaten der Seite in die Gruppe des Führers `li` (einen je Tick), bis `groupSize`
-/// erreicht ist. Mit nativen Regeln nur am Tor: Wer neu ist, läuft keiner Gruppe hinterher, die unterwegs ist (NW10.1).
+/// erreicht ist. Mit nativen Regeln zählt der Führer mit (B-1537), und nur am Tor: Wer neu ist, läuft keiner Gruppe
+/// hinterher, die unterwegs ist (NW10.1).
 fn fill_group(w: &mut World, v: &WorldValues, li: usize) {
-    if group_count(w, li) >= group_size(v) || (both(v) && w.troops[li].sortie != 0.0) {
+    let room = group_size(v) - i64::from(v.native_rules);
+    if group_count(w, li) >= room || (both(v) && w.troops[li].sortie != 0.0) {
         return;
     }
     let side = troop_side(w, &w.troops[li]);

@@ -183,5 +183,5 @@ function merkpunkte(nr: Nr): Record<string, [number, number]> {
 const stand = (nr: Nr) => ({ frames: 1, fps: 1, punkte: () => merkpunkte(nr), male: () => pagode(nr) });
 const brust = (nr: Nr) => ({ frames: 1, fps: 1, male: () => brustwehr(nr) });
 
-export const pagodenturm: Stueck = { id: 'gebaeude-paper/pagode', bewegungen: { stand: stand(1), 'stand.s2': stand(2), 'stand.s3': stand(3), 'stand.s4': stand(4), 'stand.s5': stand(5), 'stand+brust': brust(1), 'stand.s2+brust': brust(2), 'stand.s3+brust': brust(3), 'stand.s4+brust': brust(4), 'stand.s5+brust': brust(5) } };
+export const pagodenturm: Stueck = { id: 'gebaeude-sengoku/turm', bewegungen: { stand: stand(1), 'stand.s2': stand(2), 'stand.s3': stand(3), 'stand.s4': stand(4), 'stand.s5': stand(5), 'stand+brust': brust(1), 'stand.s2+brust': brust(2), 'stand.s3+brust': brust(3), 'stand.s4+brust': brust(4), 'stand.s5+brust': brust(5) } };
 

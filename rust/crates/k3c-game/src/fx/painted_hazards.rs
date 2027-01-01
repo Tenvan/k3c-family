@@ -18,7 +18,7 @@ pub const FLAMES: &str = "effekte/bodenfeuer";
 /// Gemalte Risse mit ihrem Halbmesser in Units (`RADIEN` in `tools/paint/assets/depths/fireTrail.ts`).
 pub const MADE: [(&str, f32); 2] = [("schmal", 1.5), ("breit", 3.0)];
 /// Glut von Boden und Flammen.
-const EMBER: Rgb = [1.0, 0.42, 0.14];
+pub(super) const EMBER: Rgb = [1.0, 0.42, 0.14];
 const HOT: Rgb = [1.0, 0.6, 0.2];
 /// Ankündigung: fast ohne Grün, sonst wird das addierte Licht auf Gras gelb.
 const DANGER: Rgb = [1.0, 0.08, 0.03];
@@ -43,6 +43,7 @@ impl Show<'_> {
         for h in burning(w) {
             self.flames((h.x, h.radius), blaze(h), true);
         }
+        self.embers(w);
     }
 
     /// Angekündigte Fläche am Boden: blutrot gedeckt, damit sie auf sonnigem Gras wie im dunklen Stollen als Gefahr zu lesen
@@ -135,6 +136,7 @@ impl Show<'_> {
         for h in burning(w) {
             self.flames((h.x, h.radius), blaze(h), false);
         }
+        self.front_embers(w);
     }
 
     /// Licht des brennenden Bodens; teilt sich die Punktlichter der Bildhälfte mit den Zaubern.
@@ -147,7 +149,7 @@ impl Show<'_> {
     }
 
     /// Riss um `x` mit Halbmesser `r` in Units, Deckkraft und Glut 0 … 1. `false`, wenn sein Blatt fehlt.
-    fn crack(&mut self, (x, r): (f64, f64), alpha: f32, glow: f32) -> bool {
+    pub(super) fn crack(&mut self, (x, r): (f64, f64), alpha: f32, glow: f32) -> bool {
         let r = r as f32;
         let Some((anim, made)) = MADE.iter().find(|m| r < m.1 * 1.4).or(MADE.last()) else {
             return false;
@@ -193,7 +195,7 @@ impl Show<'_> {
     }
 
     /// Flammen einer Fläche; Ort, Größe und Takt jeder Flamme hängen nur an der Stelle der Fläche.
-    fn flames(&mut self, (x, r): (f64, f64), b: Blaze, hind: bool) {
+    pub(super) fn flames(&mut self, (x, r): (f64, f64), b: Blaze, hind: bool) {
         let r = r as f32;
         let (count, (small, big), low) = if hind {
             ((r * 2.0).ceil(), (1.0, 1.5), -9.0)
@@ -228,4 +230,4 @@ impl Show<'_> {
 
 #[cfg(test)]
 #[path = "painted_hazards_tests.rs"]
-mod painted_hazards_tests;
+pub(super) mod painted_hazards_tests;

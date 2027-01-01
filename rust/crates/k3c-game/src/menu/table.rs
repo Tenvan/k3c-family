@@ -117,7 +117,7 @@ impl TableScreen {
             fill_licenses(&mut t, lang);
         } else {
             t.title = tr(lang, TextKey::Keys);
-            t.hint = tr(lang, TextKey::KeysHint);
+            t.hint = tr(lang, TextKey::KeysCompanion);
             t.head = [
                 TextKey::KeyAction,
                 TextKey::KeysWASD,

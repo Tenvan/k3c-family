@@ -22,8 +22,10 @@ use crate::view::screen::{Screen, Step, StepKind};
 use crate::view::session::Session;
 use crate::view::settings::Settings;
 
-/// Die Zeile Zurück unter den Spielern.
-pub const CTL_BACK: usize = MAX_PLAYERS;
+/// Der Schalter unter den Spielern: A/B und X/Y an jedem Gamepad vertauscht (B-1580).
+pub const CTL_SWAP: usize = MAX_PLAYERS;
+/// Die Zeile Zurück darunter.
+pub const CTL_BACK: usize = CTL_SWAP + 1;
 
 /// ControlsScreen bearbeitet die Eingabe-Profile der Spieler.
 pub struct ControlsScreen {
@@ -57,10 +59,12 @@ impl ControlsScreen {
         self.base.note = Note::default();
         self.base.cue(CueKind::Move, -1, "");
         self.base.ver += 1;
-        k3c_platform::log::info(
-            "🚦 Eingabe-Profil gewechselt",
-            &[("player", &self.sel), ("profile", &next.controls[self.sel])],
-        );
+        match next.controls.get(self.sel) {
+            Some(p) => {
+                k3c_platform::log::info("🚦 Eingabe-Profil gewechselt", &[("player", &self.sel), ("profile", p)])
+            }
+            None => k3c_platform::log::info("🚦 A/B und X/Y vertauscht", &[("an", &next.swap_faces)]),
+        }
         if let Err(e) = s.set_settings(next) {
             k3c_platform::log::warn("💥 Einstellungen nicht gespeichert", &[("err", &e)]);
             self.base.note = Note {
@@ -83,6 +87,11 @@ impl ControlsScreen {
                 ..Row::default()
             });
         }
+        p.add(Row {
+            label: tr(lang, TextKey::SwapFaces),
+            value: tr(lang, if self.cur.swap_faces { TextKey::On } else { TextKey::Off }),
+            ..Row::default()
+        });
         p.add(Row {
             label: tr(lang, TextKey::Back),
             ..Row::default()
@@ -118,7 +127,11 @@ impl Handler for ControlsScreen {
                 let dir = if k == Key::Left { -1 } else { 1 };
                 self.cur = s.settings().normalized();
                 let mut next = self.cur.clone();
-                next.controls[self.sel] = self.cur.next_profile(self.sel as i64, dir).to_string();
+                if self.sel == CTL_SWAP {
+                    next.swap_faces = !next.swap_faces;
+                } else {
+                    next.controls[self.sel] = self.cur.next_profile(self.sel as i64, dir).to_string();
+                }
                 self.apply(s, &next);
             }
             Key::Back | Key::Home => {

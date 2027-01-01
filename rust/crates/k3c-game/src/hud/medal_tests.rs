@@ -4,11 +4,11 @@ use super::*;
 
 const DT: f64 = 1.0 / 30.0;
 
-fn slots(cooldowns: [f64; 4]) -> [SlotView; 4] {
+fn slots(cooldowns: [f64; 4]) -> [SlotView; SLOTS] {
     let skills = ["taunt", "heal", "", "meteor"];
     std::array::from_fn(|i| SlotView {
-        skill: skills[i].to_string(),
-        cooldown: cooldowns[i],
+        skill: skills.get(i).unwrap_or(&"").to_string(),
+        cooldown: cooldowns.get(i).copied().unwrap_or_default(),
     })
 }
 

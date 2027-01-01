@@ -54,6 +54,22 @@ fn start_pause_close() {
     assert!(!s.paused);
 }
 
+/// B-1572: Für das Intro einer Welt steht das Spiel, ohne dass der Pause- oder Fortsetzen-Ton klingt.
+#[test]
+fn still_steht_ohne_ton() {
+    let dir = TempDir::new();
+    let mut s = test_session(&dir);
+    start_test_game(&mut s, "still", &TWO_DEVICES[..1]);
+    let before = s.cues.len();
+    for on in [true, false] {
+        s.still(on);
+        assert_eq!(s.with_room(|r, _| r.device_paused(DEVICE_ID)), Some(on));
+        assert_eq!((s.paused, s.cues.len()), (on, before));
+    }
+    s.with_room(|r, _| r.isl.over = true); // kein Speichern, siehe Kopf der Datei
+    s.close().expect("beenden");
+}
+
 #[test]
 fn start_with_two_devices() {
     let dir = TempDir::new();

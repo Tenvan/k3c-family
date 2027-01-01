@@ -32,8 +32,8 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW8 | Seekarte, Endboss-Gebiete, Abstieg über Treppen, letzte alte Grafik | erledigt |
 | NW9 | Befunde vom Anspielen: Ausdauer, Startgold, Radar, Waldrand, Klang | erledigt |
 | NW10 | KI der eigenen Leute: Analyse, Vorschläge, Verbesserungen | erledigt |
-| NW3 | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | geplant |
-| NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | geplant |
+| NW3 | Info-Schilder, Häuser im Hub mit Abstand, letzte ruhige Musikstücke | erledigt |
+| NW4 | Cheats nur im Spielbild: neuer Look, F4-Fenster entfernen | erledigt |
 | NW11 | Vorschau zeigt Welten und Gebäude mit Codes, nur zum Ansehen | erledigt |
 | NW12 | Studio entfernen: Fenster, MCP-Server und Verweise | erledigt |
 | NW5 | Spiel-Schulden aus der Portierung: Zwischenbilder, Importregel, Fenster, Maus, Symbol, Geschichte, F12 | erledigt |
@@ -46,8 +46,9 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | NW18 | Abnahmetest 26.12.: Volk, Werkzeuge, Banner und Bäume | erledigt |
 | NW19 | Abnahmetest 26.12.: Bedienung, Hinweise und Intro | erledigt |
 | NW20 | Projektstatus folgt der Arbeit | erledigt |
-| NW21 | Eine frische Insel beginnt klein | aktiv |
-| NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | aktiv |
+| NW21 | Eine frische Insel beginnt klein | erledigt |
+| NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | erledigt |
+| NW23 | Vorschau baut sich auf jedem Rechner selbst aus dem Repo | erledigt |
 
 ## Nicht-Ziele
 

@@ -1,0 +1,191 @@
+// Entwurf: Ninja der Welt Sengoku. Gleiches Skelett und gleiche Größe wie der Krieger, dunkles Indigo, helle Wickel, zinnoberrote Schärpe, Katana quer über dem Rücken.
+import { type Blatt, Bild, type Ebenen, glied, hex, kurve, mix, mix3, skaliere, uebermale, type Gl, type Pt, type RGB, type Stueck, weich } from '../../../tools/paint/core';
+import { Glut } from '../../../tools/paint/assets/foes/glow';
+import { falten, GOLD, HAUT, HAUT_D, type Paar, riemen, stoff } from '../../../tools/paint/assets/folk/cloth';
+import { bild, Lagenblatt, MENSCH, type Feld } from '../../../tools/paint/assets/folk/figure';
+import { gesicht } from '../../../tools/paint/assets/folk/head';
+import { arm, bein, hand } from '../../../tools/paint/assets/folk/limbs';
+import { F, G, gerippe, griff, kreuz, mitHand, neben, STAND, strecke, zwischen, type Abb, type Armlage, type Beinlage, type Gerippe, type Haltung, type P2 } from '../../../tools/paint/assets/folk/pose';
+import { stielkreuz } from '../../../tools/paint/assets/folk/workTools';
+
+const TUCH: Paar = [hex('#333e74'), hex('#161c3c')], TUCH_D: Paar = [hex('#272f58'), hex('#11162e')], HAUBE: Paar = [hex('#3a4684'), hex('#192044')];
+const WICKEL: Paar = [hex('#b4bcd2'), hex('#6a7392')], WICKEL_D: Paar = [hex('#878fa8'), hex('#4b526c')];
+const SAUM = hex('#5d6cae'), SCHAERPE: Paar = [hex('#c24a30'), hex('#6e2018')], LACK: Paar = [hex('#38344a'), hex('#14121e')], SOCKE = hex('#1b2036');
+const STAHL: Paar = [hex('#d4dee6'), hex('#8492a4')];
+/** Licht der Augen und des Knaufs: kühles Mondweiß, damit es sich vom violetten Blick der Goblins abhebt. */
+const MOND: RGB = [0.62, 0.95, 1.1], KERN: RGB = [1.05, 1.2, 1.25];
+
+interface Art { /** Schwert in der Hand statt auf dem Rücken. */ blank?: boolean; /** Ferne Hand greift mit an den Griff. */ beide?: boolean; hand?: 'faust' | 'offen'; fern?: 'faust' | 'offen' | 'keine'; auge?: number; glimmen?: number }
+
+/** Bein mit Zehensocke und gewickelter Wade. */
+function wadenbein(b: Blatt, l: Beinlage, lk: number, seed: number, fern: boolean): void {
+  bein(b, l, { hose: fern ? TUCH_D : TUCH, stiefel: SOCKE, schaft: 0.62, dick: 1.06 }, lk, seed);
+  const w = strecke(l.knie, l.knoechel), P = (t: number, v: number, d: number): Gl => [...neben(l.knie, l.knoechel, t, v), d];
+  b.form(glied([P(0.2, -5, 45), P(0.5, -6, 42), P(0.96, 0, 33)]), { f: stoff(fern ? WICKEL_D : WICKEL, 26, seed, l.knie), rund: 26, lk, ao: 0.45, win: w + 1.2 });
+  for (let i = 0; i < 6; i++) { const t = 0.24 + i * 0.125, d = 43 - i * 2; b.strich([P(t, d, 2.6), P(t + 0.05, 0, 3.4), P(t + 0.11, -d, 2.6)], mix3(WICKEL[1], [0.1, 0.12, 0.25], 0.5), { lk }); }
+  b.strich([P(0.2, 45, 7), P(0.225, 0, 8), P(0.2, -48, 7)], fern ? SCHAERPE[1] : SCHAERPE[0], { lk, ao: 0.35, aoR: 6 });
+}
+
+/** Unterarm mit Wickeln über dem Ärmel, dunkler Halbhandschuh. */
+function wickelarm(b: Blatt, l: Armlage, lk: number, seed: number, art: 'faust' | 'offen' | 'keine', fern: boolean): void {
+  arm(b, l, { oben: fern ? TUCH_D : TUCH, dick: 1, hand: SOCKE }, lk, seed, 'keine');
+  const w = strecke(l.ellbogen, l.hand), P = (t: number, v: number, d: number): Gl => [...neben(l.ellbogen, l.hand, t, v), d];
+  b.form(glied([P(0.26, 0, 34), P(0.6, 0, 31), P(1, 0, 24)]), { f: stoff(fern ? WICKEL_D : WICKEL, 24, seed, l.ellbogen), rund: 20, lk, ao: 0.45, win: w + 1.2 });
+  for (let i = 0; i < 5; i++) { const t = 0.32 + i * 0.13, d = 32 - i * 2; b.strich([P(t, d, 2.4), P(t + 0.05, 0, 3.2), P(t + 0.1, -d, 2.4)], mix3(WICKEL[1], [0.1, 0.12, 0.25], 0.5), { lk }); }
+  if (art !== 'keine') hand(b, zwischen(l.ellbogen, l.hand, 1.1), w, lk, art, mix3(HAUT, HAUT_D, fern ? 0.7 : 0.25));
+}
+
+/** Achse der Scheide: Mitte des Rückens ist die Auflage, die Jacke deckt ihre Vorderkante. Je tiefer er sich beugt, desto steiler bleibt sie: Der Griff steht hinter dem Kopf frei, das untere Ende verschwindet hinter der Hüfte. Ursprung = Mund der Scheide, -y zum Griff. */
+function rueckenkreuz(g: Gerippe): Abb {
+  const a = g.rumpf(330, 262), u = g.rumpf(330, 520), w = (Math.atan2(a[0] - u[0], u[1] - a[1]) * 180) / Math.PI, win = w + 3 - Math.max(0, w - 12) * 0.42;
+  return kreuz(kreuz(g.rumpf(333, 400), win)(0, -138), win);
+}
+const bogen = (v: number) => -((v / 400) ** 2) * 14;
+
+function scheide(b: Blatt, g: Gerippe): void {
+  const A = rueckenkreuz(g), f = stoff(LACK, 30, 4, A(0, 0));
+  b.form(glied(G([[0, -4, 17], [bogen(140), 140, 16], [bogen(280), 280, 15], [bogen(396), 396, 13]], A)), { f, rund: 13, ao: 0.5, glanz: 0.8 });
+  b.strich(G([[8, 10, 3], [8 + bogen(200), 200, 3], [6 + bogen(380), 380, 2]], A), hex('#7c86b4'), { glanz: 1 });
+  for (const v of [6, 392]) b.strich(G([[-16 + bogen(v), v, 8], [16 + bogen(v), v, 8]], A), GOLD, { glanz: 0.9, ao: 0.4, aoR: 5 });
+}
+
+/** Riemen: um die Scheide geschlungen, über die Schulter und quer über die Brust bis zur Schärpe. */
+function tragriemen(b: Blatt, g: Gerippe): void {
+  const A = rueckenkreuz(g), f = hex('#a07c50'), [x, y] = A(10, 44);
+  b.form(glied([...G([[-19, 58, 8], [0, 50, 9]], A), [x, y, 9], ...G([[372, 292, 9], [436, 378, 10], [512, 476, 9]], g.rumpf)]), { f, rund: 6, ao: 0.4, aoR: 7 });
+  b.strich(G([[-18, 82, 6], [16, 76, 6]], A), f, { ao: 0.35, aoR: 5 });
+}
+
+/** Griff und Stichblatt über der nahen Schulter. */
+function griffstueck(b: Blatt, g: Gerippe): void {
+  const A = rueckenkreuz(g);
+  b.form(glied(G([[0, -18, 14], [3, -80, 13], [8, -142, 14]], A)), { f: hex('#2a3052'), rund: 10, ao: 0.5 });
+  for (let i = 0; i < 5; i++) { const y = -30 - i * 23; b.strich(G([[-10, y, 4.6], [2, y - 8, 5], [13, y - 16, 4.6]], A), hex('#ccd2e2')); }
+  b.strich(G([[-6, -146, 9], [20, -148, 9]], A), GOLD, { glanz: 0.9 });
+  b.form(glied(G([[-33, -8, 9], [0, -11, 10], [33, -8, 9]], A)), { f: GOLD, rund: 8, ao: 0.5, glanz: 1 });
+}
+
+/** Blankes Katana ab der Hand; Länge wie das Schwert des Kriegers. */
+export const LANG = 392;
+const krumm = (v: number) => -((v / LANG) ** 2) * 34;
+function katana(b: Blatt, h: P2, w: number): void {
+  const A = stielkreuz(h, w), win = ((90 - w) * Math.PI) / 180, vorn = [0, 0.3, 0.6, 0.94].map((q): Pt => [13 + krumm(q * LANG), -34 - q * LANG]), hinten = [0.88, 0.6, 0.3, 0].map((q): Pt => [-11 + krumm(q * LANG), -34 - q * LANG]);
+  b.form(kurve(F([...vorn, [-8 + krumm(LANG), -44 - LANG, 1], ...hinten], A)), { f: stoff(STAHL, 40, 3, h), rund: 9, ao: 0.4, aoR: 8, glanz: 1.1, win });
+  b.strich(G([[9, -46, 3.6], [9 + krumm(LANG * 0.5), -34 - LANG * 0.5, 3.6], [6 + krumm(LANG * 0.94), -34 - LANG * 0.92, 2]], A), hex('#fbfdff'), { glanz: 1.2 });
+  b.form(glied(G([[0, 104, 12], [0, -26, 11]], A)), { f: hex('#2a3052'), rund: 9, ao: 0.4 });
+  for (const y of [90, 64, 38, 12]) b.strich(G([[-9, y, 4], [9, y - 13, 4]], A), hex('#ccd2e2'));
+  b.form(glied(G([[-29, -31, 8], [0, -34, 9], [29, -31, 8]], A)), { f: GOLD, rund: 7, ao: 0.45, glanz: 1 });
+}
+
+/** Kurze Jacke mit Kreuzkragen, darüber die Schärpe mit zwei Enden und der Riemen der Scheide. */
+function jacke(b: Blatt, g: Gerippe): void {
+  const S = g.schoss, R = g.rumpf, o = R(430, 480), h = g.h;
+  b.form(kurve(F([[366, 250], [472, 246], [522, 318], [522, 420], [508, 520], [528, 600], [540, 664, 1], [474, 690], [440, 676, 1], [388, 694], [318, 672, 1], [330, 600], [346, 520], [336, 410], [340, 304]], S)), { f: stoff(TUCH, 56, 5, o), rund: 66, win: 1.5 });
+  falten(b, [[[372, 330, 12], [392, 484, 12]], [[372, 548, 8], [346, 676, 14]], [[404, 552, 8], [392, 684, 12]], [[470, 548, 8], [494, 680, 13]], [[474, 400, 8], [456, 490, 10]]], S, 0.85, 12);
+  b.strich(G([[446, 246, 9], [492, 316, 10], [500, 410, 9], [470, 500, 8]], R), SAUM, { ao: 0.35, aoR: 7 }).strich(G([[322, 666, 6], [390, 688, 6], [438, 672, 5]], S), SAUM, { lk: 0.9 }).strich(G([[444, 672, 5], [476, 684, 6], [538, 660, 6]], S), SAUM, { lk: 0.9 });
+  for (const [i, dx] of [-26, 2].entries()) {
+    const w = h.weh * (1.1 + i * 0.5), p = R(356, 520);
+    b.form(glied([[p[0], p[1], 11], [p[0] + dx + w * 1.6, p[1] + 62 - Math.abs(w) * 0.5, 14], [p[0] + dx * 1.5 + w * 4, p[1] + 122 - Math.abs(w) * 1.8, 12]]), { f: stoff(SCHAERPE, 24, 6 + i, p), rund: 10, ao: 0.45, lk: 0.85 + 0.15 * i });
+  }
+  riemen(b, [[340, 502, 22], [430, 520, 23], [518, 500, 22]], S, SCHAERPE[0]);
+  b.strich(G([[340, 508, 3.4], [430, 527, 3.4], [518, 506, 3.4]], S), SCHAERPE[1]);
+  b.form(glied(G([[352, 498, 15], [360, 522, 17]], S)), { f: stoff(SCHAERPE, 20, 9, o), rund: 12, ao: 0.5 });
+}
+
+/** Kapuze mit Mundtuch: frei bleibt nur ein Sehschlitz; hinten ein Knoten mit zwei Zipfeln. */
+function kopf(b: Blatt, g: Gerippe): void {
+  const K = g.kopf, w = g.h.weh, m = K(440, 140), f = stoff(HAUBE, 34, 7, m);
+  for (const [y, k] of [[34, 0.7], [2, 1]]) b.form(glied(G([[392, 126, 9], [344 - w * k, 138 + y - w * 1.1 * k, 14], [292 - w * 1.5 * k, 166 + y * 1.6 - w * 2.2 * k, 7]], K)), { f: stoff(TUCH, 22, 6, m), rund: 10, lk: 0.7 + 0.3 * k, ao: 0.4 });
+  gesicht(b, K, { bart: 0, haar: mix3(HAUT, HAUT_D, 0.7), auge: 0 });
+  b.form(kurve(F([[384, 214], [486, 214], [526, 262], [540, 312], [470, 344], [388, 338], [328, 306], [344, 258]], (x, y) => (y > 250 ? g.rumpf(x, y) : K(x, y)))), { f: stoff(TUCH, 40, 12, m), rund: 32, ao: 0.5, win: 0.4 });
+  // Sehschlitz: helle Haut, schmale Mandelaugen mit deutlicher Pupille, darüber nur ein dünner Brauenstrich
+  b.form(kurve(F([[452, 126], [484, 118], [522, 120], [530, 140], [528, 160], [488, 164], [456, 160]], K)), { f: mix3(HAUT, [1, 0.86, 0.7], 0.25), rund: 12, ao: 0 });
+  for (const [x, l] of [[492, 14], [519, 7]]) {
+    b.form(kurve(F([[x - l, 144, 1], [x - l * 0.1, 135.5], [x + l, 140, 1], [x + l * 0.2, 148.5]], K)), { f: hex('#f4f7f8'), rund: 3, ao: 0.25, aoR: 3 });
+    b.form(glied(G([[x + l * 0.28, 139, l * 0.36], [x + l * 0.3, 145, l * 0.36]], K)), { f: hex('#141a2a'), rund: 2, ao: 0 });
+    b.strich(G([[x - l, 143, 1.6], [x - l * 0.1, 134.6, 2.2], [x + l, 139, 1.6]], K), hex('#2a1c1c'), { ao: 0 });
+  }
+  b.strich(G([[474, 129, 1.6], [490, 124, 2.6], [506, 128, 1.6]], K), hex('#3a2620'), { ao: 0 }).strich(G([[513, 128, 1.6], [525, 126, 2]], K), hex('#3a2620'), { ao: 0 });
+  // Mundtuch über Nase und Kinn, Haube über Stirn und Hinterkopf
+  b.form(kurve(F([[446, 156, 1], [500, 155], [530, 161], [540, 174], [528, 198], [516, 226], [486, 250], [436, 254], [400, 226], [412, 176]], K)), { f, rund: 26, ao: 0.4, win: 0.5 });
+  b.form(kurve(F([[514, 104, 1], [480, 107], [460, 124], [450, 156], [444, 214], [420, 252], [382, 236], [368, 160], [382, 88], [424, 44], [474, 31], [504, 50], [516, 78]], K)), { f, rund: 34, ao: 0.45, win: 1.9 });
+  b.wulst(glied(G([[470, 48, 8], [418, 104, 11], [404, 190, 10]], K)), -0.55, 12, -0.16).wulst(glied(G([[534, 176, 6], [490, 196, 8], [446, 190, 7]], K)), -0.7, 9, -0.2).wulst(glied(G([[526, 206, 5], [486, 222, 7], [446, 214, 6]], K)), 0.6, 8, 0.12);
+  b.strich(G([[382, 120, 6], [440, 116, 7], [480, 103, 6], [513, 98, 4]], K), SAUM, { ao: 0.4, aoR: 6 });
+  b.strich(G([[454, 158, 3.4], [500, 157, 3.6], [532, 163, 3]], K), SAUM);
+}
+
+export const zeichner = (o: Art) => (b: Lagenblatt, g: Gerippe): void => {
+  const h = g.h, K = stielkreuz(g.nahArm.hand, h.wz), fern = o.beide ? griff(g.fernArm.schulter, K(0, 74)) : g.fernArm;
+  wadenbein(b, g.fernBein, 0.55, 12, true);
+  if (!o.beide) wickelarm(b, fern, 0.62, 3, o.fern ?? 'faust', true);
+  scheide(b, g);
+  wadenbein(b, g.nahBein, 1, 16, false);
+  if (o.beide) wickelarm(b, fern, 0.62, 3, 'keine', true);
+  jacke(b, g);
+  tragriemen(b, g);
+  kopf(b, g);
+  if (o.blank) katana(b, g.nahArm.hand, h.wz);
+  else griffstueck(b, g);
+  if (o.beide) hand(b, fern.hand, strecke(fern.ellbogen, fern.hand), 0.85, 'faust', mix3(HAUT, HAUT_D, 0.5));
+  wickelarm(b, g.nahArm, 1, 4, o.hand ?? 'faust', false);
+};
+
+/** Augen und Knauf im Glutbild: hell genug für die Nacht, klein genug fürs Versteck. */
+function glimmen(e: Ebenen, faktor: number, g: Gerippe, o: Art): Ebenen {
+  const l = new Glut(e, faktor), k = o.auge ?? 1, K = g.kopf, A = rueckenkreuz(g);
+  // Das Weiße leuchtet, die Pupille bleibt dunkel
+  for (const [x, y, w, q] of [[486, 141, 6, 1], [515, 141, 3, 0.8]]) l.zug(G([[x - w, y + 1, 2.5], [x, y - 1, 4.5], [x + w, y - 1, 2.5]], K), () => [KERN, 0.8 * k * q]);
+  l.schein(K(502, 141), 70, MOND, 0.34 * k, 2.4);
+  if (!o.blank && (o.glimmen ?? 1) > 0) { const q = o.glimmen ?? 1, p = A(14, -148); l.schein(p, 44, MOND, 0.3 * q, 2.8).schein(p, 10, KERN, 0.75 * q, 1.2); }
+  return e;
+}
+
+const HAND = (g: Gerippe): P2 => g.rumpf(384, 560);
+/** Wachsam: Knie weich, Hand an der Schärpe. */
+const STEHT = mitHand({ ...STAND, nx: -74, fx: 70, hy: 16, neig: 5, rund: 5, kopf: 1, no: -6, nu: 24, fo: 12, fu: 30, weh: -4, wz: 0 }, HAND);
+/** Im Versteck: tiefe Hocke, Kopf vorn, die nahe Hand auf dem Knie, die ferne biegt einen Zweig zur Seite. */
+const HOCKT_GRUND: Haltung = { ...STAND, nx: -112, ny: -72, nd: 44, fx: 92, hx: -52, hy: 196, becken: 14, neig: 28, rund: 18, kopf: -6, vor: 14, fo: 42, fu: 40, weh: 2, schw: 4 };
+const HOCKT = mitHand(HOCKT_GRUND, [66, -196]);
+/** Späht hinter einem Stamm hervor: Knie weich, Rumpf vorgebeugt, die nahe Hand am Riemen. Der Stamm steht vor seiner Nase und deckt ihn nach vorn. */
+const SPAEHT = mitHand({ ...STAND, nx: -108, ny: -50, nd: 6, fx: 64, hx: -14, hy: 62, neig: 13, rund: 11, kopf: -6, vor: 10, fo: 4, fu: 12, weh: -2 }, (g) => g.rumpf(440, 440));
+/** Huscht: tief gebückt, langer Schritt, die nahe Hand an der Scheide; die Füße bleiben am Boden. */
+const HUSCHT = mitHand({ ...STAND, nx: -236, ny: -84, nd: 44, fx: 168, fy: -52, fd: -10, hx: 6, hy: 104, hd: 14, becken: 20, neig: 40, rund: 12, kopf: -14, vor: 16, dreh: -20, fo: 52, fu: 40, weh: -26, schw: -10 }, (g) => rueckenkreuz(g)(4, 200));
+/** Treffer: weiter Ausfallschritt, die Klinge ist waagerecht durchgezogen. */
+const SCHLAEGT = mitHand({ ...STAND, nx: -196, ny: -70, nd: 26, fx: 196, hx: 44, hy: 112, hd: 10, becken: 12, neig: 30, rund: 12, kopf: -6, dreh: 34, weh: -24, schw: -8, wz: 82 }, [322, -466]);
+/** Klinge blank in Ruhe, für die Reihe der Figuren. */
+const LAUERT = mitHand({ ...STAND, nx: -120, ny: -52, nd: 8, fx: 108, hx: -8, hy: 66, neig: 14, rund: 9, kopf: -4, dreh: 8, weh: -8, wz: 128 }, [152, -520]);
+
+/** Vergrößert malen: dieselben Formen, aber breitere Striche als beim Verkleinern, sonst wirkt der Stoff wie Fell. */
+function grossbild(h: Haltung, male: ReturnType<typeof zeichner>, f: number, feld: Feld): Ebenen {
+  const FEIN = 4, e = 1 / f, b = new Lagenblatt((feld[2] - feld[0]) * e, (feld[3] - feld[1]) * e, f * FEIN, feld[0] * e, feld[1] * e), { w, h: hoch } = b, farbe = new Bild(w, hoch), normal = new Bild(w, hoch);
+  male(b, gerippe(h));
+  for (let i = 0; i < w * hoch; i++) {
+    const a = b.a[i], k = i * 4;
+    if (a <= 0) continue;
+    for (let c = 0; c < 3; c++) farbe.d[k + c] = b.alb[i * 3 + c];
+    [normal.d[k], normal.d[k + 1], normal.d[k + 2]] = [(0.5 + b.nx[i] / 2) * a, (0.5 + b.ny[i] / 2) * a, Math.min(1, (b.lk[i] * (1 + b.gl[i])) / 2) * a];
+    farbe.d[k + 3] = normal.d[k + 3] = a;
+  }
+  const st = FEIN * 2.4, winkel = (x: number, y: number) => b.dir[(y | 0) * w + (x | 0)], pinsel = (z: Bild, ton: boolean): Bild => {
+    const g = { winkel, sperre: true, var: ton ? 0.1 : 0, kr: 0.4 }, m = uebermale(uebermale(z, { ...g, abstand: st * 1.5, l: st * 2.9, b: st * 0.85, dreh: 0.3, seed: 3, deck: 0.6, ton: ton ? 0.1 : 0 }), { ...g, abstand: st * 1.4, l: st * 1.7, b: st * 0.42, dreh: 0.4, seed: 4, deck: 0.45, ton: ton ? 0.12 : 0 });
+    for (let i = 0; i < m.d.length; i++) m.d[i] = mix(z.d[i], m.d[i], 0.6);
+    return skaliere(m, w / FEIN, hoch / FEIN);
+  };
+  // Nur die Richtung der Normalen weichzeichnen, sonst stehen im Großbild harte Lichtflicken auf dem Stoff; der Lichtanteil (Blau) bleibt scharf
+  const n = pinsel(normal, false), s = weich(n, 4);
+  for (let k = 0; k < n.d.length; k += 4) if (s.d[k + 3] > 0.01) for (const c of [0, 1]) n.d[k + c] = (0.5 + (s.d[k + c] / s.d[k + 3] - 0.5) * 0.84) * n.d[k + 3];
+  return { farbe: pinsel(farbe, true), normal: n, fx: -b.ox * f, fy: -b.oy * f };
+}
+
+const FELD: Feld = [-66, -132, 92, 16];
+function figur(id: string, h: Haltung, o: Art, feld: Feld = FELD): Stueck[] {
+  const eines = (name: string, mal: number, a: Art): Stueck => ({
+    id: `skizzen-sengoku/${name}`, masstab: 45.3 * mal,
+    bewegungen: { stand: { frames: 1, fps: 1, male: () => { const f = MENSCH * mal, F2 = feld.map((v) => v * mal) as Feld, e = mal > 1 ? grossbild(h, zeichner(a), f, F2) : bild(h, zeichner(a), { faktor: f, feld }); return glimmen(e, f, gerippe(h), a); } } },
+  });
+  return [eines(`ninja-${id}`, 1, o), ...(process.env.GROSS ? [eines(`ninja-${id}-gross`, 3, o)] : [])];
+}
+export const stuecke: Stueck[] = [
+  ...figur('steht', STEHT, { fern: 'offen' }), ...figur('hockt', HOCKT, { fern: 'offen' }), ...figur('spaeht', SPAEHT, { fern: 'faust' }), ...figur('huscht', HUSCHT, { fern: 'offen' }, [-84, -124, 96, 16]),
+  ...figur('schlaegt', SCHLAEGT, { blank: true, beide: true }, [-84, -124, 128, 16]), ...figur('lauert', LAUERT, { blank: true, beide: true }, [-76, -140, 112, 16]),
+];

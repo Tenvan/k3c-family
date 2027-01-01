@@ -9,15 +9,12 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | Rang | Projekt | Ziel | Datei |
 |---|---|---|---|
 | 1 | NAC · Nachlauf: offene Punkte aus PAP, SND und KMP | – | [NAC-nachlauf-pap-snd-kmp.md](NAC-nachlauf-pap-snd-kmp.md) |
-| 2 | TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | – | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
+| 2 | RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Ruht
 
 | Projekt | Grund | Datei |
 |---|---|---|
-| GRJ · Grafik-Justierung | – | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
-| KOP · Couch-Koop zu dritt: Begleiter der Monarchen | – | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
-| RUP · Rust aktuell halten | – | [RUP-rust-aktualisieren.md](RUP-rust-aktualisieren.md) |
 
 ## Erledigt
 
@@ -30,7 +27,9 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | GEB · Gebäude-Grafik | [GEB-gebaeude-grafik.md](GEB-gebaeude-grafik.md) |
 | GML · Gemalter Look: Welt, Figuren, Licht, Menü und Klang | [GML-gemalter-look.md](GML-gemalter-look.md) |
 | GRA · Grafik | [GRA-grafik.md](GRA-grafik.md) |
+| GRJ · Grafik-Justierung | [GRJ-grafik-justierung.md](GRJ-grafik-justierung.md) |
 | KMP · Kampf, Bosse, Events | [KMP-kampf-bosse-events.md](KMP-kampf-bosse-events.md) |
+| KOP · Couch-Koop zu dritt: Begleiter der Monarchen | [KOP-couch-koop-zu-dritt.md](KOP-couch-koop-zu-dritt.md) |
 | KRT · Kritische Fragen | [KRT-kritische-fragen.md](KRT-kritische-fragen.md) |
 | KSY · Kampfsystem: Portale, aktiver Angriff, Ausrüstung statt Tod, Krone statt HP | [KSY-kampfsystem.md](KSY-kampfsystem.md) |
 | LOK · Lokale Modelle im Studio | [LOK-lokale-modelle-studio.md](LOK-lokale-modelle-studio.md) |
@@ -43,6 +42,7 @@ Jedes Projekt ist eine Datei `XXX-name.md` nach [`../vorlagen/projekt.md`](../vo
 | RSU · Rust-Umstellung: Spiel und Simulation komplett in Rust | [RSU-rust-umstellung.md](RSU-rust-umstellung.md) |
 | SKL · Monarch & Skills | [SKL-monarch-skills.md](SKL-monarch-skills.md) |
 | SND · Sound | [SND-sound.md](SND-sound.md) |
+| TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle | [TIE-gemalte-tiefen.md](TIE-gemalte-tiefen.md) |
 | TST · Testläufe | [TST-testlaeufe.md](TST-testlaeufe.md) |
 | WIR · Wirtschaft wie K2C: Handwerker mit Hammer, Gold aus Holz, ergiebige Truhen | [WIR-wirtschaft-k2c.md](WIR-wirtschaft-k2c.md) |
 | WRT · Wirtschaft & Spielstand | [WRT-wirtschaft-spielstand.md](WRT-wirtschaft-spielstand.md) |

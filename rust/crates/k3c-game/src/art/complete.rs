@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use k3c_data::painted::PAINTED_LEVELS;
+use k3c_data::painted::{PAINTED_LEVELS, WORLD_SURFACES};
 use k3c_platform::log;
 
 use super::WorldViews;
@@ -67,7 +67,8 @@ pub(crate) fn check(files: &Files) -> Vec<Gap> {
     out
 }
 
-/// Die Stücke der Liste `wanted` (Gruppe → Namen), die fehlen oder kaputt sind. Ohne Liste bestünde jede Prüfung, darum ist
+/// Die Stücke der Liste `wanted` (Gruppe → Namen), die fehlen oder kaputt sind. Fehlt das eigene Bild einer Welt, steht dort
+/// das gemeinsame: Das meldet nur das Log. Ohne Liste bestünde jede Prüfung, darum ist
 /// schon das eine Lücke. Was außer der Liste auf der Platte liegt, stört nicht.
 fn gaps(files: &Files, wanted: &BTreeMap<String, Vec<String>>) -> Vec<Gap> {
     if wanted.values().all(Vec::is_empty) {
@@ -76,7 +77,17 @@ fn gaps(files: &Files, wanted: &BTreeMap<String, Vec<String>>) -> Vec<Gap> {
     let ids = wanted
         .iter()
         .flat_map(|(g, l)| l.iter().map(move |n| format!("{g}/{n}")));
-    ids.filter_map(|id| files.flaw(&id).map(|why| Gap::new(format!("{DIR}/{id}"), why)))
+    let (bare, out) = ids
+        .filter_map(|id| Some((files.flaw(&id)?, id)))
+        .partition::<Vec<_>, _>(|(_, id)| files.stands_for(id).is_some_and(|base| files.flaw(&base).is_none()));
+    if let Some((why, id)) = bare.first() {
+        log::warn(
+            "🤒 Eigene Bilder einer Welt fehlen, die gemeinsamen stehen dort",
+            &[("anzahl", &bare.len()), ("erstes", id), ("grund", why)],
+        );
+    }
+    out.into_iter()
+        .map(|(why, id)| Gap::new(format!("{DIR}/{id}"), why))
         .collect()
 }
 
@@ -93,7 +104,7 @@ fn still_effects(files: &Files) -> Vec<Gap> {
 fn data_gaps() -> Vec<Gap> {
     let mut out = Vec::new();
     let mut add = |file: String, why: Option<String>| out.extend(why.map(|w| Gap::new(format!("data/{file}"), w)));
-    for level in PAINTED_LEVELS {
+    for level in PAINTED_LEVELS.into_iter().chain(WORLD_SURFACES) {
         add(
             k3c_data::painted::file(level),
             k3c_data::painted_tables::table(level).err(),

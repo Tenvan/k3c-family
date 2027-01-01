@@ -1,4 +1,4 @@
-//! Tests zum Reittier-Gatter (RU62.9, B-1000): Gatter mit Tier und Preis, leer wenn alle Monarchen das Tier haben.
+//! Tests zum Reittier-Gatter (RU62.9, B-1000): Gatter mit Tier, leer wenn alle Monarchen das Tier haben.
 
 use k3c_sim::state::mount_view::MountGate;
 use k3c_sim::state::{Player, World};
@@ -14,6 +14,7 @@ fn gate() -> MountGate {
         price: 30,
         mount: "camel".to_string(),
         sprite: "camel".to_string(),
+        ..MountGate::default()
     }
 }
 
@@ -39,18 +40,6 @@ fn plan(w: &World) -> Planner {
     p
 }
 
-fn price(p: &Planner) -> Option<String> {
-    p.top
-        .iter()
-        .find(|it| it.shape == Shape::Text)
-        .map(|it| it.text.clone())
-}
-
-/// Die Münz-Plätze des Schilds (B-1499: jeder Preis steht als Münzen da).
-fn coins(p: &Planner) -> usize {
-    p.top.iter().filter(|it| it.look.asset == "icons/muenze-platz").count()
-}
-
 #[test]
 fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
     let mut p = Planner::new(Some(StubSheets::rc()));
@@ -59,18 +48,17 @@ fn ohne_gatter_im_zustand_wird_nichts_gezeichnet() {
 }
 
 #[test]
-fn fehlt_einem_monarchen_das_tier_steht_es_mit_preis_am_gatter() {
+fn fehlt_einem_monarchen_das_tier_steht_es_am_gatter() {
     for mounts in [vec![""], vec!["camel", ""], vec!["sengokuHorse", "camel"]] {
         let p = plan(&world(&mounts));
-        assert_eq!(coins(&p), 30, "Preis bei {mounts:?}");
-        assert!(p.body.len() >= 2, "Gatter und Tier bei {mounts:?}");
+        assert_eq!(p.body.len(), 2, "Gatter und Tier bei {mounts:?}");
+        assert!(p.top.is_empty(), "den Preis nennt das Schild (B-1433)");
     }
 }
 
 #[test]
 fn haben_alle_das_tier_bleibt_das_gatter_leer() {
     let p = plan(&world(&["camel", "camel"]));
-    assert_eq!(price(&p), None);
     assert_eq!(p.body.len(), 1, "nur das Gatter");
     assert!(!gate_open(&world(&["camel"]), "camel"));
 }
@@ -94,4 +82,22 @@ fn das_gatter_zeichnet_das_reittier_der_welt() {
         .collect();
     assert_eq!(sprites, ["objekte/gatter", "reittiere/kamel"]);
     assert_eq!(p.body.len(), 2);
+}
+
+/// B-1579: Wer getauscht hat, sieht sein altes Tier, der andere König weiter das der Welt.
+#[test]
+fn das_alte_tier_steht_im_gatter() {
+    let mut w = world(&["camel", "camel"]);
+    if let Some(g) = &mut w.mount_gate {
+        g.left.insert(0, String::new());
+    }
+    w.players[1].index = 1;
+    let seen = |viewer: usize| {
+        let mut p = Planner::new(Some(StubSheets::rc()));
+        p.viewer = Some(viewer);
+        p.mount_gate(&w, &camera(20.0));
+        p.body.iter().map(|i| i.look.asset).collect::<Vec<_>>()
+    };
+    assert_eq!(seen(0)[1..], ["reittiere/pferd"]);
+    assert_eq!(seen(1).len(), 1, "der zweite hat das Tier von anderswo: leer");
 }

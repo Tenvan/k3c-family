@@ -11,13 +11,14 @@ const IMAGE = ['-frames:v', '1', '-q:v', '3'];
 /** Bis hierher lohnt keine kleine Ausgabe. */
 const SMALL_ENOUGH = 150_000;
 
-/** Verkleinert ein PNG zu JPG oder einen Film; liefert den Pfad oder undefined (schon klein, anderes Format, kein ffmpeg). */
+/** Verkleinert ein Bild zu JPG oder einen Film; liefert den Pfad oder undefined (schon klein, anderes Format, kein ffmpeg). */
 export function shrink(file: string, target: string, width: number): Promise<string | undefined> {
   const ext = path.extname(file).toLowerCase();
-  if ((ext !== '.png' && ext !== '.mp4') || statSync(file).size <= SMALL_ENOUGH) return Promise.resolve(undefined);
-  const out = target + (ext === '.png' ? '.jpg' : '.mp4');
+  if (!['.png', '.jpg', '.mp4'].includes(ext) || statSync(file).size <= SMALL_ENOUGH) return Promise.resolve(undefined);
+  const film = ext === '.mp4';
+  const out = target + (film ? '.mp4' : '.jpg');
   const scale = `scale='trunc(min(iw,${width})/2)*2':-2:flags=lanczos`;
-  const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', file, '-vf', scale, ...(ext === '.png' ? IMAGE : FILM), out];
+  const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', file, '-vf', scale, ...(film ? FILM : IMAGE), out];
   return new Promise((done) => {
     execFile('ffmpeg', args, { windowsHide: true }, (error) => done(error ? undefined : out));
   });

@@ -1,0 +1,117 @@
+// Haltung des Königs zu Pferd: Abbildungen, die die Punkte der Screen-Figur (../koenig.ts) in jede Phase führen.
+// Einheiten wie dort: Boden y = 1000, Widerrist 600 hoch, y nach unten, Blick nach rechts. In der Haltung 'screen' ist jede Abbildung die Gleichheit.
+import { klemme, mix, glatt } from '../../lib';
+export type P2 = [number, number]; export type Abb = (x: number, y: number) => P2;
+export type Gang = 'stand' | 'schritt' | 'trab' | 'galopp' | 'screen';
+const TAU = Math.PI * 2, frac = (x: number) => x - Math.floor(x), eins: Abb = (x, y) => [x, y];
+export const dreh = (x: number, y: number, w: number): P2 => { const c = Math.cos(w), s = Math.sin(w); return [x * c - y * s, x * s + y * c]; };
+const um = (x: number, y: number, r: P2, z: P2, w: number): P2 => { const d = dreh(x - r[0], y - r[1], w); return [z[0] + d[0], z[1] + d[1]]; };
+const winkel = (a: P2, b: P2) => Math.atan2(b[1] - a[1], b[0] - a[0]), rund = (w: number) => Math.atan2(Math.sin(w), Math.cos(w));
+
+/** Gelenkkette: Ruhegelenke r, gestellte Gelenke z. Punkt p mit Lage k: ganze Zahl = auf dem Knochen, dazwischen = am Gelenk (halbe Beugung). */
+export class Kette {
+  readonly d: number[] = []; private readonly c: P2[] = [];
+  constructor(readonly r: P2[], readonly z: P2[]) { for (let i = 0; i < r.length - 1; i++) { const w = rund(winkel(z[i], z[i + 1]) - winkel(r[i], r[i + 1])); this.d.push(w); this.c.push([Math.cos(w), Math.sin(w)]); } }
+  punkt(x: number, y: number, k: number): P2 {
+    const { r, z, d } = this, i = klemme(Math.floor(k), 0, d.length - 1), f = k - i;
+    if (f > 0.001 && i < d.length - 1) return um(x, y, r[i + 1], z[i + 1], mix(d[i], d[i + 1], f));
+    const ax = r[i + 1][0] - r[i][0], ay = r[i + 1][1] - r[i][1], u = klemme(((x - r[i][0]) * ax + (y - r[i][1]) * ay) / (ax * ax + ay * ay)), a = um(x, y, r[i], z[i], d[i]), b = um(x, y, r[i + 1], z[i + 1], d[i]); return [mix(a[0], b[0], u), mix(a[1], b[1], u)];
+  }
+  /** Zurück in die Ruhelage (für Fellmuster und das Schwarz der Beine), weich über alle Knochen gemischt. */
+  ruhe(X: number, Y: number): P2 {
+    let sx = 0, sy = 0, n = 0; const { r, z, c } = this;
+    for (let i = 0; i < c.length; i++) { const ax = z[i + 1][0] - z[i][0], ay = z[i + 1][1] - z[i][1], qx = X - z[i][0], qy = Y - z[i][1], L = ax * ax + ay * ay || 1, t = (qx * ax + qy * ay) / L, u = klemme(t), ex = qx - u * ax, ey = qy - u * ay, g = 1 / (ex * ex + ey * ey + 60) ** 2, [k, s] = c[i]; sx += g * (r[i][0] + qx * k + qy * s); sy += g * (r[i][1] - qx * s + qy * k); n += g; }
+    return [sx / n, sy / n];
+  }
+}
+/** Umkehrung einer glatten Abbildung auf einem Gitter, danach bilinear gelesen. */
+export function umkehr(f: Abb, x0: number, y0: number, x1: number, y1: number, n = 26): Abb {
+  if (f === eins) return eins; const g: P2[] = [], sx = (x1 - x0) / n, sy = (y1 - y0) / n;
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const X = x0 + i * sx, Y = y0 + j * sy; let [x, y] = g.length && i ? g[g.length - 1] : [X, Y]; for (let k = 0; k < 9; k++) { const [a, b] = f(x, y), [c, d] = f(x + 1, y), [e, h] = f(x, y + 1), A = c - a, C = d - b, B = e - a, D = h - b, det = A * D - B * C || 1, ex = X - a, ey = Y - b; x += klemme((ex * D - ey * B) / det, -90, 90); y += klemme((ey * A - ex * C) / det, -90, 90); } g.push([x, y]); }
+  return (X, Y) => { const u = klemme((X - x0) / sx, 0, n - 0.001), v = klemme((Y - y0) / sy, 0, n - 0.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * (n + 1) + i, p = g[k], q = g[k + 1], r = g[k + n + 1], s = g[k + n + 2]; return [mix(mix(p[0], q[0], a), mix(r[0], s[0], a), b), mix(mix(p[1], q[1], a), mix(r[1], s[1], a), b)]; };
+}
+
+// ---- Körperbewegung je Gang: Winkel in rad, + = nach vorn unten; dy + = tiefer
+interface Koerper { dx: number; dy: number; neig: number; bieg: number; hals: number; kopf: number; lehn: number; sy: number; nick: number }
+function koerper(g: Gang, p: number): Koerper {
+  const c = (k: number, v: number) => Math.cos(TAU * (k * p - v)); // größter Wert bei Phase v / k
+  if (g === 'stand') return { dx: 0, dy: 2.2 * c(1, 0.2), neig: 0, bieg: 0, hals: 0.012 * c(1, 0.35), kopf: 0.02 * c(1, 0.6), lehn: 0.006 * c(1, 0.4), sy: 1.6 * c(1, 0.32), nick: 0.012 * c(1, 0.55) };
+  if (g === 'schritt') return { dx: 5 * c(2, 0.3), dy: 6 * c(2, 0.12), neig: 0.012 * c(2, 0.62), bieg: 0.01 * c(2, 0.4), hals: 0.03 + 0.05 * c(2, 0.72), kopf: -0.02 - 0.03 * c(2, 0.82), lehn: 0.012 + 0.018 * c(2, 0.4), sy: 2 * c(2, 0.2), nick: 0.02 * c(2, 0.55) };
+  if (g === 'trab') return { dx: 0, dy: -3 + 15 * c(2, 0.4), neig: 0.008 * c(2, 0.1), bieg: 0.012 * c(2, 0.3), hals: 0.02 + 0.022 * c(2, 0.52), kopf: -0.02 + 0.03 * c(2, 0.62), lehn: 0.05 + 0.02 * c(1, 0.7), sy: -8 - 9 * c(1, 0.72), nick: 0.025 * c(2, 0.55) };
+  if (g === 'galopp') return { dx: 6 * c(1, 0.7), dy: -4 + 25 * c(1, 0.36), neig: 0.062 * c(1, 0.6), bieg: 0.07 * c(1, 0.86), hals: 0.12 + 0.075 * c(1, 0.42), kopf: -0.13 - 0.05 * c(1, 0.5), lehn: 0.13 + 0.035 * c(1, 0.45), sy: -6 + 7 * c(1, 0.5), nick: 0.03 * c(1, 0.5) };
+  return { dx: 0, dy: 0, neig: 0, bieg: 0, hals: 0, kopf: 0, lehn: 0, sy: 0, nick: 0 };
+}
+const rumpfAbb = (k: Koerper): Abb => (x, y) => { const X = x - 560, Y = y - 560, t = X < -330 ? X * -660 - 108900 : X > 300 ? X * 600 - 90000 : X * X, w = k.neig + (k.bieg * klemme(X, -330, 300)) / 350; return [x - w * Y + k.dx, y + k.neig * X + (k.bieg * t) / 700 + k.dy]; };
+const HB: P2 = [775, 430], GE: P2 = [915, 240], SITZ: P2 = [600, 430], NACK: P2 = [600, 186];
+const halsLage = (x: number, y: number) => glatt(-0.18, 1.04, ((x - 770) * 140 - (y - 440) * 190) / 55700);
+const halsAbb = (k: Koerper, R: Abb): Abb => (x, y) => { const q = um(x, y, HB, HB, k.hals * halsLage(x, y)); return R(q[0], q[1]); };
+const reiterAbb = (k: Koerper, R: Abb): Abb => { const s = R(SITZ[0], SITZ[1]); return (x, y) => um(x, y, SITZ, [s[0], s[1] + k.sy], k.lehn + k.neig * 0.4); };
+
+// ---- Beine
+export interface Bein { kette: Kette; huf: P2; hw: number; auf: boolean; schwung: number; rel: number }
+interface Gangart { D: number; T: number; heb: number; hebH: number; roll: number }
+const ART: Record<'schritt' | 'trab' | 'galopp', Gangart> = { schritt: { D: 0.62, T: (72 / 0.17) * 0.62, heb: 74, hebH: 48, roll: 0.5 }, trab: { D: 0.4, T: (112 / 0.17) * 0.4, heb: 118, hebH: 78, roll: 0.5 }, galopp: { D: 0.31, T: (182 / 0.17) * 0.31, heb: 132, hebH: 108, roll: 0.6 } };
+/** Weg je Umlauf in Einheiten: so weit schiebt sich der Boden unter dem Stützhuf durch. */
+export const WEG_E = { stand: 0, screen: 0, schritt: ART.schritt.T / ART.schritt.D, trab: ART.trab.T / ART.trab.D, galopp: ART.galopp.T / ART.galopp.D };
+interface Bahn { x: number; y: number; w: number; s: number; auf: boolean }
+/** Hufbahn: Sohlenmitte (y nach oben) und Hufwinkel, q = Phase seit dem Auffußen. Im Stand gleichmäßig rückwärts, am Ende Abrollen über die Zehe. */
+function hufbahn(q: number, g: Gangart, hinten: boolean): Bahn {
+  q = frac(q); const { D, T, roll } = g, Z = 33;
+  if (q < D) { const t = q / D, r = glatt(0.7, 1, t) * roll, x = T / 2 - T * t; return { x: x + Z - Z * Math.cos(r), y: Z * Math.sin(r), w: r, s: 0, auf: true }; }
+  const s = (q - D) / (1 - D), m = (-T / D) * (1 - D) * 0.8, s2 = s * s, s3 = s2 * s, xe = -T / 2 + Z - Z * Math.cos(roll);
+  const x = (2 * s3 - 3 * s2 + 1) * xe + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * (T / 2) + (s3 - s2) * m, ye = Z * Math.sin(roll);
+  const y = (hinten ? g.hebH : g.heb) * Math.sin(Math.PI * s ** 0.85) ** 1.2 + ye * (1 - s) ** 3 * (1 + 2 * s), wm = hinten ? 0.75 : 1.0;
+  return { x, y, w: roll * (1 - glatt(0, 0.4, s)) + wm * Math.sin(Math.PI * klemme(s / 0.86)) ** 1.3 - 0.16 * glatt(0.72, 0.92, s) * (1 - glatt(0.94, 1, s)), s: Math.sin(Math.PI * s), auf: false };
+}
+function knick(a: P2, b: P2, l1: number, l2: number, seite: number): P2 {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1e-6, s = Math.max(1, d / ((l1 + l2) * 0.9992)); l1 *= s; l2 *= s; const q = klemme((l1 * l1 - l2 * l2 + d * d) / (2 * d), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - q * q)), ux = dx / d, uy = dy / d; return [a[0] + ux * q - uy * h * seite, a[1] + uy * q + ux * h * seite];
+}
+// Ruhegelenke der zugewandten Beine auf dem Screen
+const RV: P2[] = [[752, 600], [896, 772], [862, 886], [836, 913]], RH: P2[] = [[320, 420], [325, 500], [400, 650], [246, 806], [237, 942], [251, 960]];
+const HV = 0.95, HH = 1.02, LV1 = 224, LV2 = 121, LH0 = 168, LH1 = 219, LH2 = 136;
+const oben = (h: P2, w: number, gr: number): P2 => { const d = dreh(-3 * gr, -41 * gr, w); return [h[0] + d[0], h[1] + d[1]]; };
+/** Bein aus Hufbahn; dx = Versatz der abgewandten Seite, boden = Höhe der Sohle. */
+function vorderbein(R: Abb, b: Bahn, x0: number, boden: number, dx: number): Bein {
+  const huf: P2 = [x0 + b.x, boden - b.y], top = oben(huf, b.w, HV), f = dreh(-13, -19 - 5 * b.s, b.w * (1 + 0.55 * b.s)), F: P2 = [top[0] + f[0], top[1] + f[1]], e = R(752, 600), E: P2 = [e[0] + dx + b.x * 0.29, e[1] - 26 * b.s];
+  const wx = E[0] - F[0], L = (LV1 + LV2) * 0.994, soll = F[1] - Math.sqrt(Math.max(1, L * L - wx * wx)); E[1] += soll > E[1] ? Math.min(34, soll - E[1]) : Math.max(-46, soll - E[1]) * (1 - glatt(0, 0.5, b.s)); // Schulter gibt nach: Das belastete Bein bleibt gestreckt und wird nie länger
+  return { kette: new Kette(RV, [E, knick(E, F, LV1, LV2, -1), F, top]), huf, hw: b.w, auf: b.auf, schwung: b.s, rel: b.x };
+}
+function hinterbein(R: Abb, b: Bahn, x0: number, boden: number, dx: number): Bein {
+  const huf: P2 = [x0 + b.x, boden - b.y], top = oben(huf, b.w, HH), f = dreh(-14, -18 - 4 * b.s, b.w * (1 + 0.4 * b.s)), F: P2 = [top[0] + f[0], top[1] + f[1]], a = R(320, 420), h = R(325, 500), A: P2 = [a[0] + dx, a[1]], H: P2 = [h[0] + dx, h[1]];
+  let w = klemme(-(b.x / 600) * 1.5, -0.55, 0.42) - 0.3 * b.s, K: P2 = [0, 0]; const w0 = winkel(RH[1], RH[2]); for (let i = 0; i < 40; i++) { K = [H[0] + Math.cos(w0 + w) * LH0, H[1] + Math.sin(w0 + w) * LH0]; const d = Math.hypot(K[0] - F[0], K[1] - F[1]); if (d < (LH1 + LH2) * 0.985) break; w += K[0] > F[0] ? 0.012 : -0.012; }
+  return { kette: new Kette(RH, [A, H, K, knick(K, F, LH1, LH2, 1), F, top]), huf, hw: b.w, auf: b.auf, schwung: b.s, rel: b.x };
+}
+const RUHE_V: Bein = { kette: new Kette(RV, RV), huf: [806, 938], hw: 0.95, auf: false, schwung: 0, rel: 0 }, RUHE_H: Bein = { kette: new Kette(RH, RH), huf: [254, 1001], hw: 0, auf: true, schwung: 0, rel: 0 };
+
+export interface Haltung {
+  gang: Gang; phase: number; R: Abb; N: Abb; K: Abb; T: Abb; TK: Abb; Q: Abb; U: Abb; W: Abb; arm: Kette; hand: P2; decke: Abb;
+  vn: Bein; hn: Bein; vf: Bein | null; hf: Bein | null; /** null = Form vom Screen */ ohr: P2; maehne: (x: number, y: number, k: number) => P2; schulter: number; falte: (i: number) => number; rR: Abb; rN: Abb; rK: Abb; rU: Abb; rT: Abb; rD: Abb; franse: (i: number) => number;
+}
+/** Tuch, Schweif: um den Ansatz A gedreht, Winkel wächst und läuft als Welle durch; der Stoff folgt dem Körper verspätet. */
+interface Wehen { A: P2; L: number; heb: number; fall: number; amp: number; n: number; lauf: number; v0: number; faecher: number; spaet: number; phase: number; spitz?: number }
+export function haltung(gang: Gang, phase: number): Haltung {
+  const p = frac(phase), k = koerper(gang, p), still = gang === 'screen'; if (still) { const n: P2[] = [[584, 220], [606, 336], [726, 334]]; return { gang, phase: 0, R: eins, N: eins, K: eins, T: eins, TK: eins, Q: eins, U: eins, W: eins, decke: eins, arm: new Kette(n, n), hand: [726, 334], vn: RUHE_V, hn: RUHE_H, vf: null, hf: null, ohr: [0, 0], maehne: (x, y) => [x, y], schulter: 0, falte: () => 1, rR: eins, rN: eins, rK: eins, rU: eins, rT: eins, rD: eins, franse: () => 0 }; }
+  const R = rumpfAbb(k), N = halsAbb(k, R), g0 = N(GE[0], GE[1]), kw = k.neig + k.hals + k.kopf, K: Abb = (x, y) => um(x, y, GE, g0, kw), T = reiterAbb(k, R), n0 = T(NACK[0], NACK[1]), tw = (k.lehn + k.neig * 0.4) * 0.35 + k.nick, TK: Abb = (x, y) => { const a = um(x, y, NACK, n0, tw); return a; };
+  const lauf = gang === 'stand' ? 0 : gang === 'schritt' ? 0.35 : gang === 'trab' ? 0.7 : 1, Q: Abb = (x, y) => { const a = T(x, y), b = R(x, y), t = glatt(340, 500, y); return [mix(a[0], b[0], t) - lauf * 7 * t * (1 + Math.sin(TAU * (p * 2 - 0.1) + x / 60)) * glatt(620, 520, x), mix(a[1], b[1], t)]; };
+  // ---- Umhang, Schweif
+  const spaet = (q: number) => { const kk = koerper(gang, p - q); return { R: rumpfAbb(kk), k: kk }; };
+  const wehen = (o: Wehen, ansatz: (kk: Koerper, r: Abb) => Abb): Abb => { const v: { m: Abb }[] = []; for (let i = 0; i <= 12; i++) { const q = spaet((i / 12) * o.spaet); v.push({ m: ansatz(q.k, q.R) }); }
+    return (x, y) => { const dx = x - o.A[0], dy = y - o.A[1], s = Math.hypot(dx, dy) / o.L, w = Math.atan2(dy, dx), q = klemme((w - o.v0) / 0.6, -0.4, 1.4), spitz = o.spitz ? (1.87 - w) * o.spitz * glatt(0.3, 1.05, s) : 0, a = spitz + glatt(0, 0.16, s) * (o.heb * (1 - o.fall * s) * mix(1 - o.faecher, 1, klemme(q)) + o.amp * glatt(0.05, 0.9, s) * Math.sin(TAU * (o.n * p - o.lauf * s + 0.16 * q + o.phase))), d = dreh(dx, dy, a), t = klemme(s, 0, 1.2) * 10, i = Math.min(11, t | 0), f = t - i, X = o.A[0] + d[0], Y = o.A[1] + d[1], e = v[i].m(X, Y), h = v[i + 1].m(X, Y); return [mix(e[0], h[0], f), mix(e[1], h[1], f)]; }; };
+  // Der Umhang sitzt an den Schultern: nahe am Ansatz folgt er dem Oberkörper, unten nur noch dessen Lage
+  const amReiter = (kk: Koerper, r: Abb): Abb => { const t = reiterAbb(kk, r), a = t(575, 200); return (x, y) => { const s = glatt(0, 260, Math.hypot(x - 575, y - 200)), b = t(x, y); return [mix(b[0], x + a[0] - 575, s), mix(b[1], y + a[1] - 200, s)]; }; };
+  const UM: Record<string, Omit<Wehen, 'A' | 'L' | 'v0'>> = { stand: { heb: 0.0, fall: 0.3, amp: 0.018, n: 1, lauf: 0.5, faecher: 0.5, spaet: 0.05, phase: 0 }, schritt: { heb: 0.03, fall: 0.3, amp: 0.04, n: 1, lauf: 0.55, faecher: 0.5, spaet: 0.1, phase: 0.1 }, trab: { heb: 0.19, fall: 0.35, amp: 0.075, n: 1, lauf: 0.75, faecher: 0.45, spaet: 0.12, phase: 0.2 }, galopp: { heb: 0.46, fall: 0.3, amp: 0.12, n: 1, lauf: 0.85, faecher: 0.42, spaet: 0.2, phase: 0.3 } };
+  const SW: Record<string, Omit<Wehen, 'A' | 'L' | 'v0'>> = { stand: { heb: 0.0, fall: 0, amp: 0.07, n: 1, lauf: 0.45, faecher: 0, spaet: 0.05, phase: 0 }, schritt: { heb: 0.05, fall: 0.2, amp: 0.09, n: 1, lauf: 0.5, faecher: 0, spaet: 0.1, phase: 0.2 }, trab: { heb: 0.42, fall: 0.35, amp: 0.1, n: 2, lauf: 0.6, faecher: 0, spaet: 0.12, phase: 0.2, spitz: 0.25 }, galopp: { heb: 0.95, fall: 0.35, amp: 0.13, n: 1, lauf: 0.65, faecher: 0, spaet: 0.2, phase: 0.1, spitz: 0.5 } };
+  const U = wehen({ ...UM[gang], A: [575, 200], L: 620, v0: 1.85 }, amReiter), W = wehen({ ...SW[gang], A: [252, 455], L: 440, v0: 1.7 }, (_, r) => { const a = r(252, 455); return (x, y) => [x + a[0] - 252, y + a[1] - 455]; });
+  // ---- Mähne: Strähnenspitzen (k = 1) schwingen nach
+  const maehne = (x: number, y: number, m: number): P2 => { const [X, Y] = N(x, y), n = gang === 'trab' || gang === 'schritt' ? 2 : 1, w = Math.sin(TAU * (n * p - 0.25 - x / 700)); return [X - m * (lauf * lauf * 26 + [2, 4, 9, 15][gang === 'stand' ? 0 : gang === 'schritt' ? 1 : gang === 'trab' ? 2 : 3] * w), Y - m * (lauf * lauf * 16 + lauf * 9 * Math.sin(TAU * (n * p - 0.05 - x / 700)))]; };
+  // ---- Arm: Schulter am Oberkörper, Hand zwischen Oberkörper und Pferdehals
+  const S = T(584, 220), h1 = T(726, 334), h2 = N(740, 338), hand: P2 = [mix(h1[0], h2[0] - 14, 0.55), mix(h1[1], h2[1] - 4, 0.55)], arm = new Kette([[584, 220], [606, 336], [726, 334]], [S, knick(S, hand, 118.07, 120.02, 1), hand]);
+  // ---- Beine
+  let vn: Bein, hn: Bein, vf: Bein | null = null, hf: Bein | null = null;
+  if (gang === 'stand') { vn = vorderbein(R, { x: 0, y: 0, w: 0, s: 0, auf: true }, 806, 1003, 0); hn = hinterbein(R, { x: 0, y: 0, w: 0, s: 0, auf: true }, 254, 1001, 0); }
+  else { const a = ART[gang as 'trab'], f = gang === 'schritt' ? { hn: 0, vn: 0.25, hf: 0.5, vf: 0.75 } : gang === 'trab' ? { hn: 0, vf: 0.005, hf: 0.5, vn: 0.505 } : { hf: 0, hn: 0.17, vf: 0.2, vn: 0.4 };
+    hn = hinterbein(R, hufbahn(p - f.hn, a, true), 268, 1001, 0); vn = vorderbein(R, hufbahn(p - f.vn, a, false), 778, 1001, 0); hf = hinterbein(R, hufbahn(p - f.hf, a, true), 306, 994, 34); vf = vorderbein(R, hufbahn(p - f.vf, a, false), 786, 994, 4); }
+  const ohr: P2 = gang === 'stand' ? [0.34 * glatt(0.5, 0.56, p) * (1 - glatt(0.62, 0.72, p)) - 0.12 * glatt(0.2, 0.26, p) * (1 - glatt(0.3, 0.4, p)), -0.2 * glatt(0.1, 0.16, p) * (1 - glatt(0.28, 0.36, p))] : gang === 'galopp' ? [-0.3, -0.26] : [0.04 * Math.sin(TAU * p), 0.04 * Math.cos(TAU * p)];
+  const decke: Abb = (x, y) => { const [X, Y] = R(x, y), t = glatt(430, 640, y); return [X - lauf * 6 * t * (1 + Math.sin(TAU * (2 * p - 0.2))), Y - lauf * 3 * t * Math.sin(TAU * (2 * p) + x / 50)]; };
+  return { gang, phase: p, R, N, K, T, TK, Q, U, W, arm, hand, decke, vn, hn, vf, hf, ohr, maehne, schulter: vn.rel, falte: (i) => 1 + lauf * 0.28 * Math.sin(TAU * (p + i * 0.19)), rR: umkehr(R, 150, 150, 1000, 760), rN: umkehr(N, 150, 100, 1080, 800), rK: umkehr(K, 820, 80, 1180, 520, 10), rU: umkehr(U, -340, 80, 640, 760), rT: umkehr(T, 440, 0, 760, 560, 10), rD: umkehr(decke, 440, 360, 760, 700, 10), franse: (i) => (gang === 'stand' ? 0.5 : 5 * lauf + 1) * Math.sin(TAU * (2 * p - 0.3) + i * 0.35) };
+}

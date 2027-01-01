@@ -207,3 +207,33 @@ fn horn_nimmt_schuetzen_mit() {
     step_groups(&mut w, &v);
     assert_eq!(archers(&w), 0);
 }
+
+/// B-1537 AC-01/02: Ein Trupp hat höchstens 5 Soldaten (Führer mitgezählt) und 5 Schützen; losschicken geht schon mit
+/// einem Schildsoldaten.
+#[test]
+fn trupp_hat_hoechstens_fuenf_soldaten_und_fuenf_schuetzen() {
+    let (mut w, _, _) = super::testutil::both_stage();
+    let mut v = (*vals(&w)).clone();
+    v.combat.group_size = 5;
+    let l = troop(&mut w, "warrior", 5.0, 1.0);
+    w.troops[l].leader = true;
+    let id = w.troops[l].id;
+    w.troops[l].group = id;
+    send_groups(&mut w, &v, 1.0);
+    assert_eq!(w.troops[l].sortie, 1.0, "schon der Führer allein zieht los");
+    w.troops[l].sortie = 0.0;
+    for _ in 0..8 {
+        troop(&mut w, "warrior", 6.0, 1.0);
+        troop(&mut w, "archer", 6.0, 1.0);
+    }
+    for _ in 0..10 {
+        step_groups(&mut w, &v);
+    }
+    send_groups(&mut w, &v, 1.0);
+    send_groups(&mut w, &v, 1.0);
+    let of = |soldier: bool| {
+        let own = |t: &&crate::state::Troop| t.group == id && super::is_soldier(t) == soldier;
+        w.troops.iter().filter(own).count()
+    };
+    assert_eq!((of(true), of(false)), (5, 5));
+}

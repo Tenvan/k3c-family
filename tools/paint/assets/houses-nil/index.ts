@@ -1,7 +1,9 @@
 // Bauten der Welt Nil (Ägypten) unter `gebaeude-nil/`: gleiche Kennungen, Rahmen, Fuß- und Merkpunkte wie die Vorlagen in `gebaeude-paper/`.
 import type { Bewegung, Stueck } from '../../core';
 import type { Haus } from '../houses/sheet';
+import { ausbauVon } from '../stronghold/upgrade';
 import { burgen } from './castle';
+import { nadel } from './needle';
 import { hafen } from './harbor';
 import { schiff } from './ship';
 import { nilpegel, sonnentempel, sphinx } from './sketches';
@@ -25,7 +27,7 @@ const bau = (id: string, male: (nr: Nr) => Haus, stufen = 5): Stueck => ({ id: `
 const skizze = (id: string, male: () => Haus): Stueck => ({ id: `skizzen-nil/${id}`, bewegungen: { stand: ruhend(male) } });
 
 export const stuecke: Stueck[] = [
-  burgen, wehrturm, wehrmauer, hintergrundmauer,
+  burgen, ausbauVon('gebaeude-nil', nadel), wehrturm, wehrmauer, hintergrundmauer,
   bau('werkstatt', werkstatt), bau('bogner', bogner), bau('schmiede', schmiede), bau('taverne', taverne), bau('lager', lager), bau('kaserne', kaserne),
   bau('heilplatz', heilplatz), bau('ruestkammer', ruestkammer), bau('farm', farm), bau('rekrutierungslager', rekrutierungslager, 3), bau('hafen', hafen, 1), bau('schiff', schiff, 4),
   skizze('sphinx', sphinx), skizze('nilpegel', nilpegel), skizze('sonnentempel', sonnentempel),

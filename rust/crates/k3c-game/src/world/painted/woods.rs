@@ -16,9 +16,10 @@ const OPEN_SECONDS: f64 = 1.2;
 const AWAY_SECONDS: f64 = 5.0;
 /// Halbe Breite, über die sich das Licht vom Waldrand nach innen verliert, in Units.
 const EDGE: usize = 13;
-/// Halbe Breite, über die der Schleier die Dichte mittelt, in Units; Anteile, bei denen er beginnt und schließt.
-const RIM: f64 = 9.0;
-const VEIL: (f32, f32) = (0.1, 0.9);
+/// Halbe Breite, über die der Schleier die Dichte mittelt, in Units; Anteile, bei denen er beginnt und schließt. So breit, wie es
+/// geht, ohne schmale Lichtungen zu schließen: Bricht er zu schnell ab, enden Lichtscheine und ihr Spiegelbild an einer Senkrechten (B-1531).
+const RIM: f64 = 12.0;
+const VEIL: (f32, f32) = (0.2, 0.98);
 /// Abstand der Laubvorhänge in Units.
 const CURTAIN_STEP: f64 = 11.0;
 /// Sekunden, die ein gefällter Baum fällt.

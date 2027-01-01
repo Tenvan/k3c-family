@@ -1,34 +1,17 @@
 //! Texte der Skill-Seite und der Medaillons (Port von `native/k3c-game/hud/skilltext.go`, B-755): Namen, Stufen,
 //! Überschrift, Bedienhinweis und der Schlüssel, von dem sie abhängen.
 
+use k3c_sim::skills::SLOTS;
+
 use super::glyphs::glyph_of;
 use super::keyline::{KeyLine, arg, new_key_line, text_part};
 use super::skillmenu::{MenuEntry, RESPEC_ID, SlotView};
-use super::texts::{has, tf, tr};
+use super::texts::{tf, tr};
 use crate::view::profile::PROFILE_GAMEPAD;
 
 const TIER_NAMES: [&str; 5] = ["", "I", "II", "III", "IV"];
 
-/// skill_name ist der Name eines Skills in der Sprache (`skill.name.<id>`); ohne Text entsteht er aus der ID
-/// („shieldBash“ → „Shield Bash“).
-pub fn skill_name(lang: &str, id: &str) -> String {
-    let key = format!("skill.name.{id}");
-    if has(&key) {
-        return tr(lang, &key).to_string();
-    }
-    let mut b = String::with_capacity(id.len() + 2);
-    for (i, r) in id.chars().enumerate() {
-        if i == 0 {
-            b.extend(r.to_uppercase());
-        } else {
-            if r.is_uppercase() {
-                b.push(' ');
-            }
-            b.push(r);
-        }
-    }
-    b
-}
+pub use crate::view::skillnames::skill_name;
 
 /// tier_name ist die Stufe in römischen Zahlen.
 pub fn tier_name(tier: i64) -> String {
@@ -57,7 +40,7 @@ pub struct MenuKey {
     pub learned: u64,
     pub learnable: u64,
     pub respec: bool,
-    pub slots: [String; 4],
+    pub slots: [String; SLOTS],
     /// Obergrenze des gewählten Geldsack-Skills in dieser Welt (`learned_purse` der Sim); 0 bei jedem anderen Eintrag
     pub gold: i64,
 }
@@ -69,7 +52,7 @@ pub fn new_menu_key(
     cursor: i64,
     points: i64,
     entries: &[MenuEntry],
-    slots: &[SlotView; 4],
+    slots: &[SlotView; SLOTS],
 ) -> MenuKey {
     let mut k = MenuKey {
         lang: lang.to_string(),

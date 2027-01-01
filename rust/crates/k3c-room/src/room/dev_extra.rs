@@ -6,6 +6,8 @@ use k3c_sim::dev::{
 };
 
 use k3c_sim::island::houses::missing_houses;
+use k3c_sim::monarch::grant_skill;
+use k3c_sim::world::vals;
 
 use super::dev::{Attrs, DEV_MAX_AMOUNT, DevAction, SlotMap, attr};
 use super::env::Env;
@@ -46,6 +48,7 @@ impl Room {
                 self.reset_phase = phase;
                 Some(vec![attr("an", on)])
             }
+            "learn" => self.dev_learn(a, map),
             _ => self.dev_combat(env, who, a, map),
         }
     }
@@ -59,6 +62,23 @@ impl Room {
         });
         let text = per_stage.collect::<Vec<_>>().join("; ");
         (!text.is_empty()).then_some(text)
+    }
+
+    /// `learn` (B-1588): gibt dem Monarchen den Skill `unit` (`all` = alle) ohne Punkte und Voraussetzungen.
+    fn dev_learn(&mut self, a: &DevAction, map: &SlotMap) -> Option<Attrs> {
+        let idx = map.index(a)?;
+        let stage = self.isl.stage_of(idx)?;
+        let w = &mut self.isl.stages[stage];
+        let pi = w.players.iter().position(|p| p.index == idx)?;
+        let v = vals(w);
+        if a.unit == "all" {
+            for s in &v.skills.list {
+                grant_skill(w, &v, pi, &s.id).ok()?;
+            }
+        } else {
+            grant_skill(w, &v, pi, &a.unit).ok()?;
+        }
+        Some(vec![attr("slot", a.slot?), attr("skill", &a.unit)])
     }
 
     /// `gold` und `material`: liefert die Log-Felder; `None`: abgelehnt.

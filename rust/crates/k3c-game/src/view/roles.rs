@@ -37,6 +37,8 @@ pub struct OverlayStep {
     pub seatless: bool,
     /// B-1566: Die Ansicht dieses Spielers füllt das ganze Fenster (Seekarte, `Seat::player`).
     pub solo: Option<i64>,
+    /// Wessen Skill-Seite offen ist (Index = `Seat::player`): Was er lernen kann, lädt vor.
+    pub skills: [bool; MAX_PLAYERS],
     /// z. B. Move, Confirm, Denied; game legt sie in den nächsten Frame
     pub cues: Vec<Cue>,
 }

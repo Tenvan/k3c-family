@@ -14,7 +14,7 @@ pub use super::pack_need::{Book, Lair, Need, Pack};
 pub use super::pack_river::River;
 use super::painted::{Painted, Piece, Shelf};
 use super::painted_files::Files;
-use super::riders::{HOME, joined};
+use super::riders::HORSE;
 
 #[path = "pack_faults.rs"]
 mod faults;
@@ -48,6 +48,8 @@ pub struct Packs {
     files: Files,
     book: Box<dyn Book>,
     shared: BTreeSet<String>,
+    /// gemeinsame Stücke, die manche Welt ersetzt; jede Ebene bringt sie oder das eigene Bild ihrer Welt mit
+    dressed: BTreeSet<String>,
     pieces: BTreeMap<String, Rc<Piece>>,
     /// in der Reihenfolge der Dringlichkeit
     levels: Vec<Level>,
@@ -71,7 +73,7 @@ impl Packs {
     /// und der Speicher ist wieder frei.
     pub(crate) fn start(files: Files, book: Box<dyn Book>, first: Need, c: &mut dyn Canvas) -> Result<Packs, String> {
         let mut p = Packs::empty(files, book);
-        p.ride(&HOME);
+        p.ride(&[HORSE]);
         p.want(std::slice::from_ref(&first), &[]);
         p.advance(START_THREADS, c, None);
         let unread = |id: String| p.files.jobs(&id).err().unwrap_or_else(|| format!("{id} nicht lesbar"));
@@ -99,6 +101,7 @@ impl Packs {
     pub(super) fn empty(files: Files, book: Box<dyn Book>) -> Packs {
         Packs {
             shared: shared(&files),
+            dressed: files.dressed(),
             files,
             book,
             pieces: BTreeMap::new(),
@@ -134,6 +137,9 @@ impl Packs {
     /// zuerst. Verlassene bleiben [`IDLE`] Takte, weichen aber sofort einer dritten Ebene.
     pub fn want(&mut self, here: &[Need], near: &[Need]) {
         self.levels.iter_mut().for_each(|l| l.idle = l.idle.saturating_add(1));
+        if let Some(n) = here.first() {
+            self.visit(n.world.as_ref());
+        }
         let is = |list: &[Need], l: &Level| list.iter().any(|n| n.level == l.need.level);
         here.iter().take(LEVELS).for_each(|n| self.hold(n));
         // Was schon liegt, geht vor: Zwischen zwei Reisepunkten lüde sonst jeder Schritt um
@@ -209,14 +215,16 @@ impl Packs {
         let mut ids = self.files.matching(&self.book.pieces(n)?);
         ids.extend(self.files.at_home(&n.level).map(String::from));
         if let Some(world) = n.world.as_deref() {
-            ids.extend(self.files.of_world(world));
+            ids.extend(self.files.of_level(world, &n.level));
         }
-        ids.retain(|id| !self.lost.contains(id)); // vorher: Ist ein Ersatz kaputt, lädt das Grundtier
+        let here = |id: &&String| self.files.homes.lives_in(id, &n.level);
+        ids.extend(self.dressed.iter().filter(here).cloned());
+        ids = self.files.dress(&ids, n.world.as_deref(), &self.lost); // vorher: Ist ein Ersatz kaputt, lädt das Grundtier
         self.files.drop_replaced(&mut ids, &n.skins);
         if self.razed.contains(&n.level) {
             ids.retain(|id| !id.starts_with(GROUND));
         }
-        let river = self.book.river(&n.level);
+        let river = self.book.river(n);
         let river = river.map(|r| r.settle(&mut ids, &self.files, self.dry.contains(&n.level)));
         Ok((ids, river.unwrap_or_default()))
     }
@@ -251,6 +259,7 @@ impl Packs {
 
     fn advance(&mut self, threads: usize, c: &mut dyn Canvas, mut room: Option<&mut u64>) -> bool {
         let mut changed = self.trim(c);
+        changed |= self.run_wishes(threads, c, room.as_deref_mut());
         loop {
             if self.load.is_none() && !self.begin(threads) {
                 break;
@@ -263,23 +272,23 @@ impl Packs {
             changed = true;
         }
         if changed {
+            self.trim(c);
             self.publish();
         }
         changed
     }
 
-    /// Beginnt das dringendste fehlende Paket samt der Reiter, ohne Ebene nur sie; `false`, wenn nichts fehlt.
+    /// Beginnt das dringendste fehlende Paket samt Gemeinsamem; `false`, wenn nichts fehlt. Reiter und Zauber laden daneben.
     fn begin(&mut self, threads: usize) -> bool {
         let l = self.levels.iter().find(|l| l.ready.is_none());
-        let always: BTreeSet<&String> = self.shared.union(&self.stable.ids).collect();
-        let always = always.into_iter().filter(|id| !self.stable.lost.contains(*id));
+        let always = self.shared.iter().filter(|id| !self.stable.lost.contains(*id));
         let all = always.chain(l.iter().flat_map(|l| &l.ids));
         let mut missing = all.filter(|id| !self.pieces.contains_key(*id)).peekable();
         if l.is_none() && missing.peek().is_none() {
             return false;
         }
         let level = l.map_or("", |l| l.need.level.as_str());
-        self.load = Some(Load::start(level, missing, &self.files, threads).lit_by(&self.pieces));
+        self.load = Some(Load::start(level, missing, &self.files, threads));
         true
     }
 
@@ -290,7 +299,7 @@ impl Packs {
         let (level, pieces, errs) = load.done(c);
         self.dirty = true; // was nur dieses Laden wollte
         let mib = pieces.values().map(|p| p.bytes).sum::<u64>() >> 20;
-        self.pieces.extend(pieces.into_iter().map(|(id, p)| (id, Rc::new(p))));
+        self.shelve(pieces, c);
         self.unhorse(errs.iter());
         if !self.cut(&level, &errs) {
             self.judge(&level, mib, c);
@@ -304,10 +313,10 @@ impl Packs {
             return;
         };
         let art = Painted {
-            pieces: self.pieces.clone(),
+            pieces: self.files.named(&self.pieces),
             levels: None,
         };
-        match self.book.check(level, &art) {
+        match self.book.check(&l.need, &art) {
             Ok(()) => {
                 self.epoch += 1;
                 l.ready = Some(self.epoch);
@@ -329,7 +338,7 @@ impl Packs {
         }
         let stale = |load: &mut Load| {
             if load.level.is_empty() {
-                return false; // nur Reiter: gleich fertig
+                return false; // nur Gemeinsames: gleich fertig
             }
             // Eine Ebene mit Spieler geht dem Vorladen vor
             let l = self
@@ -344,7 +353,9 @@ impl Packs {
             load.abort(c);
         }
         let used: BTreeSet<&String> = self.levels.iter().flat_map(|l| &l.ids).collect();
-        let used = |id: &String| used.contains(id) || self.shared.contains(id) || self.stable.ids.contains(id);
+        let s = &self.stable;
+        let ridden = |id: &String| s.ids.contains(id) || s.former.contains(id);
+        let used = |id: &String| used.contains(id) || self.shared.contains(id) || ridden(id);
         self.pieces.retain(|id, p| {
             let keep = used(id);
             if !keep {
@@ -358,21 +369,20 @@ impl Packs {
     fn publish(&self) {
         let ready = |l: &Level| Some((l.need.level.clone(), l.ready?));
         *self.shelf.borrow_mut() = Rc::new(Painted {
-            pieces: joined(&self.pieces),
+            pieces: self.files.named(&self.pieces),
             levels: Some(self.levels.iter().filter_map(ready).collect()),
         });
     }
 
     fn free_all(&mut self, c: &mut dyn Canvas) {
-        if let Some(load) = self.load.take() {
-            load.abort(c);
-        }
+        let loads = self.load.take().into_iter().chain(self.stable.loads.drain(..));
+        loads.for_each(|load| load.abort(c));
         self.pieces.values().for_each(|p| free(p, c));
         self.pieces.clear();
     }
 }
 
-/// Gibt die Texturen eines Stücks frei; geliehenes Licht gehört einem anderen.
+/// Gibt die Texturen eines Stücks frei.
 pub(super) fn free(p: &Piece, c: &mut dyn Canvas) {
     let lights = p.lights.values().flat_map(|l| [l.normal, l.glow]).flatten();
     let colors = p.clips.values().map(|clip| clip.tex);

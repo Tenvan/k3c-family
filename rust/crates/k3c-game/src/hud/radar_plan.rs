@@ -1,6 +1,5 @@
-//! Welche Zeichen das Radar zeigt und wo sie stehen (B-1387): reine Rechnung in Einheiten der gemalten Blätter, ohne
-//! Zeichenfläche. Gegner dicht beieinander werden eine Schar; Burg, Portale, Treppen, Hafen und Adern rücken nebeneinander,
-//! statt sich zu verdecken. Was sich bewegt, gleitet an seinen neuen Platz.
+//! Welche Zeichen das Radar zeigt und wo sie stehen (B-1387), in Einheiten der gemalten Blätter: Nahe Gegner werden eine
+//! Schar, feste Orte rücken nebeneinander, statt sich zu verdecken. Was sich bewegt, gleitet an seinen neuen Platz.
 
 use super::radar::{Ore, RadarKind, RadarMarker};
 use crate::view::MAX_PLAYERS;
@@ -8,7 +7,7 @@ use crate::view::MAX_PLAYERS;
 /// Rand der Bahn links und rechts, damit auch am Ende der Ebene das ganze Zeichen im Bild steht.
 pub const EDGE: f64 = 56.0;
 
-/// Ein gemaltes Zeichen des Blatts `anzeige/radar`.
+/// Gemaltes Zeichen in `anzeige/radar`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sign {
     Castle,
@@ -101,6 +100,7 @@ pub fn sign_of(m: &RadarMarker) -> Sign {
         RadarKind::Vein(Ore::Crystal) => Sign::Crystal,
         RadarKind::Enemy => Sign::Enemy,
         RadarKind::Boss => Sign::Boss,
+        RadarKind::Companion => Sign::Own, // zeichnet `radar_draw` selbst
         RadarKind::Player => match (m.index.rem_euclid(2), m.down) {
             (0, false) => Sign::Blue,
             (0, true) => Sign::BlueDown,
@@ -126,7 +126,7 @@ const LONG: f64 = 84.0;
 const LONG_KEEP: f64 = 100.0;
 /// So weit rückt eine Ader höchstens; wo dann noch kein Platz ist, steht sie nicht.
 const VEIN_SHIFT: f64 = 80.0;
-/// Abstand des zweiten Königs zum eigenen, wenn beide am selben Ort stehen.
+/// Abstand des zweiten Königs zum eigenen am selben Ort.
 const KINGS: f64 = 42.0;
 /// Abstand zum König als Anteil der Berührung: bis zum ersten Wert ist ein Ort hinter ihm unsichtbar, ab dem zweiten ganz da.
 const COVERED: (f64, f64) = (0.35, 0.7);

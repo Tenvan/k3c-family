@@ -1,0 +1,23 @@
+# aufnahmen.sh [szenen] [tafeln] [welten] [film]  Nimmt alle Hintergründe der Skizzen neu auf.
+# Vorher: spiel.exe (Kopie von rust/target/release/k3c-game.exe), `cp -al public/grafik .work/schilder/grafik`, `python .work/schilder/stand.py`.
+cd C:/WORKSPACE/TENVAN/k3c; S=.work/schilder; mkdir -p $S/tmp; G="--size 1920x1080 --grafik $S/grafik"; T="${*:-szenen tafeln welten film}"
+if [[ $T == *szenen* ]]; then
+  bun $S/grafik.ts wald offen
+  K3C_HOUR=2.34 bash $S/lauf.sh s1 --load wald --players 1 $G --at 280,300 --input "0@0=R,0@186=-"
+  K3C_HOUR=2.34 bash $S/lauf.sh s2 --load wald --players 2 $G --at 420,460 --input "0@0=R,1@0=R,0@186=-,1@378=-"
+  bun $S/grafik.ts eisen offen
+  bash $S/lauf.sh s3 --load eisen --players 1 $G --at $(seq -s, 200 345) --input "0@0=R,0@166=-"
+fi
+if [[ $T == *tafeln* ]]; then
+  for v in wald:186 hoehle:197 mine:197 eisen:195 kristall:195; do IFS=: read a t <<< "$v"
+    bun $S/grafik.ts tafel $a; bash $S/lauf.sh t-$a --load t-$a --players 1 $G --at 300,480 --input "0@0=R,0@$t=-"
+    [ $a = wald ] && K3C_HOUR=3 bash $S/lauf.sh t-waldnacht --load t-wald --players 1 $G --at 300,480 --input "0@0=R,0@$t=-"
+  done
+fi
+if [[ $T == *welten* ]]; then bun $S/welten.ts day; bun $S/welten.ts night; fi
+if [[ $T == *film* ]]; then # Halt bei 316, steht bei 330, weiter bei 424 (Zeiten auch in film.ts)
+  for n in fa: fb:offen; do bun $S/grafik.ts wald ${n##*:}
+    K3C_HOUR=2.34 bash $S/lauf.sh ${n%%:*} --load wald --players 1 $G --at $(seq -s, 262 452) --input "0@0=R,0@110=-,0@240=R,0@316=-,0@424=R"
+  done
+fi
+# Danach zusammensetzen: komp.ts turm teilung hund, uebersicht.ts, bogen.ts tag, film.ts (alle mit bun; Ergebnis liegt neben den Quellen).

@@ -1,5 +1,7 @@
 //! `impl Canvas for Frame`: Aufrufe → Instanzen und Dreiecke (siehe `batch.rs`).
 
+use std::sync::Arc;
+
 use crate::batch::{Inst, Pending, SOLID, Vertex};
 use crate::pixels::Space;
 use crate::scene::PaintInst;
@@ -49,6 +51,9 @@ impl Canvas for Frame {
 
     fn texture_space(&mut self, like: &Pixels, normal: Option<TexId>) -> TexId {
         let id = self.new_texture(like.size(), like.bytes());
+        if let Some(cut) = like.cut() {
+            self.cuts.insert(id.0, Arc::clone(cut));
+        }
         let (w, h) = like.level_size(0);
         self.spaces.push(Space {
             id,
@@ -95,6 +100,9 @@ impl Canvas for Frame {
                 None => return,
             },
         };
+        let Some((src, tf)) = self.packed(key, src, tf) else {
+            return;
+        };
         self.push_paint(key, p.art, PaintInst::new(src, size, tf, p));
     }
 
@@ -130,7 +138,7 @@ impl Canvas for Frame {
         let Some((w, h)) = self.tex_size(t) else {
             return;
         };
-        if self.scene_light().is_some() && src.w != 0.0 && src.h != 0.0 {
+        if (self.scene_light().is_some() || self.cuts.contains_key(&t.0)) && src.w != 0.0 && src.h != 0.0 {
             let tf = Affine {
                 a: dst.w / src.w,
                 d: dst.h / src.h,
@@ -138,7 +146,7 @@ impl Canvas for Frame {
                 ty: dst.y,
                 ..Affine::IDENTITY
             };
-            self.push_shaded(t, src, tf, tint);
+            self.sprite_tf(t, src, tf, tint);
             return;
         }
         let uv = [src.x / w, src.y / h, src.w / w, src.h / h];
@@ -153,6 +161,9 @@ impl Canvas for Frame {
             self.push_shaded(t, src, tf, tint);
             return;
         }
+        let Some((src, tf)) = self.packed(t.0, src, tf) else {
+            return;
+        };
         // Einheitsquadrat → Quellgröße → GeoM (wie DrawImage auf ein SubImage).
         let inst = Inst {
             m: [tf.a * src.w, tf.b * src.h, tf.c * src.w, tf.d * src.h],
@@ -259,6 +270,14 @@ impl Canvas for Frame {
 }
 
 impl Frame {
+    /// Ausschnitt und Abbildung im dicht gepackten Blatt; `None`, wo es leer ist. Andere Texturen bleiben, wie sie sind.
+    fn packed(&self, key: u32, src: Rect, tf: Affine) -> Option<(Rect, Affine)> {
+        match self.cuts.get(&key) {
+            Some(cut) => cut.place(src, tf),
+            None => Some((src, tf)),
+        }
+    }
+
     /// Einfaches Sprite als beleuchtete, flache Figur der Szene.
     fn push_shaded(&mut self, t: TexId, src: Rect, tf: Affine, [r, g, b, alpha]: [f32; 4]) {
         let p = Paint {

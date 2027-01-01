@@ -48,14 +48,14 @@ export const sitz = (h: Haltung, spaeter = 0): Abb => {
 export const FERN_SPAETER = 0.35;
 
 /** Die zugewandte Schwinge liegt über dem Umhang, aber hinter Bein und Rock des Königs: Beide malt das Beiwerk darum noch einmal darüber. */
-export function schwingen(h: Haltung): Beiwerk {
+export function schwingen(h: Haltung, los = 0): Beiwerk {
   return {
     hinterArm: (b) => {
       b.teil('sattel');
       fluegel(b, sitz(h), NAH, oeffnung(h), 1);
       bein(b, h);
       rock(b, h);
-      zuegel(b, { ...h, K: kopfAbb(h, BAU.nick) }, 0);
+      zuegel(b, { ...h, K: kopfAbb(h, BAU.nick) }, los);
     },
     geraet: feld(sitz(h, FERN_SPAETER), KASTEN.geraet, [-20, 40, 660, 700]),
   };
@@ -75,7 +75,8 @@ export const pegasus: Stall = (h) => {
   return {
     zuegel: { ...h, K },
     mantel: mantel(h),
-    male: (b) => {
+    bei: (los) => schwingen(h, los),
+    male: (b, _bei, ohneReiter) => {
       b.teil('geraet');
       fluegel(b, sitz(h, FERN_SPAETER), FERN, oeffnung(h), 0.72);
       ferneBeine(b, h, BAU);
@@ -94,6 +95,7 @@ export const pegasus: Stall = (h) => {
       strang(b, K, zufall(53), { linie: [[934, 196], [958, 200], [986, 226], [998, 262]], zahl: 22, breit: (s) => 6 + 9 * s, dick: 3.3, locke: 9, haar: HAAR });
       decke(b, h, { form: DECKE, farbe: [hex('#8c2f2a'), hex('#4c1518')], borte: BRONZE, troddeln: [], quaste: [GOLD, BRONZE] });
       sattel(b, h);
+      if (ohneReiter) fluegel(b.teil('sattel'), sitz(h), NAH, oeffnung(h), 1);
     },
     abb: {
       schweif: feld(h.W, KASTEN.schweif, [30, 430, 290, 920]), rumpf: h.N, pferdekopf: K, hinterbeinFern: h.hf?.kette.stelle ?? steht, vorderbeinFern: h.vf?.kette.stelle ?? steht,

@@ -52,9 +52,13 @@ fn stunde_folgt_der_phase() {
     };
     assert_eq!(
         ["dawn", "day", "dusk", "night"].map(|p| hour(&c(p, 0.5), 0.0)),
-        [0.5, 1.5, 2.5, 3.5]
+        [0.5, 1.5, 2.5, 3.5].map(light_hour)
     );
-    assert_eq!(hour(&c("day", 7.0), 0.0), 2.0, "Fortschritt bleibt in der Phase");
+    assert_eq!(
+        hour(&c("day", 7.0), 0.0),
+        light_hour(2.0),
+        "Fortschritt bleibt in der Phase"
+    );
     assert_eq!(
         (parse_hour("2.5"), parse_hour("1.5+0.1")),
         (Some((2.5, 0.0)), Some((1.5, 0.1)))

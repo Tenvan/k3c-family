@@ -198,3 +198,37 @@ fn poll_reads_platform_state() {
     assert!(pd.command.pay && pd.command.move_ == 1.0, "Pad: {pd:?}");
     assert_eq!(pd.actions, vec![Action::Right, Action::Confirm]);
 }
+
+/// B-1580: Vertauscht löst A „zurück“ und B „bestätigen“ aus, X und Y tauschen auch; wer beim Umschalten A hält, geht nicht
+/// zurück, erst der nächste Druck zählt. Gilt für beide Pads, die Schultertasten bleiben.
+#[test]
+fn vertauschte_tasten() {
+    let mut s = InputSource::default();
+    s.set_menu(true);
+    let mut raw = InputState::new();
+    let mut press = |s: &mut InputSource, id: u32, down: &[PadButton]| {
+        for b in PadButton::ALL {
+            raw.pad_mut(id).set_button(b, down.contains(&b));
+        }
+        let input = s.poll(&raw);
+        let d = input.devices.iter().find(|d| d.device == pad_id(i64::from(id)));
+        d.expect("Pad").actions.clone()
+    };
+    for id in [0, 1] {
+        press(&mut s, id, &[]);
+        press(&mut s, id, &[]);
+    }
+    assert_eq!(press(&mut s, 0, &[PadButton::A]), [Action::Confirm]);
+    s.swap_faces(true);
+    assert!(press(&mut s, 0, &[PadButton::A]).is_empty(), "noch gehalten");
+    for id in [0, 1] {
+        press(&mut s, id, &[]);
+        assert_eq!(press(&mut s, id, &[PadButton::A]), [Action::Back], "Pad {id}");
+        press(&mut s, id, &[]);
+        assert_eq!(press(&mut s, id, &[PadButton::B]), [Action::Confirm], "Pad {id}");
+        press(&mut s, id, &[]);
+    }
+    press(&mut s, 0, &[PadButton::Y, PadButton::RB]);
+    let held = |b: PadButton| s.raw.iter().any(|p| p.buttons[b as usize]);
+    assert!(held(PadButton::X) && !held(PadButton::Y) && held(PadButton::RB));
+}

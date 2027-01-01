@@ -35,12 +35,16 @@ impl Planner {
             self.piece(Look::new(stand, "idle"), x, 0.0, 0);
             // B-1552: was man hier abgibt und bekommt, unter dem Stand vor dem Monarchen
             if side == "sell" && self.king_before(x, 3.0) {
+                let lang = self.lang;
                 let deal = values(w).economy.merchant.clone();
                 let text = format!(
-                    "Gibt {} {}, bringt {} Gold",
+                    "{} {} {}, {} {} {}",
+                    lang.say("Gibt"),
                     deal.material,
-                    resource_name(&m.resource).unwrap_or_default(),
-                    deal.gold
+                    resource_name(lang, &m.resource).unwrap_or_default(),
+                    lang.say("bringt"),
+                    deal.gold,
+                    lang.say("Gold")
                 );
                 self.label_sized(x, -1.3, &text, GOLD, 0.5);
             }

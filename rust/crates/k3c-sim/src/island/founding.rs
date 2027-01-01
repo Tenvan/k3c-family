@@ -33,30 +33,52 @@ const LOAD: i64 = 10;
 /// Werkzeug, das bei der Gründung vor der Burg liegt.
 const HAMMERS: i64 = 3;
 
-/// Gold eines beitretenden Monarchen: vor der Gründung liegt das Startkapital am Platz, nicht im Beutel.
-pub fn join_gold(w: &World) -> i64 {
-    if w.unfounded {
-        0
-    } else {
-        values(w).economy.purse.start_gold
+/// B-1479, B-1510: Start-Ausstattung aus der Insel der Welten-Datei, nur native Regeln; `None` = 0.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct StartGear {
+    pub hammers: Option<i64>,
+    pub gold: Option<i64>,
+    pub wood: Option<i64>,
+}
+
+impl StartGear {
+    pub(super) fn of(d: &super::IslandDef) -> Self {
+        Self {
+            hammers: d.start_hammers,
+            gold: Some(d.start_gold.unwrap_or(0)),
+            wood: d.start_wood,
+        }
     }
 }
 
-/// Neues Spiel: kleiner Anfang mit dem Startgold als Münzhaufen. Die Monarchen kommen danach mit leerem Beutel dazu.
+/// Gold eines beitretenden Monarchen: vor der Gründung liegt das Startkapital am Platz, nicht im Beutel; danach mit
+/// nativen Regeln `startGold` der Insel (B-1510). Welten ohne Insel (Testwelten) und ohne native Regeln: economy.json.
+pub fn join_gold(w: &World) -> i64 {
+    if w.unfounded {
+        return 0;
+    }
+    let v = values(w);
+    let island = w.start.gold.filter(|_| v.native_rules);
+    island.unwrap_or(v.economy.purse.start_gold)
+}
+
+/// Neues Spiel: kleiner Anfang mit dem Startgold der Welten-Datei als Münzhaufen. Die Monarchen kommen danach mit
+/// leerem Beutel dazu.
 pub fn begin_new(isl: &mut Island) {
-    let gold = isl.stages.first().map_or(0, |w| values(w).economy.purse.start_gold);
+    let gold = isl.stages.first().and_then(|w| w.start.gold).unwrap_or(0);
     begin(isl, gold);
 }
 
-/// Neue Insel nach der Überfahrt: die Monarchen bringen ihr Gold mit, der Haufen füllt nur auf, was zum Gründen fehlt.
+/// Neue Insel nach der Überfahrt: die Monarchen bringen ihr Gold mit. Der Haufen hat `startGold` der Insel, mindestens
+/// aber, was zum Gründen fehlt.
 pub fn begin_next(isl: &mut Island) {
     let carried: i64 = isl.stages.first().map_or(0, |w| w.players.iter().map(|p| p.gold).sum());
-    begin(isl, (ALLOWANCE - carried).max(0));
+    let own = isl.stages.first().and_then(|w| w.start.gold).unwrap_or(0);
+    begin(isl, own.max(ALLOWANCE - carried));
 }
 
-/// Macht aus der ersten Stufe den kleinen Anfang; der Startvorrat an Holz wandert in den Stapel. Nur native Regeln.
+/// Macht aus der ersten Stufe den kleinen Anfang; Holz liegt allein nach der Welten-Datei im Stapel. Nur native Regeln.
 fn begin(isl: &mut Island, gold: i64) {
-    let wood = isl.stock.wood;
     let Some(w) = isl.stages.first_mut() else {
         return;
     };
@@ -79,9 +101,9 @@ fn begin(isl: &mut Island, gold: i64) {
         spawn_vagrant_with(w, &v, hub + off, hub + off);
     }
     w.gold_pile = gold;
-    w.wood_pile = wood;
+    w.wood_pile = w.start.wood.unwrap_or(0);
     w.heap_left = ALLOWANCE;
-    isl.stock.wood = 0;
+    isl.stock = Default::default(); // B-1510: hub.json › islandStartStock gilt nur ohne native Regeln
     isl.sync_stock();
 }
 
@@ -104,7 +126,7 @@ pub fn found(w: &mut World) {
     w.hub_site = Some(crate::hub::new_hub_site(w));
     // B-1510: mit den nativen Regeln bestimmt allein die Welten-Datei die Start-Ausstattung
     let fallback = if crate::world::vals(w).native_rules { 0 } else { HAMMERS };
-    let hammers = w.start_hammers.unwrap_or(fallback);
+    let hammers = w.start.hammers.unwrap_or(fallback);
     drop_hammers(w, hammers);
     if hammers == 0 {
         // ohne Hammer trägt niemand den Stapel: das Holz für den ersten liegt gleich im Vorrat (AC-04)
@@ -253,3 +275,11 @@ pub fn haul(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
 #[cfg(test)]
 #[path = "founding_tests.rs"]
 mod founding_tests;
+
+#[cfg(test)]
+#[path = "start_world_tests.rs"]
+mod start_world_tests;
+
+#[cfg(test)]
+#[path = "camp_save_tests.rs"]
+mod camp_save_tests;

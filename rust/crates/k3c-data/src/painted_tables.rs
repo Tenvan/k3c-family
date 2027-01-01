@@ -1,4 +1,4 @@
-//! Tabellen der gemalten Ebenen, je Faden einmal gelesen. Hier fragen Welt und Gegenstände, was eine Ebene selbst malt.
+//! Tabellen der gemalten Ebenen und eigenen Oberwelten (`painted::sheet_of`), je Faden einmal gelesen. Hier fragen Welt und Gegenstände, was eine Ebene selbst malt.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

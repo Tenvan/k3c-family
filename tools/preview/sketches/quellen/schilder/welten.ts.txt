@@ -1,0 +1,25 @@
+// Kacheln für Ägypten, Sengoku und Britannien: König vor beiden Schildern, Szene aus den Zeilendateien.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import type { Ebenen } from '../../tools/paint/core';
+import { packe } from '../../tools/paint/core/pack';
+import { png, rgba8 } from '../../tools/paint/core/png';
+import { schild, type Art } from './macharten';
+import { baue } from './tafel/szene';
+import { weltdatei } from './tafel/welt';
+function blatt(id: string, e: Ebenen): void {
+  const o = `.work/schilder/gemalt/${id}`; mkdirSync(o, { recursive: true });
+  const r = packe([e], 45.3), b = r.bilder;
+  writeFileSync(`${o}/a.png`, png(rgba8(b.farbe), b.farbe.w, b.farbe.h)); writeFileSync(`${o}/a.n.png`, png(rgba8(b.normal), b.normal.w, b.normal.h));
+  if (b.glut) writeFileSync(`${o}/a.g.png`, png(rgba8(b.glut, true), b.glut.w, b.glut.h));
+  writeFileSync(`${o}/manifest.json`, JSON.stringify({ animationen: { idle: { frames: 1, fps: 1, datei: 'a.png', rahmen: r.rahmen, frameW: r.frameW, frameH: r.frameH, spalten: 1, punkte: {}, normalen: 'a.n.png', ...(b.glut ? { glut: 'a.g.png' } : {}) } } }));
+}
+const SONNE: Record<string, [number, number]> = { nil: [905, 250], sengoku: [1130, 300], britannien: [1010, 250] };
+/** Verschiebt die Welt so, dass die Naht der Grasnarbe nicht unter einem Schild liegt. */
+const WELT: Record<string, number> = { nil: Number(process.env.WELT ?? 520) };
+const [ton, ...welten] = process.argv.slice(2);
+for (const w of welten.length ? welten : ['nil', 'sengoku', 'britannien']) {
+  blatt(`schild/${w}-klein`, schild(w as Art, false).gross(1.2)); blatt(`schild/${w}-gross`, schild(w as Art, true, '40').fertig());
+  baue({ datei: await weltdatei(w), ton, sonne: SONNE[w], welt: WELT[w] ?? 0, wald: () => 0, baeume: [{ row: 'lone', x: 640, nr: 1 }],
+    dinge: [{ id: `schild/${w}-klein`, x: 1005, y: 630, lage: 'hinten' }, { id: `schild/${w}-gross`, x: 1150, y: 631, lage: 'hinten' }, { id: 'figuren/monarch', bew: 'stand', x: 850, lage: 'weg', y: 632 }, { id: 'figuren/monarch', bew: 'stand+krone', x: 850, lage: 'weg', y: 632 }],
+    aus: `.work/schilder/w-${w}-${ton}.png` });
+}

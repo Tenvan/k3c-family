@@ -13,7 +13,10 @@ import { FRONT } from './castle';
 /** Stein, der zu jeder Stufe passt, mit Schieferdach im Blau des Königs. */
 const ERKER: Stoff = { ...STUFEN[3], zier: EISEN, zierGlanz: 0.4, moosig: 0.1, deckung: 'schiefer', dach: { g: hex('#38507e'), d: BLAU.d, h: hex('#6d8fc4') } };
 const FACKEL: [number, number] = [75, -92];
-const TUERMCHEN = 178;
+/** Abstand des Aufsatzes auf der Mauer zur Mitte. */
+export const AUFSATZ = 178;
+/** Was der dritte Schritt auf die Mauer setzt, einmal je Seite `q`; die eigenen Welten setzen dort ihre Bauform hin. */
+export type Aufsatz = (b: Bau, q: 1 | -1) => void;
 
 /** Fackel im Eisenhalter an der Torwand; `q` = Seite. */
 function wandfackel(b: Bau, q: number): void {
@@ -28,7 +31,7 @@ function wandfackel(b: Bau, q: number): void {
 }
 
 /** Weicher Schatten auf der Burg dahinter: dünne dunkle Schleier ineinander, ohne harte Kante. */
-function schattenwurf(b: Bau, x: number, y: number, w: number, h: number): void {
+export function schattenwurf(b: Bau, x: number, y: number, w: number, h: number): void {
   for (let i = 6; i > 0; i--) {
     const k = i / 6;
     b.form(kurve([[x - w * k, y], [x, y - h * 0.8 * k], [x + w * k, y], [x, y + h * k]], true, 8), { f: [0.05, 0.05, 0.07], a: 0.11, rund: 12, flach: 0, ao: 0, lk: 0.2 });
@@ -48,9 +51,9 @@ function tuermchen(b: Bau, x: number): void {
   dachspitze(b, x, y - 135, ERKER, 0.8);
 }
 
-function ausbau(stufe: 2 | 3): Ebenen {
+function ausbau(stufe: 2 | 3, aufsatz: Aufsatz): Ebenen {
   const b = new Bau(440, 350, 10);
-  if (stufe === 3) for (const q of [-1, 1]) tuermchen(b, q * TUERMCHEN);
+  if (stufe === 3) for (const q of [-1, 1] as const) aufsatz(b, q);
   for (const q of [-1, 1]) {
     schattenwurf(b, q * 71 - 3, FRONT.torkranz + 62, 18, 52);
     banner(b, { x: q * 71, y: FRONT.torkranz + 17, w: 14, h: 72, seed: 8 + q });
@@ -69,7 +72,10 @@ function leer(): Ebenen {
 
 const flammen = () => ({ flamme: [-FACKEL[0] / MASSSTAB, FACKEL[1] / MASSSTAB] as [number, number], flamme2: [FACKEL[0] / MASSSTAB, FACKEL[1] / MASSSTAB] as [number, number] });
 
-export const burgausbau: Stueck = {
-  id: 'gebaeude-paper/burg-ausbau',
-  bewegungen: { stand: { frames: 1, fps: 1, male: leer }, 'stand.s2': { frames: 1, fps: 1, punkte: flammen, male: () => ausbau(2) }, 'stand.s3': { frames: 1, fps: 1, punkte: flammen, male: () => ausbau(3) } },
-};
+/** Ausbau der Burg unter `<ordner>/burg-ausbau`; Banner, Fackeln und Merkpunkte sind überall gleich. */
+export const ausbauVon = (ordner: string, aufsatz: Aufsatz): Stueck => ({
+  id: `${ordner}/burg-ausbau`,
+  bewegungen: { stand: { frames: 1, fps: 1, male: leer }, 'stand.s2': { frames: 1, fps: 1, punkte: flammen, male: () => ausbau(2, aufsatz) }, 'stand.s3': { frames: 1, fps: 1, punkte: flammen, male: () => ausbau(3, aufsatz) } },
+});
+
+export const burgausbau = ausbauVon('gebaeude-paper', (b, q) => tuermchen(b, q * AUFSATZ));

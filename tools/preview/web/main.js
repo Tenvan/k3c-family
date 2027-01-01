@@ -1,158 +1,146 @@
-// Start der Seite: Adresse und Menüpunkt, Nachladen, Tasten und Klicks.
+// Start der Seite: Adresse, Nachladen, Tasten und Klicks.
 
-import { findBuilding, loadBuildings, showBuildings } from './buildings.js';
-import { $, age, el, homeOf, last, load, pageById, pieces, state } from './data.js';
+import { findBuilding, loadBuildings, showPlan } from './buildings.js';
+import { $, age, arrange, last, load, openChanges, pageById, pieces, sectionById, spotOf, spots, state } from './data.js';
 import { closeDrawer, drawer } from './drawer.js';
-import { arrange, gallery, refreshAges } from './gallery.js';
-import { loadMounts, showMounts } from './mounts.js';
+import { fit, look, toggleGrid, togglePause, toggleSlow, toggleSound } from './medium.js';
+import { showFrame, showSection } from './page.js';
 import { showRail } from './rail.js';
-import { chooseWorld, hashOf, parse, PIECE, PLACE, route } from './route.js';
+import { chosenSpot, hashOf, homeOf, lastWorld, parse, PIECE, PLACE, rememberWorld, route } from './route.js';
 import { showChanges, showStart } from './start.js';
-import { forgetLevels } from './strip.js';
-import { close, fit, open, showButtons, showPins, step, stepVersion, toggleGrid, togglePause, toggleSlow, toggleSound, view } from './viewer.js';
-import { ALL, CHANGES, groupsOf, hasOwn, isOther, OWN, ownPieces, showTabs, tabsOf } from './tabs.js';
+import { close, open, renew, step, stepVersion, view } from './viewer.js';
 import { clearMark, markSpot, saveWish, showWishes } from './wishes.js';
-import { allWorlds, findWorldPlace, loadWorlds, showOwn, showWorlds, subjectsOn, worldById, worldSwitch } from './worlds.js';
+import { findWorldPlace, loadWorlds, showWorldPlan } from './worlds.js';
 
 const POLL_MS = 3000;
 let stamp = '';
 /** Hinter Großansicht oder Detailfeld hat sich etwas geändert, die Seite ist noch nicht neu gezeichnet. */
 let stale = false;
 
-/** Ansichten aus den Spieldaten: laden, zeichnen und Codes finden; Tiere haben keine eigenen Codes. */
-const PLANS = {
-  welten: { letter: 'W', load: loadWorlds, show: () => showWorlds([route.world, ...route.rest.slice(1)], pickPlace, draw), find: findWorldPlace, changed: forgetLevels },
-  gebaeude: { letter: 'G', load: loadBuildings, show: () => showBuildings(draw), find: findBuilding, changed: () => {} },
-  reittiere: { load: loadMounts, show: () => showMounts(open), changed: () => {} },
+const worldOf = (page) => (page.kind === 'world' ? page.key : 'standard');
+
+/** Eigene Ansichten aus den Spieldaten; sie stehen auf jeder Seite an derselben Stelle. */
+const VIEWS = {
+  inseln: { load: () => loadWorlds(), show: (page) => showWorldPlan(page.key, route.rest[1], (island) => void go({ ...route, rest: ['inseln', island] }), draw) },
+  bauplan: { load: (page) => loadBuildings(worldOf(page)), show: (page) => showPlan(page.depth, draw) },
 };
+const viewOf = () => VIEWS[route.rest[0]];
 
-const onPlan = () => Boolean(PLANS[route.page]) && route.tab === pageById(route.page)?.plan?.title;
-
-/** Schaltet die Welt um; Seiten mit Bildern zeigen dann zuerst, was dort anders ist. */
-function pickWorld(id) {
-  chooseWorld(id);
-  const page = pageById(route.page);
-  void go({ page: page.id, tab: !page.plan && hasOwn(page) ? OWN : route.tab, rest: page.id === 'welten' ? [id] : [] });
+function content(page, section) {
+  if (page.id === 'start') return section.id === 'wuensche' ? showChanges(openCode, refresh) : showStart(openCode, refresh);
+  return viewOf()?.show(page) ?? showSection(page, section, (spot) => void open(spot));
 }
 
-function pickPlace(rest) {
-  chooseWorld(rest[0]);
-  void go({ ...route, rest });
-}
-
-function content(page) {
-  if (page.id === 'start' && route.tab === page.plan.title) return showStart(openCode, refresh);
-  if (page.id === 'start' && route.tab === CHANGES) return showChanges(openCode, refresh);
-  if (onPlan()) return PLANS[page.id].show();
-  const world = worldById(route.world);
-  if (route.tab === OWN) return showOwn(world, page.id, ownPieces(page), open);
-  if (hasOwn(page) && subjectsOn(world, page.id).includes(route.tab)) return showOwn(world, page.id, ownPieces(page), open, route.tab);
-  const groups = groupsOf(page).filter((g) => route.tab === ALL || g.title === route.tab);
-  return groups.flatMap((g) => [
-    ...(route.tab === ALL ? [el('h2', '', g.title)] : []), gallery(`${page.id}/${g.title}`, g.pieces, g.wide, open),
-  ]);
-}
-
-/** Zeichnet Kopf, Reiter und Inhalt der gewählten Seite. */
+/** Zeichnet Kopf, Abschnitte und Inhalt der gewählten Seite. */
 function draw() {
   stale = false;
-  const page = pageById(route.page) ?? state.pages[0];
-  route.page = page.id;
-  if (allWorlds().length > 0 && !worldById(route.world)) chooseWorld(allWorlds()[0]?.id ?? 'standard');
-  if (!tabsOf(page).includes(route.tab)) Object.assign(route, { tab: tabsOf(page)[0] ?? '', rest: [] });
-  $('#page-title').textContent = page.title;
-  $('#lead').textContent = page.lead;
-  document.title = `${page.title}, K3C Vorschau`;
-  showTabs(page);
-  $('#worlds').hidden = !page.worlds;
-  $('#worlds').replaceChildren(...worldSwitch(route.world, pickWorld));
+  Object.assign(route, homeOf(route));
+  const page = pageById(route.page);
+  rememberWorld(page);
   showRail();
-  arrange($('main'), content(page));
+  showFrame(page);
+  const section = sectionById(page, route.section);
+  $('main').dataset.section = section.id;
+  arrange($('main'), content(page, section));
 }
 
-/** Wechselt die Seite; ein neuer Menüpunkt blendet weich über. */
-async function go(target) {
-  const moved = target.page !== route.page || target.tab !== route.tab;
-  const turned = target.page !== route.page;
-  Object.assign(route, target);
-  showNewest();
-  if (route.page === 'welten' && worldById(route.rest[0])) chooseWorld(route.rest[0]);
-  history.replaceState(null, '', hashOf(route));
-  if (moved) closeDrawer();
-  await Promise.all(plansOf(route.page).map(loadPlan));
-  const render = () => {
-    draw();
-    if (moved) scrollTo({ top: 0, behavior: 'instant' });
-  };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!turned || calm || document.hidden || !document.startViewTransition || !$('main').firstChild) return render();
-  const change = document.startViewTransition(render);
-  change.ready.catch(() => {}); // nur die Überblendung entfiel, etwa bei verdecktem Fenster
-  change.finished.catch(() => {});
-  await change.updateCallbackDone;
-}
-
-/** Spieldaten, die eine Seite braucht. */
-function plansOf(id) {
-  const buildings = id === 'start' && state.wishes.some((w) => w.code.startsWith('G'));
-  return [...new Set([...(pageById(id)?.worlds ? ['welten'] : []), ...(PLANS[id] ? [id] : []), ...(buildings ? ['gebaeude'] : [])])];
-}
-
-async function loadPlan(id) {
+/** Holt die Spieldaten der Seite; true, wenn sich etwas geändert hat. */
+async function loadView() {
+  const page = pageById(route.page);
+  const wishes = page?.id === 'start' && openChanges().some((w) => w.code.startsWith('G'));
   try {
-    if (await PLANS[id].load()) {
-      PLANS[id].changed();
-      return true;
-    }
+    if (wishes) return await loadBuildings('standard');
+    return Boolean(await viewOf()?.load(page));
   } catch (e) {
     $('#status').textContent = `Daten nicht lesbar: ${e.message}`;
+    return false;
   }
-  return false;
 }
 
-/** Öffnet einen Ort oder ein Gebäude; false, wenn es den Code nicht gibt. */
-async function openPlace(code) {
-  const id = Object.keys(PLANS).find((key) => PLANS[key].letter === code[0]);
-  await loadPlan(id);
-  const found = PLANS[id].find(code);
+/** Wechselt Seite, Abschnitt oder Ansicht. */
+async function go(target) {
+  const next = homeOf(target);
+  const moved = next.page !== route.page || next.section !== route.section || next.rest[0] !== route.rest[0];
+  Object.assign(route, next);
+  showNewest();
+  history.replaceState(null, '', hashOf(route));
+  if (moved) closeDrawer();
+  await loadView();
+  draw();
+  if (moved) scrollTo({ top: 0, behavior: 'instant' });
+}
+
+const goTo = ({ page, section }, rest = []) => go({ page: page.id, section: section.id, rest });
+
+/** Platz eines Gebäudes: auf der offenen Seite, sonst in der letzten Welt, sonst dort, wo es steht. */
+function buildingSpot({ building, homes }) {
+  const slot = building === 'foundation' ? 'castle' : building;
+  const all = spots().filter(({ tile }) => tile.detail?.building === slot && tile.state !== 'absent');
+  const on = (key) => all.find(({ page }) => page.key === key);
+  return on(pageById(route.page)?.key) ?? on(homes[0]) ?? on(lastWorld()?.key) ?? all[0];
+}
+
+/** Öffnet ein Gebäude oder einen Bauplatz. */
+async function openBuilding(code) {
+  const here = pageById(route.page);
+  await loadBuildings(here?.kind === 'world' ? here.key : 'standard');
+  let found = findBuilding(code);
+  if (!found) {
+    await loadBuildings('standard');
+    found = findBuilding(code);
+  }
   if (!found) return false;
-  if (view.current) close();
-  // ein Gebäude, das es nur in anderen Welten gibt, zeigt seine eigene
-  if (found.homes?.length > 0 && route.world !== 'standard' && !found.homes.includes(route.world)) chooseWorld(found.homes[0]);
+  if (found.building) {
+    const spot = buildingSpot(found);
+    if (!spot) return false;
+    await goTo(spot);
+    await open(spot, found.step);
+    return true;
+  }
+  if (view.spot) close();
   found.before?.();
-  await go({ page: id, tab: pageById(id).plan.title, rest: found.rest });
+  const depth = here?.depth ?? 0;
+  const page = found.depths && !found.depths.includes(depth) ? state.pages.find((p) => p.depth === found.depths[0]) : here?.depth === undefined ? lastWorld() : here;
+  await go({ page: page.id, section: 'gebaeude', rest: ['bauplan'] });
   found.show();
   return true;
 }
 
-/** Öffnet ein Stück, einen Ort oder ein Gebäude; false, wenn es den Code nicht gibt. */
+/** Öffnet Welt, Insel, Ebene oder eine Besonderheit. */
+async function openWorldPlace(code) {
+  await loadWorlds();
+  const found = findWorldPlace(code);
+  const page = state.pages.find((p) => p.key === found?.world);
+  if (!page) return false;
+  if (view.spot) close();
+  await go({ page: page.id, section: 'ueberblick', rest: ['inseln', ...found.rest] });
+  found.show();
+  return true;
+}
+
+/** Öffnet ein Stück, einen Ort oder ein Gebäude an seinem Platz; false, wenn es den Code nicht gibt. */
 async function openCode(code) {
-  if (PLACE.test(`#${code}`)) return openPlace(code);
-  const piece = pieces().find((p) => p.code === code);
-  if (!piece) return false;
-  const stays = !isOther(piece);
-  if (!stays && pageById(piece.page).worlds) chooseWorld(piece.world);
-  const shown = piece.page === route.page && content(pageById(route.page)).some((part) => part.querySelector?.(`[data-code="${code}"]`));
-  if (!stays || !shown) {
-    if (pageById(piece.page).worlds) await loadPlan('welten');
-    await go({ page: piece.page, tab: hasOwn(pageById(piece.page)) && piece.world === route.world ? OWN : piece.group, rest: [] });
-  }
-  return open(code);
+  const spot = spotOf(code);
+  if (!spot) return PLACE.test(`#${code}`) && (code[0] === 'G' ? openBuilding(code) : openWorldPlace(code));
+  await goTo(spot);
+  await open(spot, spot.tile.pieces.some((piece) => piece.code === code) ? code : '');
+  return true;
 }
 
 /** Folgt der Adresse beim Start und bei jedem Klick auf einen Verweis. */
 async function follow() {
   const { hash } = location;
   if (PLACE.test(hash) || PIECE.test(hash)) {
-    if (hash.slice(1) === view.current?.code) return;
-    if (!(await openCode(hash.slice(1)))) {
-      await go({ ...route });
-      $('#status').textContent = `${hash.slice(1)}: gibt es nicht`;
-    }
+    if (hash.slice(1) === look.shown?.code) return;
+    if (await openCode(hash.slice(1))) return;
+    await go({ ...route });
+    $('#status').textContent = `${hash.slice(1)}: gibt es nicht`;
     return;
   }
-  if (view.current) close();
-  await go(homeOf(parse(hash)));
+  if (view.spot) close();
+  await go(parse(hash));
+  const spot = chosenSpot();
+  if (spot) await open(spot);
 }
 
 async function refresh() {
@@ -164,22 +152,20 @@ async function refresh() {
     return;
   }
   const first = !stamp;
-  if (!first && state.stamp !== stamp && !view.current) return location.reload();
+  if (!first && state.stamp !== stamp && !view.spot) return location.reload();
   stamp ||= state.stamp;
   if (first) return follow();
   if (!$('#status').textContent.includes('gibt es nicht')) showNewest();
-  if (view.current) {
+  if (view.spot) {
     stale ||= changed;
-    showWishes(refresh);
-    showPins();
-    showButtons();
+    if (changed) renew();
+    if (view.spot) showWishes(refresh);
     return;
   }
   // nur bei Neuem zeichnen: Sonst verlöre die Tastatur alle drei Sekunden ihren Platz
-  for (const id of plansOf(route.page)) changed = (await loadPlan(id)) || changed;
+  changed = (await loadView()) || changed;
   drawer.showWishes();
   if (changed || stale) draw();
-  else refreshAges();
 }
 
 function showNewest() {
@@ -201,7 +187,7 @@ async function jump(input) {
 }
 
 function escape(typing) {
-  if (!typing && !view.mark) return close();
+  if (!typing && !look.mark) return close();
   clearMark();
   $('#viewer').focus({ preventScroll: true });
 }
@@ -212,7 +198,7 @@ const KEYS = {
 };
 
 function onKey(event) {
-  if (!view.current) {
+  if (!view.spot) {
     if (event.key === 'Escape') closeDrawer();
     return;
   }
@@ -235,7 +221,7 @@ function onKey(event) {
 }
 
 view.onChange = () => {
-  clearMark();
+  if (!look.mark) clearMark();
   showWishes(refresh);
 };
 view.onClose = () => {

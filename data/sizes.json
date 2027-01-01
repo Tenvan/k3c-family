@@ -33,9 +33,9 @@
     },
     "breiten": {
       "standard": { "workshop": 6.7, "bowyer": 5.3, "armory": 7.1, "storage": 6.5, "barracks": 6.2, "tavern": 6.5, "healer": 6.1, "smithy": 6.5, "hermitHall": 6.5, "tower": 3.8, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
-      "britannien": { "workshop": 6.8, "bowyer": 5.7, "armory": 7.5, "storage": 7.4, "barracks": 7.1, "tavern": 6.7, "healer": 6.2, "smithy": 6.8, "hermitHall": 6.5, "tower": 3.6, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
-      "nil": { "workshop": 6.7, "bowyer": 6.1, "armory": 7.2, "storage": 6.2, "barracks": 6.6, "tavern": 6.6, "healer": 6.3, "smithy": 6.5, "hermitHall": 6.5, "tower": 3.8, "wall": 3.0, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
-      "sengoku": { "workshop": 7.3, "bowyer": 6.5, "armory": 8.1, "storage": 7.6, "barracks": 6.8, "tavern": 6.8, "healer": 7.1, "smithy": 7.1, "hermitHall": 6.5, "tower": 3.8, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 }
+      "britannien": { "workshop": 6.8, "bowyer": 5.7, "armory": 7.5, "storage": 7.4, "barracks": 7.1, "tavern": 6.7, "healer": 6.2, "smithy": 6.8, "swordStone": 3.5, "roundTable": 5.8, "wizardTower": 3.9, "hermitHall": 6.5, "tower": 3.6, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
+      "nil": { "workshop": 6.7, "bowyer": 6.1, "armory": 7.2, "storage": 6.2, "barracks": 6.6, "tavern": 6.6, "healer": 6.3, "smithy": 6.5, "sphinx": 5.0, "nileGauge": 3.2, "sunTemple": 5.3, "hermitHall": 6.5, "tower": 3.8, "wall": 3.0, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 },
+      "sengoku": { "workshop": 7.3, "bowyer": 6.5, "armory": 8.1, "storage": 7.6, "barracks": 6.8, "tavern": 6.8, "healer": 7.1, "smithy": 7.1, "ninjaDojo": 8.0, "drumTower": 4.0, "teaHouse": 4.4, "hermitHall": 6.5, "tower": 3.8, "wall": 2.3, "stairsUp": 4.3, "stairsDown": 4.3, "merchant": 4.3 }
     }
   },
   "stufen": {
@@ -261,10 +261,6 @@
       "stufe": "mauer",
       "sicht": 0.67
     },
-    "gebaeude-paper/pagode": {
-      "stufe": "turm",
-      "sicht": 0.94
-    },
     "gebaeude-paper/rekrutierungslager": {
       "stufe": "gebaeude-mittel",
       "sicht": 0.912
@@ -272,10 +268,6 @@
     "gebaeude-paper/ruestkammer": {
       "stufe": "gebaeude-mittel",
       "sicht": 0.755
-    },
-    "gebaeude-paper/rundhaus": {
-      "stufe": "gebaeude-klein",
-      "sicht": 0.848
     },
     "gebaeude-paper/schmiede": {
       "stufe": "gebaeude-mittel",
@@ -445,7 +437,19 @@
       "stufe": "truppe-elite",
       "sicht": 0.776
     },
+    "truppen/elite-schildkrieger": {
+      "stufe": "truppe-elite",
+      "sicht": 0.776
+    },
     "truppen/krieger": {
+      "stufe": "buerger",
+      "sicht": 0.724
+    },
+    "truppen/schildkrieger": {
+      "stufe": "buerger",
+      "sicht": 0.724
+    },
+    "truppen/ninja": {
       "stufe": "buerger",
       "sicht": 0.724
     },

@@ -1,0 +1,24 @@
+// Zeile des Tages zu zweit, nachgestellt aus den Bildern des Spiels (hud/drawsign.rs): Zeichen vor der Schrift, Zierlinien mit Raute.
+import { Bild, hex, lege, skaliere, weich } from '../../tools/paint/core';
+import { FEDER, TITEL } from './schrift';
+import { Flaeche } from './behang';
+import { lade } from './einbau';
+const GLUT = ['#ffe2b0', '#ffc07a', '#fa9a54', '#e8733c', '#c9502f', '#9c3426'].map(hex);
+/** Mitte bei x, Oberkante y; `lang` = Breite der ganzen Zeile samt Zierlinien. */
+export function tageszeile(z: Bild, text: string, zeichen: string, x: number, y: number, lang: number, px = 42): void {
+  const f = new Flaeche(z.w, z.h), w = TITEL.breite(text, px), seite = 56, vor = seite + 14, h = px * 1.36, my = y + h * 0.52, links = x - (w + vor) / 2;
+  const kern = new Bild(z.w, z.h);
+  for (let v = Math.floor(my - 14); v < my + 14; v++) for (let u = Math.floor(links); u < x + (w + vor) / 2; u++) kern.d[(v * z.w + u) * 4 + 3] = 0.62;
+  const weit = weich(kern, 22); for (let i = 0; i < f.d.length; i += 4) f.d[i + 3] = weit.d[i + 3] * 0.8;
+  const e = lade('anzeige/zeichen', zeichen), k = seite / 76 / 2, s = skaliere(e.farbe, Math.round(e.farbe.w * k * 1.05), Math.round(e.farbe.h * k * 1.05)), cx = links + seite / 2;
+  for (let v = 0; v < 120; v++) for (let u = 0; u < 120; u++) { const X = Math.round(cx) - 60 + u, Y = Math.round(my) - 60 + v, r = Math.hypot(u - 60, v - 60) / 52; if (r >= 1 || Y < 0 || X < 0 || X >= z.w) continue; const g = (1 - r) ** 2 * 0.5, i = (Y * z.w + X) * 4; [1, 0.54, 0.28].forEach((c, q) => { f.d[i + q] += c * g; }); }
+  lege(f, s, Math.round(cx - s.w / 2), Math.round(my - s.h / 2));
+  f.text(text, links + vor, my + px * 0.27, px, GLUT, TITEL, [0.03, 0.02, 0.02], 0.15);
+  const von = (w + vor) / 2 + 26, bis = lang / 2;
+  for (const q of [-1, 1]) {
+    for (let u = von; u < bis; u++) { const a = 0.85 * Math.min(1, ((bis - u) / (bis - von)) * 3), X = Math.round(x + q * u); for (const Y of [Math.round(my), Math.round(my) + 1]) { const i = (Y * z.w + X) * 4; [0.94, 0.76, 0.43].forEach((c, n) => { f.d[i + n] = f.d[i + n] * (1 - a) + c * a; }); f.d[i + 3] = Math.max(f.d[i + 3], a); } }
+    for (let v = -6; v <= 6; v++) for (let u = -6; u <= 6; u++) if (Math.abs(u) + Math.abs(v) <= 6) { const i = ((Math.round(my) + 1 + v) * z.w + Math.round(x + q * von) + u) * 4, hell = u + v < 0 ? 1 : 0.78; [1, 0.9, 0.66].forEach((c, n) => { f.d[i + n] = c * hell; }); f.d[i + 3] = 1; }
+  }
+  lege(z, f, 0, 0);
+}
+void FEDER;

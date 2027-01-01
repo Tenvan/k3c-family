@@ -10,6 +10,8 @@ use k3c_data::buildings::BuildingData;
 use k3c_data::hub::{HubData, SitePlacementData};
 use k3c_det::golden::go_float;
 
+use crate::building::special::is_special;
+
 use super::validate::{HubFinding, RULE_GAP, RULE_STAIRS, STAIRS_GAP_UNITS, all_sites, is_line_kind, site_name};
 
 /// Ein Zahlziel mit Offset zur Hub-Mitte.
@@ -44,6 +46,9 @@ pub fn fixed_targets(h: &HubData, bs: &BTreeMap<String, BuildingData>, depth: i6
         out.push(target("merchant sell", h.merchant.sell_offset_units));
     }
     for s in all_sites(h) {
+        if is_special(&s.kind) {
+            continue; // B-1418: der Offset nennt nur die Seite, den Platz bestimmt `island/houses.rs`
+        }
         if is_line_kind(&s.kind) || depth < s.from_depth || (s.needs_deeper && !deeper) {
             continue;
         }

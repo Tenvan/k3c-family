@@ -17,7 +17,7 @@ pub fn isle_rows(f: &Frame, player: usize, lang: &str) -> IslePage {
     }
 }
 
-/// Hafen und Adern zeigt die Inselkarte nicht.
+/// Hafen, Adern und Begleiter zeigt die Inselkarte nicht.
 fn mark(m: &RadarMarker) -> Option<IsleMark> {
     let sign = match m.kind {
         RadarKind::Castle => IsleSign::Castle,
@@ -29,7 +29,7 @@ fn mark(m: &RadarMarker) -> Option<IsleMark> {
             own: m.own,
             down: m.down,
         },
-        RadarKind::Harbor | RadarKind::Camp | RadarKind::Vein(_) => return None,
+        RadarKind::Harbor | RadarKind::Camp | RadarKind::Companion | RadarKind::Vein(_) => return None,
     };
     Some(IsleMark { sign, pos: m.pos })
 }

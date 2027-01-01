@@ -56,7 +56,7 @@ zeichnet Rust nicht (B-1056), Nachtstationen weichen darum voraussichtlich ab (m
 | 06 | Menüs | Spielstart zu zweit | Lobby › Starten | zwei Spieler-Hälften, Tastatur und Pad zugeordnet | 03 spielstart | ja | – | – |
 | 07 | Menüs | Einstellungen | Hauptmenü › Optionen | Lautstärke Musik/Effekte in 10-%-Schritten, Anzeige (Fenster, rahmenlos, Vollbild), Sprache, Blitze, Anleitung, Entwicklermodus; Links/Rechts ändert | – | ja | – | – |
 | 08 | Menüs | Steuerung | Optionen › Steuerung | je Spieler ein Eingabe-Profil (Tastatur WASD, Pfeile, Gamepad); Wechsel wirkt sofort; Tastatur-Profil nicht doppelt | – | ja | – | – |
-| 09 | Menüs | Pad-Test (Tasten-Test) | Optionen (Entwicklermodus an) › Testing › Tasten-Test | zeigt je Gerät live die Tasten mit Xbox-Namen, Achsen und letzte Aktion; B zurück | – | ja | – | – |
+| 09 | Menüs | Pad-Test (Tasten-Test) | Optionen › Controller-Info | zeigt je Gerät live die Tasten mit Xbox-Namen, Achsen und letzte Aktion; B zurück | – | ja | – | – |
 | 10 | Menüs | Spielstände (Laden) | Hauptmenü › Laden | neueste zuerst; A lädt; Tab fragt nach Löschen (Vorwahl „Abbrechen“); nicht ladbare Stände mit Grund markiert | – | ja | – | – |
 | 11 | Menüs | Lizenzen | Hauptmenü › Lizenzen | Lizenz-Seite mit Spiel, Schrift und Crates (B-1121: im Paket fehlt noch `LIZENZEN.txt`, Prüfung siehe Gruppe Paket) | – | ja | – | – |
 | 12 | Menüs | Testing | Optionen › Entwicklermodus an, Hauptmenü › Testing | Vorgaben aus `data/stresstests.json`, Zeilen ändern, Starten startet den Stresstest; Zurück | – | ja | – | – |

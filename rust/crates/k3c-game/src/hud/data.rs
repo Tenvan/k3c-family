@@ -128,6 +128,30 @@ pub fn building_info() -> &'static BTreeMap<String, BuildingInfo> {
     B.get_or_init(|| read_json("buildings.json"))
 }
 
+/// Name eines Gebäudes in beiden Sprachen.
+#[derive(Default, Deserialize)]
+pub struct SiteName {
+    pub de: String,
+    pub en: String,
+}
+
+/// building_names sind die Namen der Gebäude aus building-texts.json (B-1432).
+pub fn building_names() -> &'static BTreeMap<String, SiteName> {
+    #[derive(Default, Deserialize)]
+    struct Texts {
+        buildings: BTreeMap<String, Entry>,
+    }
+    #[derive(Default, Deserialize)]
+    struct Entry {
+        name: SiteName,
+    }
+    static N: OnceLock<BTreeMap<String, SiteName>> = OnceLock::new();
+    N.get_or_init(|| {
+        let t: Texts = read_json("building-texts.json");
+        t.buildings.into_iter().map(|(k, e)| (k, e.name)).collect()
+    })
+}
+
 /// end_boss_phases ist die Phasenzahl je Endboss (bosses.json › endBosses).
 pub fn end_boss_phases() -> &'static BTreeMap<String, i64> {
     static P: OnceLock<BTreeMap<String, i64>> = OnceLock::new();

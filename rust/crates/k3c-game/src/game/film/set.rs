@@ -7,18 +7,20 @@ use k3c_sim::dev::dev_build_all;
 use k3c_sim::dev::spawn::dev_spawn_units;
 use k3c_sim::island::Island;
 use k3c_sim::state::common::apply_damage;
-use k3c_sim::state::{CycleInfo, Event, World};
+use k3c_sim::state::{CycleInfo, Event, Player, Site, World};
 use k3c_sim::world::base::base;
 use k3c_sim::world::cycle::{cycle_at, cycle_phases};
+
+use crate::world::painted::dayflow::day_hour;
 
 /// Die Phasen der Stundenachse der gemalten Welt: Morgengrauen 0 … 1, Tag 1 … 2, Dämmerung 2 … 3, Nacht 3 … 4.
 const AXIS: [&str; 4] = ["dawn", "day", "dusk", "night"];
 
-/// Zyklus-Sekunden zur Stunde `hour` am zweiten Tag.
+/// Zyklus-Sekunden am zweiten Tag, zu denen das Licht der Stunde `hour` herrscht.
 fn seconds_of(hour: f64) -> Option<f64> {
     let day_night = &base().ok()?.day_night;
     let (phases, length) = cycle_phases(day_night);
-    let h = hour.rem_euclid(4.0);
+    let h = day_hour(hour);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let name = AXIS[(h.floor() as usize).min(3)];
     let p = phases.iter().find(|p| p.name == name)?;
@@ -42,13 +44,13 @@ pub fn portal_x(w: &World) -> f64 {
     right.or_else(|| w.portals.last().copied()).unwrap_or(w.hub_x)
 }
 
-/// Die innerste gebaute Mauer rechts der Burg (B-1504: nah am Geschehen).
+/// Die äußerste gebaute Mauer rechts der Burg: Dort sammeln sich die Verteidiger, und dort greift die Meute an.
 pub fn wall_x(w: &World) -> f64 {
     let walls = w
         .sites
         .iter()
         .filter(|s| s.kind == "wall" && s.state == "built" && s.x > w.hub_x);
-    walls.map(|s| s.x).min_by(f64::total_cmp).unwrap_or(w.hub_x + 40.0)
+    walls.map(|s| s.x).max_by(f64::total_cmp).unwrap_or(w.hub_x + 40.0)
 }
 
 /// Stellen der Filmwelt relativ zur Burg (B-1504): Die Kamera zieht im Wesentlichen nach rechts und kehrt erst zum
@@ -56,6 +58,25 @@ pub fn wall_x(w: &World) -> f64 {
 const CAMP_DX: f64 = -50.0;
 const PORTAL_DX: f64 = 75.0;
 const LAIR_DX: f64 = 160.0;
+/// Weiter rechts steht im Startfilm weder Mauer noch Turm: Hinter Portal, Dieb und Häuptling ist nur Wald.
+const TOWN_END: f64 = 70.0;
+/// Das Portal in den Intros der Welten.
+const TALE_PORTAL_DX: f64 = 112.0;
+/// Zwischen diesen Abständen zur Burg stehen dort Mauern und Türme; ohne die linken fänden die Häuser keinen Platz.
+const TALE_TOWN: std::ops::RangeInclusive<f64> = -120.0..=80.0;
+
+/// Rückt mit einem Lager oder Portal auch sein Bild: Es steht als Eintrag im Level, und die Bauten zeichnen nur ein Lager, an
+/// dessen Ort wirklich eins ist (B-1392).
+fn carry(w: &mut World, kind: &str, from: f64, to: f64) {
+    for e in w.level.entities.iter_mut().filter(|e| e.kind == kind && e.x == from) {
+        e.x = to;
+    }
+}
+
+/// Mauer oder Turm?
+fn fort(s: &Site) -> bool {
+    matches!(s.kind.as_str(), "wall" | "tower")
+}
 
 /// Rückt Lager und Portal der unberührten Filmwelt an ihre Stellen und räumt dort die Bäume.
 pub fn arrange(w: &mut World) {
@@ -64,12 +85,52 @@ pub fn arrange(w: &mut World) {
     for c in w.camps.iter_mut().filter(|c| c.x == camp) {
         c.x = to;
     }
-    let portal = portal_x(w);
-    for x in w.portals.iter_mut().filter(|x| **x == portal) {
-        *x = hub + PORTAL_DX;
-    }
+    carry(w, "recruitCamp", camp, to);
+    move_portal(w, hub + PORTAL_DX);
+    w.sites.retain(|s| !fort(s) || s.x - hub < TOWN_END);
     w.nodes
         .retain(|n| n.kind != "tree" || ((n.x - to).abs() > 8.0 && (n.x - hub - PORTAL_DX).abs() > 8.0));
+}
+
+/// Rückt das Portal rechts der Burg samt Bild nach `to`.
+fn move_portal(w: &mut World, to: f64) {
+    let from = portal_x(w);
+    for x in w.portals.iter_mut().filter(|x| **x == from) {
+        *x = to;
+    }
+    carry(w, "portal", from, to);
+}
+
+/// Macht die Insel klein genug für ein kurzes Intro: Das Portal rechts rückt an die Stadt, ferne Mauern und Türme fallen weg,
+/// ebenso die Lager der Landstreicher (dort spielt kein Intro einer Welt) und die Lagerhäuser, damit die besonderen Bauten der
+/// Welt Platz finden.
+pub fn arrange_tale(w: &mut World) {
+    let to = w.hub_x + TALE_PORTAL_DX;
+    move_portal(w, to);
+    w.camps.clear();
+    w.level.entities.retain(|e| e.kind != "recruitCamp");
+    let hub = w.hub_x;
+    w.sites.retain(|s| !fort(s) || TALE_TOWN.contains(&(s.x - hub)));
+    w.sites.retain(|s| s.kind != "storage");
+    w.parked.retain(|s| s.kind != "storage");
+    w.nodes.retain(|n| n.kind != "tree" || (n.x - to).abs() > 8.0);
+}
+
+/// Der Platz der Art `kind`, der der Burg am nächsten liegt, sonst die Burg.
+pub fn site_x(w: &World, kind: &str) -> f64 {
+    let near = |a: &f64, b: &f64| (a - w.hub_x).abs().total_cmp(&(b - w.hub_x).abs());
+    let sites = w.sites.iter().filter(|s| s.kind == kind).map(|s| s.x);
+    sites.min_by(near).unwrap_or(w.hub_x)
+}
+
+/// Das Tor rechts: die äußerste gebaute Mauer, sonst dort, wo sie stünde.
+pub fn gate_x(w: &World) -> f64 {
+    let walls = w
+        .sites
+        .iter()
+        .filter(|s| s.kind == "wall" && s.x > w.hub_x)
+        .map(|s| s.x);
+    walls.max_by(f64::total_cmp).unwrap_or(w.hub_x + 40.0)
 }
 
 /// Lichtung für die Zauber: mitten im rechten Wald, weit genug von Burg und Bauten.
@@ -110,6 +171,11 @@ impl<'a> Set<'a> {
         let w = self.world();
         w.time = secs / w.cycle_speed.max(0.01);
         w.cycle = c;
+    }
+
+    pub(super) fn king_mut(&mut self) -> Option<&mut Player> {
+        let king = self.king;
+        self.world().players.iter_mut().find(|p| p.index == king)
     }
 
     /// Setzt den König an die Stelle `x` mit Blick in Richtung `facing`.
@@ -205,6 +271,18 @@ impl<'a> Set<'a> {
         let x = self.king_x();
         let enemies = &self.isl.stages[0].enemies;
         enemies.iter().any(|e| e.hp > 0.0 && (e.x - x).abs() <= reach)
+    }
+
+    /// B-1521: Steht ein lebender Gegner vor dem König (in Blickrichtung) höchstens `reach` Units entfernt?
+    pub fn foe_ahead(&self, reach: f64) -> bool {
+        let w = &self.isl.stages[0];
+        let Some(king) = w.players.iter().find(|p| p.index == self.king) else {
+            return false;
+        };
+        let ahead = |x: f64| (x - king.x) * king.facing as f64;
+        w.enemies
+            .iter()
+            .any(|e| e.hp > 0.0 && (0.0..=reach).contains(&ahead(e.x)))
     }
 
     /// B-1523: Der König wendet sich dem nächsten lebenden Gegner zu (Endboss zuerst).

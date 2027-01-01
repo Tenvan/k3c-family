@@ -1,0 +1,25 @@
+// Tiere ohne Reiter als fertige Ebenen: Höllenhund mit Glut, Schimmel; aus den Entwürfen in tools/paint.
+import { Bild, lege, skaliere, type Ebenen } from '../../tools/paint/core';
+import { reiterlos } from '../../tools/paint/assets/mounts-worlds/mount';
+import { Farbblatt } from '../../tools/paint/assets/mounts-worlds/tintSheet';
+import { schimmel } from '../../tools/paint/assets/mounts-noble/gray';
+import { hoellenhund } from '../../tools/paint/assets/mounts-beasts/hellhound';
+import { teilAuf } from '../../tools/paint/assets/mounts-beasts/beast';
+import { haltung } from '../../tools/paint/assets/king/pose';
+import { bemale } from '../../tools/paint/assets/king/strokes';
+import { FAKTOR, FEIN, FUSS } from '../../tools/paint/assets/king/measures';
+export function hund(phase = 0, gang: 'stand' | 'schritt' = 'stand'): Ebenen {
+  const aus: [number, number, number, number] = [130, 170, 120, 10], h = haltung(gang, phase), t = hoellenhund(h), b = new Farbblatt(aus);
+  t.male(b);
+  const g = bemale(b, t.abb, false), e: Ebenen = { farbe: g.farben[0], normal: g.normal, fx: aus[0], fy: aus[1] }, k = 2, F = FAKTOR * k;
+  const farbe = new Bild(e.farbe.w * k, e.farbe.h * k), glut = new Bild(farbe.w, farbe.h), l: any = { farbe, glut, mass: F, imBild: (x: number, y: number) => [(x - FUSS[0]) * F + aus[0] * k, (y - FUSS[1]) * F + aus[1] * k], teil: (u: number, v: number) => { const X = Math.floor(((u + 0.5) * FEIN) / k), Y = Math.floor(((v + 0.5) * FEIN) / k); return X < 0 || Y < 0 || X >= b.w || Y >= b.h ? null : teilAuf(b, Y * b.w + X); } };
+  t.aufTier?.(l); t.umTier?.(l); t.davor?.(l);
+  const f = skaliere(farbe, e.farbe.w, e.farbe.h), gl = skaliere(glut, e.farbe.w, e.farbe.h);
+  // Feuer leuchtet selbst: Farbe kommt auch ins Glutbild
+  for (let i = 0; i < gl.d.length; i += 4) for (let c = 0; c < 3; c++) gl.d[i + c] = gl.d[i + c] * 0.9 + f.d[i + c] * 0.85;
+  lege(e.farbe, f, 0, 0);
+  const n = new Bild(f.w, f.h); for (let i = 0; i < n.d.length; i += 4) { const a = f.d[i + 3]; n.d[i] = n.d[i + 1] = n.d[i + 2] = a * 0.5; n.d[i + 3] = a; } lege(e.normal!, n, 0, 0);
+  e.glut = gl;
+  return e;
+}
+export const pferd = (i = 0): Ebenen => reiterlos(schimmel).schritt.male(i, 20);

@@ -1,11 +1,12 @@
 //! Zweite Ebene nur aus Daten: Die Höhle zeichnet mit eigenem Licht, eine kaputte Datei trifft nur ihre Ebene, und unter
 //! Tage bleiben Fenster, Feuer und Ereignisse bei sich.
 
-use k3c_data::painted_tables::with_table;
+use k3c_data::painted_tables::{table, with_table};
 use k3c_platform::{Art, Frame as Batch, Kind, Scene};
 use k3c_sim::state::{ActiveEvent, Site};
 
 use super::painted_world_tests::stand_ins;
+use super::regions_testutil::plain;
 use super::*;
 use crate::art::brush::{MID, UNIT};
 use crate::view::cell::{new_camera, rect};
@@ -74,7 +75,10 @@ pub(super) fn draw_with(
     batch.begin();
     k3c_data::look::with_profile("k2c", || {
         for p in PARTS {
-            levels.get(level, &art).expect("Ebene offen").draw(p, &mut batch, &e);
+            levels
+                .get(level, "", &art)
+                .expect("Ebene offen")
+                .draw(p, &mut batch, &e);
         }
     });
     batch.finish();
@@ -84,7 +88,7 @@ pub(super) fn draw_with(
 
 #[test]
 fn hoehle_zeichnet_allein_aus_daten() {
-    let (s, batch) = draw("cave", &world("day", None), 65.0);
+    let (s, batch) = with_table("cave", Ok(plain("cave")), || draw("cave", &world("day", None), 65.0));
     assert!(
         (s.source.x - 1192.0).abs() < 0.01 && s.source.disc == 0.0 && s.source.strength > 0.99,
         "{:?}",
@@ -196,9 +200,9 @@ fn kaputte_datei_trifft_nur_ihre_ebene() {
     let art = stand_ins("forest", &mut batch);
     let mut levels = Levels::default();
     with_table("cave", Err("data/painted/cave.json: far[2].ramp: …".into()), || {
-        assert!(levels.get("cave", &art).is_none());
-        assert!(levels.get("cave", &art).is_none(), "bleibt zu, ohne neu zu prüfen");
-        assert!(levels.get("forest", &art).is_some());
+        assert!(levels.get("cave", "", &art).is_none());
+        assert!(levels.get("cave", "", &art).is_none(), "bleibt zu, ohne neu zu prüfen");
+        assert!(levels.get("forest", "", &art).is_some());
     });
     let open: Vec<&str> = levels
         .0

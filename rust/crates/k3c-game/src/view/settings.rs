@@ -52,6 +52,10 @@ pub struct Settings {
     /// Controls ist das Eingabe-Profil je Spieler (ProfileWASD, ProfileArrows, ProfileGamepad; B-893, profile.go);
     /// höchstens einer hat ein Tastatur-Profil.
     pub controls: Controls,
+    /// B-1580: Auf jedem Gamepad sind A und B sowie X und Y vertauscht (Optionen › Steuerung). Null-Wert = aus.
+    pub swap_faces: bool,
+    /// B-1589: Der erste Spieler ist die Königin, der zweite der König (Optionen › Spieler 1). Null-Wert = König zuerst.
+    pub queen_first: bool,
     /// FilmOff lässt den Startfilm weg (Optionen › Startfilm); die Landschaft hinter dem Menü bleibt. Null-Wert = an.
     pub film_off: bool,
     /// DevMode zeigt in den Optionen die Zeile Testing (Optionen › Entwicklermodus, B-896); im Entwickler-Build ist sie

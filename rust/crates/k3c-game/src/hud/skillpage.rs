@@ -3,13 +3,16 @@
 //! dem Menü (`skilltext.rs`).
 
 use k3c_data::monarch::SkillEffect;
+use k3c_platform::FIRST_FREE;
+use k3c_sim::skills::MAIN_SLOTS;
 
 use super::data::{SkillInfo, line_name, skill_catalog};
-use super::glyphs::{GLYPH_ACTIONS, Glyph, glyph_of};
+use super::glyphs::{GLYPH_ACTIONS, Glyph, glyph_of, text_glyph};
 use super::skillmenu::{MenuEntry, RESPEC_ID};
 use super::skilltext::{MenuKey, menu_title, skill_name, tier_name};
 use super::texts::{Arg, tf, tr};
 use super::values::SEP;
+use crate::view::profile::PROFILE_GAMEPAD;
 
 /// Zustand eines Skills im Baum.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -141,11 +144,21 @@ pub fn build_page(k: &MenuKey, entries: &[MenuEntry]) -> SkillPage {
     p.cooldown = (info.cooldown > 0.0).then(|| fact("skill.cooldown", format!("{} s", info.cooldown)));
     let far = reach(&info.effect);
     p.range = (far > 0.0).then(|| fact("skill.range", far.to_string()));
-    if let Some(slot) = k.slots.iter().position(|id| *id == e.id) {
-        p.key_label = tr(lang, "skill.key").to_string();
-        p.key = glyph_of(lang, GLYPH_ACTIONS[4 + slot], &k.profile);
+    let slot = k.slots.iter().position(|id| *id == e.id);
+    if let Some(key) = slot.and_then(|slot| slot_key(lang, slot, &k.profile)) {
+        (p.key_label, p.key) = (tr(lang, "skill.key").to_string(), key);
     }
     p
+}
+
+/// Taste des Platzes `slot`: die ersten vier fest, jeder weitere liegt am Controller auf einer Zusatztaste mit der Nummer,
+/// die auch der Tasten-Test zeigt (B-1582). An der Tastatur gibt es dafür keine.
+fn slot_key(lang: &str, slot: usize, profile: &str) -> Option<Glyph> {
+    if slot < MAIN_SLOTS {
+        return Some(glyph_of(lang, GLYPH_ACTIONS[4 + slot], profile));
+    }
+    let number = FIRST_FREE as usize + slot - MAIN_SLOTS + 1;
+    (profile == PROFILE_GAMEPAD).then(|| text_glyph(&tf(lang, "skill.extra", &[("n", (number as i64).into())])))
 }
 
 #[cfg(test)]

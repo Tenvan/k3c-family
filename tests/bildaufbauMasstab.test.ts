@@ -50,14 +50,14 @@ const LEAF_TREE: Range = { min: 2.5, max: 3.5 };
 const TOLERANCE = 0.2;
 const CLASSES: Record<string, Range & { ids: string[] }> = {
   burg: { min: 3.5, max: 4.5, ids: ['burg'] },
-  turm: { min: 2, max: 2.5, ids: ['turm', 'pagode'] },
+  turm: { min: 2, max: 2.5, ids: ['turm'] },
   mauer: { min: 0.8, max: 1.2, ids: ['mauer'] },
   werkstatt: {
     min: 1,
     max: 1.4,
     ids: [
       'schmiede', 'taverne', 'werkstatt', 'kaserne', 'bogner', 'lager', 'ruestkammer', 'heilplatz', 'dojo', 'schrein',
-      'einsiedler-huette', 'farm', 'rundhaus', 'rekrutierungslager', 'hafen',
+      'einsiedler-huette', 'farm', 'rekrutierungslager', 'hafen',
     ],
   },
 };

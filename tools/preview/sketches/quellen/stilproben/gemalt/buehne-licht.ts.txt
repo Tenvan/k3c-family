@@ -1,0 +1,57 @@
+// Punktlichter und Figuren der Bühne. Kniff: Das Morgenbild derselben Szene ist die Eigenfarbe der Dinge,
+// Licht = Szenenbild + Morgenfarbe * Lichtfarbe * Abfall * k, dazu heller Dunst um die Quelle.
+import { Bild, type RGB, glatt, klemme, mix, rausch } from '../lib';
+import * as S from './szene'; import type { Tag } from './farben';
+export interface Figur { bild: Bild; fx: number; fy: number }
+/** Punktlicht: Ort der Quelle, Reichweite in Bildpunkten, Farbe, Stärke (Lagerfeuer 0.6, heller Zauber 1, Blitz 1.6). */
+export interface Licht { x: number; y: number; r: number; farbe: RGB; k: number }
+const Q = 4, abfall = (d: number) => { const u = 1 - d; return u * u * (0.55 + 0.45 * u); };
+/** Lichtfeld in Viertelgröße: w * h Bildpunkte, je Zelle RGB für Auftreffen (0..2) und Dunst (3..5). */
+export interface Feld { w: number; h: number; d: Float32Array; x0: number; y0: number; x1: number; y1: number }
+export function lichtfeld(L: Licht[], W: number, H: number): Feld | null {
+  if (!L.length) return null; const w = Math.ceil(W / Q) + 1, h = Math.ceil(H / Q) + 1, d = new Float32Array(w * h * 6); let bx0 = w, by0 = h, bx1 = 0, by1 = 0;
+  for (const l of L) { if (l.k <= 0 || l.r <= 1) continue; const x0 = Math.max(0, Math.floor((l.x - l.r) / Q)), x1 = Math.min(w - 1, Math.ceil((l.x + l.r) / Q)), y0 = Math.max(0, Math.floor((l.y - l.r) / Q)), y1 = Math.min(h - 1, Math.ceil((l.y + l.r) / Q)); if (x1 <= x0 || y1 <= y0) continue; bx0 = Math.min(bx0, x0); bx1 = Math.max(bx1, x1); by0 = Math.min(by0, y0); by1 = Math.max(by1, y1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const e = Math.hypot(x * Q - l.x, y * Q - l.y) / l.r; if (e >= 1) continue; const a = abfall(e) * l.k, u = (1 - e) ** 3 * l.k, i = (y * w + x) * 6; d[i] += l.farbe[0] * a; d[i + 1] += l.farbe[1] * a; d[i + 2] += l.farbe[2] * a; d[i + 3] += l.farbe[0] * u; d[i + 4] += l.farbe[1] * u; d[i + 5] += l.farbe[2] * u; } }
+  return bx1 > bx0 ? { w, h, d, x0: bx0 * Q, y0: by0 * Q, x1: Math.min(W, bx1 * Q), y1: Math.min(H, by1 * Q) } : null;
+}
+const T6 = new Float32Array(6);
+export function feldAuf(F: Feld, x: number, y: number): Float32Array { const u = klemme(x / Q, 0, F.w - 1.001), v = klemme(y / Q, 0, F.h - 1.001), a = u | 0, b = v | 0, p = u - a, q = v - b, i = (b * F.w + a) * 6, D = F.d, n = F.w * 6; for (let c = 0; c < 6; c++) T6[c] = (D[i + c] * (1 - p) + D[i + 6 + c] * p) * (1 - q) + (D[i + n + c] * (1 - p) + D[i + n + 6 + c] * p) * q; return T6; }
+/** Beleuchtet die Szene: eigen = Eigenfarbe (RGB, Nähe) für die Zeilen 0..eh. alpha = nur dort, wo schon etwas liegt (Uferkante). */
+export function beleuchteSzene(z: Float32Array, W: number, zeile0: number, F: Feld, eigen: Float32Array, eh: number, k = 1.35, alpha = false, nurDicht = false): void {
+  const D = F.d, n = F.w * 6, y0 = Math.max(F.y0, zeile0), y1 = Math.min(F.y1, eh); for (let y = y0; y < y1; y++) { const v = y / Q, b = v | 0, q = v - b, zo = (y - zeile0) * W * 4; if (zo >= z.length) break; for (let x = F.x0; x < F.x1; x++) {
+    const o = zo + x * 4, A = alpha ? z[o + 3] : 1; if (A <= 0) continue; const a = x >> 2, p = (x & 3) * 0.25, i = (b * F.w + a) * 6, g0 = (1 - p) * (1 - q), g1 = p * (1 - q), g2 = (1 - p) * q, g3 = p * q, e = (y * W + x) * 4, nah = eigen[e + 3], w = (nah <= 0 ? 0.05 : 0.22 + 0.78 * nah) * k * A; if (nurDicht && nah <= 0) continue;
+    for (let c = 0; c < 3; c++) { const l = D[i + c] * g0 + D[i + 6 + c] * g1 + D[i + n + c] * g2 + D[i + n + 6 + c] * g3; if (l > 0) z[o + c] += (eigen[e + c] * 0.94 + 0.03) * l * w; } } }
+}
+/** Leuchtende Luft um die Quellen, über allem außer dem Wasser. */
+export function dunstSchein(z: Bild, F: Feld, k: number, bis: number): void {
+  const D = F.d, n = F.w * 6, d = z.d; for (let y = F.y0; y < Math.min(F.y1, bis); y++) { const v = y / Q, b = v | 0, q = v - b; for (let x = F.x0; x < F.x1; x++) { const a = x >> 2, p = (x & 3) * 0.25, i = (b * F.w + a) * 6 + 3, g0 = (1 - p) * (1 - q), g1 = p * (1 - q), g2 = (1 - p) * q, g3 = p * q, o = (y * z.w + x) * 4; for (let c = 0; c < 3; c++) { const l = (D[i + c] * g0 + D[i + 6 + c] * g1 + D[i + n + c] * g2 + D[i + n + 6 + c] * g3) * k; if (l > 0) d[o + c] += l * (1 - 0.35 * Math.min(1, d[o + c])); } } }
+}
+/** Deckkraft weichgezeichnet; ihr Gefälle ersetzt die Normalen einer fertig gemalten Figur. */
+function weichA(b: Bild, r: number): Float32Array {
+  const { w, h } = b; let a = new Float32Array(w * h), c = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = b.d[i * 4 + 3]; r = Math.max(1, Math.round(r)); const f = 1 / (2 * r + 1);
+  for (let k = 0; k < 2; k++) { for (let y = 0; y < h; y++) { let s = 0; const o = y * w; for (let i = 0; i <= r && i < w; i++) s += a[o + i]; for (let x = 0; x < w; x++) { c[o + x] = s * f; if (x + r + 1 < w) s += a[o + x + r + 1]; if (x - r >= 0) s -= a[o + x - r]; } } [a, c] = [c, a]; for (let x = 0; x < w; x++) { let s = 0; for (let i = 0; i <= r && i < h; i++) s += a[i * w + x]; for (let y = 0; y < h; y++) { c[y * w + x] = s * f; if (y + r + 1 < h) s += a[(y + r + 1) * w + x]; if (y - r >= 0) s -= a[(y - r) * w + x]; } } [a, c] = [c, a]; } return a;
+}
+export interface Stand { f: Figur; /** dieselbe Haltung ohne direktes Licht; im Wald wird nach den Strahlen zwischen beiden gemischt */ dunkel?: Figur; x: number; y: number; spiegel: boolean; /** Deckkraft 0..1 */ deck?: number }
+/** Bodenschatten: Kern unter jedem Fuß (je näher am Boden, desto dunkler) und ein langer, weicher Schatten weg von der Sonne. */
+export function figurSchatten(z: Bild, P: Tag, s: Stand, k = 1, mass = 1): void {
+  const b = s.f.bild, W = z.w, X0 = Math.round(s.x - (s.spiegel ? b.w - s.f.fx : s.f.fx)), fy = s.f.fy, hoch = new Float32Array(b.w).fill(99); let x0 = b.w, x1 = 0, oben = b.h;
+  for (let x = 0; x < b.w; x++) { const q = s.spiegel ? b.w - 1 - x : x; for (let y = b.h - 1; y >= 0; y--) if (b.d[(y * b.w + q) * 4 + 3] > 0.5) { hoch[x] = Math.max(0, fy - y - 1); break; } if (hoch[x] < 60 * mass) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } } if (x1 <= x0) return;
+  for (let y = 0; y < b.h; y += 2) { for (let x = 0; x < b.w; x += 3) if (b.d[(y * b.w + x) * 4 + 3] > 0.5) { oben = y; y = b.h; break; } }
+  const rad = Math.round(5 * mass), dk = new Float32Array(b.w), lg = new Float32Array(b.w); for (let x = 0; x < b.w; x++) { let g = 0, l = 0, n = 0; for (let i = -rad; i <= rad; i++) { const v = hoch[klemme(x + i, 0, b.w - 1)]; g += Math.exp(-((v / (7 * mass)) ** 2)); l += v < 70 * mass ? 1 : 0; n++; } dk[x] = g / n; lg[x] = l / n; }
+  const zug = mass > 1.5 ? 60 * mass : S.schattenzug(P, s.x, Math.min(180, fy - oben)), a = Math.floor(Math.min(0, zug)) - 8, e = Math.ceil(Math.max(0, zug)) + 8, y0 = Math.round(s.y - 9 * mass), y1 = Math.round(s.y + 17 * mass);
+  for (let y = y0; y < y1; y++) { if (y < 0 || y >= z.h) continue; for (let x = X0 + x0 + a; x < X0 + x1 + e; x++) { if (x < 0 || x >= W) continue; const u = x - X0; let m = 0; if (u >= 0 && u < b.w) { const v = (y - s.y - 1 * mass) / (3.4 * mass); m = 0.72 * dk[u] * Math.exp(-v * v); }
+    // langer Schatten: Deckung der Figur entlang des Zugs gemittelt, nach außen dünner
+    let q = 0; for (let i = 1; i <= 6; i++) { const w = i / 6, c = Math.round(u - zug * w); if (c >= 0 && c < b.w) q += lg[c] * (1 - 0.6 * w); } const h = (y - s.y - 3.5 * mass) / (5.5 * mass); m = m + (1 - m) * 0.46 * Math.min(1, q / 3.2) * Math.exp(-h * h) * (0.8 + 0.4 * rausch(x / (5 * mass), y / (2 * mass), 6)); m *= k; if (m <= 0.004) continue; const i = (y * W + x) * 4; z.d[i] *= 1 - m; z.d[i + 1] *= 1 - m * 0.95; z.d[i + 2] *= 1 - m * 0.86; } }
+}
+/** Setzt eine Figur, hellt sie auf der Lichtseite auf und dämpft sie im Waldschatten. waldlicht: 0..1 je Punkt oder null; mass = Vergrößerung gegenüber dem großen Bild. */
+export function figurSetzen(z: Bild, P: Tag, s: Stand, L: Licht[], o: { wald?: ((x: number, y: number) => number) | null; mass?: number } = {}): void {
+  const b = s.f.bild, W = z.w, H = z.h, mass = o.mass ?? 1, X0 = Math.round(s.x - (s.spiegel ? b.w - s.f.fx : s.f.fx)), Y0 = Math.round(s.y - s.f.fy), cx = X0 + b.w / 2, cy = Y0 + b.h / 2, halb = Math.hypot(b.w, b.h) / 2, n = P.name === 'nacht';
+  const nah = L.filter((l) => l.k > 0 && Math.hypot(l.x - cx, l.y - cy) < l.r + halb), A = nah.length ? weichA(b, 2.6 * mass) : null, B = nah.length ? weichA(b, 7 * mass) : null, g1 = 2.6 * mass * 1.7, g2 = 7 * mass * 1.5, heb = n ? 2.5 : 1.3, du = o.wald && s.dunkel && s.dunkel.bild.w === b.w && s.dunkel.bild.h === b.h ? s.dunkel.bild.d : null, dk = s.deck ?? 1;
+  for (let j = 0; j < b.h; j++) { const y = Y0 + j; if (y < 0 || y >= H) continue; for (let i = 0; i < b.w; i++) { const x = X0 + i; if (x < 0 || x >= W) continue; const q = s.spiegel ? b.w - 1 - i : i, p = j * b.w + q, k = p * 4; let al = b.d[k + 3]; if (al <= 0) continue; let r = b.d[k], g = b.d[k + 1], u = b.d[k + 2], luft = 0; if (du && x < 800) { const l = o.wald!(x, y), v = 1 - l; r = r * l + du[k] * v; g = g * l + du[k + 1] * v; u = u * l + du[k + 2] * v; } if (dk < 1) { al *= dk; r *= dk; g *= dk; u *= dk; }
+    if (o.wald && x < 800) { const l = o.wald(x, y), w = 1 - glatt(560, 790, x), hell = du ? 1 + 0.5 * w * glatt(0.3, 0.9, l) * l : mix(1, mix(0.5, 1.05 + 0.4 * glatt(0.3, 0.9, l), l), w); r *= hell; g *= hell * (1 + 0.03 * (1 - l) * w); u *= hell * (1 + 0.08 * (1 - l) * w); luft = 0.16 * w * l; }
+    if (A && B) { const xl = q > 0 ? p - 1 : p, xr = q < b.w - 1 ? p + 1 : p, yo = j > 0 ? p - b.w : p, yu = j < b.h - 1 ? p + b.w : p; let nx = -((A[xr] - A[xl]) * g1 * 0.6 + (B[xr] - B[xl]) * g2 * 0.55), ny = -((A[yu] - A[yo]) * g1 * 0.6 + (B[yu] - B[yo]) * g2 * 0.55); if (s.spiegel) nx = -nx; const nl = Math.hypot(nx, ny); if (nl > 1) { nx /= nl; ny /= nl; }
+      const lum = 0.3 * r + 0.59 * g + 0.11 * u, ar = Math.min(al * 0.95, (r * 0.85 + lum * 0.15) * heb + 0.05 * al), ag = Math.min(al * 0.95, (g * 0.85 + lum * 0.15) * heb * (n ? 0.94 : 1) + 0.045 * al), ab = Math.min(al * 0.95, (u * 0.85 + lum * 0.15) * heb * (n ? 0.78 : 1) + 0.04 * al);
+      for (const l of nah) { const dx = l.x - x, dy = l.y - y, d = Math.hypot(dx, dy), e = d / l.r; if (e >= 1) continue; const c = (nx * dx + ny * dy) / (d + 12 * mass), f = abfall(e) * l.k * (0.2 + 1.75 * klemme(c * 1.15 + 0.06) + 0.35 * klemme(1 - d / (90 * mass))), rand = 0.45 * glatt(0.5, 0.95, c) * abfall(e) * l.k * al; r += l.farbe[0] * (ar * f + rand); g += l.farbe[1] * (ag * f + rand * 0.9); u += l.farbe[2] * (ab * f + rand * 0.85); } }
+    if (luft > 0) { r = r * (1 - luft) + P.strahl[0] * luft * al; g = g * (1 - luft) + P.strahl[1] * luft * al; u = u * (1 - luft) + P.strahl[2] * luft * al; }
+    const m = (y * W + x) * 4, v = 1 - al; z.d[m] = r + z.d[m] * v; z.d[m + 1] = g + z.d[m + 1] * v; z.d[m + 2] = u + z.d[m + 2] * v; } }
+}

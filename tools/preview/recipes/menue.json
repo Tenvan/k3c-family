@@ -1,0 +1,4 @@
+[
+  {"code": "M155", "art": "aufnahme", "bilder": ["menue-haupt@150"]},
+  {"code": "M159", "art": "blatt", "form": "schrift", "was": ["schrift/k3c-feder", "schrift/k3c-feder-titel"], "licht": "abend", "zeilen": ["ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ", "abcdefghijklmnopqrstuvwxyz äöüß", "ÀÁÂÃÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕØÙÚÛÝ", "àáâãåæçèéêëìíîïñòóôõøùúûýÿ", "0123456789 + − × ÷ = ± % < > / | \\ # § @ &", ". , ; : ! ? … · „ “ ” ‚ ‘ ’ » « ( ) [ ] { } – — - _ * ° ©", "← ↑ → ↓ ▮ ▯ ▶ ◀ ◄ ►"]}
+]

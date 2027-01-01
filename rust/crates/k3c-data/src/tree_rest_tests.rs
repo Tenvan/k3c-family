@@ -77,6 +77,10 @@ fn rest_wie_go() {
     for id in ["bosse/gruben-fuerst", "bosse/hoehlen-koloss", "bosse/schmelz-titan"] {
         assert!(groessen.assets.remove(id).is_some(), "{id} fehlt");
     }
+    // Ninja (B-1431) und Schildkrieger (B-1536) kennt Go nicht. Die Breite des Dojos steht im Abschnitt `gemalteHaeuser` unten.
+    for id in ["truppen/ninja", "truppen/schildkrieger", "truppen/elite-schildkrieger"] {
+        assert!(groessen.assets.remove(id).is_some(), "{id} fehlt");
+    }
     assert!(groessen.stages.remove("endboss").is_some(), "Stufe endboss fehlt");
     // Der Kristallherz-Wächter wechselt gemalt in diese Stufe
     let warden = groessen.assets.get_mut("bosse/kristallherz-waechter").expect("Wächter");
@@ -88,7 +92,9 @@ fn rest_wie_go() {
         baum.as_object_mut().and_then(|o| o.remove("gemalteHaeuser")).is_some(),
         "gemalteHaeuser fehlt"
     );
-    same_as_go(sizes::FILE, &baum);
+    // B-1417: Pagode und Rundhaus sind kein eigener Bau mehr, sie liegen als Turm und Farm ihrer Welt bei `dress`.
+    let weg = ["/assets/gebaeude-paper~1pagode", "/assets/gebaeude-paper~1rundhaus"];
+    same_as_go_ohne(sizes::FILE, &baum, &weg);
     same_as_go(ruins::FILE, &ruins::load(&raw(ruins::FILE), &b).expect("laden"));
     same_as_go_zahlen_aus_daten(ship::FILE, &ship::load(&raw(ship::FILE)).expect("laden"), &[]);
     klang_wie_go_ohne_gemalte_welt();
@@ -100,6 +106,7 @@ fn rest_wie_go() {
     // B-1420: `fleeSpeedFactor` ist neu, Go kennt es nicht.
     let mut t = troops::load(&raw(troops::FILE)).expect("laden");
     t.values_mut().for_each(|d| d.flee_speed_factor = 0.0);
+    assert!(t.remove("ninja").is_some(), "B-1431: der Ninja fehlt"); // kennt Go nicht
     same_as_go(troops::FILE, &t);
     same_as_go(waves::FILE, &waves::load(&raw(waves::FILE)).expect("laden"));
 }
@@ -108,7 +115,7 @@ fn rest_wie_go() {
 /// eingefroren. Ausgenommen sind nur die ersetzten Stücke, die neuen Slots, die drei Schleifen, die jetzt zur Umgebung
 /// gehören, die alte Musik der Tiefe und die Mischpegel von Musik und Umgebung samt Kommentar. Jeder andere Slot und Pegel bleibt wie in Go.
 fn klang_wie_go_ohne_gemalte_welt() {
-    const ERSETZT: [&str; 12] = [
+    const ERSETZT: [&str; 16] = [
         "music:tag",
         "music:abend",
         "music:nacht",
@@ -122,6 +129,11 @@ fn klang_wie_go_ohne_gemalte_welt() {
         "sfx:coinGive",
         "sfx:build",
         "sfx:arrow",
+        // B-936: eigene ruhige Musik für Sieg und Fest
+        "music:ende",
+        "music:fest",
+        "music:fest:sengoku",
+        "music:fest:nil",
     ];
     // B-1352: Die eine Musik der Tiefe weicht je Ebene einem eigenen Stück (`music:tiefe:<biom>`),
     // die Ankunft einem eigenen Klang (`sfx:arrived:<biom>`)
@@ -165,6 +177,28 @@ fn standard_welt_wie_go() {
             serde_json::json!({ "economy": { "recruitCamp": { "perDay": n } }, "hub": { "campOffsetUnits": 135 } });
         if n.is_i64() && serde_json::to_value(files).expect("JSON") == only_per_day {
             w.overrides = None;
+        }
+    }
+    (w.features.mounts, w.features.mount) = (Vec::new(), None); // B-1423: Reittiere der Standard-Welt gibt es erst in Rust
+    // B-1510: Startholz jeder Insel und Startgold der ersten stehen erst in Rust in der Welt-Datei
+    for (i, island) in w.islands.iter_mut().flatten().enumerate() {
+        let island = island.as_object_mut().expect("Insel");
+        let new: &[&str] = if i == 0 {
+            &["startGold", "startWood"]
+        } else {
+            &["startWood"]
+        };
+        for key in new {
+            assert!(
+                island.remove(*key).is_some_and(|n| n.is_i64()),
+                "Insel {}: {key}",
+                i + 1
+            );
+        }
+        // B-1584: Der Hafen steht in Rust auf jeder Insel am festen Platz -1, Go kannte -6 und -7
+        if let Some(slot) = island.get_mut("plannedChunks").and_then(|c| c.pointer_mut("/0/0/slot")) {
+            assert_eq!(*slot, -1, "Insel {}", i + 1);
+            *slot = if i == 0 { (-6).into() } else { (-7).into() };
         }
     }
     // B-1389: Die Flaschenpost gibt es nicht mehr, die eingefrorenen Daten nennen ihre Texte noch.

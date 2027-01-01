@@ -1,0 +1,101 @@
+{
+  "notes": "Oberwelt von Ägypten (B-1417), aufgebaut wie forest.json; dort stehen Felder und Zeitachse. Farben aus tools/paint/assets/landscape-nil/tones.ts. Die Stücke heißen wie im Königswald: Welche Bilder die Welt dafür zeigt, sagt data/painted-packs.json › dress.",
+  "keys": [[0, "night"], [0.42, "morning"], [1.12, "day"], [1.82, "day"], [2.34, "evening"], [2.64, "ember"], [2.98, "night"], [4, "night"]],
+  "light": {"kind": "himmel", "sun": [[0.08, 420, 560], [0.42, 500, 292], [0.8, 610, 120], [1.1, 700, -60], [1.5, 960, -420], [1.86, 1180, -40], [2.05, 1222, 96], [2.34, 1250, 238], [2.64, 1272, 380], [2.9, 1290, 560]], "moon": [[2.9, 640, 560], [3.08, 810, 352], [3.4, 1090, 196], [3.55, 1180, 178], [3.85, 1340, 250], [4, 1430, 400], [4.1, 1490, 560]]},
+  "shade": {"from": "trees"},
+  "landmarks": {
+    "saeulentor": [
+      { "kind": "place", "list": "mid", "family": "gegend-nil/saeulentor", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "koenigskopf": [
+      { "kind": "place", "list": "mid", "family": "gegend-nil/koenigskopf", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "widder": [
+      { "kind": "place", "list": "mid", "family": "gegend-nil/widder", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ],
+    "pylon": [
+      { "kind": "place", "list": "mid", "family": "gegend-nil/pylon", "art": "trunk", "haze": 0.05, "soft": 60, "y": 629 }
+    ]
+  },
+  "regions": [
+    { "name": "oase" },
+    { "name": "pyramiden", "mood": {"sky": [1.1, 1.02, 0.86], "far": [0.98, 0.8, 0.58], "near": [1.14, 1.03, 0.84], "crown": [1.9, 1.3, 0.7], "air": [1.05, 0.92, 0.7], "light": [1.1, 1, 0.85], "fog": 0.6} },
+    { "name": "schlucht", "mood": {"sky": [1.0, 0.96, 1.0], "far": [0.96, 0.64, 0.5], "near": [1.12, 0.92, 0.84], "crown": [0.95, 0.95, 0.9], "air": [1.1, 0.8, 0.66], "light": [1.1, 0.9, 0.75], "fog": 0.8} }
+  ],
+  "trees": true,
+  "far": [
+    {"kind": "sky", "piece": "landschaft/himmel-striche"},
+    {"kind": "strip", "piece": "landschaft/sterne", "art": "color", "haze": 1, "when": "nacht", "scroll": 0.006, "y": 0},
+    {"kind": "moon", "piece": "landschaft/mond", "art": "color"},
+    {"kind": "clouds", "family": "landschaft/wolke", "art": "cloud", "at": [[1560, 110, false], [860, 165, false], [1150, 285, false], [1700, 290, true], [1390, 350, false], [780, 325, false]]},
+    {"kind": "strip", "regions": ["oase"], "piece": "landschaft/berge-fern", "art": "far", "ramp": "far1", "haze": 1, "scroll": 0.03, "offset": 300},
+    { "kind": "strip", "regions": ["pyramiden"], "piece": "gegend-nil/pyramiden-fern", "art": "far", "ramp": "far1", "haze": 0.45, "scroll": 0.05, "y": 626 },
+    { "kind": "strip", "regions": ["schlucht"], "piece": "gegend-nil/schlucht-fern", "art": "far", "ramp": "far1", "haze": 0.45, "scroll": 0.05, "y": 626 },
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.036, "offset": 0, "speed": 3, "y": 508, "ky": 0.6, "alpha": 0.5},
+    {"kind": "one", "regions": ["oase"], "piece": "landschaft/burg", "art": "far", "ramp": "castle", "haze": 1, "x": 1018, "scroll": 0.05, "glow": "abend"},
+    {"kind": "one", "regions": ["oase"], "piece": "landschaft/burg-hain", "art": "far", "ramp": "forest1", "haze": 1, "x": 1018, "scroll": 0.05},
+    {"kind": "strip", "regions": ["oase"], "piece": "landschaft/berge-nah", "art": "far", "ramp": "far2", "haze": 1, "scroll": 0.08, "offset": 300},
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.096, "offset": 640, "speed": -4, "y": 552, "ky": 0.55, "alpha": 0.6},
+    {"kind": "strip", "regions": ["oase"], "piece": "landschaft/wald-fern", "art": "far", "ramp": "forest1", "haze": 1, "scroll": 0.18, "offset": 300},
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.216, "offset": 1280, "speed": 5, "y": 596, "ky": 0.5, "alpha": 0.75},
+    {"kind": "strip", "regions": ["oase"], "piece": "landschaft/wald-nah", "art": "far", "ramp": "forest2", "haze": 1, "scroll": 0.32, "offset": 300},
+    { "kind": "strip", "regions": ["pyramiden"], "piece": "gegend-nil/pyramiden-nah", "art": "far", "ramp": "far2", "haze": 0.5, "scroll": 0.26, "y": 626 },
+    { "kind": "strip", "regions": ["schlucht"], "piece": "gegend-nil/schlucht-nah", "art": "far", "ramp": "far2", "haze": 0.5, "scroll": 0.26, "y": 626 },
+    {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.384, "offset": 1920, "speed": -7, "y": 626, "ky": 1, "alpha": 0.5}
+  ],
+  "rows": {
+    "mid": [
+      {"kind": "depths", "alpha": 0.9},
+      {"kind": "stem", "row": "deep", "family": "landschaft/stamm-tief", "art": "trunk", "y": 606, "haze": 0.66, "strength": 0.5, "cover": 0.7},
+      {"kind": "crown", "row": "deep", "family": "landschaft/krone-tief", "art": "leaf", "y": 606, "base": 4, "haze": 0.6, "light": 0.8, "cover": 0.3},
+      {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 0.9, "offset": 0, "speed": 4, "y": 680, "ky": 1.6, "alpha": 0.5, "haze": 1},
+      {"kind": "rays", "alpha": 0.42, "dark": 0.1, "valley": 0},
+      {"kind": "scatter", "family": "landschaft/busch", "art": "leaf", "seed": 31, "step": 84, "margin": 120, "over": 0.4, "y": 608, "size": [0.8, 1.1], "haze": 0.45, "light": 0.8},
+      {"kind": "stem", "row": "mid", "family": "landschaft/stamm-mitte", "art": "trunk", "y": 612, "haze": 0.32, "strength": 0.9, "cover": 1},
+      {"kind": "crown", "regions": ["oase", "schlucht"], "row": "mid", "family": "landschaft/krone", "art": "leaf", "y": 612, "base": -8, "haze": 0.28, "light": "grund", "cover": 0.5},
+      { "kind": "crown", "regions": ["pyramiden"], "row": "mid", "family": "gegend-nil/akazienschirm", "art": "leaf", "y": 612, "base": -8, "haze": 0.28, "light": "grund", "cover": 0.5 },
+      {"kind": "strip", "piece": "landschaft/nebel", "art": "fog", "scroll": 1, "offset": 900, "speed": -6, "y": 650, "ky": 1.1, "alpha": 0.45, "haze": 1},
+      {"kind": "rays", "alpha": 0.294, "dark": 0.1, "valley": 1}
+    ],
+    "near": [
+      {"kind": "strip", "piece": "landschaft/wiese", "art": "grass", "haze": 0.4},
+      {"kind": "scatter", "family": "landschaft/tanne", "art": "leaf", "seed": 57, "step": 900, "margin": 260, "under": 0.12, "chance": 0.5, "group": {"count": 3, "spread": [44, 80]}, "y": 624, "size": [0.62, 0.95], "light": 0.92, "cover": 0.6},
+      {"kind": "scatter", "family": "landschaft/busch", "art": "leaf", "seed": 61, "step": 270, "margin": 120, "chance": [0.16, 0.5], "y": 627, "light": "grund"},
+      {"kind": "lone", "row": "lone", "family": "landschaft/laubbaum", "art": "leaf", "y": 627, "cover": 0.8}
+    ],
+    "path": [
+      {"kind": "stem", "regions": ["oase", "schlucht"], "row": "front", "family": "landschaft/stamm-vorn", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras"},
+      { "kind": "stem", "regions": ["pyramiden"], "row": "front", "family": "gegend-nil/akazie", "art": "trunk", "y": 630, "cover": 1, "roots": "landschaft/fussgras" },
+      {"kind": "crown", "regions": ["oase", "schlucht"], "row": "front", "family": "landschaft/krone", "art": "leaf", "y": 630, "base": -14, "light": "grund", "cover": 0.8},
+      { "kind": "crown", "regions": ["pyramiden"], "row": "front", "family": "gegend-nil/akazienschirm", "art": "leaf", "y": 630, "base": -14, "light": "grund", "cover": 0.8 },
+      {"kind": "scatter", "family": "landschaft/farn", "art": "leaf", "ramp": "grass", "seed": 67, "step": 138, "margin": 80, "over": 0.3, "chance": 0.6, "y": 632, "light": "grund"},
+      {"kind": "scatter", "piece": "landschaft/blumen", "art": "grass", "seed": 71, "step": 1500, "margin": 500, "under": 0.1, "chance": 0.6, "y": 630, "also": {"piece": "landschaft/blumen-blueten", "art": "color", "tint": "umgebung"}}
+    ],
+    "over": [
+      {"kind": "rays", "alpha": 0.2604, "dark": 0.05, "valley": 0}
+    ]
+  },
+  "ground": [
+    {"kind": "strip", "piece": "landschaft/ufer", "art": "bank"},
+    {"kind": "strip", "piece": "landschaft/grasnarbe", "art": "grass"},
+    {"kind": "scatter", "family": "landschaft/bueschel", "art": "grass", "seed": 73, "step": 150, "margin": 60, "chance": 0.75, "y": 632},
+    {"kind": "scatter", "family": "landschaft/schilf", "art": "grass", "seed": 79, "step": 340, "margin": 80, "chance": 0.6, "y": [694, 704], "sway": [0.025, 1.1, 0.013]}
+  ],
+  "front": [
+    {"kind": "scatter", "family": "landschaft/vorn-schilf", "art": "front", "seed": 83, "step": 1150, "scroll": 1.3, "margin": 420, "from": "bottom", "y": 8, "size": [0.8, 1], "fit": [0, 1], "sway": [0.016, 0.8, 0.004]},
+    {"kind": "scatter", "family": "landschaft/vorn-ast", "art": "front", "seed": 89, "step": 2300, "scroll": 1.45, "margin": 560, "fade": [0.3, 0.6], "from": "top", "y": 16, "fit": [0.6, 0.4], "sway": [0.012, 0.6, 0.002]}
+  ],
+  "places": {
+    "forest": [],
+    "clearing": [],
+    "rocks": [],
+    "stream": []
+  },
+  "tones": {
+    "morning": {"sky": [[0, "#4f7f9c"], [0.2, "#7ba6ac"], [0.42, "#c3c2a6"], [0.58, "#f0cf9a"], [0.7, "#f8d28e"], [0.85, "#f4c07c"], [1, "#e8a86a"]], "source": {"r": 32, "core": 0.62, "color": "#fffdf0", "halo": "#f0d596", "haloR": 230}, "haze": "#d8bd98", "hazeLight": "#ffe2a2", "cloud": 0.85, "fog": 1.6, "above": "#9aa09a", "below": "#7c6644", "key": "#ffd98c", "keyK": 1, "rimK": 0.85, "figureSaturation": 0.9, "ray": "#f8e0a0", "rayK": 0.62, "valleyK": 0.341, "glint": "#fff0be", "water": "#2f7076", "waterK": 0.26, "window": "#ffe6ae", "fire": 0.5, "saturation": 1.04, "contrast": 1.03, "vignette": 0.36, "ramps": {"cloud": "#8a98a0 #b0aca4 #e2c09c #f8d6a4 #ffe8bc #fff6da", "far1": "#8c8a98 #b79c90 #e4b88c #ffe0a8", "far2": "#94786c #c49a70 #ecc084 #ffe6a8", "forest1": "#5e7468 #84886a #b89e6c #e8c884", "forest2": "#33564e #4c6e4c #8a8a4e #dcb45c #ffe290", "depths": "#5c7a66 #869268 #c4b06c #f2d080", "leaf": "#12302a #1f4a36 #3c6636 #7c8a36 #ccac48 #ffe07c", "bark": "#1e2024 #42322a #705238 #ac7c48 #f6c878", "moss": "#5a463c #946c4a #cc9c62 #f0c880 #ffe8ac", "earth": "#241c1a #4a3426 #765234 #aa7c4a #eabc70", "grass": "#1a3826 #3a5e2c #80883a #d8bc52 #fff094", "stone": "#3c3430 #6e5844 #a88458 #e0b878 #ffe6aa", "wood": "#191d20 #312e2b #554a3e #8a7252 #e8cc94", "cloth": "#434648 #7f7768 #c6b590 #f4e2b4 #fffae0", "castle": "#665670 #a07464 #e2a868 #ffe4a6", "front": "#0a1814 #10221c #1a3026"}},
+    "day": {"sky": [[0, "#2f7fb4"], [0.2, "#559fc4"], [0.42, "#8ec0cc"], [0.58, "#bcd4c4"], [0.7, "#dcdcb8"], [0.85, "#ecdcaa"], [1, "#f0d49a"]], "source": {"r": 34, "core": 0.7, "color": "#fffef4", "halo": "#fff0c4", "haloR": 300}, "haze": "#d4cdb0", "hazeLight": "#f8e8bc", "cloud": 0.8, "fog": 0.5, "above": "#b4c0c0", "below": "#8c7650", "key": "#ffeec0", "keyK": 1, "rimK": 0.7, "figureSaturation": 0.98, "ray": "#fff0b4", "rayK": 0.5, "valleyK": 0.12, "glint": "#fffae0", "water": "#2a7f8c", "waterK": 0.24, "window": "#ffe6ae", "fire": 0.4, "saturation": 1.06, "contrast": 1.04, "vignette": 0.3, "ramps": {"cloud": "#98b0ba #bccac8 #e6e2d0 #fbf0da #fffaec #ffffff", "far1": "#8c98a4 #b8a898 #e0c49c #f8e2b4", "far2": "#b08e6c #d8b07a #f0d098 #ffecbc", "forest1": "#5c8068 #829468 #b4aa74 #e0cc90", "forest2": "#2e6248 #4c7c44 #869448 #ccb45c #f4e08c", "depths": "#4e8060 #7c9c60 #bcb868 #ecdc88", "leaf": "#0f3a2a #1e5a34 #407a36 #7c9c3c #c4bc54 #f8ec90", "bark": "#242422 #4c3c30 #7e6044 #b48c5c #f0d094", "moss": "#7c6248 #b08a5a #dcb676 #f8dc9c #fff2c8", "earth": "#2c221c #573e2a #8a623e #bc8e5a #ecc888", "grass": "#1a4826 #3f742c #8a9c3c #d0c45c #fbf4a0", "stone": "#4c4238 #82694c #bc9866 #ecca8c #fff0c0", "wood": "#1a1c1c #35302a #5c4c3a #977a54 #ecd09a", "cloth": "#45494a #837c68 #ccbd92 #f8e8b8 #fffde6", "castle": "#7c6a62 #b88f66 #eec488 #fff0c0", "front": "#0c2018 #142e20 #20402a"}},
+    "evening": {"sky": [[0, "#2a4468"], [0.2, "#5a5c80"], [0.42, "#a4707c"], [0.58, "#dc8864"], [0.7, "#f59a50"], [0.85, "#f08440"], [1, "#d8683c"]], "source": {"r": 36, "core": 0.9, "color": "#fff0c0", "halo": "#ffb662", "haloR": 320}, "haze": "#c88a6c", "hazeLight": "#ffbe68", "cloud": 0.92, "fog": 1, "above": "#867a80", "below": "#66492e", "key": "#ffbc5c", "keyK": 1, "rimK": 0.85, "figureSaturation": 0.9, "ray": "#ffb856", "rayK": 0.86, "valleyK": 0.473, "glint": "#ffcf84", "water": "#1f4c5e", "waterK": 0.24, "window": "#ffd57a", "fire": 0.7, "saturation": 1.06, "contrast": 1.06, "vignette": 0.42, "ramps": {"cloud": "#5c5a74 #8a6a7a #c87c68 #f49a58 #ffc270 #ffe6ae", "far1": "#6a5a7c #92667a #d2886a #ffc078", "far2": "#6c4854 #a4654e #e0924e #ffcc76", "forest1": "#46525a #6c6454 #a0804e #e6b05c", "forest2": "#1e3638 #344a3c #6e6638 #d09a3c #ffd26c", "depths": "#46544c #746c50 #b48c4e #f0b85c", "leaf": "#0d1f22 #17352e #2c4c30 #66702f #c49636 #ffd062", "bark": "#17161c #35261f #60422e #a46c3a #f8b454", "moss": "#3e2c32 #70493a #b07a48 #e8ae5a #ffd884", "earth": "#1c1516 #3c2820 #66442c #a06c3c #e4a452", "grass": "#13281f #2f4826 #70722c #cca43e #ffe07a", "stone": "#2c2428 #5c4438 #946a48 #d09a5c #ffd080", "wood": "#17191b #30291f #55402c #8c6238 #eeb060", "cloth": "#39393a #75604c #c39664 #f6c67c #fff0c0", "castle": "#462f52 #7c4a50 #d0824a #ffd080", "front": "#081210 #0d1a16 #15261e"}},
+    "ember": {"sky": [[0, "#1e2a50"], [0.2, "#433a64"], [0.42, "#84486a"], [0.58, "#bc5650"], [0.7, "#d8683c"], [0.85, "#cc5434"], [1, "#a8403a"]], "source": {"r": 39, "core": 1, "color": "#ffcf8a", "halo": "#ff7d3c", "haloR": 330}, "haze": "#9c5a5a", "hazeLight": "#f08a4c", "cloud": 0.92, "fog": 1, "above": "#625a72", "below": "#4c3228", "key": "#ff944a", "keyK": 1, "rimK": 0.85, "figureSaturation": 0.9, "ray": "#ff8a4c", "rayK": 0.66, "valleyK": 0.363, "glint": "#ffac64", "water": "#1c3a50", "waterK": 0.24, "window": "#fa8644", "fire": 0.7, "saturation": 1.06, "contrast": 1.06, "vignette": 0.42, "ramps": {"cloud": "#3e3c5c #6a4866 #a8545a #dc6c48 #ff9a54 #ffd090", "far1": "#4a4064 #724a66 #b45e54 #f0905a", "far2": "#4c3444 #804840 #c06a42 #f8a458", "forest1": "#343c4c #544a48 #805e42 #c48448", "forest2": "#162a30 #283a32 #544c30 #a87434 #f0a850", "depths": "#343e42 #5a5042 #90683e #cc8c48", "leaf": "#0a181e #122a28 #223c2a #50582a #a07230 #f8ae52", "bark": "#121218 #2a1e1c #4c3428 #865432 #e0944a", "moss": "#2e2230 #563836 #8c5a40 #c8864c #f8b468", "earth": "#161114 #30201c #523626 #825432 #c88446", "grass": "#0f2020 #243a24 #56582a #a47e36 #f0b85c", "stone": "#221c26 #483634 #765442 #b07a50 #f0ae68", "wood": "#0e0e17 #1d161b #342325 #64382b #e66e37", "cloth": "#221f32 #51363c #af5c3f #f17d45 #fa976c", "castle": "#30243e #5a3646 #a85c42 #f8a860", "front": "#060d0f #0a1414 #101e1a"}},
+    "night": {"sky": [[0, "#0c1732"], [0.2, "#142244"], [0.42, "#1f3258"], [0.58, "#2c4468"], [0.7, "#3a5274"], [0.85, "#445a76"], [1, "#46566c"]], "source": {"r": 58, "core": 0.45, "color": "#f2f5e4", "halo": "#5f94ae", "haloR": 250}, "haze": "#34486a", "hazeLight": "#7c98bc", "cloud": 0.72, "fog": 1.05, "above": "#46587e", "below": "#2c2e38", "key": "#a8c4ec", "keyK": 0.6, "rimK": 0.6, "figureSaturation": 0.82, "ray": "#7fb4c4", "rayK": 0.42, "valleyK": 0.168, "glint": "#cfe0fa", "water": "#122c48", "waterK": 0.26, "window": "#ffb648", "fire": 1.5, "saturation": 1.08, "contrast": 1.03, "vignette": 0.42, "ramps": {"cloud": "#1c2a48 #2a3c5e #40557a #6480a2 #98b2cc #d2e0ee", "far1": "#26365a #344668 #526788 #8ca4c0", "far2": "#2a3350 #3e4860 #626c84 #a0aec2", "forest1": "#1e3246 #2c4050 #445664 #748a98", "forest2": "#0e1e2e #18303a #2e4648 #5c7678 #a4bcbc", "depths": "#1a3040 #28424c #405c62 #6c8a8e", "leaf": "#071320 #0c2230 #16363c #2c5050 #5c8280 #b0d0c8", "bark": "#0b0f1a #181e2c #2c3444 #525e74 #a4b4cc", "moss": "#1c2234 #30384c #50586c #808a9c #c0cad8", "earth": "#0c0e18 #181c28 #2a303e #4a5264 #8490a6", "grass": "#081a24 #12302f #28484a #5a7e78 #b4d4c8", "stone": "#161c2a #2a3242 #485264 #76829a #bccade", "wood": "#060a10 #10171c #232c30 #475a60 #a0bcbe", "cloth": "#141f2a #2a3c48 #54707a #92b2b6 #dcece4", "castle": "#28344e #3c4862 #667490 #b0bed4", "front": "#03080f #060e16 #0b161e"}}
+  }
+}

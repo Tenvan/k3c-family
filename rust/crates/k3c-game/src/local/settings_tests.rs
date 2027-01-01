@@ -167,3 +167,15 @@ const GO_CUSTOM: &str = r#"{
     "pure": false
   }
 }"#;
+
+// B-1477 AC-03: Die Musik-Häufigkeit überlebt Speichern und Laden.
+#[test]
+fn settings_music_pace_persists() {
+    let dir = TempDir::new();
+    for pace in [1, 2, 0] {
+        let mut want = default_settings();
+        want.music_pace = pace;
+        test_session(&dir).set_settings(want.clone()).expect("speichern");
+        assert_eq!(test_session(&dir).settings(), want, "Stufe {pace}");
+    }
+}

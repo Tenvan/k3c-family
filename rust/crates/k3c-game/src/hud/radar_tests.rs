@@ -219,3 +219,20 @@ fn radar_ohne_tiefen_eingang() {
     w.vals = Some(Default::default()); // Go-Werte: native_rules false
     assert_eq!(exits(&w), 1);
 }
+
+/// B-1476: Jedes Lager steht als eigenes Zeichen auf dem Radar.
+#[test]
+fn radar_zeigt_jedes_lager() {
+    let camp = |x: f64| k3c_sim::state::Camp {
+        x,
+        ..Default::default()
+    };
+    let w = World {
+        camps: vec![camp(200.0), camp(800.0)],
+        ..radar_world()
+    };
+    let mut ms = Vec::new();
+    radar_markers(&mut ms, &w, 0);
+    let at: Vec<f64> = ms.iter().filter(|m| m.kind == RadarKind::Camp).map(|m| m.pos).collect();
+    assert_eq!(at, [0.2, 0.8]);
+}

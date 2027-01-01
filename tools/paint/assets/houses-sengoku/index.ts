@@ -2,7 +2,9 @@
 import type { Bewegung, Stueck } from '../../core';
 import type { Haus } from '../houses/sheet';
 import { pagodenturm } from '../things-worlds/pagoda';
+import { ausbauVon } from '../stronghold/upgrade';
 import { burgen } from './castle';
+import { wachturm } from './lookout';
 import { hafen } from './harbor';
 import { schiff } from './ship';
 import { grosstorii, teehaus, trommelturm } from './sketches';
@@ -24,11 +26,8 @@ const bau = (id: string, male: (nr: Nr) => Haus, stufen = 5): Stueck => ({ id: `
 /** Vorschlag für einen Bau, den es nur in dieser Welt gäbe; eigener Ordner, damit der Einbau ihn nicht mitnimmt. */
 const skizze = (id: string, male: () => Haus): Stueck => ({ id: `skizzen-sengoku/${id}`, bewegungen: { stand: ruhend(male) } });
 
-/** Der Turm ist die Pagode aus `things-worlds/`, hier nur unter der Kennung des Turms. */
-const wehrturm: Stueck = { ...pagodenturm, id: 'gebaeude-sengoku/turm' };
-
 export const stuecke: Stueck[] = [
-  burgen, wehrturm, wehrmauer, hintergrundmauer,
+  burgen, ausbauVon('gebaeude-sengoku', wachturm), pagodenturm, wehrmauer, hintergrundmauer,
   bau('werkstatt', werkstatt), bau('bogner', bogner), bau('schmiede', schmiede), bau('taverne', taverne), bau('lager', lager), bau('kaserne', kaserne),
   bau('heilplatz', heilplatz), bau('ruestkammer', ruestkammer), bau('farm', farm), bau('rekrutierungslager', rekrutierungslager, 3), bau('hafen', hafen, 1), bau('schiff', schiff, 4),
   skizze('trommelturm', trommelturm), skizze('teehaus', teehaus), skizze('grosstorii', grosstorii),

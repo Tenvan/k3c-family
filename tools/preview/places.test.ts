@@ -75,7 +75,7 @@ describe('Welten (B-1402)', () => {
 
   it('AC-03: Reittier und Licht lösen sich auf, eine halbe Datei kostet nur den Namen', () => {
     put(b, 'data/mounts.json', { mounts: [{ id: 'camel', price: { gold: 3 } }] });
-    put(b, 'data/worlds/nil.json', { ...readData(b.paths, 'worlds/nil'), features: { mount: 'camel' } });
+    put(b, 'data/worlds/nil.json', { ...readData(b.paths, 'worlds/nil'), features: { mounts: ['camel'] } });
     worlds(b.paths);
     expect(lookup(b.paths, codeOf('nil/reittier'))).toMatchObject({ title: 'Nil: Reittier', file: 'data/worlds/nil.json' });
     settlement(b.paths);

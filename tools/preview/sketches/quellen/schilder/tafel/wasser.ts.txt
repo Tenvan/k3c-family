@@ -1,0 +1,61 @@
+// Wasser (water.wgsl) und Abschluss (post.wgsl).
+import { Bild, hash2, hex, skaliere, weich } from '../../../tools/paint/core';
+import { png, rgba8 } from '../../../tools/paint/core/png';
+import { writeFileSync } from 'node:fs';
+import { glatt, hell, klemme, mix, mix3, rauschen, type RGB } from './licht';
+import { H, W, type Leinwand } from './malen';
+import type { Teil } from './lesen';
+
+const LINIE = 700, ACHSE = 670;
+export function wasser(z: Leinwand, striche: Teil, o: { ruhe?: number; glanz?: number; bahn?: number } = {}): void {
+  const kopie = z.d.slice(), l = z.l, q = l.q, ruhe = o.ruhe ?? 0, zug = 1 - 0.7 * ruhe;
+  const szene = (x: number, y: number, c: RGB, g: number) => { const X = klemme(x, 0, W - 1) | 0, Y = klemme(y, 0, H - 1) | 0, k = (Y * W + X) * 3; for (let e = 0; e < 3; e++) c[e] += kopie[k + e] * g; };
+  const strich = (x: number, y: number, gr: number, dx: number, dy: number): number[] => { const u = ((Math.floor((x + l.welt) / gr + dx) % 1024) + 1024) % 1024, v = ((Math.floor(y / gr + dy) % 512) + 512) % 512, k = (v * striche.w + u) * 4; return [striche.d[k], striche.d[k + 1], striche.d[k + 2], striche.d[k + 3]]; };
+  for (let y = LINIE - 27; y < H; y++) for (let x = 0; x < W; x++) {
+    const tiefe = Math.max(y + 0.5 - LINIE, 0), t = klemme(tiefe / 380), fein = strich(x, y, 0.8, 30, 16), grob = strich(x, y, 1.7, 400, 120), gross = glatt(0.08, 0.6, t);
+    const ax = mix((fein[0] - 0.5) * 128 * 0.6, (grob[0] - 0.5) * 128 * 1.2, gross), ay = mix((fein[1] - 0.5) * 128 * 0.6, (grob[1] - 0.5) * 128 * 1.2, gross), zuf = gross > 0.5 ? grob[3] : fein[3], takt = Math.sin(zuf * 40);
+    let qx = x + ax * (0.4 + 0.9 * t) + takt * (1 + 9 * t), qy = ACHSE - Math.max(tiefe + ay * (0.5 + 0.8 * t), 0) * (1.18 + 0.3 * t) + Math.sin(zuf * 23) * (1.5 + 12 * t) * 0.6;
+    if (ruhe) { const sy = ACHSE - tiefe * (1.18 + 0.3 * t); qx = x + (qx - x) * zug; qy = sy + (qy - sy) * zug; }
+    const weit = (1 + 5 * t) * zug, c: RGB = [0, 0, 0];
+    szene(qx, qy, c, 0.5); szene(qx + weit, qy + 2 * t, c, 0.25); szene(qx - weit, qy - 2 * t, c, 0.25);
+    const h = hell(c), k = (l.t.waterK + 0.26 * t) * (1 - klemme((h - 0.72) * 2.2));
+    let f = mix3(c.map((v) => v * (0.97 - 0.2 * t)) as RGB, l.f.water.map((v) => v * (0.5 + h)) as RGB, k);
+    const m = mix(1, 1 + (mix(fein[2], grob[2], gross) - 0.5) + 0.04 * takt, zug) * (1 - 0.4 * Math.exp(-tiefe / 6)), p = l.punkt(x + ax * 1.2, 600).l;
+    f = f.map((v, e) => v * m + p[e] * (1 - 0.55 * t) * 0.13) as RGB;
+    if (tiefe > 2) f = glanz(z, f, x, y, tiefe, t, o);
+    const a = glatt(-3, 1, y + 0.5 - LINIE + 24), i = (y * W + x) * 3;
+    for (let e = 0; e < 3; e++) z.d[i + e] = f[e] * a + z.d[i + e] * (1 - a);
+  }
+  void q;
+}
+function glanz(z: Leinwand, c: RGB, gx0: number, gy: number, tiefe: number, t: number, o: { glanz?: number; bahn?: number }): RGB {
+  const l = z.l, q = l.q;
+  for (let lage = 0; lage < 2; lage++) {
+    const v = Math.log(1 + tiefe / 150) * 40 + 0.5 * lage, zeile = Math.floor(v), hoch = (150 + tiefe) / 40, breite = ((150 * Math.exp((zeile + 0.5 - 0.5 * lage) / 40)) / 40) * 7, r0 = hash2(zeile, lage, 91), x = (gx0 + l.welt) / breite + r0, sp = Math.floor(x), r = [0, 1, 2, 3].map((k) => hash2(sp, zeile * 3 + lage, 70 + k));
+    const mitte = (sp + 0.5 + (r[0] - 0.5) * 0.2 - r0) * breite + Math.sin(r[1] * 40) * breite * 0.05, dx = (gx0 + l.welt - mitte) / (breite * (0.15 + 0.2 * r[2])), dy = (v - zeile - 0.5 + (r[1] - 0.5) * 0.36) * hoch, deckt = klemme(hoch * (0.13 + 0.17 * r[2]) * (1 - dx * dx) - Math.abs(dy) + 0.5);
+    if (deckt <= 0) continue;
+    const gx = mitte - l.welt, puls = 0.62 + 0.38 * Math.sin(r[3] * 50), lauf = (r[3] * 7.3) % 1, breit = (0.5 + 1.5 * t) * 58 * 1.25, quer = (gx - q.x) / breit, bahn = Math.exp(-quer * quer * 2.2) * (1 - 0.35 * t) * (1 - l.hoch) * (o.bahn ?? 1);
+    c = mix3(c, l.f.glint, deckt * glatt(lauf, lauf + 0.2, bahn * 1.1) * puls * 0.92);
+    const p1 = l.punkt(gx, 562).l, p2 = l.punkt(gx, 606).l, p = p1.map((w, e) => Math.max(w, p2[e])), kraft = Math.max(...p), an = glatt(lauf * 0.7 + 0.3, lauf * 0.7 + 0.5, kraft * kraft * (1.55 - 0.3 * t));
+    if (an > 0) c = mix3(c, p.map((w) => Math.min(1, (w / Math.max(kraft, 1e-3)) * (0.72 + 0.5 * kraft))) as RGB, deckt * an * puls * 0.9);
+    c = mix3(c, l.f.glint, deckt * glatt(0.52, 0.72, rauschen(mitte, gy, 170, 26)) * (r[3] > 0.45 ? 1 : 0) * puls * (o.glanz ?? 0.35));
+  }
+  return c;
+}
+export function abschluss(z: Leinwand, datei: string, feld?: [number, number, number, number], massstab = 1): void {
+  const l = z.l.t, b = new Bild(W, H), hb = new Bild(W, H);
+  for (let i = 0, k = 0; i < W * H; i++, k += 3) { const m = Math.max(z.d[k], z.d[k + 1], z.d[k + 2]), g = glatt(0.74, 1.25, m); for (let c = 0; c < 3; c++) hb.d[i * 4 + c] = z.d[k + c] * g; hb.d[i * 4 + 3] = 1; }
+  const q = skaliere(hb, W / 4, H / 4), s1 = skaliere(weich(q, 2), W, H), s2 = skaliere(weich(q, 6), W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, k = (y * W + x) * 3, u = (x / W - 0.54) * 1.05, v = (y / H - 0.48) * 1.15, c: RGB = [0, 0, 0];
+    for (let e = 0; e < 3; e++) c[e] = z.d[k + e] + s1.d[i + e] * 0.3 + s2.d[i + e] * 0.42;
+    const g = hell(c), rand = 1 - l.vignette * glatt(0.12, 0.62, u * u + v * v) - l.vignette * 0.25 * glatt(0.25, 0.95, Math.abs(u) * 1.6);
+    for (let e = 0; e < 3; e++) { let w = mix(g, c[e], l.saturation) * rand; if (w > 0.8) w = 0.8 + 0.2 * (1 - Math.exp(-(w - 0.8) / 0.2)); b.d[i + e] = mix(w, w * w * (3 - 2 * w), (l.contrast - 1) * 4); }
+    b.d[i + 3] = 1;
+  }
+  let aus = b;
+  if (feld) { aus = new Bild(feld[2], feld[3]); for (let y = 0; y < feld[3]; y++) for (let x = 0; x < feld[2]; x++) for (let c = 0; c < 4; c++) aus.d[(y * feld[2] + x) * 4 + c] = b.d[((y + feld[1]) * W + x + feld[0]) * 4 + c]; }
+  if (massstab !== 1) aus = skaliere(aus, aus.w * massstab, aus.h * massstab);
+  writeFileSync(datei, png(rgba8(aus), aus.w, aus.h));
+}
+void hex;

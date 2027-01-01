@@ -28,6 +28,6 @@ fn texts_complete() {
 #[test]
 fn text_order_matches_enum() {
     assert_eq!(TextKey::SavesMonarchs as usize, TEXT_COUNT - 1);
-    assert_eq!(tr("de", TextKey::PadTestHint), "Tasten drücken · B zurück");
+    assert_eq!(tr("de", TextKey::PadNone), "Kein Controller verbunden");
     assert_eq!(tr(LANGUAGE_ENGLISH, TextKey::Continue), "Continue");
 }

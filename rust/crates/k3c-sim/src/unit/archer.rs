@@ -8,6 +8,7 @@ use super::aim::shoot;
 use super::escort::escort_post;
 use super::spot::effect_x;
 use super::{ARRIVE, ARROW_SPEED, post, walk_to};
+use crate::building::drum_tower::called_side;
 use crate::combat::squad_post;
 use crate::state::common::{outer_wall, sign};
 use crate::state::island_ref::IslandRef;
@@ -27,13 +28,10 @@ pub fn is_on_tower(w: &World, t: &Troop) -> bool {
 pub(crate) fn free_tower(w: &World, v: &WorldValues, ti: usize) -> Option<i64> {
     let t = &w.troops[ti];
     let slots = v.buildings.get("tower").map_or(0, |b| b.archer_slots);
+    let side = called_side(w, t).unwrap_or(sign(t.anchor_x - w.hub_x));
     let mut best: Option<(i64, f64)> = None;
     for s in &w.sites {
-        if s.kind != "tower"
-            || s.state != "built"
-            || is_spell_tower(w, s)
-            || sign(s.x - w.hub_x) != sign(t.anchor_x - w.hub_x)
-        {
+        if s.kind != "tower" || s.state != "built" || is_spell_tower(w, s) || sign(s.x - w.hub_x) != side {
             continue;
         }
         let used = w.troops.iter().filter(|o| o.tower_id == Some(s.id)).count() as i64;
@@ -57,7 +55,8 @@ pub fn archer_tower(w: &mut World, v: &WorldValues, ti: usize) -> Option<i64> {
     }
     let id = w.troops[ti].tower_id?;
     let tower = w.site(id)?;
-    if is_spell_tower(w, tower) {
+    let called = called_side(w, &w.troops[ti]).is_some_and(|side| side != sign(tower.x - w.hub_x)); // B-1418
+    if called || is_spell_tower(w, tower) {
         w.troops[ti].tower_id = None;
         return None;
     }

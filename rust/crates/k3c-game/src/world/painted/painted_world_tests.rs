@@ -79,6 +79,11 @@ fn ohne_gemalte_grafik_bleibt_die_zelle_leer() {
 
 /// Künstliche Stücke: ein weißes Bild unter jedem Namen, den die Ebene verlangt (der Fehler nennt den nächsten).
 pub(super) fn stand_ins(level: &str, batch: &mut Batch) -> Painted {
+    stand_ins_in(level, "", batch)
+}
+
+/// Wie [`stand_ins`] für die Tabelle der Ebene in der Welt `world`.
+pub(super) fn stand_ins_in(level: &str, world: &str, batch: &mut Batch) -> Painted {
     let clip = crate::art::Clip {
         tex: batch.texture(&[255; 16], 2, 2),
         glow: None,
@@ -92,7 +97,7 @@ pub(super) fn stand_ins(level: &str, batch: &mut Batch) -> Painted {
         stride: 0.0,
     };
     let mut art = Painted::of([]);
-    while let Err(e) = painted_ready(level, &art) {
+    while let Err(e) = painted_ready(level, world, &art) {
         let id = e
             .strip_suffix(" fehlt")
             .unwrap_or_else(|| panic!("kein fehlendes Stück: {e}"));
@@ -112,9 +117,12 @@ fn painted_library() -> (Library, Batch) {
 
 #[test]
 fn fehlendes_stueck_nennt_seinen_namen() {
-    let e = painted_ready("forest", &Painted::of([])).expect_err("nichts gemalt");
+    let e = painted_ready("forest", "", &Painted::of([])).expect_err("nichts gemalt");
     assert!(e.starts_with("landschaft/"), "{e}");
-    assert_eq!(painted_ready("forest", &stand_ins("forest", &mut Batch::new())), Ok(()));
+    assert_eq!(
+        painted_ready("forest", "", &stand_ins("forest", &mut Batch::new())),
+        Ok(())
+    );
 }
 
 #[test]

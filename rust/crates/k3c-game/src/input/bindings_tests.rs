@@ -15,6 +15,7 @@ fn mv(m: f64) -> Command {
 fn skill(s: i64) -> Command {
     Command {
         skill: s,
+        swap: s == 2, // dieselbe Taste wechselt den Begleiter (B-1333)
         ..Default::default()
     }
 }

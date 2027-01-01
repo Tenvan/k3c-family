@@ -10,8 +10,8 @@ use std::rc::Rc;
 use k3c_data::painted::is_level;
 use k3c_platform::{Canvas, Rect, TexId};
 
+use super::Library;
 use super::packs::Pack;
-use super::{Library, riders};
 
 /// Bewegung der Stücke, die nur ein Bild haben (Landschaft, Bauten).
 pub const STILL: &str = "ruhe";
@@ -36,6 +36,25 @@ pub struct Clip {
     pub density: f32,
     /// Weg je Umlauf in Units: Gangarten laufen nach der Strecke statt nach der Zeit; 0 = nach der Zeit.
     pub stride: f64,
+}
+
+/// Für Tests: ein stehendes Bild aus einem Punkt, ein Punkt je Unit.
+#[cfg(test)]
+impl Default for Clip {
+    fn default() -> Self {
+        Self {
+            tex: TexId(0),
+            glow: None,
+            frames: 1,
+            fps: 1.0,
+            w: 1.0,
+            h: 1.0,
+            columns: 1,
+            foot: (0.0, 0.0),
+            density: 1.0,
+            stride: 0.0,
+        }
+    }
 }
 
 impl Clip {
@@ -85,6 +104,8 @@ pub struct Piece {
     pub(super) hits: BTreeMap<String, f64>,
     /// Bilder mit Normalen und Glut je Bewegung; mehrere Spielerfarben teilen sie
     pub(super) lights: BTreeMap<String, Light>,
+    /// Bilder, deren Normalen den Stoff in Spielerfarbe tragen
+    pub(super) cloth: Vec<TexId>,
     /// Belegter Texturspeicher in Byte (samt Verkleinerungsstufen).
     pub(super) bytes: u64,
 }
@@ -118,12 +139,14 @@ impl Painted {
         self.pieces.get(id).map(|p| &p.clips)
     }
 
-    /// Ob der Reiter `sheet` in der Farbe des ersten bzw. zweiten Spielers geladen ist.
-    pub fn has_rider(&self, sheet: &str, second: bool) -> bool {
-        match self.levels {
-            Some(_) => riders::has(&self.pieces, sheet, second),
-            None => self.pieces.contains_key(sheet), // Tests
-        }
+    /// Ob das Stück `id` geladen ist.
+    pub fn has(&self, id: &str) -> bool {
+        self.pieces.contains_key(id)
+    }
+
+    /// Ob das Bild `clip` des Stücks `id` Stoff in Spielerfarbe trägt; nur dann lässt es sich färben.
+    pub fn has_cloth(&self, id: &str, clip: &Clip) -> bool {
+        self.pieces.get(id).is_some_and(|p| p.cloth.contains(&clip.tex))
     }
 
     /// Bewegung `anim` des Stücks `gruppe/id`.
@@ -195,8 +218,7 @@ impl Painted {
 
     /// Zahl der geladenen Bewegungen.
     pub fn len(&self) -> usize {
-        let whole = self.pieces.iter().filter(|(id, _)| riders::light_of(id).is_none());
-        whole.map(|(_, p)| p.clips.len()).sum()
+        self.pieces.values().map(|p| p.clips.len()).sum()
     }
 
     pub fn is_empty(&self) -> bool {

@@ -127,7 +127,7 @@ fn sengoku_values() -> Arc<WorldValues> {
     Arc::new(resolve_world_values(&|name| Source::Embedded.read(name), &lookup, "sengoku").expect("Werte"))
 }
 
-/// Zwei Spieler in Sengoku: Jede Bildhälfte nennt die Gegner ihrer eigenen Stufe (Wald: Ninja, Höhle: Samurai).
+/// Zwei Spieler in Sengoku: Jede Bildhälfte nennt die Gegner ihrer eigenen Stufe (Wald: Kappa …, Höhle: Oni …).
 #[test]
 fn sengoku_je_bildhaelfte_die_eigene_stufe() {
     let (mut w, mut f) = dusk_forest();
@@ -148,6 +148,12 @@ fn sengoku_je_bildhaelfte_die_eigene_stufe() {
     f.seats[1].stage = 1;
     let mut h = hud();
     h.listen(&f);
-    assert_eq!(h.seats[0].lean.tonight.text, "Gegner der Nacht: Ninja");
-    assert_eq!(h.seats[1].lean.tonight.text, "Gegner der Nacht: Samurai");
+    assert_eq!(
+        h.seats[0].lean.tonight.text,
+        "Gegner der Nacht: Kappa, Ronin, Tengu, Schattenkrieger"
+    );
+    assert_eq!(
+        h.seats[1].lean.tonight.text,
+        "Gegner der Nacht: Laternengeist, Oni, Knochensamurai"
+    );
 }

@@ -76,6 +76,10 @@ pub enum TextKey {
     Gamepad,
     Controls,
     ControlsHint,
+    SwapFaces,
+    FirstMonarch,
+    King,
+    Queen,
     Pad,
     GradeEasy,
     GradeNormal,
@@ -103,6 +107,8 @@ pub enum TextKey {
     IsleGoods,
     Keys,
     KeysHint,
+    /// Belegung der Begleiter und zurück (B-1333)
+    KeysCompanion,
     KeyAction,
     PadColumn,
     KeyMove,
@@ -151,8 +157,15 @@ pub enum TextKey {
     TstNoRunner,
     DevMode,
     TstStart,
-    TstPads,
-    PadTestHint,
+    PadInfo,
+    PadInfoHint,
+    PadInfoSub,
+    PadNone,
+    PadHelpXbox,
+    PadHelpSwitch,
+    PadActs,
+    PadExtra,
+    PadSwapped,
     SavesDay,
     SavesDays,
     SavesMonarch,
@@ -160,7 +173,7 @@ pub enum TextKey {
 }
 
 /// Zahl der Texte.
-pub const TEXT_COUNT: usize = 147;
+pub const TEXT_COUNT: usize = 159;
 
 /// Der Index der Sprache in `TEXTS` (unbekannt = Deutsch, wie `Settings::normalized`).
 fn lang_index(lang: &str) -> usize {

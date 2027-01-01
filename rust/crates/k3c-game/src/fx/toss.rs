@@ -69,9 +69,10 @@ pub fn at(from: f64, to: f64, p: f64) -> (f64, f64) {
 pub fn draw(dst: &mut dyn Canvas, c: &Cell, (effects, w): (&[Effect], &World), now: f64) {
     for e in effects.iter().filter(|e| e.kind == Kind::CoinGive && e.text.is_empty()) {
         let p = (now - e.start) / FLIGHT;
-        let target = (w.players.iter())
-            .find(|pl| Some(pl.index) == e.thrower)
-            .and_then(|pl| pl.toss_x);
+        let target = (w.players.iter()).find(|pl| Some(pl.index) == e.thrower).map_or_else(
+            || w.companions.by_index(e.thrower?)?.toss_x, // Begleiter (B-1333)
+            |pl| pl.toss_x,
+        );
         let Some(to) = target.filter(|_| (0.0..1.0).contains(&p)) else {
             continue;
         };

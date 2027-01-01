@@ -38,10 +38,10 @@ const FALTEN: [Gl[], number][] = [
   [[[570, 260, 5], [540, 390, 10], [450, 520, 16], [350, 650, 14]], 1], [[[548, 220, 4], [486, 360, 9], [356, 476, 12], [210, 620, 12]], -0.9],
   [[[564, 250, 4], [522, 390, 9], [420, 510, 12], [300, 660, 12]], -0.9], [[[580, 280, 4], [560, 400, 8], [490, 510, 10], [410, 640, 10]], -0.8],
 ];
-const SAUM: Gl[] = [[98, 592, 6], [130, 616, 6], [170, 612, 6], [198, 656, 6], [252, 638, 6], [294, 680, 6], [350, 645, 6], [390, 664, 6], [432, 606, 5]];
+export const SAUM: Gl[] = [[98, 592, 6], [130, 616, 6], [170, 612, 6], [198, 656, 6], [252, 638, 6], [294, 680, 6], [350, 645, 6], [390, 664, 6], [432, 606, 5]];
 
 export function umhang(b: Figurenblatt, h: Haltung): void {
-  const { U, rU } = h;
+  const { U, rU } = h, t = b.tracht.umhang ?? {};
   b.teil('umhang').flaeche(MANTEL, U, {
     stoff: 'umhang', rund: 40, ao: 0.5, aoR: 22,
     f: (X, Y) => {
@@ -58,5 +58,7 @@ export function umhang(b: Figurenblatt, h: Haltung): void {
     const v = k * h.falte(i % 3);
     b.falte(p, U, v, 9, v * 0.22);
   });
-  b.zug(SAUM, U, GOLD, { glanz: 0.5 });
+  t.muster?.(b, h);
+  if (t.saum) t.saum(b, h);
+  else b.zug(SAUM, U, GOLD, { glanz: 0.5 });
 }

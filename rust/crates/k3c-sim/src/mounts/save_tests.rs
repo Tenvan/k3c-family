@@ -48,7 +48,8 @@ fn reittier_uebersteht_speichern_und_laden() {
     );
     let v = vals(w);
     assert!(mount_factors(w, &v, 0).1 > mount_factors(w, &v, 1).1);
-    // das Gatter kommt aus dem Seed an dieselbe Stelle
+    assert_eq!(json["stages"][0]["mountsLeft"], serde_json::json!({"0": ""}), "B-1579");
+    // das Gatter kommt aus dem Seed an dieselbe Stelle, samt dem zurückgelassenen Tier
     assert_eq!(w.mount_gate, isl.stages[0].mount_gate);
 }
 
@@ -64,6 +65,19 @@ fn unbekanntes_reittier_im_spielstand_scheitert() {
     assert!(e.starts_with("spielstand:") && e.contains("drache"), "{e}");
 }
 
+/// B-1579: Auch das Tier im Gatter muss im Katalog stehen.
+#[test]
+fn unbekanntes_reittier_im_gatter_scheitert() {
+    let data = mounts_data();
+    let (world, mut isl, _) = mounts_island(&data, 1);
+    let g = isl.stages[0].mount_gate.as_mut().expect("Gatter");
+    g.left.insert(0, "drache".into());
+    let json = serde_json::to_string(&isl.to_save("x").expect("Spielstand")).expect("json");
+    let defaults = values_of(&world).expect("Wertesatz");
+    let e = parse_island_save(&json, &tables(&data, &world, &defaults)).expect_err("unbekannt");
+    assert!(e.to_string().contains("drache"), "{e}");
+}
+
 #[test]
 fn staende_der_version_10_bleiben_lesbar() {
     let data = mounts_data();
@@ -75,4 +89,27 @@ fn staende_der_version_10_bleiben_lesbar() {
     let s = parse_island_save(&json.to_string(), &t).expect("Version 10 lesen");
     assert_eq!(s.version, ISLAND_SAVE_VERSION);
     assert_eq!(s.players[0].mount, "");
+}
+
+/// B-1423 AC-03: Zwei verschiedene Tiere überstehen den Ebenenwechsel, dann Speichern und Laden; die Gatter stehen wieder gleich.
+#[test]
+fn zwei_tiere_ueberstehen_ebenenwechsel_und_laden() {
+    let data = mounts_data();
+    let (world, mut isl, _) = mounts_island(&data, 2);
+    for (pi, id) in [(0, "nightmare"), (1, "elephant")] {
+        isl.stages[0].players[pi].mount = id.into();
+    }
+    let press = serde_json::json!({"type": "stairsUse", "player": 0, "toDepth": 1});
+    isl.stages[0].events.push(crate::state::common::event(press));
+    crate::island::travel::step_island_travel(&mut isl, crate::island::testutil::DT);
+    let rides = |isl: &Island| {
+        let of = |w: &crate::state::World| w.players.iter().map(|p| (p.index, p.mount.clone())).collect::<Vec<_>>();
+        isl.stages.iter().map(of).collect::<Vec<_>>()
+    };
+    let want = [vec![(1, "elephant".to_string())], vec![(0, "nightmare".to_string())]];
+    assert_eq!(rides(&isl), want);
+    let loaded = reload(&data, &world, &isl);
+    assert_eq!(rides(&loaded), want);
+    let gates = |isl: &Island| isl.stages.iter().map(|w| w.mount_gate.clone()).collect::<Vec<_>>();
+    assert_eq!(gates(&loaded), gates(&isl));
 }

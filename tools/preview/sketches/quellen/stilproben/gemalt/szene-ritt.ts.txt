@@ -1,0 +1,15 @@
+// Szene "Ritt aus dem Wald": Abend, 6 s. Der König trabt aus dem Waldschatten durch die Strahlen auf die Wiese.
+// bun szene-ritt.ts            Film szene-ritt.mp4        bun szene-ritt.ts bild 0.5     Einzelbild z-b-ritt.png
+import { Bild, fbm, glatt, hash2, hex, klemme, mix, speichere } from '../lib'; import { rahmen, film, waldlicht } from './buehne'; import { reiter, WEG, DAUER } from './neu/reiter'; import { merke } from './szene-figuren'; import { strich } from './pinsel';
+export const SEK = 6, UMLAUF = Math.round(SEK / DAUER.trab), START = -72, ZIEL = START + WEG.trab * UMLAUF; const STAUB = hex('#e8c490');
+/** Staub, den die Hufe aufwerfen: je Auftritt ein Ballen, der stehen bleibt, wächst und vergeht. */
+function hufstaub(z: Bild, t: number): void {
+  const wald = waldlicht('abend'); for (let i = 0; i < UMLAUF * 2; i++) { const ti = (i + 0.3) / (UMLAUF * 2), alt = (t - ti) * SEK; if (alt < 0 || alt > 1.1) continue; const p = alt / 1.1, x = START + (ZIEL - START) * ti + (i % 2 ? 34 : -42) - 10 * p, y = 625 - 12 * p, r = 5 + 21 * p, l = wald(x, 605), a = 0.34 * (0.25 + 0.75 * l) * glatt(0, 0.12, p) * (1 - p) ** 1.5; for (let Y = Math.floor(y - r); Y < y + r * 0.7; Y++) for (let X = Math.floor(x - r * 1.6); X < x + r * 1.6; X++) { const q = ((X - x) / (r * 1.6)) ** 2 + ((Y - y) / r) ** 2; if (q >= 1 || X < 0) continue; const m = a * (1 - q) ** 1.4 * glatt(0.2, 0.75, fbm(X / 9 + i * 5, Y / 7 - p * 2, 2, 7)) * 1.6, k = (Y * z.w + X) * 4; for (let c = 0; c < 3; c++) z.d[k + c] = mix(z.d[k + c], STAUB[c] * (0.35 + 0.75 * l), klemme(m)); }
+    for (let j = 0; j < 4; j++) { const h = i * 9 + j, vx = (hash2(h, 1) - 0.7) * 46, vy = 34 + 40 * hash2(h, 2), s = alt * 1.3, X = x + vx * s, Y = 624 - vy * s + 95 * s * s; if (Y > 627 || X < 0) continue; strich(z, X, Y, hash2(h, 3) * 3, 1.1 + 1.1 * hash2(h, 4), 0.8 + 0.6 * hash2(h, 5), [0.14 + 0.22 * l, 0.1 + 0.14 * l, 0.06 + 0.05 * l], 0.85, h, { form: 2, var: 0 }); } }
+}
+export function bild(t: number): Bild {
+  const phase = (t * UMLAUF) % 1, x = START + (ZIEL - START) * t, k = `trab-abend-${Math.round(phase * 1000)}`, f = merke('reiter', `${k}-hell`, () => reiter({ gang: 'trab', phase, zeit: 'abend', hell: 1, roh: true })), d = merke('reiter', `${k}-dunkel`, () => reiter({ gang: 'trab', phase, zeit: 'abend', hell: 0, roh: true }));
+  const z = rahmen('abend', t, { wolken: true, figuren: [{ f, dunkel: d, x }], vorn: (q) => hufstaub(q, t) }), blende = glatt(0, 0.055, t) * glatt(1, 0.94, t); if (blende < 1) { const g = 0.12 + 0.88 * blende; for (let i = 0; i < z.d.length; i += 4) { z.d[i] *= g; z.d[i + 1] *= g; z.d[i + 2] *= mix(g, 1, 0.1 * (1 - blende)); } } return z;
+}
+if (process.argv[2] === 'bild') { console.log({ UMLAUF, START, ZIEL, weg: WEG.trab }); speichere(`${import.meta.dir}/z-b-ritt.png`, bild(Number(process.argv[3] ?? 0.5))); }
+else await film({ modul: import.meta.path, name: 'szene-ritt', sekunden: SEK, ziel: `${import.meta.dir}/szene-ritt.mp4`, bild: (t) => bild((t + 0.055) % 1) });

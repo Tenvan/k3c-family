@@ -8,6 +8,7 @@ use super::{PayTarget, clear_pending, find_pay_target, key_of, offer_target, sit
 use crate::building::tavern::of_tavern;
 use crate::building::upgrades::{elite_offer_at, pay_any_offer};
 use crate::combat::spots::{pay_combat, refund_combat};
+use crate::events::{emit, unit_x};
 use crate::state::common::event;
 use crate::state::island_ref::IslandRef;
 use crate::state::node_mark::mark_node;
@@ -62,6 +63,9 @@ fn give_back(w: &mut World, v: &WorldValues, isl: Option<&IslandRef>, pi: usize,
     };
     for _ in 0..back {
         push_coin(w, v, pi, held);
+        if let Some(c) = w.coins.last_mut() {
+            c.returned = held; // B-1333: keine Übergabe an den Begleiter
+        }
     }
 }
 
@@ -127,6 +131,12 @@ pub const DROP_SECONDS: f64 = 0.32;
 pub fn drop_coin(w: &mut World, v: &WorldValues, pi: usize) {
     w.players[pi].gold -= 1;
     push_coin(w, v, pi, true);
+    if v.native_rules {
+        // B-1485: nur für den Klang; `coinGive` zeichnete einen zweiten Flug
+        let p = &w.players[pi];
+        let ev = event(json!({"player": p.index, "x": unit_x(p.x)}));
+        emit(w, "coinDrop", ev);
+    }
 }
 
 /// Legt eine Münze unter dem Monarchen ab. `held`: Er hebt sie erst nach dem Weggehen wieder auf (B-1529, B-1535).
@@ -214,25 +224,31 @@ fn pay_vagrant(w: &mut World, v: &WorldValues, pi: usize, id: i64) {
         return;
     };
     t.paid_gold += 1;
-    // ponytail: `recruitCost?.gold ?? 1` in TS; ein ausdrückliches gold: 0 in data/troops.json würde hier 1 kosten.
     let (paid, anchor) = (t.paid_gold, t.anchor_x);
-    let tavern = v.buildings.get("tavern").filter(|_| of_tavern(w, v, anchor));
-    let cost = tavern.map_or_else(
-        || v.troops.get("vagrant").map_or(0, |t| t.recruit_cost.gold),
-        |b| b.vagrants.cost,
-    );
-    let cost = if cost == 0 { 1 } else { cost };
-    if paid < cost {
+    if paid < recruit_price(w, v, anchor) {
         return;
     }
     become_citizen(w, v, id, w.players[pi].index);
     clear_pending(&mut w.players[pi]);
 }
 
+/// Münzen, die ein Landstreicher mit dem Anker `anchor` kostet (Gast der Taverne: ihr Preis).
+pub(crate) fn recruit_price(w: &World, v: &WorldValues, anchor: f64) -> i64 {
+    let tavern = v.buildings.get("tavern").filter(|_| of_tavern(w, v, anchor));
+    let cost = tavern.map_or_else(
+        || v.troops.get("vagrant").map_or(0, |t| t.recruit_cost.gold),
+        |b| b.vagrants.cost,
+    );
+    // ponytail: `recruitCost?.gold ?? 1` in TS; ein ausdrückliches gold: 0 in data/troops.json würde hier 1 kosten.
+    if cost == 0 { 1 } else { cost }
+}
+
 /// B-1473: Der Landstreicher hat sich eine Münze geholt; `by` ist, wer sie fallen ließ.
 pub(crate) fn hire(w: &mut World, v: &WorldValues, ti: usize, by: Option<i64>) {
     let id = w.troops[ti].id;
-    let index = w.players.iter().find(|p| Some(p.id) == by).map_or(0, |p| p.index);
+    let companion = || w.companions.by_id(by?).map(|c| c.index); // B-1333
+    let player = w.players.iter().find(|p| Some(p.id) == by).map(|p| p.index);
+    let index = player.or_else(companion).unwrap_or(0);
     become_citizen(w, v, id, index);
 }
 

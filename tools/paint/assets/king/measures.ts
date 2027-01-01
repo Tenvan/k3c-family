@@ -30,15 +30,15 @@ export const EISEN = hex('#8d95a0');
 
 /** Farbpaar eines Stoffs: außen und in den Falten. */
 export type Paar = [RGB, RGB];
-/** Stoffe in Spielerfarbe: jeweils König (blau) und Spieler 2 (weinrot). */
+/** Stoffe in Spielerfarbe, gemalt im Blau des Königs; andere Farben legt das Spiel auf (mask.ts). */
 export const STOFFE = {
-  umhang: [[hex('#1d3f94'), hex('#0e1c4e')], [hex('#a6283c'), hex('#5a1628')]],
-  rock: [[hex('#33508a'), hex('#1f3158')], [hex('#873648'), hex('#4e1c2a')]],
-  schild: [[hex('#2750b4'), hex('#132a6c')], [hex('#a52a3a'), hex('#5a1422')]],
-} satisfies Record<string, [Paar, Paar]>;
+  umhang: [hex('#1d3f94'), hex('#0e1c4e')],
+  rock: [hex('#33508a'), hex('#1f3158')],
+  schild: [hex('#2750b4'), hex('#132a6c')],
+} satisfies Record<string, Paar>;
 export type Stoff = keyof typeof STOFFE;
-export const UMHANG = STOFFE.umhang[0];
-export const TUCH = STOFFE.rock[0][0];
+export const UMHANG = STOFFE.umhang;
+export const TUCH = STOFFE.rock[0];
 export const SCHABRACKE: Paar = [hex('#74202c'), hex('#471019')];
 
 /** Fell an einer Stelle der Ruhelage; die Beine laufen nach unten ins Schwarz. */

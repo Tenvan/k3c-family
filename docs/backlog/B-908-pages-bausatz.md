@@ -68,3 +68,5 @@ keine
 ## Notizen
 
 2026-12-24, AB1/BAL11 aufgeräumt: Der alte Entwurf „Bausatz“ ist veröffentlicht, sein Inhalt überholt.
+
+Stand 2026-12-30: Texte, Bilder und Bauanleitung sind erneuert (25 neue Bilder, Seite 1,6 MB), `tests/pagesSite.test.ts` 9 von 9 grün (AC-01, AC-02). Die Anleitung ist nicht auf einem frischen Klon ausprobiert, belegt ist nur, dass die Befehle existieren. Offen: AC-03, Freigabe von Text und Bildern durch 🧑. Die Seite kommt darum in einen eigenen PR, der bis dahin offen bleibt.

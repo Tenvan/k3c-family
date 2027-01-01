@@ -20,7 +20,7 @@ fn kauf_zieht_den_preis_ab_und_gibt_katalogwerte() {
     );
     let ev = tick(&mut isl, &data, &[0]);
     let p = &isl.stages[0].players[0];
-    assert_eq!((p.gold, p.mount.as_str()), (70, "camel"));
+    assert_eq!((p.gold, p.mount.as_str()), (60, "camel"));
     assert_eq!(count(&ev, "mountBought"), 1);
     let (speed, sprint) = mount_factors(&isl.stages[0], &v, 0);
     let camel = data.mounts.entry("camel").expect("Kamel");
@@ -37,13 +37,13 @@ fn zu_wenig_muenzen_kein_abzug_einmal_abgelehnt() {
     let data = mounts_data();
     let (_, mut isl, _) = mounts_island(&data, 1);
     stand_at_gate(&mut isl, 0);
-    isl.stages[0].players[0].gold = 29;
+    isl.stages[0].players[0].gold = 39;
     let mut rejected = 0;
     for _ in 0..5 {
         rejected += count(&tick(&mut isl, &data, &[0]), "mountRejected");
     }
     let p = &isl.stages[0].players[0];
-    assert_eq!((p.gold, p.mount.as_str()), (29, ""), "nichts abgezogen, nichts gekauft");
+    assert_eq!((p.gold, p.mount.as_str()), (39, ""), "nichts abgezogen, nichts gekauft");
     assert_eq!(rejected, 1, "gehaltene Taste: ein Ereignis je Druck");
     // loslassen und wieder drücken: wieder eine Ablehnung
     tick(&mut isl, &data, &[]);
@@ -55,11 +55,11 @@ fn schon_gekauft_wird_abgelehnt() {
     let data = mounts_data();
     let (_, mut isl, _) = mounts_island(&data, 1);
     stand_at_gate(&mut isl, 0);
-    tick(&mut isl, &data, &[0]);
-    tick(&mut isl, &data, &[]);
+    // Das Kamel stammt aus einem anderen Gatter: Hier blieb nichts zurück
+    (isl.stages[0].players[0].mount, isl.stages[0].players[0].gold) = ("camel".into(), 60);
     let ev = tick(&mut isl, &data, &[0]);
     let p = &isl.stages[0].players[0];
-    assert_eq!((p.gold, p.mount.as_str()), (70, "camel"), "kein zweiter Abzug");
+    assert_eq!((p.gold, p.mount.as_str()), (60, "camel"), "kein zweiter Abzug");
     assert_eq!(count(&ev, "mountRejected"), 1);
     assert_eq!(count(&ev, "mountBought"), 0);
 }
@@ -99,8 +99,8 @@ fn zwei_monarchen_unabhaengig_staerke_nur_beim_kaeufer() {
     tick(&mut isl, &data, &[]);
     tick(&mut isl, &data, &[1]);
     let w = &isl.stages[0];
-    assert_eq!((w.players[1].mount.as_str(), w.players[1].gold), ("camel", 20));
-    assert_eq!(w.players[0].gold, 70, "der erste zahlt nicht noch einmal");
+    assert_eq!((w.players[1].mount.as_str(), w.players[1].gold), ("camel", 10));
+    assert_eq!(w.players[0].gold, 60, "der erste zahlt nicht noch einmal");
 }
 
 #[test]
@@ -117,7 +117,7 @@ fn gleicher_takt_beide_kaufen_nach_spielerindex() {
         .collect();
     assert_eq!(order, vec![0, 1]);
     let w = &isl.stages[0];
-    assert!(w.players.iter().all(|p| p.mount == "camel" && p.gold == 70));
+    assert!(w.players.iter().all(|p| p.mount == "camel" && p.gold == 60));
 }
 
 #[test]
@@ -174,4 +174,42 @@ fn gehaltene_taste_beim_hineinlaufen_kauft_nicht() {
     tick(&mut isl, &data, &[]);
     tick(&mut isl, &data, &[0]);
     assert_eq!(isl.stages[0].players[0].mount, "camel");
+}
+
+/// B-1579: Das alte Tier bleibt im Gatter; der Rücktausch kostet nichts, auch mit leerem Beutel, und geht immer wieder.
+#[test]
+fn altes_tier_bleibt_und_der_ruecktausch_ist_frei() {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 2);
+    stand_at_gate(&mut isl, 0);
+    stand_at_gate(&mut isl, 1);
+    isl.stages[0].players[0].gold = 40;
+    let mut rides = Vec::new();
+    for _ in 0..3 {
+        let ev = tick(&mut isl, &data, &[0]);
+        tick(&mut isl, &data, &[]);
+        let g = gate(&isl);
+        let p = &isl.stages[0].players[0];
+        rides.push((
+            p.mount.clone(),
+            g.stands_for(0).0.to_string(),
+            count(&ev, "mountSwapped"),
+        ));
+        assert_eq!((p.gold, g.stands_for(0).1), (0, 0));
+        assert_eq!(g.stands_for(1), ("camel", 40), "der andere Monarch kauft wie bisher");
+    }
+    let want = [("camel", "", 0), ("", "camel", 1), ("camel", "", 1)];
+    assert_eq!(rides, want.map(|(a, b, n)| (a.to_string(), b.to_string(), n)));
+}
+
+/// Wer schon auf einem fremden Tier kommt, lässt genau dieses zurück.
+#[test]
+fn das_mitgebrachte_tier_bleibt_im_gatter() {
+    let data = mounts_data();
+    let (_, mut isl, _) = mounts_island(&data, 1);
+    stand_at_gate(&mut isl, 0);
+    isl.stages[0].players[0].mount = "stag".into();
+    tick(&mut isl, &data, &[0]);
+    assert_eq!(isl.stages[0].players[0].mount, "camel");
+    assert_eq!(gate(&isl).stands_for(0), ("stag", 0));
 }

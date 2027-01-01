@@ -3,6 +3,7 @@
 
 use super::pause::{PAUSE_LEAVE, PAUSE_REMOVE, new_pause};
 use super::testutil::{FakeSession, KEYS1, PAD1, PAD2, PAD3, err_fake, has_cue, new_menus, press, step_through};
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::{CueKind, Seat};
 use crate::view::input::Action::{self, Back, Confirm, Down, Home, Menu};
 use crate::view::input::DeviceID;
@@ -192,6 +193,25 @@ fn pause_remove_player() {
             s.left
         );
     }
+}
+
+/// B-1333: Der Controller eines Begleiters meldet den Begleiter ab, auch wenn nur ein Monarch spielt.
+#[test]
+fn pause_remove_companion() {
+    let mut sc = new_pause(&new_menus());
+    let mut s = FakeSession {
+        active: true,
+        seats: two_seats()[..1].to_vec(),
+        companions: vec![CompanionSeat {
+            index: 2,
+            device: PAD3,
+            lost: false,
+        }],
+        ..Default::default()
+    };
+    let st = step_through(&mut sc, &mut s, &ins(PAD3, &[Down, Down, Down, Down, Confirm]));
+    assert!(sc.sel == PAUSE_REMOVE && st.kind == StepKind::Pop && has_cue(&st, CueKind::Resume));
+    assert!(s.companions_left == [2] && s.left.is_empty());
 }
 
 #[test]

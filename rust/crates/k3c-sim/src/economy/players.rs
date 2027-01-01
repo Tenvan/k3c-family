@@ -42,6 +42,8 @@ pub fn step_players(w: &mut World, commands: &[PlayerCommand], mut isl: Option<&
         let at_gate = crate::mounts::buy::step_gate(w, pi, cmd.pay, pressed);
         // RU62.10: An der Hütte des Einsiedlers zahlt der Einwurf den Bau seines Bauwerks; auch dort fällt keine Münze zu Boden.
         let at_gate = at_gate || crate::hermit::pay::step_hut(w, pi, cmd.pay, pressed);
+        // B-1418: Trommelturm, Teehaus, Schwert im Stein und Tafelrunde nehmen den ganzen Preis auf einen Druck.
+        let at_gate = at_gate || crate::building::special::step_press(w, &v, isl.as_deref(), pi, (cmd.pay, pressed));
         step_pay(w, &v, isl.as_deref(), pi, &cmd, (at_gate, pressed));
     }
     collect_coins(w, &v, isl.as_deref_mut());
@@ -100,6 +102,7 @@ pub fn move_player(w: &mut World, v: &WorldValues, pi: usize, cmd: &PlayerComman
     } else {
         cmd.sprint
     };
+    w.players[pi].galloping = v.native_rules && sprinting;
     if sprinting {
         mult = v.monarch.sprint_multiplier * mount_factors(w, v, pi).1; // Sprint auf dem Reittier (RU62.8: gekauftes)
     }
@@ -152,7 +155,7 @@ pub fn collect_coins(w: &mut World, v: &WorldValues, isl: Option<&mut IslandRef>
         .filter(|c| v.native_rules && !c.loot && w.time < c.blocked_until)
     {
         let near = |p: &Player| Some(p.id) == c.blocked_player_id && (p.x - c.x).abs() <= reach;
-        if w.players.iter().any(near) {
+        if w.players.iter().any(near) || crate::companion::stands_at(w, c.blocked_player_id, c.x, reach) {
             c.blocked_until = w.time + v.economy.drop_pickup_delay_seconds;
         } else if !reserved(c, w.time) {
             c.blocked_until = 0.0;

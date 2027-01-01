@@ -1,5 +1,7 @@
-//! data/mounts.json: Welt-Reittiere (RU62.8, B-970). Neue Datei neben `monarch.json`, die Go-Ladepfade kennen sie nicht;
+//! data/mounts.json: Welt-Reittiere (RU62.8, B-970, B-1423). Neue Datei neben `monarch.json`, die Go-Ladepfade kennen sie nicht;
 //! die Sim liest sie in `k3c-sim/src/mounts/`.
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{Fehler, check, decode};
@@ -14,6 +16,9 @@ pub struct MountsFile {
     /// Die Reittiere des Katalogs.
     #[serde(rename = "mounts")]
     pub mounts: Vec<MountEntry>,
+    /// Tier am Gatter je Tiefe unter der Oberfläche, in jeder Welt (B-1423); eine Tiefe ohne Eintrag hat keins.
+    #[serde(rename = "depthMounts")]
+    pub depth_mounts: BTreeMap<i64, String>,
     /// Das Gatter, an dem das Reittier gekauft wird.
     #[serde(rename = "mountGate")]
     pub mount_gate: MountGateData,
@@ -75,6 +80,62 @@ pub struct MountEntry {
     /// Höchstwert der Ausdauer dieses Reittiers; 0 = Vorgabe aus `stamina.max` (AU1).
     #[serde(rename = "staminaMax")]
     pub stamina_max: f64,
+    /// Die Fähigkeit des Tiers; `None`: Seine Stärke liegt in den Faktoren oder der Ausdauer.
+    #[serde(rename = "ability", skip_serializing_if = "Option::is_none")]
+    pub ability: Option<MountAbility>,
+}
+
+/// Fähigkeit eines Reittiers (B-1423), wirkt nur beim Reiter; Weiten in Units.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum MountAbility {
+    /// Hirsch: Im Wald lädt die Ausdauer `factor`-mal so schnell.
+    ForestRest { factor: f64 },
+    /// Einhorn: heilt Leute in der Nähe.
+    Heal { per_second: f64, range: f64 },
+    /// Elefant: Im Galopp wirft er Gegner um; Bosse bleiben stehen.
+    Trample { damage: f64, stun_seconds: f64, range: f64 },
+    /// Weißer Wolf: Gegner vor ihm laufen mit `factor` ihres Tempos.
+    Chill { factor: f64, seconds: f64, range: f64 },
+    /// Reitwolf: Nachts läuft er `factor`-mal so schnell, im Schritt wie im Galopp.
+    NightRun { factor: f64 },
+    /// Höllenhund: Der Galopp hinterlässt Glut, die nur Gegner verbrennt.
+    Embers {
+        damage_per_second: f64,
+        seconds: f64,
+        radius: f64,
+    },
+    /// Albtraum: Nachts kostet der Galopp keine Ausdauer.
+    TirelessNight {},
+}
+
+impl MountAbility {
+    /// Sind die Werte brauchbar? Alle größer 0, das Bremsen unter 1, die Erholung mindestens 1.
+    fn valid(&self) -> bool {
+        match *self {
+            Self::ForestRest { factor } | Self::NightRun { factor } => at_least_one(factor),
+            Self::Heal { per_second, range } => positive(per_second) && positive(range),
+            Self::Trample {
+                damage,
+                stun_seconds,
+                range,
+            } => [damage, stun_seconds, range].into_iter().all(positive),
+            Self::Chill { factor, seconds, range } => {
+                [factor, seconds, range].into_iter().all(positive) && factor < 1.0
+            }
+            Self::Embers {
+                damage_per_second,
+                seconds,
+                radius,
+            } => [damage_per_second, seconds, radius].into_iter().all(positive),
+            Self::TirelessNight {} => true,
+        }
+    }
 }
 
 /// Lage und Reichweite des Gatters.
@@ -128,6 +189,14 @@ fn validate(f: &MountsFile) -> Result<(), String> {
         if m.price <= 0 {
             return Err(format!("Reittier {:?}: price muss größer 0 sein", m.id));
         }
+        if m.ability.as_ref().is_some_and(|a| !a.valid()) {
+            return Err(format!("Reittier {:?}: ability mit unbrauchbaren Werten", m.id));
+        }
+    }
+    for (depth, id) in &f.depth_mounts {
+        if *depth < 1 || f.entry(id).is_none() {
+            return Err(format!("depthMounts: Tiefe {depth} mit unbekanntem Reittier {id:?}"));
+        }
     }
     let s = &f.stamina;
     if !positive(s.max)
@@ -163,7 +232,8 @@ mod tests {
     #[test]
     fn mounts_load() {
         let f = load(RAW).expect("mounts.json");
-        assert_eq!(f.mounts.len(), 2);
+        assert_eq!(f.mounts.len(), 11);
+        assert_eq!(f.depth_mounts.len(), 3);
         assert!(
             f.mounts
                 .iter()
@@ -181,10 +251,21 @@ mod tests {
                 "\"speedFactor\": 0.5, \"sprintFactor\": 1.5",
             ),
             (
-                "\"sprintFactor\": 1.3, \"price\": 30",
+                "\"sprintFactor\": 1.3, \"price\": 40",
                 "\"sprintFactor\": 1.3, \"price\": 0",
             ),
             ("\"minHubDistanceUnits\": 40", "\"minHubDistanceUnits\": 0"),
+            (
+                "\"type\": \"chill\", \"factor\": 0.6",
+                "\"type\": \"chill\", \"factor\": 1",
+            ),
+            (
+                "\"type\": \"nightRun\", \"factor\": 1.25",
+                "\"type\": \"nightRun\", \"factor\": 0.9",
+            ),
+            ("\"type\": \"nightRun\"", "\"type\": \"gestank\""),
+            ("\"perSecond\": 1", "\"perSecond\": 0"),
+            ("\"1\": \"wolf\"", "\"1\": \"drache\""),
         ] {
             assert!(RAW.contains(from), "Vorlage fehlt: {from}");
             assert!(load(&RAW.replace(from, to)).is_err(), "{to}");

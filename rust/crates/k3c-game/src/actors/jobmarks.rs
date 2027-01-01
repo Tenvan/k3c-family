@@ -5,6 +5,7 @@
 use k3c_platform::Canvas;
 use k3c_sim::state::{Troop, World as SimWorld};
 use k3c_sim::unit::armor::FETCH_ARMOR;
+use k3c_sim::unit::ninja::FETCH_KATANA;
 use k3c_sim::world::values_room::values;
 use k3c_sim::world::vein::gather_of;
 
@@ -58,7 +59,11 @@ pub enum Sign {
 
 /// Das Symbol der Truppe `t`: Handwerker (Bürger im Dienst mit Werkzeuggürtel, auch der Bergmann) zeigen ihre
 /// Tätigkeit, Bürger ohne Werkzeug nur, wenn sie gerade eines holen. Alle anderen haben keins.
+/// Der Krieger auf dem Weg zum Dojo (B-1431) zeigt das Schwert, das er dort gegen das Katana tauscht.
 pub fn job_sign(w: &SimWorld, t: &Troop) -> Option<Sign> {
+    if t.job.as_ref().is_some_and(|j| j.r#type == FETCH_KATANA) {
+        return Some(Sign::Icon(SWORD_ICON));
+    }
     if t.kind != "citizen" || t.wild {
         return None;
     }

@@ -205,6 +205,10 @@ pub fn apply_damage_by(w: &mut World, target_id: i64, damage: f64, cause: &str, 
         damage_player(w, pi, damage, cause);
         return;
     }
+    if let Some(ci) = w.companions.list.iter().position(|c| c.id == target_id) {
+        crate::companion::hit(w, ci);
+        return;
+    }
     if let Some(ti) = w.troops.iter().position(|t| t.id == target_id) {
         hit_troop(w, ti, damage, cause);
         return;

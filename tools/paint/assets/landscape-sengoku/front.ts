@@ -1,6 +1,7 @@
 // Ganz vorn, unscharf, Art „vorn“: Silberhaar vom unteren Bildrand, blühende Kirschäste von der Seite. Die hellen Töne der Reihe „front“ gehören den Blüten.
 import { Bild, halm, strich, weich, zufall, zug, type Ebenen, type RGB, type Stueck } from '../../core';
 import type { Knoten } from '../landscape/bark';
+import { BOGEN, bogen } from '../landscape/foreground';
 import { reihe, type Macher } from '../landscape-nil/kit/world';
 
 const grau = (t: number): RGB => [t, t, t];
@@ -49,11 +50,12 @@ export function ast(b: Bild, blueten: Bluete[], x: number, y: number, win: numbe
   for (let i = von; i <= n; i++) for (let k = 0; k < 4; k++) if (r() < 0.5) blueten.push([p[i][0] + (r() - 0.5) * 24, p[i][1] + (r() - 0.5) * 20, 5 + r() * 5, 0.84 + r() * 0.14]);
 }
 
-/** Zweige vom rechten Bildrand: [Höhe über dem Ansatz, Winkel, Länge, Dicke, Zufall]. */
+/** Zweige von oben rechts: [Höhe über dem Ansatz, Winkel, Länge, Dicke, Zufall]. */
 type Zweig = [number, number, number, number, number];
 
 function randast(zweige: Zweig[]): Ebenen {
-  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.4) + 90, b = new Bild(w, Math.ceil(lang * 1.6) + 80), fy = Math.round(b.h * 0.4), blueten: Bluete[] = [];
+  const lang = Math.max(...zweige.map((z) => z[2])), w = Math.ceil(lang * 1.4) + 90, b = new Bild(w + BOGEN, Math.ceil(lang * 1.6) + 80), fy = Math.round(b.h * 0.4), blueten: Bluete[] = [];
+  for (const [y, win, , dick] of zweige) bogen(b, w + 6, fy + y, fy, win, dick + 0.8, 0);
   for (const [y, win, l, dick, seed] of zweige) ast(b, blueten, w + 6, fy + y, win, l, dick, seed, 2);
   const r = zufall(zweige[0][4]);
   for (const [x, y, g, hell] of blueten) bluete(b, x, y, g, hell, r);

@@ -388,5 +388,10 @@ pub fn castle_losses(w: &mut World) {
     for n in &mut w.nodes {
         n.worker_id = None;
     }
+    // B-1585: Was die Leute bei sich hatten, liegt dort, wo sie standen
+    let lost: Vec<(f64, i64)> = w.troops.iter().map(|t| (t.x, t.purse)).collect();
+    for (x, n) in lost {
+        crate::economy::sites::scatter_coins(w, x, n);
+    }
     w.troops.retain(|t| t.is_wild());
 }

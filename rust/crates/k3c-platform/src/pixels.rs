@@ -4,7 +4,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use crate::TexId;
+use crate::{Cut, TexId};
 
 /// Höchstens so viele Stufen; der Rand zwischen den Bildern eines Rasters reicht für zwei Halbierungen.
 const LEVELS: u32 = 3;
@@ -17,6 +17,8 @@ pub struct Pixels {
     /// so viele große Stufen fehlen
     skip: u32,
     levels: Vec<Vec<u8>>,
+    /// Wo die Bilder liegen, wenn das Blatt dicht gepackt ist
+    cut: Option<Arc<Cut>>,
 }
 
 impl Pixels {
@@ -27,6 +29,7 @@ impl Pixels {
             size: (w, h),
             skip: 0,
             levels: vec![rgba],
+            cut: None,
         }
     }
 
@@ -51,6 +54,16 @@ impl Pixels {
             p.skip = 1;
         }
         p
+    }
+
+    /// Ein dicht gepacktes Blatt; gezeichnet wird es weiter mit den Ausschnitten des ganzen.
+    pub fn with_cut(mut self, cut: Arc<Cut>) -> Pixels {
+        self.cut = Some(cut);
+        self
+    }
+
+    pub(crate) fn cut(&self) -> Option<&Arc<Cut>> {
+        self.cut.as_ref()
     }
 
     /// Größe, in der das Bild gezeichnet wird; die größte Stufe kann kleiner sein.

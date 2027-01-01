@@ -2,36 +2,43 @@
 //! Spieler (keine Datei, kein Spielstand). `shots` ist das Drehbuch, `set` stellt eine Einstellung auf, `curtain`
 //! zeichnet Blenden und Schrift, `host` hängt den Film in die Schleife.
 //!
+//! `tales` hält die Intros der Welten (B-1572): Sie laufen mit demselben Werkzeug vor einem neuen Spiel.
+//!
 //! Nach der letzten Einstellung läuft dieselbe Welt ohne Schnitt als Kulisse weiter; auch nach einem beendeten Spiel.
 
+mod cast;
 pub mod curtain;
 mod duels;
 mod flight;
 mod gags;
 mod host;
+pub(in crate::game) mod premiere;
 pub mod set;
 pub mod shots;
+mod show;
+pub mod tale;
+mod tales;
 pub mod wish;
 
-use std::rc::Rc;
+use std::cell::OnceCell;
 use std::sync::Arc;
 
 use k3c_data::Data;
+use k3c_level::level::HARBOR_KIND;
 use k3c_platform::log;
-use k3c_sim::island::{CreateOptions, Island, add_island_player, create_island_in, step_island};
+use k3c_sim::island::{CreateOptions, Island, WorldDef, add_island_player, create_island_in, step_island};
 use k3c_sim::state::PlayerCommand;
 
-use self::set::{Set, cycle_of};
-use self::shots::{Anchor, SHOTS, Shot};
+use self::set::Set;
+use self::shots::{SHOTS, Shot};
 use crate::local::route::load_world_def;
 use crate::local::worlds::game_data;
-use crate::view::cell::{Camera, Cell};
-use crate::view::frame::{Event, Frame, Scenery, Seat, Stage, Tone};
-use crate::view::settings::LANGUAGE_ENGLISH;
-use crate::world::camera::{clamp_x, half_units};
 
 /// Der Film zeigt immer dieselbe Insel.
 const SEED: &str = "drei-kronen";
+/// Der Platz des Hafens im Film (B-1584): Auf dieser Karte sind Bühne und Kamera eingerichtet; im Spiel steht er, wo es die
+/// Insel sagt.
+const HARBOR_SLOT: i64 = -2;
 /// Sekunden je Takt.
 const DT: f64 = 1.0 / 30.0;
 /// Takte einer Blende am Schnitt.
@@ -51,10 +58,20 @@ pub enum Phase {
     Leaving,
     /// Landschaft hinter dem Menü
     Backdrop,
+    /// das Intro einer Welt ist vorbei, das Spiel blendet auf
+    Over,
 }
 
 pub struct Film {
     data: Arc<Data>,
+    /// die Einstellungen in ihrer Reihenfolge
+    script: &'static [Shot],
+    /// Seed der Insel, zugleich des Waldes im Bild
+    seed: String,
+    /// Intro einer Welt: endet schwarz statt als Kulisse und trägt keinen Titel
+    tale: bool,
+    /// Der Film lief bis zum Ende, niemand hat ihn abgebrochen
+    told: bool,
     /// die unberührte Insel; jede Einstellung beginnt mit ihrer Kopie
     bare: Island,
     isl: Island,
@@ -76,6 +93,8 @@ pub struct Film {
     /// Flug zur nächsten Einstellung, und das Ziel des Königs, der selbst dorthin reitet
     flight: Option<flight::Flight>,
     walk: Option<f64>,
+    /// die Zauber des Drehbuchs, einmal geprobt (`cast.rs`)
+    cast: OnceCell<Vec<&'static str>>,
 }
 
 impl Film {
@@ -83,17 +102,37 @@ impl Film {
     pub fn open(trailer: bool) -> Result<Film, String> {
         let data = game_data().map_err(|e| e.to_string())?;
         let world = load_world_def(None, "")?;
-        let mut bare = create_island_in(&data, &world, SEED, &[0], 1.0, CreateOptions::default())?;
+        let mut f = Film::on(data, &world, SEED, SHOTS)?;
+        set::arrange(&mut f.bare.stages[0]);
+        if !trailer {
+            (f.phase, f.shot) = (Phase::Backdrop, SHOTS.len() - 1);
+        }
+        f.stage_shot();
+        log::info("🚀 Film", &[("einstellungen", &SHOTS.len()), ("trailer", &trailer)]);
+        Ok(f)
+    }
+
+    /// Die erste Insel der Welt mit einem König, noch ohne aufgestellte Einstellung.
+    fn on(data: Arc<Data>, world: &WorldDef, seed: &str, script: &'static [Shot]) -> Result<Film, String> {
+        let mut world = world.clone();
+        let plans = world.islands.iter_mut().flat_map(|i| i.planned_chunks.values_mut());
+        for c in plans.flatten().filter(|c| c.kind == HARBOR_KIND) {
+            c.slot = HARBOR_SLOT;
+        }
+        let mut bare = create_island_in(&data, &world, seed, &[0], 1.0, CreateOptions::default())?;
         let pi = add_island_player(&mut bare, 0);
-        set::arrange(&mut bare.stages[0]);
         let king = bare.stages[0].players[pi].index;
-        let mut f = Film {
+        Ok(Film {
             data,
+            script,
+            seed: seed.to_string(),
+            tale: false,
+            told: false,
             isl: bare.clone(),
             bare,
             king,
-            phase: if trailer { Phase::Rolling } else { Phase::Backdrop },
-            shot: if trailer { 0 } else { SHOTS.len() - 1 },
+            phase: Phase::Rolling,
+            shot: 0,
             tick: 0,
             total: 0,
             veil: 1.0,
@@ -103,10 +142,8 @@ impl Film {
             calm: 0,
             flight: None,
             walk: None,
-        };
-        f.stage_shot();
-        log::info("🚀 Film", &[("einstellungen", &SHOTS.len()), ("trailer", &trailer)]);
-        Ok(f)
+            cast: OnceCell::new(),
+        })
     }
 
     pub fn phase(&self) -> Phase {
@@ -114,7 +151,7 @@ impl Film {
     }
 
     fn shot(&self) -> &'static Shot {
-        &SHOTS[self.shot.min(SHOTS.len() - 1)]
+        &self.script[self.shot.min(self.script.len() - 1)]
     }
 
     /// Stellt die Einstellung auf: frische Insel, Aufbau, Vorlauf (unter Schwarz).
@@ -170,6 +207,10 @@ impl Film {
 
     /// Ein Takt: Welt, Blende, Schnitt.
     pub fn step(&mut self) {
+        if self.phase == Phase::Over {
+            self.veil = (self.veil - 1.0 / CUT as f64).max(0.0);
+            return;
+        }
         self.play(self.tick);
         self.tick += 1;
         self.total += 1;
@@ -178,8 +219,10 @@ impl Film {
             Phase::Leaving => {
                 self.fly(); // die Kamera fliegt unter der Blende weiter, sonst zittert sie
                 self.veil += 1.0 / CUT as f64;
-                if self.veil >= 1.0 {
-                    self.shot = SHOTS.len() - 1;
+                if self.veil >= 1.0 && self.tale {
+                    self.end();
+                } else if self.veil >= 1.0 {
+                    self.shot = self.script.len() - 1;
                     self.stage_shot();
                     self.phase = Phase::Backdrop;
                     self.veil = 1.0;
@@ -191,6 +234,7 @@ impl Film {
                 self.entertain();
                 self.veil = (self.veil - 1.0 / CUT as f64).max(0.0);
             }
+            Phase::Over => {}
         }
     }
 
@@ -217,6 +261,7 @@ impl Film {
     /// Spielt den Film von vorn (Menüpunkt „Intro“).
     pub fn replay(&mut self) {
         (self.phase, self.shot, self.total, self.risen) = (Phase::Rolling, 0, 0, 0);
+        self.told = false;
         self.stage_shot();
         self.veil = 1.0;
         log::info("🚀 Film", &[("neu", &true)]);
@@ -235,12 +280,20 @@ impl Film {
             return;
         }
         let left = self.shot().ticks - self.tick;
-        let last = self.shot + 1 == SHOTS.len();
+        let last = self.shot + 1 == self.script.len();
         if last && left <= 0 {
-            self.phase = Phase::Backdrop;
+            self.told = true;
+            if self.tale {
+                self.end();
+            } else {
+                self.phase = Phase::Backdrop;
+            }
             return;
         }
         self.veil = (1.0 - self.total as f64 / CUT as f64).clamp(0.0, 1.0); // nur der Anfang blendet auf
+        if last && self.tale {
+            self.veil = self.veil.max(1.0 - left as f64 / CUT as f64); // und das Intro einer Welt am Ende ab
+        }
         if left <= 0 {
             self.take_off();
         }
@@ -249,136 +302,12 @@ impl Film {
     /// Die Kulisse geht mit einem laufenden Spiel in Ruhe; danach blendet sie neu auf.
     pub fn rest(&mut self) {
         if self.phase != Phase::Backdrop {
-            self.shot = SHOTS.len() - 1;
+            self.shot = self.script.len() - 1;
             self.stage_shot();
             self.phase = Phase::Backdrop;
         }
         self.veil = 1.0;
         self.risen = RISE;
-    }
-
-    /// Anteil der Einstellung, der vorbei ist (0 … 1), `alpha` zwischen zwei Takten.
-    fn part(&self, alpha: f64) -> f64 {
-        ((self.tick as f64 - 1.0 + alpha) / self.shot().ticks as f64).clamp(0.0, 1.0)
-    }
-
-    /// Gezeigte Tageszeit (0 … 4, `world::painted::heaven`).
-    pub fn hour(&self) -> f64 {
-        if let Some(h) = self.flight_hour() {
-            return h;
-        }
-        let [a, b] = self.shot().hours;
-        let h = a + (b - a) * self.part(1.0);
-        if self.phase == Phase::Backdrop {
-            let over = (self.tick - self.shot().ticks).max(0) as f64 / IDLE_TICKS;
-            return h + IDLE_SWING * (1.0 - (over * std::f64::consts::TAU).cos()) / 2.0;
-        }
-        h
-    }
-
-    /// Trägt Welt, König und Ereignisse in den leeren Frame des Menüs ein.
-    pub fn fill(&self, f: &mut Frame) {
-        let Some(w) = self.isl.stages.first() else {
-            return;
-        };
-        let mut shown = w.clone();
-        shown.cycle = cycle_of(self.hour()).unwrap_or(shown.cycle);
-        shown.seed = SEED.to_string(); // ein Wald für die ganze Fahrt
-        f.tick = self.total;
-        f.voice = self.line(&f.settings.language).map(|l| l.0);
-        f.scenery = if self.phase == Phase::Backdrop {
-            Scenery::Menu
-        } else {
-            Scenery::Film
-        };
-        f.tone = if f.scenery == Scenery::Film {
-            self.shot().tone
-        } else {
-            Tone::World
-        };
-        if self.phase == Phase::Rolling && (self.flight.is_none() && self.tick >= 0) {
-            f.events.extend(w.events.iter().map(|e| Event {
-                stage: 0,
-                tick: self.total,
-                data: e.clone(),
-            }));
-        }
-        f.stages = vec![Stage {
-            index: 0,
-            depth: 0,
-            level: w.biome.id.clone(),
-            world: Some(Rc::new(shown)),
-        }];
-        f.seats = vec![Seat {
-            player: 0,
-            monarch: self.king,
-            ..Seat::default()
-        }];
-    }
-
-    /// Kamera der Einstellung für die Zelle `c`: weiche Fahrt zwischen zwei Bezugspunkten, in den Grenzen der Stufe.
-    pub fn camera(&self, f: &Frame, c: &Cell, alpha: f64) -> Camera {
-        let mut k = c.camera;
-        let Some(w) = f.world(c) else {
-            return k;
-        };
-        let king = f.monarch(c.player).map_or(w.hub_x, |m| m.x);
-        let at = |a: Anchor| flight::anchor_x(w, king, a);
-        let (x, zoom) = self.flight_view(at, alpha).unwrap_or_else(|| {
-            let t = smooth(self.part(alpha));
-            let [near, far] = self.shot().zoom;
-            let [a, b] = self.shot().cam;
-            (at(a) + (at(b) - at(a)) * t, near + (far - near) * t)
-        });
-        k.scale *= zoom;
-        k.x = clamp_x(x, half_units(&k), w.width_units);
-        k
-    }
-
-    /// Wie weit das Menü noch fehlt (1 = ganz im Film, 0 = ganz da).
-    pub fn hidden(&self) -> f64 {
-        match self.phase {
-            Phase::Backdrop => 1.0 - smooth(self.risen as f64 / RISE as f64),
-            _ => 1.0,
-        }
-    }
-
-    /// Schwarz auch über dem Menü: Nach einem Spiel blendet die Kulisse samt Titel und Zeilen gemeinsam auf.
-    pub fn cover(&self) -> f64 {
-        if self.phase == Phase::Backdrop { self.veil } else { 0.0 }
-    }
-
-    pub fn veil(&self) -> f64 {
-        self.veil
-    }
-
-    /// Ob das Menü zu sehen ist und Eingaben annimmt.
-    pub fn ready(&self) -> bool {
-        self.phase == Phase::Backdrop && self.veil <= 0.0 && self.risen >= RISE * 2 / 3
-    }
-
-    /// Zeile der Einstellung in der Sprache `lang` mit ihrer Deckkraft; in der Kulisse keine.
-    pub fn line(&self, lang: &str) -> Option<(&'static str, f64)> {
-        let s = self.shot();
-        let line = s.line[usize::from(lang == LANGUAGE_ENGLISH)];
-        if self.phase != Phase::Rolling || line.is_empty() {
-            return None;
-        }
-        let (t, n) = (self.tick as f64, s.ticks as f64);
-        let k = smooth((t - 24.0) / 24.0) * smooth((n - 18.0 - t) / 18.0);
-        (k > 0.0).then_some((line, k))
-    }
-
-    /// Deckkraft des Titels im letzten Bild.
-    pub fn title(&self) -> f64 {
-        if self.shot + 1 != SHOTS.len() || self.phase == Phase::Leaving {
-            return 0.0;
-        }
-        if self.phase == Phase::Backdrop {
-            0.0
-        } else {
-            smooth((self.tick as f64 - 40.0) / 45.0)
-        }
     }
 }
 
@@ -393,3 +322,7 @@ pub fn smooth(x: f64) -> f64 {
 mod film_tests;
 #[cfg(test)]
 mod soundtrack_tests;
+#[cfg(test)]
+mod stage_tests;
+#[cfg(test)]
+mod voice_tests;

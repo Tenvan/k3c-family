@@ -26,7 +26,7 @@ use crate::view::cell::{new_camera, rect};
 use crate::view::frame::{Scenery, Seat, Stage};
 use crate::view::layer::{Drawer, Listener};
 
-const KINDS: [Kind; 12] = [
+const KINDS: [Kind; 13] = [
     Kind::Hit,
     Kind::Kill,
     Kind::Coin,
@@ -39,6 +39,7 @@ const KINDS: [Kind; 12] = [
     Kind::Skill,
     Kind::Damage,
     Kind::CoinLoss,
+    Kind::Ambush,
 ];
 
 fn clip(frames: i64, fps: f64) -> Clip {

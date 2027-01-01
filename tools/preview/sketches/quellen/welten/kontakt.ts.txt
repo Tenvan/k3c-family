@@ -1,0 +1,14 @@
+// Kontaktbogen: Bilder halb so groß in zwei Spalten. bun kontakt.ts <aus> <bild…>
+import { writeFileSync } from 'node:fs';
+import { png } from '../../tools/paint/core/png';
+import { lesePng } from './lesen';
+const [aus, ...b] = process.argv.slice(2), q = b.map(lesePng), zeilen: number[] = [];
+for (let i = 0; i < q.length; i += 2) zeilen.push(Math.max(...q.slice(i, i + 2).map((v) => v.h >> 1)));
+const W = 1920, H = zeilen.reduce((a, c) => a + c, 0), o = new Uint8Array(W * H * 4).fill(255);
+let y0 = 0;
+q.forEach((v, i) => {
+  const x0 = (i % 2) * 960;
+  for (let y = 0; y < v.h >> 1; y++) for (let x = 0; x < 960; x++) for (let c = 0; c < 3; c++) { const k = (y * 2 * v.w + x * 2) * 4 + c; o[((y0 + y) * W + x0 + x) * 4 + c] = (v.d[k] + v.d[k + 4] + v.d[k + v.w * 4] + v.d[k + v.w * 4 + 4]) / 4; }
+  if (i % 2) y0 += zeilen[i >> 1];
+});
+writeFileSync(aus, png(Buffer.from(o.buffer), W, H));

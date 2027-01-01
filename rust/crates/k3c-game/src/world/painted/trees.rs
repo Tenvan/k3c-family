@@ -1,6 +1,5 @@
 //! Bäume der Simulation im Bild: Stämme und Kronen der drei Waldreihen, einzelne Bäume im Freien (Bestand: `woods.rs`).
 
-use k3c_data::painted::Stand;
 use k3c_platform::{Art, Paint};
 
 use super::pieces::Drawn;
@@ -10,12 +9,16 @@ use crate::art::brush::{Brush, Luck, Place};
 
 /// Tiefste Mitte einer Krone, wenn die Ansicht höher reicht als die Stämme.
 const CROWN_Y: f32 = 78.0;
+/// Zufallszahl, nach der ein Baum am Rand zweier Gegenden zu einer gehört.
+const GROVE: u32 = 0x6_0B_E5;
 
 impl Scenery<'_> {
-    fn stand(&self, b: &mut Brush, want: Stand, mut f: impl FnMut(&mut Brush, &Tree)) {
+    /// Ruft `f` für die Bäume einer Reihe, die in der Gegend der Zeile stehen.
+    fn stand(&self, b: &mut Brush, d: &Drawn, mut f: impl FnMut(&mut Brush, &Tree)) {
         let v = b.v;
         self.cover.woods.each_tree(self.wd, &v, |t| {
-            if t.row == want {
+            let roll = Luck::of(GROVE, t.luck_key()).roll();
+            if t.row == d.row.row && self.regions.stands(d.row.mask, t.units, roll) {
                 f(b, &t);
             }
         });
@@ -24,7 +27,7 @@ impl Scenery<'_> {
     /// Stämme einer Reihe, dazu das Gras an ihrem Fuß.
     pub(super) fn stems(&self, b: &mut Brush, d: &Drawn) {
         let y = d.row.height().0;
-        self.stand(b, d.row.row, |b, t| {
+        self.stand(b, d, |b, t| {
             let mut l = t.luck;
             let at = Place::new(b.v.x(t.units), y)
                 .sized(l.between(1.0, 1.12))
@@ -49,7 +52,7 @@ impl Scenery<'_> {
     /// Kronen einer Reihe unter der sichtbaren Oberkante; sie kippen mit dem Stamm.
     pub(super) fn crowns(&self, b: &mut Brush, d: &Drawn) {
         let y = d.row.height().0;
-        self.stand(b, d.row.row, |b, t| {
+        self.stand(b, d, |b, t| {
             let mut l = Luck::of(23, t.luck_key());
             let x = b.v.x(t.units);
             // Stämme enden bei y = 139: Die Krone hängt am oberen Rand, höchstens aber dort, wo sie das Ende noch deckt
@@ -70,7 +73,7 @@ impl Scenery<'_> {
     /// Einzelner Laubbaum: Laub mit Stamm, darüber das helle Holz.
     pub(super) fn lone(&self, b: &mut Brush, d: &Drawn) {
         let y = d.row.height().0;
-        self.stand(b, d.row.row, |b, t| {
+        self.stand(b, d, |b, t| {
             let mut l = t.luck;
             let at = Place::new(b.v.x(t.units), y)
                 .sized(l.between(0.9, 1.12))

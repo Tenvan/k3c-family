@@ -124,6 +124,6 @@ export const hoellenhund: Stall = (h) => {
       halsband(b, H);
       decke(b, h, GLUTZEUG);
     },
-    aufTier: (l) => glutrisse(l, k), umTier: (l) => { umglut(l, k); glutzuegel(l, zuegel); }, lampen: glutLampen(k),
+    aufTier: (l) => glutrisse(l, k), umTier: (l, los) => { umglut(l, k); glutzuegel(l, zuegel, los); }, lampen: glutLampen(k),
   };
 };

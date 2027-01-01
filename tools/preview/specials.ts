@@ -3,7 +3,7 @@
 
 import { at, facts, isObject, text, type Fact } from './facts';
 import { list, readData, record, type Json } from './gamedata';
-import { animalOf, mountIn, mountName } from './mounts';
+import { animalOf, mountName, mountsIn } from './mounts';
 import { picture, type Picture } from './pictures';
 import type { Paths } from './store';
 
@@ -33,6 +33,11 @@ const PIECE_NAMES: Record<string, string> = {
   wolf: 'Wolf', zombie: 'Zombie', birke: 'Birke', pappel: 'Pappel', tanne: 'Tanne', turm: 'Turm', farm: 'Baumschule', portal: 'Portal', 'felsen': 'Felsen',
   'goblin-bogenschuetze': 'Goblin-Bogenschütze', grubengeist: 'Grubengeist', skorpion: 'Skorpion', mumie: 'Mumie', palme: 'Palme', obelisk: 'Obelisk',
   pagode: 'Pagode', rundhaus: 'Rundhaus', steinkreis: 'Steinkreis', 'roemischer-spaeher': 'Römischer Späher', moorgeist: 'Moorgeist',
+  kappa: 'Kappa', ronin: 'Ronin', tengu: 'Tengu', schattenkrieger: 'Schattenkrieger', schattenmeister: 'Schattenmeister', knochensamurai: 'Knochensamurai', laternengeist: 'Laternengeist', oni: 'Oni', yurei: 'Yurei',
+  wegelagerer: 'Wegelagerer', sachsenkrieger: 'Sachsenkrieger', wildeber: 'Wildeber',
+  'schwarzer-hund': 'Schwarzer Hund', huegelgrabkrieger: 'Hügelgrabkrieger', schlachtenrabe: 'Schlachtenrabe',
+  'gruener-ritter': 'Grüner Ritter',
+  grabraeuber: 'Grabräuber', schakalkrieger: 'Schakalkrieger', krokodilschuetze: 'Krokodilschütze', koenigsskorpion: 'Königsskorpion', grabwaechter: 'Grabwächter', seelenvogel: 'Seelenvogel', steinwaechter: 'Steinwächter', skarabaeen: 'Skarabäen',
 };
 export const pieceName = (piece: string): string => {
   const id = piece.split('/').at(-1) ?? piece;
@@ -78,16 +83,19 @@ function skins(paths: Paths, id: string, file: Json): Keyed[] {
 
 const lightFile = (light: string, world: string): string => `public/grafik/gemalt/objekte/licht-${light}-${world}/`;
 
-function mount(paths: Paths, id: string, file: Json): Keyed[] {
-  const wanted = mountIn(file);
-  const entry = wanted === undefined ? undefined : list(readData(paths, 'mounts').mounts).find((m) => m.id === wanted);
-  if (!entry) return [];
-  const animal = animalOf(paths, entry);
-  const price = entry.price === undefined ? '' : ` für ${text('', entry.price)} Gold`;
-  return [{
-    key: `${id}/reittier`, title: 'Reittier', value: `${mountName(animal)}${price}`, usual: mountName('pferd'), page: 'reittiere',
-    pictures: [undefined, picture(paths, `reittiere/${animal}`)],
-  }];
+/** Das erste Tier behält den Schlüssel aus der Zeit, als jede Welt nur eines hatte. */
+function mounts(paths: Paths, id: string, file: Json): Keyed[] {
+  const catalog = list(readData(paths, 'mounts').mounts);
+  return mountsIn(file).flatMap((wanted, i) => {
+    const entry = catalog.find((m) => m.id === wanted);
+    if (!entry) return [];
+    const animal = animalOf(paths, entry);
+    const price = entry.price === undefined ? '' : ` für ${text('', entry.price)} Gold`;
+    return [{
+      key: i === 0 ? `${id}/reittier` : `${id}/reittier/${animal}`, title: 'Reittier', value: `${mountName(animal)}${price}`, usual: mountName('pferd'), page: 'reittiere',
+      pictures: [undefined, picture(paths, `reittiere/${animal}`)],
+    }];
+  });
 }
 
 const LIGHTS: Record<string, string> = { fackel: 'Fackel', laterne: 'Laterne', schale: 'Feuerschale' };
@@ -103,4 +111,4 @@ function lights(paths: Paths, id: string): Keyed[] {
 
 /** Alle Besonderheiten einer Welt; neue stehen hinten, damit die Codes in lesbarer Folge bleiben. */
 export const specialsOf = (paths: Paths, id: string, file: Json): Keyed[] =>
-  [...values(paths, id, file), ...skins(paths, id, file), ...mount(paths, id, file), ...lights(paths, id)];
+  [...values(paths, id, file), ...skins(paths, id, file), ...mounts(paths, id, file), ...lights(paths, id)];

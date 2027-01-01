@@ -9,11 +9,14 @@
 //! Schlüssel [`SOLID`] statt einer Textur.
 //! `impl Canvas for Frame` steht in `frame_canvas.rs`, das Lesen des fertigen Bildes in `batch_read.rs`.
 
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
 use crate::pixels::Space;
 use crate::scene::{Art, Lamp, PaintInst, Rgb, Scene};
 use crate::shape::Tris;
 use crate::ttf::{Atlas, AtlasUpdate, Fonts};
-use crate::{Blend, Filter, Rect, Shot, Strip, TexId};
+use crate::{Blend, Cut, Filter, Rect, Shot, Strip, TexId};
 
 /// Größe einer Instanz in Byte (16 × f32).
 pub const INST_BYTES: usize = 64;
@@ -149,6 +152,8 @@ pub struct Frame {
     /// Logische Breite nach dem Fenster; `None` = 16:9.
     wide: Option<f32>,
     pub(crate) sizes: Vec<(u32, u32)>,
+    /// Dicht gepackte Blätter: wo ihre Bilder liegen.
+    pub(crate) cuts: BTreeMap<u32, Arc<Cut>>,
     /// Belegter Grafikspeicher je Textur in Byte.
     pub(crate) bytes: Vec<u64>,
     pub(crate) pending: Vec<Pending>,
@@ -264,6 +269,7 @@ impl Frame {
     pub(crate) fn free(&mut self, t: TexId) {
         if self.tex_size(t).is_some() {
             self.sizes[t.0 as usize] = (0, 0);
+            self.cuts.remove(&t.0);
             if let Some(b) = self.bytes.get_mut(t.0 as usize) {
                 *b = 0;
             }

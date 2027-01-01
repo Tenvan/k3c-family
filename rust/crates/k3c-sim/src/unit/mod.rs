@@ -12,6 +12,7 @@ pub mod armor;
 pub mod arrivals;
 pub mod camp_guard;
 pub(crate) mod camp_place;
+pub mod coin_pickup;
 mod cover;
 pub mod escort;
 pub mod fetch;
@@ -19,6 +20,7 @@ pub mod flee;
 pub mod hammer;
 pub mod jobs;
 pub mod melee;
+pub mod ninja;
 mod post;
 pub mod professions;
 mod rest;
@@ -39,6 +41,8 @@ mod attack_work_tests;
 mod belt_tests;
 #[cfg(test)]
 mod camp_guard_tests;
+#[cfg(test)]
+mod coin_pickup_tests;
 #[cfg(test)]
 mod combo_tests;
 #[cfg(test)]
@@ -61,6 +65,8 @@ mod fetch_tests;
 mod flee_tests;
 #[cfg(test)]
 mod hammer_tests;
+#[cfg(test)]
+mod hire_tests;
 #[cfg(test)]
 mod job_choice_tests;
 #[cfg(test)]
@@ -99,13 +105,14 @@ use crate::island::storage::carry_to_stock;
 use crate::state::common::{danger_for, event};
 use crate::state::island_ref::IslandRef;
 use crate::state::links::{
-    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, outpost_job, pure, repair,
-    scatter_coins, upgrade_job, vagrants_at, values, wander_radius,
+    add_pool, build_progress_event, finish_upgrade, gather_of, gather_vein, is_vein, pure, repair, scatter_coins,
+    vagrants_at, values, wander_radius,
 };
 use crate::state::{Job, World, WorldValues};
 use archer::step_archer;
 use flee::flee;
 use hammer::spawn_vagrant_with;
+pub use jobs::leave_on_danger;
 use jobs::{find_job, release_job};
 use professions::{mine_factor, work_factor};
 use spot::work_x;
@@ -150,6 +157,7 @@ pub fn step_camps(w: &mut World, v: &WorldValues, dt: f64) {
 pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRef>, dt: f64) {
     rest::choose(w, v, isl.as_deref());
     for ti in 0..w.troops.len() {
+        coin_pickup::toss(w, isl.as_deref(), ti);
         if matches!(w.troops[ti].kind.as_str(), "warrior" | "archer") && armor::step_errand(w, v, ti, dt) {
             continue; // EQ1.1: auf dem Weg zum Rüstungsschmied; sein Platz in der Reihe bleibt frei
         }
@@ -160,6 +168,10 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
             .is_some_and(|j| stairs_of(&j.r#type).is_some());
         if moves && !w.troops[ti].serving() {
             jobs::to_stairs(w, v, ti, dt); // NW10.5: als Wache in die Tiefe
+            spot::release(&mut w.troops[ti]);
+            continue;
+        }
+        if coin_pickup::collect(w, v, isl.as_deref(), ti, dt) {
             spot::release(&mut w.troops[ti]);
             continue;
         }
@@ -179,6 +191,7 @@ pub fn step_troops(w: &mut World, v: &WorldValues, mut isl: Option<&mut IslandRe
                 }
             }
             "warrior" | "eliteWarrior" => step_warrior(w, v, isl.as_deref(), ti, dt),
+            ninja::NINJA => ninja::step_ninja(w, v, isl.as_deref(), ti, dt),
             _ => step_archer(w, v, isl.as_deref(), ti, dt),
         }
         spot::release(&mut w.troops[ti]);
@@ -249,21 +262,6 @@ pub fn step_peasant(w: &mut World, v: &WorldValues, ti: usize, mut isl: Option<&
         JobKind::Stairs => jobs::to_stairs(w, v, ti, dt),
         JobKind::Other => {}
     }
-}
-
-/// Go: `leaveOnDanger`: Sammeln, Reparatur, Ausbau, der Weg zur Treppe und jeder Auftrag an einem Vorposten (building_outpost.go) bleiben bei
-/// Gefahr liegen.
-pub fn leave_on_danger(w: &World, j: Option<&Job>) -> bool {
-    j.is_some_and(|j| {
-        let typ = j.r#type.as_str();
-        typ == "gather"
-            || typ == "repair"
-            || typ == "haulWood"
-            || typ == "haulGold"
-            || stairs_of(typ).is_some()
-            || upgrade_job(w, j)
-            || outpost_job(w, j)
-    })
 }
 
 /// Go: `build`.
@@ -354,7 +352,7 @@ fn gather(w: &mut World, v: &WorldValues, ti: usize, dt: f64) {
     w.troops[ti].job = Some(Job {
         r#type: "carry".into(),
         resource: g.resource.clone(), // einmal je gefälltem Baum oder Stein
-        amount: g.amount,
+        amount: crate::building::nile_gauge::harvest(w, v, node.plant, g.amount),
         ..Job::default()
     });
 }

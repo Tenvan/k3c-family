@@ -1,0 +1,63 @@
+// Nahaufnahme 1280x720: Figur 4- bis 5-fach groß, Boden y = 600. Hinten dieselbe Landschaft weich gemalt, in der Mitte ein Saum aus Büschen,
+// vorn Trampelpfad und Gras in Originalauflösung. Boden und Saum laufen mit weg, beide wiederholen sich ohne Naht.
+import { existsSync } from 'node:fs'; import { Bild, type RGB, fbm, glatt, klemme, mix, mix3, skaliere, weich, zufall } from '../lib';
+import { halm, laub, reihe, strich, uebermale } from './pinsel'; import type { Tag } from './farben'; import { TAG, W as WG, H as HG, ebenen, lies, schreib, LAGER, type Zeit } from './buehne-lager';
+import { kreis } from './buehne-leben'; import { beleuchteSzene, dunstSchein, feldAuf, figurSchatten, figurSetzen, lichtfeld, type Figur, type Licht } from './buehne-licht'; import { abschluss } from './buehne-abschluss';
+export const NW = 1280, NH = 720, BODEN = 600, GROSS = 4.4; const Z = 1.15, X0 = 500, Y0 = 626 - BODEN / Z, GO = 540, GH = NH - GO, SO = 440, SHO = 150;
+export interface Nah { figuren?: { f: Figur; x: number; y?: number; spiegel?: boolean }[]; /** Bildpunkte, die der Boden je Umlauf (t 0..1) nach links zurücklegt */ weg?: number; lichter?: Licht[]; hinten?: (z: Bild) => void; vorn?: (z: Bild) => void; beben?: [number, number]; hell?: number; /** Vergrößerung der Figur gegenüber dem großen Bild, Standard 4,4 */ mass?: number }
+const grund = new Map<Zeit, Float32Array>(), streifen = new Map<string, Bild>();
+/** Ferne Landschaft, vergrößert, unscharf und mit breitem Pinsel übermalt; Alpha = Nähe für die Lichter. */
+function ferne(zeit: Zeit): Float32Array {
+  let g = grund.get(zeit); if (g) return g; const p = `${LAGER}/nahgrund3-${zeit}.roh`; if (existsSync(p)) { g = lies(p, Float32Array); grund.set(zeit, g); return g; }
+  const e = ebenen(zeit, 'frei'), b = Math.ceil(NW / Z), h = Math.ceil(NH / Z), a = new Bild(b, h); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) { const i = (Math.min(618, Math.floor(Y0) + y) * WG + X0 + x) * 4, k = (y * b + x) * 4; for (let c = 0; c < 3; c++) a.d[k + c] = e.grund[i + c]; a.d[k + 3] = 1; }
+  const klar = skaliere(a, NW, NH), v = weich(klar, 2.6), hl = (x: number, y: number) => { const i = (klemme(y | 0, 0, NH - 1) * NW + klemme(x | 0, 0, NW - 1)) * 4; return v.d[i] * 0.3 + v.d[i + 1] * 0.59 + v.d[i + 2] * 0.11; };
+  // Striche laufen an Kanten entlang (Stämme, Turm, Wolkenrand), sonst in ruhigen Schwüngen
+  const wi = (x: number, y: number) => { const gx = hl(x + 4, y) - hl(x - 4, y), gy = hl(x, y + 4) - hl(x, y - 4); return Math.hypot(gx, gy) > 0.05 ? Math.atan2(gx, -gy) : (fbm(x / 120, y / 70, 3, 4) - 0.5) * 2.2; };
+  let q = uebermale(v, { abstand: 8, l: 15, b: 3.8, winkel: wi, dreh: 0.35, seed: 5, deck: 0.55, ton: 0.035, var: 0.07, kr: 0.6 }); q = weich(q, 1.3); const S = TAG[zeit].sonne, mx = (S.x - X0) * Z, my = (S.y - Math.floor(Y0)) * Z, mr = S.r * Z, mond = weich(klar, 1.5);
+  for (let y = Math.max(0, Math.floor(my - mr - 14)); y < my + mr + 14; y++) for (let x = Math.floor(mx - mr - 14); x < mx + mr + 14; x++) { const k = glatt(mr + 13, mr + 2, Math.hypot(x - mx, y - my)), i = (y * NW + x) * 4; for (let c = 0; c < 3; c++) q.d[i + c] = mix(q.d[i + c], mond.d[i + c], k * 0.9); }
+  for (let i = 3; i < q.d.length; i += 4) q.d[i] = 0.1; schreib(p, q.d); g = q.d; grund.set(zeit, g); return g;
+}
+const ring = (x: number, per: number, s: number, o: number, seed = 6) => { const a = (x / per) * Math.PI * 2; return fbm(Math.cos(a) * s + 9, Math.sin(a) * s + 9 + o, 3, seed); };
+const umlauf = (per: number, rand: number, x: number, f: (X: number) => void): void => { f(x); if (x < rand) f(x + per); if (x > per - rand) f(x - per); };
+/** Saum hinter dem Pfad: Büsche und hohes Gras, unscharf; Zeilen SO .. SO + SHO. */
+function saum(P: Tag, per: number): Bild {
+  const nr = `s-${P.name}-${per}`; let m = streifen.get(nr); if (m) return m; m = new Bild(per, SHO); const r = zufall(41), F = P.laub.map((c, i) => mix3(c, P.wald2[Math.min(P.wald2.length - 1, i)], 0.45)) as RGB[], n = Math.max(2, Math.round(per / 190));
+  for (let i = 0; i < n; i++) { const x = ((i + 0.2 + r() * 0.6) / n) * per, h = 22 + r() * 40, b = h * (1.1 + r() * 0.8), s = (r() * 999) | 0; for (let k = 0; k < 3; k++) { const dx = (k - 1) * b * 0.55, hh = h * (k === 1 ? 1 : 0.68); umlauf(per, b * 2, x + dx, (X) => laub(m!, X, 128 - hh * 0.55, b * 0.52, hh * 0.62, Math.round(b * hh * 0.16), 6.5, 0.7, -0.7, F, s + k * 13, { hell: 0.8, haengt: -0.3 })); } }
+  for (let i = 0; i < per * 1.1; i++) { const x = r() * per, k = 0.1 + 0.34 * ring(x, per, per / 200, 3) + r() * 0.1, h = 16 + 26 * ring(x, per, per / 150, 9) * (0.5 + r()); umlauf(per, 40, x, (X) => halm(m!, X, 140, h, (r() - 0.45) * 16, 1.5, (u) => reihe(P.gras, k * (0.5 + 0.7 * u)), 0.9)); }
+  // unscharf, über die Naht hinweg
+  const w = new Bild(per + 40, SHO); for (let y = 0; y < SHO; y++) for (let x = 0; x < per + 40; x++) { const i = (y * per + ((x - 20 + per) % per)) * 4, k = (y * (per + 40) + x) * 4; for (let c = 0; c < 4; c++) w.d[k + c] = m.d[i + c]; } const q = weich(w, 1.7); for (let y = 0; y < SHO; y++) for (let x = 0; x < per; x++) { const i = (y * (per + 40) + x + 20) * 4, k = (y * per + x) * 4; for (let c = 0; c < 4; c++) m.d[k + c] = q.d[i + c]; }
+  for (let i = 0; i < m.d.length; i += 4) { const a = m.d[i + 3], y = (i / 4 / per) | 0, k = 0.18 + 0.3 * glatt(60, 140, y), d = mix3(P.dunst, P.dunstSonne, 0.4); for (let c = 0; c < 3; c++) m.d[i + c] = m.d[i + c] * (1 - k) + d[c] * k * a * 0.8; } streifen.set(nr, m); return m;
+}
+/** Boden mit Periode per: Wiese hinten, Trampelpfad unter den Füßen, hohes Gras vorn; Zeilen GO .. NH, in jeder Tageszeit dieselben Striche. */
+function boden(P: Tag, per: number): Bild {
+  const nr = `b-${P.name}-${per}`; let m = streifen.get(nr); if (m) return m; m = new Bild(per, GH); const r = zufall(5), E = P.erde.map((c, i) => mix3(c, P.gras[Math.min(4, i)], 0.22)) as RGB[];
+  const pfad = (x: number, y: number) => glatt(40, 52, y + (ring(x, per, per / 110, y / 30, 12) - 0.5) * 22) * glatt(100, 82, y + (ring(x, per, per / 90, y / 30, 13) - 0.5) * 30);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < per; x++) { const d = y - (20 + 9 * ring(x, per, per / 260, 0)); if (d < 0) continue; const q = ring(x, per, per / 70, y / 17), f = ring(x, per, per / 14, y / 4, 8), g = reihe(P.gras, 0.2 + (q - 0.5) * 0.4 - 0.1 * glatt(90, 180, y)), e = reihe(E, 0.34 + (q - 0.5) * 0.35 + (f - 0.5) * 0.4), c = mix3(g, e, pfad(x, y) * 0.92), i = (y * per + x) * 4, a = klemme(d / 4); for (let k = 0; k < 3; k++) m.d[i + k] = c[k] * a; m.d[i + 3] = a; }
+  // Erde: flache Züge und Kiesel
+  for (let i = 0; i < per * 0.9; i++) { const x = r() * per, y = 44 + r() * 52; if (pfad(x, y) < 0.5) continue; const l = 5 + r() * 16, t = 0.2 + 0.5 * r(); umlauf(per, 30, x, (X) => strich(m!, X, y, (r() - 0.5) * 0.2, l, 1.2 + r() * 2.2, reihe(E, t), 0.42, i, { kr: 0.4 })); }
+  for (let i = 0; i < per / 26; i++) { const x = r() * per, y = 50 + r() * 46, s = 1.6 + r() ** 3 * 7; umlauf(per, 20, x, (X) => { strich(m!, X + s * 0.3, y + s * 0.45, 0, s * 1.5, s * 0.5, P.erde[0], 0.55, i, { form: 1, var: 0 }); strich(m!, X, y, 0.05, s * 1.15, s * 0.72, reihe(P.stein, 0.3 + 0.12 * (i % 3)), 0.95, i, { form: 2, var: 0.2 }); strich(m!, X + s * 0.15, y - s * 0.28, -0.1, s * 0.7, s * 0.26, reihe(P.stein, 0.66), 0.7, i, { form: 1, var: 0.1 }); }); }
+  // Gras in Büscheln: hinten fein und kurz, auf dem Pfad vereinzelt, vorn hoch und dunkler
+  const N = Math.round(per * 4.6); for (let i = 0; i < N; i++) { const t = i / N, x = r() * per, y = 26 + t * 176, dicht = ring(x, per, per / 60, y / 24, 17), pf = pfad(x, y), R = r(), nl = r(), w0 = r(), kv = r(); if (R > (pf > 0.4 ? 0.07 + 0.5 * glatt(0.6, 0.72, dicht) : 0.45 + 0.9 * dicht)) continue; const vorn = glatt(84, 176, y), hh = (pf > 0.4 ? 9 + 8 * w0 : mix(13, 58, vorn)) * (0.45 + 0.9 * dicht) * (0.65 + 0.6 * w0), hell = 0.13 + 0.5 * dicht * (0.5 + 0.7 * kv) - 0.13 * vorn, gelb = kv > 0.82 ? 0.25 : 0;
+    umlauf(per, 70, x, (X) => halm(m!, X, y, hh, (nl - 0.42) * hh * 1.1, mix(1, 2.3, vorn) * (0.7 + 0.6 * w0), (u) => { const c = reihe(P.gras, klemme(hell * (0.35 + 0.95 * u) + 0.1 * u * u)); return gelb ? mix3(c, reihe(P.moos, hell * (0.5 + 0.8 * u)), gelb * 2) : c; }, 0.94)); }
+  streifen.set(nr, m); return m;
+}
+/** Legt einen Streifen mit Umlauf über das Bild; ohne Nachkommastelle bleibt er scharf. */
+function kacheln(z: Float32Array, m: Bild, oben: number, versatz: number, alpha: number | null, dunkel?: Float32Array): void { const per = m.w, v = ((Math.round(versatz) % per) + per) % per; for (let y = 0; y < m.h; y++) for (let x = 0; x < NW; x++) { const k = (y * per + ((x + v) % per)) * 4, al = m.d[k + 3]; if (al <= 0) continue; const i = ((y + oben) * NW + x) * 4, r = 1 - al, f = dunkel ? dunkel[(y + oben) * NW + x] : 1; for (let c = 0; c < 3; c++) z[i + c] = m.d[k + c] * f + z[i + c] * r; if (alpha !== null) z[i + 3] = al * alpha + z[i + 3] * r; } }
+let pool: Float32Array | null = null;
+/** Licht auf der Wiese steht im Bild fest: Mitte hell, Ränder und Vordergrund dunkler. */
+const lichtpool = (): Float32Array => { if (pool) return pool; pool = new Float32Array(NW * NH); for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) pool[y * NW + x] = (0.72 + 0.5 * Math.exp(-(((x - 660) / 420) ** 2) - (((y - 596) / 74) ** 2))) * (0.88 + 0.24 * fbm(x / 210, y / 46, 3, 77)); return pool; };
+/** Fertige Nahaufnahme. Figuren stehen mit ihrem Fußpunkt auf y = 600; Mitte des Bilds ist x = 640. */
+export function nahaufnahme(zeit: Zeit, t: number, e: Nah = {}): Bild {
+  t = ((t % 1) + 1) % 1; const P = TAG[zeit], n = zeit === 'nacht', z = new Bild(NW, NH, ferne(zeit).slice()), weg = e.weg ?? 0, lang = Math.abs(weg), per = lang > 1 ? Math.max(100, Math.round(lang / Math.max(1, Math.round(lang / 1400)))) : 1400, um = lang > 1 ? Math.round(lang / per) * Math.sign(weg) : 0, v = per * um * t, mass = e.mass ?? GROSS, L = e.lichter ?? [];
+  // Der Saum läuft langsamer, geht in der Schleife aber auch auf: eigene Periode, ganzzahlige Umläufe
+  const ps = lang > 1 ? Math.max(260, Math.round(lang * 0.36 / Math.max(1, Math.round((lang * 0.36) / 900)))) : 1100, vs = lang > 1 ? ps * Math.max(1, Math.round((lang * 0.36) / ps)) * Math.sign(weg) * t : 0, pl = n ? lichtpool().map((q) => q * 1.32) : lichtpool();
+  kacheln(z.d, saum(P, ps), SO, vs, null); kacheln(z.d, boden(P, per), GO, v, null, pl);
+  const F = lichtfeld(L, NW, NH), hell = e.hell ?? 1; let eigen: Float32Array | null = null; if (F || hell > 1) { eigen = ferne('menue').slice(); kacheln(eigen, saum(TAG.menue, ps), SO, vs, 0.6); kacheln(eigen, boden(TAG.menue, per), GO, v, 1); if (F) beleuchteSzene(z.d, NW, 0, F, eigen, NH); }
+  e.hinten?.(z); const ST = (e.figuren ?? []).map((q) => ({ f: q.f, x: q.x, y: q.y ?? BODEN, spiegel: !!q.spiegel })); for (const s of ST) figurSchatten(z, P, s, n ? 0.85 : 1, mass); for (const s of ST) figurSetzen(z, P, s, L, { mass });
+  // Halme vor den Füßen: am Pfad kurz, vorn hoch, wiegen im Wind
+  const r = zufall(77), G = TAG.menue.gras, N = Math.round(per * 0.3); for (let i = 0; i < N; i++) { const x0 = r() * per, a = r(), y = a < 0.16 ? 606 + r() * 10 : 642 + r() ** 0.7 * 92, tt = klemme((y - 640) / 80), q = ring(x0, per, per / 60, y / 24, 17), hh = (a < 0.16 ? 9 + 9 * r() : 16 + 60 * tt * (0.4 + q)) * (0.6 + r() * 0.7), nl = (r() - 0.42) * hh * 0.9, k = klemme(0.14 + 0.55 * q * (0.4 + r() * 0.8) - 0.16 * tt), w = 1.1 + 1.9 * tt; for (let X = ((((x0 - v) % per) + per) % per) - (per < 80 ? 0 : 60); X < NW + 60; X += per) { if (X < -60) continue; const wi = hh * 0.16 * (kreis(t, 2, X / 900) + 0.5 * kreis(t, 3, X / 340)), pf = pl[klemme(Math.round(y), 0, NH - 1) * NW + klemme(Math.round(X), 0, NW - 1)], l = F ? [...feldAuf(F, klemme(X, 0, NW - 1), Math.min(NH - 1, y))].slice(0, 3) : null; halm(z, X, y, hh, nl + wi, w, (u) => { const c = reihe(P.gras, k * (0.35 + 0.95 * u) + 0.1 * u * u); if (!l) return [c[0] * pf, c[1] * pf, c[2] * pf]; const g = reihe(G, k * (0.6 + 0.7 * u)); return [c[0] * pf + g[0] * l[0] * 1.3, c[1] * pf + g[1] * l[1] * 1.3, c[2] * pf + g[2] * l[2] * 1.3] as RGB; }, 0.95); } }
+  e.vorn?.(z); if (F) dunstSchein(z, F, n ? 0.13 : 0.08, NH);
+  if (hell !== 1) { const d = z.d; if (hell < 1 || !eigen) for (let i = 0; i < d.length; i += 4) { d[i] *= hell; d[i + 1] *= hell; d[i + 2] *= hell; } else for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] += (eigen[i + c] * (n ? 0.42 : 0.3) * [0.86, 0.98, 1.12][c] + d[i + c] * (n ? 0.8 : 0.5)) * (hell - 1); }
+  return abschluss(P, z, e.beben?.[0] ?? 0, e.beben?.[1] ?? 0, 0.8);
+}
+void HG;

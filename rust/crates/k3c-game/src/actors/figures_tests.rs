@@ -219,11 +219,16 @@ fn each_monarch_rides_the_mount_of_its_state() {
     d.listen(&frame_of(0.0, &w));
     let sheet = |d: &Actors, id| d.figs[&key(Class::Player, id)].look.asset.clone();
     assert_eq!(sheet(&d, 1), "figuren/monarch-kamel");
-    assert_eq!(sheet(&d, 2), "figuren/monarch-rappe");
+    assert_eq!(sheet(&d, 2), "figuren/monarchin-rappe"); // der zweite Spieler ist die Königin
     assert_eq!(sheet(&d, 3), "figuren/monarch", "ohne Kauf das Pferd");
     w.players[2].mount = "camel".to_string(); // der Kauf wechselt im nächsten Bild das Tier
     d.listen(&frame_of(0.1, &w));
     assert_eq!(sheet(&d, 3), "figuren/monarch-kamel");
+    let mut f = frame_of(0.2, &w);
+    f.settings.queen_first = true;
+    d.listen(&f);
+    assert_eq!(sheet(&d, 1), "figuren/monarchin-kamel", "B-1589: getauscht");
+    assert_eq!(sheet(&d, 2), "figuren/monarch-rappe");
 }
 
 /// Ein Reittier ohne eigenes Reiterblatt zeigt das gemalte Pferd, nie eine leere Stelle; ebenso eins, dessen Blatt fehlt.
@@ -232,7 +237,7 @@ fn reittier_ohne_blatt_reitet_das_gemalte_pferd() {
     use crate::actors::gestures::gestures_tests::actors;
     let d = new_test_drawer();
     let bare = d.cat.as_ref().unwrap().world_mounts.keys();
-    let bare = bare.filter(|m| crate::art::rider_sheet(m).is_none()).cloned();
+    let bare = bare.filter(|m| crate::art::Monarch::King.sheet(m).is_none()).cloned();
     for mount in bare.chain(["gibtsnicht".to_string(), "camel".to_string()]) {
         let w = SimWorld {
             players: vec![Player {
@@ -323,6 +328,47 @@ fn handwerker_hat_eine_eigene_figur() {
         "peasant",
         "ohne Figur im Katalog bleibt es beim Bauern"
     );
+}
+
+/// B-1536: Der Gruppenführer trägt den Setzschild, sein Trupp nicht; beide Figuren stehen im Katalog.
+#[test]
+fn gruppenfuehrer_hat_seine_eigene_figur() {
+    let d = new_test_drawer();
+    let cat = d.cat.as_ref().unwrap();
+    for (kind, own) in LEADERS {
+        let mut t = Troop {
+            kind: kind.to_string(),
+            ..Troop::default()
+        };
+        assert_eq!(look_kind(&t, true), kind, "ohne Gruppe");
+        t.leader = true;
+        assert_eq!(look_kind(&t, true), own);
+        assert!(cat.troops.contains_key(own), "{own} fehlt in data/paper.json");
+    }
+}
+
+/// B-1463: Die Axt nur für Bäume, auch schon auf dem Weg; für Stein und ohne Auftrag nicht.
+#[test]
+fn axt_nur_fuer_baeume() {
+    let node = |id, kind: &str| k3c_sim::state::ResourceNode {
+        id,
+        kind: kind.to_string(),
+        ..Default::default()
+    };
+    let w = SimWorld {
+        nodes: vec![node(1, "tree"), node(2, "rock")],
+        ..SimWorld::default()
+    };
+    let gathers = |node_id| Troop {
+        job: Some(k3c_sim::state::Job {
+            r#type: "gather".into(),
+            node_id,
+            ..Default::default()
+        }),
+        ..Troop::default()
+    };
+    assert!(fells(&w, &gathers(1)));
+    assert!(!fells(&w, &gathers(2)) && !fells(&w, &gathers(9)) && !fells(&w, &Troop::default()));
 }
 
 /// B-994 (WN2.5), B-1383: Der Drawer löst die Skin-Tabelle der laufenden Welt im Takt auf, ohne dass jemand die Asset-Listen

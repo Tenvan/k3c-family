@@ -9,7 +9,8 @@
   },
   "truppen": {
     "vagrant": "truppen/landstreicher", "peasant": "truppen/bauer", "craftsman": "truppen/handwerker", "archer": "truppen/bogenschuetze",
-    "warrior": "truppen/krieger", "eliteArcher": "truppen/elite-bogenschuetze", "eliteWarrior": "truppen/elite-krieger"
+    "warrior": "truppen/krieger", "ninja": "truppen/ninja", "eliteArcher": "truppen/elite-bogenschuetze", "eliteWarrior": "truppen/elite-krieger",
+    "shieldWarrior": "truppen/schildkrieger", "eliteShieldWarrior": "truppen/elite-schildkrieger"
   },
   "gegner": {
     "greed": "gegner/gier", "wolf": "gegner/wolf", "alphaWolf": "gegner/alphawolf", "goblin": "gegner/goblin",
@@ -33,8 +34,11 @@
       "craftsman": { "hoehe": 72.9 },
       "archer": { "hoehe": 70.4 },
       "warrior": { "hoehe": 72.9 },
+      "ninja": { "hoehe": 72.9 },
       "eliteArcher": { "hoehe": 70.4 },
-      "eliteWarrior": { "hoehe": 72.0 }
+      "eliteWarrior": { "hoehe": 72.0 },
+      "shieldWarrior": { "hoehe": 72.9 },
+      "eliteShieldWarrior": { "hoehe": 72.0 }
     },
     "gegner": {
       "greed": { "hoehe": 48.6 },

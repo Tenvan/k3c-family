@@ -113,7 +113,7 @@ fn drawn_without(wd: &SimWorld, at: f64, gone: &str) -> Shown {
     batch.begin();
     k3c_data::look::with_profile("k2c", || {
         for p in PARTS {
-            levels.get("forest", &art).expect("Wald").draw(p, &mut batch, &e);
+            levels.get("forest", "", &art).expect("Wald").draw(p, &mut batch, &e);
         }
     });
     batch.finish();

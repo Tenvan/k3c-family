@@ -39,7 +39,7 @@
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "goblin", "count": 2, "intervalSeconds": 10 } },
-        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 0.7 } },
+        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 1.2 } },
         { "belowHpPercent": 25, "tempo": 1.5 }
       ],
       "reward": { "gold": 42, "material": 250 }
@@ -50,7 +50,7 @@
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "skeleton", "count": 2, "intervalSeconds": 10 } },
-        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 0.7 } },
+        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 1.2 } },
         { "belowHpPercent": 25, "tempo": 1.5 }
       ],
       "reward": { "gold": 42, "material": 250 }
@@ -61,7 +61,7 @@
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "zombie", "count": 2, "intervalSeconds": 10 } },
-        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 0.7 } },
+        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 1.2 } },
         { "belowHpPercent": 25, "tempo": 1.5 }
       ],
       "reward": { "gold": 42, "material": 250 }
@@ -72,7 +72,7 @@
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "lavaSlime", "count": 2, "intervalSeconds": 10 } },
-        { "belowHpPercent": 60, "ability": { "type": "flameTrail", "radius": 3, "damagePerSecond": 10, "durationSeconds": 5, "intervalSeconds": 1, "windupSeconds": 0.7 } },
+        { "belowHpPercent": 60, "ability": { "type": "flameTrail", "radius": 3, "damagePerSecond": 10, "durationSeconds": 5, "intervalSeconds": 1, "windupSeconds": 1.2 } },
         { "belowHpPercent": 25, "tempo": 1.5 }
       ],
       "reward": { "gold": 42, "material": 250 }
@@ -83,7 +83,7 @@
       "lair": { "triggerUnits": 15, "noticeUnits": 40, "escortUnits": 160, "sleepUnits": 40, "sleepSeconds": 20 },
       "phases": [
         { "ability": { "type": "summon", "enemy": "crystalSpider", "count": 2, "intervalSeconds": 10 } },
-        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 0.7 } },
+        { "belowHpPercent": 60, "ability": { "type": "aoe", "radius": 5, "intervalSeconds": 6, "windupSeconds": 1.2 } },
         { "belowHpPercent": 25, "tempo": 1.5 }
       ],
       "reward": { "gold": 42, "material": 250 }

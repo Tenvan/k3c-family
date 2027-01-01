@@ -1,5 +1,6 @@
-//! B-1472: Was eine Münze bezahlt, wo sonst keine Münzen stehen (Baum und Stein, Ausbildung, Schwert, Händler,
-//! Einsiedlerhütte). Liest nur; Bauplätze, Burg und Kampf-Zahlstellen zeigen ihren Preis selbst.
+//! B-1472: Was eine Münze bezahlt, wo sonst keine Münzen stehen (Baum und Stein, Gast der Taverne, Ausbildung,
+//! Schwert, Händler, Einsiedlerhütte). Liest nur; Bauplätze, Burg und Kampf-Zahlstellen zeigen ihren Preis selbst.
+use super::pay::recruit_price;
 use super::{PayTarget, find_pay_target, offer_target};
 use crate::state::IslandRef;
 use crate::state::{Player, World, WorldValues};
@@ -18,6 +19,7 @@ pub struct Quote {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum QuoteKind {
+    /// Nur Münzen, ohne Wort: Baum, Stein, Gast der Taverne und besonderer Bau.
     Gather,
     Train(String),
     Sword,
@@ -31,11 +33,18 @@ pub fn hidden_quote(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &Pla
         return Some(q);
     }
     let quote = |x, price, paid, what| Some(Quote { x, price, paid, what });
+    if let Some((x, price)) = crate::building::special::quote(w, v, p) {
+        return quote(x, price, 0, QuoteKind::Gather); // B-1418
+    }
     match find_pay_target(w, v, isl, p)? {
         PayTarget::Node(id) => {
             let n = w.nodes.iter().find(|n| n.id == id)?;
             let cost = gather_of(v, &n.kind)?.mark_cost;
             quote(n.x, cost, n.paid_gold, QuoteKind::Gather)
+        }
+        PayTarget::Troop(id) => {
+            let t = w.troops.iter().find(|t| t.id == id)?;
+            quote(t.x, recruit_price(w, v, t.anchor_x), t.paid_gold, QuoteKind::Gather)
         }
         PayTarget::Offer { site, idx } => {
             let o = offer_target(w, v, site, idx)?;
@@ -43,7 +52,8 @@ pub fn hidden_quote(w: &World, v: &WorldValues, isl: Option<&IslandRef>, p: &Pla
             quote(o.x(w), cost, o.paid(w), QuoteKind::Train(o.kind().to_string()))
         }
         PayTarget::Sword(si) => {
-            let cost = v.troops.get("warrior")?.cost.gold;
+            let kind = crate::unit::ninja::blade_of(&w.sites.get(si)?.kind).0;
+            let cost = v.troops.get(kind)?.cost.gold;
             quote(
                 sword_spot(w, v, si)?,
                 cost,

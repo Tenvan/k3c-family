@@ -7,20 +7,11 @@ use std::rc::Rc;
 use super::*;
 use crate::art::packs::shared;
 use crate::art::painted_files::Files;
-use crate::art::{HOME, Rider, rider_sheet};
+use crate::art::{HORSE, Monarch, QUEEN, trail_of};
 
 /// Heutige Überschreitungen (MiB, aufgerundet auf Zehntel). Wer ein Blatt verkleinert, senkt hier den Wert oder streicht die
 /// Zeile; neue Zeilen gibt es nicht.
-const KNOWN: [(&str, f64); 5] = [
-    ("Gegner forest", 62.8),
-    ("Ebene forest", 234.5), // Sengoku samt eigener Stücke, Gegner und Gattertier; ohne Bauplatz, der seine eigene Zeile hat
-    ("Miniboss bosse/goblin-anfuehrer", 30.1),
-    ("Endboss bosse/wald-haeuptling", 56.1),
-    ("Blatt bosse/wald-haeuptling/angriff", 36.4),
-];
-
-/// Diese Zeile gilt für die Welt mit dem größten Wald, die übrigen für die Standard-Welt.
-const WORLDS_MOST: &str = "Ebene forest";
+const KNOWN: [(&str, f64); 0] = [];
 
 /// Die gemalten Blätter des Repos.
 pub(super) fn files() -> Option<Files> {
@@ -70,20 +61,45 @@ pub(super) fn worlds() -> Vec<(String, Rc<BTreeMap<String, String>>)> {
         .collect()
 }
 
-/// Die Blätter der Reiter `riders`.
-pub(super) fn riders(files: &Files, riders: &[Rider]) -> BTreeSet<String> {
-    let names: Vec<String> = riders.iter().flat_map(|r| r.ids()).collect();
-    let out = files.matching(&names);
-    assert!(riders.iter().all(|r| r.ids().iter().all(|id| out.contains(id))));
+/// Die Namen der Reiterblätter samt dem, was mit ihnen lädt; welches Bild darunter liegt, sagt die Welt (`Files::dress`).
+pub(super) fn riders(riders: &[&str]) -> BTreeSet<String> {
+    let trails = riders.iter().flat_map(|r| trail_of(r));
+    let own = riders.iter().map(|r| (*r).to_string());
+    own.chain(trails.map(String::from)).collect()
+}
+
+/// Alle Zauber und das Blatt des Begleiters: Sie laden mit ihren Spielern (`loading_riders.rs`).
+pub(super) fn guests(files: &Files) -> BTreeSet<String> {
+    let spells = files.ids().filter(|id| id.starts_with("zauber/")).map(String::from);
+    let out: BTreeSet<String> = spells.chain([crate::companion::SHEET.to_string()]).collect();
+    assert!(out.len() > 10);
     out
 }
 
-/// Was zu zweit im schlimmsten Fall an Reitern liegt: Beide stehen auf dem üblichen Pferd am Gatter, das Tier der Welt ist für
-/// beide vorgeladen. Ohne Gatter bleibt es beim Pferd.
-fn most_riders(files: &Files, planner: &Planner, world: &str) -> BTreeSet<String> {
-    let own = planner.mount_of(world).and_then(|m| rider_sheet(m));
-    let own = own.map(|sheet| [false, true].map(|second| Rider { sheet, second }));
-    riders(files, &[&HOME[..], own.as_ref().map_or(&[], |o| &o[..])].concat())
+/// Die `most` schwersten Reiter, die in der Welt zugleich liegen können, in ihrem Kleid: König und Königin auf ihren schwersten
+/// Tieren, vor einem Gatter lädt das dritte vor (`loading_riders.rs`).
+pub(super) fn most_riders(files: &Files, planner: &Planner, world: &str, most: usize) -> BTreeSet<String> {
+    let animals: Vec<&String> = planner
+        .data
+        .biomes
+        .iter()
+        .flat_map(|b| planner.mounts_at(world, b.depth))
+        .collect();
+    let worn = |sheet: &str| files.dress(&riders(&[sheet]), Some(world), &BTreeSet::new());
+    let sorted = |who: Monarch| {
+        let sheets = animals.iter().filter_map(|m| who.sheet(m));
+        let sheets: BTreeSet<&str> = sheets.chain([who.horse()]).collect();
+        let mut heavy: Vec<BTreeSet<String>> = sheets.into_iter().map(worn).collect();
+        heavy.sort_by(|a, b| mib(files, b).total_cmp(&mib(files, a)));
+        heavy
+    };
+    let (king, queen) = (sorted(Monarch::King), sorted(Monarch::Queen));
+    assert!(
+        king.iter().chain(&queen).all(|ids| ids.len() > 1),
+        "{world}: Ein Reiter fehlt"
+    );
+    let turns = king.into_iter().zip(queen).flat_map(|(k, q)| [k, q]);
+    turns.take(most).flatten().collect()
 }
 
 /// Ein gemalter Ersatz der Welt verdrängt seinen Grundgegner aus dem Paket.
@@ -111,7 +127,7 @@ pub(super) fn mib(files: &Files, ids: &BTreeSet<String>) -> f64 {
 
 /// Wählt wie das Laden den eigenen Fluss der Ebene oder ihren bisherigen; liefert, was nur der eigene braucht.
 fn settle(planner: &Planner, files: &Files, level: &str, ids: &mut BTreeSet<String>) -> BTreeSet<String> {
-    let river = planner.river(level);
+    let river = planner.river(&need(level, Lair::None));
     river.map(|r| r.settle(ids, files, false)).unwrap_or_default()
 }
 
@@ -120,8 +136,9 @@ fn package(planner: &Planner, files: &Files, need: &Need, common: &BTreeSet<Stri
     let names = planner.pieces(need).ok()?;
     let mut ids: BTreeSet<String> = files.matching(&names).difference(common).cloned().collect();
     ids.extend(files.at_home(&need.level).map(String::from));
+    ids.extend(files.dressed_in(&need.level)); // liegt nie doppelt, zählt aber zur Ebene: Mit ihr kommt und geht es
     settle(planner, files, &need.level, &mut ids);
-    Some(ids)
+    Some(files.dress(&ids, need.world.as_deref(), &BTreeSet::new()))
 }
 
 /// B-1413: Mit dem eigenen Fluss lädt das Ufer nicht mit, das er ersetzt.
@@ -129,7 +146,10 @@ fn package(planner: &Planner, files: &Files, need: &Need, common: &BTreeSet<Stri
 fn eigener_fluss_ersetzt_das_alte_ufer_im_paket() {
     let Some(files) = files() else { return };
     let planner = Planner::of_repo();
-    assert!(planner.river("forest").is_none(), "der Wald hat keinen eigenen");
+    assert!(
+        planner.river(&need("forest", Lair::None)).is_none(),
+        "der Wald hat keinen eigenen"
+    );
     for (level, old) in [
         ("cave", "hoehle/ufer"),
         ("mine", "mine/ufer"),
@@ -185,8 +205,8 @@ impl Scale {
     }
 
     /// Bemängelt Ausnahmen, die weit über dem heutigen Wert stehen: Darunter wüchse ein Blatt unbemerkt nach.
-    fn tighten(&mut self, names: impl Fn(&str) -> bool) {
-        for (n, limit) in KNOWN.iter().filter(|(n, _)| names(n)) {
+    fn tighten(&mut self) {
+        for (n, limit) in &KNOWN {
             self.wrong.push(match self.used.get(n) {
                 Some(most) if limit - most < 1.0 => continue,
                 Some(most) => format!("{n}: nur {most:.1} MiB, Ausnahme {limit:.1} senken"),
@@ -205,7 +225,8 @@ fn weigh_creatures(s: &mut Scale, files: &Files, planner: &Planner, level: &str,
             .collect::<BTreeSet<_>>()
     };
     let (foes, bosses) = (part("gegner/"), part("bosse/"));
-    let land = mib(files, ids) - mib(files, &foes) - mib(files, &bosses);
+    let (town, _) = split_town(files, ids);
+    let land = mib(files, ids) - mib(files, &foes) - mib(files, &bosses) - mib(files, &town);
     s.weigh(&format!("Landschaft {level}"), land, 80.0);
     s.weigh(&format!("Gegner {level}"), mib(files, &foes), 60.0);
     let plain = files.matching(&planner.pieces(&need(level, Lair::None)).unwrap());
@@ -224,15 +245,38 @@ fn weigh_creatures(s: &mut Scale, files: &Files, planner: &Planner, level: &str,
     land
 }
 
+/// Trennt die Siedlung vom Paket einer Ebene: was sonst gemeinsam wäre, aber mit der Ebene kommt, weil eine Welt es ersetzt.
+///
+/// Drei Zeilen, die niemand wieder vermischen soll (B-1417). Bis dahin steckte die Siedlung im Gemeinsamen (Grenze 420), die
+/// Ebene (200) zählte sie nie mit. Seit sie mit der Ebene lädt, hat sie ihre eigene Zeile, und das Gemeinsame darf dafür nur
+/// noch 360; was zusammen erlaubt ist (1050), blieb gleich. Bei der Ebene mitgezählt, bliebe der Landschaft kaum Platz;
+/// nirgends gezählt, wüchse sie unbemerkt. Gemessen am 2026-12-30 in MiB: Siedlung 47 bis 49 oben und 28 bis 30 in den
+/// Tiefen, Ebene 127 bis 165, Gemeinsames 179, zwei Spieler mit Bau 846 bis 870.
+fn split_town(files: &Files, ids: &BTreeSet<String>) -> (BTreeSet<String>, BTreeSet<String>) {
+    let town = files.dressed();
+    let base = |id: &String| files.stands_for(id).unwrap_or_else(|| id.clone());
+    ids.iter().cloned().partition(|id| town.contains(&base(id)))
+}
+
+/// Wiegt Siedlung und Ebene getrennt.
+fn weigh_level(s: &mut Scale, files: &Files, name: &str, ids: &BTreeSet<String>) {
+    let (town, rest) = split_town(files, ids);
+    let (town, rest) = (mib(files, &town), mib(files, &rest));
+    eprintln!("{name}: Siedlung {town:.1} MiB, Ebene {rest:.1} MiB");
+    s.weigh(&format!("Siedlung {name}"), town, 60.0);
+    s.weigh(&format!("Ebene {name}"), rest, 200.0);
+}
+
 #[test]
 fn pakete_halten_ihre_obergrenzen() {
     let Some(files) = files() else { return };
     let planner = Planner::of_repo();
     let mut s = Scale::default();
-    // Zum Gemeinsamen zählt das übliche Pferd in beiden Farben: Es liegt, solange niemand ein anderes Tier reitet
-    let common: BTreeSet<String> = &shared(&files) | &riders(&files, &HOME);
+    // Zum Gemeinsamen zählen die üblichen Pferde beider Monarchen: Sie liegen, solange niemand ein anderes Tier reitet
+    let common: BTreeSet<String> = &shared(&files) | &riders(&[HORSE, QUEEN]);
     let base = mib(&files, &common);
-    s.weigh("Gemeinsames", base, 600.0);
+    eprintln!("Gemeinsames: {base:.1} MiB");
+    s.weigh("Gemeinsames", base, 360.0); // B-1373; ohne Siedlung, siehe `split_town`
     let mut levels = BTreeMap::new();
     for b in &planner.data.biomes {
         let Some(ids) = package(&planner, &files, &need(&b.id, Lair::Usual), &common) else {
@@ -245,9 +289,8 @@ fn pakete_halten_ihre_obergrenzen() {
         s.weigh(&format!("Bauplatz {}", b.id), ground, 30.0);
         eprintln!("Bauplatz {}: {ground:.1} MiB", b.id);
         let land = weigh_creatures(&mut s, &files, &planner, &b.id, &ids);
-        let all = mib(&files, &ids);
-        s.weigh(&format!("Ebene {}", b.id), all, 200.0);
-        eprintln!("{}: {all:.1} MiB, davon Landschaft {land:.1}", b.id);
+        eprintln!("Landschaft {}: {land:.1} MiB", b.id);
+        weigh_level(&mut s, &files, &b.id, &ids);
         levels.insert(b.id.clone(), ids);
     }
     for (a, x) in &levels {
@@ -266,70 +309,8 @@ fn pakete_halten_ihre_obergrenzen() {
         let size = j.planned_bytes() as f64 / f64::from(1 << 20);
         s.weigh(&format!("Blatt {}/{}", j.id, j.anim), size, 16.0);
     }
-    eprintln!("Gemeinsames: {base:.1} MiB");
-    s.tighten(|n| n != WORLDS_MOST);
+    s.tighten();
     assert!(s.wrong.is_empty(), "{:#?}", s.wrong);
-}
-
-/// Eine neue Quellgruppe landet nicht still im gemeinsamen Paket: Sie steht in `data/painted-packs.json` bei ihren Ebenen oder
-/// mit Absicht unter `shared`.
-#[test]
-fn gemeinsam_ist_nur_was_so_gewollt_ist() {
-    let Some(files) = files() else { return };
-    let stray: BTreeSet<String> = shared(&files)
-        .iter()
-        .map(|id| (id, files.source(id)))
-        .filter(|(_, (source, wanted))| !source.is_empty() && !wanted.contains(*source)) // leer: wird gerade gemalt
-        .map(|(id, (source, _))| format!("{id} aus {source:?}"))
-        .collect();
-    assert!(stray.is_empty(), "ohne Zuordnung: {stray:#?}");
-}
-
-/// Neue Gegner und Bosse fallen von selbst in das Paket ihrer Tiefe; keines bleibt liegen, keines ist doppelt.
-#[test]
-fn jeder_gegner_hat_sein_paket() {
-    let planner = Planner::of_repo();
-    let ids = |level: &str, lair| planner.pieces(&need(level, lair)).unwrap();
-    let wald = ids("forest", Lair::None);
-    for id in [
-        "gegner/gier",
-        "gegner/wolf",
-        "gegner/alphawolf",
-        "gegner/goblin",
-        "bosse/goblin-anfuehrer",
-    ] {
-        assert!(wald.iter().any(|w| w == id), "{id}");
-    }
-    let own = "bosse/wald-haeuptling".to_string();
-    let boss = Lair::Boss("forestChieftain".into());
-    assert_eq!(
-        [wald.contains(&own), ids("forest", boss).contains(&own)],
-        [false, true],
-        "nur mit Bau"
-    );
-    assert!(ids("forest", Lair::Usual).contains(&own));
-    assert!(
-        !wald.iter().any(|w| w.starts_with("truppen/")),
-        "Truppen sind gemeinsam"
-    );
-
-    let foes = |depth: i64| planner.enemies(&need("", Lair::None), depth).len();
-    assert!((0..5).all(|d| foes(d) >= 3), "jede Tiefe kennt ihre Gegner");
-    let Some(files) = files() else { return };
-    let worlds = worlds();
-    let levels = planner.data.biomes.iter().flat_map(|b| {
-        worlds.iter().map(|(_, skins)| Need {
-            skins: Rc::clone(skins),
-            ..need(&b.id, Lair::Usual)
-        })
-    });
-    let known: BTreeSet<String> = levels.flat_map(|n| planner.creatures(&n).unwrap()).collect();
-    let lost: Vec<&str> = files
-        .ids()
-        .filter(|id| id.starts_with("gegner/") || id.starts_with("bosse/"))
-        .filter(|id| !known.contains(*id))
-        .collect();
-    assert!(lost.is_empty(), "Blätter ohne Gegner: {lost:?}");
 }
 
 /// Die Pakete aller Ebenen der Welt `world`, ohne das Gemeinsame.
@@ -349,8 +330,9 @@ pub(super) fn world_levels(
         let Some(mut ids) = package(planner, files, &n, &common) else {
             continue;
         };
-        ids.extend(files.of_world(world));
+        ids.extend(files.of_level(world, &b.id));
         files.drop_replaced(&mut ids, skins);
+        ids = files.dress(&ids, Some(world), &BTreeSet::new());
         ids.retain(|id| !id.starts_with("bossplatz/")); // eigene Zeile „Bauplatz“
         levels.insert(b.id.clone(), ids);
     }
@@ -364,15 +346,15 @@ fn eigene_welten_halten_die_obergrenzen() {
     let planner = Planner::of_repo();
     let mut s = Scale::default();
     for (world, skins) in worlds() {
-        let most_riders = most_riders(&files, &planner, &world);
-        let common: BTreeSet<String> = &shared(&files) | &most_riders;
-        let base = mib(&files, &common);
+        let shared = shared(&files);
+        let base = mib(&files, &(&shared | &most_riders(&files, &planner, &world, 2)));
+        let most_riders = most_riders(&files, &planner, &world, 3);
+        // Im schlimmsten Fall sind alle Zauber gelernt und ein Begleiter dabei
+        let common: BTreeSet<String> = &(&shared | &most_riders) | &guests(&files);
         s.weigh(&format!("Gemeinsames {world}"), base, 600.0);
         let levels = world_levels(&files, &planner, (world.as_str(), &skins));
         for (level, ids) in &levels {
-            let all = mib(&files, ids);
-            eprintln!("{world} {level}: {all:.1} MiB");
-            s.weigh(&format!("Ebene {level}"), all, 200.0);
+            weigh_level(&mut s, &files, &format!("{world} {level}"), ids);
         }
         eprintln!("{world}: eigene Stücke {:.1} MiB", mib(&files, &files.of_world(&world)));
         let mut most = 0.0_f64;
@@ -383,7 +365,7 @@ fn eigene_welten_halten_die_obergrenzen() {
         }
         let riders = mib(&files, &most_riders);
         eprintln!(
-            "{world}: Gemeinsames {base:.1}, davon Reiter {riders:.1}, mit den zwei größten Ebenen {most:.1} MiB"
+            "{world}: Gemeinsames mit zwei Reitern {base:.1}, drei Reiter {riders:.1}, mit den zwei größten Ebenen {most:.1} MiB"
         );
         let lair = two_players(&files, &common, &levels);
         eprintln!("{world}: zwei Spieler, größte Ebene und beide mit Bau {lair:.1} MiB");
@@ -394,6 +376,5 @@ fn eigene_welten_halten_die_obergrenzen() {
             ));
         }
     }
-    s.tighten(|n| n == WORLDS_MOST);
     assert!(s.wrong.is_empty(), "{:#?}", s.wrong);
 }

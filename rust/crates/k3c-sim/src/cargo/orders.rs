@@ -35,7 +35,7 @@ pub fn step_orders(isl: &mut Island, wi: usize, x: f64, speed: f64, dt: f64) {
             kind: KIND_CRATE.to_string(),
             id: o.resource.clone(),
             amount: o.units,
-            hp: 0.0,
+            ..CargoItem::default()
         };
         let index = isl.cargo.load.len() as i64;
         isl.cargo.load.push(item);

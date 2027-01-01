@@ -20,6 +20,8 @@ use crate::unit::archer::is_on_tower;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TargetKind {
     Player,
+    /// Begleiter von Spieler 3 oder 4 (B-1333).
+    Companion,
     Troop,
     Merchant,
     /// Mauer oder Tor.
@@ -36,6 +38,7 @@ impl TargetKind {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Player => "player",
+            Self::Companion => "companion",
             Self::Troop => "troop",
             Self::Merchant => "merchant",
             Self::Wall => "wall",
@@ -121,10 +124,13 @@ fn for_each_candidate(w: &World, r: &Reach, castle_radius: f64, mut f: impl FnMu
             });
         }
     }
+    crate::companion::targets(w)
+        .filter(|t| r.in_range(t.x))
+        .for_each(&mut f);
     let native = crate::state::links::values(w).native_rules;
     for t in &w.troops {
         let harmless = native && unarmed(t); // B-1489: Bürger ohne Werkzeug sind für Gegner uninteressant
-        if !t.is_wild() && !harmless && (r.ranged || !is_on_tower(w, t)) && r.in_range(t.x) {
+        if !t.is_wild() && !harmless && !t.hidden && (r.ranged || !is_on_tower(w, t)) && r.in_range(t.x) {
             f(Target {
                 id: t.id,
                 x: t.x,

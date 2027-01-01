@@ -1,0 +1,7 @@
+// Landschaft einer Welt ohne Bauten: bun landschaft.ts <welt> <zeit> <sonnex> <sonney> <aus>
+import { baue } from './szene';
+import { weltdatei } from './welt';
+const [welt, ton, sx, sy, aus] = process.argv.slice(2), datei = await weltdatei(welt);
+baue({ datei, ton, sonne: [Number(sx), Number(sy)], wald: (x) => Math.max(0, Math.min(1, (620 - x) / 300)), welt: ton === 'day' ? 900 : ton === 'night' ? 2400 : 0,
+  baeume: [{ row: 'front', x: 90, nr: 3 }, { row: 'front', x: 400, nr: 4 }, { row: 'mid', x: 250, nr: 2 }, { row: 'mid', x: 560, nr: 4 }, { row: 'deep', x: 160, nr: 2 }, { row: 'deep', x: 480, nr: 1 }, { row: 'lone', x: 830, nr: 1 }, { row: 'lone', x: 1250, nr: 2 }, { row: 'lone', x: 1690, nr: 4 }],
+  dinge: ['busch-1:680', 'fels-1:985', 'baumstumpf-1:1080', 'beerenbusch:1420', 'fels-2:1530', 'baumstumpf-2:1840'].map((q) => { const [n, x] = q.split(':'); return { id: `landschaft-${welt}/${n}`, bew: 'ruhe', x: Number(x), lage: 'hinten' as const, art: n.startsWith('b') && !n.includes('stumpf') ? 'leaf' as any : n.includes('stumpf') ? 'trunk' as any : 'bank' as any, reihe: n.startsWith('b') && !n.includes('stumpf') ? 'leaf' : 'stone' }; }), aus });

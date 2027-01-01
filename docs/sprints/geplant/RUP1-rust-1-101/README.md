@@ -6,9 +6,9 @@
 - **Reife:** Entwurf
 - **Tickets:** B-1568
 - **Start-Commit:** – (wird beim Aktivieren gesetzt: `git rev-parse --short origin/develop`)
-- **Spec:** Entwurf
+- **Spec:** freigegeben
 - **Revision:** 1
-- **Freigabe:** –
+- **Freigabe:** autonom, Claude (Entscheidung 🧑 2026-12-31)
 
 ## Ausgangslage
 
@@ -24,7 +24,7 @@ Entwicklung.
 
 ## Anforderungen
 
-B-1568 › Akzeptanzkriterien
+- B-1568 › Anforderungen
 
 ## Nicht-Ziele
 
@@ -47,11 +47,11 @@ nicht relevant
 
 ## Akzeptanzkriterien
 
-- **AC-01** `task check:diff` grün mit 1.101 (B-1568/AC-01).
+- **AC-01** `task check:diff` und `task build` laufen mit 1.101 grün (B-1568/AC-01).
 
 ## Offene Fragen
 
-Entscheidung, betroffener Umfang, wer entscheidet (🧑). Sonst `keine`. Blockierende Fragen verhindern die Freigabe.
+keine
 
 ## Sessions
 

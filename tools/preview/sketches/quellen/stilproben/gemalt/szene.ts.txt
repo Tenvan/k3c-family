@@ -1,0 +1,292 @@
+import { Bild, type RGB, type RGBA, zufall, fbm, rausch, hash2, klemme, mix, mix3, glatt, verlauf, hex, lege, weich, skaliere, helligkeit } from '../lib';
+import { strich, zug, halm, uebermale, reihe, laub, heller, mal } from './pinsel';
+import type { Tag } from './farben'; import { Strahlen, karte, fleck, balken, summe, type Karte } from './strahl';
+export const W = 1920, H = 1080, GEH = 626, UFER = 702;
+type P3 = [number, number, number];
+/** Die eine Lichtquelle der laufenden Szene: Strahlen je Tiefe. Wird von lichtplan() gesetzt, bevor gemalt wird. */
+export let ST: { tief: Strahlen; mitte: Strahlen; vorn: Strahlen } = null as any;
+/** Höhe der Quelle über dem Horizont, bestimmt die Schattenlänge. */
+const HORIZONT = 600; export const schattenzug = (P: Tag, x: number, h: number) => klemme(((x - P.sonne.x) / Math.max(90, HORIZONT - P.sonne.y)) * h * 0.55, -150, 150);
+/** Richtung von (x, y) zur Quelle, Länge 1. */
+export const zurSonne = (P: Tag, x: number, y: number): [number, number] => { const dx = P.sonne.x - x, dy = P.sonne.y - y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+
+export function himmelfarbe(P: Tag, x: number, y: number): RGB {
+  let c = verlauf(P.himmel, y / 640); const S = P.sonne, d = Math.hypot((x - S.x) * 0.6, (y - S.y) * (y < S.y ? 1.5 : 1));
+  c = mix3(c, S.hof, Math.exp(-((d / S.hofR) ** 1.25)) * 0.8); return mix3(c, S.farbe, Math.exp(-d / (S.r * 1.7)) * 0.75 * S.kern);
+}
+/** Dunstfarbe einer Ebene: zur Sonne hin heller. */
+const dunstf = (P: Tag, x: number, y: number): RGB => mix3(P.dunst, P.dunstSonne, Math.exp(-((Math.hypot(x - P.sonne.x, (y - P.sonne.y) * 0.7) / 420) ** 1.4)));
+
+function kamm(p: [number, number][], amp: number, seed: number): Float32Array {
+  const h = new Float32Array(W); let k = 0;
+  for (let x = 0; x < W; x++) { while (k < p.length - 2 && x > p[k + 1][0]) k++; const t = (x - p[k][0]) / (p[k + 1][0] - p[k][0]), g = mix(t, t * t * (3 - 2 * t), 0.35);
+    h[x] = mix(p[k][1], p[k + 1][1], g) + (fbm(x / 70, seed, 3, seed) - 0.5) * amp + (fbm(x / 13, seed, 3, seed + 9) - 0.5) * amp * 0.35; }
+  return h;
+}
+function nebel(P: Tag, z: Bild, yc: number, hoehe: number, deck: number, seed: number, xm: (x: number) => number = () => 1, farbe?: (x: number, y: number) => RGB): void {
+  for (let y = Math.max(0, Math.floor(yc - hoehe * 2.4)); y < Math.min(z.h, yc + hoehe * 2.4); y++) { const g = Math.exp(-(((y - yc) / hoehe) ** 2)); for (let x = 0; x < z.w; x++) {
+    const m = xm(x); if (m <= 0) continue; const n = fbm(x / 210 + fbm(x / 90, y / 40, 2, seed + 3), y / 34, 4, seed); const a = klemme(g * deck * m * glatt(0.15, 0.85, n) * 1.35 * P.nebelK, 0, 0.96); if (a < 0.004) continue;
+    const c = farbe ? farbe(x, y) : dunstf(P, x, y), i = (y * z.w + x) * 4, r = 1 - a; z.d[i] = c[0] * a + z.d[i] * r; z.d[i + 1] = c[1] * a + z.d[i + 1] * r; z.d[i + 2] = c[2] * a + z.d[i + 2] * r;
+  } }
+}
+
+// ---------- Himmel ----------
+interface Bank { x: number; y: number; b: number; h: number; seed: number; k?: number; deck?: number }
+function wolken(P: Tag, z: Bild, bank: Bank[]): void {
+  for (const q of bank) {
+    const r = zufall(q.seed), N = Math.round(26 + q.b / 12), pf: [number, number, number, number][] = [];
+    for (let i = 0; i < N; i++) { const t = r() * 2 - 1, pr = (1 - Math.abs(t) ** 1.7) * (0.55 + 0.75 * rausch(t * 2.4 + 9, q.seed, q.seed)); const ra = q.h * (0.16 + 0.34 * r()) * (0.35 + pr); pf.push([q.x + t * q.b, q.y - r() * q.h * pr * 0.9, ra * (1.5 + r() * 1.1), ra]); }
+    const x0 = Math.max(0, Math.floor(q.x - q.b * 1.25)), x1 = Math.min(W, Math.ceil(q.x + q.b * 1.25)), y0 = Math.max(0, Math.floor(q.y - q.h * 1.6)), y1 = Math.min(640, Math.ceil(q.y + q.h * 0.7)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) continue;
+    const F = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x + x0 + (fbm((x + x0) / 60, (y + y0) / 30, 3, q.seed) - 0.5) * 46 + (rausch((x + x0) / 11, (y + y0) / 9, 5) - 0.5) * 9, Y = y + y0 + (fbm((x + x0) / 46, (y + y0) / 22, 3, q.seed + 4) - 0.5) * 26 + (rausch((x + x0) / 9, (y + y0) / 8, 6) - 0.5) * 6;
+      let s = 0; for (const p of pf) { const dx = (X - p[0]) / p[2], dy = (Y - p[1]) / p[3]; const e = 1 - dx * dx - dy * dy * (Y > p[1] ? 2.2 : 1); if (e > 0) { const v = Math.sqrt(e) * p[3]; s = s > v ? s + v * 0.12 : v + s * 0.12; } } F[y * w + x] = s; }
+    const e = new Bild(w, h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, s = F[i]; if (s <= 0) continue; const gx = (F[i - 1] - F[i + 1]), gy = (F[i - w] - F[i + w]), n = 1 / Math.sqrt(gx * gx + gy * gy + 1.1);
+      const X = x + x0, Y = y + y0; let lx = P.sonne.x - X, ly = (P.sonne.y - Y) * 1.6; const L = Math.hypot(lx, ly) || 1; lx /= L; ly /= L; const nah = Math.exp(-(((L / 620)) ** 1.3));
+      const li = (gx * lx + gy * ly) * n; const dick = klemme(s / (q.h * 0.42)); let t = 0.3 + li * 0.42 + nah * 0.34 - dick * 0.2 + (1 - klemme(s / 9)) * nah * 0.3 + (q.k ?? 0); t += (fbm(X / 26, Y / 14, 3, 8) - 0.5) * 0.22;
+      const c = reihe(P.wolke, t); const a = glatt(0, 7 + q.h * 0.08, s) * P.wolkeDeck * (q.deck ?? 1), k = i * 4; e.d[k] = c[0] * a; e.d[k + 1] = c[1] * a; e.d[k + 2] = c[2] * a; e.d[k + 3] = a; }
+    const wf = (x: number, y: number) => { const i = klemme(y | 0, 2, h - 3) * w + klemme(x | 0, 2, w - 3); const gx = F[i + 2] - F[i - 2], gy = F[i + 2 * w] - F[i - 2 * w]; return Math.hypot(gx, gy) < 0.4 ? 0 : Math.atan2(gx, -gy) * 1; };
+    let g = uebermale(e, { abstand: 6, l: 13, b: 3.6, winkel: wf, dreh: 0.4, seed: q.seed, deck: 0.62, ton: 0.035, kr: 0.9, var: 0.08 }); g = uebermale(g, { abstand: 5, l: 7, b: 1.7, winkel: wf, dreh: 0.6, seed: q.seed + 1, deck: 0.45, ton: 0.05, kr: 0.9, var: 0.08 }); lege(z, g, x0, y0);
+  }
+}
+export function himmel(P: Tag, bank: Bank[], extra?: (z: Bild) => void): Bild {
+  let z = new Bild(W, H).fuelle((x, y) => { const c = himmelfarbe(P, x, Math.min(y, 640)); return [c[0], c[1], c[2], 1]; });
+  const w = (x: number, y: number) => { const d = Math.hypot(x - P.sonne.x, y - P.sonne.y), k = Math.exp(-((d / 190) ** 2)) * 0.75, a = Math.atan2(x - P.sonne.x, -(y - P.sonne.y)), s = -0.32 + (fbm(x / 340, y / 170, 3, 4) - 0.5) * 1.9 + x / 7000; return Math.atan2(Math.sin(2 * s) * (1 - k) + Math.sin(2 * a) * k, Math.cos(2 * s) * (1 - k) + Math.cos(2 * a) * k) / 2; };
+  z = uebermale(z, { abstand: 15, l: 58, b: 9, winkel: w, dreh: 0.3, seed: 3, deck: 0.55, ton: 0.03, var: 0.05, kr: 0.5, y1: 640 });
+  z = uebermale(z, { abstand: 13, l: 30, b: 4, winkel: w, dreh: 0.4, seed: 4, deck: 0.34, ton: 0.045, var: 0.06, kr: 0.6, y1: 640 });
+  extra?.(z);
+  const S = P.sonne; for (let y = Math.floor(S.y - S.r - 2); y <= S.y + S.r + 2; y++) for (let x = Math.floor(S.x - S.r - 2); x <= S.x + S.r + 2; x++) { const wi = Math.atan2(y - S.y, x - S.x), rr = S.r * (0.955 + 0.08 * fbm(Math.cos(wi) * 3.2 + 4, Math.sin(wi) * 3.2 + 4, 3, 2)); const a = klemme((rr - Math.hypot(x + 0.5 - S.x, y + 0.5 - S.y)) * 0.55 + 0.5); if (a > 0) z.punkt(x, y, scheibe(P, x, y), a); }
+  { const q = zufall(17); for (let i = 0; i < 40; i++) { const wi = q() * 6.283, d = S.r * (0.88 + q() * 0.09); strich(z, S.x + Math.cos(wi) * d, S.y + Math.sin(wi) * d, wi + 1.57, S.r * (0.1 + q() * 0.14), 1.4 + q() * 1.6, scheibe(P, S.x + Math.cos(wi) * S.r * 0.8, S.y + Math.sin(wi) * S.r * 0.8), 0.55, i, { kr: -0.2 }); }
+    if (P.name === 'nacht') for (const [u, v, l, b, w2] of [[-0.3, -0.34, 0.26, 0.17, 0.4], [-0.1, -0.5, 0.2, 0.1, -0.2], [0.22, -0.18, 0.2, 0.14, 0.9], [0.02, 0.02, 0.13, 0.08, 0.2], [-0.46, 0.06, 0.17, 0.22, 1.3], [-0.24, 0.3, 0.22, 0.12, 0.3], [0.36, 0.2, 0.12, 0.09, -0.5], [0.16, 0.52, 0.16, 0.08, 0.1], [0.5, -0.32, 0.09, 0.07, 0.6]] as const) for (let i = 0; i < 5; i++) strich(z, S.x + (u + (q() - 0.5) * 0.1) * S.r, S.y + (v + (q() - 0.5) * 0.08) * S.r, w2 + (q() - 0.5) * 0.5, l * S.r * (0.7 + q() * 0.5), b * S.r * (0.6 + q() * 0.5), mix3(S.farbe, hex('#7d9aa6'), 0.5 + q() * 0.25), 0.2, i, { form: i % 2 ? 2 : 1, var: 0.05 }); }
+  wolken(P, z, bank); return z;
+}
+function scheibe(P: Tag, x: number, y: number): RGB {
+  if (P.name !== 'nacht') return P.sonne.farbe; const S = P.sonne, u = (x - S.x) / S.r, v = (y - S.y) / S.r; const k = 1 - 0.16 * (u * u + v * v) - 0.05 * fbm(u * 4, v * 2, 2, 5); return heller(S.farbe, k);
+}
+
+// ---------- Berge und ferne Wälder ----------
+function berge(P: Tag, spitzen: [number, number][], amp: number, f: RGB[], seed: number, tiefe: number, dn: number, art: { l: number; b: number }): Bild {
+  const h = kamm(spitzen, amp, seed), z = new Bild(W, H), r = zufall(seed); const gip: { x: number; y: number }[] = [];
+  for (let x = 6; x < W - 6; x++) { let ok = true; for (let k = -26; k <= 26 && ok; k++) if (h[klemme(x + k, 0, W - 1)] < h[x]) ok = false; if (ok) gip.push({ x, y: h[x] }); }
+  const WF = new Float32Array(W * 642);
+  z.fuelle((x, y) => { const d = y + 0.5 - h[x]; if (d < 0 || y > 640) return null; const a = klemme(d);
+    // Grat je Gipfel: links und rechts davon Licht- und Schattenseite, dazu Rippen
+    let b = 1e9, seite = 0; for (const g of gip) { const zz = (fbm(y / 26, g.x, 3, seed) - 0.5) * (y - g.y) * 1.1, dx = x - g.x - zz, q = Math.abs(dx) + Math.max(0, g.y - y) * 9; if (q < b) { b = q; seite = dx; } }
+    const rip = fbm((x + Math.sign(seite) * -(y - h[x]) * 0.75) / 23, y / 95, 3, seed + 2) - 0.5; const zu = klemme((P.sonne.x - x) / 90, -1, 1); const nr = fbm((x + Math.sign(seite) * -(y - h[x]) * 0.75) / 23 + 0.12, y / 95, 3, seed + 2) - 0.5 - rip; WF[y * W + x] = klemme(seite / 12, -1, 1) * (0.62 + 0.4 * rip) + klemme(nr * 5, -0.35, 0.35); let t = 0.4 + klemme(seite * zu / 16, -1, 1) * 0.24 + rip * 0.55 + klemme(nr * zu * 5, -0.3, 0.3) * 0.7; t += Math.exp(-d / 5) * 0.16;
+    const nah = Math.exp(-((Math.abs(x - P.sonne.x) / 430) ** 1.5)); t += nah * 0.2;
+    let c = reihe(f, t); c = mix3(c, dunstf(P, x, y), klemme(dn + (1 - dn) * glatt(0, tiefe, d) * 0.92 + nah * 0.12, 0, 0.97)); return [c[0], c[1], c[2], a]; });
+  const wf = (x: number, y: number) => WF[(y | 0) * W + (x | 0)];
+  let g = uebermale(z, { abstand: 6, l: art.l, b: art.b, winkel: wf, dreh: 0.16, seed, deck: 0.6, ton: 0.028, sperre: true, var: 0.06, kr: 0.25 }); g = uebermale(g, { abstand: 8, l: art.l * 0.6, b: art.b * 0.5, winkel: wf, dreh: 0.2, seed: seed + 1, deck: 0.45, ton: 0.05, sperre: true, var: 0.08, kr: 0.25 }); void r; return g;
+}
+function tanne(m: Bild, x: number, y: number, h: number, br: number, f: RGB[], lx: number, seed: number): void {
+  const gross = h > 75, r = zufall(seed), n = Math.max(8, Math.round(h / (gross ? 1.5 : 2.1))), schief = (r() - 0.5) * h * 0.05, luecke = r() * 6; zug(m, [[x, y, Math.max(0.7, h * 0.016)], [x + schief, y - h, 0.35]], () => f[0]);
+  for (let i = 0; i < n; i++) { const t = (i + r() * 0.6) / n, w = br * (1 - t) ** 0.92 * (0.62 + 0.62 * rausch(t * 9, luecke, seed)) + 0.6, yy = y - h * (0.07 + t * 0.9), X = x + schief * t;
+    for (const s of [-1, 1]) for (let k = 0; k < (gross ? 6 : 3); k++) { const q = gross ? 0.2 + r() * 0.8 : 0.5 + r() * 0.5, spitze = k % 3 === 2, li = klemme(0.1 + (r() - 0.45) * 0.2 + s * lx * 0.1 + (spitze ? 0.16 + 0.3 * klemme(s * lx) : 0) + t * 0.1); const wi = 0.3 + r() * 0.4 - t * 0.25, L = Math.min(w * (spitze ? 0.3 : 0.55) * q, 13), d = spitze ? w * 0.82 * q : L; strich(m, X + s * Math.cos(wi) * d, yy + Math.sin(wi) * d, s > 0 ? wi : Math.PI - wi, L + 0.8, Math.min(2.1, Math.max(0.65, h * 0.013 + r() * 0.5)), reihe(f, li), 0.95, seed + i * 7 + k, { form: 1, var: 0.2 }); }
+    if (gross) for (let k = 0; k < 3; k++) { const wi = 1.57 + (r() - 0.5) * 1.5; strich(m, X + (r() - 0.5) * w * 0.35, yy + r() * 3, wi, Math.min(w * 0.4, 9), 1.7, reihe(f, klemme(0.12 + r() * 0.2 + lx * (r() - 0.5) * 0.2)), 0.9, seed + i * 11 + k, { form: 1, var: 0.2 }); } }
+}
+function rundbaum(m: Bild, x: number, y: number, h: number, f: RGB[], lx: number, ly: number, seed: number): void {
+  const r = zufall(seed); zug(m, [[x, y, h * 0.035 + 0.5], [x + (r() - 0.5) * 4, y - h * 0.5, h * 0.02 + 0.4]], () => f[0]); const n = 3 + ((r() * 3) | 0);
+  for (let i = 0; i < n; i++) laub(m, x + (r() - 0.5) * h * 0.5, y - h * (0.42 + 0.42 * i / n + r() * 0.08), h * (0.24 + r() * 0.1), h * (0.18 + r() * 0.07), 30 + h * 2.2, Math.max(1.6, h * 0.05), lx, ly, f, seed + i * 31, { hell: 0.85 });
+}
+function waldkamm(P: Tag, p: [number, number][], amp: number, hoehe: number, dicht: number, F: RGB[], seed: number, dn: number, tiefe: number, o: { ruhe: number; hoch?: (x: number) => number } = { ruhe: 0 }): Bild {
+  const f = F.map((c, i) => mix3(c, F[1], i > 1 ? o.ruhe : o.ruhe * 0.4)) as RGB[], h = kamm(p, amp, seed), z = new Bild(W, H), r = zufall(seed); const L: [number, number][] = [];
+  const reihen = 4; for (let q = 0; q < reihen; q++) for (let x = -20; x < W + 20; x += (hoehe * 0.34 / dicht) * (0.5 + r())) L.push([x, h[klemme(x | 0, 0, W - 1)] + q * hoehe * 0.34 + (r() - 0.5) * 5]);
+  z.fuelle((x, y) => { const d = y - h[x] - 3; if (d < 0 || y > 640) return null; const c = reihe(f, 0.1 + 0.25 * fbm(x / 22, y / 12, 3, seed)); return [c[0], c[1], c[2], klemme(d)]; });
+  for (const [x, y] of L) { const art = fbm(x / 130, 3, 2, seed + 7), gruppe = fbm(x / 62, y / 60, 2, seed + 21), k = hoehe * (0.3 + 1.25 * glatt(0.3, 0.72, gruppe) + r() * 0.35) * (o.hoch?.(x) ?? 1), lx = klemme((P.sonne.x - x) / 160, -1, 1), nah = Math.exp(-((Math.abs(x - P.sonne.x) / 420) ** 1.5)); const ff = f.map((c, i) => mix3(c, f[Math.min(f.length - 1, i + 1)], nah * 0.3)) as RGB[]; if (gruppe < 0.36 || k < 5) continue;
+    if (art + (r() - 0.5) * 0.3 < 0.53) tanne(z, x, y + 4, k * (1.05 + 0.4 * r()), k * (0.27 + 0.1 * r()), ff, lx, (x * 13 + y) | 0); else rundbaum(z, x, y + 4, k * 0.85, ff, lx, -0.5, (x * 17 + y) | 0); }
+  for (let y = 0; y < 641; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, a = z.d[i + 3]; if (a <= 0) continue; const d = y - h[x] + hoehe * 0.4, c = dunstf(P, x, y), k = klemme(dn + (1 - dn) * glatt(hoehe * 0.2, tiefe, d) * 0.95, 0, 0.97) * a, n = 1 - k / a; z.d[i] = z.d[i] * n + c[0] * k; z.d[i + 1] = z.d[i + 1] * n + c[1] * k; z.d[i + 2] = z.d[i + 2] * n + c[2] * k; }
+  return z;
+}
+function fernburg(P: Tag, z: Bild, cx: number, by: number, s: number, dn: number): [number, number][] {
+  const b = new Bild(W, H), licht: [number, number][] = [], f = P.burg, lr = Math.sign(P.sonne.x - cx) || 1;
+  const wand = (x: number, w: number, oben: number, zin = true) => { const x0 = cx + x * s - w * s / 2, y0 = by - oben * s; for (let y = Math.floor(y0); y < by + 26; y++) for (let i = 0; i < w * s; i++) { const u = i / (w * s) * 2 - 1; if (zin && y < y0 + 3 * s && ((i / (2.6 * s)) | 0) % 2) continue; const t = klemme(0.24 + u * lr * 0.2 + glatt(0.62, 1, u * lr) * 0.5 + (fbm((x0 + i) / 5, y / 4, 2, 3) - 0.5) * 0.3); b.punkt(x0 + i, y, reihe(f, t)); } };
+  const dach = (x: number, w: number, unten: number, h: number) => { const X = cx + x * s, Y = by - unten * s; for (let j = 0; j < h * s; j++) { const t = j / (h * s), hw = (w * s / 2) * t ** 0.86 + 0.3; for (let i = Math.floor(-hw); i <= hw; i++) { const u = i / (hw + 0.5); b.punkt(X + i, Y - h * s + j, mal(reihe(f, 0.12 + u * lr * 0.16 + glatt(0.5, 1, u * lr) * 0.5), [0.86, 0.84, 0.9]), klemme(hw - Math.abs(i) + 0.6)); } } };
+  const fen = (x: number, y: number) => licht.push([cx + x * s, by - y * s]);
+  wand(-4, 128, 20); wand(-62, 17, 34); wand(62, 19, 30, false); dach(62, 24, 30, 13); wand(16, 58, 34); wand(4, 34, 70); wand(17, 11, 88, false); dach(17, 15, 88, 17); wand(-30, 21, 52, false); dach(-30, 27, 52, 21); wand(40, 15, 50, false); dach(40, 20, 50, 16); wand(-12, 24, 28);
+  fen(0, 56); fen(8, 56); fen(-30, 42); fen(40, 40); fen(-12, 16); fen(27, 20); fen(-60, 22); fen(17, 78);
+  for (const [x, h] of [[17, 104], [-30, 72]] as const) { const X = cx + x * s, Y = by - h * s; zug(b, [[X, Y, 0.6], [X, Y - 9, 0.5]], () => f[0]); zug(b, [[X, Y - 7, 2.2], [X - 6, Y - 6, 1.6], [X - 12, Y - 4, 0.3]], () => mal(P.saum, [0.62, 0.42, 0.38])); }
+  let g = uebermale(b, { abstand: 3, l: 5, b: 1.7, winkel: () => 1.5, dreh: 0.4, seed: 5, deck: 0.6, ton: 0.07, sperre: true, x0: cx - 200, x1: cx + 200, y0: by - 240, y1: by + 30 });
+  for (let i = 0; i < g.d.length; i += 4) { const a = g.d[i + 3]; if (a <= 0) continue; const x = (i / 4) % W, y = (i / 4 / W) | 0, c = dunstf(P, x, y), k = klemme(dn + glatt(by - 40 * s, by + 14, y) * 0.5) * a; const n = 1 - k / a; g.d[i] = g.d[i] * n + c[0] * k; g.d[i + 1] = g.d[i + 1] * n + c[1] * k; g.d[i + 2] = g.d[i + 2] * n + c[2] * k; }
+  lege(z, g, 0, 0); for (const [x, y] of licht) { strich(z, x, y, 1.57, 2.6 * s * 0.8, 1.1 * s * 0.8, P.fenster, 0.95, 3, { form: 2, var: 0 }); } return licht;
+}
+
+// ---------- Alter Wald ----------
+interface Stamm { x: number; b: number; y0: number; y1: number; n: number; seed: number; f: RGB[]; saum: number; dunst: number; wurzel?: number; aeste?: [number, number, number, number][] }
+function stammform(q: Stamm) {
+  const r = zufall(q.seed), hoehe = q.y0 - q.y1; const mitte = (y: number) => { const t = (q.y0 - y) / hoehe; return q.x + q.n * t * t + (fbm(t * 2.6, q.seed, 3, q.seed) - 0.5) * Math.min(q.b, 60) * 0.8 * Math.min(1, t * 3); };
+  const halb = (y: number) => { const t = (q.y0 - y) / hoehe; return q.b / 2 * (1 - 0.34 * t) * (1 + (fbm(t * 9, 3, 2, q.seed + 1) - 0.5) * 0.3) + q.b * 0.55 * Math.exp(-(q.y0 - y) / (q.b * 0.36)) ; };
+  const zweige: { p: P3[]; e: P3[][]; s: number }[] = []; const ast = (y: number, s: number, l: number, st: number) => { const X = mitte(y), p: P3[] = [], w = q.b * st; let wi = s > 0 ? -0.9 : -Math.PI + 0.9, x = X, yy = y; const n = 14; for (let i = 0; i <= n; i++) { p.push([x, yy, w * (1 - i / n) ** 0.8 + 0.6]); wi += (r() - 0.5) * 0.45 + s * 0.05; x += Math.cos(wi) * l / n; yy += Math.sin(wi) * l / n; } const E: P3[][] = []; zweige.push({ p, e: E, s });
+    for (let k = 0; k < 3; k++) { const j = 5 + ((r() * 7) | 0), a = p[j], e: P3[] = []; let v = (s > 0 ? -0.5 : -2.6) + (r() - 0.5) * 1.6, ax = a[0], ay = a[1]; for (let i = 0; i < 8; i++) { e.push([ax, ay, a[2] * 0.6 * (1 - i / 8) + 0.4]); v += (r() - 0.5) * 0.5; ax += Math.cos(v) * l / 26; ay += Math.sin(v) * l / 26; } E.push(e); } };
+  for (const a of q.aeste ?? []) ast(...a); return { r, hoehe, mitte, halb, zweige };
+}
+/** Trägt Stamm und Äste in die Verdeckungskarte ein. */
+function verdecke(k: Karte, q: Stamm): void { const f = stammform(q); for (let y = 0; y < Math.min(q.y0 + 4, 700); y += 2) { const c = f.mitte(y), h = f.halb(Math.min(y, q.y0)); balken(k, y, c - h, c + h, 1); } for (const z of f.zweige) for (const l of [z.p, ...z.e]) for (const [x, y, w] of l) fleck(k, x, y, w + 3, w + 1.5, 0.9); }
+function stamm(P: Tag, z: Bild, q: Stamm, L?: Strahlen): void {
+  const m = new Bild(W, H), { r, hoehe, mitte, halb, zweige } = stammform(q), sy = zurSonne(P, q.x, 300)[1];
+  for (const { p, e, s } of zweige) { zug(m, p, (t) => reihe(q.f, 0.16 + 0.1 * t + (s > 0 ? 0.12 : 0))); const oben = p.map(([a, b, c]) => [a + c * 0.45, b + c * 0.45 * sy, c * 0.3] as P3); if (q.saum > 0.2) zug(m, oben, () => reihe(q.f, 0.62), 0.5 * q.saum); for (const l of e) zug(m, l, () => reihe(q.f, 0.15)); }
+  const wz = q.wurzel ?? 0; for (let i = 0; i < wz; i++) { const s = i % 2 ? 1 : -1, l = q.b * (0.6 + r() * 0.9), p: P3[] = []; for (let k = 0; k <= 9; k++) { const t = k / 9; p.push([q.x + s * (q.b * 0.32 + l * t), q.y0 - q.b * 0.3 * (1 - t) ** 2 + 3 + Math.sin(t * 5 + i) * 2.4 + t * 6 * r(), q.b * 0.13 * (1 - t) ** 0.7 + 0.7]); } zug(m, p, (t) => reihe(q.f, 0.12 + (s > 0 ? 0.22 : 0.04) * (1 - t))); }
+  for (let y = Math.max(0, Math.floor(q.y1)); y < q.y0 + 4; y++) { const c = mitte(y), h = halb(Math.min(y, q.y0)); for (let x = Math.max(0, Math.floor(c - h - 1)); x <= Math.min(W - 1, c + h + 1); x++) {
+    const v = (x + 0.5 - c) / h; const a = klemme((1 - Math.abs(v)) * h + 0.5); if (a <= 0) continue; const w = Math.asin(klemme(v, -1, 1));
+    const riss = Math.abs(fbm(w * 5 + (fbm(y / 46, w * 2, 3, q.seed) - 0.5) * 3.2, y / 74, 3, q.seed + 3) - 0.5) * 2, fein = fbm(w * 15, y / 17, 2, q.seed + 5);
+    let t = 0.25 + v * 0.13 + (fein - 0.5) * 0.24 - (1 - glatt(0.02, 0.24, riss)) * 0.26 + glatt(0.25, 0.6, riss) * 0.1; const rand = glatt(0.5, 0.96, v + (fein - 0.5) * 0.3 + (riss - 0.3) * 0.3); const li = L ? L.lies(x, y) : 0.5, fr = L ? L.schatten(x + 6, y) : 1; t += rand * (0.2 + 0.24 * fr + 0.42 * li) * q.saum; t += glatt(-0.72, -1, v) * 0.1; if (L) t += li * (0.3 + 0.2 * v) * q.saum * (0.75 + 0.5 * fein);
+    const f = reihe(q.f, t); m.punkt(x, y, f, a); } }
+  const wf = (x: number, y: number) => Math.PI / 2 + (mitte(y - 8) - mitte(y + 8)) / -16 + (rausch(x / 7, y / 30, q.seed) - 0.5) * 0.5; const bb = klemme(q.b / 26, 0.7, 3);
+  const g = uebermale(m, { abstand: 3 + bb * 1.6, l: 7 + bb * 5, b: bb, winkel: wf, dreh: 0.22, seed: q.seed, deck: 0.6, ton: 0.1, sperre: true, x0: q.x - q.b * 2 - Math.abs(q.n), x1: q.x + q.b * 2 + Math.abs(q.n), y1: q.y0 + 10 });
+  // Moos an der Wetterseite und auf den Wurzeln
+  if (q.b > 40) for (let i = 0; i < q.b * 60; i++) { const y = q.y0 + 2 - r() ** 1.5 * hoehe * 0.8, v = -1 + r() ** 1.25 * 1.75, x = mitte(y) + v * halb(y) * 0.98; const fl = fbm(x / 22, y / 46, 4, q.seed + 8) - (v + 1) * 0.07 - (q.y0 - y) / hoehe * 0.16; if (fl < 0.4) continue; const k = klemme((fl - 0.4) * 5); strich(g, x, y, 1.1 + r() * 0.95, 2 + r() * 2.6, 0.8 + r() * 0.7, reihe(P.moos, 0.05 + k * 0.2 + r() * 0.16 + klemme(v) * 0.42 * q.saum), 0.35 + 0.4 * k, i, { form: 2, sperre: true }); }
+  if (q.dunst > 0) for (let i = 0; i < g.d.length; i += 4) { const a = g.d[i + 3]; if (a <= 0) continue; const x = (i / 4) % W, y = (i / 4 / W) | 0, c = waldlicht(P, x, y), k = q.dunst * a, n = 1 - q.dunst; g.d[i] = g.d[i] * n + c[0] * k; g.d[i + 1] = g.d[i + 1] * n + c[1] * k; g.d[i + 2] = g.d[i + 2] * n + c[2] * k; }
+  lege(z, g, 0, 0);
+}
+/** Licht im Wald: vom tiefen Dunkel links zum Glühen am Waldrand rechts. */
+const waldlicht = (P: Tag, x: number, y: number): RGB => reihe(P.tief, glatt(-60, 780, x) * 0.95 - Math.abs(y - P.sonne.y - (P.sonne.x - x) * 0.22) / 1700 + 0.1 + (fbm(x / 120, y / 90, 3, 31) - 0.5) * 0.2);
+const waldmaske = (x: number, y: number) => 1 - glatt(560, 760, x + (fbm(x / 60, y / 60, 3, 5) - 0.5) * 160 + Math.max(0, y - 380) * 0.35 - Math.max(0, 200 - y) * 0.25);
+
+function kronenballen(n: number, seed: number, xM: number, yM: number) { const r = zufall(seed), B: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) { const x = -60 + r() ** 0.9 * (xM + 60); const tiefe = yM * (1 - glatt(xM * 0.62, xM * 1.06, x) * 0.82) * (0.45 + 1.1 * fbm(x / 95, seed, 2, seed)); B.push([x, r() ** 0.8 * tiefe - 24, 34 + r() * 48]); }
+  B.sort((a, b) => a[1] - b[1]); B.reverse(); return { r, B }; }
+function krone(P: Tag, z: Bild, dn: number, n: number, seed: number, xM: number, yM: number, gr: number, hell: number): void {
+  const m = new Bild(W, H), { r, B } = kronenballen(n, seed, xM, yM);
+  for (const [x, y, s] of B) laub(m, x, y, s * 1.35, s * 0.78, Math.round(s * s * 0.36 / (gr / 5) ** 1.4), gr, zurSonne(P, x, y)[0] * 0.9, klemme(zurSonne(P, x, y)[1], -0.6, 0.25), P.laub, (x * 7 + y * 3) | 0, { hell: hell * (0.55 + 0.6 * glatt(60, xM, x) + 0.12 * r()), haengt: 0.75 });
+  for (let i = 0; i < n * 1.4; i++) { const x = r() * xM * 1.02, y = r() ** 0.8 * yM * 1.05, k = glatt(-100, xM, x) * (1 - y / yM * 0.3); if (r() > k * 0.8 || fbm(x / 50, y / 50, 2, seed + 40) < 0.5) continue; const s = 1.4 + r() * 3.2, j = ((y | 0) * W + (x | 0)) * 4; if (!(m.d[j + 3] > 0.5)) continue; for (let q = 0; q < 3; q++) strich(m, x + (r() - 0.5) * s * 3, y + (r() - 0.5) * s * 3, r() * 3, s * (0.6 + r()), s * 0.55, mix3(P.laub[5], P.sonne.farbe, 0.3), 0.55 * k * hell, i, { form: 2, var: 0 }); }
+  if (dn > 0) for (let i = 0; i < m.d.length; i += 4) { const a = m.d[i + 3]; if (a <= 0) continue; const x = (i / 4) % W, y = (i / 4 / W) | 0, c = waldlicht(P, x, y), k = dn * a, q = 1 - dn; m.d[i] = m.d[i] * q + c[0] * k; m.d[i + 1] = m.d[i + 1] * q + c[1] * k; m.d[i + 2] = m.d[i + 2] * q + c[2] * k; }
+  lege(z, m, 0, 0);
+}
+function busch(P: Tag, z: Bild, x: number, y: number, b: number, h: number, seed: number, hell: number, f = P.laub, gr = 5, lx = 0.8): void {
+  const r = zufall(seed), n = Math.round(3 + b / 26); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * 2 - 1, s = h * (0.42 + 0.3 * r()) * (1 - t * t * 0.45); laub(z, x + t * b * 0.5, y - s * 0.6, b / n * 1.15, s, Math.round(b / n * s * 0.42), gr, lx, -0.7, f, seed + i * 13, { hell, haengt: -0.5 }); }
+}
+function farn(z: Bild, x: number, y: number, h: number, f: RGB[], hell: number, seed: number): void {
+  const r = zufall(seed), n = 6 + ((r() * 4) | 0); for (let i = 0; i < n; i++) { const s = (i / (n - 1) * 2 - 1) * (0.9 + r() * 0.2), L = h * (0.75 + r() * 0.45), N = 13; let px = x, py = y;
+    for (let k = 1; k <= N; k++) { const t = k / N, qx = x + s * L * 0.95 * t, qy = y - L * (t * 0.95 - t * t * (0.25 + 0.55 * Math.abs(s))); const wi = Math.atan2(qy - py, qx - px); zug(z, [[px, py, 0.8], [qx, qy, 0.6]], () => reihe(f, 0.2)); const bl = L * 0.24 * Math.sin(Math.PI * (0.12 + t * 0.86)); for (const e of [-1, 1]) strich(z, qx + Math.cos(wi + e * 1.15) * bl * 0.6, qy + Math.sin(wi + e * 1.15) * bl * 0.6, wi + e * 1.1, bl * 0.62 + 0.6, Math.max(0.7, bl * 0.11), reihe(f, klemme((0.1 + t * 0.3 + (e * (s > 0 ? -1 : 1) > 0 ? 0.12 : 0) + r() * 0.12) * hell)), 0.95, k, { form: 1 }); px = qx; py = qy; } }
+}
+
+// ---------- Boden ----------
+/** Sonne am Boden: Waldschatten links, volles Licht am Waldrand. */
+let bodenstrahl = new Float32Array(W); const bodenlicht = (x: number) => 0.17 + 0.5 * bodenstrahl[klemme(x | 0, 0, W - 1)] + 0.72 * glatt(430, 800, x) - 0.24 * glatt(1430, 1860, x) + 0.3 * Math.exp(-(((x - 850) / 120) ** 2)) - 0.12 * Math.exp(-(((x - 1060) / 70) ** 2));
+/** Uferkante (Grasnarbe) und Wasserlinie in langen Schwüngen; Buchten mit Kies. */
+const sanft = (h: Float32Array): Float32Array => { let a = h; for (let k = 0; k < 2; k++) { const b = new Float32Array(W); for (let x = 0; x < W; x++) { let q = 0; for (let i = -28; i <= 28; i++) q += a[klemme(x + i, 0, W - 1)]; b[x] = q / 57; } a = b; } return a.map((v, x) => v + (fbm(x / 24, 9, 2, 3) - 0.5) * 3); };
+export const NARBE = sanft(kamm([[-20, 640], [170, 650], [390, 636], [590, 646], [770, 635], [960, 647], [1120, 638], [1265, 651], [1420, 636], [1610, 648], [1790, 637], [1940, 644]], 5, 61));
+export const LINIE = sanft(kamm([[-20, 700], [160, 713], [360, 697], [590, 676], [780, 693], [960, 706], [1110, 694], [1265, 674], [1430, 693], [1610, 710], [1790, 692], [1940, 702]], 4, 62));
+const bucht = (x: number) => Math.max(Math.exp(-(((x - 1265) / 88) ** 2)), 0.85 * Math.exp(-(((x - 590) / 70) ** 2)));
+function wiese(P: Tag, z: Bild): void {
+  const m = new Bild(W, H), r = zufall(91), h = kamm([[-20, 588], [300, 584], [620, 590], [900, 596], [1250, 600], [1500, 594], [1940, 584]], 10, 21);
+  m.fuelle((x, y) => { const d = y - h[x]; if (d < 0 || y > 672) return null; const t = 0.14 + 0.36 * bodenlicht(x) * (1 - d / 90) + (fbm(x / 40, y / 7, 3, 6) - 0.5) * 0.3; const c = reihe(P.gras, t); return [c[0], c[1], c[2], klemme(d / 2)]; });
+  for (let i = 0; i < 9000; i++) { const x = r() * W, t = r(), y = h[x | 0] + 2 + t * (NARBE[x | 0] + 4 - h[x | 0]), bl = bodenlicht(x), fl = fbm(x / 60, y / 14, 3, 17); const hh = (5 + 9 * t) * (0.6 + r() * 0.8), n = (r() - 0.45) * 8, k = klemme(0.08 + bl * (0.16 + 0.5 * fl) + r() * 0.12); if (r() < 0.55) halm(m, x, y, hh, n, 0.8 + t * 0.7, (u) => reihe(P.gras, k * (0.45 + 0.75 * u) + u * bl * 0.12), 0.9); else strich(m, x, y, (r() - 0.5) * 0.3, 5 + r() * 13, 1.2 + r() * 1.4, reihe(P.gras, k * 0.9), 0.6, i); }
+  lege(z, m, 0, 0);
+}
+function ufer(P: Tag, z: Bild): void {
+  const m = new Bild(W, H), r = zufall(55), ob = NARBE, un = LINIE, sand = P.stein.map((c, i) => mix3(c, P.erde[Math.min(4, i)], 0.45)) as RGB[];
+  m.fuelle((x, y) => { const d = y - ob[x], e = un[x] + 3 - y; if (d < 0 || e < 0) return null; const s = d / (d + e), k = bucht(x), sch = fbm(x / 90 + s * 2, y / 9 + fbm(x / 40, 1, 2, 5) * 4, 4, 41); let t = 0.5 - s * 0.34 + (sch - 0.5) * 0.66; t *= 0.55 + 0.68 * bodenlicht(x); const ts = (0.34 + 0.2 * (fbm(x / 26, y / 3, 3, 14) - 0.5) * 2 - 0.2 * glatt(0.7, 1, s)) * (0.45 + 0.7 * bodenlicht(x)); return [...mix3(reihe(P.erde, klemme(t, 0.02, 0.9)), reihe(sand, klemme(ts, 0.02, 0.9)), glatt(0.3, 0.7, k + (sch - 0.5) * 0.5)), Math.min(1, d)] as unknown as RGBA; });
+  let g = uebermale(m, { abstand: 5, l: 13, b: 2.4, winkel: (x, y) => (1 - bucht(x)) * (fbm(x / 60, y / 20, 2, 9) - 0.5) * 1.8, dreh: 0.5, seed: 8, deck: 0.75, ton: 0.16, sperre: true, y0: 622, y1: 722 });
+  for (let i = 0; i < 1300; i++) { const x = r() * W, y = ob[x | 0] + 8 + r() * (un[x | 0] - ob[x | 0] - 8); strich(g, x, y, r() * 3, 1 + r() * 2.6, 0.7 + r() * 1.2, reihe(P.erde, (r() < 0.6 ? 0.06 : 0.42) * (0.5 + 0.6 * bodenlicht(x))), 0.5, i, { form: 2, sperre: true }); }
+  // Steine: Nester am Wasser, Kies in den Buchten, einzelne in der Erde
+  // Nester aus Hand gesetzt: großer Stein, daneben und davor kleinere, die Uferlinie dazwischen bleibt frei
+  const NEST = [[22, 13, 4], [66, 7, 0], [196, 19, 8], [232, 11, 3], [386, 9, 5], [741, 24, 7], [781, 13, -2], [716, 8, 5], [868, 15, 4], [893, 8, 2], [1004, 6, 4], [1158, 9, 3], [1328, 20, 6], [1362, 13, 2], [1302, 8, 9], [1536, 7, 6], [1628, 22, 5], [1662, 10, 9], [1604, 9, -3], [1769, 6, 4], [1874, 15, 9], [1901, 8, 2]]; const GL: [number, number, number][] = []; for (const [x, s, h] of NEST) { for (let k = 0; k < (s > 12 ? 5 : 2); k++) { const d = (r() < 0.5 ? -1 : 1) * s * (0.9 + r() * 1.1); GL.push([x + d, s * (0.16 + 0.3 * r() ** 2), h * r() * 0.8 - r() * 4]); } GL.push([x, s, h]); } GL.sort((a, b) => b[2] - a[2]);
+  for (let i = 0; i < 360 + GL.length; i++) { const gl = i >= 360 ? GL[i - 360] : null, kies = !gl && i >= 120, x = gl ? gl[0] : kies ? (r() < 0.62 ? 1265 : 590) + (r() + r() - 1) * 125 : r() * W, un0 = !!gl, X = klemme(x | 0, 0, W - 1); const sp = un[X] - ob[X], s = gl ? gl[1] : kies ? 0.9 + r() ** 3 * 3.6 : 1.2 + r() ** 2 * 3.6, y = gl ? un[X] + 3 - s * 0.3 - gl[2] : kies ? ob[X] + 9 + r() * (sp - 6) : ob[X] + 10 + r() * (sp - 14), bl = bodenlicht(X), lx = klemme((P.sonne.x - x) / 250, -1, 1), e = 0.55 + r() * 0.25, sd = r() * 99; const sx = Math.ceil(s * 1.5);
+    for (let j = -sx; j <= sx; j++) for (let k = -sx; k <= sx; k++) { const w = Math.atan2(k, j), R = s * (0.86 + 0.3 * rausch(Math.cos(w) * 1.6 + sd, Math.sin(w) * 1.6, 3)), u = j / R, v = k / (R * e), q = u * u + v * v; if (q > 1.15) continue; const fw = (v * 1.5 + u * 0.7 + sd) * 1.5 + rausch(u * 2 + sd, v * 2, 7) * 1.1, fa = Math.floor(fw), fk = mix(rausch(fa * 3.7, sd, 9), rausch((fa + 1) * 3.7, sd, 9), glatt(0.75, 1, fw - fa)) - 0.5; const t = 0.13 + (-v * 0.2 + u * lx * 0.17) * (0.4 + bl * 0.75) + fk * 0.2 + (fbm((x + j) / 5, (y + k) / 3.5, 3, 4) - 0.5) * 0.24 + (0.1 + 0.3 * bl) * glatt(0.35, 0.8, q) * glatt(-0.1, -0.6, v - u * lx * 0.4) - 0.1 * glatt(0.06, 0.0, Math.abs(rausch(u * 2.3 + sd, v * 2.3 + sd, 19) - 0.5)) * (s > 7 ? 1 : 0); const mo = glatt(0.5, 0.62, fbm((x + j) / 9, (y + k) / 6, 3, 15) - v * 0.12) * 0.62 * glatt(0.4, -0.1, v) * (kies ? 0.2 : 1); g.punkt(x + j, y + k, mix3(reihe(P.stein, klemme(t, 0.02, 0.9)), reihe(P.moos, klemme(t * 0.9)), mo), klemme((1.04 - Math.sqrt(q)) * s * 0.6)); } }
+  // Wurzeln, unter den großen Stämmen kräftig
+  for (let i = 0; i < 96; i++) { const dick = i < 22, wald = r() < 0.72, x = dick ? [40, 206, 372, 556][i % 4] + (r() - 0.5) * 130 : wald ? r() ** 1.1 * 700 : r() * W, X = klemme(x | 0, 0, W - 1); if (bucht(X) > 0.4 && !dick) continue; let a = 1.57 + (r() - 0.5) * (dick ? 2.2 : 1.5), px = x, py = ob[X] + 1 + r() * 6; const p: P3[] = [], l = dick ? 44 + r() * 46 : (wald ? 24 : 12) + r() * 34, w = dick ? 3 + r() * 3 : (wald ? 2.4 : 1) * (0.4 + r()); for (let k = 0; k <= 11; k++) { p.push([px, py, w * (1 - k / 11) ** 0.7 + 0.35]); a += (r() - 0.5) * 0.8 + (1.57 - a) * 0.12; px += Math.cos(a) * l / 11; py += Math.sin(a) * l / 11; } const bl = bodenlicht(X); zug(g, p, () => reihe(P.rinde, 0.12 + 0.14 * bl)); zug(g, p.map(([X1, Y, w1]) => [X1 + w1 * 0.4, Y - w1 * 0.3, w1 * 0.35] as P3), () => reihe(P.rinde, 0.34 + 0.4 * bl), 0.8); }
+  // Schatten unter der Grasnarbe, dann Gras oben und überhängend
+  for (let x = 0; x < W; x++) for (let k = 0; k < 13; k++) { const y = (ob[x] | 0) + 3 + k, i = (y * W + x) * 4, f = 1 - 0.5 * (1 - k / 13) * (1 - bucht(x) * 0.6); g.d[i] *= f; g.d[i + 1] *= f; g.d[i + 2] *= f; }
+  for (let i = 0; i < 9400; i++) { const x = r() * W, X = x | 0, bl = bodenlicht(X), dichte = fbm(x / 34, 2, 3, 71), matte = glatt(0.52, 0.7, fbm(x / 58, 4, 2, 72)) * (1 - bucht(X)), hg = r() < 0.5; if (hg && r() > (dichte - 0.3) * 2 + matte - bucht(X) * 0.6) continue; const k = klemme(0.06 + bl * (0.12 + 0.6 * fbm(x / 22, i % 7, 2, 12)) + r() * 0.1), nl = (r() - 0.5) * 9;
+    if (hg) { const l = (4 + r() ** 2 * 34 + matte * r() * 34) * (0.25 + dichte), n = 6, p: P3[] = []; const s = nl * 2.2 + (fbm(x / 26, 8, 2, 3) - 0.5) * 34; for (let q = 0; q <= n; q++) { const t = q / n; p.push([x + s * t, ob[X] + 1 - Math.sin(t * 2.4) * 5 * (1 - t) + l * t * t, 1.15 * (1 - t) ** 0.6 + 0.15]); } zug(g, p, (t) => reihe(P.gras, k * (1.05 - 0.6 * t)), 0.95); }
+    else halm(g, x, ob[X] + 3 + r() * 5, (5 + r() * 13) * (0.5 + dichte) * (1 - bucht(X) * 0.4), nl, 1 + r() * 0.5, (t) => reihe(P.gras, k * (0.5 + 0.8 * t) + t * 0.14 * bl), 0.95); }
+  // Schilfgruppen an der Wasserlinie brechen die Kante
+  for (const [x, b, h, n] of [[272, 34, 40, 26], [470, 22, 30, 16], [700, 30, 44, 26], [1010, 44, 52, 40], [1120, 18, 30, 14], [1452, 36, 50, 32], [1700, 26, 36, 20], [1842, 40, 46, 30]] as const) for (let i = 0; i < n; i++) { const s = r() + r() - 1, X = klemme((x + s * b) | 0, 0, W - 1), hh = h * (0.5 + r() * 0.6) * (1 - s * s * 0.5), bl = bodenlicht(X), k = r(); halm(g, X, un[X] + 4 + r() * 4, hh, (r() - 0.38) * hh * 0.55, 0.9 + r() * 0.9, (t) => reihe(P.gras, 0.06 + bl * (0.1 + 0.42 * k) * (0.35 + 0.9 * t))); }
+  lege(z, g, 0, 0);
+}
+function bueschel(P: Tag, z: Bild, x: number, y: number, h: number, n: number, seed: number, hell = 1, wind = 0): void { const r = zufall(seed), bl = bodenlicht(x) * hell; for (let i = 0; i < n; i++) { const s = (r() - 0.5) * 2; halm(z, x + s * h * 0.35, y + r() * 3, h * (0.5 + r() * 0.6), s * h * 0.55 + wind, 1 + h / 40, (t) => reihe(P.gras, 0.05 + bl * (0.1 + 0.55 * t * t) + r() * 0.03)); } }
+
+// ---------- Feuer und Schatten ----------
+
+export function flamme(z: Bild, x: number, y: number, h: number, b: number, seed: number): void {
+  const r = zufall(seed), F: [RGB, number, number][] = [[hex('#e8501c'), 1, 1], [hex('#ff8b2a'), 0.8, 0.8], [hex('#ffc648'), 0.6, 0.6], [hex('#fff0b4'), 0.36, 0.42]];
+  for (const [f, k, w] of F) for (let i = 0; i < 9; i++) { const s = (r() - 0.5) * 2, hh = h * k * (1 - Math.abs(s) * 0.55) * (0.6 + r() * 0.5), X = x + s * b * w; zug(z, [[X, y, b * 0.3 * w], [X + (r() - 0.5) * 3, y - hh * 0.4, b * 0.27 * w], [X + (r() - 0.3) * 5, y - hh * 0.75, b * 0.13 * w], [X + (r() - 0.3) * 8, y - hh, 0.2]], () => f, 0.75); }
+}
+
+/** Weicher Schlagschatten am Boden, vom Licht weg gestreckt. */
+export function bodenschatten(z: Bild, x: number, y: number, b: number, lang: number, deck: number, f: RGB): void {
+  const r = zufall(x | 0); for (let i = 0; i < 26; i++) { const t = r(); strich(z, x + lang * t, y + 1 + r() * 4 + Math.abs(t) * 1.5, 0.01, b * (0.35 + r() * 0.35), 1.3 + r() * 1.8, f, deck * (1 - 0.65 * t) * 0.32, i, { trocken: 0.7 }); } strich(z, x, y + 2, 0, b * 0.6, 3.2, f, deck * 0.5, 4, { form: 1, var: 0 });
+}
+
+// ---------- Licht und Luft ----------
+/** Stämme und Kronen des alten Waldes: eine Liste für das Malen und für die Verdeckung. */
+type Kr = [number, number, number, number]; const KRONEN: Record<'tief' | 'mitte' | 'vorn', Kr> = { tief: [46, 201, 700, 170], mitte: [44, 211, 740, 150], vorn: [62, 221, 800, 128] };
+export const kronenmass = (t: 'tief' | 'mitte' | 'vorn'): Kr => KRONEN[t];
+let KVORN: Karte = karte();
+/** Vorderste Strahlen neu, mit gewiegten Lücken (phase 0..1, zyklisch); für den Film. */
+export const strahlenVorn = (P: Tag, phase = 0): Strahlen => new Strahlen(P.sonne.x, P.sonne.y, KVORN, { schluck: 0.045, fuell: 0.014, phase });
+/** Rechnet die Strahlen der Szene aus der einen Quelle P.sonne. */
+export function lichtplan(P: Tag, baeume: { tief: Stamm[]; mitte: Stamm[]; vorn: Stamm[] }, phase = 0): void {
+  const K = { tief: karte(), mitte: karte(), vorn: karte() }; for (const t of ['tief', 'mitte', 'vorn'] as const) { for (const q of baeume[t]) verdecke(K[t], q); for (const [x, y, s] of kronenballen(...KRONEN[t]).B) fleck(K[t], x, y, s * 1.2, s * 0.7, 0.4 + 0.4 * rausch(x / 30, y / 30, 4)); }
+  const S = P.sonne; KVORN = summe([K.vorn, 1], [K.mitte, 0.15]); ST = { tief: new Strahlen(S.x, S.y, summe([K.tief, 0.7], [K.mitte, 0.35]), { schluck: 0.042, fuell: 0.018, phase }), mitte: new Strahlen(S.x, S.y, summe([K.mitte, 1], [K.vorn, 0.3]), { schluck: 0.05, fuell: 0.016, phase }), vorn: strahlenVorn(P, phase) };
+  bodenstrahl = new Float32Array(W).map((_v, x) => ST.vorn.lies(x, 618) * (1 - glatt(740, 900, x)));
+}
+/** Malt die Strahlen einer Tiefe: hell in den Lücken, dunkler dazwischen, im Bodennebel auslaufend. */
+export function strahlen(P: Tag, z: Bild, L: Strahlen, k: number, xm: (x: number, y: number) => number, dunkel = 0.1): void {
+  for (let y = 0; y < 690; y++) { const unten = glatt(500, 640, y), aus = 1 - glatt(612, 690, y); for (let x = 0; x < 1000; x++) { const m = xm(x, y); if (m <= 0.004) continue; let s = L.lies(x, y) + 0.13 * L.schatten(x, y); const d = Math.hypot(x - P.sonne.x, y - P.sonne.y), fe = 1.05 - 0.28 * glatt(500, 1350, d); s = mix(s, 0.55 * s + 0.16, unten); s *= fe * (0.7 + 0.55 * fbm(x / 70 + 3, y / 50, 3, 77));
+    const i = (y * z.w + x) * 4, q = klemme(s * k * m * aus), f = 1 - dunkel * m * aus * klemme(1 - s * 1.6); for (let c = 0; c < 3; c++) { const v = z.d[i + c] * f; const g = mix(P.strahl[c], P.glanz[c], q * 0.45); z.d[i + c] = mix(1 - (1 - Math.min(1, v)) * (1 - g * q), mix(v, Math.max(v, g), q), 0.4); } } }
+}
+/** Lichtflecken auf Waldboden, Farn und Busch, wo ein Strahl auftrifft. */
+export function bodenflecken(P: Tag, z: Bild, L: Strahlen, k: number): void {
+  for (let y = 540; y < 668; y++) { const my = glatt(540, 600, y) * (1 - glatt(640, 668, y)); for (let x = 0; x < 900; x++) { const m = my * (1 - glatt(610, 800, x)); if (m <= 0) continue; const X = x + (fbm(x / 30, y / 7, 2, 5) - 0.5) * 34, s = L.lies(X, 616), i = (y * W + x) * 4, l = helligkeit(z.d[i], z.d[i + 1], z.d[i + 2]); for (let c = 0; c < 3; c++) z.d[i + c] = mix(z.d[i + c], l * 2.1 * P.strahl[c], 0.55 * s * m) * (1 + m * k * (1.5 * s - 0.2)) + P.strahl[c] * s * m * k * (0.03 + 0.35 * l); } }
+}
+/** Lichthof; Pixel der Ferne (unverändert gegenüber fern.b) bekommen weniger ab, damit Licht Tiefe behält. */
+export const fern: { b: Bild | null } = { b: null };
+export function fernmaske(z: Bild, f: Bild): void { const m = new Bild(z.w, z.h); for (let i = 0; i < m.d.length; i += 4) { const y = (i / 4 / z.w) | 0; m.d[i] = y > 598 || Math.abs(z.d[i] - f.d[i]) + Math.abs(z.d[i + 1] - f.d[i + 1]) + Math.abs(z.d[i + 2] - f.d[i + 2]) > 0.012 ? 1 : 0; } const w = weich(m, 1); for (let i = 0; i < w.d.length; i += 4) w.d[i] = klemme((w.d[i] - 0.55) * 2.4); fern.b = w; }
+export function schein(z: Bild, x: number, y: number, r: number, f: RGB, k: number, add = 0.35): void {
+  const F = r > 60 ? fern.b : null;
+  for (let j = Math.max(0, Math.floor(y - r)); j < Math.min(z.h, y + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i < Math.min(z.w, x + r); i++) { const d = Math.hypot(i - x, j - y) / r; if (d >= 1) continue; const q = (j * z.w + i) * 4; const a = (1 - d) ** 2.4 * k * (F ? 0.3 + 0.7 * F.d[q] : 1), l = 0.25 + 1.5 * helligkeit(z.d[q], z.d[q + 1], z.d[q + 2]); for (let c = 0; c < 3; c++) z.d[q + c] += f[c] * a * (add + l * (1 - add)); }
+}
+/** Langer Schatten auf dem Gras, vom Licht weg, mit fransigem Rand. */
+export function graslschatten(z: Bild, x0: number, x1: number, k: number, y0 = 614, y1 = 641): void {
+  const a = Math.min(x0, x1), b = Math.max(x0, x1); for (let y = y0; y < y1; y++) for (let x = Math.max(0, a - 30); x < Math.min(W, b + 30); x++) { const j = (rausch(x / 6, y / 3, 6) - 0.5) * 16, t = klemme((x - x0) / (x1 - x0)), m = glatt(a - 12, a + 14, x + j) * glatt(b + 12, b - 14, x + j) * (1 - 0.55 * t) * Math.sin(Math.PI * klemme((y - y0) / (y1 - y0), 0.02, 1)) ** 0.9; const f = 1 - k * m, i = (y * W + x) * 4; z.d[i] *= f; z.d[i + 1] *= f * (1 + 0.03 * k * m); z.d[i + 2] *= f + 0.12 * k * m; }
+}
+/** Schwebstaub, Pollen, treibende Blätter. */
+export function luft(P: Tag, z: Bild, n: number, seed: number, f: RGB, art: 'staub' | 'gluehwurm' = 'staub'): void {
+  const r = zufall(seed); for (let i = 0; i < n; i++) { const x = r() * W, y = 150 + r() * 540, nah = r(), wald = 1 - glatt(620, 900, x), k = art === 'staub' ? (0.3 + 0.7 * r()) * (0.35 + 0.65 * wald) : 1; const s = 0.7 + nah * nah * 1.9; if (x > 705 && x < 895 && y > 450 && art === 'staub') continue; if (art === 'gluehwurm') { const Y = 560 + r() * 130 - (1 - nah) * 60 * wald; schein(z, x * 0.43, Y, 11 + nah * 10, f, 0.55 + 0.2 * nah, 1); strich(z, x * 0.43, Y, 0, 1.4, 1.2, [1, 1, 0.8], 0.9, i, { form: 2, var: 0 }); } else strich(z, x, y, r() * 3, s, s * 0.8, f, k * (nah > 0.8 ? 0.55 : 0.8), i, { form: 2, var: 0 }); }
+}
+export function blaetter(P: Tag, z: Bild, n: number, seed: number): void { const r = zufall(seed); for (let i = 0; i < n; i++) { const x = 360 + r() * 540, y = 190 + r() * 420, s = 2.6 + r() * 2.6; if (x > 705 && x < 900 && y > 440) continue; strich(z, x, y, r() * 3, s, s * 0.42, reihe(P.laub, 0.55 + r() * 0.4), 0.95, i, { form: 1 }); } }
+export function funken(z: Bild, x: number, y: number, h: number, b: number, n: number, seed: number): void { const r = zufall(seed); for (let i = 0; i < n; i++) { const t = r() ** 1.4; const X = x + (r() - 0.45) * b * (0.2 + t) + t * t * b * 0.5, Y = y - t * h, s = (1 - t) * 1.3 + 0.5; strich(z, X, Y, -1.5 + (r() - 0.5), s * 1.9, s * 0.8, [1, 0.72 - t * 0.3, 0.28], (1 - t) * 0.9 + 0.1, i, { form: 2, var: 0 }); } }
+
+/** Zwei ruhende Rauschfelder je Richtung; ihre Mischung über cos und sin läuft über die Zeit ohne Naht im Kreis. */
+let WELLEN: Float32Array[] | null = null;
+function wellen(L: Float32Array, U0: number): Float32Array[] { if (WELLEN) return WELLEN; const h = H - U0, F = [0, 1, 2, 3].map(() => new Float32Array(W * h)); for (let j = 0; j < h; j++) for (let x = 0; x < W; x++) { const y = j + U0, t = klemme((y - L[x]) / (H - UFER)), i = j * W + x; for (let k = 0; k < 2; k++) { F[k][i] = fbm(x / (40 + 90 * t), y / (3 + 9 * t), 3, 21 + k * 40) - 0.5; F[2 + k][i] = fbm(x / 60, y / (3 + 5 * t), 2, 22 + k * 40) - 0.5; } } return (WELLEN = F); }
+/** zeit (0..1, zyklisch) lässt Wellen und Glanz laufen; ohne zeit das Standbild. */
+export function wasser(P: Tag, welt: Bild, z: Bild, lichter: { x: number; f: RGB; k: number; b: number }[], zeit?: number): void {
+  const lauf = zeit !== undefined, TAU = Math.PI * 2, F = lauf ? wellen(LINIE, 668) : null, pul = (i: number, n0: number, n1: number, s: number) => (lauf ? Math.sin(TAU * (zeit! * Math.round(mix(n0, n1, hash2(i, s, 5))) + hash2(i, s, 6))) : 0);
+  const r = zufall(303), L = LINIE, U0 = 668, li = (x: number) => L[klemme(Math.round(x), 0, W - 1)];
+  // Spiegelachse: am Ufer die Wasserlinie, weiter draußen eine ruhige Gerade, sonst kippt das Spiegelbild mit
+  const eben = L.map((_v, x) => { let q = 0; for (let i = -12; i <= 12; i++) q += L[klemme(x + i * 30, 0, W - 1)]; return q / 25; }), qy = (x: number, y: number) => { const a = li(x), m = mix(a, eben[klemme(Math.round(x), 0, W - 1)], glatt(0, 70, y - a)); return Math.min(a - 1, m - (y - m) * (1.18 + 0.3 * klemme((y - m) / 378)) - 1); }, tief = (x: number, y: number) => klemme((y - li(x)) / (H - UFER)); const spiegel = new Bild(W, H - U0);
+  const ton = (c: RGB, x: number, y: number): RGB => { const t = tief(x, y), k = P.wasserK + 0.26 * t, l = helligkeit(...c); const d = 0.97 - 0.2 * t, q = klemme((l - 0.72) * 2.2); return [mix(c[0] * d, P.wasser[0] * (0.5 + l), k * (1 - q)), mix(c[1] * d, P.wasser[1] * (0.5 + l), k * (1 - q)), mix(c[2] * d, P.wasser[2] * (0.5 + l), k * (1 - q))]; };
+  const lies = (x: number, y: number): RGB => { const X = klemme(Math.round(x), 0, W - 1), Y = klemme(Math.round(y), 0, Math.round(L[X])), i = (Y * W + X) * 4; return [welt.d[i], welt.d[i + 1], welt.d[i + 2]]; };
+  spiegel.fuelle((x, j) => { const y = j + U0, n = y - L[x] + 0.5; if (n <= 0) return null; const t = tief(x, y); let dx: number, dy: number; if (F) { const i = j * W + x, a = TAU * (2 * zeit! - y / (26 + 60 * t)), b = TAU * (3 * zeit! - y / (17 + 34 * t)); dx = (Math.cos(a) * F[0][i] + Math.sin(a) * F[1][i]) * (6 + 46 * t); dy = (Math.cos(b) * F[2][i] + Math.sin(b) * F[3][i]) * (3 + 22 * t); } else { dx = (fbm(x / (40 + 90 * t), y / (3 + 9 * t), 3, 21) - 0.5) * (6 + 46 * t); dy = (fbm(x / 60, y / (3 + 5 * t), 2, 22) - 0.5) * (3 + 22 * t); } let R = 0, G = 0, B = 0; for (let k = -1; k <= 1; k++) { const c = lies(x + dx + k * (1 + 5 * t), qy(x, y) + dy + k * 3 * t); R += c[0]; G += c[1]; B += c[2]; } const kante = 1 - 0.42 * Math.exp(-n / 5), c = ton([R / 3, G / 3, B / 3], x, y); return [c[0] * kante, c[1] * kante, c[2] * kante, klemme(n * 0.5)]; });
+  lege(z, spiegel, 0, U0);
+  for (let i = 0; i < 15000; i++) { const t = r() ** 1.15, x = r() * W, y = li(x) + 3 + t * (H - li(x)), l = (7 + 46 * t) * (0.5 + r()), b = 0.7 + 3.1 * t * (0.6 + r() * 0.6); if (y < li(x - l) + 1 || y < li(x + l) + 1) continue; const wx = pul(i, 1, 2, 1) * (2 + 9 * t), wy = pul(i, 1, 3, 2) * (3 + 14 * t); let c = ton(lies(x + wx + (r() - 0.5) * (8 + 60 * t), qy(x, y) + wy + (r() - 0.5) * (8 + 50 * t)), x, y); const g = 0.93 + r() * 0.16 + 0.05 * pul(i, 1, 3, 3); c = heller(c, g); strich(z, x + wx, y, (r() - 0.5) * 0.03, l, b, c, 0.5, i, { form: r() < 0.7 ? 1 : 0, var: 0.08, trocken: 0.8 }); }
+  // Glanzstriche: dicht in der Lichtbahn, sonst sparsam in Gruppen
+  for (const q of lichter) for (let i = 0; i < 330 * q.k; i++) { const t = r() ** 1.35, b = q.b * (0.5 + 1.5 * t), g = (r() + r() + r() - 1.5) / 1.5, x = q.x + g * b * 1.5, y = li(x) + 6 + t * (H - li(x) - 5); const a = Math.exp(-g * g * 2.4) * (1 - 0.45 * t) * (lauf ? klemme(0.62 + 0.75 * pul(i, 3, 8, 4)) : 1); strich(z, x + pul(i, 1, 2, 5) * (2 + 6 * t), y, 0, (4 + 26 * t) * (0.4 + r()), 0.6 + 1.7 * t * r(), q.f, a * 0.85, i, { form: 1, var: 0 }); }
+  for (let i = 0; i < 520; i++) { const t = r() ** 1.2, x = r() * W, y = li(x) + 8 + t * (H - li(x)); if (fbm(x / 170, y / 22, 3, 44) < 0.55) continue; const c = lies(x, qy(x, y)); strich(z, x + pul(i, 1, 2, 7) * 8 * t, y, 0, (5 + 24 * t) * (0.5 + r()), 0.5 + 0.9 * t, mix3(c, P.glanz, 0.5), (0.3 + 0.2 * r()) * (lauf ? klemme(0.6 + 0.6 * pul(i, 2, 5, 8)) : 1), i, { form: 1, var: 0 }); }
+  // Wasserkante: verliert sich weich im Dunkel, Glanz nur in Lichtnestern
+  for (let i = 0; i < 620; i++) { const x = r() * W, hell = r() < 0.4, nest = fbm(x / 46, 3, 2, 91), w = Math.atan2(li(x + 8) - li(x - 8), 16); if (hell && (nest < 0.57 || bodenlicht(klemme(x | 0, 0, W - 1)) < 0.4)) continue; strich(z, x, li(x) + (hell ? 1 + r() * 4 : (r() - 0.4) * 5), w, 4 + r() * (hell ? 10 : 20), 0.6 + r() * 1.1, hell ? mix3(P.wasser, P.glanz, 0.6) : P.erde[0], hell ? 0.55 : 0.4, i, { form: 1 }); }
+}
+/** Lichtbahnen, die flach von der Sonne durch den Talnebel laufen. */
+export function talstrahlen(P: Tag, z: Bild, k: number, sx: number, sy: number): void {
+  for (let y = Math.max(0, Math.floor(sy)); y < 640; y++) for (let x = 560; x < 1750; x++) { const dx = x - sx, dy = y - sy, d = Math.hypot(dx, dy); if (d < 30) continue; const w = Math.atan2(dy, dx), s = glatt(0.46, 0.78, fbm(w * 7.5 + 40, 2, 3, 33)), m = glatt(30, 160, d) * Math.exp(-((d / 560) ** 2)) * glatt(sy + 10, sy + 150, y) * glatt(560, 700, x) * (1 - 0.6 * glatt(560, 640, y)), a = s * m * k, i = (y * W + x) * 4; for (let c = 0; c < 3; c++) z.d[i + c] = 1 - (1 - Math.min(1, z.d[i + c])) * (1 - P.strahl[c] * a); }
+}
+export function vordergrund(P: Tag, z: Bild): void {
+  const m = new Bild(W, H), r = zufall(909), F = P.vorn; const f = (a: number) => (t: number): RGB => mix3(F[0], F[2], t * a);
+  const gruppe = (x: number, b: number, h: number, n: number) => { for (let i = 0; i < n; i++) { const s = r() * 2 - 1, X = x + s * b, hh = h * (0.45 + r() * 0.6) * (1 - s * s * 0.4); halm(m, X, H + 20, hh, (r() - 0.4) * hh * 0.7, 2.2 + r() * 3.4, f(0.6 + r() * 0.5)); } };
+  gruppe(60, 260, 290, 120); gruppe(1850, 230, 330, 130); gruppe(1480, 220, 130, 60); gruppe(480, 190, 150, 60); gruppe(980, 330, 62, 60);
+  for (const [x, h, n] of [[96, 372, 40], [168, 300, -18], [30, 330, 22], [1790, 392, -44], [1850, 330, -12], [1716, 286, -30], [1890, 410, 10]] as const) { const p: P3[] = []; for (let i = 0; i <= 10; i++) { const t = i / 10; p.push([x + n * t * t, H + 10 - h * t, 2.6 - 1.2 * t]); } zug(m, p, f(0.6)); const [a, b] = p[8]; const [c, d] = p[10]; zug(m, [[a, b, 5], [mix(a, c, 0.3), mix(b, d, 0.3), 8], [mix(a, c, 0.8), mix(b, d, 0.8), 7.6], [c, d, 3]], f(0.35)); }
+  lege(z, weich(m, 2), 0, 0);
+  // Äste von oben links und rechts
+  const a = new Bild(W, H); const ast = (x: number, y: number, wi: number, l: number, w: number, seed: number, tief: number): void => { const q = zufall(seed), p: P3[] = [], n = 14; let X = x, Y = y; for (let i = 0; i <= n; i++) { p.push([X, Y, w * (1 - i / (n + 1)) + 0.5]); wi += (q() - 0.46) * 0.26; X += Math.cos(wi) * l / n; Y += Math.sin(wi) * l / n; if (tief && i > 2 && q() < 0.75) ast(X, Y, wi + (i % 2 ? 1 : -1) * (0.5 + q() * 0.5), l * (0.2 + 0.16 * q()), w * 0.35, seed * 7 + i, tief - 1);
+    if (!tief || i > 9) for (let k = 0; k < 4; k++) { const v = wi + (k % 2 ? 1 : -1) * (0.5 + q() * 0.7), L = 5 + q() * 6; strich(a, X + Math.cos(v) * L, Y + Math.sin(v) * L + 2, v, L, L * (0.26 + q() * 0.14), mix3(F[0], F[2], q()), 1, i * 9 + k, { form: 1 }); } } zug(a, p, f(0.4)); };
+  ast(1990, 30, 2.9, 360, 8, 4, 2); ast(1990, 150, 2.75, 210, 6, 9, 1); lege(z, weich(a, 2), 0, 0);
+}
+export function abschluss(P: Tag, z: Bild): Bild {
+  const h = new Bild(W / 4, H / 4); const kl = skaliere(z, W / 4, H / 4); for (let i = 0; i < h.d.length; i += 4) { const l = Math.max(kl.d[i], kl.d[i + 1], kl.d[i + 2]), k = glatt(0.74, 1.25, l); h.d[i] = kl.d[i] * k; h.d[i + 1] = kl.d[i + 1] * k; h.d[i + 2] = kl.d[i + 2] * k; } const b1 = weich(h, 3), b2 = weich(h, 13), G1 = skaliere(b1, W, H), G2 = skaliere(b2, W, H);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const u = (x / W - 0.54) * 1.05, v = (y / H - 0.48) * 1.15, vg = 1 - P.vign * glatt(0.12, 0.62, u * u + v * v) - P.vign * 0.25 * glatt(0.25, 0.95, Math.abs(u) * 1.6); const kn = (rausch(x * 0.9, y * 0.9, 1) - 0.5) * 0.014; const c = [0, 1, 2].map((k) => z.d[i + k] + G1.d[i + k] * 0.3 + G2.d[i + k] * 0.42); const l = helligkeit(c[0], c[1], c[2]); for (let k = 0; k < 3; k++) { let w = mix(l, c[k], P.saett) * vg; w = w > 0.8 ? 0.8 + 0.2 * (1 - Math.exp(-(w - 0.8) / 0.2)) : w; w = mix(w, w * w * (3 - 2 * w), (P.kontrast - 1) * 4); z.d[i + k] = w + kn; } }
+  return z;
+}
+export { berge, waldkamm, fernburg, stamm, krone, busch, farn, wiese, ufer, bueschel, nebel, waldlicht, waldmaske, bodenlicht, dunstf, tanne, rundbaum };
+export type { Bank };

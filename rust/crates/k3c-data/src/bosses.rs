@@ -227,7 +227,13 @@ fn check_ability(a: &BossAbility, refs: &Refs) -> Result<(), String> {
     if a.interval_seconds <= 0.0 {
         return Err("ohne Intervall der Fähigkeit".into());
     }
-    crate::enemies::check_windup(a.windup_seconds, a.interval_seconds)?;
+    // Flammen zünden jede für sich, sie dürfen länger warnen, als bis zur nächsten vergeht, nur nicht länger, als sie liegen
+    let limit = if t == "flameTrail" {
+        a.duration_seconds
+    } else {
+        a.interval_seconds
+    };
+    crate::enemies::check_windup(a.windup_seconds, limit)?;
     if t == "summon" && (!known || a.count <= 0) {
         return Err("summon braucht bekannten Gegner und Anzahl > 0".into());
     }

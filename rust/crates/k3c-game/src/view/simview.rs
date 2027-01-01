@@ -80,6 +80,12 @@ pub trait SimView {
 pub struct LiveSimView;
 
 impl SimView for LiveSimView {
+    /// B-1578: Ein leerer Mauer- oder Turmplatz zeigt sich erst, wenn um ihn gerodet ist; eine Ruine bleibt zu sehen.
+    fn site_visible(&self, w: &World, s: &Site) -> bool {
+        let empty = s.state == "unpaid" && s.paid_gold == 0 && s.fallen == 0;
+        let plot = empty && matches!(s.kind.as_str(), "wall" | "tower");
+        site_view::site_visible(w, s) && (!plot || k3c_sim::world::lines::site_cleared(w, s.x))
+    }
     fn economy_of(&self, w: &World) -> Economy {
         k3c_sim::economy::economy_of(w, &vals(w), w.island_ref_view().as_ref())
     }

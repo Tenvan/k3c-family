@@ -1,18 +1,17 @@
-//! Reiter in den Paketen: nur gerittene Farben, das alte Bild bis das neue liegt, kaputte Blätter.
+//! Reiter in den Paketen: nur gerittene Tiere, das alte Bild bis das neue liegt, kaputte Blätter.
 
 use std::path::{Path, PathBuf};
 
 use k3c_platform::{Canvas, Frame};
 
-use crate::art::packs::{IDLE, Pack, Packs};
-use crate::art::packs_testutil::{SHEET, Shelfmark, grafik, need, rider};
+use crate::art::packs::{IDLE, Need, Pack, Packs};
+use crate::art::packs_testutil::{SHEET, Shelfmark, grafik, need, piece, rider};
 use crate::art::painted_files::Files;
-use crate::art::riders::{HOME, HORSE, Rider};
+use crate::art::riders::{HORSE, QUEEN};
 
 const CAMEL: &str = "figuren/monarch-kamel";
 /// Farbe ganz, Normalen und Glut in halber Auflösung.
-const COLOR: u64 = SHEET;
-const LIGHT: u64 = 2 * SHEET * 5 / 21;
+const RIDER: u64 = SHEET + 2 * SHEET * 5 / 21;
 
 fn stable(name: &str) -> PathBuf {
     let root = grafik(name);
@@ -27,7 +26,7 @@ fn open(root: &Path, c: &mut Frame) -> Packs {
 }
 
 /// Meldet `n` Takte lang dieselben Reiter und lädt je Takt höchstens `room` Byte.
-fn ticks(p: &mut Packs, c: &mut Frame, n: u32, riders: &[Rider], room: Option<u64>) {
+fn ticks(p: &mut Packs, c: &mut Frame, n: u32, riders: &[&'static str], room: Option<u64>) {
     for _ in 0..n {
         p.ride(riders);
         p.want(&[need("forest")], &[]);
@@ -35,53 +34,135 @@ fn ticks(p: &mut Packs, c: &mut Frame, n: u32, riders: &[Rider], room: Option<u6
     }
 }
 
-fn camel(second: bool) -> Rider {
-    Rider { sheet: CAMEL, second }
-}
-
+/// B-1373: Beide Spieler teilen das Blatt, seine Maske färbt den zweiten.
 #[test]
-fn am_anfang_liegt_das_pferd_in_beiden_farben_und_kein_anderes() {
+fn am_anfang_liegt_das_pferd_einmal_und_kein_anderes() {
     let c = &mut Frame::new();
     let p = open(&stable("reiter-anfang"), c);
-    let without = 4 * SHEET;
-    assert_eq!(c.memory(), without + 2 * COLOR + LIGHT);
+    assert_eq!(c.memory(), 4 * SHEET + RIDER);
     let art = p.art();
-    assert!(HOME.iter().all(|r| art.has_rider(r.sheet, r.second)) && p.seated(&HOME));
-    assert!(!art.has_rider(CAMEL, false) && !art.has_rider(CAMEL, true));
-    let clip = |anim| *art.clip(HORSE, anim).unwrap();
-    assert_ne!(clip("hieb").tex, clip("hieb@spieler2").tex);
-    assert!(clip("hieb").glow.is_some() && clip("hieb").glow == clip("hieb@spieler2").glow);
+    assert!(art.has(HORSE) && p.seated(&[HORSE]) && !art.has(CAMEL));
+    let clip = art.clip(HORSE, "hieb").unwrap();
+    assert!(clip.glow.is_some() && art.has_cloth(HORSE, clip));
     assert_eq!(art.hit(HORSE, "hieb"), Some(0.5));
+    let tree = art.clip("wald/baum-1", "ruhe").unwrap();
+    assert!(
+        !art.has_cloth("wald/baum-1", tree),
+        "ohne Maske bleibt alles, wie es ist"
+    );
 }
 
-/// Spieler 2 steigt um: nur seine Farbe lädt, sein altes Bild bleibt, bis das neue ganz liegt, und noch die Frist danach.
+/// B-1422: Die Glutspur kommt mit dem Höllenhund, egal in welcher Ebene, und geht mit ihm.
 #[test]
-fn umsteigen_laedt_eine_farbe_und_behaelt_das_alte_bild() {
+fn hoellenhund_bringt_seine_glutspur_mit() {
+    const HOUND: &str = "figuren/monarch-hoellenhund";
+    const TRAIL: [&str; 2] = ["effekte/bodenfeuer", "effekte/glutriss"];
+    let root = stable("reiter-glutspur");
+    [HOUND, TRAIL[0], TRAIL[1]].iter().for_each(|id| rider(&root, id));
+    let c = &mut Frame::new();
+    let mut p = open(&root, c);
+    let held = |p: &Packs| TRAIL.iter().filter(|t| p.stable.ids.contains(**t)).count();
+    assert_eq!(held(&p), 0);
+    ticks(&mut p, c, 200, &[HOUND], Some(SHEET));
+    assert_eq!(held(&p), 2);
+    assert!(TRAIL.iter().all(|t| p.art().has(t)));
+    ticks(&mut p, c, IDLE + 2, &[HORSE], None);
+    assert_eq!(held(&p), 0);
+}
+
+/// Beide steigen um: Das alte Bild bleibt, bis das neue ganz liegt, und noch die Frist danach.
+#[test]
+fn umsteigen_behaelt_das_alte_bild() {
     let c = &mut Frame::new();
     let mut p = open(&stable("reiter-umsteigen"), c);
     let before = c.memory();
-    let now = [HOME[0], camel(true)];
+    let now = [CAMEL];
     let mut frames = 0;
     while !p.seated(&now) {
         ticks(&mut p, c, 1, &now, Some(4096));
         let art = p.art();
-        assert_eq!(art.has_rider(CAMEL, true), p.seated(&now), "erscheint erst ganz");
-        assert!(art.has_rider(HORSE, true), "das alte Bild liegt noch");
+        assert_eq!(art.has(CAMEL), p.seated(&now), "erscheint erst ganz");
+        assert!(art.has(HORSE), "das alte Bild liegt noch");
         assert_eq!(p.state("forest"), Pack::Ready, "die Ebene bleibt im Bild");
         frames += 1;
         assert!(frames < IDLE, "wird nie fertig");
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
     assert!(frames > 3, "häppchenweise");
-    assert_eq!(c.memory(), before + COLOR + LIGHT);
-    assert!(!p.art().has_rider(CAMEL, false), "Spieler 1 reitet es nicht");
-    assert!(
-        p.art().clip(CAMEL, "hieb").is_some(),
-        "Maße der Bewegung stehen trotzdem fest"
-    );
+    assert_eq!(c.memory(), before + RIDER);
     ticks(&mut p, c, IDLE, &now, None);
-    assert!(!p.art().has_rider(HORSE, true) && p.art().has_rider(HORSE, false));
-    assert_eq!(c.memory(), before + LIGHT, "die alte Farbe ist frei");
+    assert!(!p.art().has(HORSE));
+    assert_eq!(c.memory(), before, "das alte Tier ist frei");
+    ticks(&mut p, c, IDLE, &[], None);
+    assert_eq!(c.memory(), 4 * SHEET, "alles frei");
+}
+
+/// B-1590: In Ägypten reitet der Pharao unter dem Namen des Königs; beim Wechsel der Welt bleibt das alte Bild, bis das neue liegt.
+/// Ist seines kaputt, reitet der König.
+#[test]
+fn jede_welt_kleidet_den_monarchen() {
+    const PHARAOH: &str = "figuren/nil-monarch";
+    let nile = Need {
+        world: Some("nil".into()),
+        ..need("forest")
+    };
+    for torn in [false, true] {
+        let root = stable(&format!("reiter-welt-{torn}"));
+        piece(&root, "mine/stollen");
+        rider(&root, PHARAOH);
+        if torn {
+            std::fs::write(root.join("gemalt").join(PHARAOH).join("a.png"), "kein Bild").unwrap();
+        }
+        let c = &mut Frame::new();
+        let mut p = open(&root, c);
+        assert!(p.pieces.contains_key(HORSE) && !p.pieces.contains_key(PHARAOH));
+        let mut frames = 0;
+        while frames < 3 || !p.seated(&[HORSE]) || !p.stable.former.is_empty() {
+            p.ride(&[HORSE]);
+            p.want(std::slice::from_ref(&nile), &[]);
+            p.run(c, Some(&mut 4096));
+            assert!(p.art().has(HORSE), "nie ohne Bild");
+            frames += 1;
+            assert!(frames < IDLE, "wird nie fertig");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        p.run(c, None);
+        assert_eq!(
+            (p.pieces.contains_key(PHARAOH), p.pieces.contains_key(HORSE)),
+            (!torn, torn)
+        );
+        ticks(&mut p, c, 2, &[HORSE], None);
+        assert!(
+            p.pieces.contains_key(HORSE) && !p.pieces.contains_key(PHARAOH),
+            "wieder daheim"
+        );
+    }
+}
+
+/// B-1589: Das Kamel der Königin gibt es nur in Ägypten. Ist es kaputt, reitet sie ihr Pferd, auch wenn niemand sonst eines hält.
+#[test]
+fn koenigin_ohne_ihr_tier_nimmt_das_pferd() {
+    const HERS: &str = "figuren/monarchin-kamel";
+    const NILE: &str = "figuren/nil-monarchin-kamel";
+    let root = stable("reiter-koenigin");
+    rider(&root, QUEEN);
+    rider(&root, NILE);
+    std::fs::write(root.join("gemalt").join(NILE).join("a.png"), "kein Bild").unwrap();
+    let nile = Need {
+        world: Some("nil".into()),
+        ..need("forest")
+    };
+    let c = &mut Frame::new();
+    let mut p = open(&root, c);
+    for _ in 0..IDLE + 5 {
+        p.ride(&[CAMEL, HERS]);
+        p.want(std::slice::from_ref(&nile), &[]);
+        p.run(c, None);
+    }
+    assert!(p.seated(&[CAMEL, HERS]), "wartet für immer");
+    let art = p.art();
+    assert!(art.has(CAMEL) && art.has(QUEEN) && !art.has(HERS));
+    assert!(!art.has(HORSE), "das Pferd des Königs ist frei");
 }
 
 /// Neben einem großen Bild geht das alte Tier sofort, aber erst, wenn das neue ganz liegt.
@@ -89,43 +170,37 @@ fn umsteigen_laedt_eine_farbe_und_behaelt_das_alte_bild() {
 fn absatteln_wartet_auf_das_neue_tier() {
     let c = &mut Frame::new();
     let mut p = open(&stable("reiter-absatteln"), c);
-    let now = [HOME[0], camel(true)];
+    let now = [CAMEL];
     p.ride(&now);
     p.unsaddle(&now);
     p.run(c, Some(&mut 0));
-    assert!(p.art().has_rider(HORSE, true), "das Kamel lädt noch");
+    assert!(p.art().has(HORSE), "das Kamel lädt noch");
     p.run(c, None);
     p.ride(&now);
     p.unsaddle(&now);
     p.run(c, None);
-    assert!(p.art().has_rider(CAMEL, true) && !p.art().has_rider(HORSE, true));
-    assert!(p.art().has_rider(HORSE, false), "Spieler 1 reitet weiter");
+    assert!(p.art().has(CAMEL) && !p.art().has(HORSE));
 }
 
 /// Lädt ein Tier noch, während sein Spieler schon wieder abgestiegen ist, zählt ein kaputtes Blatt trotzdem: Sonst wartete der
-/// nächste Ritt für immer. Kaputtes Licht trifft beide Farben.
+/// nächste Ritt für immer.
 #[test]
 fn kaputtes_blatt_zaehlt_auch_nach_dem_absteigen() {
-    for (name, file, other) in [("farbe", "b.png", true), ("licht", "n.png", false)] {
-        let root = stable(&format!("reiter-abgestiegen-{name}"));
+    for file in ["a.png", "n.png"] {
+        let root = stable(&format!("reiter-abgestiegen-{file}"));
         std::fs::write(root.join("gemalt").join(CAMEL).join(file), "kein Bild").unwrap();
         let c = &mut Frame::new();
         let mut p = open(&root, c);
-        ticks(&mut p, c, 1, &[HOME[0], camel(true)], Some(0)); // beginnt zu laden
-        p.ride(&HOME);
-        p.unsaddle(&HOME);
+        ticks(&mut p, c, 1, &[HORSE, CAMEL], Some(0)); // beginnt zu laden
+        p.ride(&[HORSE]);
+        p.unsaddle(&[HORSE]);
         p.run(c, None); // der Fehler trifft ein, niemand hält das Kamel
-        for second in [true, false] {
-            let now = [camel(second)];
-            ticks(&mut p, c, 2, &now, None);
-            assert!(p.seated(&now), "{name}, Farbe 2 {second}: wartet für immer");
-            let rides = !second && other;
-            assert_eq!(p.art().has_rider(CAMEL, second), rides, "{name}, Farbe 2 {second}");
-            assert!(
-                rides || p.art().has_rider(HORSE, second),
-                "das übliche Pferd steht bereit"
-            );
-        }
+        ticks(&mut p, c, 2, &[CAMEL], None);
+        assert!(p.seated(&[CAMEL]), "{file}: wartet für immer");
+        assert!(
+            !p.art().has(CAMEL) && p.art().has(HORSE),
+            "das übliche Pferd steht bereit"
+        );
     }
 }
 
@@ -141,48 +216,35 @@ fn reiter_ohne_bewegung_haelt_das_laden_nicht_auf() {
     );
     let c = &mut Frame::new();
     let mut p = open(&root, c);
-    let now = [HOME[0], camel(true)];
-    ticks(&mut p, c, 2, &now, None);
-    assert!(p.seated(&now) && p.art().has_rider(HORSE, true));
+    ticks(&mut p, c, 2, &[CAMEL], None);
+    assert!(p.seated(&[CAMEL]) && p.art().has(HORSE));
 }
 
-/// Die zweite Farbe nutzt das Licht, das für die erste schon liegt, auch wenn diese danach geht.
-#[test]
-fn zweite_farbe_leiht_das_licht() {
-    let c = &mut Frame::new();
-    let mut p = open(&stable("reiter-licht"), c);
-    ticks(&mut p, c, IDLE, &[camel(false)], None);
-    let one = c.memory();
-    assert_eq!(one, 4 * SHEET + COLOR + LIGHT);
-    ticks(&mut p, c, 1, &[camel(false), camel(true)], None);
-    assert_eq!(c.memory(), one + COLOR);
-    let glow = p.art().clip(CAMEL, "hieb@spieler2").unwrap().glow;
-    assert!(glow.is_some() && glow == p.art().clip(CAMEL, "hieb").unwrap().glow);
-    ticks(&mut p, c, IDLE, &[camel(true)], None);
-    assert_eq!((c.memory(), p.art().has_rider(CAMEL, false)), (one, false));
-    ticks(&mut p, c, IDLE, &[], None);
-    assert_eq!(c.memory(), 4 * SHEET, "alles frei");
-}
-
-/// Ein kaputtes Reiterblatt kostet nur diesen Reiter und lädt nicht jeden Takt neu; er behält das übliche Pferd seiner Farbe,
-/// auch wenn es niemand mehr wünscht (`loading_riders.rs` nennt nur das eigene Tier).
+/// Ein kaputtes Reiterblatt kostet nur diesen Reiter und lädt nicht jeden Takt neu; er behält das übliche Pferd, auch wenn es
+/// niemand mehr wünscht (`loading_riders.rs` nennt nur das eigene Tier).
 #[test]
 fn kaputter_reiter_betrifft_nur_sich() {
-    for (name, file) in [("farbe", "b.png"), ("licht", "n.png")] {
-        let root = stable(&format!("reiter-kaputt-{name}"));
-        let c = &mut Frame::new();
-        let mut p = open(&root, c);
-        let before = c.memory();
-        std::fs::write(root.join("gemalt").join(CAMEL).join(file), "kein Bild").unwrap();
-        let now = [HOME[0], camel(true)];
-        ticks(&mut p, c, 1, &now, None);
-        assert!(p.seated(&now) && !p.art().has_rider(CAMEL, true), "{name}");
-        ticks(&mut p, c, IDLE + 5, &now, None);
-        assert!(p.seated(&now) && p.art().has_rider(HORSE, true), "{name}: Pferd bleibt");
-        assert_eq!((c.memory(), p.state("forest")), (before, Pack::Ready), "{name}");
-        p.ride(&now);
-        assert!(!p.run(c, None), "{name}: kein neuer Versuch");
-    }
+    let root = stable("reiter-kaputt");
+    let c = &mut Frame::new();
+    let mut p = open(&root, c);
+    let before = c.memory();
+    std::fs::write(root.join("gemalt").join(CAMEL).join("a.png"), "kein Bild").unwrap();
+    ticks(&mut p, c, IDLE + 5, &[CAMEL], None);
+    assert!(p.seated(&[CAMEL]) && !p.art().has(CAMEL) && p.art().has(HORSE));
+    assert_eq!((c.memory(), p.state("forest")), (before, Pack::Ready));
+    p.ride(&[CAMEL]);
+    assert!(!p.run(c, None), "kein neuer Versuch");
+}
+
+/// Ein Tier, das es auf der Platte nicht gibt, hält niemanden auf.
+#[test]
+fn fehlendes_tier_haelt_nichts_auf() {
+    let c = &mut Frame::new();
+    let root = grafik("reiter-fehlt");
+    rider(&root, HORSE);
+    let mut p = open(&root, c);
+    ticks(&mut p, c, 1, &[HORSE, CAMEL], None);
+    assert!(p.seated(&[HORSE, CAMEL]) && p.art().has(HORSE));
 }
 
 /// Ohne das übliche Pferd gibt es keine gemalte Grafik.
@@ -192,6 +254,44 @@ fn kaputtes_pferd_nennt_seinen_namen() {
     std::fs::write(root.join("gemalt").join(HORSE).join("a.png"), "kein Bild").unwrap();
     let c = &mut Frame::new();
     let e = Packs::open(&root, Box::new(Shelfmark::default()), need("forest"), c).err();
-    assert!(e.is_some_and(|e| e.contains("monarch@spieler1")));
+    assert!(e.is_some_and(|e| e.contains(HORSE)));
     assert_eq!(c.memory(), 0);
+}
+
+/// Ein neuer Wunsch wartet nicht auf ein großes Ebenen-Paket: Er lädt daneben und liegt zuerst.
+#[test]
+fn wunsch_ueberholt_das_ebenen_paket() {
+    const SPELL: &str = "zauber/meteor";
+    let root = stable("reiter-ueberholt");
+    piece(&root, SPELL);
+    for i in 0..40 {
+        piece(&root, &format!("wald/baum-{i}"));
+    }
+    let c = &mut Frame::new();
+    let mut p = Packs::open(&root, Box::new(Shelfmark::default()), need("cave"), c)
+        .unwrap()
+        .unwrap();
+    let both = [need("forest"), need("cave")];
+    let go = |p: &mut Packs, c: &mut Frame, wish: &[&'static str]| {
+        p.ride(wish);
+        p.want(&both, &[]);
+        let mut room = SHEET / 2;
+        p.run(c, Some(&mut room));
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    };
+    go(&mut p, c, &[HORSE]);
+    assert_eq!(p.state("forest"), Pack::Loading);
+    let mut frames = 0;
+    while !p.art().has(SPELL) {
+        go(&mut p, c, &[HORSE, SPELL]);
+        frames += 1;
+        assert!(frames < 2000, "kommt nie");
+        assert_eq!(p.state("forest"), Pack::Loading, "der Zauber wartet auf den Wald");
+    }
+    while p.state("forest") == Pack::Loading {
+        go(&mut p, c, &[HORSE, SPELL]);
+    }
+    let all = c.memory();
+    p.free_all(c);
+    assert!(all > 40 * SHEET && c.memory() == 0, "nichts bleibt doppelt liegen");
 }

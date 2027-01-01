@@ -29,7 +29,34 @@ const BUILDING: &[Field] = &[
     }),
     ("Spell", spell),
     ("Armor", || Shape::List(armor_stage)),
+    ("HubSite", hub_site),
+    ("Special", || Shape::Struct(SPECIAL)),
 ];
+
+/// B-1418: Werte der besonderen Bauten; liest nur die Sim (`state/special.rs`).
+const SPECIAL: &[Field] = &[
+    ("Price", int),
+    ("NearUnits", float),
+    ("PackUnits", float),
+    ("ChargeSeconds", float),
+    ("BossDamage", float),
+    ("Seconds", float),
+    ("SpeedFactor", float),
+    ("CooldownSeconds", float),
+    ("RestFactor", float),
+    ("EveryDays", int),
+    ("Heroes", int),
+    ("HpFactor", float),
+    ("DamageFactor", float),
+    ("HeroBonus", float),
+    ("Chance", float),
+    ("HarvestFactor", float),
+];
+
+/// B-1431: Hub-Platz eines Hauses, das nur diese Welt hat; liest nur die Sim (`state/ninja.rs`).
+fn hub_site() -> Shape {
+    Shape::Struct(&[("OffsetUnits", float), ("HubLevel", int), ("TopOnly", || Shape::Bool)])
+}
 
 /// Go: `BuildingData`.
 pub fn buildings() -> Shape {

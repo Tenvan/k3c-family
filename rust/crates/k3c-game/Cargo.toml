@@ -29,5 +29,9 @@ k3c-winconsole = { path = "../k3c-winconsole" }
 
 [target.'cfg(windows)'.dev-dependencies]
 
+# B-1118: Symbol und Manifest als Windows-Ressource (build.rs); Freigabe 2026-12-24, feste Version.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "=0.1.31"
+
 [dev-dependencies]
 k3c-alloc-probe = { path = "../k3c-alloc-probe" }

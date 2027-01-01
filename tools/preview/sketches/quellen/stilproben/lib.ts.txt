@@ -1,0 +1,181 @@
+// Gemeinsame Bildbibliothek der Stilproben (Wegwerfcode, .work/). Farben: RGBA float, vormultipliziert, sRGB-kodiert
+// (0..1, Werte über 1 sind als Überstrahlung erlaubt). Kein Zufall außer über Seeds.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { deflateSync, inflateSync } from 'node:zlib';
+import { Resvg } from '@resvg/resvg-js';
+
+export type RGB = [number, number, number];
+export type RGBA = [number, number, number, number];
+
+export const klemme = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const glatt = (a: number, b: number, x: number) => { const t = klemme((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const mix3 = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+export const hex = (s: string): RGB => { const n = parseInt(s.replace('#', ''), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+export const zuLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+export const zuSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+export const helligkeit = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+
+/** Verlauf über Stützstellen [Lage 0..1, Farbe]. */
+export function verlauf(stopps: [number, RGB][], t: number): RGB {
+  if (t <= stopps[0][0]) return stopps[0][1];
+  for (let i = 1; i < stopps.length; i++) {
+    if (t <= stopps[i][0]) return mix3(stopps[i - 1][1], stopps[i][1], (t - stopps[i - 1][0]) / (stopps[i][0] - stopps[i - 1][0]));
+  }
+  return stopps[stopps.length - 1][1];
+}
+
+/** Deterministischer Zufall (mulberry32). */
+export function zufall(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function hash2(x: number, y: number, seed = 0): number {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+/** Wertrauschen 0..1. */
+export function rausch(x: number, y: number, seed = 0): number {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  return mix(mix(hash2(xi, yi, seed), hash2(xi + 1, yi, seed), u), mix(hash2(xi, yi + 1, seed), hash2(xi + 1, yi + 1, seed), u), v);
+}
+/** Fraktales Rauschen 0..1. */
+export function fbm(x: number, y: number, okt = 4, seed = 0): number {
+  let s = 0, a = 0.5, n = 0;
+  for (let i = 0; i < okt; i++) { s += a * rausch(x, y, seed + i * 17); n += a; x *= 2.03; y *= 2.03; a *= 0.5; }
+  return s / n;
+}
+const B8 = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+/** Geordnetes Raster (Bayer 8x8), 0..1. */
+export const bayer = (x: number, y: number) => (B8[((y & 7) << 3) | (x & 7)] + 0.5) / 64;
+
+export class Bild {
+  readonly d: Float32Array;
+  constructor(readonly w: number, readonly h: number, d?: Float32Array) { this.d = d ?? new Float32Array(w * h * 4); }
+  kopie(): Bild { return new Bild(this.w, this.h, this.d.slice()); }
+  /** Jedes Pixel neu setzen: f(x, y) liefert gerade Farbe (nicht vormultipliziert) oder null. */
+  fuelle(f: (x: number, y: number) => RGBA | null): this {
+    for (let y = 0, i = 0; y < this.h; y++) for (let x = 0; x < this.w; x++, i += 4) {
+      const c = f(x, y); if (!c) continue;
+      this.d[i] = c[0] * c[3]; this.d[i + 1] = c[1] * c[3]; this.d[i + 2] = c[2] * c[3]; this.d[i + 3] = c[3];
+    }
+    return this;
+  }
+  /** Ein Pixel mit gerader Farbe darüberlegen. */
+  punkt(x: number, y: number, c: RGB, a = 1): void {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    const i = (y * this.w + x) * 4, k = 1 - a, d = this.d;
+    d[i] = c[0] * a + d[i] * k; d[i + 1] = c[1] * a + d[i + 1] * k; d[i + 2] = c[2] * a + d[i + 2] * k; d[i + 3] = a + d[i + 3] * k;
+  }
+  /** Farbe additiv (Licht), ohne die Deckkraft zu ändern. */
+  licht(x: number, y: number, c: RGB, k: number): void {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    const i = (y * this.w + x) * 4; this.d[i] += c[0] * k; this.d[i + 1] += c[1] * k; this.d[i + 2] += c[2] * k;
+  }
+  /** Abtasten bilinear (vormultipliziert), außerhalb durchsichtig. */
+  lies(x: number, y: number): RGBA {
+    const x0 = Math.floor(x - 0.5), y0 = Math.floor(y - 0.5), fx = x - 0.5 - x0, fy = y - 0.5 - y0, o: RGBA = [0, 0, 0, 0];
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const xx = x0 + i, yy = y0 + j; if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+      const g = (i ? fx : 1 - fx) * (j ? fy : 1 - fy), k = (yy * this.w + xx) * 4;
+      for (let c = 0; c < 4; c++) o[c] += this.d[k + c] * g;
+    }
+    return o;
+  }
+}
+
+/** quelle über ziel an (x, y); farbe = Abbildung je Pixel auf vormultiplizierte Werte. */
+export function lege(ziel: Bild, q: Bild, x: number, y: number, o: { deck?: number; spiegel?: boolean; art?: 'ueber' | 'plus' | 'mal'; farbe?: (c: RGBA, px: number, py: number) => RGBA } = {}): void {
+  const deck = o.deck ?? 1, art = o.art ?? 'ueber'; x = Math.round(x); y = Math.round(y);
+  for (let j = 0; j < q.h; j++) { const ty = y + j; if (ty < 0 || ty >= ziel.h) continue;
+    for (let i = 0; i < q.w; i++) { const tx = x + i; if (tx < 0 || tx >= ziel.w) continue;
+      const k = (j * q.w + (o.spiegel ? q.w - 1 - i : i)) * 4; if (q.d[k + 3] <= 0 && art !== 'plus') continue;
+      let c: RGBA = [q.d[k], q.d[k + 1], q.d[k + 2], q.d[k + 3]]; if (o.farbe) c = o.farbe(c, tx, ty);
+      const z = (ty * ziel.w + tx) * 4, d = ziel.d;
+      if (art === 'plus') { d[z] += c[0] * deck; d[z + 1] += c[1] * deck; d[z + 2] += c[2] * deck; continue; }
+      if (art === 'mal') { for (let n = 0; n < 3; n++) d[z + n] *= mix(1, c[n], deck); continue; }
+      const a = c[3] * deck, r = 1 - a;
+      d[z] = c[0] * deck + d[z] * r; d[z + 1] = c[1] * deck + d[z + 1] * r; d[z + 2] = c[2] * deck + d[z + 2] * r; d[z + 3] = a + d[z + 3] * r;
+    } }
+}
+
+/** Größe ändern: Flächenmittel beim Verkleinern, 'nah' ohne Glättung, sonst bilinear. */
+export function skaliere(q: Bild, w: number, h: number, art: 'weich' | 'nah' = 'weich'): Bild {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); const z = new Bild(w, h), kx = q.w / w, ky = q.h / h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (art === 'nah') { const k = (Math.min(q.h - 1, Math.floor((y + 0.5) * ky)) * q.w + Math.min(q.w - 1, Math.floor((x + 0.5) * kx))) * 4; for (let c = 0; c < 4; c++) z.d[i + c] = q.d[k + c]; continue; }
+    if (kx <= 1 && ky <= 1) { const c = q.lies((x + 0.5) * kx, (y + 0.5) * ky); z.d.set(c, i); continue; }
+    const x0 = x * kx, x1 = (x + 1) * kx, y0 = y * ky, y1 = (y + 1) * ky; let n = 0;
+    for (let yy = Math.floor(y0); yy < Math.min(q.h, Math.ceil(y1)); yy++) for (let xx = Math.floor(x0); xx < Math.min(q.w, Math.ceil(x1)); xx++) {
+      const g = (Math.min(xx + 1, x1) - Math.max(xx, x0)) * (Math.min(yy + 1, y1) - Math.max(yy, y0)), k = (yy * q.w + xx) * 4;
+      for (let c = 0; c < 4; c++) z.d[i + c] += q.d[k + c] * g; n += g;
+    }
+    if (n > 0) for (let c = 0; c < 4; c++) z.d[i + c] /= n;
+  }
+  return z;
+}
+
+/** Weichzeichner (drei Kastenläufe, nahe Gauß). */
+export function weich(q: Bild, radius: number): Bild {
+  const r = Math.max(1, Math.round(radius)); let a = q.d.slice(), b = new Float32Array(a.length); const { w, h } = q;
+  const lauf = (von: Float32Array, nach: Float32Array, n: number, m: number, sn: number, sm: number) => {
+    for (let j = 0; j < m; j++) for (let c = 0; c < 4; c++) {
+      const o = j * sm + c; let s = 0; for (let i = -r; i <= r; i++) s += von[o + klemme(i, 0, n - 1) * sn];
+      for (let i = 0; i < n; i++) { nach[o + i * sn] = s / (2 * r + 1); s += von[o + Math.min(n - 1, i + r + 1) * sn] - von[o + Math.max(0, i - r) * sn]; }
+    }
+  };
+  for (let k = 0; k < 3; k++) { lauf(a, b, w, h, 4, w * 4); [a, b] = [b, a]; lauf(a, b, h, w, w * 4, 4); [a, b] = [b, a]; }
+  return new Bild(w, h, a);
+}
+
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc = (b: Buffer) => { let c = 0xffffffff; for (const v of b) c = CRC[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+/** Schreibt PNG (RGBA 8 bit); ohne Alpha: deckend auf Schwarz. */
+export function speichere(pfad: string, b: Bild, alpha = false): void {
+  const roh = Buffer.alloc((b.w * 4 + 1) * b.h);
+  for (let y = 0, o = 0, i = 0; y < b.h; y++) { roh[o++] = 0; for (let x = 0; x < b.w; x++, i += 4) {
+    const a = alpha ? klemme(b.d[i + 3]) : 1, k = alpha && a > 0 ? 1 / a : 1;
+    for (let c = 0; c < 3; c++) roh[o++] = Math.round(klemme(b.d[i + c] * k) * 255); roh[o++] = Math.round(a * 255);
+  } }
+  const teil = (t: string, d: Buffer) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t, 'latin1'), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const kopf = Buffer.alloc(13); kopf.writeUInt32BE(b.w, 0); kopf.writeUInt32BE(b.h, 4); kopf[8] = 8; kopf[9] = 6;
+  writeFileSync(pfad, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), teil('IHDR', kopf), teil('IDAT', deflateSync(roh, { level: 6 })), teil('IEND', Buffer.alloc(0))]));
+}
+/** Liest PNG (8 bit, RGB oder RGBA, ohne Interlace). */
+export function lade(pfad: string): Bild {
+  const f = readFileSync(pfad), w = f.readUInt32BE(16), h = f.readUInt32BE(20), n = f[25] === 6 ? 4 : f[25] === 2 ? 3 : 0;
+  if (!n || f[24] !== 8 || f[28]) throw new Error(`${pfad}: nur 8 bit RGB/RGBA ohne Interlace`);
+  const idat: Buffer[] = []; for (let p = 8; p < f.length;) { const l = f.readUInt32BE(p); if (f.toString('latin1', p + 4, p + 8) === 'IDAT') idat.push(f.subarray(p + 8, p + 8 + l)); p += 12 + l; }
+  const r = inflateSync(Buffer.concat(idat)), z = w * n, v = new Uint8Array(z * h), b = new Bild(w, h);
+  for (let y = 0; y < h; y++) { const t = r[y * (z + 1)]; for (let x = 0; x < z; x++) {
+    const L = x >= n ? v[y * z + x - n] : 0, O = y ? v[(y - 1) * z + x] : 0, D = x >= n && y ? v[(y - 1) * z + x - n] : 0; let p = 0;
+    if (t === 1) p = L; else if (t === 2) p = O; else if (t === 3) p = (L + O) >> 1; else if (t === 4) { const q = L + O - D, a = Math.abs(q - L), c = Math.abs(q - O), e = Math.abs(q - D); p = a <= c && a <= e ? L : c <= e ? O : D; }
+    v[y * z + x] = (r[y * (z + 1) + 1 + x] + p) & 255;
+  } }
+  for (let i = 0, k = 0, o = 0; i < w * h; i++, k += n, o += 4) { const a = n === 4 ? v[k + 3] / 255 : 1; b.d[o] = (v[k] / 255) * a; b.d[o + 1] = (v[k + 1] / 255) * a; b.d[o + 2] = (v[k + 2] / 255) * a; b.d[o + 3] = a; }
+  return b;
+}
+
+/** Rastert SVG (Formen, Schrift k3c.ttf mit font-family="K3C" bzw. Standard) zu einem Bild. */
+export function svg(inhalt: string, w: number, h: number): Bild {
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inhalt}</svg>`;
+  const png = new Resvg(s, { font: { fontFiles: [new URL('../../public/schrift/k3c.ttf', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], loadSystemFonts: false } }).render().asPng();
+  const tmp = `${import.meta.dir}/.svg-${process.pid}-${Math.floor(performance.now() * 1000)}.png`; writeFileSync(tmp, png);
+  try { return lade(tmp); } finally { try { require('node:fs').unlinkSync(tmp); } catch { /* egal */ } }
+}
+
+/** Beschneidet auf den sichtbaren Bereich. */
+export function beschneide(q: Bild): Bild {
+  let x0 = q.w, y0 = q.h, x1 = -1, y1 = -1;
+  for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) if (q.d[(y * q.w + x) * 4 + 3] > 0.3) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return q; const z = new Bild(x1 - x0 + 1, y1 - y0 + 1);
+  for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) for (let c = 0; c < 4; c++) z.d[(y * z.w + x) * 4 + c] = q.d[((y + y0) * q.w + x + x0) * 4 + c];
+  return z;
+}
+/** Lädt eine Figur aus sprites/, beschnitten, auf die sichtbare Höhe hoehe gebracht. */
+export function figur(name: string, hoehe: number, art: 'weich' | 'nah' = 'weich'): Bild {
+  const b = beschneide(lade(`${import.meta.dir}/sprites/${name}.png`)); return skaliere(b, (b.w * hoehe) / b.h, hoehe, art);
+}

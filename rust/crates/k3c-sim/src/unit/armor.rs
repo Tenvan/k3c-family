@@ -75,7 +75,8 @@ pub fn step_errand(w: &mut World, v: &WorldValues, ti: usize, dt: f64) -> bool {
     } else {
         "eliteArcher"
     };
-    let hp = v.troops.get(to).map_or(0.0, |t| t.hp);
+    let hero = crate::building::round_table::hp_factor(v, &w.troops[ti]); // B-1418
+    let hp = v.troops.get(to).map_or(0.0, |t| t.hp) * hero;
     let t = &mut w.troops[ti];
     t.kind = to.to_string();
     t.hp = hp;

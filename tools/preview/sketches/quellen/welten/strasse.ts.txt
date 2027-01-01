@@ -1,0 +1,5 @@
+// Siedlung einer Welt am Morgen: mehrere Häuser entlang des Wegs in einer Szene. bun strasse.ts <welt> <zeit> <aus> <reiter> id:bew:x…
+import { baue } from './szene';
+import { weltdatei } from './welt';
+const [welt, ton, aus, reiter, ...h] = process.argv.slice(2);
+baue({ datei: await weltdatei(welt), ton, sonne: ton === 'morning' ? [420, 300] : ton === 'ember' ? [1500, 330] : [1100, 150], welt: 1500, baeume: [{ row: 'lone', x: 40, nr: 3 }, { row: 'lone', x: 1890, nr: 1 }], dinge: [...h.map((q) => { const [id, bew, x] = q.split(':'); return { id: `gebaeude-${welt}/${id}`, bew, x: Number(x), lage: 'hinten' as const }; }), { id: `figuren/${reiter}`, x: 960, y: 632, lage: 'weg' as const }], aus });

@@ -1,0 +1,3 @@
+// Vögel der Abend- und Morgenszene, Bewegung wie in lebend.ts.
+import { type Bild, type RGB, glatt, mix } from '../lib'; import { vogel, VOEGEL } from './malen'; import { kreis } from './buehne-leben';
+export function voegel(z: Bild, t: number, f: RGB): void { VOEGEL.forEach(([x, y, s], i) => { const gleit = glatt(-0.2, 0.5, kreis(t, 1, i * 0.17)), a = mix(0.35, 0.75 + 0.75 * kreis(t, 9 + (i % 3), i * 0.31), gleit); vogel(z, x + 16 * kreis(t, 1, i * 0.05), y + 5 * kreis(t, 1, 0.25 + i * 0.05), s, a, f); }); }

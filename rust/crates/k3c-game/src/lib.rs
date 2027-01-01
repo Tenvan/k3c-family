@@ -3,6 +3,7 @@
 pub mod actors;
 pub mod art;
 pub mod audio;
+pub mod companion;
 pub mod devtools;
 pub mod fx;
 pub mod game;

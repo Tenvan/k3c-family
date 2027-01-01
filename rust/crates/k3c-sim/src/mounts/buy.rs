@@ -1,6 +1,6 @@
 //! Kauf des Welt-Reittiers am Gatter (RU62.8, B-970): Der Monarch wirft mit der Zahlen-Taste `price` Münzen auf einmal ein
 //! und reitet danach das Welt-Reittier. Zu wenig Münzen oder schon gekauft: abgelehnt, nichts wird abgezogen. Das Gatter
-//! bleibt für den anderen Monarchen offen; im selben Takt kaufen beide in der Reihenfolge der Spieler-Indizes.
+//! bleibt für den anderen Monarchen offen. Das alte Tier bleibt im Gatter stehen, der Rücktausch kostet nichts (B-1579); im selben Takt kaufen beide in der Reihenfolge der Spieler-Indizes.
 use serde_json::json;
 
 use crate::events::emit;
@@ -14,8 +14,9 @@ pub fn step_gate(w: &mut World, pi: usize, pay: bool, pressed: bool) -> bool {
     let Some(g) = w.mount_gate.as_ref() else {
         return false;
     };
-    let (gx, range, price) = (g.x, g.range, g.price);
+    let (gx, range) = (g.x, g.range);
     let p = &w.players[pi];
+    let (mount, price) = g.stands_for(p.index);
     if (p.x - gx).abs() > range {
         return false;
     }
@@ -24,7 +25,7 @@ pub fn step_gate(w: &mut World, pi: usize, pay: bool, pressed: bool) -> bool {
         return true;
     }
     let (index, x) = (p.index, p.x);
-    if p.mount == g.mount {
+    if p.mount == mount {
         if pressed {
             emit(
                 w,
@@ -41,13 +42,17 @@ pub fn step_gate(w: &mut World, pi: usize, pay: bool, pressed: bool) -> bool {
             );
         }
     } else {
-        let id = g.mount.clone();
+        let id = mount.to_string();
         let p = &mut w.players[pi];
         p.gold -= price;
-        p.mount.clone_from(&id);
+        let old = std::mem::replace(&mut p.mount, id.clone());
+        if let Some(g) = w.mount_gate.as_mut() {
+            g.left.insert(index, old);
+        }
+        let what = if price > 0 { "mountBought" } else { "mountSwapped" };
         emit(
             w,
-            "mountBought",
+            what,
             event(json!({"player": index, "x": x, "mount": id, "price": price})),
         );
     }

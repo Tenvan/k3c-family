@@ -3,15 +3,10 @@
 
 use crate::view::cell::Cell;
 
-/// Farbe als RGBA (Go: `color.RGBA`, vormultipliziert).
-pub type Rgba = [u8; 4];
+pub use crate::art::ink::{BLACK, PAPER_C, Rgba, WHITE, rgb};
 
 /// REF_HEIGHT ist die Bezugshöhe der Größen (Browser: GAME_HEIGHT).
 pub const REF_HEIGHT: f64 = 1080.0;
-
-pub const WHITE: Rgba = [255, 255, 255, 255];
-pub const BLACK: Rgba = [0, 0, 0, 255];
-pub const PAPER_C: Rgba = [0xff, 0xf1, 0xd0, 255];
 
 /// Schriftgröße der Geschichtszeile (B-974).
 pub const STORY_PX: f64 = 32.0;
@@ -42,15 +37,4 @@ pub fn luminance(c: Rgba) -> f64 {
 pub fn contrast_ratio(a: Rgba, b: Rgba) -> f64 {
     let (la, lb) = (luminance(a), luminance(b));
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
-}
-
-/// rgb macht aus 0xRRGGBB eine Farbe mit Deckkraft alpha (0..1, vormultipliziert).
-pub fn rgb(hex: u32, alpha: f64) -> Rgba {
-    let a = alpha.clamp(0.0, 1.0);
-    [
-        (f64::from(hex >> 16 & 0xff) * a) as u8,
-        (f64::from(hex >> 8 & 0xff) * a) as u8,
-        (f64::from(hex & 0xff) * a) as u8,
-        (255.0 * a) as u8,
-    ]
 }

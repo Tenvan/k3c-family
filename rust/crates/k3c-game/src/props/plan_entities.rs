@@ -53,13 +53,14 @@ impl Planner {
     /// `exit_sign`: „Tiefe n / alle hierher“ über dem Ausgang, ohne tiefere Stufe „verschüttet“.
     pub fn exit_sign(&mut self, w: &World, x: f64) {
         let n = w.biome.depth + 1;
+        let lang = self.lang;
         let deeper = values().depths.contains(&n);
         self.board(x, Kind::Note, |p| {
             if !deeper {
-                return p.label_sized(x, OVER_KING, "verschüttet", WHITE, 0.8);
+                return p.label_sized(x, OVER_KING, lang.say("verschüttet"), WHITE, 0.8);
             }
-            p.label_sized(x, OVER_KING, "alle hierher", WHITE, 0.7);
-            p.label_sized(x, OVER_KING + 0.85, &format!("Tiefe {n}"), WHITE, 0.82);
+            p.label_sized(x, OVER_KING, lang.say("alle hierher"), WHITE, 0.7);
+            p.label_sized(x, OVER_KING + 0.85, &format!("{} {n}", lang.say("Tiefe")), WHITE, 0.82);
         });
     }
 
@@ -104,7 +105,7 @@ impl Planner {
             self.lack(l);
             return;
         };
-        if n.marked && !self.vein_mark(n, l) {
+        if n.marked && !self.bare && !self.vein_mark(n, l) {
             self.mine_sign(n);
         }
         if n.progress > 0.0 {

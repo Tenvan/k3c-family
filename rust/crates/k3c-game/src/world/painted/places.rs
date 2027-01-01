@@ -19,7 +19,7 @@ pub(super) const LAVA: &str = "lava";
 const AIR: f64 = 1.0;
 const STEP: f64 = 0.5;
 /// Zufallszahl der Orte: Spiegelung und Spielart je Chunk.
-const SEED: u32 = 0x9_1ACE;
+pub(super) const SEED: u32 = 0x9_1ACE;
 
 /// Die Zeilen einer Chunk-Art.
 #[derive(Clone, Debug)]
@@ -29,12 +29,12 @@ pub struct Site {
 }
 
 impl Site {
-    fn placed(&self) -> impl Iterator<Item = &Drawn> {
+    pub(super) fn placed(&self) -> impl Iterator<Item = &Drawn> {
         self.rows.iter().filter(|d| d.row.kind == Kind::Place)
     }
 
     /// Freier Abstand (Units) links und rechts der Mitte, `None` ohne Ort. Die breiteste Zeile bestimmt ihn.
-    fn need(&self) -> Option<f64> {
+    pub(super) fn need(&self) -> Option<f64> {
         self.placed().map(clearance).reduce(f64::max)
     }
 }
@@ -51,34 +51,34 @@ fn clearance(d: &Drawn) -> f64 {
 
 /// Der Ort eines Chunks.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Spot {
+pub(super) struct Spot {
     /// Nummer der Chunk-Art in den Zeilen und Nummer des Chunks.
-    site: usize,
-    chunk: i64,
+    pub(super) site: usize,
+    pub(super) chunk: i64,
     /// Mitte in Units.
-    x: f64,
-    flip: bool,
+    pub(super) x: f64,
+    pub(super) flip: bool,
 }
 
 /// Eine Strecke gleicher Chunks in Units.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Run {
-    site: usize,
-    from: f64,
-    to: f64,
+pub(super) struct Run {
+    pub(super) site: usize,
+    pub(super) from: f64,
+    pub(super) to: f64,
 }
 
 /// Orte einer Welt. Sie liegen fest, sobald die Welt zum ersten Mal erscheint: Was später gebaut wird oder wächst, verschiebt
 /// sie nicht mehr.
 #[derive(Debug, Default)]
 pub struct Places {
-    seed: Option<String>,
-    spots: Vec<Spot>,
-    runs: Vec<Run>,
+    pub(super) seed: Option<String>,
+    pub(super) spots: Vec<Spot>,
+    pub(super) runs: Vec<Run>,
 }
 
 /// Freie Stelle, die der Mitte des Chunks am nächsten liegt; `keep` aufsteigend, `need` = Abstand zu jedem Eintrag.
-fn free(keep: &[f64], mid: f64, width: f64, need: f64) -> Option<f64> {
+pub(super) fn free(keep: &[f64], mid: f64, width: f64, need: f64) -> Option<f64> {
     let clear = |x: f64| {
         let i = keep.partition_point(|k| *k <= x - need);
         keep.get(i).is_none_or(|k| *k >= x + need)
@@ -147,18 +147,25 @@ fn pick<'a>(d: &'a Drawn, s: &Spot) -> Option<&'a Clip> {
     Luck::of(d.row.seed.wrapping_add(SEED + 1), s.chunk).pick(&d.clips)
 }
 
+/// Ob die Zeile an diesem Ort dasteht: nur in ihren Gegenden. Der Wurf ist fest je Chunk, darum gehört ein Ort im Übergang zu
+/// genau einer, und Stück und Lampe entscheiden gleich.
+fn stands(s: &Scenery, d: &Drawn, p: &Spot) -> bool {
+    let roll = Luck::of(SEED + 2, p.chunk).roll();
+    s.regions.stands(d.row.mask, p.x, roll)
+}
+
 /// Zeichnet die Zeilen einer Schicht.
-pub(super) fn draw(b: &mut Brush, s: &Scenery, sites: &[Site], at: Stage) {
+pub(super) fn draw(b: &mut Brush, s: &Scenery, (places, sites): (&Places, &[Site]), at: Stage) {
     for (n, site) in sites.iter().enumerate() {
         for d in site.rows.iter().filter(|d| d.row.stage() == at) {
             match d.row.kind {
                 Kind::Strip => {
-                    let runs = s.places.runs.iter().filter(|r| r.site == n);
+                    let runs = places.runs.iter().filter(|r| r.site == n);
                     runs.for_each(|r| track(b, s, d, r));
                 }
                 Kind::Scatter => s.scatter(b, d),
                 _ => {
-                    let spots = s.places.spots.iter().filter(|p| p.site == n);
+                    let spots = places.spots.iter().filter(|p| p.site == n && stands(s, d, p));
                     spots.for_each(|p| place(b, s, d, p));
                 }
             }
@@ -225,7 +232,7 @@ fn track(b: &mut Brush, s: &Scenery, d: &Drawn, r: &Run) {
 
 /// Sammelt die Punktlichter der Orte.
 #[allow(clippy::cast_possible_truncation)]
-pub(super) fn lights(b: &mut Brush, s: &Scenery, sites: &[Site], out: &mut Nearest) {
+pub(super) fn lights(b: &mut Brush, s: &Scenery, (places, sites): (&Places, &[Site]), out: &mut Nearest) {
     for (n, site) in sites.iter().enumerate() {
         for d in &site.rows {
             let Some(l) = d.row.lamp else { continue };
@@ -233,7 +240,7 @@ pub(super) fn lights(b: &mut Brush, s: &Scenery, sites: &[Site], out: &mut Neare
                 s.lights(b, d, out);
                 continue;
             }
-            for p in s.places.spots.iter().filter(|p| p.site == n) {
+            for p in places.spots.iter().filter(|p| p.site == n && stands(s, d, p)) {
                 let at = lay(b, d, p);
                 let side = if at.flip { -l.dx } else { l.dx };
                 let (x, y) = (at.x + side * at.k, at.y + l.dy * at.k);

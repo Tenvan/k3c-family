@@ -54,7 +54,8 @@ export function kamel(h: Haltung): Kamel {
   const { R } = h, p = h.phase, steht = h.gang === 'stand', wR = wendung(R, [420, 560], [700, 560]);
   // Der lange Hals pendelt beim Gehen vor und zurück
   const pendel = steht ? 0.012 * Math.sin(TAU * (p - 0.2)) : (h.gang === 'galopp' ? 0.03 : 0.045) * Math.sin(TAU * ((h.gang === 'galopp' ? 1 : 2) * p - 0.3));
-  const wN = (wendung(h.N, [775, 430], [915, 240]) - wR) * 1.15 + pendel, wK = wendung(h.K, [915, 240], [1050, 400]) * 0.9 - pendel * 0.4;
+  // Beim Grasen reicht der lange Hals auch mit weniger Drehung zum Boden, dafür nickt der Kopf weiter
+  const wN = (wendung(h.N, [775, 430], [915, 240]) - wR) * 1.15 * mix(1, 0.67, h.tief) + pendel, wK = wendung(h.K, [915, 240], [1050, 400]) * 0.9 * mix(1, 1.45, h.tief) - pendel * 0.4;
   const N: Abb = (x, y) => {
     const t = glatt(820, 960, x) * glatt(720, 500, y) * mix(0.75, 1.1, glatt(520, 260, y));
     return R(...um(x, y, WURZEL, WURZEL, wN * t));

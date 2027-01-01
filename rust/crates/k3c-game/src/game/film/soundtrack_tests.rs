@@ -27,8 +27,14 @@ const BACKDROP: i64 = 180;
 /// Namen der Spuren neben der fertigen Datei; die Nummer ist die Spur auf dem Band.
 const STEMS: [&str; 3] = ["effekte", "musik", "umgebung"];
 
+/// Das Klangregister aus `data/`.
+pub(super) fn register() -> Arc<crate::audio::register::Register> {
+    let read = |file: &str| std::fs::read(root().join("data").join(file)).map_err(|e| e.to_string());
+    Arc::new(load_register(&read).expect("Register"))
+}
+
 /// Der Frame, den die Listener des Spiels zu diesem Takt bekommen.
-fn heard(film: &Film) -> Frame {
+pub(super) fn heard(film: &Film) -> Frame {
     let mut f = Frame {
         settings: default_settings(),
         ..Frame::default()
@@ -52,8 +58,7 @@ fn tonspur() {
         return;
     };
     assert!(allowed(&name), "K3C_TONSPUR: nur .wav unter .work/: {}", name.display());
-    let read = |file: &str| std::fs::read(root().join("data").join(file)).map_err(|e| e.to_string());
-    let reg = Arc::new(load_register(&read).expect("Register"));
+    let reg = register();
     let reel = Rc::new(RefCell::new(Reel::default()));
     let (mut plan, mut device) = (Planner::new(Arc::clone(&reg)), loaded(&reg, &reel));
     let mut film = Film::open(true).expect("Film");

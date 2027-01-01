@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::data::values;
 use super::sites::*;
+use super::words::Lang;
 
 fn c(id: i64, x: f64) -> Candidate {
     Candidate { id, x }
@@ -95,15 +96,28 @@ fn site_wait_faelle() {
         ("waitingWorker", "", 0.4, false, None),
         ("waitingWorker", "", 0.4, true, Danger),
         ("built", "waitingWorker", 0.0, false, Worker),
+        ("built", "waitingWorker", 0.4, false, None),
+        ("built", "waitingWorker", 0.4, true, Danger),
         ("built", "waitingNextIsland", 0.0, false, Material),
     ];
     for (state, upgrade, progress, danger, want) in cases {
         assert_eq!(
-            site_wait(state, upgrade, progress, danger).0,
+            site_wait((state, upgrade), progress, danger, false).0,
             want,
             "{state} {upgrade} {progress} {danger}"
         );
     }
+    // Ein Bauer ist zugeteilt: niemand wartet, auch nachts hinter den Mauern nicht
+    for (state, upgrade) in [("waitingWorker", ""), ("built", "waitingWorker")] {
+        for danger in [false, true] {
+            assert_eq!(
+                site_wait((state, upgrade), 0.0, danger, true).0,
+                None,
+                "{state} {upgrade} {danger}"
+            );
+        }
+    }
+    assert_eq!(site_wait(("waitingMaterial", ""), 0.0, false, true).0, Material);
     assert_eq!([None as u8, Worker as u8, Material as u8, Danger as u8], [0, 1, 2, 3]);
 }
 
@@ -146,14 +160,14 @@ fn texte() {
         (key(Name, "ship", "", 0, W::None), "Schiff"),
     ];
     for (k, want) in cases {
-        assert_eq!(site_text(&k), want, "{k:?}");
+        assert_eq!(site_text(Lang::De, &k), want, "{k:?}");
     }
     assert!(
-        hub_title(2, 3) == "2/3" && hub_title(0, 0) == "Ausbauen",
+        hub_title(Lang::De, 2, 3) == "2/3" && hub_title(Lang::De, 0, 0) == "Ausbauen",
         "Titel des Ausbau-Schilds (B-592)"
     );
     assert_eq!(
-        wait_text(W::Material, "waitingNextIsland", "Kupfer"),
+        wait_text(Lang::De, W::Material, "waitingNextIsland", "Kupfer"),
         "Tor-Material fehlt (Kupfer)"
     );
 }

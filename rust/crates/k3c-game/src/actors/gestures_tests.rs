@@ -31,6 +31,11 @@ pub fn clip(frames: i64, fps: f64) -> Clip {
     }
 }
 
+/// Zehntelsekunden seit dem ersten Bild.
+fn tenths(t: f64) -> i64 {
+    (t * 10.0).round() as i64
+}
+
 /// Figuren mit gemaltem König, Gierling und Waldhäuptling.
 pub fn actors() -> Actors {
     let mut lib = Library::new(Config::default()).expect("Bibliothek ohne Grafik");
@@ -109,8 +114,18 @@ fn hieb_im_stand_ritt_bricht_ihn_ab() {
         assert_eq!(a.figs[&KING].pose.anim, STRIKE, "der Hieb läuft zu Ende");
         a.listen(&frame(1.4, &world(5.0, &[]), &[]));
         assert_eq!(a.figs[&KING].pose.anim, GAIT_TROT, "wer losreitet, reitet");
+        assert_eq!(
+            a.figs[&KING].arm.map(|g| (g.anim, tenths(g.start))),
+            Some((STRIKE, 2)),
+            "der Arm führt den Hieb zu Ende"
+        );
         a.listen(&frame(1.5, &world(5.0, &[]), &[hit]));
         assert_eq!(a.figs[&KING].pose.anim, GAIT_TROT);
+        assert_eq!(
+            a.figs[&KING].arm.map(|g| tenths(g.start)),
+            Some(2),
+            "im Ritt zeigt den Hieb der Schwungbogen"
+        );
     });
 }
 
@@ -157,9 +172,10 @@ fn zauber_spielt_die_geste_zum_rechten_zeitpunkt() {
         assert!((entry + spell_time("fireball").loose - gesture_peak("fireball").1).abs() < 1e-9);
         assert!((fg.pose.dur - (35.0 / 18.42 - entry)).abs() < 1e-9);
         a.listen(&frame(1.3, &world(5.0, &[]), &[]));
-        assert_eq!(a.figs[&KING].pose.anim, GAIT_TROT, "ab dem Trab bricht sie ab");
-        a.listen(&frame(1.4, &world(5.0, &[]), &[cast("fireball")]));
-        assert_eq!(a.figs[&KING].pose.anim, GAIT_TROT);
+        assert_eq!(a.figs[&KING].pose.anim, GAIT_TROT, "ab dem Trab läuft das Pferd");
+        let arm = a.figs[&KING].arm.expect("der Arm zaubert weiter");
+        assert_eq!((arm.anim, tenths(arm.start)), (CAST, 2));
+        assert!((arm.entry - entry).abs() < 1e-9);
     });
     assert_eq!(gesture_peak("shieldBash").0, BLOCK);
     assert_eq!(gesture_peak("backstab").0, STRIKE);
@@ -221,7 +237,7 @@ fn welt_reittier_nimmt_den_gemalten_reiter() {
         assert_eq!(
             look(&a, 2),
             "figuren/monarch",
-            "Kamel noch nicht geladen: Das Pferd bleibt"
+            "Königin noch nicht geladen: Das Pferd bleibt"
         );
     });
 }

@@ -94,3 +94,49 @@ fn ohne_eigenes_zahlziel_kein_hinweis() {
     assert_eq!(hint("de", &w, 0).0, HintKind::None, "zu weit vom Horn");
     assert_eq!(hint("de", &w, 1).0, HintKind::None, "trägt das Banner schon");
 }
+
+/// B-1475: Vor einem Lager nennt der Hinweis die Zahlen von heute, auch wenn es leer ist; für jeden Monarchen am Lager.
+#[test]
+fn lager_hinweis_nennt_die_zahlen_von_heute() {
+    let camp = |taken: i64| k3c_sim::state::Camp {
+        x: 40.0,
+        taken,
+        ..Default::default()
+    };
+    let at = |index: i64, x: f64| k3c_sim::state::Player {
+        index,
+        x,
+        ..Default::default()
+    };
+    let hint = |w: &World, p| {
+        let k = crate::hud::hints::action_hint("de", w, &p, &crate::view::simview::LiveSimView);
+        (k.kind, k.n, k.name.clone(), crate::hud::hints::hint_text(&k))
+    };
+    let mut w = World {
+        camps: vec![camp(1)],
+        troops: vec![k3c_sim::state::Troop {
+            id: 1,
+            x: 40.0,
+            anchor_x: 40.0,
+            kind: "citizen".to_string(),
+            wild: true,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    for index in [0, 1] {
+        let (kind, taken, total, text) = hint(&w, at(index, 41.0));
+        assert_eq!(
+            (kind, taken, total.as_str()),
+            (HintKind::Camp, 1, "2"),
+            "Spieler {index}"
+        );
+        assert!(text.contains('1') && text.contains('2'), "{text}");
+    }
+    assert_eq!(hint(&w, at(0, 60.0)).0, HintKind::None, "abseits kein Hinweis");
+    w.troops.clear();
+    w.camps = vec![camp(0)];
+    let (kind, _, total, text) = hint(&w, at(0, 40.0));
+    assert_eq!((kind, total.as_str()), (HintKind::Camp, "0"), "leeres Lager");
+    assert!(!text.is_empty());
+}

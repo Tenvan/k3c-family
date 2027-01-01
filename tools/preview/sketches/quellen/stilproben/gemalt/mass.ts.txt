@@ -1,0 +1,23 @@
+// Verbindliche Größentafel des gemalten Looks. 1 M (Monarchenhöhe) = König zu Pferd vom Huf bis zur Kronenspitze.
+// Maß im großen Bild 1920x1080: 1 M = 172 Bildpunkte (gemessen an S1 und S2), 1 Unit des Spiels = 45,3 Bildpunkte.
+// Regel (Ralf, 2026-12-23): Von kleinen über starke Gegner bis zu den Bossen immer größer, Menschen so groß wie der König ohne Pferd.
+export const M = 172;
+export const UNIT = M / 3.797;
+export interface Mass { m: number; was: string; laenge?: number }
+/** Sichtbare Höhe in M, vom Boden bis zum höchsten Punkt von Kopf, Ohren oder Hörnern (ohne erhobene Waffen). */
+export const HOEHE = {
+  koenig: { m: 1.0, was: 'König zu Pferd' },
+  mensch: { m: 0.6, was: 'Landstreicher, Bauer, Bogenschütze, Ritter' },
+  elite: { m: 0.65, was: 'Elite-Bogenschütze, Elite-Ritter' },
+  gierlingKlein: { m: 0.36, was: 'Gierling, kleiner Körper' },
+  gierling: { m: 0.4, was: 'Gierling, normaler Körper' },
+  gierlingGross: { m: 0.46, was: 'Gierling, großer Körper' },
+  wolf: { m: 0.45, laenge: 0.8, was: 'Wolf, Ohrspitzen; Schulter 0,34 M, deutlich kleiner als das Pferd' },
+  goblin: { m: 0.52, was: 'Goblin, gedrungen und breit, kleiner als ein Mensch' },
+  schuetze: { m: 0.6, was: 'Goblin-Bogenschütze (Elite), so groß wie ein Mensch' },
+  alphawolf: { m: 0.62, laenge: 1.1, was: 'Alpha-Wolf (Elite)' },
+  anfuehrer: { m: 1.25, was: 'Goblin-Anführer (Miniboss), überragt den König zu Pferd' },
+  haeuptling: { m: 1.8, was: 'Waldhäuptling (Endboss)' },
+} as const satisfies Record<string, Mass>;
+/** Höhe in Bildpunkten des großen Bilds. */
+export const px = (wer: keyof typeof HOEHE): number => Math.round(HOEHE[wer].m * M);

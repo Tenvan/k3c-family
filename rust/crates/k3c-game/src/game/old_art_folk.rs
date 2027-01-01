@@ -4,8 +4,9 @@ use k3c_data::Data;
 use k3c_sim::dev::combat::dev_spawn_boss;
 use k3c_sim::dev::spawn::dev_spawn_units;
 use k3c_sim::island::Island;
-use k3c_sim::state::{Crown, Hazard, ItemDrop, Job, Projectile, Storm, Troop, WarnZone, Windup, World};
+use k3c_sim::state::{Crown, Hazard, ItemDrop, Job, Projectile, Site, Storm, Troop, WarnZone, Windup, World};
 use k3c_sim::unit::armor::FETCH_ARMOR;
+use k3c_sim::unit::ninja;
 
 use super::stage::{Take, grown, spread};
 
@@ -60,13 +61,18 @@ fn occupy(t: &mut Troop, i: usize, w: &World) {
         t.leader = i.is_multiple_of(3);
         t.shield_fetch = i.is_multiple_of(5);
         t.attacking = i.is_multiple_of(4);
+        t.hidden = t.kind == ninja::NINJA && !t.attacking;
     }
 }
 
 /// Volk in allen Lagen, dazu Bogenschützen auf den Türmen.
 fn folk(isl: &Island, at: usize, data: &Data) -> Take {
     let mut isl = isl.clone();
-    crowd(&mut isl, data, "troop", data.troops.keys(), 40);
+    // B-1431: Den Ninja lädt nur die Welt mit seinem Dojo
+    let dojo = |s: &Site| s.kind == ninja::DOJO;
+    let own = isl.stages.iter().any(|w| w.sites.iter().chain(&w.parked).any(dojo));
+    let kinds = data.troops.keys().filter(|k| own || *k != ninja::NINJA);
+    crowd(&mut isl, data, "troop", kinds, 40);
     let mut w = grown(&isl, at);
     let still = w.clone();
     let mut troops = std::mem::take(&mut w.troops);

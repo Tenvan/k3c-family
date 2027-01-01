@@ -9,7 +9,7 @@
 //! Planer: `register` und `tuning` (Slots, Mischpegel, Stellwerte), `events` und `ears` (was klingt wie laut für wen), `danger` und `music`
 //! (Zustand der Musik), `deck` (Übergänge), `duck` (Absenken unter Warnungen), `delay` (Treffer warten auf den Einschlag des Zaubers), `ambient` (Landschaft, Wetter, Hufschlag),
 //! `mix` (alles zusammen je Takt). Gerät: `bank` (Effekte), `store` (Musik und Umgebung, im eigenen Faden dekodiert),
-//! `output` (Stimmen), `takes` (Fassungen eines Klangs reihum).
+//! `speech` (der Erzähler der Filme), `output` (Stimmen), `takes` (Fassungen eines Klangs reihum).
 //!
 //! Wegfall von `sink.go`: Die Senke kapselt oto (Ebitengine). In Rust übernimmt `k3c_platform::AudioOut` (RU4.8,
 //! `open_audio()`) diese Aufgabe; es gibt keine `sink.rs`, Tests nehmen `NullAudio` oder `testutil::FakeAudio`.
@@ -30,6 +30,7 @@ mod omen;
 pub mod output;
 pub mod pace;
 pub mod register;
+pub mod speech;
 pub mod store;
 mod takes;
 pub mod tracks;
@@ -139,7 +140,7 @@ mod takes_tests;
 #[cfg(test)]
 pub mod tape;
 #[cfg(test)]
-mod testutil;
+pub(crate) mod testutil;
 #[cfg(test)]
 mod voice_tests;
 #[cfg(test)]

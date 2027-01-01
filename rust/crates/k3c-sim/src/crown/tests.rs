@@ -155,8 +155,8 @@ fn eine_krone_je_monarch_ein_traeger_nimmt_nur_eine() {
     w.players[1].x = x + 30.0;
     fell(&mut w, 0);
     fell(&mut w, 1);
-    for p in 0..2 {
-        if let Some(c) = w.players[p].crown.as_mut() {
+    for p in w.players.iter_mut().take(2) {
+        if let Some(c) = p.crown.as_mut() {
             c.x = x;
         }
     }

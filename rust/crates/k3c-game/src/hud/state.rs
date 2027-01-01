@@ -19,6 +19,7 @@ use crate::view::MAX_PLAYERS;
 use crate::view::frame::{CueKind, Event, Frame, Seat, Stage};
 use crate::view::settings::Settings;
 use crate::view::simview::SimView;
+use k3c_sim::skills::SLOTS;
 use k3c_sim::state::purse::purse_max_of;
 use k3c_sim::state::{Player, World};
 
@@ -64,11 +65,13 @@ pub struct SeatState {
     pub menu_line: KeyLine,
     /// Texte der Skill-Seite (`drawskills.rs`)
     pub page: SkillPage,
-    pub slots: [SlotView; 4],
+    pub slots: [SlotView; SLOTS],
     /// Seekarte am Hafen (seekarte.go)
     pub sea: SeaView,
     /// Die Hälfte des Spielers ist dunkel (`Frame::dark`) oder ihre gemalte Ebene lädt noch (`Library::loads`)
     pub loads: bool,
+    /// Tafel am Schild (B-1432)
+    pub board: super::boardstate::BoardState,
     /// was gerade im Bild steht
     pub lean: super::lean::Lean,
     pub hint_kind: HintKind,
@@ -110,6 +113,15 @@ impl Hud {
             seen[p] = true;
             let level = f.stage(s.stage).map(|st| st.level.as_str());
             self.seats[p].loads = f.dark[p] || level.is_some_and(|l| self.loads(l));
+            let at = f
+                .stage(s.stage)
+                .and_then(|st| st.world.as_deref())
+                .zip(f.monarch(s.player));
+            if let Some(at) = at {
+                let from = (self.boards.as_ref(), self.view.as_ref());
+                self.seats[p].board.hear(f, s.stage, s.monarch);
+                self.seats[p].board.listen(&self.lang, at, (s.stage, f.clock), from);
+            }
             self.seats[p].update(&self.lang, self.guide, &mut self.seen, self.view.as_ref(), f, s);
         }
         for (p, st) in self.seats.iter_mut().enumerate() {
@@ -218,8 +230,8 @@ impl SeatState {
     /// hints: Aktions-Hinweis über dem Monarchen und Hinweis der geführten ersten Nacht (nur mit Anleitung an, B-809).
     fn hints(&mut self, lang: &str, w: &World, m: &Player, guide: bool, seen: &mut GuideSeen, sv: &dyn SimView) {
         let mut hint = action_hint(lang, w, m, sv);
-        if self.sea.manual && self.sea.open {
-            // die offene Seekarte braucht keinen Hinweis darunter
+        // Die offene Seekarte braucht keinen Hinweis darunter; die Hub-Stufe nennt die Tafel schon selbst
+        if (self.sea.manual && self.sea.open) || (hint.kind == HintKind::NeedsHub && self.board.shows()) {
             hint = HintKey {
                 lang: lang.to_string(),
                 ..HintKey::default()

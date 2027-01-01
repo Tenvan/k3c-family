@@ -52,7 +52,7 @@ const DIGIT: f64 = 0.3 * TEXT / 0.55;
 /// Abstand zweier Münzplätze im Bogen.
 const COIN_STEP: f64 = 0.8;
 /// So nah am Ziel (Units, `data/economy.json › payRangeUnits`) nimmt es die nächste Münze.
-const PAY_REACH: f64 = 2.0;
+pub(super) const PAY_REACH: f64 = 2.0;
 
 /// Ein Preisschild: Münzen (Summe, bezahlt), Name, Material, Farbe und die Ware fürs Icon („“ = keine).
 pub(super) struct Offer<'a> {
@@ -161,8 +161,8 @@ impl Planner {
         self.board(x, kind, |p| p.label_sized(x, OVER_KING, text, clr, size));
     }
 
-    /// `shelf_icons`: je Stück im Regal ein Icon des Gegenstands (EQ1.2), mittig um `x`. Die Ware steht vor dem Bau und
-    /// den Figuren und mit Abstand zueinander, damit man sie zählen kann (B-1519).
+    /// `shelf_icons`: je Stück im Regal ein Icon des Gegenstands (EQ1.2), mittig um `x`. Die Ware liegt in der Ebene des
+    /// Baus, vor dem Gebäude und hinter Monarch und Figuren, mit Abstand zueinander, damit man sie zählen kann (B-1519).
     pub fn shelf_icons(&mut self, x: f64, kind: &str, count: i64) {
         let look = Look::new(item_icon(kind), ICON_ANIM);
         let half = (count - 1) as f64 / 2.0;
@@ -170,7 +170,14 @@ impl Planner {
             if self.size(look).is_none() {
                 return self.lack(look);
             }
-            self.top_icon(look, x + SHELF_STEP * (i as f64 - half), px(SHELF_Y), SHELF_ICON);
+            self.body.push(Item {
+                shape: Shape::Sprite,
+                look,
+                x: x + SHELF_STEP * (i as f64 - half),
+                y: px(SHELF_Y),
+                w: SHELF_ICON,
+                ..Default::default()
+            });
         }
     }
 

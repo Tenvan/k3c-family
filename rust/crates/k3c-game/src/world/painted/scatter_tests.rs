@@ -12,9 +12,10 @@ use crate::view::cell::{Cell, new_camera, rect};
 use crate::world::painted::cover::Cover;
 use crate::world::painted::heaven::{Heaven, Seat, hub_points};
 use crate::world::painted::lamps::Nearest;
-use crate::world::painted::painted_world_tests::stand_ins;
+use crate::world::painted::painted_world_tests::{stand_ins, stand_ins_in};
 use crate::world::painted::pieces::{Drawn, Pieces};
 use crate::world::painted::places::Places;
+use crate::world::painted::regions::Regions;
 use crate::world::painted::scenery::Scenery;
 use crate::world::painted::woods::Woods;
 use crate::world::painted::{Keep, ready};
@@ -133,6 +134,8 @@ fn ride(table: &Table, pieces: &Pieces, wd: &SimWorld, rows: &[&Drawn], seen: &m
             wd,
             keep: &keep.places,
             places: &places,
+            landmarks: &Places::default(),
+            regions: &Regions::default(),
             sites: &pieces.places,
             clock: 1.0,
             ambient: [1.0; 3],
@@ -188,4 +191,21 @@ fn abstand_bleibt_nach_dem_faellen() {
     wd.seed = "b".into();
     k.update(&wd);
     assert_eq!(k.places, [0.0, 12.0]);
+}
+
+/// B-1417: Eine Streuung zeigt das Holz ihrer Bäume nur, wo eine Welt es malt (Kiefern in Britannien); sonst bleibt alles wie es war.
+#[test]
+fn holz_der_streuung_nur_wo_es_gemalt_ist() {
+    let mut batch = Batch::new();
+    let mut art = stand_ins_in("forest", "britannien", &mut batch);
+    let table = table("britannien").expect("Tabelle");
+    let firs = |art: &crate::art::Painted| {
+        let p = ready::pieces("forest", &table, art).expect("Stücke");
+        let d = p.near.iter().find(|d| d.row.family == "landschaft/tanne");
+        d.map(|d| (d.clips.len(), d.second.len())).expect("Tannen")
+    };
+    assert_eq!(firs(&art), (1, 0));
+    let wood = art.still("landschaft/tanne-1").expect("Tanne");
+    art.add_still("landschaft/tanne-1-stamm", wood);
+    assert_eq!(firs(&art), (1, 1));
 }

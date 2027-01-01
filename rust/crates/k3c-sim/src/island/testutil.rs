@@ -31,10 +31,10 @@ pub fn test_data() -> Data {
 }
 
 /// Die Standard-Welt hat seit der Fünf-Inseln-Änderung (data/worlds/standard.json) mehrere Inseln mit eigener Größe. Die
-/// Tests der Insel- und Sieglogik gehen von der früheren Welt aus: genau eine Insel, Hafen auf Platz -7, Größe nach Biom.
+/// Tests der Insel- und Sieglogik gehen von der früheren Welt aus: genau eine Insel, Größe nach Biom; der Hafen steht wie in den Welten auf Platz -1 (B-1584).
 pub fn one_island_standard(d: &mut Data) {
     let one: serde_json::Value = serde_json::from_str(
-        r#"{"id":"island1","name":"Insel 1","depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}}"#,
+        r#"{"id":"island1","name":"Insel 1","startGold":100,"startWood":90,"depths":[0,1,2,3,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-1,"kind":"harbor"}]}}"#,
     )
     .expect("Insel");
     d.standard_world.islands = Some(vec![one]);
@@ -294,7 +294,7 @@ pub fn load_go(data: &Data, raw: &str) -> Island {
     load_into(data, raw, go_world(data)).expect("Insel laden")
 }
 
-fn load_into(data: &Data, raw: &str, world: WorldDef) -> Result<Island, crate::state::Fehler> {
+pub fn load_into(data: &Data, raw: &str, world: WorldDef) -> Result<Island, crate::state::Fehler> {
     let defaults = values_of(&world).expect("Basis-Wertesatz");
     let t = SaveTables {
         data,
@@ -353,7 +353,7 @@ pub fn available_points(w: &World, pi: usize) -> i64 {
 pub fn nordmeer_loaded(data: &Data) -> WorldDef {
     let raw = concat!(
         r#"{"id":"nordmeer","name":"Nordmeer","islands":["#,
-        r#"{"id":"island1","name":"Insel 1","depths":[0,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}},"#,
+        r#"{"id":"island1","name":"Insel 1","startGold":100,"startWood":90,"depths":[0,4],"depthScaling":{"hp":1.5,"damage":1.3,"speed":1.1},"plannedChunks":{"0":[{"slot":-7,"kind":"harbor"}]}},"#,
         r#"{"id":"eisinsel","name":"Eisinsel","depths":[0,4],"depthScaling":{"hp":1.6,"damage":1.4,"speed":1.15}}]}"#
     );
     super::worlds::parse_world(raw, "nordmeer", data, &test_rules(data)).expect("Welt nordmeer")

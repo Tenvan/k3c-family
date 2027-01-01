@@ -1,6 +1,6 @@
 // Das Rundhaus von Britannien: ersetzt die Baumschule in allen fünf Stufen. Runde Wand, mächtiges Strohdach mit geflochtenen Bändern,
 // blaue Spiralen auf dem Lehm; rechts wie beim Vorbild (houses/nursery.ts) die jungen Bäume hinter dem Flechtzaun.
-import { fbm, glied, hex, kurve, mix3, zufall, type Gl, type Stueck } from '../../core';
+import { fbm, glied, hex, kurve, mix3, zufall, type Gl } from '../../core';
 import { fussgras } from '../shared/build/greenery';
 import { wand } from '../shared/build/masonry';
 import { GOLD, HOLZ, KUPFER, SEIL, SEIL_D, STEIN, stimme, STROH, STUFEN, type Stoff, type Ton } from '../shared/build/materials';
@@ -125,13 +125,3 @@ export function rundhaus(nr: Nr): Haus {
   fussgras(h, -112, 112, 40, 9);
   return h;
 }
-
-const NAMEN = ['stand', 'stand.s2', 'stand.s3', 'stand.s4', 'stand.s5'];
-export const rundhausStueck: Stueck = {
-  id: 'gebaeude-paper/rundhaus',
-  bewegungen: Object.fromEntries(NAMEN.map((name, i) => {
-    let h: Haus | undefined;
-    const male = () => (h = rundhaus((i + 1) as Nr));
-    return [name, { frames: 1, fps: 1, male: () => male().fertig(), punkte: () => (h ?? male()).punkte }];
-  })),
-};

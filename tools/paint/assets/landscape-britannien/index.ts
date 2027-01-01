@@ -1,6 +1,7 @@
 // Landschaft der Welt Britannien: Gegenstück zu `landscape/` mit denselben Namen, Maßen und Ebenen unter `landschaft-britannien/`.
 // Königsburg und Steinkreis statt Burghügel, Kreideküste statt der nahen Berge, Felder mit Hecken statt der fernen Wälder, Eichen und Birken als Waldwand.
 import type { Stueck } from '../../core';
+import { verkleinere } from '../shared/shrink';
 import { schleier, wolke, type Bank } from '../landscape-nil/kit/clouds';
 import { macherFuer, reihe } from '../landscape-nil/kit/world';
 import { kreidekueste } from './coast';
@@ -21,9 +22,9 @@ const WOLKEN: Bank[] = [
   { b: 330, h: 70, ballen: 52, seed: 515, ton: -0.03, riss: 0.32, zug: 1.2, feder: 14, flach: 3 }, { b: 280, h: 36, ballen: 40, seed: 526, ton: 0.03, riss: 0.4, zug: 1.6, feder: 20, flach: 4 }, { b: 250, h: 52, ballen: 40, seed: 517, ton: 0, riss: 0.34, zug: 1.3, feder: 12, flach: 3 },
 ];
 
-export const stuecke: Stueck[] = [
+export const stuecke: Stueck[] = verkleinere(verkleinere([
   ...reihe(ruhend, 'wolke', WOLKEN, wolke), ruhend('wolke-schleier', () => schleier(8, 117)),
   ruhend('berge-fern', bergeFern, true), ruhend('berge-nah', kreidekueste, true), ruhend('burg', burghuegel), ruhend('burg-hain', huegelhain), ruhend('wald-fern', landFern, true), ruhend('wald-nah', landNah, true),
   ...hain(ruhend), ...baeume(ruhend), ...pflanzen(ruhend), ...reste(ruhend), ...vordergrund(ruhend),
   ruhend('wiese', wiese, true), ruhend('ufer', ufer, true), ruhend('grasnarbe', grasnarbe, true),
-];
+], /\/(berge-fern|berge-nah|wald-fern|wald-nah|burg|himmel-striche|nebel|wolke-.*|vorn-.*|krone-tief-.*)$/), /\/wiese$/, 0.7);

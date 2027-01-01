@@ -1,0 +1,5 @@
+// Ferne ohne Bäume: bun fern.ts <welt> <zeit> <sonnex> <sonney> <welt-x> <aus>
+import { baue } from './szene';
+import { weltdatei } from './welt';
+const [welt, ton, sx, sy, wx, aus] = process.argv.slice(2), datei = await weltdatei(welt);
+baue({ datei, ton, sonne: [Number(sx), Number(sy)], wald: () => 0, welt: Number(wx), baeume: [], dinge: [], aus });

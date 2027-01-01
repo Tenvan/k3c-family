@@ -62,7 +62,11 @@ pub struct WorldFeatures {
     pub festival: Option<String>,
     /// Einsiedler (`hermits.json`).
     pub hermit: Option<String>,
-    /// Welt-Reittier (`mounts.json`).
+    /// Reittiere der Oberfläche (`mounts.json`), je Insel im Wechsel (B-1423).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub mounts: Vec<String>,
+    /// Das erste aus `mounts`, beim Lesen gesetzt: Danach lädt das Spiel sein Gattertier.
+    #[serde(skip)]
     pub mount: Option<String>,
     /// Wetterart (`weather.json`).
     pub weather: Option<String>,
@@ -142,7 +146,7 @@ pub fn parse(raw: &str, id: &str) -> Result<WorldFile, Fehler> {
 
 fn decode_world(raw: &str, id: &str) -> Result<WorldFile, String> {
     check_keys(raw)?;
-    let v: WorldFile = decode("", raw).map_err(|e| format!("kein gültiges JSON{e}"))?;
+    let mut v: WorldFile = decode("", raw).map_err(|e| format!("kein gültiges JSON{e}"))?;
     let (Some(wid), Some(name), Some(islands)) = (&v.id, &v.name, &v.islands) else {
         let missing = if v.id.is_none() {
             "id"
@@ -167,6 +171,7 @@ fn decode_world(raw: &str, id: &str) -> Result<WorldFile, String> {
     if let Some(c) = &v.combat {
         c.check()?;
     }
+    v.features.mount = v.features.mounts.first().cloned();
     Ok(v)
 }
 

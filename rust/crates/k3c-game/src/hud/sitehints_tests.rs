@@ -55,8 +55,8 @@ fn jeder_grund_hat_seinen_text() {
     w.hub_level = 1;
     is(
         &w,
-        "Braucht einen Gruppenführer mit Schild (Burg ab Hub-Stufe 2)",
-        "Needs a group leader with a shield (castle, hub level 2)",
+        "Braucht einen Gruppenführer mit Schild (ab Burg Stufe 2)",
+        "Needs a group leader with a shield (castle level 2)",
     );
 }
 
@@ -140,8 +140,8 @@ fn towers() -> World {
 fn turm_und_mauer_nennen_die_hub_stufe() {
     let mut w = towers();
     let is = |s: &str| (HintKind::NeedsHub, s.to_string());
-    assert_eq!(hint("de", &w, 0), is("Nächster Ausbau ab Hub-Stufe 3"));
-    assert_eq!(hint("en", &w, 1), is("Next upgrade at hub level 4"));
+    assert_eq!(hint("de", &w, 0), is("Nächster Ausbau ab Burg Stufe 3"));
+    assert_eq!(hint("en", &w, 1), is("Next upgrade at castle level 4"));
     w.hub_level = 3;
     assert_eq!(kind(&w, 0), HintKind::None, "der Turm ist frei");
     assert_eq!(kind(&w, 1), HintKind::NeedsHub, "die Mauer noch nicht");

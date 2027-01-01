@@ -30,8 +30,10 @@ Katalog `docs/assets/sounds.md`, Urheber und Lizenz `public/audio/README.md`. Be
 passen zur gemalten Welt (Entscheidung 015).
 
 **Prüfung:** `rust/crates/k3c-game/src/audio/klang_tests.rs` prüft die erste Wahl jedes Slots gegen die Ausschlüsse
-(Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Die Musik-Slots stehen dort
-nur noch für Sieg und Feste als ausdrückliche Ausnahmen (`PENDING_MUSIC`); ein Effekt-Slot hat keine Ausnahme.
+(Namensteile `kenney-digital-audio-`, `kenney-interface-sounds-`, `8-bit`, `chiptune`, `nes-`). Alle Musik-Slots klingen
+mit selbst erzeugten Stücken (B-936); ein Effekt-Slot hat keine Ausnahme.
+
+**Hell dürfen klingen:** Münzen und Eis. Metall und Frost brauchen Höhen, sonst erkennt man sie nicht (B-1430, B-1485).
 Den Rest prüft das Ohr von 🧑 am TV (B-935/AC-03).
 
 ## 2. Mischpegel
@@ -110,7 +112,8 @@ ersten Millisekunde höchstens ein Zehntel der Spitze), und sein lautester Momen
 | Weiter nach der Pause | `sfx:uiResume` |
 
 - **Fassungen:** Slots `<slot>:2` bis `<slot>:5` klingen mit dem Grund-Klang reihum, nie zufällig; fehlt eine, spielt der
-  Grund-Klang. Höchstens vier Stimmen je Grund-Klang, alle Fassungen zusammen. Auch die Münze nutzt das (drei Fassungen).
+  Grund-Klang. Höchstens vier Stimmen je Grund-Klang, alle Fassungen zusammen. Auch die Münzen nutzen das: Aufheben und
+  Bezahlen je drei Fassungen, Wurf auf den Boden zwei.
 - **Zwei Spieler:** Blättern beide im selben Takt oder melden zwei Stellen dieselbe Aktion, klingt sie einmal.
 - Die Nacht dämpft diese Klänge nicht, und in der Pause klingen sie aus, statt mit dem Spiel stehen zu bleiben.
 - **Pfeile:** Auch bei einem Schuss je Takt bleiben sie nachts mindestens 2 LU unter der Kampfmusik (gemessen -33,4 zu

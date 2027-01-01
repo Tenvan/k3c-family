@@ -10,10 +10,9 @@ export const ASSETS = path.join(import.meta.dirname, 'assets');
 export const gruppen = (): string[] => readdirSync(ASSETS).filter((g) => existsSync(path.join(ASSETS, g, 'index.ts'))).sort();
 
 /**
- * Gruppen, die gemalt sind, aber noch in keiner Ebene des Spiels vorkommen: Landschaft, Häuser und Skizzen der eigenen
- * Welten (B-1417). Paket und Pflichtliste des Spiels verlangen sie nicht.
+ * Gruppen, die gemalt sind, aber im Spiel nicht vorkommen: Skizzen für Bauten der eigenen Welten (B-1417). Paket und Pflichtliste des Spiels verlangen sie nicht.
  */
-export const UNWIRED = /^(landschaft|gebaeude|skizzen)-(britannien|nil|sengoku)$/;
+export const UNWIRED = /^skizzen-(britannien|nil|sengoku)$/;
 
 export async function lade(gruppe: string): Promise<Stueck[]> {
   const m = (await import(pathToFileURL(path.join(ASSETS, gruppe, 'index.ts')).href)) as { stuecke: Stueck[] };

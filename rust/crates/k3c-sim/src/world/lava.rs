@@ -48,6 +48,7 @@ pub fn step_lava(w: &mut World, dt: f64) {
             ids.push(p.id);
         }
     }
+    ids.extend(crate::companion::targets(w).filter(|t| on_lava(w, t.x)).map(|t| t.id));
     for t in &w.troops {
         if t.hp > 0.0 && on_lava(w, t.x) {
             ids.push(t.id);

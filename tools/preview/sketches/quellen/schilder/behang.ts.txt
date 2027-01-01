@@ -1,0 +1,158 @@
+// Der Popup als Stück der Welt: gewebter Behang an einer Standarte (Königswald) und Lamellentor aus Eisen (Eisenstollen).
+// Maße in Einheiten der großen Ansicht, `k` = Bildpunkte je Einheit; x = 0 Mitte, y = 0 Oberkante des Tuchs.
+import { Bild, fbm, glatt, glied, hash2, hex, klemme, kurve, lege, mix3, reihe, skaliere, weich, backe, zufall, type Ebenen, type Gl, type Pt, type RGB } from '../../tools/paint/core';
+import { EISEN, GOLD, HOLZ, KUPFER, stimme, STEIN } from '../../tools/paint/assets/shared/build/materials';
+import { fleck, muenze, niete, Tafel, ton } from './blatt';
+import { FEDER, raster, TITEL, type Schrift } from './schrift';
+
+export const GILT = ['#fff0c4', '#ffe19c', '#f6c877', '#e8aa56', '#d48f42', '#ba7434'].map(hex), HEISS = ['#fff2c8', '#ffd88a', '#ffb257', '#fb8a3a', '#e2602a', '#b03a22'].map(hex), CREME = ['#f7ecd2', '#efdfbd', '#e2cb9f'].map(hex), FEHLT = ['#ffc6b0', '#ff9f80', '#f07f60'].map(hex);
+export interface Zeile { s: string; x: number; y: number; px: number; f: RGB[]; art?: Schrift; schatten?: number; rechts?: boolean }
+
+export class Flaeche extends Bild {
+  /** Gibt Schrift in Bildpunkten aus: weicher Schatten, dunkle Kante, Verlauf von oben nach unten. */
+  text(s: string, x: number, y: number, px: number, f: RGB[], art: Schrift = FEDER, tief: RGB = [0.02, 0.03, 0.03], glut = 0): number {
+    const w = art.breite(s, px), rand = Math.ceil(px * 0.5), x0 = Math.floor(x) - rand, y0 = Math.floor(y - px) - rand, W = Math.ceil(w) + rand * 2 + 2, H = Math.ceil(px * 1.35) + rand * 2;
+    const m = raster(art.umriss(s, x, y, px).flat().map((z) => z.map(([a, b]): [number, number] => [a - x0, b - y0])), W, H, 5), q = new Bild(W, H);
+    for (let i = 0; i < m.length; i++) q.d[i * 4 + 3] = m[i];
+    const nah = weich(q, Math.max(1, px * 0.045)), fern = weich(q, Math.max(1.5, px * 0.16)), hof = glut ? weich(q, px * 0.3) : null;
+    for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
+      const X = x0 + u, Y = y0 + v, i = v * W + u; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue;
+      const j = (Y * this.w + X) * 4, o = Math.max(0, Math.floor(v - px * 0.05)) * W + u, sch = klemme(Math.max(nah.d[o * 4 + 3] * 1.7, fern.d[o * 4 + 3] * 0.95)) * 0.86, da = this.d[j + 3];
+      for (let c = 0; c < 3; c++) this.d[j + c] = this.d[j + c] * (1 - sch) + tief[c] * sch * da;
+      if (hof) for (let c = 0; c < 3; c++) this.d[j + c] += hof.d[i * 4 + 3] * glut * [1, 0.4, 0.1][c] * da;
+      const a = m[i], t = klemme((Y - (y - px * 0.72)) / (px * 0.78)), g = reihe(f, t); if (a <= 0) continue;
+      for (let c = 0; c < 3; c++) this.d[j + c] = g[c] * a + this.d[j + c] * (1 - a);
+      this.d[j + 3] = Math.max(this.d[j + 3], a);
+    }
+    return w;
+  }
+}
+/** Festes Licht der Anzeige: von links oben warm, damit die Tafel bei Tag und Nacht gleich liest. */
+export function beleuchte(e: Ebenen, amb: RGB = [0.62, 0.63, 0.66], key: RGB = [0.62, 0.55, 0.44]): Bild {
+  const o = e.farbe.kopie(), n = e.normal!, L = [-0.46, -0.62, 0.64];
+  for (let i = 0; i < o.d.length; i += 4) { const a = o.d[i + 3]; if (a <= 0) continue; const nx = (n.d[i] / a - 0.5) * 2, ny = (n.d[i + 1] / a - 0.5) * 2, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), lk = (n.d[i + 2] / a) * 2, d = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) * Math.min(1, lk), sp = Math.max(0, lk - 1) * d ** 10;
+    for (let c = 0; c < 3; c++) o.d[i + c] = Math.min(a, o.d[i + c] * (amb[c] * (0.5 + 0.5 * Math.min(1, lk)) + key[c] * d) + key[c] * sp * a * 0.9 + (e.glut ? e.glut.d[i + c] : 0)); }
+  return o;
+}
+const backen = (b: Tafel, k: number): Bild => { const e = backe(b, k, [0, 0]), g = new Bild(b.w, b.h); let hell = 0; for (let i = 0; i < b.w * b.h; i++) for (let c = 0; c < 3; c++) { g.d[i * 4 + c] = b.em[i * 3 + c]; hell = Math.max(hell, b.em[i * 3 + c]); } if (hell) { const s = skaliere(g, e.farbe.w, e.farbe.h), h = weich(s, 7 * k), n = weich(s, 2 * k); for (let i = 0; i < s.d.length; i++) s.d[i] = s.d[i] * 0.85 + n.d[i] * 0.25 + h.d[i] * 0.45; e.glut = s; } return beleuchte(e); };
+
+export interface Stueckwerk { bild: Flaeche; ox: number; oy: number }
+const blatt = (W: number, H: number, k: number, oben = 40, unten = 40): Tafel => new Tafel(W + 90, oben, H + unten, 2.4 * k);
+const flaeche = (b: Bild): Flaeche => { const f = new Flaeche(b.w, b.h); f.d.set(b.d); return f; };
+
+const TUCH = ton('#182a2e', '#0c1517', '#31504f');
+/** Gewebter Behang: Nachtwald und Fluss, Borte aus Goldfaden, unten eine gestickte Baumreihe. */
+/** `flach` = halbe Bildhöhe: eine Borte dicht am Rand, damit die Schrift mindestens 28 Punkte behält. */
+export function behang(W: number, H: number, k: number, flach = false): Stueckwerk {
+  const b = blatt(W, H, k), w = W / 2, r = zufall(5);
+  const webe = (x: number, y: number): RGB => { const n = fbm(x / 60, y / 40, 3, 3) - 0.5, faden = 0.05 * Math.sin(y * 2.3 + 2 * fbm(x / 20, y / 9, 2, 8)) + 0.04 * Math.sin(x * 2.1); return mix3(stimme(TUCH, n * 1.5 + faden * 2.2), hex('#16262b'), 0.25 + 0.3 * glatt(0, H, y)); };
+  b.form(kurve([[-w, 0, 1], [w, 0, 1], [w - 2.4, H * 0.5], [w + 1.2, H, 1], [w * 0.5, H + 2.2], [0, H + 0.4], [-w * 0.5, H + 2.6], [-w - 1.6, H, 1], [-w + 2, H * 0.5]], true, 8), { f: webe, rund: 5, ao: 0, win: 0 });
+  // Falten des hängenden Tuchs
+  for (let i = 0; i < 9; i++) { const x = -w + ((i + 0.5 + (r() - 0.5) * 0.5) / 9) * W, l = H * (0.7 + 0.4 * r()), n = (r() - 0.5) * 18; b.wulst(glied([[x, 0, 4], [x + n * 0.5, l * 0.6, 10], [x + n, l, 3]]), i % 2 ? 0.8 : -0.8, 11, i % 2 ? 0.3 : -0.3); }
+  for (let i = 0; i < Math.round(W / 74); i++) { const x = -w + 37 + i * 74; for (const [d, l] of [[-9, 34], [0, 52], [10, 30]]) b.wulst(glied([[x + d * 0.3, 0, 2], [x + d, l * 0.6, 3.4], [x + d * 1.7, l, 0.6]]), d ? -0.7 : 0.9, 3.4, d ? -0.34 : 0.3); }
+  b.dunkle([[-w, 0], [w, 0], [w, 7], [-w, 7]], 0.55, 6);
+  // Gestickte Baumreihe, kaum heller als der Grund
+  for (let i = 0; i < 46; i++) { const x = -w + 24 + r() * (W - 48), h = 16 + 62 * r() * glatt(0.25, 1, Math.abs(x) / w) , y = H - 13; const f = mix3(hex('#1b3236'), hex('#2f4f4c'), r()); b.form([[x - h * 0.24, y], [x - h * 0.1, y - h * 0.42], [x - h * 0.15, y - h * 0.4], [x, y - h], [x + h * 0.15, y - h * 0.4], [x + h * 0.1, y - h * 0.42], [x + h * 0.24, y]], { f, rund: 1.4, ao: 0, a: 0.75, win: 1.2 }); }
+  // Doppelte Borte: Goldfaden außen kräftig, innen fein und von Hand geführt
+  const zug = (d: number, br: number, f: RGB, seed: number): void => { const l: Gl[] = [], q: [number, number][] = [[-w + d, d * 0.8 + 4], [w - d, d * 0.8 + 4], [w - d, H - d], [-w + d, H - d], [-w + d, d * 0.8 + 4]]; for (let s = 0; s < 4; s++) { const [x0, y0] = q[s], [x1, y1] = q[s + 1], n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 16); for (let i = 0; i < n; i++) { const t = i / n; l.push([x0 + (x1 - x0) * t + (hash2(i, seed + s) - 0.5) * 1.1, y0 + (y1 - y0) * t + (hash2(i, seed + s + 9) - 0.5) * 1.1, br * (0.8 + 0.4 * hash2(i, seed + 3))]); } } l.push(l[0]); b.form(glied(l, 2), { f, rund: 1.4, glanz: 0.7, ao: 0.5, aoR: 2.4 }); };
+  b.strich([[-w + 3.4, 2, 2.6], [-w + 4.4, H * 0.5, 2.6], [-w + 2.4, H - 2, 2.6]], hex('#7d5a24'), { nur: true }); b.strich([[w - 3.4, 2, 2.6], [w - 4.4, H * 0.5, 2.6], [w - 2.4, H - 2, 2.6]], hex('#7d5a24'), { nur: true });
+  if (flach) zug(6.5, 1.3, GOLD.g, 4); else { zug(8.5, 1.5, GOLD.g, 4); zug(13, 0.6, mix3(GOLD.g, TUCH.g, 0.45), 7); }
+  // Fransen
+  for (let i = 0; i < W / 5.4; i++) { const x = -w + 4 + i * 5.4 + (r() - 0.5) * 1.6, l = 8 + r() * 3.4; b.strich([[x, H - 0.6, 1.25], [x + (r() - 0.5) * 1.4, H + l * 0.6, 1.4], [x + (r() - 0.5) * 2.4, H + l, 0.5]], stimme(GOLD, -0.5 + r() * 0.9), { ao: 0.2, aoR: 1.4, glanz: 0.3 }); }
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+/** Querholz der Standarte mit geschnitzten Enden und Kordeln, Mitte (0, 0). */
+export function querholz(W: number, k: number, mast = 0, flach = false): Stueckwerk {
+  const b = blatt(W, 30, k, 60, 20), w = W / 2 + 14;
+  if (!flach) for (const s of [-1, 1]) { const zu = s * mast > w * 0.35 ? s * (w - 10) : s * w * 0.62, nah = Math.abs(zu - mast), tief = Math.min(6, nah * 0.05); b.strich([[mast, -22, 1.6], [mast + (zu - mast) * 0.5, -13 + tief * 0.7, 1.5], [zu, -4, 1.6]], hex('#c9a45c'), { ao: 0.3, aoR: 2, rund: 1.3 }); b.strich([[zu - 2.6, -7.4, 1.8], [zu + 1, 0, 2.2], [zu - 2.6, 8, 1.8]], hex('#e0bd72'), { ao: 0.5, aoR: 2, rund: 1.8 }); }
+  b.form(glied([[-w, 0, 6.2], [-w * 0.4, 0.8, 7], [w * 0.5, -0.5, 6.8], [w, 0, 6.2]]), { f: (x, y) => stimme(HOLZ, (fbm(x / 40, y / 2.6, 3, 6) - 0.5) * 2.2), rund: 6, ao: 0.5, aoR: 5, win: 0 });
+  for (const s of [-1, 1]) {
+    b.form(kurve([[s * w, -7, 1], [s * (w + 8), -9.4], [s * (w + 20), -3], [s * (w + 27), 0, 1], [s * (w + 20), 3.6], [s * (w + 8), 9.4], [s * w, 7, 1]]), { f: fleck(GOLD, 4, 5), rund: 6, glanz: 0.9, ao: 0.4, aoR: 3 });
+    for (const q of [0, 6, 12]) b.wulst(glied([[s * (w + 3 + q), -8 + q * 0.3, 0.7], [s * (w + 7 + q), 0, 0.9], [s * (w + 3 + q), 8 - q * 0.3, 0.7]]), -1, 1, -0.4);
+    b.form(glied([[s * (w - 3), -7.6, 2.2], [s * (w - 2), 0, 2.6], [s * (w - 3), 7.6, 2.2]]), { f: stimme(GOLD, -0.1), rund: 2, glanz: 0.8, ao: 0.5, aoR: 2 });
+  }
+  for (let i = 0; i < Math.round(W / 74); i++) { const x = -W / 2 + 37 + i * 74; b.strich([[x - 2, -7.6, 1.8], [x + 1.4, 0, 2.3], [x - 2, 8, 1.8]], hex('#d8b56a'), { ao: 0.5, aoR: 2, rund: 1.8 }); b.strich([[x + 3, -7.2, 1.6], [x + 6, 0, 2], [x + 3, 8, 1.6]], hex('#a9853f'), { ao: 0.5, aoR: 2, rund: 1.6 }); }
+  if (!flach) b.form(kurve([[mast - 7, -9, 1], [mast - 5, -21, 1], [mast + 5, -21, 1], [mast + 7, -9, 1]]), { f: (x, y) => stimme(HOLZ, (fbm(x / 2.6, y / 30, 3, 9) - 0.5) * 2), rund: 4, ao: 0.4 });
+  if (!flach) b.form(kurve([[mast - 8, -20, 1], [mast - 6, -27], [mast, -37, 1], [mast + 6, -27], [mast + 8, -20, 1]]), { f: fleck(GOLD, 7, 4), rund: 5, glanz: 1, ao: 0.4 });
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+/** Rolle am unteren Ende, solange das Tuch noch nicht ganz hängt. */
+export function wickel(W: number, r: number, k: number, art: 'tuch' | 'eisen'): Stueckwerk {
+  const b = blatt(W, 40, k, 40, 10), w = W / 2;
+  if (art === 'tuch') { b.form(glied([[-w - 4, 0, r], [0, 0.6, r * 1.03], [w + 4, 0, r]]), { f: fleck(ton('#cdb88e', '#8a7350', '#f0e2bf'), 4, 12), rund: r * 0.95, ao: 0.6, aoR: 8, win: 0 }); b.wulst(glied([[-w, -r * 0.3, 0.8], [w, -r * 0.35, 0.8]]), -0.8, 1.2, -0.3); }
+  else { b.form(glied([[-w - 4, 0, r], [w + 4, 0, r]]), { f: fleck(EISEN, 4, 12, 1.6), rund: r * 0.95, ao: 0.6, aoR: 8, win: 0, glanz: 0.7 }); for (const v of [-0.6, -0.1, 0.45]) b.wulst(glied([[-w, r * v, 0.8], [w, r * v, 0.8]]), -1, 1.2, -0.7); }
+  for (const s of [-1, 1]) niete(b, s * (w + 5), 0, r * 0.55, art === 'tuch' ? GOLD.g : stimme(EISEN, 0.5), 0.9);
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+
+export interface Latte { h: number }
+/** Lamellentor: jede Angabe hat ihre eigene Eisenlatte; in den Fugen steht Glut. */
+export function lamellen(W: number, latten: number[], k: number): Stueckwerk {
+  const H = latten.reduce((a, c) => a + c, 0), b = blatt(W, H, k), w = W / 2, E = ton('#363a42', '#1b1d23', '#6d7480');
+  b.form([[-w + 5, 2], [w - 5, 2], [w - 5, H - 3], [-w + 5, H - 3]], { f: hex('#3a1206'), rund: 1, ao: 0 }).leuchte((x, y) => { const n = 0.45 + 0.9 * fbm(x / 34, y / 8, 3, 5); return [n, n * 0.36, n * 0.07]; });
+  let y = 0;
+  latten.forEach((h, i) => {
+    const y0 = y + 1.6, y1 = y + h - 1.6, s = 11 + i * 7, e = (n: number) => (hash2(i, n, 3) - 0.5) * 2.4;
+    b.form([[-w + 4 + e(1), y0], [-w + e(2), y0 + 4], [-w + e(3), y1 - 4], [-w + 4 + e(4), y1], [w - 4 + e(5), y1], [w + e(6), y1 - 4], [w + e(7), y0 + 4], [w - 4 + e(8), y0]], {
+      f: (X, Y) => mix3(stimme(E, (fbm(X / 90 + s, Y / 2.6, 3, s) - 0.5) * 1.1 + (fbm(X / 130 + s, Y / 30, 2, s + 2) - 0.5) * 0.7 + 0.55 * glatt(y0 + 7, y0, Y) - 0.7 * glatt(y1 - 9, y1, Y)), hex('#5a3222'), 0.55 * glatt(0.5, 0.76, fbm(X / 34, Y / 14, 3, s + 5)) * glatt(w * 0.6, w, Math.abs(X))), rund: 3.2, glanz: 0.4, ao: 0.2, aoR: 2, win: 0,
+    });
+    // Kratzer und Hammerspuren, sparsam
+    const r = zufall(s); for (let q = 0; q < 7; q++) { const x = (r() - 0.5) * W * 0.94, Y = y0 + 4 + r() * (h - 11), l = 8 + r() * 26; b.wulst(glied([[x, Y, 0.3], [x + l * 0.5, Y + (r() - 0.5) * 2, 0.6], [x + l, Y + (r() - 0.5) * 3, 0.2]]), -0.6, 0.7, -0.22); }
+    for (const q of [-1, 1]) for (const v of h > 50 ? [0.25, 0.75] : [0.5]) niete(b, q * (w - 13), y0 + (y1 - y0) * v, 4, stimme(E, 0.5), 0.9);
+    y += h;
+  });
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+/** Welle des Lamellentors mit Ketten, Mitte (0, 0). */
+export function welle(W: number, k: number, mast = 0, flach = false): Stueckwerk {
+  const b = blatt(W, 30, k, 60, 20), w = W / 2 + 10, E = ton('#434852', '#20232a', '#8b94a2');
+  if (!flach) b.form([[mast - 6, -20], [mast + 6, -20], [mast + 8, 0], [mast - 8, 0]], { f: fleck(E, 3, 9), rund: 3, glanz: 0.6, ao: 0.3 });
+  b.form(glied([[-w, 0, 9], [w, 0, 9]]), { f: fleck(E, 5, 16, 1.7), rund: 8, ao: 0.5, aoR: 5, win: 0, glanz: 0.7 });
+  for (const v of [-4, 0, 4]) b.wulst(glied([[-w, v, 0.6], [w, v, 0.6]]), -0.9, 1, -0.4);
+  for (const s of [-1, 1]) {
+    const x = s * (w + 5); b.form(kurve(Array.from({ length: 20 }, (_v, i): Pt => { const a = (i / 20) * 6.283, r = i % 2 ? 14 : 17.6; return [x + Math.cos(a) * r * 0.62, Math.sin(a) * r, 1]; }), true, 2), { f: fleck(ton('#5a4a44', '#2b2422', '#8d7467'), 4, 5), rund: 3, glanz: 0.7, ao: 0.5, aoR: 4 });
+    niete(b, x, 0, 5, stimme(E, 0.8), 1);
+  }
+  if (!flach) b.form(kurve([[mast - 9, -19, 1], [mast, -37, 1], [mast + 9, -19, 1]]), { f: fleck(E, 7, 4), rund: 4, glanz: 0.9, ao: 0.4 });
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+/** Mast von der Standarte hinunter zum Schild. */
+export function mast(h: number, k: number, art: 'holz' | 'eisen'): Stueckwerk {
+  const b = new Tafel(40, 10, h + 10, 2.4 * k), t = art === 'holz' ? HOLZ : ton('#434852', '#20232a', '#8b94a2');
+  b.form(glied([[0, -4, 3.8], [0.8, h / 2, 4], [0, h + 4, 4.2]]), { f: (x, y) => stimme(t, (fbm(x / 2.6 + 3, y / 34, 3, 3) - 0.5) * 2.1), rund: 3.4, ao: 0, win: 1.57, glanz: art === 'eisen' ? 0.6 : 0 });
+  if (art === 'holz') for (let i = 0; i * 5 < h - 10; i++) if (i % 9 < 3) b.strich([[-4.2, 8 + i * 5, 1.3], [0, 10 + i * 5, 1.6], [4.2, 7 + i * 5, 1.3]], hex('#c9a45c'), { ao: 0.4, aoR: 2 });
+  if (art === 'eisen') for (let y = 14; y < h; y += 26) niete(b, 0, y, 1.8, stimme(t, 0.8));
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+/** Gestickter Zweig als Trennung zwischen heute und danach; er wächst nach oben. */
+export function zweig(h: number, k: number): Stueckwerk {
+  return stueckchen(60, h + 8, 8, k, (b) => {
+    const st: Gl[] = []; for (let i = 0; i <= 8; i++) { const u = i / 8; st.push([Math.sin(u * 7.2) * 2.6, -h * u, 1.9 - 1.1 * u]); }
+    b.form(glied(st, 3), { f: stimme(GOLD, -0.35), rund: 1.3, glanz: 0.5, ao: 0.4, aoR: 2 });
+    const n = Math.round(h / 13);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.7) / (n + 0.4), x = Math.sin(u * 7.2) * 2.6, y = -h * u, s = i % 2 ? 1 : -1, l = (17 - 7 * u) * (0.9 + 0.2 * hash2(i, 4)), w = 0.62 + 0.2 * hash2(i, 9), c = Math.cos(w) * s, q = -Math.sin(w), d = l * 0.27;
+      b.form(kurve([[x, y, 1], [x + c * l * 0.45 - q * d * s, y + q * l * 0.45 + c * d * s], [x + c * l, y + q * l, 1], [x + c * l * 0.5 + q * d * s, y + q * l * 0.5 - c * d * s]]), { f: stimme(GOLD, 0.35 - 0.5 * hash2(i, 2)), rund: 1.6, glanz: 0.6, ao: 0.4, aoR: 2 });
+    }
+    b.form(kurve([[-3.2, -h + 2, 1], [-2.4, -h - 5], [0, -h - 10, 1], [2.4, -h - 5], [3.2, -h + 2, 1]]), { f: stimme(GOLD, 0.5), rund: 1.6, glanz: 0.8, ao: 0.3, aoR: 2 });
+  });
+}
+/** Hülse am Fuß des Masts: Aus ihr fährt er aus dem Schild heraus. Mitte (0, 0) = Oberkante des Schilds. */
+export const huelse = (k: number, art: 'holz' | 'eisen'): Stueckwerk => stueckchen(40, 26, 16, k, (b) => {
+  if (art === 'eisen') {
+    const E = ton('#434852', '#20232a', '#8b94a2');
+    b.form([[-7.6, -13], [7.6, -13], [8.6, 8], [-8.6, 8]], { f: fleck(E, 5, 5), rund: 3, glanz: 0.7, ao: 0.6, aoR: 4 });
+    for (const y of [-11.4, 5.6]) b.form(glied([[-9.6, y, 2.3], [0, y + 1, 2.5], [9.6, y, 2.3]]), { f: stimme(E, 0.3), rund: 2, glanz: 0.9, ao: 0.6, aoR: 3 });
+    for (const x of [-5, 5]) niete(b, x, -2.6, 1.7, stimme(E, 0.9));
+  } else {
+    b.form([[-6, -10], [6, -10], [6.8, 5], [-6.8, 5]], { f: fleck(HOLZ, 5, 4), rund: 3, ao: 0.6, aoR: 4 });
+    for (const y of [-7.4, -3.6, 0.2]) b.strich([[-7.4, y, 1.8], [0, y + 1.4, 2.1], [7.4, y - 0.4, 1.8]], hex('#d8b56a'), { ao: 0.5, aoR: 2, rund: 1.6 });
+  }
+});
+/** Kleines Stück mit eigener Zeichnung (Zinnen, Hufeisen, Riemen); Ursprung wie in `male`. */
+export function stueckchen(breit: number, hoch: number, tief: number, k: number, male: (b: Tafel) => void): Stueckwerk {
+  const b = new Tafel(breit, hoch, tief, Math.max(3, 2.6 * k)); male(b);
+  return { bild: flaeche(backen(b, k)), ox: -b.ox * k, oy: -b.oy * k };
+}
+export const setzeAuf = (z: Bild, s: Stueckwerk, x: number, y: number, deck = 1): void => lege(z, s.bild, Math.round(x - s.ox), Math.round(y - s.oy), deck);
+export { muenze, FEDER, TITEL, KUPFER, STEIN };

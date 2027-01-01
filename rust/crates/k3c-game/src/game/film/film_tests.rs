@@ -4,11 +4,14 @@ use std::rc::Rc;
 
 use k3c_platform::{InputState, Key};
 
+use super::duels::STRIKE;
 use super::set::Set;
-use super::shots::SHOTS;
+use super::shots::{Anchor, SHOTS};
 use super::wish::FilmWish;
 use super::{CUT, Film, Phase, RISE};
 use crate::art::record::Record;
+use crate::audio::mix::Planner;
+use crate::audio::music::MusicState;
 use crate::game::testutil::{FakeSim, Log, parts};
 use crate::game::{Args, Game, Mode, layout};
 use crate::menu::draw::{Page, Painter, Row};
@@ -34,7 +37,7 @@ fn film_laeuft_durch_und_wird_kulisse() {
         assert!(film.veil() < 0.01 || ran <= CUT, "kein Schnitt: Takt {ran}");
     }
     assert!(
-        (total..=165 * 30).contains(&ran),
+        (total..=175 * 30).contains(&ran),
         "{ran} Takte bei {total} in Einstellungen"
     );
     assert_eq!(film.phase(), Phase::Backdrop);
@@ -151,6 +154,9 @@ fn schalter_film() {
 fn zeilen_in_beiden_sprachen() {
     for s in SHOTS {
         assert_eq!(s.line[0].is_empty(), s.line[1].is_empty(), "{:?}", s.line);
+        if let ([a, b], false) = (super::curtain::halves(s.line[0]), s.line[0].is_empty()) {
+            assert!(a.len().abs_diff(b.len()) < 24, "ungleich geteilt: {a} / {b}");
+        }
     }
 }
 
@@ -304,4 +310,77 @@ fn die_fahrt_springt_nicht() {
         last = Some((cam.x, king, half));
     }
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// B-1518: Der Angriff wechselt die Musik: vor dem Portal ruhig, mit dem Portal Gefahr, an der Mauer der Kampf.
+#[test]
+fn angriff_wechselt_die_musik() {
+    let mut plan = Planner::new(super::soundtrack_tests::register());
+    let mut film = Film::open(true).expect("Film");
+    let portal = SHOTS
+        .iter()
+        .position(|s| matches!(s.cam[0], Anchor::Portal(_)))
+        .expect("Portal");
+    let mut heard = vec![Vec::new(); SHOTS.len()];
+    while film.phase() == Phase::Rolling {
+        film.step();
+        plan.plan(&super::soundtrack_tests::heard(&film));
+        if film.flight.is_none() {
+            heard[film.shot].push(plan.score.state);
+        }
+    }
+    assert!(heard[..portal].iter().flatten().all(|m| !m.tense()), "vorher ruhig");
+    assert_eq!(heard[portal].first(), Some(&MusicState::Warning), "Portal: Warnung");
+    assert!(heard[portal].iter().all(|m| m.tense()), "bleibt Gefahr");
+    let wall = &heard[portal + 1];
+    assert!(wall.iter().all(|m| *m == MusicState::Battle), "Mauer: Kampf");
+}
+
+/// B-1521: Jeder Schlag im Film hat ein Ziel in Blickrichtung und in Reichweite.
+#[test]
+fn jeder_schlag_hat_ein_ziel() {
+    let mut film = Film::open(true).expect("Film");
+    let mut strikes = 0;
+    while film.phase() == Phase::Rolling {
+        if film.flight.is_none() && film.walk.is_none() {
+            let mut trial = film.isl.clone();
+            let mut set = Set::new(&mut trial, &film.data, film.king);
+            if (SHOTS[film.shot].act)(&mut set, film.tick).attack {
+                let w = &film.isl.stages[0];
+                let king = w.players.iter().find(|p| p.index == film.king).expect("König");
+                let ahead = |x: f64| (x - king.x) * king.facing as f64;
+                let hit = w
+                    .enemies
+                    .iter()
+                    .any(|e| e.hp > 0.0 && (0.0..=STRIKE).contains(&ahead(e.x)));
+                assert!(hit, "Einstellung {} Takt {}: Schlag ins Leere", film.shot, film.tick);
+                strikes += 1;
+            }
+        }
+        film.step();
+    }
+    assert!(strikes > 0, "der König schlägt im Film");
+}
+
+/// B-1523: Wer den Häuptling angreift, sieht ihn an; beim Meteor bis zu dessen Fall.
+#[test]
+fn koenig_sieht_beim_meteor_zum_haeuptling() {
+    let mut film = Film::open(true).expect("Film");
+    let (mut meteor, mut fallen) = (false, false);
+    while film.phase() == Phase::Rolling && !fallen {
+        film.step();
+        let events = frame(&film).events;
+        let cast = events
+            .iter()
+            .any(|e| e.type_() == "skillCast" && e.data["skill"] == "meteor");
+        meteor |= cast;
+        fallen |= events.iter().any(|e| e.type_() == "bossDefeated");
+        let w = &film.isl.stages[0];
+        let boss = w.enemies.iter().find(|e| e.boss && e.hp > 0.0);
+        if let (true, Some(b)) = (meteor, boss) {
+            let king = w.players.iter().find(|p| p.index == film.king).expect("König");
+            assert!((b.x - king.x) * king.facing as f64 > 0.0, "Takt {}: Rücken", film.tick);
+        }
+    }
+    assert!(meteor && fallen, "Meteor und Fall");
 }

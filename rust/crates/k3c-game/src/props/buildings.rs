@@ -87,7 +87,8 @@ fn plain_site(kind: &str) -> Option<&'static str> {
     match kind {
         "stairsUp" => Some("gebaeude-paper/treppe-hoch"),
         "stairsDown" => Some("gebaeude-paper/treppe-runter"),
-        _ => None,
+        "ninjaDojo" => Some("gebaeude-paper/ninja-dojo"),
+        _ => super::wonders::sheets(kind).map(|s| s.house),
     }
 }
 
@@ -152,10 +153,11 @@ fn scaffold_class(kind: &str) -> Option<&'static str> {
         "nursery" | "stairsUp" | "stairsDown" => "gebaeude-paper/geruest-4",
         // B-1147: Das Schiff hat ein eigenes Gerüst in Schiffsgröße (kein Größensprung beim Fertigstellen).
         "ship" => "gebaeude-paper/geruest-schiff",
+        "ninjaDojo" => "gebaeude-paper/geruest-dojo",
         "workshop" | "bowyer" | "storage" | "barracks" | "tavern" | "healer" | "smithy" | "armory" => {
             "gebaeude-paper/geruest-6"
         }
-        _ => return None,
+        _ => return super::wonders::sheets(kind).map(|s| s.scaffold),
     })
 }
 
@@ -164,31 +166,21 @@ pub fn scaffold_look(kind: &str) -> Look {
     Look::new(scaffold_class(kind).unwrap_or("gebaeude-paper/geruest-6"), "stand")
 }
 
-/// `Marker` ist, was am ungebauten Platz steht: Gerüst im Bau, sonst Bauschild bei bezahlbarem Platz, nie beides.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Marker {
-    None,
-    Sign,
-    Scaffold,
+/// `scaffolded`: bezahlt, aber nicht fertig = Gerüst.
+pub fn scaffolded(state: &str) -> bool {
+    state == "waitingMaterial" || state == "waitingWorker"
 }
 
-/// `site_marker`: bezahlt, aber nicht fertig = Gerüst; ungebaut und bezahlbar = Bauschild (B-584, B-586).
-pub fn site_marker(state: &str, payable: bool) -> Marker {
-    if state == "waitingMaterial" || state == "waitingWorker" {
-        Marker::Scaffold
-    } else if state != "built" && payable {
-        Marker::Sign
-    } else {
-        Marker::None
-    }
-}
-
-/// `sign_variant`: Bauschild nach Art des Platzes (0 Siedlung, 1 Verteidigung, 2 Treppen).
-pub fn sign_variant(kind: &str) -> i64 {
-    match kind {
-        "wall" | "tower" => 1,
-        "stairsUp" | "stairsDown" => 2,
-        _ => 0,
+/// `trade_mark`: Zeichen der Bauart am Schild des leeren Platzes: Wehr, Treppe oder Siedlung. Es leuchtet (`-hell`), wenn der
+/// Platz Münzen nimmt (B-584, B-586), sonst ist es dunkel ins Brett gebrannt.
+pub fn trade_mark(kind: &str, payable: bool) -> &'static str {
+    match (kind, payable) {
+        ("wall" | "tower", true) => "wehr-hell",
+        ("wall" | "tower", false) => "wehr",
+        ("stairsUp" | "stairsDown", true) => "treppe-hell",
+        ("stairsUp" | "stairsDown", false) => "treppe",
+        (_, true) => "siedlung-hell",
+        (_, false) => "siedlung",
     }
 }
 

@@ -9,8 +9,7 @@ use k3c_platform::TexId;
 use super::Library;
 use super::packs::{Book, Packs};
 use super::painted::{Light, Painted, Piece};
-use super::painted_files::{Files, Job, Part};
-use super::riders::joined;
+use super::painted_files::{Files, Job};
 
 /// Alle Blätter von der Platte.
 pub struct Dry {
@@ -35,11 +34,11 @@ impl Dry {
         Dry { pieces }
     }
 
-    /// Der Stand, in dem nur `ids` liegen und nur `level` vollständig geladen ist (zum `epoch`-ten Mal).
-    pub fn painted(&self, ids: &BTreeSet<String>, level: &str, epoch: u64) -> Rc<Painted> {
+    /// Der Stand, in dem nur `ids` aus `files` liegen und nur `level` vollständig geladen ist (zum `epoch`-ten Mal).
+    pub fn painted(&self, files: &Files, ids: &BTreeSet<String>, level: &str, epoch: u64) -> Rc<Painted> {
         let pieces = ids.iter().map(|id| (id.clone(), Rc::clone(&self.pieces[id])));
         Rc::new(Painted {
-            pieces: joined(&pieces.collect()),
+            pieces: files.named(&pieces.collect()),
             levels: Some(BTreeMap::from([(level.to_string(), epoch)])),
         })
     }
@@ -77,12 +76,10 @@ pub fn sheets(ids: &[&str]) -> Option<Rc<Painted>> {
 
 fn lay(out: &mut Piece, job: &Job, fresh: &mut dyn FnMut() -> TexId) {
     let glow = job.glows().then(&mut *fresh);
-    if job.part != Part::Light {
-        out.clips.insert(job.anim.clone(), job.clip(fresh(), glow));
-    }
-    if job.part != Part::Color {
-        out.lights.insert(job.anim.clone(), Light { normal: None, glow });
-    }
+    let tex = fresh();
+    out.clips.insert(job.anim.clone(), job.clip(tex, glow));
+    out.cloth.extend(job.has_cloth().then_some(tex));
+    out.lights.insert(job.anim.clone(), Light { normal: None, glow });
     if !job.points().is_empty() {
         out.points.insert(job.anim.clone(), job.points().clone());
     }

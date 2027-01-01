@@ -5,8 +5,11 @@ use k3c_sim::state::{Enemy, Player};
 
 use super::Actors;
 use super::anim::Want;
+use super::arm::Arm;
 use super::figures::Figure;
-use super::painted::{TROT_FROM, lead, painted_gait};
+use super::graze;
+use super::painted::{lead, painted_gait};
+use crate::art::arms::{TROT_FROM, only_arm};
 use crate::art::spelltime::{gesture_peak, spell_time};
 use crate::view::frame::Event;
 
@@ -22,6 +25,10 @@ const OWN: [(&str, &str); 4] = [
 /// Gesten der Zauber und Schilde.
 pub const CAST: &str = "zauber";
 pub const BLOCK: &str = "schild";
+/// Die Geste mit dem Namen `anim`; `None`, wenn es eine Gangart ist.
+pub(super) fn gesture_name(anim: &str) -> Option<&'static str> {
+    [STRIKE, CAST, BLOCK].into_iter().find(|g| *g == anim)
+}
 /// Der stehende Boss sieht Könige bis zu dieser Entfernung (Units), nicht aber einen, der fast in ihm steht.
 const SIGHT: f64 = 18.0;
 const BLIND: f64 = 0.6;
@@ -29,8 +36,8 @@ const BLIND: f64 = 0.6;
 const SLOW_TURN: f64 = 0.45;
 
 /// Die Geste des Königs `id` in diesem Takt: Blatt und Einstieg in Sekunden, damit ihr Höhepunkt auf den Moment fällt, in dem
-/// der Zauber die Hand verlässt. Ein Zauber geht dem Schwerthieb vor.
-fn gesture_of(events: &[Event], stage: i64, id: i64) -> Option<(&'static str, f64)> {
+/// der Zauber die Hand verlässt. Ein Zauber geht dem Schwerthieb vor; im schnellen Ritt zeigt den der Schwungbogen (`fx`).
+fn gesture_of(events: &[Event], stage: i64, (id, fast): (i64, bool)) -> Option<(&'static str, f64)> {
     let cast = events
         .iter()
         .find(|e| e.stage == stage && e.type_() == "skillCast" && is_from(e, id));
@@ -38,7 +45,7 @@ fn gesture_of(events: &[Event], stage: i64, id: i64) -> Option<(&'static str, f6
         let (anim, peak) = gesture_peak(skill);
         return Some((anim, (peak - spell_time(skill).loose).max(0.0)));
     }
-    struck(events, stage, id).then(|| (STRIKE, lead("", STRIKE)))
+    (!fast && struck(events, stage, id)).then(|| (STRIKE, lead("", STRIKE)))
 }
 
 /// Ob das Ereignis vom König `id` stammt.
@@ -61,18 +68,25 @@ fn struck(events: &[Event], stage: i64, id: i64) -> bool {
 
 impl Actors {
     /// Bewegung des gemalten Königs: im Stand und im Schritt Hieb und Gesten, sonst die Gangart. Ihre Blätter haben stehende
-    /// Beine: Im Schritt, also beim Anhalten und Anreiten, fällt das nicht auf; ab dem Trab bricht die Geste ab.
+    /// Beine: Im Schritt, also beim Anhalten und Anreiten, fällt das nicht auf; ab dem Trab und mit dem Banner hebt sich nur der
+    /// Arm über der Gangart (arm.rs), auch für den Rest einer begonnenen Geste.
     pub(super) fn king_want(&self, fg: &mut Figure, p: &Player, stage: i64, events: &[Event]) -> Want {
         let gait = painted_gait(p.vx);
-        if p.vx.abs() >= TROT_FROM {
-            if [STRIKE, CAST, BLOCK].contains(&fg.pose.anim.as_str()) {
+        let begun = gesture_of(events, stage, (p.id, p.vx.abs() >= TROT_FROM));
+        if only_arm(p) {
+            let begun = begun.map(|(anim, entry)| Arm {
+                anim,
+                start: self.now,
+                entry,
+            });
+            fg.arm = begun.or_else(|| Arm::taken_over(fg, self.now)).or(fg.arm);
+            if gesture_name(&fg.pose.anim).is_some() {
                 fg.pose.dur = 0.0;
             }
-            return gait;
-        }
-        if let Some((anim, entry)) = gesture_of(events, stage, p.id)
+        } else if let Some((anim, entry)) = begun
             && self.has_clip(&fg.look.asset, anim)
         {
+            fg.arm = None;
             fg.entry = Some(entry);
             return Want {
                 anim: anim.to_string(),
@@ -81,6 +95,9 @@ impl Actors {
                 restart: true,
                 ..Want::default()
             };
+        }
+        if graze::grazes(p) && self.has_clip(&fg.look.asset, graze::GRAZE) {
+            return graze::graze_want();
         }
         gait
     }

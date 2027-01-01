@@ -35,13 +35,17 @@ pub mod hazards;
 pub mod looks;
 pub mod paint;
 pub mod painted;
+mod painted_ambush;
 mod painted_bars;
+mod painted_embers;
 mod painted_hazards;
 pub mod painted_leaves;
 mod painted_marks;
 pub mod painted_shots;
 mod painted_slams;
+mod painted_sword;
 pub mod painted_weather;
+mod painted_wonders;
 pub mod pending;
 pub mod slams;
 pub mod spells;
@@ -53,6 +57,7 @@ pub mod status;
 pub mod texts;
 mod toss;
 pub mod warnzones;
+pub mod wonders;
 
 #[cfg(test)]
 mod effects_tests;

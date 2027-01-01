@@ -3,15 +3,16 @@
 
 use std::collections::BTreeSet;
 
-use k3c_platform::TexId;
+use k3c_platform::{Cloth, TexId};
 
 use super::*;
-use crate::art::HOME;
+use crate::art::Monarch;
 use crate::art::packs::Pack;
 use crate::art::record::Record;
 use crate::game::Libs;
 use crate::game::launch::launch_tests::art::{libs, painted_grafik};
 use crate::game::scene::parse_args;
+use crate::local::settings::SETTINGS_FILE;
 use crate::local::testutil::{TWO_DEVICES, TempDir, switch_stage};
 use crate::view::session::{NewGame, Session as _};
 
@@ -36,12 +37,10 @@ impl Surface for Reel {
     }
 }
 
-/// Texturen des Königs auf dem Pferd in der Farbe des Spielers.
-fn king(libs: &Libs, second: bool) -> BTreeSet<TexId> {
+/// Texturen des Monarchen `who` auf dem Pferd.
+fn monarch(libs: &Libs, who: Monarch) -> BTreeSet<TexId> {
     let art = libs.shared.as_ref().unwrap().borrow().packs.as_ref().unwrap().art();
-    let ids = HOME[usize::from(second)].ids();
-    let clips = ids.iter().filter_map(|id| art.clips(id));
-    clips.flat_map(|c| c.values().map(|c| c.tex)).collect()
+    art.clips(who.horse()).unwrap().values().map(|c| c.tex).collect()
 }
 
 /// Texturen des Beutels, neben dem die Goldzahl steht.
@@ -71,10 +70,13 @@ fn args(dir: &TempDir, extra: &[&str]) -> Args {
     parse_args(&v, "s").unwrap()
 }
 
-/// Nimmt mit `--count 1` auf und prüft das Bild; `levels` sind die gezeigten Ebenen, `titles` der Titel je Spieler.
-fn first_image(libs: &Libs, reel: &mut Reel, (extra, levels, titles): Case) {
+/// Nimmt mit `--count 1` auf und prüft das Bild; `levels` sind die gezeigten Ebenen, `titles` der Titel je Spieler. Mit
+/// `queen_first` steht der Tausch in der Datei der Einstellungen (B-1589).
+fn first_image(libs: &Libs, reel: &mut Reel, (extra, levels, titles): Case, queen_first: bool) {
     let dir = TempDir::new();
     apart(&dir);
+    let settings = format!("{{\"queenFirst\": {queen_first}}}");
+    std::fs::write(dir.path().join(SETTINGS_FILE), settings).unwrap();
     let out = dir.path().join("bilder").display().to_string();
     let common = ["--shots", &out, "--count", "1", "--input", "0@0=-"];
     let a = args(&dir, &[&common, extra].concat());
@@ -93,12 +95,15 @@ fn first_image(libs: &Libs, reel: &mut Reel, (extra, levels, titles): Case) {
     for cell in &g.frame.cells {
         let half = cell.rect.to_rect();
         let inside = |x: f32, y: f32| x >= half.x && x < half.x + half.w && y >= half.y && y < half.y + half.h;
-        let king = king(libs, cell.player == 1);
-        let mut stamps = shot.stamps.iter().filter(|s| king.contains(&s.tex));
+        let king = monarch(libs, Monarch::of(cell.player, queen_first));
+        // Die Farbe kommt aus der Maske (B-1373)
+        let own = |c: Cloth| matches!(c, Cloth::Dyed(_)) == (cell.player == 1) && c != Cloth::None;
+        let worn = |s: &&crate::art::record::Stamp| s.paint.is_some_and(|p| own(p.cloth));
+        let mut stamps = shot.stamps.iter().filter(|s| king.contains(&s.tex)).filter(worn);
         let who = format!("{extra:?}, Spieler {}", cell.player + 1);
         assert!(
             stamps.any(|s| inside(s.at.x + s.at.w / 2.0, s.at.y + s.at.h / 2.0)),
-            "{who}: kein König"
+            "{who}: kein Monarch"
         );
         let texts: BTreeSet<&str> = shot
             .texts
@@ -159,11 +164,11 @@ fn erstes_bild_zeigt_koenig_goldzahl_und_titel() {
         // Ohne Vorlauf: der erste Takt statt eines leeren Bilds
         (&["--seed", "k3c", "--players", "1", "--depth", "2"], &["mine"], &[]),
     ];
-    for run in runs {
+    for (i, run) in runs.into_iter().enumerate() {
         let lib = libs.shared.as_ref().unwrap();
         let new = |l: &&str| lib.borrow().pack_of(l) != Some(Pack::Ready);
         assert!(run.1.iter().any(new), "{:?}: es fehlt nichts", run.0);
-        first_image(&libs, &mut reel, run);
+        first_image(&libs, &mut reel, run, i % 2 == 1);
     }
 }
 

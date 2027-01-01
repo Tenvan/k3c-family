@@ -23,8 +23,9 @@ pub mod licenses;
 pub mod lobby;
 pub mod main_screen;
 pub mod options;
-pub mod padtest;
-pub mod padtest_read;
+pub mod padinfo;
+mod padinfo_draw;
+mod padinfo_shape;
 pub mod pause;
 pub mod placeholder;
 pub mod saves;
@@ -56,7 +57,7 @@ mod main_screen_tests;
 #[cfg(test)]
 mod options_tests;
 #[cfg(test)]
-mod padtest_tests;
+mod padinfo_tests;
 #[cfg(test)]
 mod pause_tests;
 #[cfg(test)]
@@ -72,7 +73,7 @@ mod table_tests;
 #[cfg(test)]
 mod testing_tests;
 #[cfg(test)]
-mod testutil;
+pub(crate) mod testutil;
 #[cfg(test)]
 mod texts_tests;
 #[cfg(test)]
@@ -84,9 +85,10 @@ use std::rc::Rc;
 
 use self::draw::Painter;
 use self::keys::Note;
-use self::padtest_read::{NoPads, PadSource};
+use self::padinfo::{NoPads, PadSource};
 use crate::art::{Font, Library, WorldViews, load_font};
 use crate::view::MAX_PLAYERS;
+use crate::view::companion::CompanionSeat;
 use crate::view::frame::Seat;
 use crate::view::input::DeviceID;
 use crate::view::keys::KeyTable;
@@ -105,6 +107,8 @@ pub struct Menus {
     /// Plätze aus `Session::seats` beim letzten Update des Pause-Menüs
     pub seats: [Seat; MAX_PLAYERS],
     pub n_seats: usize,
+    /// Begleiter des laufenden Spiels (B-1333)
+    pub companions: Vec<CompanionSeat>,
     /// zeigt das nächste Hauptmenü (Fehler beim Verlassen)
     pub notice: Note,
     /// Versatz der Ortszeit zu UTC in Minuten für die Zeit der Spielstand-Zeilen (Standard 0; der Client setzt ihn)
@@ -115,7 +119,7 @@ pub struct Menus {
     /// meldet, ob es ein gemaltes Bild gibt (`Library::still_has`; `None`: keins)
     pub painted: Option<Probe>,
 
-    /// liefert die Pads für den Tasten-Test (Standard: keine; Go: `readPads`)
+    /// liefert die Pads für die Controller-Info (Standard: keine)
     pub pads: Box<dyn PadSource>,
 
     /// startet den Stresstest der Seite Testing (Go: Rolle `view.StressStarter` der Session); `None`: nicht verfügbar
@@ -144,6 +148,7 @@ pub fn new_shared(lib: Option<Rc<RefCell<Library>>>, keys: Option<KeyTable>) -> 
         isle: None,
         seats: [Seat::default(); MAX_PLAYERS],
         n_seats: 0,
+        companions: Vec::new(),
         notice: Note::default(),
         utc_offset_min: 0,
         views: WorldViews::shared().clone(),
@@ -180,6 +185,11 @@ impl MenuSet {
         sc
     }
 
+    /// Setzt die Quelle der Pads für die Controller-Info.
+    pub fn set_pad_source(&mut self, p: Box<dyn PadSource>) {
+        self.shared.borrow_mut().set_pad_source(p);
+    }
+
     /// Setzt den Starter des Stresstests im gemeinsamen Zustand (B-1117); das Testing-Menü startet danach den Lauf.
     pub fn set_stress_starter(&mut self, st: Box<dyn StressStarter>) {
         self.shared.borrow_mut().set_stress_starter(st);
@@ -212,7 +222,7 @@ impl MenusRole for MenuSet {
 
 impl MenuPages for MenuSet {
     /// Ein Untermenü für den Aufnahme-Modus: "saves", "options" (`in_game`: über der Pause), "lobby" (geführt von
-    /// `by`), "keys" (Tastenbelegung), "isle" (Lage der Insel) oder "licenses"; `None` für andere Namen.
+    /// `by`), "keys" (Tastenbelegung), "pads" (Controller-Info), "isle" (Lage der Insel) oder "licenses"; `None` für andere Namen.
     fn page(&mut self, name: &str, in_game: bool, by: DeviceID) -> Option<Box<dyn Screen>> {
         let m = &self.shared;
         Some(match name {
@@ -222,6 +232,7 @@ impl MenuPages for MenuSet {
             "keys" => Box::new(table::new_keys(m)),
             "licenses" => Box::new(table::new_licenses(m)),
             "isle" => Box::new(table::new_isle(m, 0)),
+            "pads" => Box::new(padinfo::new_pad_info(m)),
             _ => return None,
         })
     }
@@ -241,6 +252,7 @@ impl Menus {
     /// Übernimmt die Plätze des laufenden Spiels aus der Session (ohne Listen zu halten).
     pub fn sync(&mut self, s: &dyn Session) {
         self.n_seats = 0;
+        self.companions = s.companion_seats();
         for st in s.seats() {
             if self.n_seats < MAX_PLAYERS {
                 self.seats[self.n_seats] = st;
@@ -263,5 +275,11 @@ impl Menus {
             }
         }
         -1
+    }
+
+    /// Der Begleiter, den das Gerät `d` steuert (sein Spieler-Index).
+    pub fn companion_of(&self, d: DeviceID) -> Option<i64> {
+        let mut led = self.companions.iter().filter(|s| !s.lost);
+        led.find(|s| s.device == d).map(|s| s.index)
     }
 }

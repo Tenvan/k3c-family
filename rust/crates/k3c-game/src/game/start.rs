@@ -36,6 +36,7 @@ impl Game {
                 seed: sc.seed.clone(),
                 depth: sc.depth,
                 devices,
+                world: self.args.film.world().unwrap_or_default().to_string(),
                 ..NewGame::default()
             };
             self.sim.new_game(g)
@@ -43,6 +44,9 @@ impl Game {
             self.sim.load(&sc.load, &devices)
         };
         started.map_err(|e| e.to_string())?;
+        for (_, d) in sc.companion_devices() {
+            self.sim.join_companion(d).map_err(|e| e.to_string())?;
+        }
         self.mode = Mode::Play;
         let sc = &self.args.scene;
         log::info(

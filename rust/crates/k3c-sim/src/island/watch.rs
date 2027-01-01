@@ -7,7 +7,7 @@ use super::Island;
 use super::crew::{MOVE_DOWN, reachable, skilled, target};
 use super::errand::built_stairs;
 use super::garrison::covers;
-use crate::combat::{is_soldier, troop_side};
+use crate::combat::{home_side, is_soldier};
 use crate::state::common::{danger_for, is_dangerous};
 use crate::state::{Job, Troop, World, WorldValues};
 use crate::unit::spot::Duty;
@@ -34,7 +34,7 @@ fn pick(w: &World, v: &WorldValues, warrior: bool) -> Option<usize> {
         w.troops
             .iter()
             .filter(stays)
-            .filter(|t| troop_side(w, t) == side)
+            .filter(|t| home_side(w, t) == side)
             .count() as i64
     };
     let mut sides = [(-1.0, count(-1.0)), (1.0, count(1.0))];
@@ -43,7 +43,7 @@ fn pick(w: &World, v: &WorldValues, warrior: bool) -> Option<usize> {
     let far = |ti: &usize| (w.troops[*ti].x - stairs).abs();
     spare.map(|s| s.0).find_map(|side| {
         let fits =
-            |ti: &usize| is_kind(&w.troops[*ti], warrior) && troop_side(w, &w.troops[*ti]) == side && is_free(w, *ti);
+            |ti: &usize| is_kind(&w.troops[*ti], warrior) && home_side(w, &w.troops[*ti]) == side && is_free(w, *ti);
         let by_way = |a: &usize, b: &usize| far(a).total_cmp(&far(b)).then(w.troops[*a].id.cmp(&w.troops[*b].id));
         (0..w.troops.len()).filter(fits).min_by(by_way)
     })

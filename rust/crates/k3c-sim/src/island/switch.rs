@@ -176,6 +176,7 @@ pub fn next_island_with(
         bring_players(cur, first);
     }
     arrive(&mut next);
+    crate::companion::bring(cur, &mut next); // B-1333: neben die Monarchen, die jetzt an ihrem Platz stehen
     crate::cargo::arrive::board_next(&mut next, cur); // RU62.1: die Fracht kommt zusätzlich zum Startvorrat an
     Ok(next)
 }
@@ -192,6 +193,7 @@ fn bring_players(cur: &Island, first: &mut World) {
         q.cooldowns = Vec::new();
         q.skill_base = q.skills.len() as i64;
         q.crown = None;
+        (q.sword_night, q.king_sword) = (0, false); // die Nächte zählen auf der neuen Insel von vorn
         let pos = insert_player(&mut first.players, q);
         to_hub(first, pos);
     }

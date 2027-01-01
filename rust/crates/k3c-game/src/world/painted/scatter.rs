@@ -1,11 +1,12 @@
 //! Streuung: Stücke auf festen Plätzen im Weltraster und die Punktlichter, die sie tragen.
 
 use k3c_data::painted::Row;
-use k3c_platform::Lamp;
+use k3c_platform::{Art, Lamp, Paint};
 
 use super::heaven::aside;
 use super::lamps::Nearest;
 use super::pieces::Drawn;
+use super::regions::{backdrop, home};
 use super::scenery::Scenery;
 use crate::art::Clip;
 use crate::art::brush::{Brush, Luck, MID, Place, smooth};
@@ -60,6 +61,11 @@ impl Scenery<'_> {
             if !r.chunk.is_empty() && !self.places.is(self.sites, b.v.units(x), &r.chunk) {
                 return;
             }
+            // Eigener Wurf, damit die Folge der anderen gleich bleibt
+            let mut own = l;
+            if !backdrop(r) && !self.regions.stands(r.mask, home(&b.v, x, r.scroll), own.roll()) {
+                return;
+            }
             let chance = if dense > DENSE { r.chance.1 } else { r.chance.0 };
             if (r.chance.0 < 1.0 || r.chance.1 < 1.0) && !l.chance(chance) {
                 return;
@@ -110,6 +116,14 @@ impl Scenery<'_> {
                 let mut paint = s.paint(b, &d.row, spot.x, own);
                 paint.alpha *= spot.fade;
                 s.stamp(b, &d.row, clip, spot.at, &paint);
+            }
+            let wood = spot.clip.and_then(|c| d.clips.iter().position(|k| std::ptr::eq(k, c)));
+            if let Some(wood) = wood.and_then(|i| d.second.get(i)) {
+                let trunk = Paint {
+                    alpha: s.paint(b, &d.row, spot.x, own).alpha * spot.fade,
+                    ..Paint::new(Art::Trunk)
+                };
+                b.stamp(wood, 0, spot.at, &trunk);
             }
         });
     }

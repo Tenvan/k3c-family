@@ -1,8 +1,10 @@
 //! Eigener Fluss je Tiefe (B-1413): Mit seinen Bildern zeichnet die Ebene ihn, fehlt eines, bleibt der bisherige.
 
+use k3c_data::painted_tables::{table, with_table};
 use k3c_platform::{Flow, Frame as Batch, Kind, TexId};
 
 use super::level_tests::{draw_with, world};
+use super::regions_testutil::plain;
 use super::*;
 
 const DEPTHS: [&str; 4] = ["cave", "mine", "ironhold", "crystal"];
@@ -42,8 +44,10 @@ fn flow(w: &k3c_data::painted::WaterLook) -> Flow {
 fn jede_tiefe_zeichnet_ihren_eigenen_fluss() {
     for level in DEPTHS {
         let mut new = Vec::new();
-        let (scene, batch) = draw_with(level, &world("day", None), 40.0, |art, b| {
-            new = fill(level, art, b, usize::MAX)
+        let (scene, batch) = with_table(level, Ok(plain(level)), || {
+            draw_with(level, &world("day", None), 40.0, |art, b| {
+                new = fill(level, art, b, usize::MAX);
+            })
         });
         let own = table(level).expect(level).flowing().expect("eigener Fluss");
         assert_eq!(scene.flow, flow(&own.water_look), "{level}");
@@ -73,10 +77,12 @@ fn fehlendes_bild_faellt_auf_den_bisherigen_fluss_zurueck() {
         let base = table(level).expect(level);
         for skip in [0, 1] {
             let mut new = Vec::new();
-            let (scene, batch) = draw_with(level, &world("day", None), 40.0, |art, b| {
-                if skip > 0 {
-                    new = fill(level, art, b, skip);
-                }
+            let (scene, batch) = with_table(level, Ok(plain(level)), || {
+                draw_with(level, &world("day", None), 40.0, |art, b| {
+                    if skip > 0 {
+                        new = fill(level, art, b, skip);
+                    }
+                })
             });
             assert_eq!(scene.flow, flow(&base.water_look), "{level}, {skip} Bilder");
             assert_eq!(scene.tones.water, base.at(1.5).water, "{level}");

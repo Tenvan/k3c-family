@@ -14,6 +14,9 @@ Reparatur, Ruinen, Zaubertum, Taverne, Elite-Schmiede und Rüstung. Go hat keine
 - `plantation.rs`: `step_plantations`, `plot_x` (Bäume der Baumschule wachsen nach, ohne Münzen, nicht gespeichert).
 - `repair.rs`: `repair_job`, `repair`, `level_seconds`, `REPAIR_GOLD` (2, zahlt der reichste König der Insel, B-1435); Dauer = fehlender HP-Anteil mal Bauzeit.
 - `ruin.rs`: `is_ruin`, `ruin_site`, `add_ruin_sites`, `kind_hub_level`, `line_before_ruin` (Ruinen der Planung als Plätze).
+- `special.rs`: Liste, Takt und Zahltaste der besonderen Bauten je Welt (B-1418, nur native Regeln); je Wirkung ein Modul:
+  `sphinx.rs`, `nile_gauge.rs`, `sun_temple.rs`, `drum_tower.rs`, `tea_house.rs`, `king_sword.rs` (Schwert im Stein),
+  `round_table.rs` (Helden), `wizard_tower.rs`. Werte in `data/buildings.json` › `special`, Plätze in `data/worlds/*.json`.
 - `spell_tower.rs`: `is_spell_tower`, `step_spell_towers` (Turm ab `spell.from_level` schießt selbst mit Splash).
 - `tavern.rs`: `tavern_dawn`, `vagrants_at`, `wander_radius` (Landstreicher, an `anchor_x` gebunden).
 - `upgrades.rs`: `place_payable`, `offer_at`, `elite_offer_at`, `pay_any_offer`, `step_crafts` (Elite-Upgrades der Schmiede,

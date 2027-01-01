@@ -5,8 +5,9 @@ import { handwerker } from './craftsman';
 import { eliteKrieger, eliteSchuetze } from './elite';
 import { bauer } from './peasant';
 import { priesterin } from './priestess';
+import { eliteSchildkrieger, schildkrieger } from './shieldbearer';
 import { schwertschmied } from './swordsmith';
 import { landstreicher } from './vagrant';
 import { krieger } from './warrior';
 
-export const stuecke: Stueck[] = [landstreicher, bauer, handwerker, bogenschuetze, krieger, eliteSchuetze, eliteKrieger, priesterin, schwertschmied];
+export const stuecke: Stueck[] = [landstreicher, bauer, handwerker, bogenschuetze, krieger, schildkrieger, eliteSchuetze, eliteKrieger, eliteSchildkrieger, priesterin, schwertschmied];

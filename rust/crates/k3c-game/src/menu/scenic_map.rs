@@ -40,7 +40,7 @@ fn map_x(pos: f64, x: f64, w: f64, k: f64) -> f64 {
 
 /// Legt ein ruhendes Blatt mit dem Fußpunkt auf `at`, `k` Pixel je Einheit.
 #[allow(clippy::cast_possible_truncation)]
-fn stamp(dst: &mut dyn Canvas, c: &Clip, at: (f64, f64), k: f64, a: f64) {
+pub(super) fn stamp(dst: &mut dyn Canvas, c: &Clip, at: (f64, f64), k: f64, a: f64) {
     if a <= 0.0 || c.density <= 0.0 {
         return;
     }
@@ -53,7 +53,7 @@ fn stamp(dst: &mut dyn Canvas, c: &Clip, at: (f64, f64), k: f64, a: f64) {
 }
 
 impl Painter {
-    fn painted(&self, id: &str, anim: &str) -> Option<Clip> {
+    pub(super) fn painted(&self, id: &str, anim: &str) -> Option<Clip> {
         let lib = self.lib.as_ref()?.try_borrow().ok()?;
         lib.painted.as_ref()?.clip(id, anim).copied()
     }

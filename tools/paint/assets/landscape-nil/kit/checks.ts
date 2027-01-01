@@ -22,10 +22,11 @@ function naht(m: Bild): number {
   return sprung(m.w - 1, 0) / Math.max(innen, 1e-6);
 }
 
-export function pruefeLandschaft(welt: string, stuecke: Stueck[], toene: Record<Zeit, Tonsatz>): void {
+/** `mehr`: Stücke dieser Welt ohne Gegenstück im Wald. */
+export function pruefeLandschaft(welt: string, stuecke: Stueck[], toene: Record<Zeit, Tonsatz>, mehr: string[] = []): void {
   describe(`Landschaft ${welt}`, () => {
     it('bringt alle Teile mit und kachelt dieselben Bahnen wie der Wald', () => {
-      expect(stuecke.map((s) => s.id).sort()).toEqual(PFLICHT.map((n) => `landschaft-${welt}/${n}`).sort());
+      expect(stuecke.map((s) => s.id).sort()).toEqual([...PFLICHT, ...mehr].map((n) => `landschaft-${welt}/${n}`).sort());
       for (const n of PFLICHT) {
         const da = finde(stuecke, `landschaft-${welt}/${n}`), vor = wald.find((s) => s.id === `landschaft/${n}`);
         if (vor) expect([n, !!da.ring, bilder(da)]).toEqual([n, !!vor.ring, bilder(vor)]);
@@ -55,17 +56,18 @@ const ABSTAND = 0.4;
 /** Fenster und Kristalle des Turms leuchten nur, dort steht niemand: Die Pagode trägt sie an anderer Stelle. Platz und Flamme bleiben streng. */
 const ABSTAND_LICHT = 2;
 
-export function pruefeBauten(welt: string, stuecke: Stueck[]): void {
-  const alle = [...haeuser, ...feste];
+/** `mehr`: weitere Bauten dieser Welt, für die sonst der gemeinsame einspringt. */
+export function pruefeBauten(welt: string, stuecke: Stueck[], mehr: string[] = []): void {
+  const alle = [...haeuser, ...feste], bauten = [...BAUTEN, ...mehr];
   describe(`Bauten ${welt}`, () => {
     it('bringt jeden Bau und zwei bis drei Skizzen mit', () => {
-      expect(stuecke.filter((s) => s.id.startsWith('gebaeude-')).map((s) => s.id).sort()).toEqual(BAUTEN.map((n) => `gebaeude-${welt}/${n}`).sort());
+      expect(stuecke.filter((s) => s.id.startsWith('gebaeude-')).map((s) => s.id).sort()).toEqual(bauten.map((n) => `gebaeude-${welt}/${n}`).sort());
       const skizzen = stuecke.filter((s) => s.id.startsWith(`skizzen-${welt}/`)).length;
-      expect(skizzen + BAUTEN.length).toBe(stuecke.length);
+      expect(skizzen + bauten.length).toBe(stuecke.length);
       expect([2, 3]).toContain(skizzen);
     });
 
-    it.each(BAUTEN)('%s kennt Stufen und Merkpunkte der Vorlage', (n) => {
+    it.each(bauten)('%s kennt Stufen und Merkpunkte der Vorlage', (n) => {
       const a = finde(stuecke, `gebaeude-${welt}/${n}`), b = finde(alle, `gebaeude-paper/${n}`), fehler: string[] = [];
       expect([bilder(a), !!a.ring]).toEqual([bilder(b), !!b.ring]);
       const namen = Object.keys(b.bewegungen).filter((q) => !q.includes('+')), rand = [namen[0], namen[namen.length - 1]];

@@ -102,6 +102,10 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
         "Hoch/Runter wählen · Links/Rechts Gerät · die Tastatur hat höchstens ein Spieler · B zurück",
         "Up/Down select · Left/Right device · only one player may use the keyboard · B back",
     ], // ControlsHint
+    ["A/B und X/Y vertauscht", "Swap A/B and X/Y"],               // SwapFaces
+    ["Spieler 1 spielt", "Player 1 plays"],                       // FirstMonarch
+    ["König", "King"],                                            // King
+    ["Königin", "Queen"],                                         // Queen
     ["Pad {}", "Pad {}"],                                         // Pad
     ["Leicht", "Easy"],                                           // GradeEasy
     ["Normal", "Normal"],                                         // GradeNormal
@@ -129,6 +133,10 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Vorrat", "Supplies"],                                       // IsleGoods
     ["Tasten", "Keys"],                                           // Keys
     ["B / Esc zurück", "B / Esc back"],                           // KeysHint
+    [
+        "Begleiter (Spieler 3 und 4): Skill 1 heilt, Skill 2 wechselt den Monarchen · B / Esc zurück",
+        "Companions (players 3 and 4): Skill 1 heals, Skill 2 switches monarch · B / Esc back",
+    ], // KeysCompanion
     ["Aktion", "Action"],                                         // KeyAction
     ["Gamepad", "Gamepad"],                                       // PadColumn
     ["Laufen", "Walk"],                                           // KeyMove
@@ -186,8 +194,27 @@ pub static TEXTS: [[&str; 2]; TEXT_COUNT] = [
     ["Stresstest hier nicht verfügbar", "Stress test not available here"], // TstNoRunner
     ["Entwicklermodus", "Developer mode"],                        // DevMode
     ["Test starten", "Start test"],                               // TstStart
-    ["Tasten-Test", "Button test"],                               // TstPads
-    ["Tasten drücken · B zurück", "Press buttons · B back"],      // PadTestHint
+    ["Controller-Info", "Controller info"],                       // PadInfo
+    [
+        "Drück jede Taste und beweg die Sticks · B zurück",
+        "Press every button and move the sticks · B back",
+    ], // PadInfoHint
+    ["Was dein Controller gerade sendet", "What your controller is sending"], // PadInfoSub
+    ["Kein Controller verbunden", "No controller connected"],     // PadNone
+    [
+        "Xbox-Controller: Drück die leuchtende Taste in der Mitte.",
+        "Xbox controller: press the glowing button in the middle.",
+    ], // PadHelpXbox
+    [
+        "Switch Pro Controller: Drück die Taste mit dem Haus.",
+        "Switch Pro Controller: press the button with the house.",
+    ], // PadHelpSwitch
+    ["löst aus: {}", "triggers: {}"],                             // PadActs
+    ["Zusatztasten", "Extra buttons"],                            // PadExtra
+    [
+        "A/B und X/Y sind in der Steuerung vertauscht",
+        "A/B and X/Y are swapped in the controls",
+    ], // PadSwapped
     ["{} Tag", "{} day"],                                         // SavesDay
     ["{} Tage", "{} days"],                                       // SavesDays
     ["{} Monarch", "{} monarch"],                                 // SavesMonarch

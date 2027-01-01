@@ -217,6 +217,10 @@ pub fn validate_progress(s: &IslandSave, t: &SaveTables) -> Result<(), Fehler> {
             )));
         }
     }
+    let mut left = s.stages.iter().flat_map(|h| h.mounts_left.values());
+    if let Some(m) = left.find(|m| !m.is_empty() && t.data.mounts.entry(m).is_none()) {
+        return Err(fail(format!("spielstand: unbekanntes Reittier {m:?} im Gatter")));
+    }
     Ok(())
 }
 
@@ -264,7 +268,8 @@ fn validate_learned(v: &WorldValues, gating: bool, p: &IslandPlayerSave) -> Resu
         if p.skills[..i].contains(id) {
             return Err(fail(format!("spielstand: Spieler {}: Skill {id:?} doppelt", p.index)));
         }
-        if gating {
+        // Mitgebrachte (und im Cheat-Menü gegebene, B-1588) Skills stehen vorn und haben ihre Prüfung hinter sich
+        if gating && i as i64 >= p.skill_base {
             // Go: `lineCount(v, &Player{Skills: p.Skills[:i]}, sk.Line)`
             let lines = p.skills[..i]
                 .iter()
@@ -282,7 +287,7 @@ fn validate_learned(v: &WorldValues, gating: bool, p: &IslandPlayerSave) -> Resu
 }
 
 fn validate_slots(v: &WorldValues, p: &IslandPlayerSave) -> Result<(), Fehler> {
-    if p.slots.len() > 4 {
+    if p.slots.len() > crate::skills::SLOTS {
         return Err(fail(format!(
             "spielstand: Spieler {} hat {} Slots",
             p.index,

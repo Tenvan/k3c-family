@@ -1,0 +1,137 @@
+// Die Münzklänge aus echtem Gold, zweite Fassung: aufheben (5 Fassungen), geben, bezahlen (Münze für Münze und auf einen Schlag),
+// anwerben, Handvoll, dazu mehrere auf einmal, voller Beutel und abgelehnte Münze.
+import { Zufall, plus, mono, sek, type Mono, type Stereo } from '../../../tools/soundpaint/dsp/field';
+import { nah, type Buehne } from '../../../tools/soundpaint/dsp/stage';
+import { szene } from '../../../tools/soundpaint/spells/parts';
+import { erde, flug, hand, holz, klack, leder, muenze, schief, tanz, tick, truhe, type Muenze } from './muenzen2';
+
+export interface Stueck { /** Name in der Vorschau */ name: string; titel: string; dauer: number; /** lautester Moment (400 ms) in LUFS */ laut: number; bau: (z: Zufall, dauer: number) => Stereo; notiz: string; /** Startwert des Zufalls, gewählt nach den Prüfwerten (suche2.ts) */ start?: number }
+
+/** Erster Anschlag (s): gleich hinter dem weichen Ansatz aus cues/recipes.ts, damit die Münze ihre Kante behält. */
+const AN = 0.006;
+/** Ausklang der tiefsten Schwingung (s): frei fallend, im Beutel kürzer (matt). */
+const T = 0.115;
+/** Tiefste Schwingung (Hz) einer beliebigen Münze. */
+const sorte = (z: Zufall): number => z.von(2080, 2880);
+/** Eine andere Münze als f: mindestens 6 % daneben und nie im Verhältnis eines sauberen Intervalls. */
+function andere(z: Zufall, f: number): number {
+  for (;;) { const g = sorte(z), r = Math.max(f, g) / Math.min(f, g); if (r > 1.06 && schief(r) > 28) return g; }
+}
+const neu = (z: Zufall, f = sorte(z)): Muenze => muenze(z, f, T * z.mal(1.08));
+
+/**
+ * Setzt einen Klang nur über den Pegel ins Stereobild. `Buehne.setze` verschiebt die Seiten zusätzlich um bis zu 0,6 ms; bei so hellen
+ * Klängen löscht das in der Monosumme (Fernseher, kleine Boxen) schmale Bänder zwischen 3 und 8 kHz aus.
+ */
+function setze(b: Buehne, x: Mono, ab: number, o: { g?: number; pan?: number; hall?: number } = {}): void {
+  const g = o.g ?? 1, w = (((o.pan ?? 0) + 1) * Math.PI) / 4;
+  plus(b.trocken.l, x, ab, g * Math.cos(w) * Math.SQRT2); plus(b.trocken.r, x, ab, g * Math.sin(w) * Math.SQRT2); plus(b.hall, x, ab, 0.42 * g * (o.hall ?? 0.16));
+}
+
+/** Häufchen: mehrere Klacks dicht hintereinander (4 bis 20 ms), Pegel weit gestreut; gibt das Ende (s) zurück. */
+function haeufchen(b: Buehne, z: Zufall, vorrat: Muenze[], t: number, zahl: number, g: number, o: { weit?: number; matt?: number; tief?: number; hall?: number } = {}): number {
+  const laut = z.ganz(0, Math.min(1, zahl - 1));
+  for (let k = 0; k < zahl; k++) {
+    const p = k === laut ? 1 : 10 ** (-z.von(4, o.tief ?? 20) / 20), a = z.wahl(vorrat); let c = z.wahl(vorrat); while (c === a) c = z.wahl(vorrat);
+    setze(b, klack(z, a, c, (o.matt ?? 1) * z.von(0.6, 1)), sek(t), { g: g * p, pan: z.von(-(o.weit ?? 0.2), o.weit ?? 0.2), hall: o.hall ?? 0.14 });
+    t += Math.min(0.022, 0.004 + z.warte(140));
+  }
+  return t;
+}
+
+/** Münzen im Beutel: [Zeit nach dem ersten Klack (s), Pegel]; die Fassungen unterscheiden sich in Münzen, Zahl und Abstand der Klacks. */
+const GRIFFE: [number, number][][] = [
+  [[0, 1], [0.021, 0.42], [0.078, 0.3]],
+  [[0, 0.5], [0.034, 1], [0.049, 0.32], [0.112, 0.2]],
+  [[0, 1], [0.063, 0.46], [0.074, 0.22]],
+  [[0, 0.35], [0.017, 1], [0.082, 0.3], [0.096, 0.42]],
+  [[0, 1], [0.011, 0.5], [0.095, 0.34]],
+];
+
+/** Münze aufheben: Sie fällt in den Lederbeutel auf die anderen, die kurz nachklimpern. */
+const aufheben = (nr: number) => (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const da = neu(z, [2480, 2240, 2690, 2360, 2590][nr]);
+  setze(b, leder(z, 0.1), 0, { g: 0.045, hall: 0.05 });
+  for (const [t, g] of GRIFFE[nr]) setze(b, klack(z, da, neu(z, andere(z, da.f)), 0.9), sek(AN + t), { g: 0.8 * g, pan: z.von(-0.14, 0.14), hall: 0.12 });
+});
+
+/** Münze geben: auf Holz gelegt, sie tänzelt kurz nach. */
+const geben = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  setze(b, holz(z, 430), sek(AN - 0.001), { g: 0.2, hall: 0.1 });
+  setze(b, tanz(z, neu(z, 2450), { erst: 0.078, sprung: 0.6, zahl: 5, auf: 680, holz: 0.14 }), sek(AN), { g: 0.8, pan: 0.05, hall: 0.14 });
+});
+
+/** Eine Münze fällt in die Truhe auf die, die schon darin liegen (voll = 0 bis 1: weniger Holz, mehr Metall). */
+function faellt(b: Buehne, z: Zufall, t: number, g: number, voll: number): void {
+  const m = neu(z), pan = z.von(-0.2, 0.2), d = z.von(0.03, 0.07);
+  setze(b, truhe(z, 185 * z.mal(1.05)), sek(t), { g: 0.17 * g * (1 - 0.5 * voll), pan: 0.5 * pan, hall: 0.12 });
+  setze(b, klack(z, m, neu(z, andere(z, m.f))), sek(t + 0.001), { g: 0.8 * g, pan, hall: 0.16 });
+  setze(b, klack(z, m, neu(z, andere(z, m.f)), 0.85), sek(t + d), { g: z.von(0.2, 0.42) * g, pan, hall: 0.16 });
+  setze(b, tanz(z, m, { erst: d * 0.55, sprung: 0.6, zahl: 2, matt: 0.8 }), sek(t + d * 1.75), { g: z.von(0.12, 0.24) * g, pan, hall: 0.16 });
+}
+
+/** Bezahlen am Bau: je Ereignis eine Münze (das Spiel zahlt vier je Sekunde). */
+const einwurf = (nr: number) => (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => faellt(b, z, AN, 1, [0.1, 0.4, 0.7][nr]));
+
+/** Bezahlen auf einen Schlag: fünf Münzen fallen nacheinander in eine Holztruhe, die letzte tänzelt aus. */
+const bezahlen = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  [[0, 0.8], [0.142, 1], [0.205, 0.55], [0.376, 0.95], [0.452, 0.7]].forEach(([t, g], k) => faellt(b, z, AN + t, g, k / 4));
+  setze(b, tanz(z, neu(z, 2380), { erst: 0.09, sprung: 0.68, zahl: 7, auf: 600, holz: 0.12 }), sek(0.6), { g: 0.42, pan: 0.12, hall: 0.16 });
+});
+
+/** So lange fliegt die Münze zum Landstreicher (s). */
+export const FANG = 0.165;
+/** Anwerben: geschnippt, gefangen (der lauteste Moment), in der Hand klimpert es leise nach. */
+const anwerben = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const m = neu(z, 2560), faust = [m, neu(z, andere(z, m.f)), neu(z)];
+  setze(b, flug(z, m, FANG - AN), sek(AN), { g: 0.45, pan: -0.18, hall: 0.2 });
+  setze(b, hand(z), sek(FANG), { g: 0.17, pan: 0.1, hall: 0.08 });
+  setze(b, klack(z, m, faust[1], 0.55), sek(FANG + 0.001), { g: 0.85, pan: 0.1, hall: 0.12 });
+  haeufchen(b, z, faust, FANG + 0.094, 3, 0.27, { matt: 0.8, tief: 14 }); haeufchen(b, z, faust, FANG + 0.205, 2, 0.16, { matt: 0.75, tief: 10 });
+});
+
+/** Handvoll Gold: Münzen rutschen in Häufchen übereinander, dazwischen Lücken, zwei tänzeln aus. */
+const handvoll = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const vorrat = Array.from({ length: 10 }, () => neu(z));
+  setze(b, leder(z, 0.3, 800), 0, { g: 0.05, hall: 0.06 });
+  setze(b, truhe(z, 165), sek(AN), { g: 0.18, hall: 0.12 });
+  let t = AN; [[6, 1], [3, 0.5], [5, 0.85], [2, 0.32], [4, 0.6], [2, 0.26]].forEach(([zahl, g]) => { t = haeufchen(b, z, vorrat, t, zahl, g * z.mal(1.12), { weit: 0.4, hall: 0.18 }) + z.von(0.04, 0.13); });
+  setze(b, tanz(z, vorrat[0], { erst: 0.085, sprung: 0.64, zahl: 6 }), sek(Math.min(t, 0.84)), { g: 0.24, pan: -0.2, hall: 0.18 });
+  setze(b, tanz(z, vorrat[1], { erst: 0.105, sprung: 0.6, zahl: 4 }), sek(Math.min(t + 0.06, 0.9)), { g: 0.15, pan: 0.25, hall: 0.18 });
+});
+
+/** Mehrere Münzen auf einmal (Rückgabe, Münzregen aus der Truhe): ein kurzes Klimpern statt vieler gleicher Klänge. */
+const mehrere = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const vorrat = Array.from({ length: 6 }, () => neu(z));
+  setze(b, leder(z, 0.16), 0, { g: 0.05, hall: 0.05 });
+  const t = haeufchen(b, z, vorrat, AN, 4, 0.9, { matt: 0.9 }) + z.von(0.05, 0.08), u = haeufchen(b, z, vorrat, t, 3, 0.5, { matt: 0.9 }) + z.von(0.06, 0.1); haeufchen(b, z, vorrat, u, 2, 0.24, { matt: 0.85 });
+});
+
+/** Beutel voll: Die Münze trifft den prallen Beutel, prallt ab und fällt auf den Boden. */
+const voll = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const m = neu(z, 2350), fall = 0.17;
+  setze(b, leder(z, 0.07, 1100), 0, { g: 0.035, hall: 0.03 });
+  setze(b, klack(z, m, neu(z, andere(z, m.f)), 0.5), sek(AN), { g: 0.7, pan: -0.05, hall: 0.1 });
+  for (const [t, g] of [[0, 1], [0.075, 0.45], [0.112, 0.2]]) {
+    setze(b, erde(z), sek(fall + t), { g: 0.09 * g, pan: 0.15, hall: 0.05 }); setze(b, tick(z, m, 0.13, 0.45), sek(fall + t), { g: 0.5 * g, pan: 0.15, hall: 0.1 });
+  }
+});
+
+/** Münze abgelehnt: dumpf auf Holz, ohne Nachklang, zweimal kurz. */
+const abgelehnt = (z: Zufall, dauer: number): Stereo => szene(dauer, nah(z), (b) => {
+  const m = neu(z, 2300), y = mono(sek(0.2));
+  for (const [t, g] of [[0, 1], [0.088, 0.7]]) { plus(y, holz(z, 390 * z.mal(1.03)), sek(t), 0.26 * g); plus(y, tick(z, m, 0.13, 0.4), sek(t + 0.0005), 0.8 * g); }
+  setze(b, y, sek(AN), { g: 0.8, hall: 0.06 });
+});
+
+export const STUECKE: Stueck[] = [
+  ...GRIFFE.map((_, nr): Stueck => ({ name: `spiel-muenze-${nr + 1}`, titel: `Münze aufheben, Fassung ${nr + 1}`, dauer: 0.3, laut: -28, bau: aufheben(nr), notiz: 'Heller und kürzer: kleine Goldstücke klimpern im Lederbeutel, kein Ton bleibt stehen', start: [191, 19, 156, 132, 4][nr] })),
+  { name: 'spiel-muenze-geben', titel: 'Münze geben', dauer: 0.36, laut: -28.5, bau: geben, notiz: 'Heller, nicht mehr gestimmt: auf Holz gelegt, tänzelt kurz nach', start: 180 },
+  ...[0, 1, 2].map((nr): Stueck => ({ name: `spiel-bezahlen-muenze-${nr + 1}`, titel: `Bezahlen, Münze für Münze, Fassung ${nr + 1}`, dauer: 0.34, laut: -28, bau: einwurf(nr), notiz: 'Heller: je bezahlter Münze ein Fall in die Truhe', start: [56, 94, 127][nr] })),
+  { name: 'spiel-bezahlen', titel: 'Bezahlen auf einen Schlag', dauer: 1.05, laut: -25.5, bau: bezahlen, notiz: 'Heller und unregelmäßiger: fünf Goldstücke fallen in eine Holztruhe', start: 4 },
+  { name: 'spiel-anwerben', titel: 'Landstreicher anwerben', dauer: 0.6, laut: -27, bau: anwerben, notiz: 'Flug kürzer und hörbar, der Fang ist der lauteste Moment, danach leises Klimpern in der Hand', start: 130 },
+  { name: 'spiel-gold-handvoll', titel: 'Eine Handvoll Gold', dauer: 1.25, laut: -25, bau: handvoll, notiz: 'Münzen fallen in Häufchen mit Lücken statt im Takt', start: 37 },
+  { name: 'spiel-muenzen-mehrere', titel: 'Mehrere Münzen auf einmal aufheben', dauer: 0.5, laut: -26.5, bau: mehrere, notiz: 'Für zurückgegebene Münzen und den Münzregen aus der Truhe: ein Klimpern statt vieler gleicher Klänge', start: 197 },
+  { name: 'spiel-beutel-voll', titel: 'Beutel voll: Münze prallt ab', dauer: 0.42, laut: -29, bau: voll, notiz: 'Die Münze trifft den prallen Beutel und fällt auf den Boden', start: 57 },
+  { name: 'spiel-muenze-abgelehnt', titel: 'Münze abgelehnt', dauer: 0.28, laut: -29, bau: abgelehnt, notiz: 'Dumpf auf Holz, ohne Nachklang; für den vollen Laderaum am Schiff', start: 168 },
+];

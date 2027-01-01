@@ -3,7 +3,8 @@
 import { Bild, mix, skaliere, strich, zufall, type RGB } from '../../core';
 import type { Abb } from './chain';
 import { FAKTOR, FEIN } from './measures';
-import { TEILE, umfaerben, type Figurenblatt, type Teil } from './sheet';
+import { MASKE, mitMaske } from './mask';
+import { STOFFARTEN, TEILE, type Figurenblatt, type Teil } from './sheet';
 
 /** Strichlage in Bildpunkten: Abstand, halbe Länge und Breite, Drehung, Deckkraft, Verstimmung. */
 interface Lage { abstand: number; l: number; b: number; dreh: number; deck: number; ton: number; seed: number }
@@ -38,8 +39,8 @@ function strichfeld(o: Lage): Strichfeld {
 }
 let felder: Strichfeld[] | null = null;
 
-/** Trägt eine Strichlage auf; Farbe je Bild aus dessen Vorlage an der Strichmitte. `farbig` = Zahl der Farbbilder am Anfang der Liste, der Rest sind Normalen. */
-function trage(b: Figurenblatt, bilder: Bild[], farbig: number, abb: Partial<Record<Teil, Abb>>, o: Lage, feld: Strichfeld): Bild[] {
+/** Trägt eine Strichlage auf; Farbe je Bild aus dessen Vorlage an der Strichmitte. Das erste ist die Farbe, der Rest (Normalen, Maske) bleibt unverstimmt. */
+function trage(b: Figurenblatt, bilder: Bild[], abb: Partial<Record<Teil, Abb>>, o: Lage, feld: Strichfeld): Bild[] {
   const ziel = bilder.map((q) => q.kopie()), lagen = TEILE.map((t) => abb[t]);
   for (let i = 0; i < feld.n; i++) {
     const m = lagen[feld.teil[i] - 1];
@@ -50,44 +51,41 @@ function trage(b: Figurenblatt, bilder: Bild[], farbig: number, abb: Partial<Rec
     if (b.teile[k] !== feld.teil[i] || al < 0.45) continue;
     const [r1, r2, r3, r4] = feld.zahl.subarray(i * 4, i * 4 + 4), win = b.dir[k] + (r3 - 0.5) * o.dreh, l = o.l * FEIN * (0.6 + r4 * 0.8), br = o.b * FEIN * (0.65 + r1 * 0.7);
     bilder.forEach((q, n) => {
-      const ton = n < farbig ? o.ton : 0, g = 1 + (r1 - 0.5) * 2 * ton, w = (r2 - 0.5) * ton, f: RGB = [(q.d[k * 4] / al) * (g + w), (q.d[k * 4 + 1] / al) * g, (q.d[k * 4 + 2] / al) * (g - w)];
+      const ton = n === 0 ? o.ton : 0, g = 1 + (r1 - 0.5) * 2 * ton, w = (r2 - 0.5) * ton, f: RGB = [(q.d[k * 4] / al) * (g + w), (q.d[k * 4 + 1] / al) * g, (q.d[k * 4 + 2] / al) * (g - w)];
       strich(ziel[n], x, y, win, l, br, f, o.deck, i, { sperre: true, trocken: 0.6, var: ton ? 0.12 : 0, kr: (r2 - 0.5) * 0.4 });
     });
   }
   return ziel;
 }
 
-/** Farbe des Königs, Farbe von Spieler 2 und Normalen aus dem Blatt, noch ohne Striche. */
-function vorlagen(b: Figurenblatt, zweifarbig: boolean): Bild[] {
-  const neu = () => new Bild(b.w, b.h), eins = neu(), zwei = zweifarbig ? neu() : null, normal = neu(), faerbe = umfaerben();
+/** Farbe, Normalen und auf Wunsch die Maske der Spielerfarbe aus dem Blatt, noch ohne Striche. */
+function vorlagen(b: Figurenblatt, maske: boolean): Bild[] {
+  const neu = () => new Bild(b.w, b.h), farbe = neu(), normal = neu(), stoff = maske ? [neu()] : [];
   for (let i = 0; i < b.w * b.h; i++) {
-    const a = b.a[i], k = i * 4, s = b.stoff[i];
+    const a = b.a[i], k = i * 4;
     if (a <= 0) continue;
-    const f: RGB = [b.alb[i * 3], b.alb[i * 3 + 1], b.alb[i * 3 + 2]], g = zwei && s > 0.01 ? faerbe(b.stoffart[i], f) : f;
+    for (let c = 0; c < 3; c++) farbe.d[k + c] = b.alb[i * 3 + c];
     normal.d[k] = (0.5 + b.nx[i] / 2) * a;
     normal.d[k + 1] = (0.5 + b.ny[i] / 2) * a;
     normal.d[k + 2] = Math.min(1, (b.lk[i] * (1 + b.gl[i])) / 2) * a;
-    eins.d[k + 3] = normal.d[k + 3] = a;
-    for (let c = 0; c < 3; c++) eins.d[k + c] = f[c];
-    if (!zwei) continue;
-    for (let c = 0; c < 3; c++) zwei.d[k + c] = mix(f[c], g[c], s);
-    zwei.d[k + 3] = a;
+    farbe.d[k + 3] = normal.d[k + 3] = a;
+    for (const m of stoff) [m.d[k], m.d[k + 3]] = [b.stoff[i] * MASKE[STOFFARTEN[b.stoffart[i]]] * a, a];
   }
-  return zwei ? [eins, zwei, normal] : [eins, normal];
+  return [farbe, normal, ...stoff];
 }
 
-/** Fertig gemalt in Bildpunkten: eine Farbe je Spieler, gemeinsame Normalen. */
-export interface Gemalt { farben: Bild[]; normal: Bild }
+/** Fertig gemalt in Bildpunkten; mit Maske trägt die Deckkraft der Normalen den Stoff in Spielerfarbe (mask.ts). */
+export interface Gemalt { farbe: Bild; normal: Bild }
 
 /** Bemalt das Blatt mit haftenden Strichen und verkleinert es. `abb` = Abbildung je Körperteil aus der Ruhelage. */
-export function bemale(b: Figurenblatt, abb: Partial<Record<Teil, Abb>>, zweifarbig: boolean): Gemalt {
+export function bemale(b: Figurenblatt, abb: Partial<Record<Teil, Abb>>, maske: boolean): Gemalt {
   felder ??= LAGEN.map(strichfeld);
-  const roh = vorlagen(b, zweifarbig);
+  const roh = vorlagen(b, maske);
   let m = roh;
-  for (const [i, o] of LAGEN.entries()) m = trage(b, m, roh.length - 1, abb, o, felder[i]);
-  const fertig = m.map((q, n) => {
+  for (const [i, o] of LAGEN.entries()) m = trage(b, m, abb, o, felder[i]);
+  const [farbe, normal, stoff] = m.map((q, n) => {
     for (let i = 0; i < q.d.length; i++) q.d[i] = mix(roh[n].d[i], q.d[i], ANTEIL);
     return skaliere(q, b.w / FEIN, b.h / FEIN);
   });
-  return { farben: fertig.slice(0, -1), normal: fertig[fertig.length - 1] };
+  return { farbe, normal: stoff ? mitMaske(normal, stoff) : normal };
 }

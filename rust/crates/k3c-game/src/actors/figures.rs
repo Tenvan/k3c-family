@@ -5,6 +5,8 @@
 //! in `figures_pose.rs`.
 
 use k3c_sim::state::{Troop, World as SimWorld};
+use k3c_sim::world::values_room::values;
+use k3c_sim::world::vein::gather_of;
 
 use super::Actors;
 use super::anim::{ANIM_ATTACK, ANIM_IDLE, Motion, Pose, Want, figure_want};
@@ -12,8 +14,9 @@ use super::call::Caller;
 use super::catalog::{Look, UNIT_PX};
 use super::marks::carrying;
 use super::painted::{CROWN, LOAD, painted_want};
+use crate::art::Monarch;
 use crate::art::skins::world_skins;
-use crate::view::frame::{Event, Frame};
+use crate::view::frame::Frame;
 
 /// class unterscheidet die Listen der Welt; IDs sind nur je Liste und Stufe eindeutig.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -60,10 +63,16 @@ pub struct Figure {
     pub cd: f64,
     /// Lage im Umlauf der Gangart 0 … 1, folgt dem zurückgelegten Weg
     pub phase: f64,
-    /// Farben des zweiten Monarchen
-    pub second: bool,
+    /// Farbe des Spielers auf dem Stoff des Monarchen (livery.rs)
+    pub cloth: k3c_platform::Cloth,
+    /// Handwerker mit der Axt statt dem Hammer: Er fällt einen Baum oder geht hin
+    pub axe: bool,
+    /// Erholung des Reittiers (graze.rs)
+    pub rest: super::graze::Rest,
     /// Zusatz über dem Grundbild (Krone, Last); leer = keiner
     pub extra: &'static str,
+    /// Geste, die nur der Arm über der Gangart spielt (arm.rs)
+    pub arm: Option<super::arm::Arm>,
     /// Einstieg in die laufende Geste in Sekunden; `None` = der des Blatts (`painted::lead`)
     pub entry: Option<f64>,
     /// Gestrecktes Ausholen zum Flächenangriff (windup.rs)
@@ -76,6 +85,8 @@ pub struct Figure {
     pub caller: Caller,
     /// Seit wann ein stehender Boss sich umdrehen will
     pub turn: Option<f64>,
+    /// Versteck und Treffer des Ninjas (lurk.rs)
+    pub lurk: super::lurk::Lurk,
     /// Schritte der gemalten Leute (walk.rs)
     pub walk: super::walk::Walk,
 }
@@ -113,7 +124,7 @@ impl Actors {
             if self.lib.as_ref().is_some_and(|l| l.borrow().loads(&st.level)) {
                 continue; // dort zeichnet niemand
             }
-            self.listen_players(w, st.index, &f.events);
+            self.listen_players(w, st.index, f);
             self.scout(w);
             for t in &w.troops {
                 self.listen_troop(w, st.index, t);
@@ -129,7 +140,7 @@ impl Actors {
         self.figs.retain(|_, fg| fg.generation == generation); // Reihenfolge egal: entfernt nur
     }
 
-    fn listen_players(&mut self, w: &SimWorld, stage: i64, events: &[Event]) {
+    fn listen_players(&mut self, w: &SimWorld, stage: i64, f: &Frame) {
         for p in &w.players {
             let Some(mut look) = self.cat.as_ref().map(|c| c.player(p.index)) else {
                 return;
@@ -140,16 +151,18 @@ impl Actors {
                 id: p.id,
             };
             look.asset.clear();
-            look.asset.push_str(self.rider_of(&k, p));
+            look.asset
+                .push_str(self.rider_of(&k, p, Monarch::of(p.index, f.settings.queen_first)));
             let mut fg = self.figure(k, look);
-            let want = self.king_want(&mut fg, p, stage, events);
+            let want = self.king_want(&mut fg, p, stage, &f.events);
             self.apply(&mut fg, &want);
             self.stride(&mut fg, p.x);
-            fg.second = p.index % 2 == 1;
+            fg.cloth = super::livery::livery(p.index);
             fg.extra = if p.crown.is_none() { CROWN } else { "" };
             if p.facing != 0 {
                 fg.left = p.facing < 0;
             }
+            fg.rest.follow(p, self.now);
             fg.known = true;
             fg.x = p.x;
             fg.lift = 0.0;
@@ -181,6 +194,7 @@ impl Actors {
             class: Class::Troop,
             id: t.id,
         };
+        let look = self.shedding(&k, t.x, look);
         let mut fg = self.figure(k, look.clone());
         let m = Motion {
             known: fg.known,
@@ -196,7 +210,10 @@ impl Actors {
         let still = !want.once && (t.target_x - t.x).abs() < WORK_NEAR;
         let watch = if still { wall_watch(w, t) } else { 0 };
         let dir = if watch != 0 { watch } else { dir };
-        self.walk(w, t, &mut fg, painted_want(want, t), dir);
+        fg.axe = fells(w, t);
+        let want = painted_want(want, t, fg.axe);
+        let (want, dir) = self.lurking(t, &mut fg, (want, dir));
+        self.walk(w, t, &mut fg, want, dir);
         fg.extra = if carrying(t.job.as_ref()) { LOAD } else { "" };
         fg.known = true;
         fg.x = t.x;
@@ -274,9 +291,24 @@ fn wall_watch(w: &SimWorld, t: &Troop) -> i64 {
 /// Schlüssel des Handwerkers in `data/paper.json` (FG1.3): ein Bürger im Dienst mit Werkzeuggürtel.
 const CRAFTSMAN: &str = "craftsman";
 
-/// look_kind: Schlüssel der Grafik einer Truppe; der Handwerker (Bürger mit Hammer) hat eine eigene Figur, sonst gilt die
-/// Art aus den Daten. `craft`: Der Katalog kennt `craftsman`, sonst bleibt es beim Bauern.
+/// Schlüssel der Gruppenführer in `data/paper.json` (B-1536): Schildkrieger mit Setzschild.
+const LEADERS: [(&str, &str); 2] = [("warrior", "shieldWarrior"), ("eliteWarrior", "eliteShieldWarrior")];
+
+/// Ob der Handwerker `t` einen Baum fällt oder auf dem Weg dorthin ist (B-1463).
+fn fells(w: &SimWorld, t: &Troop) -> bool {
+    let job = t.job.as_ref().filter(|j| j.r#type == "gather");
+    let node = job.and_then(|j| w.nodes.iter().find(|n| n.id == j.node_id));
+    node.is_some_and(|n| gather_of(&values(w), &n.kind).is_some_and(|g| g.resource == "wood"))
+}
+
+/// look_kind: Schlüssel der Grafik einer Truppe; Handwerker (Bürger mit Hammer) und Gruppenführer haben eine eigene Figur, sonst
+/// gilt die Art aus den Daten. `craft`: Der Katalog kennt `craftsman`, sonst bleibt es beim Bauern.
 fn look_kind(t: &Troop, craft: bool) -> &str {
+    if t.leader
+        && let Some((_, own)) = LEADERS.iter().find(|(kind, _)| *kind == t.data_kind())
+    {
+        return own;
+    }
     if craft && t.hammer && t.kind == "citizen" && !t.wild {
         CRAFTSMAN
     } else {

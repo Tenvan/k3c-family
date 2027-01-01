@@ -214,7 +214,7 @@ impl Score {
         self.age += 1;
         let since = self.age as f64 / TPS as f64;
         self.state = match v.tone {
-            Tone::World => next_music_state((prev, since), v, castle_fallen, times),
+            Tone::World | Tone::Feast => next_music_state((prev, since), v, castle_fallen, times),
             Tone::Duel => MusicState::Battle,
             Tone::Boss => MusicState::Boss,
             // Die Musik des Menüs läuft schon unter dem Titel an

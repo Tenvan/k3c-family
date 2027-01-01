@@ -9,6 +9,7 @@ use super::cover::Cover;
 use super::heaven::{Heaven, Seat, each_source, hang};
 use super::pieces::Drawn;
 use super::places::{Places, Site};
+use super::regions::{Regions, backdrop, cross};
 use crate::art::Clip;
 use crate::art::brush::{Brush, MID, Place};
 
@@ -29,6 +30,8 @@ pub struct Scenery<'a> {
     /// Orte je Chunk-Art und ihre Zeilen.
     pub places: &'a Places,
     pub sites: &'a [Site],
+    pub landmarks: &'a Places,
+    pub regions: &'a Regions,
     pub clock: f32,
     /// Umgebungslicht für Blüten und Beeren.
     pub ambient: Rgb,
@@ -98,6 +101,15 @@ impl Scenery<'_> {
         }
     }
 
+    /// Deckkraft einer Zeile nach der Gegend: Panoramen nach der Kamera, alles andere steht ganz da oder fehlt (`here`).
+    fn region(&self, b: &Brush, r: &Row) -> f32 {
+        if r.mask != 0 && backdrop(r) {
+            cross(self.regions.share(r.mask, b.v.units(MID)))
+        } else {
+            1.0
+        }
+    }
+
     /// Malweise einer Zeile an der Stelle x; `source` = Stärke der Quelle, zu der das Stück gehört.
     pub fn paint(&self, b: &Brush, r: &Row, x: f32, source: f32) -> Paint {
         let light = match r.light {
@@ -114,7 +126,7 @@ impl Scenery<'_> {
             ramp: r.slot(),
             haze: r.haze,
             light,
-            alpha: r.alpha * self.when(r.when, source) * self.shown,
+            alpha: r.alpha * self.when(r.when, source) * self.shown * self.region(b, r),
             tint,
             cover: r.cover,
             strength: r.strength,
@@ -182,6 +194,9 @@ impl Scenery<'_> {
                 self.each_clip(b, d, 0, Place::new(x, Self::level(b, r, r.height().0)), own);
             }
             Kind::Light => each_source(self.light, &self.seat, SOURCE_MARGIN, |x, strength, number| {
+                if self.regions.share(r.mask, b.v.units(x)) < 0.5 {
+                    return;
+                }
                 let (y, k) = hang(self.light, &self.seat);
                 let at = Place::new(x + r.dx * k, y + r.dy * k).sized(k);
                 self.each_clip(b, d, number, at, strength);

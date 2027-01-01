@@ -147,7 +147,7 @@ mod side_lair_tests;
 
 #[cfg(test)]
 #[path = "lair_place_tests.rs"]
-mod lair_place_tests;
+pub(super) mod lair_place_tests;
 
 #[cfg(test)]
 #[path = "side_awake_tests.rs"]

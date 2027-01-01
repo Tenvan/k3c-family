@@ -14,17 +14,19 @@ use k3c_data::Source;
 use k3c_data::sizes::{self, PaintedWidths};
 
 use crate::building::ruin::kind_hub_level;
+use crate::building::special::{is_special, takes_press};
 use crate::state::common::sign;
 use crate::state::links::is_vein;
 use crate::state::{Site, World};
+use crate::unit::ninja::DOJO;
 use crate::world::{hub_of, vals};
 
-/// Die Häuser: Sie entstehen und steigen mit der Hub-Stufe, niemand kauft sie (B-1448).
+/// Die Häuser jeder Welt, dazu Ninja-Dojo und besondere Bauten einer Welt (`is_house`): Sie entstehen und steigen mit der Hub-Stufe, niemand kauft sie (B-1448).
 pub const HOUSES: [&str; 8] = [
     "workshop", "bowyer", "storage", "tavern", "barracks", "healer", "smithy", "armory",
 ];
 /// Häuser mit Waren am Regal, also mit einem Zahlziel.
-const SHOPS: [&str; 4] = ["workshop", "bowyer", "smithy", "armory"];
+const SHOPS: [&str; 5] = ["workshop", "bowyer", "smithy", "armory", DOJO];
 pub(crate) const SIDES: [f64; 2] = [-1.0, 1.0];
 const LAST: &str = "storage";
 /// Breite einer Platzart ohne Eintrag in data/sizes.json.
@@ -36,7 +38,12 @@ const PLOT_APART: f64 = 2.0;
 const EPS: f64 = 1e-9;
 
 pub fn is_house(kind: &str) -> bool {
-    HOUSES.contains(&kind)
+    HOUSES.contains(&kind) || is_world_house(kind)
+}
+
+/// Ein Haus, das nur manche Welten haben: Seinen Platz gibt ihm die Welt-Datei (`hubSite`, B-1431, B-1418).
+pub fn is_world_house(kind: &str) -> bool {
+    kind == DOJO || is_special(kind)
 }
 
 pub(crate) fn painted() -> &'static PaintedWidths {
@@ -121,7 +128,7 @@ impl Room {
     /// Der Platz eines Hauses nächst der Burg, beim Lager nächst der Mauer.
     fn find(&self, kind: &str, half: f64) -> Option<f64> {
         let start = self.from + half;
-        let aparts = if SHOPS.contains(&kind) {
+        let aparts = if SHOPS.contains(&kind) || takes_press(kind) {
             &[PLOT_APART, 0.0][..]
         } else {
             &[0.0][..]
@@ -203,7 +210,8 @@ fn houses_of(w: &World, side: f64) -> Vec<House<'_>> {
             level: kind_hub_level(w, &site.kind),
         })
         .collect();
-    out.sort_by_key(|o| (o.level, rank(&o.site.kind), o.site.id));
+    // B-1418: Wird es eng, fehlt zuerst ein besonderer Bau, nie seinetwegen Schmiede oder Rüstkammer
+    out.sort_by_key(|o| (is_special(&o.site.kind), o.level, rank(&o.site.kind), o.site.id));
     out
 }
 

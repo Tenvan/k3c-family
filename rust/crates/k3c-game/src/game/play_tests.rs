@@ -62,7 +62,7 @@ fn play_home_pauses() {
 }
 
 /// Verliert Spieler 2 sein Pad, übernimmt ein neues Pad den Platz (Neuzuordnung statt Beitritt); ein weiteres freies
-/// Gerät mit Bestätigen tritt bei.
+/// Gerät mit Bestätigen kommt als Begleiter dazu (B-1333).
 #[test]
 fn play_rebinds_lost_pad() {
     let (mut g, probe) = play_game(Vec::new());
@@ -81,7 +81,8 @@ fn play_rebinds_lost_pad() {
     g.devs.observe(&input, &seats, &mut g.cues);
     g.play(&input);
     assert_eq!(*probe.rebinds.borrow(), [(1, pad9)], "Neuzuordnung");
-    assert_eq!(*probe.joins.borrow(), [pad5], "Beitritte");
+    assert!(probe.joins.borrow().is_empty(), "beide Monarchen haben einen Spieler");
+    assert_eq!(*probe.helpers.borrow(), [pad5], "Beitritt als Begleiter");
     let kinds: Vec<CueKind> = g.cues.iter().map(|c| c.kind).collect();
     assert_eq!(kinds, [CueKind::DeviceConnected, CueKind::DeviceLost]);
 }

@@ -310,3 +310,18 @@ fn home_chord_table() {
         assert_eq!(home_chord(hv, hm, jv, jm), want, "Fall {i}");
     }
 }
+
+/// B-1582: Zusatztasten lösen ab der fünften Fähigkeit der Reihe nach aus; die vier Tasten davor gehen vor.
+#[test]
+fn zusatztasten_loesen_die_weiteren_faehigkeiten_aus() {
+    let skill = |bits: &[u32], bs: &[Btn]| {
+        let mut p = pad_state(1, bs);
+        p.extra = bits.iter().map(|b| 1 << b).sum();
+        Tracker::default().pad_command(&p).skill
+    };
+    assert_eq!((skill(&[], &[]), skill(&[14], &[]), skill(&[15], &[])), (0, 5, 6));
+    assert_eq!((skill(&[19], &[]), skill(&[20], &[])), (10, 0), "sechs Plätze");
+    assert_eq!(skill(&[16, 14], &[]), 5, "die kleinere Nummer");
+    assert_eq!(skill(&[14], &[Btn::LB]), 1);
+    assert_eq!(skill(&[13], &[]), 0, "die Aufnahme-Taste gehört Windows");
+}

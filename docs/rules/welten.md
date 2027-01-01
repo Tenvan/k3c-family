@@ -112,7 +112,7 @@ Rüstkammer), rückt auf den nächsten freien Platz zur Burg (`materialien-gebae
 
 ## 2. Format
 
-**Welt-Reittier (B-970, RU62.8):** Das Reittier einer Welt steht in ihrer Welt-Datei (`features.mount`, Katalog-ID aus `data/mounts.json`; heute `sengoku` und `nil`). Regeln: [`monarch.md`](monarch.md) § 7.
+**Welt-Reittiere (B-970, RU62.8, B-1423):** Die Reittiere der Oberfläche stehen in der Welt-Datei (`features.mounts`, Liste von Katalog-IDs aus `data/mounts.json`), je Insel eines im Wechsel; heute hat jede Welt zwei. Die Tiere der Tiefen gelten für alle Welten und stehen in `data/mounts.json` › `depthMounts` (Tiefe → Katalog-ID). Regeln: [`monarch.md`](monarch.md) § 7.
 
 **Einsiedler (B-972, RU62.10):** Der Einsiedler einer Welt steht in ihrer Welt-Datei (`features.hermit`, Katalog-ID aus `data/hermits.json`; heute `sengoku` mit `swordsmith`, `nil` mit `priestess`). Regeln: [`buerger.md`](buerger.md) § 1, [`materialien-gebaeude.md`](materialien-gebaeude.md) § 3.2.
 
@@ -131,7 +131,7 @@ Entschieden von Claude (Delegation 🧑, 2026-10-19), nach B-488 › Anforderung
 | `overrides` | nein | Objekt | Übersteuerte Basis-Werte je Basis-Datei (§ 1.1); fehlt es oder `{}`, gilt die Basis (bzw. die Eltern-Welt). |
 | `combat` | nein | Objekt | Kampfvariante der Welt (`kampf.md` § 3): `mode` (`groups` Standard oder `general`) und `groupSize` (ganze Zahl ≥ 1, Standard 5, nur bei `groups`); fehlt es, gilt `groups`/5. |
 | `story` | nein | Objekt | Geschichte der Welt (§ 2.2): `lexicon`, `start`, `etappen`, `end`; fehlt es, gibt es keine Zeilen der Welt. `extends` vererbt es nicht. |
-| `features` | nein | Objekt | Welt-Schalter, welche Funktionen die Welt hat: `cargo` und `coop` (ja/nein), `festival` (`lanterns`, `torches`), `hermit`, `mount` und `weather` (Katalog-ID). Ein fehlendes Feld heißt: Die Welt hat die Funktion nicht. `extends` vererbt sie nicht. |
+| `features` | nein | Objekt | Welt-Schalter, welche Funktionen die Welt hat: `cargo` und `coop` (ja/nein), `festival` (`lanterns`, `torches`), `hermit` und `weather` (Katalog-ID), `mounts` (Liste von Katalog-IDs, je Insel im Wechsel). Ein fehlendes Feld heißt: Die Welt hat die Funktion nicht. `extends` vererbt sie nicht. |
 | `skins` | nein | Objekt | Aussehen (§ 2.3): Basis-Asset → Ersatz-Asset, je `<gruppe>/<asset>`; fehlt es, gilt überall das Basis-Asset. `extends` mischt je Schlüssel (Kind gewinnt). |
 | `islands` | ja | Liste | Inseln in Spielreihenfolge (Insel 1 zuerst), mindestens eine. |
 
@@ -254,14 +254,31 @@ Beispiel (Ausschnitt `data/worlds/sengoku.json`; Texte nur als Muster, die echte
 ### 2.3 Skins und Gegner-Varianten (B-984)
 
 `skins` ordnet einem Basis-Asset ein Ersatz-Asset zu, beide in der Form von `data/paper.json` (`gegner/wolf`, `objekte/tanne`):
-`"skins": { "gegner/wolf": "gegner/ninja" }`. Die Engine prüft nur die Form (§ 3) und reicht die Zuordnung in `WorldDef.Skins`
+`"skins": { "gegner/wolf": "gegner/schattenkrieger" }`. Die Engine prüft nur die Form (§ 3) und reicht die Zuordnung in `WorldDef.Skins`
 weiter; sie liest keine Grafik, prüft nicht, ob das Asset existiert, und rechnet nicht damit. Das Spiel zeichnet das Ersatz-Asset
 und fällt bei fehlender Datei auf das Basis-Asset zurück (WE6.2). Nach `ResolveWorld` trägt `Skins` die Zuordnung der ganzen Kette
 (Eltern zuerst, das Kind überschreibt je Schlüssel).
 
 Eine **Gegner-Variante** hat keine eigene ID: Basisart (alle Werte), optional Werte und `name` über `overrides › enemies › <art>`
-(`name` ist übersteuerbar, aber nie leer), Aussehen über `skins`. Beispiel Sengoku: `"skins": {"gegner/wolf": "gegner/ninja"}` und
-`"overrides": {"enemies": {"wolf": {"name": "Ninja"}}}` – der Wolf heißt Ninja, hat Wolf-Werte und das Ninja-Asset.
+(`name` ist übersteuerbar, aber nie leer), Aussehen über `skins`. Beispiel Sengoku: `"skins": {"gegner/wolf": "gegner/schattenkrieger"}` und
+`"overrides": {"enemies": {"wolf": {"name": "Schattenkrieger"}}}` – der Wolf heißt Schattenkrieger, hat Wolf-Werte und sein eigenes Bild.
+
+**Gegner je Welt (B-1591, 🧑 2027-01-01):** Nur Bild und Name wechseln, Werte und Verhalten bleiben die der Basisart. Eisenstollen,
+Kristallhöhle und Bosse sehen in allen Welten gleich aus; „–“ heißt: wie im Königswald.
+
+| Basisart | Nil | Sengoku | Britannien |
+|---|---|---|---|
+| `greed` | Grabräuber | Kappa | Wegelagerer |
+| `goblin` | Schakalkrieger | Ronin | Sachsenkrieger |
+| `goblinArcher` | Krokodilschütze | Tengu | Römischer Späher |
+| `wolf` | Skorpion | Schattenkrieger | Wildeber |
+| `alphaWolf` | Königsskorpion | Schattenmeister | Schwarzer Hund |
+| `skeleton` | Grabwächter | Knochensamurai | Hügelgrabkrieger |
+| `bat` | Seelenvogel | Laternengeist | Schlachtenrabe |
+| `caveTroll` | Steinwächter | Oni | Grüner Ritter |
+| `zombie` | Mumie | – | – |
+| `ratSwarm` | Skarabäen | – | – |
+| `mineGhost` | – | Yurei | Moorgeist |
 
 ### 2.4 Wetter (B-969, RU62.5)
 
@@ -269,7 +286,7 @@ Das Wetter einer Welt steht in ihrer Welt-Datei (`features.weather`, genau eine 
 
 ## 3. Prüfung beim Laden
 
-**Welt-Schalter (`features`, NW6.7):** Ein unbekanntes Feld oder ein Wert, der nicht im Katalog steht, lehnt die Welt ab; die Meldung nennt Welt-Datei, Feld und Wert (`k3c-sim/src/island/worlds.rs`). `standard` darf weder Fest noch Einsiedler noch Reittier haben.
+**Welt-Schalter (`features`, NW6.7):** Ein unbekanntes Feld oder ein Wert, der nicht im Katalog steht, lehnt die Welt ab; die Meldung nennt Welt-Datei, Feld und Wert (`k3c-sim/src/island/worlds.rs`). `standard` darf weder Fest noch Einsiedler haben.
 
 **Einsiedler (RU62.10):** Der Hub-Platz `hermitHall` besteht die Hub-Prüfung (`k3c-sim/src/hermit/validate.rs`), sonst scheitert das Bauen der Insel.
 

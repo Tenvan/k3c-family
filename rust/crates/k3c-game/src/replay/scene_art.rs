@@ -1,4 +1,4 @@
-//! Die gemalte Grafik der Wiedergabe und der Läufe im Fenster: das Paket der gezeigten Ebene und die Reiter der Monarchen,
+//! Die gemalte Grafik der Wiedergabe und der Läufe im Fenster: das Paket der gezeigten Ebene, die Reiter der Monarchen, ihre Zauber und die Begleiter,
 //! geladen in einem Zug, damit ein Bild nur vom Takt abhängt. Sie lebt so lange wie das Fenster: Ein neuer Lauf in derselben
 //! Ebene lädt nichts, eine andere Ebene löst die älteste ab (`Packs`).
 
@@ -10,7 +10,7 @@ use k3c_sim::state::World;
 
 use crate::art::packs::{Lair, Need, Packs};
 use crate::art::skins::world_skins;
-use crate::art::{Config, Library, Rider, complete};
+use crate::art::{Config, Library, complete};
 use crate::game::fault::level_fault;
 use crate::game::levels::planner::Planner;
 use crate::game::loading::riders::Wanted;
@@ -22,18 +22,18 @@ pub struct SceneArt {
     pub shared: Rc<RefCell<Library>>,
     need: Need,
     riders: Wanted,
-    /// Reiter, für die geladen ist
-    ridden: Vec<Rider>,
+    /// Reiter, Zauber und Begleiter, für die geladen ist
+    ridden: Vec<&'static str>,
 }
 
-/// Was die Ebene `level` der Welt `w` braucht. Die Welt der Insel steht nicht im Zustand, ihre eigenen Stücke fehlen darum.
+/// Was die Ebene `level` der Welt `w` braucht. Mit der Welt kommen deren eigene Landschaft und Siedlung (B-1572).
 fn need_of(level: &str, w: &World) -> Need {
     let boss = w.lair_boss.as_ref();
     Need {
         level: level.to_string(),
         lair: boss.map_or(Lair::None, |b| Lair::Boss(b.id.clone())),
         skins: Rc::new(world_skins(w).clone()),
-        world: None,
+        world: Some(Rc::from(w.world_id.as_str())),
     }
 }
 
@@ -44,7 +44,7 @@ fn holds(need: &Need, level: &str, w: &World) -> bool {
         (Lair::None, None) => true,
         _ => false,
     };
-    lair && need.level == level && *need.skins == *world_skins(w)
+    lair && need.world.as_deref() == Some(w.world_id.as_str()) && need.level == level && *need.skins == *world_skins(w)
 }
 
 /// Prüft die gemalte Grafik und lädt Gemeinsames samt der ersten Ebene.
@@ -79,18 +79,18 @@ impl SceneArt {
         })
     }
 
-    /// Lädt, was die Ebene `level` und die Reiter von `w` neu brauchen; meist nichts. Meldet eine kaputte Ebene.
+    /// Lädt, was die Ebene `level` und die Spieler von `w` neu brauchen; meist nichts. Meldet eine kaputte Ebene.
     pub fn follow(&mut self, level: &str, w: &World, c: &mut dyn Canvas) -> Option<String> {
         self.riders.fill(std::iter::once(w), false);
         let same = holds(&self.need, level, w);
-        if same && self.riders.list() == self.ridden {
+        if same && self.riders.all() == self.ridden {
             return None;
         }
         if !same {
             self.need = need_of(level, w);
         }
         self.ridden.clear();
-        self.ridden.extend_from_slice(self.riders.list());
+        self.ridden.extend_from_slice(self.riders.all());
         let mut lib = self.shared.borrow_mut();
         let packs = lib.packs.as_mut()?;
         packs.want(std::slice::from_ref(&self.need), &[]);

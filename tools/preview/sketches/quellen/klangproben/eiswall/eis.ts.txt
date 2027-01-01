@@ -1,0 +1,100 @@
+// Bausteine für brechendes Eis: Haarriss, Rissfolge (nach jedem großen Bruch folgen viele kleine, erst dicht, dann immer seltener),
+// Risskette („krrrk“), tiefer Bruch, Knirschen, kalter Hauch, Glasglanz. Kein Baustein hat eine Tonhöhe, die man nachsingen könnte.
+import { SR, Zufall, auf, eins, filter, klemme, kurve, mono, plus, rosa, sek, weiss, type Mono } from '../../../tools/soundpaint/dsp/field';
+
+type Zeit = (t: number) => number;
+
+/**
+ * Ein Haarriss: ein einziger Druckstoß um `f` Hz (Ricker-Welle, breit wie das ganze Spektrum darum), dahinter ein paar Zehntel
+ * Millisekunden Splittern und bei `glanz` > 0 das sofort verschluckte Nachschwingen einer dünnen Eiskante (unter 12 ms).
+ */
+export function haarriss(ziel: Mono, ab: number, z: Zufall, f: number, g: number, glanz = 0): void {
+  const vor = Math.ceil((0.9 * SR) / f), n = vor + Math.round(SR * (0.0022 + 3 / f)), v = z.roh() < 0.5 ? -1 : 1, k1 = Math.exp(-f / 1.6 / SR);
+  const kante = glanz > 0 ? [f * z.von(1.15, 1.5), f * z.von(1.7, 2.3)].filter((x) => x < 11000).map((x) => ({ w: (2 * Math.PI * x) / SR, ph: z.von(0, 6.28), t: z.von(0.0011, 0.0026), a: glanz * z.von(0.4, 1) })) : [];
+  let e = 1, lp = 0; const laenge = kante.length > 0 ? Math.max(n, vor + sek(0.014)) : n;
+  for (let i = 0; i < laenge && ab + i < ziel.length; i++) {
+    const t = (i - vor) / SR, u = (Math.PI * f * t) ** 2; let y = v * (1 - 2 * u) * Math.exp(-u);
+    if (t >= 0) { lp += 0.55 * (z.gauss() - lp); y += 0.55 * lp * e; e *= k1; for (const m of kante) y += m.a * Math.sin(m.w * (i - vor) + m.ph) * Math.exp(-t / m.t) * Math.min(1, t / 0.00012); }
+    if (ab + i >= 0) ziel[ab + i] += g * y * Math.min(1, (laenge - i) / 24);
+  }
+}
+
+/** Stärke eines Risses: Potenzgesetz wie bei echten Brüchen, viele leise und wenige laute; 1 ist der lauteste. */
+export const staerke = (z: Zufall, b = 0.62, rest = 0.006): number => (rest / (1 - z.roh() * (1 - rest))) ** b;
+
+/** Rissfolge: Haarrisse mit der Dichte `rate(t)` je Sekunde. Große Risse klingen tiefer als kleine; `f` ist die Lage der kleinen. */
+export function rissfolge(z: Zufall, dauer: number, rate: Zeit, o: { f: Zeit; laut?: Zeit; glanz?: number; b?: number; streu?: number }): Mono {
+  const x = mono(sek(dauer) + 900); let t = 0;
+  for (;;) {
+    t += z.warte(Math.max(2, rate(t))); if (t >= dauer) return x;
+    if (rate(t) < 2 && z.roh() > rate(t) / 2) continue;
+    const g = staerke(z, o.b), f = klemme(o.f(t) * (0.55 + 0.45 * (1 - g)) * z.mal(o.streu ?? 1.35), 700, 9500);
+    haarriss(x, sek(t), z, f, g * (o.laut?.(t) ?? 1), z.roh() < 0.35 ? (o.glanz ?? 0) : 0);
+  }
+}
+
+/** Dichte nach einem Bruch (Omori): anfangs `k` je Sekunde, nach `c` Sekunden deutlich seltener. */
+export const nachbeben = (k: number, c: number, p = 1.6) => (t: number): number => (t < 0 ? 0 : k / (1 + t / c) ** p);
+
+/**
+ * Risskette: Ein Riss läuft durchs Eis („krrrk“) und stockt ein- bis zweimal für 10 bis 20 ms; am Ende der Abriss. Abstände in ms von `von` nach `bis`,
+ * so stark gestreut, dass weder Brummton noch Ratsche entsteht. Die Lage um `f` Hz steigt, fällt oder bleibt, je Kette ausgelost und
+ * höchstens um den Faktor 1,3: Ein Riss, der immer aufwärts gleitet, klingt wie ein Reißverschluss.
+ */
+export function risskette(z: Zufall, zahl: number, [von, bis]: [number, number], f: number, glanz = 0.3): Mono {
+  const x = mono(sek((zahl * Math.max(von, bis) * 5) / 1000 + 0.12)), hub = z.wahl([-1, 0, 1]) * z.von(0.12, 0.26), halt = new Set([z.ganz(2, zahl - 3), ...(zahl > 10 ? [z.ganz(2, zahl - 3)] : [])]); let t = 0.001;
+  for (let k = 0; k < zahl; k++) {
+    const u = k / (zahl - 1), ende = k === zahl - 1;
+    haarriss(x, sek(t), z, f * Math.exp(hub * (u - 0.5)) * z.mal(1.3) * (ende ? 0.7 : 1), ende ? 1 : (0.18 + 0.4 * u) * z.mal(1.7), glanz);
+    t += ((von * (bis / von) ** u) / 1000) * klemme(z.mal(2), 0.3, 3.5) + (halt.has(k) ? z.von(0.01, 0.02) : 0);
+  }
+  return auf(x.slice(0, Math.min(x.length, sek(t + 0.03))));
+}
+
+/** Tiefer Bruch: Die Eisdecke reißt. Dunkler Rauschstoß, der sofort zufällt, und ein gutes Dutzend grober Risse, die auseinanderlaufen. Kein Trommelton. */
+export function bruch(z: Zufall, o: { tief: number; lang: number; zahl: number }): Mono {
+  const n = sek(o.lang * 5 + 0.05), y = mono(n), lage = mono(n), w = kurve(n, z, 60);
+  for (let i = 0; i < n; i++) lage[i] = o.tief * (1 + 9 * Math.exp(-i / SR / 0.007) + 1.2 * Math.exp(-i / SR / 0.035));
+  const stoss = eins(filter(filter(rosa(n, z), 'tp', lage, 0.75, false, 2), 'hp', 48));
+  for (let i = 0; i < n; i++) { const t = i / SR; y[i] = 0.4 * stoss[i] * Math.min(1, t / 0.0012) * Math.exp(-t / o.lang + 0.2 * w[i]) * Math.min(1, (n - i) / 900); }
+  let t = 0;
+  for (let k = 0; k < o.zahl; k++) { const u = k / o.zahl; haarriss(y, sek(t), z, z.von(260, 620) * (1 + 1.6 * z.roh() ** 2), (k === 0 ? 1 : 0.75 * (1 - u) ** 1.2 * z.mal(1.35))); t += (0.0022 + 0.013 * u) * z.mal(1.45); }
+  return auf(filter(y, 'tp', 4200, 0.66, false, 2)); // dunkel: die Höhen gehören den feinen Rissen
+}
+
+/** Knirschen: Eisplatten schieben sich übereinander; ruckweise dichte, grobe Risse mit Lücken dazwischen. */
+export function knirschen(z: Zufall, dauer: number, f: number, rucke: number): Mono {
+  const n = sek(dauer), x = mono(n + 900), w = kurve(n, z, rucke), form: Zeit = (t) => { const u = t / dauer; return Math.sin(Math.PI * u ** 0.6) ** 0.8 * klemme(0.55 + 0.75 * w[Math.min(n - 1, sek(t))], 0.02, 1.6); };
+  let t = 0;
+  while (t < dauer) { const s = form(t); if (z.roh() < s) haarriss(x, sek(t), z, f * z.mal(1.45), staerke(z, 0.5, 0.02) * (0.3 + 0.7 * s), z.roh() < 0.2 ? 0.25 : 0); t += z.warte(620); }
+  return auf(x);
+}
+
+/** Kalter Hauch: Luft in einem hohen, weichen Band, die flattert und nie steht; der Verlauf `h` lässt sie kommen und gehen. */
+export function kaelte(z: Zufall, dauer: number, f: Zeit, h: Zeit): Mono {
+  const n = sek(dauer), lage = mono(n), a = kurve(n, z, 9);
+  for (let i = 0; i < n; i++) lage[i] = f(i / SR) * Math.exp(0.12 * a[i]);
+  const y = eins(filter(filter(weiss(n, z), 'bp', lage, 0.8), 'tp', 6000, 0.6));
+  return y.map((v, i) => 0.25 * v * h(i / SR) * Math.exp(0.35 * a[i]) * Math.min(1, (n - 1 - i) / 480));
+}
+
+/**
+ * Eiskante: ein größerer Riss, dessen dünne Kante 15 bis 30 ms nachschwingt. Fünf Schwingungen zwischen 4 und 8,6 kHz in ungleichen Abständen,
+ * jede fällt verschieden schnell: ein kaltes „tk“ statt des trockenen Knackens von Holz, aber kein Ton, den man nachsingen könnte.
+ */
+export function eiskante(z: Zufall, f: number, t60: number): Mono {
+  const n = sek(t60 * 1.3 + 0.01), y = mono(n), ab = 60; haarriss(y, ab, z, f * 0.62, 0.7);
+  for (const r of [1, z.von(1.08, 1.14), z.von(1.37, 1.46), z.von(1.53, 1.6), z.von(1.84, 1.93)]) {
+    const w = (2 * Math.PI * Math.min(f * r, 8600)) / SR, ph = z.von(0, 6.28), a = z.von(0.25, 0.5) / r, k = -6.908 / (t60 * z.von(0.6, 1) * SR);
+    for (let i = 0; i + ab < n; i++) y[ab + i] += a * Math.sin(w * i + ph) * Math.exp(k * i) * Math.min(1, i / 8) * Math.min(1, (n - ab - i) / 200);
+  }
+  return auf(y);
+}
+
+/** Glasglanz: drei eng liegende, schiefe Schwingungen über 4,5 kHz. Dort hört man Glanz, aber keinen Melodieton mehr. */
+export function glanz(z: Zufall, f: number, t60: number): Mono {
+  const n = sek(t60 * 1.2), y = mono(n);
+  for (const [r, a, k] of [[1, 1, 1], [z.von(1.06, 1.16), 0.8, 0.8], [z.von(1.27, 1.45), 0.5, 0.6]]) { const w = (2 * Math.PI * f * r) / SR, ph = z.von(0, 6.28); for (let i = 0; i < n; i++) y[i] += a * Math.sin(w * i + ph) * Math.exp((-6.908 * i) / SR / (t60 * k)); }
+  return auf(y.map((v, i) => v * Math.min(1, i / 14) * Math.min(1, (n - i) / 300)));
+}
+export { plus };

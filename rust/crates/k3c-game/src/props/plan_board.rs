@@ -153,6 +153,9 @@ impl Planner {
     /// Wählt die Schilder aus und legt sie in `top`: das nächste zuerst, höchstens ein Preis, keine Überdeckung.
     pub(super) fn hang_boards(&mut self) {
         let mut b = std::mem::take(&mut self.boards);
+        if self.reading.is_some() {
+            b.list.clear(); // Vor dem König spricht nur die Tafel (B-1432)
+        }
         let king = b.king;
         let far = |x: f64| king.map_or(0.0, |k| (k - x).abs());
         let weight = |b: &Board| {

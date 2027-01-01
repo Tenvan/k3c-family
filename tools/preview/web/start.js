@@ -1,15 +1,17 @@
-// Startseite: das Intro ganz oben (Wunsch von Ralf), darunter die offenen Änderungen und das Neueste. Alle gemerkten
-// Änderungen haben ihren eigenen Reiter (B-1415).
+// Startseite: das Intro ganz oben (Wunsch von Ralf), darunter die offenen Änderungen, der Stand der Welten und das Neueste.
+// Alle gemerkten Änderungen haben ihren eigenen Abschnitt (B-1415).
 
 import { buildingPicture } from './buildings.js';
-import { el, kind, last, openChanges, pieces, state } from './data.js';
-import { arrange, gallery } from './gallery.js';
+import { arrange, countOf, el, last, openChanges, pieces, spotOf, spots, state, stillOf } from './data.js';
+import { bar, countWords } from './page.js';
+import { hashOf } from './route.js';
 import { sprite } from './sprite.js';
+import { gridOf } from './tile.js';
 import { isEditing, wishRow } from './wishrow.js';
 
 /** Der ganze Startfilm mit Ton. */
 const INTRO = 'S208';
-const NEWEST = 12;
+const NEWEST = 8;
 let film;
 
 function intro() {
@@ -25,12 +27,6 @@ function intro() {
   return [film];
 }
 
-/** Adresse des Standbilds; Filme und Klänge ohne Standbild haben keins. */
-function stillOf(piece) {
-  const version = piece && last(piece);
-  return version && [version.small, version.url].find((address) => address && kind(address) === 'img');
-}
-
 /** Kleines Bild der Stelle. */
 function thumb(picture, url) {
   if (picture) return sprite(picture, Math.min(132 / picture.box[2], 84 / picture.box[3]));
@@ -44,8 +40,9 @@ const cards = new Map();
 
 /** Karte mit Bild, Ort und bearbeitbarer Zeile; sie bleibt beim Nachladen stehen. */
 function changeCard(place, wish, open, refresh) {
-  const piece = pieces().find((p) => p.code === wish.code);
-  const title = piece ? `${piece.group}: ${piece.title}` : (wish.title ?? 'gibt es nicht mehr');
+  const spot = spotOf(wish.code);
+  const piece = spot?.tile.pieces.find((p) => p.code === wish.code);
+  const title = piece ? `${spot.page.title}, ${spot.tile.title}: ${piece.title}` : (wish.title ?? 'gibt es nicht mehr');
   const key = `${place}/${wish.nr}`;
   const row = wishRow(wish, place, refresh);
   const card = cards.get(key) ?? { box: el('article', 'change-card'), spot: el('button', 'spot'), shown: '' };
@@ -66,7 +63,7 @@ function changeCard(place, wish, open, refresh) {
 
 const lists = new Map();
 
-/** Liste einer Ansicht; `key` hält sie über das Nachladen hinweg. `place` ist auf einem Reiter gleich: Wechselt ein Wunsch die Liste, wandert seine Zeile mit. */
+/** Liste einer Ansicht; `key` hält sie über das Nachladen hinweg. `place` ist auf einem Abschnitt gleich: Wechselt ein Wunsch die Liste, wandert seine Zeile mit. */
 function changes(key, place, list, open, refresh) {
   const box = lists.get(key) ?? el('div', 'changes');
   lists.set(key, box);
@@ -74,7 +71,7 @@ function changes(key, place, list, open, refresh) {
   return box;
 }
 
-/** Reiter „Gemerkte Änderungen“: alles, was Ralf sich notiert hat. `refresh` holt nach einer Änderung den neuen Stand. */
+/** Abschnitt „Gemerkte Änderungen“: alles, was Ralf sich notiert hat. `refresh` holt nach einer Änderung den neuen Stand. */
 export function showChanges(open, refresh) {
   const done = state.wishes.filter((w) => w.status === 'erledigt');
   const waiting = openChanges();
@@ -85,14 +82,35 @@ export function showChanges(open, refresh) {
   ];
 }
 
+/** Je Welt und Tiefe eine Zeile: wie weit ihre Plätze gefüllt sind. */
+function progress() {
+  const box = el('div', 'progress');
+  box.append(...state.pages.filter((page) => ['world', 'depth'].includes(page.kind)).map((page) => {
+    const count = countOf(page.sections.flatMap((section) => section.tiles));
+    const row = el('a');
+    row.href = hashOf({ page: page.id, section: page.sections[0].id });
+    row.append(el('strong', '', page.title), bar(count), el('small', '', countWords(count)));
+    return row;
+  }));
+  return box;
+}
+
+/** Zuletzt eingestellte Stücke als Kacheln; ein Klick öffnet sie an ihrem Platz. */
+function newest(open) {
+  const list = spots().filter(({ page, section }) => section.shape !== 'sound' && !(page.kind === 'bench' && ['skizzen', 'abgelegt'].includes(section.id)))
+    .flatMap((spot) => spot.tile.pieces.map((piece) => ({ spot, piece }))).filter(({ piece }) => piece.code !== INTRO)
+    .sort((a, b) => last(b.piece).time - last(a.piece).time).slice(0, NEWEST);
+  return gridOf(list.map(({ spot, piece }) => ({
+    page: spot.page, section: { ...spot.section, shape: 'scene' }, tile: { id: piece.code, code: piece.code, title: piece.title, hint: spot.page.title, state: 'own', pieces: [piece] },
+  })), ({ tile }) => open(tile.code), 'neu/');
+}
+
 /** `open` öffnet ein Stück oder einen Ort. */
 export function showStart(open, refresh) {
-  const newest = pieces().filter((p) => p.code !== INTRO && !p.code.startsWith('E'))
-    .sort((a, b) => last(b).time - last(a).time).slice(0, NEWEST);
   // ein eben erledigter Wunsch bleibt stehen, solange Ralf an ihm schreibt
   const waiting = state.wishes.filter((w) => w.status !== 'erledigt' || isEditing(w.nr, 'start'));
   return [
     ...intro(), ...(waiting.length > 0 ? [el('h2', '', 'Gemerkte Änderungen'), changes('start', 'start', waiting, open, refresh)] : []),
-    el('h2', '', 'Zuletzt dazugekommen'), gallery('neu', newest, false, open),
+    el('h2', '', 'Stand der Welten'), progress(), el('h2', '', 'Zuletzt dazugekommen'), newest(open),
   ];
 }

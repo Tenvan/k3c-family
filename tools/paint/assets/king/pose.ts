@@ -8,6 +8,8 @@ import { TAU } from './measures';
 
 export interface Haltung extends Beine {
   gang: Gang; phase: number;
+  /** Hals zum Boden gestreckt, 0..1. */
+  tief: number;
   /** Rumpf, Hals, Pferdekopf, Oberkörper, Kopf des Königs, Waffenrock, Umhang, Schweif, Schabracke. */
   R: Abb; N: Abb; K: Abb; T: Abb; TK: Abb; Q: Abb; U: Abb; W: Abb; D: Abb;
   arm: Kette; hand: P2; ohr: P2;
@@ -64,7 +66,7 @@ export function haltung(gang: Gang, phase: number, geste?: Zusatz): Haltung {
   };
   const U = umhangAbb(gang, p, geste), W = schweifAbb(gang, p, geste);
   return {
-    gang, phase: p, R, N, K, T, TK, Q, U, W, D, ...armkette(T, N, geste), ...beine(gang, p, R, geste),
+    gang, phase: p, tief: k.tief, R, N, K, T, TK, Q, U, W, D, ...armkette(T, N, geste), ...beine(gang, p, R, geste),
     ohr: geste?.ohr ?? ohren(gang, p), maehne: maehnenschwung(gang, p, N, geste?.maehne ?? 0),
     falte: (i) => 1 + l * 0.28 * Math.sin(TAU * (p + i * 0.19)), franse: (i) => (gang === 'stand' ? 0.5 : 5 * l + 1) * Math.sin(TAU * (2 * p - 0.3) + i * 0.35),
     rN: umkehr(N, [150, 100, 1080, 800]), rK: (x, y) => um(x, y, g0, GENICK, -kw), rU: umkehr(U, [-340, 80, 640, 760]),

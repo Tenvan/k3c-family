@@ -1,8 +1,8 @@
-"""Erzeugt die EXE-Icons von K3C im Papierschnitt-Stil (Pillow): Spiel, Workbench.
+"""Erzeugt die EXE-Icons von K3C im Papierschnitt-Stil (Pillow): Workbench. Das Spiel hat sein eigenes Skript (icon/make_icon.py).
 
 Aufruf (Repo-Wurzel):  python tools/icons/gen_icons.py
 Ausgabe je App: appicon.png (256 px) und icon.ico (16, 32, 48, 256 px) in
-  tools/k3c-workbench/icon/, rust/crates/k3c-game/icon/
+  tools/k3c-workbench/icon/
 Gezeichnet wird in 1024 px und herunterskaliert (glatte Kanten ohne Zusatzabhängigkeit).
 """
 import math
@@ -107,16 +107,6 @@ def finish(img, name, outdir):
     print("OK", name, outdir.relative_to(ROOT))
 
 
-def game():
-    img = gradient((36, 58, 110), (13, 22, 48))
-    d = ImageDraw.Draw(img)
-    for i in range(7):  # Sterne
-        x, y = 150 + i * 120 + (i % 2) * 40, 150 + (i * 97) % 200
-        d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=(235, 240, 255))
-    draw_crown(img, S / 2, S * 0.5, 600, 470)
-    return img
-
-
 def workbench():
     img = gradient((62, 84, 108), (28, 40, 54))
     paste_cut(img, gear_mask(S / 2, S / 2 + 6, 365, 300, 10, 0), (176, 192, 210))
@@ -126,7 +116,6 @@ def workbench():
 
 
 def main():
-    finish(game(), "Spiel", ROOT / "rust/crates/k3c-game/icon")
     finish(workbench(), "Workbench", ROOT / "tools/k3c-workbench/icon")
 
 

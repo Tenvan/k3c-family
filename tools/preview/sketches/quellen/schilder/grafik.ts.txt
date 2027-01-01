@@ -1,0 +1,22 @@
+// Stellt die eigene Grafikkopie für eine Aufnahme ein.
+import { readFileSync } from 'node:fs';
+import { schild, type Art } from './macharten';
+import { eisengatter } from './gatter';
+import { groesse, lade, mische, setze, spiegle } from './einbau';
+import { hund, pferd } from './tiere';
+const T = 'gebaeude-paper/turm', KLEIN = 1.2, weg = (id: string): void => { const m = JSON.parse(readFileSync(`public/grafik/gemalt/${id}/manifest.json`, 'utf8')); setze(id, Object.fromEntries(Object.keys(m.animationen).map((n) => [n, null]))); };
+import { lage } from './blatt';
+lage.offen = process.argv.includes('offen');
+const modus = process.argv[2], art = process.argv[3] as Art;
+if (modus === 'wald') {
+  setze(T, { stand: { e: mische([{ e: lade(T, 'stand'), x: 0 }, { e: schild('wald', false).gross(KLEIN), x: -190, y: 2 }]) },
+    'stand.s2': { e: mische([{ e: lade('objekte/gatter', 'idle'), x: 0 }, { e: pferd(0), x: 0, y: 4 }, { e: schild('wald', true, '40').fertig(), x: -196, y: 3 }]), punkte: {} }, 'stand.s2+brust': null });
+  weg('objekte/licht-fackel-standard');
+} else if (modus === 'eisen') {
+  setze(T, { 'stand.s5': { e: mische([{ e: eisengatter().fertig(), x: 0 }, { e: spiegle(hund(0.1)), x: -10, y: 4 }, { e: schild('eisen', true, '80').fertig(), x: -206, y: 3 }]), punkte: {} }, 'stand.s5+brust': null });
+  weg('objekte/licht-fackel-standard');
+} else if (modus === 'tafel') {
+  setze(T, { 'stand.s3': { e: mische([{ e: schild(art, false).gross(KLEIN), x: art === 'wald' ? -222 : -170, y: 2 }, { e: schild(art, true, ['wald', 'nil', 'sengoku', 'britannien'].includes(art) ? '40' : '80').fertig(), x: art === 'wald' ? -72 : -30, y: 3 }]), punkte: {} }, 'stand.s3+brust': null });
+  weg('objekte/licht-fackel-standard'); for (const n of ['siedlung', 'treppe', 'wehr']) weg(`objekte/bauschild-${n}`);
+}
+void groesse;

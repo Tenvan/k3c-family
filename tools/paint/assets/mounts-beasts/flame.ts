@@ -3,7 +3,7 @@ import { Bild, hex, klemme, mix, mix3, strich, zug, type Gl, type RGB } from '..
 import { schein } from '../king/cast';
 import type { P2 } from '../king/chain';
 import { TAU } from '../king/measures';
-import type { Leuchten } from './beast';
+import type { Leuchten } from '../mounts-worlds/glow';
 
 /** `hell` = wie stark der Kern durchbrennt und strahlt. */
 interface Flammton { kern: RGB; mitte: RGB; saum: RGB; spitze: RGB; hell: number }

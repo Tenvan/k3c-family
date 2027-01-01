@@ -34,3 +34,31 @@ fn der_einschlag_bleibt_am_gezielten_ort() {
     step_casts(&mut w, 10.0);
     assert_eq!(w.enemies[ei].hp, full, "daneben");
 }
+
+/// B-1506 AC-02: Die Heilung wirkt erst, wenn der Zauber ankommt.
+#[test]
+fn heilung_wirkt_erst_bei_ankunft() {
+    let mut w = quiet_world();
+    let pi = crate::enemies::testutil::add_player(&mut w);
+    let other = crate::enemies::testutil::add_player(&mut w);
+    crate::island::testutil::add_pool_points(&mut w, 7);
+    let skills = [
+        "heal",
+        "groupHeal",
+        "healingAura",
+        "blessings",
+        "divineShield",
+        "holyGround",
+        "resurrection",
+    ];
+    crate::island::testutil::must_learn(&mut w, pi, &skills);
+    let px = w.players[pi].x;
+    w.players[other].x = px;
+    let ti = troop_at(&mut w, px + 3.0, 3.0);
+    let v = vals(&w);
+    step_skills(&mut w, &v, pi, &skill_cmd(1), DT);
+    assert_eq!(w.troops[ti].hp, 3.0, "noch unterwegs");
+    step_casts(&mut w, flight("heal").unwrap_or(0.0));
+    assert!(w.troops[ti].hp > 3.0, "angekommen");
+    assert!(w.combat.casts.is_empty());
+}

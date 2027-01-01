@@ -17,10 +17,6 @@ const EXCLUDED_SOUNDS: [&str; 5] = [
     "nes-",
 ];
 
-/// Musik-Slots, deren Stück noch gegen das Klangbild verstößt und erst mit B-936 ersetzt wird (kein ruhiger Kandidat
-/// vorhanden); Tageszeiten, Menü, Kampf und Boss sind seit B-1338 gemalte Welt, die Ebenen der Tiefe seit B-1352. Nur Musik darf hier stehen; ein Effekt-Slot hat keine Ausnahme.
-const PENDING_MUSIC: [&str; 4] = ["music:ende", "music:fest", "music:fest:sengoku", "music:fest:nil"];
-
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct Choice {
@@ -46,8 +42,8 @@ fn excluded(file: &str) -> bool {
     EXCLUDED_SOUNDS.iter().any(|part| name.contains(part))
 }
 
-// B-935/AC-02: Kein Slot spielt als erste Wahl einen ausgeschlossenen Kandidaten (die erste Wahl klingt, register.go
-// hier); die Ausnahmen für Musik bis B-936 sind ausdrücklich gelistet.
+// B-935/AC-02: Kein Slot spielt als erste Wahl einen ausgeschlossenen Kandidaten (die erste Wahl klingt).
+// B-936/AC-01: Ohne Ausnahme; jede Musik kommt aus der eigenen Werkstatt.
 #[test]
 fn first_choice_follows_sound_image() {
     let raw = std::fs::read(data_dir().join("sounds.json")).expect("sounds.json");
@@ -56,10 +52,12 @@ fn first_choice_follows_sound_image() {
         let Some(first) = s.wahl.first() else {
             continue;
         };
-        if PENDING_MUSIC.contains(&s.id.as_str()) {
-            assert_eq!(s.bus, "music", "{}: Ausnahme nur für Musik", s.id);
-            continue;
-        }
+        assert!(
+            s.bus != "music" || first.datei.contains("selbst-erzeugt-"),
+            "{}: fremde Musik {}",
+            s.id,
+            first.datei
+        );
         assert!(
             !excluded(&first.datei),
             "{}: erste Wahl {} verstößt gegen das Klangbild",

@@ -7,11 +7,14 @@ use k3c_platform::Canvas;
 use super::Hud;
 use super::layout::Rect;
 use super::leanart::{Lay, lay};
-use super::radar::radar_view;
+use super::radar::{RadarKind, radar_view};
 use super::radar_plan::{Sign, track_x};
 use super::state::SeatState;
+use crate::art::cloak::cloak;
+use crate::art::gilt::facet;
 use crate::art::{Clip, Painted};
 use crate::view::cell::Cell;
+use crate::view::companion::number;
 
 /// Höhe über dem unteren Rand, die das Radar braucht (Pixel bei 1080 Zeilen): Darüber beginnen die übrigen Anzeigen.
 pub(super) const RADAR_TOP: f64 = 98.0;
@@ -92,6 +95,9 @@ impl Hud {
             let (from, to) = (track_x(from, span), track_x(to, span));
             lay(dst, clip, 0, at((from + to) / 2.0, (to - from) / LIGHT));
         }
+        for m in st.radar.iter().filter(|m| m.kind == RadarKind::Companion) {
+            gem(dst, (left + track_x(m.pos, span) * s, y), s, m.index);
+        }
         for p in &plan.spots {
             if p.sign == Sign::Camp {
                 tent(dst, (left + p.x * s, y), s, p.alpha);
@@ -108,6 +114,16 @@ impl Hud {
             }
         }
     }
+}
+
+/// Ein Begleiter (B-1333): Raute in der Farbe seines Umhangs dicht unter der Bahn, wo ihn kein König verdeckt.
+fn gem(dst: &mut dyn Canvas, at: (f64, f64), s: f64, index: i64) {
+    let Some(n) = number(index) else { return };
+    let y = at.1 + 15.0 * s;
+    let rhomb = |r: f64| [[at.0, y - 1.3 * r], [at.0 + r, y], [at.0, y + 1.3 * r], [at.0 - r, y]];
+    let [r, g, b] = cloak(n);
+    facet(dst, &rhomb(11.5 * s), [0.05, 0.04, 0.06, 0.85]);
+    facet(dst, &rhomb(8.5 * s), [r, g, b, 1.0]);
 }
 
 /// Das Zelt eines Lagers (B-1476): Dach und Eingang, Fußmitte bei `at`, Maßstab `s`.

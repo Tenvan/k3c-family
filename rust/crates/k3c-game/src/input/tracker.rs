@@ -4,7 +4,8 @@
 //! je Gerät, was über die Updates zählt (vorige Tasten, Haltedauer, Hysterese des Sticks, Kombi View + Menu).
 
 pub use k3c_platform::KeyState;
-use k3c_platform::{Key, PadButton};
+use k3c_platform::{FIRST_FREE, Key, PadButton};
+use k3c_sim::skills::SLOTS;
 
 use super::bindings::{
     ACTION_COUNT, ALL_ACTIONS, LAYOUT_TABLE, PAD_A, PAD_ACTIONS, PAD_LEFT, PAD_RIGHT, PAD_RT, PAD_SKILLS, PAD_X,
@@ -23,6 +24,8 @@ pub struct PadState {
     /// nur für die Meldung bei fehlender Standard-Belegung
     pub name: String,
     pub buttons: [bool; PAD_BUTTON_COUNT],
+    /// gehaltene Zusatztasten, je Bit die Nummer, die Windows meldet
+    pub extra: u32,
     /// linker Stick, -1 … 1 (Y negativ = oben)
     pub x: f64,
     pub y: f64,
@@ -43,6 +46,9 @@ pub const REPEAT_DELAY: i64 = 12;
 pub const REPEAT_EVERY: i64 = 4;
 /// Menu kurz: losgelassen nach höchstens 600 ms
 pub const MENU_SHORT: i64 = 18;
+
+/// Skill-Taste, mit der ein Begleiter den Monarchen wechselt (Index in den Skill-Plätzen).
+const SWAP_SLOT: usize = 1;
 
 /// Tracker ist der Zustand eines Geräts über die Updates.
 #[derive(Clone, Debug, Default)]
@@ -127,6 +133,10 @@ impl Tracker {
                 break;
             }
         }
+        if c.skill == 0 {
+            c.skill = extra_slot(p.extra);
+        }
+        c.swap = b[PAD_SKILLS[SWAP_SLOT] as usize];
         c
     }
 
@@ -231,6 +241,14 @@ pub fn any_key(k: &KeyState, ks: &[Key]) -> bool {
     ks.iter().any(|&x| k.held(x))
 }
 
+/// Skill-Slot der untersten gehaltenen Zusatztaste: Die erste freie löst den fünften Slot aus, jede weitere den
+/// nächsten (B-1582); 0 = keine gehalten oder kein Slot mehr frei.
+fn extra_slot(extra: u32) -> i64 {
+    let first = (extra >> FIRST_FREE).trailing_zeros() as usize;
+    let slot = PAD_SKILLS.len() + first;
+    if slot < SLOTS { slot as i64 + 1 } else { 0 }
+}
+
 /// KeyCommand liefert den Befehl der Belegung layout; beide Richtungen zugleich heben sich auf.
 pub fn key_command(layout: i64, k: &KeyState) -> Command {
     let l = &LAYOUT_TABLE[layout as usize];
@@ -250,6 +268,7 @@ pub fn key_command(layout: i64, k: &KeyState) -> Command {
             break;
         }
     }
+    c.swap = any_key(k, &l.skills[SWAP_SLOT]);
     c
 }
 

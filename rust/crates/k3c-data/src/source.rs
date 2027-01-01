@@ -24,7 +24,7 @@ pub enum Source {
 }
 
 /// Eingebettete Dateien: Name unter data/ und Inhalt.
-pub const EMBEDDED: [(&str, &str); 49] = [
+pub const EMBEDDED: [(&str, &str); 54] = [
     (
         "asset-prompts.json",
         include_str!("../../../../data/asset-prompts.json"),
@@ -60,8 +60,13 @@ pub const EMBEDDED: [(&str, &str); 49] = [
     ),
     ("biomes/mine.json", include_str!("../../../../data/biomes/mine.json")),
     ("bosses.json", include_str!("../../../../data/bosses.json")),
+    (
+        "building-texts.json",
+        include_str!("../../../../data/building-texts.json"),
+    ),
     ("buildings.json", include_str!("../../../../data/buildings.json")),
     ("cargo.json", include_str!("../../../../data/cargo.json")),
+    ("companion.json", include_str!("../../../../data/companion.json")),
     ("coop.json", include_str!("../../../../data/coop.json")),
     ("difficulty.json", include_str!("../../../../data/difficulty.json")),
     ("economy.json", include_str!("../../../../data/economy.json")),
@@ -79,6 +84,10 @@ pub const EMBEDDED: [(&str, &str); 49] = [
     ("festival.json", include_str!("../../../../data/festival.json")),
     ("hermits.json", include_str!("../../../../data/hermits.json")),
     ("native.json", include_str!("../../../../data/native.json")),
+    (
+        "painted/britannien.json",
+        include_str!("../../../../data/painted/britannien.json"),
+    ),
     ("painted/cave.json", include_str!("../../../../data/painted/cave.json")),
     (
         "painted/crystal.json",
@@ -93,6 +102,11 @@ pub const EMBEDDED: [(&str, &str); 49] = [
         include_str!("../../../../data/painted/ironhold.json"),
     ),
     ("painted/mine.json", include_str!("../../../../data/painted/mine.json")),
+    ("painted/nil.json", include_str!("../../../../data/painted/nil.json")),
+    (
+        "painted/sengoku.json",
+        include_str!("../../../../data/painted/sengoku.json"),
+    ),
     (
         "painted-scenes/boss-grounds.json",
         include_str!("../../../../data/painted-scenes/boss-grounds.json"),

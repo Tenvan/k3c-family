@@ -17,6 +17,10 @@ pub struct SpellTime {
     pub hit: f64,
 }
 
+/// Vergeblicher Zug am Schwert im Stein (B-1418): Nach so vielen Sekunden steckt die Klinge wieder (`props`), und die Funken
+/// schlagen (`fx`).
+pub const SWORD_FALL: f64 = 0.4;
+
 /// Zeiten der Fertigkeit `skill` (`data/monarch.json`); unbekannte treffen sofort.
 pub fn spell_time(skill: &str) -> SpellTime {
     let (loose, hit) = match skill {

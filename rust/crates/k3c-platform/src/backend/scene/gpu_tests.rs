@@ -2,8 +2,8 @@
 
 use crate::{Affine, Art, Flow, Lamp, Offscreen, Paint, Rect, Scene, Source, Surge, Tones};
 
-const W: u32 = 480;
-const H: u32 = 270;
+pub(super) const W: u32 = 480;
+pub(super) const H: u32 = 270;
 
 fn tones() -> Tones {
     let mut t = Tones {
@@ -36,7 +36,7 @@ fn tones() -> Tones {
     t
 }
 
-fn scene(ray_k: f32) -> Scene {
+pub(super) fn scene(ray_k: f32) -> Scene {
     let mut tones = tones();
     tones.ray_k = ray_k;
     Scene {

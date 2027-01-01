@@ -1,0 +1,39 @@
+// Lichtstrahlen aus genau EINER Quelle (Sonne oder Mond), gerechnet in Polarkoordinaten um diese Quelle.
+// Jeder Strahl liegt damit auf einer Geraden durch die Quelle. Zwei Anteile:
+//  - Lücken im Laub: "Vorhänge" an festen Weltstellen x. Wo die Gerade Quelle-Punkt einen Vorhang kreuzt, entscheidet
+//    dort die Höhe, ob Licht durchkommt. Wandert die Sonne, schwenken die Strahlen um diese Lücken.
+//  - Schatten: Beim Lauf von der Quelle nach außen schlucken Stämme, Äste und Kronen Licht; der Dunst füllt langsam nach.
+import { klemme, mix, glatt, rausch } from '../lib';
+export const DW = 960, DH = 360; // Verdeckungskarte in halber Größe
+export type Karte = Float32Array;
+export const karte = (): Karte => new Float32Array(DW * DH);
+/** Scheibe (weicher Rand) in die Karte, Angaben in Bildpunkten. */
+export function fleck(k: Karte, x: number, y: number, rx: number, ry: number, stark: number): void {
+  x /= 2; y /= 2; rx = Math.max(0.6, rx / 2); ry = Math.max(0.6, ry / 2); for (let j = Math.max(0, Math.floor(y - ry)); j <= Math.min(DH - 1, y + ry); j++) for (let i = Math.max(0, Math.floor(x - rx)); i <= Math.min(DW - 1, x + rx); i++) { const q = 1 - ((i + 0.5 - x) / rx) ** 2 - ((j + 0.5 - y) / ry) ** 2; if (q > 0) { const n = j * DW + i, v = stark * Math.min(1, q * 2.5); if (v > k[n]) k[n] = v; } }
+}
+export function balken(k: Karte, y: number, x0: number, x1: number, stark: number): void { const j = y >> 1; if (j < 0 || j >= DH) return; for (let i = Math.max(0, Math.round(x0 / 2)); i < Math.min(DW, Math.round(x1 / 2)); i++) if (stark > k[j * DW + i]) k[j * DW + i] = stark; }
+export function summe(...t: [Karte, number][]): Karte { const o = karte(); for (const [k, g] of t) for (let i = 0; i < o.length; i++) o[i] = Math.min(1, o[i] + k[i] * g); return o; }
+
+/** Durchlass eines Vorhangs in der Höhe y (0 zu, 1 offen). */
+const spalt = (y: number, seed: number, br: number) => klemme(glatt(0.36, 0.84, rausch(y / br, seed, seed)) * (0.45 + 0.75 * rausch(y / (br * 2.7), seed + 3, seed)) + 0.4 * glatt(0.5, 0.95, rausch(y / (br * 0.4), seed + 7, seed)));
+/** Lücken im Laub des Waldrands: Höhe, halbe Breite, Stärke. Fest in der Welt, für Tag und Nacht dieselben. */
+const LUECKEN = [[150, 12, 0.7], [182, 7, 0.5], [214, 14, 0.8], [246, 8, 0.6], [275, 12, 0.7], [304, 6, 0.5], [326, 10, 0.75], [352, 5, 0.5], [374, 12, 0.95], [399, 5, 0.55], [421, 14, 1], [446, 5, 0.6], [466, 10, 0.9], [487, 4, 0.55], [506, 13, 1], [533, 6, 0.7], [556, 11, 0.9], [586, 7, 0.7], [612, 13, 0.8]];
+const waldrand = (y: number): number => { let s = 0; for (const [m, b, k] of LUECKEN) { const d = (y - m) / b; if (d > -2.4 && d < 2.4) s += k * Math.exp(-d * d * 1.3); } return klemme(s * (0.8 + 0.4 * rausch(y / 5, 3, 9))); };
+const VORHANG = [{ x: 730, br: 0, seed: 21, k: 1, w: 190 }, { x: 600, br: 40, seed: 5, k: 0.3, w: 150 }, { x: 430, br: 50, seed: 12, k: 0.34, w: 150 }, { x: 250, br: 60, seed: 31, k: 0.3, w: 150 }];
+const durch = (v: { br: number; seed: number }, y: number) => (v.br ? spalt(y, v.seed, v.br) : waldrand(y));
+const NW = 2880, DR = 2, NR = 780, ZWEI = Math.PI * 2;
+export class Strahlen {
+  readonly g = new Float32Array(NW * NR); readonly s = new Float32Array(NW * NR);
+  /** phase 0..1: leises Wiegen der Lücken, zyklisch. */
+  constructor(readonly sx: number, readonly sy: number, dicht: Karte, o: { schluck?: number; fuell?: number; phase?: number } = {}) {
+    const schluck = o.schluck ?? 0.055, fuell = o.fuell ?? 0.011, ph = (o.phase ?? 0) * ZWEI; let L = new Float32Array(NW).fill(1), M = new Float32Array(NW); const c = new Float32Array(NW), s = new Float32Array(NW), pass: Float32Array[] = VORHANG.map(() => new Float32Array(NW));
+    for (let a = 0; a < NW; a++) { const w = (a / NW) * ZWEI; c[a] = Math.cos(w); s[a] = Math.sin(w); if (c[a] < -0.02) VORHANG.forEach((v, i) => { const y = sy + (s[a] / c[a]) * (v.x - sx); pass[i][a] = 1 - v.k * (1 - durch(v, y + (ph ? 2.4 * Math.sin(ph + y / 31 + i) + 1.3 * Math.sin(ph * 2 - y / 17) : 0))); }); }
+    for (let n = 0; n < NR; n++) { const r = n * DR; for (let a = 0; a < NW; a++) { const x = (sx + c[a] * r) / 2, y = (sy + s[a] * r) / 2; let l = L[a]; if (x >= 0 && y >= 0 && x < DW && y < DH) { const d = dicht[(y | 0) * DW + (x | 0)]; if (d > 0) l -= l * d * schluck; } l += (1 - l) * fuell; M[a] = l; }
+      for (let a = 0; a < NW; a++) { const l = M[a] * 0.92 + 0.04 * (M[a ? a - 1 : NW - 1] + M[a < NW - 1 ? a + 1 : 0]); L[a] = l; const i = n * NW + a; this.s[i] = l; let g = 1; if (c[a] < -0.02) { const x = sx + c[a] * r; for (let k = 0; k < VORHANG.length; k++) { const v = VORHANG[k], t = glatt(v.x + v.w * 0.35, v.x - v.w * 0.65, x); if (t > 0) g *= 1 - t * (1 - pass[k][a]); } } this.g[i] = g; } }
+  }
+  private nimm(f: Float32Array, x: number, y: number): number { const dx = x - this.sx, dy = y - this.sy, r = Math.min(NR - 1.01, Math.sqrt(dx * dx + dy * dy) / DR), w = ((Math.atan2(dy, dx) / ZWEI + 1) % 1) * NW, a = w | 0, b = a + 1 >= NW ? 0 : a + 1, n = r | 0, u = w - a, v = r - n, A = a >= NW ? 0 : a; return mix(mix(f[n * NW + A], f[n * NW + b], u), mix(f[(n + 1) * NW + A], f[(n + 1) * NW + b], u), v); }
+  /** Nur Schatten der Bäume (1 frei, 0 ganz verdeckt). */
+  schatten(x: number, y: number): number { return this.nimm(this.s, x, y); }
+  /** Strahlstärke 0..1 am Punkt: Lücken mal Schatten; fast waagerechte Bahnen lesen sich als Nebel und fallen weg. */
+  lies(x: number, y: number): number { const w = Math.atan2(y - this.sy, this.sx - x), f = glatt(0, 0.26, w); return f <= 0 ? 0 : f * this.nimm(this.g, x, y) * this.nimm(this.s, x, y); }
+}

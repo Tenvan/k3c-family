@@ -254,8 +254,12 @@ fn raster_und_fusspunkt_stimmen() {
     let c = *p.clip("truppen/bauer", "lauf").expect("Bewegung");
     assert_eq!((c.w, c.h, c.foot), (4.0, 6.0, (2.0, 4.0)));
     assert_eq!(c.density, 32.0, "ein Punkt je Rahmen-Einheit");
-    let third = k3c_platform::Rect::new(0.0, 6.0, 4.0, 6.0);
-    assert_eq!((c.src(2), c.src(3)), (third, c.src(0)), "zweite Zeile, läuft um");
+    let third = k3c_platform::Rect::new(0.0, 12.0, 4.0, 6.0);
+    assert_eq!(
+        (c.src(2), c.src(3)),
+        (third, c.src(0)),
+        "dicht gelegt eine Spalte (`regrid.rs`), läuft um"
+    );
     assert_eq!((c.once(9.0), c.at(0.25), c.stride), (2, 2, 1.5));
     let hand = |name, i| p.point("truppen/bauer", "lauf", name, i);
     assert_eq!((hand("hand", 4), hand("fuss", 0)), (Some([2.0, -2.0]), None));
@@ -287,28 +291,23 @@ fn gattertier_geht_mit_der_welt() {
 #[test]
 fn welt_stuecke_laden_nur_in_ihrer_welt() {
     let (root, c) = (grafik("packs-weltstuecke"), &mut Frame::new());
-    for id in [
-        "gebaeude-paper/pagode",
-        "objekte/riss-pagode-2",
-        "objekte/steinkreis",
-        "objekte/beutesack",
-    ] {
+    for id in ["objekte/infoschild-sengoku", "objekte/steinkreis", "objekte/beutesack"] {
         piece_from(&root, id, "things-worlds");
     }
     let mut p = open(&root, "forest", c);
     let without = sheets(c);
     let has = |p: &Packs, id: &str| p.art().clip(id, "ruhe").is_some();
-    assert!(has(&p, "objekte/beutesack") && !has(&p, "gebaeude-paper/pagode"));
+    assert!(has(&p, "objekte/beutesack") && !has(&p, "objekte/infoschild-sengoku"));
     let japan = Need {
         world: Some("sengoku".into()),
         ..need("forest")
     };
     p.want(std::slice::from_ref(&japan), &[]);
     p.run(c, None);
-    assert!(has(&p, "gebaeude-paper/pagode") && has(&p, "objekte/riss-pagode-2"));
+    assert!(has(&p, "objekte/infoschild-sengoku"));
     assert!(!has(&p, "objekte/steinkreis"), "gehört Britannien");
     ticks(&mut p, c, 1, &["forest"], &[]);
-    assert!(!has(&p, "gebaeude-paper/pagode"));
+    assert!(!has(&p, "objekte/infoschild-sengoku"));
     assert_eq!(sheets(c), without, "frei");
 }
 

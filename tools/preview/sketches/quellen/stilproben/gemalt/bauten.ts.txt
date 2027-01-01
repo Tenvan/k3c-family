@@ -1,0 +1,77 @@
+// Bauten, neu gemalt. Einheiten: Bildpunkte, Boden y = 0, nach oben negativ, Mitte x = 0.
+import { type RGB, hex, mix, mix3, fbm, rausch, zufall, klemme, glatt } from '../lib';
+import { Blatt, kurve, glied, type Gl, type Pt } from './maler';
+const STEIN = hex('#8a8478'), STEIN_D = hex('#57544f'), STEIN_H = hex('#aca28e'), HOLZ = hex('#74533a'), HOLZ_D = hex('#3e2b20'), HOLZ_H = hex('#a47c52'), STROH = hex('#b08a4c'), STROH_D = hex('#5a4228'), MOOS = hex('#5c6a34'), SEIL = hex('#b7a07a');
+const maserung = (s: number) => (x: number, y: number): RGB => { const n = fbm(x / 2.6 + s, y / 34, 3, s) - 0.5, g = fbm(x / 14, y / 40, 2, s + 4) - 0.5; return mix3(HOLZ, n + g * 0.6 > 0 ? HOLZ_H : HOLZ_D, klemme(Math.abs(n + g * 0.6) * 2.1)); };
+const quer = (s: number) => (x: number, y: number): RGB => maserung(s)(y, x);
+
+/** Wachturm: runder Steinfuß, Wehrgang aus Bohlen, Strohdach. */
+export function wachturm(S: number): Blatt {
+  const b = new Blatt(170, 282, S, -85, -272), r = zufall(5), hw = (y: number) => 36 + 11 * glatt(-70, 0, y) - y * -0.012, m = (y: number) => y * -0.022;
+  const L: Pt[] = [], R: Pt[] = []; for (let y = 6; y >= -164; y -= 17) { L.push([m(y) - hw(y) + (r() - 0.5) * 2.4, y]); R.unshift([m(y) + hw(y) + (r() - 0.5) * 2.4, y]); }
+  b.form(kurve([...L, ...R]), { f: (x, y) => { const n = fbm(x / 26, y / 20, 3, 4) - 0.5; return mix3(mix3(STEIN, n > 0 ? STEIN_H : STEIN_D, Math.abs(n) * 1.5), MOOS, 0.55 * glatt(0.5, 0.68, fbm(x / 20, y / 24, 3, 9) + glatt(-90, 0, y) * 0.12)); }, rund: 26, win: 0.1 });
+  // Steine nur in Nestern und an der Lichtkante, dazwischen ruhige Fläche
+  for (let y = -156; y < 4; y += 9 + r() * 3) for (let w = -1.45 + r() * 0.2; w < 1.45; w += 0.24 + r() * 0.3) { const rand = Math.abs(w), dicht = fbm(w * 1.7 + 9, y / 34, 2, 12); if (r() > (rand > 0.95 ? 0.75 : 0.05) + (dicht > 0.52 ? 0.7 : 0)) continue; const x = m(y) + Math.sin(w) * hw(y) * 0.97, l = (4 + r() * 6) * Math.cos(w * 0.86) + 1, h = 3 + r() * 2, k = (): number => (r() - 0.5) * 1.6;
+    b.form(kurve([[x - l + k(), y - h + k()], [x + k(), y - h - 0.6], [x + l + k(), y - h + k()], [x + l + k(), y + h + k()], [x + k(), y + h + 0.6], [x - l + k(), y + h + k()]]), { f: mix3(STEIN, r() < 0.5 ? STEIN_H : STEIN_D, r() * 0.75), rund: 2.4, ao: 0.5, aoR: 1.6, a: 0.5 + r() * 0.45, nur: true, win: 0.05 }); }
+  for (const p of [[[-14, -150, 0.8], [-9, -128, 0.9], [-15, -108, 0.8], [-8, -92, 0.3]], [[20, -70, 0.7], [15, -50, 0.9], [21, -34, 0.3]]] as Gl[][]) b.wulst(glied(p), -1, 1.4, -0.6);
+  for (const [x, y] of [[-6, -84], [13, -122]]) { b.form(kurve([[x - 5, y - 12], [x + 5, y - 12], [x + 5.5, y + 11, 1], [x - 5.5, y + 11, 1]]), { f: STEIN_D, rund: 2, ao: 0.5, aoR: 2 }); b.form(kurve([[x - 2.4, y - 9], [x + 2.4, y - 9], [x + 2.6, y + 8, 1], [x - 2.6, y + 8, 1]]), { f: hex('#14100f'), rund: 1.5, ao: 0 }); }
+  // Efeu
+  for (let i = 0; i < 230; i++) { const t = r(), x = 34 - t * 24 + (r() - 0.5) * (30 - t * 20) + Math.sin(t * 7) * 6, y = 2 - t * 118 + (r() - 0.5) * 10; if (fbm(x / 9, y / 11, 2, 6) < 0.42) continue; const v = r() * 6.28; b.strich([[x, y, 0.8], [x + Math.cos(v) * 2, y + Math.sin(v) * 1.6, 1.9], [x + Math.cos(v) * 4.4, y + Math.sin(v) * 3.4 + 0.6, 0.3]], mix3(hex('#324425'), hex('#77813a'), r()), { rund: 1.4, ao: 0.25, aoR: 1.6 }); }
+  // Streben, Wehrgang
+  const g = -162, T = 4; for (let i = -3; i <= 3; i++) b.form(glied([[T + i * 11, g + 24, 1.9], [T + i * 17.5, g + 1, 2.4]]), { f: maserung(i + 9), rund: 1.8, ao: 0.4, aoR: 2.5, lk: 0.7 });
+  b.form(glied([[T - 62, g + 1.5, 3.4], [T, g + 3, 3.4], [T + 62, g + 0.5, 3.4]]), { f: quer(3), rund: 2.6, ao: 0.6, aoR: 6, win: 0 });
+  // Dunkel unter dem Dach, Pfosten, dann Bohlen
+  for (const [x, n] of [[-49, 2], [-16, -1], [20, 1], [51, -2]]) b.form(glied([[T + x, g, 2.6], [T + x + n, g - 52, 2.2]]), { f: maserung(x), rund: 2, ao: 0.3, aoR: 2 });
+  for (let x = -57; x < 56;) { const w = 3 + r() * 2.8, o = g - 24 - r() * 6 - (r() < 0.14 ? -11 : 0), n = (r() - 0.5) * 2.2, z = (r() - 0.5) * 3; b.form(kurve([[T + x, g - 1, 1], [T + x + n, o + z, 1], [T + x + w + n, o - 2, 1], [T + x + w * 2 + n, o - z, 1], [T + x + w * 2, g - 1, 1]]), { f: maserung(x | 0), rund: 2, ao: 0.5, aoR: 1.6, win: 1.57 }); x += w * 2 + 0.5 + (r() < 0.1 ? 2.5 : 0); }
+  b.form(glied([[T - 60, g - 13, 2], [T, g - 12, 2], [T + 60, g - 14.5, 2]]), { f: quer(8), rund: 1.6, ao: 0.6, aoR: 2, win: 0 });
+  // Strohdach: Körper, dann überhängende Bündel in drei Lagen
+  const s = g - 88; b.form(kurve([[T + 3, s - 2], [T + 20, s + 8], [T + 44, s + 27], [T + 62, s + 40], [T + 40, s + 44], [T, s + 43], [T - 40, s + 44], [T - 60, s + 39], [T - 42, s + 25], [T - 16, s + 7]]), { f: STROH_D, rund: 16, ao: 0.6, aoR: 6 });
+  for (let l = 0; l < 4; l++) for (let i = 0; i < 46 + l * 26; i++) { const t0 = 0.72 - l * 0.24, v = (i + r()) / (46 + l * 26) * 2 - 1, br = 4 + 66 * (t0 + 0.06), x = T + v * br * (0.86 + r() * 0.1), y = s + 4 + 40 * t0 - (1 - Math.abs(v)) * 3 + (r() - 0.5) * 5, len = 14 + r() * 9; b.strich([[x, y, 1.6], [x + v * len * 0.7, y + len * 0.55, 1.5 + r()], [x + v * len * 1.15, y + len * (0.8 + 0.3 * r()), 0.35]], mix3(r() < 0.12 ? MOOS : STROH, r() < 0.55 ? STROH_D : hex('#dcb872'), r() * 0.85), { rund: 1.4, ao: 0.3, aoR: 1.6, win: 1.57 - v * 0.8 }); }
+  b.form(glied([[T - 7, s + 5, 3], [T + 2, s - 3, 4.4], [T + 11, s + 5, 3]]), { f: STROH, rund: 3, ao: 0.4, aoR: 2 }); for (const x of [-3, 6]) b.strich([[T + x, s - 6, 1], [T + x + 1, s + 6, 1]], SEIL); b.strich([[T + 2, s, 1.3], [T + 3, s - 10, 1]], HOLZ_D); return b;
+}
+/** Palisade: jeder Pfahl eigen (Breite, Neigung, Höhe), gebrochene Stücke, Seilbünde, Stützbalken. */
+export function wehr(S: number, breite: number, hoehe: number, seed: number, bruch: number[] = []): Blatt {
+  const b = new Blatt(breite + 40, hoehe + 46, S, -20, -hoehe - 34), r = zufall(seed); let x = 0, i = 0; const oben: [number, number][] = [];
+  b.form(kurve([[4, 4, 1], [4, -hoehe * 0.6, 1], [breite - 12, -hoehe * 0.5, 1], [breite - 12, 4, 1]]), { f: hex('#1c1615'), rund: 4, lk: 0.1 });
+  while (x < breite) { const w = 5 + r() * 4.6, n = (r() - 0.5) * 9, h = hoehe * (0.82 + r() * 0.3), br = bruch.includes(i), H = br ? h * (0.5 + r() * 0.12) : h, k = seed * 7 + i, sp = 9 + r() * 10, kn = (r() - 0.5) * 2.4; const p: Pt[] = br ? [[x - w, 6, 1], [x - w * 0.9 + n * 0.5, -H + 4, 1], [x - w * 0.4 + n * 0.5, -H - 8, 1], [x - w * 0.1 + n * 0.5, -H + 2, 1], [x + w * 0.4 + n * 0.5, -H - 15, 1], [x + w * 0.9 + n * 0.5, -H + 7, 1], [x + w, 6, 1]] : [[x - w, 6, 1], [x - w * 0.96 + n * 0.45 + kn, -H * 0.5], [x - w * 0.82 + n, -H + sp, 1], [x - w * 0.16 + n * 1.05, -H, 1], [x + w * 0.2 + n * 1.05, -H + 1.4, 1], [x + w * 0.86 + n, -H + sp * 0.9, 1], [x + w * 0.96 + n * 0.45 + kn, -H * 0.5], [x + w, 6, 1]];
+    b.form(kurve(p), { f: (X, Y) => { const c = maserung(k)(X, Y); return Y < -H + sp && !br ? mix3(c, hex('#c79a64'), 0.4) : mix3(c, MOOS, 0.5 * glatt(0.5, 0.7, fbm(X / 7, Y / 12, 2, k) + glatt(-34, 0, Y) * 0.16)); }, rund: 5, ao: 0.55, aoR: 3, win: 1.55 }); for (let q = 0; q < 3; q++) { const a = x - w * 0.5 + r() * w, y = -r() * H * 0.8; b.wulst(glied([[a, y, 0.5], [a + n * 0.12, y - 14 - r() * 16, 0.7], [a + n * 0.2, y - 36, 0.2]]), -0.9, 0.9, -0.5); } oben.push([x, H]); x += w * 1.86 + (r() < 0.12 ? 2.5 : 0); i++; }
+  const balken = (y0: number, y1: number, s: number) => { b.form(glied([[-9, y0, 3], [breite * 0.5, (y0 + y1) / 2 + 1.5, 3.5], [breite + 6, y1, 2.8]]), { f: quer(s), rund: 2.6, ao: 0.6, aoR: 4, win: 0 }); for (let q = 8 + r() * 10; q < breite; q += 17 + r() * 24) { const y = mix(y0, y1, q / breite) + 0.8; for (let k = 0; k < 3; k++) b.strich([[q + k * 2.2 - 3, y - 5, 1.1], [q + k * 2.2 - 1, y, 1.3], [q + k * 2.2 + 1.4, y + 5, 1.1]], mix3(SEIL, hex('#6d5a40'), r() * 0.7), { ao: 0.4, aoR: 1.4 }); if (r() < 0.4) b.strich([[q, y + 4, 0.9], [q + 1 + r() * 2, y + 12, 0.8], [q - 1, y + 17, 0.3]], SEIL); } };
+  balken(-hoehe * 0.7, -hoehe * 0.66, seed + 1); balken(-hoehe * 0.27, -hoehe * 0.31, seed + 2); return b;
+}
+/** Reisezelt: durchhängender First, geflickte Leinwand, offene Front zum Feuer hin. */
+export function reisezelt(S: number): Blatt {
+  const b = new Blatt(232, 150, S, -112, -142), LEIN = hex('#c2ab84'), LD = hex('#8a7355'), LH = hex('#dcc9a2'), r = zufall(12);
+  const leinen = (x: number, y: number): RGB => { const n = fbm(x / 30, y / 24, 3, 5) - 0.5; return mix3(mix3(LEIN, n > 0 ? LH : LD, Math.abs(n) * 1.5), hex('#5d5236'), 0.5 * glatt(-26, 4, y)); };
+  for (const p of [[[-56, 0, 2.2], [-47, -124, 1.7]], [[26, 0, 2.2], [40, -134, 1.8]]] as Gl[][]) b.form(glied(p), { f: maserung(3), rund: 2 }); b.form(glied([[66, -2, 2.4], [30, -132, 1.8]]), { f: maserung(5), rund: 2 }); b.form(glied([[-86, 0, 2], [-54, -122, 1.6]]), { f: maserung(6), rund: 2 });
+  // Seile
+  for (const p of [[[34, -118, 0.7], [70, -56, 0.7], [98, 1, 0.7]], [[-50, -112, 0.7], [-84, -52, 0.7], [-106, 1, 0.7]]] as Gl[][]) b.strich(p, SEIL); for (const x of [98, -106]) b.strich([[x + 2, 4, 1.4], [x - 1, -8, 1.3]], HOLZ_D);
+  // Inneres
+  b.form(kurve([[33, -114, 1], [4, 2, 1], [66, 2, 1]]), { f: (x, y) => mix3(hex('#2a1c16'), hex('#8a5128'), glatt(-80, 0, y) * 0.8), rund: 8, lk: 0.6 }); b.form(kurve([[18, 0], [24, -14], [40, -17], [54, -12], [58, 1]]), { f: hex('#6c3a2e'), rund: 5, lk: 0.7 });
+  // Seitenbahn mit durchhängendem First
+  b.form(kurve([[34, -117, 1], [12, -109], [-14, -105], [-36, -107], [-50, -112, 1], [-62, -78], [-76, -38], [-92, 2, 1], [-66, 5], [-40, 1], [-14, 5], [6, 3, 1], [12, -30], [24, -76]]), { f: leinen, rund: 22, ao: 0.4, aoR: 6, win: (x) => 1.85 - x / 300 });
+  const f: [Gl[], number][] = [[[[-34, -104, 1], [-46, -60, 3], [-58, 0, 4]], 1], [[[-20, -102, 1], [-26, -56, 3], [-30, 2, 4]], -1], [[[-6, -104, 1], [-8, -60, 3], [-12, 2, 4]], 1], [[[8, -108, 1], [2, -60, 2.4], [-2, 2, 3]], -1], [[[-44, -108, 1], [-62, -50, 3], [-76, 0, 3]], -1], [[[-40, -98, 2], [-14, -88, 3], [18, -98, 2]], -0.8]]; for (const [p, k] of f) b.wulst(glied(p), k * 0.5, 4, k * 0.14);
+  // Naht, Flicken
+  b.strich([[-8, -100, 0.5], [-16, -50, 0.5], [-22, 0, 0.5]], LD); const flick = (x: number, y: number, w: number, h: number, c: RGB): void => { b.form(kurve([[x - w, y - h, 1], [x + w * 0.9, y - h * 0.8, 1], [x + w, y + h, 1], [x - w * 0.8, y + h * 0.9, 1]]), { f: c, rund: 2, ao: 0.4, aoR: 1.6 }); for (let i = 0; i < 6; i++) b.strich([[x - w + i * w * 0.38, y - h - 1.4, 0.4], [x - w + i * w * 0.38, y - h + 1.6, 0.4]], HOLZ_D); }; flick(-50, -34, 8, 9, hex('#8d6a4e')); flick(2, -62, 6, 7, hex('#6f7660'));
+  // Zurückgeschlagene Vorderbahnen
+  b.form(kurve([[34, -118, 1], [26, -70], [14, -30], [4, 3, 1], [20, 3], [28, -22], [33, -56]]), { f: leinen, rund: 5, ao: 0.4, aoR: 3 }); b.form(kurve([[33, -118, 1], [46, -80], [58, -38], [74, 3, 1], [64, 4], [52, -8], [50, -40], [42, -70]]), { f: (x, y) => mix3(leinen(x, y), LH, 0.35), rund: 5, ao: 0.4, aoR: 3 }); b.strich([[51, -40, 1.2], [58, -36, 1.2]], hex('#7c2f2a'));
+  b.strich([[34, -120, 2.6], [36, -114, 2.6]], SEIL).strich([[-51, -114, 2.2], [-49, -109, 2.2]], SEIL); void r; return b;
+}
+/** Feuerstelle ohne Flamme: Steinkranz, Scheite, Dreibein mit Kessel. */
+export function feuerplatz(S: number): Blatt {
+  const b = new Blatt(100, 92, S, -50, -84), r = zufall(8); for (const p of [[[-32, 2, 1.8], [-14, -36, 1.6], [2, -76, 1.3]], [[30, 2, 1.8], [16, -34, 1.6], [-2, -78, 1.3]], [[8, -2, 1.4], [3, -40, 1.3], [0, -74, 1.1]]] as Gl[][]) b.form(glied(p), { f: maserung(4), rund: 1.8 }); b.strich([[-3, -72, 1.6], [3, -69, 1.6]], SEIL).strich([[0, -70, 0.6], [0, -52, 0.6]], hex('#2a2726'));
+  b.strich([[-10, -42, 0.7], [0, -56, 0.7], [10, -42, 0.7]], hex('#2a2726')); b.form(kurve([[-12, -42], [0, -44], [12, -42], [13, -32], [7, -25], [-7, -25], [-13, -32]]), { f: hex('#2b2a2c'), rund: 6, glanz: 0.4 }).strich([[-12, -42, 1.2], [0, -43, 1.2], [12, -42, 1.2]], hex('#5a5552'));
+  for (const p of [[[-20, 0, 3.4], [14, -8, 2.8]], [[20, 0, 3.4], [-12, -9, 2.8]], [[-10, 2, 3], [16, -2, 2.8]]] as Gl[][]) b.form(glied(p), { f: hex('#2e211b'), rund: 2.6, ao: 0.4, aoR: 2 }); for (let i = 0; i < 11; i++) { const x = -27 + i * 5.4, s = 2.6 + r() * 2.2, y = 2 + Math.sin(i / 10 * 3.14) * 3; b.form(kurve([[x - s, y + 1], [x - s * 0.5, y - s], [x + s * 0.7, y - s * 0.9], [x + s, y + 1], [x, y + s * 0.8]]), { f: mix3(STEIN, STEIN_D, r()), rund: 2, ao: 0.4, aoR: 1.6 }); } return b;
+}
+/** Fackel auf Pfahl (h > 0) oder im Eisenhalter an der Wand (h = 0); Flamme sitzt bei y = -h - 8. */
+export function fackelhalter(S: number, h: number): Blatt {
+  const b = new Blatt(40, h + 50, S, -20, -h - 30); if (h) { b.form(glied([[1, 8, 2.8], [-0.6, -h * 0.5, 2.5], [0, -h + 4, 2.3]]), { f: maserung(2), rund: 2 }); for (const y of [-h + 12, -h + 15]) b.strich([[-3, y, 1], [3, y + 1, 1]], SEIL); } else { b.strich([[9, 14, 1.4], [2, 12, 1.5], [0, 4, 1.5]], hex('#232224')); b.form(glied([[2, 18, 1.8], [0, -4, 2.2]]), { f: maserung(2), rund: 2 }); }
+  for (const x of [-5, 0, 5]) b.strich([[x * 0.35, -h + 4, 1.1], [x, -h - 3, 1.1], [x * 1.05, -h - 9, 0.8]], hex('#29272a')); b.strich([[-5, -h - 4, 1.1], [5, -h - 4, 1.1]], hex('#3a3638')); b.form(kurve([[-4, -h + 1], [4, -h + 1], [4.5, -h - 6], [-4.5, -h - 6]]), { f: hex('#33201a'), rund: 2 }); return b;
+}
+export { rausch };
+/** Portalsteine: zwei schiefe Findlinge mit gebrochenem Sturz, von Wurzeln umklammert. */
+export function portalsteine(S: number): Blatt {
+  const b = new Blatt(190, 200, S, -95, -190), D = hex('#34323e'), DD = hex('#15131c'), r = zufall(6); const f = (s: number) => (x: number, y: number): RGB => mix3(D, DD, klemme(fbm(x / 12 + s, y / 20, 3, 6) * 1.8 - 0.45));
+  for (const p of [[[-88, 6, 1], [-90, -30], [-84, -58, 1], [-72, -64, 1], [-64, -34], [-60, 6, 1]], [[72, 6, 1], [70, -30], [76, -78, 1], [88, -70, 1], [92, -34], [94, 6, 1]], [[-74, 6, 1], [-78, -44], [-70, -98], [-66, -142, 1], [-50, -170, 1], [-41, -150, 1], [-44, -112], [-50, -70], [-43, -30], [-47, 6, 1]], [[45, 6, 1], [42, -36], [49, -84], [43, -122, 1], [58, -148, 1], [68, -140, 1], [76, -96], [70, -44], [80, 6, 1]]] as Pt[][]) b.form(kurve(p), { f: f(p[0][0]), rund: 9, ao: 0.5, aoR: 5, win: 1.5 });
+  for (const p of [[[-62, -120, 0.8], [-56, -80, 1], [-64, -44, 0.6]], [[58, -130, 0.8], [62, -84, 1], [54, -40, 0.7]], [[-56, -30, 0.7], [-66, -10, 0.6]]] as Gl[][]) b.wulst(glied(p), -1.2, 1.6, -0.6);
+  for (let i = 0; i < 15; i++) { const s = i % 2 ? 1 : -1, x = s * (46 + r() * 34), p: Gl[] = []; let X = x + s * 12, y = 6; for (let k = 0; k <= 7; k++) { p.push([X, y, 3 * (1 - k / 8) + 0.5]); X += (r() - 0.5) * 15 - s * 1.5; y -= 8 + r() * 13; } b.form(glied(p), { f: mix3(hex('#2c2228'), hex('#4b3a3c'), r()), rund: 2.6, ao: 0.4, aoR: 2 }); } return b;
+}

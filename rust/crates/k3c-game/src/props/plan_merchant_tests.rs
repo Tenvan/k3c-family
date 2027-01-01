@@ -1,9 +1,13 @@
 //! Stände des Händlers.
 
+use k3c_sim::merchant::merchant_x;
 use k3c_sim::state::{Merchant, Player, World};
+use k3c_sim::world::values_room::values;
 
+use super::data::resource_name;
 use super::plan::{Planner, Shape};
 use super::testutil::StubSheets;
+use super::words::Lang;
 use crate::view::cell::Camera;
 
 fn world(with: bool) -> World {
@@ -54,4 +58,25 @@ fn koenig_vor_dem_gebaeude() {
     p.clear_boards(&w, None);
     assert!(p.king_before(11.0, 4.0));
     assert!(!p.king_before(20.0, 4.0));
+}
+
+/// B-1490: Das Schild am Kauf-Stand nennt Menge und Ware aus den Daten.
+#[test]
+fn kauf_stand_nennt_menge_und_ware() {
+    let mut w = world(true);
+    let v = values(&w);
+    // erst die Werte: Die Orte der Stände kommen aus ihnen
+    w.vals = Some(v.clone());
+    w.players = vec![Player {
+        x: merchant_x(&w, "buy"),
+        gold: v.economy.merchant.gold,
+        ..Player::default()
+    }];
+    let mut p = Planner::new(Some(StubSheets::rc()));
+    p.viewer = Some(0);
+    p.quote(&w);
+    p.hang_boards();
+    let ware = resource_name(Lang::De, "wood").expect("Name");
+    let want = format!("Kaufen: {} {ware}", v.economy.merchant.material);
+    assert!(p.top.iter().any(|i| i.text == want), "{want}");
 }

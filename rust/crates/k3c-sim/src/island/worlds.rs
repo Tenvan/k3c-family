@@ -110,8 +110,8 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
             group_size: c.group_size.unwrap_or(0),
         });
     let f = &file.features;
-    if id == STANDARD_WORLD_ID && (f.festival.is_some() || f.hermit.is_some() || f.mount.is_some()) {
-        return Err("features: die Welt standard hat weder Fest noch Einsiedler noch Reittier".to_string());
+    if id == STANDARD_WORLD_ID && (f.festival.is_some() || f.hermit.is_some()) {
+        return Err("features: die Welt standard hat weder Fest noch Einsiedler".to_string());
     }
     check_features(&file.features, data)?;
     let mut w = WorldDef {
@@ -140,11 +140,16 @@ fn build_world(file: &WorldFile, keys: &[Keys], data: &Data, rules: &Rules) -> R
 /// Prüft die Werte in `features` gegen die Kataloge der Daten; die Meldung nennt Feld und Wert.
 fn check_features(f: &WorldFeatures, data: &Data) -> Result<(), String> {
     let hermits = data.hermits.hermits.iter().map(|h| h.id.as_str()).collect();
-    let mounts = data.mounts.mounts.iter().map(|m| m.id.as_str()).collect();
-    let checks: [(&str, &Option<String>, Vec<&str>); 4] = [
+    let mounts: Vec<&str> = data.mounts.mounts.iter().map(|m| m.id.as_str()).collect();
+    if let Some(v) = f.mounts.iter().find(|v| !mounts.contains(&v.as_str())) {
+        return Err(format!(
+            "features.mounts: {v:?} unbekannt (erlaubt: {})",
+            mounts.join(", ")
+        ));
+    }
+    let checks: [(&str, &Option<String>, Vec<&str>); 3] = [
         ("festival", &f.festival, festival::EFFECTS.to_vec()),
         ("hermit", &f.hermit, hermits),
-        ("mount", &f.mount, mounts),
         ("weather", &f.weather, weather::KINDS.to_vec()),
     ];
     for (field, value, known) in checks {

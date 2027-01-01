@@ -103,7 +103,13 @@ fn run_in(a: &Args) -> Result<(), String> {
     let off = Offscreen::open(w, h).map_err(|e| format!("🚫 --shots: keine Grafikkarte: {e}"))?;
     let mut surface = GpuSurface { off, w, h };
     let libs = load_libs(a, surface.canvas())?;
-    let mut g = build_game(a, open_recording(a), &libs)?;
+    let mut session = open_recording(a);
+    // Wie das Fenster (B-1494): Der Entwickler-Stand nimmt auch die anderen Welten auf
+    let elsewhere = !a.scene.load.is_empty() || a.film.world().is_some();
+    if elsewhere && crate::menu::main_screen::dev_build() {
+        session.enable_dev_mode();
+    }
+    let mut g = build_game(a, session, &libs)?;
     record(&mut g, &mut surface)
 }
 

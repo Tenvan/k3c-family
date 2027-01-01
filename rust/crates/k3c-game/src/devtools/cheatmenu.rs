@@ -6,8 +6,9 @@
 
 use std::collections::BTreeMap;
 
-use super::cheatlist::{CheatEntry, CheatGroup};
+use super::cheatlist::{CheatEntry, CheatGroup, PHASES};
 use crate::view::devkeys::DevAction;
+use crate::view::frame::Frame;
 use crate::view::input::Action;
 
 /// CheatState ist das Menü eines Spielers.
@@ -85,6 +86,34 @@ impl CheatState {
         let d = if a == Action::Up { rows - 1 } else { 1 };
         self.row = (self.row + d) % rows;
         r.moved = true;
+    }
+}
+
+/// Was gerade gilt (B-1588): der Zeitraffer und die Tageszeit.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Now {
+    pub timescale: i64,
+    pub phase: String,
+}
+
+impl Now {
+    pub fn of(f: &Frame) -> Now {
+        let world = f.stages.first().and_then(|s| s.world.as_deref());
+        Now {
+            timescale: f.timescale.max(1),
+            phase: world.map_or_else(String::new, |w| w.cycle.phase.clone()),
+        }
+    }
+
+    /// Der Stand hinter dem Eintrag: das eingestellte Tempo, die jetzige und die nächste Tageszeit; sonst leer.
+    pub fn note(&self, a: &DevAction) -> String {
+        let at = PHASES.iter().position(|(id, _)| *id == self.phase);
+        match (a.action.as_str(), at) {
+            ("nextPhase", Some(i)) => format!(" · jetzt {}, dann {}", PHASES[i].1, PHASES[(i + 1) % PHASES.len()].1),
+            ("phase", Some(i)) if PHASES[i].0 == a.phase => " · jetzt".to_string(),
+            ("timescale", _) if a.factor == self.timescale => " · eingestellt".to_string(),
+            _ => String::new(),
+        }
     }
 }
 

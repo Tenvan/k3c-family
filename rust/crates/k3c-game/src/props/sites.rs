@@ -5,9 +5,12 @@
 use std::collections::BTreeMap;
 
 use k3c_data::buildings::Cost;
-use k3c_sim::state::Site;
+use k3c_sim::state::common::is_worker;
+use k3c_sim::state::{Site, World};
 
-use super::data::{RESOURCE_ORDER, cost_of, materials, resource_name, ruin_cost, site_name, upgrade_cost, values};
+use super::building_texts::site_name;
+use super::data::{RESOURCE_ORDER, cost_of, materials, resource_name, ruin_cost, upgrade_cost, values};
+use super::words::Lang;
 
 /// `PRICE_TAG_RANGE`: Preisschild und Zahlen erscheinen, wenn ein Monarch so viele Units nah am Ziel steht
 /// (viewRules.ts).
@@ -128,40 +131,62 @@ pub fn wait_of(state: &str, danger: bool) -> WaitReason {
     }
 }
 
-/// `site_wait` ist der Wartegrund eines Platzes: erst der Bau, dann der Ausbau; läuft der Bau schon (Fortschritt)
-/// und fehlt nur der Bauer, bleibt der Platz leer (siteStatusView.ts). Der Text ist der Zustand, der den Grund nennt.
-pub fn site_wait<'a>(state: &'a str, upgrade: &'a str, progress: f64, danger: bool) -> (WaitReason, &'a str) {
-    if state != "built" {
-        let r = wait_of(state, danger);
-        if r == WaitReason::Worker && progress > 0.0 {
-            return (WaitReason::None, "");
-        }
-        return (r, state);
+/// `site_wait` ist der Wartegrund eines Platzes: erst der Bau, dann der Ausbau. Hat er einen Bauer (`crew`) oder läuft die
+/// Arbeit schon (Fortschritt), wartet er auf niemanden. Der Text ist der Zustand, der den Grund nennt.
+pub fn site_wait<'a>(
+    (state, upgrade): (&'a str, &'a str),
+    progress: f64,
+    danger: bool,
+    crew: bool,
+) -> (WaitReason, &'a str) {
+    let now = if state == "built" { upgrade } else { state };
+    match wait_of(now, danger) {
+        WaitReason::Worker if progress > 0.0 || crew => (WaitReason::None, ""),
+        WaitReason::Danger if crew => (WaitReason::None, ""),
+        r => (r, now),
     }
-    (wait_of(upgrade, danger), upgrade)
+}
+
+/// Ob ein Bauer den Bau oder Ausbau am Platz `s` übernommen hat, auch wenn er noch unterwegs ist.
+fn has_crew(w: &World, s: &Site) -> bool {
+    is_worker(w, s.worker_id)
+}
+
+/// Wartegrund des Platzes `s` der Welt `w`.
+pub fn wait_at<'a>(w: &World, s: &'a Site, danger: bool) -> (WaitReason, &'a str) {
+    site_wait((&s.state, &s.upgrade), s.build_progress, danger, has_crew(w, s))
+}
+
+/// Wartegrund des Burg-Ausbaus im Zustand `state`.
+pub fn castle_wait(w: &World, state: &str, danger: bool) -> WaitReason {
+    let (progress, crew) = w
+        .hub_site
+        .as_ref()
+        .map_or((0.0, false), |h| (h.build_progress, has_crew(w, h)));
+    site_wait(("built", state), progress, danger, crew).0
 }
 
 /// `res_list` nennt die Rohstoffe als „Holz, Stein“.
-pub fn res_list(c: &Cost) -> String {
+pub fn res_list(lang: Lang, c: &Cost) -> String {
     materials(c)
         .iter()
-        .map(|r| resource_name(r).unwrap_or(""))
+        .map(|r| resource_name(lang, r).unwrap_or(""))
         .collect::<Vec<_>>()
         .join(", ")
 }
 
 /// `wait_text`: Text des Wartegrunds (texts.de.ts › wait.*); `res` nennt das fehlende Material.
-pub fn wait_text(r: WaitReason, state: &str, res: &str) -> String {
+pub fn wait_text(lang: Lang, r: WaitReason, state: &str, res: &str) -> String {
     if r == WaitReason::Worker {
-        "wartet auf Bauer".to_string()
+        lang.say("wartet auf Bauer").to_string()
     } else if r == WaitReason::Danger {
-        "wartet: Gefahr".to_string()
+        lang.say("wartet: Gefahr").to_string()
     } else if state == "waitingNextIsland" {
-        format!("Tor-Material fehlt ({res})")
+        format!("{} ({res})", lang.say("Tor-Material fehlt"))
     } else if !res.is_empty() {
-        format!("wartet auf Material ({res})")
+        format!("{} ({res})", lang.say("wartet auf Material"))
     } else {
-        "wartet auf Material".to_string()
+        lang.say("wartet auf Material").to_string()
     }
 }
 
@@ -207,8 +232,13 @@ impl TextKey {
 pub struct Texts(BTreeMap<TextKey, String>);
 
 impl Texts {
-    /// `get` liefert den Text zu `k`; beim ersten Mal baut ihn `make` (eine Funktion ohne eingefangene Werte).
-    pub fn get(&mut self, k: &TextKey, make: fn(&TextKey) -> String) -> &str {
+    /// Vergisst alle Texte (andere Sprache).
+    pub fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    /// `get` liefert den Text zu `k`; beim ersten Mal baut ihn `make`.
+    pub fn get(&mut self, k: &TextKey, make: impl FnOnce(&TextKey) -> String) -> &str {
         self.0.entry(k.clone()).or_insert_with(|| make(k))
     }
 
@@ -220,13 +250,18 @@ impl Texts {
 }
 
 /// `site_text` baut die Texte der Bauplätze (`k.kind` = Platzart; `n` = Tiefe bzw. Stufe, `m` = Wartegrund).
-pub fn site_text(k: &TextKey) -> String {
-    let name = site_name(&k.kind);
+pub fn site_text(lang: Lang, k: &TextKey) -> String {
+    let name = site_name(lang, &k.kind).to_string();
     match k.what {
         // HB1.1: die Kosten zeichnet `offer` als Icons, der Text ist nur noch der Name
         TextWhat::Price => name,
-        TextWhat::Bow => if k.kind == "workshop" { "Hammer" } else { "Bogen" }.to_string(),
-        TextWhat::Clearing => format!("{name}: erst roden"),
+        TextWhat::Bow => if k.kind == "workshop" {
+            lang.say("Gürtel")
+        } else {
+            lang.say("Bogen")
+        }
+        .to_string(),
+        TextWhat::Clearing => format!("{name}: {}", lang.say("erst roden")),
         TextWhat::Status => {
             let c = if k.state != "waitingMaterial" && k.state != "waitingWorker" {
                 upgrade_cost(&k.kind, k.n).unwrap_or_default() // Ausbau zielt auf Stufe n+1
@@ -235,7 +270,7 @@ pub fn site_text(k: &TextKey) -> String {
             };
             format!(
                 "{name}: {}",
-                wait_text(WaitReason::from_u8(k.m as u8), &k.state, &res_list(&c))
+                wait_text(lang, WaitReason::from_u8(k.m as u8), &k.state, &res_list(lang, &c))
             )
         }
         _ => name,
@@ -243,11 +278,11 @@ pub fn site_text(k: &TextKey) -> String {
 }
 
 /// `hub_title`: „2/3“ mit Schritt (B-592, HB1.1: gekürzt), ohne Schritte „Ausbauen“.
-pub fn hub_title(step: i64, steps: i64) -> String {
+pub fn hub_title(lang: Lang, step: i64, steps: i64) -> String {
     if steps > 0 && step > 0 {
         format!("{step}/{steps}")
     } else {
-        "Ausbauen".to_string()
+        lang.say("Ausbauen").to_string()
     }
 }
 

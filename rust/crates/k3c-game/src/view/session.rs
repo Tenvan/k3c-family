@@ -5,6 +5,7 @@ use std::time::SystemTime;
 
 use k3c_sim::island::chronicle::ChronicleEntry;
 
+use super::companion::CompanionSeat;
 use super::frame::{RouteIsland, Seat};
 use super::input::DeviceID;
 use super::settings::Settings;
@@ -108,12 +109,30 @@ pub trait Session {
     fn active(&self) -> bool;
     /// Simulation anhalten bzw. weiterlaufen lassen
     fn pause(&mut self, on: bool);
+    /// Wie `pause`, aber ohne Ton und Meldung: Ein Film tritt vor das Spiel, niemand hat pausiert (B-1572).
+    fn still(&mut self, on: bool) {
+        self.pause(on);
+    }
     /// Gibt den Spieler (Slot) zurück, der dem Gerät zugeordnet wurde.
     fn join(&mut self, d: DeviceID) -> Result<i64, Fehler>;
     fn leave(&mut self, player: i64) -> Result<(), Fehler>;
     /// Gibt dem Spieler ein anderes Gerät (verlorenes Pad, B-798); das Gerät darf keinen anderen Platz haben. Meldet
     /// `Rebound`. game ruft es nach der Zuordnungs-Regel auf, Menüs dürfen es auch.
     fn rebind(&mut self, player: i64, d: DeviceID) -> Result<(), Fehler>;
+    /// B-1333: Das Gerät steuert ab jetzt einen Begleiter; liefert dessen Index (2 oder 3).
+    fn join_companion(&mut self, _d: DeviceID) -> Result<i64, Fehler> {
+        Err(Fehler::Session("Begleiter gibt es hier nicht".into()))
+    }
+    /// B-1333: Der Begleiter geht, seine Münzen fallen zu Boden.
+    fn leave_companion(&mut self, _index: i64) -> Result<(), Fehler> {
+        Ok(())
+    }
+    /// B-1333: Der Controller des Begleiters fehlt; er wartet mit seinem Beutel, bis ihn `join_companion` wieder holt.
+    fn rest_companion(&mut self, _index: i64) {}
+    /// B-1333: die Begleiter nach Index.
+    fn companion_seats(&self) -> Vec<CompanionSeat> {
+        Vec::new()
+    }
     /// Lernt für den Spieler den Skill (Skill-ID der Simulation, wie sim.LearnSkill). Ob es geht, prüft die
     /// Simulation (Punkte, Tag, Burg); abgelehnt kommt ein anzeigbarer Fehler (Skill-Menü des HUD).
     fn learn(&mut self, player: i64, skill: &str) -> Result<(), Fehler>;

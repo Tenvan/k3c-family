@@ -1,17 +1,20 @@
 // Elefant: Der König thront im Tragsitz auf dem Rücken. Reiter, Umhang und Arm sind die des Standardpferds, nur höher; das Tier bringt eigene Reihenfolge mit.
-import { hex, mix, weichmaske, zufall } from '../../core';
+import { mix, weichmaske, zufall, type Bewegung } from '../../core';
+import type { Gang } from '../king/body';
+import { beinkleid, tuch } from '../king/attire';
 import { um, type Abb, type P2 } from '../king/chain';
 import { umhang } from '../king/cloak';
 import type { Beiwerk } from '../king/figure';
+import { rund, type Ritt, type Szene } from '../king/frames';
 import { kopf as koenigskopf } from '../king/head';
-import { GOLD, STIEFEL, TUCH } from '../king/measures';
-import { haarAbb, type Haltung } from '../king/pose';
+import { GOLD } from '../king/measures';
+import { haarAbb, haltung, type Haltung } from '../king/pose';
 import { kragen, rock, zuegel, zuegelarm } from '../king/rider';
 import { Figurenblatt, TEILE, type Ausschnitt, type Teil } from '../king/sheet';
-import { bemale, type Gemalt } from '../king/strokes';
+import { bemale } from '../king/strokes';
 import { hinterbein, rumpf, schwanz, vorderbein } from './elephantBody';
 import { auge, kopf, ohr, ruessel, zahn } from './elephantHead';
-import type { Elefant } from './elephantPose';
+import { elefant, WEG, type Elefant } from './elephantPose';
 import { feld, PFERD } from './fields';
 import { glocke, gurte, prunkdecke, sitzHinten, sitzVorn, stirntuch } from './howdah';
 
@@ -37,9 +40,9 @@ function mantel(h: Haltung): Haltung {
 }
 /** Knie des Königs über dem Sitzrand: Er sitzt im Tragsitz, statt darin zu stecken. */
 function knie(b: Figurenblatt, h: Haltung): void {
-  const { Q } = h;
-  b.teil('rock').glied([[640, 424, 40], [690, 396, 38], [724, 392, 32]], Q, { f: hex('#6b5a48'), rund: 24, ao: 0.4, win: 0.1 }).glied([[726, 396, 31], [734, 460, 28]], Q, { f: STIEFEL, rund: 20, ao: 0.4, win: 1.5 });
-  b.flaeche([[590, 372], [650, 362], [700, 366], [716, 390], [704, 424], [640, 452], [580, 440]], Q, { stoff: 'rock', f: TUCH, rund: 24, ao: 0.4, win: 0.2 });
+  const { Q } = h, k = beinkleid(b);
+  b.teil('rock').glied([[640, 424, 40], [690, 396, 38], [724, 392, 32]], Q, { f: k.hose, rund: 24, ao: 0.4, win: 0.1 }).glied([[726, 396, 31], [734, 460, 28]], Q, { f: k.schaft, rund: 20, ao: 0.4, win: 1.5 });
+  b.flaeche([[590, 372], [650, 362], [700, 366], [716, 390], [704, 424], [640, 452], [580, 440]], Q, { ...tuch(b), rund: 24, ao: 0.4, win: 0.2 });
   b.falte([[610, 392, 6], [660, 384, 9], [700, 384, 7]], Q, 0.6, 10, 0.08).zug([[700, 368, 5], [716, 392, 5], [704, 424, 5]], Q, GOLD, { glanz: 0.5 });
 }
 
@@ -75,6 +78,7 @@ export function zeichneElefant(b: Figurenblatt, e: Elefant, bei: Beiwerk = {}): 
   tier(b, e);
   sitzHinten(b, e);
   umhang(b, m);
+  b.thront = true;
   rock(b, h);
   knie(b, h);
   ueber(b, 'umhang', () => sitzVorn(b, e));
@@ -85,17 +89,46 @@ export function zeichneElefant(b: Figurenblatt, e: Elefant, bei: Beiwerk = {}): 
   bei.ueberKragen?.(b);
   koenigskopf(b, h, r);
   bei.vorn?.(b);
+  return { ...tierAbb(e), umhang: m.U, rock: h.Q, brust: h.T, arm: h.arm.stelle, kopf: haarAbb(h), krone: h.TK, geraet: bei.geraet };
+}
+/** Abbildungen des Tiers samt Tragsitz. */
+function tierAbb(e: Elefant): Abbildungen {
   return {
     schweif: amRuessel(e), rumpf: feld(e.R, 'rumpf', [150, 95, 1000, 730]), pferdekopf: feld(e.K, 'pferdekopf', [880, 50, 1160, 560]), maehne: feld(e.O, 'maehne', [710, 60, 975, 510]),
     hinterbein: feld(e.hn.kette.stelle, 'hinterbein', [170, 320, 420, 1005]), vorderbein: feld(e.vn.kette.stelle, 'vorderbein', [690, 320, 910, 1005]),
     hinterbeinFern: feld(e.hf.kette.stelle, 'hinterbeinFern', [170, 320, 420, 1005]), vorderbeinFern: feld(e.vf.kette.stelle, 'vorderbeinFern', [690, 320, 910, 1005]),
     schabracke: feld(e.R, 'schabracke', [330, 95, 770, 660]), sattel: feld(e.R, 'sattel', [385, -105, 770, 210]),
-    umhang: m.U, rock: h.Q, brust: h.T, arm: h.arm.stelle, kopf: haarAbb(h), krone: h.TK, geraet: bei.geraet,
   };
 }
 
-/** König ohne Krone im Tragsitz. */
-export function elefantenreiter(e: Elefant, aus: Ausschnitt, bei: Beiwerk = {}): Gemalt {
-  const b = new Figurenblatt(aus);
-  return bemale(b, zeichneElefant(b, e, bei), true);
-}
+const amTier = (h: Haltung) => elefant(h.gang, h.phase, h);
+/** So weht der Umhang im Gang: Der Schritt des Tiers bleibt derselbe, der Wind nicht. */
+const WIND: Record<Gang, number> = { stand: 0, schritt: 0, trab: 0.25, galopp: 0.6 };
+/** Bilder und Dauer wie beim Pferd (king/frames.ts). */
+const TAKT: [Gang, number, number][] = [['schritt', 18, 1.2], ['trab', 16, 0.64], ['galopp', 16, 0.56]];
+const gang = (g: Gang) => (p: number): Szene => ({ h: { ...haltung('schritt', p, { koerper: () => ({}), wind: WIND[g], schweif: 0, maehne: 0, hand: (h) => h }), gang: g }, bei: { los: 0.8 } });
+
+/** König ohne Krone im Tragsitz, mit allen Bewegungen; der Gang hat eigene Beine und einen eigenen Weg. */
+export const ELEFANTENRITT: Ritt = {
+  hinten: 190, vorn: 170, oben: 320, sitz: (h) => amTier(h).reiter,
+  gaenge: Object.fromEntries(TAKT.map(([g, frames, sekunden]) => [g, { szene: gang(g), frames, sekunden, weg: WEG[g] }])),
+  malt: (h, aus, bei, _glut, tracht) => {
+    const b = new Figurenblatt(aus, tracht), e = amTier(h);
+    return { ...bemale(b, zeichneElefant(b, e, bei), true), reiter: e.reiter };
+  },
+};
+
+const ALLEIN: Ausschnitt = [140, 210, 150, 8];
+/** Der Elefant mit leerem Tragsitz, stehend (Gatter). */
+export const elefantAllein = (n: number, sekunden: number): Record<string, Bewegung> => ({
+  schritt: {
+    frames: n, fps: rund(n / sekunden, 100), male: (i) => {
+      const b = new Figurenblatt(ALLEIN), e = elefant('stand', i / n);
+      tier(b, e);
+      sitzHinten(b, e);
+      sitzVorn(b, e);
+      const { farbe, normal } = bemale(b, tierAbb(e), false);
+      return { farbe, normal, fx: ALLEIN[0], fy: ALLEIN[1] };
+    },
+  },
+});

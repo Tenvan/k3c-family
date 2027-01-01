@@ -16,6 +16,7 @@ use crate::view::devkeys::DevSession;
 use crate::view::frame::{Cue, CueKind, Frame, Seat};
 use crate::view::input::{Action, DeviceID, Input};
 use crate::view::roles::OverlayStep;
+use crate::view::session::Session;
 
 /// ERR_NO_DEV meldet eine Session ohne Entwickler-Rolle.
 pub const ERR_NO_DEV: &str = "Cheats gehen nur im lokalen Spiel";
@@ -93,6 +94,10 @@ impl DevOverlay {
             self.cue(CueKind::Confirm, player, "");
             return;
         }
+        if a.action == "respec" {
+            self.respec = Some(player);
+            return;
+        }
         let res = match dev {
             Some(d) => d.dev(i64::try_from(player).unwrap_or(-1), &a),
             None => Err(ERR_NO_DEV.to_string()),
@@ -109,6 +114,28 @@ impl DevOverlay {
         self.menus[player].status = format!("Erledigt: {}", label(&self.toggles, e));
         self.menus[player].bad = false;
         self.cue(CueKind::Confirm, player, "");
+    }
+}
+
+impl DevOverlay {
+    /// run_respec setzt die Skills über die Session zurück und meldet das Ergebnis im Menü; die Ablehnung nennt den Grund.
+    pub fn run_respec(&mut self, s: &mut dyn Session, out: &mut OverlayStep) {
+        let Some(player) = self.respec.take() else {
+            return;
+        };
+        let p = i64::try_from(player).unwrap_or(-1);
+        let (status, bad, kind) = match s.respec(p) {
+            Ok(()) => ("Erledigt: Skills zurückgesetzt".to_string(), false, CueKind::Confirm),
+            Err(e) => (e.to_string(), true, CueKind::Denied),
+        };
+        out.cues.push(Cue {
+            kind,
+            player: p,
+            text: if bad { status.clone() } else { String::new() },
+            ..Default::default()
+        });
+        self.menus[player].status = status;
+        self.menus[player].bad = bad;
     }
 }
 
