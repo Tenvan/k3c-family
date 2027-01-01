@@ -29,6 +29,7 @@
   {"id": "jede-nacht-taifun", "aendern": [{"datei": "weather.json", "feld": "taifun/everyNights", "wert": 1}, {"datei": "weather.json", "feld": "taifun/firstNight", "wert": 1}]},
   {"id": "jede-nacht-sand", "aendern": [{"datei": "worlds/nil.json", "feld": "overrides/welt-events/events/sandstorm/everyNights", "wert": 1}]},
   {"id": "mumie", "aendern": [{"datei": "biomes/mine.json", "feld": "enemies/portal", "wert": ["zombie", "mineGhost"]}]},
+  {"id": "alle-gegner", "aendern": [{"datei": "biomes/forest.json", "feld": "enemies/portal", "wert": ["greed", "goblin", "goblinArcher"]}, {"datei": "biomes/forest.json", "feld": "enemies/night", "wert": ["wolf", "alphaWolf"]}, {"datei": "biomes/mine.json", "feld": "enemies/portal", "wert": ["skeleton", "bat", "caveTroll", "ratSwarm", "mineGhost"]}]},
   {"id": "geist", "aendern": [{"datei": "biomes/mine.json", "feld": "enemies/portal", "wert": ["mineGhost", "mineGhost", "zombie"]}]},
   {"id": "heilung-immer", "aendern": [{"datei": "worlds/standard.json", "feld": "overrides/monarch", "wert": {"skills": {"heal": {"effect": {"type": "groupHeal", "amount": 50, "radius": 6}}}}}]},
   {"id": "jede-nacht-ueberfall", "aendern": [{"datei": "worlds/sengoku.json", "feld": "overrides/welt-events/events/raid/everyNights", "wert": 1}]},

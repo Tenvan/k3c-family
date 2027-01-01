@@ -13,7 +13,6 @@ Jedes Ticket ist eine eigene Datei nach [`../vorlagen/ticket.md`](../vorlagen/ti
 | [B-1174](B-1174-balancing-rechenmodell-startwerte.md) | SIM | Idee | niedrig | eingeplant | BAL11 | Balancing rechnet Startwerte vor und wählt die Schrittweite aus der Empfindlichkeit |
 | [B-1285](B-1285-abnahme-ru40-sim-balance-gen.md) | CLI | Schuld | mittel | eingeplant | BAL11 | Nach Aufhebung der Sperre laufen Simulation und Balancing einmal über alle Welten |
 | [B-1568](B-1568-rust-von-1-99-auf-1-101.md) | INF | Schuld | niedrig | eingeplant | RUP1 | Spiel und Werkzeuge bauen mit Rust 1.101 |
-| [B-1591](B-1591-eigene-gegner-je-welt.md) | PAP | Idee | hoch | eingeplant | TI7 | Eigene Gegner je Welt |
 
 ## Archiv
 

@@ -1,6 +1,6 @@
 # TI7 · PAP · Eigene Gegner je Welt
 
-- **Status:** geplant
+- **Status:** erledigt
 - **Projekt:** TIE
 - **Domäne:** PAP
 - **Reife:** Entwurf
@@ -69,6 +69,4 @@ Balance-Sessions vor der Abnahme: Sim, Balance, Gen und `check:race` laufen im A
 
 ## Abnahme
 
-Wird von der Review-Session (Doku-Sprint: letzte Session) ausgefüllt, höchstens fünf Zeilen: Datum, Kriterien
-(Verweis auf Session-Ergebnisse), behobene Befunde, neue Tickets und das Abnahme-Ticket für Sim, Balance und Gen
-(genau eins, `docs/arbeitsweise.md` › Sim, Balance und Gen). Bis dahin `–`.
+2027-01-01: AC-01 bis AC-03 erfüllt, Nachweise in B-1591 (archiviert). Die Abnahme durch 🧑 (AC-04) läuft über die Abnahmeliste. Sim und Balance: nicht nötig, kein Wert geändert.

@@ -11,7 +11,7 @@
     "etappen": { "1": ["Mor caer KANAL, KRONE bran.", "Haul glas ynys, SCHIFF pen, MEER gwyn."], "2": ["Afon hen THEMSE, SCHIFF dyn.", "Llan mor tir, STADT bryn KRONE."], "3": ["Coed nos WALD, KRONE mab.", "Du glas cwm, MOOR tan NEBEL."], "4": ["Caer gwyn CAMELOT, KRONE tan.", "Cerdd haul pen, TISCH bran RUND."], "5": ["Hen mor HOCHLAND, KRONE lleu.", "Bryn du tir, WIND gair SINGT."] },
     "end": ["Gwyn caer FRIEDE, KRONE bran lleu.", "Cerdd haul, MEER pen, SCHIFF glas."]
   },
-  "skins": { "gegner/goblin-bogenschuetze": "gegner/roemischer-spaeher", "gegner/grubengeist": "gegner/moorgeist", "objekte/portal": "objekte/steinkreis" },
+  "skins": { "gegner/alphawolf": "gegner/schwarzer-hund", "gegner/fledermaus": "gegner/schlachtenrabe", "gegner/gier": "gegner/wegelagerer", "gegner/goblin": "gegner/sachsenkrieger", "gegner/goblin-bogenschuetze": "gegner/roemischer-spaeher", "gegner/grubengeist": "gegner/moorgeist", "gegner/hoehlentroll": "gegner/gruener-ritter", "gegner/skelett": "gegner/huegelgrabkrieger", "gegner/wolf": "gegner/wildeber", "objekte/portal": "objekte/steinkreis" },
   "islands": [
     { "id": "island1", "name": "Kanalküste", "etappe": 1, "startGold": 100, "startWood": 90, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 24, "1": 24, "2": 24, "3": 24, "4": 24 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -1 } ] }, "story": { "arrival": ["Mor bran KREIDE, SCHIFF dyn.", "Haul glas pen, KLIPPEN RAGEN tir."], "boss": ["Nos mor WÄCHTER, KRONE gwyn.", "Du pen ynys, FELS tan DROHT."], "done": ["KREIDE hen, SCHIFF bran.", "Cerdd mor, FRIEDE haul, KRONE glas."] } },
     { "id": "island2", "name": "Themse-Mündung", "etappe": 2, "startWood": 90, "depths": [0, 1, 2, 3, 4], "depthScaling": { "hp": 1.5, "damage": 1.3, "speed": 1.1 }, "chunkCounts": { "0": 40, "1": 40, "2": 40, "3": 40, "4": 40 }, "plannedChunks": { "0": [ { "kind": "harbor", "slot": -1 } ] }, "story": { "arrival": ["Afon caer NEBEL, SCHIFF mab.", "Llan hen tir, BRÜCKE pen STEHT."], "boss": ["Nos afon WOLF, KRONE tan.", "Du ynys mor, ZÄHNE gair FLETSCHT."], "done": ["WOLF lleu, NEBEL gwyn.", "Cerdd afon, KRONE haul FREI."] } },
@@ -25,14 +25,7 @@
       "wizardTower": { "hubSite": { "offsetUnits": 48, "hubLevel": 3, "topOnly": true } },
       "roundTable": { "hubSite": { "offsetUnits": -49, "hubLevel": 4, "topOnly": true } }
     },
-    "enemies": {
-      "goblinArcher": {
-        "name": "Römischer Späher"
-      },
-      "mineGhost": {
-        "name": "Moorgeist"
-      }
-    },
+    "enemies": { "goblinArcher": { "name": "Römischer Späher" }, "mineGhost": { "name": "Moorgeist" }, "greed": { "name": "Wegelagerer" }, "goblin": { "name": "Sachsenkrieger" }, "wolf": { "name": "Wildeber" }, "alphaWolf": { "name": "Schwarzer Hund" }, "skeleton": { "name": "Hügelgrabkrieger" }, "bat": { "name": "Schlachtenrabe" }, "caveTroll": { "name": "Grüner Ritter" } },
     "welt-events": {
       "events": {
         "fog": {

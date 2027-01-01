@@ -1,7 +1,7 @@
 # RUP · Rust aktuell halten
 
 - **Status:** aktiv
-- **Rang:** 3
+- **Rang:** 2
 - **Ziel-Tickets:** –
 
 ## Ziel

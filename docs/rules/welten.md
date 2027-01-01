@@ -254,14 +254,31 @@ Beispiel (Ausschnitt `data/worlds/sengoku.json`; Texte nur als Muster, die echte
 ### 2.3 Skins und Gegner-Varianten (B-984)
 
 `skins` ordnet einem Basis-Asset ein Ersatz-Asset zu, beide in der Form von `data/paper.json` (`gegner/wolf`, `objekte/tanne`):
-`"skins": { "gegner/wolf": "gegner/ninja" }`. Die Engine prüft nur die Form (§ 3) und reicht die Zuordnung in `WorldDef.Skins`
+`"skins": { "gegner/wolf": "gegner/schattenkrieger" }`. Die Engine prüft nur die Form (§ 3) und reicht die Zuordnung in `WorldDef.Skins`
 weiter; sie liest keine Grafik, prüft nicht, ob das Asset existiert, und rechnet nicht damit. Das Spiel zeichnet das Ersatz-Asset
 und fällt bei fehlender Datei auf das Basis-Asset zurück (WE6.2). Nach `ResolveWorld` trägt `Skins` die Zuordnung der ganzen Kette
 (Eltern zuerst, das Kind überschreibt je Schlüssel).
 
 Eine **Gegner-Variante** hat keine eigene ID: Basisart (alle Werte), optional Werte und `name` über `overrides › enemies › <art>`
-(`name` ist übersteuerbar, aber nie leer), Aussehen über `skins`. Beispiel Sengoku: `"skins": {"gegner/wolf": "gegner/ninja"}` und
-`"overrides": {"enemies": {"wolf": {"name": "Schattenkrieger"}}}` – der Wolf heißt Schattenkrieger, hat Wolf-Werte und das Ninja-Asset.
+(`name` ist übersteuerbar, aber nie leer), Aussehen über `skins`. Beispiel Sengoku: `"skins": {"gegner/wolf": "gegner/schattenkrieger"}` und
+`"overrides": {"enemies": {"wolf": {"name": "Schattenkrieger"}}}` – der Wolf heißt Schattenkrieger, hat Wolf-Werte und sein eigenes Bild.
+
+**Gegner je Welt (B-1591, 🧑 2027-01-01):** Nur Bild und Name wechseln, Werte und Verhalten bleiben die der Basisart. Eisenstollen,
+Kristallhöhle und Bosse sehen in allen Welten gleich aus; „–“ heißt: wie im Königswald.
+
+| Basisart | Nil | Sengoku | Britannien |
+|---|---|---|---|
+| `greed` | Grabräuber | Kappa | Wegelagerer |
+| `goblin` | Schakalkrieger | Ronin | Sachsenkrieger |
+| `goblinArcher` | Krokodilschütze | Tengu | Römischer Späher |
+| `wolf` | Skorpion | Schattenkrieger | Wildeber |
+| `alphaWolf` | Königsskorpion | Schattenmeister | Schwarzer Hund |
+| `skeleton` | Grabwächter | Knochensamurai | Hügelgrabkrieger |
+| `bat` | Seelenvogel | Laternengeist | Schlachtenrabe |
+| `caveTroll` | Steinwächter | Oni | Grüner Ritter |
+| `zombie` | Mumie | – | – |
+| `ratSwarm` | Skarabäen | – | – |
+| `mineGhost` | – | Yurei | Moorgeist |
 
 ### 2.4 Wetter (B-969, RU62.5)
 

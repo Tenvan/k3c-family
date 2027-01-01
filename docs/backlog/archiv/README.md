@@ -1536,3 +1536,4 @@ und bleiben beim Verschieben unverändert; offene und eingeplante Tickets stehen
 | [B-1418](B-1418-besondere-bauten-je-welt.md) | SIM | Idee | mittel | erledigt | TI6 | Jede eigene Welt hat besondere Bauten mit eigener Wirkung |
 | [B-1510](B-1510-regale-nicht-leer-beim-neustart.md) | SIM | Problem | hoch | erledigt | NW21 | Werkstatt hat beim Neustart schon Hämmer im Regal |
 | [B-1582](B-1582-zusatztasten-fuer-faehigkeiten.md) | CLI | Idee | mittel | erledigt | NW22 | Zusatztasten am Controller lösen weitere Fähigkeiten aus |
+| [B-1591](B-1591-eigene-gegner-je-welt.md) | PAP | Idee | hoch | erledigt | TI7 | Eigene Gegner je Welt |

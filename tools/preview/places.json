@@ -340,5 +340,19 @@
   "W241": "kachel/volk/koenig/begleiter",
   "W242": "kachel/volk/truppen/ninja",
   "W243": "kachel/volk/truppen/shieldWarrior",
-  "W244": "kachel/volk/truppen/eliteShieldWarrior"
+  "W244": "kachel/volk/truppen/eliteShieldWarrior",
+  "W245": "kachel/nil/gegner/greed",
+  "W246": "kachel/nil/gegner/alphaWolf",
+  "W247": "kachel/nil/gegner/goblin",
+  "W248": "kachel/nil/gegner/goblinArcher",
+  "W249": "kachel/britannien/gegner/greed",
+  "W250": "kachel/britannien/gegner/wolf",
+  "W251": "kachel/britannien/gegner/alphaWolf",
+  "W252": "kachel/britannien/gegner/goblin",
+  "W253": "kachel/sengoku/gegner/greed",
+  "W254": "kachel/sengoku/gegner/wolf",
+  "W255": "kachel/sengoku/gegner/alphaWolf",
+  "W256": "kachel/sengoku/gegner/goblin",
+  "W257": "kachel/sengoku/gegner/goblinArcher",
+  "W258": "kachel/sengoku/gegner/tiefe"
 }

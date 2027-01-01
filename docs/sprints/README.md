@@ -21,7 +21,6 @@ keine
 | Sprint | Domäne | Projekt | Thema | Am Ende sichtbar | Reife | Ordner |
 |---|---|---|---|---|---|---|
 | NW13 | PLAT | NAC | Weitergabe: Präsentationsseite und Paket | – | Entwurf | `geplant/NW13-weitergabe-seite-und-paket/` |
-| TI7 | PAP | TIE | Eigene Gegner je Welt | – | Entwurf | `geplant/TI7-eigene-gegner-je-welt/` |
 | RUP1 | INF | RUP | Umstellung auf Rust 1.101 | – | Entwurf | `geplant/RUP1-rust-1-101/` |
 | BAL11 | SIM | BAL | Nach Aufhebung der Sperre: alle Welten messen, Startwerte berechnen | – | Entwurf | `geplant/BAL11-welten-messen-startwerte/` |
 
@@ -547,3 +546,4 @@ Gesamtplan und Begründung: [`../plan-weiterentwicklung.md`](../plan-weiterentwi
 | TI6 | Besondere Bauten: jede Welt spielt sich anders | `erledigt/TI6-besondere-bauten-je-welt/` |
 | NW21 | Eine frische Insel beginnt klein | `erledigt/NW21-frische-insel-beginnt-klein/` |
 | NW22 | Münzwurf, Intro als Spielszene, Werkzeug in der Hand | `erledigt/NW22-muenzwurf-intro-werkzeug/` |
+| TI7 | Eigene Gegner je Welt | `erledigt/TI7-eigene-gegner-je-welt/` |

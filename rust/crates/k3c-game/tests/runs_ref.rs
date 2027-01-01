@@ -84,31 +84,26 @@ fn without_top_hub_level(line: &str) -> String {
 /// B-1252: `economy.json` kennt `maxMarkedStones`, Go die Markier-Grenze nicht. Aus den Zeilen `world values` fällt nur
 /// dieses Feld (mit beliebiger Zahl).
 fn without_marked_limit(line: &str) -> String {
-    let key = "\"maxMarkedStones\":";
-    let Some((head, rest)) = line.split_once(key) else {
-        return line.to_string();
-    };
-    match rest.trim_start_matches(|c: char| c.is_ascii_digit()).strip_prefix(',') {
-        Some(after) => format!("{head}{after}"),
-        None => line.to_string(),
-    }
+    let cut = line.split_once("\"maxMarkedStones\":").and_then(|(head, rest)| {
+        let after = rest
+            .trim_start_matches(|c: char| c.is_ascii_digit())
+            .strip_prefix(',')?;
+        Some(format!("{head}{after}"))
+    });
+    cut.unwrap_or_else(|| line.to_string())
 }
 
 /// NW10: `economy.json` führt mit `folk` die Werte der eigenen Leute, Go kennt sie nicht. Nur dieses Objekt fällt weg; es
 /// ist flach und steht als Letztes in der Datei.
 fn without_folk(line: &str) -> String {
-    let Some((head, rest)) = line.split_once(",\"folk\":{") else {
-        return line.to_string();
-    };
-    match rest.split_once('}') {
-        Some((_, after)) => format!("{head}{after}"),
-        None => line.to_string(),
-    }
+    let parts = line.split_once(",\"folk\":{");
+    let cut = parts.and_then(|(head, rest)| Some(format!("{head}{}", rest.split_once('}')?.1)));
+    cut.unwrap_or_else(|| line.to_string())
 }
 
 /// WN2.3: Die Welt-Daten sind seit dem Orakel geändert: Sengoku erbt nicht mehr von Nil, die Gegner-Namen in Nil stehen
-/// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. Aus `world values` der Welt Nil fallen genau diese
-/// Unterschiede.
+/// ohne wörtliche Anführungszeichen, und Nil übersteuert den Sandsturm. B-1591 benennt acht weitere Gegner. Aus
+/// `world values` der Welt Nil fallen genau diese Unterschiede.
 fn without_nil_edits(line: &str) -> String {
     let line = line
         .replacen("\"children\":[\"sengoku\"]", "\"children\":[]", 1)
@@ -118,6 +113,12 @@ fn without_nil_edits(line: &str) -> String {
             "",
             1,
         );
+    // Die neuen Namen stehen vor Skorpion und Mumie, die das Orakel schon kennt
+    let ends = ["\"greed\":{\"name\":\"Grabräuber\"", "\"wolf\":{\"name\":\"Skorpion\""].map(|e| line.rfind(e));
+    let line = match ends {
+        [Some(from), Some(to)] => [&line[..from], &line[to..]].concat(),
+        _ => line,
+    };
     ["Skorpion", "Mumie"].iter().fold(line, |l, name| {
         l.replace(&format!("\"name\":\"\\\"{name}\\\"\""), &format!("\"name\":\"{name}\""))
     })

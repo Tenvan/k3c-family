@@ -20,11 +20,15 @@ const SHOT_LEAD: f64 = 0.05;
 /// Plätze zweier Gleicher am selben Ort neben ihrer Mitte (Units).
 const PAIR: [f64; 2] = [-0.25, 0.25];
 /// Schwebende werfen einen kleineren, blasseren Schatten auf den Boden; ihre Höhe steckt im Bild.
-const HOVER: [&str; 4] = [
+const HOVER: [&str; 8] = [
     "gegner/fledermaus",
     "gegner/feuergeist",
     "gegner/grubengeist",
     "gegner/moorgeist",
+    "gegner/seelenvogel",
+    "gegner/laternengeist",
+    "gegner/yurei",
+    "gegner/schlachtenrabe",
 ];
 const HOVER_SHADOW: (f32, f32) = (0.6, 0.7);
 

@@ -33,6 +33,11 @@ const PIECE_NAMES: Record<string, string> = {
   wolf: 'Wolf', zombie: 'Zombie', birke: 'Birke', pappel: 'Pappel', tanne: 'Tanne', turm: 'Turm', farm: 'Baumschule', portal: 'Portal', 'felsen': 'Felsen',
   'goblin-bogenschuetze': 'Goblin-Bogenschütze', grubengeist: 'Grubengeist', skorpion: 'Skorpion', mumie: 'Mumie', palme: 'Palme', obelisk: 'Obelisk',
   pagode: 'Pagode', rundhaus: 'Rundhaus', steinkreis: 'Steinkreis', 'roemischer-spaeher': 'Römischer Späher', moorgeist: 'Moorgeist',
+  kappa: 'Kappa', ronin: 'Ronin', tengu: 'Tengu', schattenkrieger: 'Schattenkrieger', schattenmeister: 'Schattenmeister', knochensamurai: 'Knochensamurai', laternengeist: 'Laternengeist', oni: 'Oni', yurei: 'Yurei',
+  wegelagerer: 'Wegelagerer', sachsenkrieger: 'Sachsenkrieger', wildeber: 'Wildeber',
+  'schwarzer-hund': 'Schwarzer Hund', huegelgrabkrieger: 'Hügelgrabkrieger', schlachtenrabe: 'Schlachtenrabe',
+  'gruener-ritter': 'Grüner Ritter',
+  grabraeuber: 'Grabräuber', schakalkrieger: 'Schakalkrieger', krokodilschuetze: 'Krokodilschütze', koenigsskorpion: 'Königsskorpion', grabwaechter: 'Grabwächter', seelenvogel: 'Seelenvogel', steinwaechter: 'Steinwächter', skarabaeen: 'Skarabäen',
 };
 export const pieceName = (piece: string): string => {
   const id = piece.split('/').at(-1) ?? piece;

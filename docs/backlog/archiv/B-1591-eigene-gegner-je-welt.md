@@ -4,7 +4,7 @@
 - **Typ:** Idee
 - **Prio:** hoch
 - **Umgebung:** offline
-- **Status:** eingeplant
+- **Status:** erledigt
 - **Sprint:** TI7
 - **Projekt:** TIE
 - **Erstellt:** 2027-01-01
@@ -70,4 +70,6 @@ keine
 
 ## Notizen
 
-Links, Messwerte, verworfene Ansätze. Darf leer bleiben (`–`).
+2027-01-01: Alle 24 Figuren sind gemalt und im Spiel. AC-01, AC-04: Tests `foes-nil`, `foes-sengoku`, `foes-britannien` und `levels_painted_tests`. AC-02, AC-03: `skins_worlds_tests`, `hud/foes_tests.rs`; geändert sind nur `skins` und `name`. AC-05: Vorschau F966 bis F995. Die Abenddämmerung nennt jetzt alle Gegner der Nacht mit ihrem Namen aus der Welt.
+
+Umgesetzt; die Abnahme durch 🧑 steht noch aus und läuft nur noch über die Abnahmeliste (Punkte: nil-gegner, sen-gegner, bri-gegner). Befunde daraus werden neue Tickets.

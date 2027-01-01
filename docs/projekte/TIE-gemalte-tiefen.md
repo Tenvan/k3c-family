@@ -1,7 +1,7 @@
 # TIE · Gemalte Tiefen: Höhle, Mine, Eisenstollen und Kristallhöhle
 
-- **Status:** aktiv
-- **Rang:** 2
+- **Status:** erledigt
+- **Rang:** –
 - **Ziel-Tickets:** –
 
 ## Ziel
@@ -20,7 +20,7 @@ In Abarbeitungs-Reihenfolge; der erste nicht erledigte Sprint ist der nächste. 
 | TI4 | Ägypten, Sengoku und Britannien gemalt im Spiel | erledigt |
 | TI5 | Alle Reittiere gemalt und in den Welten verteilt | erledigt |
 | TI6 | Besondere Bauten: jede Welt spielt sich anders | erledigt |
-| TI7 | Eigene Gegner je Welt | geplant |
+| TI7 | Eigene Gegner je Welt | erledigt |
 
 ## Nicht-Ziele
 
